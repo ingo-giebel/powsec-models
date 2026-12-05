@@ -1,0 +1,43 @@
+---
+title: "PoW Security Models changelog"
+document_type: "changelog"
+status: "current"
+version: "0.2.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-06"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+---
+# PoW Security Models changelog
+
+This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-001
+
+```yaml
+id: "CHG-20261206-001"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "structure"
+scope:
+  - "."
+breaking: true
+```
+
+Migrated default branch from `trunk` to `main`, normalized repository layout to Project Scaffolder `2.0.1` (`MIT` license, `rust` and `shell` modules), archived `v1.2.0` Python and paper artifacts under `legacy/`, initialized the `powsec-core` Rust crate, and recorded binding requirements (`PSM-REQ-001`..`008`) and the `M0`–`M5` roadmap.
+
+## CHG-20261205-001
+
+```yaml
+id: "CHG-20261205-001"
+date: "2026-12-05"
+author: "Ingo Giebel"
+category: "structure"
+scope:
+  - "."
+breaking: false
+```
+
+Project Scaffolder created the root of PoW Security Models from template revision 0.5.4 of standard set 2.0.1.

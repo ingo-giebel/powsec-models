@@ -1,0 +1,5 @@
+# Toolchain pin of the Rust language root (SD-18).
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

@@ -1,74 +1,55 @@
-# PoW Security Models (`powsec-models`)
+---
+title: "PoW Security Models"
+document_type: "readme"
+status: "current"
+version: "0.2.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-06"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+---
+# PoW Security Models
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18673975.svg)](https://doi.org/10.5281/zenodo.18673975)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.18675186.svg)](https://doi.org/10.5281/zenodo.18675186)
 
-Quantitative models analyzing Bitcoin's Proof-of-Work security from multiple angles: miner economics, content pollution, hashrate concentration, and institutional compliance risk.
+PoW Security Models (`powsec-models`) is an open-source quantitative risk and Monte Carlo simulation framework analyzing systemic vulnerabilities and stabilization mechanics in Bitcoin's Proof-of-Work (`PoW`) security model.
 
-## Modules
+## 1. Scope and evolution (`v1.2.0` to `v2.0.0`)
 
-| Module | Description | Key Output |
-|--------|-------------|------------|
-| `miner_stress.py` | Miner Capitulation & Network Security Degradation | Break-even prices, capitulation probabilities, security degradation score |
-| `content_pollution.py` | Blockchain Pollution Probability Model | Toxic block probability, saturation curve, fee displacement ratio |
-| `hashrate_concentration.py` | Censorship Risk Model | Nakamoto Coefficient, Censorship-Resistance Score, censorship cost estimates |
-| `institutional_exit.py` | ETF/Institutional Compliance Model | Time-to-trigger, cascade simulation, BTC price impact |
+The repository spans three coordinated layers across its baseline and active Rust architecture:
 
-## Quick Start
+- **Frozen `v1.2.0` baseline ([legacy](legacy/README.md)):** Preserves the standalone Python simulation scripts, CSV/PDF outputs, and Quarto/LaTeX manuscript of the February 17, 2026 study *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (`DOI: 10.5281/zenodo.18675186`, concept `DOI: 10.5281/zenodo.18673975`).
+- **Active `v2.0` Rust architecture ([rust](programs/rust/README.md), [concept](concept/README.md)):** Rebuilds the framework in safe Rust as five coupled engines—discrete 2016-block Poisson difficulty epochs with vulnerability-window dilation, bivariate miner balance-sheet and AI/HPC equity-beta stress, entity-adjusted pool concentration and signaling governance (`BIP-110`), self-regulating congested fee auctions, and state-dependent panic-liquidity cascades across Spot ETFs, CME basis unwinds, and corporate BTC treasuries (`MSTR`/index mechanics).
+- **Live roadmap and status:** Tracked in [MILESTONES](docs/MILESTONES.md) and [PROJECT-STATUS](docs/PROJECT-STATUS.md).
 
-Each module is standalone — run directly:
+## 2. Repository contents
 
-```bash
-python miner_stress.py
-python content_pollution.py
-python hashrate_concentration.py
-python institutional_exit.py
-```
+Table 1 maps every non-hidden root entry of this repository to its responsibility.
 
-Results (plots + CSV) are saved to `output/`.
+**Table 1.** Root directory contents. `Entry` links each file or directory, and `Responsibility` states its role.
 
-## Requirements
-
-```
-pandas
-numpy
-matplotlib
-scipy
-requests
-```
-
-Install: `pip install -r requirements.txt`
-
-## Architecture
-
-All modules follow the same pattern:
-- **Dataclasses** for structured input (type-hinted, documented)
-- **Core functions** for analysis (pure, testable)
-- **Visualization** via matplotlib (saved to `output/`)
-- **CSV export** for downstream use
-- **`if __name__ == "__main__"`** with formatted console output
-
-## Model Summaries
-
-### 1. Miner Stress (`miner_stress.py`)
-Models individual miner capitulation under BTC price crashes using real Q3 2025 financials. Logistic model combining energy break-even, debt pressure, and cash runway.
-
-### 2. Content Pollution (`content_pollution.py`)
-Tracks Ordinals/inscription growth and estimates the probability that random blocks contain "toxic" content. Fits a logistic saturation curve to project when institutional thresholds are breached.
-
-### 3. Hashrate Concentration (`hashrate_concentration.py`)
-Analyzes mining pool and entity concentration. Computes Nakamoto Coefficient, HHI, geographic risk, and estimates the dollar cost of achieving transaction censorship at various hashrate thresholds.
-
-### 4. Institutional Exit (`institutional_exit.py`)
-Models when ETFs and institutional holders hit compliance triggers due to rising pollution rates. Simulates a cascade of forced exits and the resulting BTC price impact (Almgren-Chriss optimal execution model with separate temporary and permanent impact).
-
-## Output Files
-
-After running all modules, `output/` contains:
-- `stress_test.png` + `stress_test_data.csv`
-- `content_pollution.png` + `content_pollution_data.csv`
-- `hashrate_concentration.png` + `hashrate_concentration_data.csv`
-- `institutional_exit.png` + `institutional_exit_risk.csv` + `institutional_exit_cascade.csv`
-
-## License
-
-Internal research — Inanna ⚔️ / Alpha Auriga
+| Entry | Responsibility |
+|---|---|
+| [AGENTS](AGENTS.md) | Contributor and automation operating rules, validation lanes, and commit conventions |
+| [BINDING-REQUIREMENTS](BINDING-REQUIREMENTS.md) | Normative architectural invariants (`PSM-REQ-001` through `PSM-REQ-008`) |
+| [CHANGELOG](CHANGELOG.md) | Structured record of root-level repository changes |
+| [CONTRIBUTING](CONTRIBUTING.md) | Contribution workflow, verification gates, and review standards |
+| [LICENSE](LICENSE.md) | Markdown twin of the project `MIT` license (`LICENSE`) |
+| [NOTICE](NOTICE.md) | Markdown twin of the copyright and attribution notice (`NOTICE`) |
+| [VISION.html](VISION.html) | Self-contained visual overview of project scope, non-goals, and horizons |
+| [concept](concept/README.md) | Coupled `v2.0` mathematical and architectural specifications |
+| [data](data/README.md) | Provenance-pinned empirical `2023–2026` calibration and backtest snapshots |
+| [docs](docs/README.md) | Generated engineering/documentation standards, milestones, status, attributions, and glossary |
+| [legacy](legacy/README.md) | Frozen `v1.2.0` Python scripts and February 2026 paper artifacts for baseline reproduction |
+| [literature](literature/README.md) | Normative external specification and tooling reference entries |
+| [open-items](open-items/README.md) | Tracked project open issues, risks, and pending design decisions |
+| [paper](paper/README.md) | Manuscript sources, bibliography, and generated vector figures for the `v2.1` follow-up study |
+| [programs](programs/README.md) | Executable code roots (`programs/rust` simulation workspace and `programs/shell` validation lanes) |
+| [project-manifest.json](project-manifest.json) | Machine-readable Project Scaffolder `2.0.1` manifest, modules, and content areas |
+| [reviews](reviews/README.md) | Independent architectural, numerical, and release review records |
+| [scratch](scratch/README.md) | Git-ignored local workspace for transient validation summaries and scratch runs |
+| [secrets-config-example.json](secrets-config-example.json) | Template showing the structure of optional local credential locators |
+| [secrets-config.schema.json](secrets-config.schema.json) | Draft 2020-12 JSON Schema validating `secrets-config.json` |
+| [status-reports](status-reports/README.md) | Generated milestone and project status report snapshots |

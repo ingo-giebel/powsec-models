@@ -1,0 +1,10 @@
+# Secret-scan configuration of PoW Security Models (SD-19). It extends the
+# default rules of gitleaks and skips build output and installed packages.
+title = "PoW Security Models secret scan"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Build output and installed packages"
+paths = ['''(^|/)(target|node_modules|\.venv)/''']

@@ -1,0 +1,89 @@
+{
+  "$schema": "urn:project-scaffolder:schema:project-manifest:2",
+  "name": "PoW Security Models",
+  "slug": "powsec-models",
+  "topology": "standalone",
+  "format_version": 2,
+  "design_authority": "Ingo Giebel",
+  "showcase_baseline": null,
+  "modules": [
+    "rust",
+    "shell"
+  ],
+  "license": "MIT",
+  "git": {
+    "forge": "github",
+    "kind": "github",
+    "web_host": "github.com",
+    "owner": "ingo-giebel",
+    "repository": "powsec-models",
+    "default_branch": "main",
+    "object_format": "sha1",
+    "canonical_checkout": "github/ingo-giebel/powsec-models",
+    "inherited": false
+  },
+  "mirrors": [],
+  "ci": {
+    "runner_labels": [
+      "ubuntu-latest"
+    ]
+  },
+  "standard_set": {
+    "version": "2.0.1",
+    "template_revision": "0.5.4",
+    "core": [
+      {
+        "standard": "documentation",
+        "path": "docs/DOCUMENTATION-STANDARD.md",
+        "sha256": "43e8e4b343ef5e80048bc450745d2d0ba3221d3cc07cbb1e1327693a39aea010"
+      },
+      {
+        "standard": "engineering",
+        "path": "docs/ENGINEERING-STANDARD.md",
+        "sha256": "2355e133ca09c0203ad25c9bbfebadabfd7ee39846b2e984ee346fa26296e6ee"
+      },
+      {
+        "standard": "source-code-formatting",
+        "path": "docs/SOURCE-CODE-FORMATTING-STANDARD.md",
+        "sha256": "d39944fe7493a580f424beb25d543c174ba3b0764ecc7ab180f06d9b79952fd6"
+      },
+      {
+        "standard": "testing",
+        "path": "docs/TESTING-STANDARD.md",
+        "sha256": "b09521acf73fb6041205f4cf625a30a724c5bd047d29fc938652e1cc6ea8913f"
+      },
+      {
+        "standard": "versioning-and-git",
+        "path": "docs/VERSIONING-AND-GIT-STANDARD.md",
+        "sha256": "d67eb2697266c8ae9ccbc93d539dfa26f5b164d3ff53f8cdd45274a10999dc72"
+      }
+    ]
+  },
+  "tools": {
+    "project-scaffolder": {
+      "version": "2.0.1"
+    }
+  },
+  "language_roots": {
+    "rust": "programs/rust",
+    "shell": "programs/shell"
+  },
+  "content_areas": [
+    {
+      "path": "legacy",
+      "purpose": "Frozen v1.2.0 Python simulation scripts, CSV/PDF outputs, and February 2026 manuscript artifacts for DOI 10.5281/zenodo.18675186",
+      "governing": "legacy/README.md"
+    },
+    {
+      "path": "data",
+      "purpose": "Provenance-tracked empirical market, on-chain, ETF, corporate treasury, and public miner dataset snapshots for v2.0 calibration and backtesting",
+      "governing": "data/README.md"
+    },
+    {
+      "path": "paper",
+      "purpose": "Manuscript sources, bibliography, and generated vector figures for the v2.0 follow-up study",
+      "governing": "paper/README.md"
+    }
+  ],
+  "lifecycle": "active"
+}

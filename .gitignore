@@ -1,7 +1,18 @@
+# Ignore rules of PoW Security Models (PS-DOC-14)
+.obsidian/
+/secrets-config.json
+.DS_Store
+**/open-items/OVERVIEW.md
+**/.showcase.lock
+**/.quarto/
+/scratch/*
+!/scratch/README.md
+!/scratch/CHANGELOG.md
+programs/rust/target/
+**/mutants.out*
 __pycache__/
 *.pyc
 *.egg-info/
 .eggs/
 dist/
 build/
-.DS_Store

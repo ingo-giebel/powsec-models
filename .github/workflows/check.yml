@@ -1,0 +1,56 @@
+name: Check
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  check-fast:
+    name: Fast lane
+    runs-on: ["ubuntu-latest"]
+    env:
+      PROJECT_SCAFFOLDER_REQUIRE_PIN: "1"
+      PROJECT_SCAFFOLDER: project-scaffolder
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+
+      - name: Make the default branch available to the checker
+        if: github.event_name == 'pull_request'
+        env:
+          CHECK_BASE_BRANCH: "main"
+        run: |
+          local_ref="refs/heads/$CHECK_BASE_BRANCH"
+          git check-ref-format "$local_ref" || exit 1
+          if ! git show-ref --verify --quiet "$local_ref"; then
+            git fetch --no-tags origin "$local_ref:$local_ref"
+          fi
+
+      - name: Run the fast lane
+        run: programs/shell/check-fast.sh
+
+      - name: Write the JSON check report
+        if: always()
+        # Exit 1 reports findings of severity error, which the fast lane
+        # already failed on; any other failure, such as a missing pinned
+        # release (exit 127), fails this step.
+        run: |
+          status=0
+          PROJECT_SCAFFOLDER_PROJECT_DIR="$PWD" "$PROJECT_SCAFFOLDER" check . --require-pin --offline --format json > check-report.json || status=$?
+          [ "$status" -le 1 ]
+
+      - name: Upload the JSON check report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: check-report
+          path: check-report.json
+          retention-days: 14

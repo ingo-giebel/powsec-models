@@ -1,0 +1,6 @@
+# Clippy settings of the Rust workspace: tests may use `unwrap`, `expect`,
+# `panic!`, and `dbg!`, which the workspace denies elsewhere (ENG-018).
+allow-dbg-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-unwrap-in-tests = true

@@ -1,0 +1,183 @@
+---
+title: "PoW Security Models milestones"
+document_type: "operations-guide"
+status: "current"
+version: "0.3.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-06"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+---
+# PoW Security Models milestones
+
+This plan defines the evidence-gated delivery roadmap of PoW Security Models from `M0` through `M5`, progressing from repository normalization and architectural specification (`M0`), empirical `2023–2026` dataset freeze (`M1`), and the coupled `v2.0.0` Rust simulation engine (`M2`) to the February-vs.-December 2026 out-of-sample backtest (`M3`), the standalone follow-up research paper and `v2.1.0` archival release (`M4`), and the multi-part technical community synthesis series (`M5`). [PROJECT-STATUS](PROJECT-STATUS.md) tracks live execution state.
+
+## 1. Milestone overview
+
+The dependency flow below illustrates how the `v1.2.0` legacy baseline and `M0` specification unlock the `v2.0.0` Rust engine, the `v2.1.0` empirical follow-up paper, and public dissemination.
+
+```mermaid
+flowchart LR
+  M0["M0 Normalization & Concept"] --> M1["M1 2023-2026 Dataset Freeze"]
+  M1 --> M2["M2 Coupled Rust Engine (v2.0.0)"]
+  M2 --> M3["M3 Feb-vs-Dec 2026 Backtest"]
+  M3 --> M4["M4 Follow-Up Paper & DOI (v2.1.0)"]
+  M4 --> M5["M5 Community Technical Series"]
+```
+
+Table 1 lists every milestone in delivery order with its synchronized status, deliverable, and exit gate.
+
+**Table 1.** Milestones and their status. `Milestone and status` names the identifier and title with the status synchronized with [PROJECT-STATUS](PROJECT-STATUS.md), `Objective and exit criterion` states the deliverable and when it counts as complete, and `Release` names the target release tag.
+
+| Milestone and status | Objective and exit criterion | Release |
+|---|---|---|
+| M0 Repository normalization, architecture, and requirements *(current since 2026-12-06)* | Migrate to `main`, adopt Scaffolder `2.0.1` (`rust`, `shell`, `MIT`), freeze `v1.2.0` in `legacy/`, initialize `powsec-core`, and accept [CONCEPT](../concept/CONCEPT.md) and [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) | `v2.0.0` |
+| M1 Empirical dataset freeze and provenance corpus (`2023–2026`) *(planned)* | Assemble SHA-256-pinned snapshots in `data/` for BTC epochs, miner 10-Q/10-K + AI/HPC equity beta, pool shares + `BIP-110` signaling, and ETF + treasury (`MSTR`/MSCI) flows | `v2.0.0` |
+| M2 Coupled Rust simulation engine and sensitivity suite *(planned)* | Implement all five coupled engines in `powsec-core` and `powsec-cli` with zero hard-coded tuning constants, `ChaCha` seeded Monte Carlo, Sobol sensitivity indices, property tests, mutation qualification, and release `v2.0.0` | `v2.0.0` |
+| M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(planned)* | Score frozen `v1.2.0` predictions head-to-head against realized Feb–Dec 2026 stress data and `v2.0.0` coupled hindcasts; validate operational hashprice, block-dilation, and treasury/ETF cascade indicators | `v2.1.0` |
+| M4 Follow-up research paper, adversarial review, and Zenodo/arXiv release *(planned)* | Author standalone follow-up manuscript and reproducible vector figures in `paper/`, pass independent mathematical and architectural reviews, and publish `v2.1.0` with a new Zenodo/arXiv DOI | `v2.1.0` |
+| M5 Technical community series and synthesis *(planned)* | Publish a structured multi-part technical series addressing community peer critiques of the February 2026 study, presenting the backtest verdict, and linking the `v2.1.0` Rust suite and follow-up DOI | Post-`v2.1.0` |
+
+A milestone counts as accepted when independent reviews close without blockers and the design authority accepts its result; release tagging remains an explicit design-authority decision (`VCS-011`).
+
+## 2. Structured plan records
+
+The machine-readable `yaml release` and `yaml milestone` blocks below allow automated status reporting to track progress against planned release goals.
+
+### 2.1 Historical and planned releases
+
+```yaml release
+version: "1.2.0"
+state: "released"
+planned_date: "2026-02-17"
+released_date: "2026-02-17"
+tag: "v1.2.0"
+goals:
+  - "Initial Python PoW security simulation suite and February 2026 preprint (DOI 10.5281/zenodo.18675186)"
+milestones: []
+```
+
+```yaml release
+version: "2.0.0"
+state: "planned"
+planned_date: "2026-12-20"
+released_date: null
+tag: null
+goals:
+  - "Complete Scaffolder 2.0.1 normalization, provenance-pinned 2023-2026 empirical dataset corpus, and coupled 100% Rust five-engine simulation suite with Sobol sensitivity analysis"
+milestones:
+  - "M0"
+  - "M1"
+  - "M2"
+```
+
+```yaml release
+version: "2.1.0"
+state: "planned"
+planned_date: "2027-01-10"
+released_date: null
+tag: null
+goals:
+  - "Complete reproducible February-vs.-December 2026 out-of-sample backtest, early-warning indicator validation, and peer-reviewed follow-up research paper on Zenodo and arXiv"
+milestones:
+  - "M3"
+  - "M4"
+```
+
+### 2.2 Milestone M0
+
+```yaml milestone
+id: "M0"
+title: "Repository normalization, architecture, and requirements"
+objective: "Migrate repository to main under Project Scaffolder 2.0.1, preserve v1.2.0 under legacy/, establish the Rust workspace skeleton, and specify the coupled v2.0 architecture and binding requirements."
+exit_criterion: "check-fast.sh, check-full.sh, and online project-scaffolder check pass with zero errors; independent architecture and mathematical/schema reviews approve; design authority accepts M0."
+state: "in-progress"
+planned_start: "2026-12-06"
+planned_completion: "2026-12-08"
+completed: null
+target_release: "2.0.0"
+milestone_branch: null
+requires_implementation: true
+```
+
+### 2.3 Milestone M1
+
+```yaml milestone
+id: "M1"
+title: "Empirical dataset freeze and provenance corpus (2023-2026)"
+objective: "Collect, normalize, schema-validate, and SHA-256-pin the empirical 2023-2026 market, consensus epoch, public miner 10-Q/10-K, AI/HPC equity-beta, BIP-110 signaling, and ETF/treasury dataset corpus in data/."
+exit_criterion: "All dataset tables validate against Draft 2020-12 JSON schemas with documented primary-source provenance, zero missing checksums, and independent data-audit approval."
+state: "planned"
+planned_start: "2026-12-08"
+planned_completion: "2026-12-12"
+completed: null
+target_release: "2.0.0"
+milestone_branch: null
+requires_implementation: true
+```
+
+### 2.4 Milestone M2
+
+```yaml milestone
+id: "M2"
+title: "Coupled Rust simulation engine and sensitivity suite"
+objective: "Implement the five coupled PoW security engines, scenario loader, parallel ChaCha Monte Carlo runner, and Sobol sensitivity analyzer in Rust (powsec-core and powsec-cli) with zero hard-coded constants."
+exit_criterion: "check-full.sh, property tests, and cargo-mutants qualification pass cleanly; independent architecture and numerical reviews approve; design authority approves v2.0.0 tag."
+state: "planned"
+planned_start: "2026-12-12"
+planned_completion: "2026-12-20"
+completed: null
+target_release: "2.0.0"
+milestone_branch: null
+requires_implementation: true
+```
+
+### 2.5 Milestone M3
+
+```yaml milestone
+id: "M3"
+title: "February-vs.-December 2026 ex-post backtest and early-warning indicators"
+objective: "Execute reproducible out-of-sample scoring of frozen v1.2.0 predictions against realized Feb-Dec 2026 stress data and compare against v2.0.0 coupled simulations and early-warning indicators."
+exit_criterion: "Deterministic reproduction from a fresh clone produces identical CSV/JSON scorecards and vector plots; independent numerical audit verifies calibration metrics without look-ahead bias."
+state: "planned"
+planned_start: "2026-12-20"
+planned_completion: "2026-12-28"
+completed: null
+target_release: "2.1.0"
+milestone_branch: null
+requires_implementation: true
+```
+
+### 2.6 Milestone M4
+
+```yaml milestone
+id: "M4"
+title: "Follow-up research paper, adversarial review, and Zenodo/arXiv release"
+objective: "Write and typeset the standalone follow-up study in paper/ with complete mathematical specification, empirical backtest tables, and reproducible figures, and prepare the v2.1.0 archival release."
+exit_criterion: "Manuscript compiles cleanly with zero broken citations or figure discrepancies, passes multi-reviewer scientific and technical audit, and receives design-authority release approval for Zenodo/arXiv."
+state: "planned"
+planned_start: "2026-12-28"
+planned_completion: "2027-01-10"
+completed: null
+target_release: "2.1.0"
+milestone_branch: null
+requires_implementation: false
+```
+
+### 2.7 Milestone M5
+
+```yaml milestone
+id: "M5"
+title: "Technical community series and synthesis"
+objective: "Prepare and publish a multi-part technical post series synthesizing the Feb-vs.-Dec 2026 empirical lessons, responses to community feedback, and open-source v2.1.0 artifacts."
+exit_criterion: "All series installments pass factual/claim-entailment verification against the accepted v2.1.0 paper and receive design-authority publication approval."
+state: "planned"
+planned_start: "2027-01-10"
+planned_completion: "2027-01-17"
+completed: null
+target_release: null
+milestone_branch: null
+requires_implementation: false
+```

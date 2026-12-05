@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PoW Security Models — Project Vision</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --border: #cbd5e1;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --ink: #e2e8f0;
+        --muted: #94a3b8;
+        --accent: #60a5fa;
+        --border: #334155;
+      }
+    }
+    body { margin: 0 auto; max-width: 60rem; padding: 2rem clamp(1rem, 4vw, 3rem); background: var(--bg); color: var(--ink); line-height: 1.6; }
+    header, section { background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+    .grid { display: grid; gap: 1rem; }
+    @media (min-width: 48rem) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); line-height: 1.15; margin: 0.5rem 0; }
+    h2 { margin-top: 0; color: var(--accent); font-size: 1.2rem; }
+    p { margin: 0.4rem 0 0; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+    nav ul { display: flex; flex-wrap: wrap; list-style: none; padding: 0; margin: 0.75rem 0 0; gap: 0.6rem 1.25rem; }
+    a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    a:hover { text-decoration: underline; }
+    figure { margin: 1rem 0 0; }
+    figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 0.4rem; }
+    svg.diagram { width: 100%; max-width: 44rem; height: auto; color: var(--accent); display: block; }
+    .node { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; }
+    .node-label { fill: var(--ink); font-size: 13px; font-weight: 600; }
+    .node-sub { fill: var(--muted); font-size: 11px; }
+    @media print {
+      :root { --bg: #ffffff; --surface: #ffffff; --ink: #000000; --border: #999999; }
+      nav { display: none; }
+      .grid { display: block; }
+      header, section { break-inside: avoid; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PoW Security Models — Project Vision</h1>
+    <p class="subtitle">Project overview, boundaries, strategic goals, and current milestone status.</p>
+    <figure>
+      <svg class="diagram" viewBox="0 0 680 104" role="img" aria-label="System scope and delivery flow">
+        <defs>
+          <marker id="vision-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <polygon points="0,1 7,4 0,7" fill="currentColor"></polygon>
+          </marker>
+        </defs>
+        <rect class="node" x="8" y="16" width="188" height="72" rx="10"></rect>
+        <text x="102" y="45" text-anchor="middle" dominant-baseline="middle" class="node-label"><tspan>Scope &amp; Boundaries</tspan></text>
+        <text x="102" y="66" text-anchor="middle" dominant-baseline="middle" class="node-sub"><tspan>Purpose and explicit non-goals</tspan></text>
+        <line x1="196" y1="52" x2="244" y2="52" stroke="currentColor" stroke-width="2" marker-end="url(#vision-arrow)"></line>
+        <rect class="node" x="246" y="16" width="188" height="72" rx="10"></rect>
+        <text x="340" y="45" text-anchor="middle" dominant-baseline="middle" class="node-label"><tspan>PoW Security Models</tspan></text>
+        <text x="340" y="66" text-anchor="middle" dominant-baseline="middle" class="node-sub"><tspan>Core specification &amp; implementation</tspan></text>
+        <line x1="434" y1="52" x2="482" y2="52" stroke="currentColor" stroke-width="2" marker-end="url(#vision-arrow)"></line>
+        <rect class="node" x="484" y="16" width="188" height="72" rx="10"></rect>
+        <text x="578" y="45" text-anchor="middle" dominant-baseline="middle" class="node-label"><tspan>Verified Outcomes</tspan></text>
+        <text x="578" y="66" text-anchor="middle" dominant-baseline="middle" class="node-sub"><tspan>Milestones, lanes, and showcases</tspan></text>
+      </svg>
+      <figcaption>Empirical data (2023-2026) and scenario configs feed the coupled Rust PoW security engine to produce reproducible backtests and risk metrics.</figcaption>
+    </figure>
+    <nav aria-label="Project vision sections and local docs">
+      <ul>
+        <li><a href="#purpose">Purpose</a></li>
+        <li><a href="#non-goals">Non-goals</a></li>
+        <li><a href="#goals">Goals</a></li>
+        <li><a href="#status">Current status</a></li>
+        <li><a href="README.md">Repository index</a></li>
+        <li><a href="docs/PROJECT-STATUS.md">Project status</a></li>
+        <li><a href="docs/MILESTONES.md">Milestones</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main class="grid">
+    <section id="purpose">
+      <h2>Purpose</h2>
+      <p>Quantitative risk and coupled Monte Carlo simulation framework for Proof-of-Work security, miner economics, and institutional cascades.</p>
+    </section>
+    <section id="non-goals">
+      <h2>Non-goals</h2>
+      <p>Not a trading signal generator, wallet, consensus node, or price-forecasting service; focuses strictly on falsifiable systemic security and market-structure stress mechanics.</p>
+    </section>
+    <section id="goals">
+      <h2>Goals</h2>
+      <p>Deliver a zero-magic-number coupled Rust simulation engine (v2.0.0), score February 2026 predictions out-of-sample against late-2026 market stress, and publish a peer-reviewed follow-up study (v2.1.0).</p>
+    </section>
+    <section id="status">
+      <h2>Current status</h2>
+      <p>Milestone M0 (Repository normalization, coupled v2.0 architecture, and binding requirements) is in progress on main; v1.2.0 is preserved under legacy/.</p>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[package]
+name = "powsec-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Core domain Contracts and configuration primitives for PoW Security Models v2"
+
+[lints]
+workspace = true

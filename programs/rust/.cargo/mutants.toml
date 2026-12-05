@@ -1,0 +1,4 @@
+# TST-018: use a stable timeout policy for all test packages.
+test_workspace = true
+minimum_test_timeout = 60.0
+timeout_multiplier = 3.0
