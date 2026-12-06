@@ -2,7 +2,7 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261206-006
+
+```yaml
+id: "CHG-20261206-006"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "configuration/scenario.schema.json"
+  - "configuration/baseline-bitcoin-2026.json"
+breaking: false
+```
+
+Updated `scenario.schema.json` (`0.5.0`) descriptions for `max_posterior_jump_count` and `posterior_jump_tail_mass_tol` to specify adaptive per-observation conditional posterior tail certification (`B_bar_N / (A_N(y_t) + B_bar_N) <= posterior_jump_tail_mass_tol`) up to hard cap `N_J_max`, and raised `baseline-bitcoin-2026.json` `max_posterior_jump_count` from `32` to `64`.
 
 ## CHG-20261206-005
 

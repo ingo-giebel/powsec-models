@@ -262,13 +262,13 @@
           "maximum": 5.0
         },
         "max_posterior_jump_count": {
-          "description": "Upper jump-count support bound N_J_max for conditioned M3 conjugate Poisson-Gaussian posterior evaluation.",
+          "description": "Hard upper cap N_J_max for adaptive per-observation conditioned M3 conjugate Poisson-Gaussian posterior support expansion (aborting with SimulationError::PosteriorJumpTruncationExceeded if N_J_max cannot certify posterior_jump_tail_mass_tol).",
           "type": "integer",
           "minimum": 16,
           "maximum": 1024
         },
         "posterior_jump_tail_mass_tol": {
-          "description": "Maximum tolerated truncated Poisson tail probability 1 - CDF_Pois(N_J_max; lambda_J * dt_yr) verified at scenario load time.",
+          "description": "Maximum tolerated tail probability bounding both the load-time unconditional Poisson tail (in log space) and the per-observation omitted conditional posterior mass B_bar_N / (A_N(y_t) + B_bar_N) <= posterior_jump_tail_mass_tol up to hard cap N_J_max.",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 0.000001

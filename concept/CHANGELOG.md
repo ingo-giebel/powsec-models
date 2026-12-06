@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261206-008
+
+```yaml
+id: "CHG-20261206-008"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+breaking: false
+```
+
+Updated `CONCEPT.md` (`0.6.1`) §4.1 to replace fixed `N_J_max` truncation with per-observation certified adaptive conditional posterior tail truncation (`ln B_bar_N` log-space geometric bound, `SimulationError::PosteriorJumpTruncationExceeded` on exceedance) and added the rare-observation posterior-mode-above-16 benchmark; updated `SCENARIO-CONTRACT.md` (`0.5.1`) Table 2, §1, §2.2, and §3 to align `max_posterior_jump_count` (`64` in `baseline-bitcoin-2026.json`) and `posterior_jump_tail_mass_tol` with both load-time and per-observation conditional tail certification.
 
 ## CHG-20261206-007
 

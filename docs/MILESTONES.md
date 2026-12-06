@@ -2,7 +2,7 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.6.0"
+version: "0.6.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -143,7 +143,7 @@ requires_implementation: true
 
 ### 2.5 Milestone M3
 
-Conditioned Regime 2 `M3` verification includes the conjugate Poisson-Gaussian conditional jump-posterior regression check (`baseline-bitcoin-2026.json` with $\Delta t_h = 1$ and observed `-0.03` hourly AI return updating $\mathbb{P}[J_t \ge 1]$ from `0.0004565` to `0.94816`, plus exact truncated Poisson prior recovery at $\beta_{J,\text{AI}} = 0$).
+Conditioned Regime 2 `M3` verification includes the conjugate Poisson-Gaussian conditional jump-posterior regression checks: (a) `baseline-bitcoin-2026.json` (`max_posterior_jump_count: 64`) with $\Delta t_h = 1$ and observed `-0.03` hourly AI return updating $\mathbb{P}[J_t \ge 1]$ from `0.0004565` to `0.94816` (certified at $N_t = 4$), plus exact truncated Poisson prior recovery at $\beta_{J,\text{AI}} = 0$; and (b) the rare-observation posterior-mode-above-16 test ($\lambda_J = 4$, $\Delta t_h = 1$, $\beta_{J,\text{AI}} = 1$, $\mu_J = -0.002$, $\sigma_J = 0$, $\sigma_F = 0.01$, $y_t = a_F\Delta t_{\text{yr}} - 0.034$, posterior mode $n = 17$), verifying that $N_{J,\max} = 16$ deterministically returns `SimulationError::PosteriorJumpTruncationExceeded` while $N_{J,\max} = 64$ adaptively expands to $N_t = 19$ with certified omitted conditional posterior mass $\le 1.40 \times 10^{-14} \le 10^{-12}$.
 
 ```yaml milestone
 id: "M3"

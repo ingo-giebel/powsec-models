@@ -75,7 +75,7 @@
     "jump_mean_log_btc": -0.09,
     "jump_std_log_btc": 0.07,
     "ai_cojump_beta": 0.75,
-    "max_posterior_jump_count": 32,
+    "max_posterior_jump_count": 64,
     "posterior_jump_tail_mass_tol": 1e-12
   },
   "engine1_daa": {

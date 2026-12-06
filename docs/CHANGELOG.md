@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261206-008
+
+```yaml
+id: "CHG-20261206-008"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updated `MILESTONES.md` (`0.6.1`) §2.5 `M3` with the rare-observation posterior-mode-above-16 regression test (`N_J_max = 16` -> `SimulationError::PosteriorJumpTruncationExceeded`, `N_J_max = 64` -> certified expansion at $N_t = 19$) alongside `-0.03` (`0.0004565 -> 0.94816`) and $\beta_{J,\text{AI}} = 0$; synchronized `PROJECT-STATUS.md` (`0.8.1`) to reflect Wave 6 completion.
 
 ## CHG-20261206-007
 

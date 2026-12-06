@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-009
+
+```yaml
+id: "CHG-20261206-009"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+  - "configuration/scenario.schema.json"
+  - "configuration/baseline-bitcoin-2026.json"
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Completed `M0` delta acceptance update Wave 6: upgraded `concept/CONCEPT.md` (`0.6.1`) §4.1 with per-observation certified adaptive conditional posterior tail truncation (`ln B_bar_N - ln A_N(y_t) <= ln(eps / (1 - eps))` up to hard cap `N_J_max`, returning `SimulationError::PosteriorJumpTruncationExceeded` on exceedance) and the rare-observation posterior-mode-above-16 regression benchmark; aligned `concept/SCENARIO-CONTRACT.md` (`0.5.1`) and `configuration/scenario.schema.json` (`0.5.0` field descriptions) so `posterior_jump_tail_mass_tol` bounds both load-time Poisson tail (in log space) and per-observation conditional posterior tail; raised `configuration/baseline-bitcoin-2026.json` `max_posterior_jump_count` to `64`; and synchronized `docs/MILESTONES.md` (`0.6.1`) and `docs/PROJECT-STATUS.md` (`0.8.1`).
 
 ## CHG-20261206-008
 

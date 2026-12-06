@@ -2,7 +2,7 @@
 title: "PoW Security Models v2.0 architectural and mathematical concept"
 document_type: "concept"
 status: "current"
-version: "0.6.0"
+version: "0.6.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -324,14 +324,29 @@ To preserve strict methodological transparency between the February 2026 preprin
 Milestone `M3` executes three strictly separated evaluation regimes against the SHA-256-pinned empirical corpus in [data](../data/README.md):
 
 1. **Frozen `v1.2.0` conditional/scenario evaluation (origin `2026-02-17`):** Consumes immutable SHA-256-verified CSV files in `legacy/python-v1/output/` ([PROVENANCE](../legacy/PROVENANCE.md) Table 1) without re-running unpinned Python packages. Dated calendar metrics mark `v1.2.0` `N/A (static stress grid / undated scenario)` wherever `v1.2.0` emits no calendar forecast; conditional comparisons evaluate `v1.2.0` static curves strictly on their native grid axes.
-2. **Conditioned `v2.0` structural hindcast (`2026-02-18` through `2026-12-06`):** Fixes pre-cutoff (`<= 2026-02-17`) calibrated parameters, initial state $S_0$, and observed realized AI/HPC equity log-returns $\Delta \ln F^{\text{obs}}_t$, while spot BTC price $P_t$, difficulty/hashrate, fees, pool shares/signaling, and ETF/basis/treasury flows remain endogenous scoreable outputs. Stage 0 applies the exact conditional bivariate Gaussian-jump shock law given below. Because late-2026 mechanism design was informed by post-February events, this evaluation is classified explicitly as an **ex-post conditioned structural hindcast**, whereas prospective out-of-sample claims require untouched post-freeze observations collected after `M1`/`M2`.
+2. **Conditioned `v2.0` structural hindcast (`2026-02-18` through `2026-12-06`):** Fixes pre-cutoff (`<= 2026-02-17`) calibrated parameters, initial state $S_0$, and observed realized AI/HPC equity log-returns $\Delta \ln F^{\text{obs}}_t$, while spot BTC price $P_t$, difficulty/hashrate, fees, pool shares/signaling, and ETF/basis/treasury flows remain endogenous scoreable outputs. Stage 0 applies the tolerance-certified conditional bivariate Gaussian-jump shock law given below. Because late-2026 mechanism design was informed by post-February events, this evaluation is classified explicitly as an **ex-post conditioned structural hindcast**, whereas prospective out-of-sample claims require untouched post-freeze observations collected after `M1`/`M2`.
 3. **Matched-stream leave-one-out and pairwise ablations:** Disables each coupling channel (`Engine 1` discrete retargeting vs. continuous `v1` proxy, `Engine 2` AI equity and counterparty beta, `Engine 3` cohort-pool routing and filtering feedback, `Engine 4` elastic fee eviction, `Engine 5` depth evaporation and corporate treasury gate) under step-indexed `(path, stage, step)` `ChaCha20Rng` keys $K_{m,s,n}$ (`§3.1`). Stage 0 exogenous innovations remain pathwise identical at every step across all Engines 1–5 ablations, while Stages 1, 2, 4, and 5 consume step-aligned base uniforms mapped through each ablation's conditional arrival/signaling rates (same-seed step-aligned common random numbers rather than pathwise identical block counts), reporting leave-one-out and Shapley/interaction contrasts without assuming additive decomposition.
 
-In regime 2, Stage 0 replaces unconditional $(J_t, Y_{1..J_t})$ with the exact conjugate Poisson-Gaussian joint conditional law given observed $y_t = \Delta\ln F^{\text{obs}}_t$ over $n \in \{0, \dots, N_{J,\max}\}$ (`exogenous_factors.max_posterior_jump_count`, verified at scenario load time against Poisson tail mass $1 - \sum_{n=0}^{N_{J,\max}} e^{-\Lambda_J}\Lambda_J^n / n! \le \varepsilon_{\text{jump,tail}}$ from `posterior_jump_tail_mass_tol`). With compensated AI log-drift $a_F = \mu_F - \tfrac{1}{2}\sigma_F^2 - \lambda_J\kappa_{J,\text{AI}}$, $\Lambda_J = \lambda_J\Delta t_{\text{yr}}$, $m_{F,n} = a_F\Delta t_{\text{yr}} + n\beta_{J,\text{AI}}\mu_J$, and $V_{F,n} = \sigma_F^2\Delta t_{\text{yr}} + n\beta_{J,\text{AI}}^2\sigma_J^2 > 0$:
+In regime 2, Stage 0 replaces unconditional $(J_t, Y_{1..J_t})$ with the conjugate Poisson-Gaussian joint conditional law given observed $y_t = \Delta\ln F^{\text{obs}}_t$, using **per-observation certified adaptive posterior truncation** up to hard cap $N_{J,\max}$ (`exogenous_factors.max_posterior_jump_count`, tolerance $\varepsilon_{\text{jump,tail}}$ from `posterior_jump_tail_mass_tol`). The load-time unconditional Poisson tail sanity check $1 - \sum_{n=0}^{N_{J,\max}} p_{\text{Pois}}(n; \Lambda_J) \le \varepsilon_{\text{jump,tail}}$ remains a necessary precondition, but Stage 0 never relies on fixed prior-only truncation at $N_{J,\max}$. With compensated AI log-drift $a_F = \mu_F - \tfrac{1}{2}\sigma_F^2 - \lambda_J\kappa_{J,\text{AI}}$, $\Lambda_J = \lambda_J\Delta t_{\text{yr}}$, $m_{F,n} = a_F\Delta t_{\text{yr}} + n\beta_{J,\text{AI}}\mu_J$, and $V_{F,n} = \sigma_F^2\Delta t_{\text{yr}} + n\beta_{J,\text{AI}}^2\sigma_J^2 > 0$:
 
-$$w_n(y_t) = \frac{e^{-\Lambda_J}\Lambda_J^n}{n!}\,\frac{1}{\sqrt{2\pi V_{F,n}}}\exp\!\left(-\frac{(y_t - m_{F,n})^2}{2 V_{F,n}}\right), \qquad \mathbb{P}\bigl[J_t = n \mid \Delta\ln F^{\text{obs}}_t = y_t\bigr] = \frac{w_n(y_t)}{\sum_{\ell=0}^{N_{J,\max}} w_\ell(y_t)},$$
+- When $\Lambda_J = 0$, $J_t = 0$ identically ($w_0 = 1$, $w_{n \ge 1} = 0$) with zero omitted mass.
+- When $\Lambda_J > 0$, Stage 0 accumulates log-weights sequentially for $n = 0, 1, \dots, N_{J,\max}$:
 
-evaluated via log-sum-exp (setting $w_0 = 1$ and $w_{n\ge 1} = 0$ when $\Lambda_J = 0$). On stream $K_{m,0,n}$, Stage 0 draws $(\epsilon_{1,t}, U^{\text{post}}_t, U^{\text{bridge}}_t)$ and inverts $U^{\text{post}}_t \sim \operatorname{Uniform}(0, 1)$ against $\mathbb{P}[J_t = n \mid y_t]$ to obtain $J_t = n$:
+$$\ell_n(y_t) = -\Lambda_J + n\ln\Lambda_J - \ln(n!) - \tfrac{1}{2}\ln(2\pi V_{F,n}) - \frac{(y_t - m_{F,n})^2}{2 V_{F,n}}, \qquad w_n(y_t) = \exp\!\bigl(\ell_n(y_t)\bigr).$$
+
+Because every $n > N$ has $V_{F,n} \ge \sigma_F^2\Delta t_{\text{yr}}$ and $\exp\!\bigl(-(y_t - m_{F,n})^2 / (2 V_{F,n})\bigr) \le 1$, and because for any $N$ satisfying $N + 2 > \Lambda_J$ the Poisson upper tail obeys the exact geometric-series upper bound
+
+$$\mathbb{P}_{\text{Pois}}[J_t > N] \le \frac{e^{-\Lambda_J}\Lambda_J^{N+1}}{(N+1)!\,\bigl(1 - \Lambda_J/(N+2)\bigr)},$$
+
+the omitted unnormalized posterior evidence $\sum_{n=N+1}^{\infty} w_n(y_t)$ is strictly bounded above in log-space (without floating-point `1 - CDF` cancellation) by
+
+$$\ln \overline{B}_N = -\Lambda_J + (N + 1)\ln\Lambda_J - \ln\bigl((N+1)!\bigr) - \ln\!\left(1 - \frac{\Lambda_J}{N + 2}\right) - \tfrac{1}{2}\ln\bigl(2\pi\sigma_F^2\Delta t_{\text{yr}}\bigr),$$
+
+while retained log-evidence is $\ln A_N(y_t) = \operatorname{logsumexp}_{0 \le n \le N} \ell_n(y_t)$. Thus omitted conditional posterior mass satisfies
+
+$$\mathbb{P}\bigl[J_t > N \mid \Delta\ln F^{\text{obs}}_t = y_t\bigr] \le \frac{\overline{B}_N}{A_N(y_t) + \overline{B}_N} = \frac{1}{1 + \exp\bigl(\ln A_N(y_t) - \ln \overline{B}_N\bigr)}.$$
+
+Stage 0 selects the smallest $N_t \in \{0, \dots, N_{J,\max}\}$ with $N_t + 2 > \Lambda_J$ and $\ln \overline{B}_{N_t} - \ln A_{N_t}(y_t) \le \ln\bigl(\varepsilon_{\text{jump,tail}} / (1 - \varepsilon_{\text{jump,tail}})\bigr)$, then normalizes $\mathbb{P}[J_t = n \mid y_t] = \exp\!\bigl(\ell_n(y_t) - \ln A_{N_t}(y_t)\bigr)$ over $0 \le n \le N_t$ (providing a tolerance-certified conditional truncation within $\varepsilon_{\text{jump,tail}}$ on every observation). If $N_{J,\max}$ is reached without satisfying the bound (or $N_{J,\max} + 2 \le \Lambda_J$), Stage 0 aborts deterministically with typed `SimulationError::PosteriorJumpTruncationExceeded` rather than silently discarding posterior mass. On stream $K_{m,0,n}$, Stage 0 draws $(\epsilon_{1,t}, U^{\text{post}}_t, U^{\text{bridge}}_t)$ and inverts $U^{\text{post}}_t \sim \operatorname{Uniform}(0, 1)$ against $\mathbb{P}[J_t = n \mid y_t]$ over $0 \le n \le N_t$ to obtain $J_t = n$:
 
 - If $n = 0$, Stage 0 sets $S_{Y,t} = 0$.
 - If $n \ge 1$, Stage 0 draws $Z_{S,t} \sim \mathcal{N}(0, 1)$ and samples the exact posterior jump sum
@@ -344,7 +359,7 @@ Stage 0 then computes
 
 $$z^{\text{obs}}_{F,t} = \frac{y_t - a_F\Delta t_{\text{yr}} - \beta_{J,\text{AI}} S_{Y,t}}{\sigma_F\sqrt{\Delta t_{\text{yr}}}}, \qquad Z_{P,t} = \rho\,z^{\text{obs}}_{F,t} + \sqrt{1 - \rho^2}\,\epsilon_{1,t},$$
 
-followed by Stage 0's jump-time-segmented Brownian bridge (`§2.2`) to emit $\Delta \ln P^{\text{exo}}_t$ and $m^{\text{exo}}_t$. As a deterministic numerical regression benchmark under `baseline-bitcoin-2026.json` ($\Delta t_h = 1$, $y_t = -0.03$), prior jump probability $\mathbb{P}[J_t \ge 1] = 0.0004565$ updates to posterior $\mathbb{P}[J_t \ge 1 \mid \Delta\ln F^{\text{obs}}_t = -0.03] = 0.94816$, and setting $\beta_{J,\text{AI}} = 0$ recovers the exact truncated Poisson prior.
+followed by Stage 0's jump-time-segmented Brownian bridge (`§2.2`) to emit $\Delta \ln P^{\text{exo}}_t$ and $m^{\text{exo}}_t$. As deterministic numerical regression benchmarks: (a) under `baseline-bitcoin-2026.json` ($\Delta t_h = 1$, $y_t = -0.03$), prior jump probability $\mathbb{P}[J_t \ge 1] = 0.0004565$ updates to posterior $\mathbb{P}[J_t \ge 1 \mid \Delta\ln F^{\text{obs}}_t = -0.03] = 0.94816$ (certified at $N_t = 4$), and setting $\beta_{J,\text{AI}} = 0$ recovers the exact truncated Poisson prior; (b) under hourly $\lambda_J = 4$, $\beta_{J,\text{AI}} = 1$, $\mu_J = -0.002$, $\sigma_J = 0$, $\sigma_F = 0.01$, and rare observation $y_t = a_F\Delta t_{\text{yr}} - 0.034$ (posterior mode $n = 17$, prior tail $4.58 \times 10^{-72}$ above $16$), $N_{J,\max} = 16$ deterministically returns `SimulationError::PosteriorJumpTruncationExceeded`, whereas $N_{J,\max} = 64$ adaptively expands to $N_t = 19$ with certified omitted posterior mass $\le 1.40 \times 10^{-14} \le 10^{-12}$.
 
 ### 4.2 Outcome-to-artifact scoring matrix and loss functions
 
