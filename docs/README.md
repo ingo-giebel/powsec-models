@@ -2,11 +2,11 @@
 title: "PoW Security Models documentation index"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -33,4 +33,5 @@ Table 1 maps each entry of this directory to its responsibility.
 | [SOURCE-CODE-FORMATTING-STANDARD](SOURCE-CODE-FORMATTING-STANDARD.md) | Generated core of the source-code formatting standard; never edited by hand |
 | [TESTING-STANDARD](TESTING-STANDARD.md) | Generated core of the testing standard; never edited by hand |
 | [VERSIONING-AND-GIT-STANDARD](VERSIONING-AND-GIT-STANDARD.md) | Generated core of the versioning and Git standard; never edited by hand |
+| [showcase](showcase/README.md) | Milestone evidence and draft showcases |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |

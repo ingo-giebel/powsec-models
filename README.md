@@ -2,7 +2,7 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -22,7 +22,7 @@ The repository spans three coordinated layers across its baseline and active Rus
 
 - **Frozen `v1.2.0` baseline ([legacy](legacy/README.md)):** Preserves the standalone Python simulation scripts, CSV/PDF outputs, and Quarto/LaTeX manuscript of the February 17, 2026 study *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (`DOI: 10.5281/zenodo.18675186`, concept `DOI: 10.5281/zenodo.18673975`).
 - **Active `v2.0` Rust architecture ([rust](programs/rust/README.md), [concept](concept/README.md)):** Rebuilds the framework in safe Rust as five coupled engines—discrete 2016-block Poisson difficulty epochs with vulnerability-window dilation, bivariate miner balance-sheet and AI/HPC equity-beta stress, entity-adjusted pool concentration and signaling governance (`BIP-110`), self-regulating congested fee auctions, and state-dependent panic-liquidity cascades across Spot ETFs, CME basis unwinds, and corporate BTC treasuries (`MSTR`/index mechanics).
-- **Live roadmap and status:** Tracked in [MILESTONES](docs/MILESTONES.md) and [PROJECT-STATUS](docs/PROJECT-STATUS.md).
+- **Live roadmap, visual vision, and milestone showcase:** Tracked in [VISION.html](VISION.html), [MILESTONES](docs/MILESTONES.md), [PROJECT-STATUS](docs/PROJECT-STATUS.md), and the [M0 showcase](docs/showcase/M0.html).
 
 ## 2. Repository contents
 
@@ -38,7 +38,7 @@ Table 1 maps every non-hidden root entry of this repository to its responsibilit
 | [CONTRIBUTING](CONTRIBUTING.md) | Contribution workflow, verification gates, and review standards |
 | [LICENSE](LICENSE.md) | Markdown twin of the project `MIT` license (`LICENSE`) |
 | [NOTICE](NOTICE.md) | Markdown twin of the copyright and attribution notice (`NOTICE`) |
-| [VISION.html](VISION.html) | Self-contained visual overview of project scope, non-goals, and horizons |
+| [VISION.html](VISION.html) | Self-contained visual project vision with empirical `2024–2026` trajectories, coupled architecture, and repository navigator |
 | [concept](concept/README.md) | Coupled `v2.0` mathematical, architectural, and scenario-contract specifications |
 | [configuration](configuration/README.md) | Draft 2020-12 JSON Schema (`scenario.schema.json`) and baseline scenario configurations |
 | [data](data/README.md) | Provenance-pinned empirical `2023–2026` calibration and backtest snapshots |

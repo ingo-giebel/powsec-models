@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261206-009
+
+```yaml
+id: "CHG-20261206-009"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/README.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase"
+breaking: false
+```
+
+Initialized `docs/showcase/` with the comprehensive `M0` milestone draft showcase (`docs/showcase/M0.html`), registered `showcase/` in `docs/README.md` (`0.3.0`), and synchronized `docs/PROJECT-STATUS.md` (`0.9.0`) with links to `VISION.html` and `docs/showcase/M0.html`.
 
 ## CHG-20261206-008
 

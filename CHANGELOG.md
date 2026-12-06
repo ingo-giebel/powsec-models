@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-010
+
+```yaml
+id: "CHG-20261206-010"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "VISION.html"
+  - "README.md"
+  - "docs/README.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase"
+breaking: false
+```
+
+Expanded root `VISION.html` into a comprehensive self-contained project vision with clear mission framing, five theme-adaptive inline SVG figures (`2024–2026` empirical `BTC-USD` spot trajectory, `Feb–Dec 2026` cross-asset equity divergence, frozen `v1.2.0` vs. coupled `v2.0` stress/cascade curves, six-stage single-writer causal architecture, and `M0–M5` delivery pipeline), and verified internal and repository-wide navigation links; added the `M0` milestone draft showcase (`docs/showcase/M0.html`) and updated `README.md` (`0.4.0`), `docs/README.md` (`0.3.0`), and `docs/PROJECT-STATUS.md` (`0.9.0`).
 
 ## CHG-20261206-009
 
