@@ -1,0 +1,9 @@
+{
+  "$schema": "dataset-manifest.schema.json",
+  "manifest_version": "0.1.0",
+  "manifest_id": "synthetic-baseline-dec-2026",
+  "dataset_mode": "synthetic",
+  "cutoff_utc": "2026-12-06T00:00:00Z",
+  "description": "Declared synthetic structural reference manifest with zero external empirical tables; empirical M1 runs bind non-empty source manifests.",
+  "sources": []
+}

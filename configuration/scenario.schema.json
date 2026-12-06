@@ -28,17 +28,23 @@
     },
     "schema_version": {
       "description": "Independent scenario schema contract version decoupled from crate release tags.",
-      "const": "0.3.0"
+      "const": "0.4.0"
     },
     "scenario_id": {
       "description": "Unique scenario identifier slug.",
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
     },
     "description": {
       "description": "Human-readable scenario summary.",
       "type": "string",
-      "minLength": 10
+      "minLength": 10,
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
     },
     "simulation": {
       "type": "object",
@@ -48,22 +54,22 @@
         "monte_carlo_paths",
         "horizon_days",
         "time_step_hours",
-        "max_simulation_step_evaluations",
+        "max_mc_step_evaluations",
+        "max_sobol_step_evaluations",
+        "sobol_scramble_replicates",
         "sobol_samples",
         "sobol_inner_paths",
         "sobol_estimand",
         "sobol_critical_hashrate_fraction",
         "sobol_zero_variance_tol",
-        "sobol_bootstrap_replicates",
+        "sobol_dimensions",
+        "dataset_manifest_path",
         "dataset_manifest_sha256"
       ],
       "properties": {
         "seed_hex": {
           "description": "256-bit ChaCha20Rng seed encoded as exactly 64 lowercase hexadecimal characters.",
-          "type": "string",
-          "minLength": 64,
-          "maxLength": 64,
-          "pattern": "^[0-9a-f]{64}$"
+          "$ref": "#/$defs/hex64"
         },
         "monte_carlo_paths": {
           "description": "Number of independent Monte Carlo paths.",
@@ -83,11 +89,23 @@
           "exclusiveMinimum": 0.0,
           "maximum": 24.0
         },
-        "max_simulation_step_evaluations": {
-          "description": "Checked runtime budget ceiling on total (paths * steps) evaluations.",
+        "max_mc_step_evaluations": {
+          "description": "Checked runtime budget ceiling on total Monte Carlo (paths * steps) evaluations.",
           "type": "integer",
           "minimum": 1,
           "maximum": 10000000000
+        },
+        "max_sobol_step_evaluations": {
+          "description": "Checked runtime budget ceiling on total RQMC Sobol (replicates * N_sobol * (d + 2) * inner_paths * steps) evaluations.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000000
+        },
+        "sobol_scramble_replicates": {
+          "description": "Number of independent Owen-scramble digital-net replicates R_scram for studentized Sobol confidence intervals.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 256
         },
         "sobol_samples": {
           "description": "Power-of-two Sobol base sample count N_sobol for Owen-scrambled Saltelli/Jansen sensitivity indices.",
@@ -139,25 +157,22 @@
           "exclusiveMinimum": 0.0,
           "maximum": 0.000001
         },
-        "sobol_bootstrap_replicates": {
-          "description": "Number of bootstrap replicates used for Sobol index confidence intervals.",
-          "type": "integer",
-          "minimum": 100,
-          "maximum": 100000
+        "sobol_dimensions": {
+          "description": "Ordered list of Sobol global sensitivity coordinates, RFC 6901 target pointers, and bijective transforms.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/sobol_dimension"
+          }
+        },
+        "dataset_manifest_path": {
+          "description": "Repository-relative path under data/ to the schema-validated JSON dataset manifest.",
+          "$ref": "#/$defs/manifest_rel_path"
         },
         "dataset_manifest_sha256": {
-          "description": "64-hex SHA-256 digest of the empirical dataset manifest, or synthetic-unpinned for pure structural runs.",
-          "oneOf": [
-            {
-              "type": "string",
-              "minLength": 64,
-              "maxLength": 64,
-              "pattern": "^[0-9a-f]{64}$"
-            },
-            {
-              "const": "synthetic-unpinned"
-            }
-          ]
+          "description": "Exact 64-character lowercase hexadecimal SHA-256 digest of dataset_manifest_path.",
+          "$ref": "#/$defs/hex64"
         }
       }
     },
@@ -388,6 +403,17 @@
         "cohorts": {
           "type": "array",
           "minItems": 1,
+          "contains": {
+            "type": "object",
+            "required": [
+              "initial_active_fraction"
+            ],
+            "properties": {
+              "initial_active_fraction": {
+                "exclusiveMinimum": 0.0
+              }
+            }
+          },
           "items": {
             "$ref": "#/$defs/miner_cohort"
           }
@@ -879,11 +905,102 @@
     }
   },
   "$defs": {
+    "slug_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "hex64": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "manifest_rel_path": {
+      "type": "string",
+      "pattern": "^data/[a-z0-9][a-z0-9._/-]{2,120}\\.json$",
+      "not": {
+        "pattern": "[\\r\\n]|\\.\\."
+      }
+    },
+    "sobol_dimension": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dimension_id",
+        "target_pointer",
+        "transform_kind",
+        "lower_bound",
+        "upper_bound"
+      ],
+      "properties": {
+        "dimension_id": {
+          "description": "Unique Sobol sensitivity coordinate slug.",
+          "$ref": "#/$defs/slug_id"
+        },
+        "target_pointer": {
+          "description": "RFC 6901 JSON Pointer targeting a numeric scenario parameter under exogenous_factors or engine1..engine5.",
+          "type": "string",
+          "pattern": "^/(exogenous_factors|engine1_daa|engine2_miners|engine3_pool_governance|engine4_fee_thermostat|engine5_liquidity_cascade)(/[a-z0-9_]+)+$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "transform_kind": {
+          "description": "Bijective coordinate transform mapping u_j in [0, 1] into scenario parameter space.",
+          "type": "string",
+          "enum": [
+            "uniform_interval",
+            "log_uniform_interval",
+            "positive_increment_above_previous"
+          ]
+        },
+        "lower_bound": {
+          "description": "Lower interval bound (or lower increment bound for positive_increment_above_previous).",
+          "type": "number"
+        },
+        "upper_bound": {
+          "description": "Upper interval bound (or upper increment bound for positive_increment_above_previous).",
+          "type": "number"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "transform_kind": {
+                "enum": [
+                  "log_uniform_interval",
+                  "positive_increment_above_previous"
+                ]
+              }
+            },
+            "required": [
+              "transform_kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "lower_bound": {
+                "exclusiveMinimum": 0.0
+              }
+            }
+          }
+        }
+      ]
+    },
     "miner_cohort": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "cohort_id",
+        "template_entity_id",
+        "is_dispersed_fleet_bucket",
         "installed_hashrate_ehs",
         "initial_active_fraction",
         "efficiency_j_per_th",
@@ -910,8 +1027,15 @@
       "properties": {
         "cohort_id": {
           "description": "Unique miner cohort slug.",
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
+          "$ref": "#/$defs/slug_id"
+        },
+        "template_entity_id": {
+          "description": "Beneficial template-controlling entity slug for cohort-negotiated Stratum V2 hashrate.",
+          "$ref": "#/$defs/slug_id"
+        },
+        "is_dispersed_fleet_bucket": {
+          "description": "True if cohort represents dispersed anonymous capacity evaluated under residual HHI bounds when using Stratum V2.",
+          "type": "boolean"
         },
         "installed_hashrate_ehs": {
           "description": "Installed fleet capacity in EH/s.",
@@ -1035,7 +1159,7 @@
           "type": "object",
           "minProperties": 1,
           "propertyNames": {
-            "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
+            "$ref": "#/$defs/slug_id"
           },
           "additionalProperties": {
             "type": "number",
@@ -1103,8 +1227,7 @@
       "properties": {
         "pool_id": {
           "description": "Unique mining pool slug.",
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
+          "$ref": "#/$defs/slug_id"
         },
         "nominal_share": {
           "description": "Baseline nominal network hashrate share in (0, 1].",
@@ -1114,8 +1237,7 @@
         },
         "beneficial_entity_id": {
           "description": "Beneficial controlling entity identifier slug.",
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
+          "$ref": "#/$defs/slug_id"
         },
         "is_residual_bucket": {
           "description": "True only for dispersed residual pool aggregates evaluated under HHI_LB/HHI_UB bounds.",
@@ -1162,8 +1284,7 @@
       "properties": {
         "entity_id": {
           "description": "Unique corporate treasury entity slug.",
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
+          "$ref": "#/$defs/slug_id"
         },
         "btc_holdings": {
           "description": "Step-zero corporate BTC holdings in BTC.",

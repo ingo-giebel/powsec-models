@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261206-003
+
+```yaml
+id: "CHG-20261206-003"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Added `ConfigError::ArithmeticUnderflow` in `powsec-core` (`lib.rs`), returning it in `ProtocolScheduleConfig::dilated_epoch_seconds` when a positive epoch duration underflows to zero in IEEE-754 `f64` arithmetic, with unit test `rejects_dilated_epoch_subnormal_underflow` and `Display` coverage (`14/14` tests).
 
 ## CHG-20261206-002
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models legacy changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models legacy changelog
 
 This changelog records intentional changes in `legacy` and their consequences.
+
+## CHG-20261206-003
+
+```yaml
+id: "CHG-20261206-003"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "legacy/PROVENANCE.md"
+breaking: false
+```
+
+Updated `PROVENANCE.md` (`0.2.0`) Section 3 to document exact `FMT-001` hard-line-break removal in `legacy/paper-v1/paper.qmd` (lines 28–30) and historical `../output/` figure include paths in `legacy/paper-v1/paper.tex` (e.g. line 453), clarifying that `legacy/paper-v1/` is an archival inspection tree while compiled `paper.pdf` and all frozen `legacy/python-v1/output/` artifacts remain byte-identical to tag `v1.2.0` (`dc836b1`).
 
 ## CHG-20261206-002
 

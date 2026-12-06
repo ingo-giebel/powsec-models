@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,30 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-007
+
+```yaml
+id: "CHG-20261206-007"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core"
+  - "data"
+  - "legacy/PROVENANCE.md"
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+  - "configuration/scenario.schema.json"
+  - "configuration/baseline-bitcoin-2026.json"
+  - "configuration/fixtures"
+  - "project-manifest.json"
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: true
+```
+
+Completed `M0` acceptance update Wave 4: added `ConfigError::ArithmeticUnderflow` and subnormal dilated-epoch underflow test in `programs/rust/powsec-core` (`14/14` tests); added `data/dataset-manifest.schema.json` and SHA-256-pinned `data/synthetic-baseline-manifest.json` (`data/README.md` `0.3.0`); clarified exact `FMT-001` and figure-path archival scope in `legacy/PROVENANCE.md` (`0.2.0`); upgraded `concept/CONCEPT.md` (`0.5.0`) with single-writer six-stage pipeline and Table 1 warm-up, jump-time-segmented Brownian-bridge minima, one-time activation purge, post-retarget expected-revenue dispatch, all-template SV2 + pool entity HHI bounds, interpolated ETF lookback and ZOH basis/OI transitions, step-indexed `(path, stage, step)` `ChaCha20Rng` offsets, RQMC Owen-scramble replicate Sobol design, conditional `M3` hindcast law, and partitioned Table 3 scoring matrix; upgraded `configuration/scenario.schema.json` (`0.4.0`), `concept/SCENARIO-CONTRACT.md` (`0.4.0`), `configuration/baseline-bitcoin-2026.json`, and `configuration/fixtures/` (`2` valid + `9` single-rule negative fixtures wired in `project-manifest.json`); and updated `docs/MILESTONES.md` (`0.5.0`) and `docs/PROJECT-STATUS.md` (`0.7.0`).
 
 ## CHG-20261206-006
 

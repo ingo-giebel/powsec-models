@@ -2,7 +2,7 @@
 title: "PoW Security Models scenario schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models scenario schema fixtures changelog
 
 This changelog records intentional changes in `configuration/fixtures/` and their consequences.
+
+## CHG-20261206-002
+
+```yaml
+id: "CHG-20261206-002"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "configuration/fixtures"
+breaking: true
+```
+
+Upgraded `valid-calm-stationary-no-treasury.json` to `schema_version: "0.4.0"` as a fast runnable MC + Sobol fixture pinned to `data/synthetic-baseline-manifest.json`, regenerated all `7` existing negative fixtures against `0.4.0` so each fails exclusively on its single targeted rule, added `invalid-scenario-id-trailing-newline.json` and `invalid-all-cohorts-inactive.json`, and updated `configuration/fixtures/README.md` (`0.2.0`).
 
 ## CHG-20261206-001
 

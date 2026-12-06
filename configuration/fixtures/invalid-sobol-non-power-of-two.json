@@ -1,21 +1,53 @@
 {
   "$schema": "urn:powsec-models:schema:scenario:2",
-  "schema_version": "0.3.0",
-  "scenario_id": "invalid-sobol-non-power-of-two",
-  "description": "Documented late-2026 Bitcoin PoW baseline with four miner cohorts (including AI/HPC colocation pivot), entity-mapped pools, congested fee thermostat, and ETF/treasury cascade parameters.",
+  "schema_version": "0.4.0",
+  "scenario_id": "valid-calm-stationary-no-treasury",
+  "description": "Calm stationary structural fixture with all cohorts active, zero temporary dislocation reversion rate, pinned SHA-256 manifest, and disabled corporate-treasury channel.",
   "simulation": {
     "seed_hex": "2026120600000000000000000000000000000000000000000000000000000001",
-    "monte_carlo_paths": 10000,
-    "horizon_days": 180.0,
-    "time_step_hours": 1.0,
-    "max_simulation_step_evaluations": 100000000,
+    "monte_carlo_paths": 256,
+    "horizon_days": 14.0,
+    "time_step_hours": 4.0,
+    "max_mc_step_evaluations": 100000,
+    "max_sobol_step_evaluations": 1000000,
+    "sobol_scramble_replicates": 4,
     "sobol_samples": 1000,
-    "sobol_inner_paths": 256,
+    "sobol_inner_paths": 8,
     "sobol_estimand": "hashrate_survival_exceedance",
     "sobol_critical_hashrate_fraction": 0.5,
     "sobol_zero_variance_tol": 1e-15,
-    "sobol_bootstrap_replicates": 1000,
-    "dataset_manifest_sha256": "synthetic-unpinned"
+    "sobol_dimensions": [
+      {
+        "dimension_id": "btc-vol",
+        "target_pointer": "/exogenous_factors/btc_vol_annual",
+        "transform_kind": "log_uniform_interval",
+        "lower_bound": 0.3,
+        "upper_bound": 1.2
+      },
+      {
+        "dimension_id": "monetary-fee-elasticity",
+        "target_pointer": "/engine4_fee_thermostat/monetary_fee_elasticity",
+        "transform_kind": "uniform_interval",
+        "lower_bound": 0.1,
+        "upper_bound": 0.8
+      },
+      {
+        "dimension_id": "inscription-elasticity-spread",
+        "target_pointer": "/engine4_fee_thermostat/inscription_fee_elasticity",
+        "transform_kind": "positive_increment_above_previous",
+        "lower_bound": 0.2,
+        "upper_bound": 2.0
+      },
+      {
+        "dimension_id": "vol-depth-decay",
+        "target_pointer": "/engine5_liquidity_cascade/volatility_depth_decay_alpha",
+        "transform_kind": "uniform_interval",
+        "lower_bound": 0.2,
+        "upper_bound": 2.0
+      }
+    ],
+    "dataset_manifest_path": "data/synthetic-baseline-manifest.json",
+    "dataset_manifest_sha256": "5b9b439e43b32bb48b43083381048ce80d143d99b480df62f261718f17405c89"
   },
   "exogenous_factors": {
     "btc_drift_annual": 0.0,
@@ -48,6 +80,8 @@
     "cohorts": [
       {
         "cohort_id": "tier1-hydro-ppa-pureplay",
+        "template_entity_id": "tier1-hydro-corp",
+        "is_dispersed_fleet_bucket": false,
         "installed_hashrate_ehs": 300.0,
         "initial_active_fraction": 1.0,
         "efficiency_j_per_th": 15.5,
@@ -80,6 +114,8 @@
       },
       {
         "cohort_id": "tier2-ai-hpc-pivot-colocation",
+        "template_entity_id": "tier2-ai-pivot-corp",
+        "is_dispersed_fleet_bucket": false,
         "installed_hashrate_ehs": 280.0,
         "initial_active_fraction": 1.0,
         "efficiency_j_per_th": 17.5,
@@ -112,7 +148,9 @@
       },
       {
         "cohort_id": "tier3-mid-grid-fleet",
-        "installed_hashrate_ehs": 400.0,
+        "template_entity_id": "dispersed-mid-grid",
+        "is_dispersed_fleet_bucket": true,
+        "installed_hashrate_ehs": 250.0,
         "initial_active_fraction": 1.0,
         "efficiency_j_per_th": 20.5,
         "curtailment_payoff_mode": "avoided_tariff_only",
@@ -144,8 +182,10 @@
       },
       {
         "cohort_id": "tier4-marginal-legacy-asic",
-        "installed_hashrate_ehs": 170.0,
-        "initial_active_fraction": 0.0,
+        "template_entity_id": "dispersed-legacy-asic",
+        "is_dispersed_fleet_bucket": true,
+        "installed_hashrate_ehs": 150.0,
+        "initial_active_fraction": 1.0,
         "efficiency_j_per_th": 25.0,
         "curtailment_payoff_mode": "avoided_tariff_only",
         "power_tariff_usd_per_mwh": 66.0,
@@ -166,12 +206,12 @@
         "equity_beta_ai": 0.15,
         "refinancing_max_equity_drawdown": 0.4,
         "pool_routing_weights": {
-          "foundry-usa": 0.18,
-          "antpool": 0.27,
-          "viabtc": 0.16,
-          "f2pool": 0.13,
-          "spiderpool-and-others": 0.24,
-          "ocean-filtering-niche": 0.02
+          "foundry-usa": 0.2145,
+          "antpool": 0.263,
+          "viabtc": 0.1595,
+          "f2pool": 0.1245,
+          "spiderpool-and-others": 0.21375,
+          "ocean-filtering-niche": 0.02475
         }
       }
     ]
@@ -265,7 +305,7 @@
     "inscription_fee_elasticity": 1.45
   },
   "engine5_liquidity_cascade": {
-    "initial_btc_price_usd": 52000.0,
+    "initial_btc_price_usd": 88000.0,
     "min_log_price_clamp": 4.605170185988092,
     "max_log_price_clamp": 16.11809565095832,
     "min_denominator_btc": 1e-06,
@@ -278,7 +318,7 @@
     "permanent_impact_gamma": 0.32,
     "temporary_impact_eta": 0.55,
     "temporary_impact_exponent_nu": 0.65,
-    "temporary_reversion_rate_per_day": 1.8,
+    "temporary_reversion_rate_per_day": 0.0,
     "initial_temporary_dislocation": 0.0,
     "otc_max_inventory_btc": 45000.0,
     "otc_initial_inventory_used_btc": 6000.0,
@@ -300,25 +340,6 @@
     "derivatives_cascade_drawdown_trigger": 0.08,
     "maintenance_margin_band": 0.12,
     "derivatives_oi_replenishment_rate_per_day": 0.25,
-    "corporate_treasuries": [
-      {
-        "entity_id": "leveraged-corporate-treasury-archetype",
-        "btc_holdings": 852000.0,
-        "cost_basis_usd_per_btc": 75400.0,
-        "convertible_debt_usd": 14200000000.0,
-        "secured_debt_usd": 0.0,
-        "initial_corporate_cash_usd": 550000000.0,
-        "initial_mnav_multiple": 1.18,
-        "equity_btc_leverage_beta": 1.35,
-        "index_exclusion_equity_outflow_usd": 4800000000.0,
-        "index_exclusion_start_day": 15.0,
-        "index_exclusion_window_days": 5.0,
-        "index_outflow_equity_impact": 0.85,
-        "covenant_mnav_threshold": 0.88,
-        "liquidation_ltv_threshold": 0.65,
-        "secured_ltv_liquidation_threshold": 0.75,
-        "forced_sale_rate_per_day": 0.06
-      }
-    ]
+    "corporate_treasuries": []
   }
 }

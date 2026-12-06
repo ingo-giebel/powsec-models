@@ -2,7 +2,7 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261206-004
+
+```yaml
+id: "CHG-20261206-004"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "configuration/scenario.schema.json"
+  - "configuration/baseline-bitcoin-2026.json"
+  - "configuration/fixtures"
+breaking: true
+```
+
+Upgraded `scenario.schema.json` to `schema_version: "0.4.0"` (`slug_id`/`hex64`/`manifest_rel_path` with `[\r\n]` exclusion, checked per-mode `max_mc_step_evaluations`/`max_sobol_step_evaluations`, `sobol_scramble_replicates`, `sobol_dimensions[]` with `allOf` lower-bound positivity, unconditional 64-hex `dataset_manifest_sha256` + `dataset_manifest_path`, `cohorts.contains` $H_0 > 0$ guard, and cohort `template_entity_id`/`is_dispersed_fleet_bucket`), updated `baseline-bitcoin-2026.json` pinned to `data/synthetic-baseline-manifest.json`, and updated `configuration/fixtures/` (`2` valid, `9` negative).
 
 ## CHG-20261206-003
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261206-006
+
+```yaml
+id: "CHG-20261206-006"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updated `MILESTONES.md` (`0.5.0`) §2.4 Gates `M2.1`–`M2.4` with explicit mandatory edge-case verification tests (intra-step multi-block soft-fork threshold cross-and-drop lock-in, opposite jump-order liquidation asymmetry, post-retarget expected-revenue dispatch across cutoff, step-zero equity indexing without negative-step lookup, execution-shortfall insolvency, and independent RQMC Owen-scramble confidence intervals), and updated `PROJECT-STATUS.md` (`0.7.0`) to reflect Wave 4 completion.
 
 ## CHG-20261206-005
 

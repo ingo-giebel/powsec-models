@@ -25,6 +25,8 @@ pub enum ConfigError {
     NonPositiveRealizedEpochSeconds,
     /// A derived epoch duration overflowed finite IEEE-754 `f64` arithmetic.
     ArithmeticOverflow,
+    /// A derived positive duration underflowed to zero in IEEE-754 `f64` arithmetic.
+    ArithmeticUnderflow,
 }
 
 impl fmt::Display for ConfigError {
@@ -50,6 +52,9 @@ impl fmt::Display for ConfigError {
             }
             Self::ArithmeticOverflow => {
                 "Derived epoch duration overflowed finite IEEE-754 `f64` arithmetic."
+            }
+            Self::ArithmeticUnderflow => {
+                "Derived positive epoch duration underflowed to zero in IEEE-754 `f64` arithmetic."
             }
         };
         f.write_str(message)
@@ -130,7 +135,8 @@ impl ProtocolScheduleConfig {
     ///
     /// Returns `ConfigError::InvalidHashrateFraction` if `active_hashrate_fraction` is not
     /// finite or is non-positive, `ConfigError::ArithmeticOverflow` if the quotient is not
-    /// finite, or propagates schedule validation errors.
+    /// finite, `ConfigError::ArithmeticUnderflow` if a positive epoch duration underflows to
+    /// zero, or propagates schedule validation errors.
     pub fn dilated_epoch_seconds(&self, active_hashrate_fraction: f64) -> Result<f64, ConfigError> {
         let nominal = self.nominal_epoch_seconds()?;
         if !active_hashrate_fraction.is_finite() || active_hashrate_fraction <= 0.0 {
@@ -139,6 +145,9 @@ impl ProtocolScheduleConfig {
         let dilated = nominal / active_hashrate_fraction;
         if !dilated.is_finite() {
             return Err(ConfigError::ArithmeticOverflow);
+        }
+        if dilated <= 0.0 {
+            return Err(ConfigError::ArithmeticUnderflow);
         }
         Ok(dilated)
     }
@@ -195,6 +204,7 @@ mod tests {
             ConfigError::InvalidHashrateFraction,
             ConfigError::NonPositiveRealizedEpochSeconds,
             ConfigError::ArithmeticOverflow,
+            ConfigError::ArithmeticUnderflow,
         ];
         let expected = [
             "Block interval target must be finite and strictly positive.",
@@ -204,6 +214,7 @@ mod tests {
             "Active hashrate fraction must be finite and strictly positive in `(0.0, +inf)`.",
             "Realized epoch duration in seconds must be finite and strictly positive.",
             "Derived epoch duration overflowed finite IEEE-754 `f64` arithmetic.",
+            "Derived positive epoch duration underflowed to zero in IEEE-754 `f64` arithmetic.",
         ];
         for (variant, message) in variants.iter().zip(expected.iter()) {
             assert_eq!(variant.to_string(), *message);
@@ -401,6 +412,21 @@ mod tests {
         assert_eq!(
             with(&sample_bitcoin_schedule(), |c| c.epoch_blocks = u32::MAX).validate(),
             Ok(())
+        );
+    }
+
+    #[test]
+    fn rejects_dilated_epoch_subnormal_underflow() {
+        let cfg = ProtocolScheduleConfig {
+            target_block_seconds: f64::from_bits(1),
+            epoch_blocks: 1,
+            max_upward_retarget_factor: 4.0,
+            min_downward_retarget_factor: 0.25,
+        };
+        assert_eq!(cfg.validate(), Ok(()));
+        assert_eq!(
+            cfg.dilated_epoch_seconds(2.0),
+            Err(ConfigError::ArithmeticUnderflow)
         );
     }
 }

@@ -2,7 +2,7 @@
 title: "PoW Security Models v1.2.0 archival provenance"
 document_type: "operations-guide"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -48,7 +48,12 @@ The files in Table 1 are archived with exactly the bytes stored at tag `v1.2.0`.
 
 ## 3. Text-normalized archival sources and M3 scoring rule
 
-Six manuscript text sources are not byte-identical to tag `v1.2.0` because the repository migration to Project Scaffolder `2.0.1` (commit `821ab4a`) applied its text formatting rules `FMT-001` (trailing whitespace) and `FMT-002` (final newline) to them. Table 2 lists each normalized archived path, the SHA-256 digest of the original blob at tag `v1.2.0`, and the normalization applied; in every case the only differences are removed trailing whitespace on some lines and, where it was missing, one added final newline, so the semantic content is unchanged.
+Six manuscript text sources are not byte-identical to tag `v1.2.0` because the repository migration to Project Scaffolder `2.0.1` (commit `821ab4a`) applied its text formatting rules `FMT-001` (trailing whitespace) and `FMT-002` (final newline) to them. Table 2 lists each normalized archived path, the SHA-256 digest of the original blob at tag `v1.2.0`, and the normalization applied. Although no mathematical prose or numerical constants were altered, two physical layout effects must be noted:
+
+1. In `legacy/paper-v1/paper.qmd` (lines 28–30), `FMT-001` stripped trailing double spaces (`"  "`) that act as Markdown hard line breaks (`<br>`) in Quarto metadata/header lines.
+2. In `legacy/paper-v1/paper.tex` (for example, line 453 `\includegraphics{../output/bitcoin_mining_flow.pdf}`), relative figure include paths reflect the historical `v1.2.0` layout (`paper/` sibling to `output/`) rather than the split archive (`legacy/paper-v1/` vs. `legacy/python-v1/output/`).
+
+Consequently, `legacy/paper-v1/` is an **archival inspection tree rather than a drop-in in-place rebuild directory**: the byte-identical compiled `legacy/paper-v1/paper.pdf` and all frozen `legacy/python-v1/output/*.csv` and `*.pdf` artifacts in Table 1 are completely unaffected, and any exact historical source rebuild must check out immutable tag `v1.2.0` (`dc836b1`).
 
 **Table 2.** Text-normalized archival sources. `Archived path` is the file under `legacy/paper-v1/`, `v1.2.0 blob SHA-256` is the digest of the unnormalized blob at tag `v1.2.0`, and `Archival normalization` states what changed.
 

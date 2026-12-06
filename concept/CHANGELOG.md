@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261206-006
+
+```yaml
+id: "CHG-20261206-006"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+breaking: true
+```
+
+Updated `CONCEPT.md` (`0.5.0`) with strict single-writer stage ownership and warm-up rules in §2.1 and Table 1, exact jump-time-segmented Brownian-bridge intra-step minima in §2.2, declared `equilibrium_hashrate_rel_tol` and `minimum_difficulty_floor` in §2.3, explicit post-activation admission and one-time purge equations in §2.4, post-retarget dispatch and opening-to-closing equity settlement in §2.5, all-template SV2 + pool entity HHI bounds and absorbing intra-step signaling in §2.6, interpolated ETF lookback, ZOH basis/OI transitions, and held-forcing OU wording in §2.7, step-indexed `ChaCha20Rng` seeks (`u128::from(n) << 32`) and RQMC Owen-scramble replicate Sobol design in §3, and the exact conditional `M3` hindcast law and partitioned Table 3 scoring matrix in §4; aligned `SCENARIO-CONTRACT.md` (`0.4.0`) with `scenario.schema.json` (`0.4.0`) and all `M2` Gate `M2.1` cross-field runtime checks.
 
 ## CHG-20261206-005
 

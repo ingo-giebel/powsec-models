@@ -2,7 +2,7 @@
 title: "PoW Security Models scenario configuration contract"
 document_type: "concept"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,17 +12,17 @@ parent: "README.md"
 ---
 # PoW Security Models scenario configuration contract
 
-This document specifies the normative configuration contract between scenario JSON files under [configuration](../configuration/README.md), the Draft 2020-12 JSON Schema [scenario.schema.json](../configuration/scenario.schema.json) (`schema_version: "0.3.0"`), and the Rust domain structs of `powsec-core`. Under `PSM-REQ-002`, no simulation routine may embed hard-coded tuning literals; every parameter below is explicitly supplied by configuration with a documented physical unit, mathematical symbol in [CONCEPT](CONCEPT.md) (`0.4.0`), and declared validation layer.
+This document specifies the normative configuration contract between scenario JSON files under [configuration](../configuration/README.md), the Draft 2020-12 JSON Schema [scenario.schema.json](../configuration/scenario.schema.json) (`schema_version: "0.4.0"`), [dataset-manifest.schema.json](../data/dataset-manifest.schema.json), and the Rust domain structs of `powsec-core`. Under `PSM-REQ-002`, no simulation routine may embed hard-coded tuning literals; every parameter below is explicitly supplied by configuration with a documented physical unit, mathematical symbol in [CONCEPT](CONCEPT.md) (`0.5.0`), and declared validation layer.
 
 ## 1. Requirement traceability and validation layers
 
 Scenario acceptance is partitioned cleanly across three complementary verification layers so structural guarantees available at `M0` are never conflated with `M2` parser or runtime invariants:
 
 1. **Parser checks (`M2` Rust scenario loader, Gate `M2.1`):** Strict UTF-8 JSON parsing that rejects duplicate JSON object member names on wire input, rejects fractional float tokens (`2016.0`) on integer fields, and enforces finite IEEE-754 `f64` bounds on all floating-point parameters and derived arithmetic.
-2. **Structural JSON Schema (`M0` `ENG-036` + `schema_fixtures`):** Draft 2020-12 validation against [scenario.schema.json](../configuration/scenario.schema.json) enforcing the pinned `$schema` enum (`"scenario.schema.json"` or `"urn:powsec-models:schema:scenario:2"`), independent contract version `schema_version: "0.3.0"`, exact 64-character lowercase hexadecimal lengths (`minLength`/`maxLength: 64`), `u32` upper bounds (`4294967295`), power-of-two `sobol_samples` enumeration (`16..1048576`), closed objects (`additionalProperties: false`), and Draft 2020-12 `allOf` conditional rules (`curtailment_payoff_mode` vs. `curtailment_credit_usd_per_mwh`, `initial_intra_epoch_blocks` vs. `initial_epoch_elapsed_seconds`, and `mempool_eviction_limit_wu >= 4000000` when `block_weight_limit_wu >= 4000000`).
-3. **Runtime cross-field invariants (`M2` Rust scenario loader, Gate `M2.1` unit tests):** Cross-field equations and provenance checks enforced before simulation starts, covering step-resolution policy, checked work budgets, difficulty-implied equilibrium hashrate consistency, unique identifiers, normalized routing/pool weights, transaction feasibility, log-price bracket containment, OTC inventory bounds, and SHA-256 dataset manifest verification.
+2. **Structural JSON Schema (`M0` `ENG-036` + `schema_fixtures`):** Draft 2020-12 validation against [scenario.schema.json](../configuration/scenario.schema.json) enforcing the pinned `$schema` enum (`"scenario.schema.json"` or `"urn:powsec-models:schema:scenario:2"`), independent contract version `schema_version: "0.4.0"`, exact 64-character lowercase hexadecimal lengths (`minLength`/`maxLength: 64`) and newline exclusion (`"not": { "pattern": "[\\r\\n]" }`) on every string identifier, hash, path, and description, `u32` upper bounds (`4294967295`), power-of-two `sobol_samples` enumeration (`16..1048576`), `cohorts.contains` ($H_0 > 0$), closed objects (`additionalProperties: false`), and Draft 2020-12 `allOf` conditional rules (`curtailment_payoff_mode` vs. `curtailment_credit_usd_per_mwh`, `initial_intra_epoch_blocks` vs. `initial_epoch_elapsed_seconds`, `mempool_eviction_limit_wu >= 4000000` when `block_weight_limit_wu >= 4000000`, and `sobol_dimensions[].lower_bound > 0` for `log_uniform_interval` / `positive_increment_above_previous`).
+3. **Runtime cross-field invariants (`M2` Rust scenario loader, Gate `M2.1` unit tests):** Cross-field equations and provenance checks enforced before simulation starts, covering step-resolution policy, checked per-mode Monte Carlo and RQMC Sobol step-evaluation budgets, `initial_intra_epoch_blocks < epoch_blocks`, `initial_difficulty >= minimum_difficulty_floor`, $H_0 > 0$, difficulty-implied equilibrium hashrate consistency, unique identifiers, normalized routing/pool weights, transaction feasibility, log-price bracket containment, OTC inventory bounds, `sobol_dimensions[]` interval ordering (`lower_bound < upper_bound`), `j > 0` for `positive_increment_above_previous`, RFC 6901 `target_pointer` resolution and image validity, and exact raw-file SHA-256 verification of `dataset_manifest_path`.
 
-Table 1 maps every binding requirement (`PSM-REQ-001` through `PSM-REQ-008`) of [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) to its owning section in [CONCEPT](CONCEPT.md) (`0.4.0`), its RFC 6901 JSON Pointer in `scenario.schema.json` (or `"none"` when the requirement governs code/archive structure rather than scenario parameters), and its verification layer obligations.
+Table 1 maps every binding requirement (`PSM-REQ-001` through `PSM-REQ-008`) of [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) to its owning section in [CONCEPT](CONCEPT.md) (`0.5.0`), its RFC 6901 JSON Pointer in `scenario.schema.json` (or `"none"` when the requirement governs code/archive structure rather than scenario parameters), and its verification layer obligations.
 
 **Table 1.** Traceability from binding requirements to owning concept sections, schema pointers, and verification layers. `Requirement and concept` names the invariant and its owning section, `Schema pointer` gives the RFC 6901 JSON Pointer in `scenario.schema.json`, and `Verification layer and obligation` separates parser, structural, compile/archive, and M2 runtime checks.
 
@@ -31,46 +31,54 @@ Table 1 maps every binding requirement (`PSM-REQ-001` through `PSM-REQ-008`) of 
 | `PSM-REQ-001` ([CONCEPT](CONCEPT.md) §2.1) | `none` (crate/lint invariant) | **Compile/lint (`M0`+):** enforced via `unsafe_code = "forbid"` and Clippy `unwrap_used`/`expect_used`/`panic = "deny"` across `programs/rust/` |
 | `PSM-REQ-002` ([CONCEPT](CONCEPT.md) §§2.1, 3) | `/` (`additionalProperties: false`) | **Structural (`M0`) + compile (`M0`+):** closed JSON Schema objects reject unknown keys and require explicit numeric fields; Rust library types expose no production `Default` tuning literals |
 | `PSM-REQ-003` ([CONCEPT](CONCEPT.md) §4; [PROVENANCE](../legacy/PROVENANCE.md)) | `none` (archival invariant) | **Archive/provenance (`M0`+):** frozen `v1.2.0` scripts, CSVs, vector PDFs, and `paper.pdf` pinned by SHA-256 in `legacy/PROVENANCE.md` against tag `v1.2.0` (`dc836b1`) |
-| `PSM-REQ-004` ([CONCEPT](CONCEPT.md) §2.3) | `/properties/engine1_daa` | **Structural (`M0`):** `target_block_seconds`, `epoch_blocks <= 2^32 - 1`, retarget clamps, `minimum_difficulty_floor`, `allOf` intra-epoch checks; **Runtime (`M2`):** $H^{\text{eq}}_0$ tolerance and step-resolution bound |
-| `PSM-REQ-005` ([CONCEPT](CONCEPT.md) §§2.2, 2.5) | `/properties/engine2_miners`, `/properties/exogenous_factors` | **Structural (`M0`):** `cohorts[]`, `initial_active_fraction`, `allOf` PPA mode/credit rules, `pool_routing_weights`, correlation `[-1, 1]`; **Runtime (`M2`):** unique `cohort_id`, revolver debt, routing key/sum checks |
-| `PSM-REQ-006` ([CONCEPT](CONCEPT.md) §2.6) | `/properties/engine3_pool_governance` | **Structural (`M0`):** `pools[]`, `nominal_share`, `is_residual_bucket`, SV2 share, `pre_activation_filters_inscriptions`, `activation_threshold`; **Runtime (`M2`):** unique `pool_id`, share sum tol, routed parity, signaling window |
-| `PSM-REQ-007` ([CONCEPT](CONCEPT.md) §2.7) | `/properties/engine5_liquidity_cascade` | **Structural (`M0`):** positive price/ADV, log clamps, `min_denominator_*`, `depth_floor_fraction`, ETF/basis/narrative/deriv triggers, `corporate_treasuries[]`; **Runtime (`M2`):** unique `entity_id`, log-price bracket, OTC bounds |
-| `PSM-REQ-008` ([CONCEPT](CONCEPT.md) §§2.1, 3) | `/properties/simulation` | **Structural (`M0`):** pinned `$schema`, `schema_version: "0.3.0"`, 64-hex `seed_hex`/`dataset_manifest_sha256`, `2^q` `sobol_samples`, `sobol_estimand`; **Parser/Runtime (`M2`):** strict JSON, work budget, manifest SHA-256, `ChaCha20Rng` replay |
+| `PSM-REQ-004` ([CONCEPT](CONCEPT.md) §2.3) | `/properties/engine1_daa` | **M0:** DAA schedule, clamps, floor, `allOf` intra-epoch; **M2:** $b_0 < N_{\text{epoch}}$, $D_0 \ge D_{\min}$, $H^{\text{eq}}_0$ tol, step bound |
+| `PSM-REQ-005` ([CONCEPT](CONCEPT.md) §§2.2, 2.5) | `/properties/engine2_miners`, `/properties/exogenous_factors` | **M0:** `cohorts[]` ($H_0 > 0$), `template_entity_id`, `is_dispersed_fleet_bucket`, PPA `allOf`, $\rho$; **M2:** unique `cohort_id`, routing checks |
+| `PSM-REQ-006` ([CONCEPT](CONCEPT.md) §2.6) | `/properties/engine3_pool_governance` | **M0:** `pools[]`, `nominal_share`, `is_residual_bucket`, SV2 share, `pre_activation_filters_inscriptions`, `activation_threshold`; **M2:** unique `pool_id`, share sum tol, routed parity, signaling window |
+| `PSM-REQ-007` ([CONCEPT](CONCEPT.md) §2.7) | `/properties/engine5_liquidity_cascade` | **M0:** positive price/ADV, log clamps, `min_denominator_*`, `depth_floor_fraction`, ETF/basis/narrative/deriv triggers, `corporate_treasuries[]`; **M2:** unique `entity_id`, log-price bracket, OTC bounds |
+| `PSM-REQ-008` ([CONCEPT](CONCEPT.md) §§2.1, 3) | `/properties/simulation` | **M0:** `schema_version: "0.4.0"`, 64-hex `seed_hex`/manifest SHA, `sobol_dimensions[]`; **M2:** strict JSON, MC/Sobol budgets, manifest SHA-256 |
 
 ## 2. Top-level scenario structure and physical units
 
-Every scenario file declares `"$schema": "scenario.schema.json"` or `"$schema": "urn:powsec-models:schema:scenario:2"` (validated automatically under `ENG-036`), `"schema_version": "0.3.0"` (decoupled from unreleased crate tags), `"scenario_id"`, `"description"`, and seven required top-level parameter blocks summarized in Table 2.
+Every scenario file declares `"$schema": "scenario.schema.json"` or `"$schema": "urn:powsec-models:schema:scenario:2"` (validated automatically under `ENG-036`), `"schema_version": "0.4.0"` (decoupled from unreleased crate tags), `"scenario_id"` (`"not": { "pattern": "[\\r\\n]" }`), `"description"` (`"not": { "pattern": "[\\r\\n]" }`), and seven required top-level parameter blocks summarized in Table 2.
 
 **Table 2.** Scenario configuration sections and runtime cross-field invariants. `Section` names the JSON object key, `Physical unit scope` summarizes the primary SI or financial units, and `Runtime cross-field checks (M2)` states invariants enforced beyond single-field and `allOf` JSON Schema bounds.
 
 | Section | Physical unit scope | Runtime cross-field checks (`M2`) |
 |---|---|---|
-| `simulation` | `256-bit hex` seed, counts, `days`, `hours`, `SHA-256` | `time_step_hours * 3600 <= epoch_blocks * target_block_seconds / max_upward_retarget_factor`; checked work budget `<= max_simulation_step_evaluations`; raw `data/` manifest SHA-256 check when `dataset_manifest_sha256 != "synthetic-unpinned"` |
+| `simulation` | `256-bit hex` seed, counts, `days`, `hours`, `SHA-256` | Step bound; MC & Sobol budgets (`§2.1`); `sobol_dimensions[]` ordering & RFC 6901 validity; manifest SHA-256 check |
 | `exogenous_factors` | Expected level-growth (`1/yr`), diffusion vol (`yr^-1/2`), `[-1, 1]` | Positive finite volatilities and real Cholesky factor $\sqrt{1 - \rho^2}$ |
-| `engine1_daa` | Seconds (`s`), `blocks`, `EH/s`, `BTC/block`, dimensionless clamps | `min_downward_retarget_factor <= 1.0 <= max_upward_retarget_factor`; `abs(initial_equilibrium_hashrate_ehs - H_eq_0) / H_eq_0 <= equilibrium_hashrate_rel_tol`; finite product/quotient checks |
-| `engine2_miners` | `EH/s`, `J/TH` (`MW` per `EH/s`), `USD/MWh`, `USD/day`, `BTC` | Unique `cohort_id`; `initial_revolver_debt_usd <= max_revolver_debt_usd`; `pool_routing_weights` key-set equality with `pools[].pool_id` and `abs(sum - 1.0) <= pool_routing_row_sum_tol` |
+| `engine1_daa` | Seconds (`s`), `blocks`, `EH/s`, `BTC/block`, clamps | `c_min <= 1 <= c_max`; `b_0 < epoch_blocks`; `D_0 >= D_min`; $H^{\text{eq}}_0$ tol check (`§2.3`) |
+| `engine2_miners` | `EH/s`, `J/TH` (`MW` per `EH/s`), `USD/MWh`, `USD/day`, `BTC` | Unique `cohort_id`; $H_0 = \sum_i \alpha^{\text{init}}_i h^{\text{inst}}_i > 0$; `initial_revolver_debt_usd <= max_revolver_debt_usd`; `pool_routing_weights` key-set equality with `pools[].pool_id` and `abs(sum - 1.0) <= pool_routing_row_sum_tol` |
 | `engine3_pool_governance` | Pool/entity shares `[0, 1]`, `blocks`, `BTC/block` | Unique `pool_id`; `abs(sum(nominal_share) - 1.0) <= nominal_share_sum_tol`; step-0 routed share consistency when $H_0 > 0$; `initial_signaled_blocks_in_window <= signaling_window_blocks` |
 | `engine4_fee_thermostat` | Weight units (`WU`), `sat/vB`, `BTC/block`, `tx/s`, elasticities | Eviction `>= W_max`; tx weights `<= W_eff`; clearing fee `>= f_min`; `r_hat_ins_0 <= r_hat_fee_0`; `eta_ins > eta_mon > 0` |
 | `engine5_liquidity_cascade` | `USD`, `USD/day`, `BTC`, `1/day`, `pct/yr`, `mNAV` and `LTV` ratios | Unique `entity_id` across `corporate_treasuries[]`; `min_log_price_clamp < ln(initial_btc_price_usd) < max_log_price_clamp`; `otc_initial_inventory_used_btc <= otc_max_inventory_btc` |
 
-Subsections 2.1 through 2.7 specify every parameter key of `scenario.schema.json` (`0.3.0`) with its physical unit, symbol in [CONCEPT](CONCEPT.md) (`0.4.0`), and validation layer:
+Subsections 2.1 through 2.7 specify every parameter key of `scenario.schema.json` (`0.4.0`) with its physical unit, symbol in [CONCEPT](CONCEPT.md) (`0.5.0`), and validation layer:
 
 ### 2.1 Simulation control (`simulation`)
 
 The `simulation` block specifies Monte Carlo, Sobol, and provenance parameters:
 
-- `seed_hex` (`64` lowercase hex chars, $K_0$, `M0` `minLength`/`maxLength: 64` + regex): 256-bit master seed for `(path, stage)` `ChaCha20Rng` and `K_sobol` key derivation.
+- `seed_hex` (`64` lowercase hex chars, `#/$defs/hex64`, $K_0$, `M0`): 256-bit master seed for `(path, stage, step)` `ChaCha20Rng` and `K_sobol,r` key derivation.
 - `monte_carlo_paths` (`integer` in `[1, 1000000]`, `M0`): number of independent Monte Carlo trajectories.
 - `horizon_days` (`days` in `(0, 3650]`, `M0`): total simulated horizon; non-integer step coverage runs in `M2` with exact residual time tracking.
 - `time_step_hours` (`hours` in `(0, 24]`, `M0` + `M2` step-size bound): uniform grid step $\Delta t_h$.
-- `max_simulation_step_evaluations` (`integer` in `[1, 10000000000]`, `M0` + `M2` checked product bound): hard ceiling on total evaluated path-steps.
+- `max_mc_step_evaluations` (`integer` in `[1, 10000000000]`, `M0` + `M2` checked product bound): hard ceiling on total Monte Carlo `monte_carlo_paths * N_steps` evaluations.
+- `max_sobol_step_evaluations` (`integer` in `[1, 100000000000]`, `M0` + `M2` checked product bound): hard ceiling on total RQMC Sobol `sobol_scramble_replicates * sobol_samples * (sobol_dimensions.len() + 2) * sobol_inner_paths * N_steps` evaluations.
+- `sobol_scramble_replicates` (`integer` in `[2, 256]`, $R_{\text{scram}}$, `M0`): independent Owen-scramble digital-net replicates for studentized $t_{R_{\text{scram}}-1}$ 95% confidence intervals.
 - `sobol_samples` (`integer` power of two in `{16, 32, ..., 1048576}`, $N_{\text{sobol}}$, `M0` `enum`): Owen-scrambled Saltelli/Jansen base sample count.
-- `sobol_inner_paths` (`integer` in `[1, 100000]`, `M0`): inner common-random-number Monte Carlo paths per Sobol design point.
+- `sobol_inner_paths` (`integer` in `[1, 100000]`, $M_{\text{inner}}$, `M0`): inner common-random-number Monte Carlo paths per Sobol design point.
 - `sobol_estimand` (`enum` `"hashrate_survival_exceedance" | "peak_epoch_duration_seconds" | "max_log_price_drawdown"`, $g(\mathbf{u})$, `M0`): scalar conditional estimand decomposed by Sobol sensitivity.
-- `sobol_critical_hashrate_fraction` (dimensionless in `(0, 1]`, `M0`): survival threshold ratio for `hashrate_survival_exceedance`.
-- `sobol_zero_variance_tol` (dimensionless in `(0, 1e-6]`, `M0`): variance floor below which Sobol indices emit `null`.
-- `sobol_bootstrap_replicates` (`integer` in `[100, 100000]`, `M0`): bootstrap replicate count for Sobol confidence intervals.
-- `dataset_manifest_sha256` (`64`-hex SHA-256 or `"synthetic-unpinned"`, `M0` `oneOf` + `M2` raw `data/` manifest verification): dataset provenance pin.
+- `sobol_critical_hashrate_fraction` (dimensionless in `(0, 1]`, $\theta_{\text{crit}}$, `M0`): survival threshold ratio for `hashrate_survival_exceedance`.
+- `sobol_zero_variance_tol` (dimensionless in `(0, 1e-6]`, $\varepsilon_{\text{sobol}}$, `M0`): variance floor below which Sobol indices emit `null`.
+- `sobol_dimensions[]` (`minItems: 1`, `maxItems: 32`, `M0` + `M2` uniqueness, interval ordering, `j > 0` for `positive_increment_above_previous`, RFC 6901 resolution, and image validity): each entry specifies:
+  - `dimension_id` (`#/$defs/slug_id`, `M0` + `M2` uniqueness).
+  - `target_pointer` (RFC 6901 JSON Pointer under `exogenous_factors` or `engine1..engine5`, `M0` + `M2` resolution).
+  - `transform_kind` (`enum` `"uniform_interval" | "log_uniform_interval" | "positive_increment_above_previous"`, `M0` `allOf` + `M2` `j > 0`).
+  - `lower_bound` (`number`, $a_j$, `M0` `allOf` `> 0` for `log_uniform_interval`/`positive_increment_above_previous` + `M2` `< upper_bound`).
+  - `upper_bound` (`number`, $b_j$, `M0` + `M2` `> lower_bound` and transformed image validity).
+- `dataset_manifest_path` (`#/$defs/manifest_rel_path` matching `^data/[a-z0-9][a-z0-9._/-]{2,120}\.json$` without `..` or `[\r\n]`, `M0` + `M2` schema check against [dataset-manifest.schema.json](../data/dataset-manifest.schema.json)): repository-relative path to the pinned dataset manifest.
+- `dataset_manifest_sha256` (`#/$defs/hex64`, unconditional 64-character lowercase hexadecimal SHA-256 digest, `M0` + `M2` raw-file digest check against `dataset_manifest_path`): dataset provenance pin (`PSM-REQ-008`, zero unpinned sentinel strings).
 
 ### 2.2 Exogenous jump-diffusion factors (`exogenous_factors`)
 
@@ -95,10 +103,10 @@ The `engine1_daa` block specifies protocol difficulty-adjustment and confirmatio
 - `min_downward_retarget_factor` (dimensionless in `(0, 1]`, $c_{\min}$, `M0`): downward retarget clamp.
 - `max_upward_retarget_factor` (dimensionless in `[1, 1000]`, $c_{\max}$, `M0`): upward retarget clamp.
 - `minimum_difficulty_floor` (dimensionless in `[1, 1e18]`, $D_{\min}$, `M0`): protocol minimum difficulty floor.
-- `initial_difficulty` (dimensionless in `[1, 1e24]`, $D_0$, `M0`): authoritative step-zero network difficulty.
+- `initial_difficulty` (dimensionless in `[1, 1e24]`, $D_0$, `M0` + `M2` `>= minimum_difficulty_floor`): authoritative step-zero network difficulty.
 - `initial_equilibrium_hashrate_ehs` (`EH/s` in `(0, 1e9]`, `M0` + `M2` consistency check): declared step-zero equilibrium hashrate checked against $H^{\text{eq}}_0 = D_0 \cdot 2^{32} / (\tau_0 \cdot 10^{18})$.
 - `equilibrium_hashrate_rel_tol` (dimensionless in `(0, 0.01]`, `M0` + `M2` check): allowed relative discrepancy between `initial_equilibrium_hashrate_ehs` and $H^{\text{eq}}_0$.
-- `initial_intra_epoch_blocks` (`blocks` integer in `[0, 2^32 - 2]`, $b_0$, `M0` `allOf` + `M2`): opening intra-epoch block counter.
+- `initial_intra_epoch_blocks` (`blocks` integer in `[0, 2^32 - 2]`, $b_0$, `M0` `allOf` + `M2` `< epoch_blocks`): opening intra-epoch block counter.
 - `initial_epoch_elapsed_seconds` (`s` in `[0, 1e12]`, $\tau_{\text{epoch},0}$, `M0` `allOf`): opening intra-epoch elapsed wall time (`0.0` iff `initial_intra_epoch_blocks == 0`, strictly positive otherwise).
 - `block_subsidy_btc` (`BTC/block` in `[0, 50]`, $S_{\text{sub}}$, `M0`): coinbase subsidy per block.
 - `confirmation_depth_blocks` (`blocks` integer in `[1, 2^32 - 1]`, $z$, `M0`): confirmation depth for latency metrics.
@@ -108,8 +116,10 @@ The `engine1_daa` block specifies protocol difficulty-adjustment and confirmatio
 
 Top-level `engine2_miners` keys:
 - `pool_routing_row_sum_tol` (dimensionless in `(0, 0.001]`, `M0` + `M2` row-sum tolerance around `1.0`).
-- `cohorts[]` (`minItems: 1`, `M0` + `M2` unique `cohort_id`): each cohort specifies:
-  - `cohort_id` (slug, `M0` + `M2` uniqueness).
+- `cohorts[]` (`minItems: 1`, `contains` at least one cohort with `initial_active_fraction > 0`, `M0` + `M2` unique `cohort_id` and $H_0 > 0$): each cohort specifies:
+  - `cohort_id` (`#/$defs/slug_id`, `M0` + `M2` uniqueness).
+  - `template_entity_id` (`#/$defs/slug_id`, $g(i)$, `M0`): beneficial template-controlling entity slug for cohort-negotiated Stratum V2 hashrate.
+  - `is_dispersed_fleet_bucket` (`boolean`, $\text{disp}(i)$, `M0`): `true` if cohort represents dispersed anonymous capacity evaluated under residual HHI bounds when using Stratum V2.
   - `installed_hashrate_ehs` (`EH/s > 0`, $h^{\max}_i$, `M0`).
   - `initial_active_fraction` (dimensionless in `[0, 1]`, $h^{\text{act}}_{i,0} / h^{\max}_i$, `M0`).
   - `efficiency_j_per_th` (`J/TH > 0`, numerically `MW/(EH/s)`, $\eta_i$, `M0`).
@@ -237,4 +247,4 @@ The `engine5_liquidity_cascade` block specifies price-impact, OTC buffer, Spot E
 
 ## 3. Baseline reference configuration and fixture suite
 
-[baseline-bitcoin-2026.json](../configuration/baseline-bitcoin-2026.json) instantiates `scenario.schema.json` (`schema_version: "0.3.0"`) with a stationary late-2026 Bitcoin network (`1,150.0 EH/s` total installed capacity with `980.0 EH/s` active across Tiers 1–3 and `tier4-marginal-legacy-asic` initialized at `initial_active_fraction: 0.0`), $D_0$-consistent equilibrium hashrate (`979.968371370667 EH/s`), row-normalized `pool_routing_weights` matching `pools[].nominal_share` at step zero, explicit Fee/Liquidity/Treasury parameters, and zero magic constants. Alongside [fixtures](../configuration/fixtures/README.md), it is continuously verified under `ENG-036` (`schema_fixtures` in [project-manifest.json](../project-manifest.json)) during `M0`, while empirical calibration files pinned to primary market and SEC 10-Q/10-K series are added under [data](../data/README.md) in `M1`.
+[baseline-bitcoin-2026.json](../configuration/baseline-bitcoin-2026.json) instantiates `scenario.schema.json` (`schema_version: "0.4.0"`) with a stationary late-2026 Bitcoin network (`1,150.0 EH/s` total installed capacity with `980.0 EH/s` active across Tiers 1–3 and `tier4-marginal-legacy-asic` initialized at `initial_active_fraction: 0.0`), $D_0$-consistent equilibrium hashrate (`979.968371370667 EH/s`), cohort `template_entity_id` and `is_dispersed_fleet_bucket` metadata, row-normalized `pool_routing_weights` matching `pools[].nominal_share` at step zero, explicit Fee/Liquidity/Treasury parameters, `6` configured `sobol_dimensions` with checked MC/Sobol budgets (`43,200,000 <= 100,000,000` and `283,115,520 <= 500,000,000`), and `dataset_manifest_path: "data/synthetic-baseline-manifest.json"` pinned by exact SHA-256 (`dataset_manifest_sha256`). Alongside [fixtures](../configuration/fixtures/README.md) (`2` valid scenarios including the fast runnable MC + Sobol fixture `valid-calm-stationary-no-treasury.json`, and `9` single-rule negative fixtures), it is continuously verified under `ENG-036` (`schema_fixtures` in [project-manifest.json](../project-manifest.json)) during `M0`, while empirical calibration files pinned to primary market and SEC 10-Q/10-K series are added under [data](../data/README.md) in `M1`.
