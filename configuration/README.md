@@ -2,7 +2,7 @@
 title: "PoW Security Models scenario configuration"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -24,4 +24,5 @@ Table 1 maps each entry of this directory to its responsibility.
 |---|---|
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 | [baseline-bitcoin-2026.json](baseline-bitcoin-2026.json) | Documented late-2026 Bitcoin baseline scenario validated against `scenario.schema.json` |
+| [fixtures](fixtures/README.md) | Positive and negative JSON fixtures wired into `project-manifest.json` `schema_fixtures` (`ENG-036`) |
 | [scenario.schema.json](scenario.schema.json) | Draft 2020-12 JSON Schema defining all simulation, exogenous-factor, and five-engine parameters |

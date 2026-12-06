@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261206-005
+
+```yaml
+id: "CHG-20261206-005"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+breaking: false
+```
+
+Updated `CONCEPT.md` (`0.4.0`) §2.7 with explicit deterministic mean-reversion and spot-return sensitivity dynamics for annualized futures basis $b^{\text{fut}}_t$ (`equilibrium_futures_basis_annual_pct`, `basis_reversion_rate_per_day`, `basis_return_sensitivity_pct`, `min_denominator_btc`) and uniform index-exclusion outflow scheduling (`index_exclusion_start_day`, `index_exclusion_window_days`, `min_denominator_usd`), and updated `SCENARIO-CONTRACT.md` (`0.3.0`) documenting all 157 keys of `scenario.schema.json` (`0.3.0`) across `M2` parser, `M0` structural schema (`ENG-036`), and `M2` Gate `M2.1` runtime validation layers.
 
 ## CHG-20261206-004
 

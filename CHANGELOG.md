@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-006
+
+```yaml
+id: "CHG-20261206-006"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+  - "configuration"
+  - "project-manifest.json"
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+  - "reviews"
+breaking: false
+```
+
+Completed `M0` review remediation Wave 3: polished deterministic futures-basis and uniform index-exclusion transitions in `concept/CONCEPT.md` (`0.4.0`), upgraded `configuration/scenario.schema.json` (`0.3.0`) with Draft 2020-12 `allOf` rules and independent schema versioning, calibrated stationary `configuration/baseline-bitcoin-2026.json`, created positive/negative `configuration/fixtures/` (`2` valid, `7` invalid) wired into `project-manifest.json` `schema_fixtures` (`ENG-036`), aligned `concept/SCENARIO-CONTRACT.md` (`0.3.0`) across all 157 schema keys and three validation layers, tightened `M0` exit gates and 14-day `M2` Gates `M2.1`–`M2.4` in `docs/MILESTONES.md` (`0.4.0`) and `docs/PROJECT-STATUS.md` (`0.6.0`), and closed all `25/25` findings across `review-20261206-01` (`0.4.0`) and `review-20261206-02` (`0.4.0`).
 
 ## CHG-20261206-005
 

@@ -20,17 +20,23 @@
   ],
   "properties": {
     "$schema": {
-      "type": "string",
-      "minLength": 1
+      "description": "Canonical relative schema filename or URN identifier.",
+      "enum": [
+        "scenario.schema.json",
+        "urn:powsec-models:schema:scenario:2"
+      ]
     },
     "schema_version": {
-      "const": "2.0.0"
+      "description": "Independent scenario schema contract version decoupled from crate release tags.",
+      "const": "0.3.0"
     },
     "scenario_id": {
+      "description": "Unique scenario identifier slug.",
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9-]{2,63}$"
     },
     "description": {
+      "description": "Human-readable scenario summary.",
       "type": "string",
       "minLength": 10
     },
@@ -42,40 +48,110 @@
         "monte_carlo_paths",
         "horizon_days",
         "time_step_hours",
+        "max_simulation_step_evaluations",
         "sobol_samples",
+        "sobol_inner_paths",
+        "sobol_estimand",
+        "sobol_critical_hashrate_fraction",
+        "sobol_zero_variance_tol",
+        "sobol_bootstrap_replicates",
         "dataset_manifest_sha256"
       ],
       "properties": {
         "seed_hex": {
-          "description": "256-bit ChaCha20Rng seed encoded as 64 lowercase hexadecimal characters.",
+          "description": "256-bit ChaCha20Rng seed encoded as exactly 64 lowercase hexadecimal characters.",
           "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
           "pattern": "^[0-9a-f]{64}$"
         },
         "monte_carlo_paths": {
+          "description": "Number of independent Monte Carlo paths.",
           "type": "integer",
           "minimum": 1,
           "maximum": 1000000
         },
         "horizon_days": {
+          "description": "Simulation horizon in days.",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 3650.0
         },
         "time_step_hours": {
+          "description": "Uniform simulation step size in hours.",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 24.0
         },
-        "sobol_samples": {
+        "max_simulation_step_evaluations": {
+          "description": "Checked runtime budget ceiling on total (paths * steps) evaluations.",
           "type": "integer",
-          "minimum": 16,
-          "maximum": 1000000
+          "minimum": 1,
+          "maximum": 10000000000
+        },
+        "sobol_samples": {
+          "description": "Power-of-two Sobol base sample count N_sobol for Owen-scrambled Saltelli/Jansen sensitivity indices.",
+          "type": "integer",
+          "enum": [
+            16,
+            32,
+            64,
+            128,
+            256,
+            512,
+            1024,
+            2048,
+            4096,
+            8192,
+            16384,
+            32768,
+            65536,
+            131072,
+            262144,
+            524288,
+            1048576
+          ]
+        },
+        "sobol_inner_paths": {
+          "description": "Inner common-random-number Monte Carlo paths per Sobol design point.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        },
+        "sobol_estimand": {
+          "description": "Scalar conditional estimand decomposed by the Sobol sensitivity suite.",
+          "type": "string",
+          "enum": [
+            "hashrate_survival_exceedance",
+            "peak_epoch_duration_seconds",
+            "max_log_price_drawdown"
+          ]
+        },
+        "sobol_critical_hashrate_fraction": {
+          "description": "Threshold active-to-initial hashrate ratio defining survival exceedance when sobol_estimand is hashrate_survival_exceedance.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0
+        },
+        "sobol_zero_variance_tol": {
+          "description": "Variance threshold below which Sobol indices emit null rather than dividing by near-zero noise.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 0.000001
+        },
+        "sobol_bootstrap_replicates": {
+          "description": "Number of bootstrap replicates used for Sobol index confidence intervals.",
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 100000
         },
         "dataset_manifest_sha256": {
-          "description": "SHA-256 digest of the empirical dataset manifest, or synthetic-unpinned for pure structural runs.",
+          "description": "64-hex SHA-256 digest of the empirical dataset manifest, or synthetic-unpinned for pure structural runs.",
           "oneOf": [
             {
               "type": "string",
+              "minLength": 64,
+              "maxLength": 64,
               "pattern": "^[0-9a-f]{64}$"
             },
             {
@@ -101,46 +177,55 @@
       ],
       "properties": {
         "btc_drift_annual": {
+          "description": "Compensated expected BTC spot level-growth rate in 1/yr.",
           "type": "number",
           "minimum": -5.0,
           "maximum": 5.0
         },
         "btc_vol_annual": {
+          "description": "Annualized BTC spot diffusion volatility in yr^-1/2.",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 5.0
         },
         "ai_equity_drift_annual": {
+          "description": "Compensated expected AI/HPC equity factor level-growth rate in 1/yr.",
           "type": "number",
           "minimum": -5.0,
           "maximum": 5.0
         },
         "ai_equity_vol_annual": {
+          "description": "Annualized AI/HPC equity factor diffusion volatility in yr^-1/2.",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 5.0
         },
         "correlation_btc_ai_equity": {
+          "description": "Dimensionless instantaneous diffusion correlation in [-1, 1] between BTC and AI/HPC Brownian innovations.",
           "type": "number",
           "minimum": -1.0,
           "maximum": 1.0
         },
         "jump_intensity_per_year": {
+          "description": "Poisson co-jump arrival intensity in 1/yr.",
           "type": "number",
           "minimum": 0.0,
           "maximum": 100.0
         },
         "jump_mean_log_btc": {
+          "description": "Dimensionless mean of normal BTC log-jump size.",
           "type": "number",
           "minimum": -2.0,
           "maximum": 2.0
         },
         "jump_std_log_btc": {
+          "description": "Dimensionless standard deviation of normal BTC log-jump size.",
           "type": "number",
           "minimum": 0.0,
           "maximum": 2.0
         },
         "ai_cojump_beta": {
+          "description": "Dimensionless AI/HPC equity factor co-jump multiplier on BTC log-jump shocks.",
           "type": "number",
           "minimum": -5.0,
           "maximum": 5.0
@@ -155,62 +240,151 @@
         "epoch_blocks",
         "min_downward_retarget_factor",
         "max_upward_retarget_factor",
+        "minimum_difficulty_floor",
         "initial_difficulty",
         "initial_equilibrium_hashrate_ehs",
+        "equilibrium_hashrate_rel_tol",
+        "initial_intra_epoch_blocks",
+        "initial_epoch_elapsed_seconds",
         "block_subsidy_btc",
         "confirmation_depth_blocks",
         "attacker_margin_epsilon"
       ],
       "properties": {
         "target_block_seconds": {
+          "description": "Nominal protocol block interval tau_0 in seconds.",
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 86400.0
         },
         "epoch_blocks": {
+          "description": "Blocks per difficulty retarget epoch N_epoch.",
           "type": "integer",
           "minimum": 1,
           "maximum": 4294967295
         },
         "min_downward_retarget_factor": {
+          "description": "Lower protocol difficulty retarget clamp c_min in (0, 1].",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 1.0
         },
         "max_upward_retarget_factor": {
+          "description": "Upper protocol difficulty retarget clamp c_max >= 1.",
           "type": "number",
-          "minimum": 1.0
+          "minimum": 1.0,
+          "maximum": 1000.0
+        },
+        "minimum_difficulty_floor": {
+          "description": "Protocol minimum difficulty floor D_min >= 1.0.",
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 1e18
         },
         "initial_difficulty": {
+          "description": "Authoritative step-zero network difficulty D_0.",
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "minimum": 1.0,
+          "maximum": 1e24
         },
         "initial_equilibrium_hashrate_ehs": {
+          "description": "Declared step-zero equilibrium hashrate in EH/s, checked against D_0 * 2^32 / (tau_0 * 1e18).",
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 1e9
+        },
+        "equilibrium_hashrate_rel_tol": {
+          "description": "Maximum allowed relative deviation between initial_equilibrium_hashrate_ehs and D_0-derived H_eq_0.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 0.01
+        },
+        "initial_intra_epoch_blocks": {
+          "description": "Initial block height offset b_0 within the opening difficulty epoch.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967294
+        },
+        "initial_epoch_elapsed_seconds": {
+          "description": "Initial elapsed wall time tau_epoch_0 in seconds within the opening difficulty epoch.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1e12
         },
         "block_subsidy_btc": {
+          "description": "Protocol coinbase subsidy per block in BTC.",
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 50.0
         },
         "confirmation_depth_blocks": {
+          "description": "Confirmation depth z in blocks for latency metrics.",
           "type": "integer",
           "minimum": 1,
           "maximum": 4294967295
         },
         "attacker_margin_epsilon": {
+          "description": "Positive margin parameter for hash-rate security thresholds.",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 1.0
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "initial_intra_epoch_blocks": {
+                "const": 0
+              }
+            },
+            "required": [
+              "initial_intra_epoch_blocks"
+            ]
+          },
+          "then": {
+            "properties": {
+              "initial_epoch_elapsed_seconds": {
+                "const": 0.0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "initial_intra_epoch_blocks": {
+                "minimum": 1
+              }
+            },
+            "required": [
+              "initial_intra_epoch_blocks"
+            ]
+          },
+          "then": {
+            "properties": {
+              "initial_epoch_elapsed_seconds": {
+                "exclusiveMinimum": 0.0
+              }
+            }
+          }
+        }
+      ]
     },
     "engine2_miners": {
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "pool_routing_row_sum_tol",
         "cohorts"
       ],
       "properties": {
+        "pool_routing_row_sum_tol": {
+          "description": "Tolerance on row sums of each cohort's pool_routing_weights around 1.0.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 0.001
+        },
         "cohorts": {
           "type": "array",
           "minItems": 1,
@@ -225,13 +399,22 @@
       "additionalProperties": false,
       "required": [
         "censorship_horizon_blocks",
+        "nominal_share_sum_tol",
         "soft_fork_signaling",
         "pools"
       ],
       "properties": {
         "censorship_horizon_blocks": {
+          "description": "Consecutive block horizon k_cens for exclusion probability metrics.",
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 4294967295
+        },
+        "nominal_share_sum_tol": {
+          "description": "Tolerance on sum(pools[].nominal_share) around 1.0.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 0.001
         },
         "soft_fork_signaling": {
           "type": "object",
@@ -239,25 +422,37 @@
           "required": [
             "activation_threshold",
             "signaling_window_blocks",
+            "initial_signaled_blocks_in_window",
             "inscription_fee_loss_fraction",
             "miner_switching_penalty_btc_per_block"
           ],
           "properties": {
             "activation_threshold": {
+              "description": "Minimum signaled block fraction in [0, 1] required for soft-fork lock-in.",
               "type": "number",
               "exclusiveMinimum": 0.0,
               "maximum": 1.0
             },
             "signaling_window_blocks": {
+              "description": "Rolling signaling observation window length W_sig in blocks.",
               "type": "integer",
-              "minimum": 1
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            "initial_signaled_blocks_in_window": {
+              "description": "Initial signaled block count inside the rolling W_sig-block buffer.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
             },
             "inscription_fee_loss_fraction": {
+              "description": "Fraction psi_filter of inscription fee revenue forfeited when filtering inscriptions.",
               "type": "number",
               "minimum": 0.0,
               "maximum": 1.0
             },
             "miner_switching_penalty_btc_per_block": {
+              "description": "Switching penalty per winning block in BTC/block.",
               "type": "number",
               "minimum": 0.0
             }
@@ -277,12 +472,20 @@
       "additionalProperties": false,
       "required": [
         "block_weight_limit_wu",
+        "reserved_header_coinbase_wu",
         "mempool_eviction_limit_wu",
         "min_relay_fee_sat_per_vb",
         "reference_fee_sat_per_vb",
+        "initial_clearing_fee_sat_per_vb",
+        "monetary_priority_fee_premium",
         "congestion_exponent_kappa",
         "monetary_tx_weight_wu",
         "inscription_tx_weight_wu",
+        "initial_monetary_backlog_wu",
+        "initial_inscription_backlog_wu",
+        "fee_ema_smoothing_alpha",
+        "initial_expected_total_fee_btc_per_block",
+        "initial_expected_inscription_fee_btc_per_block",
         "base_monetary_arrival_tx_per_sec",
         "base_inscription_arrival_tx_per_sec",
         "monetary_fee_elasticity",
@@ -290,57 +493,149 @@
       ],
       "properties": {
         "block_weight_limit_wu": {
+          "description": "Protocol consensus block weight ceiling W_max in weight units (WU).",
           "type": "integer",
-          "minimum": 4000
+          "minimum": 8000,
+          "maximum": 100000000
+        },
+        "reserved_header_coinbase_wu": {
+          "description": "Block weight reserved for block header and coinbase transaction in WU.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4000
         },
         "mempool_eviction_limit_wu": {
+          "description": "Aggregate mempool eviction ceiling W_evict in WU.",
           "type": "integer",
-          "minimum": 4000
+          "minimum": 8000,
+          "maximum": 100000000000
         },
         "min_relay_fee_sat_per_vb": {
+          "description": "Floor relay feerate f_min in sat/vB.",
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 10000.0
         },
         "reference_fee_sat_per_vb": {
+          "description": "Elasticity reference feerate f_ref in sat/vB.",
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 100000.0
+        },
+        "initial_clearing_fee_sat_per_vb": {
+          "description": "Step-zero clearing feerate in sat/vB.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 100000.0
+        },
+        "monetary_priority_fee_premium": {
+          "description": "Dimensionless priority markup pi_mon of monetary bids over clearing feerate.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 10.0
         },
         "congestion_exponent_kappa": {
+          "description": "Dimensionless congestion sensitivity exponent kappa_fee.",
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 10.0
         },
         "monetary_tx_weight_wu": {
+          "description": "Representative monetary transaction weight in WU.",
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 400000
         },
         "inscription_tx_weight_wu": {
+          "description": "Representative inscription transaction weight in WU.",
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 3996000
+        },
+        "initial_monetary_backlog_wu": {
+          "description": "Step-zero queued monetary mempool weight in WU.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "initial_inscription_backlog_wu": {
+          "description": "Step-zero queued inscription mempool weight in WU.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "fee_ema_smoothing_alpha": {
+          "description": "Per-block EMA update weight alpha_fee in (0, 1].",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0
+        },
+        "initial_expected_total_fee_btc_per_block": {
+          "description": "Initial expected total fee rate r_hat_fee_0 in BTC/block.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "initial_expected_inscription_fee_btc_per_block": {
+          "description": "Initial expected inscription fee rate r_hat_ins_0 in BTC/block.",
+          "type": "number",
+          "minimum": 0.0
         },
         "base_monetary_arrival_tx_per_sec": {
+          "description": "Baseline monetary arrival rate at f_ref in tx/s.",
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000.0
         },
         "base_inscription_arrival_tx_per_sec": {
+          "description": "Baseline inscription arrival rate at f_ref in tx/s.",
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000.0
         },
         "monetary_fee_elasticity": {
+          "description": "Dimensionless fee elasticity of monetary arrivals.",
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 20.0
         },
         "inscription_fee_elasticity": {
+          "description": "Dimensionless fee elasticity of inscription arrivals.",
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 20.0
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "block_weight_limit_wu": {
+                "minimum": 4000000
+              }
+            },
+            "required": [
+              "block_weight_limit_wu"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mempool_eviction_limit_wu": {
+                "minimum": 4000000
+              }
+            }
+          }
+        }
+      ]
     },
     "engine5_liquidity_cascade": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "initial_btc_price_usd",
+        "min_log_price_clamp",
+        "max_log_price_clamp",
+        "min_denominator_btc",
+        "min_denominator_usd",
         "normal_daily_adv_usd",
+        "realized_vol_window_days",
         "depth_floor_fraction",
         "volatility_depth_decay_alpha",
         "velocity_depth_decay_beta",
@@ -348,96 +643,234 @@
         "temporary_impact_eta",
         "temporary_impact_exponent_nu",
         "temporary_reversion_rate_per_day",
+        "initial_temporary_dislocation",
         "otc_max_inventory_btc",
+        "otc_initial_inventory_used_btc",
         "otc_eligible_flow_fraction",
         "otc_replenishment_btc_per_day",
         "etf_initial_aum_btc",
+        "etf_momentum_window_days",
         "etf_outflow_return_sensitivity",
+        "basis_initial_stock_btc",
+        "initial_futures_basis_annual_pct",
+        "equilibrium_futures_basis_annual_pct",
+        "basis_reversion_rate_per_day",
+        "basis_return_sensitivity_pct",
+        "basis_hurdle_annual_pct",
         "basis_unwind_btc_per_annual_pct",
+        "narrative_shock_intensity_per_year",
         "narrative_shock_liquidation_btc",
         "derivatives_open_interest_btc",
         "derivatives_cascade_drawdown_trigger",
+        "maintenance_margin_band",
+        "derivatives_oi_replenishment_rate_per_day",
         "corporate_treasuries"
       ],
       "properties": {
         "initial_btc_price_usd": {
+          "description": "Step-zero spot BTC price in USD/BTC.",
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 100000000.0
+        },
+        "min_log_price_clamp": {
+          "description": "Lower log-price safety clamp X_min.",
+          "type": "number",
+          "minimum": -5.0,
+          "maximum": 15.0
+        },
+        "max_log_price_clamp": {
+          "description": "Upper log-price safety clamp X_max.",
+          "type": "number",
+          "minimum": 5.0,
+          "maximum": 30.0
+        },
+        "min_denominator_btc": {
+          "description": "Positive BTC denominator safety floor epsilon_BTC.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0
+        },
+        "min_denominator_usd": {
+          "description": "Positive USD denominator safety floor epsilon_USD.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 1000000.0
         },
         "normal_daily_adv_usd": {
+          "description": "Baseline daily traded USD volume proxy V_0 in USD/day.",
           "type": "number",
           "exclusiveMinimum": 0.0
         },
+        "realized_vol_window_days": {
+          "description": "Look-back window W_vol in days for lagged annualized realized volatility.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 365.0
+        },
         "depth_floor_fraction": {
+          "description": "Minimum contracted liquidity fraction d_min in (0, 1].",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 1.0
         },
         "volatility_depth_decay_alpha": {
+          "description": "Liquidity contraction sensitivity alpha_vol to excess realized volatility.",
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 50.0
         },
         "velocity_depth_decay_beta": {
+          "description": "Liquidity contraction sensitivity beta_vel to baseline sell-velocity ratio.",
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 50.0
         },
         "permanent_impact_gamma": {
+          "description": "Dimensionless permanent log-price impact coefficient gamma_perm.",
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 10.0
         },
         "temporary_impact_eta": {
+          "description": "Temporary OU log-price impact forcing rate eta_temp in 1/day.",
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 50.0
         },
         "temporary_impact_exponent_nu": {
+          "description": "Concavity exponent nu_imp of temporary impact in (0, 2].",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 2.0
         },
         "temporary_reversion_rate_per_day": {
+          "description": "OU temporary dislocation mean-reversion rate kappa_rev in 1/day.",
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100.0
+        },
+        "initial_temporary_dislocation": {
+          "description": "Step-zero temporary log-price dislocation psi_temp_0.",
+          "type": "number",
+          "minimum": -5.0,
+          "maximum": 5.0
         },
         "otc_max_inventory_btc": {
+          "description": "Maximum OTC dealer buffer inventory I_OTC_max in BTC.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "otc_initial_inventory_used_btc": {
+          "description": "Step-zero OTC buffer inventory already occupied in BTC.",
           "type": "number",
           "minimum": 0.0
         },
         "otc_eligible_flow_fraction": {
+          "description": "Fraction omega_OTC of eligible ETF, corporate, and miner sell flow routed to OTC first.",
           "type": "number",
           "minimum": 0.0,
           "maximum": 1.0
         },
         "otc_replenishment_btc_per_day": {
+          "description": "Daily OTC buffer absorption clearance rate rho_OTC in BTC/day.",
           "type": "number",
           "minimum": 0.0
         },
         "etf_initial_aum_btc": {
+          "description": "Step-zero redeemable Spot ETF BTC stock A_ETF_0 in BTC.",
           "type": "number",
           "minimum": 0.0
+        },
+        "etf_momentum_window_days": {
+          "description": "Rolling cumulative log-return look-back window W_mom in days for Spot ETF outflows.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 365.0
         },
         "etf_outflow_return_sensitivity": {
+          "description": "Daily ETF outflow sensitivity chi_ETF in BTC/(day * log-drawdown).",
           "type": "number",
           "minimum": 0.0
+        },
+        "basis_initial_stock_btc": {
+          "description": "Step-zero CME/futures basis arbitrage hedge stock A_basis_0 in BTC.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "initial_futures_basis_annual_pct": {
+          "description": "Step-zero annualized futures basis b_fut_0 in pct/yr.",
+          "type": "number",
+          "minimum": -50.0,
+          "maximum": 100.0
+        },
+        "equilibrium_futures_basis_annual_pct": {
+          "description": "Equilibrium annualized futures basis b_fut_eq in pct/yr.",
+          "type": "number",
+          "minimum": -50.0,
+          "maximum": 100.0
+        },
+        "basis_reversion_rate_per_day": {
+          "description": "Daily futures basis mean-reversion rate kappa_basis in 1/day.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 50.0
+        },
+        "basis_return_sensitivity_pct": {
+          "description": "Futures basis sensitivity beta_basis in pct/yr per unit step log-return.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 200.0
+        },
+        "basis_hurdle_annual_pct": {
+          "description": "Basis carry hurdle rate b_hurdle in pct/yr below which basis hedges unwind.",
+          "type": "number",
+          "minimum": -10.0,
+          "maximum": 50.0
         },
         "basis_unwind_btc_per_annual_pct": {
+          "description": "Basis unwind rate chi_basis in BTC/(day * pct/yr).",
           "type": "number",
           "minimum": 0.0
         },
+        "narrative_shock_intensity_per_year": {
+          "description": "Poisson narrative shock arrival intensity lambda_narr in 1/yr.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 100.0
+        },
         "narrative_shock_liquidation_btc": {
+          "description": "Per-event BTC liquidation impulse q_narr upon a narrative shock arrival.",
           "type": "number",
           "minimum": 0.0
         },
         "derivatives_open_interest_btc": {
+          "description": "Initial and target derivatives open interest O_deriv_0 in BTC.",
           "type": "number",
           "minimum": 0.0
         },
         "derivatives_cascade_drawdown_trigger": {
+          "description": "Intra-step relative drawdown trigger theta_dd in (0, 1) for derivatives margin liquidations.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "exclusiveMaximum": 1.0
+        },
+        "maintenance_margin_band": {
+          "description": "Dimensionless maintenance-margin scale b_maint in (0, 1].",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 1.0
         },
+        "derivatives_oi_replenishment_rate_per_day": {
+          "description": "Daily open-interest mean-reversion rate rho_OI in 1/day.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 50.0
+        },
         "corporate_treasuries": {
+          "description": "Modeled leveraged corporate BTC treasury entities; an empty array [] disables the corporate-treasury channel.",
           "type": "array",
+          "minItems": 0,
           "items": {
             "$ref": "#/$defs/corporate_treasury"
           }
@@ -452,92 +885,208 @@
       "required": [
         "cohort_id",
         "installed_hashrate_ehs",
+        "initial_active_fraction",
         "efficiency_j_per_th",
+        "curtailment_payoff_mode",
         "power_tariff_usd_per_mwh",
         "curtailment_credit_usd_per_mwh",
+        "restart_hysteresis_usd_per_mwh",
+        "operating_btc_liquidation_fraction",
         "fixed_opex_usd_per_day",
         "debt_service_usd_per_day",
         "min_cash_covenant_usd",
         "initial_cash_usd",
         "initial_btc_treasury",
+        "initial_revolver_debt_usd",
+        "max_revolver_debt_usd",
         "ai_hpc_revenue_usd_per_day",
         "ai_counterparty_factor_threshold",
         "ai_counterparty_haircut",
         "equity_beta_btc",
         "equity_beta_ai",
-        "refinancing_max_equity_drawdown"
+        "refinancing_max_equity_drawdown",
+        "pool_routing_weights"
       ],
       "properties": {
         "cohort_id": {
+          "description": "Unique miner cohort slug.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
         },
         "installed_hashrate_ehs": {
+          "description": "Installed fleet capacity in EH/s.",
           "type": "number",
           "exclusiveMinimum": 0.0
+        },
+        "initial_active_fraction": {
+          "description": "Initial active fraction of installed_hashrate_ehs in [0, 1].",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
         },
         "efficiency_j_per_th": {
+          "description": "Fleet energy efficiency in J/TH (numerically equal to MW per EH/s).",
           "type": "number",
           "exclusiveMinimum": 0.0
         },
+        "curtailment_payoff_mode": {
+          "description": "PPA curtailment payoff rule.",
+          "type": "string",
+          "enum": [
+            "avoided_tariff_only",
+            "additive_credit",
+            "strike_replacement"
+          ]
+        },
         "power_tariff_usd_per_mwh": {
+          "description": "All-in electricity tariff in USD/MWh.",
           "type": "number",
           "exclusiveMinimum": 0.0
         },
         "curtailment_credit_usd_per_mwh": {
+          "description": "Curtailment credit or strike price in USD/MWh; must be 0.0 when curtailment_payoff_mode is avoided_tariff_only.",
           "type": "number",
           "minimum": 0.0
         },
+        "restart_hysteresis_usd_per_mwh": {
+          "description": "Deadband margin delta_hyst in USD/MWh required to restart curtailed capacity.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 500.0
+        },
+        "operating_btc_liquidation_fraction": {
+          "description": "Fraction theta_sell_op of newly mined BTC sold each step at P_exo_t.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
         "fixed_opex_usd_per_day": {
+          "description": "Daily fixed operating expense in USD/day.",
           "type": "number",
           "minimum": 0.0
         },
         "debt_service_usd_per_day": {
+          "description": "Daily debt service obligation in USD/day.",
           "type": "number",
           "minimum": 0.0
         },
         "min_cash_covenant_usd": {
+          "description": "Minimum liquidity covenant floor C_min in USD.",
           "type": "number",
           "minimum": 0.0
         },
         "initial_cash_usd": {
+          "description": "Step-zero USD cash balance.",
           "type": "number",
           "minimum": 0.0
         },
         "initial_btc_treasury": {
+          "description": "Step-zero BTC treasury balance.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "initial_revolver_debt_usd": {
+          "description": "Step-zero drawn credit revolver balance in USD.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "max_revolver_debt_usd": {
+          "description": "Maximum credit revolver facility limit in USD.",
           "type": "number",
           "minimum": 0.0
         },
         "ai_hpc_revenue_usd_per_day": {
+          "description": "Contracted daily AI/HPC colocation net cashflow in USD/day.",
           "type": "number",
           "minimum": 0.0
         },
         "ai_counterparty_factor_threshold": {
+          "description": "AI factor threshold below which counterparty haircut applies.",
           "type": "number",
           "minimum": 0.0,
           "maximum": 1.0
         },
         "ai_counterparty_haircut": {
+          "description": "Fractional haircut applied to AI/HPC revenue when counterparty factor breaches threshold.",
           "type": "number",
           "minimum": 0.0,
           "maximum": 1.0
         },
         "equity_beta_btc": {
+          "description": "Miner equity log-return sensitivity to BTC step log-return.",
           "type": "number",
           "minimum": -5.0,
           "maximum": 5.0
         },
         "equity_beta_ai": {
+          "description": "Miner equity log-return sensitivity to AI/HPC factor log-return.",
           "type": "number",
           "minimum": -5.0,
           "maximum": 5.0
         },
         "refinancing_max_equity_drawdown": {
+          "description": "Maximum peak-to-trough log-equity drawdown permitting revolver draw.",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 5.0
+        },
+        "pool_routing_weights": {
+          "description": "Row-normalized map from pool_id to routed hashrate fraction in [0, 1].",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
+          },
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
+          }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "curtailment_payoff_mode": {
+                "const": "avoided_tariff_only"
+              }
+            },
+            "required": [
+              "curtailment_payoff_mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "curtailment_credit_usd_per_mwh": {
+                "const": 0.0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "curtailment_payoff_mode": {
+                "enum": [
+                  "additive_credit",
+                  "strike_replacement"
+                ]
+              }
+            },
+            "required": [
+              "curtailment_payoff_mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "curtailment_credit_usd_per_mwh": {
+                "exclusiveMinimum": 0.0
+              }
+            }
+          }
+        }
+      ]
     },
     "mining_pool": {
       "type": "object",
@@ -546,29 +1095,44 @@
         "pool_id",
         "nominal_share",
         "beneficial_entity_id",
+        "is_residual_bucket",
         "stratum_v2_job_negotiation_share",
+        "pre_activation_filters_inscriptions",
         "ideological_utility_btc_per_block"
       ],
       "properties": {
         "pool_id": {
+          "description": "Unique mining pool slug.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
         },
         "nominal_share": {
+          "description": "Baseline nominal network hashrate share in (0, 1].",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 1.0
         },
         "beneficial_entity_id": {
+          "description": "Beneficial controlling entity identifier slug.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
         },
+        "is_residual_bucket": {
+          "description": "True only for dispersed residual pool aggregates evaluated under HHI_LB/HHI_UB bounds.",
+          "type": "boolean"
+        },
         "stratum_v2_job_negotiation_share": {
+          "description": "Fraction theta_SV2 of pool hashrate selecting independent templates via Stratum V2.",
           "type": "number",
           "minimum": 0.0,
           "maximum": 1.0
         },
+        "pre_activation_filters_inscriptions": {
+          "description": "True if pool filters inscriptions prior to soft-fork activation.",
+          "type": "boolean"
+        },
         "ideological_utility_btc_per_block": {
+          "description": "Per-winning-block ideological signaling utility u_ideo in BTC/block.",
           "type": "number",
           "minimum": 0.0
         }
@@ -582,50 +1146,105 @@
         "btc_holdings",
         "cost_basis_usd_per_btc",
         "convertible_debt_usd",
+        "secured_debt_usd",
+        "initial_corporate_cash_usd",
         "initial_mnav_multiple",
+        "equity_btc_leverage_beta",
         "index_exclusion_equity_outflow_usd",
+        "index_exclusion_start_day",
+        "index_exclusion_window_days",
+        "index_outflow_equity_impact",
         "covenant_mnav_threshold",
         "liquidation_ltv_threshold",
-        "forced_sale_fraction_per_step"
+        "secured_ltv_liquidation_threshold",
+        "forced_sale_rate_per_day"
       ],
       "properties": {
         "entity_id": {
+          "description": "Unique corporate treasury entity slug.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]{1,47}$"
         },
         "btc_holdings": {
+          "description": "Step-zero corporate BTC holdings in BTC.",
           "type": "number",
           "exclusiveMinimum": 0.0
         },
         "cost_basis_usd_per_btc": {
+          "description": "Accounting average acquisition cost basis in USD/BTC (informational benchmark only).",
           "type": "number",
           "exclusiveMinimum": 0.0
         },
         "convertible_debt_usd": {
+          "description": "Step-zero unsecured convertible debt in USD.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "secured_debt_usd": {
+          "description": "Step-zero BTC-collateralized margin-secured debt in USD.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "initial_corporate_cash_usd": {
+          "description": "Step-zero corporate cash buffer in USD.",
           "type": "number",
           "minimum": 0.0
         },
         "initial_mnav_multiple": {
+          "description": "Step-zero equity-to-gross-BTC-value multiple mNAV_gross.",
           "type": "number",
           "exclusiveMinimum": 0.0
         },
+        "equity_btc_leverage_beta": {
+          "description": "Corporate equity log-return sensitivity beta_corp to BTC spot log-return.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 5.0
+        },
         "index_exclusion_equity_outflow_usd": {
+          "description": "Total passive index-exclusion secondary equity outflow in USD.",
           "type": "number",
           "minimum": 0.0
         },
+        "index_exclusion_start_day": {
+          "description": "Start day t_idx_start of passive index-exclusion equity outflow window.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "index_exclusion_window_days": {
+          "description": "Duration W_idx in days of uniform passive index-exclusion equity outflow execution.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 365.0
+        },
+        "index_outflow_equity_impact": {
+          "description": "Dimensionless log-equity impact sensitivity gamma_eq to normalized secondary equity outflow.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 10.0
+        },
         "covenant_mnav_threshold": {
+          "description": "Minimum mNAV_gross threshold below which joint stress liquidation gate activates.",
           "type": "number",
           "exclusiveMinimum": 0.0
         },
         "liquidation_ltv_threshold": {
+          "description": "Net-debt-to-BTC stress ratio threshold theta_LTV for joint liquidation gate.",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 2.0
         },
-        "forced_sale_fraction_per_step": {
+        "secured_ltv_liquidation_threshold": {
+          "description": "Hard secured-debt-to-BTC margin breach threshold theta_sec_LTV in (0, 1].",
           "type": "number",
           "exclusiveMinimum": 0.0,
           "maximum": 1.0
+        },
+        "forced_sale_rate_per_day": {
+          "description": "Continuous daily disposal hazard rate lambda_sale in 1/day when liquidation triggers fire.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 20.0
         }
       }
     }

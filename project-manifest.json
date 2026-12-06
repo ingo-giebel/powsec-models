@@ -85,5 +85,23 @@
       "governing": "paper/README.md"
     }
   ],
+  "schema_fixtures": [
+    {
+      "schema": "configuration/scenario.schema.json",
+      "valid": [
+        "configuration/baseline-bitcoin-2026.json",
+        "configuration/fixtures/valid-calm-stationary-no-treasury.json"
+      ],
+      "invalid": [
+        "configuration/fixtures/invalid-wrong-schema-id.json",
+        "configuration/fixtures/invalid-seed-trailing-newline.json",
+        "configuration/fixtures/invalid-epoch-blocks-u32-overflow.json",
+        "configuration/fixtures/invalid-sobol-non-power-of-two.json",
+        "configuration/fixtures/invalid-eviction-below-block-weight.json",
+        "configuration/fixtures/invalid-avoided-tariff-with-credit.json",
+        "configuration/fixtures/invalid-unknown-cohort-property.json"
+      ]
+    }
+  ],
   "lifecycle": "active"
 }

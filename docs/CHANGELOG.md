@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261206-005
+
+```yaml
+id: "CHG-20261206-005"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updated `MILESTONES.md` (`0.4.0`) tightening `M0` exit criteria (`check-fast.sh`, `check-full.sh`, online `project-scaffolder check` with `ENG-036` `schema_fixtures`, closed `M0` peer-review records, and acceptance reviews) and re-estimating `M2` to 14 days (`2026-12-12` to `2026-12-26`, shifting `v2.0.0` to `2026-12-26`, `v2.1.0` to `2027-01-16`, and `M5` to `2027-01-23`) with Gates `M2.1`–`M2.4`, and synchronized `PROJECT-STATUS.md` (`0.6.0`) reflecting `25/25` closed findings across `review-20261206-01` and `review-20261206-02`.
 
 ## CHG-20261206-004
 

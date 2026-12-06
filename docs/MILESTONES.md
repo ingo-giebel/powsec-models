@@ -2,7 +2,7 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -33,9 +33,9 @@ Table 1 lists every milestone in delivery order with its synchronized status, de
 
 | Milestone and status | Objective and exit criterion | Release |
 |---|---|---|
-| M0 Repository normalization, architecture, and requirements *(current since 2026-12-06)* | Migrate to `main`, adopt Scaffolder `2.0.1` (`rust`, `shell`, `MIT`), freeze `v1.2.0` in `legacy/`, initialize `powsec-core`, and accept [CONCEPT](../concept/CONCEPT.md) and [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) | `v2.0.0` |
+| M0 Repository normalization, architecture, and requirements *(current since 2026-12-06)* | Migrate to `main`, adopt Scaffolder `2.0.1`, freeze `v1.2.0` in `legacy/`, init `powsec-core`, pass `check-fast.sh`/`check-full.sh` and `ENG-036` `schema_fixtures`, close `M0` reviews, and obtain acceptance + `M0` sign-off | `v2.0.0` |
 | M1 Empirical dataset freeze and provenance corpus (`2023–2026`) *(planned)* | Assemble SHA-256-pinned snapshots in `data/` for BTC epochs, miner 10-Q/10-K + AI/HPC equity beta, pool shares + `BIP-110` signaling, and ETF + treasury (`MSTR`/MSCI) flows | `v2.0.0` |
-| M2 Coupled Rust simulation engine and sensitivity suite *(planned)* | Implement all five coupled engines in `powsec-core` and `powsec-cli` with zero hard-coded tuning constants, `ChaCha` seeded Monte Carlo, Sobol sensitivity indices, property tests, mutation qualification, and release `v2.0.0` | `v2.0.0` |
+| M2 Coupled Rust simulation engine and sensitivity suite *(planned)* | Implement five coupled engines in `powsec-core` + `powsec-cli` via 14-day Gates `M2.1`–`M2.4` (strict loader, `(path, stage)` RNG, cash/BTC/OTC conservation, bijective Sobol, property/mutation tests) and release `v2.0.0` | `v2.0.0` |
 | M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(planned)* | Score frozen `v1.2.0` predictions head-to-head against realized Feb–Dec 2026 stress data and `v2.0.0` coupled hindcasts; validate operational hashprice, block-dilation, and treasury/ETF cascade indicators | `v2.1.0` |
 | M4 Follow-up research paper, adversarial review, and Zenodo/arXiv release *(planned)* | Author standalone follow-up manuscript and reproducible vector figures in `paper/`, pass independent mathematical and architectural reviews, and publish `v2.1.0` with a new Zenodo/arXiv DOI | `v2.1.0` |
 | M5 Technical community series and synthesis *(planned)* | Publish a structured multi-part technical series addressing community peer critiques of the February 2026 study, presenting the backtest verdict, and linking the `v2.1.0` Rust suite and follow-up DOI | Post-`v2.1.0` |
@@ -62,7 +62,7 @@ milestones: []
 ```yaml release
 version: "2.0.0"
 state: "planned"
-planned_date: "2026-12-20"
+planned_date: "2026-12-26"
 released_date: null
 tag: null
 goals:
@@ -76,7 +76,7 @@ milestones:
 ```yaml release
 version: "2.1.0"
 state: "planned"
-planned_date: "2027-01-10"
+planned_date: "2027-01-16"
 released_date: null
 tag: null
 goals:
@@ -92,7 +92,7 @@ milestones:
 id: "M0"
 title: "Repository normalization, architecture, and requirements"
 objective: "Migrate repository to main under Project Scaffolder 2.0.1, preserve v1.2.0 under legacy/, establish the Rust workspace skeleton, and specify the coupled v2.0 architecture and binding requirements."
-exit_criterion: "check-fast.sh, check-full.sh, and online project-scaffolder check pass with zero errors; independent architecture and mathematical/schema reviews approve; design authority accepts M0."
+exit_criterion: "check-fast.sh, check-full.sh, and online project-scaffolder check (including ENG-036 validation of baseline-bitcoin-2026.json and schema_fixtures) pass with zero errors; M0 peer-review records (review-20261206-01, review-20261206-02) are closed; independent architecture and mathematical/schema acceptance reviews approve; design authority accepts M0."
 state: "in-progress"
 planned_start: "2026-12-06"
 planned_completion: "2026-12-08"
@@ -120,14 +120,21 @@ requires_implementation: true
 
 ### 2.4 Milestone M2
 
+`M2` runs across a 14-day implementation window (`2026-12-12` to `2026-12-26`) structured into four explicit internal quality gates:
+
+- **Gate `M2.1`:** Strict scenario loader, duplicate-key UTF-8 JSON parser (rejecting fractional floats on integer fields), and all cross-field runtime unit tests (`SCENARIO-CONTRACT.md` §1–§2).
+- **Gate `M2.2`:** Deterministic domain-separated `(path, stage)` `ChaCha20Rng` streams with fixed ordered draw schedules and Engines 1, 4, and 3.
+- **Gate `M2.3`:** Engines 2 and 5 with exact orchestrator cash, BTC inventory, and OTC buffer conservation.
+- **Gate `M2.4`:** `powsec-cli`, parallel `rayon` runner with ascending path-index reductions, bijective Sobol sensitivity analyzer, property tests, and `cargo-mutants` qualification.
+
 ```yaml milestone
 id: "M2"
 title: "Coupled Rust simulation engine and sensitivity suite"
-objective: "Implement the five coupled PoW security engines, scenario loader, parallel ChaCha Monte Carlo runner, and Sobol sensitivity analyzer in Rust (powsec-core and powsec-cli) with zero hard-coded constants."
-exit_criterion: "check-full.sh, property tests, and cargo-mutants qualification pass cleanly; independent architecture and numerical reviews approve; design authority approves v2.0.0 tag."
+objective: "Implement the five coupled PoW security engines, strict scenario loader, parallel ChaCha Monte Carlo runner, and bijective Sobol sensitivity analyzer in Rust (powsec-core and powsec-cli) across Gates M2.1-M2.4 with zero hard-coded constants."
+exit_criterion: "Gates M2.1-M2.4, check-full.sh, property tests, and cargo-mutants qualification pass cleanly; independent architecture and numerical reviews approve; design authority approves v2.0.0 tag."
 state: "planned"
 planned_start: "2026-12-12"
-planned_completion: "2026-12-20"
+planned_completion: "2026-12-26"
 completed: null
 target_release: "2.0.0"
 milestone_branch: null
@@ -142,8 +149,8 @@ title: "February-vs.-December 2026 ex-post backtest and early-warning indicators
 objective: "Execute reproducible out-of-sample scoring of frozen v1.2.0 predictions against realized Feb-Dec 2026 stress data and compare against v2.0.0 coupled simulations and early-warning indicators."
 exit_criterion: "Deterministic reproduction from a fresh clone produces identical CSV/JSON scorecards and vector plots; independent numerical audit verifies calibration metrics without look-ahead bias."
 state: "planned"
-planned_start: "2026-12-20"
-planned_completion: "2026-12-28"
+planned_start: "2026-12-26"
+planned_completion: "2027-01-04"
 completed: null
 target_release: "2.1.0"
 milestone_branch: null
@@ -158,8 +165,8 @@ title: "Follow-up research paper, adversarial review, and Zenodo/arXiv release"
 objective: "Write and typeset the standalone follow-up study in paper/ with complete mathematical specification, empirical backtest tables, and reproducible figures, and prepare the v2.1.0 archival release."
 exit_criterion: "Manuscript compiles cleanly with zero broken citations or figure discrepancies, passes multi-reviewer scientific and technical audit, and receives design-authority release approval for Zenodo/arXiv."
 state: "planned"
-planned_start: "2026-12-28"
-planned_completion: "2027-01-10"
+planned_start: "2027-01-04"
+planned_completion: "2027-01-16"
 completed: null
 target_release: "2.1.0"
 milestone_branch: null
@@ -174,8 +181,8 @@ title: "Technical community series and synthesis"
 objective: "Prepare and publish a multi-part technical post series synthesizing the Feb-vs.-Dec 2026 empirical lessons, responses to community feedback, and open-source v2.1.0 artifacts."
 exit_criterion: "All series installments pass factual/claim-entailment verification against the accepted v2.1.0 paper and receive design-authority publication approval."
 state: "planned"
-planned_start: "2027-01-10"
-planned_completion: "2027-01-17"
+planned_start: "2027-01-16"
+planned_completion: "2027-01-23"
 completed: null
 target_release: null
 milestone_branch: null
