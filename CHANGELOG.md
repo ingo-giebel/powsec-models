@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-005
+
+```yaml
+id: "CHG-20261206-005"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "data/README.md"
+  - "reviews"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Completed `M0` review remediation Wave 2: authored `concept/CONCEPT.md` (`0.3.0`) resolving all mathematical, coupling, state-vector, `(path, stage)` `ChaCha20Rng` draw-order, Sobol design, and `M3` scoring-matrix findings, added `M1` point-in-time vintage rules in `data/README.md` (`0.2.0`), recorded `25/25` design-authority verdicts across `review-20261206-01` (`4/16` `done`) and `review-20261206-02` (`4/9` `done`), and updated `docs/PROJECT-STATUS.md` (`0.5.0`).
 
 ## CHG-20261206-004
 

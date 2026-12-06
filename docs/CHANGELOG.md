@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261206-004
+
+```yaml
+id: "CHG-20261206-004"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updated `PROJECT-STATUS.md` (`0.5.0`) to record completion of `M0` remediation Wave 2 (`CONCEPT.md` `0.3.0`, `data/README.md` `0.2.0`, `25/25` review verdicts decided, `8/25` findings `done`, and `17/25` queued for Wave 3 schema/contract/fixture completion).
 
 ## CHG-20261206-003
 

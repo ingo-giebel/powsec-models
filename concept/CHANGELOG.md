@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261206-004
+
+```yaml
+id: "CHG-20261206-004"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+breaking: false
+```
+
+Updated `CONCEPT.md` (`0.3.0`) to close the M0 mathematical and architectural review findings: explicit intra-step price marks and complete Markov state vector (Table 1), compensated AI co-jump drift and Brownian-bridge intra-step drawdown, exact conditional exponential block splitting and zero-hashrate halt behavior, fluid-weight fee clearing with `sat/vB` conversion and empty-block fee EMA persistence, expected-revenue miner dispatch with three PPA payoff modes and conserved cash/inventory settlement, dynamic cohort-to-pool routing with residual HHI bounds and outbound Engine 4 filtering feedback, closed stock-and-flow Engine 5 cascades with step-size-invariant OU log-impact, domain-separated `(path, stage)` `ChaCha20Rng` stream schedule (Table 2), bijective Sobol design, and the M3 outcome-to-artifact scoring matrix (Table 3).
 
 ## CHG-20261206-003
 
