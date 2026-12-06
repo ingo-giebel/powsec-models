@@ -1,0 +1,27 @@
+---
+title: "PoW Security Models scenario configuration"
+document_type: "readme"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-06"
+design_authority: "Ingo Giebel"
+parent: "../README.md"
+---
+# PoW Security Models scenario configuration
+
+This directory holds the Draft 2020-12 JSON Schema (`scenario.schema.json`) and baseline scenario configurations governing the coupled five-engine `v2.0` Rust simulation suite under `PSM-REQ-002` and `PSM-REQ-008`. [SCENARIO-CONTRACT](../concept/SCENARIO-CONTRACT.md) defines the mathematical semantics, physical units, and cross-field runtime invariants of each block.
+
+## 1. Contents
+
+Table 1 maps each entry of this directory to its responsibility.
+
+**Table 1.** Directory contents. `Entry` links the file or directory, and `Responsibility` states what it holds.
+
+| Entry | Responsibility |
+|---|---|
+| [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
+| [baseline-bitcoin-2026.json](baseline-bitcoin-2026.json) | Documented late-2026 Bitcoin baseline scenario validated against `scenario.schema.json` |
+| [scenario.schema.json](scenario.schema.json) | Draft 2020-12 JSON Schema defining all simulation, exogenous-factor, and five-engine parameters |

@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261206-002
+
+```yaml
+id: "CHG-20261206-002"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "concept"
+breaking: false
+```
+
+Expanded `CONCEPT.md` with explicit state equations, causal intra-step engine ordering, bivariate jump-diffusion shocks, fixed-difficulty capacity vs. total-work DAA mechanics, and exponential log-impact price dynamics, and added `SCENARIO-CONTRACT.md` mapping `PSM-REQ-001`..`008` to `configuration/scenario.schema.json`.
 
 ## CHG-20261206-001
 

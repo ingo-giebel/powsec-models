@@ -2,7 +2,7 @@
 title: "PoW Security Models project status"
 document_type: "operations-guide"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -24,11 +24,11 @@ The latest tagged release is `v1.2.0` (`4efd0e1`, February 17, 2026; preprint `D
 
 ### 1.2 Current milestone
 
-The current milestone is `M0` (*Repository normalization, architecture, and requirements*), started on December 6, 2026, targeting release `v2.0.0`. The Scaffolder `2.0.1` layout, `legacy/` preservation split (`python-v1/` and `paper-v1/`), initial `powsec-core` crate (`ProtocolScheduleConfig` epoch dilation and consensus retarget clamps), [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) (`PSM-REQ-001` to `PSM-REQ-008`), [CONCEPT](../concept/CONCEPT.md), and the `M0`–`M5` delivery plan are in place on `main`.
+The current milestone is `M0` (*Repository normalization, architecture, and requirements*), started on December 6, 2026, targeting release `v2.0.0`. The Scaffolder `2.0.1` layout, `legacy/` preservation split (`python-v1/` and `paper-v1/`), initial `powsec-core` crate (`ProtocolScheduleConfig` epoch dilation and consensus retarget clamps), [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) (`PSM-REQ-001` to `PSM-REQ-008`), [CONCEPT](../concept/CONCEPT.md) (`0.2.0`), [SCENARIO-CONTRACT](../concept/SCENARIO-CONTRACT.md) (`0.1.0`), [scenario.schema.json](../configuration/scenario.schema.json) with [baseline-bitcoin-2026.json](../configuration/baseline-bitcoin-2026.json), and the `M0`–`M5` delivery plan are in place on `main`.
 
 ### 1.3 Open review cycle
 
-No review file is open yet in [reviews](../reviews/README.md); independent `M0` architectural and mathematical/schema reviews are the immediate next gate once the `M0` configuration schema draft is added.
+No review file is open yet in [reviews](../reviews/README.md); independent `M0` architectural and mathematical/schema reviews are ready to run against the completed `M0` specification and configuration package.
 
 ### 1.4 Milestone status
 
@@ -49,9 +49,9 @@ Table 1 gives the status of every milestone of [MILESTONES](MILESTONES.md).
 
 The immediate priorities follow in dependency order:
 
-1. Draft the formal scenario configuration specification and JSON Schema contract for the five coupled engines in `concept/` to complete the `M0` specification package.
-2. Request independent architectural and mathematical/schema peer reviews on the `M0` baseline, resolve any findings in `reviews/`, and submit `M0` for design-authority acceptance.
-3. Upon `M0` acceptance, execute `M1`: curate and pin the `2023–2026` empirical calibration snapshots in `data/` with primary-source provenance and SHA-256 checksums.
+1. Execute independent architectural and mathematical/schema peer reviews on the `M0` baseline (`CONCEPT`, `SCENARIO-CONTRACT`, `scenario.schema.json`, and `powsec-core`), record them in `reviews/`, and submit `M0` for design-authority acceptance.
+2. Upon `M0` acceptance, execute `M1`: curate and pin the `2023–2026` empirical calibration snapshots in `data/` with primary-source provenance and SHA-256 checksums.
+3. Implement the five coupled engines, scenario loader, parallel `ChaCha20Rng` Monte Carlo runner, and Sobol sensitivity analyzer in `powsec-core` and `powsec-cli` (`M2`).
 
 ## 3. Open items
 

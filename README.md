@@ -2,7 +2,7 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -39,7 +39,8 @@ Table 1 maps every non-hidden root entry of this repository to its responsibilit
 | [LICENSE](LICENSE.md) | Markdown twin of the project `MIT` license (`LICENSE`) |
 | [NOTICE](NOTICE.md) | Markdown twin of the copyright and attribution notice (`NOTICE`) |
 | [VISION.html](VISION.html) | Self-contained visual overview of project scope, non-goals, and horizons |
-| [concept](concept/README.md) | Coupled `v2.0` mathematical and architectural specifications |
+| [concept](concept/README.md) | Coupled `v2.0` mathematical, architectural, and scenario-contract specifications |
+| [configuration](configuration/README.md) | Draft 2020-12 JSON Schema (`scenario.schema.json`) and baseline scenario configurations |
 | [data](data/README.md) | Provenance-pinned empirical `2023–2026` calibration and backtest snapshots |
 | [docs](docs/README.md) | Generated engineering/documentation standards, milestones, status, attributions, and glossary |
 | [legacy](legacy/README.md) | Frozen `v1.2.0` Python scripts and February 2026 paper artifacts for baseline reproduction |

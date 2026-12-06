@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-002
+
+```yaml
+id: "CHG-20261206-002"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "."
+breaking: false
+```
+
+Added the `configuration/` directory (`scenario.schema.json` and `baseline-bitcoin-2026.json`) and expanded `concept/` (`CONCEPT.md` `0.2.0` and `SCENARIO-CONTRACT.md` `0.1.0`) to complete the `M0` specification package.
 
 ## CHG-20261206-001
 
