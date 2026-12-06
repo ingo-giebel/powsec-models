@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-003
+
+```yaml
+id: "CHG-20261206-003"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "documentation"
+scope:
+  - "reviews"
+breaking: false
+```
+
+Recorded the two unchanged independent `M0` peer reviews (`review-20261206-01.md` and `review-20261206-02.md`) against commit `582dde7d847b886fcd8315b0bb4358f63f19c38b` under `DOC-035`.
 
 ## CHG-20261206-002
 
