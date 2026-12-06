@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261206-007
+
+```yaml
+id: "CHG-20261206-007"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+breaking: true
+```
+
+Updated `CONCEPT.md` (`0.6.0`) with an explicit closed piecewise revolver draw/zero-draw equation in §2.5, canonical loader normalization of `pool_routing_weights` and `pools[].nominal_share` plus unit-simplex clamping of $S^{\text{sig}}_t$ in §2.6, `1/day` units for `permanent_impact_gamma`, closed corporate treasury disposal/debt-waterfall equations, and zero-volume execution settlement price $P^{\text{exec}}_t$ in §2.7, cryptographic `(path, stage, step)` `ChaCha20Rng` keys ($K_{m,s,n}$) with `max_blocks_per_step` and `max_step_rng_words` ceilings in §3.1 and Table 2, conditional outer-net RQMC Sobol uncertainty with deterministic mixed-null handling ($R_{\text{valid}} = 0, 1, \ge 2$) in §3.2, the exact conjugate Poisson-Gaussian conditional jump-posterior law with numerical benchmark in §4.1, and split DAA vs. named-miner capitulation curve rows in §4.2 Table 3; aligned `SCENARIO-CONTRACT.md` (`0.5.0`) across all 170 contract parameter keys (`scenario.schema.json` `0.5.0`) and updated `baseline-bitcoin-2026.json` Sobol replicate parameters.
 
 ## CHG-20261206-006
 

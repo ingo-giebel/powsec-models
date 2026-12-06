@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261206-007
+
+```yaml
+id: "CHG-20261206-007"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updated `MILESTONES.md` (`0.6.0`) Gates `M2.1`–`M2.4` and §2.5 `M3` with mandatory tests for canonical loader normalization (`1 + 5e-7`), Poisson tail truncation bounds (`posterior_jump_tail_mass_tol`), cryptographic `(path, stage, step)` `ChaCha20Rng` keys ($K_{m,s,n}$) with `max_blocks_per_step`/`max_step_rng_words` deterministic errors, clamped all-signaling simplex ($S^{\text{sig}}_t \le 1.0$), credit-ineligible zero-draw and zero-eligible-volume execution price fallbacks, approximate conditional outer-net RQMC intervals with mixed-null replicate aggregation ($R_{\text{valid}} = 0, 1, \ge 2$), and the `M3` conjugate Poisson-Gaussian jump-posterior regression benchmark; synchronized `PROJECT-STATUS.md` (`0.8.0`) to reflect Wave 5 completion.
 
 ## CHG-20261206-006
 

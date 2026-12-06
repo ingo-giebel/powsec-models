@@ -2,7 +2,7 @@
 title: "PoW Security Models scenario schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models scenario schema fixtures changelog
 
 This changelog records intentional changes in `configuration/fixtures/` and their consequences.
+
+## CHG-20261206-003
+
+```yaml
+id: "CHG-20261206-003"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "configuration/fixtures"
+breaking: true
+```
+
+Upgraded `valid-calm-stationary-no-treasury.json` to `schema_version: "0.5.0"` (`max_blocks_per_step: 10000`, `max_step_rng_words: 65536`, `max_posterior_jump_count: 32`, `posterior_jump_tail_mass_tol: 1e-12`), regenerated all `9` negative fixtures against `0.5.0` so each fails exclusively on its single targeted rule, and updated `configuration/fixtures/README.md` (`0.3.0`).
 
 ## CHG-20261206-002
 

@@ -28,7 +28,7 @@
     },
     "schema_version": {
       "description": "Independent scenario schema contract version decoupled from crate release tags.",
-      "const": "0.4.0"
+      "const": "0.5.0"
     },
     "scenario_id": {
       "description": "Unique scenario identifier slug.",
@@ -56,6 +56,8 @@
         "time_step_hours",
         "max_mc_step_evaluations",
         "max_sobol_step_evaluations",
+        "max_blocks_per_step",
+        "max_step_rng_words",
         "sobol_scramble_replicates",
         "sobol_samples",
         "sobol_inner_paths",
@@ -101,8 +103,20 @@
           "minimum": 1,
           "maximum": 100000000000
         },
+        "max_blocks_per_step": {
+          "description": "Deterministic per-step Stage 1/4 block arrival ceiling K_max_step aborting runaway parameterizations before unbounded work.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000
+        },
+        "max_step_rng_words": {
+          "description": "Deterministic per-(path, stage, step) ChaCha20Rng 32-bit word consumption ceiling W_max_rng.",
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 4294967295
+        },
         "sobol_scramble_replicates": {
-          "description": "Number of independent Owen-scramble digital-net replicates R_scram for studentized Sobol confidence intervals.",
+          "description": "Number of independent Owen-scramble digital-net replicates R_scram for approximate replicate-based conditional RQMC intervals with mixed-null handling.",
           "type": "integer",
           "minimum": 2,
           "maximum": 256
@@ -188,7 +202,9 @@
         "jump_intensity_per_year",
         "jump_mean_log_btc",
         "jump_std_log_btc",
-        "ai_cojump_beta"
+        "ai_cojump_beta",
+        "max_posterior_jump_count",
+        "posterior_jump_tail_mass_tol"
       ],
       "properties": {
         "btc_drift_annual": {
@@ -244,6 +260,18 @@
           "type": "number",
           "minimum": -5.0,
           "maximum": 5.0
+        },
+        "max_posterior_jump_count": {
+          "description": "Upper jump-count support bound N_J_max for conditioned M3 conjugate Poisson-Gaussian posterior evaluation.",
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 1024
+        },
+        "posterior_jump_tail_mass_tol": {
+          "description": "Maximum tolerated truncated Poisson tail probability 1 - CDF_Pois(N_J_max; lambda_J * dt_yr) verified at scenario load time.",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 0.000001
         }
       }
     },
@@ -753,7 +781,7 @@
           "maximum": 50.0
         },
         "permanent_impact_gamma": {
-          "description": "Dimensionless permanent log-price impact coefficient gamma_perm.",
+          "description": "Permanent log-price impact coefficient gamma_perm in 1/day per unit daily effective-ADV sell notional.",
           "type": "number",
           "minimum": 0.0,
           "maximum": 10.0

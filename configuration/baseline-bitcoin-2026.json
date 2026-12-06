@@ -1,6 +1,6 @@
 {
   "$schema": "scenario.schema.json",
-  "schema_version": "0.4.0",
+  "schema_version": "0.5.0",
   "scenario_id": "baseline-bitcoin-dec-2026",
   "description": "Documented late-2026 Bitcoin PoW baseline with four miner cohorts (including AI/HPC colocation pivot), entity-mapped pools, congested fee thermostat, and ETF/treasury cascade parameters.",
   "simulation": {
@@ -10,8 +10,10 @@
     "time_step_hours": 1.0,
     "max_mc_step_evaluations": 100000000,
     "max_sobol_step_evaluations": 500000000,
-    "sobol_scramble_replicates": 4,
-    "sobol_samples": 64,
+    "max_blocks_per_step": 100000,
+    "max_step_rng_words": 1048576,
+    "sobol_scramble_replicates": 8,
+    "sobol_samples": 32,
     "sobol_inner_paths": 32,
     "sobol_estimand": "hashrate_survival_exceedance",
     "sobol_critical_hashrate_fraction": 0.5,
@@ -72,7 +74,9 @@
     "jump_intensity_per_year": 4.0,
     "jump_mean_log_btc": -0.09,
     "jump_std_log_btc": 0.07,
-    "ai_cojump_beta": 0.75
+    "ai_cojump_beta": 0.75,
+    "max_posterior_jump_count": 32,
+    "posterior_jump_tail_mass_tol": 1e-12
   },
   "engine1_daa": {
     "target_block_seconds": 600.0,

@@ -2,7 +2,7 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -122,10 +122,10 @@ requires_implementation: true
 
 `M2` runs across a 14-day implementation window (`2026-12-12` to `2026-12-26`) structured into four explicit internal quality gates:
 
-- **Gate `M2.1`:** Strict scenario loader, duplicate-key UTF-8 JSON parser (rejecting fractional floats on integer fields), `data/dataset-manifest.schema.json` + exact raw-file SHA-256 verification, checked per-mode Monte Carlo and Sobol evaluation budgets, RFC 6901 `sobol_dimensions[]` resolution and image validity, and all cross-field runtime unit tests (`SCENARIO-CONTRACT.md` §1–§2).
-- **Gate `M2.2`:** Deterministic domain-separated `(path, stage, step)` `ChaCha20Rng` streams (`u128::from(n) << 32`) with fixed ordered draw schedules and Engines 1, 4, and 3, including mandatory edge-case verification for intra-step multi-block soft-fork threshold cross-and-drop preserving absorbing lock-in, one-time disallowed-inscription purge at $\Lambda^{\text{sf}}: 0 \to 1$, and all-template SV2 + pool entity HHI bounds.
-- **Gate `M2.3`:** Engines 2 and 5 with exact orchestrator cash, BTC inventory, and OTC buffer conservation, including mandatory edge-case verification for opposite jump-order `(-0.20, +0.20)` vs. `(+0.20, -0.20)` liquidation asymmetry under jump-time-segmented Brownian bridges, post-retarget expected-revenue dispatch across cutoff (including restart from $H_t = 0$), step-zero equity/loss updates without negative-step indexing, and execution-shortfall permanent insolvency.
-- **Gate `M2.4`:** `powsec-cli`, parallel `rayon` runner with ascending path-index reductions, bijective RQMC Sobol sensitivity analyzer with independent Owen-scramble replicate studentized $t_{R_{\text{scram}}-1}$ 95% confidence intervals, property tests, and `cargo-mutants` qualification.
+- **Gate `M2.1`:** Strict scenario loader, duplicate-key UTF-8 JSON parser (rejecting fractional floats on integer fields), `data/dataset-manifest.schema.json` + exact raw-file SHA-256 verification, checked per-mode Monte Carlo and Sobol evaluation budgets, canonical loader normalization unit test for tolerance-perturbed routing/nominal shares (`1 + 5e-7`), Poisson tail truncation bound check (`posterior_jump_tail_mass_tol`), RFC 6901 `sobol_dimensions[]` resolution and image validity, and all cross-field runtime unit tests (`SCENARIO-CONTRACT.md` §1–§2).
+- **Gate `M2.2`:** Deterministic domain-separated `(path, stage, step)` `ChaCha20Rng` cryptographic keys ($K_{m,s,n}$) with fixed ordered draw schedules and Engines 1, 4, and 3, including deterministic error tests for `max_blocks_per_step` (`SimulationError::StepBlockBudgetExceeded`) and `max_step_rng_words` (`SimulationError::StepRngWordBudgetExceeded`), all-signaling tolerance-perturbed routing test ($S^{\text{sig}}_t \le 1.0$), intra-step multi-block soft-fork threshold cross-and-drop preserving absorbing lock-in, one-time disallowed-inscription purge at $\Lambda^{\text{sf}}: 0 \to 1$, and all-template SV2 + pool entity HHI bounds.
+- **Gate `M2.3`:** Engines 2 and 5 with exact orchestrator cash, BTC inventory, and OTC buffer conservation, including mandatory edge-case verification for opposite jump-order `(-0.20, +0.20)` vs. `(+0.20, -0.20)` liquidation asymmetry under jump-time-segmented Brownian bridges, post-retarget expected-revenue dispatch across cutoff (including restart from $H_t = 0$), credit-ineligible zero-draw test ($C^{\text{pre}} < C^{\min}$ with $d^{\text{eq}} > \delta_{\text{refi}} \implies \Delta L = 0$, unchanged debt), zero-eligible-volume execution-price test ($Q^{\text{elig}} = 0 \implies P^{\text{exec}} = P^{\text{exo}}$), step-zero equity/loss updates without negative-step indexing, and execution-shortfall permanent insolvency.
+- **Gate `M2.4`:** `powsec-cli`, parallel `rayon` runner with ascending path-index reductions, bijective RQMC Sobol sensitivity analyzer with approximate conditional outer-net $t_{R_{\text{valid}}-1}$ 95% confidence intervals across independent Owen-scramble replicates, deterministic mixed-null replicate test ($R_{\text{valid}} = 0, 1, \ge 2$), property tests, and `cargo-mutants` qualification.
 
 ```yaml milestone
 id: "M2"
@@ -142,6 +142,8 @@ requires_implementation: true
 ```
 
 ### 2.5 Milestone M3
+
+Conditioned Regime 2 `M3` verification includes the conjugate Poisson-Gaussian conditional jump-posterior regression check (`baseline-bitcoin-2026.json` with $\Delta t_h = 1$ and observed `-0.03` hourly AI return updating $\mathbb{P}[J_t \ge 1]$ from `0.0004565` to `0.94816`, plus exact truncated Poisson prior recovery at $\beta_{J,\text{AI}} = 0$).
 
 ```yaml milestone
 id: "M3"

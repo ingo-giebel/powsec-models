@@ -2,7 +2,7 @@
 title: "PoW Security Models scenario schema fixtures"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models scenario schema fixtures
 
-This directory holds positive and negative JSON fixture instances bound to [scenario.schema.json](../scenario.schema.json) (`schema_version: "0.4.0"`) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036`. Every fixture uses a URN `$schema` identifier so `ENG-036` validates each fixture strictly according to its `valid` or `invalid` list membership (`2` valid scenarios including the top-level baseline, and `9` negative fixtures).
+This directory holds positive and negative JSON fixture instances bound to [scenario.schema.json](../scenario.schema.json) (`schema_version: "0.5.0"`) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036`. Every fixture uses a URN `$schema` identifier so `ENG-036` validates each fixture strictly according to its `valid` or `invalid` list membership (`2` valid scenarios including the top-level baseline, and `9` negative fixtures).
 
 ## 1. Contents
 

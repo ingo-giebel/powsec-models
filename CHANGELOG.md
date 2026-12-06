@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-008
+
+```yaml
+id: "CHG-20261206-008"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+  - "configuration/scenario.schema.json"
+  - "configuration/baseline-bitcoin-2026.json"
+  - "configuration/fixtures"
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: true
+```
+
+Completed `M0` delta acceptance update Wave 5: updated `concept/CONCEPT.md` (`0.6.0`) with an explicit closed piecewise revolver draw/zero-draw rule in §2.5, canonical loader row normalization and clamped signaling simplex in §2.6, `1/day` units on `permanent_impact_gamma`, closed corporate treasury disposal/debt-waterfall equations, and zero-volume execution price settlement in §2.7, cryptographic `(path, stage, step)` `ChaCha20Rng` keys ($K_{m,s,n}$) with `max_blocks_per_step` and `max_step_rng_words` deterministic ceilings in §3.1 and Table 2, conditional outer-net RQMC Sobol scope with deterministic mixed-null handling ($R_{\text{valid}} = 0, 1, \ge 2$) in §3.2, exact conjugate Poisson-Gaussian conditional jump-posterior law with numerical benchmark in §4.1, and split DAA vs. named-miner capitulation curve rows in §4.2 Table 3; upgraded `configuration/scenario.schema.json` (`0.5.0`), `concept/SCENARIO-CONTRACT.md` (`0.5.0`), `configuration/baseline-bitcoin-2026.json` (`sobol_scramble_replicates: 8`, `sobol_samples: 32`), and `configuration/fixtures/` (`0.3.0`, `2` valid + `9` single-rule negative fixtures); and synchronized `docs/MILESTONES.md` (`0.6.0`) and `docs/PROJECT-STATUS.md` (`0.8.0`).
 
 ## CHG-20261206-007
 

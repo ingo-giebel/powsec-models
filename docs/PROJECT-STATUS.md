@@ -2,7 +2,7 @@
 title: "PoW Security Models project status"
 document_type: "operations-guide"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -24,7 +24,7 @@ The latest tagged release is `v1.2.0` (`dc836b1`, February 17, 2026; final `v1` 
 
 ### 1.2 Current milestone
 
-The current milestone is `M0` (*Repository normalization, architecture, and requirements*), started on December 6, 2026, targeting release `v2.0.0`. The Scaffolder `2.0.1` layout, `legacy/` preservation split (`python-v1/`, `paper-v1/`, and [PROVENANCE](../legacy/PROVENANCE.md) `0.2.0` documenting exact `v1.2.0` archival normalization scope), hardened `powsec-core` crate (`ProtocolScheduleConfig` without production `Default` literals, `#[non_exhaustive]` `ConfigError` with `ArithmeticOverflow`/`ArithmeticUnderflow`, `Display`/`Error`, and `14/14` unit tests), [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) (`0.4.0`, `PSM-REQ-001` to `PSM-REQ-008`), [CONCEPT](../concept/CONCEPT.md) (`0.5.0`, single-writer six-stage pipeline with Table 1 warm-up, jump-time-segmented Brownian-bridge minima, one-time soft-fork activation purge, post-retarget expected-revenue dispatch, all-template SV2 + pool entity HHI bounds, interpolated ETF lookback and ZOH basis/OI transitions, step-indexed `(path, stage, step)` `ChaCha20Rng` offsets, RQMC Owen-scramble replicate Sobol design, conditional `M3` hindcast law, and partitioned Table 3 scoring matrix), [data](../data/README.md) (`0.3.0`, [dataset-manifest.schema.json](../data/dataset-manifest.schema.json) and SHA-256-pinned [synthetic-baseline-manifest.json](../data/synthetic-baseline-manifest.json)), [SCENARIO-CONTRACT](../concept/SCENARIO-CONTRACT.md) (`0.4.0`), [scenario.schema.json](../configuration/scenario.schema.json) (`schema_version: "0.4.0"`) with stationary [baseline-bitcoin-2026.json](../configuration/baseline-bitcoin-2026.json) and `ENG-036` `schema_fixtures` ([fixtures](../configuration/fixtures/README.md) `0.2.0`, `2` valid and `9` negative fixtures), and the `M0`–`M5` delivery plan ([MILESTONES](MILESTONES.md) `0.5.0`, including 14-day `M2` Gates `M2.1`–`M2.4` and named edge-case tests) are in place on `main`.
+The current milestone is `M0` (*Repository normalization, architecture, and requirements*), started on December 6, 2026, targeting release `v2.0.0`. The Scaffolder `2.0.1` layout, `legacy/` preservation split (`python-v1/`, `paper-v1/`, and [PROVENANCE](../legacy/PROVENANCE.md) `0.2.0` documenting exact `v1.2.0` archival normalization scope), hardened `powsec-core` crate (`ProtocolScheduleConfig` without production `Default` literals, `#[non_exhaustive]` `ConfigError` with `ArithmeticOverflow`/`ArithmeticUnderflow`, `Display`/`Error`, and `14/14` unit tests), [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) (`0.4.0`, `PSM-REQ-001` to `PSM-REQ-008`), [CONCEPT](../concept/CONCEPT.md) (`0.6.0`, single-writer six-stage pipeline with Table 1 warm-up, jump-time-segmented Brownian-bridge minima, one-time soft-fork activation purge, post-retarget expected-revenue dispatch with closed piecewise zero-draw branch, canonical loader routing normalization and clamped signaling simplex, `1/day` permanent impact and closed corporate debt-waterfall / zero-volume execution settlement, cryptographic `(path, stage, step)` `ChaCha20Rng` keys with configurable block/word ceilings, conditional outer-net RQMC Sobol design with deterministic mixed-null handling, exact conjugate Poisson-Gaussian `M3` conditional jump-posterior law, and partitioned Table 3 scoring matrix with split DAA vs. named-miner capitulation curves), [data](../data/README.md) (`0.3.0`, [dataset-manifest.schema.json](../data/dataset-manifest.schema.json) and SHA-256-pinned [synthetic-baseline-manifest.json](../data/synthetic-baseline-manifest.json)), [SCENARIO-CONTRACT](../concept/SCENARIO-CONTRACT.md) (`0.5.0`), [scenario.schema.json](../configuration/scenario.schema.json) (`schema_version: "0.5.0"`) with stationary [baseline-bitcoin-2026.json](../configuration/baseline-bitcoin-2026.json) and `ENG-036` `schema_fixtures` ([fixtures](../configuration/fixtures/README.md) `0.3.0`, `2` valid and `9` negative fixtures), and the `M0`–`M5` delivery plan ([MILESTONES](MILESTONES.md) `0.6.0`, including 14-day `M2` Gates `M2.1`–`M2.4` and named edge-case tests) are in place on `main`.
 
 ### 1.3 Open review cycle
 
@@ -38,7 +38,7 @@ Table 1 gives the status of every milestone of [MILESTONES](MILESTONES.md).
 
 | Milestone | Status and release | Delivered or planned scope |
 |---|---|---|
-| M0 Repository normalization, architecture, and requirements | **Current** since 2026-12-06 (target `v2.0.0`) | `trunk` -> `main`, Scaffolder `2.0.1`, `legacy/` `v1.2.0`, `powsec-core` (`14/14` tests), `CONCEPT` `0.5.0`, `SCENARIO-CONTRACT` `0.4.0`, schema `0.4.0` + `dataset-manifest` + `11` fixtures, `PSM-REQ-001..008` |
+| M0 Repository normalization, architecture, and requirements | **Current** since 2026-12-06 (target `v2.0.0`) | `trunk` -> `main`, Scaffolder `2.0.1`, `legacy/` `v1.2.0`, `powsec-core` (`14/14` tests), `CONCEPT` `0.6.0`, `SCENARIO-CONTRACT` `0.5.0`, schema `0.5.0` + `dataset-manifest` + `11` fixtures, `PSM-REQ-001..008` |
 | M1 Empirical dataset freeze and provenance corpus (`2023–2026`) | Planned (target `v2.0.0`) | Schema-validated, SHA-256-pinned BTC epoch, miner 10-Q/10-K, AI/HPC equity-beta, `BIP-110`, and ETF/treasury (`MSTR`/MSCI) snapshots in `data/` |
 | M2 Coupled Rust simulation engine and sensitivity suite | Planned (target `v2.0.0`) | 14-day gated delivery (`M2.1`–`M2.4`) of five coupled engines in `powsec-core` + `powsec-cli`, zero magic constants, `ChaCha` Monte Carlo, bijective Sobol indices, and property/mutation tests |
 | M3 February-vs.-December 2026 ex-post backtest and early-warning indicators | Planned (target `v2.1.0`) | Head-to-head out-of-sample backtest of frozen `v1.2.0` vs. `v2.0.0` on Feb–Dec 2026 realizations and early-warning indicator validation |
@@ -49,7 +49,7 @@ Table 1 gives the status of every milestone of [MILESTONES](MILESTONES.md).
 
 The immediate priorities follow in dependency order:
 
-1. Complete design-authority verification and acceptance of the updated `M0` specification package (`CONCEPT` `0.5.0`, `SCENARIO-CONTRACT` `0.4.0`, `scenario.schema.json` `0.4.0`, `dataset-manifest.schema.json`, `baseline-bitcoin-2026.json`, `schema_fixtures`, `powsec-core`, and `MILESTONES` `0.5.0`).
+1. Complete design-authority verification and acceptance of the updated `M0` specification package (`CONCEPT` `0.6.0`, `SCENARIO-CONTRACT` `0.5.0`, `scenario.schema.json` `0.5.0`, `dataset-manifest.schema.json`, `baseline-bitcoin-2026.json`, `schema_fixtures`, `powsec-core`, and `MILESTONES` `0.6.0`).
 2. Upon `M0` acceptance, execute `M1` (`2023–2026` point-in-time SHA-256-pinned empirical calibration snapshots in `data/`).
 3. Following `M1` data-audit approval, execute `M2` Gates `M2.1`–`M2.4` (`powsec-core` and `powsec-cli` coupled simulation and bijective Sobol sensitivity suite) toward `v2.0.0`.
 

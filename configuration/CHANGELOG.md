@@ -2,7 +2,7 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261206-005
+
+```yaml
+id: "CHG-20261206-005"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "configuration/scenario.schema.json"
+  - "configuration/baseline-bitcoin-2026.json"
+  - "configuration/fixtures"
+breaking: true
+```
+
+Upgraded `scenario.schema.json` to `schema_version: "0.5.0"` (adding required `simulation.max_blocks_per_step`, `simulation.max_step_rng_words`, `exogenous_factors.max_posterior_jump_count`, and `exogenous_factors.posterior_jump_tail_mass_tol`, clarifying `sobol_scramble_replicates` conditional mixed-null RQMC semantics, and declaring `1/day` units on `permanent_impact_gamma`), updated `baseline-bitcoin-2026.json` (`sobol_scramble_replicates: 8`, `sobol_samples: 32`, `max_blocks_per_step: 100000`, `max_step_rng_words: 1048576`, `max_posterior_jump_count: 32`, `posterior_jump_tail_mass_tol: 1e-12`), and updated `configuration/fixtures/` (`0.3.0`, `2` valid, `9` negative).
 
 ## CHG-20261206-004
 
