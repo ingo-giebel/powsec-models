@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="milestone" content="M0">
 <meta name="tag" content="untagged">
-<meta name="commit" content="f79213b7c4763c639c4b8b5c207c5ffb070acabd">
+<meta name="commit" content="a918d7fa04c4992e9c1f6f33ec37598ba6c134e8">
 <meta name="date" content="2026-12-06">
 <meta name="design-authority" content="Ingo Giebel">
 <meta name="standard-set" content="2.0.1">
@@ -28,7 +28,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "project": "powsec-models",
   "standard_set": "2.0.1",
   "status": "draft",
-  "reviewed_commit": "f79213b7c4763c639c4b8b5c207c5ffb070acabd",
+  "reviewed_commit": "a918d7fa04c4992e9c1f6f33ec37598ba6c134e8",
   "date": "2026-12-06",
   "design_authority": "Ingo Giebel",
   "generator": "project-scaffolder 2.0.1",
@@ -66,7 +66,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "quality",
       "state": "present",
-      "reason": "At reviewed revision f79213b, check-fast.sh, check-full.sh (14/14 Rust tests, 100.00% region/function/line coverage, cargo-deny, typos, taplo, gitleaks, shellcheck), 11 schema fixtures, and 168/168 Project Scaffolder rules passed with 0 errors and 0 warnings, with 25/25 review findings verified done."
+      "reason": "At reviewed revision a918d7f, check-fast.sh, check-full.sh (14/14 Rust tests, 100.00% region/function/line coverage, cargo-deny, typos, taplo, gitleaks, shellcheck), 11 schema fixtures, and 168/168 Project Scaffolder rules passed with 0 errors and 0 warnings, with 25/25 review findings verified done."
     },
     {
       "id": "limits",
@@ -309,7 +309,7 @@ pre {
 </head>
 <body>
 <h1>PoW Security Models: M0</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>f79213b7c4763c639c4b8b5c207c5ffb070acabd</code>. Date: 2026-12-06. Design authority: Ingo Giebel.</p>
+<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>a918d7fa04c4992e9c1f6f33ec37598ba6c134e8</code>. Date: 2026-12-06. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <nav class="toc" aria-label="Showcase chapters">
@@ -332,7 +332,7 @@ pre {
   </p>
 
   <div class="callout">
-    <strong>Where are we in the overall development process?</strong> We have completed <strong>Stage 1 of 6</strong> (<a href="../MILESTONES.md"><code>M0</code></a>) on <code>main</code> at reviewed commit <code>f79213b</code>. Design-authority sign-off on this showcase immediately unlocks <strong>M1</strong> (freezing SHA-256-pinned <code>2023–2026</code> empirical market, 10-Q/10-K miner, pool, and ETF/treasury snapshots) followed by <strong>M2</strong> (implementing all five coupled simulation engines in safe Rust for release <code>v2.0.0</code>).
+    <strong>Where are we in the overall development process?</strong> We have completed <strong>Stage 1 of 6</strong> (<a href="../MILESTONES.md"><code>M0</code></a>) on <code>main</code> at reviewed commit <code>a918d7f</code>. Design-authority sign-off on this showcase immediately unlocks <strong>M1</strong> (freezing SHA-256-pinned <code>2023–2026</code> empirical market, 10-Q/10-K miner, pool, and ETF/treasury snapshots) followed by <strong>M2</strong> (implementing all five coupled simulation engines in safe Rust for release <code>v2.0.0</code>).
   </div>
 
   <figure id="fig-m0-position">
@@ -460,7 +460,7 @@ pre {
       <p class="kpi-label">No coupled multi-engine state vector, no JSON Schema contract, no safe-Rust workspace, and no automated standard-set verification lanes.</p>
     </div>
     <div class="tile tile-after">
-      <h4>M0 Result — Canonical main (Dec 6, 2026 · f79213b)</h4>
+      <h4>M0 Result — Canonical main (Dec 6, 2026 · a918d7f)</h4>
       <ul class="tree">
         <li><span class="added">+</span> <code>VISION.html</code> &amp; <a href="README.md"><code>docs/showcase/M0.html</code></a> — Empirical trajectories, clear mission, and M0 evidence</li>
         <li><span class="added">+</span> <code>BINDING-REQUIREMENTS.md</code> — <code>PSM-REQ-001</code> through <code>PSM-REQ-008</code></li>
@@ -798,7 +798,7 @@ cargo-deny: PASS (advisories, bans, licenses, sources ok)
   </figure>
 
   <table>
-    <caption>Automated quality gates and ENG-036 negative schema fixtures verified at f79213b.</caption>
+    <caption>Automated quality gates and ENG-036 negative schema fixtures verified at a918d7f.</caption>
     <thead>
       <tr>
         <th scope="col">Verification Gate / Fixture</th>
@@ -857,7 +857,7 @@ cargo-deny: PASS (advisories, bans, licenses, sources ok)
 <section id="acceptance">
   <h2>10. Acceptance evidence</h2>
   <p>
-    This draft showcase is bound to reviewed revision <code>f79213b7c4763c639c4b8b5c207c5ffb070acabd</code> and awaits design-authority (<strong>Ingo Giebel</strong>) inspection and sign-off. <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> tracks the live milestone decision; upon acceptance, <code>docs/showcase/acceptance.json</code>, <code>project-manifest.json</code> (<code>showcase_baseline: "M0"</code>), <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>, and <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> record M0 closure and activate Milestone <strong>M1</strong>.
+    This draft showcase is bound to reviewed revision <code>a918d7fa04c4992e9c1f6f33ec37598ba6c134e8</code> and awaits design-authority (<strong>Ingo Giebel</strong>) inspection and sign-off. <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> tracks the live milestone decision; upon acceptance, <code>docs/showcase/acceptance.json</code>, <code>project-manifest.json</code> (<code>showcase_baseline: "M0"</code>), <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>, and <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> record M0 closure and activate Milestone <strong>M1</strong>.
   </p>
 </section>
 </main>

@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-011
+
+```yaml
+id: "CHG-20261206-011"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase/M0.html"
+  - "docs/showcase/CHANGELOG.md"
+  - "docs/CHANGELOG.md"
+breaking: false
+```
+
+Bound the `M0` draft showcase (`docs/showcase/M0.html`) to verified `M0` revision `a918d7fa04c4992e9c1f6f33ec37598ba6c134e8`.
 
 ## CHG-20261206-010
 
