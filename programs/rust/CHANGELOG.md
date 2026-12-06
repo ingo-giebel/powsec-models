@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,19 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261206-002
+
+```yaml
+id: "CHG-20261206-002"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core"
+breaking: true
+```
+Removed the production `Default` implementation for `ProtocolScheduleConfig` so explicit, validated scenario configuration is the sole construction path (`PSM-REQ-002`); made `ConfigError` `#[non_exhaustive]` with `Display` and `std::error::Error` implementations; added the `NonPositiveRealizedEpochSeconds` and `ArithmeticOverflow` variants, returning the former for invalid `realized_epoch_seconds` and the latter for non-finite nominal or dilated epoch durations; lowered the leading word of the crate description; and expanded boundary tests for overflow, subnormal, and non-finite inputs.
 
 ## CHG-20261206-001
 
@@ -27,6 +40,7 @@ breaking: false
 ```
 
 Set workspace license to `MIT`, added the initial `powsec-core` crate, and committed `Cargo.lock`.
+
 
 ## CHG-20261205-001
 

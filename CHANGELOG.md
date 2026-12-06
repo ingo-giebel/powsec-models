@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261206-004
+
+```yaml
+id: "CHG-20261206-004"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "BINDING-REQUIREMENTS.md"
+  - "programs/rust/powsec-core"
+  - "legacy"
+  - "concept/SCENARIO-CONTRACT.md"
+  - "configuration/scenario.schema.json"
+  - "reviews"
+  - "docs/PROJECT-STATUS.md"
+breaking: true
+```
+
+Completed `M0` review remediation Wave 1 (`review-20261206-01` `F-11`, `F-15`, `F-16` and `review-20261206-02` `F-07`, `F-08`): removed production `Default` from `powsec-core`, hardened `ConfigError` and finite overflow validation (`13/13` tests, `100%` coverage), pinned `v1.2.0` (`dc836b1`) SHA-256 archival provenance in `legacy/PROVENANCE.md`, aligned requirement traceability, and updated `PROJECT-STATUS.md` (`0.4.0`).
 
 ## CHG-20261206-003
 

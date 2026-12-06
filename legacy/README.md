@@ -2,7 +2,7 @@
 title: "PoW Security Models legacy v1.2.0 archive"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -25,3 +25,4 @@ Table 1 maps each entry of this directory to its responsibility.
 | [paper-v1](paper-v1/README.md) | Frozen February 2026 Quarto/LaTeX manuscript sources, bibliography, figure generator, and compiled PDF |
 | [python-v1](python-v1/README.md) | Frozen `v1.2.0` standalone Python simulation modules, dependency list, and generated CSV/PDF outputs |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
+| [PROVENANCE](PROVENANCE.md) | Archival provenance of the `v1.2.0` baseline with pinned SHA-256 digests and the binding `M3` scoring rule |

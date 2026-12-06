@@ -168,7 +168,8 @@
         },
         "epoch_blocks": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 4294967295
         },
         "min_downward_retarget_factor": {
           "type": "number",
@@ -193,7 +194,8 @@
         },
         "confirmation_depth_blocks": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 4294967295
         },
         "attacker_margin_epsilon": {
           "type": "number",

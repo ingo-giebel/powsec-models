@@ -2,7 +2,7 @@
 title: "PoW Security Models scenario configuration contract"
 document_type: "concept"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -16,18 +16,20 @@ This document specifies the normative configuration contract between scenario JS
 
 ## 1. Requirement traceability
 
-Table 1 maps each binding requirement of [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) to its owning JSON Schema object and mathematical section in [CONCEPT](CONCEPT.md).
+Table 1 maps every binding requirement (`PSM-REQ-001` through `PSM-REQ-008`) of [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) to its owning section in [CONCEPT](CONCEPT.md), its RFC 6901 JSON Pointer in `scenario.schema.json` (or `"none"` when the requirement governs code/archive structure rather than scenario parameters), and the exact verification layer (`structural` JSON Schema under `ENG-036` at `M0`, `runtime` Rust loader checks planned for `M2`, or `compile/archive` checks).
 
-**Table 1.** Traceability from binding requirements to configuration schema sections. `Requirement` names the binding invariant, `Schema pointer` gives the RFC 6901 JSON Pointer in `scenario.schema.json`, and `Enforced domain invariants` states the structural validation rules.
+**Table 1.** Traceability from binding requirements to owning concept sections, schema pointers, and verification layers. `Requirement and concept` names the invariant and its owning section, `Schema pointer` gives the RFC 6901 JSON Pointer in `scenario.schema.json`, and `Verification layer and obligation` distinguishes structural schema checks from `M2` runtime and compile/archive checks.
 
-| Requirement | Schema pointer | Enforced domain invariants |
+| Requirement and concept | Schema pointer | Verification layer and obligation |
 |---|---|---|
-| `PSM-REQ-002` | `/` (`additionalProperties: false`) | Every top-level and nested object rejects unknown keys and requires explicit numeric values with documented units |
-| `PSM-REQ-004` | `/properties/engine1_daa` | `target_block_seconds > 0`, `epoch_blocks >= 1`, `0 < min_downward_retarget_factor <= 1 <= max_upward_retarget_factor`, and step size finer than fastest clamped epoch |
-| `PSM-REQ-005` | `/properties/engine2_miners` and `/properties/exogenous_factors` | Non-empty `cohorts` array with positive efficiency (`J/TH`), explicit power/curtailment strikes (`USD/MWh`), debt covenants, AI/HPC revenue haircut `[0, 1]`, and correlation `[-1, 1]` |
-| `PSM-REQ-006` | `/properties/engine3_pool_governance` | Non-empty `pools` array whose `nominal_share` values lie in `(0, 1]` and sum to `1.0` within `1e-6`, explicit `beneficial_entity_id`, Stratum V2 fraction `[0, 1]`, and signaling threshold `(0, 1]` |
-| `PSM-REQ-007` | `/properties/engine5_liquidity_cascade` | Strictly positive initial price and normal ADV, depth floor `(0, 1]`, bounded OTC inventory capacity, ETF/basis sensitivities, and corporate treasury (`mNAV`/LTV) covenant arrays |
-| `PSM-REQ-008` | `/properties/simulation` | `seed_hex` matches `^[0-9a-f]{64}$` (`ChaCha20Rng` 256-bit seed), `dataset_manifest_sha256` matches `^[0-9a-f]{64}$` or `"synthetic-unpinned"`, and positive `monte_carlo_paths` and `sobol_samples` |
+| `PSM-REQ-001` ([CONCEPT](CONCEPT.md) §2.1) | `none` (crate/lint invariant) | **Compile/lint (`M0`+):** enforced via `unsafe_code = "forbid"` and Clippy `unwrap_used`/`expect_used`/`panic = "deny"` across `programs/rust/` |
+| `PSM-REQ-002` ([CONCEPT](CONCEPT.md) §§2.1, 3) | `/` (`additionalProperties: false`) | **Structural (`M0`) + compile (`M0`+):** closed JSON Schema objects reject unknown keys and require explicit numeric fields; Rust library types expose no production `Default` tuning literals |
+| `PSM-REQ-003` ([CONCEPT](CONCEPT.md) §4; [PROVENANCE](../legacy/PROVENANCE.md)) | `none` (archival invariant) | **Archive/provenance (`M0`+):** frozen `v1.2.0` scripts, CSVs, vector PDFs, and `paper.pdf` pinned by SHA-256 in `legacy/PROVENANCE.md` against tag `v1.2.0` (`dc836b1`) |
+| `PSM-REQ-004` ([CONCEPT](CONCEPT.md) §2.3) | `/properties/engine1_daa` | **Structural (`M0`):** `target_block_seconds > 0`, `epoch_blocks` in `[1, 2^32 - 1]`, `min_downward_retarget_factor` in `(0, 1]`, `max_upward_retarget_factor >= 1`; **Runtime (`M2`):** finite product/quotient checks and step-size bound |
+| `PSM-REQ-005` ([CONCEPT](CONCEPT.md) §§2.2, 2.5) | `/properties/engine2_miners`, `/properties/exogenous_factors` | **Structural (`M0`):** non-empty `cohorts[]` with positive `efficiency_j_per_th`, explicit tariffs/strikes, covenants, AI haircut `[0, 1]`, and correlation `[-1, 1]`; **Runtime (`M2`):** unique `cohort_id` |
+| `PSM-REQ-006` ([CONCEPT](CONCEPT.md) §2.6) | `/properties/engine3_pool_governance` | **Structural (`M0`):** non-empty `pools[]` with `nominal_share` in `(0, 1]`, `beneficial_entity_id`, Stratum V2 share `[0, 1]`, and `activation_threshold` in `(0, 1]`; **Runtime (`M2`):** unique `pool_id` and `abs(sum(nominal_share) - 1.0) <= 1e-6` |
+| `PSM-REQ-007` ([CONCEPT](CONCEPT.md) §2.7) | `/properties/engine5_liquidity_cascade` | **Structural (`M0`):** positive initial price and ADV, `depth_floor_fraction` in `(0, 1]`, bounded OTC capacity, ETF/basis sensitivities, and `corporate_treasuries[]` thresholds; **Runtime (`M2`):** unique `entity_id` |
+| `PSM-REQ-008` ([CONCEPT](CONCEPT.md) §§2.1, 3) | `/properties/simulation` | **Structural (`M0`):** `seed_hex` matches `^[0-9a-f]{64}$`, `dataset_manifest_sha256` matches `^[0-9a-f]{64}$` or `"synthetic-unpinned"`, positive path and Sobol counts; **Runtime (`M2`):** deterministic `ChaCha20Rng` replay and emitted provenance hashes |
 
 ## 2. Top-level scenario structure and physical units
 

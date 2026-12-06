@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261206-003
+
+```yaml
+id: "CHG-20261206-003"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/SCENARIO-CONTRACT.md"
+breaking: false
+```
+
+Updated `SCENARIO-CONTRACT.md` (`0.2.0`) Table 1 to cover all eight binding requirements (`PSM-REQ-001`..`008`), link owning sections of `CONCEPT.md` and `legacy/PROVENANCE.md`, and separate `M0` structural JSON Schema validation from `M2` runtime loader and compile/archive checks (`review-20261206-01` `F-16`).
 
 ## CHG-20261206-002
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models legacy changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,19 @@ parent: "README.md"
 # PoW Security Models legacy changelog
 
 This changelog records intentional changes in `legacy` and their consequences.
+
+## CHG-20261206-002
+
+```yaml
+id: "CHG-20261206-002"
+date: "2026-12-06"
+author: "Ingo Giebel"
+category: "documentation"
+scope:
+  - "legacy"
+breaking: false
+```
+Added [PROVENANCE](PROVENANCE.md), which designates Git tag `v1.2.0` (`dc836b1`) and the Zenodo record `DOI: 10.5281/zenodo.18675186` as the authoritative historical baseline, pins the SHA-256 digests of the byte-identical archived artifacts, documents the whitespace-normalized manuscript sources, and establishes the binding `M3` rule to score the immutable `v1.2.0` CSV outputs directly.
 
 ## CHG-20261206-001
 
