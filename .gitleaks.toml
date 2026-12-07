@@ -1,10 +1,16 @@
 # Secret-scan configuration of PoW Security Models (SD-19). It extends the
-# default rules of gitleaks and skips build output and installed packages.
+# default rules of gitleaks and skips build output, gitignored literature
+# artifact downloads, and Scaffolder `reference_key` frontmatter slugs.
 title = "PoW Security Models secret scan"
 
 [extend]
 useDefault = true
 
 [[allowlists]]
-description = "Build output and installed packages"
-paths = ['''(^|/)(target|node_modules|\.venv)/''']
+description = "Build output, installed packages, and gitignored literature downloads"
+paths = ['''(^|/)(target|node_modules|\.venv|literature/downloads)/''']
+
+[[allowlists]]
+description = "Project Scaffolder DOC-031 bibliographic reference_key slugs"
+regexTarget = "line"
+regexes = ['''^\s*"?reference_key"?\s*:\s*"[a-z0-9-]+"\s*,?\s*$''']

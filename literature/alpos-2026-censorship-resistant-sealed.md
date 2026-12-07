@@ -1,0 +1,82 @@
+---
+title: "Censorship-Resistant Sealed-Bid Auctions on Blockchains"
+document_type: "reference-record"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-07"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+last_verified: "2026-12-07"
+reference_key: "alpos-2026-censorship-resistant-sealed"
+---
+# Censorship-Resistant Sealed-Bid Auctions on Blockchains
+
+This record registers and evaluates *Censorship-Resistant Sealed-Bid Auctions on Blockchains* within the Milestone `M1` scientific prior-art corpus of PoW Security Models, documents its verified bibliographic provenance, and bounds its modeling application and methodological limits; [README](README.md) indexes all literature records.
+
+## 1. Citation
+
+Alpos, O., Heimbach, L., Nayak, K., & Wadhwa, S. (2026). *Censorship-Resistant Sealed-Bid Auctions on Blockchains*. arXiv. Retrieved December 7, 2026, from [primary source](https://doi.org/10.48550/arxiv.2606.14939).
+
+## 2. Canonical CSL-JSON
+
+Listing 1 gives the canonical metadata of the source in CSL-JSON.
+
+```json
+{
+  "id": "alpos-2026-censorship-resistant-sealed",
+  "type": "report",
+  "title": "Censorship-Resistant Sealed-Bid Auctions on Blockchains",
+  "author": [
+    {
+      "given": "Orestis",
+      "family": "Alpos"
+    },
+    {
+      "given": "Lioba",
+      "family": "Heimbach"
+    },
+    {
+      "given": "Kartik",
+      "family": "Nayak"
+    },
+    {
+      "given": "Sarisht",
+      "family": "Wadhwa"
+    }
+  ],
+  "container-title": "arXiv",
+  "issued": {
+    "date-parts": [
+      [
+        2026
+      ]
+    ]
+  },
+  "accessed": {
+    "date-parts": [
+      [
+        2026,
+        12,
+        7
+      ]
+    ]
+  },
+  "URL": "https://doi.org/10.48550/arxiv.2606.14939",
+  "DOI": "10.48550/arxiv.2606.14939"
+}
+```
+
+**Listing 1.** CSL-JSON metadata of the source.
+
+## 3. Inspected scope
+
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2606.14939`, arXiv `2606.14939`, OpenAlex `W7164886091`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `870392` bytes, SHA-256 `09369d68549b8be8b9902e9209857eec15893e5e7d40dc898e4631cab0fd9797`) and full registry metadata snapshot (SHA-256 `52b4d774f418f7bad091f187f527ac2a6372eeeeb98c92c2a4efc2827deefd9b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+
+## 4. Project use and limits
+
+Assigned evaluation status **Tier A** (composite score `70/100`: methodological rigor `15/25`, coupled-model relevance `16/25`, citation authority `14/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-preprint-caution`). Mapped to **Pillar `P04`** (*Mempool Congestion, Transaction-Fee Auctions, and Blockspace Demand*), supporting **Engine 4 (Priority-tiered mempool queue, fee-eviction floor, and soft-fork demand shocks)** across **M1, M2 (Gate M2.2), M3**.
+
+Specifies queueing-theoretic congestion equilibria, generalized first-price fee bidding by impatient users, non-monetary inscription/token blockspace demand shifts, and endogenous fee-revenue stabilization during block-interval dilation. Methodological boundary: Steady-state queueing approximations assume stationary arrival intensities and can overestimate short-horizon fee rescue if demand evaporates or shifts off-chain during macro liquidity panics.

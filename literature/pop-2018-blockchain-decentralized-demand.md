@@ -1,0 +1,90 @@
+---
+title: "Blockchain Based Decentralized Management of Demand Response Programs in Smart Energy Grids"
+document_type: "reference-record"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-07"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+last_verified: "2026-12-07"
+reference_key: "pop-2018-blockchain-decentralized-demand"
+---
+# Blockchain Based Decentralized Management of Demand Response Programs in Smart Energy Grids
+
+This record registers and evaluates *Blockchain Based Decentralized Management of Demand Response Programs in Smart Energy Grids* within the Milestone `M1` scientific prior-art corpus of PoW Security Models, documents its verified bibliographic provenance, and bounds its modeling application and methodological limits; [README](README.md) indexes all literature records.
+
+## 1. Citation
+
+Pop, C. D., Cioara, T., Antal, C., Anghel, I. M., Salomie, I., & Bertoncini, M. (2018). *Blockchain Based Decentralized Management of Demand Response Programs in Smart Energy Grids*. Sensors. Retrieved December 7, 2026, from [primary source](https://doi.org/10.3390/s18010162).
+
+## 2. Canonical CSL-JSON
+
+Listing 1 gives the canonical metadata of the source in CSL-JSON.
+
+```json
+{
+  "id": "pop-2018-blockchain-decentralized-demand",
+  "type": "article-journal",
+  "title": "Blockchain Based Decentralized Management of Demand Response Programs in Smart Energy Grids",
+  "author": [
+    {
+      "given": "Claudia Daniela",
+      "family": "Pop"
+    },
+    {
+      "given": "Tudor",
+      "family": "Cioara"
+    },
+    {
+      "given": "Claudia",
+      "family": "Antal"
+    },
+    {
+      "given": "Ionut Manuel",
+      "family": "Anghel"
+    },
+    {
+      "given": "Ioan",
+      "family": "Salomie"
+    },
+    {
+      "given": "Massimo",
+      "family": "Bertoncini"
+    }
+  ],
+  "container-title": "Sensors",
+  "issued": {
+    "date-parts": [
+      [
+        2018
+      ]
+    ]
+  },
+  "accessed": {
+    "date-parts": [
+      [
+        2026,
+        12,
+        7
+      ]
+    ]
+  },
+  "URL": "https://doi.org/10.3390/s18010162",
+  "DOI": "10.3390/s18010162"
+}
+```
+
+**Listing 1.** CSL-JSON metadata of the source.
+
+## 3. Inspected scope
+
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.3390/s18010162`, OpenAlex `W2783275103`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `707` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `eb4c6f1fcce0dd318f395eb9ed64a00f6111522d32951f15cab4e42b68689c78`) are staged outside version control under gitignored `literature/downloads/metadata/pop-2018-blockchain-decentralized-demand.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+
+## 4. Project use and limits
+
+Assigned evaluation status **Tier S** (composite score `91/100`: methodological rigor `21/25`, coupled-model relevance `20/25`, citation authority `25/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P03`** (*Miner Balance Sheets, Energy Grid Curtailment, and AI/HPC Reallocation*), supporting **Engine 2 (Heterogeneous miner cohorts, PPA/demand-response, debt revolvers, and AI/HPC pivot)** across **M1 (10-Q/10-K & AI-beta corpus), M2 (Gate M2.3), M3**.
+
+Grounds cohort-level ASIC efficiency curves, real-options mothballing and hysteresis, power-purchase agreement (PPA) demand-response credits, working-capital revolver covenants, forced treasury BTC sales, and irreversible datacenter capacity reallocation toward AI/HPC workloads. Methodological boundary: Equilibrium free-entry mining models without debt covenants, credit-cliff freezes, or correlated AI equity-factor shocks miss asymmetric balance-sheet capitulation during synchronized tech/crypto drawdowns.

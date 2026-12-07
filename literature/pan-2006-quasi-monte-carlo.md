@@ -1,0 +1,74 @@
+---
+title: "Quasi-Monte Carlo estimation in generalized linear mixed models"
+document_type: "reference-record"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-07"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+last_verified: "2026-12-07"
+reference_key: "pan-2006-quasi-monte-carlo"
+---
+# Quasi-Monte Carlo estimation in generalized linear mixed models
+
+This record registers and evaluates *Quasi-Monte Carlo estimation in generalized linear mixed models* within the Milestone `M1` scientific prior-art corpus of PoW Security Models, documents its verified bibliographic provenance, and bounds its modeling application and methodological limits; [README](README.md) indexes all literature records.
+
+## 1. Citation
+
+Pan, J., & Thompson, R. (2006). *Quasi-Monte Carlo estimation in generalized linear mixed models*. Computational Statistics & Data Analysis. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.csda.2006.10.003).
+
+## 2. Canonical CSL-JSON
+
+Listing 1 gives the canonical metadata of the source in CSL-JSON.
+
+```json
+{
+  "id": "pan-2006-quasi-monte-carlo",
+  "type": "article-journal",
+  "title": "Quasi-Monte Carlo estimation in generalized linear mixed models",
+  "author": [
+    {
+      "given": "Jianxin",
+      "family": "Pan"
+    },
+    {
+      "given": "Robin",
+      "family": "Thompson"
+    }
+  ],
+  "container-title": "Computational Statistics & Data Analysis",
+  "issued": {
+    "date-parts": [
+      [
+        2006
+      ]
+    ]
+  },
+  "accessed": {
+    "date-parts": [
+      [
+        2026,
+        12,
+        7
+      ]
+    ]
+  },
+  "URL": "https://doi.org/10.1016/j.csda.2006.10.003",
+  "DOI": "10.1016/j.csda.2006.10.003"
+}
+```
+
+**Listing 1.** CSL-JSON metadata of the source.
+
+## 3. Inspected scope
+
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.csda.2006.10.003`, OpenAlex `W2150295088`). Inspected registry bibliographic record, venue classification, and citation metadata (`51` recorded citations at verification). A verified local artifact (`application/pdf`, `361744` bytes, SHA-256 `12ddb8e577f0148a321d4050771a987a084172faae98c5726eb6d16d52cbdc57`) and full registry metadata snapshot (SHA-256 `7306555d980e0d36e30f2b7309f9e86d6ffba1ad1b7869d88e9f76cd0ada1c69`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+
+## 4. Project use and limits
+
+Assigned evaluation status **Tier A** (composite score `70/100`: methodological rigor `21/25`, coupled-model relevance `13/25`, citation authority `13/25`, openness and reproducibility `23/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P08`** (*Quasi-Monte Carlo, Scrambled Sobol Nets, and Global Sensitivity Analysis*), supporting **Simulation Runner & Bijective RQMC Sobol Variance-Attribution Analyzer** across **M2 (Gate M2.4), M4**.
+
+Governs power-of-two Sobol (t,m,s)-net construction with high-dimensional direction numbers, independent Owen nested uniform scrambles for confidence-interval estimation, and Saltelli/Jansen first-order and total-effect variance-based sensitivity estimators. Methodological boundary: Discontinuous barrier, liquidation, and soft-fork indicator payoffs lack smooth bounded Hardy-Krause variation, so smooth-integrand O(N^-3/2) convergence rates cannot be assumed without empirical replicate CIs.

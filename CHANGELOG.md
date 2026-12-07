@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261207-002
+
+```yaml
+id: "CHG-20261207-002"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - ".gitleaks.toml"
+  - ".typos.toml"
+  - "literature"
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/README.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Completed the Milestone `M1` scientific prior-art evaluation wave: screened `2,560` unique registry-verified scholarly works and protocol specifications under PRISMA-2020, registered `1,140` multi-criteria-evaluated `reference-record` entries in `literature/` (`240` `Tier S`, `784` `Tier A`, `115` `Tier B`, `1` `Tier C`, bringing `literature/` to `1,166` total active records across Pillars `P01`–`P10`), authored `concept/PRIOR-ART-EVALUATION.md` (`0.1.0`), staged `602` verified primary full-text artifacts (`575` PDFs, `16` protocol/code specs, `11` HTML snapshots) plus `1,140` SHA-256 metadata snapshots locally under gitignored `literature/downloads/`, and updated `docs/PROJECT-STATUS.md` (`0.11.0`).
 
 ## CHG-20261207-001
 

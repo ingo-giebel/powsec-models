@@ -2,17 +2,32 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261207-001
+
+```yaml
+id: "CHG-20261207-001"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/README.md"
+breaking: false
+```
+
+Added `PRIOR-ART-EVALUATION.md` (`0.1.0`) synthesizing the Milestone `M1` PRISMA-2020 systematic screening of `2,560` registry-verified works, the multi-criteria appraisal of `1,140` admitted domain prior-art sources (`240` `Tier S`, `784` `Tier A`, `115` `Tier B`, `1` `Tier C`) across Pillars `P01`–`P10`, six binding calibration and implementation rules (including `BIP-110` closed signaling lifecycle, `src/pow.cpp` DAA exactness, jump-segmented Brownian bridges, RQMC replicate intervals, and institutional forced-seller differentiation), and the literature gap motivating `v2.0.0`/`v2.1.0`; indexed in `concept/README.md` (`0.4.0`).
 
 ## CHG-20261206-008
 

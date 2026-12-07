@@ -1,0 +1,78 @@
+---
+title: "Surrogate Scoring Rules"
+document_type: "reference-record"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-07"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+last_verified: "2026-12-07"
+reference_key: "liu-2022-surrogate-scoring-rules"
+---
+# Surrogate Scoring Rules
+
+This record registers and evaluates *Surrogate Scoring Rules* within the Milestone `M1` scientific prior-art corpus of PoW Security Models, documents its verified bibliographic provenance, and bounds its modeling application and methodological limits; [README](README.md) indexes all literature records.
+
+## 1. Citation
+
+Liu, Y., Wang, J., & Chen, Y. (2022). *Surrogate Scoring Rules*. ACM Transactions on Economics and Computation. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1145/3565559).
+
+## 2. Canonical CSL-JSON
+
+Listing 1 gives the canonical metadata of the source in CSL-JSON.
+
+```json
+{
+  "id": "liu-2022-surrogate-scoring-rules",
+  "type": "article-journal",
+  "title": "Surrogate Scoring Rules",
+  "author": [
+    {
+      "given": "Yang",
+      "family": "Liu"
+    },
+    {
+      "given": "Juntao",
+      "family": "Wang"
+    },
+    {
+      "given": "Yiling",
+      "family": "Chen"
+    }
+  ],
+  "container-title": "ACM Transactions on Economics and Computation",
+  "issued": {
+    "date-parts": [
+      [
+        2022
+      ]
+    ]
+  },
+  "accessed": {
+    "date-parts": [
+      [
+        2026,
+        12,
+        7
+      ]
+    ]
+  },
+  "URL": "https://doi.org/10.1145/3565559",
+  "DOI": "10.1145/3565559"
+}
+```
+
+**Listing 1.** CSL-JSON metadata of the source.
+
+## 3. Inspected scope
+
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3565559`, arXiv `1802.09158`, OpenAlex `W3006251828`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `41` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2526694` bytes, SHA-256 `8b364b5d3e3391cc2b5012b513c52bc072041d24ea426c1ee9cf8c89c241e872`) and full registry metadata snapshot (SHA-256 `653335c63e03e53c0dceef27c7096ace008be3071e20c3c3bce1e19def1c3b4d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+
+## 4. Project use and limits
+
+Assigned evaluation status **Tier A** (composite score `75/100`: methodological rigor `21/25`, coupled-model relevance `13/25`, citation authority `16/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting **M3 Out-of-Sample Backtest Harness & Early-Warning Scorecard** across **M1 (Point-in-time vintages), M3, M4**.
+
+Provides strictly proper probabilistic scoring rules (CRPS, Brier, logarithmic score), conditional and unconditional tail-risk coverage tests (VaR/Expected Shortfall joint elicitability), predictive accuracy comparison tests, and look-ahead-free point-in-time data-vintage discipline. Methodological boundary: Asymptotic predictive-comparison p-values have finite-sample size distortions over short stress windows (Feb-Dec 2026) with serially correlated overlapping epoch horizons, requiring block-aware inference.

@@ -1,0 +1,74 @@
+---
+title: "Backtesting VaR and ES under the magnifying glass"
+document_type: "reference-record"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-07"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+last_verified: "2026-12-07"
+reference_key: "argyropoulos-2019-backtesting-var-glass"
+---
+# Backtesting VaR and ES under the magnifying glass
+
+This record registers and evaluates *Backtesting VaR and ES under the magnifying glass* within the Milestone `M1` scientific prior-art corpus of PoW Security Models, documents its verified bibliographic provenance, and bounds its modeling application and methodological limits; [README](README.md) indexes all literature records.
+
+## 1. Citation
+
+Argyropoulos, C., & Panopoulou, E. (2019). *Backtesting VaR and ES under the magnifying glass*. International Review of Financial Analysis. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.irfa.2019.04.005).
+
+## 2. Canonical CSL-JSON
+
+Listing 1 gives the canonical metadata of the source in CSL-JSON.
+
+```json
+{
+  "id": "argyropoulos-2019-backtesting-var-glass",
+  "type": "article-journal",
+  "title": "Backtesting VaR and ES under the magnifying glass",
+  "author": [
+    {
+      "given": "Christos",
+      "family": "Argyropoulos"
+    },
+    {
+      "given": "Ekaterini",
+      "family": "Panopoulou"
+    }
+  ],
+  "container-title": "International Review of Financial Analysis",
+  "issued": {
+    "date-parts": [
+      [
+        2019
+      ]
+    ]
+  },
+  "accessed": {
+    "date-parts": [
+      [
+        2026,
+        12,
+        7
+      ]
+    ]
+  },
+  "URL": "https://doi.org/10.1016/j.irfa.2019.04.005",
+  "DOI": "10.1016/j.irfa.2019.04.005"
+}
+```
+
+**Listing 1.** CSL-JSON metadata of the source.
+
+## 3. Inspected scope
+
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.irfa.2019.04.005`, OpenAlex `W2943311375`). Inspected registry bibliographic record, venue classification, and citation metadata (`12` recorded citations at verification). A verified local artifact (`application/pdf`, `972036` bytes, SHA-256 `c9d9ec602b371695ce7eb56d9fa7f9c778a19fe4b74c79299a40d91acb70610f`) and full registry metadata snapshot (SHA-256 `33d9a52a634a0cc72f8ef02e747ad915ce522ff1a44ed6bb0284b0da45647c09`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+
+## 4. Project use and limits
+
+Assigned evaluation status **Tier B** (composite score `68/100`: methodological rigor `21/25`, coupled-model relevance `13/25`, citation authority `11/25`, openness and reproducibility `23/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting **M3 Out-of-Sample Backtest Harness & Early-Warning Scorecard** across **M1 (Point-in-time vintages), M3, M4**.
+
+Provides strictly proper probabilistic scoring rules (CRPS, Brier, logarithmic score), conditional and unconditional tail-risk coverage tests (VaR/Expected Shortfall joint elicitability), predictive accuracy comparison tests, and look-ahead-free point-in-time data-vintage discipline. Methodological boundary: Asymptotic predictive-comparison p-values have finite-sample size distortions over short stress windows (Feb-Dec 2026) with serially correlated overlapping epoch horizons, requiring block-aware inference.
