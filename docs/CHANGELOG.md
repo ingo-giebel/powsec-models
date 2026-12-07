@@ -2,17 +2,33 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261207-001
+
+```yaml
+id: "CHG-20261207-001"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase"
+breaking: false
+```
+
+Recorded design-authority (`Ingo Giebel`) acceptance of Milestone `M0` (`docs/showcase/acceptance.json`, `docs/showcase/M0.html` `status: "accepted"`) for release `v1.3.0`, and transitioned `docs/MILESTONES.md` (`0.7.0`) and `docs/PROJECT-STATUS.md` (`0.10.0`) to Milestone `M1` (expanded to include a scientific prior-art evaluation of at least `1,000` sources in `literature/` with gitignored downloads alongside the `2023–2026` empirical dataset corpus).
 
 ## CHG-20261206-010
 

@@ -8,6 +8,7 @@
 /scratch/*
 !/scratch/README.md
 !/scratch/CHANGELOG.md
+/literature/downloads/
 programs/rust/target/
 **/mutants.out*
 __pycache__/

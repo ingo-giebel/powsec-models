@@ -27,7 +27,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "tag": "untagged",
   "project": "powsec-models",
   "standard_set": "2.0.1",
-  "status": "draft",
+  "status": "accepted",
   "reviewed_commit": "a918d7fa04c4992e9c1f6f33ec37598ba6c134e8",
   "date": "2026-12-06",
   "design_authority": "Ingo Giebel",
@@ -80,8 +80,8 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     },
     {
       "id": "acceptance",
-      "state": "pending",
-      "reason": "Awaiting design-authority review and acceptance of the M0 draft showcase."
+      "state": "present",
+      "reason": "Accepted by design authority Ingo Giebel on 2026-12-07 at reviewed revision a918d7f, recorded in docs/showcase/acceptance.json, and released as v1.3.0."
     }
   ]
 }
@@ -309,7 +309,7 @@ pre {
 </head>
 <body>
 <h1>PoW Security Models: M0</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>a918d7fa04c4992e9c1f6f33ec37598ba6c134e8</code>. Date: 2026-12-06. Design authority: Ingo Giebel.</p>
+<p>Status: accepted. Tag: <code>untagged</code>. Reviewed revision: <code>a918d7fa04c4992e9c1f6f33ec37598ba6c134e8</code>. Date: 2026-12-06. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <nav class="toc" aria-label="Showcase chapters">
@@ -322,7 +322,7 @@ pre {
   <a href="#quality">7. Quality &amp; Reviews <span class="badge badge-ok">present</span></a>
   <a href="#limits">8. Scope Limits <span class="badge badge-warn">scoped</span></a>
   <a href="#next">9. Next Milestones <span class="badge badge-plan">M1–M5</span></a>
-  <a href="#acceptance">10. Acceptance <span class="badge badge-accent">pending sign-off</span></a>
+  <a href="#acceptance">10. Acceptance <span class="badge badge-ok">accepted</span></a>
 </nav>
 
 <section id="result">
@@ -857,7 +857,7 @@ cargo-deny: PASS (advisories, bans, licenses, sources ok)
 <section id="acceptance">
   <h2>10. Acceptance evidence</h2>
   <p>
-    This draft showcase is bound to reviewed revision <code>a918d7fa04c4992e9c1f6f33ec37598ba6c134e8</code> and awaits design-authority (<strong>Ingo Giebel</strong>) inspection and sign-off. <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> tracks the live milestone decision; upon acceptance, <code>docs/showcase/acceptance.json</code>, <code>project-manifest.json</code> (<code>showcase_baseline: "M0"</code>), <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>, and <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> record M0 closure and activate Milestone <strong>M1</strong>.
+    Design authority <strong>Ingo Giebel</strong> formally accepted Milestone <strong>M0</strong> on <code>2026-12-07</code> against reviewed revision <code>a918d7fa04c4992e9c1f6f33ec37598ba6c134e8</code>, recorded in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a>, and authorized annotated release tag <code>v1.3.0</code> on <code>main</code> alongside immediate activation of Milestone <strong>M1</strong> (expanded to include a comprehensive scientific prior-art evaluation of at least <code>1,000</code> sources in <code>literature/</code> alongside the <code>2023–2026</code> empirical dataset corpus). <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a> and <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> reflect this accepted release baseline.
   </p>
 </section>
 </main>

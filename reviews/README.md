@@ -2,11 +2,11 @@
 title: "PoW Security Models review index"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -23,8 +23,6 @@ Table 1 maps each entry of this directory to its responsibility.
 | Entry | Responsibility |
 |---|---|
 | [action-plan-template](action-plan-template.md) | Template for action plans |
-| [review-20261206-01](review-20261206-01.md) | Independent `M0` mathematical and scenario-schema review (`582dde7`) |
-| [review-20261206-02](review-20261206-02.md) | Independent `M0` architectural, systems-coupling, and engineering-standard review (`582dde7`) |
 | [review-template](review-template.md) | Template for review documents |
 
 ## 2. Lifecycle

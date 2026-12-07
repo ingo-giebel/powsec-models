@@ -2,17 +2,36 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261207-001
+
+```yaml
+id: "CHG-20261207-001"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - ".gitignore"
+  - "VISION.html"
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase"
+  - "reviews"
+breaking: false
+```
+
+Release `v1.3.0` (Milestone `M0` accepted by design authority `Ingo Giebel` at reviewed revision `a918d7fa04c4992e9c1f6f33ec37598ba6c134e8`): recorded `docs/showcase/acceptance.json` and promoted `docs/showcase/M0.html` to `accepted`; completed Project Scaffolder `2.0.1` normalization on `main` (`MIT` license, `rust` and `shell` modules), SHA-256 archival preservation of all 25 `v1.2.0` Python and paper artifacts under `legacy/`, initial `powsec-core` schedule crate (`14/14` unit tests, `100.00%` coverage), `BINDING-REQUIREMENTS.md` (`0.4.0`), `concept/CONCEPT.md` (`0.6.1`), `concept/SCENARIO-CONTRACT.md` (`0.5.1`), `configuration/scenario.schema.json` (`0.5.0`) with `11` validation fixtures, and `VISION.html`; retired completed `M0` reviews from `reviews/` per `DOC-036`; excluded `/literature/downloads/` from version control; and activated Milestone `M1` (`>= 1,000`-source scientific prior-art evaluation in `literature/` plus `2023–2026` SHA-256 empirical dataset corpus).
 
 ## CHG-20261206-011
 

@@ -2,11 +2,11 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.6.1"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -33,8 +33,8 @@ Table 1 lists every milestone in delivery order with its synchronized status, de
 
 | Milestone and status | Objective and exit criterion | Release |
 |---|---|---|
-| M0 Repository normalization, architecture, and requirements *(current since 2026-12-06)* | Migrate to `main`, adopt Scaffolder `2.0.1`, freeze `v1.2.0` in `legacy/`, init `powsec-core`, pass `check-fast.sh`/`check-full.sh` and `ENG-036` `schema_fixtures`, close `M0` reviews, and obtain acceptance + `M0` sign-off | `v2.0.0` |
-| M1 Empirical dataset freeze and provenance corpus (`2023–2026`) *(planned)* | Assemble SHA-256-pinned snapshots in `data/` for BTC epochs, miner 10-Q/10-K + AI/HPC equity beta, pool shares + `BIP-110` signaling, and ETF + treasury (`MSTR`/MSCI) flows | `v2.0.0` |
+| M0 Repository normalization, architecture, and requirements *(released 2026-12-07)* | Migrate to `main`, adopt Scaffolder `2.0.1`, freeze `v1.2.0` in `legacy/`, init `powsec-core`, pass `check-fast.sh`/`check-full.sh` and `ENG-036` `schema_fixtures`, close `M0` reviews, and obtain acceptance + `M0` release `v1.3.0` | `v1.3.0` |
+| M1 Prior-art evaluation and dataset freeze (`2023–2026`) *(current since 2026-12-07)* | Evaluate `>= 1,000` prior-art sources in `literature/` (gitignored downloads) and SHA-256-pin `2023–2026` BTC, miner 10-Q/10-K, AI-beta, `BIP-110`, and ETF/treasury snapshots in `data/` | `v2.0.0` |
 | M2 Coupled Rust simulation engine and sensitivity suite *(planned)* | Implement five coupled engines in `powsec-core` + `powsec-cli` via 14-day Gates `M2.1`–`M2.4` (strict loader, `(path, stage)` RNG, cash/BTC/OTC conservation, bijective Sobol, property/mutation tests) and release `v2.0.0` | `v2.0.0` |
 | M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(planned)* | Score frozen `v1.2.0` predictions head-to-head against realized Feb–Dec 2026 stress data and `v2.0.0` coupled hindcasts; validate operational hashprice, block-dilation, and treasury/ETF cascade indicators | `v2.1.0` |
 | M4 Follow-up research paper, adversarial review, and Zenodo/arXiv release *(planned)* | Author standalone follow-up manuscript and reproducible vector figures in `paper/`, pass independent mathematical and architectural reviews, and publish `v2.1.0` with a new Zenodo/arXiv DOI | `v2.1.0` |
@@ -60,15 +60,26 @@ milestones: []
 ```
 
 ```yaml release
+version: "1.3.0"
+state: "released"
+planned_date: "2026-12-07"
+released_date: "2026-12-07"
+tag: "v1.3.0"
+goals:
+  - "Complete Project Scaffolder 2.0.1 normalization on main, preserve SHA-256-verified v1.2.0 baseline under legacy/, publish coupled v2.0 mathematical specification and 171-parameter scenario schema contract, and deliver accepted M0 showcase and powsec-core schedule primitives"
+milestones:
+  - "M0"
+```
+
+```yaml release
 version: "2.0.0"
 state: "planned"
 planned_date: "2026-12-26"
 released_date: null
 tag: null
 goals:
-  - "Complete Scaffolder 2.0.1 normalization, provenance-pinned 2023-2026 empirical dataset corpus, and coupled 100% Rust five-engine simulation suite with Sobol sensitivity analysis"
+  - "Complete >=1,000-source scientific prior-art evaluation in literature/, provenance-pinned 2023-2026 empirical dataset corpus in data/, and coupled 100% Rust five-engine simulation suite with Sobol sensitivity analysis"
 milestones:
-  - "M0"
   - "M1"
   - "M2"
 ```
@@ -93,12 +104,13 @@ id: "M0"
 title: "Repository normalization, architecture, and requirements"
 objective: "Migrate repository to main under Project Scaffolder 2.0.1, preserve v1.2.0 under legacy/, establish the Rust workspace skeleton, and specify the coupled v2.0 architecture and binding requirements."
 exit_criterion: "check-fast.sh, check-full.sh, and online project-scaffolder check (including ENG-036 validation of baseline-bitcoin-2026.json and schema_fixtures) pass with zero errors; M0 peer-review records (review-20261206-01, review-20261206-02) are closed; independent architecture and mathematical/schema acceptance reviews approve; design authority accepts M0."
-state: "in-progress"
+state: "released"
 planned_start: "2026-12-06"
 planned_completion: "2026-12-08"
-completed: null
-target_release: "2.0.0"
+completed: "2026-12-07"
+target_release: "1.3.0"
 milestone_branch: null
+milestone_commit: "a918d7fa04c4992e9c1f6f33ec37598ba6c134e8"
 requires_implementation: true
 ```
 
@@ -106,11 +118,11 @@ requires_implementation: true
 
 ```yaml milestone
 id: "M1"
-title: "Empirical dataset freeze and provenance corpus (2023-2026)"
-objective: "Collect, normalize, schema-validate, and SHA-256-pin the empirical 2023-2026 market, consensus epoch, public miner 10-Q/10-K, AI/HPC equity-beta, BIP-110 signaling, and ETF/treasury dataset corpus in data/."
-exit_criterion: "All dataset tables validate against Draft 2020-12 JSON schemas with documented primary-source provenance, zero missing checksums, and independent data-audit approval."
-state: "planned"
-planned_start: "2026-12-08"
+title: "Prior-art evaluation and dataset freeze (2023-2026)"
+objective: "Conduct and record a comprehensive scientific and technical prior-art evaluation of at least 1,000 authoritative sources in literature/ (staging downloaded source artifacts locally outside version control for centralized archival), and collect, normalize, schema-validate, and SHA-256-pin the empirical 2023-2026 market, consensus epoch, public miner 10-Q/10-K, AI/HPC equity-beta, BIP-110 signaling, and ETF/treasury dataset corpus in data/."
+exit_criterion: "At least 1,000 verified scientific and technical prior-art reference records in literature/ pass Scaffolder validation with structured domain and model relevance evaluations and locally staged downloads; all dataset tables in data/ validate against Draft 2020-12 JSON schemas with documented primary-source provenance, zero missing checksums, and independent data-audit approval."
+state: "in-progress"
+planned_start: "2026-12-07"
 planned_completion: "2026-12-12"
 completed: null
 target_release: "2.0.0"
