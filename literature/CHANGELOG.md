@@ -2,7 +2,7 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261207-003
+
+```yaml
+id: "CHG-20261207-003"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature/"
+breaking: false
+```
+
+Added `45` domain prior-art and protocol-specification records spanning asynchronous Nakamoto consensus (`Pass-Seeman-Shelat` EUROCRYPT 2017), DAA control and coin-hopping (`Kraft` 2016, `Meshkov-Chepurnoy-Jansen` 2017, `Aggarwal-Tan` 2019, `ArtForz` 2011, `ASERT` `aserti3-2d`, `LWMA`), P2P eclipse and cooperative pool games (`Heilman et al.` USENIX Security 2015, `Lewenberg et al.` AAMAS 2015, `Miller` 2013 feather-forks), template and soft-fork activation specs (`BIP-22`, `BIP-23`, `BIP-90`, `BIP-91`, `BIP-148`, `BIP-320`, `BIP-343`, Core `v0.21.1` Speedy Trial, Core `v28.0` full-RBF/TRUC/P2A, `0xb10c` template fingerprinting, `P2Pool`, `BetterHash`, `DATUM`, `Braidpool`, `Ordinals`/`Runes`), mining economics and fee markets (`Ma-Gans-Tourky`, `Halaburda-He-Li`, `Scharnowski-Shi`, `Houy` 2014, `Rizun` 2015, `Schar-Thurkauf-Yermack` 2026, `Lee` 2026, `Shao` 2026, `Wright` 2026), and deterministic simulation/RNG engineering (`Bernstein` 2008 ChaCha, `O'Neill` 2014 PCG, `Burley` 2020 hash-based Owen scrambling, `Lewis-Shedler` 1979 thinning, `Asmussen-Glynn` 2007, `Law` 2015, `Shadow-Bitcoin`, `IEEE Std 754-2019`, `Demmel-Nguyen` 2015); upgraded `capponi-2021-proof-work-cryptocurrencies` (`Management Science` 2023) and `sapirshtein-2015-optimal-selfish-mining` (`FC 2016`) to archival DOIs; updated `literature/README.md` (`0.2.2`, `1,216` total active records / `1,190` domain prior-art entries); and staged `646` verified primary downloads (`600` PDFs, `32` specs, `14` HTML snapshots) under gitignored `literature/downloads/`.
 
 ## CHG-20261207-002
 

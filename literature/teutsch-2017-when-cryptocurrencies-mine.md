@@ -1,0 +1,78 @@
+---
+title: "When Cryptocurrencies Mine Their Own Business"
+document_type: "reference-record"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-07"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+last_verified: "2026-12-07"
+reference_key: "teutsch-2017-when-cryptocurrencies-mine"
+---
+# When Cryptocurrencies Mine Their Own Business
+
+This record registers and evaluates *When Cryptocurrencies Mine Their Own Business* within the Milestone `M1` scientific prior-art corpus of PoW Security Models, documents its verified bibliographic provenance, and bounds its modeling application and methodological limits; [README](README.md) indexes all literature records.
+
+## 1. Citation
+
+Teutsch, J., Jain, S. K., & Saxena, P. (2017). *When Cryptocurrencies Mine Their Own Business*. Lecture notes in computer science. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1007/978-3-662-54970-4_29).
+
+## 2. Canonical CSL-JSON
+
+Listing 1 gives the canonical metadata of the source in CSL-JSON.
+
+```json
+{
+  "id": "teutsch-2017-when-cryptocurrencies-mine",
+  "type": "article-journal",
+  "title": "When Cryptocurrencies Mine Their Own Business",
+  "author": [
+    {
+      "given": "Jason",
+      "family": "Teutsch"
+    },
+    {
+      "given": "Sanjay K.",
+      "family": "Jain"
+    },
+    {
+      "given": "Prateek",
+      "family": "Saxena"
+    }
+  ],
+  "container-title": "Lecture notes in computer science",
+  "issued": {
+    "date-parts": [
+      [
+        2017
+      ]
+    ]
+  },
+  "accessed": {
+    "date-parts": [
+      [
+        2026,
+        12,
+        7
+      ]
+    ]
+  },
+  "URL": "https://doi.org/10.1007/978-3-662-54970-4_29",
+  "DOI": "10.1007/978-3-662-54970-4_29"
+}
+```
+
+**Listing 1.** CSL-JSON metadata of the source.
+
+## 3. Inspected scope
+
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-3-662-54970-4_29`, OpenAlex `W2615794775`). Inspected registry bibliographic record, venue classification, and citation metadata (`67` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `632dcee35c7b97e1532463749c69dc388b6c66c11fc32c2bd084e1f313403661`) are staged outside version control under gitignored `literature/downloads/metadata/teutsch-2017-when-cryptocurrencies-mine.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+
+## 4. Project use and limits
+
+Assigned evaluation status **Tier A** (composite score `78/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `16/25`, openness and reproducibility `18/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
+
+Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Teutsch, Jain, & Saxena (FC 2016) strategic mining incentives and computational resource allocation across competing PoW puzzles and side-work regimes. Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.

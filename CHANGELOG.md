@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261207-004
+
+```yaml
+id: "CHG-20261207-004"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - ".typos.toml"
+  - "literature"
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/README.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Expanded the Milestone `M1` scientific prior-art corpus with `45` consensus, DAA, eclipse/pool-game, soft-fork/template specification (`BIP-22`/`23`/`90`/`91`/`148`/`320`/`343`, Core `v0.21.1` and `v28.0`, `0xb10c`, `P2Pool`, `BetterHash`, `DATUM`, `Braidpool`, `Ordinals`/`Runes`, `ASERT`), fee-market, and deterministic discrete-event simulation/PRNG/IEEE-754 sources (`Bernstein` 2008 ChaCha, `O'Neill` 2014 PCG, `Burley` 2020 hash-based Owen scrambling, `Lewis-Shedler` 1979, `Asmussen-Glynn` 2007, `Law` 2015, `Shadow-Bitcoin`, `IEEE Std 754-2019`, `Demmel-Nguyen` 2015), upgraded `Capponi-Olafsson-Alsabah` (`Management Science` 2023) and `Sapirshtein-Sompolinsky-Zohar` (`FC 2016`) to archival DOIs (`2,635` unique works screened, `1,190` evaluated domain records / `1,216` total active `literature/` records, `292` `Tier S`, `646` gitignored primary downloads), and formalized Guardrail 9 on `rand_chacha` counter ceilings, domain-separated `256`-bit key derivation, pure-Rust `libm` float determinism, and `BTreeMap` event ordering in `concept/PRIOR-ART-EVALUATION.md` (`0.3.0`) and `docs/PROJECT-STATUS.md` (`0.11.2`).
 
 ## CHG-20261207-003
 

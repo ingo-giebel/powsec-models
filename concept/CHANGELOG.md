@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261207-003
+
+```yaml
+id: "CHG-20261207-003"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/README.md"
+breaking: false
+```
+
+Updated `PRIOR-ART-EVALUATION.md` (`0.3.0`) and `README.md` (`0.4.2`) to incorporate the expanded `2,635`-work / `1,190`-admitted (`292` `Tier S`, `646` primary downloads) prior-art corpus, link conference/preprint and archival journal editions (`Management Science` `2023` for `Capponi-Olafsson-Alsabah`, `FC 2016` for `Sapirshtein-Sompolinsky-Zohar`, `IER 2025` for `Noda-Okumura-Hashimoto`, `SICOMP 2026` for `Budish-Lewis-Pye-Roughgarden`, `J.ACM 2024` for `Roughgarden`), and add Guardrail 9 governing `rand_chacha` Bernstein `64+64`-bit counter ceilings, domain-separated `256`-bit key derivation (forbidding `seed_from_u64` PCG expansion), pure-Rust `libm` cross-OS float determinism, fixed-order reductions, `BTreeMap`/`IndexMap` total event keys, bit-for-bit `pow.cpp` header validation with a `BIP-54`/`94` timewarp toggle, Stratum V2 Job Declaration, `0xb10c` proxy-pool attribution, and Bitcoin Core `v28.0` full-RBF/TRUC/P2A policy defaults.
 
 ## CHG-20261207-002
 

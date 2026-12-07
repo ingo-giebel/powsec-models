@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261207-004
+
+```yaml
+id: "CHG-20261207-004"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updated `docs/PROJECT-STATUS.md` (`0.11.2`) with the reconciled Milestone `M1` scientific prior-art counts (`2,635` unique works screened, `1,190` admitted domain prior-art records / `1,216` total `literature/` entries, `292` `Tier S`, `646` gitignored primary downloads, and `concept/PRIOR-ART-EVALUATION.md` `0.3.0`).
 
 ## CHG-20261207-003
 

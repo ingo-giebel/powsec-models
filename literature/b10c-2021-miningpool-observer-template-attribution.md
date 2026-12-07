@@ -1,0 +1,68 @@
+---
+title: "miningpool-observer: Template-Fingerprinting and Proxy-Pool Consolidation Methodology for Bitcoin Mining Pools"
+document_type: "reference-record"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-07"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+last_verified: "2026-12-07"
+reference_key: "b10c-2021-miningpool-observer-template-attribution"
+---
+# miningpool-observer: Template-Fingerprinting and Proxy-Pool Consolidation Methodology for Bitcoin Mining Pools
+
+This record registers and evaluates *miningpool-observer: Template-Fingerprinting and Proxy-Pool Consolidation Methodology for Bitcoin Mining Pools* within the Milestone `M1` scientific prior-art corpus of PoW Security Models, documents its verified bibliographic provenance, and bounds its modeling application and methodological limits; [README](README.md) indexes all literature records.
+
+## 1. Citation
+
+0xb10c (2021). *miningpool-observer: Template-Fingerprinting and Proxy-Pool Consolidation Methodology for Bitcoin Mining Pools*. 0xb10c/miningpool-observer Open-Source Measurement Corpus. Retrieved December 7, 2026, from [primary source](https://github.com/0xb10c/miningpool-observer).
+
+## 2. Canonical CSL-JSON
+
+Listing 1 gives the canonical metadata of the source in CSL-JSON.
+
+```json
+{
+  "id": "b10c-2021-miningpool-observer-template-attribution",
+  "type": "standard",
+  "title": "miningpool-observer: Template-Fingerprinting and Proxy-Pool Consolidation Methodology for Bitcoin Mining Pools",
+  "author": [
+    {
+      "literal": "0xb10c"
+    }
+  ],
+  "container-title": "0xb10c/miningpool-observer Open-Source Measurement Corpus",
+  "issued": {
+    "date-parts": [
+      [
+        2021
+      ]
+    ]
+  },
+  "accessed": {
+    "date-parts": [
+      [
+        2026,
+        12,
+        7
+      ]
+    ]
+  },
+  "URL": "https://github.com/0xb10c/miningpool-observer"
+}
+```
+
+**Listing 1.** CSL-JSON metadata of the source.
+
+## 3. Inspected scope
+
+Verified on `2026-12-07` via `Protocol Measurement Corpus` (canonical URL `https://github.com/0xb10c/miningpool-observer`). Inspected abstract and bibliographic scope (307 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`text/plain`, `2462` bytes, SHA-256 `da24316efa831d8dbd8b43b2e7ee9f9c0331352a8d352a139b39f5abe3ba98fe`) and full registry metadata snapshot (SHA-256 `52ebab5ca4f8a5e23e3b1cfd97f91c87c1adae755a92149d2b6f554639982bd3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+
+## 4. Project use and limits
+
+Assigned evaluation status **Tier A** (composite score `88/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `24/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
+
+Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Empirical coinbase-payout, extranonce, and block-template similarity methodology revealing shared template construction across nominally distinct proxy pools (AntPool-affiliated template sharing); primary methodological basis for Engine 3 entity-adjusted HHI vs. nominal coinbase tag shares ('PSM-REQ-006'). Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.
