@@ -1,0 +1,74 @@
+---
+title: "Price discovery in bitcoin spot or futures?"
+document_type: "reference-record"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-07"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+last_verified: "2026-12-07"
+reference_key: "baur-2019-price-discovery-bitcoin"
+---
+# Price discovery in bitcoin spot or futures?
+
+This record registers and evaluates *Price discovery in bitcoin spot or futures?* within the Milestone `M1` scientific prior-art corpus of PoW Security Models, documents its verified bibliographic provenance, and bounds its modeling application and methodological limits; [README](README.md) indexes all literature records.
+
+## 1. Citation
+
+Baur, D. G., & Dimpfl, T. (2019). *Price discovery in bitcoin spot or futures?*. Journal of Futures Markets. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1002/fut.22004).
+
+## 2. Canonical CSL-JSON
+
+Listing 1 gives the canonical metadata of the source in CSL-JSON.
+
+```json
+{
+  "id": "baur-2019-price-discovery-bitcoin",
+  "type": "article-journal",
+  "title": "Price discovery in bitcoin spot or futures?",
+  "author": [
+    {
+      "given": "Dirk G.",
+      "family": "Baur"
+    },
+    {
+      "given": "Thomas",
+      "family": "Dimpfl"
+    }
+  ],
+  "container-title": "Journal of Futures Markets",
+  "issued": {
+    "date-parts": [
+      [
+        2019
+      ]
+    ]
+  },
+  "accessed": {
+    "date-parts": [
+      [
+        2026,
+        12,
+        7
+      ]
+    ]
+  },
+  "URL": "https://doi.org/10.1002/fut.22004",
+  "DOI": "10.1002/fut.22004"
+}
+```
+
+**Listing 1.** CSL-JSON metadata of the source.
+
+## 3. Inspected scope
+
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1002/fut.22004`, OpenAlex `W2902076661`). Inspected abstract and bibliographic scope (654 characters of registry abstract text; `149` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `227be6eefaa8be574e1df5051c140ba45cbd7d3564faa3e0a5d661f00f9349d8`) are staged outside version control under gitignored `literature/downloads/metadata/baur-2019-price-discovery-bitcoin.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+
+## 4. Project use and limits
+
+Assigned evaluation status **Tier S** (composite score `98/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `24/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P07`** (*Spot Bitcoin ETFs, Futures Basis Arbitrage, and Corporate BTC Treasury Spirals*), supporting **Engine 5b (Spot ETF AP flows, CME basis/OI unwinds, corporate convertible debt, index exclusion)** across **M1 (ETF & MSTR/index corpus), M2 (Gate M2.3), M3, M4**.
+
+Models authorized-participant (AP) ETF creation/redemption frictions under liquidity mismatch, CME cash-and-carry basis compression, structural corporate credit/convertible-debt waterfalls, and mechanical equity-index exclusion outflows. Specific anchor note: Baur & Dimpfl (2019) empirical price-discovery share decomposition between CME/regulated Bitcoin futures and spot exchanges. Methodological boundary: Early post-launch Spot ETF comovement studies do not by themselves identify causal stress outflow elasticities, and contractual unsecured convertible-debt maturities must be distinguished from instantaneous margin-call liquidations.

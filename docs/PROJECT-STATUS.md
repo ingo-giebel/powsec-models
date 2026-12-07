@@ -2,7 +2,7 @@
 title: "PoW Security Models project status"
 document_type: "operations-guide"
 status: "current"
-version: "0.11.0"
+version: "0.11.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -24,7 +24,7 @@ The latest tagged release is `v1.3.0` (December 7, 2026), delivering Milestone `
 
 ### 1.2 Current milestone
 
-The current milestone is `M1` (*Prior-art evaluation and dataset freeze `2023–2026`*), started on December 7, 2026, targeting release `v2.0.0`. The initial scientific prior-art wave of `M1` is complete on `main`: `2,560` unique registry-verified scholarly works and protocol specifications were screened under PRISMA-2020 ([PRIOR-ART-EVALUATION](../concept/PRIOR-ART-EVALUATION.md) `0.1.0`), admitting `1,140` evaluated domain prior-art `reference-record` files into [literature](../literature/README.md) (`240` `Tier S`, `784` `Tier A`, `115` `Tier B`, `1` `Tier C`, bringing `literature/` to `1,166` total active records across Pillars `P01`–`P10`) while staging `602` verified primary full-text artifacts (`575` `%PDF-` PDFs, `16` protocol/code specs, `11` HTML snapshots) and `1,140` SHA-256 metadata snapshots locally in gitignored `literature/downloads/`. Active `M1` execution now advances to freezing and SHA-256-pinning the `2023–2026` point-in-time empirical calibration snapshots in [data](../data/README.md) (Bitcoin consensus epochs, public miner 10-Q/10-K financials, AI/HPC equity-beta series, pool shares and closed August 2026 `BIP-110` signaling, and Spot ETF plus corporate treasury `MSTR`/MSCI flows).
+The current milestone is `M1` (*Prior-art evaluation and dataset freeze `2023–2026`*), started on December 7, 2026, targeting release `v2.0.0`. The initial scientific prior-art wave of `M1` is complete on `main`: `2,593` unique intellectual works and protocol specifications were screened under PRISMA-2020 ([PRIOR-ART-EVALUATION](../concept/PRIOR-ART-EVALUATION.md) `0.2.0`), admitting `1,145` evaluated domain prior-art `reference-record` files into [literature](../literature/README.md) (`273` `Tier S`, `760` `Tier A`, `111` `Tier B`, `1` `Tier C`, bringing `literature/` to `1,171` total active records across Pillars `P01`–`P10`) while staging `614` verified primary full-text artifacts (`587` `%PDF-` PDFs, `16` protocol/code specs, `11` HTML snapshots) and `1,145` SHA-256 metadata snapshots locally in gitignored `literature/downloads/`. Active `M1` execution now advances to freezing and SHA-256-pinning the `2023–2026` point-in-time empirical calibration snapshots in [data](../data/README.md) (Bitcoin consensus epochs, public miner 10-Q/10-K financials, AI/HPC equity-beta series, pool shares and closed August 2026 `BIP-110` signaling, and Spot ETF plus corporate treasury `MSTR`/MSCI flows).
 
 ### 1.3 Open review cycle
 
@@ -39,7 +39,7 @@ Table 1 gives the status of every milestone of [MILESTONES](MILESTONES.md).
 | Milestone | Status and release | Delivered or planned scope |
 |---|---|---|
 | M0 Repository normalization, architecture, and requirements | Released 2026-12-07 (`v1.3.0`) | `trunk` -> `main`, Scaffolder `2.0.1`, `legacy/` `v1.2.0`, `powsec-core` (`14/14` tests), `CONCEPT` `0.6.1`, `SCENARIO-CONTRACT` `0.5.1`, schema `0.5.0` + `11` fixtures, `VISION.html`, accepted [M0 showcase](showcase/M0.html) |
-| M1 Prior-art evaluation and dataset freeze (`2023–2026`) | **Current** since 2026-12-07 (target `v2.0.0`) | `1,140` evaluated prior-art records in `literature/` (`602` local downloads) delivered; `2023–2026` SHA-256 dataset snapshots in `data/` in progress |
+| M1 Prior-art evaluation and dataset freeze (`2023–2026`) | **Current** since 2026-12-07 (target `v2.0.0`) | `1,145` evaluated prior-art records in `literature/` (`614` local downloads) delivered; `2023–2026` SHA-256 dataset snapshots in `data/` in progress |
 | M2 Coupled Rust simulation engine and sensitivity suite | Planned (target `v2.0.0`) | 14-day gated delivery (`M2.1`–`M2.4`) of five coupled engines in `powsec-core` + `powsec-cli`, zero magic constants, `ChaCha` Monte Carlo, bijective Sobol indices, and property/mutation tests |
 | M3 February-vs.-December 2026 ex-post backtest and early-warning indicators | Planned (target `v2.1.0`) | Head-to-head out-of-sample backtest of frozen `v1.2.0` vs. `v2.0.0` on Feb–Dec 2026 realizations and early-warning indicator validation |
 | M4 Follow-up research paper, adversarial review, and Zenodo/arXiv release | Planned (target `v2.1.0`) | Standalone follow-up manuscript and vector figures in `paper/`, adversarial scientific review, and new Zenodo/arXiv DOI |

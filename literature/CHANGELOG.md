@@ -2,7 +2,7 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261207-002
+
+```yaml
+id: "CHG-20261207-002"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature/"
+breaking: false
+```
+
+Added `34` foundational stochastic, dependent-input Sobol/Shapley, market-impact, Spot Bitcoin ETP regulatory (`SEC Release 34-99306` and `34-103571`), CME crypto-carry, ASIC real-options, ERCOT frequency-regulation, and ES/CPA forecast-evaluation records, deduplicated the NBER working-paper duplicate of `cong-2020-decentralized-mining-centralized`, separated `capponi-2021-proof-work-cryptocurrencies` hardware concentration from `capponi-2022-evolution-blockchain-lit` transaction routing, updated `literature/README.md` (`0.2.1`, `1,171` total active records / `1,145` domain prior-art entries), and staged `614` local primary full-text artifacts under gitignored `literature/downloads/`.
 
 ## CHG-20261207-001
 

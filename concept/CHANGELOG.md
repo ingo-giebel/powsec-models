@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261207-002
+
+```yaml
+id: "CHG-20261207-002"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/README.md"
+breaking: false
+```
+
+Updated `PRIOR-ART-EVALUATION.md` (`0.2.0`) and `README.md` (`0.4.1`) to incorporate the expanded `2,593`-work / `1,145`-admitted (`273` `Tier S`) prior-art corpus and formalize eight binding calibration, attribution, and testing guardrails covering jump-segmented Brownian-bridge exactness, coupled-engine RQMC/Shapley Sobol estimands, no-dynamic-arbitrage metaorder impact, Spot ETP regulatory orders (`34-99306`, `34-103571`), CME basis margin vs. spot mark-to-market, mining hardware vs. routing attribution, and observable-target proper scoring.
 
 ## CHG-20261207-001
 

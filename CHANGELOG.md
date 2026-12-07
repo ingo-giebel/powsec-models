@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261207-003
+
+```yaml
+id: "CHG-20261207-003"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature"
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/README.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Expanded the Milestone `M1` scientific prior-art corpus with `34` foundational stochastic-process, dependent-variable RQMC/Shapley, market-microstructure, regulatory (`SEC Release 34-99306` and `34-103571`), CME carry (`BIS WP 1087`), ASIC/grid-flexibility, and proper-scoring sources while deduplicating working-paper vs. archival journal editions (`2,593` unique intellectual works screened, `1,145` evaluated domain records across `P01`–`P10` including `273` `Tier S`, `1,171` total active `literature/` records, and `614` gitignored primary downloads), corrected the `Capponi-Olafsson-Alsabah` vs. `Capponi-Jia-Wang` attribution boundary, and updated `concept/PRIOR-ART-EVALUATION.md` (`0.2.0`) and `docs/PROJECT-STATUS.md` (`0.11.1`).
 
 ## CHG-20261207-002
 

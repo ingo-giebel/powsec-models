@@ -2,7 +2,7 @@
 title: "PoW Security Models concept"
 document_type: "readme"
 status: "current"
-version: "0.4.0"
+version: "0.4.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -24,5 +24,5 @@ Table 1 maps each entry of this directory to its responsibility.
 |---|---|
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 | [CONCEPT](CONCEPT.md) | Coupled five-engine `v2.0` architecture, state equations, empirical motivation, and backtest protocol |
-| [PRIOR-ART-EVALUATION](PRIOR-ART-EVALUATION.md) | PRISMA-2020 screening synthesis, `1,140`-source multi-criteria appraisal across `P01`–`P10`, and research gap analysis |
+| [PRIOR-ART-EVALUATION](PRIOR-ART-EVALUATION.md) | PRISMA-2020 screening synthesis, `1,145`-source multi-criteria appraisal across `P01`–`P10`, and research gap analysis |
 | [SCENARIO-CONTRACT](SCENARIO-CONTRACT.md) | Parameter dictionary, physical units, cross-field invariants, and requirement traceability for `scenario.schema.json` |
