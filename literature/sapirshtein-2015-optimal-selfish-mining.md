@@ -2,14 +2,14 @@
 title: "Optimal Selfish Mining Strategies in Bitcoin"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "sapirshtein-2015-optimal-selfish-mining"
 ---
 # Optimal Selfish Mining Strategies in Bitcoin
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.1007/978-3-662-54970-4_30`, arXiv `1507.06183`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `385868` bytes, SHA-256 `0cc1fdc04eb5c925e294eff74dc5388f2921b6cd8164985b29dae4cf34da2b34`) and full registry metadata snapshot (SHA-256 `5bd6dfa90cfe232b69e6b1be9e730f60a3852a3604b164b3edf3974d2f912cf5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.1007/978-3-662-54970-4_30`, arXiv `1507.06183`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `598` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `385868` bytes, SHA-256 `0cc1fdc04eb5c925e294eff74dc5388f2921b6cd8164985b29dae4cf34da2b34`) and full registry metadata snapshot (SHA-256 `02563c144af61d4e65904f8633c34aa74f3b3b21fac9df2406761dfc38858907`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

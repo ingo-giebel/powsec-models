@@ -2,11 +2,11 @@
 title: "Selfish & opaque transaction ordering in the Bitcoin blockchain: the case for chain neutrality"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3487552.3487823`, arXiv `2110.11740`, OpenAlex `W3206951042`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `24` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `b1ce6cbb74cbed967a4336795c8d7aaf2f7ed29a742529f94e5139d2828abb5a`) are staged outside version control under gitignored `literature/downloads/metadata/messias-2021-selfish-opaque-transaction.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3487552.3487823`, arXiv `2110.11740`, OpenAlex `W3206951042`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `24` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `93cd44193ef9fca6d81b2489a470c260aceb971068fa403795c60b073ab160dc`) are staged outside version control under gitignored `literature/downloads/metadata/messias-2021-selfish-opaque-transaction.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Parallel Reproducible Summation"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/tc.2014.2345391`, OpenAlex `W2069000895`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `86` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `6411c59b87fa43462de46e45b2725f183c20ed8f29b4b1e6cbf85852865f7abd`) are staged outside version control under gitignored `literature/downloads/metadata/demmel-2014-parallel-reproducible-summation.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/tc.2014.2345391`, OpenAlex `W2069000895`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `86` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `f94b762c058844464101558b844c4fbb8d885e1f1d67150f1e3ad1a6dd9e7bba`) are staged outside version control under gitignored `literature/downloads/metadata/demmel-2014-parallel-reproducible-summation.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

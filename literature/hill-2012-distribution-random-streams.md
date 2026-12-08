@@ -2,14 +2,14 @@
 title: "Distribution of random streams for simulation practitioners"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "hill-2012-distribution-random-streams"
 ---
 # Distribution of random streams for simulation practitioners
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1002/cpe.2942`, OpenAlex `W2149116239`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `50` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `5c52986de55bf94dbe0d3a60807010e2c4c5d1f0fd881bbfcb7c06a2407e7d0d`) are staged outside version control under gitignored `literature/downloads/metadata/hill-2012-distribution-random-streams.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1002/cpe.2942`, OpenAlex `W2149116239`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `49` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). Authoritative bibliographic metadata and abstract provenance (SHA-256 `cbfde846c573a8933b27bf791a8165098ac24b9c25daf2b1ffaa5306bb789269`) are staged outside version control under gitignored `literature/downloads/metadata/hill-2012-distribution-random-streams.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

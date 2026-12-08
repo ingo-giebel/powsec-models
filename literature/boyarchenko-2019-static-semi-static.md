@@ -2,14 +2,14 @@
 title: "Static and semi-static hedging as contrarian or conformist bets"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "boyarchenko-2019-static-semi-static"
 ---
 # Static and semi-static hedging as contrarian or conformist bets
@@ -18,7 +18,7 @@ This record registers and evaluates *Static and semi-static hedging as contraria
 
 ## 1. Citation
 
-Boyarchenko, S., & Levendorskii, S. (2019). *Static and semi-static hedging as contrarian or conformist bets*. arXiv Preprint (1902.02854). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1902.02854).
+Boyarchenko, S., & Levendorskii, S. (2019). *Static and semi-static hedging as contrarian or conformist bets*. arXiv Preprint (1902.02854). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1902.02854), DOI [10.48550/arxiv.1902.02854](https://doi.org/10.48550/arxiv.1902.02854).
 
 ## 2. Canonical CSL-JSON
 
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1902.02854`, arXiv `1902.02854`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1164531` bytes, SHA-256 `7e1a8b90713410dada37d64386fd8b412c9db4380f1fe1655dd0e52902d79dba`) and full registry metadata snapshot (SHA-256 `5cde058ecd3da0e7c23b59c48c4fecfa653336046cd98c204b101270ac8fc577`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1902.02854`, arXiv `1902.02854`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `43` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `1164531` bytes, SHA-256 `7e1a8b90713410dada37d64386fd8b412c9db4380f1fe1655dd0e52902d79dba`) and full registry metadata snapshot (SHA-256 `522c0f07e9ac8d9b87fd8b9cc5c382086a9dab84a0ddd1c41ab59f4668fb6c44`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Determining Blockchain Transaction Timing and Fee with Observable Mempools"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Determining Blockchain Transaction Timing a
 
 ## 1. Citation
 
-Bai, Q., Xu, Y., Zhou, Z., & Wang, X. (2025). *Determining Blockchain Transaction Timing and Fee with Observable Mempools*. arXiv Preprint (2512.21923). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2512.21923).
+Bai, Q., Xu, Y., Zhou, Z., & Wang, X. (2025). *Determining Blockchain Transaction Timing and Fee with Observable Mempools*. arXiv Preprint (2512.21923). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2512.21923), DOI [10.48550/arxiv.2512.21923](https://doi.org/10.48550/arxiv.2512.21923).
 
 ## 2. Canonical CSL-JSON
 

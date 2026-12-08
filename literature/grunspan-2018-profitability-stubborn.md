@@ -2,14 +2,14 @@
 title: "On profitability of stubborn mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "grunspan-2018-profitability-stubborn"
 ---
 # On profitability of stubborn mining
@@ -18,7 +18,7 @@ This record registers and evaluates *On profitability of stubborn mining* within
 
 ## 1. Citation
 
-Grunspan, C., & Pérez-Marco, R. (2018). *On profitability of stubborn mining*. arXiv Preprint (1808.01041). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1808.01041).
+Grunspan, C., & Pérez-Marco, R. (2018). *On profitability of stubborn mining*. arXiv Preprint (1808.01041). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1808.01041), DOI [10.48550/arxiv.1808.01041](https://doi.org/10.48550/arxiv.1808.01041).
 
 ## 2. Canonical CSL-JSON
 
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1808.01041`, arXiv `1808.01041`). Inspected abstract and bibliographic scope (613 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `7c9280af428ffb7ae0c393a35da8270b693830c28960fc4074801bd4f4e25bf2`) are staged outside version control under gitignored `literature/downloads/metadata/grunspan-2018-profitability-stubborn.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1808.01041`, arXiv `1808.01041`). Inspected abstract and bibliographic scope (613 characters of registry abstract text; `21` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). Authoritative bibliographic metadata and abstract provenance (SHA-256 `ddde6d88a15975df302fea070074561e669f41a4068f62b08152035c6e12866d`) are staged outside version control under gitignored `literature/downloads/metadata/grunspan-2018-profitability-stubborn.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

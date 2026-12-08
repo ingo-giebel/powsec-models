@@ -2,11 +2,11 @@
 title: "The Blockchain Folk Theorem"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/rfs/hhy095`, OpenAlex `W2626692761`). Inspected abstract and bibliographic scope (785 characters of registry abstract text; `644` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `3cd65739f3612dab6ac44cf38eee95f01e3ae331c262007c32ab5c5caf849b2a`) are staged outside version control under gitignored `literature/downloads/metadata/biais-2019-blockchain-folk-theorem.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/rfs/hhy095`, OpenAlex `W2626692761`). Inspected abstract and bibliographic scope (785 characters of registry abstract text; `644` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `0b84236d8be9e719d0131b6d53a3336867e958303fa658d312d306eaec438680`) are staged outside version control under gitignored `literature/downloads/metadata/biais-2019-blockchain-folk-theorem.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

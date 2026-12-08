@@ -2,14 +2,14 @@
 title: "Bitcoin Mining Pools: A Cooperative Game Theoretic Analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "lewenberg-2015-bitcoin-mining-pools-cooperative"
 ---
 # Bitcoin Mining Pools: A Cooperative Game Theoretic Analysis
@@ -76,10 +76,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `IFAAMAS Proceedings` (canonical URL `https://www.ifaamas.org/Proceedings/aamas2015/aamas/p919.pdf`). Inspected abstract and bibliographic scope (188 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `719801` bytes, SHA-256 `9ceea4875b31b4647a55aa6dfb47be9788477d6d3428a7ded1091bc835d24b8e`) and full registry metadata snapshot (SHA-256 `8447dd7c8092b9d3ee46929856985225aa16e71407d6eb8272c2d6e2e01e9dc6`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2263222003`, canonical URL `https://www.ifaamas.org/Proceedings/aamas2015/aamas/p919.pdf`; indexed venue `IFAAMAS Proceedings`). Inspected abstract and bibliographic scope (188 characters of registry abstract text; `177` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `719801` bytes, SHA-256 `9ceea4875b31b4647a55aa6dfb47be9788477d6d3428a7ded1091bc835d24b8e`) and full registry metadata snapshot (SHA-256 `d83007a4e47c7d14438f5349d0716b702db78db6221c905058f46d3dbe47d0f3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier A** (composite score `86/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `22/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
+Assigned evaluation status **Tier S** (composite score `90/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `22/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
 Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Cooperative transferable-utility game model proving empty-core instability and miner pool-switching oscillations under network propagation delays and non-linear variance-reduction payoffs. Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.

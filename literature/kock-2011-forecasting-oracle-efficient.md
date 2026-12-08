@@ -2,15 +2,15 @@
 title: "Forecasting and Oracle Efficient Econometrics"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
-reference_key: "bredahl-2011-forecasting-oracle-efficient"
+reference_key: "kock-2011-forecasting-oracle-efficient"
 ---
 # Forecasting and Oracle Efficient Econometrics
 
@@ -18,7 +18,7 @@ This record registers and evaluates *Forecasting and Oracle Efficient Econometri
 
 ## 1. Citation
 
-Bredahl, K. A. (2011). *Forecasting and Oracle Efficient Econometrics*. Scholarly Publication. Retrieved December 7, 2026, from [primary source](https://pure.au.dk/portal/en/publications/68bf3c32-5a2e-4546-9650-6048ca585ba7).
+Kock, A. B. (2011). *Forecasting and Oracle Efficient Econometrics*. Scholarly Publication. Retrieved December 7, 2026, from [primary source](https://pure.au.dk/portal/en/publications/68bf3c32-5a2e-4546-9650-6048ca585ba7).
 
 ## 2. Canonical CSL-JSON
 
@@ -26,13 +26,13 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ```json
 {
-  "id": "bredahl-2011-forecasting-oracle-efficient",
+  "id": "kock-2011-forecasting-oracle-efficient",
   "type": "article-journal",
   "title": "Forecasting and Oracle Efficient Econometrics",
   "author": [
     {
-      "given": "Kock, Anders",
-      "family": "Bredahl"
+      "given": "Anders Bredahl",
+      "family": "Kock"
     }
   ],
   "container-title": "Scholarly Publication",
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W4412322193`). Inspected abstract and bibliographic scope (14 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `677523` bytes, SHA-256 `1490d344d5e4d13a5967ea517fc1b713b3bd5324216794901d09f238240df9a7`) and full registry metadata snapshot (SHA-256 `a42ba76104b7d7f16902b7e3d9948f6920294dc89428c16f959b5d0a26e01417`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W4412322193`). Inspected abstract and bibliographic scope (14 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `677523` bytes, SHA-256 `1490d344d5e4d13a5967ea517fc1b713b3bd5324216794901d09f238240df9a7`) and full registry metadata snapshot (SHA-256 `340fbf34d048de0e51eaf0b1d9dc728bc51a189f97a59aa9f6edaf285a77a265`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

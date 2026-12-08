@@ -2,35 +2,38 @@
 title: "PoW Security Models systematic prior-art evaluation"
 document_type: "concept"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models systematic prior-art evaluation
 
-This specification synthesizes the Milestone `M1` systematic prior-art search, screening, and multi-criteria source appraisal across `2,635` unique intellectual works and protocol specifications, admitting `1,190` evaluated domain prior-art records into [literature](../literature/README.md) alongside `26` engineering standards (`1,216` total active reference records); [CONCEPT](CONCEPT.md) and [SCENARIO-CONTRACT](SCENARIO-CONTRACT.md) govern the mathematical model that builds upon this corpus.
+This specification synthesizes the Milestone `M1` systematic prior-art search, screening, and multi-criteria source appraisal across `2,635` identified candidate records (`2,628` unique intellectual works and protocol specifications after removing `7` duplicate editions), admitting `1,161` evaluated domain prior-art records into [literature](../literature/README.md) alongside `26` engineering standards (`1,187` total active reference records); [CONCEPT](CONCEPT.md) and [SCENARIO-CONTRACT](SCENARIO-CONTRACT.md) govern the mathematical model that builds upon this corpus.
 
 ## 1. PRISMA-2020 screening methodology and corpus funnel
 
 Following the PRISMA-2020 systematic review reporting standard ([page-2021-prisma-2020-statement](../literature/page-2021-prisma-2020-statement.md)), candidate works were queried programmatically on December 7, 2026 across five primary bibliographic, regulatory, and technical registries: Crossref DOI metadata, DataCite archival proceedings, OpenAlex scholarly indexing, the arXiv Atom preprint archive (`cs.CR`, `q-fin.CP`, `q-fin.TR`, `q-fin.RM`, `econ.EM`, `stat.CO`), and canonical regulatory and protocol repositories (`sec.gov`, `bis.org`, `bitcoin.org`, `bitcoin/bips`, `bitcoin/bitcoin`, `stratum-mining/sv2-spec`, `ieee.org`, and IETF RFCs).
 
-Deduplication enforced exact normalized DOI matching, arXiv identifier matching, and alphanumeric title normalization so unique intellectual works—never duplicate PDF, preprint, or working-paper copies—are counted in the repository register, while linking conference, working-paper, and archival journal editions inside individual records and eliminating retracted publications (`is_retracted: false`) and incomplete bibliographic stubs. Table 1 summarizes the screening funnel and local artifact staging counts.
+Deduplication enforced exact normalized DOI matching, arXiv identifier matching, alphanumeric title normalization, and a full-record edition review so unique intellectual works—never duplicate PDF, preprint, or working-paper copies—are counted in the repository register, while linking conference, working-paper, and archival journal editions inside the inspected-scope section of the surviving record and eliminating retracted publications (`is_retracted: false`) and incomplete bibliographic stubs. Eligibility screening records two distinct exclusion decisions: `excluded-out-of-scope` for candidates without a mechanistic link to Bitcoin proof-of-work consensus, mining economics and datacenter power dispatch, fee markets, market microstructure, jump-diffusion dynamics, randomized quasi-Monte Carlo and Sobol analysis, proper scoring, or deterministic simulation, and `excluded-lower-priority-tail` for in-scope candidates ranked below the per-pillar admission cap. Table 1 summarizes the screening funnel and local artifact staging counts.
 
-**Table 1.** PRISMA-2020 prior-art screening funnel and local staging counts (`2026-12-07`). `Stage` names the funnel step, `Count` states the verified volume, and `Disposition` documents repository and local staging handling.
+**Table 1.** PRISMA-2020 prior-art screening funnel and local staging counts (`2026-12-08`). `Stage` names the funnel step, `Count` states the verified volume, and `Disposition` documents repository and local staging handling.
 
 | Stage | Count | Disposition |
 |---|---|---|
-| Unique deduplicated domain candidates screened | `2,635` | Full screening log staged in gitignored `literature/downloads/` |
-| Excluded lower-priority discovery tail | `1,445` | Retained in local screening log outside core per-pillar quota |
-| Admitted domain prior-art records | `1,190` | Individual `reference-record` files in `literature/*.md` |
+| Candidate records identified across registries | `2,635` | Programmatic registry queries before edition-level deduplication |
+| Duplicate preprint, working-paper, and conference editions removed | `7` | Merged into the canonical archival record, with edition provenance noted in its inspected scope |
+| Unique deduplicated domain candidates screened | `2,628` | Full screening log staged in gitignored `literature/downloads/` |
+| Excluded out of scope (`excluded-out-of-scope`) | `24` | Internet of Things, smart-grid trading, medical physics, materials, tourism, education, mortality-bond, and bibliographic-stub candidates without a mechanistic link to the coupled engines |
+| Excluded lower-priority tail (`excluded-lower-priority-tail`) | `1,443` | In-scope candidates below the per-pillar admission cap, retained in the local screening log and `literature/downloads/excluded-tail/` |
+| Admitted domain prior-art records | `1,161` | Individual `reference-record` files in `literature/*.md` |
 | Seeded engineering and formatting standards | `26` | Normative tooling records preserved in `literature/*.md` |
-| Total active `literature/` register records | `1,216` | Indexed in `literature/README.md` with validated CSL-JSON |
-| Primary full-text and spec artifacts downloaded | `646` | `600` `%PDF-` PDFs, `32` protocol/code specs, `14` HTML snapshots |
-| Registry metadata JSON snapshots staged | `1,190` | `100%` of admitted domain sources staged with SHA-256 digests |
+| Total active `literature/` register records | `1,187` | Indexed in `literature/README.md` with validated CSL-JSON |
+| Primary full-text and spec artifacts downloaded | `634` | `588` `%PDF-` PDFs, `32` protocol/code specs, `14` HTML snapshots |
+| Registry metadata JSON snapshots staged | `1,161` | `100%` of admitted domain sources staged with SHA-256 digests, matching the staging manifest one-to-one |
 
 All downloaded PDFs, protocol specifications, HTML snapshots, and JSONL staging manifests remain excluded from Git version control via `/literature/downloads/` in `.gitignore` to respect publisher access rights while keeping local SHA-256 download status separate from intellectual source evaluation.
 
@@ -40,38 +43,40 @@ Every admitted source in [literature](../literature/README.md) is scored on a `0
 
 - **Methodological rigor (`0–25`):** Peer-reviewed archival journal, flagship conference, regulatory order, or normative protocol specification status, formal proof or econometric identification discipline, and non-retraction verification.
 - **Coupled-model relevance (`0–25`):** Direct mechanistic linkage to the five coupled engines of [CONCEPT](CONCEPT.md), the `(path, stage, step)` `ChaCha20Rng` and RQMC Sobol analyzer, or the `M1`/`M3` empirical datasets.
-- **Citation and domain authority (`0–25`):** Age-normalized annual scholarly citation velocity (`ln(1 + citations / age)`) combined with canonical foundational-anchor recognition.
+- **Citation and domain authority (`0–25`):** Age-normalized annual scholarly citation velocity (`ln(1 + citations / age)`) from the OpenAlex citation index combined with canonical foundational-anchor recognition; normative protocol, regulatory, and technical artifacts without a citation-index entry record an `n/a` citation count and are scored by deployment and normative specification status.
 - **Openness and reproducibility (`0–25`):** Persistent identifier resolution (DOI, arXiv, RFC, BIP, IEEE, SEC Release), open-access full-text availability, and inspectable equations or data.
 
-Table 2 defines the four evaluation tiers and their empirical distribution across the `1,190` admitted domain sources.
+The composite score is the exact sum of the four sub-scores, and the tier is a strict function of the composite score with no overrides. Table 2 defines the four evaluation tiers and their empirical distribution across the `1,161` admitted domain sources.
 
 **Table 2.** Evaluation tier definitions and corpus distribution. `Tier` names the class, `Score rule` gives the threshold, `Count` states admitted volume, and `Modeling role` fixes how `powsec-models` uses the tier.
 
 | Tier | Score rule | Count | Modeling role |
 |---|---|---|---|
-| `Tier S` | `>= 83` or model-binding `P0` | `292` | Governs core equations, protocol rules, or acceptance benchmarks |
-| `Tier A` | `70` to `82` (`P1`) | `782` | Supplies empirical calibration bounds, comparators, or challenges |
-| `Tier B` | `58` to `69` (`P2`) | `115` | Provides domain context, regime contrasts, and boundary checks |
-| `Tier C` | `< 58` (evaluated negative baseline) | `1` | Documented rejected alternative (`MT19937` stateful PRNG) |
+| `Tier S` | `>= 83` | `304` | Governs core equations, protocol rules, or acceptance benchmarks |
+| `Tier A` | `70` to `82` | `747` | Supplies empirical calibration bounds, comparators, or challenges |
+| `Tier B` | `58` to `69` | `109` | Provides domain context, regime contrasts, and boundary checks |
+| `Tier C` | `< 58` | `1` | Documented rejected alternative (`MT19937` stateful PRNG) |
 
 ## 3. Domain-pillar synthesis across the ten research pillars
 
-The `1,190` evaluated domain records span ten orthogonal pillars (`P01`–`P10`) covering every engine, numerical method, institutional channel, and empirical validation target of the `v2.0.0` simulation framework. Table 3 maps each pillar to its corpus count, owning engine or milestone gate, and primary `Tier S` anchors.
+The `1,161` evaluated domain records span ten orthogonal pillars (`P01`–`P10`) covering every engine, numerical method, institutional channel, and empirical validation target of the `v2.0.0` simulation framework. Table 3 maps each pillar to its corpus count, owning engine or milestone gate, and primary `Tier S` anchors.
 
 **Table 3.** Domain-pillar distribution and primary `Tier S` anchors. `Pillar` names the research domain, `Count` gives admitted records, `Owning component` maps the pillar, and `Primary Tier S anchors` links key records.
 
 | Pillar | Count | Owning component | Primary Tier S anchors |
 |---|---|---|---|
-| `P01` Consensus & DAA dynamics | `135` | Engine 1 (`powsec-core`) | [nakamoto-2008-bitcoin-whitepaper](../literature/nakamoto-2008-bitcoin-whitepaper.md), [bitcoin-core-pow-cpp-consensus-daa](../literature/bitcoin-core-pow-cpp-consensus-daa.md), [garay-2017-bitcoin-backbone-protocol](../literature/garay-2017-bitcoin-backbone-protocol.md), [pass-2017-analysis-blockchain-protocol](../literature/pass-2017-analysis-blockchain-protocol.md), [kraft-2015-difficulty-control-blockchain](../literature/kraft-2015-difficulty-control-blockchain.md) |
-| `P02` Adversarial mining & governance | `145` | Engine 3 (`HHI`, `SV2`, `BIP`) | [eyal-2018-majority-not-enough](../literature/eyal-2018-majority-not-enough.md), [sapirshtein-2015-optimal-selfish-mining](../literature/sapirshtein-2015-optimal-selfish-mining.md), [heilman-2015-eclipse-attacks-bitcoin-p2p](../literature/heilman-2015-eclipse-attacks-bitcoin-p2p.md), [stratum-v2-job-declaration-spec](../literature/stratum-v2-job-declaration-spec.md), [bip-0110-reduced-data-softfork](../literature/bip-0110-reduced-data-softfork.md) |
-| `P03` Miner balance sheets & energy/AI | `128` | Engine 2 & `M1` 10-Q/10-K | [prat-2021-equilibrium-model-market](../literature/prat-2021-equilibrium-model-market.md), [yaish-2023-correct-cryptocurrency-asic-pricing](../literature/yaish-2023-correct-cryptocurrency-asic-pricing.md), [capponi-2021-proof-work-cryptocurrencies](../literature/capponi-2021-proof-work-cryptocurrencies.md), [helou-2023-physical-economic-viability](../literature/helou-2023-physical-economic-viability.md) |
-| `P04` Mempool queues & fee auctions | `129` | Engine 4 (4 MWU fee market) | [huberman-2021-monopoly-without-monopolist](../literature/huberman-2021-monopoly-without-monopolist.md), [easley-2019-mining-markets-evolution](../literature/easley-2019-mining-markets-evolution.md), [capponi-2022-evolution-blockchain-lit](../literature/capponi-2022-evolution-blockchain-lit.md), [bitcoin-core-2024-v28-full-rbf-package-relay](../literature/bitcoin-core-2024-v28-full-rbf-package-relay.md) |
-| `P05` Jump-diffusion & Brownian bridges | `116` | Exogenous core & `M3` posterior | [merton-1976-option-pricing-when](../literature/merton-1976-option-pricing-when.md), [duffie-2000-transform-analysis-asset](../literature/duffie-2000-transform-analysis-asset.md), [metwally-2002-brownian-bridge-fast](../literature/metwally-2002-brownian-bridge-fast.md), [beskos-2012-epsilon-strong-simulation](../literature/beskos-2012-epsilon-strong-simulation.md) |
-| `P06` Microstructure & fire-sale impact | `111` | Engine 5a (depth & impact) | [kyle-1985-continuous-auctions-insider](../literature/kyle-1985-continuous-auctions-insider.md), [obizhaeva-2012-optimal-trading-strategy](../literature/obizhaeva-2012-optimal-trading-strategy.md), [gatheral-2010-dynamic-arbitrage-market](../literature/gatheral-2010-dynamic-arbitrage-market.md), [donier-2015-million-metaorder-market-impact](../literature/donier-2015-million-metaorder-market-impact.md) |
-| `P07` Spot ETFs, basis & BTC treasuries | `91` | Engine 5b & `M1` flow corpus | [sec-2024-release-34-99306-spot-btc-etp](../literature/sec-2024-release-34-99306-spot-btc-etp.md), [sec-2025-release-34-103571-inkind-etp](../literature/sec-2025-release-34-103571-inkind-etp.md), [schmeling-2026-crypto-carry](../literature/schmeling-2026-crypto-carry.md), [merton-1974-pricing-corporate-debt](../literature/merton-1974-pricing-corporate-debt.md) |
-| `P08` Randomized QMC & Sobol indices | `125` | `Gate M2.4` Sobol analyzer | [sobol-2001-global-sensitivity-indices](../literature/sobol-2001-global-sensitivity-indices.md), [owen-1997-monte-carlo-variance](../literature/owen-1997-monte-carlo-variance.md), [burley-2020-practical-hash-owen-scrambling](../literature/burley-2020-practical-hash-owen-scrambling.md), [kucherenko-2012-estimation-global-sensitivity](../literature/kucherenko-2012-estimation-global-sensitivity.md), [owen-2014-sobol-indices-shapley](../literature/owen-2014-sobol-indices-shapley.md) |
-| `P09` Scoring rules & tail backtesting | `126` | `M3` out-of-sample backtest | [gneiting-2007-strictly-proper-scoring](../literature/gneiting-2007-strictly-proper-scoring.md), [fissler-2016-higher-order-elicitability](../literature/fissler-2016-higher-order-elicitability.md), [acerbi-2014-backtesting-expected-shortfall](../literature/acerbi-2014-backtesting-expected-shortfall.md), [giacomini-2006-tests-conditional-predictive](../literature/giacomini-2006-tests-conditional-predictive.md) |
-| `P10` Deterministic PRNG & simulation | `84` | `ChaCha20` runner & IEEE-754 | [salmon-2011-parallel-random-numbers](../literature/salmon-2011-parallel-random-numbers.md), [bernstein-2008-chacha-variant-salsa20](../literature/bernstein-2008-chacha-variant-salsa20.md), [lewis-1979-simulation-nonhomogeneous-poisson](../literature/lewis-1979-simulation-nonhomogeneous-poisson.md), [ieee-2019-std-754-floating-point](../literature/ieee-2019-std-754-floating-point.md), [demmel-2014-parallel-reproducible-summation](../literature/demmel-2014-parallel-reproducible-summation.md) |
+| `P01` Consensus & DAA dynamics | `133` | Engine 1 (`powsec-core`) | [nakamoto-2008-bitcoin-whitepaper](../literature/nakamoto-2008-bitcoin-whitepaper.md), [bitcoin-core-pow-cpp-consensus-daa](../literature/bitcoin-core-pow-cpp-consensus-daa.md), [garay-2017-bitcoin-backbone-protocol](../literature/garay-2017-bitcoin-backbone-protocol.md), [pass-2017-analysis-blockchain-protocol](../literature/pass-2017-analysis-blockchain-protocol.md), [kraft-2015-difficulty-control-blockchain](../literature/kraft-2015-difficulty-control-blockchain.md) |
+| `P02` Adversarial mining & governance | `143` | Engine 3 (`HHI`, `SV2`, `BIP`) | [eyal-2018-majority-not-enough](../literature/eyal-2018-majority-not-enough.md), [sapirshtein-2015-optimal-selfish-mining](../literature/sapirshtein-2015-optimal-selfish-mining.md), [heilman-2015-eclipse-attacks-bitcoin-p2p](../literature/heilman-2015-eclipse-attacks-bitcoin-p2p.md), [stratum-v2-job-declaration-spec](../literature/stratum-v2-job-declaration-spec.md), [bip-0110-reduced-data-softfork](../literature/bip-0110-reduced-data-softfork.md) |
+| `P03` Miner balance sheets & energy/AI | `120` | Engine 2 & `M1` 10-Q/10-K | [prat-2021-equilibrium-model-market](../literature/prat-2021-equilibrium-model-market.md), [yaish-2023-correct-cryptocurrency-asic-pricing](../literature/yaish-2023-correct-cryptocurrency-asic-pricing.md), [capponi-2021-proof-work-cryptocurrencies](../literature/capponi-2021-proof-work-cryptocurrencies.md), [helou-2023-physical-economic-viability](../literature/helou-2023-physical-economic-viability.md) |
+| `P04` Mempool queues & fee auctions | `125` | Engine 4 (4 MWU fee market) | [huberman-2021-monopoly-without-monopolist](../literature/huberman-2021-monopoly-without-monopolist.md), [easley-2019-mining-markets-evolution](../literature/easley-2019-mining-markets-evolution.md), [capponi-2022-evolution-blockchain-lit](../literature/capponi-2022-evolution-blockchain-lit.md), [bitcoin-core-2024-v28-full-rbf-package-relay](../literature/bitcoin-core-2024-v28-full-rbf-package-relay.md) |
+| `P05` Jump-diffusion & Brownian bridges | `113` | Exogenous core & `M3` posterior | [merton-1976-option-pricing-when](../literature/merton-1976-option-pricing-when.md), [duffie-2000-transform-analysis-asset](../literature/duffie-2000-transform-analysis-asset.md), [metwally-2002-brownian-bridge-fast](../literature/metwally-2002-brownian-bridge-fast.md), [beskos-2012-epsilon-strong-simulation](../literature/beskos-2012-epsilon-strong-simulation.md) |
+| `P06` Microstructure & fire-sale impact | `110` | Engine 5a (depth & impact) | [kyle-1985-continuous-auctions-insider](../literature/kyle-1985-continuous-auctions-insider.md), [obizhaeva-2012-optimal-trading-strategy](../literature/obizhaeva-2012-optimal-trading-strategy.md), [gatheral-2010-dynamic-arbitrage-market](../literature/gatheral-2010-dynamic-arbitrage-market.md), [donier-2015-million-metaorder-market-impact](../literature/donier-2015-million-metaorder-market-impact.md) |
+| `P07` Spot ETFs, basis & BTC treasuries | `89` | Engine 5b & `M1` flow corpus | [sec-2024-release-34-99306-spot-btc-etp](../literature/sec-2024-release-34-99306-spot-btc-etp.md), [sec-2025-release-34-103571-inkind-etp](../literature/sec-2025-release-34-103571-inkind-etp.md), [schmeling-2026-crypto-carry](../literature/schmeling-2026-crypto-carry.md), [merton-1974-pricing-corporate-debt](../literature/merton-1974-pricing-corporate-debt.md) |
+| `P08` Randomized QMC & Sobol indices | `124` | `Gate M2.4` Sobol analyzer | [sobol-2001-global-sensitivity-indices](../literature/sobol-2001-global-sensitivity-indices.md), [owen-1997-monte-carlo-variance](../literature/owen-1997-monte-carlo-variance.md), [burley-2020-practical-hash-owen-scrambling](../literature/burley-2020-practical-hash-owen-scrambling.md), [kucherenko-2012-estimation-global-sensitivity](../literature/kucherenko-2012-estimation-global-sensitivity.md), [owen-2014-sobol-indices-shapley](../literature/owen-2014-sobol-indices-shapley.md) |
+| `P09` Scoring rules & tail backtesting | `125` | `M3` out-of-sample backtest | [gneiting-2007-strictly-proper-scoring](../literature/gneiting-2007-strictly-proper-scoring.md), [fissler-2016-higher-order-elicitability](../literature/fissler-2016-higher-order-elicitability.md), [acerbi-2014-backtesting-expected-shortfall](../literature/acerbi-2014-backtesting-expected-shortfall.md), [giacomini-2006-tests-conditional-predictive](../literature/giacomini-2006-tests-conditional-predictive.md) |
+| `P10` Deterministic PRNG & simulation | `79` | `ChaCha20` runner & IEEE-754 | [salmon-2011-parallel-random-numbers](../literature/salmon-2011-parallel-random-numbers.md), [bernstein-2008-chacha-variant-salsa20](../literature/bernstein-2008-chacha-variant-salsa20.md), [lewis-1979-simulation-nonhomogeneous-poisson](../literature/lewis-1979-simulation-nonhomogeneous-poisson.md), [ieee-2019-std-754-floating-point](../literature/ieee-2019-std-754-floating-point.md), [demmel-2014-parallel-reproducible-summation](../literature/demmel-2014-parallel-reproducible-summation.md) |
+
+Sources cited in this evaluation that carry the `usable-preprint-caution` gate ([capponi-2022-evolution-blockchain-lit](../literature/capponi-2022-evolution-blockchain-lit.md), [giebel-2026-quantitative-risk-assessment](../literature/giebel-2026-quantitative-risk-assessment.md), [helou-2023-physical-economic-viability](../literature/helou-2023-physical-economic-viability.md), [pagnotta-2018-equilibrium-valuation-bitcoin](../literature/pagnotta-2018-equilibrium-valuation-bitcoin.md), [pan-2017-etf-arbitrage-liquidity](../literature/pan-2017-etf-arbitrage-liquidity.md)) bind model equations or calibration bounds only after independent equation or empirical verification.
 
 ## 4. Binding calibration and implementation findings
 
@@ -89,7 +94,7 @@ Source evaluation uncovered nine concrete calibration, attribution, numerical-de
 
 ## 5. Identified scientific gap for the v2.1.0 follow-up study
 
-Across all `2,635` screened works, existing research fragments Bitcoin PoW security into isolated silos:
+Across all `2,628` screened unique works, existing research fragments Bitcoin PoW security into isolated silos:
 
 - cryptographic backbone and selfish-mining analyses (`P01`, `P02`) hold exchange rates, miner debt covenants, and order-book liquidity exogenous;
 - structural mining-equilibrium models (`P03`) assume frictionless capital entry or omit AI/HPC datacenter retrofit hysteresis and working-capital credit cliffs;

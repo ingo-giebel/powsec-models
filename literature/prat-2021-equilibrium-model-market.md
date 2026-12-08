@@ -2,11 +2,11 @@
 title: "An Equilibrium Model of the Market for Bitcoin Mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1086/714445`, OpenAlex `W2793999899`). Inspected abstract and bibliographic scope (498 characters of registry abstract text; `178` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `771759` bytes, SHA-256 `5b1bb68de994b08cf37e1bdb587d36dbce1b5afcc26fd7523751bbdedec7427b`) and full registry metadata snapshot (SHA-256 `cd7d6163f50b1407a1f5f218b1053b53e53c1a5eda95de161011c63762be904b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1086/714445`, OpenAlex `W2793999899`). Inspected abstract and bibliographic scope (498 characters of registry abstract text; `178` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `771759` bytes, SHA-256 `5b1bb68de994b08cf37e1bdb587d36dbce1b5afcc26fd7523751bbdedec7427b`) and full registry metadata snapshot (SHA-256 `641d703cdf53c79a357d2c92cdfad56db6b081149656ce7336281a05ae7368c4`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

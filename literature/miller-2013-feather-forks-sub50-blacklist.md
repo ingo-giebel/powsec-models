@@ -2,11 +2,11 @@
 title: "Feather-forks: enforcing a blacklist with sub-50% hash power"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,10 +60,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Historical Security Disclosure` (canonical URL `https://bitcointalk.org/index.php?topic=312668.0`). Inspected abstract and bibliographic scope (210 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`text/html`, `135930` bytes, SHA-256 `3b23304bb0dd132c0e4098a2c2649e3a13c4aa4045051b929fd8e9b82dae5877`) and full registry metadata snapshot (SHA-256 `f899c62b2044e60695889e843cf7317b6f806a089d25d81becd2076d3c5b827c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Historical Security Disclosure` (canonical URL `https://bitcointalk.org/index.php?topic=312668.0`). Inspected abstract and bibliographic scope (210 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/html`, `135930` bytes, SHA-256 `3b23304bb0dd132c0e4098a2c2649e3a13c4aa4045051b929fd8e9b82dae5877`) and full registry metadata snapshot (SHA-256 `13453aae1897186a687cbf49d1bd4708106f8579eeb6368fb5c42439f67307dc`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier A** (composite score `84/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `21/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
+Assigned evaluation status **Tier A** (composite score `82/100`: methodological rigor `18/25`, coupled-model relevance `25/25`, citation authority `20/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
 Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Foundational sub-majority credible-threat retaliation game showing that a miner with hash share q < 0.5 committing to fork k blocks against blacklisted transactions induces rational pools to censor at cost q^2. Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.

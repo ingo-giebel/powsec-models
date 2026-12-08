@@ -2,11 +2,11 @@
 title: "PCG: A Family of Simple Fast Space-Efficient Statistically Good Algorithms for Random Number Generation"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,10 +60,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Technical Report` (canonical URL `https://www.pcg-random.org/pdf/hmc-cs-2014-0905.pdf`). Inspected abstract and bibliographic scope (282 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2326958` bytes, SHA-256 `7e516ebe5de1a2c6d3ed16cc76e7b5cd5d501fbc7faeeb7bd7ff0cbc699ed7dd`) and full registry metadata snapshot (SHA-256 `d5c19a2fa7ced345f678f57d007ad3f9d48685503c1fd41c31295215f9f8b868`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Technical Report` (canonical URL `https://www.pcg-random.org/pdf/hmc-cs-2014-0905.pdf`). Inspected abstract and bibliographic scope (282 characters of registry abstract text; technical report without a resolvable citation-index entry, `n/a` scholarly citation-index count, authority scored by deployment and canonical-anchor status). A verified local artifact (`application/pdf`, `2326958` bytes, SHA-256 `7e516ebe5de1a2c6d3ed16cc76e7b5cd5d501fbc7faeeb7bd7ff0cbc699ed7dd`) and full registry metadata snapshot (SHA-256 `0677186939a34a576da61ccde8b55e0d642ef486178240da19d2e0be3e4ee8e6`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier A** (composite score `84/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `21/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
+Assigned evaluation status **Tier S** (composite score `86/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `21/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
 
 Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Permuted congruential generator (PCG) specification; documents why SeedableRng::seed-from-u64 acts as a 64-bit PCG expander rather than a collision-resistant key-derivation function, motivating domain-separated 256-bit hashing of (master-seed, path, stage, step) into ChaCha20 keys. Methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.

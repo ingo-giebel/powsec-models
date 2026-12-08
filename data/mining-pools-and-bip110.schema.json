@@ -77,14 +77,14 @@
     },
     "utc_timestamp": {
       "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)Z$",
       "not": {
         "pattern": "[\\r\\n]"
       }
     },
     "utc_date": {
       "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)$",
       "not": {
         "pattern": "[\\r\\n]"
       }
@@ -226,7 +226,7 @@
           "maximum": 1.0
         },
         "entity_nakamoto_coefficient_51": {
-          "description": "Minimum count of named beneficial entities exceeding 50% share, or null when no_entity_majority is true.",
+          "description": "Strict > 50% block-majority entity count: min {k : sum_{i=1}^k s_(i) > 0.50}, where s_(i) are named beneficial entity block shares in descending order; null when no_entity_majority is true.",
           "type": [
             "integer",
             "null"
@@ -285,22 +285,26 @@
         "start_height": {
           "description": "First block height of the signaling window.",
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "multipleOf": 2016
         },
         "end_height": {
           "description": "Last observed block height of the signaling window.",
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 965663
         },
         "window_blocks": {
           "description": "Count of observed blocks in the signaling window.",
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 2016
         },
         "signaling_blocks": {
           "description": "Count of blocks setting the BIP-110 signaling version bit.",
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 2016
         },
         "signaling_share": {
           "description": "Observed BIP-110 signaling block fraction in [0, 1].",

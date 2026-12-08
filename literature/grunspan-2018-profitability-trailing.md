@@ -2,14 +2,14 @@
 title: "On Profitability of Trailing Mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "grunspan-2018-profitability-trailing"
 ---
 # On Profitability of Trailing Mining
@@ -18,7 +18,7 @@ This record registers and evaluates *On Profitability of Trailing Mining* within
 
 ## 1. Citation
 
-Grunspan, C., & Pérez-Marco, R. (2018). *On Profitability of Trailing Mining*. arXiv Preprint (1811.09322). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1811.09322).
+Grunspan, C., & Pérez-Marco, R. (2018). *On Profitability of Trailing Mining*. arXiv Preprint (1811.09322). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1811.09322), DOI [10.48550/arxiv.1811.09322](https://doi.org/10.48550/arxiv.1811.09322).
 
 ## 2. Canonical CSL-JSON
 
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1811.09322`, arXiv `1811.09322`). Inspected abstract and bibliographic scope (443 characters of registry abstract text; `50` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `454010` bytes, SHA-256 `1b044accda8206cac7437bdcd3c11931ad9ee8e4020b54e4fc69fdef3c335871`) and full registry metadata snapshot (SHA-256 `4ec7e3b40177db9289518a9676f5b9cfad8f5cc4cd3a3e53b08043e31abb4810`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1811.09322`, arXiv `1811.09322`). Inspected abstract and bibliographic scope (443 characters of registry abstract text; `21` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `454010` bytes, SHA-256 `1b044accda8206cac7437bdcd3c11931ad9ee8e4020b54e4fc69fdef3c335871`) and full registry metadata snapshot (SHA-256 `20d7ea792c90ebc7a0cb3286e3b3ecccf8917112ae476034d0fddb7fdabac399`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

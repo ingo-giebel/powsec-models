@@ -2,14 +2,14 @@
 title: "A Jumping Mining Attack and Solution"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "hu-2020-jumping-mining-attack"
 ---
 # A Jumping Mining Attack and Solution
@@ -18,7 +18,7 @@ This record registers and evaluates *A Jumping Mining Attack and Solution* withi
 
 ## 1. Citation
 
-Hu, M., Chen, J., Gan, W., & Chen, C. (2020). *A Jumping Mining Attack and Solution*. arXiv Preprint (2008.08184). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2008.08184).
+Hu, M., Chen, J., Gan, W., & Chen, C. (2020). *A Jumping Mining Attack and Solution*. arXiv Preprint (2008.08184). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2008.08184), DOI [10.1007/s10489-020-01866-2](https://doi.org/10.1007/s10489-020-01866-2).
 
 ## 2. Canonical CSL-JSON
 
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.1007/s10489-020-01866-2`, arXiv `2008.08184`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `421908` bytes, SHA-256 `4eb5d8c401ff972893a753aa0edfea399e2eff399a4e9fd289ee7927e93e056a`) and full registry metadata snapshot (SHA-256 `ad6815cb66409afbec5232c5eea701f5fa1276e3f2d91952fea640c3575cb344`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.1007/s10489-020-01866-2`, arXiv `2008.08184`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `9` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `421908` bytes, SHA-256 `4eb5d8c401ff972893a753aa0edfea399e2eff399a4e9fd289ee7927e93e056a`) and full registry metadata snapshot (SHA-256 `63ae2ac0a81ccf372555a50dc1834ace35d26800707f23dce40d718c8b9ef54c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Ordinals Inscription Theory and Runes Fungible-Token Protocol Specification (Block 840,000)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,10 +60,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/ordinals/ord/blob/master/docs/src/runes.md`). Inspected abstract and bibliographic scope (306 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`text/plain`, `5604` bytes, SHA-256 `382a62ea6d29d6ebf47e653b20b31ae0b1a35c380147a97de1e0bde28b7588e7`) and full registry metadata snapshot (SHA-256 `eb1fa05153a557d7c6c2abc3554a3f6901dd0239c094d982630e71191e2b1db3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/ordinals/ord/blob/master/docs/src/runes.md`). Inspected abstract and bibliographic scope (306 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `5604` bytes, SHA-256 `382a62ea6d29d6ebf47e653b20b31ae0b1a35c380147a97de1e0bde28b7588e7`) and full registry metadata snapshot (SHA-256 `dd2dafbac1aa762f9a02d691818160f42b60764459bc5d8a7c24b044de79abc0`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier A** (composite score `85/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P04`** (*Mempool Congestion, Transaction-Fee Auctions, and Blockspace Demand*), supporting **Engine 4 (Priority-tiered mempool queue, fee-eviction floor, and soft-fork demand shocks)** across **M1, M2 (Gate M2.2), M3**.
+Assigned evaluation status **Tier A** (composite score `81/100`: methodological rigor `20/25`, coupled-model relevance `22/25`, citation authority `20/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P04`** (*Mempool Congestion, Transaction-Fee Auctions, and Blockspace Demand*), supporting **Engine 4 (Priority-tiered mempool queue, fee-eviction floor, and soft-fork demand shocks)** across **M1, M2 (Gate M2.2), M3**.
 
 Specifies queueing-theoretic congestion equilibria, generalized first-price fee bidding by impatient users, non-monetary inscription/token blockspace demand shifts, and endogenous fee-revenue stabilization during block-interval dilation. Specific anchor note: Primary protocol specification for witness-data Ordinals inscriptions and OP-RETURN Runes etchings/mints activated at fourth-halving height 840,000 (April 2024); explains episodic non-monetary fee-ratio surges and motivates the BIP-110 ('reduced-data') signaling episode in the 2023-2026 M1 dataset freeze. Methodological boundary: Steady-state queueing approximations assume stationary arrival intensities and can overestimate short-horizon fee rescue if demand evaporates or shifts off-chain during macro liquidity panics.

@@ -2,14 +2,14 @@
 title: "Bobtail: A Proof-of-Work Target that Minimizes Blockchain Mining Variance (Draft)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "bissias-2017-bobtail-proof-work"
 ---
 # Bobtail: A Proof-of-Work Target that Minimizes Blockchain Mining Variance (Draft)
@@ -18,7 +18,7 @@ This record registers and evaluates *Bobtail: A Proof-of-Work Target that Minimi
 
 ## 1. Citation
 
-Bissias, G., & Levine, B. N. (2017). *Bobtail: A Proof-of-Work Target that Minimizes Blockchain Mining Variance (Draft)*. arXiv Preprint (1709.08750). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1709.08750).
+Bissias, G., & Levine, B. N. (2017). *Bobtail: A Proof-of-Work Target that Minimizes Blockchain Mining Variance (Draft)*. arXiv Preprint (1709.08750). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1709.08750), DOI [10.48550/arxiv.1709.08750](https://doi.org/10.48550/arxiv.1709.08750).
 
 ## 2. Canonical CSL-JSON
 
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1709.08750`, arXiv `1709.08750`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1006813` bytes, SHA-256 `e67fd642985220e36d8da620ff1c9a2e55c49259d9d2d6b4dfa75cc7791e1d93`) and full registry metadata snapshot (SHA-256 `5ebea5d492439fd1076b8debb366beeb06567139fe58a390e9222b8273b43cf9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1709.08750`, arXiv `1709.08750`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `14` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `1006813` bytes, SHA-256 `e67fd642985220e36d8da620ff1c9a2e55c49259d9d2d6b4dfa75cc7791e1d93`) and full registry metadata snapshot (SHA-256 `27b42c45e5a233f97a9e20451c98d8615c1d548b45eb4ba4228bd112e372ea5b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

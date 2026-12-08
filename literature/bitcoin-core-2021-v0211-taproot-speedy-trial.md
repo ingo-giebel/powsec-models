@@ -2,11 +2,11 @@
 title: "Bitcoin Core version 0.21.1 Release Notes: Taproot Speedy Trial Activation Parameters"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,10 +59,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Bitcoin Core` (canonical URL `https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-0.21.1.md`). Inspected abstract and bibliographic scope (190 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`text/plain`, `8939` bytes, SHA-256 `d97670674ac3aa5b91749b27ee14a0afa26c3612268f6eccd5d0f5a85cdf0ec1`) and full registry metadata snapshot (SHA-256 `40f9c598198c9ce10b6003a367ca1c54afe409bb1444112a0394bed88feef460`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Bitcoin Core` (canonical URL `https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-0.21.1.md`). Inspected abstract and bibliographic scope (190 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `8939` bytes, SHA-256 `d97670674ac3aa5b91749b27ee14a0afa26c3612268f6eccd5d0f5a85cdf0ec1`) and full registry metadata snapshot (SHA-256 `761b3d9cac988bdec81b43efff6ad52c070828a18720a1958454d770c84501ba`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier S** (composite score `91/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `24/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
+Assigned evaluation status **Tier S** (composite score `92/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `24/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
 Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Normative deployment record for Taproot Speedy Trial (modified BIP-9 with 1815/2016 = 90% MTP-bounded signaling window and 'min-activation-height = 709632', having no standalone BIP number). Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.

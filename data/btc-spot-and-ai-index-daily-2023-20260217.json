@@ -3167,7 +3167,7 @@
     {
       "date_utc": "2023-07-03",
       "btc_observation_utc": "2023-07-03T23:59:59Z",
-      "ai_observation_utc": "2023-07-03T20:00:00Z",
+      "ai_observation_utc": "2023-07-03T17:00:00Z",
       "as_of_utc": "2023-07-03T23:59:59Z",
       "btc_open_usd": 30613.57,
       "btc_high_usd": 31399.08,
@@ -5615,7 +5615,7 @@
     {
       "date_utc": "2023-11-24",
       "btc_observation_utc": "2023-11-24T23:59:59Z",
-      "ai_observation_utc": "2023-11-24T21:00:00Z",
+      "ai_observation_utc": "2023-11-24T18:00:00Z",
       "as_of_utc": "2023-11-24T23:59:59Z",
       "btc_open_usd": 37304.04,
       "btc_high_usd": 38454.0,
@@ -9389,7 +9389,7 @@
     {
       "date_utc": "2024-07-03",
       "btc_observation_utc": "2024-07-03T23:59:59Z",
-      "ai_observation_utc": "2024-07-03T20:00:00Z",
+      "ai_observation_utc": "2024-07-03T17:00:00Z",
       "as_of_utc": "2024-07-03T23:59:59Z",
       "btc_open_usd": 62039.44,
       "btc_high_usd": 62197.01,
@@ -11922,7 +11922,7 @@
     {
       "date_utc": "2024-11-29",
       "btc_observation_utc": "2024-11-29T23:59:59Z",
-      "ai_observation_utc": "2024-11-29T21:00:00Z",
+      "ai_observation_utc": "2024-11-29T18:00:00Z",
       "as_of_utc": "2024-11-29T23:59:59Z",
       "btc_open_usd": 95665.53,
       "btc_high_usd": 98750.0,
@@ -12347,7 +12347,7 @@
     {
       "date_utc": "2024-12-24",
       "btc_observation_utc": "2024-12-24T23:59:59Z",
-      "ai_observation_utc": "2024-12-24T21:00:00Z",
+      "ai_observation_utc": "2024-12-24T18:00:00Z",
       "as_of_utc": "2024-12-24T23:59:59Z",
       "btc_open_usd": 94767.88,
       "btc_high_usd": 99444.0,
@@ -15594,7 +15594,7 @@
     {
       "date_utc": "2025-07-03",
       "btc_observation_utc": "2025-07-03T23:59:59Z",
-      "ai_observation_utc": "2025-07-03T20:00:00Z",
+      "ai_observation_utc": "2025-07-03T17:00:00Z",
       "as_of_utc": "2025-07-03T23:59:59Z",
       "btc_open_usd": 108887.03,
       "btc_high_usd": 110590.0,
@@ -18110,7 +18110,7 @@
     {
       "date_utc": "2025-11-28",
       "btc_observation_utc": "2025-11-28T23:59:59Z",
-      "ai_observation_utc": "2025-11-28T21:00:00Z",
+      "ai_observation_utc": "2025-11-28T18:00:00Z",
       "as_of_utc": "2025-11-28T23:59:59Z",
       "btc_open_usd": 91316.7,
       "btc_high_usd": 93161.86,
@@ -18552,7 +18552,7 @@
     {
       "date_utc": "2025-12-24",
       "btc_observation_utc": "2025-12-24T23:59:59Z",
-      "ai_observation_utc": "2025-12-24T21:00:00Z",
+      "ai_observation_utc": "2025-12-24T18:00:00Z",
       "as_of_utc": "2025-12-24T23:59:59Z",
       "btc_open_usd": 87429.32,
       "btc_high_usd": 88001.2,

@@ -2,11 +2,11 @@
 title: "Energy Equilibria in Proof-of-Work Mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3328526.3329630`, OpenAlex `W2949168422`). Inspected abstract and bibliographic scope (1183 characters of registry abstract text; `58` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `c144880a8b7170b1744be1415721fa6380e14fde3e9c1ab2644c08598d9a0aef`) are staged outside version control under gitignored `literature/downloads/metadata/fiat-2019-energy-equilibria-proof.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3328526.3329630`, OpenAlex `W2949168422`). Inspected abstract and bibliographic scope (1183 characters of registry abstract text; `58` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `730cee7861b0404ccfdf5c863902609e03fc89fabdac399918488aac935bdb91`) are staged outside version control under gitignored `literature/downloads/metadata/fiat-2019-energy-equilibria-proof.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

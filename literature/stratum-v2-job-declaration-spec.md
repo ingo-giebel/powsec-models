@@ -2,11 +2,11 @@
 title: "Stratum V2 Protocol Specification: Job Declaration Subprotocol"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/stratum-mining/sv2-spec/main/06-Job-Declaration-Protocol.md`). Inspected abstract and bibliographic scope (129 characters of registry abstract text; `500` recorded scholarly citations at verification). A verified local artifact (`text/plain`, `27130` bytes, SHA-256 `6cfa448f6dc5df6b6c3e9e842336264250365d42cfafd5d400a15972acdcb0b1`) and full registry metadata snapshot (SHA-256 `3c4fd812528a6f9a4f5bb40405e7f3db80fee955cc466a7485978026a3257018`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/stratum-mining/sv2-spec/main/06-Job-Declaration-Protocol.md`). Inspected abstract and bibliographic scope (129 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `27130` bytes, SHA-256 `6cfa448f6dc5df6b6c3e9e842336264250365d42cfafd5d400a15972acdcb0b1`) and full registry metadata snapshot (SHA-256 `c25c1e763d0ac0ec92e2bfe834c2a69c3e52001b274a132c7c762846c92da04d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

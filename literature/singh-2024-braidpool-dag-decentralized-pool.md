@@ -2,11 +2,11 @@
 title: "Braidpool: Decentralized Bitcoin Mining Pool Using a DAG Sharechain and Payment Channels"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,10 +60,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/braidpool/braidpool/blob/main/docs/braidpool_spec.md`). Inspected abstract and bibliographic scope (165 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`text/plain`, `44436` bytes, SHA-256 `b7420936bae8719a15d1481df107afc8a31ce8e2cdaaa1ee180a3485d9edb3b9`) and full registry metadata snapshot (SHA-256 `8d76d1d8e2efbe06c2cb28e7a703154f1cf8db293e66eaa66fa0f29f2dac28be`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/braidpool/braidpool/blob/main/docs/braidpool_spec.md`). Inspected abstract and bibliographic scope (165 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `44436` bytes, SHA-256 `b7420936bae8719a15d1481df107afc8a31ce8e2cdaaa1ee180a3485d9edb3b9`) and full registry metadata snapshot (SHA-256 `f21afe3f0df08f5cecb9373d9e110a6079cea0b4f4700f0a03f0863ef61f9125`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier B** (composite score `76/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
+Assigned evaluation status **Tier B** (composite score `64/100`: methodological rigor `15/25`, coupled-model relevance `20/25`, citation authority `10/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
 Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: DAG-based sharechain and channelized payout architecture overcoming P2Pool block-interval variance and coinbase payout bloat for decentralized template construction. Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.

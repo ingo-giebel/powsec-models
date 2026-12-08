@@ -2,11 +2,11 @@
 title: "BoTorch: A Framework for Efficient Monte-Carlo Bayesian Optimization"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -85,7 +85,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1910.06403`, arXiv `1910.06403`, OpenAlex `W3105441357`). Inspected abstract and bibliographic scope (1095 characters of registry abstract text; `1624` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `710781` bytes, SHA-256 `c2c1d040407a7c6f14ea8e474ef12ab650d56f2c500a00dae1e0126447f77cac`) and full registry metadata snapshot (SHA-256 `a5715eeaaccf0255b2a72916c10dd0246ed752c32c484ab063504cb2f2cf0f02`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1910.06403`, arXiv `1910.06403`, OpenAlex `W3105441357`). Inspected abstract and bibliographic scope (1095 characters of registry abstract text; `1624` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `710781` bytes, SHA-256 `c2c1d040407a7c6f14ea8e474ef12ab650d56f2c500a00dae1e0126447f77cac`) and full registry metadata snapshot (SHA-256 `a5715eeaaccf0255b2a72916c10dd0246ed752c32c484ab063504cb2f2cf0f02`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Peer-reviewed archival venue verified: Advances in Neural Information Processing Systems 33 (NeurIPS 2020); the registry DOI `10.48550/arxiv.1910.06403` identifies the open arXiv edition of the same peer-reviewed paper, so the `usable-verified` gate rests on the archival venue rather than on the preprint server.
 
 ## 4. Project use and limits
 

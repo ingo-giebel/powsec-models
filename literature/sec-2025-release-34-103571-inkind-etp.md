@@ -2,11 +2,11 @@
 title: "Order Approving Proposed Rule Changes to Permit In-Kind Creations and Redemptions for Crypto Exchange-Traded Products (Release No. 34-103571)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,10 +59,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `SEC Regulatory Order` (canonical URL `https://www.sec.gov/files/rules/sro/nasdaq/2025/34-103571.pdf`). Inspected abstract and bibliographic scope (233 characters of registry abstract text; `150` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `110667` bytes, SHA-256 `2421754b2f081c4025bc0370eae9297ae0684da085ecbbed7a27b27e3a810a93`) and full registry metadata snapshot (SHA-256 `d4b00c331431b8f6cd3af3502054ce598a2e763e8b1d7836e11509ca2299d23f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `SEC Regulatory Order` (canonical URL `https://www.sec.gov/files/rules/sro/nasdaq/2025/34-103571.pdf`). Inspected abstract and bibliographic scope (233 characters of registry abstract text; normative regulatory artifact, `n/a` scholarly citation-index count, authority scored by legal and normative status). A verified local artifact (`application/pdf`, `110667` bytes, SHA-256 `2421754b2f081c4025bc0370eae9297ae0684da085ecbbed7a27b27e3a810a93`) and full registry metadata snapshot (SHA-256 `7c147221d3c6a26ae0f4db3b2bca579057aba8d60b971452c770a5cfb25046d8`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier S** (composite score `95/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P07`** (*Spot Bitcoin ETFs, Futures Basis Arbitrage, and Corporate BTC Treasury Spirals*), supporting **Engine 5b (Spot ETF AP flows, CME basis/OI unwinds, corporate convertible debt, index exclusion)** across **M1 (ETF & MSTR/index corpus), M2 (Gate M2.3), M3, M4**.
+Assigned evaluation status **Tier S** (composite score `93/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P07`** (*Spot Bitcoin ETFs, Futures Basis Arbitrage, and Corporate BTC Treasury Spirals*), supporting **Engine 5b (Spot ETF AP flows, CME basis/OI unwinds, corporate convertible debt, index exclusion)** across **M1 (ETF & MSTR/index corpus), M2 (Gate M2.3), M3, M4**.
 
 Models authorized-participant (AP) ETF creation/redemption frictions under liquidity mismatch, CME cash-and-carry basis compression, structural corporate credit/convertible-debt waterfalls, and mechanical equity-index exclusion outflows. Specific anchor note: Primary July 29, 2025 SEC regulatory order permitting in-kind creation and redemption baskets for Spot Bitcoin ETPs; regulatory permission for in-kind settlement does not prove a given stress redemption avoided spot market execution. Methodological boundary: Early post-launch Spot ETF comovement studies do not by themselves identify causal stress outflow elasticities, and contractual unsecured convertible-debt maturities must be distinguished from instantaneous margin-call liquidations.

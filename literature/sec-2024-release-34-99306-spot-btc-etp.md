@@ -2,11 +2,11 @@
 title: "Order Granting Accelerated Approval of Proposed Rule Changes to List and Trade Bitcoin-Based Commodity-Based Trust Shares and Trust Units (Release No. 34-99306)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,10 +59,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `SEC Regulatory Order` (canonical URL `https://www.sec.gov/files/rules/sro/nysearca/2024/34-99306.pdf`). Inspected abstract and bibliographic scope (307 characters of registry abstract text; `150` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `319696` bytes, SHA-256 `9dc12e834786e2cfe35da1366242c1ee65124842a57811b6c986380976b7146c`) and full registry metadata snapshot (SHA-256 `d2206612aa4a5c682856a2e52aef6ce45610cc186c8693070993d663f9e00eeb`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `SEC Regulatory Order` (canonical URL `https://www.sec.gov/files/rules/sro/nysearca/2024/34-99306.pdf`). Inspected abstract and bibliographic scope (307 characters of registry abstract text; normative regulatory artifact, `n/a` scholarly citation-index count, authority scored by legal and normative status). A verified local artifact (`application/pdf`, `319696` bytes, SHA-256 `9dc12e834786e2cfe35da1366242c1ee65124842a57811b6c986380976b7146c`) and full registry metadata snapshot (SHA-256 `246eb12070be45eb7b4029f9c3f4d953347cf22e389c0f1ee044852c05da26d8`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier S** (composite score `96/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P07`** (*Spot Bitcoin ETFs, Futures Basis Arbitrage, and Corporate BTC Treasury Spirals*), supporting **Engine 5b (Spot ETF AP flows, CME basis/OI unwinds, corporate convertible debt, index exclusion)** across **M1 (ETF & MSTR/index corpus), M2 (Gate M2.3), M3, M4**.
+Assigned evaluation status **Tier S** (composite score `93/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P07`** (*Spot Bitcoin ETFs, Futures Basis Arbitrage, and Corporate BTC Treasury Spirals*), supporting **Engine 5b (Spot ETF AP flows, CME basis/OI unwinds, corporate convertible debt, index exclusion)** across **M1 (ETF & MSTR/index corpus), M2 (Gate M2.3), M3, M4**.
 
 Models authorized-participant (AP) ETF creation/redemption frictions under liquidity mismatch, CME cash-and-carry basis compression, structural corporate credit/convertible-debt waterfalls, and mechanical equity-index exclusion outflows. Specific anchor note: Primary January 10, 2024 SEC omnibus approval order establishing cash-only authorized-participant creation/redemption basket mechanics and surveillance-sharing conditions for U.S. Spot Bitcoin ETPs; grounds the distinction between secondary ETF share trading, primary AP redemptions, and spot BTC execution. Methodological boundary: Early post-launch Spot ETF comovement studies do not by themselves identify causal stress outflow elasticities, and contractual unsecured convertible-debt maturities must be distinguished from instantaneous margin-call liquidations.

@@ -2,11 +2,11 @@
 title: "Redesigning Bitcoin’s Fee Market"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3530799`, arXiv `1709.08881`, OpenAlex `W2760072470`). Inspected abstract and bibliographic scope (901 characters of registry abstract text; `62` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `2f05176946955edf649b00892100bf05d2f7d41e351f67696875026b3a9c58c1`) are staged outside version control under gitignored `literature/downloads/metadata/lavi-2022-redesigning-bitcoin-fee.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3530799`, arXiv `1709.08881`, OpenAlex `W2760072470`). Inspected abstract and bibliographic scope (901 characters of registry abstract text; `62` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `905d07cb41c80928062d6814985247f9912ee7cead2df49f763710ffd0175e96`) are staged outside version control under gitignored `literature/downloads/metadata/lavi-2022-redesigning-bitcoin-fee.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

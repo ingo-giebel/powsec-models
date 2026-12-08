@@ -10,7 +10,7 @@
       "source_id": "btc-consensus-epochs-v1-cutoff-20260217",
       "path": "data/btc-consensus-epochs-2023-20260217.json",
       "primary_source_uri": "https://mempool.space/api/v1/blocks/",
-      "observation_window_start_utc": "2022-12-19T15:17:56Z",
+      "observation_window_start_utc": "2022-12-19T15:12:10Z",
       "observation_window_end_utc": "2026-02-17T23:59:59Z",
       "as_of_utc": "2026-02-17T23:59:59Z",
       "byte_length": 488942,
@@ -24,17 +24,17 @@
       "observation_window_end_utc": "2026-02-17T23:59:59Z",
       "as_of_utc": "2026-02-17T23:59:59Z",
       "byte_length": 650090,
-      "sha256": "07092eb350ffcd0928eecf36718445564dd854ba151e9244bf3d2a90f2c88574"
+      "sha256": "f213e8ccc2f096d4d045a1a4f41bb6d5f5fb8b034c223d1abc5f33c89bfa7716"
     },
     {
       "source_id": "public-miners-filings-v1-cutoff-20260217",
       "path": "data/public-miners-filings-2023-20260217.json",
       "primary_source_uri": "https://data.sec.gov/submissions/",
       "observation_window_start_utc": "2022-12-31T23:59:59Z",
-      "observation_window_end_utc": "2026-02-17T21:00:00Z",
-      "as_of_utc": "2026-02-17T21:00:00Z",
-      "byte_length": 2291050,
-      "sha256": "694e87bc45315d0b7a2c6e41bf163ab88cc312cf7c0394d040bbedbe86ce6a81"
+      "observation_window_end_utc": "2026-02-17T23:59:59Z",
+      "as_of_utc": "2026-02-17T23:59:59Z",
+      "byte_length": 2291074,
+      "sha256": "a66e2b6493660d017fd4ea49fee0d29b5e4ad98b4712bd267a8c97619299a96a"
     },
     {
       "source_id": "mining-pools-and-bip110-v1-cutoff-20260217",
@@ -44,7 +44,7 @@
       "observation_window_end_utc": "2026-02-17T23:56:20Z",
       "as_of_utc": "2026-02-17T23:56:20Z",
       "byte_length": 6185717,
-      "sha256": "9f771be2be93484f36a5925646f9be4db6483c05c44bd92df3495c5bf0e82d34"
+      "sha256": "a71f94d776d331d2ef2e9b1dc08a4a323fbc8f9b520a4eeff4c33e6bd0c09ff7"
     },
     {
       "source_id": "etf-and-cme-flows-v1-cutoff-20260217",
@@ -53,8 +53,8 @@
       "observation_window_start_utc": "2024-01-11T00:00:00Z",
       "observation_window_end_utc": "2026-02-17T23:30:00Z",
       "as_of_utc": "2026-02-17T23:30:00Z",
-      "byte_length": 390857,
-      "sha256": "f0f546111ae47f5e528bc58da8fe958fdc7516208b37ae1db75a95e4ff9d366d"
+      "byte_length": 391068,
+      "sha256": "2b506b45c2d6acd08daccf54125cef8efc2d5ca2a9ed6cf16699c0a36f273459"
     },
     {
       "source_id": "corporate-treasuries-mnav-v1-cutoff-20260217",
@@ -63,8 +63,8 @@
       "observation_window_start_utc": "2022-11-01T20:17:43Z",
       "observation_window_end_utc": "2026-02-17T21:00:00Z",
       "as_of_utc": "2026-02-17T21:00:00Z",
-      "byte_length": 459015,
-      "sha256": "563723c010e1325c81220c07c3d3d04663cf12e16242b4192e4f40555b0ec893"
+      "byte_length": 459174,
+      "sha256": "0e8787f0362ae1d686f7ae75a2e6c575e25765fa72ba7e050f9ba6b58aea9d8b"
     }
   ]
 }

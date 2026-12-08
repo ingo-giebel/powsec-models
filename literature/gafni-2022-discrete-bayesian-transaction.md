@@ -2,11 +2,11 @@
 title: "Discrete & Bayesian Transaction Fee Mechanisms"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2210.07793`, arXiv `2210.07793`, OpenAlex `W4306706462`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `29` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `707546` bytes, SHA-256 `306364bf6674ac1cc0b3c713c112a6006026f369322bc737ca5aacc2c7a2c282`) and full registry metadata snapshot (SHA-256 `ce2281214bb5105603949a7e8041e8e952c50fad45a56b8387e88ce91794f610`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2210.07793`, arXiv `2210.07793`, OpenAlex `W4306706462`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `29` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `707546` bytes, SHA-256 `306364bf6674ac1cc0b3c713c112a6006026f369322bc737ca5aacc2c7a2c282`) and full registry metadata snapshot (SHA-256 `966c75f93bd60de2ed71f386eb2cda71071c9e58223760a2f877afcc1613b3be`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

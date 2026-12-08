@@ -2,11 +2,11 @@
 title: "Signature Kernel Scoring Rule: A Spatio-Temporal Diagnostic for Probabilistic Weather Forecasting"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2510.19110`, arXiv `2510.19110`, OpenAlex `W7220922673`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `4` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `d82ab896ff092e02fcee5843f93618efa0d6623eb81d78739b50f4a17fa2409a`) are staged outside version control under gitignored `literature/downloads/metadata/dodson-2026-signature-kernel-scoring.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2510.19110`, arXiv `2510.19110`, OpenAlex `W7220922673`). Inspected abstract and bibliographic scope (1199 characters of registry abstract text; `4` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `d82ab896ff092e02fcee5843f93618efa0d6623eb81d78739b50f4a17fa2409a`) are staged outside version control under gitignored `literature/downloads/metadata/dodson-2026-signature-kernel-scoring.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Peer-reviewed archival venue verified: Transactions on Machine Learning Research (TMLR); the registry DOI `10.48550/arxiv.2510.19110` identifies the open arXiv edition of the same peer-reviewed paper, so the `usable-verified` gate rests on the archival venue rather than on the preprint server.
 
 ## 4. Project use and limits
 

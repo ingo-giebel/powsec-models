@@ -2,14 +2,14 @@
 title: "Market Making with Stochastic Liquidity Demand: Simultaneous Order Arrival and Price Change Forecasts"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "capponi-2021-market-making-stochastic"
 ---
 # Market Making with Stochastic Liquidity Demand: Simultaneous Order Arrival and Price Change Forecasts
@@ -18,7 +18,7 @@ This record registers and evaluates *Market Making with Stochastic Liquidity Dem
 
 ## 1. Citation
 
-Capponi, A., Figueroa-López, J. E., & Yu, C. (2021). *Market Making with Stochastic Liquidity Demand: Simultaneous Order Arrival and Price Change Forecasts*. arXiv Preprint (2101.03086). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2101.03086).
+Capponi, A., Figueroa-López, J. E., & Yu, C. (2021). *Market Making with Stochastic Liquidity Demand: Simultaneous Order Arrival and Price Change Forecasts*. arXiv Preprint (2101.03086). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2101.03086), DOI [10.48550/arxiv.2101.03086](https://doi.org/10.48550/arxiv.2101.03086).
 
 ## 2. Canonical CSL-JSON
 
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2101.03086`, arXiv `2101.03086`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1483851` bytes, SHA-256 `ab0503cf451b0f88c52a9ca206fb1463dfb6299e56c2883a78bdee2487a70bac`) and full registry metadata snapshot (SHA-256 `1d04520d7e7f4a159f1bb19b297f061ba7a080770cb637b201c8b2a3358bee09`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2101.03086`, arXiv `2101.03086`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `1483851` bytes, SHA-256 `ab0503cf451b0f88c52a9ca206fb1463dfb6299e56c2883a78bdee2487a70bac`) and full registry metadata snapshot (SHA-256 `cbc8844da33beb70bd37afea31469c5d10ca9f45b9170a9241b628bc435b60c6`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

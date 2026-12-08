@@ -2,14 +2,14 @@
 title: "Optimal incentives in a limit order book: a SPDE control approach"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "baldacci-2021-optimal-incentives-limit"
 ---
 # Optimal incentives in a limit order book: a SPDE control approach
@@ -18,7 +18,7 @@ This record registers and evaluates *Optimal incentives in a limit order book: a
 
 ## 1. Citation
 
-Baldacci, B., & Bergault, P. (2021). *Optimal incentives in a limit order book: a SPDE control approach*. arXiv Preprint (2112.00375). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2112.00375).
+Baldacci, B., & Bergault, P. (2021). *Optimal incentives in a limit order book: a SPDE control approach*. arXiv Preprint (2112.00375). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2112.00375), DOI [10.48550/arxiv.2112.00375](https://doi.org/10.48550/arxiv.2112.00375).
 
 ## 2. Canonical CSL-JSON
 
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2112.00375`, arXiv `2112.00375`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `658024` bytes, SHA-256 `ab62a06f45786a3882dd7deec6b91167ea83fd541ffacd7d708d9354310998dd`) and full registry metadata snapshot (SHA-256 `39a9ee2d8015fa5650e82634ed34c58565f80f50e40e16e806561aae85f22f12`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2112.00375`, arXiv `2112.00375`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `5` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `658024` bytes, SHA-256 `ab62a06f45786a3882dd7deec6b91167ea83fd541ffacd7d708d9354310998dd`) and full registry metadata snapshot (SHA-256 `b8345035477618d0c65688d75d155d3974187b05358d02603e698462bc1bb716`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

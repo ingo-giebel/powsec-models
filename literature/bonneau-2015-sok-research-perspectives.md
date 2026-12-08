@@ -2,11 +2,11 @@
 title: "SoK: Research Perspectives and Challenges for Bitcoin and Cryptocurrencies"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp.2015.14`, OpenAlex `W1907293129`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1626` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `272334` bytes, SHA-256 `995eea5e23047e9a4082ffe150f008104aa465bd11f3de135c19557fdbe56219`) and full registry metadata snapshot (SHA-256 `689955fc5546e1c03d4e2dd1c2d511c10680e1b68c6d4dd3747a482c7ba80652`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp.2015.14`, OpenAlex `W1907293129`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `1626` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `272334` bytes, SHA-256 `995eea5e23047e9a4082ffe150f008104aa465bd11f3de135c19557fdbe56219`) and full registry metadata snapshot (SHA-256 `01e8934680b9ae5d1c9c1c4b027fd4e216d71c287680fa5fad344328121a0661`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

@@ -3,7 +3,7 @@
   "schema_version": "0.1.0",
   "table_id": "etf-and-cme-flows-2024-2026",
   "cutoff_utc": "2026-12-06T23:59:59Z",
-  "null_policy": "NYSE and CME weekends and market holidays set nyse_market_open and cme_market_open to false and store null across all ETF flow and CME futures fields without zero-filling or forward-filling. CME sessions without a contract-consistent front-month settlement (expiry sessions whose next-month contract settlement is not archived, and sessions whose annualized basis falls outside the admissible range of -50 to 100 percent) are likewise stored with cme_market_open false and null CME fields.",
+  "null_policy": "NYSE and CME weekends and market holidays set nyse_market_open and cme_market_open to false and store null across all ETF flow and CME futures fields without zero-filling or forward-filling. CME sessions without a contract-consistent front-month settlement (expiry sessions whose next-month contract settlement is not archived, and sessions whose annualized basis falls outside the admissible range of -50 to 100 percent) are likewise stored with cme_market_open false and null CME fields. CFTC open interest is the latest official public release available by as_of_utc, including holiday delays and the 2025 post-shutdown catch-up schedule; the change is from the previous retained open CME session.",
   "daily_flows": [
     {
       "date_utc": "2024-01-11",
@@ -2447,8 +2447,8 @@
       "cme_front_month_futures_usd": 64260.0,
       "cme_front_month_days_to_expiry": 7,
       "cme_annualized_basis_pct": 5.9766,
-      "cme_open_interest_btc": 155999.4,
-      "cme_oi_change_btc_per_day": 757.9
+      "cme_open_interest_btc": 155241.5,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2024-06-22",
@@ -2493,7 +2493,7 @@
       "cme_front_month_days_to_expiry": 4,
       "cme_annualized_basis_pct": -18.169,
       "cme_open_interest_btc": 155999.4,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_oi_change_btc_per_day": 757.9
     },
     {
       "date_utc": "2024-06-25",
@@ -2657,8 +2657,8 @@
       "cme_front_month_futures_usd": 56685.0,
       "cme_front_month_days_to_expiry": 21,
       "cme_annualized_basis_pct": 6.764,
-      "cme_open_interest_btc": 136772.4,
-      "cme_oi_change_btc_per_day": -16575.3
+      "cme_open_interest_btc": 153347.7,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2024-07-06",
@@ -2703,7 +2703,7 @@
       "cme_front_month_days_to_expiry": 18,
       "cme_annualized_basis_pct": 9.9226,
       "cme_open_interest_btc": 136772.4,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_oi_change_btc_per_day": -16575.3
     },
     {
       "date_utc": "2024-07-09",
@@ -5387,8 +5387,8 @@
       "cme_front_month_futures_usd": 99230.0,
       "cme_front_month_days_to_expiry": 28,
       "cme_annualized_basis_pct": 12.3643,
-      "cme_open_interest_btc": 171303.7,
-      "cme_oi_change_btc_per_day": -22269.2
+      "cme_open_interest_btc": 193572.9,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-01-04",
@@ -5433,7 +5433,7 @@
       "cme_front_month_days_to_expiry": 25,
       "cme_annualized_basis_pct": 13.7776,
       "cme_open_interest_btc": 171303.7,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_oi_change_btc_per_day": -22269.2
     },
     {
       "date_utc": "2025-01-07",
@@ -5492,8 +5492,8 @@
       "cme_front_month_futures_usd": 95210.0,
       "cme_front_month_days_to_expiry": 21,
       "cme_annualized_basis_pct": 10.0122,
-      "cme_open_interest_btc": 178155.8,
-      "cme_oi_change_btc_per_day": 6852.1
+      "cme_open_interest_btc": 171303.7,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-01-11",
@@ -5538,7 +5538,7 @@
       "cme_front_month_days_to_expiry": 18,
       "cme_annualized_basis_pct": 7.1844,
       "cme_open_interest_btc": 178155.8,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_oi_change_btc_per_day": 6852.1
     },
     {
       "date_utc": "2025-01-14",
@@ -7907,8 +7907,8 @@
       "cme_front_month_futures_usd": 103420.0,
       "cme_front_month_days_to_expiry": 7,
       "cme_annualized_basis_pct": 4.727,
-      "cme_open_interest_btc": 158150.8,
-      "cme_oi_change_btc_per_day": 3826.9
+      "cme_open_interest_btc": 154323.9,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-06-21",
@@ -7953,7 +7953,7 @@
       "cme_front_month_days_to_expiry": 4,
       "cme_annualized_basis_pct": 4.3546,
       "cme_open_interest_btc": 158150.8,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_oi_change_btc_per_day": 3826.9
     },
     {
       "date_utc": "2025-06-24",
@@ -9482,8 +9482,8 @@
       "cme_front_month_futures_usd": 123635.0,
       "cme_front_month_days_to_expiry": 28,
       "cme_annualized_basis_pct": 9.2015,
-      "cme_open_interest_btc": 137127.7,
-      "cme_oi_change_btc_per_day": -5084.5
+      "cme_open_interest_btc": 142212.2,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-10-04",
@@ -9527,7 +9527,7 @@
       "cme_front_month_futures_usd": 126315.0,
       "cme_front_month_days_to_expiry": 25,
       "cme_annualized_basis_pct": 9.7749,
-      "cme_open_interest_btc": 137127.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9542,7 +9542,7 @@
       "cme_front_month_futures_usd": 122355.0,
       "cme_front_month_days_to_expiry": 24,
       "cme_annualized_basis_pct": 8.1714,
-      "cme_open_interest_btc": 137127.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9557,7 +9557,7 @@
       "cme_front_month_futures_usd": 124070.0,
       "cme_front_month_days_to_expiry": 23,
       "cme_annualized_basis_pct": 7.7354,
-      "cme_open_interest_btc": 137127.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9572,7 +9572,7 @@
       "cme_front_month_futures_usd": 121620.0,
       "cme_front_month_days_to_expiry": 22,
       "cme_annualized_basis_pct": 7.854,
-      "cme_open_interest_btc": 137127.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9587,8 +9587,8 @@
       "cme_front_month_futures_usd": 116990.0,
       "cme_front_month_days_to_expiry": 21,
       "cme_annualized_basis_pct": 4.7222,
-      "cme_open_interest_btc": 148416.7,
-      "cme_oi_change_btc_per_day": 11289.0
+      "cme_open_interest_btc": 142212.2,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-10-11",
@@ -9632,7 +9632,7 @@
       "cme_front_month_futures_usd": 116380.0,
       "cme_front_month_days_to_expiry": 18,
       "cme_annualized_basis_pct": 8.4135,
-      "cme_open_interest_btc": 148416.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9647,7 +9647,7 @@
       "cme_front_month_futures_usd": 113085.0,
       "cme_front_month_days_to_expiry": 17,
       "cme_annualized_basis_pct": 8.0992,
-      "cme_open_interest_btc": 148416.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9662,7 +9662,7 @@
       "cme_front_month_futures_usd": 111550.0,
       "cme_front_month_days_to_expiry": 16,
       "cme_annualized_basis_pct": 4.8478,
-      "cme_open_interest_btc": 148416.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9677,7 +9677,7 @@
       "cme_front_month_futures_usd": 108445.0,
       "cme_front_month_days_to_expiry": 15,
       "cme_annualized_basis_pct": 4.3969,
-      "cme_open_interest_btc": 148416.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9692,8 +9692,8 @@
       "cme_front_month_futures_usd": 106675.0,
       "cme_front_month_days_to_expiry": 14,
       "cme_annualized_basis_pct": 4.5192,
-      "cme_open_interest_btc": 145921.5,
-      "cme_oi_change_btc_per_day": -2495.2
+      "cme_open_interest_btc": 142212.2,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-10-18",
@@ -9737,7 +9737,7 @@
       "cme_front_month_futures_usd": 111075.0,
       "cme_front_month_days_to_expiry": 11,
       "cme_annualized_basis_pct": 7.1551,
-      "cme_open_interest_btc": 145921.5,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9752,7 +9752,7 @@
       "cme_front_month_futures_usd": 112105.0,
       "cme_front_month_days_to_expiry": 10,
       "cme_annualized_basis_pct": 8.4578,
-      "cme_open_interest_btc": 145921.5,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9767,7 +9767,7 @@
       "cme_front_month_futures_usd": 107945.0,
       "cme_front_month_days_to_expiry": 9,
       "cme_annualized_basis_pct": 3.272,
-      "cme_open_interest_btc": 145921.5,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9782,7 +9782,7 @@
       "cme_front_month_futures_usd": 110420.0,
       "cme_front_month_days_to_expiry": 8,
       "cme_annualized_basis_pct": 7.2623,
-      "cme_open_interest_btc": 145921.5,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9797,8 +9797,8 @@
       "cme_front_month_futures_usd": 110740.0,
       "cme_front_month_days_to_expiry": 7,
       "cme_annualized_basis_pct": 5.4672,
-      "cme_open_interest_btc": 146508.7,
-      "cme_oi_change_btc_per_day": 587.2
+      "cme_open_interest_btc": 142212.2,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-10-25",
@@ -9842,7 +9842,7 @@
       "cme_front_month_futures_usd": 115070.0,
       "cme_front_month_days_to_expiry": 4,
       "cme_annualized_basis_pct": 10.3206,
-      "cme_open_interest_btc": 146508.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9857,7 +9857,7 @@
       "cme_front_month_futures_usd": 113745.0,
       "cme_front_month_days_to_expiry": 3,
       "cme_annualized_basis_pct": 6.2585,
-      "cme_open_interest_btc": 146508.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9872,7 +9872,7 @@
       "cme_front_month_futures_usd": 110630.0,
       "cme_front_month_days_to_expiry": 2,
       "cme_annualized_basis_pct": -2.5797,
-      "cme_open_interest_btc": 146508.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9887,7 +9887,7 @@
       "cme_front_month_futures_usd": 106440.0,
       "cme_front_month_days_to_expiry": 1,
       "cme_annualized_basis_pct": -17.1378,
-      "cme_open_interest_btc": 146508.7,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9947,8 +9947,8 @@
       "cme_front_month_futures_usd": 107070.0,
       "cme_front_month_days_to_expiry": 25,
       "cme_annualized_basis_pct": 6.0398,
-      "cme_open_interest_btc": 147985.3,
-      "cme_oi_change_btc_per_day": 1476.6
+      "cme_open_interest_btc": 142212.2,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-11-04",
@@ -9962,7 +9962,7 @@
       "cme_front_month_futures_usd": 101030.0,
       "cme_front_month_days_to_expiry": 24,
       "cme_annualized_basis_pct": 5.1356,
-      "cme_open_interest_btc": 147985.3,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9977,7 +9977,7 @@
       "cme_front_month_futures_usd": 104240.0,
       "cme_front_month_days_to_expiry": 23,
       "cme_annualized_basis_pct": 6.4052,
-      "cme_open_interest_btc": 147985.3,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -9992,7 +9992,7 @@
       "cme_front_month_futures_usd": 101210.0,
       "cme_front_month_days_to_expiry": 22,
       "cme_annualized_basis_pct": 5.8062,
-      "cme_open_interest_btc": 147985.3,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10007,8 +10007,8 @@
       "cme_front_month_futures_usd": 104030.0,
       "cme_front_month_days_to_expiry": 21,
       "cme_annualized_basis_pct": 4.6908,
-      "cme_open_interest_btc": 138487.4,
-      "cme_oi_change_btc_per_day": -9497.9
+      "cme_open_interest_btc": 142212.2,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-11-08",
@@ -10052,7 +10052,7 @@
       "cme_front_month_futures_usd": 106365.0,
       "cme_front_month_days_to_expiry": 18,
       "cme_annualized_basis_pct": 7.377,
-      "cme_open_interest_btc": 138487.4,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10067,7 +10067,7 @@
       "cme_front_month_futures_usd": 102955.0,
       "cme_front_month_days_to_expiry": 17,
       "cme_annualized_basis_pct": 3.8328,
-      "cme_open_interest_btc": 138487.4,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10082,7 +10082,7 @@
       "cme_front_month_futures_usd": 101735.0,
       "cme_front_month_days_to_expiry": 16,
       "cme_annualized_basis_pct": 4.7592,
-      "cme_open_interest_btc": 138487.4,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10097,7 +10097,7 @@
       "cme_front_month_futures_usd": 98125.0,
       "cme_front_month_days_to_expiry": 15,
       "cme_annualized_basis_pct": 0.97,
-      "cme_open_interest_btc": 138487.4,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10112,8 +10112,8 @@
       "cme_front_month_futures_usd": 94365.0,
       "cme_front_month_days_to_expiry": 14,
       "cme_annualized_basis_pct": 1.9368,
-      "cme_open_interest_btc": 141113.3,
-      "cme_oi_change_btc_per_day": 2625.9
+      "cme_open_interest_btc": 142212.2,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-11-15",
@@ -10157,7 +10157,7 @@
       "cme_front_month_futures_usd": 91970.0,
       "cme_front_month_days_to_expiry": 11,
       "cme_annualized_basis_pct": 5.9782,
-      "cme_open_interest_btc": 141113.3,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10172,7 +10172,7 @@
       "cme_front_month_futures_usd": 92925.0,
       "cme_front_month_days_to_expiry": 10,
       "cme_annualized_basis_pct": 7.123,
-      "cme_open_interest_btc": 141113.3,
+      "cme_open_interest_btc": 142212.2,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10187,8 +10187,8 @@
       "cme_front_month_futures_usd": 89580.0,
       "cme_front_month_days_to_expiry": 9,
       "cme_annualized_basis_pct": 7.3634,
-      "cme_open_interest_btc": 141113.3,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_open_interest_btc": 137127.7,
+      "cme_oi_change_btc_per_day": -5084.5
     },
     {
       "date_utc": "2025-11-20",
@@ -10202,7 +10202,7 @@
       "cme_front_month_futures_usd": 86440.0,
       "cme_front_month_days_to_expiry": 8,
       "cme_annualized_basis_pct": 5.5293,
-      "cme_open_interest_btc": 141113.3,
+      "cme_open_interest_btc": 137127.7,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10217,8 +10217,8 @@
       "cme_front_month_futures_usd": 84600.0,
       "cme_front_month_days_to_expiry": 7,
       "cme_annualized_basis_pct": 6.665,
-      "cme_open_interest_btc": 139435.4,
-      "cme_oi_change_btc_per_day": -1677.9
+      "cme_open_interest_btc": 148416.7,
+      "cme_oi_change_btc_per_day": 11289.0
     },
     {
       "date_utc": "2025-11-22",
@@ -10262,7 +10262,7 @@
       "cme_front_month_futures_usd": 89175.0,
       "cme_front_month_days_to_expiry": 4,
       "cme_annualized_basis_pct": 10.6113,
-      "cme_open_interest_btc": 139435.4,
+      "cme_open_interest_btc": 148416.7,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10277,8 +10277,8 @@
       "cme_front_month_futures_usd": 87420.0,
       "cme_front_month_days_to_expiry": 3,
       "cme_annualized_basis_pct": 10.6632,
-      "cme_open_interest_btc": 139435.4,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_open_interest_btc": 145921.5,
+      "cme_oi_change_btc_per_day": -2495.2
     },
     {
       "date_utc": "2025-11-26",
@@ -10292,7 +10292,7 @@
       "cme_front_month_futures_usd": 89915.0,
       "cme_front_month_days_to_expiry": 2,
       "cme_annualized_basis_pct": 11.9709,
-      "cme_open_interest_btc": 139435.4,
+      "cme_open_interest_btc": 145921.5,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10367,8 +10367,8 @@
       "cme_front_month_futures_usd": 85760.0,
       "cme_front_month_days_to_expiry": 25,
       "cme_annualized_basis_pct": 4.1779,
-      "cme_open_interest_btc": 136292.8,
-      "cme_oi_change_btc_per_day": -3142.6
+      "cme_open_interest_btc": 145921.5,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2025-12-02",
@@ -10382,8 +10382,8 @@
       "cme_front_month_futures_usd": 91455.0,
       "cme_front_month_days_to_expiry": 24,
       "cme_annualized_basis_pct": 6.5419,
-      "cme_open_interest_btc": 136292.8,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_open_interest_btc": 146508.7,
+      "cme_oi_change_btc_per_day": 587.2
     },
     {
       "date_utc": "2025-12-03",
@@ -10397,7 +10397,7 @@
       "cme_front_month_futures_usd": 93265.0,
       "cme_front_month_days_to_expiry": 23,
       "cme_annualized_basis_pct": 4.6633,
-      "cme_open_interest_btc": 136292.8,
+      "cme_open_interest_btc": 146508.7,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10412,7 +10412,7 @@
       "cme_front_month_futures_usd": 92840.0,
       "cme_front_month_days_to_expiry": 22,
       "cme_annualized_basis_pct": 5.7766,
-      "cme_open_interest_btc": 136292.8,
+      "cme_open_interest_btc": 146508.7,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10427,8 +10427,8 @@
       "cme_front_month_futures_usd": 89600.0,
       "cme_front_month_days_to_expiry": 21,
       "cme_annualized_basis_pct": 5.1574,
-      "cme_open_interest_btc": 124480.1,
-      "cme_oi_change_btc_per_day": -11812.7
+      "cme_open_interest_btc": 147985.3,
+      "cme_oi_change_btc_per_day": 1476.6
     },
     {
       "date_utc": "2025-12-06",
@@ -10472,7 +10472,7 @@
       "cme_front_month_futures_usd": 90990.0,
       "cme_front_month_days_to_expiry": 18,
       "cme_annualized_basis_pct": 3.9335,
-      "cme_open_interest_btc": 124480.1,
+      "cme_open_interest_btc": 147985.3,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10487,8 +10487,8 @@
       "cme_front_month_futures_usd": 93340.0,
       "cme_front_month_days_to_expiry": 17,
       "cme_annualized_basis_pct": 4.7546,
-      "cme_open_interest_btc": 124480.1,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_open_interest_btc": 138487.4,
+      "cme_oi_change_btc_per_day": -9497.9
     },
     {
       "date_utc": "2025-12-10",
@@ -10502,8 +10502,8 @@
       "cme_front_month_futures_usd": 92785.0,
       "cme_front_month_days_to_expiry": 16,
       "cme_annualized_basis_pct": 6.9765,
-      "cme_open_interest_btc": 124480.1,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_open_interest_btc": 141113.3,
+      "cme_oi_change_btc_per_day": 2625.9
     },
     {
       "date_utc": "2025-12-11",
@@ -10517,7 +10517,7 @@
       "cme_front_month_futures_usd": 92010.0,
       "cme_front_month_days_to_expiry": 15,
       "cme_annualized_basis_pct": 5.3534,
-      "cme_open_interest_btc": 124480.1,
+      "cme_open_interest_btc": 141113.3,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10532,8 +10532,8 @@
       "cme_front_month_futures_usd": 90440.0,
       "cme_front_month_days_to_expiry": 14,
       "cme_annualized_basis_pct": 6.3575,
-      "cme_open_interest_btc": 127112.0,
-      "cme_oi_change_btc_per_day": 2631.9
+      "cme_open_interest_btc": 139435.4,
+      "cme_oi_change_btc_per_day": -1677.9
     },
     {
       "date_utc": "2025-12-13",
@@ -10577,8 +10577,8 @@
       "cme_front_month_futures_usd": 85985.0,
       "cme_front_month_days_to_expiry": 11,
       "cme_annualized_basis_pct": 8.7056,
-      "cme_open_interest_btc": 127112.0,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_open_interest_btc": 136292.8,
+      "cme_oi_change_btc_per_day": -3142.6
     },
     {
       "date_utc": "2025-12-16",
@@ -10592,7 +10592,7 @@
       "cme_front_month_futures_usd": 87795.0,
       "cme_front_month_days_to_expiry": 10,
       "cme_annualized_basis_pct": 10.1297,
-      "cme_open_interest_btc": 127112.0,
+      "cme_open_interest_btc": 136292.8,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10607,8 +10607,8 @@
       "cme_front_month_futures_usd": 85965.0,
       "cme_front_month_days_to_expiry": 9,
       "cme_annualized_basis_pct": 5.0831,
-      "cme_open_interest_btc": 127112.0,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_open_interest_btc": 124480.1,
+      "cme_oi_change_btc_per_day": -11812.7
     },
     {
       "date_utc": "2025-12-18",
@@ -10622,7 +10622,7 @@
       "cme_front_month_futures_usd": 84820.0,
       "cme_front_month_days_to_expiry": 8,
       "cme_annualized_basis_pct": 14.8946,
-      "cme_open_interest_btc": 127112.0,
+      "cme_open_interest_btc": 124480.1,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10637,8 +10637,8 @@
       "cme_front_month_futures_usd": 88060.0,
       "cme_front_month_days_to_expiry": 7,
       "cme_annualized_basis_pct": 1.4476,
-      "cme_open_interest_btc": 125899.4,
-      "cme_oi_change_btc_per_day": -1212.6
+      "cme_open_interest_btc": 127112.0,
+      "cme_oi_change_btc_per_day": 2631.9
     },
     {
       "date_utc": "2025-12-20",
@@ -10682,7 +10682,7 @@
       "cme_front_month_futures_usd": 88390.0,
       "cme_front_month_days_to_expiry": 4,
       "cme_annualized_basis_pct": 10.0393,
-      "cme_open_interest_btc": 125899.4,
+      "cme_open_interest_btc": 127112.0,
       "cme_oi_change_btc_per_day": 0.0
     },
     {
@@ -10698,7 +10698,7 @@
       "cme_front_month_days_to_expiry": 3,
       "cme_annualized_basis_pct": 9.954,
       "cme_open_interest_btc": 125899.4,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_oi_change_btc_per_day": -1212.6
     },
     {
       "date_utc": "2025-12-24",
@@ -10847,8 +10847,8 @@
       "cme_front_month_futures_usd": 90190.0,
       "cme_front_month_days_to_expiry": 28,
       "cme_annualized_basis_pct": 7.2377,
-      "cme_open_interest_btc": 102954.6,
-      "cme_oi_change_btc_per_day": -10068.4
+      "cme_open_interest_btc": 113023.0,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2026-01-03",
@@ -10893,7 +10893,7 @@
       "cme_front_month_days_to_expiry": 25,
       "cme_annualized_basis_pct": 6.0293,
       "cme_open_interest_btc": 102954.6,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_oi_change_btc_per_day": -10068.4
     },
     {
       "date_utc": "2026-01-06",
@@ -15572,8 +15572,8 @@
       "cme_front_month_futures_usd": 68915.0,
       "cme_front_month_days_to_expiry": 14,
       "cme_annualized_basis_pct": 2.8833,
-      "cme_open_interest_btc": 98819.1,
-      "cme_oi_change_btc_per_day": 8900.3
+      "cme_open_interest_btc": 89918.8,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2026-11-14",
@@ -15618,7 +15618,7 @@
       "cme_front_month_days_to_expiry": 11,
       "cme_annualized_basis_pct": 5.2027,
       "cme_open_interest_btc": 98819.1,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_oi_change_btc_per_day": 8900.3
     },
     {
       "date_utc": "2026-11-17",
@@ -15782,8 +15782,8 @@
       "cme_front_month_futures_usd": 59885.0,
       "cme_front_month_days_to_expiry": 27,
       "cme_annualized_basis_pct": 3.5224,
-      "cme_open_interest_btc": 85817.8,
-      "cme_oi_change_btc_per_day": -12685.7
+      "cme_open_interest_btc": 98503.5,
+      "cme_oi_change_btc_per_day": 0.0
     },
     {
       "date_utc": "2026-11-28",
@@ -15828,7 +15828,7 @@
       "cme_front_month_days_to_expiry": 24,
       "cme_annualized_basis_pct": 3.6976,
       "cme_open_interest_btc": 85817.8,
-      "cme_oi_change_btc_per_day": 0.0
+      "cme_oi_change_btc_per_day": -12685.7
     },
     {
       "date_utc": "2026-12-01",

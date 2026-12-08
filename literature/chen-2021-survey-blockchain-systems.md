@@ -2,14 +2,14 @@
 title: "A survey on blockchain systems: Attacks, defenses, and privacy preservation"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "chen-2021-survey-blockchain-systems"
 ---
 # A survey on blockchain systems: Attacks, defenses, and privacy preservation
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.hcc.2021.100048`, OpenAlex `W4200397686`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `150` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `8f5803b2dc2ecd613ccabf217a40151bb3d0c755a65b2d0a30ba93485ce32dae`) are staged outside version control under gitignored `literature/downloads/metadata/chen-2021-survey-blockchain-systems.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.hcc.2021.100048`, OpenAlex `W4200397686`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `151` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). Authoritative bibliographic metadata and abstract provenance (SHA-256 `b4022ede1c98d2f6486451d92e033d0955e85b96de5aba7e4257e4e1df0f9f3d`) are staged outside version control under gitignored `literature/downloads/metadata/chen-2021-survey-blockchain-systems.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

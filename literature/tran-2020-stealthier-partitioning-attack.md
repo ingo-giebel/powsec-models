@@ -2,11 +2,11 @@
 title: "A Stealthier Partitioning Attack against Bitcoin Peer-to-Peer Network"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp40000.2020.00027`, OpenAlex `W2963264601`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `169` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `878402` bytes, SHA-256 `08e87d1651fc81519817a5ac0e2d3e92e45dca5e0552ce5e0552b977936c2736`) and full registry metadata snapshot (SHA-256 `f9f1ca232f3544945438ed10f5c7bf677f1c0490906aa88382879ca22fbcbad3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp40000.2020.00027`, OpenAlex `W2963264601`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `169` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `878402` bytes, SHA-256 `08e87d1651fc81519817a5ac0e2d3e92e45dca5e0552ce5e0552b977936c2736`) and full registry metadata snapshot (SHA-256 `eb5a3d786a1fec014b7df41d9f62d95e00625252a437531cc6485444ec1944b4`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

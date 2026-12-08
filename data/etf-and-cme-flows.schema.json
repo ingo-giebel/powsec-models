@@ -68,14 +68,14 @@
     },
     "utc_timestamp": {
       "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)Z$",
       "not": {
         "pattern": "[\\r\\n]"
       }
     },
     "utc_date": {
       "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)$",
       "not": {
         "pattern": "[\\r\\n]"
       }
@@ -171,7 +171,7 @@
           "maximum": 100.0
         },
         "cme_open_interest_btc": {
-          "description": "Aggregate CME Bitcoin futures open interest expressed in BTC when cme_market_open is true, otherwise null.",
+          "description": "CFTC futures-only open interest in BTC (5 BTC per standard contract plus 0.1 BTC per micro contract), from the latest official public release at or before as_of_utc; null on non-observation sessions.",
           "type": [
             "number",
             "null"
@@ -179,7 +179,7 @@
           "minimum": 0.0
         },
         "cme_oi_change_btc_per_day": {
-          "description": "Session-over-session change in CME open interest in BTC per day, or null on non-trading days and initial observation.",
+          "description": "Change in open interest in BTC from the previous retained open CME session; null on non-observation sessions and on the first retained session.",
           "type": [
             "number",
             "null"

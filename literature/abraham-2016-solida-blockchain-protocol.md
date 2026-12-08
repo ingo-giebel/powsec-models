@@ -2,14 +2,14 @@
 title: "Solida: A Blockchain Protocol Based on Reconfigurable Byzantine Consensus"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "abraham-2016-solida-blockchain-protocol"
 ---
 # Solida: A Blockchain Protocol Based on Reconfigurable Byzantine Consensus
@@ -18,7 +18,7 @@ This record registers and evaluates *Solida: A Blockchain Protocol Based on Reco
 
 ## 1. Citation
 
-Abraham, I., Malkhi, D., Nayak, K., Ren, L., & Spiegelman, A. (2016). *Solida: A Blockchain Protocol Based on Reconfigurable Byzantine Consensus*. arXiv Preprint (1612.02916). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1612.02916).
+Abraham, I., Malkhi, D., Nayak, K., Ren, L., & Spiegelman, A. (2016). *Solida: A Blockchain Protocol Based on Reconfigurable Byzantine Consensus*. arXiv Preprint (1612.02916). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1612.02916), DOI [10.48550/arxiv.1612.02916](https://doi.org/10.48550/arxiv.1612.02916).
 
 ## 2. Canonical CSL-JSON
 
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1612.02916`, arXiv `1612.02916`). Inspected abstract and bibliographic scope (638 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `461844` bytes, SHA-256 `f690627fc38803cb920006f8e3f274149a817f642f058f38f480652ffa659eec`) and full registry metadata snapshot (SHA-256 `8b0f075a58b3dafd30bc639704c8f3b49caf8a2dfa6d1a8d82d59b566a62e6c9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1612.02916`, arXiv `1612.02916`). Inspected abstract and bibliographic scope (638 characters of registry abstract text; `171` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `461844` bytes, SHA-256 `f690627fc38803cb920006f8e3f274149a817f642f058f38f480652ffa659eec`) and full registry metadata snapshot (SHA-256 `941c12d784456d62f977e5901ce05192f19a35f44a22d6d360230ebfa0b7d303`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

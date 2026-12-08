@@ -2,11 +2,11 @@
 title: "Dissecting Bitcoin and Ethereum Transactions: On the Lack of Transaction Contention and Prioritization Transparency in Blockchains"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-3-031-47751-5_13`, arXiv `2302.06962`, OpenAlex `W4387558443`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `16` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1059933` bytes, SHA-256 `0d208bedabcef811a5478bd5d61260820c1382d293e953682138eedb281fc50d`) and full registry metadata snapshot (SHA-256 `d315df18a94f58bd98c031082370b392b416d92d56e2491b3b114d5120bf789e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-3-031-47751-5_13`, arXiv `2302.06962`, OpenAlex `W4387558443`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `16` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1059933` bytes, SHA-256 `0d208bedabcef811a5478bd5d61260820c1382d293e953682138eedb281fc50d`) and full registry metadata snapshot (SHA-256 `453a6872f53448c4349baaa573fd7306f01dd96fb250b689200bdfbb5d013fd7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

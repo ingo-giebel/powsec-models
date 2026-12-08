@@ -2,11 +2,11 @@
 title: "Bitcoin Under Volatile Block Rewards: How Mempool Statistics Can Influence Bitcoin Mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3719027.3744875`, arXiv `2411.11702`, OpenAlex `W4416549498`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `10` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `3680956a977abeecacc4b541460a8f5637be575fc79da12803d5569e7c58c9cf`) are staged outside version control under gitignored `literature/downloads/metadata/sarenche-2025-bitcoin-volatile-block.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3719027.3744875`, arXiv `2411.11702`, OpenAlex `W4416549498`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `10` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `2437f995ee98c2b272fad43abbaa87972c8c2eae31171a52e7c23cb3b5764a1e`) are staged outside version control under gitignored `literature/downloads/metadata/sarenche-2025-bitcoin-volatile-block.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

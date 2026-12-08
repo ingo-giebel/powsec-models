@@ -2,11 +2,11 @@
 title: "Linearly Weighted Moving Average (LWMA) Difficulty Algorithms and Timestamp Manipulation Corpus"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,10 +59,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Practitioner Corpus` (canonical URL `https://github.com/zawy12/difficulty-algorithms`). Inspected abstract and bibliographic scope (183 characters of registry abstract text; `120` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `d50ab8dda19014ecb37776bff944a0eefff0dbda180525c6249a23e1248c7978`) are staged outside version control under gitignored `literature/downloads/metadata/zawy12-2018-lwma-difficulty-algorithms.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `Practitioner Corpus` (canonical URL `https://github.com/zawy12/difficulty-algorithms`). Inspected abstract and bibliographic scope (183 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). Authoritative bibliographic metadata and abstract provenance (SHA-256 `1094d9aefa3dc7625660560e147d5c7e756e2cbce8731ee0670c304e80f26007`) are staged outside version control under gitignored `literature/downloads/metadata/zawy12-2018-lwma-difficulty-algorithms.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier B** (composite score `74/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `23/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P01`** (*Nakamoto Consensus and Difficulty Adjustment Dynamics*), supporting **Engine 1 (Discrete 2016-block Poisson epoch & retarget dilation)** across **M1, M2 (Gate M2.2), M3**.
+Assigned evaluation status **Tier B** (composite score `68/100`: methodological rigor `15/25`, coupled-model relevance `20/25`, citation authority `14/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P01`** (*Nakamoto Consensus and Difficulty Adjustment Dynamics*), supporting **Engine 1 (Discrete 2016-block Poisson epoch & retarget dilation)** across **M1, M2 (Gate M2.2), M3**.
 
 Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Practitioner corpus analyzing Linearly Weighted Moving Average (LWMA) retarget stability, solvetime clamping, and strategic timestamp-manipulation attacks across PoW cryptocurrencies. Methodological boundary: Stationary Poisson or constant-hashrate analytical proofs understate transient vulnerability-window dilation when exogenous price crashes simultaneously force leveraged miner curtailment before the next 2016-block retarget clamp.

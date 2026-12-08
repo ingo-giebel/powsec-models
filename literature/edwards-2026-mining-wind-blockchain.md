@@ -2,11 +2,11 @@
 title: "Mining the Wind: Blockchain-Enabled Flexible Loads for Curtailment Mitigation"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -44,6 +44,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     }
   ],
   "container-title": "Scholarly Publication",
+  "genre": "Conference paper; peer-review status unverified, screened as a preprint",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +70,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.46855/energy-proceedings-12265`, OpenAlex `W7129008916`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `516258` bytes, SHA-256 `753e90b7d56593bc4a4b23b0047c77399c74ac3b555bb85f1c620aaaa1e2a98f`) and full registry metadata snapshot (SHA-256 `9c72e3df1a5b667b0e96631f504e44b2820ef70b9ea629821b457bcdeb6df02d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.46855/energy-proceedings-12265`, OpenAlex `W7129008916`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `516258` bytes, SHA-256 `753e90b7d56593bc4a4b23b0047c77399c74ac3b555bb85f1c620aaaa1e2a98f`) and full registry metadata snapshot (SHA-256 `53badf89f8d218aa55b1d6d3124344363b354b4af1018126c934dccefefaee90`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

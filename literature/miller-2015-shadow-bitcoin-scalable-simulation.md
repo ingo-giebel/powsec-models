@@ -2,14 +2,14 @@
 title: "Shadow-Bitcoin: Scalable Simulation via Direct Execution of Multi-threaded Applications"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "miller-2015-shadow-bitcoin-scalable-simulation"
 ---
 # Shadow-Bitcoin: Scalable Simulation via Direct Execution of Multi-threaded Applications
@@ -64,10 +64,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `USENIX CSET` (OpenAlex `W2207823432`). Inspected abstract and bibliographic scope (180 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3399853` bytes, SHA-256 `6970876913290fe65e1cb72196ba71a6bbc752b32d7cda320b1beec948ea7612`) and full registry metadata snapshot (SHA-256 `28ce6a83a856e6b2b31c91a289303394357104fc9db77e934c92b88d3c71da35`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2207823432`; indexed venue `USENIX CSET`). Inspected abstract and bibliographic scope (180 characters of registry abstract text; `72` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `3399853` bytes, SHA-256 `6970876913290fe65e1cb72196ba71a6bbc752b32d7cda320b1beec948ea7612`) and full registry metadata snapshot (SHA-256 `2173b8bb5ecd43ef0cce171903fadbe8b8ac7e6ee0c9cb7ee4967b22d772e22b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier A** (composite score `85/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `22/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
+Assigned evaluation status **Tier S** (composite score `85/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `20/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
 
 Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Direct-execution discrete-event Bitcoin network simulator baseline illustrating why full P2P binary emulation cannot scale to 10,000+ multi-month economic Monte Carlo trajectories. Methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.

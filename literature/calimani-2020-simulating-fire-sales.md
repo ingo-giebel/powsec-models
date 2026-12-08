@@ -2,11 +2,11 @@
 title: "Simulating Fire Sales in a System of Banks and Asset Managers"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -36,14 +36,15 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     },
     {
       "given": "Grzegorz",
-      "family": "Ha\u0142aj"
+      "family": "Hałaj"
     },
     {
       "given": "Dawid",
-      "family": "\u017bochowski"
+      "family": "Żochowski"
     }
   ],
   "container-title": "RePEc: Research Papers in Economics",
+  "genre": "Working paper",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +70,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2866/191320`, OpenAlex `W3176433401`). Inspected abstract and bibliographic scope (985 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1258898` bytes, SHA-256 `c7cb40426f74a07ddd5683e36f5cbb2bc97a2668d291c2251cf4b2213485367e`) and full registry metadata snapshot (SHA-256 `0abbeedd286fbbbc14b7ba3aec3f35bcc28c64f73fa8033f36ced2490bf97939`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.2866/191320`, OpenAlex `W3176433401`). Inspected abstract and bibliographic scope (985 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1258898` bytes, SHA-256 `c7cb40426f74a07ddd5683e36f5cbb2bc97a2668d291c2251cf4b2213485367e`) and full registry metadata snapshot (SHA-256 `c3e643f090a8dd16664eba1bfab2323d0a3832a8ffc61317eb67cd797e88462c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

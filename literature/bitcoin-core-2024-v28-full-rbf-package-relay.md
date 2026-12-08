@@ -2,11 +2,11 @@
 title: "Bitcoin Core version 28.0 Release Notes: Default Full-RBF, TRUC (BIP-431), Pay-to-Anchor, and Opportunistic 1p1c Package Relay"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Bitcoin Core` (canonical URL `https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-28.0.md`). Inspected abstract and bibliographic scope (295 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`text/plain`, `14573` bytes, SHA-256 `41b1b718cf2ff8b7e4e79fcc7f0f26e04b4a2335a0d85e9d19e97ae43314618b`) and full registry metadata snapshot (SHA-256 `704601312c7c705b6207b11ac57db8b5a0faa5ac7a3096c19ecc3c0d4e031d1d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Bitcoin Core` (canonical URL `https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-28.0.md`). Inspected abstract and bibliographic scope (295 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `14573` bytes, SHA-256 `41b1b718cf2ff8b7e4e79fcc7f0f26e04b4a2335a0d85e9d19e97ae43314618b`) and full registry metadata snapshot (SHA-256 `aa483be5603d9e00aeb63cf3ef76954ccc1311bc9fe956ca25f7d0ceafc1195f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Transaction Fee Mechanism Design for the Ethereum Blockchain: An Economic Analysis of EIP-1559"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2012.00854`, arXiv `2012.00854`, OpenAlex `W3109883785`). Inspected abstract and bibliographic scope (312 characters of registry abstract text; `181` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `713614` bytes, SHA-256 `2ae84a48586b12377fb06033deba1905b19cb9d9ab3e53518d789fe0190d6aaf`) and full registry metadata snapshot (SHA-256 `d6682a13e5ae814091b6541068b05f46767c9f8c2580a29ff0faeb066b928709`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2012.00854`, arXiv `2012.00854`, OpenAlex `W3109883785`). Inspected abstract and bibliographic scope (312 characters of registry abstract text; `181` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `713614` bytes, SHA-256 `2ae84a48586b12377fb06033deba1905b19cb9d9ab3e53518d789fe0190d6aaf`) and full registry metadata snapshot (SHA-256 `e642a64ff322fc50bd043a1020b0a8ce2d8a46fcf3389352fadf48aaf5562463`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

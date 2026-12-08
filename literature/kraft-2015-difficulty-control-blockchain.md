@@ -2,11 +2,11 @@
 title: "Difficulty control for blockchain-based consensus systems"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/s12083-015-0347-x`, OpenAlex `W2092068344`). Inspected registry bibliographic record, venue classification, and citation metadata (`374` recorded citations at verification). A verified local artifact (`application/pdf`, `467598` bytes, SHA-256 `0da982bfff674f737aa2b43de5c1148bf4b80751c74587f026e161ee1183dcb1`) and full registry metadata snapshot (SHA-256 `1662ac38f832a8821c21b0025135c0953c06f4dabceae4fd952a679e71f86450`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/s12083-015-0347-x`, OpenAlex `W2092068344`). Inspected registry bibliographic record, venue classification, and citation metadata (`374` recorded citations at verification). A verified local artifact (`application/pdf`, `467598` bytes, SHA-256 `0da982bfff674f737aa2b43de5c1148bf4b80751c74587f026e161ee1183dcb1`) and full registry metadata snapshot (SHA-256 `728dfd2d0db0b53188fc4eb71454049e8183b76c5fe9f01b8c815fb59b56bb67`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

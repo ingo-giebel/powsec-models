@@ -2,11 +2,11 @@
 title: "Spot Bitcoin ETFs: The Effect of Fund Flows on Bitcoin Price Formation"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.4810965`, OpenAlex `W4407860113`). Inspected abstract and bibliographic scope (960 characters of registry abstract text; `20` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `99afeb9f7072cd1dd0e945b9c12d49a229a844e35e14097b5c833dac50adfb16`) are staged outside version control under gitignored `literature/downloads/metadata/mazur-2025-spot-bitcoin-etfs.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.4810965`, OpenAlex `W4407860113`). Inspected abstract and bibliographic scope (960 characters of registry abstract text; `20` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `99afeb9f7072cd1dd0e945b9c12d49a229a844e35e14097b5c833dac50adfb16`) are staged outside version control under gitignored `literature/downloads/metadata/mazur-2025-spot-bitcoin-etfs.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Peer-reviewed archival venue verified: The Journal of Alternative Investments; the registry DOI `10.2139/ssrn.4810965` identifies the open SSRN edition of the same peer-reviewed paper, so the `usable-verified` gate rests on the archival venue rather than on the preprint server.
 
 ## 4. Project use and limits
 

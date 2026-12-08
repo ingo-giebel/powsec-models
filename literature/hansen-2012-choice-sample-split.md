@@ -2,11 +2,11 @@
 title: "Choice of Sample Split in Out-of-Sample Forecast Evaluation"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -40,6 +40,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     }
   ],
   "container-title": "RePEc: Research Papers in Economics",
+  "genre": "Working paper",
   "issued": {
     "date-parts": [
       [
@@ -64,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W1526398682`). Inspected abstract and bibliographic scope (1164 characters of registry abstract text; `170` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `670675` bytes, SHA-256 `96fd747f20555416dcc236292110e0d024f85a389e15115644656c17d7066509`) and full registry metadata snapshot (SHA-256 `9cd6fbaa130a52db0862389892c16aa79292343c2185a35813e69c8e543491d7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W1526398682`). Inspected abstract and bibliographic scope (1164 characters of registry abstract text; `170` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `670675` bytes, SHA-256 `96fd747f20555416dcc236292110e0d024f85a389e15115644656c17d7066509`) and full registry metadata snapshot (SHA-256 `830796ce4d424a6e887df6f946cd67a9adc8e2d6903da3d890f2edf3662c9966`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

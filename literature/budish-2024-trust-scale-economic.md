@@ -2,11 +2,11 @@
 title: "Trust at Scale: The Economic Limits of Cryptocurrencies and Blockchains"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/qje/qjae033`, OpenAlex `W4403500997`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `130` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `78528e253458d880fb0156876883450df8563f9244508e99d88705f10d88c900`) are staged outside version control under gitignored `literature/downloads/metadata/budish-2024-trust-scale-economic.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/qje/qjae033`, OpenAlex `W4403500997`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `130` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `b82b4284577e50e89097fe60ed291deb25335cc84882bc6a7f5725208adcfd3b`) are staged outside version control under gitignored `literature/downloads/metadata/budish-2024-trust-scale-economic.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

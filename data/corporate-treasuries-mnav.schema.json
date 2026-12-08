@@ -86,14 +86,14 @@
     },
     "utc_timestamp": {
       "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)Z$",
       "not": {
         "pattern": "[\\r\\n]"
       }
     },
     "utc_date": {
       "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)$",
       "not": {
         "pattern": "[\\r\\n]"
       }
@@ -302,7 +302,7 @@
           "$ref": "#/$defs/utc_date"
         },
         "as_of_utc": {
-          "description": "Point-in-time US equity close availability timestamp in UTC.",
+          "description": "US equity session close (16:00 America/New_York, or 13:00 on early-close sessions) in UTC when open; 23:59:59Z on closed sessions.",
           "$ref": "#/$defs/utc_timestamp"
         },
         "entity_id": {
@@ -330,7 +330,7 @@
           "exclusiveMinimum": 0.0
         },
         "gross_mnav_multiple": {
-          "description": "Point-in-time ratio of diluted market capitalization to gross BTC NAV when equity_market_open is true and BTC holdings are positive, otherwise null.",
+          "description": "Ratio of diluted market capitalization to BTC holdings valued at the open of the Coinbase Exchange BTC-USD 1h candle starting at the equity close (the synchronous spot mark, without using any later candle fields); null on closed equity days or when holdings are zero.",
           "type": [
             "number",
             "null"
@@ -338,7 +338,7 @@
           "exclusiveMinimum": 0.0
         },
         "net_ltv_ratio": {
-          "description": "Point-in-time ratio of net debt to gross BTC NAV, or null when BTC holdings equal zero.",
+          "description": "Ratio of nonnegative net debt to gross BTC NAV, or null when BTC holdings are zero. On open sessions use the open of the Coinbase Exchange BTC-USD 1h candle starting at the equity close; on closed days use the Table 2 BTC UTC EOD close at 23:59:59Z.",
           "type": [
             "number",
             "null"

@@ -2,11 +2,11 @@
 title: "Embedded Supervision: How to Build Regulation Into Decentralized Finance"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.21428/58320208.14a4105d`, OpenAlex `W4282835453`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `12` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `254755186e0e2c3064789a9804f0c93b4fd05a65eb5f20e4f3c99ff6f02a1e87`) are staged outside version control under gitignored `literature/downloads/metadata/auer-2022-embedded-supervision-how-2.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.21428/58320208.14a4105d`, OpenAlex `W4282835453`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `12` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `254755186e0e2c3064789a9804f0c93b4fd05a65eb5f20e4f3c99ff6f02a1e87`) are staged outside version control under gitignored `literature/downloads/metadata/auer-2022-embedded-supervision-how-2.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time. Working-paper provenance: the earlier edition *Embedded Supervision: How to Build Regulation into Blockchain Finance* (Auer, 2019; Federal Reserve Bank of Dallas Globalization Institute Working Paper 371, DOI `10.24149/gwp371`; also circulated as BIS Working Paper No. 811) was screened as a duplicate working-paper edition and merged into this archival record, so the corpus counts the work once.
 
 ## 4. Project use and limits
 

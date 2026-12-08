@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261208-002
+
+```yaml
+id: "CHG-20261208-002"
+date: "2026-12-08"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updated `docs/PROJECT-STATUS.md` (`0.13.0`) to record completion of the Milestone `M1` prior-art rubric/deduplication reconciliation (`1,161` domain prior-art records / `1,187` total active `literature/` records, `304` `Tier S`, `634` locally staged primary artifacts; `PRIOR-ART-EVALUATION.md` `0.4.0`) and the `731,150`-assertion point-in-time empirical dataset and schema boundary remediation (`data/` `0.5.0`), advancing `M1` to showcase assembly and milestone acceptance review.
 
 ## CHG-20261208-001
 

@@ -2,11 +2,11 @@
 title: "100 important questions about Bitcoin’s energy use and ESG impacts"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -28,7 +28,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 {
   "id": "rudd-2022-100-important-questions",
   "type": "report",
-  "title": "100 important questions about Bitcoin\u2019s energy use and ESG impacts",
+  "title": "100 important questions about Bitcoin’s energy use and ESG impacts",
   "author": [
     {
       "given": "Murray A.",
@@ -36,6 +36,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     }
   ],
   "container-title": "Research Square",
+  "genre": "Preprint",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.21203/rs.3.rs-2200238/v2`, OpenAlex `W4307527352`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `337723` bytes, SHA-256 `955cd301660d08cab2de72dd9eed0bdf4bcfd0d160076c24a64c1c2a4f3bd0cf`) and full registry metadata snapshot (SHA-256 `7a31ac1a0b724289909bbdaa2054781150b08d6f64d328cf57602544db475879`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.21203/rs.3.rs-2200238/v2`, OpenAlex `W4307527352`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `337723` bytes, SHA-256 `955cd301660d08cab2de72dd9eed0bdf4bcfd0d160076c24a64c1c2a4f3bd0cf`) and full registry metadata snapshot (SHA-256 `98539ead871cf4cdec0a15142359707b3940294e6b33db877c34ac3700e76e58`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

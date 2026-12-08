@@ -2,11 +2,11 @@
 title: "Survival Models: Proper Scoring Rule and Stochastic Optimization with Competing Risks"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2410.16765`, arXiv `2410.16765`, OpenAlex `W4403571787`). Inspected abstract and bibliographic scope (1090 characters of registry abstract text; `14` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1270293` bytes, SHA-256 `a20d8071ccd6ba2aec2ce38f05dc0d706653fdac069cd9bf5e824a0539224311`) and full registry metadata snapshot (SHA-256 `a7e3abdd98b698b1b54b7f41ac892f36a8342c58b803e914c4dd6c58d96caeb3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2410.16765`, arXiv `2410.16765`, OpenAlex `W4403571787`). Inspected abstract and bibliographic scope (1090 characters of registry abstract text; `14` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1270293` bytes, SHA-256 `a20d8071ccd6ba2aec2ce38f05dc0d706653fdac069cd9bf5e824a0539224311`) and full registry metadata snapshot (SHA-256 `a7e3abdd98b698b1b54b7f41ac892f36a8342c58b803e914c4dd6c58d96caeb3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Peer-reviewed archival venue verified: International Conference on Artificial Intelligence and Statistics (AISTATS 2025, Proceedings of Machine Learning Research); the registry DOI `10.48550/arxiv.2410.16765` identifies the open arXiv edition of the same peer-reviewed paper, so the `usable-verified` gate rests on the archival venue rather than on the preprint server. Preprint provenance: the earlier arXiv edition *Teaching Models To Survive: Proper Scoring Rule and Stochastic Optimization with Competing Risks* (2024, arXiv `2406.14085`) by the same authors was screened as a duplicate preprint edition and merged into this peer-reviewed record, so the corpus counts the work once.
 
 ## 4. Project use and limits
 

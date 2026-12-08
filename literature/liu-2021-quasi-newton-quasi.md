@@ -2,11 +2,11 @@
 title: "Quasi-Newton Quasi-Monte Carlo for variational Bayes"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2104.02865`, arXiv `2104.02865`, OpenAlex `W3205048900`). Inspected abstract and bibliographic scope (830 characters of registry abstract text; `21` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `902689` bytes, SHA-256 `720000c982bb2b07ab67faae6a95c413bdea113ab15580d2bcc092ad3ebf100a`) and full registry metadata snapshot (SHA-256 `fd078eae28a7225433781dcd3209200d3693bc968ca9d5feb2d378aa8986962b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2104.02865`, arXiv `2104.02865`, OpenAlex `W3205048900`). Inspected abstract and bibliographic scope (830 characters of registry abstract text; `21` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `902689` bytes, SHA-256 `720000c982bb2b07ab67faae6a95c413bdea113ab15580d2bcc092ad3ebf100a`) and full registry metadata snapshot (SHA-256 `fd078eae28a7225433781dcd3209200d3693bc968ca9d5feb2d378aa8986962b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Peer-reviewed archival venue verified: Journal of Machine Learning Research (JMLR); the registry DOI `10.48550/arxiv.2104.02865` identifies the open arXiv edition of the same peer-reviewed paper, so the `usable-verified` gate rests on the archival venue rather than on the preprint server.
 
 ## 4. Project use and limits
 

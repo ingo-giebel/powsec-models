@@ -2,11 +2,11 @@
 title: "Simulation Modeling and Analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,10 +60,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2073394185`). Inspected abstract and bibliographic scope (202 characters of registry abstract text; `120` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `a6d47407d5ad0a415b2c9076896c535790ae3a1604415c2d1149613ff94ba317`) are staged outside version control under gitignored `literature/downloads/metadata/law-2015-simulation-modeling-analysis.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2073394185`). Inspected abstract and bibliographic scope (202 characters of registry abstract text; textbook monograph, `n/a` scholarly citation-index count because OpenAlex `W2073394185` indexes a book review rather than the monograph, authority scored by canonical-textbook status). Authoritative bibliographic metadata and abstract provenance (SHA-256 `effd079a0022d9c42ea1dc5033ffa85e6d48712d859a12bf3866cb0fbfd6da6a`) are staged outside version control under gitignored `literature/downloads/metadata/law-2015-simulation-modeling-analysis.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier S** (composite score `91/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `22/25`, openness and reproducibility `14/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
+Assigned evaluation status **Tier S** (composite score `85/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `22/25`, openness and reproducibility `14/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
 
 Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Canonical discrete-event simulation reference governing next-event time progression, common-random-numbers synchronization across counterfactual policy runs, and output confidence-interval verification. Methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.

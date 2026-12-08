@@ -2,11 +2,11 @@
 title: "Proper Scoring Rules for Survival Analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2305.00621`, arXiv `2305.00621`, OpenAlex `W4367694515`). Inspected abstract and bibliographic scope (761 characters of registry abstract text; `23` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `422928` bytes, SHA-256 `47336bb034196ba0f14181ece2a8cf5e7243a548f71464df5e1c54152c582dbb`) and full registry metadata snapshot (SHA-256 `79c626607f10511009a96d5097b26915506bd795fdf3178ed59ed42ce73af561`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2305.00621`, arXiv `2305.00621`, OpenAlex `W4367694515`). Inspected abstract and bibliographic scope (761 characters of registry abstract text; `23` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `422928` bytes, SHA-256 `47336bb034196ba0f14181ece2a8cf5e7243a548f71464df5e1c54152c582dbb`) and full registry metadata snapshot (SHA-256 `79c626607f10511009a96d5097b26915506bd795fdf3178ed59ed42ce73af561`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Peer-reviewed archival venue verified: International Conference on Machine Learning (ICML 2023, Proceedings of Machine Learning Research); the registry DOI `10.48550/arxiv.2305.00621` identifies the open arXiv edition of the same peer-reviewed paper, so the `usable-verified` gate rests on the archival venue rather than on the preprint server.
 
 ## 4. Project use and limits
 

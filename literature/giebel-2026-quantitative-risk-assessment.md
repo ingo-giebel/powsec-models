@@ -2,11 +2,11 @@
 title: "Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -36,6 +36,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     }
   ],
   "container-title": "Zenodo (CERN European Organization for Nuclear Research)",
+  "genre": "Preprint",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.18675186`, OpenAlex `W7129361273`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `300612` bytes, SHA-256 `f37a241a39ca0865e8bb697405ff9d81b8465d8d3150651f4b3b1b6e0a7ff00c`) and full registry metadata snapshot (SHA-256 `9ff4315a60b1b988959073f9fbef58b8d1976e903e823fb5ed5717eb8b7f917d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.5281/zenodo.18675186`, OpenAlex `W7129361273`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `300612` bytes, SHA-256 `f37a241a39ca0865e8bb697405ff9d81b8465d8d3150651f4b3b1b6e0a7ff00c`) and full registry metadata snapshot (SHA-256 `74652cd3de4cd3537327f3562af44c743a8948c47c9d4ae2b40350d5f26dce16`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

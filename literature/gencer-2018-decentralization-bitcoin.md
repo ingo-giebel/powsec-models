@@ -2,11 +2,11 @@
 title: "Decentralization in Bitcoin and Ethereum Networks"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-3-662-58387-6_24`, arXiv `1801.03998`, OpenAlex `W2783808332`). Inspected registry bibliographic record, venue classification, and citation metadata (`551` recorded citations at verification). A verified local artifact (`application/pdf`, `1190996` bytes, SHA-256 `bc66c9f9750813f61dc6950b2cb62713c8f200d63dc92cb440b0549c6e9d0132`) and full registry metadata snapshot (SHA-256 `875f08bd5020fc11f491e6ffcfb223c166145f138abdb58f997571df0b59f8c2`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-3-662-58387-6_24`, arXiv `1801.03998`, OpenAlex `W2783808332`). Inspected registry bibliographic record, venue classification, and citation metadata (`551` recorded citations at verification). A verified local artifact (`application/pdf`, `1190996` bytes, SHA-256 `bc66c9f9750813f61dc6950b2cb62713c8f200d63dc92cb440b0549c6e9d0132`) and full registry metadata snapshot (SHA-256 `2a129f11369c452120e0da04b842a9d22ac99303086d5271c8c777363f6a8c54`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

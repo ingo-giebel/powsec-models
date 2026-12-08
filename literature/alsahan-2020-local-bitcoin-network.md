@@ -2,14 +2,14 @@
 title: "Local Bitcoin Network Simulator for Performance Evaluation using Lightweight Virtualization"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "alsahan-2020-local-bitcoin-network"
 ---
 # Local Bitcoin Network Simulator for Performance Evaluation using Lightweight Virtualization
@@ -18,7 +18,7 @@ This record registers and evaluates *Local Bitcoin Network Simulator for Perform
 
 ## 1. Citation
 
-Alsahan, L., Lasla, N., & Abdallah, M. (2020). *Local Bitcoin Network Simulator for Performance Evaluation using Lightweight Virtualization*. arXiv Preprint (2002.01243). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2002.01243).
+Alsahan, L., Lasla, N., & Abdallah, M. (2020). *Local Bitcoin Network Simulator for Performance Evaluation using Lightweight Virtualization*. arXiv Preprint (2002.01243). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2002.01243), DOI [10.48550/arxiv.2002.01243](https://doi.org/10.48550/arxiv.2002.01243).
 
 ## 2. Canonical CSL-JSON
 
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2002.01243`, arXiv `2002.01243`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `894605` bytes, SHA-256 `237a94cf29162cdc5dc64f73e2bf58fc49ca83ee00e0fe789bbcf80df2ad778f`) and full registry metadata snapshot (SHA-256 `1f8a5cf5f6debd51fd628b636bda43250fa689c3f54c964e9b165762fda18fda`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2002.01243`, arXiv `2002.01243`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `26` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `894605` bytes, SHA-256 `237a94cf29162cdc5dc64f73e2bf58fc49ca83ee00e0fe789bbcf80df2ad778f`) and full registry metadata snapshot (SHA-256 `3be602c64f268625bd149a7cbca7eabd56cbe11e41c14291f2f8f52eb44c18b9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

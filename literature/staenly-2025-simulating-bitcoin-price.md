@@ -2,11 +2,11 @@
 title: "Simulating Bitcoin price movements with the Bates model and Monte Carlo methods"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Simulating Bitcoin price movements with the
 
 ## 1. Citation
 
-Staenly, S., & Irsan, M. Y. T. (2025). *Simulating Bitcoin price movements with the Bates model and Monte Carlo methods*. Bulletin of Applied Mathematics and Mathematics Education. Retrieved December 7, 2026, from [primary source](https://doi.org/10.12928/bamme.v5i1.12815).
+Staenly, & Irsan, M. Y. T. (2025). *Simulating Bitcoin price movements with the Bates model and Monte Carlo methods*. Bulletin of Applied Mathematics and Mathematics Education. Retrieved December 7, 2026, from [primary source](https://doi.org/10.12928/bamme.v5i1.12815).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,8 +31,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Simulating Bitcoin price movements with the Bates model and Monte Carlo methods",
   "author": [
     {
-      "given": "Staenly",
-      "family": "Staenly"
+      "literal": "Staenly"
     },
     {
       "given": "Maria Yus Trinity",
@@ -65,7 +64,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.12928/bamme.v5i1.12815`, OpenAlex `W4410978292`). Inspected abstract and bibliographic scope (937 characters of registry abstract text; `1` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `e6e9178bca973e6a0c7e0adaddf2da6296476d9bab4457cacb47c52372806247`) are staged outside version control under gitignored `literature/downloads/metadata/staenly-2025-simulating-bitcoin-price.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.12928/bamme.v5i1.12815`, OpenAlex `W4410978292`). Inspected abstract and bibliographic scope (937 characters of registry abstract text; `1` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `8b781acab316a97856117c22016d1b13e812c88364c0f86925f35c690d974355`) are staged outside version control under gitignored `literature/downloads/metadata/staenly-2025-simulating-bitcoin-price.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

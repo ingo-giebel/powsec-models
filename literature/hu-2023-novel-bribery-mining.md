@@ -2,14 +2,14 @@
 title: "Novel bribery mining attacks in the bitcoin system and the bribery miner's dilemma"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "hu-2023-novel-bribery-mining"
 ---
 # Novel bribery mining attacks in the bitcoin system and the bribery miner's dilemma
@@ -18,7 +18,7 @@ This record registers and evaluates *Novel bribery mining attacks in the bitcoin
 
 ## 1. Citation
 
-Hu, J., Xu, C., Jiang, Z., & Cao, J. (2023). *Novel bribery mining attacks in the bitcoin system and the bribery miner's dilemma*. arXiv Preprint (2305.07381). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2305.07381).
+Hu, J., Xu, C., Jiang, Z., & Cao, J. (2023). *Novel bribery mining attacks in the bitcoin system and the bribery miner's dilemma*. arXiv Preprint (2305.07381). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2305.07381), DOI [10.48550/arxiv.2305.07381](https://doi.org/10.48550/arxiv.2305.07381).
 
 ## 2. Canonical CSL-JSON
 
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2305.07381`, arXiv `2305.07381`). Inspected abstract and bibliographic scope (1195 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `3393933` bytes, SHA-256 `8c0438949f2378e8f194e92f689228f2126b4c82f8aba6f4e37d22f22a477908`) and full registry metadata snapshot (SHA-256 `0dc074d8fd2d1876833db1a5562112b339979a083eedd49aa06f50fb4fd3c4b2`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2305.07381`, arXiv `2305.07381`). Inspected abstract and bibliographic scope (1195 characters of registry abstract text; `10` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `3393933` bytes, SHA-256 `8c0438949f2378e8f194e92f689228f2126b4c82f8aba6f4e37d22f22a477908`) and full registry metadata snapshot (SHA-256 `8cfeb90b1ed6501b997068175410fd41ccaffa28334961e4b77c1100150a9a50`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

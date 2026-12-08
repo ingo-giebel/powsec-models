@@ -2,14 +2,14 @@
 title: "Research advances on AI-powered thermal management for data centers"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "liu-2021-research-advances-powered"
 ---
 # Research advances on AI-powered thermal management for data centers
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.26599/tst.2021.9010019`, OpenAlex `W3203441854`). Inspected abstract and bibliographic scope (1087 characters of registry abstract text; `50` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2517467` bytes, SHA-256 `bc4e0b426c67b39b0d6699f81bdb5d260264651606ee459f52cf1df0e8bbda25`) and full registry metadata snapshot (SHA-256 `ac57a7fc00003bc7429b7f01cde830cb5f2910bb85d727c84e334f03edd33c96`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.26599/tst.2021.9010019`, OpenAlex `W3203441854`). Inspected abstract and bibliographic scope (1087 characters of registry abstract text; `51` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `2517467` bytes, SHA-256 `bc4e0b426c67b39b0d6699f81bdb5d260264651606ee459f52cf1df0e8bbda25`) and full registry metadata snapshot (SHA-256 `15fea9df20a597b6a359fbbb88b9debddae8f1a2f15fdd5e7fd2476def819839`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

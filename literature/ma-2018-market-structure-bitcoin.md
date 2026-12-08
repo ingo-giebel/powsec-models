@@ -2,11 +2,11 @@
 title: "Market Structure in Bitcoin Mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -69,10 +69,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.3386/w24242`, OpenAlex `W2787016287`). Inspected abstract and bibliographic scope (841 characters of registry abstract text; `81` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `395295` bytes, SHA-256 `96c32f849e72668bf7f74804bad1ff306e79b179908cc50010dfcb442d9990b3`) and full registry metadata snapshot (SHA-256 `28838de1a5f985bbc73eef16e38f7ab8735c44b286e250fb542501429e8750ed`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.3386/w24242`, OpenAlex `W2787016287`). Inspected abstract and bibliographic scope (841 characters of registry abstract text; `81` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `395295` bytes, SHA-256 `96c32f849e72668bf7f74804bad1ff306e79b179908cc50010dfcb442d9990b3`) and full registry metadata snapshot (SHA-256 `1c38837cc40c22ee12afec5e52ea8ccaa17ffcb6eff1657e9284fd2bc05d0cf7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier A** (composite score `79/100`: methodological rigor `15/25`, coupled-model relevance `25/25`, citation authority `17/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P03`** (*Miner Balance Sheets, Energy Grid Curtailment, and AI/HPC Reallocation*), supporting **Engine 2 (Heterogeneous miner cohorts, PPA/demand-response, debt revolvers, and AI/HPC pivot)** across **M1 (10-Q/10-K & AI-beta corpus), M2 (Gate M2.3), M3**.
+Assigned evaluation status **Tier A** (composite score `82/100`: methodological rigor `15/25`, coupled-model relevance `25/25`, citation authority `17/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P03`** (*Miner Balance Sheets, Energy Grid Curtailment, and AI/HPC Reallocation*), supporting **Engine 2 (Heterogeneous miner cohorts, PPA/demand-response, debt revolvers, and AI/HPC pivot)** across **M1 (10-Q/10-K & AI-beta corpus), M2 (Gate M2.3), M3**.
 
 Grounds cohort-level ASIC efficiency curves, real-options mothballing and hysteresis, power-purchase agreement (PPA) demand-response credits, working-capital revolver covenants, forced treasury BTC sales, and irreversible datacenter capacity reallocation toward AI/HPC workloads. Specific anchor note: Ma, Gans, & Tourky (2018, NBER w24242) free-entry patent-race / Cournot equilibrium model of Bitcoin PoW mining investment and resource dissipation. Methodological boundary: Equilibrium free-entry mining models without debt covenants, credit-cliff freezes, or correlated AI equity-factor shocks miss asymmetric balance-sheet capitulation during synchronized tech/crypto drawdowns.

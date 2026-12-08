@@ -2,14 +2,14 @@
 title: "Alternative models for FX, arbitrage opportunities and efficient pricing of double barrier options in Lévy models"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "boyarchenko-2023-alternative-models-double"
 ---
 # Alternative models for FX, arbitrage opportunities and efficient pricing of double barrier options in Lévy models
@@ -18,7 +18,7 @@ This record registers and evaluates *Alternative models for FX, arbitrage opport
 
 ## 1. Citation
 
-Boyarchenko, S., & Levendorskii, S. (2023). *Alternative models for FX, arbitrage opportunities and efficient pricing of double barrier options in Lévy models*. arXiv Preprint (2312.03915). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2312.03915).
+Boyarchenko, S., & Levendorskii, S. (2023). *Alternative models for FX, arbitrage opportunities and efficient pricing of double barrier options in Lévy models*. arXiv Preprint (2312.03915). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2312.03915), DOI [10.48550/arxiv.2312.03915](https://doi.org/10.48550/arxiv.2312.03915).
 
 ## 2. Canonical CSL-JSON
 
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2312.03915`, arXiv `2312.03915`). Inspected abstract and bibliographic scope (1148 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `648203` bytes, SHA-256 `619714024a6bc76c09f62fcfac26bfc8fe469736bd12ef9194cc15fe3a2ff1ed`) and full registry metadata snapshot (SHA-256 `a049c83d9c566dc9bd995676613698e1c8511fdc3845a790d72d3307604b3b4d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2312.03915`, arXiv `2312.03915`). Inspected abstract and bibliographic scope (1148 characters of registry abstract text; `1` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `648203` bytes, SHA-256 `619714024a6bc76c09f62fcfac26bfc8fe469736bd12ef9194cc15fe3a2ff1ed`) and full registry metadata snapshot (SHA-256 `a11a45b9243e71e9c07434d284de6375141557d7728789599147b801e91aadc3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

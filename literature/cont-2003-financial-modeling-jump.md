@@ -2,11 +2,11 @@
 title: "Financial Modeling with Jump Processes"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1201/9780203485217`, OpenAlex `W1499969990`). Inspected abstract and bibliographic scope (342 characters of registry abstract text; `2605` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `91b68a3638a570fe47ecac7f09251ae9a66a143f3bc2ee2e54f32125b5669835`) are staged outside version control under gitignored `literature/downloads/metadata/cont-2003-financial-modeling-jump.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1201/9780203485217`, OpenAlex `W1499969990`). Inspected abstract and bibliographic scope (342 characters of registry abstract text; `2605` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `ff055518d4dd5aa1921162e9a9e26341e1779a3b0879a5bafdc1326ae72d77c8`) are staged outside version control under gitignored `literature/downloads/metadata/cont-2003-financial-modeling-jump.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

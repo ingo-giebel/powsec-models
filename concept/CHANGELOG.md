@@ -2,17 +2,32 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261208-001
+
+```yaml
+id: "CHG-20261208-001"
+date: "2026-12-08"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/README.md"
+breaking: false
+```
+
+Updated `PRIOR-ART-EVALUATION.md` (`0.4.0`) and `README.md` (`0.4.3`) following the Milestone `M1` prior-art audit: documented edition-level deduplication (`2,635` candidate records identified -> `7` working-paper/conference duplicates merged -> `2,628` unique works screened), explicit out-of-scope (`24`) versus per-pillar lower-priority discovery-tail (`1,443`) exclusions, and strict bijective score-to-tier partitioning (`>= 83` `Tier S`: `304`; `70–82` `Tier A`: `747`; `58–69` `Tier B`: `109`; `< 58` `Tier C`: `1`; `1,161` admitted domain records, `1,187` total active `literature/` records, and `634` locally staged primary full-text artifacts).
 
 ## CHG-20261207-003
 

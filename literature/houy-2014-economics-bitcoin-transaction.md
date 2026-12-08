@@ -2,11 +2,11 @@
 title: "The Economics of Bitcoin Transaction Fees"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -61,10 +61,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.2400519`, OpenAlex `W1579912628`). Inspected registry bibliographic record, venue classification, and citation metadata (`110` recorded citations at verification). A verified local artifact (`application/pdf`, `392768` bytes, SHA-256 `a55d9828ea67013d1337fd5ee52cf3b4044932f65e65226cf4db3a26956b9445`) and full registry metadata snapshot (SHA-256 `96ce7d5ae405506c4c3f88cbc41d36f581c578be9dd191d5af7aa0c91f807a7c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.2139/ssrn.2400519`, OpenAlex `W1579912628`). Inspected registry bibliographic record, venue classification, and citation metadata (`110` recorded citations at verification). A verified local artifact (`application/pdf`, `392768` bytes, SHA-256 `a55d9828ea67013d1337fd5ee52cf3b4044932f65e65226cf4db3a26956b9445`) and full registry metadata snapshot (SHA-256 `d3063be39ccdeda536943312bbc407d731b60ca17fd0d194b81c16197ad2f040`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier A** (composite score `80/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `21/25`, openness and reproducibility `23/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P04`** (*Mempool Congestion, Transaction-Fee Auctions, and Blockspace Demand*), supporting **Engine 4 (Priority-tiered mempool queue, fee-eviction floor, and soft-fork demand shocks)** across **M1, M2 (Gate M2.2), M3**.
+Assigned evaluation status **Tier A** (composite score `78/100`: methodological rigor `15/25`, coupled-model relevance `22/25`, citation authority `18/25`, openness and reproducibility `23/25`; evidentiary screening gate `usable-preprint-caution`). Mapped to **Pillar `P04`** (*Mempool Congestion, Transaction-Fee Auctions, and Blockspace Demand*), supporting **Engine 4 (Priority-tiered mempool queue, fee-eviction floor, and soft-fork demand shocks)** across **M1, M2 (Gate M2.2), M3**.
 
 Specifies queueing-theoretic congestion equilibria, generalized first-price fee bidding by impatient users, non-monetary inscription/token blockspace demand shifts, and endogenous fee-revenue stabilization during block-interval dilation. Specific anchor note: Houy (2014, SSRN 2400519) foundational microeconomic model of Bitcoin transaction-fee setting, fixed block-size caps, and strategic capacity constraints. Methodological boundary: Steady-state queueing approximations assume stationary arrival intensities and can overestimate short-horizon fee rescue if demand evaporates or shifts off-chain during macro liquidity panics.

@@ -10,7 +10,7 @@
       "source_id": "btc-consensus-epochs-2023-2026",
       "path": "data/btc-consensus-epochs-2023-2026.json",
       "primary_source_uri": "https://mempool.space/api/v1/blocks/",
-      "observation_window_start_utc": "2022-12-19T15:17:56Z",
+      "observation_window_start_utc": "2022-12-19T15:12:10Z",
       "observation_window_end_utc": "2026-12-06T23:59:59Z",
       "as_of_utc": "2026-12-06T23:59:59Z",
       "byte_length": 612824,
@@ -24,7 +24,7 @@
       "observation_window_end_utc": "2026-12-06T23:59:59Z",
       "as_of_utc": "2026-12-06T23:59:59Z",
       "byte_length": 815492,
-      "sha256": "a2cd4fabb8101aaa105974172ee048aaf0a70ea12b8e0f426cfc35aa21f4267a"
+      "sha256": "c1ac347ed16f38aeac7edcd13f44b3924fb89affdc69354b15653089d804f968"
     },
     {
       "source_id": "public-miners-filings-2023-2026",
@@ -33,8 +33,8 @@
       "observation_window_start_utc": "2022-12-31T23:59:59Z",
       "observation_window_end_utc": "2026-12-06T23:59:59Z",
       "as_of_utc": "2026-12-06T23:59:59Z",
-      "byte_length": 2887798,
-      "sha256": "5213f57fe6dd86e49a9d9c1f38768dd89e39d915068aa3db6754d0497edefc87"
+      "byte_length": 2887822,
+      "sha256": "e1a1d5549dbb897741f1612b99467b554c379705342a010623a0217417f5af2e"
     },
     {
       "source_id": "mining-pools-and-bip110-2023-2026",
@@ -44,7 +44,7 @@
       "observation_window_end_utc": "2026-12-06T23:46:05Z",
       "as_of_utc": "2026-12-06T23:46:05Z",
       "byte_length": 7744684,
-      "sha256": "f2f71286ef47bf89a992a62f18e47281699aa3746e2d6a18a6d8240fa9f201bd"
+      "sha256": "1594641d6f070a6137d442c3cf4d3a4fdc60540dbf51550daeadd0bd4bdefa85"
     },
     {
       "source_id": "etf-and-cme-flows-2024-2026",
@@ -53,8 +53,8 @@
       "observation_window_start_utc": "2024-01-11T00:00:00Z",
       "observation_window_end_utc": "2026-12-06T23:59:59Z",
       "as_of_utc": "2026-12-06T23:59:59Z",
-      "byte_length": 539008,
-      "sha256": "5e985ac9c2881b8a4e9029410c251dd684aed57e67e680b48c30b262f4c276f2"
+      "byte_length": 539219,
+      "sha256": "bea664ada9cac38307735769dce44da51999130c63d4572d54f832f7728fb648"
     },
     {
       "source_id": "corporate-treasuries-mnav-2023-2026",
@@ -63,8 +63,8 @@
       "observation_window_start_utc": "2022-11-01T20:17:43Z",
       "observation_window_end_utc": "2026-12-06T23:59:59Z",
       "as_of_utc": "2026-12-06T23:59:59Z",
-      "byte_length": 585521,
-      "sha256": "14c3a3f2088109765cb0e37c1503a4af2fc3cb5f390772552bc8fe5345e3929a"
+      "byte_length": 585690,
+      "sha256": "bb811dfbea64cdd6a306d231a11e01b8d6b1892b0ca73a0ebf7645fa8ac3e362"
     }
   ]
 }

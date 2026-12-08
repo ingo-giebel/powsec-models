@@ -2,14 +2,14 @@
 title: "Random number generation with multiple streams for sequential and parallel computing"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "l-2015-random-number-generation"
 ---
 # Random number generation with multiple streams for sequential and parallel computing
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/wsc.2015.7408151`, OpenAlex `W2289953387`). Inspected abstract and bibliographic scope (530 characters of registry abstract text; `50` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `692a3adab419aece346de00dc59cbb6e5f3b4461d5b5df62cbbab1dad0d7450f`) are staged outside version control under gitignored `literature/downloads/metadata/l-2015-random-number-generation.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/wsc.2015.7408151`, OpenAlex `W2289953387`). Inspected abstract and bibliographic scope (530 characters of registry abstract text; `43` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). Authoritative bibliographic metadata and abstract provenance (SHA-256 `7d7f0e250f68bf36cd45c51d94d36b9a187548e6a85713cb6a81a6cf56cccf5d`) are staged outside version control under gitignored `literature/downloads/metadata/l-2015-random-number-generation.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

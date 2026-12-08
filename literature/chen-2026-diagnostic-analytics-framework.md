@@ -2,11 +2,11 @@
 title: "A Diagnostic Analytics Framework for Evaluating Model Compatibility in Event-Driven Markets: Evidence from the S&P 500 and Bitcoin"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -36,6 +36,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     }
   ],
   "container-title": "Research Square",
+  "genre": "Preprint",
   "issued": {
     "date-parts": [
       [
@@ -61,7 +62,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.21203/rs.3.rs-9230633/v1`, OpenAlex `W7155381544`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1529943` bytes, SHA-256 `d4b4451e45137768acee2b104e3aca9b8f79565e14a610a294eabe2f361d0106`) and full registry metadata snapshot (SHA-256 `3552e21614f706b0cf635d928de8944861dbb2c14a3f9ee72a7aa3ad05339a1d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.21203/rs.3.rs-9230633/v1`, OpenAlex `W7155381544`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1529943` bytes, SHA-256 `d4b4451e45137768acee2b104e3aca9b8f79565e14a610a294eabe2f361d0106`) and full registry metadata snapshot (SHA-256 `63610187d1c914fc5153545ac6b66e4f3da450aa32af68398b8043b790745057`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

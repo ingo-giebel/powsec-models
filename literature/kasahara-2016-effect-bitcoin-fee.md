@@ -2,14 +2,14 @@
 title: "Effect of Bitcoin fee on transaction-confirmation process"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "kasahara-2016-effect-bitcoin-fee"
 ---
 # Effect of Bitcoin fee on transaction-confirmation process
@@ -18,7 +18,7 @@ This record registers and evaluates *Effect of Bitcoin fee on transaction-confir
 
 ## 1. Citation
 
-Kasahara, S., & Kawahara, J. (2016). *Effect of Bitcoin fee on transaction-confirmation process*. arXiv Preprint (1604.00103). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1604.00103).
+Kasahara, S., & Kawahara, J. (2016). *Effect of Bitcoin fee on transaction-confirmation process*. arXiv Preprint (1604.00103). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1604.00103), DOI [10.3934/jimo.2018047](https://doi.org/10.3934/jimo.2018047).
 
 ## 2. Canonical CSL-JSON
 
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.3934/jimo.2018047`, arXiv `1604.00103`). Inspected abstract and bibliographic scope (835 characters of registry abstract text; `50` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `448559` bytes, SHA-256 `f478678a0d9b8e4613c75ab479d41bd3732e8e6b8cba8c1c0b9a41f6d6c10fe0`) and full registry metadata snapshot (SHA-256 `24f9a7b0d1c8ebcc7e2c8569883c0ea9f8d905196f68f081aa8cf867e8f0621d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.3934/jimo.2018047`, arXiv `1604.00103`). Inspected abstract and bibliographic scope (835 characters of registry abstract text; `140` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `448559` bytes, SHA-256 `f478678a0d9b8e4613c75ab479d41bd3732e8e6b8cba8c1c0b9a41f6d6c10fe0`) and full registry metadata snapshot (SHA-256 `11a1af6a3676abaf4c85b5539ad5a639c1fc099c315ec65d3b2a7246c6d92965`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

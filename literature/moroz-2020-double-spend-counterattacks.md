@@ -2,14 +2,14 @@
 title: "Double-Spend Counterattacks: Threat of Retaliation in Proof-of-Work Systems"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "moroz-2020-double-spend-counterattacks"
 ---
 # Double-Spend Counterattacks: Threat of Retaliation in Proof-of-Work Systems
@@ -18,7 +18,7 @@ This record registers and evaluates *Double-Spend Counterattacks: Threat of Reta
 
 ## 1. Citation
 
-Moroz, D. J., Aronoff, D. J., Narula, N., & Parkes, D. C. (2020). *Double-Spend Counterattacks: Threat of Retaliation in Proof-of-Work Systems*. arXiv Preprint (2002.10736). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2002.10736).
+Moroz, D. J., Aronoff, D. J., Narula, N., & Parkes, D. C. (2020). *Double-Spend Counterattacks: Threat of Retaliation in Proof-of-Work Systems*. arXiv Preprint (2002.10736). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2002.10736), DOI [10.48550/arxiv.2002.10736](https://doi.org/10.48550/arxiv.2002.10736).
 
 ## 2. Canonical CSL-JSON
 
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2002.10736`, arXiv `2002.10736`). Inspected abstract and bibliographic scope (679 characters of registry abstract text; `50` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `768444` bytes, SHA-256 `63b8c49f30c4c7415763df05fc70c34d348db8d35667ee6682dff08055d7b6b8`) and full registry metadata snapshot (SHA-256 `df16ce9d87f6ff75fc4f389bef950d79cf62bdc8ecaa5433d60023902ccfc5d3`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2002.10736`, arXiv `2002.10736`). Inspected abstract and bibliographic scope (679 characters of registry abstract text; `41` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `768444` bytes, SHA-256 `63b8c49f30c4c7415763df05fc70c34d348db8d35667ee6682dff08055d7b6b8`) and full registry metadata snapshot (SHA-256 `99672f81db55654c5f01dfea2250b7746987b0c2b1f9985597d00a5f02ddb38a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

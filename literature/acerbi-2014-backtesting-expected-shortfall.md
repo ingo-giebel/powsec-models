@@ -2,14 +2,14 @@
 title: "Backtesting Expected Shortfall"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "acerbi-2014-backtesting-expected-shortfall"
 ---
 # Backtesting Expected Shortfall
@@ -64,10 +64,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2292483766`). Inspected abstract and bibliographic scope (190 characters of registry abstract text; `150` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `8701b4dd91d6bcbd1ff6464e2308a71c19c2b277908da724414e251222854390`) are staged outside version control under gitignored `literature/downloads/metadata/acerbi-2014-backtesting-expected-shortfall.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2292483766`). Inspected abstract and bibliographic scope (190 characters of registry abstract text; `13` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). Authoritative bibliographic metadata and abstract provenance (SHA-256 `8d9358358ab07ff025f50b0e7b6039b2688ba32f6be3bf6d8dfcaa25eb747d7b`) are staged outside version control under gitignored `literature/downloads/metadata/acerbi-2014-backtesting-expected-shortfall.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier S** (composite score `89/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `22/25`, openness and reproducibility `14/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting **M3 Out-of-Sample Backtest Harness & Early-Warning Scorecard** across **M1 (Point-in-time vintages), M3, M4**.
+Assigned evaluation status **Tier S** (composite score `85/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `22/25`, openness and reproducibility `14/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting **M3 Out-of-Sample Backtest Harness & Early-Warning Scorecard** across **M1 (Point-in-time vintages), M3, M4**.
 
 Provides strictly proper probabilistic scoring rules (CRPS, Brier, logarithmic score), conditional and unconditional tail-risk coverage tests (VaR/Expected Shortfall joint elicitability), predictive accuracy comparison tests, and look-ahead-free point-in-time data-vintage discipline. Specific anchor note: Model-free Z-statistic backtests for Expected Shortfall tail severity; distinguishes exception-count coverage checks from tail-magnitude validation on short (~300-day) out-of-sample windows. Methodological boundary: Asymptotic predictive-comparison p-values have finite-sample size distortions over short stress windows (Feb-Dec 2026) with serially correlated overlapping epoch horizons, requiring block-aware inference.

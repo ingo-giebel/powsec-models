@@ -2,17 +2,32 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261208-001
+
+```yaml
+id: "CHG-20261208-001"
+date: "2026-12-08"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature/"
+  - "concept/PRIOR-ART-EVALUATION.md"
+breaking: false
+```
+
+Remediated the Milestone `M1` prior-art corpus: merged `5` duplicate preprint, working-paper, and conference editions into their canonical archival records (`settlements-2019` into `auer-2022`, `bano-2017` into `bano-2019`, `kucherenko-2015` into `kucherenko-2017`, `alberge-2024` into `alberge-2025`, and `bravo-2020` into the excluded `bravo-2021`), removed `2` duplicate screening-log editions (`eyal-2013`, `scaillet-2003`), and moved `24` out-of-scope records (Internet of Things, smart-grid trading, medical physics, materials, tourism, education, mortality-bond, and bibliographic-stub sources) to `excluded-out-of-scope`, leaving `1,161` evaluated domain records (`1,187` total active records). Made every composite score the exact sum of its four sub-scores and every tier a strict function of the composite score (`Tier S` `>= 83`, `Tier A` `70` to `82`, `Tier B` `58` to `69`, `Tier C` `< 58`) with no overrides (`304` `Tier S`, `747` `Tier A`, `109` `Tier B`, `1` `Tier C`); replaced placeholder citation counts with OpenAlex citation-index counts or an explicit `n/a` count for `44` normative protocol, regulatory, and technical artifacts; set `nir-2018-chacha20-poly1305-ietf` to `usable-verified` and `aggarwal-2019`, `houy-2014`, `rizun-2015`, and `lee-2026` to `usable-preprint-caution`; recorded the peer-reviewed archival venue of `10` arXiv- or SSRN-registered papers; corrected malformed CSL author names (renaming `bredahl-2011-forecasting-oracle-efficient` to `kock-2011-forecasting-oracle-efficient`); added missing DOIs to APA citations; resynchronized the local staging manifest, screening log, and metadata snapshots one-to-one with the records; and updated `literature/README.md` (`0.3.0`).
 
 ## CHG-20261207-003
 

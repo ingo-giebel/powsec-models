@@ -2,11 +2,11 @@
 title: "Decentralizing Money: Bitcoin Prices and Blockchain Security"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/rfs/hhaa149`, OpenAlex `W3123792740`). Inspected abstract and bibliographic scope (746 characters of registry abstract text; `271` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `6765f05e895951817c814a782609ae5db87fbb88b43504f33d1e486fbc56a1a9`) are staged outside version control under gitignored `literature/downloads/metadata/pagnotta-2021-decentralizing-money-bitcoin.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/rfs/hhaa149`, OpenAlex `W3123792740`). Inspected abstract and bibliographic scope (746 characters of registry abstract text; `271` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `5e2e676a6ff8e5afb83bf226dd99e47a7e1a0c7d35e0e6557ba6b3512e268082`) are staged outside version control under gitignored `literature/downloads/metadata/pagnotta-2021-decentralizing-money-bitcoin.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Bitcoin vs. Bitcoin Cash: Coexistence or Downfall of Bitcoin Cash?"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp.2019.00075`, arXiv `1902.11064`, OpenAlex `W2973945032`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `88` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `714513` bytes, SHA-256 `ae7fb03ed091f15684b7c6c6964476a2d032a7d9cd2b26b2ace175a54e1935ea`) and full registry metadata snapshot (SHA-256 `c459df129b5db38a3d5e24af216a966c872508475b9bb4e2fa5a39b5ca097bcd`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp.2019.00075`, arXiv `1902.11064`, OpenAlex `W2973945032`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `88` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `714513` bytes, SHA-256 `ae7fb03ed091f15684b7c6c6964476a2d032a7d9cd2b26b2ace175a54e1935ea`) and full registry metadata snapshot (SHA-256 `d573ceb854f04497b945b828297715fedec78577f6f1a05faf31585fc0cccbb4`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

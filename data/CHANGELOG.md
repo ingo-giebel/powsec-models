@@ -2,7 +2,7 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,41 @@ parent: "README.md"
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261208-002
+
+```yaml
+id: "CHG-20261208-002"
+date: "2026-12-08"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "data/README.md"
+  - "data/btc-consensus-epochs.schema.json"
+  - "data/btc-spot-and-ai-index-daily.schema.json"
+  - "data/corporate-treasuries-mnav.schema.json"
+  - "data/dataset-manifest.schema.json"
+  - "data/etf-and-cme-flows.schema.json"
+  - "data/mining-pools-and-bip110.schema.json"
+  - "data/public-miners-filings.schema.json"
+  - "data/btc-spot-and-ai-index-daily-2023-2026.json"
+  - "data/btc-spot-and-ai-index-daily-2023-20260217.json"
+  - "data/corporate-treasuries-mnav-2023-2026.json"
+  - "data/corporate-treasuries-mnav-2023-20260217.json"
+  - "data/empirical-m3-eval-20261206-manifest.json"
+  - "data/empirical-v1-cutoff-20260217-manifest.json"
+  - "data/etf-and-cme-flows-2024-2026.json"
+  - "data/etf-and-cme-flows-2024-20260217.json"
+  - "data/mining-pools-and-bip110-2023-2026.json"
+  - "data/mining-pools-and-bip110-2023-20260217.json"
+  - "data/public-miners-filings-2023-2026.json"
+  - "data/public-miners-filings-2023-20260217.json"
+breaking: false
+```
+
+Corrected both M1 data vintages before milestone acceptance. Table 5 now uses the official CFTC holiday-adjusted and post-shutdown release calendar. Tables 2, 3, and 6 use actual NYSE/NASDAQ close timestamps, including early closes. Table 6 values BTC at the synchronous Coinbase hourly candle open on equity sessions and dates the MSCI consultation to its opening. Table 3 labels AI/HPC cohort membership at filing acceptance and dates each beta to the latest input used. Table 4 uses the exact terminal block header timestamp for each signaling window and documents the strict majority definition of `NC_51`.
+
+Tightened Gregorian date and UTC timestamp validation, manifest source URIs, observed daily chain metrics, and BIP-110 signaling bounds. Both empirical manifests now include the carried predecessor header in the consensus input window; refreshed all checksum pins in Table 2. The seven valid and fourteen single-violation invalid fixtures remain unchanged.
 
 ## CHG-20261208-001
 

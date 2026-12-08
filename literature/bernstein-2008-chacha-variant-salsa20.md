@@ -2,11 +2,11 @@
 title: "ChaCha, a variant of Salsa20"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,10 +60,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Cryptographic Specification` (canonical URL `https://cr.yp.to/chacha/chacha-20080128.pdf`). Inspected abstract and bibliographic scope (299 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `111295` bytes, SHA-256 `654280755b604667419f24d72047e3729655481d2569694125930070f87187f7`) and full registry metadata snapshot (SHA-256 `2cb31eac35883ec4ca06e00aa5bd49ef2d12230b6c1b1b8becd86372caeb8db6`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Cryptographic Specification` (canonical URL `https://cr.yp.to/chacha/chacha-20080128.pdf`). Inspected abstract and bibliographic scope (299 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`application/pdf`, `111295` bytes, SHA-256 `654280755b604667419f24d72047e3729655481d2569694125930070f87187f7`) and full registry metadata snapshot (SHA-256 `21860ab4fb6a58a3a13d9a52bd6e42c42e21823de2c4a8314272fb7ddedcff82`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier S** (composite score `96/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `21/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
+Assigned evaluation status **Tier S** (composite score `92/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `21/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
 
 Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Original ChaCha stream-cipher specification defining the 64-bit block counter plus 64-bit stream ID state layout implemented by Rust's rand-chacha crate (distinct from RFC 8439's 32-bit block counter plus 96-bit IETF nonce); governs exact per-stream block and word ceiling calculations in Gate M2.1. Methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.

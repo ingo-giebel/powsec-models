@@ -2,11 +2,11 @@
 title: "Stochastic Simulation: Algorithms and Analysis"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-0-387-69033-9`, OpenAlex `W242065599`). Inspected registry bibliographic record, venue classification, and citation metadata (`1545` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `03ae35da644a6737c60a19371d3621cdefabc1e6786c630c983dff3b4768cb88`) are staged outside version control under gitignored `literature/downloads/metadata/asmussen-2007-stochastic-simulation.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-0-387-69033-9`, OpenAlex `W242065599`). Inspected registry bibliographic record, venue classification, and citation metadata (`1545` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `2aee78b5ed7ae00ea8b076752a673ada3b08f76cad6f6e29a8b1080962fd843e`) are staged outside version control under gitignored `literature/downloads/metadata/asmussen-2007-stochastic-simulation.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

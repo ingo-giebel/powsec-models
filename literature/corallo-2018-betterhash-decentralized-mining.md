@@ -2,11 +2,11 @@
 title: "BetterHash Mining Protocol Specification"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,10 +60,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/TheBlueMatt/bips/blob/betterhash/bip-XXXX.mediawiki`). Inspected abstract and bibliographic scope (188 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`text/plain`, `85377` bytes, SHA-256 `a8aa09096dcc79d7cecbb5e265c40c575143970364ec90fed814825cdaa3de90`) and full registry metadata snapshot (SHA-256 `3121b41298be3f884bb2f9d6b3a6089a4a550fc7299f2db59a629db6408609f5`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/TheBlueMatt/bips/blob/betterhash/bip-XXXX.mediawiki`). Inspected abstract and bibliographic scope (188 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `85377` bytes, SHA-256 `a8aa09096dcc79d7cecbb5e265c40c575143970364ec90fed814825cdaa3de90`) and full registry metadata snapshot (SHA-256 `e4e55a50686b7c6ade5b291a7812d34cd5314a3d0825d0f567a25c125b5d42a9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier A** (composite score `84/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `23/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
+Assigned evaluation status **Tier A** (composite score `81/100`: methodological rigor `20/25`, coupled-model relevance `22/25`, citation authority `18/25`, openness and reproducibility `21/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
 Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Precursor decentralized work-construction protocol separating pool payout accounting from local full-node block-template construction; architectural ancestor to Stratum V2 Job Declaration. Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.

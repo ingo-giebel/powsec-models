@@ -2,11 +2,11 @@
 title: "IEEE Standard for Floating-Point Arithmetic (IEEE Std 754-2019)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,10 +60,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `IEEE Standard` (DOI `10.1109/ieeestd.2019.8766229`). Inspected abstract and bibliographic scope (288 characters of registry abstract text; `120` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `6b9ebde0c7ad7dc54d40a716cec8c9006fc5e57982f9cd58f5e44f056dc64b22`) are staged outside version control under gitignored `literature/downloads/metadata/ieee-2019-std-754-floating-point.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `IEEE Standard` (DOI `10.1109/ieeestd.2019.8766229`). Inspected abstract and bibliographic scope (288 characters of registry abstract text; normative technical standard, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). Authoritative bibliographic metadata and abstract provenance (SHA-256 `7540b4e5a7470c9d5da2ef023d185076777e703cff1b7fa8bc66278266be8535`) are staged outside version control under gitignored `literature/downloads/metadata/ieee-2019-std-754-floating-point.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier S** (composite score `96/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `23/25`, openness and reproducibility `20/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
+Assigned evaluation status **Tier S** (composite score `94/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `20/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
 
 Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Normative IEEE 754-2019 binary64 floating-point arithmetic and rounding standard; note that IEEE 754 recommends but does not mandate identical transcendental libm rounding across operating systems, requiring pure-Rust libm and fixed reduction order without implicit FMA contraction in M2. Methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.

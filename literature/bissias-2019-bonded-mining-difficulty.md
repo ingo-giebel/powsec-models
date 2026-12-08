@@ -2,14 +2,14 @@
 title: "Bonded Mining: Difficulty Adjustment by Miner Commitment"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "bissias-2019-bonded-mining-difficulty"
 ---
 # Bonded Mining: Difficulty Adjustment by Miner Commitment
@@ -18,7 +18,7 @@ This record registers and evaluates *Bonded Mining: Difficulty Adjustment by Min
 
 ## 1. Citation
 
-Bissias, G., Thibodeau, D., & Levine, B. N. (2019). *Bonded Mining: Difficulty Adjustment by Miner Commitment*. arXiv Preprint (1907.00302). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1907.00302).
+Bissias, G., Thibodeau, D., & Levine, B. N. (2019). *Bonded Mining: Difficulty Adjustment by Miner Commitment*. arXiv Preprint (1907.00302). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1907.00302), DOI [10.48550/arxiv.1907.00302](https://doi.org/10.48550/arxiv.1907.00302).
 
 ## 2. Canonical CSL-JSON
 
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1907.00302`, arXiv `1907.00302`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `742674` bytes, SHA-256 `8833920f848b0728d114007ee8e82611a9a2b08bb4a08cf870cd37b364c93307`) and full registry metadata snapshot (SHA-256 `da8e1a951be163c403d3a081e88a0b669587381cdf6d63e22da9209e9f4ac24a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1907.00302`, arXiv `1907.00302`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `11` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `742674` bytes, SHA-256 `8833920f848b0728d114007ee8e82611a9a2b08bb4a08cf870cd37b364c93307`) and full registry metadata snapshot (SHA-256 `ad794e92ae730684aff96ae56abc0e309f57a524be16028cc4f57888819dc7d7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

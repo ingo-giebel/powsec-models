@@ -2,11 +2,11 @@
 title: "Monopoly without a Monopolist: An Economic Analysis of the Bitcoin Payment System"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/restud/rdab014`, OpenAlex `W3138950545`). Inspected abstract and bibliographic scope (1106 characters of registry abstract text; `329` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `7e97731ef6fbe775eda77a65a79bcaef10dc6023b4b6093c5ceec414ec54a9e0`) are staged outside version control under gitignored `literature/downloads/metadata/huberman-2021-monopoly-without-monopolist.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/restud/rdab014`, OpenAlex `W3138950545`). Inspected abstract and bibliographic scope (1106 characters of registry abstract text; `329` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `a7a7754aa278b5a6354a409f199586eccb2245c7350f15d713f0a61b97d6dd63`) are staged outside version control under gitignored `literature/downloads/metadata/huberman-2021-monopoly-without-monopolist.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

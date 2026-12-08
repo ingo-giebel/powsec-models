@@ -2,14 +2,14 @@
 title: "An Incentive Analysis of some Bitcoin Fee Designs"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "yao-2018-incentive-analysis-some"
 ---
 # An Incentive Analysis of some Bitcoin Fee Designs
@@ -18,7 +18,7 @@ This record registers and evaluates *An Incentive Analysis of some Bitcoin Fee D
 
 ## 1. Citation
 
-Yao, A. C. (2018). *An Incentive Analysis of some Bitcoin Fee Designs*. arXiv Preprint (1811.02351). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1811.02351).
+Yao, A. C. (2018). *An Incentive Analysis of some Bitcoin Fee Designs*. arXiv Preprint (1811.02351). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1811.02351), DOI [10.48550/arxiv.1811.02351](https://doi.org/10.48550/arxiv.1811.02351).
 
 ## 2. Canonical CSL-JSON
 
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1811.02351`, arXiv `1811.02351`). Inspected abstract and bibliographic scope (1152 characters of registry abstract text; `50` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `164320` bytes, SHA-256 `42063c59d4c89acbad6cede518012ff5c486adbef88c2d22dd4805740791f8f1`) and full registry metadata snapshot (SHA-256 `a731cd67fad09edd2c623ceb69655ec3ff0259d9bb1611dc053b8ebee9cddcfc`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1811.02351`, arXiv `1811.02351`). Inspected abstract and bibliographic scope (1152 characters of registry abstract text; `46` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `164320` bytes, SHA-256 `42063c59d4c89acbad6cede518012ff5c486adbef88c2d22dd4805740791f8f1`) and full registry metadata snapshot (SHA-256 `1d9b1a617913dbea3673ae9e6e19ab5dd30f401b5ebb09bd201faf337649c8df`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

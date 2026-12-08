@@ -2,14 +2,14 @@
 title: "Analysis of Bitcoin Pooled Mining Reward Systems"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "rosenfeld-2011-analysis-bitcoin-pooled"
 ---
 # Analysis of Bitcoin Pooled Mining Reward Systems
@@ -18,7 +18,7 @@ This record registers and evaluates *Analysis of Bitcoin Pooled Mining Reward Sy
 
 ## 1. Citation
 
-Rosenfeld, M. (2011). *Analysis of Bitcoin Pooled Mining Reward Systems*. arXiv Preprint (1112.4980). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1112.4980).
+Rosenfeld, M. (2011). *Analysis of Bitcoin Pooled Mining Reward Systems*. arXiv Preprint (1112.4980). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1112.4980), DOI [10.48550/arxiv.1112.4980](https://doi.org/10.48550/arxiv.1112.4980).
 
 ## 2. Canonical CSL-JSON
 
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1112.4980`, arXiv `1112.4980`). Inspected abstract and bibliographic scope (229 characters of registry abstract text; `50` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `363163` bytes, SHA-256 `1c6632cb68d3aec51bca4b3254d3d2c1f2e3354bba3b1cae8cb0debf42b0ed16`) and full registry metadata snapshot (SHA-256 `b937d8b1db492e923e4025fba7c3963248b90e6f5e873b70c26ab27977420abf`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1112.4980`, arXiv `1112.4980`). Inspected abstract and bibliographic scope (229 characters of registry abstract text; `507` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `363163` bytes, SHA-256 `1c6632cb68d3aec51bca4b3254d3d2c1f2e3354bba3b1cae8cb0debf42b0ed16`) and full registry metadata snapshot (SHA-256 `cf19ee2e1a5a7baa6b203fbc0d98154fe94fd4fd574cbef039e3ef60dfa32196`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

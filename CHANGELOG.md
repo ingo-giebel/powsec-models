@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261208-002
+
+```yaml
+id: "CHG-20261208-002"
+date: "2026-12-08"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/README.md"
+  - "literature"
+  - "data"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Remediated all Milestone `M1` scientific prior-art and point-in-time empirical dataset audit findings across `literature/` (`0.3.0`), `concept/PRIOR-ART-EVALUATION.md` (`0.4.0`), `data/` (`0.5.0`), and `docs/PROJECT-STATUS.md` (`0.13.0`): deduplicated `7` working-paper/conference editions and excluded `24` out-of-scope discovery records (`1,161` admitted domain records, `1,187` total active `literature/` records, `304` `Tier S`, `0` sub-score or tier-boundary mismatches, `0` unsourced protocol-spec citation counts, and `634` locally staged primary full-text artifacts); enforced official CFTC holiday and Release `9147-25` shutdown-blackout disclosure timestamps on CME open interest, exact `13:00 ET` early-close timestamps, synchronous equity-close Coinbase `BTC-USD` valuation in `corporate-treasuries-mnav`, point-in-time `is_ai_pivot_cohort` transitions and causal OLS beta timestamps in `public-miners-filings`, strict calendar/URI/`BIP-110` JSON Schema constraints across `data/*.schema.json`, and updated SHA-256 manifests (`empirical-v1-cutoff-20260217-manifest.json` and `empirical-m3-eval-20261206-manifest.json`).
 
 ## CHG-20261208-001
 

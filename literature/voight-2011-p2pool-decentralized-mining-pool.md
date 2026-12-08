@@ -2,11 +2,11 @@
 title: "P2Pool: Decentralized Peer-to-Peer Bitcoin Mining Pool Sharechain Architecture"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,10 +60,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/p2pool/p2pool`). Inspected abstract and bibliographic scope (172 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`text/plain`, `3229` bytes, SHA-256 `d4d3504fb6f4af19b05bfcfc9cd92cd5d0d633abe598eaee30fc13be5d5034c1`) and full registry metadata snapshot (SHA-256 `76d78504bbb24e4c10dc2aad13274ed6b5d7517f9ecc77f716c5cb1a0a33362d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://github.com/p2pool/p2pool`). Inspected abstract and bibliographic scope (172 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `3229` bytes, SHA-256 `d4d3504fb6f4af19b05bfcfc9cd92cd5d0d633abe598eaee30fc13be5d5034c1`) and full registry metadata snapshot (SHA-256 `36398da8a6f16f8927314702353a031c7e67501236f9b15233b5a60908346c3a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier A** (composite score `83/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `21/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
+Assigned evaluation status **Tier A** (composite score `82/100`: methodological rigor `20/25`, coupled-model relevance `23/25`, citation authority `18/25`, openness and reproducibility `21/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
 Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: First peer-to-peer PPLNS sharechain pool eliminating custodial operator control; benchmark illustrating coinbase-output scaling limits in non-custodial decentralized pools. Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.

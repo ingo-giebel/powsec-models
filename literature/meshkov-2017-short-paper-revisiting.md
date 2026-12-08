@@ -2,11 +2,11 @@
 title: "Short Paper: Revisiting Difficulty Control for Blockchain Systems"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-3-319-67816-0_25`, OpenAlex `W2754365028`). Inspected registry bibliographic record, venue classification, and citation metadata (`58` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `46bde5896f2b98dd56302093d72f2368d2b5e7c5e5796fc0072770135285e6b6`) are staged outside version control under gitignored `literature/downloads/metadata/meshkov-2017-short-paper-revisiting.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1007/978-3-319-67816-0_25`, OpenAlex `W2754365028`). Inspected registry bibliographic record, venue classification, and citation metadata (`58` recorded citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `de25bb094d8ad58f909f8df94349bc47818418028215eade62ed150404bbcf98`) are staged outside version control under gitignored `literature/downloads/metadata/meshkov-2017-short-paper-revisiting.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

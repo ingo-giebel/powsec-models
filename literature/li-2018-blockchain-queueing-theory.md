@@ -2,14 +2,14 @@
 title: "Blockchain Queueing Theory"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "li-2018-blockchain-queueing-theory"
 ---
 # Blockchain Queueing Theory
@@ -18,7 +18,7 @@ This record registers and evaluates *Blockchain Queueing Theory* within the Mile
 
 ## 1. Citation
 
-Li, Q., Ma, J., & Chang, Y. (2018). *Blockchain Queueing Theory*. arXiv Preprint (1808.01795). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1808.01795).
+Li, Q., Ma, J., & Chang, Y. (2018). *Blockchain Queueing Theory*. arXiv Preprint (1808.01795). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1808.01795), DOI [10.48550/arxiv.1808.01795](https://doi.org/10.48550/arxiv.1808.01795).
 
 ## 2. Canonical CSL-JSON
 
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1808.01795`, arXiv `1808.01795`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `50` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `289432` bytes, SHA-256 `5adcf63e0c5b103799b45d1af1df68c7aee5c02c464d2e8f80815f42e6e038d8`) and full registry metadata snapshot (SHA-256 `9f479c087b8051391adcccad6ffac22c19b45ba4dc8b3593853dd1f8ae4cded2`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1808.01795`, arXiv `1808.01795`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `147` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `289432` bytes, SHA-256 `5adcf63e0c5b103799b45d1af1df68c7aee5c02c464d2e8f80815f42e6e038d8`) and full registry metadata snapshot (SHA-256 `2cf1a40be1ae69e6031e2720744dc9b942691d3a14174a259ef6e61e100f9411`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

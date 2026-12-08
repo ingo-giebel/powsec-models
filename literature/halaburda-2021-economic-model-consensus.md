@@ -2,11 +2,11 @@
 title: "An Economic Model of Consensus on Distributed Ledgers"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -69,10 +69,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.3386/w29515`, OpenAlex `W4205535521`). Inspected abstract and bibliographic scope (1196 characters of registry abstract text; `38` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `667086` bytes, SHA-256 `f2524ca355d43fa6ab9672d7681db6e8dbdc96ef020b387ccc81a244646dbdd3`) and full registry metadata snapshot (SHA-256 `06145a2ead5e2b1b68f0f735e7d857b9eec36c8ee35cb339692476e50df29d3a`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.3386/w29515`, OpenAlex `W4205535521`). Inspected abstract and bibliographic scope (1196 characters of registry abstract text; `38` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `667086` bytes, SHA-256 `f2524ca355d43fa6ab9672d7681db6e8dbdc96ef020b387ccc81a244646dbdd3`) and full registry metadata snapshot (SHA-256 `e9f127633e83912dc10cf52206ad2debb8ff27f77d50ae76cb6fbd9098e1d691`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier A** (composite score `79/100`: methodological rigor `15/25`, coupled-model relevance `25/25`, citation authority `16/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P03`** (*Miner Balance Sheets, Energy Grid Curtailment, and AI/HPC Reallocation*), supporting **Engine 2 (Heterogeneous miner cohorts, PPA/demand-response, debt revolvers, and AI/HPC pivot)** across **M1 (10-Q/10-K & AI-beta corpus), M2 (Gate M2.3), M3**.
+Assigned evaluation status **Tier A** (composite score `81/100`: methodological rigor `15/25`, coupled-model relevance `25/25`, citation authority `16/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P03`** (*Miner Balance Sheets, Energy Grid Curtailment, and AI/HPC Reallocation*), supporting **Engine 2 (Heterogeneous miner cohorts, PPA/demand-response, debt revolvers, and AI/HPC pivot)** across **M1 (10-Q/10-K & AI-beta corpus), M2 (Gate M2.3), M3**.
 
 Grounds cohort-level ASIC efficiency curves, real-options mothballing and hysteresis, power-purchase agreement (PPA) demand-response credits, working-capital revolver covenants, forced treasury BTC sales, and irreversible datacenter capacity reallocation toward AI/HPC workloads. Specific anchor note: Halaburda, He, & Li (2021, NBER w29515) dynamic economic equilibrium of distributed-ledger PoW consensus security under endogenous miner participation. Methodological boundary: Equilibrium free-entry mining models without debt covenants, credit-cliff freezes, or correlated AI equity-factor shocks miss asymmetric balance-sheet capitulation during synchronized tech/crypto drawdowns.

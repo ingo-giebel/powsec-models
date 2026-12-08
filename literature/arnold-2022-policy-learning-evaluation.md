@@ -2,11 +2,11 @@
 title: "Policy Learning and Evaluation with Randomized Quasi-Monte Carlo"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2202.07808`, arXiv `2202.07808`, OpenAlex `W4221158793`). Inspected abstract and bibliographic scope (875 characters of registry abstract text; `5` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `11801984` bytes, SHA-256 `3793c6d19d4851591ebb03c0f06c490866b36af48b6fb4656718a7706f27d33f`) and full registry metadata snapshot (SHA-256 `484fd007e710aa4a3234feae6b82355bbf049509ae0bfb0d03170c1f82c72a97`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.2202.07808`, arXiv `2202.07808`, OpenAlex `W4221158793`). Inspected abstract and bibliographic scope (875 characters of registry abstract text; `5` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `11801984` bytes, SHA-256 `3793c6d19d4851591ebb03c0f06c490866b36af48b6fb4656718a7706f27d33f`) and full registry metadata snapshot (SHA-256 `484fd007e710aa4a3234feae6b82355bbf049509ae0bfb0d03170c1f82c72a97`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Peer-reviewed archival venue verified: International Conference on Artificial Intelligence and Statistics (AISTATS 2022, Proceedings of Machine Learning Research); the registry DOI `10.48550/arxiv.2202.07808` identifies the open arXiv edition of the same peer-reviewed paper, so the `usable-verified` gate rests on the archival venue rather than on the preprint server.
 
 ## 4. Project use and limits
 

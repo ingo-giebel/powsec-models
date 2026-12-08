@@ -2,14 +2,14 @@
 title: "51% Attack via Difficulty Increase with a Small Quantum Miner"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "bailey-2024-attack-via-difficulty"
 ---
 # 51% Attack via Difficulty Increase with a Small Quantum Miner
@@ -18,7 +18,7 @@ This record registers and evaluates *51% Attack via Difficulty Increase with a S
 
 ## 1. Citation
 
-Bailey, B., & Sattath, O. (2024). *51% Attack via Difficulty Increase with a Small Quantum Miner*. arXiv Preprint (2403.08023). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2403.08023).
+Bailey, B., & Sattath, O. (2024). *51% Attack via Difficulty Increase with a Small Quantum Miner*. arXiv Preprint (2403.08023). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2403.08023), DOI [10.48550/arxiv.2403.08023](https://doi.org/10.48550/arxiv.2403.08023).
 
 ## 2. Canonical CSL-JSON
 
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2403.08023`, arXiv `2403.08023`). Inspected abstract and bibliographic scope (1026 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `566485` bytes, SHA-256 `25db00735e6f4e91bb1c094950fd77cce0105a8a2c657319dc20594f7afbb70a`) and full registry metadata snapshot (SHA-256 `094b36f767719f708977bf1f2995180140d05be67ecd03a16d628ccf80cd7f48`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2403.08023`, arXiv `2403.08023`). Inspected abstract and bibliographic scope (1026 characters of registry abstract text; `3` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `566485` bytes, SHA-256 `25db00735e6f4e91bb1c094950fd77cce0105a8a2c657319dc20594f7afbb70a`) and full registry metadata snapshot (SHA-256 `9b6d171d2ffc9f55f3eb714e4788371c90978fdb015e84820195585923e01669`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

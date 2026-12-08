@@ -55,7 +55,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "RIOT",
@@ -133,7 +133,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "MARA",
@@ -211,7 +211,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "CORZ",
@@ -237,7 +237,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "CIFR",
@@ -263,7 +263,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "RIOT",
@@ -367,7 +367,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "WULF",
@@ -393,7 +393,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "CORZ",
@@ -419,7 +419,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "CIFR",
@@ -445,7 +445,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "MARA",
@@ -549,7 +549,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "IREN",
@@ -601,7 +601,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "CIFR",
@@ -627,7 +627,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "MARA",
@@ -705,7 +705,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "CLSK",
@@ -887,7 +887,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "BITF",
@@ -965,7 +965,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "RIOT",
@@ -1017,7 +1017,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "CORZ",
@@ -1121,7 +1121,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "HUT",
@@ -1303,7 +1303,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "HUT",
@@ -1355,7 +1355,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "IREN",
@@ -1407,7 +1407,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "RIOT",
@@ -1485,7 +1485,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "MARA",
@@ -1667,7 +1667,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "CORZ",
@@ -1875,7 +1875,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "CORZ",
@@ -2135,7 +2135,7 @@
       "curtailment_credit_usd_per_mwh": null,
       "ai_hpc_contracted_revenue_usd_per_day": null,
       "ai_hpc_gross_margin_fraction": null,
-      "is_ai_pivot_cohort": true
+      "is_ai_pivot_cohort": false
     },
     {
       "ticker": "CLSK",
@@ -3389,64 +3389,64 @@
   "calibrated_betas": [
     {
       "ticker": "MARA",
-      "estimation_window_end_utc": "2026-12-04T21:00:00Z",
-      "as_of_utc": "2026-12-04T21:00:00Z",
+      "estimation_window_end_utc": "2026-12-04T23:59:59Z",
+      "as_of_utc": "2026-12-04T23:59:59Z",
       "equity_beta_btc": 1.125155,
       "equity_beta_ai": 0.766914
     },
     {
       "ticker": "CLSK",
-      "estimation_window_end_utc": "2026-12-04T21:00:00Z",
-      "as_of_utc": "2026-12-04T21:00:00Z",
+      "estimation_window_end_utc": "2026-12-04T23:59:59Z",
+      "as_of_utc": "2026-12-04T23:59:59Z",
       "equity_beta_btc": 0.997253,
       "equity_beta_ai": 0.904369
     },
     {
       "ticker": "RIOT",
-      "estimation_window_end_utc": "2026-12-04T21:00:00Z",
-      "as_of_utc": "2026-12-04T21:00:00Z",
+      "estimation_window_end_utc": "2026-12-04T23:59:59Z",
+      "as_of_utc": "2026-12-04T23:59:59Z",
       "equity_beta_btc": 0.895276,
       "equity_beta_ai": 0.917132
     },
     {
       "ticker": "CORZ",
-      "estimation_window_end_utc": "2026-12-04T21:00:00Z",
-      "as_of_utc": "2026-12-04T21:00:00Z",
+      "estimation_window_end_utc": "2026-12-04T23:59:59Z",
+      "as_of_utc": "2026-12-04T23:59:59Z",
       "equity_beta_btc": 0.360377,
       "equity_beta_ai": 1.228141
     },
     {
       "ticker": "IREN",
-      "estimation_window_end_utc": "2026-12-04T21:00:00Z",
-      "as_of_utc": "2026-12-04T21:00:00Z",
+      "estimation_window_end_utc": "2026-12-04T23:59:59Z",
+      "as_of_utc": "2026-12-04T23:59:59Z",
       "equity_beta_btc": 0.775024,
       "equity_beta_ai": 1.238141
     },
     {
       "ticker": "CIFR",
-      "estimation_window_end_utc": "2026-12-04T21:00:00Z",
-      "as_of_utc": "2026-12-04T21:00:00Z",
+      "estimation_window_end_utc": "2026-12-04T23:59:59Z",
+      "as_of_utc": "2026-12-04T23:59:59Z",
       "equity_beta_btc": 0.801807,
       "equity_beta_ai": 1.268508
     },
     {
       "ticker": "WULF",
-      "estimation_window_end_utc": "2026-12-04T21:00:00Z",
-      "as_of_utc": "2026-12-04T21:00:00Z",
+      "estimation_window_end_utc": "2026-12-04T23:59:59Z",
+      "as_of_utc": "2026-12-04T23:59:59Z",
       "equity_beta_btc": 0.783012,
       "equity_beta_ai": 1.119326
     },
     {
       "ticker": "BITF",
-      "estimation_window_end_utc": "2026-12-04T21:00:00Z",
-      "as_of_utc": "2026-12-04T21:00:00Z",
+      "estimation_window_end_utc": "2026-12-04T23:59:59Z",
+      "as_of_utc": "2026-12-04T23:59:59Z",
       "equity_beta_btc": 0.875697,
       "equity_beta_ai": 1.148573
     },
     {
       "ticker": "HUT",
-      "estimation_window_end_utc": "2026-12-04T21:00:00Z",
-      "as_of_utc": "2026-12-04T21:00:00Z",
+      "estimation_window_end_utc": "2026-12-04T23:59:59Z",
+      "as_of_utc": "2026-12-04T23:59:59Z",
       "equity_beta_btc": 0.881427,
       "equity_beta_ai": 1.2213
     }
@@ -16630,7 +16630,7 @@
     },
     {
       "date_utc": "2023-07-03",
-      "as_of_utc": "2023-07-03T20:00:00Z",
+      "as_of_utc": "2023-07-03T17:00:00Z",
       "ticker": "MARA",
       "market_open_flag": true,
       "equity_close_usd": 15.32,
@@ -16638,7 +16638,7 @@
     },
     {
       "date_utc": "2023-07-03",
-      "as_of_utc": "2023-07-03T20:00:00Z",
+      "as_of_utc": "2023-07-03T17:00:00Z",
       "ticker": "CLSK",
       "market_open_flag": true,
       "equity_close_usd": 4.87,
@@ -16646,7 +16646,7 @@
     },
     {
       "date_utc": "2023-07-03",
-      "as_of_utc": "2023-07-03T20:00:00Z",
+      "as_of_utc": "2023-07-03T17:00:00Z",
       "ticker": "RIOT",
       "market_open_flag": true,
       "equity_close_usd": 13.35,
@@ -16662,7 +16662,7 @@
     },
     {
       "date_utc": "2023-07-03",
-      "as_of_utc": "2023-07-03T20:00:00Z",
+      "as_of_utc": "2023-07-03T17:00:00Z",
       "ticker": "IREN",
       "market_open_flag": true,
       "equity_close_usd": 5.66,
@@ -16670,7 +16670,7 @@
     },
     {
       "date_utc": "2023-07-03",
-      "as_of_utc": "2023-07-03T20:00:00Z",
+      "as_of_utc": "2023-07-03T17:00:00Z",
       "ticker": "CIFR",
       "market_open_flag": true,
       "equity_close_usd": 3.22,
@@ -16678,7 +16678,7 @@
     },
     {
       "date_utc": "2023-07-03",
-      "as_of_utc": "2023-07-03T20:00:00Z",
+      "as_of_utc": "2023-07-03T17:00:00Z",
       "ticker": "WULF",
       "market_open_flag": true,
       "equity_close_usd": 2.02,
@@ -16686,7 +16686,7 @@
     },
     {
       "date_utc": "2023-07-03",
-      "as_of_utc": "2023-07-03T20:00:00Z",
+      "as_of_utc": "2023-07-03T17:00:00Z",
       "ticker": "BITF",
       "market_open_flag": true,
       "equity_close_usd": 1.63,
@@ -16694,7 +16694,7 @@
     },
     {
       "date_utc": "2023-07-03",
-      "as_of_utc": "2023-07-03T20:00:00Z",
+      "as_of_utc": "2023-07-03T17:00:00Z",
       "ticker": "HUT",
       "market_open_flag": true,
       "equity_close_usd": 17.6,
@@ -26998,7 +26998,7 @@
     },
     {
       "date_utc": "2023-11-24",
-      "as_of_utc": "2023-11-24T21:00:00Z",
+      "as_of_utc": "2023-11-24T18:00:00Z",
       "ticker": "MARA",
       "market_open_flag": true,
       "equity_close_usd": 11.41,
@@ -27006,7 +27006,7 @@
     },
     {
       "date_utc": "2023-11-24",
-      "as_of_utc": "2023-11-24T21:00:00Z",
+      "as_of_utc": "2023-11-24T18:00:00Z",
       "ticker": "CLSK",
       "market_open_flag": true,
       "equity_close_usd": 5.58,
@@ -27014,7 +27014,7 @@
     },
     {
       "date_utc": "2023-11-24",
-      "as_of_utc": "2023-11-24T21:00:00Z",
+      "as_of_utc": "2023-11-24T18:00:00Z",
       "ticker": "RIOT",
       "market_open_flag": true,
       "equity_close_usd": 12.02,
@@ -27030,7 +27030,7 @@
     },
     {
       "date_utc": "2023-11-24",
-      "as_of_utc": "2023-11-24T21:00:00Z",
+      "as_of_utc": "2023-11-24T18:00:00Z",
       "ticker": "IREN",
       "market_open_flag": true,
       "equity_close_usd": 3.54,
@@ -27038,7 +27038,7 @@
     },
     {
       "date_utc": "2023-11-24",
-      "as_of_utc": "2023-11-24T21:00:00Z",
+      "as_of_utc": "2023-11-24T18:00:00Z",
       "ticker": "CIFR",
       "market_open_flag": true,
       "equity_close_usd": 2.69,
@@ -27046,7 +27046,7 @@
     },
     {
       "date_utc": "2023-11-24",
-      "as_of_utc": "2023-11-24T21:00:00Z",
+      "as_of_utc": "2023-11-24T18:00:00Z",
       "ticker": "WULF",
       "market_open_flag": true,
       "equity_close_usd": 1.26,
@@ -27054,7 +27054,7 @@
     },
     {
       "date_utc": "2023-11-24",
-      "as_of_utc": "2023-11-24T21:00:00Z",
+      "as_of_utc": "2023-11-24T18:00:00Z",
       "ticker": "BITF",
       "market_open_flag": true,
       "equity_close_usd": 1.07,
@@ -27062,7 +27062,7 @@
     },
     {
       "date_utc": "2023-11-24",
-      "as_of_utc": "2023-11-24T21:00:00Z",
+      "as_of_utc": "2023-11-24T18:00:00Z",
       "ticker": "HUT",
       "market_open_flag": true,
       "equity_close_usd": 9.65,
@@ -42982,7 +42982,7 @@
     },
     {
       "date_utc": "2024-07-03",
-      "as_of_utc": "2024-07-03T20:00:00Z",
+      "as_of_utc": "2024-07-03T17:00:00Z",
       "ticker": "MARA",
       "market_open_flag": true,
       "equity_close_usd": 20.98,
@@ -42990,7 +42990,7 @@
     },
     {
       "date_utc": "2024-07-03",
-      "as_of_utc": "2024-07-03T20:00:00Z",
+      "as_of_utc": "2024-07-03T17:00:00Z",
       "ticker": "CLSK",
       "market_open_flag": true,
       "equity_close_usd": 16.15,
@@ -42998,7 +42998,7 @@
     },
     {
       "date_utc": "2024-07-03",
-      "as_of_utc": "2024-07-03T20:00:00Z",
+      "as_of_utc": "2024-07-03T17:00:00Z",
       "ticker": "RIOT",
       "market_open_flag": true,
       "equity_close_usd": 9.57,
@@ -43006,7 +43006,7 @@
     },
     {
       "date_utc": "2024-07-03",
-      "as_of_utc": "2024-07-03T20:00:00Z",
+      "as_of_utc": "2024-07-03T17:00:00Z",
       "ticker": "CORZ",
       "market_open_flag": true,
       "equity_close_usd": 10.12,
@@ -43014,7 +43014,7 @@
     },
     {
       "date_utc": "2024-07-03",
-      "as_of_utc": "2024-07-03T20:00:00Z",
+      "as_of_utc": "2024-07-03T17:00:00Z",
       "ticker": "IREN",
       "market_open_flag": true,
       "equity_close_usd": 14.35,
@@ -43022,7 +43022,7 @@
     },
     {
       "date_utc": "2024-07-03",
-      "as_of_utc": "2024-07-03T20:00:00Z",
+      "as_of_utc": "2024-07-03T17:00:00Z",
       "ticker": "CIFR",
       "market_open_flag": true,
       "equity_close_usd": 4.65,
@@ -43030,7 +43030,7 @@
     },
     {
       "date_utc": "2024-07-03",
-      "as_of_utc": "2024-07-03T20:00:00Z",
+      "as_of_utc": "2024-07-03T17:00:00Z",
       "ticker": "WULF",
       "market_open_flag": true,
       "equity_close_usd": 5.21,
@@ -43038,7 +43038,7 @@
     },
     {
       "date_utc": "2024-07-03",
-      "as_of_utc": "2024-07-03T20:00:00Z",
+      "as_of_utc": "2024-07-03T17:00:00Z",
       "ticker": "BITF",
       "market_open_flag": true,
       "equity_close_usd": 2.51,
@@ -43046,7 +43046,7 @@
     },
     {
       "date_utc": "2024-07-03",
-      "as_of_utc": "2024-07-03T20:00:00Z",
+      "as_of_utc": "2024-07-03T17:00:00Z",
       "ticker": "HUT",
       "market_open_flag": true,
       "equity_close_usd": 16.16,
@@ -53710,7 +53710,7 @@
     },
     {
       "date_utc": "2024-11-29",
-      "as_of_utc": "2024-11-29T21:00:00Z",
+      "as_of_utc": "2024-11-29T18:00:00Z",
       "ticker": "MARA",
       "market_open_flag": true,
       "equity_close_usd": 27.42,
@@ -53718,7 +53718,7 @@
     },
     {
       "date_utc": "2024-11-29",
-      "as_of_utc": "2024-11-29T21:00:00Z",
+      "as_of_utc": "2024-11-29T18:00:00Z",
       "ticker": "CLSK",
       "market_open_flag": true,
       "equity_close_usd": 14.35,
@@ -53726,7 +53726,7 @@
     },
     {
       "date_utc": "2024-11-29",
-      "as_of_utc": "2024-11-29T21:00:00Z",
+      "as_of_utc": "2024-11-29T18:00:00Z",
       "ticker": "RIOT",
       "market_open_flag": true,
       "equity_close_usd": 12.65,
@@ -53734,7 +53734,7 @@
     },
     {
       "date_utc": "2024-11-29",
-      "as_of_utc": "2024-11-29T21:00:00Z",
+      "as_of_utc": "2024-11-29T18:00:00Z",
       "ticker": "CORZ",
       "market_open_flag": true,
       "equity_close_usd": 17.879999,
@@ -53742,7 +53742,7 @@
     },
     {
       "date_utc": "2024-11-29",
-      "as_of_utc": "2024-11-29T21:00:00Z",
+      "as_of_utc": "2024-11-29T18:00:00Z",
       "ticker": "IREN",
       "market_open_flag": true,
       "equity_close_usd": 13.51,
@@ -53750,7 +53750,7 @@
     },
     {
       "date_utc": "2024-11-29",
-      "as_of_utc": "2024-11-29T21:00:00Z",
+      "as_of_utc": "2024-11-29T18:00:00Z",
       "ticker": "CIFR",
       "market_open_flag": true,
       "equity_close_usd": 6.7,
@@ -53758,7 +53758,7 @@
     },
     {
       "date_utc": "2024-11-29",
-      "as_of_utc": "2024-11-29T21:00:00Z",
+      "as_of_utc": "2024-11-29T18:00:00Z",
       "ticker": "WULF",
       "market_open_flag": true,
       "equity_close_usd": 7.89,
@@ -53766,7 +53766,7 @@
     },
     {
       "date_utc": "2024-11-29",
-      "as_of_utc": "2024-11-29T21:00:00Z",
+      "as_of_utc": "2024-11-29T18:00:00Z",
       "ticker": "BITF",
       "market_open_flag": true,
       "equity_close_usd": 2.15,
@@ -53774,7 +53774,7 @@
     },
     {
       "date_utc": "2024-11-29",
-      "as_of_utc": "2024-11-29T21:00:00Z",
+      "as_of_utc": "2024-11-29T18:00:00Z",
       "ticker": "HUT",
       "market_open_flag": true,
       "equity_close_usd": 28.02,
@@ -55510,7 +55510,7 @@
     },
     {
       "date_utc": "2024-12-24",
-      "as_of_utc": "2024-12-24T21:00:00Z",
+      "as_of_utc": "2024-12-24T18:00:00Z",
       "ticker": "MARA",
       "market_open_flag": true,
       "equity_close_usd": 20.15,
@@ -55518,7 +55518,7 @@
     },
     {
       "date_utc": "2024-12-24",
-      "as_of_utc": "2024-12-24T21:00:00Z",
+      "as_of_utc": "2024-12-24T18:00:00Z",
       "ticker": "CLSK",
       "market_open_flag": true,
       "equity_close_usd": 10.66,
@@ -55526,7 +55526,7 @@
     },
     {
       "date_utc": "2024-12-24",
-      "as_of_utc": "2024-12-24T21:00:00Z",
+      "as_of_utc": "2024-12-24T18:00:00Z",
       "ticker": "RIOT",
       "market_open_flag": true,
       "equity_close_usd": 11.67,
@@ -55534,7 +55534,7 @@
     },
     {
       "date_utc": "2024-12-24",
-      "as_of_utc": "2024-12-24T21:00:00Z",
+      "as_of_utc": "2024-12-24T18:00:00Z",
       "ticker": "CORZ",
       "market_open_flag": true,
       "equity_close_usd": 14.96,
@@ -55542,7 +55542,7 @@
     },
     {
       "date_utc": "2024-12-24",
-      "as_of_utc": "2024-12-24T21:00:00Z",
+      "as_of_utc": "2024-12-24T18:00:00Z",
       "ticker": "IREN",
       "market_open_flag": true,
       "equity_close_usd": 11.81,
@@ -55550,7 +55550,7 @@
     },
     {
       "date_utc": "2024-12-24",
-      "as_of_utc": "2024-12-24T21:00:00Z",
+      "as_of_utc": "2024-12-24T18:00:00Z",
       "ticker": "CIFR",
       "market_open_flag": true,
       "equity_close_usd": 5.5,
@@ -55558,7 +55558,7 @@
     },
     {
       "date_utc": "2024-12-24",
-      "as_of_utc": "2024-12-24T21:00:00Z",
+      "as_of_utc": "2024-12-24T18:00:00Z",
       "ticker": "WULF",
       "market_open_flag": true,
       "equity_close_usd": 6.23,
@@ -55566,7 +55566,7 @@
     },
     {
       "date_utc": "2024-12-24",
-      "as_of_utc": "2024-12-24T21:00:00Z",
+      "as_of_utc": "2024-12-24T18:00:00Z",
       "ticker": "BITF",
       "market_open_flag": true,
       "equity_close_usd": 1.69,
@@ -55574,7 +55574,7 @@
     },
     {
       "date_utc": "2024-12-24",
-      "as_of_utc": "2024-12-24T21:00:00Z",
+      "as_of_utc": "2024-12-24T18:00:00Z",
       "ticker": "HUT",
       "market_open_flag": true,
       "equity_close_usd": 24.280001,
@@ -69262,7 +69262,7 @@
     },
     {
       "date_utc": "2025-07-03",
-      "as_of_utc": "2025-07-03T20:00:00Z",
+      "as_of_utc": "2025-07-03T17:00:00Z",
       "ticker": "MARA",
       "market_open_flag": true,
       "equity_close_usd": 17.66,
@@ -69270,7 +69270,7 @@
     },
     {
       "date_utc": "2025-07-03",
-      "as_of_utc": "2025-07-03T20:00:00Z",
+      "as_of_utc": "2025-07-03T17:00:00Z",
       "ticker": "CLSK",
       "market_open_flag": true,
       "equity_close_usd": 12.25,
@@ -69278,7 +69278,7 @@
     },
     {
       "date_utc": "2025-07-03",
-      "as_of_utc": "2025-07-03T20:00:00Z",
+      "as_of_utc": "2025-07-03T17:00:00Z",
       "ticker": "RIOT",
       "market_open_flag": true,
       "equity_close_usd": 12.17,
@@ -69286,7 +69286,7 @@
     },
     {
       "date_utc": "2025-07-03",
-      "as_of_utc": "2025-07-03T20:00:00Z",
+      "as_of_utc": "2025-07-03T17:00:00Z",
       "ticker": "CORZ",
       "market_open_flag": true,
       "equity_close_usd": 18.0,
@@ -69294,7 +69294,7 @@
     },
     {
       "date_utc": "2025-07-03",
-      "as_of_utc": "2025-07-03T20:00:00Z",
+      "as_of_utc": "2025-07-03T17:00:00Z",
       "ticker": "IREN",
       "market_open_flag": true,
       "equity_close_usd": 16.82,
@@ -69302,7 +69302,7 @@
     },
     {
       "date_utc": "2025-07-03",
-      "as_of_utc": "2025-07-03T20:00:00Z",
+      "as_of_utc": "2025-07-03T17:00:00Z",
       "ticker": "CIFR",
       "market_open_flag": true,
       "equity_close_usd": 6.05,
@@ -69310,7 +69310,7 @@
     },
     {
       "date_utc": "2025-07-03",
-      "as_of_utc": "2025-07-03T20:00:00Z",
+      "as_of_utc": "2025-07-03T17:00:00Z",
       "ticker": "WULF",
       "market_open_flag": true,
       "equity_close_usd": 5.26,
@@ -69318,7 +69318,7 @@
     },
     {
       "date_utc": "2025-07-03",
-      "as_of_utc": "2025-07-03T20:00:00Z",
+      "as_of_utc": "2025-07-03T17:00:00Z",
       "ticker": "BITF",
       "market_open_flag": true,
       "equity_close_usd": 1.02,
@@ -69326,7 +69326,7 @@
     },
     {
       "date_utc": "2025-07-03",
-      "as_of_utc": "2025-07-03T20:00:00Z",
+      "as_of_utc": "2025-07-03T17:00:00Z",
       "ticker": "HUT",
       "market_open_flag": true,
       "equity_close_usd": 21.9,
@@ -79918,7 +79918,7 @@
     },
     {
       "date_utc": "2025-11-28",
-      "as_of_utc": "2025-11-28T21:00:00Z",
+      "as_of_utc": "2025-11-28T18:00:00Z",
       "ticker": "MARA",
       "market_open_flag": true,
       "equity_close_usd": 11.81,
@@ -79926,7 +79926,7 @@
     },
     {
       "date_utc": "2025-11-28",
-      "as_of_utc": "2025-11-28T21:00:00Z",
+      "as_of_utc": "2025-11-28T18:00:00Z",
       "ticker": "CLSK",
       "market_open_flag": true,
       "equity_close_usd": 15.1,
@@ -79934,7 +79934,7 @@
     },
     {
       "date_utc": "2025-11-28",
-      "as_of_utc": "2025-11-28T21:00:00Z",
+      "as_of_utc": "2025-11-28T18:00:00Z",
       "ticker": "RIOT",
       "market_open_flag": true,
       "equity_close_usd": 16.129999,
@@ -79942,7 +79942,7 @@
     },
     {
       "date_utc": "2025-11-28",
-      "as_of_utc": "2025-11-28T21:00:00Z",
+      "as_of_utc": "2025-11-28T18:00:00Z",
       "ticker": "CORZ",
       "market_open_flag": true,
       "equity_close_usd": 16.889999,
@@ -79950,7 +79950,7 @@
     },
     {
       "date_utc": "2025-11-28",
-      "as_of_utc": "2025-11-28T21:00:00Z",
+      "as_of_utc": "2025-11-28T18:00:00Z",
       "ticker": "IREN",
       "market_open_flag": true,
       "equity_close_usd": 47.810001,
@@ -79958,7 +79958,7 @@
     },
     {
       "date_utc": "2025-11-28",
-      "as_of_utc": "2025-11-28T21:00:00Z",
+      "as_of_utc": "2025-11-28T18:00:00Z",
       "ticker": "CIFR",
       "market_open_flag": true,
       "equity_close_usd": 20.35,
@@ -79966,7 +79966,7 @@
     },
     {
       "date_utc": "2025-11-28",
-      "as_of_utc": "2025-11-28T21:00:00Z",
+      "as_of_utc": "2025-11-28T18:00:00Z",
       "ticker": "WULF",
       "market_open_flag": true,
       "equity_close_usd": 15.51,
@@ -79974,7 +79974,7 @@
     },
     {
       "date_utc": "2025-11-28",
-      "as_of_utc": "2025-11-28T21:00:00Z",
+      "as_of_utc": "2025-11-28T18:00:00Z",
       "ticker": "BITF",
       "market_open_flag": true,
       "equity_close_usd": 3.48,
@@ -79982,7 +79982,7 @@
     },
     {
       "date_utc": "2025-11-28",
-      "as_of_utc": "2025-11-28T21:00:00Z",
+      "as_of_utc": "2025-11-28T18:00:00Z",
       "ticker": "HUT",
       "market_open_flag": true,
       "equity_close_usd": 45.0,
@@ -81790,7 +81790,7 @@
     },
     {
       "date_utc": "2025-12-24",
-      "as_of_utc": "2025-12-24T21:00:00Z",
+      "as_of_utc": "2025-12-24T18:00:00Z",
       "ticker": "MARA",
       "market_open_flag": true,
       "equity_close_usd": 9.94,
@@ -81798,7 +81798,7 @@
     },
     {
       "date_utc": "2025-12-24",
-      "as_of_utc": "2025-12-24T21:00:00Z",
+      "as_of_utc": "2025-12-24T18:00:00Z",
       "ticker": "CLSK",
       "market_open_flag": true,
       "equity_close_usd": 11.4,
@@ -81806,7 +81806,7 @@
     },
     {
       "date_utc": "2025-12-24",
-      "as_of_utc": "2025-12-24T21:00:00Z",
+      "as_of_utc": "2025-12-24T18:00:00Z",
       "ticker": "RIOT",
       "market_open_flag": true,
       "equity_close_usd": 13.92,
@@ -81814,7 +81814,7 @@
     },
     {
       "date_utc": "2025-12-24",
-      "as_of_utc": "2025-12-24T21:00:00Z",
+      "as_of_utc": "2025-12-24T18:00:00Z",
       "ticker": "CORZ",
       "market_open_flag": true,
       "equity_close_usd": 15.57,
@@ -81822,7 +81822,7 @@
     },
     {
       "date_utc": "2025-12-24",
-      "as_of_utc": "2025-12-24T21:00:00Z",
+      "as_of_utc": "2025-12-24T18:00:00Z",
       "ticker": "IREN",
       "market_open_flag": true,
       "equity_close_usd": 41.98,
@@ -81830,7 +81830,7 @@
     },
     {
       "date_utc": "2025-12-24",
-      "as_of_utc": "2025-12-24T21:00:00Z",
+      "as_of_utc": "2025-12-24T18:00:00Z",
       "ticker": "CIFR",
       "market_open_flag": true,
       "equity_close_usd": 16.219999,
@@ -81838,7 +81838,7 @@
     },
     {
       "date_utc": "2025-12-24",
-      "as_of_utc": "2025-12-24T21:00:00Z",
+      "as_of_utc": "2025-12-24T18:00:00Z",
       "ticker": "WULF",
       "market_open_flag": true,
       "equity_close_usd": 12.31,
@@ -81846,7 +81846,7 @@
     },
     {
       "date_utc": "2025-12-24",
-      "as_of_utc": "2025-12-24T21:00:00Z",
+      "as_of_utc": "2025-12-24T18:00:00Z",
       "ticker": "BITF",
       "market_open_flag": true,
       "equity_close_usd": 2.67,
@@ -81854,7 +81854,7 @@
     },
     {
       "date_utc": "2025-12-24",
-      "as_of_utc": "2025-12-24T21:00:00Z",
+      "as_of_utc": "2025-12-24T18:00:00Z",
       "ticker": "HUT",
       "market_open_flag": true,
       "equity_close_usd": 52.799999,
@@ -106126,7 +106126,7 @@
     },
     {
       "date_utc": "2026-11-27",
-      "as_of_utc": "2026-11-27T21:00:00Z",
+      "as_of_utc": "2026-11-27T18:00:00Z",
       "ticker": "MARA",
       "market_open_flag": true,
       "equity_close_usd": 5.59,
@@ -106134,7 +106134,7 @@
     },
     {
       "date_utc": "2026-11-27",
-      "as_of_utc": "2026-11-27T21:00:00Z",
+      "as_of_utc": "2026-11-27T18:00:00Z",
       "ticker": "CLSK",
       "market_open_flag": true,
       "equity_close_usd": 5.15,
@@ -106142,7 +106142,7 @@
     },
     {
       "date_utc": "2026-11-27",
-      "as_of_utc": "2026-11-27T21:00:00Z",
+      "as_of_utc": "2026-11-27T18:00:00Z",
       "ticker": "RIOT",
       "market_open_flag": true,
       "equity_close_usd": 17.65,
@@ -106150,7 +106150,7 @@
     },
     {
       "date_utc": "2026-11-27",
-      "as_of_utc": "2026-11-27T21:00:00Z",
+      "as_of_utc": "2026-11-27T18:00:00Z",
       "ticker": "CORZ",
       "market_open_flag": true,
       "equity_close_usd": 11.36,
@@ -106158,7 +106158,7 @@
     },
     {
       "date_utc": "2026-11-27",
-      "as_of_utc": "2026-11-27T21:00:00Z",
+      "as_of_utc": "2026-11-27T18:00:00Z",
       "ticker": "IREN",
       "market_open_flag": true,
       "equity_close_usd": 13.61,
@@ -106166,7 +106166,7 @@
     },
     {
       "date_utc": "2026-11-27",
-      "as_of_utc": "2026-11-27T21:00:00Z",
+      "as_of_utc": "2026-11-27T18:00:00Z",
       "ticker": "CIFR",
       "market_open_flag": true,
       "equity_close_usd": 5.68,
@@ -106174,7 +106174,7 @@
     },
     {
       "date_utc": "2026-11-27",
-      "as_of_utc": "2026-11-27T21:00:00Z",
+      "as_of_utc": "2026-11-27T18:00:00Z",
       "ticker": "WULF",
       "market_open_flag": true,
       "equity_close_usd": 10.77,
@@ -106182,7 +106182,7 @@
     },
     {
       "date_utc": "2026-11-27",
-      "as_of_utc": "2026-11-27T21:00:00Z",
+      "as_of_utc": "2026-11-27T18:00:00Z",
       "ticker": "BITF",
       "market_open_flag": true,
       "equity_close_usd": 1.41,
@@ -106190,7 +106190,7 @@
     },
     {
       "date_utc": "2026-11-27",
-      "as_of_utc": "2026-11-27T21:00:00Z",
+      "as_of_utc": "2026-11-27T18:00:00Z",
       "ticker": "HUT",
       "market_open_flag": true,
       "equity_close_usd": 52.459999,

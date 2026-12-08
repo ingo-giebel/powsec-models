@@ -2,11 +2,11 @@
 title: "Flexible Data Centers and the Grid: Lower Costs, Higher Emissions?"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -44,6 +44,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     }
   ],
   "container-title": "National Bureau of Economic Research",
+  "genre": "Working paper",
   "issued": {
     "date-parts": [
       [
@@ -69,7 +70,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.3386/w34065`, OpenAlex `W4412862603`). Inspected abstract and bibliographic scope (1121 characters of registry abstract text; `43` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `df71d5971a1b73650f4068703183c2dfb76aa0cb3a7712ef1da0f6f369e99617`) are staged outside version control under gitignored `literature/downloads/metadata/knittel-2025-flexible-data-centers.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.3386/w34065`, OpenAlex `W4412862603`). Inspected abstract and bibliographic scope (1121 characters of registry abstract text; `43` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `20866bffde8fbefba1afaec179ef2725e9f5d2b5121bc6797df51382d6305e5a`) are staged outside version control under gitignored `literature/downloads/metadata/knittel-2025-flexible-data-centers.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Simulation of nonhomogeneous poisson processes by thinning"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1002/nav.3800260304`, OpenAlex `W2052923946`). Inspected abstract and bibliographic scope (478 characters of registry abstract text; `1118` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `23ca59fdd7a002977506e36aba491eaca2ec98d667adb8353653b1d75a4dd225`) are staged outside version control under gitignored `literature/downloads/metadata/lewis-1979-simulation-nonhomogeneous-poisson.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1002/nav.3800260304`, OpenAlex `W2052923946`). Inspected abstract and bibliographic scope (478 characters of registry abstract text; `1118` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `12b0c41f5afbb346f0c6b26a3a6140756e990691b4cd9d90c2e1d4125d7ad207`) are staged outside version control under gitignored `literature/downloads/metadata/lewis-1979-simulation-nonhomogeneous-poisson.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

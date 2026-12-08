@@ -2,14 +2,14 @@
 title: "Optimal Reward Allocation via Proportional Splitting"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "aumayr-2025-optimal-reward-allocation"
 ---
 # Optimal Reward Allocation via Proportional Splitting
@@ -18,7 +18,7 @@ This record registers and evaluates *Optimal Reward Allocation via Proportional 
 
 ## 1. Citation
 
-Aumayr, L., Avarikioti, Z., Karakostas, D., Kreder, K., & Shastry, S. (2025). *Optimal Reward Allocation via Proportional Splitting*. arXiv Preprint (2503.10185). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2503.10185).
+Aumayr, L., Avarikioti, Z., Karakostas, D., Kreder, K., & Shastry, S. (2025). *Optimal Reward Allocation via Proportional Splitting*. arXiv Preprint (2503.10185). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2503.10185), DOI [10.48550/arxiv.2503.10185](https://doi.org/10.48550/arxiv.2503.10185).
 
 ## 2. Canonical CSL-JSON
 
@@ -77,7 +77,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2503.10185`, arXiv `2503.10185`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `600347` bytes, SHA-256 `7c5f90e86503e7b28f92e2e564f90736b427a11621e30738877bfda42586f1c3`) and full registry metadata snapshot (SHA-256 `22a83c458dbc59f1844e69f53081ebd0cde76eb7a0416e07efc21cc2fa912f3d`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.2503.10185`, arXiv `2503.10185`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `3` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `600347` bytes, SHA-256 `7c5f90e86503e7b28f92e2e564f90736b427a11621e30738877bfda42586f1c3`) and full registry metadata snapshot (SHA-256 `2e450b3d158b837378286b742548b0c5d084fb65701ed286bf47599268d08276`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

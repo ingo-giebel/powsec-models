@@ -2,11 +2,11 @@
 title: "The Gap Game"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3243734.3243737`, arXiv `1805.05288`, OpenAlex `W2890849264`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `113` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `603435` bytes, SHA-256 `368641aa9a7f094a1824ae4f47a1f159e876f02ac5e37306b3dd09d9d3f68831`) and full registry metadata snapshot (SHA-256 `a9e32ed4eb2e49970573dbad6112e2c6644c97d7c33a409047076deacda9a7a8`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3243734.3243737`, arXiv `1805.05288`, OpenAlex `W2890849264`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `113` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `603435` bytes, SHA-256 `368641aa9a7f094a1824ae4f47a1f159e876f02ac5e37306b3dd09d9d3f68831`) and full registry metadata snapshot (SHA-256 `b8da76074e87fb1b2b298f9f08cf4cf85f5ab96ac033d983a7a1ccf6fefdfd10`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

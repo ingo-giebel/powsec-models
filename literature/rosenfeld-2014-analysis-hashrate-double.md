@@ -2,14 +2,14 @@
 title: "Analysis of Hashrate-Based Double Spending"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "rosenfeld-2014-analysis-hashrate-double"
 ---
 # Analysis of Hashrate-Based Double Spending
@@ -18,7 +18,7 @@ This record registers and evaluates *Analysis of Hashrate-Based Double Spending*
 
 ## 1. Citation
 
-Rosenfeld, M. (2014). *Analysis of Hashrate-Based Double Spending*. arXiv Preprint (1402.2009). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1402.2009).
+Rosenfeld, M. (2014). *Analysis of Hashrate-Based Double Spending*. arXiv Preprint (1402.2009). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/1402.2009), DOI [10.48550/arxiv.1402.2009](https://doi.org/10.48550/arxiv.1402.2009).
 
 ## 2. Canonical CSL-JSON
 
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1402.2009`, arXiv `1402.2009`). Inspected abstract and bibliographic scope (536 characters of registry abstract text; `50` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `298985` bytes, SHA-256 `b09f07af51eb57e6fc817cb81f9ab5bd11065ce02cff0656f8f20951e16cad70`) and full registry metadata snapshot (SHA-256 `b98c533aba8794e87529a0b86e52ff9bfaa08b1bd9ecacc4eaa6eec140727490`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `arXiv` (DOI `10.48550/arxiv.1402.2009`, arXiv `1402.2009`). Inspected abstract and bibliographic scope (536 characters of registry abstract text; `524` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `298985` bytes, SHA-256 `b09f07af51eb57e6fc817cb81f9ab5bd11065ce02cff0656f8f20951e16cad70`) and full registry metadata snapshot (SHA-256 `e3bce0c07a7ff11e7daacdcaee16d6833ee76461f24d420cbc12118528310987`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

@@ -2,14 +2,14 @@
 title: "Eclipse Attacks on Bitcoin's Peer-to-Peer Network"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "heilman-2015-eclipse-attacks-bitcoin-p2p"
 ---
 # Eclipse Attacks on Bitcoin's Peer-to-Peer Network
@@ -72,10 +72,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `USENIX Security` (OpenAlex `W2950226614`). Inspected abstract and bibliographic scope (197 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `975784` bytes, SHA-256 `8ec187494713fbd2f22faabfd968af13e136395065277cf8dc0452021b75be1c`) and full registry metadata snapshot (SHA-256 `74a0c89effa721ca3946bffedde9405cbfc82df9c7d872cc12d97513e536764e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W2950226614`; indexed venue `USENIX Security`). Inspected abstract and bibliographic scope (197 characters of registry abstract text; `1034` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `975784` bytes, SHA-256 `8ec187494713fbd2f22faabfd968af13e136395065277cf8dc0452021b75be1c`) and full registry metadata snapshot (SHA-256 `68011f3f94041367c0ad7b012df59e947e6fd4fab83d2c115bd0de8fe811216e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
-Assigned evaluation status **Tier S** (composite score `95/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `22/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
+Assigned evaluation status **Tier S** (composite score `95/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `21/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
 Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Foundational P2P node-isolation attack demonstrating how monopolizing victim peer tables amplifies effective selfish-mining power, splits mining hashpower, and enables N-confirmation double spends. Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.

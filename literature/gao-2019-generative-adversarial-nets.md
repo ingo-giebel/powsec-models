@@ -2,11 +2,11 @@
 title: "Generative Adversarial Nets for Robust Scatter Estimation: A Proper Scoring Rule Perspective"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -69,7 +69,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1903.01944`, arXiv `1903.01944`, OpenAlex `W3085860822`). Inspected abstract and bibliographic scope (994 characters of registry abstract text; `27` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1388843` bytes, SHA-256 `265348035a8439d05ba1f837be30f0ee5142b525f695dac86a8c4f9be508b6cf`) and full registry metadata snapshot (SHA-256 `507a70b933ad01fb77b600add1f04cd796375082bc04e5d1f665519c07868d35`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.48550/arxiv.1903.01944`, arXiv `1903.01944`, OpenAlex `W3085860822`). Inspected abstract and bibliographic scope (994 characters of registry abstract text; `27` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1388843` bytes, SHA-256 `265348035a8439d05ba1f837be30f0ee5142b525f695dac86a8c4f9be508b6cf`) and full registry metadata snapshot (SHA-256 `507a70b933ad01fb77b600add1f04cd796375082bc04e5d1f665519c07868d35`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Peer-reviewed archival venue verified: Journal of Machine Learning Research (JMLR); the registry DOI `10.48550/arxiv.1903.01944` identifies the open arXiv edition of the same peer-reviewed paper, so the `usable-verified` gate rests on the archival venue rather than on the preprint server.
 
 ## 4. Project use and limits
 

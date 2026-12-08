@@ -2,11 +2,11 @@
 title: "The Impact of Bitcoin ETF Flows on Price Dynamics: Evidence from the Post-Approval Era"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The Impact of Bitcoin ETF Flows on Price Dy
 
 ## 1. Citation
 
-Ashish, A. (2026). *The Impact of Bitcoin ETF Flows on Price Dynamics: Evidence from the Post-Approval Era*. Spectrum Research Repository (Concordia University). Retrieved December 7, 2026, from [primary source](https://spectrum.library.concordia.ca/id/eprint/997714/1/Ashish_MSc_F2026.pdf).
+Ashish. (2026). *The Impact of Bitcoin ETF Flows on Price Dynamics: Evidence from the Post-Approval Era*. Spectrum Research Repository (Concordia University). Retrieved December 7, 2026, from [primary source](https://spectrum.library.concordia.ca/id/eprint/997714/1/Ashish_MSc_F2026.pdf).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,8 +31,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "The Impact of Bitcoin ETF Flows on Price Dynamics: Evidence from the Post-Approval Era",
   "author": [
     {
-      "given": "Ashish",
-      "family": "Ashish"
+      "literal": "Ashish"
     }
   ],
   "container-title": "Spectrum Research Repository (Concordia University)",
@@ -60,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W7221489115`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2400204` bytes, SHA-256 `41698e4b04903832bd63e00cc350eb4a47263959e72cf06d6c9930786197d882`) and full registry metadata snapshot (SHA-256 `db261314439d6d2be6c5738994d20a7041f70ee0136ddfd520ebecfa4e3104df`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W7221489115`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2400204` bytes, SHA-256 `41698e4b04903832bd63e00cc350eb4a47263959e72cf06d6c9930786197d882`) and full registry metadata snapshot (SHA-256 `3d73956f88af5d59f72a5b09af615e37e4edfae1e42eb5034b920f2d377144eb`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

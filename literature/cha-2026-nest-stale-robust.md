@@ -2,11 +2,11 @@
 title: "NEST: Stale-Robust Tokenized-Stock Measurement for a Crypto-Treasury LETF Stack"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *NEST: Stale-Robust Tokenized-Stock Measurem
 
 ## 1. Citation
 
-Cha, D., Sung, M., Lee, M., Yeo, H., Kim, H., Son, S., ... Seo, D. (2026). *NEST: Stale-Robust Tokenized-Stock Measurement for a Crypto-Treasury LETF Stack*. arXiv Preprint (2610.21491). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2610.21491).
+Cha, D., Sung, M., Lee, M., Yeo, H., Kim, H., Son, S., ... Seo, D. (2026). *NEST: Stale-Robust Tokenized-Stock Measurement for a Crypto-Treasury LETF Stack*. arXiv Preprint (2610.21491). Retrieved December 7, 2026, from [primary source](https://arxiv.org/abs/2610.21491), DOI [10.48550/arxiv.2610.21491](https://doi.org/10.48550/arxiv.2610.21491).
 
 ## 2. Canonical CSL-JSON
 

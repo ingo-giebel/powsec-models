@@ -2,11 +2,11 @@
 title: "SoK: Consensus in the Age of Blockchains"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -85,7 +85,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3318041.3355458`, OpenAlex `W2981750966`). Inspected abstract and bibliographic scope (1185 characters of registry abstract text; `379` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `684022` bytes, SHA-256 `dc552b2894fee1d0f8cdacd9a218c1cda839b295634c164201b4fa94a2ec77ea`) and full registry metadata snapshot (SHA-256 `f524991ac0a11f2b78e5d10749c2c490c493d224617be10eb47bb445957844ff`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3318041.3355458`, OpenAlex `W2981750966`). Inspected abstract and bibliographic scope (1185 characters of registry abstract text; `379` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `684022` bytes, SHA-256 `dc552b2894fee1d0f8cdacd9a218c1cda839b295634c164201b4fa94a2ec77ea`) and full registry metadata snapshot (SHA-256 `f524991ac0a11f2b78e5d10749c2c490c493d224617be10eb47bb445957844ff`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Preprint provenance: the arXiv edition *Consensus in the Age of Blockchains* (2017, arXiv `1711.03936`, DOI `10.48550/arxiv.1711.03936`) was screened as a duplicate preprint edition and merged into this archival record, so the corpus counts the work once.
 
 ## 4. Project use and limits
 

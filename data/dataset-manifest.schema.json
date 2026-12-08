@@ -43,11 +43,7 @@
     },
     "cutoff_utc": {
       "description": "Point-in-time vintage cutoff timestamp in UTC ISO-8601 format.",
-      "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
-      "not": {
-        "pattern": "[\\r\\n]"
-      }
+      "$ref": "#/$defs/utc_timestamp"
     },
     "description": {
       "description": "Human-readable provenance summary for this dataset manifest.",
@@ -137,36 +133,25 @@
           }
         },
         "primary_source_uri": {
-          "description": "Primary empirical source URI or filing identifier.",
+          "description": "Primary empirical source URL (HTTP or HTTPS) or URN.",
           "type": "string",
           "minLength": 5,
+          "pattern": "^(https?://\\S+|urn:[a-z0-9][a-z0-9:-]+)$",
           "not": {
             "pattern": "[\\r\\n]"
           }
         },
         "observation_window_start_utc": {
           "description": "Inclusive start of the economic observation window in UTC ISO-8601 format.",
-          "type": "string",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
-          "not": {
-            "pattern": "[\\r\\n]"
-          }
+          "$ref": "#/$defs/utc_timestamp"
         },
         "observation_window_end_utc": {
           "description": "Inclusive end of the economic observation window in UTC ISO-8601 format.",
-          "type": "string",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
-          "not": {
-            "pattern": "[\\r\\n]"
-          }
+          "$ref": "#/$defs/utc_timestamp"
         },
         "as_of_utc": {
           "description": "Exact publication or SEC filing release timestamp in UTC ISO-8601 format.",
-          "type": "string",
-          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
-          "not": {
-            "pattern": "[\\r\\n]"
-          }
+          "$ref": "#/$defs/utc_timestamp"
         },
         "byte_length": {
           "description": "Exact byte length of the frozen snapshot file.",
@@ -183,6 +168,20 @@
             "pattern": "[\\r\\n]"
           }
         }
+      }
+    },
+    "utc_date": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_timestamp": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)Z$",
+      "not": {
+        "pattern": "[\\r\\n]"
       }
     }
   }

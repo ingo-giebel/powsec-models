@@ -2,11 +2,11 @@
 title: "Different numerical estimators for main effect global sensitivity indices"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.ress.2017.04.003`, arXiv `1606.00770`, OpenAlex `W2962811482`). Inspected registry bibliographic record, venue classification, and citation metadata (`74` recorded citations at verification). A verified local artifact (`application/pdf`, `1127554` bytes, SHA-256 `23c0883181e8216cab97a55324f109a88a9a394d8d54319213740af6d797a441`) and full registry metadata snapshot (SHA-256 `07b5cf7014948c790bfd3098a9e335b118430ce68569d57eaeca53f45606b2ca`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.ress.2017.04.003`, arXiv `1606.00770`, OpenAlex `W2962811482`). Inspected registry bibliographic record, venue classification, and citation metadata (`74` recorded citations at verification). A verified local artifact (`application/pdf`, `1127554` bytes, SHA-256 `23c0883181e8216cab97a55324f109a88a9a394d8d54319213740af6d797a441`) and full registry metadata snapshot (SHA-256 `07b5cf7014948c790bfd3098a9e335b118430ce68569d57eaeca53f45606b2ca`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion. Conference provenance: the UNCECOMP 2015 proceedings edition *Comparison of Different Numerical Estimators for Main Effect Global Sensitivity Indices* (DOI `10.7712/120215.4296.648`) was screened as a duplicate conference edition and merged into this archival journal record, so the corpus counts the work once.
 
 ## 4. Project use and limits
 

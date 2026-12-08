@@ -2,14 +2,14 @@
 title: "MAD-HTLC: Because HTLC is Crazy-Cheap to Attack"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-08"
 reference_key: "tsabary-2021-mad-htlc-because"
 ---
 # MAD-HTLC: Because HTLC is Crazy-Cheap to Attack
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp40001.2021.00080`, arXiv `2006.12031`, OpenAlex `W3036974636`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `120` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `753064` bytes, SHA-256 `64472044f748978266df3763c3c46537ca27c5f3fd7377556cc560e889e19be3`) and full registry metadata snapshot (SHA-256 `d351c26aebf347c2291022731ac76a43e02b2625a62864f0e1f1980f4fad9b2c`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/sp40001.2021.00080`, arXiv `2006.12031`, OpenAlex `W3036974636`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `121` recorded scholarly citations at verification per the OpenAlex citation index on `2026-12-08`). A verified local artifact (`application/pdf`, `753064` bytes, SHA-256 `64472044f748978266df3763c3c46537ca27c5f3fd7377556cc560e889e19be3`) and full registry metadata snapshot (SHA-256 `c3cd416ea15dcb2028640471c3f8f43a719b22f215fe66e554a6edc5d7c98ea7`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
