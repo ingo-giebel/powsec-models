@@ -1,0 +1,20 @@
+{
+  "$schema": "urn:powsec-models:schema:dataset-manifest:1",
+  "manifest_version": "0.1.0",
+  "manifest_id": "empirical-fixture-cutoff-20260217",
+  "dataset_mode": "empirical",
+  "cutoff_utc": "2026-02-17T23:59:59Z",
+  "description": "Valid empirical provenance manifest fixture pinning a point-in-time consensus epoch table snapshot.",
+  "sources": [
+    {
+      "source_id": "btc-consensus-epochs-v1-cutoff-20260217",
+      "path": "data/btc-consensus-epochs-2023-20260217.json",
+      "primary_source_uri": "https://mempool.space/api/v1/mining/difficulty-adjustments",
+      "observation_window_start_utc": "2023-01-01T00:00:00Z",
+      "observation_window_end_utc": "2026-02-17T23:59:59Z",
+      "as_of_utc": "2026-02-17T23:59:59Z",
+      "byte_length": 4096,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

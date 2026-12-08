@@ -1,0 +1,29 @@
+---
+title: "PoW Security Models empirical dataset schema fixtures changelog"
+document_type: "changelog"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-07"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+---
+# PoW Security Models empirical dataset schema fixtures changelog
+
+This changelog records intentional changes in `data/fixtures/` and their consequences for Draft 2020-12 empirical dataset contract verification under `ENG-036`.
+
+## CHG-20261207-001
+
+```yaml
+id: "CHG-20261207-001"
+date: "2026-12-07"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "data/fixtures"
+breaking: false
+```
+
+Initialized the Milestone `M1` positive and negative Draft 2020-12 schema fixture suite (`7` valid and `14` single-violation negative URN-bound fixtures) covering `data/dataset-manifest.schema.json` and the six canonical `M1` empirical table schemas (`btc-consensus-epochs`, `btc-spot-and-ai-index-daily`, `public-miners-filings`, `mining-pools-and-bip110`, `etf-and-cme-flows`, and `corporate-treasuries-mnav`) under `ENG-036`.

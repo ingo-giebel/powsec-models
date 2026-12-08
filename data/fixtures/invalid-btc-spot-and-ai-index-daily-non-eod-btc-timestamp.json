@@ -1,0 +1,50 @@
+{
+  "$schema": "urn:powsec-models:schema:btc-spot-and-ai-index-daily:1",
+  "schema_version": "0.1.0",
+  "table_id": "btc-spot-and-ai-index-daily-fixture",
+  "cutoff_utc": "2026-02-17T23:59:59Z",
+  "null_policy": "US equity market weekends and holidays set ai_market_open to false and store null for AI index timestamps, levels, returns, and constituent counts without forward-filling.",
+  "index_definition": {
+    "index_id": "ai-hpc-hyperscaler-equal-weight-4",
+    "base_date_utc": "2023-01-03",
+    "base_value": 100.0,
+    "weighting_method": "Fixed equal-weight log-return basket across four liquid US AI compute and hyperscaler equities.",
+    "constituents": [
+      {
+        "ticker": "NVDA",
+        "weight": 0.25
+      },
+      {
+        "ticker": "MSFT",
+        "weight": 0.25
+      },
+      {
+        "ticker": "AMZN",
+        "weight": 0.25
+      },
+      {
+        "ticker": "GOOGL",
+        "weight": 0.25
+      }
+    ]
+  },
+  "daily_observations": [
+    {
+      "date_utc": "2026-02-13",
+      "btc_observation_utc": "2026-02-13T16:00:00Z",
+      "ai_observation_utc": "2026-02-13T21:00:00Z",
+      "as_of_utc": "2026-02-13T23:59:59Z",
+      "btc_open_usd": 96120.5,
+      "btc_high_usd": 97840.0,
+      "btc_low_usd": 95410.25,
+      "btc_close_usd": 97250.0,
+      "btc_log_return": 0.011682,
+      "btc_spot_adv_usd": 31450000000.0,
+      "btc_trading_halt_flag": false,
+      "ai_market_open": true,
+      "ai_index_close": 248.62,
+      "ai_index_log_return": 0.008415,
+      "ai_constituent_count": 4
+    }
+  ]
+}

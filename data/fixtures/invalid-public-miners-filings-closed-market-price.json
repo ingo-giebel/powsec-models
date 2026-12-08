@@ -1,0 +1,54 @@
+{
+  "$schema": "urn:powsec-models:schema:public-miners-filings:1",
+  "schema_version": "0.1.0",
+  "table_id": "public-miners-filings-fixture",
+  "cutoff_utc": "2026-02-17T23:59:59Z",
+  "null_policy": "Undisclosed fields in interim filings and non-trading equity days are stored explicitly as null without forward-filling or backward interpolation.",
+  "filings": [
+    {
+      "ticker": "RIOT",
+      "cik": "0001167419",
+      "form_type": "10-Q",
+      "accession_number": "0001167419-25-000048",
+      "period_end_date_utc": "2025-09-30",
+      "as_of_utc": "2025-10-30T20:18:12Z",
+      "primary_source_uri": "https://www.sec.gov/Archives/edgar/data/1167419/000116741925000048/riot-20250930.htm",
+      "fleet_efficiency_j_per_th": 21.2,
+      "installed_hashrate_ehs": 31.5,
+      "active_hashrate_ehs": 28.4,
+      "cash_and_equivalents_usd": 355200000.0,
+      "btc_treasury": 19287.0,
+      "total_debt_usd": 579000000.0,
+      "revolver_drawn_usd": 0.0,
+      "revolver_limit_usd": 100000000.0,
+      "weighted_avg_coupon_pct": 0.75,
+      "nearest_debt_maturity_utc": "2030-01-15",
+      "debt_covenant_notes": "Senior convertible notes due 2030 without minimum BTC collateral maintenance covenants.",
+      "fixed_opex_usd_per_day": 685000.0,
+      "power_tariff_usd_per_mwh": 34.5,
+      "curtailment_credit_usd_per_mwh": 48.0,
+      "ai_hpc_contracted_revenue_usd_per_day": 0.0,
+      "ai_hpc_gross_margin_fraction": null,
+      "is_ai_pivot_cohort": false
+    }
+  ],
+  "calibrated_betas": [
+    {
+      "ticker": "RIOT",
+      "estimation_window_end_utc": "2026-02-17T23:59:59Z",
+      "as_of_utc": "2026-02-17T23:59:59Z",
+      "equity_beta_btc": 1.48,
+      "equity_beta_ai": 0.34
+    }
+  ],
+  "daily_equity_returns": [
+    {
+      "date_utc": "2026-02-14",
+      "as_of_utc": "2026-02-14T21:00:00Z",
+      "ticker": "RIOT",
+      "market_open_flag": false,
+      "equity_close_usd": 11.84,
+      "equity_log_return": null
+    }
+  ]
+}

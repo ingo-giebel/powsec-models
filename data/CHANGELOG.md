@@ -2,17 +2,52 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261208-001
+
+```yaml
+id: "CHG-20261208-001"
+date: "2026-12-08"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "data/README.md"
+  - "data/btc-consensus-epochs.schema.json"
+  - "data/btc-consensus-epochs-2023-20260217.json"
+  - "data/btc-consensus-epochs-2023-2026.json"
+  - "data/btc-spot-and-ai-index-daily.schema.json"
+  - "data/btc-spot-and-ai-index-daily-2023-20260217.json"
+  - "data/btc-spot-and-ai-index-daily-2023-2026.json"
+  - "data/public-miners-filings.schema.json"
+  - "data/public-miners-filings-2023-20260217.json"
+  - "data/public-miners-filings-2023-2026.json"
+  - "data/mining-pools-and-bip110.schema.json"
+  - "data/mining-pools-and-bip110-2023-20260217.json"
+  - "data/mining-pools-and-bip110-2023-2026.json"
+  - "data/etf-and-cme-flows.schema.json"
+  - "data/etf-and-cme-flows-2024-20260217.json"
+  - "data/etf-and-cme-flows-2024-2026.json"
+  - "data/corporate-treasuries-mnav.schema.json"
+  - "data/corporate-treasuries-mnav-2023-20260217.json"
+  - "data/corporate-treasuries-mnav-2023-2026.json"
+  - "data/empirical-v1-cutoff-20260217-manifest.json"
+  - "data/empirical-m3-eval-20261206-manifest.json"
+  - "data/fixtures"
+breaking: false
+```
+
+Froze and SHA-256-pinned the Milestone `M1` `2023–2026` point-in-time empirical calibration and evaluation corpus (`PSM-REQ-008`): six Draft 2020-12 dataset table schemas, twelve canonical vintage snapshots (`2026-02-17T23:59:59Z` ex-ante vs. `2026-12-06T23:59:59Z` ex-post across `209,299` causal mainnet blocks, `130` listed miner SEC EDGAR filings and bivariate BTC/AI OLS betas, `19` historical `BIP-110` signaling windows prior to height `965,664`, `1,061` daily Spot ETF/CME rows, and `129` `MSTR` SEC treasury disclosures plus `6` MSCI index events), two provenance manifests (`empirical-v1-cutoff-20260217-manifest.json` and `empirical-m3-eval-20261206-manifest.json`), `21` positive/negative `ENG-036` fixtures in `data/fixtures/`, and `data/README.md` (`0.4.0`).
 
 ## CHG-20261206-003
 

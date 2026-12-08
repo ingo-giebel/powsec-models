@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:powsec-models:schema:btc-consensus-epochs:1",
+  "title": "PoW Security Models Bitcoin Consensus Epochs and Daily Chain Statistics",
+  "description": "Strict Draft 2020-12 dataset contract for 2016-block Bitcoin difficulty retarget epochs and daily chain fee/hashrate observations (PSM-REQ-008).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "table_id",
+    "cutoff_utc",
+    "null_policy",
+    "methodology_note",
+    "epochs",
+    "daily_chain_stats"
+  ],
+  "properties": {
+    "$schema": {
+      "description": "Canonical relative schema filename or URN identifier.",
+      "type": "string",
+      "enum": [
+        "btc-consensus-epochs.schema.json",
+        "urn:powsec-models:schema:btc-consensus-epochs:1"
+      ],
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "schema_version": {
+      "description": "Independent dataset table schema contract version.",
+      "type": "string",
+      "const": "0.1.0",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "table_id": {
+      "description": "Unique dataset table identifier slug.",
+      "$ref": "#/$defs/slug_id"
+    },
+    "cutoff_utc": {
+      "description": "Point-in-time vintage cutoff timestamp in UTC ISO-8601 format.",
+      "$ref": "#/$defs/utc_timestamp"
+    },
+    "null_policy": {
+      "description": "Explicit missing-data policy prohibiting silent forward-filling.",
+      "type": "string",
+      "minLength": 3,
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "methodology_note": {
+      "description": "Concise provenance and measurement methodology note for consensus epochs and taproot inscription fee attribution.",
+      "type": "string",
+      "minLength": 3,
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "epochs": {
+      "description": "Ordered 2016-block difficulty retarget epochs and open cutoff-truncated epoch snapshot.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/epoch_record"
+      }
+    },
+    "daily_chain_stats": {
+      "description": "Ordered UTC calendar-day on-chain block, difficulty, hashrate, and fee summaries.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/daily_chain_record"
+      }
+    }
+  },
+  "$defs": {
+    "slug_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "epoch_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "epoch_index",
+        "start_height",
+        "end_height",
+        "is_complete_epoch",
+        "observed_blocks",
+        "prev_epoch_end_header_utc",
+        "start_block_header_utc",
+        "end_block_header_utc",
+        "as_of_utc",
+        "realized_duration_seconds",
+        "pow_cpp_timespan_seconds",
+        "difficulty",
+        "implied_equilibrium_hashrate_ehs",
+        "estimated_active_hashrate_ehs",
+        "block_subsidy_btc",
+        "total_fee_btc",
+        "inscription_fee_btc",
+        "inscription_fee_share",
+        "median_feerate_sat_per_vb"
+      ],
+      "properties": {
+        "epoch_index": {
+          "description": "Zero-based Bitcoin consensus retarget epoch index (start_height / 2016).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "start_height": {
+          "description": "First block height of the retarget epoch, aligned to a multiple of 2016.",
+          "type": "integer",
+          "minimum": 0,
+          "multipleOf": 2016
+        },
+        "end_height": {
+          "description": "Last observed block height of the retarget epoch up to cutoff_utc.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "is_complete_epoch": {
+          "description": "True if all 2016 blocks of the epoch were mined on or before cutoff_utc.",
+          "type": "boolean"
+        },
+        "observed_blocks": {
+          "description": "Count of mined blocks observed in this epoch up to cutoff_utc.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2016
+        },
+        "prev_epoch_end_header_utc": {
+          "description": "Block header UTC timestamp of the preceding epoch terminal block (start_height - 1).",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "start_block_header_utc": {
+          "description": "Block header UTC timestamp of start_height.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "end_block_header_utc": {
+          "description": "Block header UTC timestamp of end_height.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "as_of_utc": {
+          "description": "Point-in-time observability UTC timestamp for this epoch record.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "realized_duration_seconds": {
+          "description": "Wall-clock elapsed duration in seconds across the observed epoch blocks.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "pow_cpp_timespan_seconds": {
+          "description": "Bitcoin Core pow.cpp nActualTimespan in seconds (end_height timestamp minus start_height timestamp) for completed epochs, or null for incomplete epochs.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "difficulty": {
+          "description": "Consensus difficulty target scalar D_k active during the epoch.",
+          "type": "number",
+          "minimum": 1.0
+        },
+        "implied_equilibrium_hashrate_ehs": {
+          "description": "Implied 600-second equilibrium hashrate in EH/s (D_k * 2^32 / (600 * 10^18)).",
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "estimated_active_hashrate_ehs": {
+          "description": "Realized active network hashrate estimate in EH/s across observed blocks.",
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "block_subsidy_btc": {
+          "description": "Protocol coinbase block subsidy in BTC per block during the 2023-2026 window.",
+          "type": "number",
+          "enum": [
+            6.25,
+            3.125
+          ]
+        },
+        "total_fee_btc": {
+          "description": "Cumulative transaction fees in BTC collected across observed epoch blocks.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "inscription_fee_btc": {
+          "description": "Cumulative taproot/witness inscription-attributed transaction fees in BTC.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "inscription_fee_share": {
+          "description": "Ratio inscription_fee_btc / total_fee_btc in [0, 1], or null when total_fee_btc equals zero.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "median_feerate_sat_per_vb": {
+          "description": "Median clearing fee rate across observed epoch blocks in sat/vB.",
+          "type": "number",
+          "minimum": 0.0
+        }
+      },
+      "if": {
+        "properties": {
+          "is_complete_epoch": {
+            "const": true
+          }
+        },
+        "required": [
+          "is_complete_epoch"
+        ]
+      },
+      "then": {
+        "properties": {
+          "observed_blocks": {
+            "const": 2016
+          },
+          "pow_cpp_timespan_seconds": {
+            "type": "integer"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "observed_blocks": {
+            "maximum": 2015
+          },
+          "pow_cpp_timespan_seconds": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "daily_chain_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date_utc",
+        "as_of_utc",
+        "blocks_mined",
+        "difficulty_close",
+        "estimated_active_hashrate_ehs",
+        "total_fee_btc",
+        "inscription_fee_btc",
+        "inscription_fee_share",
+        "median_feerate_sat_per_vb"
+      ],
+      "properties": {
+        "date_utc": {
+          "description": "UTC calendar date (YYYY-MM-DD).",
+          "$ref": "#/$defs/utc_date"
+        },
+        "as_of_utc": {
+          "description": "Point-in-time UTC timestamp at end of day or cutoff.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "blocks_mined": {
+          "description": "Count of blocks mined on date_utc.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "difficulty_close": {
+          "description": "Active consensus difficulty at the close of date_utc.",
+          "type": "number",
+          "minimum": 1.0
+        },
+        "estimated_active_hashrate_ehs": {
+          "description": "Estimated daily active hashrate in EH/s, or null if zero blocks were mined.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0.0
+        },
+        "total_fee_btc": {
+          "description": "Total transaction fees mined on date_utc in BTC.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "inscription_fee_btc": {
+          "description": "Taproot/witness inscription-attributed fees mined on date_utc in BTC.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "inscription_fee_share": {
+          "description": "Daily inscription fee share in [0, 1], or null when total_fee_btc equals zero.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "median_feerate_sat_per_vb": {
+          "description": "Daily median clearing fee rate in sat/vB, or null when blocks_mined equals zero.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        }
+      }
+    }
+  }
+}

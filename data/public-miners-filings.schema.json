@@ -1,0 +1,445 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:powsec-models:schema:public-miners-filings:1",
+  "title": "PoW Security Models Public Miner SEC Filings, Betas, and Equity Returns",
+  "description": "Strict Draft 2020-12 dataset contract for point-in-time SEC EDGAR filings across the 9-miner listed cohort, calibrated bivariate equity betas, and daily equity returns (PSM-REQ-008).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "table_id",
+    "cutoff_utc",
+    "null_policy",
+    "filings",
+    "calibrated_betas",
+    "daily_equity_returns"
+  ],
+  "properties": {
+    "$schema": {
+      "description": "Canonical relative schema filename or URN identifier.",
+      "type": "string",
+      "enum": [
+        "public-miners-filings.schema.json",
+        "urn:powsec-models:schema:public-miners-filings:1"
+      ],
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "schema_version": {
+      "description": "Independent dataset table schema contract version.",
+      "type": "string",
+      "const": "0.1.0",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "table_id": {
+      "description": "Unique dataset table identifier slug.",
+      "$ref": "#/$defs/slug_id"
+    },
+    "cutoff_utc": {
+      "description": "Point-in-time vintage cutoff timestamp in UTC ISO-8601 format.",
+      "$ref": "#/$defs/utc_timestamp"
+    },
+    "null_policy": {
+      "description": "Explicit missing-data policy storing undisclosed interim items and market closures as null without backward/forward interpolation.",
+      "type": "string",
+      "minLength": 3,
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "filings": {
+      "description": "Point-in-time SEC EDGAR filing records anchored to immutable acceptanceDateTime.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/miner_filing"
+      }
+    },
+    "calibrated_betas": {
+      "description": "Bivariate OLS equity beta estimates on BTC and AI/HPC factor returns up to estimation_window_end_utc.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/calibrated_beta"
+      }
+    },
+    "daily_equity_returns": {
+      "description": "Daily listed miner closing prices and trading-session log-returns.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/daily_equity_return"
+      }
+    }
+  },
+  "$defs": {
+    "slug_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "miner_ticker": {
+      "type": "string",
+      "enum": [
+        "MARA",
+        "CLSK",
+        "RIOT",
+        "CORZ",
+        "IREN",
+        "CIFR",
+        "WULF",
+        "BITF",
+        "HUT"
+      ],
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "miner_filing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticker",
+        "cik",
+        "form_type",
+        "accession_number",
+        "period_end_date_utc",
+        "as_of_utc",
+        "primary_source_uri",
+        "fleet_efficiency_j_per_th",
+        "installed_hashrate_ehs",
+        "active_hashrate_ehs",
+        "cash_and_equivalents_usd",
+        "btc_treasury",
+        "total_debt_usd",
+        "revolver_drawn_usd",
+        "revolver_limit_usd",
+        "weighted_avg_coupon_pct",
+        "nearest_debt_maturity_utc",
+        "debt_covenant_notes",
+        "fixed_opex_usd_per_day",
+        "power_tariff_usd_per_mwh",
+        "curtailment_credit_usd_per_mwh",
+        "ai_hpc_contracted_revenue_usd_per_day",
+        "ai_hpc_gross_margin_fraction",
+        "is_ai_pivot_cohort"
+      ],
+      "properties": {
+        "ticker": {
+          "description": "Listed public miner ticker symbol.",
+          "$ref": "#/$defs/miner_ticker"
+        },
+        "cik": {
+          "description": "Zero-padded 10-digit SEC Central Index Key.",
+          "type": "string",
+          "pattern": "^[0-9]{10}$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "form_type": {
+          "description": "SEC EDGAR filing form type.",
+          "type": "string",
+          "enum": [
+            "10-Q",
+            "10-K",
+            "20-F",
+            "40-F",
+            "6-K",
+            "8-K"
+          ],
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "accession_number": {
+          "description": "Hyphenated SEC EDGAR accession number (NNNNNNNNNN-YY-NNNNNN).",
+          "type": "string",
+          "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "period_end_date_utc": {
+          "description": "Accounting or operational reporting period end date in UTC (YYYY-MM-DD).",
+          "$ref": "#/$defs/utc_date"
+        },
+        "as_of_utc": {
+          "description": "Exact SEC EDGAR acceptanceDateTime in UTC ISO-8601 format.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "primary_source_uri": {
+          "description": "Canonical SEC EDGAR Archives URL for the filing.",
+          "type": "string",
+          "pattern": "^https://www\\.sec\\.gov/Archives/edgar/data/.+",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "fleet_efficiency_j_per_th": {
+          "description": "Reported average fleet energy efficiency in J/TH, or null if undisclosed in filing.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0.0
+        },
+        "installed_hashrate_ehs": {
+          "description": "Installed or energized fleet capacity in EH/s, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "active_hashrate_ehs": {
+          "description": "Realized operating hashrate in EH/s, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "cash_and_equivalents_usd": {
+          "description": "Unrestricted cash and cash equivalents in USD, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "btc_treasury": {
+          "description": "Balance-sheet BTC holdings in BTC, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "total_debt_usd": {
+          "description": "Total carrying or principal debt obligations in USD, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "revolver_drawn_usd": {
+          "description": "Drawn revolving credit or liquidity facility balance in USD, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "revolver_limit_usd": {
+          "description": "Total committed revolving credit limit in USD, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "weighted_avg_coupon_pct": {
+          "description": "Weighted-average annual debt interest coupon in percent, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "nearest_debt_maturity_utc": {
+          "description": "Nearest material debt maturity date or UTC timestamp, or null if zero debt or undisclosed.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)?$",
+          "not": {
+            "type": "string",
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "debt_covenant_notes": {
+          "description": "Summary of minimum liquidity or leverage covenants, or null if none disclosed.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "not": {
+            "type": "string",
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "fixed_opex_usd_per_day": {
+          "description": "Period SG&A and fixed hosting overhead normalized to USD per day, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "power_tariff_usd_per_mwh": {
+          "description": "Disclosed average electricity cost in USD per MWh, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "curtailment_credit_usd_per_mwh": {
+          "description": "Disclosed demand-response or power curtailment credit normalized to USD per MWh, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "ai_hpc_contracted_revenue_usd_per_day": {
+          "description": "Recognized or run-rate AI/HPC colocation and cloud compute revenue in USD per day, or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "ai_hpc_gross_margin_fraction": {
+          "description": "Reported AI/HPC segment gross margin fraction in [0, 1], or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "is_ai_pivot_cohort": {
+          "description": "True if the issuer belongs to the active AI/HPC colocation pivot cohort as of this filing.",
+          "type": "boolean"
+        }
+      }
+    },
+    "calibrated_beta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticker",
+        "estimation_window_end_utc",
+        "as_of_utc",
+        "equity_beta_btc",
+        "equity_beta_ai"
+      ],
+      "properties": {
+        "ticker": {
+          "description": "Listed public miner ticker symbol.",
+          "$ref": "#/$defs/miner_ticker"
+        },
+        "estimation_window_end_utc": {
+          "description": "Inclusive UTC end timestamp of the OLS return estimation window.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "as_of_utc": {
+          "description": "Point-in-time availability UTC timestamp for the calibrated beta pair.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "equity_beta_btc": {
+          "description": "Bivariate OLS sensitivity beta_{i,BTC} to daily BTC spot log-returns.",
+          "type": "number",
+          "minimum": -5.0,
+          "maximum": 5.0
+        },
+        "equity_beta_ai": {
+          "description": "Bivariate OLS sensitivity beta_{i,AI} to daily AI/HPC benchmark log-returns.",
+          "type": "number",
+          "minimum": -5.0,
+          "maximum": 5.0
+        }
+      }
+    },
+    "daily_equity_return": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date_utc",
+        "as_of_utc",
+        "ticker",
+        "market_open_flag",
+        "equity_close_usd",
+        "equity_log_return"
+      ],
+      "properties": {
+        "date_utc": {
+          "description": "UTC calendar date (YYYY-MM-DD).",
+          "$ref": "#/$defs/utc_date"
+        },
+        "as_of_utc": {
+          "description": "Point-in-time US equity close availability timestamp in UTC.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "ticker": {
+          "description": "Listed public miner ticker symbol.",
+          "$ref": "#/$defs/miner_ticker"
+        },
+        "market_open_flag": {
+          "description": "True if the issuer traded on an active exchange session on date_utc.",
+          "type": "boolean"
+        },
+        "equity_close_usd": {
+          "description": "Split-adjusted closing share price in USD, or null when market_open_flag is false or pre-listing.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0.0
+        },
+        "equity_log_return": {
+          "description": "Trading-session log-return, or null when market_open_flag is false or on initial listing day.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "market_open_flag": {
+            "const": false
+          }
+        },
+        "required": [
+          "market_open_flag"
+        ]
+      },
+      "then": {
+        "properties": {
+          "equity_close_usd": {
+            "type": "null"
+          },
+          "equity_log_return": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  }
+}

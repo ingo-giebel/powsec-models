@@ -1,0 +1,99 @@
+{
+  "$schema": "urn:powsec-models:schema:mining-pools-and-bip110:1",
+  "schema_version": "0.1.0",
+  "table_id": "mining-pools-and-bip110-fixture",
+  "cutoff_utc": "2026-12-06T23:59:59Z",
+  "null_policy": "Days where named non-residual beneficial entities hold at most 50% set no_entity_majority to true and entity_nakamoto_coefficient_51 to null; pre-signaling vintages use an empty bip110_signaling_windows array.",
+  "daily_pool_snapshots": [
+    {
+      "date_utc": "2026-09-15",
+      "as_of_utc": "2026-09-15T23:54:18Z",
+      "block_height_start": 914500,
+      "block_height_end": 914643,
+      "total_blocks": 144,
+      "pools": [
+        {
+          "pool_id": "foundry-usa",
+          "beneficial_entity_id": "dcg-foundry",
+          "is_residual_bucket": false,
+          "blocks_mined": 45,
+          "pool_block_share": 0.3125,
+          "stratum_v2_job_declaration_enabled": true,
+          "stratum_v2_job_negotiation_share": 0.08,
+          "pre_activation_filters_inscriptions": false
+        },
+        {
+          "pool_id": "antpool",
+          "beneficial_entity_id": "bitmain-affiliated",
+          "is_residual_bucket": false,
+          "blocks_mined": 39,
+          "pool_block_share": 0.270833,
+          "stratum_v2_job_declaration_enabled": false,
+          "stratum_v2_job_negotiation_share": 0.0,
+          "pre_activation_filters_inscriptions": false
+        },
+        {
+          "pool_id": "unknown-residual",
+          "beneficial_entity_id": "dispersed-residual",
+          "is_residual_bucket": true,
+          "blocks_mined": 60,
+          "pool_block_share": 0.416667,
+          "stratum_v2_job_declaration_enabled": false,
+          "stratum_v2_job_negotiation_share": 0.0,
+          "pre_activation_filters_inscriptions": false
+        }
+      ],
+      "hhi_entity_lower_bound": 0.171007,
+      "hhi_entity_upper_bound_disjoint": 0.344618,
+      "hhi_entity_upper_bound": 0.605035,
+      "entity_nakamoto_coefficient_51": 2,
+      "no_entity_majority": false
+    },
+    {
+      "date_utc": "2026-09-16",
+      "as_of_utc": "2026-09-16T23:49:02Z",
+      "block_height_start": 914644,
+      "block_height_end": 914787,
+      "total_blocks": 144,
+      "pools": [
+        {
+          "pool_id": "foundry-usa",
+          "beneficial_entity_id": "dcg-foundry",
+          "is_residual_bucket": false,
+          "blocks_mined": 64,
+          "pool_block_share": 0.444444,
+          "stratum_v2_job_declaration_enabled": true,
+          "stratum_v2_job_negotiation_share": 0.08,
+          "pre_activation_filters_inscriptions": false
+        },
+        {
+          "pool_id": "unknown-residual",
+          "beneficial_entity_id": "dispersed-residual",
+          "is_residual_bucket": true,
+          "blocks_mined": 80,
+          "pool_block_share": 0.555556,
+          "stratum_v2_job_declaration_enabled": false,
+          "stratum_v2_job_negotiation_share": 0.0,
+          "pre_activation_filters_inscriptions": false
+        }
+      ],
+      "hhi_entity_lower_bound": 0.197531,
+      "hhi_entity_upper_bound_disjoint": 0.506173,
+      "hhi_entity_upper_bound": 1.0,
+      "entity_nakamoto_coefficient_51": null,
+      "no_entity_majority": true
+    }
+  ],
+  "bip110_signaling_windows": [
+    {
+      "window_id": "bip110-epoch-453",
+      "start_height": 913248,
+      "end_height": 915263,
+      "window_blocks": 2016,
+      "signaling_blocks": 148,
+      "signaling_share": 0.073413,
+      "activation_threshold": 0.9,
+      "as_of_utc": "2026-09-19T18:22:40Z"
+    }
+  ]
+}

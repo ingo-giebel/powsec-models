@@ -2,17 +2,33 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261208-001
+
+```yaml
+id: "CHG-20261208-001"
+date: "2026-12-08"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "project-manifest.json"
+  - "data"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Completed the Milestone `M1` `2023–2026` point-in-time empirical calibration and evaluation dataset freeze in `data/` (`0.4.0`): authored six Draft 2020-12 dataset schemas (`btc-consensus-epochs`, `btc-spot-and-ai-index-daily`, `public-miners-filings`, `mining-pools-and-bip110`, `etf-and-cme-flows`, `corporate-treasuries-mnav`), froze twelve SHA-256-verified snapshots separating the ex-ante `2026-02-17T23:59:59Z` `v1.2.0` cutoff from the full `2026-12-06T23:59:59Z` evaluation corpus (`209,299` causally partitioned mainnet blocks across heights `769,787`–`979,085`, `130` listed miner SEC EDGAR filings and bivariate BTC/AI OLS betas, `19` historical `BIP-110` signaling windows prior to height `965,664`, `1,061` daily US Spot BTC ETF and CME futures basis/OI rows, and `129` `MSTR` SEC treasury disclosures plus `6` MSCI consultation events), pinned `data/empirical-v1-cutoff-20260217-manifest.json` and `data/empirical-m3-eval-20261206-manifest.json`, registered `7` schemas and `21` positive/negative fixtures (`data/fixtures/`) under `ENG-036` in `project-manifest.json`, and updated `docs/PROJECT-STATUS.md` (`0.12.0`).
 
 ## CHG-20261207-004
 

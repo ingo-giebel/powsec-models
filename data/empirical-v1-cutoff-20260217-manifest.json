@@ -1,0 +1,70 @@
+{
+  "$schema": "dataset-manifest.schema.json",
+  "manifest_version": "0.1.0",
+  "manifest_id": "empirical-v1-cutoff-20260217",
+  "dataset_mode": "empirical",
+  "cutoff_utc": "2026-02-17T23:59:59Z",
+  "description": "Point-in-time empirical calibration corpus at the v1.2.0 release cutoff for M3 Regime 2. The windows include pre-sample inputs carried in the snapshots and exclude records first available after cutoff.",
+  "sources": [
+    {
+      "source_id": "btc-consensus-epochs-v1-cutoff-20260217",
+      "path": "data/btc-consensus-epochs-2023-20260217.json",
+      "primary_source_uri": "https://mempool.space/api/v1/blocks/",
+      "observation_window_start_utc": "2022-12-19T15:17:56Z",
+      "observation_window_end_utc": "2026-02-17T23:59:59Z",
+      "as_of_utc": "2026-02-17T23:59:59Z",
+      "byte_length": 488942,
+      "sha256": "2d4acc951872c110f0f88759842caac96a8ffa699de78fc4d04205c70005d1f0"
+    },
+    {
+      "source_id": "btc-spot-and-ai-index-daily-v1-cutoff-20260217",
+      "path": "data/btc-spot-and-ai-index-daily-2023-20260217.json",
+      "primary_source_uri": "https://api.exchange.coinbase.com/products/BTC-USD/candles",
+      "observation_window_start_utc": "2023-01-01T00:00:00Z",
+      "observation_window_end_utc": "2026-02-17T23:59:59Z",
+      "as_of_utc": "2026-02-17T23:59:59Z",
+      "byte_length": 650090,
+      "sha256": "07092eb350ffcd0928eecf36718445564dd854ba151e9244bf3d2a90f2c88574"
+    },
+    {
+      "source_id": "public-miners-filings-v1-cutoff-20260217",
+      "path": "data/public-miners-filings-2023-20260217.json",
+      "primary_source_uri": "https://data.sec.gov/submissions/",
+      "observation_window_start_utc": "2022-12-31T23:59:59Z",
+      "observation_window_end_utc": "2026-02-17T21:00:00Z",
+      "as_of_utc": "2026-02-17T21:00:00Z",
+      "byte_length": 2291050,
+      "sha256": "694e87bc45315d0b7a2c6e41bf163ab88cc312cf7c0394d040bbedbe86ce6a81"
+    },
+    {
+      "source_id": "mining-pools-and-bip110-v1-cutoff-20260217",
+      "path": "data/mining-pools-and-bip110-2023-20260217.json",
+      "primary_source_uri": "https://gz.blockchair.com/bitcoin/blocks/",
+      "observation_window_start_utc": "2023-01-01T00:00:22Z",
+      "observation_window_end_utc": "2026-02-17T23:56:20Z",
+      "as_of_utc": "2026-02-17T23:56:20Z",
+      "byte_length": 6185717,
+      "sha256": "9f771be2be93484f36a5925646f9be4db6483c05c44bd92df3495c5bf0e82d34"
+    },
+    {
+      "source_id": "etf-and-cme-flows-v1-cutoff-20260217",
+      "path": "data/etf-and-cme-flows-2024-20260217.json",
+      "primary_source_uri": "https://farside.co.uk/bitcoin-etf-flow-all-data/",
+      "observation_window_start_utc": "2024-01-11T00:00:00Z",
+      "observation_window_end_utc": "2026-02-17T23:30:00Z",
+      "as_of_utc": "2026-02-17T23:30:00Z",
+      "byte_length": 390857,
+      "sha256": "f0f546111ae47f5e528bc58da8fe958fdc7516208b37ae1db75a95e4ff9d366d"
+    },
+    {
+      "source_id": "corporate-treasuries-mnav-v1-cutoff-20260217",
+      "path": "data/corporate-treasuries-mnav-2023-20260217.json",
+      "primary_source_uri": "https://data.sec.gov/submissions/CIK0001050446.json",
+      "observation_window_start_utc": "2022-11-01T20:17:43Z",
+      "observation_window_end_utc": "2026-02-17T21:00:00Z",
+      "as_of_utc": "2026-02-17T21:00:00Z",
+      "byte_length": 459015,
+      "sha256": "563723c010e1325c81220c07c3d3d04663cf12e16242b4192e4f40555b0ec893"
+    }
+  ]
+}

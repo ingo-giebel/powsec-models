@@ -1,0 +1,60 @@
+{
+  "$schema": "urn:powsec-models:schema:corporate-treasuries-mnav:1",
+  "schema_version": "0.1.0",
+  "table_id": "corporate-treasuries-mnav-fixture",
+  "cutoff_utc": "2026-12-06T23:59:59Z",
+  "null_policy": "Daily mNAV uses only the latest SEC filing with as_of_utc at or before market close; weekends and market holidays set equity_market_open to false and store null for equity price, market cap, and gross mNAV multiple.",
+  "filings": [
+    {
+      "entity_id": "mstr-strategy",
+      "ticker": "MSTR",
+      "cik": "0001050446",
+      "form_type": "8-K",
+      "accession_number": "0001193125-26-041210",
+      "as_of_utc": "2026-02-09T13:05:22Z",
+      "primary_source_uri": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526041210/d8k.htm",
+      "btc_holdings": 478740.0,
+      "cost_basis_usd_per_btc": 65033.0,
+      "diluted_shares_count": 281400000.0,
+      "convertible_debt_usd": 8210000000.0,
+      "secured_debt_usd": 0.0,
+      "corporate_cash_usd": 46800000.0
+    }
+  ],
+  "index_events": [
+    {
+      "entity_id": "mstr-strategy",
+      "index_provider": "MSCI",
+      "event_type": "index_exclusion_effective",
+      "announcement_utc": "2026-11-12T22:00:00Z",
+      "effective_utc": "2026-11-30T21:00:00Z",
+      "as_of_utc": "2026-11-12T22:00:00Z",
+      "threshold_rule": "Semi-annual review removal under digital-asset treasury balance-sheet concentration eligibility criterion.",
+      "estimated_passive_outflow_usd": 2450000000.0
+    }
+  ],
+  "daily_mnav": [
+    {
+      "date_utc": "2026-02-13",
+      "as_of_utc": "2026-02-13T21:00:00Z",
+      "entity_id": "mstr-strategy",
+      "equity_market_open": true,
+      "equity_close_usd": 324.8,
+      "diluted_market_cap_usd": 91398720000.0,
+      "gross_mnav_multiple": 1.9631,
+      "net_ltv_ratio": 0.1753,
+      "disclosed_btc_sales_btc_per_day": 0.0
+    },
+    {
+      "date_utc": "2026-02-14",
+      "as_of_utc": "2026-02-14T21:00:00Z",
+      "entity_id": "mstr-strategy",
+      "equity_market_open": false,
+      "equity_close_usd": null,
+      "diluted_market_cap_usd": null,
+      "gross_mnav_multiple": null,
+      "net_ltv_ratio": 0.1748,
+      "disclosed_btc_sales_btc_per_day": null
+    }
+  ]
+}

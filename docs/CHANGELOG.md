@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261208-001
+
+```yaml
+id: "CHG-20261208-001"
+date: "2026-12-08"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updated `docs/PROJECT-STATUS.md` (`0.12.0`) to record completion of the Milestone `M1` `2023–2026` point-in-time empirical dataset freeze in `data/` (`6` Draft 2020-12 table schemas, `12` frozen vintage snapshots across `2026-02-17T23:59:59Z` and `2026-12-06T23:59:59Z`, `2` SHA-256-pinned empirical provenance manifests, and `21` `ENG-036` validation fixtures) and advance `M1` to independent audit and showcase preparation.
 
 ## CHG-20261207-004
 

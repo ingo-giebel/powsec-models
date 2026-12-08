@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:powsec-models:schema:mining-pools-and-bip110:1",
+  "title": "PoW Security Models Mining Pool Concentration and BIP-110 Signaling",
+  "description": "Strict Draft 2020-12 dataset contract for daily mining pool block attribution, beneficial-entity HHI bounds, Nakamoto 51% coefficient, Stratum V2 adoption, and BIP-110 signaling windows (PSM-REQ-008).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "table_id",
+    "cutoff_utc",
+    "null_policy",
+    "daily_pool_snapshots",
+    "bip110_signaling_windows"
+  ],
+  "properties": {
+    "$schema": {
+      "description": "Canonical relative schema filename or URN identifier.",
+      "type": "string",
+      "enum": [
+        "mining-pools-and-bip110.schema.json",
+        "urn:powsec-models:schema:mining-pools-and-bip110:1"
+      ],
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "schema_version": {
+      "description": "Independent dataset table schema contract version.",
+      "type": "string",
+      "const": "0.1.0",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "table_id": {
+      "description": "Unique dataset table identifier slug.",
+      "$ref": "#/$defs/slug_id"
+    },
+    "cutoff_utc": {
+      "description": "Point-in-time vintage cutoff timestamp in UTC ISO-8601 format.",
+      "$ref": "#/$defs/utc_timestamp"
+    },
+    "null_policy": {
+      "description": "Explicit missing-data policy encoding undefined majority Nakamoto coefficients as null and omitting future signaling windows.",
+      "type": "string",
+      "minLength": 3,
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "daily_pool_snapshots": {
+      "description": "Ordered UTC calendar-day pool block-share distributions and entity concentration bounds.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/daily_pool_snapshot"
+      }
+    },
+    "bip110_signaling_windows": {
+      "description": "Observed BIP-110 version-bit signaling windows up to cutoff_utc (empty array prior to signaling inception).",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/bip110_signaling_window"
+      }
+    }
+  },
+  "$defs": {
+    "slug_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "pool_share_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pool_id",
+        "beneficial_entity_id",
+        "is_residual_bucket",
+        "blocks_mined",
+        "pool_block_share",
+        "stratum_v2_job_declaration_enabled",
+        "stratum_v2_job_negotiation_share",
+        "pre_activation_filters_inscriptions"
+      ],
+      "properties": {
+        "pool_id": {
+          "description": "Mining pool identifier slug.",
+          "$ref": "#/$defs/slug_id"
+        },
+        "beneficial_entity_id": {
+          "description": "Beneficial template-controlling entity slug.",
+          "$ref": "#/$defs/slug_id"
+        },
+        "is_residual_bucket": {
+          "description": "True if this entry aggregates unknown or dispersed residual hashpower.",
+          "type": "boolean"
+        },
+        "blocks_mined": {
+          "description": "Count of blocks attributed to this pool on date_utc.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "pool_block_share": {
+          "description": "Share of daily blocks mined in [0, 1].",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "stratum_v2_job_declaration_enabled": {
+          "description": "True if the pool offers live Stratum V2 Job Declaration template selection.",
+          "type": "boolean"
+        },
+        "stratum_v2_job_negotiation_share": {
+          "description": "Estimated share of pool hashrate negotiating independent block templates via Stratum V2 in [0, 1].",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "pre_activation_filters_inscriptions": {
+          "description": "True if default pool template policy filters inscription payloads prior to soft-fork activation.",
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "stratum_v2_job_declaration_enabled": {
+            "const": false
+          }
+        },
+        "required": [
+          "stratum_v2_job_declaration_enabled"
+        ]
+      },
+      "then": {
+        "properties": {
+          "stratum_v2_job_negotiation_share": {
+            "maximum": 0.0
+          }
+        }
+      }
+    },
+    "daily_pool_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date_utc",
+        "as_of_utc",
+        "block_height_start",
+        "block_height_end",
+        "total_blocks",
+        "pools",
+        "hhi_entity_lower_bound",
+        "hhi_entity_upper_bound_disjoint",
+        "hhi_entity_upper_bound",
+        "entity_nakamoto_coefficient_51",
+        "no_entity_majority"
+      ],
+      "properties": {
+        "date_utc": {
+          "description": "UTC calendar date (YYYY-MM-DD).",
+          "$ref": "#/$defs/utc_date"
+        },
+        "as_of_utc": {
+          "description": "Point-in-time UTC timestamp of the last block included on date_utc.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "block_height_start": {
+          "description": "First block height mined on date_utc.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "block_height_end": {
+          "description": "Last block height mined on date_utc.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_blocks": {
+          "description": "Total blocks mined on date_utc.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "pools": {
+          "description": "Per-pool block attribution breakdown summing to 1.0 within floating-point tolerance.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/pool_share_record"
+          }
+        },
+        "hhi_entity_lower_bound": {
+          "description": "Entity-level Herfindahl-Hirschman Index lower bound in [0, 1] treating residual hashpower as atomistic.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "hhi_entity_upper_bound_disjoint": {
+          "description": "Entity-level Herfindahl-Hirschman Index disjoint-residual upper bound in [0, 1].",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "hhi_entity_upper_bound": {
+          "description": "Entity-level Herfindahl-Hirschman Index worst-case collusion upper bound in [0, 1] assigning residual share to the largest named entity.",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "entity_nakamoto_coefficient_51": {
+          "description": "Minimum count of named beneficial entities exceeding 50% share, or null when no_entity_majority is true.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "no_entity_majority": {
+          "description": "True if the sum of all named non-residual beneficial entities is at most 50%.",
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "no_entity_majority": {
+            "const": true
+          }
+        },
+        "required": [
+          "no_entity_majority"
+        ]
+      },
+      "then": {
+        "properties": {
+          "entity_nakamoto_coefficient_51": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "entity_nakamoto_coefficient_51": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "bip110_signaling_window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "window_id",
+        "start_height",
+        "end_height",
+        "window_blocks",
+        "signaling_blocks",
+        "signaling_share",
+        "activation_threshold",
+        "as_of_utc"
+      ],
+      "properties": {
+        "window_id": {
+          "description": "Unique BIP-110 signaling window identifier slug.",
+          "$ref": "#/$defs/slug_id"
+        },
+        "start_height": {
+          "description": "First block height of the signaling window.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_height": {
+          "description": "Last observed block height of the signaling window.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_blocks": {
+          "description": "Count of observed blocks in the signaling window.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "signaling_blocks": {
+          "description": "Count of blocks setting the BIP-110 signaling version bit.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "signaling_share": {
+          "description": "Observed BIP-110 signaling block fraction in [0, 1].",
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "activation_threshold": {
+          "description": "Required lock-in signaling fraction in (0, 1].",
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0
+        },
+        "as_of_utc": {
+          "description": "Block header UTC timestamp of end_height.",
+          "$ref": "#/$defs/utc_timestamp"
+        }
+      }
+    }
+  }
+}

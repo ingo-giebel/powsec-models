@@ -1,0 +1,65 @@
+{
+  "$schema": "urn:powsec-models:schema:btc-consensus-epochs:1",
+  "schema_version": "0.1.0",
+  "table_id": "btc-consensus-epochs-fixture",
+  "cutoff_utc": "2026-02-17T23:59:59Z",
+  "null_policy": "Incomplete epochs record null pow_cpp_timespan_seconds; zero-block days record null active hashrate and median feerate without forward-filling.",
+  "methodology_note": "Block headers and fee statistics aggregated over 2016-block consensus retarget boundaries with taproot witness envelope inscription attribution.",
+  "epochs": [
+    {
+      "epoch_index": 416,
+      "start_height": 838656,
+      "end_height": 840671,
+      "is_complete_epoch": true,
+      "observed_blocks": 2016,
+      "prev_epoch_end_header_utc": "2024-04-10T20:32:10Z",
+      "start_block_header_utc": "2024-04-10T20:41:15Z",
+      "end_block_header_utc": "2024-04-24T19:50:35Z",
+      "as_of_utc": "2024-04-24T19:50:35Z",
+      "realized_duration_seconds": 1207105,
+      "pow_cpp_timespan_seconds": 1206560,
+      "difficulty": 86388558925171.03,
+      "implied_equilibrium_hashrate_ehs": 618.4018,
+      "estimated_active_hashrate_ehs": 619.6811,
+      "block_subsidy_btc": 3.125,
+      "total_fee_btc": 1684.42,
+      "inscription_fee_btc": 612.18,
+      "inscription_fee_share": 0.363437,
+      "median_feerate_sat_per_vb": 48.5
+    },
+    {
+      "epoch_index": 417,
+      "start_height": 840672,
+      "end_height": 841183,
+      "is_complete_epoch": false,
+      "observed_blocks": 512,
+      "prev_epoch_end_header_utc": "2024-04-24T19:50:35Z",
+      "start_block_header_utc": "2024-04-24T19:58:12Z",
+      "end_block_header_utc": "2024-04-28T09:14:52Z",
+      "as_of_utc": "2024-04-28T09:14:52Z",
+      "realized_duration_seconds": 307457,
+      "pow_cpp_timespan_seconds": null,
+      "difficulty": 88104185792485.1,
+      "implied_equilibrium_hashrate_ehs": 630.6829,
+      "estimated_active_hashrate_ehs": 630.1558,
+      "block_subsidy_btc": 3.125,
+      "total_fee_btc": 198.6,
+      "inscription_fee_btc": 54.615,
+      "inscription_fee_share": 0.275,
+      "median_feerate_sat_per_vb": 24.2
+    }
+  ],
+  "daily_chain_stats": [
+    {
+      "date_utc": "2024-04-24",
+      "as_of_utc": "2024-04-24T23:59:59Z",
+      "blocks_mined": 146,
+      "difficulty_close": 88104185792485.1,
+      "estimated_active_hashrate_ehs": 639.42,
+      "total_fee_btc": 112.8,
+      "inscription_fee_btc": 36.096,
+      "inscription_fee_share": 0.32,
+      "median_feerate_sat_per_vb": 31.4
+    }
+  ]
+}

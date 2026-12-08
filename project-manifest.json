@@ -103,6 +103,91 @@
         "configuration/fixtures/invalid-all-cohorts-inactive.json",
         "configuration/fixtures/invalid-unknown-cohort-property.json"
       ]
+    },
+    {
+      "schema": "data/dataset-manifest.schema.json",
+      "valid": [
+        "data/synthetic-baseline-manifest.json",
+        "data/empirical-v1-cutoff-20260217-manifest.json",
+        "data/empirical-m3-eval-20261206-manifest.json",
+        "data/fixtures/valid-dataset-manifest.json"
+      ],
+      "invalid": [
+        "data/fixtures/invalid-dataset-manifest-empirical-empty-sources.json",
+        "data/fixtures/invalid-dataset-manifest-path-traversal.json"
+      ]
+    },
+    {
+      "schema": "data/btc-consensus-epochs.schema.json",
+      "valid": [
+        "data/btc-consensus-epochs-2023-20260217.json",
+        "data/btc-consensus-epochs-2023-2026.json",
+        "data/fixtures/valid-btc-consensus-epochs.json"
+      ],
+      "invalid": [
+        "data/fixtures/invalid-btc-consensus-epochs-incomplete-with-timespan.json",
+        "data/fixtures/invalid-btc-consensus-epochs-unaligned-start-height.json"
+      ]
+    },
+    {
+      "schema": "data/btc-spot-and-ai-index-daily.schema.json",
+      "valid": [
+        "data/btc-spot-and-ai-index-daily-2023-20260217.json",
+        "data/btc-spot-and-ai-index-daily-2023-2026.json",
+        "data/fixtures/valid-btc-spot-and-ai-index-daily.json"
+      ],
+      "invalid": [
+        "data/fixtures/invalid-btc-spot-and-ai-index-daily-closed-market-nonnull.json",
+        "data/fixtures/invalid-btc-spot-and-ai-index-daily-non-eod-btc-timestamp.json"
+      ]
+    },
+    {
+      "schema": "data/public-miners-filings.schema.json",
+      "valid": [
+        "data/public-miners-filings-2023-20260217.json",
+        "data/public-miners-filings-2023-2026.json",
+        "data/fixtures/valid-public-miners-filings.json"
+      ],
+      "invalid": [
+        "data/fixtures/invalid-public-miners-filings-closed-market-price.json",
+        "data/fixtures/invalid-public-miners-filings-unknown-ticker.json"
+      ]
+    },
+    {
+      "schema": "data/mining-pools-and-bip110.schema.json",
+      "valid": [
+        "data/mining-pools-and-bip110-2023-20260217.json",
+        "data/mining-pools-and-bip110-2023-2026.json",
+        "data/fixtures/valid-mining-pools-and-bip110.json"
+      ],
+      "invalid": [
+        "data/fixtures/invalid-mining-pools-and-bip110-no-majority-with-nc51.json",
+        "data/fixtures/invalid-mining-pools-and-bip110-trailing-newline-slug.json"
+      ]
+    },
+    {
+      "schema": "data/etf-and-cme-flows.schema.json",
+      "valid": [
+        "data/etf-and-cme-flows-2024-20260217.json",
+        "data/etf-and-cme-flows-2024-2026.json",
+        "data/fixtures/valid-etf-and-cme-flows.json"
+      ],
+      "invalid": [
+        "data/fixtures/invalid-etf-and-cme-flows-cme-open-null-basis.json",
+        "data/fixtures/invalid-etf-and-cme-flows-nyse-closed-nonnull-flow.json"
+      ]
+    },
+    {
+      "schema": "data/corporate-treasuries-mnav.schema.json",
+      "valid": [
+        "data/corporate-treasuries-mnav-2023-20260217.json",
+        "data/corporate-treasuries-mnav-2023-2026.json",
+        "data/fixtures/valid-corporate-treasuries-mnav.json"
+      ],
+      "invalid": [
+        "data/fixtures/invalid-corporate-treasuries-mnav-closed-market-mnav.json",
+        "data/fixtures/invalid-corporate-treasuries-mnav-extra-property.json"
+      ]
     }
   ],
   "lifecycle": "active"

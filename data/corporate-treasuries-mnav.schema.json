@@ -1,0 +1,382 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:powsec-models:schema:corporate-treasuries-mnav:1",
+  "title": "PoW Security Models Corporate Bitcoin Treasuries, Index Events, and Daily mNAV",
+  "description": "Strict Draft 2020-12 dataset contract for point-in-time corporate BTC treasury SEC filings, index inclusion/exclusion review events, and daily gross mNAV and net LTV series (PSM-REQ-008).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "table_id",
+    "cutoff_utc",
+    "null_policy",
+    "filings",
+    "index_events",
+    "daily_mnav"
+  ],
+  "properties": {
+    "$schema": {
+      "description": "Canonical relative schema filename or URN identifier.",
+      "type": "string",
+      "enum": [
+        "corporate-treasuries-mnav.schema.json",
+        "urn:powsec-models:schema:corporate-treasuries-mnav:1"
+      ],
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "schema_version": {
+      "description": "Independent dataset table schema contract version.",
+      "type": "string",
+      "const": "0.1.0",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "table_id": {
+      "description": "Unique dataset table identifier slug.",
+      "$ref": "#/$defs/slug_id"
+    },
+    "cutoff_utc": {
+      "description": "Point-in-time vintage cutoff timestamp in UTC ISO-8601 format.",
+      "$ref": "#/$defs/utc_timestamp"
+    },
+    "null_policy": {
+      "description": "Explicit missing-data policy anchoring balance-sheet quantities to latest prior SEC filing acceptanceDateTime and setting non-trading equity/mNAV fields to null.",
+      "type": "string",
+      "minLength": 3,
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "filings": {
+      "description": "Point-in-time SEC EDGAR filings disclosing BTC holdings, diluted share counts, and debt tranches.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/treasury_filing"
+      }
+    },
+    "index_events": {
+      "description": "Point-in-time equity index methodology, exclusion review, and rebalance announcements up to cutoff_utc.",
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "$ref": "#/$defs/index_event"
+      }
+    },
+    "daily_mnav": {
+      "description": "Daily point-in-time equity market cap, gross mNAV multiple, net LTV, and disclosed BTC sales series.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/daily_mnav_record"
+      }
+    }
+  },
+  "$defs": {
+    "slug_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "treasury_filing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity_id",
+        "ticker",
+        "cik",
+        "form_type",
+        "accession_number",
+        "as_of_utc",
+        "primary_source_uri",
+        "btc_holdings",
+        "cost_basis_usd_per_btc",
+        "diluted_shares_count",
+        "convertible_debt_usd",
+        "secured_debt_usd",
+        "corporate_cash_usd"
+      ],
+      "properties": {
+        "entity_id": {
+          "description": "Unique corporate BTC treasury entity slug.",
+          "$ref": "#/$defs/slug_id"
+        },
+        "ticker": {
+          "description": "Uppercase exchange ticker symbol.",
+          "type": "string",
+          "pattern": "^[A-Z]{1,6}$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "cik": {
+          "description": "Zero-padded 10-digit SEC Central Index Key.",
+          "type": "string",
+          "pattern": "^[0-9]{10}$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "form_type": {
+          "description": "SEC EDGAR filing form type.",
+          "type": "string",
+          "enum": [
+            "8-K",
+            "10-Q",
+            "10-K",
+            "20-F",
+            "40-F",
+            "6-K",
+            "S-3",
+            "424B5"
+          ],
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "accession_number": {
+          "description": "Hyphenated SEC EDGAR accession number (NNNNNNNNNN-YY-NNNNNN).",
+          "type": "string",
+          "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "as_of_utc": {
+          "description": "Exact SEC EDGAR acceptanceDateTime in UTC ISO-8601 format.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "primary_source_uri": {
+          "description": "Canonical SEC EDGAR URL for the filing.",
+          "type": "string",
+          "pattern": "^https://(www|data)\\.sec\\.gov/.+",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "btc_holdings": {
+          "description": "Disclosed corporate BTC holdings in BTC as of acceptanceDateTime.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "cost_basis_usd_per_btc": {
+          "description": "Reported average acquisition cost basis in USD per BTC (accounting benchmark only), or null if undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0.0
+        },
+        "diluted_shares_count": {
+          "description": "Disclosed basic or diluted share count used for point-in-time market capitalization, or null if unchanged in an interim 8-K.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0.0
+        },
+        "convertible_debt_usd": {
+          "description": "Unsecured convertible senior notes principal in USD, or null if undisclosed in an interim 8-K.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "secured_debt_usd": {
+          "description": "BTC-collateralized or secured debt principal in USD, or null if undisclosed in an interim 8-K.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "corporate_cash_usd": {
+          "description": "Unrestricted corporate cash and equivalents in USD, or null if undisclosed in an interim 8-K.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        }
+      }
+    },
+    "index_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity_id",
+        "index_provider",
+        "event_type",
+        "announcement_utc",
+        "effective_utc",
+        "as_of_utc",
+        "threshold_rule",
+        "estimated_passive_outflow_usd"
+      ],
+      "properties": {
+        "entity_id": {
+          "description": "Target corporate BTC treasury entity slug.",
+          "$ref": "#/$defs/slug_id"
+        },
+        "index_provider": {
+          "description": "Equity index provider identifier (for example MSCI or NASDAQ).",
+          "type": "string",
+          "minLength": 2,
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "event_type": {
+          "description": "Index review or rebalance event classification.",
+          "type": "string",
+          "minLength": 3,
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "announcement_utc": {
+          "description": "Public announcement UTC timestamp when forward market knowledge first became observable.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "effective_utc": {
+          "description": "Scheduled or realized passive index rebalance effective UTC timestamp.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "as_of_utc": {
+          "description": "Point-in-time availability UTC timestamp (equal to announcement_utc).",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "threshold_rule": {
+          "description": "Concise description of the index eligibility or crypto-asset balance-sheet threshold rule.",
+          "type": "string",
+          "minLength": 3,
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "estimated_passive_outflow_usd": {
+          "description": "Estimated passive index-tracking secondary equity outflow in USD.",
+          "type": "number",
+          "minimum": 0.0
+        }
+      }
+    },
+    "daily_mnav_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date_utc",
+        "as_of_utc",
+        "entity_id",
+        "equity_market_open",
+        "equity_close_usd",
+        "diluted_market_cap_usd",
+        "gross_mnav_multiple",
+        "net_ltv_ratio",
+        "disclosed_btc_sales_btc_per_day"
+      ],
+      "properties": {
+        "date_utc": {
+          "description": "UTC calendar date (YYYY-MM-DD).",
+          "$ref": "#/$defs/utc_date"
+        },
+        "as_of_utc": {
+          "description": "Point-in-time US equity close availability timestamp in UTC.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "entity_id": {
+          "description": "Corporate BTC treasury entity slug.",
+          "$ref": "#/$defs/slug_id"
+        },
+        "equity_market_open": {
+          "description": "True on active US equity trading sessions; false on weekends and market holidays.",
+          "type": "boolean"
+        },
+        "equity_close_usd": {
+          "description": "Closing share price in USD when equity_market_open is true, otherwise null.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0.0
+        },
+        "diluted_market_cap_usd": {
+          "description": "Point-in-time diluted equity market capitalization in USD when equity_market_open is true, otherwise null.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0.0
+        },
+        "gross_mnav_multiple": {
+          "description": "Point-in-time ratio of diluted market capitalization to gross BTC NAV when equity_market_open is true and BTC holdings are positive, otherwise null.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0.0
+        },
+        "net_ltv_ratio": {
+          "description": "Point-in-time ratio of net debt to gross BTC NAV, or null when BTC holdings equal zero.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        },
+        "disclosed_btc_sales_btc_per_day": {
+          "description": "Confirmed BTC treasury sales in BTC per day from SEC filings, or null when undisclosed.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.0
+        }
+      },
+      "if": {
+        "properties": {
+          "equity_market_open": {
+            "const": false
+          }
+        },
+        "required": [
+          "equity_market_open"
+        ]
+      },
+      "then": {
+        "properties": {
+          "equity_close_usd": {
+            "type": "null"
+          },
+          "diluted_market_cap_usd": {
+            "type": "null"
+          },
+          "gross_mnav_multiple": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  }
+}
