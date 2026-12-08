@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261208-003
+
+```yaml
+id: "CHG-20261208-003"
+date: "2026-12-08"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Authored the draft Milestone `M1` showcase (`docs/showcase/M1.html`) bound to reviewed revision `0729fba052cdf57a59dfc8eb3b2c28071ea7b4dd`, with all ten chapters present, four inline SVG figures, the `15`-artifact checksum inventory, and scrubbed validation transcripts. Initialized `docs/showcase/M1/` and updated `docs/showcase/README.md` (`0.3.0`) and `docs/showcase/CHANGELOG.md` (`0.4.0`). Updated `docs/PROJECT-STATUS.md` (`0.14.0`) to record the assembled and verified `M1` showcase, the `731,152`-assertion dataset audit at `0729fba`, and the start of the final `M1` acceptance reviews.
 
 ## CHG-20261208-002
 
