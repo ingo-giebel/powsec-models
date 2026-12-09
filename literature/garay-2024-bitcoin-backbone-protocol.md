@@ -2,11 +2,11 @@
 title: "The Bitcoin Backbone Protocol: Analysis and Applications"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -75,4 +75,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/3653445`, OpenAlex `W30310
 
 Assigned evaluation status **Tier S** (composite score `99/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P01`** (*Nakamoto Consensus and Difficulty Adjustment Dynamics*), supporting **Engine 1 (Discrete 2016-block Poisson epoch & retarget dilation)** across **M1, M2 (Gate M2.2), M3**.
 
-Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Garay, Kiayias, & Leonardos (Journal of the ACM 2024, DOI 10.1145/3653445; original conference proof at EUROCRYPT 2015, DOI 10.1007/978-3-662-46803-6-10): formal common-prefix, chain-quality, and chain-growth security bounds for synchronous Nakamoto consensus. Methodological boundary: Stationary Poisson or constant-hashrate analytical proofs understate transient vulnerability-window dilation when exogenous price crashes simultaneously force leveraged miner curtailment before the next 2016-block retarget clamp.
+Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Garay, Kiayias, & Leonardos (Journal of the ACM 2024, DOI 10.1145/3653445; original conference proof at EUROCRYPT 2015, DOI 10.1007/978-3-662-46803-6-10): formal common-prefix, chain-quality, and chain-growth security bounds for synchronous Nakamoto consensus. Pillar methodological boundary: Stationary Poisson or constant-hashrate analytical proofs understate transient vulnerability-window dilation when exogenous price crashes simultaneously force leveraged miner curtailment before the next 2016-block retarget clamp.

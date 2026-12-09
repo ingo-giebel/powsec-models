@@ -2,17 +2,34 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.0"
+version: "0.20.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261209-001
+
+```yaml
+id: "CHG-20261209-001"
+date: "2026-12-09"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature/"
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/CONCEPT.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Remediated the prior-art and specification slice of `M1` acceptance-review findings (`literature/` `0.4.0`, `concept/PRIOR-ART-EVALUATION.md` `0.5.0`, `concept/CONCEPT.md` `0.6.2`, `docs/PROJECT-STATUS.md` `0.15.0`): updated `bip-0054-consensus-cleanup.md` to upstream `bip-0054.md` (`Status: Complete`) with its staged local artifact; recorded the complete `NO_TIMEOUT` `BIP-110` deployment state machine and `reduced_data` GBT token; authored `47` bespoke `Source-specific methodological boundary` statements across all normative specifications, consensus implementations, regulatory orders, and standards while labeling the `1,114` scholarly articles `Pillar methodological boundary`; reclassified `11` non-full-text HTML landing/challenge shells to metadata-only (`624` verified primary artifacts); documented the exact per-pillar lexicographic PRISMA-2020 admission tuple; and refined Guardrails 1, 2, and 9 plus `CONCEPT.md` Table 3 scoring granularity.
 
 ## CHG-20261208-003
 

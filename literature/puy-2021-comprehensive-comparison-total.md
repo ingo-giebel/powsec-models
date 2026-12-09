@@ -2,11 +2,11 @@
 title: "A COMPREHENSIVE COMPARISON OF TOTAL-ORDER ESTIMATORS FOR GLOBAL SENSITIVITY ANALYSIS"
 document_type: "reference-record"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -73,10 +73,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1615/int.j.uncertaintyquantification.2021038133`, arXiv `2009.01147`, OpenAlex `W3183167243`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `87` recorded scholarly citations at verification). A verified local artifact (`text/html`, `7523` bytes, SHA-256 `535c0d27fb7ce793dbf67f1847492d368e355163489ee5dbd4270ccc2395dfd8`) and full registry metadata snapshot (SHA-256 `4ad5b5e0acc289bfc03ed73d009f177f2b43320f006fe212f628fe3f8098094b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1615/int.j.uncertaintyquantification.2021038133`, arXiv `2009.01147`, OpenAlex `W3183167243`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `87` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `4ad5b5e0acc289bfc03ed73d009f177f2b43320f006fe212f628fe3f8098094b`) are staged outside version control under gitignored `literature/downloads/metadata/puy-2021-comprehensive-comparison-total.json`; unauthenticated publisher HTTP retrieval returned a landing, redirect, or anti-bot challenge shell rather than verifiable primary full text, so no local full-text artifact is claimed.
 
 ## 4. Project use and limits
 
 Assigned evaluation status **Tier A** (composite score `81/100`: methodological rigor `21/25`, coupled-model relevance `17/25`, citation authority `18/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P08`** (*Quasi-Monte Carlo, Scrambled Sobol Nets, and Global Sensitivity Analysis*), supporting **Simulation Runner & Bijective RQMC Sobol Variance-Attribution Analyzer** across **M2 (Gate M2.4), M4**.
 
-Governs power-of-two Sobol (t,m,s)-net construction with high-dimensional direction numbers, independent Owen nested uniform scrambles for confidence-interval estimation, and Saltelli/Jansen first-order and total-effect variance-based sensitivity estimators. Methodological boundary: Discontinuous barrier, liquidation, and soft-fork indicator payoffs lack smooth bounded Hardy-Krause variation, so smooth-integrand O(N^-3/2) convergence rates cannot be assumed without empirical replicate CIs.
+Governs power-of-two Sobol (t,m,s)-net construction with high-dimensional direction numbers, independent Owen nested uniform scrambles for confidence-interval estimation, and Saltelli/Jansen first-order and total-effect variance-based sensitivity estimators. Pillar methodological boundary: Discontinuous barrier, liquidation, and soft-fork indicator payoffs lack smooth bounded Hardy-Krause variation, so smooth-integrand O(N^-3/2) convergence rates cannot be assumed without empirical replicate CIs.

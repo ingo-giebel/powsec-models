@@ -2,17 +2,32 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261209-001
+
+```yaml
+id: "CHG-20261209-001"
+date: "2026-12-09"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature/"
+  - "concept/PRIOR-ART-EVALUATION.md"
+breaking: false
+```
+
+Remediated `M1` acceptance-review findings across `literature/` (`0.4.0`): updated `bip-0054-consensus-cleanup.md` (`0.1.2`) from retired `bip-0054.mediawiki` to canonical upstream `bip-0054.md` (`Status: Complete`) and staged its verified `20,191`-byte local specification artifact; expanded `bip-0110-reduced-data-softfork.md` (`0.1.2`) with the complete `NO_TIMEOUT` deployment state machine (`STARTED` epochs `460–476` under `1109/2016`, mandatory bit-4 validity across heights `961,632–963,647` in epoch `477`, `LOCKED_IN` `<= 963,648` in epoch `478`, `ACTIVE` at `965,664`, `EXPIRED` at `1,018,080`, and GBT token `reduced_data`); replaced misfitting pillar templates with `47` bespoke `Source-specific methodological boundary` statements across all normative protocol specifications, consensus C++ implementations and releases, regulatory orders, IEEE/IETF/PRNG standards, security disclosures, and baseline comparators while labeling the `1,114` domain scholarly papers `Pillar methodological boundary`; and removed `11` non-full-text HTML landing, redirect, and anti-bot challenge shells from gitignored `literature/downloads/files/` so local primary full-text counts reflect `624` verified primary artifacts (`588` `%PDF-` PDFs, `33` protocol/code specs, and `3` complete full-text HTML primary documents).
 
 ## CHG-20261208-001
 

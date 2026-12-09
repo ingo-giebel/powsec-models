@@ -2,11 +2,11 @@
 title: "PoW Security Models literature"
 document_type: "reference-index"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---

@@ -2,11 +2,11 @@
 title: "Braidpool: Decentralized Bitcoin Mining Pool Using a DAG Sharechain and Payment Channels"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -66,4 +66,4 @@ Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://gi
 
 Assigned evaluation status **Tier B** (composite score `64/100`: methodological rigor `15/25`, coupled-model relevance `20/25`, citation authority `10/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
-Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: DAG-based sharechain and channelized payout architecture overcoming P2Pool block-interval variance and coinbase payout bloat for decentralized template construction. Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.
+Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: DAG-based sharechain and channelized payout architecture overcoming P2Pool block-interval variance and coinbase payout bloat for decentralized template construction. Source-specific methodological boundary: Draft decentralized mining-pool specification combining a DAG sharechain with payment-channel payouts; remains pre-production architecture without measurable 2023-2026 mainnet block share.

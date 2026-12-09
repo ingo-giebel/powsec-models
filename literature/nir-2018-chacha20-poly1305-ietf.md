@@ -2,11 +2,11 @@
 title: "ChaCha20 and Poly1305 for IETF Protocols"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -71,4 +71,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.17487/rfc8439`, OpenAlex `W2262
 
 Assigned evaluation status **Tier S** (composite score `91/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `20/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
 
-Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Nir & Langley (2018) IETF RFC 8439 normative ChaCha20 cipher block function specification. Methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.
+Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Nir & Langley (2018) IETF RFC 8439 normative ChaCha20 cipher block function specification. Source-specific methodological boundary: Normative IETF RFC 8439 variant of ChaCha20 specifying a 32-bit block counter (256 GiB per stream) and 96-bit nonce; contrasts with Bernstein's original 64-bit counter + 64-bit stream layout used by Rust's rand_chacha crate.

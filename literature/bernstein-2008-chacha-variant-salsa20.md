@@ -2,11 +2,11 @@
 title: "ChaCha, a variant of Salsa20"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -66,4 +66,4 @@ Verified on `2026-12-07` via `Cryptographic Specification` (canonical URL `https
 
 Assigned evaluation status **Tier S** (composite score `92/100`: methodological rigor `21/25`, coupled-model relevance `25/25`, citation authority `21/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
 
-Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Original ChaCha stream-cipher specification defining the 64-bit block counter plus 64-bit stream ID state layout implemented by Rust's rand-chacha crate (distinct from RFC 8439's 32-bit block counter plus 96-bit IETF nonce); governs exact per-stream block and word ceiling calculations in Gate M2.1. Methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.
+Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Original ChaCha stream-cipher specification defining the 64-bit block counter plus 64-bit stream ID state layout implemented by Rust's rand-chacha crate (distinct from RFC 8439's 32-bit block counter plus 96-bit IETF nonce); governs exact per-stream block and word ceiling calculations in Gate M2.1. Source-specific methodological boundary: Cryptographic stream-cipher specification defining the 256-bit key, 64-bit block counter, and 64-bit stream/nonce permutation state; governs deterministic counter-based PRNG stream capacity and independence rather than domain stochastic dynamics.

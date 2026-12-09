@@ -2,17 +2,33 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261209-001
+
+```yaml
+id: "CHG-20261209-001"
+date: "2026-12-09"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "concept/CONCEPT.md"
+  - "concept/README.md"
+breaking: false
+```
+
+Updated `PRIOR-ART-EVALUATION.md` (`0.5.0`), `CONCEPT.md` (`0.6.2`), and `README.md` (`0.4.4`) following `M1` acceptance-review findings (`Wave 3c-1`): documented the exact per-pillar lexicographic PRISMA-2020 admission tuple `(curated_anchor, primary_fulltext_available_at_screening, composite_score, cited_by_count)` (`1,290/1,443` excluded-tail score relationship) and `624` verified primary artifacts (`588` `%PDF-` PDFs, `33` protocol/code specs, `3` complete full-text HTML primary documents after reclassifying `11` publisher landing/redirect/challenge HTML shells to metadata-only); documented the separation of `47` bespoke `Source-specific methodological boundary` statements from `1,114` `Pillar methodological boundary` annotations; refined Guardrail 1 (`BIP-110` `NO_TIMEOUT` `STARTED` -> `MUST_SIGNAL` -> `LOCKED_IN` state machine, `BIP-9` top-bits `BIP-320` disambiguation, and `DATUM` vs. `Stratum V2 Job Declaration` separation), Guardrail 2 (separate `BIP-54` vs. Testnet4-excluded `BIP-94` timewarp toggle parameters and `Gate M2.1` integer/`256`-bit `SetCompact`/`GetCompact` transition), and Guardrail 9 (constant intra-epoch hashrate condition for `Gamma(2016, ·)` and integer-tick / `NaN`-rejecting `-0.0`-canonicalized `total_cmp` event keys); and aligned `CONCEPT.md` Table 3 (`§4.2`) with filing-interval corporate BTC sale scoring and SEC XBRL balance-sheet granularity.
 
 ## CHG-20261208-001
 

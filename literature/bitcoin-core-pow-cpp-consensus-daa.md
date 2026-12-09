@@ -2,11 +2,11 @@
 title: "Bitcoin Core Consensus Difficulty Adjustment Implementation (src/pow.cpp)"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,4 +65,4 @@ Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://ra
 
 Assigned evaluation status **Tier S** (composite score `98/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `24/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P01`** (*Nakamoto Consensus and Difficulty Adjustment Dynamics*), supporting **Engine 1 (Discrete 2016-block Poisson epoch & retarget dilation)** across **M1, M2 (Gate M2.2), M3**.
 
-Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Normative C++ reference implementation of GetNextWorkRequired and CalculateNextWorkRequired: 2015-interval off-by-one span, x4 and /4 retarget clamps, powLimit ceiling, and compact nBits truncation. Methodological boundary: Stationary Poisson or constant-hashrate analytical proofs understate transient vulnerability-window dilation when exogenous price crashes simultaneously force leveraged miner curtailment before the next 2016-block retarget clamp.
+Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Normative C++ reference implementation of GetNextWorkRequired and CalculateNextWorkRequired: 2015-interval off-by-one span, x4 and /4 retarget clamps, powLimit ceiling, and compact nBits truncation. Source-specific methodological boundary: Authoritative C++ reference consensus implementation of CalculateNextWorkRequired and arith_uint256 SetCompact/GetCompact target arithmetic; defines exact integer consensus retarget transitions given realized header timestamps without modeling endogenous hashpower or price dynamics.

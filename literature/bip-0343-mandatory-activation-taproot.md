@@ -2,11 +2,11 @@
 title: "BIP 343: Mandatory activation of taproot deployment"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -69,4 +69,4 @@ Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/b
 
 Assigned evaluation status **Tier S** (composite score `92/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `24/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
-Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Closed Taproot flag-day LOT=true proposal superseded by Bitcoin Core v0.21.1 Speedy Trial lock-in; historical comparator alongside Closed BIP-110 ('2026-08-10'). Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.
+Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Closed Taproot flag-day LOT=true proposal superseded by Bitcoin Core v0.21.1 Speedy Trial lock-in; historical comparator alongside Closed BIP-110 ('2026-08-10'). Source-specific methodological boundary: Normative LOT=true BIP-8 Taproot activation proposal superseded on mainnet by Bitcoin Core v0.21.1 Speedy Trial lock-in; documents alternative mandatory-signaling governance mechanics rather than deployed mainnet consensus rules.

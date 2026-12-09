@@ -2,14 +2,14 @@
 title: "BIP 54: Consensus Cleanup"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
-last_verified: "2026-12-07"
+last_verified: "2026-12-09"
 reference_key: "bip-0054-consensus-cleanup"
 ---
 # BIP 54: Consensus Cleanup
@@ -18,7 +18,7 @@ This record registers and evaluates *BIP 54: Consensus Cleanup* within the Miles
 
 ## 1. Citation
 
-Poinsot, A., & Corallo, M. (2024). *BIP 54: Consensus Cleanup*. Bitcoin Improvement Proposals Repository. Retrieved December 7, 2026, from [primary source](https://raw.githubusercontent.com/bitcoin/bips/master/bip-0054.mediawiki).
+Poinsot, A., & Corallo, M. (2024). *BIP 54: Consensus Cleanup*. Bitcoin Improvement Proposals Repository (Status: Complete). Retrieved December 9, 2026, from [primary source](https://raw.githubusercontent.com/bitcoin/bips/master/bip-0054.md).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Corallo"
     }
   ],
-  "container-title": "Bitcoin Improvement Proposals Repository",
+  "container-title": "Bitcoin Improvement Proposals Repository (Status: Complete)",
   "issued": {
     "date-parts": [
       [
@@ -52,11 +52,11 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       [
         2026,
         12,
-        7
+        9
       ]
     ]
   },
-  "URL": "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0054.mediawiki"
+  "URL": "https://raw.githubusercontent.com/bitcoin/bips/master/bip-0054.md"
 }
 ```
 
@@ -64,10 +64,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0054.mediawiki`). Inspected abstract and bibliographic scope (106 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). Authoritative bibliographic metadata and abstract provenance (SHA-256 `9866af19268a1dc824de433daf1d8da104ef05d9a20abb918c57923328b524fb`) are staged outside version control under gitignored `literature/downloads/metadata/bip-0054-consensus-cleanup.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
+Verified on `2026-12-09` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0054.md`). Inspected full specification and bibliographic scope (106 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `20191` bytes, SHA-256 `30c4daf0844ceba16e0d909fa89f69c5103dce5f4e436816f47a4e1052564b04`) and full registry metadata snapshot (SHA-256 `8ee3f7f9bad4bf805bd3c289a478b951a2e619467b83812ab291193654114455`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
 Assigned evaluation status **Tier S** (composite score `93/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P01`** (*Nakamoto Consensus and Difficulty Adjustment Dynamics*), supporting **Engine 1 (Discrete 2016-block Poisson epoch & retarget dilation)** across **M1, M2 (Gate M2.2), M3**.
 
-Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Canonical consensus-cleanup specification addressing the 2016-block off-by-one timewarp timestamp exploit. Methodological boundary: Stationary Poisson or constant-hashrate analytical proofs understate transient vulnerability-window dilation when exogenous price crashes simultaneously force leveraged miner curtailment before the next 2016-block retarget clamp.
+Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Canonical consensus-cleanup specification (Status: Complete in bitcoin/bips) constraining each difficulty-period start header to T_N >= T_{N-1} - 7200 seconds and enforcing the Murch-Zawy period-end monotonicity rule (T_last >= T_first) to close the 2015-interval off-by-one timewarp exploit. Source-specific methodological boundary: Normative soft-fork consensus specification bounding retarget-period start timestamps (T_N >= T_{N-1} - 7200 s) and enforcing period-end monotonicity (T_last >= T_first); governs configurable timewarp-mitigation toggle rules rather than pre-activation mainnet block history.

@@ -2,11 +2,11 @@
 title: "Disclosure of Bitcoin's 2015-Interval Retarget Off-by-One and Timewarp Timestamp Vulnerability"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,4 +65,4 @@ Verified on `2026-12-07` via `Historical Security Disclosure` (canonical URL `ht
 
 Assigned evaluation status **Tier A** (composite score `82/100`: methodological rigor `18/25`, coupled-model relevance `25/25`, citation authority `20/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P01`** (*Nakamoto Consensus and Difficulty Adjustment Dynamics*), supporting **Engine 1 (Discrete 2016-block Poisson epoch & retarget dilation)** across **M1, M2 (Gate M2.2), M3**.
 
-Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Primary 2011 technical disclosure demonstrating how Bitcoin's intra-epoch 2015-block timestamp span omits the inter-epoch boundary transition, enabling majority-hashpower timewarp difficulty suppression subsequently targeted by BIP-94 and BIP-54. Methodological boundary: Stationary Poisson or constant-hashrate analytical proofs understate transient vulnerability-window dilation when exogenous price crashes simultaneously force leveraged miner curtailment before the next 2016-block retarget clamp.
+Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Primary 2011 technical disclosure demonstrating how Bitcoin's intra-epoch 2015-block timestamp span omits the inter-epoch boundary transition, enabling majority-hashpower timewarp difficulty suppression subsequently targeted by BIP-94 and BIP-54. Source-specific methodological boundary: Normative consensus-vulnerability disclosure identifying the 2015-interval retarget off-by-one span and timestamp-manipulation mechanics; defines the protocol defect boundary rather than an endogenous economic equilibrium across miner balance sheets or market liquidity.

@@ -2,11 +2,11 @@
 title: "Feather-forks: enforcing a blacklist with sub-50% hash power"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -66,4 +66,4 @@ Verified on `2026-12-07` via `Historical Security Disclosure` (canonical URL `ht
 
 Assigned evaluation status **Tier A** (composite score `82/100`: methodological rigor `18/25`, coupled-model relevance `25/25`, citation authority `20/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
-Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Foundational sub-majority credible-threat retaliation game showing that a miner with hash share q < 0.5 committing to fork k blocks against blacklisted transactions induces rational pools to censor at cost q^2. Methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.
+Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Foundational sub-majority credible-threat retaliation game showing that a miner with hash share q < 0.5 committing to fork k blocks against blacklisted transactions induces rational pools to censor at cost q^2. Source-specific methodological boundary: Game-theoretic security disclosure of sub-majority retaliatory fork threats (feather-forking with success probability alpha^2); assumes credible public commitment by the attacker while holding spot BTC price and pool operator balance sheets exogenous.

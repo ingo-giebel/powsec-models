@@ -2,11 +2,11 @@
 title: "PoW Security Models concept"
 document_type: "readme"
 status: "current"
-version: "0.4.3"
+version: "0.4.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---

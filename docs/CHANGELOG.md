@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.18.0"
+version: "0.19.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261209-001
+
+```yaml
+id: "CHG-20261209-001"
+date: "2026-12-09"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updated `docs/PROJECT-STATUS.md` (`0.15.0`) to record completion of the `M1` prior-art and specification acceptance-review remediation (`literature/` `0.4.0`, `concept/PRIOR-ART-EVALUATION.md` `0.5.0`, `concept/CONCEPT.md` `0.6.2`, `624` verified primary artifacts), clarify unique early-close (`9`), completed-epoch (`104`), index-event (`5` MSCI + `1` Nasdaq-100), and open-session (`985` open vs. `451` closed) counts, and queue the `data/` (`0.6.0`) and `docs/showcase/M1.html` remediation slice ahead of delta acceptance re-review.
 
 ## CHG-20261208-003
 
