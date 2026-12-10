@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.20.0"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261210-002
+
+```yaml
+id: "CHG-20261210-002"
+date: "2026-12-10"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Recorded verification of the draft Table 6 holdings replay. Index notices and interval sales remain pending; published data, manifest digests, and showcase binding are unchanged.
 
 ## CHG-20261210-001
 
