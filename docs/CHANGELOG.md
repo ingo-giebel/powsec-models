@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.0"
+version: "0.20.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-10"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261210-001
+
+```yaml
+id: "CHG-20261210-001"
+date: "2026-12-10"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Recorded verification of the draft Table 4 signaling-state and miner-template changes. The published snapshots, checksums, and showcase binding remain unchanged pending the combined vintage refresh.
 
 ## CHG-20261209-001
 
