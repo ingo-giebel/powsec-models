@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:powsec-models:schema:mining-pools-and-bip110:1",
   "title": "PoW Security Models Mining Pool Concentration and BIP-110 Signaling",
-  "description": "Strict Draft 2020-12 dataset contract for daily mining pool block attribution, beneficial-entity HHI bounds, Nakamoto 51% coefficient, Stratum V2 adoption, and BIP-110 signaling windows (PSM-REQ-008).",
+  "description": "Strict Draft 2020-12 dataset contract for daily mining pool block attribution, beneficial-entity HHI bounds, Nakamoto 51% coefficient, template construction protocol and capability priors, and BIP-110 NO_TIMEOUT signaling windows (PSM-REQ-008).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -29,7 +29,7 @@
     "schema_version": {
       "description": "Independent dataset table schema contract version.",
       "type": "string",
-      "const": "0.1.0",
+      "const": "0.2.0",
       "not": {
         "pattern": "[\\r\\n]"
       }
@@ -43,7 +43,7 @@
       "$ref": "#/$defs/utc_timestamp"
     },
     "null_policy": {
-      "description": "Explicit missing-data policy encoding undefined majority Nakamoto coefficients as null and omitting future signaling windows.",
+      "description": "Explicit missing-data, causal header-timestamp, share-rounding, and BIP-110 NO_TIMEOUT null-threshold policy.",
       "type": "string",
       "minLength": 3,
       "not": {
@@ -59,7 +59,7 @@
       }
     },
     "bip110_signaling_windows": {
-      "description": "Observed BIP-110 version-bit signaling windows up to cutoff_utc (empty array prior to signaling inception).",
+      "description": "Observed completed BIP-110 version-bit signaling windows up to cutoff_utc (empty array prior to signaling inception).",
       "type": "array",
       "minItems": 0,
       "items": {
@@ -98,8 +98,10 @@
         "is_residual_bucket",
         "blocks_mined",
         "pool_block_share",
+        "template_protocol",
         "stratum_v2_job_declaration_enabled",
-        "stratum_v2_job_negotiation_share",
+        "miner_template_capability_enabled",
+        "assumed_miner_template_share",
         "pre_activation_filters_inscriptions"
       ],
       "properties": {
@@ -126,12 +128,28 @@
           "minimum": 0.0,
           "maximum": 1.0
         },
+        "template_protocol": {
+          "description": "Recorded pool template capability category on date_utc, not a per-block protocol attribution. Pool-managed denotes no separately identified miner-template protocol in this dataset.",
+          "type": "string",
+          "enum": [
+            "pool-managed",
+            "stratum-v2-jd",
+            "datum"
+          ],
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
         "stratum_v2_job_declaration_enabled": {
-          "description": "True if the pool offers live Stratum V2 Job Declaration template selection.",
+          "description": "True if and only if template_protocol is stratum-v2-jd (live Stratum V2 Job Declaration); false for datum and pool-managed.",
           "type": "boolean"
         },
-        "stratum_v2_job_negotiation_share": {
-          "description": "Estimated share of pool hashrate negotiating independent block templates via Stratum V2 in [0, 1].",
+        "miner_template_capability_enabled": {
+          "description": "True when the pool supports miner-selected block templates via stratum-v2-jd or datum; false when pool-managed.",
+          "type": "boolean"
+        },
+        "assumed_miner_template_share": {
+          "description": "Release- and literature-informed scenario prior share in [0, 1] of pool hashrate constructing miner-selected templates under template_protocol rather than block-observed live uptake; 0.0 whenever miner_template_capability_enabled is false.",
           "type": "number",
           "minimum": 0.0,
           "maximum": 1.0
@@ -141,23 +159,77 @@
           "type": "boolean"
         }
       },
-      "if": {
-        "properties": {
-          "stratum_v2_job_declaration_enabled": {
-            "const": false
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "template_protocol": {
+                "const": "pool-managed"
+              }
+            },
+            "required": [
+              "template_protocol"
+            ]
+          },
+          "then": {
+            "properties": {
+              "stratum_v2_job_declaration_enabled": {
+                "const": false
+              },
+              "miner_template_capability_enabled": {
+                "const": false
+              },
+              "assumed_miner_template_share": {
+                "const": 0.0
+              }
+            }
           }
         },
-        "required": [
-          "stratum_v2_job_declaration_enabled"
-        ]
-      },
-      "then": {
-        "properties": {
-          "stratum_v2_job_negotiation_share": {
-            "maximum": 0.0
+        {
+          "if": {
+            "properties": {
+              "template_protocol": {
+                "const": "datum"
+              }
+            },
+            "required": [
+              "template_protocol"
+            ]
+          },
+          "then": {
+            "properties": {
+              "stratum_v2_job_declaration_enabled": {
+                "const": false
+              },
+              "miner_template_capability_enabled": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "template_protocol": {
+                "const": "stratum-v2-jd"
+              }
+            },
+            "required": [
+              "template_protocol"
+            ]
+          },
+          "then": {
+            "properties": {
+              "stratum_v2_job_declaration_enabled": {
+                "const": true
+              },
+              "miner_template_capability_enabled": {
+                "const": true
+              }
+            }
           }
         }
-      }
+      ]
     },
     "daily_pool_snapshot": {
       "type": "object",
@@ -181,7 +253,7 @@
           "$ref": "#/$defs/utc_date"
         },
         "as_of_utc": {
-          "description": "Point-in-time UTC timestamp of the last block included on date_utc.",
+          "description": "Running-maximum header-clock UTC timestamp through the last block included on date_utc.",
           "$ref": "#/$defs/utc_timestamp"
         },
         "block_height_start": {
@@ -271,10 +343,12 @@
         "window_id",
         "start_height",
         "end_height",
+        "deployment_state",
         "window_blocks",
         "signaling_blocks",
         "signaling_share",
         "activation_threshold",
+        "mainnet_chain_valid_under_bip110",
         "as_of_utc"
       ],
       "properties": {
@@ -294,14 +368,24 @@
           "minimum": 0,
           "maximum": 965663
         },
+        "deployment_state": {
+          "description": "BIP-110 NO_TIMEOUT state machine state during this 2016-block window.",
+          "type": "string",
+          "enum": [
+            "STARTED",
+            "MUST_SIGNAL",
+            "LOCKED_IN"
+          ],
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
         "window_blocks": {
-          "description": "Count of observed blocks in the signaling window.",
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 2016
+          "description": "Count of observed blocks in a completed 2016-block signaling window.",
+          "const": 2016
         },
         "signaling_blocks": {
-          "description": "Count of blocks setting the BIP-110 signaling version bit.",
+          "description": "Count of BIP-9 top-bit blocks ((version & 0xE0000000) == 0x20000000) setting bit 4 (0x10).",
           "type": "integer",
           "minimum": 0,
           "maximum": 2016
@@ -313,16 +397,77 @@
           "maximum": 1.0
         },
         "activation_threshold": {
-          "description": "Required lock-in signaling fraction in (0, 1].",
-          "type": "number",
+          "description": "Optional lock-in threshold during STARTED (1109/2016, rounded to six decimal places); null during MUST_SIGNAL and LOCKED_IN.",
+          "type": [
+            "number",
+            "null"
+          ],
           "exclusiveMinimum": 0.0,
           "maximum": 1.0
         },
+        "mainnet_chain_valid_under_bip110": {
+          "description": "True if the observed most-work mainnet chain through end_height satisfies BIP-110 mandatory signaling rules (false once MUST_SIGNAL epoch 477 fails full 2016/2016 signaling).",
+          "type": "boolean"
+        },
         "as_of_utc": {
-          "description": "Block header UTC timestamp of end_height.",
+          "description": "Running-maximum header-clock UTC timestamp through end_height, not necessarily the terminal block's raw timestamp or wall-clock arrival.",
           "$ref": "#/$defs/utc_timestamp"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "deployment_state": {
+                "const": "STARTED"
+              }
+            },
+            "required": [
+              "deployment_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "activation_threshold": {
+                "const": 0.550099
+              },
+              "mainnet_chain_valid_under_bip110": {
+                "const": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "activation_threshold": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "deployment_state": {
+                "const": "MUST_SIGNAL"
+              },
+              "signaling_blocks": {
+                "maximum": 2015
+              }
+            },
+            "required": [
+              "deployment_state",
+              "signaling_blocks"
+            ]
+          },
+          "then": {
+            "properties": {
+              "mainnet_chain_valid_under_bip110": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.21.0"
+version: "0.23.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-10"
+last_updated: "2026-12-11"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261211-001
+
+```yaml
+id: "CHG-20261211-001"
+date: "2026-12-11"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records integration of the corrected M1 empirical freeze and both checksum pins. The draft showcase remains bound to the previous revision pending its refresh and independent delta reviews.
 
 ## CHG-20261210-002
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:powsec-models:schema:etf-and-cme-flows:1",
   "title": "PoW Security Models Daily US Spot BTC ETF Flows and CME Futures Basis",
-  "description": "Strict Draft 2020-12 dataset contract for daily US Spot Bitcoin ETF AUM and net creations/redemptions paired with CME Bitcoin futures annualized basis and open interest (PSM-REQ-008).",
+  "description": "Strict Draft 2020-12 dataset contract for daily US Spot Bitcoin ETF estimated aggregate AUM and net creations/redemptions paired with CME Bitcoin futures observation status, annualized basis, and open interest (PSM-REQ-008).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -28,7 +28,7 @@
     "schema_version": {
       "description": "Independent dataset table schema contract version.",
       "type": "string",
-      "const": "0.1.0",
+      "const": "0.2.0",
       "not": {
         "pattern": "[\\r\\n]"
       }
@@ -42,7 +42,7 @@
       "$ref": "#/$defs/utc_timestamp"
     },
     "null_policy": {
-      "description": "Explicit missing-data policy requiring null ETF and CME fields on NYSE and CME non-trading days without zero-filling or forward-filling.",
+      "description": "Explicit missing-data policy: ETF fields null outside equity sessions, all CME fields null when no separate settlement session exists, and futures price and basis null for unarchived expiry rolls, without inventing markets or censoring basis.",
       "type": "string",
       "minLength": 3,
       "not": {
@@ -87,10 +87,11 @@
         "date_utc",
         "as_of_utc",
         "nyse_market_open",
-        "etf_total_aum_btc",
+        "estimated_etf_total_aum_btc",
         "etf_net_flow_btc",
         "etf_net_flow_usd",
         "cme_market_open",
+        "cme_observation_status",
         "cme_spot_ref_usd",
         "cme_front_month_futures_usd",
         "cme_front_month_days_to_expiry",
@@ -111,8 +112,8 @@
           "description": "True on active US equity trading sessions governing Spot BTC ETF creations and redemptions.",
           "type": "boolean"
         },
-        "etf_total_aum_btc": {
-          "description": "Aggregate US Spot BTC ETF holdings in BTC when nyse_market_open is true, otherwise null.",
+        "estimated_etf_total_aum_btc": {
+          "description": "Flow-reconstructed aggregate US Spot BTC ETF AUM estimate in BTC (2023-12-31 SEC XBRL GBTC holdings anchor rolled forward with daily net creations/redemptions and a 38 bp annualized fee drag, cross-checked against quarterly IBIT XBRL units, rather than daily observed issuer custodian holdings) when nyse_market_open is true, otherwise null.",
           "type": [
             "number",
             "null"
@@ -134,11 +135,23 @@
           ]
         },
         "cme_market_open": {
-          "description": "True on active CME Bitcoin futures settlement days.",
+          "description": "True on a dated CME Bitcoin futures settlement session even if its next-month contract is unarchived. This is not a wall-clock Globex trading-hours indicator; weekend or holiday trades can be booked to the following business day.",
           "type": "boolean"
         },
+        "cme_observation_status": {
+          "description": "Distinguishes an archived front-month settlement, a date without its own settlement session, and an open expiry session whose next-month settlement is unarchived.",
+          "type": "string",
+          "enum": [
+            "observed",
+            "no-settlement-session",
+            "unarchived-expiry-roll"
+          ],
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
         "cme_spot_ref_usd": {
-          "description": "CME CF Bitcoin Reference Rate (BRR) or synchronized spot reference in USD per BTC when cme_market_open is true, otherwise null.",
+          "description": "Coinbase BTC-USD hourly candle open at the documented CME settlement time (normally 15:00 America/Chicago; 12:00 for specified crypto early settlements), in USD per BTC, null when no separate settlement session exists.",
           "type": [
             "number",
             "null"
@@ -146,7 +159,7 @@
           "exclusiveMinimum": 0.0
         },
         "cme_front_month_futures_usd": {
-          "description": "CME front-month Bitcoin futures daily settlement price in USD per BTC when cme_market_open is true, otherwise null.",
+          "description": "CME front-month Bitcoin futures daily settlement price in USD per BTC when cme_observation_status is observed, otherwise null.",
           "type": [
             "number",
             "null"
@@ -154,7 +167,7 @@
           "exclusiveMinimum": 0.0
         },
         "cme_front_month_days_to_expiry": {
-          "description": "Calendar days remaining until front-month CME contract expiration when cme_market_open is true, otherwise null.",
+          "description": "Calendar days remaining until active front-month CME contract expiration when cme_market_open is true, otherwise null.",
           "type": [
             "integer",
             "null"
@@ -162,16 +175,14 @@
           "minimum": 1
         },
         "cme_annualized_basis_pct": {
-          "description": "Annualized front-month CME futures basis in percent per year when cme_market_open is true, otherwise null.",
+          "description": "Annualized front-month CME futures basis in percent per year when cme_observation_status is observed, otherwise null.",
           "type": [
             "number",
             "null"
-          ],
-          "minimum": -50.0,
-          "maximum": 100.0
+          ]
         },
         "cme_open_interest_btc": {
-          "description": "CFTC futures-only open interest in BTC (5 BTC per standard contract plus 0.1 BTC per micro contract), from the latest official public release at or before as_of_utc; null on non-observation sessions.",
+          "description": "CFTC futures-only open interest in BTC (5 BTC per standard contract plus 0.1 BTC per micro contract), from the latest official public release at or before as_of_utc when cme_market_open is true, otherwise null.",
           "type": [
             "number",
             "null"
@@ -179,7 +190,7 @@
           "minimum": 0.0
         },
         "cme_oi_change_btc_per_day": {
-          "description": "Change in open interest in BTC from the previous retained open CME session; null on non-observation sessions and on the first retained session.",
+          "description": "Change in open interest in BTC from the previous open CME session; null when cme_market_open is false and on the first open CME session.",
           "type": [
             "number",
             "null"
@@ -200,7 +211,7 @@
           },
           "then": {
             "properties": {
-              "etf_total_aum_btc": {
+              "estimated_etf_total_aum_btc": {
                 "type": "number"
               },
               "etf_net_flow_btc": {
@@ -213,7 +224,7 @@
           },
           "else": {
             "properties": {
-              "etf_total_aum_btc": {
+              "estimated_etf_total_aum_btc": {
                 "type": "null"
               },
               "etf_net_flow_btc": {
@@ -228,16 +239,19 @@
         {
           "if": {
             "properties": {
-              "cme_market_open": {
-                "const": true
+              "cme_observation_status": {
+                "const": "observed"
               }
             },
             "required": [
-              "cme_market_open"
+              "cme_observation_status"
             ]
           },
           "then": {
             "properties": {
+              "cme_market_open": {
+                "const": true
+              },
               "cme_spot_ref_usd": {
                 "type": "number"
               },
@@ -254,9 +268,58 @@
                 "type": "number"
               }
             }
-          },
-          "else": {
+          }
+        },
+        {
+          "if": {
             "properties": {
+              "cme_observation_status": {
+                "const": "unarchived-expiry-roll"
+              }
+            },
+            "required": [
+              "cme_observation_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "cme_market_open": {
+                "const": true
+              },
+              "cme_spot_ref_usd": {
+                "type": "number"
+              },
+              "cme_front_month_futures_usd": {
+                "type": "null"
+              },
+              "cme_front_month_days_to_expiry": {
+                "type": "integer"
+              },
+              "cme_annualized_basis_pct": {
+                "type": "null"
+              },
+              "cme_open_interest_btc": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "cme_observation_status": {
+                "const": "no-settlement-session"
+              }
+            },
+            "required": [
+              "cme_observation_status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "cme_market_open": {
+                "const": false
+              },
               "cme_spot_ref_usd": {
                 "type": "null"
               },

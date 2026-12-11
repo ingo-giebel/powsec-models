@@ -1,9 +1,9 @@
 {
   "$schema": "corporate-treasuries-mnav.schema.json",
-  "schema_version": "0.1.0",
+  "schema_version": "0.1.3",
   "table_id": "corporate-treasuries-mnav-v1-cutoff-20260217",
   "cutoff_utc": "2026-02-17T23:59:59Z",
-  "null_policy": "Filing-level BTC holdings are the latest-dated aggregate holdings statement disclosed in the filing's primary SEC document (or XBRL CryptoAssetNumberOfUnits), with cost_basis_usd_per_btc taken from the same statement; diluted_shares_count is the cover-page class A plus class B shares outstanding from the filing's own XBRL instance, convertible_debt_usd and secured_debt_usd are outstanding principal from the filing's own XBRL debt-maturity schedule reconciled to total principal, and corporate_cash_usd is XBRL CashAndCashEquivalentsAtCarryingValue; 8-K holdings updates that do not report balance-sheet cash, debt, or share counts store null for those fields. daily_mnav anchors every balance-sheet quantity causally to the latest prior SEC filing acceptanceDateTime (share counts accepted before the 2024-08-08 10:1 split are multiplied by the realized split factor only on and after 2024-08-08); equity_close_usd is the point-in-time unadjusted close; on US market holidays and weekends equity_close_usd, diluted_market_cap_usd, and gross_mnav_multiple are null while net_ltv_ratio uses the Table 2 BTC UTC EOD close at 23:59:59Z. On open sessions, gross_mnav_multiple and net_ltv_ratio use the synchronous equity-close BTC mark: the open of the Coinbase Exchange BTC-USD 1h candle starting at as_of_utc (16:00 America/New_York, or 13:00 on early-close sessions), not its later close or the UTC EOD close. Disclosed_btc_sales_btc_per_day is null absent a verified single-date sale. Index events and passive outflows are specified research inputs, not SEC or Yahoo observations.",
+  "null_policy": "Filing-level BTC holdings are the latest-dated aggregate holdings statement disclosed in the filing's primary SEC document (or XBRL CryptoAssetNumberOfUnits), with cost_basis_usd_per_btc taken from the same statement; diluted_shares_count is the cover-page class A plus class B shares outstanding from the filing's own XBRL instance, convertible_debt_usd and secured_debt_usd are outstanding principal from the filing's own XBRL debt-maturity schedule reconciled to total principal, and corporate_cash_usd is XBRL CashAndCashEquivalentsAtCarryingValue; 8-K holdings updates that do not report balance-sheet cash, debt, or share counts store null for those fields. Daily valuation first filters SEC filings by acceptance at or before the valuation instant; for BTC it then chooses the latest holdings_as_of_date_utc, breaking ties by latest acceptance. Other balance-sheet quantities retain latest-acceptance ordering (share counts accepted before the 2024-08-08 10:1 split are multiplied by the realized split factor only on and after 2024-08-08); equity_close_usd is the point-in-time unadjusted close; on US market holidays and weekends equity_close_usd, diluted_market_cap_usd, and gross_mnav_multiple are null while net_ltv_ratio uses the Table 2 BTC UTC EOD close at 23:59:59Z. On open sessions, gross_mnav_multiple and net_ltv_ratio use the synchronous equity-close BTC mark: the open of the Coinbase Exchange BTC-USD 1h candle starting at as_of_utc (16:00 America/New_York, or 13:00 on early-close sessions), not its later close or the UTC EOD close. Retain incremental issuer BTC sales in disclosed_sale_windows at the enclosing 8-K acceptance timestamp. Periodic reports corroborate amounts but do not add duplicate windows. Multi-day totals are not allocated to individual dates. Daily sale outcomes are null when unavailable, not zero; a verified date-specific sale before the daily sample remains only in its filing. Index events and passive outflows are specified research inputs, not SEC or Yahoo observations.",
   "filings": [
     {
       "entity_id": "mstr-strategy",
@@ -18,7 +18,9 @@
       "diluted_shares_count": 11317719.0,
       "convertible_debt_usd": 1700000000.0,
       "secured_debt_usd": 715979000.0,
-      "corporate_cash_usd": 60390000.0
+      "corporate_cash_usd": 60390000.0,
+      "holdings_as_of_date_utc": "2022-10-31",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -33,7 +35,17 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2022-12-27",
+      "disclosed_sale_windows": [
+        {
+          "window_start_date_utc": "2022-12-22",
+          "window_end_date_utc": "2022-12-22",
+          "btc_sold": 704.0,
+          "proceeds_usd": 11800000.0,
+          "average_sale_price_usd_per_btc": 16776.0
+        }
+      ]
     },
     {
       "entity_id": "mstr-strategy",
@@ -48,7 +60,9 @@
       "diluted_shares_count": 11548757.0,
       "convertible_debt_usd": 1700000000.0,
       "secured_debt_usd": 715854000.0,
-      "corporate_cash_usd": 43835000.0
+      "corporate_cash_usd": 43835000.0,
+      "holdings_as_of_date_utc": "2023-02-15",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -63,7 +77,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2023-03-23",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -78,7 +94,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2023-04-04",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -93,7 +111,9 @@
       "diluted_shares_count": 12958651.0,
       "convertible_debt_usd": 1700000000.0,
       "secured_debt_usd": 510727000.0,
-      "corporate_cash_usd": 94311000.0
+      "corporate_cash_usd": 94311000.0,
+      "holdings_as_of_date_utc": "2023-04-28",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -108,7 +128,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2023-06-27",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -123,7 +145,9 @@
       "diluted_shares_count": 14085394.0,
       "convertible_debt_usd": 1700000000.0,
       "secured_debt_usd": 510601000.0,
-      "corporate_cash_usd": 65968000.0
+      "corporate_cash_usd": 65968000.0,
+      "holdings_as_of_date_utc": "2023-07-31",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -138,7 +162,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2023-09-24",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -153,7 +179,9 @@
       "diluted_shares_count": 14518184.0,
       "convertible_debt_usd": 1700000000.0,
       "secured_debt_usd": 510473000.0,
-      "corporate_cash_usd": 45009000.0
+      "corporate_cash_usd": 45009000.0,
+      "holdings_as_of_date_utc": "2023-10-31",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -168,7 +196,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2023-11-29",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -183,7 +213,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2023-12-26",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -198,7 +230,9 @@
       "diluted_shares_count": 16968125.0,
       "convertible_debt_usd": 1700000000.0,
       "secured_debt_usd": 510342000.0,
-      "corporate_cash_usd": 46817000.0
+      "corporate_cash_usd": 46817000.0,
+      "holdings_as_of_date_utc": "2024-02-14",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -213,7 +247,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-02-25",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -228,7 +264,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-03-10",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -243,7 +281,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-03-18",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -258,7 +298,9 @@
       "diluted_shares_count": 17737431.0,
       "convertible_debt_usd": 3103750000.0,
       "secured_debt_usd": 510209000.0,
-      "corporate_cash_usd": 81326000.0
+      "corporate_cash_usd": 81326000.0,
+      "holdings_as_of_date_utc": "2024-04-26",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -273,7 +315,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-06-20",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -288,7 +332,9 @@
       "diluted_shares_count": 19432070.0,
       "convertible_debt_usd": 3399384000.0,
       "secured_debt_usd": 510076000.0,
-      "corporate_cash_usd": 66923000.0
+      "corporate_cash_usd": 66923000.0,
+      "holdings_as_of_date_utc": "2024-08-05",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -303,7 +349,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-09-12",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -318,7 +366,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-09-19",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -333,7 +383,9 @@
       "diluted_shares_count": 202644230.0,
       "convertible_debt_usd": 4263750000.0,
       "secured_debt_usd": 9941000.0,
-      "corporate_cash_usd": 46343000.0
+      "corporate_cash_usd": 46343000.0,
+      "holdings_as_of_date_utc": "2024-10-30",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -348,7 +400,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-11-10",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -363,7 +417,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-11-17",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -378,7 +434,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-11-24",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -393,7 +451,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-12-01",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -408,7 +468,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-12-08",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -423,7 +485,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-12-15",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -438,7 +502,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-12-22",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -453,7 +519,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2024-12-29",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -468,7 +536,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-01-05",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -483,7 +553,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-01-12",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -498,7 +570,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-01-20",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -513,7 +587,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-01-26",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -528,7 +604,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-02-02",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -543,7 +621,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-02-09",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -558,7 +638,9 @@
       "diluted_shares_count": 257351857.0,
       "convertible_debt_usd": 7263750000.0,
       "secured_debt_usd": 9803000.0,
-      "corporate_cash_usd": 38117000.0
+      "corporate_cash_usd": 38117000.0,
+      "holdings_as_of_date_utc": "2025-02-14",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -573,7 +655,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-02-17",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -588,7 +672,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-02-23",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -603,7 +689,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-03-02",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -618,7 +706,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-03-09",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -633,7 +723,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-03-16",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -648,7 +740,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-03-23",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -663,7 +757,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-03-30",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -678,7 +774,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-04-06",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -693,7 +791,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-04-13",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -708,7 +808,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-04-20",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -723,7 +825,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-04-27",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -738,7 +842,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-05-04",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -753,7 +859,9 @@
       "diluted_shares_count": 273403303.0,
       "convertible_debt_usd": 8213750000.0,
       "secured_debt_usd": 9662000.0,
-      "corporate_cash_usd": 60298000.0
+      "corporate_cash_usd": 60298000.0,
+      "holdings_as_of_date_utc": "2025-05-02",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -768,7 +876,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-05-11",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -783,7 +893,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-05-18",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -798,7 +910,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-06-01",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -813,7 +927,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-06-08",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -828,7 +944,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-06-15",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -843,7 +961,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-06-22",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -858,7 +978,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-06-29",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -873,7 +995,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-07-06",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -888,7 +1012,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-07-13",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -903,7 +1029,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-07-20",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -918,7 +1046,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-07-27",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -933,7 +1063,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-08-03",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -948,7 +1080,9 @@
       "diluted_shares_count": 283552947.0,
       "convertible_debt_usd": 8213661000.0,
       "secured_debt_usd": 25591000.0,
-      "corporate_cash_usd": 50095000.0
+      "corporate_cash_usd": 50095000.0,
+      "holdings_as_of_date_utc": "2025-07-31",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -963,7 +1097,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-08-10",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -978,7 +1114,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-08-17",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -993,7 +1131,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-08-24",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1008,7 +1148,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-09-01",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1023,7 +1165,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-09-07",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1038,7 +1182,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-09-14",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1053,7 +1199,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-09-21",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1068,7 +1216,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-09-28",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1083,7 +1233,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-10-05",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1098,7 +1250,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-10-19",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1113,7 +1267,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-10-26",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1128,7 +1284,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-11-02",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1143,7 +1301,9 @@
       "diluted_shares_count": 287353735.0,
       "convertible_debt_usd": 8213661000.0,
       "secured_debt_usd": 30462000.0,
-      "corporate_cash_usd": 54285000.0
+      "corporate_cash_usd": 54285000.0,
+      "holdings_as_of_date_utc": "2025-10-30",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1158,7 +1318,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-11-09",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1173,7 +1335,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-11-16",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1188,7 +1352,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-11-30",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1203,7 +1369,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-12-07",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1218,7 +1386,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-12-14",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1233,7 +1403,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-12-21",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1248,7 +1420,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2025-12-28",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1263,7 +1437,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2026-01-04",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1278,7 +1454,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2026-01-11",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1293,7 +1471,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2026-01-19",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1308,7 +1488,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2026-01-25",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1323,7 +1505,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2026-02-01",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1338,7 +1522,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2026-02-08",
+      "disclosed_sale_windows": []
     },
     {
       "entity_id": "mstr-strategy",
@@ -1353,7 +1539,9 @@
       "diluted_shares_count": null,
       "convertible_debt_usd": null,
       "secured_debt_usd": null,
-      "corporate_cash_usd": null
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2026-02-16",
+      "disclosed_sale_windows": []
     }
   ],
   "index_events": [
@@ -1364,28 +1552,31 @@
       "announcement_utc": "2024-12-14T01:00:00Z",
       "effective_utc": "2024-12-23T14:30:00Z",
       "as_of_utc": "2024-12-14T01:00:00Z",
-      "threshold_rule": "Top-100 non-financial NASDAQ market-capitalization ranking eligibility",
-      "estimated_passive_outflow_usd": 0.0
+      "primary_source_uri": "https://www.nasdaq.com/press-release/annual-changes-nasdaq-100-indexr-2024-12-13",
+      "threshold_rule": "Nasdaq announced the addition of MicroStrategy to the Nasdaq-100 before the December 23, 2024 market open.",
+      "assumed_passive_outflow_usd": null
     },
     {
       "entity_id": "mstr-strategy",
       "index_provider": "MSCI",
       "event_type": "crypto-treasury-50pct-asset-exclusion-consultation",
-      "announcement_utc": "2025-10-10T21:00:00Z",
-      "effective_utc": "2025-10-10T21:00:00Z",
-      "as_of_utc": "2025-10-10T21:00:00Z",
-      "threshold_rule": "Proposed February 2026 QIR exclusion of issuers with digital assets >= 50% of total assets",
-      "estimated_passive_outflow_usd": 0.0
+      "announcement_utc": "2025-10-10T20:34:00Z",
+      "effective_utc": null,
+      "as_of_utc": "2025-10-10T20:34:00Z",
+      "primary_source_uri": "https://app2.msci.com/webapp/index_ann/DocGet?pub_key=0bZz7Im3vZU%3D&lang=en&format=html",
+      "threshold_rule": "MSCI consulted on excluding issuers with digital assets at or above 50% of total assets; February 2026 implementation was proposed, not adopted.",
+      "assumed_passive_outflow_usd": null
     },
     {
       "entity_id": "mstr-strategy",
       "index_provider": "MSCI",
       "event_type": "crypto-treasury-50pct-proposal-withdrawn-pending-review",
-      "announcement_utc": "2026-01-06T21:30:00Z",
-      "effective_utc": "2026-01-06T21:30:00Z",
-      "as_of_utc": "2026-01-06T21:30:00Z",
-      "threshold_rule": "Initial 50% digital-asset balance-sheet exclusion deferred in favor of non-operating company review",
-      "estimated_passive_outflow_usd": 0.0
+      "announcement_utc": "2026-01-06T21:10:00Z",
+      "effective_utc": null,
+      "as_of_utc": "2026-01-06T21:10:00Z",
+      "primary_source_uri": "https://app2.msci.com/webapp/index_ann/DocGet?pub_key=DD3Olh5uInk%3D&lang=en&format=html",
+      "threshold_rule": "MSCI decided not to implement the proposed exclusion in February 2026, retained interim index treatment, and announced its intent to run a broader review.",
+      "assumed_passive_outflow_usd": null
     }
   ],
   "daily_mnav": [
@@ -12814,8 +13005,8 @@
       "equity_market_open": true,
       "equity_close_usd": 246.990005,
       "diluted_market_cap_usd": 70973500444.42,
-      "gross_mnav_multiple": 1.099357,
-      "net_ltv_ratio": 0.126858,
+      "gross_mnav_multiple": 1.099292,
+      "net_ltv_ratio": 0.12685,
       "disclosed_btc_sales_btc_per_day": null
     },
     {
@@ -12825,8 +13016,8 @@
       "equity_market_open": true,
       "equity_close_usd": 255.0,
       "diluted_market_cap_usd": 73275202425.0,
-      "gross_mnav_multiple": 1.100781,
-      "net_ltv_ratio": 0.123032,
+      "gross_mnav_multiple": 1.100716,
+      "net_ltv_ratio": 0.123025,
       "disclosed_btc_sales_btc_per_day": null
     },
     {
@@ -12836,8 +13027,8 @@
       "equity_market_open": true,
       "equity_close_usd": 237.199997,
       "diluted_market_cap_usd": 68160305079.94,
-      "gross_mnav_multiple": 1.054033,
-      "net_ltv_ratio": 0.126648,
+      "gross_mnav_multiple": 1.05397,
+      "net_ltv_ratio": 0.12664,
       "disclosed_btc_sales_btc_per_day": null
     },
     {
@@ -12847,8 +13038,8 @@
       "equity_market_open": true,
       "equity_close_usd": 241.929993,
       "diluted_market_cap_usd": 69519487097.07,
-      "gross_mnav_multiple": 1.045075,
-      "net_ltv_ratio": 0.123116,
+      "gross_mnav_multiple": 1.045013,
+      "net_ltv_ratio": 0.123109,
       "disclosed_btc_sales_btc_per_day": null
     },
     {
@@ -12859,7 +13050,7 @@
       "equity_close_usd": null,
       "diluted_market_cap_usd": null,
       "gross_mnav_multiple": null,
-      "net_ltv_ratio": 0.124879,
+      "net_ltv_ratio": 0.124872,
       "disclosed_btc_sales_btc_per_day": null
     },
     {
@@ -12870,7 +13061,7 @@
       "equity_close_usd": null,
       "diluted_market_cap_usd": null,
       "gross_mnav_multiple": null,
-      "net_ltv_ratio": 0.122005,
+      "net_ltv_ratio": 0.121998,
       "disclosed_btc_sales_btc_per_day": null
     },
     {

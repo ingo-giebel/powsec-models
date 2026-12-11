@@ -1,9 +1,9 @@
 {
   "$schema": "urn:powsec-models:schema:mining-pools-and-bip110:1",
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "table_id": "mining-pools-and-bip110-fixture",
   "cutoff_utc": "2026-12-06T23:59:59Z",
-  "null_policy": "Days where named non-residual beneficial entities hold at most 50% set no_entity_majority to true and entity_nakamoto_coefficient_51 to null; pre-signaling vintages use an empty bip110_signaling_windows array.",
+  "null_policy": "Daily UTC buckets partition blocks by causal chain-prefix timestamp T_mono(h) = max_{j <= h} ts(j) using miner-set block header timestamps (subject to the +2 h consensus bound), with daily_pool_snapshots[].as_of_utc equal to T_mono at the day's terminal block; pool_block_share assigns the six-decimal rounding remainder to the day's largest pool (blocks_mined is authoritative). Days where named non-residual beneficial entities hold at most 50% set no_entity_majority to true and entity_nakamoto_coefficient_51 to null. Only completed bip110_signaling_windows available at cutoff_utc are included; each window counts bit 4 only on BIP-9 top-bit headers ((version & 0xE0000000) == 0x20000000, disambiguated from BIP-320 0x1FFFE000) and sets activation_threshold to null outside STARTED (MUST_SIGNAL epoch 477 and LOCKED_IN epoch 478 under NO_TIMEOUT, ACTIVE 965664, EXPIRED 1018080).",
   "daily_pool_snapshots": [
     {
       "date_utc": "2026-09-15",
@@ -13,24 +13,28 @@
       "total_blocks": 144,
       "pools": [
         {
-          "pool_id": "foundry-usa",
-          "beneficial_entity_id": "dcg-foundry",
+          "pool_id": "braiins-pool",
+          "beneficial_entity_id": "braiins-systems",
           "is_residual_bucket": false,
           "blocks_mined": 45,
           "pool_block_share": 0.3125,
+          "template_protocol": "stratum-v2-jd",
           "stratum_v2_job_declaration_enabled": true,
-          "stratum_v2_job_negotiation_share": 0.08,
+          "miner_template_capability_enabled": true,
+          "assumed_miner_template_share": 0.15,
           "pre_activation_filters_inscriptions": false
         },
         {
-          "pool_id": "antpool",
-          "beneficial_entity_id": "bitmain-affiliated",
+          "pool_id": "ocean-pool",
+          "beneficial_entity_id": "ocean-group",
           "is_residual_bucket": false,
           "blocks_mined": 39,
           "pool_block_share": 0.270833,
+          "template_protocol": "datum",
           "stratum_v2_job_declaration_enabled": false,
-          "stratum_v2_job_negotiation_share": 0.0,
-          "pre_activation_filters_inscriptions": false
+          "miner_template_capability_enabled": true,
+          "assumed_miner_template_share": 0.65,
+          "pre_activation_filters_inscriptions": true
         },
         {
           "pool_id": "unknown-residual",
@@ -38,8 +42,10 @@
           "is_residual_bucket": true,
           "blocks_mined": 60,
           "pool_block_share": 0.416667,
+          "template_protocol": "pool-managed",
           "stratum_v2_job_declaration_enabled": false,
-          "stratum_v2_job_negotiation_share": 0.0,
+          "miner_template_capability_enabled": false,
+          "assumed_miner_template_share": 0.0,
           "pre_activation_filters_inscriptions": false
         }
       ],
@@ -62,8 +68,10 @@
           "is_residual_bucket": false,
           "blocks_mined": 64,
           "pool_block_share": 0.444444,
-          "stratum_v2_job_declaration_enabled": true,
-          "stratum_v2_job_negotiation_share": 0.08,
+          "template_protocol": "pool-managed",
+          "stratum_v2_job_declaration_enabled": false,
+          "miner_template_capability_enabled": false,
+          "assumed_miner_template_share": 0.0,
           "pre_activation_filters_inscriptions": false
         },
         {
@@ -72,8 +80,10 @@
           "is_residual_bucket": true,
           "blocks_mined": 80,
           "pool_block_share": 0.555556,
+          "template_protocol": "pool-managed",
           "stratum_v2_job_declaration_enabled": false,
-          "stratum_v2_job_negotiation_share": 0.0,
+          "miner_template_capability_enabled": false,
+          "assumed_miner_template_share": 0.0,
           "pre_activation_filters_inscriptions": false
         }
       ],
@@ -86,14 +96,40 @@
   ],
   "bip110_signaling_windows": [
     {
-      "window_id": "bip110-epoch-453",
-      "start_height": 913248,
-      "end_height": 915263,
+      "window_id": "bip110-epoch-476",
+      "start_height": 959616,
+      "end_height": 961631,
+      "deployment_state": "STARTED",
       "window_blocks": 2016,
-      "signaling_blocks": 148,
-      "signaling_share": 0.073413,
-      "activation_threshold": 0.9,
-      "as_of_utc": "2026-09-19T18:22:40Z"
+      "signaling_blocks": 51,
+      "signaling_share": 0.025298,
+      "activation_threshold": 0.550099,
+      "mainnet_chain_valid_under_bip110": true,
+      "as_of_utc": "2026-08-08T19:33:48Z"
+    },
+    {
+      "window_id": "bip110-epoch-477",
+      "start_height": 961632,
+      "end_height": 963647,
+      "deployment_state": "MUST_SIGNAL",
+      "window_blocks": 2016,
+      "signaling_blocks": 0,
+      "signaling_share": 0.0,
+      "activation_threshold": null,
+      "mainnet_chain_valid_under_bip110": false,
+      "as_of_utc": "2026-08-23T00:04:05Z"
+    },
+    {
+      "window_id": "bip110-epoch-478",
+      "start_height": 963648,
+      "end_height": 965663,
+      "deployment_state": "LOCKED_IN",
+      "window_blocks": 2016,
+      "signaling_blocks": 0,
+      "signaling_share": 0.0,
+      "activation_threshold": null,
+      "mainnet_chain_valid_under_bip110": false,
+      "as_of_utc": "2026-09-05T20:28:52Z"
     }
   ]
 }

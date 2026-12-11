@@ -13,8 +13,8 @@
       "observation_window_start_utc": "2022-12-19T15:12:10Z",
       "observation_window_end_utc": "2026-12-06T23:59:59Z",
       "as_of_utc": "2026-12-06T23:59:59Z",
-      "byte_length": 612824,
-      "sha256": "31e4b4893dccb0e8d46433bd803bf36541f2a09e53a4ccbbcbb2753279376954"
+      "byte_length": 651067,
+      "sha256": "6f9cf6de180f434bb99342f6ca4fe88b8d35c4eb8531ab7fbedc84194e3ea65c"
     },
     {
       "source_id": "btc-spot-and-ai-index-daily-2023-2026",
@@ -33,8 +33,8 @@
       "observation_window_start_utc": "2022-12-31T23:59:59Z",
       "observation_window_end_utc": "2026-12-06T23:59:59Z",
       "as_of_utc": "2026-12-06T23:59:59Z",
-      "byte_length": 2887822,
-      "sha256": "e1a1d5549dbb897741f1612b99467b554c379705342a010623a0217417f5af2e"
+      "byte_length": 2889541,
+      "sha256": "7f633470fdd393c07ca59f11275fb413f0fae24f4f1d499fc004c58a871c14b5"
     },
     {
       "source_id": "mining-pools-and-bip110-2023-2026",
@@ -43,8 +43,8 @@
       "observation_window_start_utc": "2023-01-01T00:00:22Z",
       "observation_window_end_utc": "2026-12-06T23:46:05Z",
       "as_of_utc": "2026-12-06T23:46:05Z",
-      "byte_length": 7744684,
-      "sha256": "1594641d6f070a6137d442c3cf4d3a4fdc60540dbf51550daeadd0bd4bdefa85"
+      "byte_length": 9577148,
+      "sha256": "1120d668e7486ead5aaf9e467ab6b6fe6f3b79a42c7f891448313ee8844fac27"
     },
     {
       "source_id": "etf-and-cme-flows-2024-2026",
@@ -53,8 +53,8 @@
       "observation_window_start_utc": "2024-01-11T00:00:00Z",
       "observation_window_end_utc": "2026-12-06T23:59:59Z",
       "as_of_utc": "2026-12-06T23:59:59Z",
-      "byte_length": 539219,
-      "sha256": "bea664ada9cac38307735769dce44da51999130c63d4572d54f832f7728fb648"
+      "byte_length": 601614,
+      "sha256": "e676f25be568190e9ee94c3c162dc78a9668c990a15b0c1318b69adfcb5c8a2b"
     },
     {
       "source_id": "corporate-treasuries-mnav-2023-2026",
@@ -63,8 +63,8 @@
       "observation_window_start_utc": "2022-11-01T20:17:43Z",
       "observation_window_end_utc": "2026-12-06T23:59:59Z",
       "as_of_utc": "2026-12-06T23:59:59Z",
-      "byte_length": 585690,
-      "sha256": "bb811dfbea64cdd6a306d231a11e01b8d6b1892b0ca73a0ebf7645fa8ac3e362"
+      "byte_length": 599280,
+      "sha256": "cb753a368290ad99924d55f9b06b2b95517a6eeebe83717bf925e19224a3df1c"
     }
   ]
 }

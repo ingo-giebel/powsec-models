@@ -1,9 +1,9 @@
 {
   "$schema": "urn:powsec-models:schema:corporate-treasuries-mnav:1",
-  "schema_version": "0.1.0",
+  "schema_version": "0.1.3",
   "table_id": "corporate-treasuries-mnav-fixture",
   "cutoff_utc": "2026-12-06T23:59:59Z",
-  "null_policy": "Daily mNAV uses only the latest SEC filing with as_of_utc at or before market close; weekends and market holidays set equity_market_open to false and store null for equity price, market cap, and gross mNAV multiple.",
+  "null_policy": "Daily mNAV gates filings on acceptance at or before valuation and selects BTC holdings by observation date, then acceptance time; weekends and market holidays set equity_market_open to false and store null for equity price, market cap, and gross mNAV multiple.",
   "filings": [
     {
       "entity_id": "mstr-strategy",
@@ -12,25 +12,60 @@
       "form_type": "8-K",
       "accession_number": "0001193125-26-041210",
       "as_of_utc": "2026-02-09T13:05:22Z",
+      "holdings_as_of_date_utc": "2026-02-09",
       "primary_source_uri": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526041210/d8k.htm",
       "btc_holdings": 478740.0,
       "cost_basis_usd_per_btc": 65033.0,
       "diluted_shares_count": 281400000.0,
       "convertible_debt_usd": 8210000000.0,
       "secured_debt_usd": 0.0,
-      "corporate_cash_usd": 46800000.0
+      "corporate_cash_usd": 46800000.0,
+      "disclosed_sale_windows": []
+    },
+    {
+      "entity_id": "mstr-strategy",
+      "ticker": "MSTR",
+      "cik": "0001050446",
+      "form_type": "8-K",
+      "accession_number": "0001193125-26-295586",
+      "as_of_utc": "2026-07-06T12:00:15Z",
+      "primary_source_uri": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526295586/mstr-20260706.htm",
+      "btc_holdings": 843775.0,
+      "cost_basis_usd_per_btc": 75476.0,
+      "diluted_shares_count": null,
+      "convertible_debt_usd": null,
+      "secured_debt_usd": null,
+      "corporate_cash_usd": null,
+      "holdings_as_of_date_utc": "2026-07-05",
+      "disclosed_sale_windows": [
+        {
+          "window_start_date_utc": "2026-06-29",
+          "window_end_date_utc": "2026-06-30",
+          "btc_sold": 1363.0,
+          "proceeds_usd": 80800000.0,
+          "average_sale_price_usd_per_btc": 59256.0
+        },
+        {
+          "window_start_date_utc": "2026-07-01",
+          "window_end_date_utc": "2026-07-05",
+          "btc_sold": 2225.0,
+          "proceeds_usd": 135200000.0,
+          "average_sale_price_usd_per_btc": 60773.0
+        }
+      ]
     }
   ],
   "index_events": [
     {
       "entity_id": "mstr-strategy",
       "index_provider": "MSCI",
-      "event_type": "index_exclusion_effective",
-      "announcement_utc": "2026-11-12T22:00:00Z",
+      "event_type": "msci-global-standard-index-deletion",
+      "announcement_utc": "2026-11-11T22:23:00Z",
       "effective_utc": "2026-11-30T21:00:00Z",
-      "as_of_utc": "2026-11-12T22:00:00Z",
-      "threshold_rule": "Semi-annual review removal under digital-asset treasury balance-sheet concentration eligibility criterion.",
-      "estimated_passive_outflow_usd": 2450000000.0
+      "as_of_utc": "2026-11-11T22:23:00Z",
+      "primary_source_uri": "https://app2.msci.com/webapp/index_ann/DocGet?pub_key=mRYGl6UqEfM%3D&lang=en&format=html",
+      "threshold_rule": "The November 2026 Global Standard Indexes review listed Strategy Class A for deletion from the MSCI USA Index at the November 30 close.",
+      "assumed_passive_outflow_usd": 2800000000.0
     }
   ],
   "daily_mnav": [
@@ -43,7 +78,7 @@
       "diluted_market_cap_usd": 91398720000.0,
       "gross_mnav_multiple": 1.9631,
       "net_ltv_ratio": 0.1753,
-      "disclosed_btc_sales_btc_per_day": 0.0
+      "disclosed_btc_sales_btc_per_day": null
     },
     {
       "date_utc": "2026-02-14",

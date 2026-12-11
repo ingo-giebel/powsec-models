@@ -2,17 +2,34 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-11"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261211-001
+
+```yaml
+id: "CHG-20261211-001"
+date: "2026-12-11"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "data/README.md"
+  - "data/empirical-m3-eval-20261206-manifest.json"
+  - "data/empirical-v1-cutoff-20260217-manifest.json"
+  - "data/fixtures"
+breaking: true
+```
+
+Integrates the corrected Table 1, 3, 4, 5, and 6 snapshots, schemas, and fixtures before M1 acceptance. Re-pins both empirical manifests and their checksum inventory without changing either cutoff. Table 2 and the synthetic manifest are unchanged. The prior draft remains available by revision. The revised table schemas change the draft field contracts.
 
 ## CHG-20261208-002
 

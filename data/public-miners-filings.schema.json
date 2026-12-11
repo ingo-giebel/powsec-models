@@ -30,7 +30,7 @@
     "schema_version": {
       "description": "Independent dataset table schema contract version.",
       "type": "string",
-      "const": "0.1.0",
+      "const": "0.2.0",
       "not": {
         "pattern": "[\\r\\n]"
       }
@@ -44,7 +44,7 @@
       "$ref": "#/$defs/utc_timestamp"
     },
     "null_policy": {
-      "description": "Explicit missing-data policy storing undisclosed interim items and market closures as null without backward/forward interpolation.",
+      "description": "Explicit missing-data policy storing undisclosed interim items, unstandardized operating metrics, and market closures as null without backward/forward interpolation, and defining btc_treasury and total_debt_usd as reconciled balance-sheet quantities.",
       "type": "string",
       "minLength": 3,
       "not": {
@@ -229,7 +229,7 @@
           "minimum": 0.0
         },
         "btc_treasury": {
-          "description": "Balance-sheet BTC holdings in BTC, or null if undisclosed.",
+          "description": "Unrestricted bitcoin units (BTC) held on hand at period_end_date_utc, excluding separately reported restricted, lent, or pledged units and collateral receivables; never a USD value. Use null if no unrestricted count is disclosed.",
           "type": [
             "number",
             "null"
@@ -237,7 +237,7 @@
           "minimum": 0.0
         },
         "total_debt_usd": {
-          "description": "Total carrying or principal debt obligations in USD, or null if undisclosed.",
+          "description": "Aggregate balance-sheet carrying value in USD of financial debt (notes, convertible notes, loans, credit facilities, and borrowings) at period_end_date_utc, excluding lease, warrant, and derivative liabilities; 0.0 when the balance sheet shows no financial debt, or null if undisclosed or not denominated in USD.",
           "type": [
             "number",
             "null"

@@ -13,8 +13,8 @@
       "observation_window_start_utc": "2022-12-19T15:12:10Z",
       "observation_window_end_utc": "2026-02-17T23:59:59Z",
       "as_of_utc": "2026-02-17T23:59:59Z",
-      "byte_length": 488942,
-      "sha256": "2d4acc951872c110f0f88759842caac96a8ffa699de78fc4d04205c70005d1f0"
+      "byte_length": 519628,
+      "sha256": "47b156afa6007e8073989270915038ec7e158e20d57530acd1696fcb8e7761e0"
     },
     {
       "source_id": "btc-spot-and-ai-index-daily-v1-cutoff-20260217",
@@ -33,8 +33,8 @@
       "observation_window_start_utc": "2022-12-31T23:59:59Z",
       "observation_window_end_utc": "2026-02-17T23:59:59Z",
       "as_of_utc": "2026-02-17T23:59:59Z",
-      "byte_length": 2291074,
-      "sha256": "a66e2b6493660d017fd4ea49fee0d29b5e4ad98b4712bd267a8c97619299a96a"
+      "byte_length": 2292692,
+      "sha256": "48ab8f0e5f8188c538b6ecfb250a079960f73bb1fd0002310d1294e872587d3a"
     },
     {
       "source_id": "mining-pools-and-bip110-v1-cutoff-20260217",
@@ -43,8 +43,8 @@
       "observation_window_start_utc": "2023-01-01T00:00:22Z",
       "observation_window_end_utc": "2026-02-17T23:56:20Z",
       "as_of_utc": "2026-02-17T23:56:20Z",
-      "byte_length": 6185717,
-      "sha256": "a71f94d776d331d2ef2e9b1dc08a4a323fbc8f9b520a4eeff4c33e6bd0c09ff7"
+      "byte_length": 7650564,
+      "sha256": "af1b79c5a9acfb9fbc655877b2e4d036dbca914d4fc248600a49e483efd7264a"
     },
     {
       "source_id": "etf-and-cme-flows-v1-cutoff-20260217",
@@ -53,8 +53,8 @@
       "observation_window_start_utc": "2024-01-11T00:00:00Z",
       "observation_window_end_utc": "2026-02-17T23:30:00Z",
       "as_of_utc": "2026-02-17T23:30:00Z",
-      "byte_length": 391068,
-      "sha256": "2b506b45c2d6acd08daccf54125cef8efc2d5ca2a9ed6cf16699c0a36f273459"
+      "byte_length": 436357,
+      "sha256": "7ebc052868ed2df9d249dafeb3ca46e09f1453e3cf228617e150c751b1d2e1e1"
     },
     {
       "source_id": "corporate-treasuries-mnav-v1-cutoff-20260217",
@@ -63,8 +63,8 @@
       "observation_window_start_utc": "2022-11-01T20:17:43Z",
       "observation_window_end_utc": "2026-02-17T21:00:00Z",
       "as_of_utc": "2026-02-17T21:00:00Z",
-      "byte_length": 459174,
-      "sha256": "0e8787f0362ae1d686f7ae75a2e6c575e25765fa72ba7e050f9ba6b58aea9d8b"
+      "byte_length": 467782,
+      "sha256": "c655695b7e2cc184939d25e8a4697170b2c85101ef31a991f683b88899ff773f"
     }
   ]
 }

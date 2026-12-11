@@ -30,7 +30,7 @@
     "schema_version": {
       "description": "Independent dataset table schema contract version.",
       "type": "string",
-      "const": "0.1.0",
+      "const": "0.2.0",
       "not": {
         "pattern": "[\\r\\n]"
       }
@@ -107,12 +107,16 @@
         "end_height",
         "is_complete_epoch",
         "observed_blocks",
+        "prev_epoch_end_block_hash",
+        "start_block_hash",
+        "end_block_hash",
         "prev_epoch_end_header_utc",
         "start_block_header_utc",
         "end_block_header_utc",
         "as_of_utc",
         "realized_duration_seconds",
         "pow_cpp_timespan_seconds",
+        "nbits",
         "difficulty",
         "implied_equilibrium_hashrate_ehs",
         "estimated_active_hashrate_ehs",
@@ -149,6 +153,30 @@
           "minimum": 1,
           "maximum": 2016
         },
+        "prev_epoch_end_block_hash": {
+          "description": "Block header hash of the preceding epoch terminal block (start_height - 1) in 64-digit lowercase hexadecimal.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "start_block_hash": {
+          "description": "Block header hash at start_height in 64-digit lowercase hexadecimal.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
+        "end_block_hash": {
+          "description": "Block header hash at end_height in 64-digit lowercase hexadecimal.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        },
         "prev_epoch_end_header_utc": {
           "description": "Block header UTC timestamp of the preceding epoch terminal block (start_height - 1).",
           "$ref": "#/$defs/utc_timestamp"
@@ -162,7 +190,7 @@
           "$ref": "#/$defs/utc_timestamp"
         },
         "as_of_utc": {
-          "description": "Point-in-time observability UTC timestamp for this epoch record.",
+          "description": "Running-maximum header-clock UTC timestamp through end_height, not necessarily end_block_header_utc or wall-clock arrival.",
           "$ref": "#/$defs/utc_timestamp"
         },
         "realized_duration_seconds": {
@@ -177,6 +205,14 @@
             "null"
           ],
           "minimum": 1
+        },
+        "nbits": {
+          "description": "Compact 32-bit consensus difficulty target header field (nBits) active across the epoch in 8-digit lowercase hexadecimal.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
         },
         "difficulty": {
           "description": "Consensus difficulty target scalar D_k active during the epoch.",
@@ -207,7 +243,7 @@
           "minimum": 0.0
         },
         "inscription_fee_btc": {
-          "description": "Cumulative taproot/witness inscription-attributed transaction fees in BTC.",
+          "description": "Estimated inscription fees in BTC from the excess-witness proxy; not directly observed.",
           "type": "number",
           "minimum": 0.0
         },
@@ -221,7 +257,7 @@
           "maximum": 1.0
         },
         "median_feerate_sat_per_vb": {
-          "description": "Median clearing fee rate across observed epoch blocks in sat/vB.",
+          "description": "Median across observed epoch blocks of each block's total fees in satoshis divided by its weight divided by four (vB).",
           "type": "number",
           "minimum": 0.0
         }
@@ -304,7 +340,7 @@
           "minimum": 0.0
         },
         "inscription_fee_btc": {
-          "description": "Taproot/witness inscription-attributed fees mined on date_utc in BTC.",
+          "description": "Estimated inscription fees on date_utc in BTC from the excess-witness proxy; not directly observed.",
           "type": "number",
           "minimum": 0.0
         },
@@ -318,7 +354,7 @@
           "maximum": 1.0
         },
         "median_feerate_sat_per_vb": {
-          "description": "Daily median clearing fee rate in sat/vB, or null when block_count equals zero.",
+          "description": "Median across the day's causal block partition of each block's total fees in satoshis divided by its weight divided by four (vB), or null when blocks_mined equals zero.",
           "type": [
             "number",
             "null"
@@ -328,10 +364,13 @@
       },
       "if": {
         "properties": {
-          "block_count": {
+          "blocks_mined": {
             "minimum": 1
           }
-        }
+        },
+        "required": [
+          "blocks_mined"
+        ]
       },
       "then": {
         "properties": {
