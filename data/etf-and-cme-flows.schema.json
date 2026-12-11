@@ -28,7 +28,7 @@
     "schema_version": {
       "description": "Independent dataset table schema contract version.",
       "type": "string",
-      "const": "0.2.0",
+      "const": "0.3.0",
       "not": {
         "pattern": "[\\r\\n]"
       }
@@ -42,7 +42,7 @@
       "$ref": "#/$defs/utc_timestamp"
     },
     "null_policy": {
-      "description": "Explicit missing-data policy: ETF fields null outside equity sessions, all CME fields null when no separate settlement session exists, and futures price and basis null for unarchived expiry rolls, without inventing markets or censoring basis.",
+      "description": "Explicit missing-data policy: ETF fields null outside equity sessions, estimated AUM also null before its input anchor is public, all CME fields null when no separate settlement session exists, and futures price and basis null for unarchived expiry rolls, without inventing markets or censoring basis.",
       "type": "string",
       "minLength": 3,
       "not": {
@@ -113,7 +113,7 @@
           "type": "boolean"
         },
         "estimated_etf_total_aum_btc": {
-          "description": "Flow-reconstructed aggregate US Spot BTC ETF AUM estimate in BTC (2023-12-31 SEC XBRL GBTC holdings anchor rolled forward with daily net creations/redemptions and a 38 bp annualized fee drag, cross-checked against quarterly IBIT XBRL units, rather than daily observed issuer custodian holdings) when nyse_market_open is true, otherwise null.",
+          "description": "Flow-reconstructed aggregate US Spot BTC ETF AUM in BTC, not observed daily issuer holdings. Non-null only on NYSE sessions once the balance anchor needed for the estimate is public at as_of_utc; otherwise null even when ETF net flows are observed.",
           "type": [
             "number",
             "null"
@@ -211,9 +211,6 @@
           },
           "then": {
             "properties": {
-              "estimated_etf_total_aum_btc": {
-                "type": "number"
-              },
               "etf_net_flow_btc": {
                 "type": "number"
               },

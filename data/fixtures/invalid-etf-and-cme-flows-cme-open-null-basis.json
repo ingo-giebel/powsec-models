@@ -1,9 +1,9 @@
 {
   "$schema": "urn:powsec-models:schema:etf-and-cme-flows:1",
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "table_id": "etf-and-cme-flows-fixture",
   "cutoff_utc": "2026-02-17T23:59:59Z",
-  "null_policy": "NYSE and CME weekends and market holidays set nyse_market_open and cme_market_open to false (cme_observation_status = exchange-closed) and store null across all ETF flow and CME futures fields without zero-filling or forward-filling. Open CME expiry sessions whose next-month individual contract is no longer archived retain cme_market_open = true with cme_observation_status = unarchived-expiry-roll, populating cme_spot_ref_usd, cme_front_month_days_to_expiry, cme_open_interest_btc, and cme_oi_change_btc_per_day while storing null for cme_front_month_futures_usd and cme_annualized_basis_pct; zero open sessions are censored on realized basis. CFTC open interest is the latest official public release available by as_of_utc, including holiday delays and the 2025 post-shutdown catch-up schedule; the change is from the previous open CME session.",
+  "null_policy": "ETF fields are null on dates without an equity session. Estimated ETF AUM is also null before the GBTC anchor filing was accepted at 2024-02-23T14:11:14Z; net flows remain available on equity sessions. CME fields are null on dates without a separate settlement session (cme_observation_status = no-settlement-session), even when Globex trades for a later trade date. Open CME expiry sessions whose next-month individual contract is no longer archived retain cme_market_open = true with cme_observation_status = unarchived-expiry-roll, populating cme_spot_ref_usd, cme_front_month_days_to_expiry, cme_open_interest_btc, and cme_oi_change_btc_per_day while storing null for cme_front_month_futures_usd and cme_annualized_basis_pct; zero open sessions are censored on realized basis. CFTC open interest is the latest official public release available by as_of_utc, including holiday delays and the 2025 post-shutdown catch-up schedule; the change is from the previous open CME session.",
   "daily_flows": [
     {
       "date_utc": "2026-02-13",

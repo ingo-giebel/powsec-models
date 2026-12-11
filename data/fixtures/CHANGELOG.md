@@ -2,17 +2,31 @@
 title: "PoW Security Models empirical dataset schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-11"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models empirical dataset schema fixtures changelog
 
 This changelog records intentional changes in `data/fixtures/` and their consequences for Draft 2020-12 empirical dataset contract verification under `ENG-036`.
+
+## CHG-20261211-001
+
+```yaml
+id: "CHG-20261211-001"
+date: "2026-12-11"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "data/fixtures"
+breaking: false
+```
+
+Tests that a session with numeric ETF flows and null estimated AUM is valid. Updates the Table 5 fixtures to schema `0.3.0` and retains both negative cases.
 
 ## CHG-20261207-001
 

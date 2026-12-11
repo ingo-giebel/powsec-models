@@ -53,8 +53,8 @@
       "observation_window_start_utc": "2024-01-11T00:00:00Z",
       "observation_window_end_utc": "2026-12-06T23:59:59Z",
       "as_of_utc": "2026-12-06T23:59:59Z",
-      "byte_length": 601614,
-      "sha256": "e676f25be568190e9ee94c3c162dc78a9668c990a15b0c1318b69adfcb5c8a2b"
+      "byte_length": 601563,
+      "sha256": "ef8fcdc3cc7530b0e142d05202523dff86c65b817d44de50c5aeedf1e7bbc8b4"
     },
     {
       "source_id": "corporate-treasuries-mnav-2023-2026",

@@ -2,11 +2,11 @@
 title: "PoW Security Models empirical dataset schema fixtures"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-11"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -31,7 +31,7 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 | [invalid-corporate-treasuries-mnav-extra-property.json](invalid-corporate-treasuries-mnav-extra-property.json) | Invalid fixture: violates closed object policy (`additionalProperties: false`) via undeclared `unaudited_estimate` key in `filings[0]` |
 | [invalid-dataset-manifest-empirical-empty-sources.json](invalid-dataset-manifest-empirical-empty-sources.json) | Invalid fixture: violates `allOf` conditional requiring non-empty `sources` (`minItems: 1`) when `dataset_mode` is `"empirical"` |
 | [invalid-dataset-manifest-path-traversal.json](invalid-dataset-manifest-path-traversal.json) | Invalid fixture: violates `sources[].path` parent-directory traversal exclusion (`"data/sub/../secrets-config.json"`) |
-| [invalid-etf-and-cme-flows-cme-open-null-basis.json](invalid-etf-and-cme-flows-cme-open-null-basis.json) | Invalid fixture: violates `cme_market_open` `if/then/else` observability rule via `null` `cme_annualized_basis_pct` on an open CME session |
+| [invalid-etf-and-cme-flows-cme-open-null-basis.json](invalid-etf-and-cme-flows-cme-open-null-basis.json) | Invalid fixture: violates the `observed` CME settlement conditional by omitting the numeric annualized basis |
 | [invalid-etf-and-cme-flows-nyse-closed-nonnull-flow.json](invalid-etf-and-cme-flows-nyse-closed-nonnull-flow.json) | Invalid fixture: violates `nyse_market_open` `if/then/else` no-zero-fill rule via `etf_net_flow_btc = 0.0` when `nyse_market_open` is `false` |
 | [invalid-mining-pools-and-bip110-no-majority-with-nc51.json](invalid-mining-pools-and-bip110-no-majority-with-nc51.json) | Invalid fixture: violates `daily_pool_snapshot` `if/then/else` via integer `entity_nakamoto_coefficient_51` when `no_entity_majority` is `true` |
 | [invalid-mining-pools-and-bip110-trailing-newline-slug.json](invalid-mining-pools-and-bip110-trailing-newline-slug.json) | Invalid fixture: violates `"not": { "pattern": "[\\r\\n]" }` newline exclusion on `pool_id` (`"foundry-usa\n"`) |
@@ -41,6 +41,6 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 | [valid-btc-spot-and-ai-index-daily.json](valid-btc-spot-and-ai-index-daily.json) | Valid fixture: 4-constituent AI/HPC benchmark definition with open US session and weekend null-AI daily observations |
 | [valid-corporate-treasuries-mnav.json](valid-corporate-treasuries-mnav.json) | Valid fixture: point-in-time SEC Form 8-K treasury disclosure, MSCI index exclusion event, and trading plus weekend `daily_mnav` rows |
 | [valid-dataset-manifest.json](valid-dataset-manifest.json) | Valid fixture: empirical provenance manifest (`dataset_mode: "empirical"`) pinning a SHA-256-verified dataset source |
-| [valid-etf-and-cme-flows.json](valid-etf-and-cme-flows.json) | Valid fixture: active NYSE/CME trading session with net ETF redemptions and CME basis paired with weekend all-null row |
+| [valid-etf-and-cme-flows.json](valid-etf-and-cme-flows.json) | Valid fixture: observed ETF flow with unavailable AUM on an equity session, reported CME settlement and unarchived expiry roll, and a weekend all-null row |
 | [valid-mining-pools-and-bip110.json](valid-mining-pools-and-bip110.json) | Valid fixture: daily pool snapshots covering both majority and `no_entity_majority` HHI regimes plus a BIP-110 signaling window |
 | [valid-public-miners-filings.json](valid-public-miners-filings.json) | Valid fixture: SEC Form 10-Q EDGAR filing record, bivariate OLS equity beta estimate, and open/closed daily equity return rows |

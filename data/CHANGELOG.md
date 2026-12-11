@@ -2,7 +2,7 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.6.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261211-002
+
+```yaml
+id: "CHG-20261211-002"
+date: "2026-12-11"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "data/README.md"
+  - "data/etf-and-cme-flows.schema.json"
+  - "data/etf-and-cme-flows-2024-20260217.json"
+  - "data/etf-and-cme-flows-2024-2026.json"
+  - "data/empirical-v1-cutoff-20260217-manifest.json"
+  - "data/empirical-m3-eval-20261206-manifest.json"
+breaking: true
+```
+
+Table 5 schema `0.3.0` allows unavailable AUM on an open equity session with observed flows. Both vintages gate estimates on the GBTC filing acceptance and re-pin only the changed Table 5 bytes. Neither cutoff changed.
 
 ## CHG-20261211-001
 
