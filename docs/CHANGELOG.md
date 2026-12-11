@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261211-003
+
+```yaml
+id: "CHG-20261211-003"
+date: "2026-12-11"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records both M1 delta review verdicts and the remaining acceptance findings. The reviewed data, showcase, and acceptance registry are unchanged.
 
 ## CHG-20261211-002
 
