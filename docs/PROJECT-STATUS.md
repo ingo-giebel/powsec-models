@@ -2,7 +2,7 @@
 title: "PoW Security Models project status"
 document_type: "operations-guide"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -31,7 +31,7 @@ The current milestone is `M1` (*Prior-art evaluation and dataset freeze `2023–
 
 ### 1.3 Open review cycle
 
-No open review record is pending in [reviews](../reviews/README.md) (`M0` peer-review records `review-20261206-01` and `review-20261206-02` were retired prior to `v1.3.0` per `DOC-036`). Independent architectural and mathematical/schema acceptance reviews of `M1` (`0729fba` + draft [M1 showcase](showcase/M1.html)) returned targeted remediation findings: the prior-art corpus and specification slice (`literature/` `0.4.0`, `concept/PRIOR-ART-EVALUATION.md` `0.5.0`, `concept/CONCEPT.md` `0.6.2`) is now remediated on `main`, and the corrected empirical data (`0.6.0`) are integrated and re-pinned on `main`. The showcase now binds to the integrated revision. Independent delta reviews of the exact source revision and refreshed showcase are next.
+No open review record is pending in [reviews](../reviews/README.md) (`M0` peer-review records `review-20261206-01` and `review-20261206-02` were retired prior to `v1.3.0` per `DOC-036`). Independent architectural and mathematical/schema acceptance reviews of `M1` (`0729fba` + draft [M1 showcase](showcase/M1.html)) returned targeted remediation findings: the prior-art corpus and specification slice (`literature/` `0.4.0`, `concept/PRIOR-ART-EVALUATION.md` `0.5.0`, `concept/CONCEPT.md` `0.6.2`) is now remediated on `main`, and the corrected empirical data (`0.6.0`) are integrated and re-pinned on `main`. The showcase now binds to the integrated revision. Independent architectural and mathematical/schema delta reviews have been requested for the corrected data at [`23797b9`](https://github.com/IngoGiebel/powsec-models/commit/23797b910b63d4e66ec72a62752f8613b858ee50) and the draft showcase at [`589a4b9`](https://github.com/IngoGiebel/powsec-models/commit/589a4b9fcf632c79b16b0e9cabbd0d9908664221). Both verdicts are pending; `M1` remains in progress.
 
 ### 1.4 Milestone status
 
@@ -42,7 +42,7 @@ Table 1 gives the status of every milestone of [MILESTONES](MILESTONES.md).
 | Milestone | Status and release | Delivered or planned scope |
 |---|---|---|
 | M0 Repository normalization, architecture, and requirements | Released 2026-12-07 (`v1.3.0`) | `trunk` -> `main`, Scaffolder `2.0.1`, `legacy/` `v1.2.0`, `powsec-core` (`14/14` tests), `CONCEPT` `0.6.1`, `SCENARIO-CONTRACT` `0.5.1`, schema `0.5.0` + `11` fixtures, `VISION.html`, accepted [M0 showcase](showcase/M0.html) |
-| M1 Prior-art evaluation and dataset freeze (`2023–2026`) | **Current** since 2026-12-07 (target `v2.0.0`) | `1,161` prior-art records (`304` `Tier S`, `624` verified primary artifacts) remediated (`0.4.0`); `data/` `0.6.0` integrated and re-pinned; [M1 showcase](showcase/M1.html) refreshed and rebound; delta reviews pending |
+| M1 Prior-art evaluation and dataset freeze (`2023–2026`) | **Current** since 2026-12-07 (target `v2.0.0`) | `1,161` prior-art records (`304` `Tier S`, `624` verified primary artifacts) remediated (`0.4.0`); `data/` `0.6.0` integrated and re-pinned; [M1 showcase](showcase/M1.html) refreshed and rebound; delta reviews requested |
 | M2 Coupled Rust simulation engine and sensitivity suite | Planned (target `v2.0.0`) | 14-day gated delivery (`M2.1`–`M2.4`) of five coupled engines in `powsec-core` + `powsec-cli`, zero magic constants, `ChaCha` Monte Carlo, bijective Sobol indices, and property/mutation tests |
 | M3 February-vs.-December 2026 ex-post backtest and early-warning indicators | Planned (target `v2.1.0`) | Head-to-head out-of-sample backtest of frozen `v1.2.0` vs. `v2.0.0` on Feb–Dec 2026 realizations and early-warning indicator validation |
 | M4 Follow-up research paper, adversarial review, and Zenodo/arXiv release | Planned (target `v2.1.0`) | Standalone follow-up manuscript and vector figures in `paper/`, adversarial scientific review, and new Zenodo/arXiv DOI |
@@ -52,7 +52,7 @@ Table 1 gives the status of every milestone of [MILESTONES](MILESTONES.md).
 
 The immediate priorities follow in dependency order:
 
-1. Request independent architecture and mathematical/schema delta reviews of the exact revised [data](../data/README.md) and draft [M1 showcase](showcase/M1.html). Resolve findings before seeking design-authority acceptance of `M1` in [acceptance.json](showcase/acceptance.json).
+1. Collect both exact-revision delta review verdicts on the revised [data](../data/README.md) and draft [M1 showcase](showcase/M1.html). Resolve any findings and obtain both approvals before seeking design-authority acceptance of `M1` in [acceptance.json](showcase/acceptance.json).
 2. Execute `M2` Gates `M2.1`–`M2.4` (`powsec-core` and `powsec-cli` coupled simulation and bijective Sobol sensitivity suite) toward `v2.0.0`.
 3. Run the `M3` out-of-sample February-vs.-December 2026 backtest and early-warning indicator evaluation toward `v2.1.0`.
 
