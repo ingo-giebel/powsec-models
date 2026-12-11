@@ -1,9 +1,18 @@
 {
   "$schema": "urn:powsec-models:schema:mining-pools-and-bip110:1",
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "table_id": "mining-pools-and-bip110-fixture",
   "cutoff_utc": "2026-12-06T23:59:59Z",
-  "null_policy": "Daily UTC buckets partition blocks by causal chain-prefix timestamp T_mono(h) = max_{j <= h} ts(j) using miner-set block header timestamps (subject to the +2 h consensus bound), with daily_pool_snapshots[].as_of_utc equal to T_mono at the day's terminal block; pool_block_share assigns the six-decimal rounding remainder to the day's largest pool (blocks_mined is authoritative). Days where named non-residual beneficial entities hold at most 50% set no_entity_majority to true and entity_nakamoto_coefficient_51 to null. Only completed bip110_signaling_windows available at cutoff_utc are included; each window counts bit 4 only on BIP-9 top-bit headers ((version & 0xE0000000) == 0x20000000, disambiguated from BIP-320 0x1FFFE000) and sets activation_threshold to null outside STARTED (MUST_SIGNAL epoch 477 and LOCKED_IN epoch 478 under NO_TIMEOUT, ACTIVE 965664, EXPIRED 1018080).",
+  "null_policy": "Daily UTC buckets partition blocks by causal chain-prefix timestamp T_mono(h) = max_{j <= h} ts(j) using miner-set block header timestamps (subject to the +2 h consensus bound), with daily_pool_snapshots[].as_of_utc equal to T_mono at the day's terminal block; pool_block_share assigns the six-decimal rounding remainder to the day's largest pool (blocks_mined is authoritative). Days where named non-residual beneficial entities hold at most 50% set no_entity_majority to true and entity_nakamoto_coefficient_51 to null. Only completed bip110_signaling_windows available at cutoff_utc are included; each window counts bit 4 only on BIP-9 top-bit headers ((version & 0xE0000000) == 0x20000000, disambiguated from BIP-320 0x1FFFE000) and sets activation_threshold to null outside STARTED (MUST_SIGNAL epoch 477 and LOCKED_IN epoch 478 under NO_TIMEOUT, ACTIVE 965664, EXPIRED 1018080). Null template_protocol means no eligible dated evidence, not zero miner-template adoption.",
+  "template_capability_evidence": [
+    {
+      "pool_id": "ocean-pool",
+      "protocol": "datum",
+      "source_published_utc": "2024-10-18T21:49:08Z",
+      "eligible_from_date_utc": "2024-10-19",
+      "source_uri": "https://github.com/OCEAN-xyz/datum_gateway/releases/tag/v0.2beta"
+    }
+  ],
   "daily_pool_snapshots": [
     {
       "date_utc": "2026-09-15",
@@ -18,10 +27,7 @@
           "is_residual_bucket": false,
           "blocks_mined": 144,
           "pool_block_share": 1.0,
-          "template_protocol": "pool-managed",
-          "stratum_v2_job_declaration_enabled": false,
-          "miner_template_capability_enabled": false,
-          "assumed_miner_template_share": 0.0,
+          "template_protocol": null,
           "pre_activation_filters_inscriptions": false
         }
       ],

@@ -2,7 +2,7 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.1"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261211-003
+
+```yaml
+id: "CHG-20261211-003"
+date: "2026-12-11"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "data/README.md"
+  - "data/mining-pools-and-bip110.schema.json"
+  - "data/mining-pools-and-bip110-2023-2026.json"
+  - "data/mining-pools-and-bip110-2023-20260217.json"
+  - "data/empirical-v1-cutoff-20260217-manifest.json"
+  - "data/empirical-m3-eval-20261206-manifest.json"
+breaking: true
+```
+
+Pins Table 4 schema `0.3.0` and both corrected vintages. Dates OCEAN DATUM capability conservatively from its first public gateway beta release, leaves unsupported capability unknown, and removes undocumented uptake shares. Block counts, entity concentration, signaling windows, and cutoffs did not change.
 
 ## CHG-20261211-002
 

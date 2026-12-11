@@ -43,8 +43,8 @@
       "observation_window_start_utc": "2023-01-01T00:00:22Z",
       "observation_window_end_utc": "2026-12-06T23:46:05Z",
       "as_of_utc": "2026-12-06T23:46:05Z",
-      "byte_length": 9577148,
-      "sha256": "1120d668e7486ead5aaf9e467ab6b6fe6f3b79a42c7f891448313ee8844fac27"
+      "byte_length": 6444003,
+      "sha256": "95de4d7a6823adf8025c21dac73d0c17c019437e00caf720dfbaeac02ada1d5e"
     },
     {
       "source_id": "etf-and-cme-flows-2024-2026",

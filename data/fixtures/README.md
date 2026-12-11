@@ -2,7 +2,7 @@
 title: "PoW Security Models empirical dataset schema fixtures"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -42,5 +42,5 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 | [valid-corporate-treasuries-mnav.json](valid-corporate-treasuries-mnav.json) | Valid fixture: point-in-time SEC Form 8-K treasury disclosure, MSCI index exclusion event, and trading plus weekend `daily_mnav` rows |
 | [valid-dataset-manifest.json](valid-dataset-manifest.json) | Valid fixture: empirical provenance manifest (`dataset_mode: "empirical"`) pinning a SHA-256-verified dataset source |
 | [valid-etf-and-cme-flows.json](valid-etf-and-cme-flows.json) | Valid fixture: observed ETF flow with unavailable AUM on an equity session, reported CME settlement and unarchived expiry roll, and a weekend all-null row |
-| [valid-mining-pools-and-bip110.json](valid-mining-pools-and-bip110.json) | Valid fixture: daily pool snapshots covering both majority and `no_entity_majority` HHI regimes plus a BIP-110 signaling window |
+| [valid-mining-pools-and-bip110.json](valid-mining-pools-and-bip110.json) | Valid fixture: daily pool snapshots covering both majority and `no_entity_majority` HHI regimes, dated DATUM and null protocol records, and BIP-110 signaling windows |
 | [valid-public-miners-filings.json](valid-public-miners-filings.json) | Valid fixture: SEC Form 10-Q EDGAR filing record, bivariate OLS equity beta estimate, and open/closed daily equity return rows |

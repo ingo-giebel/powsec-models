@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:powsec-models:schema:mining-pools-and-bip110:1",
   "title": "PoW Security Models Mining Pool Concentration and BIP-110 Signaling",
-  "description": "Strict Draft 2020-12 dataset contract for daily mining pool block attribution, beneficial-entity HHI bounds, Nakamoto 51% coefficient, template construction protocol and capability priors, and BIP-110 NO_TIMEOUT signaling windows (PSM-REQ-008).",
+  "description": "Strict Draft 2020-12 dataset contract for daily mining pool block attribution, beneficial-entity HHI bounds, Nakamoto 51% coefficient, documented miner-template protocol capability, and BIP-110 NO_TIMEOUT signaling windows (PSM-REQ-008).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,6 +11,7 @@
     "table_id",
     "cutoff_utc",
     "null_policy",
+    "template_capability_evidence",
     "daily_pool_snapshots",
     "bip110_signaling_windows"
   ],
@@ -29,7 +30,7 @@
     "schema_version": {
       "description": "Independent dataset table schema contract version.",
       "type": "string",
-      "const": "0.2.0",
+      "const": "0.3.0",
       "not": {
         "pattern": "[\\r\\n]"
       }
@@ -43,11 +44,19 @@
       "$ref": "#/$defs/utc_timestamp"
     },
     "null_policy": {
-      "description": "Explicit missing-data, causal header-timestamp, share-rounding, and BIP-110 NO_TIMEOUT null-threshold policy.",
+      "description": "Explicit missing-data, template evidence, causal header-timestamp, share-rounding, and BIP-110 NO_TIMEOUT null-threshold policy.",
       "type": "string",
       "minLength": 3,
       "not": {
         "pattern": "[\\r\\n]"
+      }
+    },
+    "template_capability_evidence": {
+      "description": "Dated primary-source evidence for every non-null pool template protocol. The evidence admits complete UTC days only and does not establish per-block usage.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/template_capability_source"
       }
     },
     "daily_pool_snapshots": {
@@ -89,6 +98,47 @@
         "pattern": "[\\r\\n]"
       }
     },
+    "template_capability_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pool_id",
+        "protocol",
+        "source_published_utc",
+        "eligible_from_date_utc",
+        "source_uri"
+      ],
+      "properties": {
+        "pool_id": {
+          "description": "Named pool covered by the cited evidence.",
+          "$ref": "#/$defs/slug_id"
+        },
+        "protocol": {
+          "description": "Miner-template protocol documented by the primary source.",
+          "enum": [
+            "datum",
+            "stratum-v2-jd"
+          ]
+        },
+        "source_published_utc": {
+          "description": "Public release timestamp of the cited evidence.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "eligible_from_date_utc": {
+          "description": "First complete UTC date after the public release day; not a claim of first operation.",
+          "$ref": "#/$defs/utc_date"
+        },
+        "source_uri": {
+          "description": "Dated primary-source release URI.",
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^\\s]+$",
+          "not": {
+            "pattern": "[\\r\\n]"
+          }
+        }
+      }
+    },
     "pool_share_record": {
       "type": "object",
       "additionalProperties": false,
@@ -99,9 +149,6 @@
         "blocks_mined",
         "pool_block_share",
         "template_protocol",
-        "stratum_v2_job_declaration_enabled",
-        "miner_template_capability_enabled",
-        "assumed_miner_template_share",
         "pre_activation_filters_inscriptions"
       ],
       "properties": {
@@ -129,30 +176,12 @@
           "maximum": 1.0
         },
         "template_protocol": {
-          "description": "Recorded pool template capability category on date_utc, not a per-block protocol attribution. Pool-managed denotes no separately identified miner-template protocol in this dataset.",
-          "type": "string",
+          "description": "Documented miner-template protocol capability by date_utc, not per-block use. Null means no eligible evidence for this pool and date, not proof of pool-managed templates or zero uptake.",
           "enum": [
-            "pool-managed",
+            "datum",
             "stratum-v2-jd",
-            "datum"
-          ],
-          "not": {
-            "pattern": "[\\r\\n]"
-          }
-        },
-        "stratum_v2_job_declaration_enabled": {
-          "description": "True if and only if template_protocol is stratum-v2-jd (live Stratum V2 Job Declaration); false for datum and pool-managed.",
-          "type": "boolean"
-        },
-        "miner_template_capability_enabled": {
-          "description": "True when the pool supports miner-selected block templates via stratum-v2-jd or datum; false when pool-managed.",
-          "type": "boolean"
-        },
-        "assumed_miner_template_share": {
-          "description": "Release- and literature-informed scenario prior share in [0, 1] of pool hashrate constructing miner-selected templates under template_protocol rather than block-observed live uptake; 0.0 whenever miner_template_capability_enabled is false.",
-          "type": "number",
-          "minimum": 0.0,
-          "maximum": 1.0
+            null
+          ]
         },
         "pre_activation_filters_inscriptions": {
           "description": "True if default pool template policy filters inscription payloads prior to soft-fork activation.",
@@ -163,68 +192,15 @@
         {
           "if": {
             "properties": {
-              "template_protocol": {
-                "const": "pool-managed"
-              }
-            },
-            "required": [
-              "template_protocol"
-            ]
-          },
-          "then": {
-            "properties": {
-              "stratum_v2_job_declaration_enabled": {
-                "const": false
-              },
-              "miner_template_capability_enabled": {
-                "const": false
-              },
-              "assumed_miner_template_share": {
-                "const": 0.0
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "template_protocol": {
-                "const": "datum"
-              }
-            },
-            "required": [
-              "template_protocol"
-            ]
-          },
-          "then": {
-            "properties": {
-              "stratum_v2_job_declaration_enabled": {
-                "const": false
-              },
-              "miner_template_capability_enabled": {
+              "is_residual_bucket": {
                 "const": true
               }
             }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "template_protocol": {
-                "const": "stratum-v2-jd"
-              }
-            },
-            "required": [
-              "template_protocol"
-            ]
           },
           "then": {
             "properties": {
-              "stratum_v2_job_declaration_enabled": {
-                "const": true
-              },
-              "miner_template_capability_enabled": {
-                "const": true
+              "template_protocol": {
+                "const": null
               }
             }
           }
