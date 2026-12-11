@@ -2,17 +2,31 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-08"
+last_updated: "2026-12-11"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261211-001
+
+```yaml
+id: "CHG-20261211-001"
+date: "2026-12-11"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M1.html"
+breaking: false
+```
+
+Rebinds the draft M1 showcase to the corrected empirical freeze and updates its checksum inventory, clock definitions, and evidence limits. Acceptance is unchanged.
 
 ## CHG-20261208-001
 
