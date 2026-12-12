@@ -2,17 +2,32 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.7.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261212-001
+
+```yaml
+id: "CHG-20261212-001"
+date: "2026-12-12"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "data/README.md"
+  - "data/fixtures/"
+breaking: false
+```
+
+Documents compact-target authority, the two block-source gaps, pinned schema compatibility, BIP-110 validation limits, and CME observed versus unarchived counts. Does not change frozen snapshots, schemas, cutoffs, or manifests.
 
 ## CHG-20261211-003
 

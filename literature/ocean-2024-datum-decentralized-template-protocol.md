@@ -2,11 +2,11 @@
 title: "DATUM: Decentralized Alternative Templates for Universal Mining"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,4 +65,4 @@ Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://gi
 
 Assigned evaluation status **Tier S** (composite score `88/100`: methodological rigor `22/25`, coupled-model relevance `25/25`, citation authority `20/25`, openness and reproducibility `21/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
-Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Production decentralized block-template gateway protocol deployed on mainnet allowing pooled miners to construct block templates locally alongside Stratum V2 Job Declaration. Source-specific methodological boundary: Decentralized pool-gateway protocol specification (DATUM) enabling local bitcoind block-template construction on participating pools such as OCEAN; protocol capability on a pool does not imply 100% miner-constructed templates or Stratum V2 Job Declaration adoption.
+Relevant to pooled block-template control. The protocol describes local template construction; it does not quantify miner adoption or incentive thresholds. Specific anchor note: DATUM allows pooled miners to construct block templates locally as an alternative to Stratum V2 Job Declaration, not as an implementation of it. Source-specific methodological boundary: Decentralized pool-gateway protocol specification (DATUM) enabling local bitcoind block-template construction on participating pools such as OCEAN; protocol capability on a pool does not imply 100% miner-constructed templates or Stratum V2 Job Declaration adoption.

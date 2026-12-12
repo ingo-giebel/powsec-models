@@ -2,17 +2,32 @@
 title: "PoW Security Models empirical dataset schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.3.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models empirical dataset schema fixtures changelog
 
 This changelog records intentional changes in `data/fixtures/` and their consequences for Draft 2020-12 empirical dataset contract verification under `ENG-036`.
+
+## CHG-20261212-001
+
+```yaml
+id: "CHG-20261212-001"
+date: "2026-12-12"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "data/fixtures/README.md"
+  - "data/fixtures/valid-etf-and-cme-flows.json"
+breaking: false
+```
+
+Clarifies CME settlement observation status and basis nullability without changing the positive or negative fixture cases.
 
 ## CHG-20261211-002
 

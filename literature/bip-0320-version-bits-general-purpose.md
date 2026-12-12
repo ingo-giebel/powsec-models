@@ -2,11 +2,11 @@
 title: "BIP 320: nVersion bits for general purpose use"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,4 +65,4 @@ Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/b
 
 Assigned evaluation status **Tier S** (composite score `91/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `23/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
-Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Defines the 16-bit block-header nVersion mask ('0x1fffe000') repurposed by overt ASICBoost version-rolling hardware (BIP-310), requiring careful bit-mask disambiguation when measuring on-chain BIP-9/BIP-110 signaling. Source-specific methodological boundary: Normative allocation reserving nVersion bits 13-28 (mask 0x1FFFE000) for general-purpose overt ASICBoost rolling; requires explicit bit-mask filtering when measuring soft-fork signaling on unallocated consensus version bits such as bit 4 (0x00000010).
+Relevant to separating general-purpose version bits from deployment signals. Specific anchor note: Defines the 16-bit block-header nVersion mask ('0x1fffe000') repurposed by overt ASICBoost version-rolling hardware (BIP-310), requiring careful bit-mask disambiguation when measuring on-chain BIP-9/BIP-110 signaling. Source-specific methodological boundary: Normative allocation reserving nVersion bits 13-28 (mask 0x1FFFE000) for general-purpose overt ASICBoost rolling; requires explicit bit-mask filtering when measuring soft-fork signaling on unallocated consensus version bits such as bit 4 (0x00000010).

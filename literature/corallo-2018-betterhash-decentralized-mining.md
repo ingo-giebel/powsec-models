@@ -2,11 +2,11 @@
 title: "BetterHash Mining Protocol Specification"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -66,4 +66,4 @@ Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://gi
 
 Assigned evaluation status **Tier A** (composite score `81/100`: methodological rigor `20/25`, coupled-model relevance `22/25`, citation authority `18/25`, openness and reproducibility `21/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
-Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Precursor decentralized work-construction protocol separating pool payout accounting from local full-node block-template construction; architectural ancestor to Stratum V2 Job Declaration. Source-specific methodological boundary: Decentralized pool-protocol specification separating work-template construction from payout accounting; superseded in industry standardization by Stratum V2 Job Declaration and carries no direct mainnet pool-share telemetry.
+Relevant to separating miner template construction from pool payout accounting. Specific anchor note: Precursor decentralized work-construction protocol separating pool payout accounting from local full-node block-template construction; architectural ancestor to Stratum V2 Job Declaration. Source-specific methodological boundary: Decentralized pool-protocol specification separating work-template construction from payout accounting; superseded in industry standardization by Stratum V2 Job Declaration and carries no direct mainnet pool-share telemetry.

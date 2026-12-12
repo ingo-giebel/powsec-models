@@ -2,11 +2,11 @@
 title: "BIP 148: Mandatory activation of segwit deployment"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,4 +65,4 @@ Verified on `2026-12-07` via `Bitcoin BIPs` (canonical URL `https://github.com/b
 
 Assigned evaluation status **Tier S** (composite score `90/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `22/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
-Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Canonical 2017 User-Activated Soft Fork (UASF) flag-day orphan-enforcement specification; empirical anchor for Engine 3 economic-node vs. hashpower signaling threshold dynamics. Source-specific methodological boundary: Normative user-activated soft-fork specification mandating rejection of non-signaling blocks after a flag date regardless of prior hashrate share; specifies client-enforced chain-split validity rules rather than equilibrium hashpower coordination.
+Relevant to the flag-date boundary for mandatory signaling. Specific anchor note: Canonical 2017 User-Activated Soft Fork (UASF) flag-day orphan-enforcement specification; empirical anchor for Engine 3 economic-node vs. hashpower signaling threshold dynamics. Source-specific methodological boundary: Normative user-activated soft-fork specification mandating rejection of non-signaling blocks after a flag date regardless of prior hashrate share; specifies client-enforced chain-split validity rules rather than equilibrium hashpower coordination.

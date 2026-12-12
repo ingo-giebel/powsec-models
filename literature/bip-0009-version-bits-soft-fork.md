@@ -2,11 +2,11 @@
 title: "BIP 9: Version Bits with Timeout and Delay"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -78,4 +78,4 @@ Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://ra
 
 Assigned evaluation status **Tier S** (composite score `93/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
-Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Normative 2016-block retarget-window state machine (STARTED, LOCKED-IN, ACTIVE, FAILED) modeled directly in Engine 3. Source-specific methodological boundary: Normative 2016-block version-bits deployment state-machine specification (top bits 001, MTP starttime/timeout, retarget-aligned lock-in threshold); defines consensus transition rules rather than strategic miner adoption or economic fork resolution.
+Relevant to version-bit deployment states, signaling thresholds, and epoch alignment. Specific anchor note: Normative 2016-block retarget-window state machine (STARTED, LOCKED-IN, ACTIVE, FAILED) modeled directly in Engine 3. Source-specific methodological boundary: Normative 2016-block version-bits deployment state-machine specification (top bits 001, MTP starttime/timeout, retarget-aligned lock-in threshold); defines consensus transition rules rather than strategic miner adoption or economic fork resolution.

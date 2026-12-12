@@ -2,17 +2,46 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.6.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261212-001
+
+```yaml
+id: "CHG-20261212-001"
+date: "2026-12-12"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "literature/bip-0008-version-bits-lockin-height.md"
+  - "literature/bip-0009-version-bits-soft-fork.md"
+  - "literature/bip-0022-getblocktemplate-fundamentals.md"
+  - "literature/bip-0023-getblocktemplate-pooled-mining.md"
+  - "literature/bip-0090-buried-deployments.md"
+  - "literature/bip-0091-reduced-threshold-segwit-masf.md"
+  - "literature/bip-0110-reduced-data-softfork.md"
+  - "literature/bip-0148-mandatory-activation-segwit-uasf.md"
+  - "literature/bip-0310-stratum-version-rolling.md"
+  - "literature/bip-0320-version-bits-general-purpose.md"
+  - "literature/bip-0343-mandatory-activation-taproot.md"
+  - "literature/bitcoin-core-2021-v0211-taproot-speedy-trial.md"
+  - "literature/corallo-2018-betterhash-decentralized-mining.md"
+  - "literature/ocean-2024-datum-decentralized-template-protocol.md"
+  - "literature/stratum-v2-job-declaration-spec.md"
+  - "literature/stratum-v2-template-distribution-spec.md"
+breaking: false
+```
+
+Replaces generic quantification claims in 16 pool-protocol and activation records with source-specific statements of relevance. DATUM is a separate alternative to Stratum V2 Job Declaration. No record keys, tier scores, or primary metadata changed.
 
 ## CHG-20261209-001
 

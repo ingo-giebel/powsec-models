@@ -2,11 +2,11 @@
 title: "Bitcoin Core version 0.21.1 Release Notes: Taproot Speedy Trial Activation Parameters"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,4 +65,4 @@ Verified on `2026-12-07` via `Bitcoin Core` (canonical URL `https://github.com/b
 
 Assigned evaluation status **Tier S** (composite score `92/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `24/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
-Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Normative deployment record for Taproot Speedy Trial (modified BIP-9 with 1815/2016 = 90% MTP-bounded signaling window and 'min-activation-height = 709632', having no standalone BIP number). Source-specific methodological boundary: Normative reference-client release specification fixing mainnet Taproot Speedy Trial parameters (1815/2016 = 90% threshold, MTP window, November 2021 activation at height 709632); records deployed activation constants rather than general contentious-fork game dynamics.
+Relevant to the deployed Taproot Speedy Trial activation parameters. Specific anchor note: Normative deployment record for Taproot Speedy Trial (modified BIP-9 with 1815/2016 = 90% MTP-bounded signaling window and 'min-activation-height = 709632', having no standalone BIP number). Source-specific methodological boundary: Normative reference-client release specification fixing mainnet Taproot Speedy Trial parameters (1815/2016 = 90% threshold, MTP window, November 2021 activation at height 709632); records deployed activation constants rather than general contentious-fork game dynamics.
