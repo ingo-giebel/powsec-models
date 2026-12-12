@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="milestone" content="M1">
 <meta name="tag" content="untagged">
-<meta name="commit" content="23797b910b63d4e66ec72a62752f8613b858ee50">
-<meta name="date" content="2026-12-11">
+<meta name="commit" content="2c61711ed5918cd921d50b746f402a8d067d7971">
+<meta name="date" content="2026-12-12">
 <meta name="design-authority" content="Ingo Giebel">
 <meta name="standard-set" content="2.0.1">
 <title>PoW Security Models: M1</title>
@@ -28,15 +28,15 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "project": "powsec-models",
   "standard_set": "2.0.1",
   "status": "draft",
-  "reviewed_commit": "23797b910b63d4e66ec72a62752f8613b858ee50",
-  "date": "2026-12-11",
+  "reviewed_commit": "2c61711ed5918cd921d50b746f402a8d067d7971",
+  "date": "2026-12-12",
   "design_authority": "Ingo Giebel",
   "generator": "project-scaffolder 2.0.1",
   "chapters": [
     {
       "id": "result",
       "state": "present",
-      "reason": "Verified M1 at 23797b9: 1,161 admitted domain prior-art records (1,187 active literature/ records; 304 Tier S, 747 Tier A, 109 Tier B, 1 Tier C) from 2,628 unique PRISMA-2020-screened works, 624 locally staged full texts, and 12 point-in-time 2023-2026 snapshots pinned by 2 SHA-256 manifests covering 209,299 causally partitioned mainnet blocks."
+      "reason": "M1 candidate at 2c61711: 1,161 admitted domain prior-art records (1,187 active literature/ records; 304 Tier S, 747 Tier A, 109 Tier B, 1 Tier C) from 2,628 unique PRISMA-2020-screened works, 624 locally staged full texts, and 12 point-in-time 2023-2026 snapshots pinned by 2 SHA-256 manifests covering 209,299 causally partitioned mainnet blocks."
     },
     {
       "id": "interfaces",
@@ -51,7 +51,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "services",
       "state": "present",
-      "reason": "Maps the PRISMA-2020 funnel (2,635 raw, 2,628 unique, 1,161 admitted, 1,187 active, 624 staged full texts) and the ten pillars P01-P10 to their owning v2.0.0 engines and gates, with the 9 binding guardrails and the five-silo literature gap from concept/PRIOR-ART-EVALUATION.md 0.5.0."
+      "reason": "Maps the PRISMA-2020 funnel (2,635 raw, 2,628 unique, 1,161 admitted, 1,187 active, 624 staged full texts) and the ten pillars P01-P10 to their owning v2.0.0 engines and gates, with the 9 binding guardrails and the five-silo literature gap from concept/PRIOR-ART-EVALUATION.md 0.5.1."
     },
     {
       "id": "resources",
@@ -81,7 +81,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "acceptance",
       "state": "present",
-      "reason": "Draft bound to reviewed revision 23797b910b63d4e66ec72a62752f8613b858ee50 with automated gates green; delta reviews precede design-authority acceptance by Ingo Giebel and a matching docs/showcase/acceptance.json entry."
+      "reason": "Draft bound to candidate revision 2c61711ed5918cd921d50b746f402a8d067d7971. Automated gates passed; exact-revision peer re-reviews and design-authority acceptance are still pending."
     }
   ]
 }
@@ -335,7 +335,7 @@ pre {
 </head>
 <body>
 <h1>PoW Security Models: M1</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>23797b910b63d4e66ec72a62752f8613b858ee50</code>. Date: 2026-12-11. Design authority: Ingo Giebel.</p>
+<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>2c61711ed5918cd921d50b746f402a8d067d7971</code>. Date: 2026-12-12. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <nav class="toc" aria-label="Showcase chapters">
@@ -358,12 +358,12 @@ pre {
   </p>
 
   <div class="callout">
-    <strong>Where are we in the overall development process?</strong> <a href="M0.html"><code>M0</code></a> was accepted and released as <code>v1.3.0</code> on <code>2026-12-07</code>. <strong>M1</strong> (<strong>Stage 2 of 6</strong> in <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>) has a revised candidate on <code>main</code> at <code>23797b9</code>, pending independent delta reviews and design-authority acceptance. Design-authority sign-off on this showcase freezes the corpus and both vintages, after which <strong>M2</strong> implements the five coupled safe-Rust engines (Gates <code>M2.1</code>–<code>M2.4</code>) toward release <code>v2.0.0</code>.
+    <strong>Where are we in the overall development process?</strong> <a href="M0.html"><code>M0</code></a> was accepted and released as <code>v1.3.0</code> on <code>2026-12-07</code>. <strong>M1</strong> (<strong>Stage 2 of 6</strong> in <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>) has a revised candidate on <code>main</code> at <code>2c61711</code>, awaiting independent delta re-reviews and design-authority acceptance. Design-authority sign-off on this showcase freezes the corpus and both vintages, after which <strong>M2</strong> implements the five coupled safe-Rust engines (Gates <code>M2.1</code>–<code>M2.4</code>) toward release <code>v2.0.0</code>.
   </div>
 
   <figure id="fig-m1-position">
-    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 350" role="img" aria-label="Development lifecycle overview showing v1.2.0 archived, M0 accepted and released as v1.3.0, M1 verified at 23797b9 and pending delta review, and planned milestones M2 through M5">
-  <desc>Two-row milestone progression for PoW Security Models. Row 1: v1.2.0 baseline archived in legacy/, M0 accepted and released as v1.3.0, M1 prior-art and 2023-2026 dataset freeze verified at revision 23797b9 and pending delta review, and M2 coupled safe-Rust engine targeting v2.0.0. Row 2: M3 February-vs-December 2026 ex-post backtest, M4 follow-up paper and DOI targeting v2.1.0, and M5 technical synthesis series.</desc>
+    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 350" role="img" aria-label="Development lifecycle overview showing v1.2.0 archived, M0 accepted and released as v1.3.0, M1 candidate at 2c61711 and pending delta review, and planned milestones M2 through M5">
+  <desc>Two-row milestone progression for PoW Security Models. Row 1: v1.2.0 baseline archived in legacy/, M0 accepted and released as v1.3.0, M1 prior-art and 2023-2026 dataset freeze candidate at 2c61711 and pending delta review, and M2 coupled safe-Rust engine targeting v2.0.0. Row 2: M3 February-vs-December 2026 ex-post backtest, M4 follow-up paper and DOI targeting v2.1.0, and M5 technical synthesis series.</desc>
   <defs>
     <marker id="m1-rm-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
       <polygon points="0,1 6,3.5 0,6" class="svg-head"></polygon>
@@ -372,7 +372,7 @@ pre {
 
   <rect x="20" y="14" width="920" height="8" rx="4" class="svg-track-bg"></rect>
   <rect x="20" y="14" width="600" height="8" rx="4" class="svg-track-fill"></rect>
-  <text x="20" y="38" class="svg-zone-title">Lifecycle Progress: v1.2.0 Archived · M0 Released (v1.3.0) · M1 Verified at 23797b9, Pending Delta Review (Stage 2 of 6)</text>
+  <text x="20" y="38" class="svg-zone-title">Lifecycle Progress: v1.2.0 Archived · M0 Released (v1.3.0) · M1 Draft at 2c61711, Pending Delta Review (Stage 2 of 6)</text>
 
   <line x1="230" y1="106" x2="248" y2="106" class="svg-arrow" marker-end="url(#m1-rm-arrow)"></line>
   <line x1="460" y1="106" x2="478" y2="106" class="svg-arrow" marker-end="url(#m1-rm-arrow)"></line>
@@ -397,10 +397,10 @@ pre {
 
   <rect x="480" y="50" width="230" height="112" rx="8" class="svg-card-current"></rect>
   <text x="595" y="73" text-anchor="middle" class="svg-code">M1 · Prior-Art &amp; Data</text>
-  <text x="595" y="91" text-anchor="middle" class="svg-date">Dec 11, 2026 · 23797b9</text>
+  <text x="595" y="91" text-anchor="middle" class="svg-date">Dec 12, 2026 · 2c61711</text>
   <text x="595" y="112" class="svg-title">Prior-Art + 2023–26 Freeze</text>
   <text x="595" y="131" class="svg-sub">1,161 Sources · 12 Snapshots</text>
-  <text x="595" y="150" class="svg-gate-current">DELTA REVIEW PENDING</text>
+  <text x="595" y="150" class="svg-gate-current">RE-REVIEW PENDING</text>
 
   <rect x="730" y="50" width="210" height="112" rx="8" class="svg-card-next"></rect>
   <text x="835" y="73" text-anchor="middle" class="svg-code">M2 · Rust Engine</text>
@@ -432,7 +432,7 @@ pre {
 
   <text x="480" y="334" class="svg-sub">Current Gate: M1 sign-off freezes the prior-art corpus and both point-in-time vintages, so M2 calibrates and M3 scores against immutable evidence.</text>
 </svg>
-    <figcaption>Figure 1. Delivery roadmap from the archived <code>v1.2.0</code> baseline through accepted <code>M0</code> (<code>v1.3.0</code>), the verified <code>M1</code> freeze at <code>23797b9</code>, and planned Milestones <code>M2</code>–<code>M5</code> (<a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>).</figcaption>
+    <figcaption>Figure 1. Delivery roadmap from the archived <code>v1.2.0</code> baseline through accepted <code>M0</code> (<code>v1.3.0</code>), the <code>M1</code> draft at <code>2c61711</code>, and planned Milestones <code>M2</code>–<code>M5</code> (<a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>).</figcaption>
   </figure>
 
   <div class="kpi-grid" aria-label="Milestone M1 verification indicators">
@@ -474,7 +474,7 @@ pre {
     <div class="tile">
       <div class="kpi-value">168</div>
       <div class="kpi-label">Standard-Set <code>2.0.1</code> rules green</div>
-      <div class="kpi-detail"><code>0</code> errors, <code>0</code> warnings at <code>23797b9</code>; <code>14/14</code> safe-Rust tests at <code>100.00%</code> line/region/function coverage</div>
+      <div class="kpi-detail"><code>0</code> errors, <code>0</code> warnings at <code>2c61711</code>; <code>14/14</code> safe-Rust tests at <code>100.00%</code> line/region/function coverage</div>
     </div>
   </div>
 
@@ -491,15 +491,15 @@ pre {
       <p class="kpi-label">No literature evidence for the coupled equations or calibration bounds, and no frozen ex-ante information set separating February 2026 knowledge from later realizations.</p>
     </div>
     <div class="tile tile-after">
-      <h4>M1 candidate — integrated on main (Dec 11, 2026 · 23797b9)</h4>
+      <h4>M1 candidate — integrated on main (Dec 12, 2026 · 2c61711)</h4>
       <ul class="tree">
         <li><span class="added">+</span> <code>literature/*.md</code> — <code>1,161</code> rubric-scored CSL-JSON domain records (<code>304</code> <code>Tier S</code>) in <code>P01</code>–<code>P10</code></li>
-        <li><span class="added">+</span> <code>concept/PRIOR-ART-EVALUATION.md</code> (<code>0.5.0</code>) — PRISMA funnel, rubric, <code>9</code> binding guardrails, literature gap</li>
+        <li><span class="added">+</span> <code>concept/PRIOR-ART-EVALUATION.md</code> (<code>0.5.1</code>) — PRISMA funnel, rubric, <code>9</code> binding guardrails, literature gap</li>
         <li><span class="added">+</span> <code>data/*.schema.json</code> — <code>6</code> Draft 2020-12 table schemas with causal-clock and null-policy rules</li>
         <li><span class="added">+</span> <code>data/*-20260217.json</code> &amp; <code>data/*-2026.json</code> — <code>12</code> frozen snapshots across two cutoffs</li>
-        <li><span class="added">+</span> <code>data/empirical-*-manifest.json</code> — <code>2</code> SHA-256 provenance manifests (<code>2d8fe297…</code>, <code>cdc6388c…</code>)</li>
+        <li><span class="added">+</span> <code>data/empirical-*-manifest.json</code> — <code>2</code> SHA-256 provenance manifests (<code>338bfec1…</code>, <code>33f6e494…</code>)</li>
         <li><span class="added">+</span> <code>data/fixtures/</code> — <code>21</code> <code>ENG-036</code> fixtures registered in <code>project-manifest.json</code></li>
-        <li><span class="added">+</span> <a href="M1.html"><code>docs/showcase/M1.html</code></a> &amp; <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> — verified <code>M1</code> evidence</li>
+        <li><span class="added">+</span> <a href="M1.html"><code>docs/showcase/M1.html</code></a> &amp; <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> — <code>M1</code> candidate evidence</li>
       </ul>
     </div>
   </div>
@@ -508,7 +508,7 @@ pre {
 <section id="interfaces">
   <h2>2. Interfaces: dataset schemas, validation fixtures &amp; reference-record contract</h2>
   <p>
-    M1 adds machine-checked data interfaces that the <code>M2</code> strict loader (Gate <code>M2.1</code>) will consume unchanged: six Draft 2020-12 table schemas, the provenance-manifest schema inherited from <code>M0</code>, <code>21</code> polarity-registered fixtures under rule <code>ENG-036</code>, and the reference-record contract that every <code>literature/*.md</code> file satisfies. Every schema closes its objects (<code>additionalProperties: false</code>) and encodes market closures as explicit <code>null</code> values instead of forward-filled or zero-filled numbers.
+    M1 adds machine-checked data interfaces for the planned <code>M2</code> strict loader (Gate <code>M2.1</code>), which must match the exact schema contract at the pinned revision: six Draft 2020-12 table schemas, the provenance-manifest schema inherited from <code>M0</code>, <code>21</code> polarity-registered fixtures under rule <code>ENG-036</code>, and the reference-record contract that every <code>literature/*.md</code> file satisfies. Every schema closes its objects (<code>additionalProperties: false</code>) and encodes market closures as explicit <code>null</code> values instead of forward-filled or zero-filled numbers.
   </p>
 
   <table>
@@ -543,7 +543,7 @@ pre {
       <tr>
         <td class="nowrap"><code>mining-pools-and-bip110.schema.json</code></td>
         <td><code>mining-pools-and-bip110-2023-*.json</code></td>
-        <td>Strict-majority <code>NC_51</code> null when <code>no_entity_majority</code>; newline-free pool slugs; <code>BIP-110</code> window height/count bounds</td>
+        <td>Strict-majority <code>NC_51</code> null when <code>no_entity_majority</code>; newline-free pool slugs; enumerated capability with null on residual rows; <code>BIP-110</code> height/count bounds and local state/threshold constraints</td>
         <td><code>1</code> / <code>2</code> (<code>no-majority-with-nc51</code>, <code>trailing-newline-slug</code>)</td>
       </tr>
       <tr>
@@ -572,6 +572,8 @@ pre {
       </tr>
     </tbody>
   </table>
+
+  <p>Table 4 schema validation does not recompute the rounded signaling fraction, carry invalidity from a failed mandatory window into its descendant, or check a pool row against dated capability evidence. Both vintage window sets were checked for fraction arithmetic and descendant validity; the dated capability join was checked in both vintages. Production loader enforcement and additional registered negative fixtures are Gate <code>M2.1</code> work. The schema family URN and a <code>0.x</code> version change do not establish compatibility.</p>
 
   <details open>
     <summary>Selected output — Full validation lane (<code>check-full.sh</code>)</summary>
@@ -604,24 +606,24 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
 <section id="data">
   <h2>3. Data: dual point-in-time vintages, causal clocks &amp; checksum inventory</h2>
   <p>
-    <code>powsec-models</code> still runs without a database server: every input is an immutable, versioned JSON artifact. The corrected <code>data/</code> <code>0.6.0</code> freeze preserves both information cutoffs. Comparable observation series share a prefix; the cutoff-truncated epoch <code>464</code> and vintage-specific beta fits are not identical observations. The <code>data/README.md</code> checksum inventory links the superseded draft and both prior manifest digests.
+    <code>powsec-models</code> still runs without a database server: every input is an immutable, versioned JSON artifact. The corrected empirical freeze, documented in the <code>data/</code> guide <code>0.7.1</code>, preserves both information cutoffs. Comparable observation series share a prefix; the cutoff-truncated epoch <code>464</code> and vintage-specific beta fits are not identical observations. The <code>data/README.md</code> checksum inventory links the superseded drafts and their manifest digests.
   </p>
 
   <figure id="fig-m1-dual-vintage">
     <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 490" role="img" aria-label="Dual point-in-time vintage architecture comparing the February 17, 2026 ex-ante vintage with the December 6, 2026 evaluation vintage, and the four causal clock invariants">
-  <desc>The ex-ante and evaluation vintages preserve their original cutoffs but have new manifest digests. The ex-ante vintage covers 167,369 blocks, including 4,451 residual blocks, and contains two MSCI notices and one Nasdaq-100 notice. The evaluation vintage covers 209,299 blocks and contains five MSCI notices and one Nasdaq-100 notice. The four clock cards summarize header time, SEC acceptance, equity close and CFTC publication.</desc>
+  <desc>The ex-ante and evaluation vintages preserve their original cutoffs but have new manifest digests. The ex-ante vintage covers 167,369 blocks, including 4,451 residual blocks, and contains two MSCI notices and one Nasdaq-100 notice. The evaluation vintage covers 209,299 blocks and contains five MSCI notices and one Nasdaq-100 notice. Observed CME basis covers 502 of 527 ex-ante settlements and 695 of 729 evaluation settlements. The four clock cards summarize header time, SEC acceptance, equity close and CFTC publication.</desc>
 
   <text x="20" y="24" class="svg-zone-title">Point-in-Time Vintages: Ex-Ante Information Set and Evaluation Set</text>
 
   <rect x="20" y="40" width="450" height="260" rx="8" class="svg-box"></rect>
   <text x="36" y="64" class="svg-zone-title">A. Ex-Ante Vintage · cutoff 2026-02-17T23:59:59Z</text>
   <text x="36" y="86" class="svg-mono-left">empirical-v1-cutoff-20260217-manifest.json</text>
-  <text x="36" y="106" class="svg-sub-left">SHA-256 2d8fe297… · 3,411 bytes · v1.2.0 publication cutoff</text>
+  <text x="36" y="106" class="svg-sub-left">SHA-256 338bfec1… · 3,411 bytes · v1.2.0 publication cutoff</text>
   <text x="36" y="132" class="svg-sub-left">Consensus: 84 epochs · 167,369 blocks (769,787–937,155)</text>
   <text x="36" y="152" class="svg-sub-left">BTC-USD close: $67,466.70 · 1,144 daily rows · 783 US sessions</text>
   <text x="36" y="172" class="svg-sub-left">Miners: 96 SEC filings (post-cutoff FY2025 10-Ks excluded)</text>
   <text x="36" y="192" class="svg-sub-left">BIP-110: 4 pre-cutoff signaling windows</text>
-  <text x="36" y="212" class="svg-sub-left">ETF/CME: 769 rows · 526 NYSE / 527 CME settlements</text>
+  <text x="36" y="212" class="svg-sub-left">ETF/CME: 769 rows · 526 NYSE · CME basis 502/527</text>
   <text x="36" y="232" class="svg-sub-left">MSTR: 90 filings · 2 MSCI + 1 Nasdaq-100 · 1,144 rows</text>
   <text x="36" y="252" class="svg-sub-left">Pools: 167,369 blocks covered · 4,451 residual</text>
   <text x="245" y="284" class="svg-gate-done">ROLE: FROZEN v1.2.0 EX-ANTE INFORMATION SET</text>
@@ -629,12 +631,12 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
   <rect x="490" y="40" width="450" height="260" rx="8" class="svg-card-current"></rect>
   <text x="506" y="64" class="svg-zone-title">B. Evaluation Vintage · cutoff 2026-12-06T23:59:59Z</text>
   <text x="506" y="86" class="svg-mono-left">empirical-m3-eval-20261206-manifest.json</text>
-  <text x="506" y="106" class="svg-sub-left">SHA-256 cdc6388c… · 3,331 bytes · M3 evaluation vintage</text>
+  <text x="506" y="106" class="svg-sub-left">SHA-256 33f6e494… · 3,331 bytes · M3 evaluation vintage</text>
   <text x="506" y="132" class="svg-sub-left">Consensus: 105 epochs · 209,299 blocks (769,787–979,085)</text>
   <text x="506" y="152" class="svg-sub-left">BTC-USD close: $46,390.51 · 1,436 daily rows · 985 US sessions</text>
   <text x="506" y="172" class="svg-sub-left">Miners: 130 filings · point-in-time AI/HPC cohort switches</text>
   <text x="506" y="192" class="svg-sub-left">BIP-110: 19 windows · epoch 477: 0/2016 mandatory signals</text>
-  <text x="506" y="212" class="svg-sub-left">ETF/CME: 1,061 rows · 728 NYSE / 729 CME settlements</text>
+  <text x="506" y="212" class="svg-sub-left">ETF/CME: 1,061 rows · 728 NYSE · CME basis 695/729</text>
   <text x="506" y="232" class="svg-sub-left">MSTR: 129 filings · 5 MSCI + 1 Nasdaq-100 · 1,436 rows</text>
   <text x="506" y="252" class="svg-sub-left">Valuation: 985 equity sessions · 451 closed-equity days</text>
   <text x="715" y="284" class="svg-gate-current">ROLE: M3 OUT-OF-SAMPLE REALIZATION SET</text>
@@ -673,11 +675,12 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
 
   <h3>Causal clocks and null policy</h3>
   <ul>
-    <li><strong>Chain clock:</strong> <code>T_mono(h)</code> is the running maximum of miner-set header times, not an observed network arrival time. Table 1 and Table 4 use it at the last height for epoch and signaling-window availability. Table 1 daily rows use nominal UTC day-end; Table 4 daily rows use the last included block's running-maximum timestamp. Raw consensus times are kept for retarget arithmetic. Completed epochs store compact targets and boundary hashes; fee sums and per-block feerate medians use exactly the epoch's heights.</li>
+    <li><strong>Chain clock:</strong> <code>T_mono(h)</code> is the running maximum of miner-set header times, not an observed network arrival time. Table 1 and Table 4 use it at the last height for epoch and signaling-window availability. Table 1 daily rows use nominal UTC day-end; Table 4 daily rows use the last included block's running-maximum timestamp. Raw consensus times are kept for retarget arithmetic. Completed epochs store compact targets and boundary hashes. <code>nbits</code> is authoritative for exact targets and retargets; derived floating-point <code>difficulty</code> is descriptive (up to three units in the last place from the compact-target conversion). The two Blockchair gaps at heights <code>854,599</code> and <code>854,614</code> use header-matched Mempool.space rows; header checks establish identity and linkage, not fee or size totals. The fee sums and per-block feerate medians use exactly the epoch's heights.</li>
     <li><strong>Filing and notice clocks:</strong> EDGAR acceptance gates use of each filing. For corporate treasury valuation, the latest eligible holdings observation date wins; acceptance breaks ties. Issuer announcements use their published notice times. The expected <code>$2.8 billion</code> MSCI-related passive equity outflow is a modeling assumption, not realized flow.</li>
     <li><strong>Equity-close clock:</strong> On <code>985</code> evaluation equity sessions, gross <code>mNAV</code> and net LTV use the Coinbase hourly candle open at the scheduled equity close (<code>16:00 ET</code> or <code>13:00 ET</code> on <code>9</code> unique early closes, <code>8</code> ex-ante). On <code>451</code> evaluation closed-equity days only debt/BTC LTV is marked at UTC day-end.</li>
-    <li><strong>CFTC and CME clocks:</strong> The December 23, 2025 CFTC report first qualifies at its December 31 portal publication (<code>20:30:46.627Z</code>; rounded up in the whole-second join). Basis uses the CME crypto settlement time, which can differ from the equity close. A dated session with an unarchived expiry roll is distinct from a date with no settlement. Valid extreme basis values are retained; ETF holdings are estimated, not observed daily.</li>
-    <li><strong>Pool coverage and template policy:</strong> The ex-ante vintage covers <code>167,369</code> blocks, of which <code>162,918</code> are attributed to named pools and <code>4,451</code> are residual. OCEAN's recorded protocol is DATUM, not Stratum V2 Job Declaration. Protocol capability and assumed template uptake are separate; an assumed share is not measured adoption.</li>
+    <li><strong>CFTC and CME clocks:</strong> The December 23, 2025 CFTC report first qualifies at its December 31 portal publication (<code>20:30:46.627Z</code>; rounded up in the whole-second join). Basis uses the CME crypto settlement time, which can differ from the equity close. A dated session with an unarchived expiry roll is distinct from a date with no settlement. Valid extreme basis values are retained. The ex-ante vintage has <code>502</code> observed basis marks out of <code>527</code> settlements (<code>25</code> unarchived expiry rolls); evaluation has <code>695</code> out of <code>729</code> (<code>34</code> unarchived). Only observed marks are scoring outcomes.</li>
+    <li><strong>ETF AUM availability:</strong> Both vintages retain net flows but leave AUM null on closed equity dates and on the first <code>29</code> equity sessions (January 11 through February 22, 2024). The GBTC 10-K opening balance becomes eligible at SEC acceptance, <code>2024-02-23T14:11:14Z</code>. The first eligible daily row, at <code>2024-02-23T23:30:00Z</code>, estimates <code>735,620.0115 BTC</code>. The roll-forward incorporates earlier eligible flows once the anchor is public, without filling earlier rows. These estimates are not observed issuer holdings.</li>
+    <li><strong>Pool coverage and template policy:</strong> The ex-ante vintage covers <code>167,369</code> blocks, of which <code>162,918</code> are attributed to named pools and <code>4,451</code> are residual. The initial OCEAN public gateway beta release at <code>2024-10-18T21:49:08Z</code> makes DATUM capability eligible from October 19, the first complete UTC day afterward, not the first day of operation. DATUM is not Stratum V2 Job Declaration. Braiins Pool Job Declaration remains unverified. Null means no eligible capability evidence, not pool-managed templates or zero uptake. Neither vintage contains uptake shares; any Gate <code>M2.2</code> uptake input needs an explicit protocol-specific scenario assumption with provenance.</li>
     <li><strong>Null policy:</strong> Weekends, holidays, halts, undefined entity-majority <code>NC_51</code>, and unobservables between quarterly filings are recorded as explicit <code>null</code> values with availability flags. Silent forward-fill or zero-fill is prohibited.</li>
   </ul>
 
@@ -693,19 +696,19 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
     </thead>
     <tbody>
       <tr><td><code>synthetic-baseline-manifest.json</code></td><td class="nowrap"><code>2026-12-06T00:00:00Z</code></td><td class="num">372</td><td class="hash">5b9b439e43b32bb48b43083381048ce80d143d99b480df62f261718f17405c89</td></tr>
-      <tr><td><code>empirical-v1-cutoff-20260217-manifest.json</code></td><td class="nowrap"><code>2026-02-17T23:59:59Z</code></td><td class="num">3,411</td><td class="hash">2d8fe297527fcb516d1bb89d0e36416e637d6a0d5bfd75723953105c07447399</td></tr>
-      <tr><td><code>empirical-m3-eval-20261206-manifest.json</code></td><td class="nowrap"><code>2026-12-06T23:59:59Z</code></td><td class="num">3,331</td><td class="hash">cdc6388cc32886d7fcd50fd968da15169fd3ab33cbd0e20f432cbb276b5114d3</td></tr>
+      <tr><td><code>empirical-v1-cutoff-20260217-manifest.json</code></td><td class="nowrap"><code>2026-02-17T23:59:59Z</code></td><td class="num">3,411</td><td class="hash">338bfec1231b11d1d4d6b96c20303ce55e42ee07a71c28c0ba1185d3e2c26630</td></tr>
+      <tr><td><code>empirical-m3-eval-20261206-manifest.json</code></td><td class="nowrap"><code>2026-12-06T23:59:59Z</code></td><td class="num">3,331</td><td class="hash">33f6e49430875b2923ff34dca2e73ed0e349fe1324ca483870f0eed6e94e0e51</td></tr>
       <tr><td><code>btc-consensus-epochs-2023-20260217.json</code></td><td class="nowrap"><code>2026-02-17T23:59:59Z</code></td><td class="num">519,628</td><td class="hash">47b156afa6007e8073989270915038ec7e158e20d57530acd1696fcb8e7761e0</td></tr>
       <tr><td><code>btc-spot-and-ai-index-daily-2023-20260217.json</code></td><td class="nowrap"><code>2026-02-17T23:59:59Z</code></td><td class="num">650,090</td><td class="hash">f213e8ccc2f096d4d045a1a4f41bb6d5f5fb8b034c223d1abc5f33c89bfa7716</td></tr>
       <tr><td><code>public-miners-filings-2023-20260217.json</code></td><td class="nowrap"><code>2026-02-17T23:59:59Z</code></td><td class="num">2,292,692</td><td class="hash">48ab8f0e5f8188c538b6ecfb250a079960f73bb1fd0002310d1294e872587d3a</td></tr>
-      <tr><td><code>mining-pools-and-bip110-2023-20260217.json</code></td><td class="nowrap"><code>2026-02-17T23:59:59Z</code></td><td class="num">7,650,564</td><td class="hash">af1b79c5a9acfb9fbc655877b2e4d036dbca914d4fc248600a49e483efd7264a</td></tr>
-      <tr><td><code>etf-and-cme-flows-2024-20260217.json</code></td><td class="nowrap"><code>2026-02-17T23:59:59Z</code></td><td class="num">436,357</td><td class="hash">7ebc052868ed2df9d249dafeb3ca46e09f1453e3cf228617e150c751b1d2e1e1</td></tr>
+      <tr><td><code>mining-pools-and-bip110-2023-20260217.json</code></td><td class="nowrap"><code>2026-02-17T23:59:59Z</code></td><td class="num">5,144,911</td><td class="hash">96df6cf1250de84d71d0191c5ac79fdb8ffeae20bb877bc641cda4012bc1347c</td></tr>
+      <tr><td><code>etf-and-cme-flows-2024-20260217.json</code></td><td class="nowrap"><code>2026-02-17T23:59:59Z</code></td><td class="num">436,306</td><td class="hash">b856456d17d323e67cc9d4d9a1d4322749d25cfcede6d9351b64c5fe7ebfabbd</td></tr>
       <tr><td><code>corporate-treasuries-mnav-2023-20260217.json</code></td><td class="nowrap"><code>2026-02-17T23:59:59Z</code></td><td class="num">467,782</td><td class="hash">c655695b7e2cc184939d25e8a4697170b2c85101ef31a991f683b88899ff773f</td></tr>
       <tr><td><code>btc-consensus-epochs-2023-2026.json</code></td><td class="nowrap"><code>2026-12-06T23:59:59Z</code></td><td class="num">651,067</td><td class="hash">6f9cf6de180f434bb99342f6ca4fe88b8d35c4eb8531ab7fbedc84194e3ea65c</td></tr>
       <tr><td><code>btc-spot-and-ai-index-daily-2023-2026.json</code></td><td class="nowrap"><code>2026-12-06T23:59:59Z</code></td><td class="num">815,492</td><td class="hash">c1ac347ed16f38aeac7edcd13f44b3924fb89affdc69354b15653089d804f968</td></tr>
       <tr><td><code>public-miners-filings-2023-2026.json</code></td><td class="nowrap"><code>2026-12-06T23:59:59Z</code></td><td class="num">2,889,541</td><td class="hash">7f633470fdd393c07ca59f11275fb413f0fae24f4f1d499fc004c58a871c14b5</td></tr>
-      <tr><td><code>mining-pools-and-bip110-2023-2026.json</code></td><td class="nowrap"><code>2026-12-06T23:59:59Z</code></td><td class="num">9,577,148</td><td class="hash">1120d668e7486ead5aaf9e467ab6b6fe6f3b79a42c7f891448313ee8844fac27</td></tr>
-      <tr><td><code>etf-and-cme-flows-2024-2026.json</code></td><td class="nowrap"><code>2026-12-06T23:59:59Z</code></td><td class="num">601,614</td><td class="hash">e676f25be568190e9ee94c3c162dc78a9668c990a15b0c1318b69adfcb5c8a2b</td></tr>
+      <tr><td><code>mining-pools-and-bip110-2023-2026.json</code></td><td class="nowrap"><code>2026-12-06T23:59:59Z</code></td><td class="num">6,444,003</td><td class="hash">95de4d7a6823adf8025c21dac73d0c17c019437e00caf720dfbaeac02ada1d5e</td></tr>
+      <tr><td><code>etf-and-cme-flows-2024-2026.json</code></td><td class="nowrap"><code>2026-12-06T23:59:59Z</code></td><td class="num">601,563</td><td class="hash">ef8fcdc3cc7530b0e142d05202523dff86c65b817d44de50c5aeedf1e7bbc8b4</td></tr>
       <tr><td><code>corporate-treasuries-mnav-2023-2026.json</code></td><td class="nowrap"><code>2026-12-06T23:59:59Z</code></td><td class="num">599,280</td><td class="hash">cb753a368290ad99924d55f9b06b2b95517a6eeebe83717bf925e19224a3df1c</td></tr>
     </tbody>
   </table>
@@ -724,8 +727,10 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
 <section id="services">
   <h2>4. Services and data flows: prior-art screening, pillars &amp; binding guardrails</h2>
   <p>
-    M1 adds no runtime service. Its main process is the systematic evidence pipeline in <code>concept/PRIOR-ART-EVALUATION.md</code> (<code>0.5.0</code>). On December 7, 2026, candidate works were queried from Crossref, DataCite, OpenAlex, the arXiv Atom archive, and canonical regulatory and protocol repositories. They were then deduplicated by DOI, arXiv identifier, normalized title, and full-record edition review, screened for mechanistic relevance, and scored on four <code>0–25</code> axes: methodological rigor, coupled-model relevance, citation and domain authority, and openness and reproducibility. Admission within each pillar orders candidates by curated-anchor status, primary full-text availability at screening, composite score, and citation count, in that order. Composite score alone does not reproduce selection.
+    M1 adds no runtime service. Its main process is the systematic evidence pipeline in <code>concept/PRIOR-ART-EVALUATION.md</code> (<code>0.5.1</code>). On December 7, 2026, candidate works were queried from Crossref, DataCite, OpenAlex, the arXiv Atom archive, and canonical regulatory and protocol repositories. They were then deduplicated by DOI, arXiv identifier, normalized title, and full-record edition review, screened for mechanistic relevance, and scored on four <code>0–25</code> axes: methodological rigor, coupled-model relevance, citation and domain authority, and openness and reproducibility. The discovery pass ranks candidates within each pillar by curated-anchor status, primary full-text availability at screening, screening-time composite score, and citation count, in that order. It admits curated anchors and takes discovery candidates at ranks <code>1</code>–<code>128</code> with coupling at least <code>13</code>. Consolidation also retained earlier registered records and included targeted additions outside the discovery rule. The final score-to-tier rule evaluates admitted records; it does not select them.
   </p>
+
+  <p>Matching all <code>1,161</code> admitted keys to the final screening log verifies membership, not how it was selected. The archived rank check finds <code>40</code> admitted non-anchors beyond rank <code>128</code>. The local log records final dispositions but not all prior retention or supplementation decisions and reasons, so exact historical admission replay is not claimed.</p>
 
   <figure id="fig-m1-prisma">
     <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 430" role="img" aria-label="PRISMA-2020 screening funnel from 2,635 raw candidates to 1,161 admitted records and 1,187 active records, with a 10-pillar bar breakdown of admitted records">
@@ -862,7 +867,7 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
     <li><strong>Institutional forced-seller channels (<code>P07</code>):</strong> ETP secondary turnover vs. AP basket redemptions (cash and in-kind orders), CME basis unwinds with separate margin accounting, and convertible-debt treasury sales only after an evidenced shortfall.</li>
     <li><strong>Mining attribution and AI/HPC conversion (<code>P02</code>–<code>P04</code>):</strong> Pool risk-sharing, ASIC economics, and dark routing kept distinct; default full-RBF/TRUC/P2A relay; announced MW are not energized MW, and ASICs do not convert into GPUs.</li>
     <li><strong>Observable-target proper scoring (<code>P09</code>):</strong> Predeclared strictly proper rules on observables; observed and expected tail exceptions reported with honest low-power caveats; December reconstructions labeled as hindcasts.</li>
-    <li><strong>Deterministic simulation (<code>P10</code>):</strong> Verified <code>rand_chacha</code> 64-bit counter layout, domain-separated 256-bit keys from <code>(master_seed, path, stage, step)</code>, value-stable samplers, pure-Rust <code>libm</code> without implicit FMA, fixed-order reductions, and ordered maps. A Gamma shortcut requires constant intra-epoch hashrate; event ordering uses integer ticks or a total float order that rejects NaN and canonicalizes negative zero.</li>
+    <li><strong>Deterministic simulation (<code>P10</code>):</strong> Gate <code>M2.1</code> will verify the <code>rand_chacha</code> 64-bit counter layout. The design calls for domain-separated 256-bit keys from <code>(master_seed, path, stage, step)</code>, value-stable samplers, pure-Rust <code>libm</code> without implicit FMA, fixed-order reductions, and ordered maps. A Gamma shortcut requires constant intra-epoch hashrate; event ordering uses integer ticks or a total float order that rejects NaN and canonicalizes negative zero.</li>
   </ol>
 
   <div class="callout">
@@ -914,12 +919,12 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
 <section id="quality">
   <h2>7. Quality evidence: cross-audit remediation &amp; verification gates</h2>
   <p>
-    Wave 1 assembled the corpus; Wave 2 froze both vintages; Wave 3a integrated the initial cross-audit (<code>0729fba</code>). Subsequent acceptance-review changes updated prior art and specifications (<code>516a442</code>) and corrected and re-pinned the empirical freeze (<code>23797b9</code>). Automated gates passed on the integrated revision; peer delta verdicts are separate.
+    Wave 1 assembled the corpus; Wave 2 froze both vintages; Wave 3a integrated the initial cross-audit (<code>0729fba</code>). Subsequent acceptance-review changes updated prior art and specifications (<code>516a442</code>) and corrected and re-pinned the empirical freeze (<code>23797b9</code>). Both delta reviews requested changes on that data and its first refreshed showcase. The current candidate corrects the AUM release gate, pool template provenance, and screening description. Automated gates passed; both exact-revision peer re-reviews are still pending.
   </p>
 
   <figure id="fig-m1-quality-audit">
-    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 205" role="img" aria-label="Milestone M1 audit and causal remediation convergence from prior-art and dataset waves to verified revision 23797b9">
-  <desc>The prior-art and dataset waves led to the initial cross-audit, then to the corrected corpus and the integrated 0.6.0 data revision. Automated checks passed; the candidate awaits delta reviews.</desc>
+    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 205" role="img" aria-label="Milestone M1 audit and causal remediation convergence from prior-art and dataset waves to the draft at 2c61711">
+  <desc>The prior-art and dataset waves led to the initial cross-audit, then to the integrated freeze and the response to the first delta reviews. Automated checks passed; the current draft still awaits both re-reviews.</desc>
   <defs>
     <marker id="m1-q-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
       <polygon points="0,1 6,3.5 0,6" class="svg-head"></polygon>
@@ -952,23 +957,23 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
   <text x="597" y="60" class="svg-title">3. Review Remediation</text>
   <text x="597" y="82" class="svg-sub">7 editions merged · 24 out of scope</text>
   <text x="597" y="102" class="svg-sub">Corpus and spec: 516a442</text>
-  <text x="597" y="122" class="svg-sub">Corrected data: 23797b9</text>
+  <text x="597" y="122" class="svg-sub">Integrated data: 23797b9</text>
   <text x="597" y="142" class="svg-sub">Original cutoffs preserved</text>
   <text x="597" y="172" class="svg-gate-current">MANIFESTS RE-PINNED</text>
 
-  <rect x="730" y="36" width="210" height="152" rx="8" class="svg-card-done"></rect>
-  <text x="835" y="60" class="svg-title">4. Candidate 23797b9</text>
+  <rect x="730" y="36" width="210" height="152" rx="8" class="svg-card-current"></rect>
+  <text x="835" y="60" class="svg-title">4. Candidate 2c61711</text>
   <text x="835" y="82" class="svg-sub">15 published artifact digests</text>
   <text x="835" y="102" class="svg-sub">7 schemas · 21 data fixtures</text>
   <text x="835" y="122" class="svg-sub">168/168 rules · 0 err / 0 warn</text>
   <text x="835" y="142" class="svg-sub">14/14 tests · 100.00% coverage</text>
-  <text x="835" y="172" class="svg-gate-done">DELTA REVIEW PENDING</text>
+  <text x="835" y="172" class="svg-gate-current">RE-REVIEW PENDING</text>
 </svg>
-    <figcaption>Figure 4. M1 audit and causal remediation convergence, from the prior-art and dataset delivery waves through independent review remediation to the draft candidate at <code>23797b9</code>.</figcaption>
+    <figcaption>Figure 4. M1 audit and causal remediation convergence, from the prior-art and dataset delivery waves through independent review remediation to the draft candidate at <code>2c61711</code>.</figcaption>
   </figure>
 
   <table>
-    <caption>Audit remediation and verification gates at reviewed revision 23797b9.</caption>
+    <caption>Audit remediation and verification gates at candidate revision 2c61711.</caption>
     <thead>
       <tr>
         <th scope="col">Gate / remediation</th>
@@ -990,7 +995,7 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
       <tr>
         <td>Point-in-time causal clocks</td>
         <td><span class="badge badge-ok">FIXED</span></td>
-        <td>Height-bounded epoch fees; CFTC publication override and distinct CME settlement marks; miner BTC and debt reconciliation; holdings-observation ordering after filing acceptance; issuer notice timestamps and interval BTC sales.</td>
+        <td>Height-bounded epoch fees; CFTC publication override, distinct CME settlement marks, and the GBTC filing release gate for AUM; dated DATUM capability without uptake calibration; miner BTC and debt reconciliation; holdings-observation ordering after filing acceptance; issuer notice timestamps and interval BTC sales.</td>
       </tr>
       <tr>
         <td>Programmatic dataset audit</td>
@@ -1074,11 +1079,12 @@ Standard set 2.0.1: 168 rules, 0 errors, 0 warnings.
   <h2>10. Acceptance evidence</h2>
   <div class="status-strip">
     <span class="badge badge-accent">status: draft</span>
-    <span class="badge badge-ok">gates: green</span>
+    <span class="badge badge-ok">automated gates: passed</span>
+    <span class="badge badge-warn">peer re-reviews: pending</span>
     <span class="badge badge-warn">design-authority decision: pending</span>
   </div>
   <p>
-    This showcase is a <strong>draft</strong> bound to reviewed revision <code>23797b910b63d4e66ec72a62752f8613b858ee50</code> on <code>main</code>. All automated gates in <a href="#quality">Chapter 7</a> pass at that revision, and independent architecture and mathematical/schema delta reviews are pending. Acceptance becomes effective only when design authority <strong>Ingo Giebel</strong> records an <code>M1</code> entry with this same reviewed commit in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a> and the showcase status moves to <code>accepted</code>. Until then, <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> lists <code>M1</code> as the current milestone, and no release tag is created (<code>VCS-011</code>).
+    This showcase is a <strong>draft</strong> bound to candidate revision <code>2c61711ed5918cd921d50b746f402a8d067d7971</code> on <code>main</code>. All automated gates in <a href="#quality">Chapter 7</a> pass at that revision, and independent architectural and mathematical/schema re-reviews of this revision have not yet been obtained. The prior requests for changes do not clear this draft. Acceptance becomes effective only when the design authority <strong>Ingo Giebel</strong> records an <code>M1</code> entry with this same reviewed commit in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a> and the showcase status moves to <code>accepted</code>. Until then, <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> lists <code>M1</code> as the current milestone, and no release tag is created (<code>VCS-011</code>).
   </p>
 </section>
 </main>

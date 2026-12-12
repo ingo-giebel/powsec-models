@@ -2,17 +2,31 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261212-001
+
+```yaml
+id: "CHG-20261212-001"
+date: "2026-12-12"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M1.html"
+breaking: false
+```
+
+Rebinds the draft M1 showcase to `2c61711` and updates its checksum inventory, ETF AUM release gate, template evidence, screening limits, and CME basis coverage. Separates automated verification from peer and design-authority decisions.
 
 ## CHG-20261211-001
 
