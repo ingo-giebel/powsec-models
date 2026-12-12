@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261212-002
+
+```yaml
+id: "CHG-20261212-002"
+date: "2026-12-12"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M1.html"
+breaking: false
+```
+
+Rebinds the draft M1 showcase to `4606463`, refreshes the checksum inventory, and distinguishes operator default-template policy from measured filtering. Both exact-revision re-reviews remain pending.
 
 ## CHG-20261212-001
 
