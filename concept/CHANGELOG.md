@@ -2,17 +2,31 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261212-001
+
+```yaml
+id: "CHG-20261212-001"
+date: "2026-12-12"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+breaking: false
+```
+
+Documented the discovery ranking, historical retention, and targeted additions. Verified that the final screening log matches the domain register by key and withdrew the claim that the ranking inputs alone reproduce historical admissions. The register, evaluations, and tiers are unchanged.
 
 ## CHG-20261209-001
 

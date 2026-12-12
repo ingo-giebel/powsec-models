@@ -2,11 +2,11 @@
 title: "PoW Security Models systematic prior-art evaluation"
 document_type: "concept"
 status: "current"
-version: "0.5.0"
+version: "0.5.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-12"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -18,7 +18,13 @@ This specification synthesizes the Milestone `M1` systematic prior-art search, s
 
 Following the PRISMA-2020 systematic review reporting standard ([page-2021-prisma-2020-statement](../literature/page-2021-prisma-2020-statement.md)), candidate works were queried programmatically on December 7, 2026 across five primary bibliographic, regulatory, and technical registries: Crossref DOI metadata, DataCite archival proceedings, OpenAlex scholarly indexing, the arXiv Atom preprint archive (`cs.CR`, `q-fin.CP`, `q-fin.TR`, `q-fin.RM`, `econ.EM`, `stat.CO`), and canonical regulatory and protocol repositories (`sec.gov`, `bis.org`, `bitcoin.org`, `bitcoin/bips`, `bitcoin/bitcoin`, `stratum-mining/sv2-spec`, `ieee.org`, and IETF RFCs).
 
-Deduplication enforced exact normalized DOI matching, arXiv identifier matching, alphanumeric title normalization, and a full-record edition review so unique intellectual works—never duplicate PDF, preprint, or working-paper copies—are counted in the repository register, while linking conference, working-paper, and archival journal editions inside the inspected-scope section of the surviving record and eliminating retracted publications (`is_retracted: false`) and incomplete bibliographic stubs. Within each pillar `P01`–`P10`, domain-eligible candidates (`coupling_score >= 13`, plus designated negative comparators) were ranked lexicographically by `(curated_anchor, primary_fulltext_available_at_screening, composite_score, cited_by_count)` up to a `128`-record per-pillar discovery quota plus unconditional foundational anchors (`curated_anchor = true`), followed by edition deduplication (`7` merges), full-record out-of-scope removal (`24` exclusions), and post-audit sub-score recalibration. Because verified primary full-text availability and curated protocol/comparator anchor status precede raw composite score in the admission tuple, `1,290` of the `1,443` `excluded-lower-priority-tail` metadata-only discovery entries carry composite scores at or above the lowest admitted record in their pillar; both boolean admission keys (`curated_anchor`, `had_screening_fulltext`) are recorded per candidate in `literature/downloads/prisma-screening-log.jsonl` so selection is reproducible. Eligibility screening records two distinct exclusion decisions: `excluded-out-of-scope` for candidates without a mechanistic link to Bitcoin proof-of-work consensus, mining economics and datacenter power dispatch, fee markets, market microstructure, jump-diffusion dynamics, randomized quasi-Monte Carlo and Sobol analysis, proper scoring, or deterministic simulation, and `excluded-lower-priority-tail` for in-scope candidates ranked below the per-pillar admission tuple. Table 1 summarizes the screening funnel and local artifact staging counts.
+Discovery compared normalized DOIs, arXiv identifiers, and normalized titles, then checked editions against the full records. Where a working paper, conference paper, and journal article represented the same work, the surviving record retained the edition links. Retracted publications and incomplete bibliographic stubs were screened out.
+
+The discovery pass sorted each pillar by curated-anchor status, availability of a primary full-text artifact at screening, screening-time composite score, and citation count, in descending order. It admitted curated anchors and took discovery candidates at ranks `1`–`128` with a coupling score of at least `13`. The consolidation pass also retained records already in the register and included records explicitly added or matched during targeted supplementation, even outside that rank or eligibility test. The full-record audit then merged `7` duplicate editions, excluded `24` out-of-scope records, and recalibrated scores. The final score-to-tier rule applies to evaluation, not admission.
+
+An audit of the archived screening-time inputs found `40` final admissions that were not flagged as curated anchors and ranked beyond `128` in their pillar. For example, in `P01`, `ahmad-2021-empirically-comparing-consensus` was excluded at rank `148` (score `77`, `30` citations), while [lee-2026-bitcoin-after-block](../literature/lee-2026-bitcoin-after-block.md) was admitted at rank `174` (score `73`, no citations at screening). Both had coupling score `16`, neither was flagged as a curated anchor, and neither had a staged primary full text at screening. Rank alone does not explain the inclusion.
+
+The local screening log `literature/downloads/prisma-screening-log.jsonl` records the final disposition, pillar, score, and screening flags (`curated_anchor`, `had_screening_fulltext`). Its `1,161` included keys match the tracked domain register exactly. That comparison verifies which records were admitted; it does not rerun admission. The log does not distinguish records carried forward from earlier selections from targeted inclusions or consistently preserve the reason each record bypassed the discovery cutoff. Exact reproduction of the historical admission decisions from the ranking rule and the recorded flags is not claimed. Table 1 summarizes the final decisions and staging counts.
 
 **Table 1.** PRISMA-2020 prior-art screening funnel and local staging counts (`2026-12-09`). `Stage` names the funnel step, `Count` states the verified volume, and `Disposition` documents repository and local staging handling.
 
@@ -26,9 +32,9 @@ Deduplication enforced exact normalized DOI matching, arXiv identifier matching,
 |---|---|---|
 | Candidate records identified across registries | `2,635` | Programmatic registry queries before edition-level deduplication |
 | Duplicate preprint, working-paper, and conference editions removed | `7` | Merged into the canonical archival record, with edition provenance noted in its inspected scope |
-| Unique deduplicated domain candidates screened | `2,628` | Full screening log staged in gitignored `literature/downloads/` |
+| Unique deduplicated domain candidates screened | `2,628` | Final decisions recorded in the local screening log under gitignored `literature/downloads/` |
 | Excluded out of scope (`excluded-out-of-scope`) | `24` | Internet of Things, smart-grid trading, medical physics, materials, tourism, education, mortality-bond, and bibliographic-stub candidates without a mechanistic link to the coupled engines |
-| Excluded lower-priority tail (`excluded-lower-priority-tail`) | `1,443` | In-scope candidates below the per-pillar lexicographic admission tuple, retained in the local screening log and `literature/downloads/excluded-tail/` |
+| Excluded lower-priority tail (`excluded-lower-priority-tail`) | `1,443` | Discovery candidates not selected for the final register and not excluded by the separate scope audit; recorded in the local screening log and `literature/downloads/excluded-tail/` |
 | Admitted domain prior-art records | `1,161` | Individual `reference-record` files in `literature/*.md` |
 | Seeded engineering and formatting standards | `26` | Normative tooling records preserved in `literature/*.md` |
 | Total active `literature/` register records | `1,187` | Indexed in `literature/README.md` with validated CSL-JSON |
