@@ -2,7 +2,7 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.1"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261212-002
+
+```yaml
+id: "CHG-20261212-002"
+date: "2026-12-12"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "data/README.md"
+  - "data/mining-pools-and-bip110.schema.json"
+  - "data/mining-pools-and-bip110-2023-2026.json"
+  - "data/mining-pools-and-bip110-2023-20260217.json"
+  - "data/empirical-m3-eval-20261206-manifest.json"
+  - "data/empirical-v1-cutoff-20260217-manifest.json"
+  - "data/fixtures/"
+breaking: true
+```
+
+Removes the unsupported daily filtering flag from both Table 4 vintages. The new schema rejects the retired field. Re-pins only Table 4 in each empirical manifest without changing either cutoff or any retained observation.
 
 ## CHG-20261212-001
 

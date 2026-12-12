@@ -30,7 +30,7 @@
     "schema_version": {
       "description": "Independent dataset table schema contract version.",
       "type": "string",
-      "const": "0.3.0",
+      "const": "0.4.0",
       "not": {
         "pattern": "[\\r\\n]"
       }
@@ -148,8 +148,7 @@
         "is_residual_bucket",
         "blocks_mined",
         "pool_block_share",
-        "template_protocol",
-        "pre_activation_filters_inscriptions"
+        "template_protocol"
       ],
       "properties": {
         "pool_id": {
@@ -182,10 +181,6 @@
             "stratum-v2-jd",
             null
           ]
-        },
-        "pre_activation_filters_inscriptions": {
-          "description": "True if default pool template policy filters inscription payloads prior to soft-fork activation.",
-          "type": "boolean"
         }
       },
       "allOf": [
