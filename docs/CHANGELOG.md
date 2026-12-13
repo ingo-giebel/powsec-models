@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.36.0"
+version: "0.37.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261213-002
+
+```yaml
+id: "CHG-20261213-002"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records both exact-revision architectural and mathematical/schema peer-review approvals on corrected `M1` evidence `4606463` and refreshed draft showcase `9628785`, links the three nonblocking post-`M1` `P3` follow-ups tracked in `open-items/OI-20261213-01-post-m1-dataset-loader-and-wording-followups.md`, and notes that `M1` awaits design-authority acceptance while keeping `docs/showcase/acceptance.json` and `v1.3.0` unchanged.
 
 ## CHG-20261213-001
 
