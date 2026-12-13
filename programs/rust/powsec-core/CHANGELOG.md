@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261213-004
+
+```yaml
+id: "CHG-20261213-004"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/engine2.rs"
+  - "programs/rust/powsec-core/src/engine5.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/orchestrator.rs"
+  - "programs/rust/powsec-core/src/rng.rs"
+  - "programs/rust/powsec-core/src/stage0.rs"
+  - "programs/rust/powsec-core/tests/m23_coupled_orchestrator.rs"
+breaking: false
+```
+
+Completes Gate `M2.3` in `powsec-core` (`CONCEPT.md` §§2.1, 2.2, 2.5, 2.7, 3.1–3.2; `PSM-REQ-001`, `PSM-REQ-002`, `PSM-REQ-004`, `PSM-REQ-005`, `PSM-REQ-007`): Stage 0 bivariate Merton jump-diffusion and jump-time-segmented Brownian-bridge excursion driver (`stage0`), Stage 3 deterministic miner balance-sheet accounting, three PPA curtailment modes, credit-covenant revolver gating, and post-retarget expected-revenue dispatch with restart from $H_t = 0$ (`engine2`), Stage 5 closed stock-and-flow Spot ETF/basis/corporate-treasury/derivatives/OTC cascades, continuous-time zero-order-hold Ornstein-Uhlenbeck temporary price impact, zero-eligible-volume execution price fallback, execution-shortfall permanent insolvency, and post-settlement active-fleet and pool-routing commits (`engine5`), and the full six-stage single-path coupled orchestrator and runtime conservation auditor (`orchestrator`, `tests/m23_coupled_orchestrator.rs`; `90/90` unit tests, `7/7` coupled integration tests, `16/16` doctests).
 
 ## CHG-20261213-003
 

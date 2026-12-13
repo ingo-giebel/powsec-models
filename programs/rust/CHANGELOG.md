@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261213-004
+
+```yaml
+id: "CHG-20261213-004"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes Milestone `M2` Gate `M2.3` in `powsec-core` (`stage0`, `engine2`, `engine5`, `orchestrator`, and `tests/m23_coupled_orchestrator.rs`; `90/90` unit tests, `7/7` coupled integration tests, `16/16` doctests, `99.24%` function / `95.55%` line coverage).
 
 ## CHG-20261213-003
 

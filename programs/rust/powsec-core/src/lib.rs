@@ -8,12 +8,16 @@ use core::fmt;
 
 pub mod dataset;
 pub mod engine1;
+pub mod engine2;
 pub mod engine3;
 pub mod engine4;
+pub mod engine5;
+pub mod orchestrator;
 pub mod rng;
 pub mod scenario;
 pub mod scenario_schema;
 pub mod sha256;
+pub mod stage0;
 pub mod wire_json;
 
 /// Validation and arithmetic errors returned when a scenario configuration or a derived

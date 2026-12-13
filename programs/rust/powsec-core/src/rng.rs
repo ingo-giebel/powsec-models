@@ -199,9 +199,36 @@ pub enum SimulationError {
         /// Static description of the violated fee-market invariant.
         detail: &'static str,
     },
+    /// Step duration in hours must be finite and strictly positive in `(0.0, 24.0]`.
+    InvalidStepDurationHours {
+        /// Supplied invalid step duration in hours.
+        step_hours: f64,
+    },
+    /// Stage 0 exogenous shock driver state or configuration precondition failed.
+    InvalidExogenousState {
+        /// Static description of the violated Stage 0 invariant.
+        detail: &'static str,
+    },
+    /// Engine 2 miner balance-sheet or dispatch state precondition failed.
+    InvalidMinerState {
+        /// Static description of the violated Engine 2 invariant.
+        detail: &'static str,
+    },
     /// Engine 3 pool-governance state or routing precondition failed.
     InvalidGovernanceState {
         /// Static description of the violated governance or routing invariant.
+        detail: &'static str,
+    },
+    /// Engine 5 liquidity-cascade, OTC, or corporate-treasury precondition failed.
+    InvalidLiquidityCascadeState {
+        /// Static description of the violated Engine 5 invariant.
+        detail: &'static str,
+    },
+    /// Step-level cash, BTC inventory, or OTC buffer conservation failed runtime verification.
+    ConservationViolation {
+        /// Pipeline stage where conservation verification failed.
+        stage: StageId,
+        /// Static description of the violated conservation identity.
         detail: &'static str,
     },
     /// An intermediate floating-point quantity overflowed finite IEEE-754 `f64` arithmetic.
@@ -252,6 +279,10 @@ impl fmt::Display for SimulationError {
                 f,
                 "Step duration in seconds ({step_seconds}) must be finite and strictly positive."
             ),
+            Self::InvalidStepDurationHours { step_hours } => write!(
+                f,
+                "Step duration in hours ({step_hours}) must be finite and lie in (0.0, 24.0]."
+            ),
             Self::InvalidDistributionParameter { stage, detail } => {
                 write!(f, "Invalid random variate parameter in {stage}: {detail}")
             }
@@ -265,8 +296,20 @@ impl fmt::Display for SimulationError {
             Self::InvalidFeeMarketState { detail } => {
                 write!(f, "Invalid Engine 4 fee-market state: {detail}")
             }
+            Self::InvalidExogenousState { detail } => {
+                write!(f, "Invalid Stage 0 exogenous state: {detail}")
+            }
+            Self::InvalidMinerState { detail } => {
+                write!(f, "Invalid Engine 2 miner state: {detail}")
+            }
             Self::InvalidGovernanceState { detail } => {
                 write!(f, "Invalid Engine 3 governance state: {detail}")
+            }
+            Self::InvalidLiquidityCascadeState { detail } => {
+                write!(f, "Invalid Engine 5 liquidity cascade state: {detail}")
+            }
+            Self::ConservationViolation { stage, detail } => {
+                write!(f, "Conservation violation in {stage}: {detail}")
             }
             Self::NonFiniteArithmetic { stage, detail } => {
                 write!(f, "Non-finite IEEE-754 arithmetic in {stage}: {detail}")
@@ -1020,6 +1063,7 @@ mod tests {
                 actual: RngStageId::Stage2Engine4Fees,
             },
             SimulationError::InvalidStepDurationSeconds { step_seconds: 0.0 },
+            SimulationError::InvalidStepDurationHours { step_hours: 0.0 },
             SimulationError::InvalidDistributionParameter {
                 stage: StageId::Stage2Engine4Fees,
                 detail: "bad mean",
@@ -1027,7 +1071,16 @@ mod tests {
             SimulationError::InvalidActiveHashrate { hashrate_ehs: -1.0 },
             SimulationError::InvalidDifficultyState { detail: "bad diff" },
             SimulationError::InvalidFeeMarketState { detail: "bad fee" },
+            SimulationError::InvalidExogenousState { detail: "bad exo" },
+            SimulationError::InvalidMinerState {
+                detail: "bad miner",
+            },
             SimulationError::InvalidGovernanceState { detail: "bad gov" },
+            SimulationError::InvalidLiquidityCascadeState { detail: "bad liq" },
+            SimulationError::ConservationViolation {
+                stage: StageId::Stage5Engine5Cascade,
+                detail: "bad conservation",
+            },
             SimulationError::NonFiniteArithmetic {
                 stage: StageId::Stage1Engine1Daa,
                 detail: "overflow",

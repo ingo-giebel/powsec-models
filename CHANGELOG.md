@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261213-005
+
+```yaml
+id: "CHG-20261213-005"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes Milestone `M2` Gate `M2.3` in `powsec-core` (`stage0` bivariate Merton jump-diffusion and jump-segmented Brownian-bridge excursion driver, `engine2` deterministic miner accounting, three PPA curtailment modes, credit-covenant revolver gating, and post-retarget expected-revenue dispatch with restart from $H_t = 0$, `engine5` closed stock-and-flow Spot ETF/basis/corporate-treasury/derivatives/OTC liquidity cascades, continuous-time zero-order-hold Ornstein-Uhlenbeck price impact, zero-eligible-volume execution price fallback, execution-shortfall permanent insolvency, and post-settlement active-fleet and pool-routing commits, and `orchestrator` + `tests/m23_coupled_orchestrator.rs` full six-stage coupled execution and `11`-identity BTC/OTC/USD conservation verification; `90/90` unit tests, `7/7` integration tests, and `16/16` doctests).
 
 ## CHG-20261213-004
 
