@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.22.0"
+version: "0.23.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261213-003
+
+```yaml
+id: "CHG-20261213-003"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes Milestone `M2` Gate `M2.1` in `powsec-core` (`scenario_schema` and `scenario` `171`-parameter typed loader, checked Monte Carlo and RQMC Sobol evaluation budgets, canonical loader normalization of tolerance-perturbed routing and nominal shares, step-zero routed share parity, log-space unconditional Poisson tail check, RFC 6901 `sobol_dimensions[]` float-leaf resolution and pairwise chain-extremum image verification, and SHA-256 dataset manifest binding with zero hard-coded tuning constants; `31/31` unit tests and `3/3` doctests).
 
 ## CHG-20261213-002
 

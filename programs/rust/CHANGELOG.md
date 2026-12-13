@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261213-002
+
+```yaml
+id: "CHG-20261213-002"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes Gate `M2.1` in `powsec-core` by delivering `scenario_schema` (metadata-driven Draft 2020-12 `scenario.schema.json` validator and RFC 6901 float-leaf pointer resolver with zero hard-coded tuning constants) and `scenario` (`171`-parameter typed `ScenarioConfig` loader, checked MC/Sobol step-evaluation budgets, non-integer residual step-grid tracking, canonical loader normalization of tolerance-perturbed shares, step-zero routed share parity, log-space unconditional Poisson tail check, Sobol coordinate transforms and chain-extremum image verification, and SHA-256 dataset manifest binding; `31/31` unit tests and `3/3` doctests).
 
 ## CHG-20261213-001
 

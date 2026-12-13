@@ -7,6 +7,8 @@
 use core::fmt;
 
 pub mod dataset;
+pub mod scenario;
+pub mod scenario_schema;
 pub mod sha256;
 pub mod wire_json;
 

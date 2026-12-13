@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.39.0"
+version: "0.40.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261213-005
+
+```yaml
+id: "CHG-20261213-005"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records full completion of Milestone `M2` Gate `M2.1` in `powsec-core` (`scenario_schema` and `scenario` `171`-parameter loader, canonical routing/nominal share normalization, log-space Poisson tail truncation check, RFC 6901 `sobol_dimensions[]` resolution and chain-extremum image verification, and cross-field runtime invariant tests; `31/31` unit tests and `3/3` doctests) and advances Gate `M2.2` to the active implementation priority.
 
 ## CHG-20261213-004
 
