@@ -162,6 +162,8 @@
       ],
       "invalid": [
         "data/fixtures/invalid-mining-pools-and-bip110-no-majority-with-nc51.json",
+        "data/fixtures/invalid-mining-pools-and-bip110-retired-filter-flag.json",
+        "data/fixtures/invalid-mining-pools-and-bip110-stale-schema-version.json",
         "data/fixtures/invalid-mining-pools-and-bip110-trailing-newline-slug.json"
       ]
     },

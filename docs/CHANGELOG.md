@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.38.0"
+version: "0.39.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261213-004
+
+```yaml
+id: "CHG-20261213-004"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Binds exact pinned dataset `schema_version` compatibility and Table 4 cross-record checks explicitly in the `docs/MILESTONES.md` Gate `M2.1` definition and records delivery of Gate `M2.1` Slice 1 (`powsec_core::{sha256, wire_json, dataset}`, `21/21` tests, `2` new Table 4 `0.4.0` negative control fixtures, and closure of `OI-20261213-01`).
 
 ## CHG-20261213-003
 

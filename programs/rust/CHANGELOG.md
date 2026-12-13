@@ -2,17 +2,31 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-13"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261213-001
+
+```yaml
+id: "CHG-20261213-001"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Delivers Gate `M2.1` Slice 1 in `powsec-core` (`sha256`, `wire_json`, and `dataset` modules), verifying duplicate-key-free UTF-8 JSON parsing, exact integer token extraction, raw-file SHA-256 manifest pins across all three repository manifests and twelve frozen snapshots, exact `schema_version` checks, and Table 4 capability/`BIP-110` cross-record invariants (`21/21` unit tests).
 
 ## CHG-20261206-003
 

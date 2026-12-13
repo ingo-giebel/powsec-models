@@ -2,17 +2,32 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.8.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261213-001
+
+```yaml
+id: "CHG-20261213-001"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "data/btc-consensus-epochs.schema.json"
+  - "data/fixtures/"
+breaking: false
+```
+
+Clarifies in `data/btc-consensus-epochs.schema.json` that `difficulty` is a derived floating-point ratio computed from authoritative compact target `nbits`, records the Table 4 `0.4.0` fixture migration in `data/fixtures/CHANGELOG.md`, and registers two `0.4.0` Table 4 negative control fixtures without changing any frozen `M1` dataset snapshot or SHA-256 manifest pin (`OI-20261213-01`).
 
 ## CHG-20261212-002
 

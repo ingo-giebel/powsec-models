@@ -2,17 +2,36 @@
 title: "PoW Security Models empirical dataset schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.1"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models empirical dataset schema fixtures changelog
 
 This changelog records intentional changes in `data/fixtures/` and their consequences for Draft 2020-12 empirical dataset contract verification under `ENG-036`.
+
+## CHG-20261213-001
+
+```yaml
+id: "CHG-20261213-001"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "data/fixtures/README.md"
+  - "data/fixtures/invalid-mining-pools-and-bip110-no-majority-with-nc51.json"
+  - "data/fixtures/invalid-mining-pools-and-bip110-retired-filter-flag.json"
+  - "data/fixtures/invalid-mining-pools-and-bip110-stale-schema-version.json"
+  - "data/fixtures/invalid-mining-pools-and-bip110-trailing-newline-slug.json"
+  - "data/fixtures/valid-mining-pools-and-bip110.json"
+breaking: false
+```
+
+Records the Table 4 schema `0.4.0` migration of `valid-mining-pools-and-bip110.json`, `invalid-mining-pools-and-bip110-no-majority-with-nc51.json`, and `invalid-mining-pools-and-bip110-trailing-newline-slug.json` (removing the unsupported `pre_activation_filters_inscriptions` field while preserving each negative fixture's single violation), and adds single-violation `0.4.0` negative control fixtures rejecting the retired filtering flag and a stale `"0.3.0"` `schema_version` (`OI-20261213-01`).
 
 ## CHG-20261212-001
 

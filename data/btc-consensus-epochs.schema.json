@@ -215,7 +215,7 @@
           }
         },
         "difficulty": {
-          "description": "Consensus difficulty target scalar D_k active during the epoch.",
+          "description": "Derived floating-point difficulty ratio D_k computed from authoritative compact target header field nbits (Target_max / Target(nbits)), recorded as an informative display scalar rather than an independent consensus input.",
           "type": "number",
           "minimum": 1.0
         },

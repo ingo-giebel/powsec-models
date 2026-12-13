@@ -6,6 +6,10 @@
 
 use core::fmt;
 
+pub mod dataset;
+pub mod sha256;
+pub mod wire_json;
+
 /// Validation and arithmetic errors returned when a scenario configuration or a derived
 /// quantity violates domain invariants.
 #[non_exhaustive]

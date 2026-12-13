@@ -2,17 +2,32 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.1"
+version: "0.6.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261213-001
+
+```yaml
+id: "CHG-20261213-001"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "literature/singh-2024-braidpool-dag-decentralized-pool.md"
+  - "literature/voight-2011-p2pool-decentralized-mining-pool.md"
+breaking: false
+```
+
+Replaces the generic quantitative incentive-threshold lead in the two decentralized sharechain pool specification records (`Braidpool` and `P2Pool`) with descriptive protocol-architecture relevance statements (`OI-20261213-01`), leaving all composite scores, tiers, and locally staged artifact digests unchanged.
 
 ## CHG-20261212-001
 

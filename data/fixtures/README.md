@@ -2,17 +2,17 @@
 title: "PoW Security Models empirical dataset schema fixtures"
 document_type: "readme"
 status: "current"
-version: "0.3.1"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models empirical dataset schema fixtures
 
-This directory holds positive and negative JSON validation fixtures bound to [dataset-manifest.schema.json](../dataset-manifest.schema.json), [btc-consensus-epochs.schema.json](../btc-consensus-epochs.schema.json), [btc-spot-and-ai-index-daily.schema.json](../btc-spot-and-ai-index-daily.schema.json), [public-miners-filings.schema.json](../public-miners-filings.schema.json), [mining-pools-and-bip110.schema.json](../mining-pools-and-bip110.schema.json), [etf-and-cme-flows.schema.json](../etf-and-cme-flows.schema.json), and [corporate-treasuries-mnav.schema.json](../corporate-treasuries-mnav.schema.json) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036` (`PSM-REQ-008`). Every fixture uses a URN `$schema` identifier so `ENG-036` validates each instance strictly according to its `valid` or `invalid` fixture registration (`7` positive fixtures and `14` single-violation negative fixtures).
+This directory holds positive and negative JSON validation fixtures bound to [dataset-manifest.schema.json](../dataset-manifest.schema.json), [btc-consensus-epochs.schema.json](../btc-consensus-epochs.schema.json), [btc-spot-and-ai-index-daily.schema.json](../btc-spot-and-ai-index-daily.schema.json), [public-miners-filings.schema.json](../public-miners-filings.schema.json), [mining-pools-and-bip110.schema.json](../mining-pools-and-bip110.schema.json), [etf-and-cme-flows.schema.json](../etf-and-cme-flows.schema.json), and [corporate-treasuries-mnav.schema.json](../corporate-treasuries-mnav.schema.json) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036` (`PSM-REQ-008`). Every fixture uses a URN `$schema` identifier so `ENG-036` validates each instance strictly according to its `valid` or `invalid` fixture registration (`7` positive fixtures and `16` single-violation negative fixtures).
 
 ## 1. Contents
 
@@ -34,6 +34,8 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 | [invalid-etf-and-cme-flows-cme-open-null-basis.json](invalid-etf-and-cme-flows-cme-open-null-basis.json) | Invalid fixture: sets the annualized basis to null on an open CME session marked `observed` |
 | [invalid-etf-and-cme-flows-nyse-closed-nonnull-flow.json](invalid-etf-and-cme-flows-nyse-closed-nonnull-flow.json) | Invalid fixture: violates `nyse_market_open` `if/then/else` no-zero-fill rule via `etf_net_flow_btc = 0.0` when `nyse_market_open` is `false` |
 | [invalid-mining-pools-and-bip110-no-majority-with-nc51.json](invalid-mining-pools-and-bip110-no-majority-with-nc51.json) | Invalid fixture: violates `daily_pool_snapshot` `if/then/else` via integer `entity_nakamoto_coefficient_51` when `no_entity_majority` is `true` |
+| [invalid-mining-pools-and-bip110-retired-filter-flag.json](invalid-mining-pools-and-bip110-retired-filter-flag.json) | Invalid fixture: violates Table 4 schema `0.4.0` closed pool-row contract (`additionalProperties: false`) by reintroducing retired `pre_activation_filters_inscriptions` |
+| [invalid-mining-pools-and-bip110-stale-schema-version.json](invalid-mining-pools-and-bip110-stale-schema-version.json) | Invalid fixture: violates Table 4 schema `0.4.0` exact `schema_version` constant (`"0.3.0"`) |
 | [invalid-mining-pools-and-bip110-trailing-newline-slug.json](invalid-mining-pools-and-bip110-trailing-newline-slug.json) | Invalid fixture: violates `"not": { "pattern": "[\\r\\n]" }` newline exclusion on `pool_id` (`"foundry-usa\n"`) |
 | [invalid-public-miners-filings-closed-market-price.json](invalid-public-miners-filings-closed-market-price.json) | Invalid fixture: violates `daily_equity_return` `if/then` rule via non-null `equity_close_usd` when `market_open_flag` is `false` |
 | [invalid-public-miners-filings-unknown-ticker.json](invalid-public-miners-filings-unknown-ticker.json) | Invalid fixture: violates 9-miner listed cohort `miner_ticker` enumeration (`"UNKN"`) |

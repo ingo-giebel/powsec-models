@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.21.0"
+version: "0.22.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,27 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261213-002
+
+```yaml
+id: "CHG-20261213-002"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "data/btc-consensus-epochs.schema.json"
+  - "data/fixtures/"
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+  - "literature/"
+  - "open-items/OI-20261213-01-post-m1-dataset-loader-and-wording-followups.md"
+  - "programs/rust/powsec-core"
+  - "project-manifest.json"
+breaking: false
+```
+
+Delivers Milestone `M2` Gate `M2.1` Slice 1 (`powsec_core::{sha256, wire_json, dataset}` strict UTF-8 duplicate-key/fractional-integer wire-JSON parser, SHA-256 dataset manifest verifier, exact `schema_version` enforcement, and Table 4 cross-record checks), registers two `0.4.0` Table 4 negative control fixtures in `project-manifest.json`, and resolves and closes `OI-20261213-01` (`3/3`) without modifying any frozen `M1` empirical snapshot or SHA-256 manifest pin.
 
 ## CHG-20261213-001
 

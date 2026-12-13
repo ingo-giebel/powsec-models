@@ -2,7 +2,7 @@
 title: "Bind deferred M1 dataset loader invariants and wording cleanups in M2.1"
 document_type: "open-item"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -11,7 +11,8 @@ design_authority: "Ingo Giebel"
 parent: "README.md"
 item_id: "OI-20261213-01"
 kind: "problem"
-state: "triaged"
+state: "closed"
+resolution: "done"
 importance: "medium"
 urgency: "planned"
 priority: "P3"
@@ -20,7 +21,8 @@ source: "M1 delta acceptance reviews, 2026-12-12 and 2026-12-13"
 reported: "2026-12-13"
 responsible: "Ingo Giebel"
 due: "2026-12-20"
-progress: "0/3"
+progress: "3/3"
+closed: "2026-12-13"
 ---
 # Bind deferred M1 dataset loader invariants and wording cleanups in M2.1
 
@@ -59,16 +61,17 @@ Table 1 lists the actions of this item.
 
 | Action | Assignee and due | State |
 |---|---|---|
-| Bind exact `schema_version` and cross-record dataset loader checks plus `0.4.0` negative controls in Gate `M2.1` | Ingo Giebel, 2026-12-20 | open |
-| Clarify Table 1 derived `difficulty` wording and the two decentralized-pool protocol leads without changing frozen data | Ingo Giebel, 2026-12-20 | open |
-| Record the Table 4 schema `0.4.0` migration of the three `mining-pools-and-bip110` fixtures in `data/fixtures/CHANGELOG.md` | Ingo Giebel, 2026-12-20 | open |
+| Bind exact `schema_version` and cross-record dataset loader checks plus `0.4.0` negative controls in Gate `M2.1` | Ingo Giebel, 2026-12-20 | done |
+| Clarify Table 1 derived `difficulty` wording and the two decentralized-pool protocol leads without changing frozen data | Ingo Giebel, 2026-12-20 | done |
+| Record the Table 4 schema `0.4.0` migration of the three `mining-pools-and-bip110` fixtures in `data/fixtures/CHANGELOG.md` | Ingo Giebel, 2026-12-20 | done |
 
 ## 6. Log
 
 The log records every step in order:
 
 - 2026-12-13 Ingo Giebel: filed and triaged the three nonblocking `P3` follow-ups from the `M1` delta reviews for `M2` Gate `M2.1` execution so the peer-approved `M1` candidate trees stay untouched ahead of design-authority acceptance.
+- 2026-12-13 Ingo Giebel: following `M1` design-authority acceptance, bound exact dataset `schema_version` and Table 4 cross-record checks in `docs/MILESTONES.md` Gate `M2.1` and implemented them in `powsec_core::dataset` (with unit tests rejecting all eight cross-record mutant classes and verifying all three frozen manifests and twelve snapshots), registered `0.4.0` negative control fixtures in `project-manifest.json` and `data/fixtures/`, clarified derived `difficulty` in `data/btc-consensus-epochs.schema.json` and the two decentralized-pool protocol leads in `literature/`, and recorded the `0.4.0` fixture migration in `data/fixtures/CHANGELOG.md` without modifying any frozen snapshot or manifest pin.
 
 ## 7. Incorporation
 
-Pending `M2` Gate `M2.1` implementation.
+Incorporated into [MILESTONES](../docs/MILESTONES.md) (`0.8.1`, Gate `M2.1`), `programs/rust/powsec-core/src/dataset.rs`, [project-manifest.json](../project-manifest.json), `data/btc-consensus-epochs.schema.json`, [CHANGELOG](../data/fixtures/CHANGELOG.md) (`0.4.0`), [singh-2024-braidpool-dag-decentralized-pool](../literature/singh-2024-braidpool-dag-decentralized-pool.md) (`0.1.3`), and [voight-2011-p2pool-decentralized-mining-pool](../literature/voight-2011-p2pool-decentralized-mining-pool.md) (`0.1.3`).
