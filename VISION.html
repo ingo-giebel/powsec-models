@@ -384,8 +384,8 @@
         <div class="kpi-lbl">100% safe Rust workspace bound to 171 validated JSON Schema parameters</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val">M0 Ready</div>
-        <div class="kpi-lbl">168/168 Scaffolder checks &amp; 25/25 review findings closed; ready for M1</div>
+        <div class="kpi-val">M2 Active</div>
+        <div class="kpi-lbl">M0 (v1.3.0) &amp; M1 (1,161 sources + 12 vintages) accepted; coupled Rust build active</div>
       </div>
     </div>
   </header>
@@ -406,6 +406,7 @@
     </ul>
     <div class="nav-group-label">Direct Repository Links</div>
     <ul>
+      <li><a href="docs/showcase/M1.html">M1 Milestone Showcase</a></li>
       <li><a href="docs/showcase/M0.html">M0 Milestone Showcase</a></li>
       <li><a href="README.md">Repository Index</a></li>
       <li><a href="BINDING-REQUIREMENTS.md">Binding Requirements</a></li>
@@ -476,7 +477,7 @@
       <section class="panel" id="status">
         <h2>8. Current Status Summary</h2>
         <p>
-          <strong>Latest Release: <code>v1.3.0</code> (Milestone <code>M0</code> Accepted &amp; Released 2026-12-07). Active Milestone: <code>M1</code> (Scientific Prior-Art Evaluation &amp; <code>2023–2026</code> Empirical Dataset Freeze).</strong> The repository runs on Project Scaffolder <code>2.0.1</code> (<code>168/168</code> rules green, <code>0</code> errors/warnings), preserves <code>v1.2.0</code> under <a href="legacy/README.md"><code>legacy/</code></a> with 25 verified SHA-256 digests, ships the initial <code>powsec-core</code> Rust schedule crate (<code>14/14</code> unit tests, <code>100.00%</code> coverage), validates <code>171</code> scenario keys across <code>11</code> schema fixtures, and records accepted <code>M0</code> evidence in the <a href="docs/showcase/M0.html">M0 Milestone Showcase</a>. Active work in <a href="docs/MILESTONES.md"><code>M1</code></a> evaluates at least <code>1,000</code> scientific and technical prior-art sources in <a href="literature/README.md"><code>literature/</code></a> alongside SHA-256-pinned <code>2023–2026</code> calibration snapshots in <a href="data/README.md"><code>data/</code></a> ahead of <a href="docs/MILESTONES.md"><code>M2</code></a> (<code>v2.0.0</code>).
+          <strong>Latest Release: <code>v1.3.0</code> (<code>M0</code> Released 2026-12-07). Latest Accepted Milestone: <code>M1</code> (Accepted 2026-12-13 at <code>4606463</code>). Active Milestone: <code>M2</code> (Coupled Safe-Rust Engine &amp; Bijective Sobol Suite).</strong> The repository runs on Project Scaffolder <code>2.0.1</code> (<code>168/168</code> rules green, <code>0</code> errors/warnings), preserves <code>v1.2.0</code> under <a href="legacy/README.md"><code>legacy/</code></a> with 25 verified SHA-256 digests, and records accepted evidence in the <a href="docs/showcase/M0.html">M0</a> and <a href="docs/showcase/M1.html">M1 Milestone Showcases</a> (<code>1,161</code> PRISMA-2020-evaluated domain sources in <a href="literature/README.md"><code>literature/</code></a> and <code>12</code> SHA-256-pinned <code>2023–2026</code> point-in-time snapshots in <a href="data/README.md"><code>data/</code></a>). Active implementation in <a href="docs/MILESTONES.md"><code>M2</code></a> builds all five coupled simulation engines and the RQMC Sobol analyzer across Gates <code>M2.1</code>–<code>M2.4</code> toward release <code>v2.0.0</code>.
         </p>
       </section>
     </div>
@@ -825,11 +826,11 @@
     <section class="panel" id="roadmap-detail">
       <h2>8a. Development Process &amp; Milestone Plan: Where Do We Stand Today?</h2>
       <p>
-        Development progresses through six evidence-gated milestones (<a href="docs/MILESTONES.md"><code>M0</code> through <code>M5</code></a>) across two public software and research releases (<code>v2.0.0</code> for the verified safe-Rust simulation suite and <code>v2.1.0</code> for the empirical backtest and follow-up paper). Every milestone requires automated gate passage, independent architectural and mathematical review closure, and explicit design-authority acceptance bound to a Git commit showcase (<a href="docs/showcase/M0.html"><code>docs/showcase/M0.html</code></a>).
+        Development progresses through six evidence-gated milestones (<a href="docs/MILESTONES.md"><code>M0</code> through <code>M5</code></a>) across two public software and research releases (<code>v2.0.0</code> for the verified safe-Rust simulation suite and <code>v2.1.0</code> for the empirical backtest and follow-up paper). Every milestone requires automated gate passage, independent architectural and mathematical review closure, and explicit design-authority acceptance bound to a Git commit showcase (<a href="docs/showcase/M0.html"><code>docs/showcase/M0.html</code></a>, <a href="docs/showcase/M1.html"><code>docs/showcase/M1.html</code></a>).
       </p>
       <figure id="fig-roadmap-pipeline">
-        <svg xmlns="http://www.w3.org/2000/svg" class="chart-svg" viewBox="0 0 920 296" role="img" aria-label="Project development lifecycle from v1.2.0 baseline through Milestone M0 current sign-off gate and Milestones M1 to M5">
-  <desc>Two-row development roadmap: Row 1 progresses from frozen v1.2.0 (Feb 2026) through active Milestone M0 (Dec 6, 2026, ready for sign-off), M1 empirical data freeze, and M2 coupled safe-Rust engine (release v2.0.0). Row 2 continues to M3 out-of-sample Feb-vs-Dec backtest, M4 standalone follow-up paper (release v2.1.0), and M5 public technical synthesis series.</desc>
+        <svg xmlns="http://www.w3.org/2000/svg" class="chart-svg" viewBox="0 0 920 296" role="img" aria-label="Project development lifecycle from v1.2.0 baseline through accepted Milestones M0 and M1 into active Milestone M2 and planned M3 to M5">
+  <desc>Two-row development roadmap: Row 1 progresses from frozen v1.2.0 (Feb 2026) through accepted M0 (Dec 7, 2026, released as v1.3.0) and accepted M1 (Dec 13, 2026, 1,161 prior-art records and 12 frozen snapshots) into active Milestone M2 coupled safe-Rust engine (release v2.0.0). Row 2 continues to M3 out-of-sample Feb-vs-Dec backtest, M4 standalone follow-up paper (release v2.1.0), and M5 public technical synthesis series.</desc>
   <defs>
     <marker id="rm-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
       <polygon points="0,1 6,3.5 0,6" class="svg-head"></polygon>
@@ -852,24 +853,24 @@
   <text x="117" y="103" text-anchor="middle" class="svg-rm-title">4 Python Risk Scripts</text>
   <text x="117" y="122" text-anchor="middle" class="svg-rm-sub">Frozen · 25 SHA-256 Digests</text>
 
-  <!-- YOU ARE HERE pill above M0 -->
-  <rect x="275" y="10" width="134" height="22" rx="11" class="svg-pill-current"></rect>
-  <text x="342" y="25" text-anchor="middle" class="svg-pill-text">WE ARE HERE · M0</text>
-  <rect x="242" y="40" width="202" height="98" rx="9" class="svg-rm-current"></rect>
+  <!-- YOU ARE HERE pill above M2 -->
+  <rect x="732" y="10" width="134" height="22" rx="11" class="svg-pill-current"></rect>
+  <text x="799" y="25" text-anchor="middle" class="svg-pill-text">WE ARE HERE · M2</text>
+  <rect x="242" y="40" width="202" height="98" rx="9" class="svg-rm-done"></rect>
   <text x="343" y="64" text-anchor="middle" class="svg-rm-code">M0 · Spec &amp; Core</text>
-  <text x="343" y="83" text-anchor="middle" class="svg-rm-date">Dec 6, 2026 · Ready for Sign-off</text>
+  <text x="343" y="83" text-anchor="middle" class="svg-rm-date">Dec 7, 2026 · Released v1.3.0</text>
   <text x="343" y="103" text-anchor="middle" class="svg-rm-title">6-Stage Concept &amp; Schema</text>
-  <text x="343" y="122" text-anchor="middle" class="svg-rm-sub">168/168 Rules · 14/14 Rust Tests</text>
+  <text x="343" y="122" text-anchor="middle" class="svg-rm-sub">Accepted at a918d7f · 168 Rules</text>
 
-  <rect x="470" y="40" width="202" height="98" rx="9" class="svg-rm-next"></rect>
-  <text x="571" y="64" text-anchor="middle" class="svg-rm-code">M1 · Data Corpus</text>
-  <text x="571" y="83" text-anchor="middle" class="svg-rm-date">Dec 6–12, 2026 · Next Up</text>
-  <text x="571" y="103" text-anchor="middle" class="svg-rm-title">2023–2026 Dataset Freeze</text>
-  <text x="571" y="122" text-anchor="middle" class="svg-rm-sub">BTC, 10-Q, AI Beta, ETF, MSTR</text>
+  <rect x="470" y="40" width="202" height="98" rx="9" class="svg-rm-done"></rect>
+  <text x="571" y="64" text-anchor="middle" class="svg-rm-code">M1 · Prior-Art &amp; Data</text>
+  <text x="571" y="83" text-anchor="middle" class="svg-rm-date">Dec 13, 2026 · Accepted</text>
+  <text x="571" y="103" text-anchor="middle" class="svg-rm-title">1,161 Sources + 12 Vintages</text>
+  <text x="571" y="122" text-anchor="middle" class="svg-rm-sub">Accepted at 4606463 · 21 Fixtures</text>
 
-  <rect x="698" y="40" width="202" height="98" rx="9" class="svg-rm-planned"></rect>
+  <rect x="698" y="40" width="202" height="98" rx="9" class="svg-rm-current"></rect>
   <text x="799" y="64" text-anchor="middle" class="svg-rm-code">M2 · Rust Engine</text>
-  <text x="799" y="83" text-anchor="middle" class="svg-rm-date">Dec 12–26, 2026 · Tag v2.0.0</text>
+  <text x="799" y="83" text-anchor="middle" class="svg-rm-date">Active since Dec 13 · v2.0.0</text>
   <text x="799" y="103" text-anchor="middle" class="svg-rm-title">5 Coupled Engines + CLI</text>
   <text x="799" y="122" text-anchor="middle" class="svg-rm-sub">Gates M2.1–M2.4 &amp; Sobol RQMC</text>
 
@@ -895,7 +896,7 @@
   <text x="460" y="286" text-anchor="middle" class="svg-caption-inline">Row 1 delivers the verified v2.0.0 safe-Rust simulation suite; Row 2 delivers the out-of-sample backtest, v2.1.0 paper DOI, and public series.</text>
 </svg>
         <figcaption>
-          <strong>Figure 5 — End-to-End Delivery Pipeline (<code>v1.2.0</code> Baseline → <code>M0</code>..<code>M5</code>).</strong> We currently stand at the completion gate of <strong>Milestone M0</strong> on <code>main</code>: specification, schemas, negative fixtures, legacy SHA-256 provenance, and initial safe-Rust schedule logic are verified and ready for sign-off to launch <code>M1</code>.
+          <strong>Figure 5 — End-to-End Delivery Pipeline (<code>v1.2.0</code> Baseline → <code>M0</code>..<code>M5</code>).</strong> With <strong>Milestone M0</strong> released as <code>v1.3.0</code> and <strong>Milestone M1</strong> accepted at <code>4606463</code>, active development is now executing <strong>Milestone M2</strong> across Gates <code>M2.1</code>–<code>M2.4</code> toward <code>v2.0.0</code>.
         </figcaption>
       </figure>
 
@@ -912,20 +913,20 @@
         <tbody>
           <tr>
             <td><strong>M0</strong> · Normalization, coupled architecture &amp; schemas</td>
-            <td>2026-12-06 · <code>v2.0.0</code></td>
-            <td><span class="badge badge-accent">Current · Ready for Sign-off</span></td>
-            <td>Scaffolder <code>2.0.1</code> on <code>main</code>, <code>legacy/</code> SHA-256 freeze, <code>powsec-core</code> (<code>14/14</code> tests, <code>100%</code> cov), <a href="concept/CONCEPT.md"><code>CONCEPT</code> 0.6.1</a>, <a href="configuration/scenario.schema.json"><code>scenario.schema.json</code> 0.5.0</a> (<code>171</code> keys, <code>11</code> fixtures), <code>25/25</code> review findings closed, <a href="docs/showcase/M0.html">M0 Showcase</a>.</td>
+            <td>2026-12-07 · <code>v1.3.0</code></td>
+            <td><span class="badge badge-ok">Released</span></td>
+            <td>Scaffolder <code>2.0.1</code> on <code>main</code>, <code>legacy/</code> SHA-256 freeze, <code>powsec-core</code> (<code>14/14</code> tests, <code>100%</code> cov), <a href="concept/CONCEPT.md"><code>CONCEPT</code> 0.6.1</a>, <a href="configuration/scenario.schema.json"><code>scenario.schema.json</code> 0.5.0</a> (<code>171</code> keys, <code>11</code> fixtures), <a href="docs/showcase/M0.html">M0 Showcase</a>.</td>
           </tr>
           <tr>
-            <td><strong>M1</strong> · Empirical dataset freeze (<code>2023–2026</code>)</td>
-            <td>2026-12-06 → 12-12 · <code>v2.0.0</code></td>
-            <td><span class="badge badge-warn">Next Up</span></td>
-            <td>Point-in-time, SHA-256-pinned snapshots in <a href="data/README.md"><code>data/</code></a> for BTC epochs, SEC 10-Q/10-K miner filings, AI/HPC equity beta, pool/<code>BIP-110</code> signaling, and ETF/treasury (<code>MSTR</code>/MSCI) flows.</td>
+            <td><strong>M1</strong> · Prior-art evaluation &amp; dataset freeze (<code>2023–2026</code>)</td>
+            <td>2026-12-13 · <code>v2.0.0</code></td>
+            <td><span class="badge badge-ok">Accepted</span></td>
+            <td><code>1,161</code> PRISMA-2020-evaluated domain sources in <a href="literature/README.md"><code>literature/</code></a> and <code>12</code> point-in-time SHA-256-pinned snapshots + <code>2</code> manifests in <a href="data/README.md"><code>data/</code></a> (<code>4606463</code>), <a href="docs/showcase/M1.html">M1 Showcase</a>.</td>
           </tr>
           <tr>
             <td><strong>M2</strong> · Coupled safe-Rust engine &amp; Sobol suite</td>
-            <td>2026-12-12 → 12-26 · <code>v2.0.0</code></td>
-            <td><span class="badge badge-ok">Planned</span></td>
+            <td>2026-12-13 → 12-26 · <code>v2.0.0</code></td>
+            <td><span class="badge badge-accent">Current</span></td>
             <td>14-day gated build (<code>M2.1</code>–<code>M2.4</code>) of all 5 engines in <code>powsec-core</code> + <code>powsec-cli</code>, parallel <code>ChaCha20Rng</code> runner, RQMC Owen-scrambled Sobol indices, property &amp; <code>cargo-mutants</code> qualification.</td>
           </tr>
           <tr>
@@ -962,6 +963,7 @@
             <li><a href="docs/PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> — Live baseline &amp; next steps</li>
             <li><a href="docs/MILESTONES.md"><code>docs/MILESTONES.md</code></a> — <code>M0–M5</code> roadmap &amp; YAML gates</li>
             <li><a href="docs/showcase/M0.html"><code>docs/showcase/M0.html</code></a> — M0 Milestone Showcase</li>
+            <li><a href="docs/showcase/M1.html"><code>docs/showcase/M1.html</code></a> — M1 Milestone Showcase</li>
           </ul>
         </div>
         <div class="card">

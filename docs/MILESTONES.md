@@ -2,11 +2,11 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-07"
+last_updated: "2026-12-13"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -34,8 +34,8 @@ Table 1 lists every milestone in delivery order with its synchronized status, de
 | Milestone and status | Objective and exit criterion | Release |
 |---|---|---|
 | M0 Repository normalization, architecture, and requirements *(released 2026-12-07)* | Migrate to `main`, adopt Scaffolder `2.0.1`, freeze `v1.2.0` in `legacy/`, init `powsec-core`, pass `check-fast.sh`/`check-full.sh` and `ENG-036` `schema_fixtures`, close `M0` reviews, and obtain acceptance + `M0` release `v1.3.0` | `v1.3.0` |
-| M1 Prior-art evaluation and dataset freeze (`2023–2026`) *(current since 2026-12-07)* | Evaluate `>= 1,000` prior-art sources in `literature/` (gitignored downloads) and SHA-256-pin `2023–2026` BTC, miner 10-Q/10-K, AI-beta, `BIP-110`, and ETF/treasury snapshots in `data/` | `v2.0.0` |
-| M2 Coupled Rust simulation engine and sensitivity suite *(planned)* | Implement five coupled engines in `powsec-core` + `powsec-cli` via 14-day Gates `M2.1`–`M2.4` (strict loader, `(path, stage)` RNG, cash/BTC/OTC conservation, bijective Sobol, property/mutation tests) and release `v2.0.0` | `v2.0.0` |
+| M1 Prior-art evaluation and dataset freeze (`2023–2026`) *(accepted 2026-12-13)* | Evaluate `>= 1,000` prior-art sources in `literature/` (gitignored downloads) and SHA-256-pin `2023–2026` BTC, miner 10-Q/10-K, AI-beta, `BIP-110`, and ETF/treasury snapshots in `data/` | `v2.0.0` |
+| M2 Coupled Rust simulation engine and sensitivity suite *(current since 2026-12-13)* | Implement five coupled engines in `powsec-core` + `powsec-cli` via 14-day Gates `M2.1`–`M2.4` (strict loader, `(path, stage)` RNG, cash/BTC/OTC conservation, bijective Sobol, property/mutation tests) and release `v2.0.0` | `v2.0.0` |
 | M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(planned)* | Score frozen `v1.2.0` predictions head-to-head against realized Feb–Dec 2026 stress data and `v2.0.0` coupled hindcasts; validate operational hashprice, block-dilation, and treasury/ETF cascade indicators | `v2.1.0` |
 | M4 Follow-up research paper, adversarial review, and Zenodo/arXiv release *(planned)* | Author standalone follow-up manuscript and reproducible vector figures in `paper/`, pass independent mathematical and architectural reviews, and publish `v2.1.0` with a new Zenodo/arXiv DOI | `v2.1.0` |
 | M5 Technical community series and synthesis *(planned)* | Publish a structured multi-part technical series addressing community peer critiques of the February 2026 study, presenting the backtest verdict, and linking the `v2.1.0` Rust suite and follow-up DOI | Post-`v2.1.0` |
@@ -121,12 +121,13 @@ id: "M1"
 title: "Prior-art evaluation and dataset freeze (2023-2026)"
 objective: "Conduct and record a comprehensive scientific and technical prior-art evaluation of at least 1,000 authoritative sources in literature/ (staging downloaded source artifacts locally outside version control for centralized archival), and collect, normalize, schema-validate, and SHA-256-pin the empirical 2023-2026 market, consensus epoch, public miner 10-Q/10-K, AI/HPC equity-beta, BIP-110 signaling, and ETF/treasury dataset corpus in data/."
 exit_criterion: "At least 1,000 verified scientific and technical prior-art reference records in literature/ pass Scaffolder validation with structured domain and model relevance evaluations and locally staged downloads; all dataset tables in data/ validate against Draft 2020-12 JSON schemas with documented primary-source provenance, zero missing checksums, and independent data-audit approval."
-state: "in-progress"
+state: "accepted"
 planned_start: "2026-12-07"
 planned_completion: "2026-12-12"
-completed: null
+completed: "2026-12-13"
 target_release: "2.0.0"
 milestone_branch: null
+milestone_commit: "4606463d4a386360f42d27e2a2c947a41cb7ad9f"
 requires_implementation: true
 ```
 
@@ -144,7 +145,7 @@ id: "M2"
 title: "Coupled Rust simulation engine and sensitivity suite"
 objective: "Implement the five coupled PoW security engines, strict scenario loader, parallel ChaCha Monte Carlo runner, and bijective Sobol sensitivity analyzer in Rust (powsec-core and powsec-cli) across Gates M2.1-M2.4 with zero hard-coded constants."
 exit_criterion: "Gates M2.1-M2.4, check-full.sh, property tests, and cargo-mutants qualification pass cleanly; independent architecture and numerical reviews approve; design authority approves v2.0.0 tag."
-state: "planned"
+state: "in-progress"
 planned_start: "2026-12-12"
 planned_completion: "2026-12-26"
 completed: null

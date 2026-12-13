@@ -27,7 +27,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "tag": "untagged",
   "project": "powsec-models",
   "standard_set": "2.0.1",
-  "status": "draft",
+  "status": "accepted",
   "reviewed_commit": "4606463d4a386360f42d27e2a2c947a41cb7ad9f",
   "date": "2026-12-12",
   "design_authority": "Ingo Giebel",
@@ -81,7 +81,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "acceptance",
       "state": "present",
-      "reason": "Draft bound to candidate revision 4606463d4a386360f42d27e2a2c947a41cb7ad9f. Automated gates passed; exact-revision peer re-reviews and design-authority acceptance are still pending."
+      "reason": "Accepted by design authority Ingo Giebel on 2026-12-13 at reviewed revision 4606463d4a386360f42d27e2a2c947a41cb7ad9f following both exact-revision architectural and mathematical/schema peer approvals, and recorded in docs/showcase/acceptance.json."
     }
   ]
 }
@@ -335,7 +335,7 @@ pre {
 </head>
 <body>
 <h1>PoW Security Models: M1</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>4606463d4a386360f42d27e2a2c947a41cb7ad9f</code>. Date: 2026-12-12. Design authority: Ingo Giebel.</p>
+<p>Status: accepted. Tag: <code>untagged</code>. Reviewed revision: <code>4606463d4a386360f42d27e2a2c947a41cb7ad9f</code>. Date: 2026-12-12. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <nav class="toc" aria-label="Showcase chapters">
@@ -348,7 +348,7 @@ pre {
   <a href="#quality">7. Quality &amp; Audits <span class="badge badge-ok">present</span></a>
   <a href="#limits">8. Scope Limits <span class="badge badge-warn">scoped</span></a>
   <a href="#next">9. Next Milestones <span class="badge badge-plan">M2–M5</span></a>
-  <a href="#acceptance">10. Acceptance <span class="badge badge-accent">draft</span></a>
+  <a href="#acceptance">10. Acceptance <span class="badge badge-ok">accepted</span></a>
 </nav>
 
 <section id="result">
@@ -358,12 +358,12 @@ pre {
   </p>
 
   <div class="callout">
-    <strong>Where are we in the overall development process?</strong> <a href="M0.html"><code>M0</code></a> was accepted and released as <code>v1.3.0</code> on <code>2026-12-07</code>. <strong>M1</strong> (<strong>Stage 2 of 6</strong> in <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>) has a revised candidate on <code>main</code> at <code>4606463</code>, awaiting independent delta re-reviews and design-authority acceptance. Design-authority sign-off on this showcase freezes the corpus and both vintages, after which <strong>M2</strong> implements the five coupled safe-Rust engines (Gates <code>M2.1</code>–<code>M2.4</code>) toward release <code>v2.0.0</code>.
+    <strong>Where are we in the overall development process?</strong> <a href="M0.html"><code>M0</code></a> was accepted and released as <code>v1.3.0</code> on <code>2026-12-07</code>. <strong>M1</strong> (<strong>Stage 2 of 6</strong> in <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>) was approved by both independent exact-revision peer reviews and formally accepted by the design authority on <code>2026-12-13</code> at reviewed revision <code>4606463</code>, freezing the prior-art corpus and both point-in-time vintages as <strong>M2</strong> implements the five coupled safe-Rust engines (Gates <code>M2.1</code>–<code>M2.4</code>) toward release <code>v2.0.0</code>.
   </div>
 
   <figure id="fig-m1-position">
-    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 350" role="img" aria-label="Development lifecycle overview showing v1.2.0 archived, M0 accepted and released as v1.3.0, M1 candidate at 4606463 and pending delta review, and planned milestones M2 through M5">
-  <desc>Two-row milestone progression for PoW Security Models. Row 1: v1.2.0 baseline archived in legacy/, M0 accepted and released as v1.3.0, M1 prior-art and 2023-2026 dataset freeze candidate at 4606463 and pending delta review, and M2 coupled safe-Rust engine targeting v2.0.0. Row 2: M3 February-vs-December 2026 ex-post backtest, M4 follow-up paper and DOI targeting v2.1.0, and M5 technical synthesis series.</desc>
+    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 350" role="img" aria-label="Development lifecycle overview showing v1.2.0 archived, M0 accepted and released as v1.3.0, M1 accepted on 2026-12-13 at 4606463, and active Milestone M2 alongside planned M3 through M5">
+  <desc>Two-row milestone progression for PoW Security Models. Row 1: v1.2.0 baseline archived in legacy/, M0 accepted and released as v1.3.0, M1 prior-art and 2023-2026 dataset freeze accepted on 2026-12-13 at 4606463, and active M2 coupled safe-Rust engine targeting v2.0.0. Row 2: M3 February-vs-December 2026 ex-post backtest, M4 follow-up paper and DOI targeting v2.1.0, and M5 technical synthesis series.</desc>
   <defs>
     <marker id="m1-rm-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
       <polygon points="0,1 6,3.5 0,6" class="svg-head"></polygon>
@@ -372,7 +372,7 @@ pre {
 
   <rect x="20" y="14" width="920" height="8" rx="4" class="svg-track-bg"></rect>
   <rect x="20" y="14" width="600" height="8" rx="4" class="svg-track-fill"></rect>
-  <text x="20" y="38" class="svg-zone-title">Lifecycle Progress: v1.2.0 Archived · M0 Released (v1.3.0) · M1 Draft at 4606463, Pending Delta Review (Stage 2 of 6)</text>
+  <text x="20" y="38" class="svg-zone-title">Lifecycle Progress: v1.2.0 Archived · M0 Released (v1.3.0) · M1 Accepted at 4606463 (Stage 2 of 6 Complete · M2 Active)</text>
 
   <line x1="230" y1="106" x2="248" y2="106" class="svg-arrow" marker-end="url(#m1-rm-arrow)"></line>
   <line x1="460" y1="106" x2="478" y2="106" class="svg-arrow" marker-end="url(#m1-rm-arrow)"></line>
@@ -395,19 +395,19 @@ pre {
   <text x="355" y="131" class="svg-sub">Tag v1.3.0 · 168 Rules</text>
   <text x="355" y="150" class="svg-gate-done">ACCEPTED &amp; RELEASED</text>
 
-  <rect x="480" y="50" width="230" height="112" rx="8" class="svg-card-current"></rect>
+  <rect x="480" y="50" width="230" height="112" rx="8" class="svg-card-done"></rect>
   <text x="595" y="73" text-anchor="middle" class="svg-code">M1 · Prior-Art &amp; Data</text>
-  <text x="595" y="91" text-anchor="middle" class="svg-date">Dec 12, 2026 · 4606463</text>
+  <text x="595" y="91" text-anchor="middle" class="svg-date">Accepted Dec 13, 2026</text>
   <text x="595" y="112" class="svg-title">Prior-Art + 2023–26 Freeze</text>
   <text x="595" y="131" class="svg-sub">1,161 Sources · 12 Snapshots</text>
-  <text x="595" y="150" class="svg-gate-current">RE-REVIEW PENDING</text>
+  <text x="595" y="150" class="svg-gate-done">ACCEPTED AT 4606463</text>
 
-  <rect x="730" y="50" width="210" height="112" rx="8" class="svg-card-next"></rect>
+  <rect x="730" y="50" width="210" height="112" rx="8" class="svg-card-current"></rect>
   <text x="835" y="73" text-anchor="middle" class="svg-code">M2 · Rust Engine</text>
-  <text x="835" y="91" text-anchor="middle" class="svg-date">Dec 12–26, 2026</text>
+  <text x="835" y="91" text-anchor="middle" class="svg-date">Active since Dec 13, 2026</text>
   <text x="835" y="112" class="svg-title">5-Engine Coupled Suite</text>
   <text x="835" y="131" class="svg-sub">Gates M2.1–M2.4 + Sobol</text>
-  <text x="835" y="150" class="svg-gate-plan">Release v2.0.0</text>
+  <text x="835" y="150" class="svg-gate-current">IN PROGRESS · v2.0.0</text>
 
   <rect x="40" y="202" width="270" height="104" rx="8" class="svg-card-plan"></rect>
   <text x="175" y="225" text-anchor="middle" class="svg-code">M3 · Ex-Post Backtest</text>
@@ -430,9 +430,9 @@ pre {
   <text x="785" y="281" class="svg-sub">Empirical Lessons &amp; Critiques</text>
   <text x="785" y="298" class="svg-gate-plan">Post-v2.1.0</text>
 
-  <text x="480" y="334" class="svg-sub">Current Gate: M1 sign-off freezes the prior-art corpus and both point-in-time vintages, so M2 calibrates and M3 scores against immutable evidence.</text>
+  <text x="480" y="334" class="svg-sub">Accepted Gate: M1 sign-off freezes the prior-art corpus and both point-in-time vintages; M2 calibrates and M3 scores against immutable evidence.</text>
 </svg>
-    <figcaption>Figure 1. Delivery roadmap from the archived <code>v1.2.0</code> baseline through accepted <code>M0</code> (<code>v1.3.0</code>), the <code>M1</code> draft at <code>4606463</code>, and planned Milestones <code>M2</code>–<code>M5</code> (<a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>).</figcaption>
+    <figcaption>Figure 1. Delivery roadmap from the archived <code>v1.2.0</code> baseline through accepted <code>M0</code> (<code>v1.3.0</code>) and accepted <code>M1</code> (<code>4606463</code>) into active Milestone <code>M2</code> and planned Milestones <code>M3</code>–<code>M5</code> (<a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>).</figcaption>
   </figure>
 
   <div class="kpi-grid" aria-label="Milestone M1 verification indicators">
@@ -920,12 +920,12 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
 <section id="quality">
   <h2>7. Quality evidence: cross-audit remediation &amp; verification gates</h2>
   <p>
-    Wave 1 assembled the corpus; Wave 2 froze both vintages; Wave 3a integrated the initial cross-audit (<code>0729fba</code>). Subsequent acceptance-review changes updated prior art and specifications (<code>516a442</code>) and corrected and re-pinned the empirical freeze (<code>23797b9</code>). Both delta reviews requested changes on that data and its first refreshed showcase. The earlier re-review cleared the AUM release gate, template capability evidence, and screening description. It identified a separate unsupported daily filtering flag. The current candidate removes that flag and re-pins both Table 4 snapshots without changing either cutoff. Automated gates passed; both exact-revision peer re-reviews are pending.
+    Wave 1 assembled the corpus; Wave 2 froze both vintages; Wave 3a integrated the initial cross-audit (<code>0729fba</code>). Subsequent acceptance-review changes updated prior art and specifications (<code>516a442</code>) and corrected and re-pinned the empirical freeze (<code>23797b9</code>). Both delta reviews requested changes on that data and its first refreshed showcase. The second delta re-review cleared the AUM release gate, template capability evidence, and screening description while identifying a separate unsupported daily filtering flag. Revision <code>4606463</code> removes that flag and re-pins both Table 4 snapshots without changing either cutoff. Automated gates passed, both independent exact-revision architectural and mathematical/schema third delta reviews approved <code>4606463</code> with zero open <code>P0</code>/<code>P1</code>/<code>P2</code> findings, and the design authority formally accepted Milestone <code>M1</code> on <code>2026-12-13</code>.
   </p>
 
   <figure id="fig-m1-quality-audit">
-    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 205" role="img" aria-label="Milestone M1 audit and causal remediation convergence from prior-art and dataset waves to the draft at 4606463">
-  <desc>The prior-art and dataset waves led to the initial cross-audit, then to the integrated freeze and the response to the first delta reviews. Automated checks passed; the current draft still awaits both re-reviews.</desc>
+    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 205" role="img" aria-label="Milestone M1 audit and causal remediation convergence from prior-art and dataset waves to accepted revision 4606463">
+  <desc>The prior-art and dataset waves led to the initial cross-audit, then to the integrated freeze and delta-review remediations, culminating in both exact-revision peer approvals and design-authority acceptance at 4606463.</desc>
   <defs>
     <marker id="m1-q-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
       <polygon points="0,1 6,3.5 0,6" class="svg-head"></polygon>
@@ -962,15 +962,15 @@ TOTAL                         311       0  100.00%         33       0   100.00% 
   <text x="597" y="142" class="svg-sub">Original cutoffs preserved</text>
   <text x="597" y="172" class="svg-gate-current">MANIFESTS RE-PINNED</text>
 
-  <rect x="730" y="36" width="210" height="152" rx="8" class="svg-card-current"></rect>
-  <text x="835" y="60" class="svg-title">4. Candidate 4606463</text>
+  <rect x="730" y="36" width="210" height="152" rx="8" class="svg-card-done"></rect>
+  <text x="835" y="60" class="svg-title">4. Accepted 4606463</text>
   <text x="835" y="82" class="svg-sub">15 published artifact digests</text>
   <text x="835" y="102" class="svg-sub">7 schemas · 21 data fixtures</text>
   <text x="835" y="122" class="svg-sub">168/168 rules · 0 err / 0 warn</text>
   <text x="835" y="142" class="svg-sub">14/14 tests · 100.00% coverage</text>
-  <text x="835" y="172" class="svg-gate-current">RE-REVIEW PENDING</text>
+  <text x="835" y="172" class="svg-gate-done">ACCEPTED · 2026-12-13</text>
 </svg>
-    <figcaption>Figure 4. M1 audit and causal remediation convergence, from the prior-art and dataset delivery waves through independent review remediation to the draft candidate at <code>4606463</code>.</figcaption>
+    <figcaption>Figure 4. M1 audit and causal remediation convergence, from the prior-art and dataset delivery waves through independent review remediation to the accepted baseline at <code>4606463</code>.</figcaption>
   </figure>
 
   <table>
@@ -1079,13 +1079,13 @@ Standard set 2.0.1: 168 rules, 0 errors, 0 warnings.
 <section id="acceptance">
   <h2>10. Acceptance evidence</h2>
   <div class="status-strip">
-    <span class="badge badge-accent">status: draft</span>
+    <span class="badge badge-ok">status: accepted</span>
     <span class="badge badge-ok">automated gates: passed</span>
-    <span class="badge badge-warn">peer re-reviews: pending</span>
-    <span class="badge badge-warn">design-authority decision: pending</span>
+    <span class="badge badge-ok">peer re-reviews: approved</span>
+    <span class="badge badge-ok">design-authority decision: accepted 2026-12-13</span>
   </div>
   <p>
-    This showcase is a <strong>draft</strong> bound to candidate revision <code>4606463d4a386360f42d27e2a2c947a41cb7ad9f</code> on <code>main</code>. All automated gates in <a href="#quality">Chapter 7</a> pass at that revision, and independent architectural and mathematical/schema re-reviews of this revision have not yet been obtained. The prior requests for changes do not clear this draft. Acceptance becomes effective only when the design authority <strong>Ingo Giebel</strong> records an <code>M1</code> entry with this same reviewed commit in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a> and the showcase status moves to <code>accepted</code>. Until then, <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> lists <code>M1</code> as the current milestone, and no release tag is created (<code>VCS-011</code>).
+    Design authority <strong>Ingo Giebel</strong> formally accepted Milestone <strong>M1</strong> on <code>2026-12-13</code> against reviewed revision <code>4606463d4a386360f42d27e2a2c947a41cb7ad9f</code> on <code>main</code>, recorded in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a>, following independent exact-revision architectural and mathematical/schema peer-review approvals with zero open <code>P0</code>, <code>P1</code>, or <code>P2</code> findings. <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a> and <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> reflect <code>M1</code> closure and activate Milestone <strong>M2</strong> (<em>Coupled Rust simulation engine and sensitivity suite</em>, Gates <code>M2.1</code>–<code>M2.4</code>) toward release <code>v2.0.0</code> (<code>VCS-011</code>).
   </p>
 </section>
 </main>

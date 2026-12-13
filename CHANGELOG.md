@@ -2,17 +2,36 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.20.0"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-13"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261213-001
+
+```yaml
+id: "CHG-20261213-001"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase/M1.html"
+  - "docs/showcase/acceptance.json"
+breaking: false
+```
+
+Records formal design-authority acceptance of Milestone `M1` on `2026-12-13` bound to reviewed revision `4606463d4a386360f42d27e2a2c947a41cb7ad9f`, promotes `docs/showcase/M1.html` to `accepted`, updates root `README.md` and `VISION.html`, and activates Milestone `M2` (*Coupled Rust simulation engine and sensitivity suite*, Gates `M2.1`–`M2.4`) toward release `v2.0.0`.
 
 ## CHG-20261209-001
 
