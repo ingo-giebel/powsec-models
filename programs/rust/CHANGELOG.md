@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261213-003
+
+```yaml
+id: "CHG-20261213-003"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/Cargo.lock"
+  - "programs/rust/Cargo.toml"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Pins `rand_chacha` (`0.10.0`) and pure-Rust `libm` (`0.2.16`) in `Cargo.toml` and `Cargo.lock` and completes Milestone `M2` Gate `M2.2` in `powsec-core` (`rng`, `engine1`, `engine3`, `engine4`, and `tests/m22_coupled_pipeline.rs`; `64/64` unit tests, `2/2` coupled integration tests, and `9/9` doctests).
 
 ## CHG-20261213-002
 

@@ -8,6 +8,10 @@ edition = "2024"
 license = "MIT"
 publish = false
 
+[workspace.dependencies]
+libm = { version = "0.2.16", default-features = false }
+rand_chacha = { version = "0.10.0", default-features = false }
+
 [workspace.lints.rust]
 missing_docs = "deny"
 unsafe_code = "forbid"

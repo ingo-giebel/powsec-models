@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.23.0"
+version: "0.24.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261213-004
+
+```yaml
+id: "CHG-20261213-004"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/Cargo.lock"
+  - "programs/rust/Cargo.toml"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes Milestone `M2` Gate `M2.2` in `powsec-core` (`rng` domain-separated `(path, stage, step)` Bernstein `ChaCha20Rng` streams with `max_step_rng_words` enforcement and pure-Rust `libm`-backed samplers, `engine1` discrete 2016-block DAA and conditional Poisson arrival splitting with `max_blocks_per_step` ceiling and zero-hashrate halt, `engine4` fluid-weight priority fee clearing with one-time $\Lambda^{\text{sf}}: 0 \to 1$ disallowed-inscription purge and mempool eviction, `engine3` dynamic cohort-to-pool routing, all-template Stratum V2 + pool entity `HHI` bounds, unit-simplex-clamped $S^{\text{sig}}_t \le 1.0$, and absorbing intra-step soft-fork lock-in, and `tests/m22_coupled_pipeline.rs`; `64/64` unit tests, `2/2` integration tests, and `9/9` doctests).
 
 ## CHG-20261213-003
 

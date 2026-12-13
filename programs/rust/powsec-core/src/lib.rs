@@ -7,6 +7,10 @@
 use core::fmt;
 
 pub mod dataset;
+pub mod engine1;
+pub mod engine3;
+pub mod engine4;
+pub mod rng;
 pub mod scenario;
 pub mod scenario_schema;
 pub mod sha256;

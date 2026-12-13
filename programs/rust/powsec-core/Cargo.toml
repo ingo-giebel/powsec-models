@@ -6,5 +6,9 @@ license.workspace = true
 publish.workspace = true
 description = "core domain contracts and configuration primitives for PoW Security Models v2"
 
+[dependencies]
+libm.workspace = true
+rand_chacha.workspace = true
+
 [lints]
 workspace = true

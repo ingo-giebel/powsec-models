@@ -2,11 +2,11 @@
 title: "powsec-core crate"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-13"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -24,4 +24,5 @@ Table 1 maps each entry of this directory to its responsibility.
 |---|---|
 | [Cargo.toml](Cargo.toml) | Package manifest inheriting workspace lint and license policy |
 | [src](src) | Pure library source and unit tests for `powsec-core` |
+| [tests](tests) | Coupled multi-stage scenario integration tests for `powsec-core` |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |

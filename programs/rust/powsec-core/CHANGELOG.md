@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,27 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261213-003
+
+```yaml
+id: "CHG-20261213-003"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/Cargo.toml"
+  - "programs/rust/powsec-core/README.md"
+  - "programs/rust/powsec-core/src/engine1.rs"
+  - "programs/rust/powsec-core/src/engine3.rs"
+  - "programs/rust/powsec-core/src/engine4.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/rng.rs"
+  - "programs/rust/powsec-core/tests/m22_coupled_pipeline.rs"
+breaking: false
+```
+
+Completes Gate `M2.2` in `powsec-core` (`CONCEPT.md` §§2.1, 2.3, 2.4, 2.6, 3.1; `PSM-REQ-001`, `PSM-REQ-002`, `PSM-REQ-004`, `PSM-REQ-006`, `PSM-REQ-008`): domain-separated `(path, stage, step)` Bernstein `ChaCha20Rng` streams (`rng`, $K_{m,s,n}$ and $K_{\text{sobol},r}$, `max_step_rng_words` enforcement via `SimulationError::StepRngWordBudgetExceeded`, and pure-Rust `libm`-backed samplers including exact cancellation-free Hörmann `PTRS` Poisson sampling), Stage 1 discrete DAA and conditional exponential block arrival splitting (`engine1`, zero-hashrate halt, multi-retarget clamps, `minimum_difficulty_floor`, `SimulationError::StepBlockBudgetExceeded`, and single-regime security metrics), Stage 2 fluid-weight priority fee clearing (`engine4`, ordered Poisson arrivals, one-time disallowed-inscription backlog purge at $\Lambda^{\text{sf}}: 0 \to 1$, head-of-line monetary preservation and inscription-first mempool eviction, `sat/vB` fee revenues, and zero-block fee EMA persistence), Stage 4 pool governance (`engine3`, dynamic cohort-to-pool routing, all-template Stratum V2 + pool entity `HHI` bounds, $\operatorname{NC}_{51\%}$, censorship probabilities, unit-simplex-clamped $S^{\text{sig}}_t \le 1.0$, and intra-step multi-block absorbing soft-fork lock-in), and coupled multi-stage scenario integration tests (`64/64` unit tests, `2/2` integration tests, `9/9` doctests).
 
 ## CHG-20261213-002
 
