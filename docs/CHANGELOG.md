@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.35.0"
+version: "0.36.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261213-001
+
+```yaml
+id: "CHG-20261213-001"
+date: "2026-12-13"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records the third M1 delta review requests for the corrected evidence at `4606463` and refreshed draft showcase at `9628785`. Both verdicts are pending; the candidate, acceptance registry, and release are unchanged.
 
 ## CHG-20261212-007
 
