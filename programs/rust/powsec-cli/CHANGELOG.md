@@ -1,0 +1,33 @@
+---
+title: "powsec-cli changelog"
+document_type: "changelog"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-14"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+---
+# powsec-cli changelog
+
+This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261214-001
+
+```yaml
+id: "CHG-20261214-001"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-cli/Cargo.toml"
+  - "programs/rust/powsec-cli/README.md"
+  - "programs/rust/powsec-cli/src/lib.rs"
+  - "programs/rust/powsec-cli/src/main.rs"
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Delivers `powsec-cli` for Milestone `M2` Gate `M2.4` (`PSM-REQ-001`, `PSM-REQ-002`, `PSM-REQ-008`), providing `validate`, `simulate`, and `sobol` subcommands backed by `configuration/cli-runtime-policy.json` (`cli-runtime-policy.schema.json` `0.1.0`) and emitting SHA-256 provenance-hashed RFC 8259 JSON receipts.

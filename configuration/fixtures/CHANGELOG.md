@@ -2,17 +2,34 @@
 title: "PoW Security Models scenario schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-14"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models scenario schema fixtures changelog
 
 This changelog records intentional changes in `configuration/fixtures/` and their consequences.
+
+## CHG-20261214-001
+
+```yaml
+id: "CHG-20261214-001"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration/fixtures/README.md"
+  - "configuration/fixtures/invalid-cli-runtime-policy-bad-confidence.json"
+  - "configuration/fixtures/invalid-cli-runtime-policy-unknown-property.json"
+  - "configuration/fixtures/valid-cli-runtime-policy.json"
+breaking: false
+```
+
+Added `valid-cli-runtime-policy.json`, `invalid-cli-runtime-policy-bad-confidence.json`, and `invalid-cli-runtime-policy-unknown-property.json` bound to `urn:powsec-models:schema:cli-runtime-policy:1` (`ENG-036`).
 
 ## CHG-20261206-003
 

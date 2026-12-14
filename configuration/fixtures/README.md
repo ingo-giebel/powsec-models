@@ -2,17 +2,17 @@
 title: "PoW Security Models scenario schema fixtures"
 document_type: "readme"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-14"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models scenario schema fixtures
 
-This directory holds positive and negative JSON fixture instances bound to [scenario.schema.json](../scenario.schema.json) (`schema_version: "0.5.0"`) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036`. Every fixture uses a URN `$schema` identifier so `ENG-036` validates each fixture strictly according to its `valid` or `invalid` list membership (`2` valid scenarios including the top-level baseline, and `9` negative fixtures).
+This directory holds positive and negative JSON fixture instances bound to [scenario.schema.json](../scenario.schema.json) (`schema_version: "0.5.0"`) and [cli-runtime-policy.schema.json](../cli-runtime-policy.schema.json) (`schema_version: "0.1.0"`) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036`. Every fixture uses a URN `$schema` identifier so `ENG-036` validates each fixture strictly according to its `valid` or `invalid` list membership (`4` valid instances including the top-level baseline and default CLI policy, and `11` negative fixtures).
 
 ## 1. Contents
 
@@ -23,9 +23,12 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 | Entry | Responsibility |
 |---|---|
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
-| [valid-calm-stationary-no-treasury.json](valid-calm-stationary-no-treasury.json) | Valid fixture: fast MC + Sobol (`84` steps, `4` dims), active cohorts (`1.0`), `kappa_rev = 0.0`, pinned manifest, `corporate_treasuries: []` |
-| [invalid-all-cohorts-inactive.json](invalid-all-cohorts-inactive.json) | Invalid fixture: violates `cohorts.contains` $H_0 > 0$ guard (`initial_active_fraction = 0.0` on all cohorts) |
-| [invalid-avoided-tariff-with-credit.json](invalid-avoided-tariff-with-credit.json) | Invalid fixture: violates `allOf` conditional banning positive `curtailment_credit_usd_per_mwh` under `avoided_tariff_only` |
+| [valid-calm-stationary-no-treasury.json](valid-calm-stationary-no-treasury.json) | Valid scenario fixture: fast MC + Sobol (`84` steps, `4` dims), active cohorts (`1.0`), `kappa_rev = 0.0`, pinned manifest, `corporate_treasuries: []` |
+| [valid-cli-runtime-policy.json](valid-cli-runtime-policy.json) | Valid CLI runtime policy fixture: bounded two-thread Rayon pool and strict conservation tolerances |
+| [invalid-all-cohorts-inactive.json](invalid-all-cohorts-inactive.json) | Invalid scenario fixture: violates `cohorts.contains` $H_0 > 0$ guard (`initial_active_fraction = 0.0` on all cohorts) |
+| [invalid-avoided-tariff-with-credit.json](invalid-avoided-tariff-with-credit.json) | Invalid scenario fixture: violates `allOf` conditional banning positive `curtailment_credit_usd_per_mwh` under `avoided_tariff_only` |
+| [invalid-cli-runtime-policy-bad-confidence.json](invalid-cli-runtime-policy-bad-confidence.json) | Invalid CLI policy fixture: violates `exclusiveMaximum: 1.0` on `sobol_confidence_level` (`1.0`) |
+| [invalid-cli-runtime-policy-unknown-property.json](invalid-cli-runtime-policy-unknown-property.json) | Invalid CLI policy fixture: violates `additionalProperties: false` via extra `unexpected_tuning_knob` property |
 | [invalid-epoch-blocks-u32-overflow.json](invalid-epoch-blocks-u32-overflow.json) | Invalid fixture: violates `u32::MAX` upper bound (`epoch_blocks = 4294967296`) |
 | [invalid-eviction-below-block-weight.json](invalid-eviction-below-block-weight.json) | Invalid fixture: violates `allOf` conditional requiring `mempool_eviction_limit_wu >= 4000000` when `block_weight_limit_wu >= 4000000` |
 | [invalid-scenario-id-trailing-newline.json](invalid-scenario-id-trailing-newline.json) | Invalid fixture: violates `"not": { "pattern": "[\\r\\n]" }` on `scenario_id` (`"abc\n"`) |

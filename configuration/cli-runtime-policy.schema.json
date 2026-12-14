@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:powsec-models:schema:cli-runtime-policy:1",
+  "title": "PoW Security Models CLI Runtime Policy",
+  "description": "Zero-magic-number runtime execution policy governing powsec-cli loader, thread-pool, conservation-audit, and RQMC Sobol confidence parameters (PSM-REQ-002).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "policy_id",
+    "scenario_schema_rel_path",
+    "max_json_depth",
+    "signaling_share_abs_tol",
+    "rayon_threads",
+    "sobol_confidence_level",
+    "conservation_tolerances"
+  ],
+  "properties": {
+    "$schema": {
+      "description": "Canonical relative schema filename or URN identifier.",
+      "enum": [
+        "cli-runtime-policy.schema.json",
+        "urn:powsec-models:schema:cli-runtime-policy:1"
+      ]
+    },
+    "schema_version": {
+      "description": "Independent CLI runtime policy contract version.",
+      "const": "0.1.0"
+    },
+    "policy_id": {
+      "description": "Unique CLI runtime policy identifier slug.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "scenario_schema_rel_path": {
+      "description": "Repository-relative path to the Draft 2020-12 scenario JSON Schema.",
+      "type": "string",
+      "default": "configuration/scenario.schema.json",
+      "pattern": "^configuration/[a-z0-9][a-z0-9._/-]{2,120}\\.json$",
+      "not": {
+        "pattern": "(\\.\\.|[\\r\\n\\\\])"
+      }
+    },
+    "max_json_depth": {
+      "description": "Maximum nesting depth permitted when parsing scenario and dataset JSON files.",
+      "type": "integer",
+      "default": 32,
+      "minimum": 4,
+      "maximum": 256
+    },
+    "signaling_share_abs_tol": {
+      "description": "Maximum absolute discrepancy allowed between reported Table 4 signaling shares and counts.",
+      "type": "number",
+      "default": 1e-6,
+      "exclusiveMinimum": 0.0,
+      "maximum": 1e-3
+    },
+    "rayon_threads": {
+      "description": "Rayon worker thread count (0 selects Rayon automatic available parallelism; >= 1 builds an explicit bounded pool).",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 1024
+    },
+    "sobol_confidence_level": {
+      "description": "Two-sided confidence level in (0.5, 1.0) for replicate-based RQMC Student-t confidence half-widths.",
+      "type": "number",
+      "default": 0.95,
+      "exclusiveMinimum": 0.5,
+      "exclusiveMaximum": 1.0
+    },
+    "conservation_tolerances": {
+      "description": "Step-level BTC, OTC buffer, and USD cash/debt floating-point conservation tolerances.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "btc_abs_tol",
+        "btc_rel_tol",
+        "usd_abs_tol",
+        "usd_rel_tol"
+      ],
+      "properties": {
+        "btc_abs_tol": {
+          "description": "Absolute tolerance floor in BTC for stock, mined reward, and OTC flow identities.",
+          "type": "number",
+          "default": 1e-9,
+          "minimum": 0.0,
+          "maximum": 1e-3
+        },
+        "btc_rel_tol": {
+          "description": "Relative dimensionless tolerance multiplier scaled by step BTC magnitude.",
+          "type": "number",
+          "default": 1e-12,
+          "minimum": 0.0,
+          "maximum": 1e-6
+        },
+        "usd_abs_tol": {
+          "description": "Absolute tolerance floor in USD for miner cash and corporate debt-waterfall identities.",
+          "type": "number",
+          "default": 1e-4,
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "usd_rel_tol": {
+          "description": "Relative dimensionless tolerance multiplier scaled by step USD magnitude.",
+          "type": "number",
+          "default": 1e-12,
+          "minimum": 0.0,
+          "maximum": 1e-6
+        }
+      }
+    }
+  }
+}

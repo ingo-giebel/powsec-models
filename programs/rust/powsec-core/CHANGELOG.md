@@ -2,17 +2,40 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261214-001
+
+```yaml
+id: "CHG-20261214-001"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/Cargo.toml"
+  - "programs/rust/powsec-core/README.md"
+  - "programs/rust/powsec-core/build.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/runner.rs"
+  - "programs/rust/powsec-core/src/scenario_schema.rs"
+  - "programs/rust/powsec-core/src/sobol.rs"
+  - "programs/rust/powsec-core/src/sobol_direction_numbers.rs"
+  - "programs/rust/powsec-core/src/wire_json.rs"
+  - "programs/rust/powsec-core/tests/m24_property_suite.rs"
+breaking: false
+```
+
+Delivers Gate `M2.4` Slice 1 in `powsec-core` (`CONCEPT.md` §§3.1–3.2; `PSM-REQ-001`, `PSM-REQ-002`, `PSM-REQ-008`): parallel `rayon` Monte Carlo trajectory runner (`runner`) writing preallocated path slots with strict ascending path-index reductions and lowest-index error propagation, bijective `RQMC` Sobol sensitivity analyzer (`sobol`, 64-column Joe & Kuo 2008 Gray-code digital nets, stateless `ChaCha20` binary-tree nested uniform Owen scrambling with zero hard-coded hash constants, Saltelli 2010 first-order and Jansen 1999 total-effect estimators, three-branch mixed-null replicate aggregation, and cancellation-free `libm` Student-$t$ critical quantiles), `RunProvenance` + `WireJsonValue::to_pretty_json` receipt serialization, and `proptest` property verification (`tests/m24_property_suite.rs`; `112/112` unit tests, `11/11` integration and property tests, `20/20` doctests).
 
 ## CHG-20261213-004
 

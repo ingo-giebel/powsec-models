@@ -1,0 +1,242 @@
+// Contract source: concept/CONCEPT.md
+//! End-to-end CLI binary and library integration tests for `powsec-cli` (Gate `M2.4`).
+
+use std::fs;
+use std::path::PathBuf;
+use std::process::Command;
+
+use powsec_cli::{CliRuntimePolicy, DEFAULT_POLICY_REL_PATH, run_cli_with_writer};
+use powsec_core::wire_json::parse_wire_json;
+
+fn repo_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
+}
+
+#[test]
+fn cli_runtime_policy_validates_positive_and_rejects_negative_fixtures() {
+    let root = repo_root();
+    let default_policy =
+        CliRuntimePolicy::load_from_repo(&root, DEFAULT_POLICY_REL_PATH).expect("default policy");
+    assert_eq!(default_policy.policy_id, "default-powsec-cli-policy");
+    assert_eq!(default_policy.policy_sha256.len(), 64);
+
+    let valid_fixture = CliRuntimePolicy::load_from_repo(
+        &root,
+        "configuration/fixtures/valid-cli-runtime-policy.json",
+    )
+    .expect("valid policy fixture");
+    assert_eq!(valid_fixture.rayon_threads, 2);
+
+    assert!(
+        CliRuntimePolicy::load_from_repo(
+            &root,
+            "configuration/fixtures/invalid-cli-runtime-policy-bad-confidence.json",
+        )
+        .is_err()
+    );
+    assert!(
+        CliRuntimePolicy::load_from_repo(
+            &root,
+            "configuration/fixtures/invalid-cli-runtime-policy-unknown-property.json",
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn cli_help_and_version_execute_cleanly() {
+    let mut help_buf = Vec::new();
+    run_cli_with_writer(&[String::from("--help")], &mut help_buf).expect("help");
+    let help_text = String::from_utf8(help_buf).expect("utf8");
+    assert!(help_text.contains("COMMANDS:"));
+    assert!(help_text.contains("validate"));
+    assert!(help_text.contains("simulate"));
+    assert!(help_text.contains("sobol"));
+
+    let mut ver_buf = Vec::new();
+    run_cli_with_writer(&[String::from("--version")], &mut ver_buf).expect("version");
+    let ver_text = String::from_utf8(ver_buf).expect("utf8");
+    assert!(ver_text.starts_with("powsec-cli "));
+}
+
+#[test]
+fn cli_validate_simulate_and_sobol_emit_bit_identical_multi_thread_receipts() {
+    let root = repo_root();
+    let root_str = root.to_str().expect("utf8 root").to_owned();
+
+    // 1. Validate baseline scenario.
+    let mut val_buf = Vec::new();
+    run_cli_with_writer(
+        &[
+            String::from("validate"),
+            String::from("--repo-root"),
+            root_str.clone(),
+            String::from("--scenario"),
+            String::from("configuration/baseline-bitcoin-2026.json"),
+        ],
+        &mut val_buf,
+    )
+    .expect("validate baseline");
+    let val_json = String::from_utf8(val_buf).expect("utf8");
+    let val_parsed = parse_wire_json(&val_json, 32).expect("valid json");
+    let val_obj = val_parsed.as_object().expect("object");
+    assert_eq!(
+        val_obj.get("receipt_kind").and_then(|v| v.as_str().ok()),
+        Some("validation")
+    );
+
+    // 2. Simulate with 1 thread vs 3 threads and verify bit-identical JSON output.
+    let mut sim_t1 = Vec::new();
+    run_cli_with_writer(
+        &[
+            String::from("simulate"),
+            String::from("--repo-root"),
+            root_str.clone(),
+            String::from(
+                "--scenario=configuration/fixtures/valid-calm-stationary-no-treasury.json",
+            ),
+            String::from("--threads"),
+            String::from("1"),
+            String::from("--paths"),
+            String::from("6"),
+            String::from("--max-steps"),
+            String::from("8"),
+            String::from("--include-paths"),
+        ],
+        &mut sim_t1,
+    )
+    .expect("simulate t1");
+
+    let mut sim_t3 = Vec::new();
+    run_cli_with_writer(
+        &[
+            String::from("simulate"),
+            String::from("--repo-root"),
+            root_str.clone(),
+            String::from("--scenario"),
+            String::from("configuration/fixtures/valid-calm-stationary-no-treasury.json"),
+            String::from("--threads"),
+            String::from("3"),
+            String::from("--paths"),
+            String::from("6"),
+            String::from("--max-steps"),
+            String::from("8"),
+            String::from("--include-paths"),
+        ],
+        &mut sim_t3,
+    )
+    .expect("simulate t3");
+
+    // Only `rayon_threads_configured` differs; verify aggregate & paths match identically when both use same config or parse both.
+    let sim1_str = String::from_utf8(sim_t1).expect("utf8");
+    let sim3_str = String::from_utf8(sim_t3).expect("utf8");
+    let sim1_wire = parse_wire_json(&sim1_str, 32).expect("json 1");
+    let sim3_wire = parse_wire_json(&sim3_str, 32).expect("json 3");
+    assert_eq!(
+        sim1_wire.as_object().expect("o1").get("aggregate"),
+        sim3_wire.as_object().expect("o3").get("aggregate")
+    );
+    assert_eq!(
+        sim1_wire.as_object().expect("o1").get("paths"),
+        sim3_wire.as_object().expect("o3").get("paths")
+    );
+
+    // 3. Sobol with 1 thread vs 3 threads and verify identical report object.
+    let mut sob_t1 = Vec::new();
+    run_cli_with_writer(
+        &[
+            String::from("sobol"),
+            String::from("--repo-root"),
+            root_str.clone(),
+            String::from("--scenario"),
+            String::from("configuration/fixtures/valid-calm-stationary-no-treasury.json"),
+            String::from("--threads=1"),
+            String::from("--replicates=2"),
+            String::from("--samples=16"),
+            String::from("--inner-paths=2"),
+            String::from("--max-steps=4"),
+        ],
+        &mut sob_t1,
+    )
+    .expect("sobol t1");
+
+    let mut sob_t3 = Vec::new();
+    run_cli_with_writer(
+        &[
+            String::from("sobol"),
+            String::from("--repo-root"),
+            root_str,
+            String::from("--scenario"),
+            String::from("configuration/fixtures/valid-calm-stationary-no-treasury.json"),
+            String::from("--threads=3"),
+            String::from("--replicates=2"),
+            String::from("--samples=16"),
+            String::from("--inner-paths=2"),
+            String::from("--max-steps=4"),
+        ],
+        &mut sob_t3,
+    )
+    .expect("sobol t3");
+
+    let sob1_wire = parse_wire_json(&String::from_utf8(sob_t1).expect("u8"), 32).expect("j1");
+    let sob3_wire = parse_wire_json(&String::from_utf8(sob_t3).expect("u8"), 32).expect("j3");
+    assert_eq!(
+        sob1_wire.as_object().expect("o1").get("report"),
+        sob3_wire.as_object().expect("o3").get("report")
+    );
+}
+
+#[test]
+fn cli_binary_subprocess_handles_output_file_and_exit_codes() {
+    let bin = env!("CARGO_BIN_EXE_powsec-cli");
+    let root = repo_root();
+    let tmp_dir = std::env::temp_dir().join(format!("powsec-cli-test-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp_dir);
+    fs::create_dir_all(&tmp_dir).expect("mkdir");
+    let out_file = tmp_dir.join("validate-receipt.json");
+
+    let status = Command::new(bin)
+        .arg("validate")
+        .arg("--repo-root")
+        .arg(&root)
+        .arg("--scenario")
+        .arg("configuration/baseline-bitcoin-2026.json")
+        .arg("--output")
+        .arg(&out_file)
+        .status()
+        .expect("spawn powsec-cli");
+    assert!(status.success());
+
+    let written = fs::read_to_string(&out_file).expect("read receipt");
+    let parsed = parse_wire_json(&written, 32).expect("valid receipt json");
+    assert_eq!(
+        parsed
+            .as_object()
+            .expect("obj")
+            .get("provenance")
+            .and_then(|p| p.as_object().ok())
+            .and_then(|p| p.get("scenario_id"))
+            .and_then(|v| v.as_str().ok()),
+        Some("baseline-bitcoin-dec-2026")
+    );
+
+    // Invalid CLI flag exits with code 2.
+    let bad_usage = Command::new(bin)
+        .arg("unknown-subcommand")
+        .status()
+        .expect("spawn bad usage");
+    assert_eq!(bad_usage.code(), Some(2));
+
+    // Invalid scenario fixture exits with code 1.
+    let bad_scenario = Command::new(bin)
+        .arg("validate")
+        .arg("--repo-root")
+        .arg(&root)
+        .arg("--scenario")
+        .arg("configuration/fixtures/invalid-sobol-non-power-of-two.json")
+        .status()
+        .expect("spawn bad scenario");
+    assert_eq!(bad_scenario.code(), Some(1));
+
+    let _ = fs::remove_dir_all(&tmp_dir);
+}

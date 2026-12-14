@@ -2,17 +2,35 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261214-001
+
+```yaml
+id: "CHG-20261214-001"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/Cargo.lock"
+  - "programs/rust/Cargo.toml"
+  - "programs/rust/README.md"
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Delivers Milestone `M2` Gate `M2.4` Slice 1 across `powsec-core` (`runner`, `sobol`, `sobol_direction_numbers`, `build.rs`, `RunProvenance`, deterministic `WireJsonValue::to_pretty_json`, and `tests/m24_property_suite.rs` with `proptest` `1.12.0` and `rayon` `1.12.0` pinned in `Cargo.lock`) and the new `powsec-cli` binary crate (`validate`, `simulate`, and `sobol` subcommands backed by `configuration/cli-runtime-policy.json`; `115/115` unit tests, `15/15` integration and property tests, and `23/23` doctests = `153/153` tests passing; `94.66%` line coverage across `12,995` lines).
 
 ## CHG-20261213-004
 

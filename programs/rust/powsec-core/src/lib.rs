@@ -14,11 +14,141 @@ pub mod engine4;
 pub mod engine5;
 pub mod orchestrator;
 pub mod rng;
+pub mod runner;
 pub mod scenario;
 pub mod scenario_schema;
 pub mod sha256;
+pub mod sobol;
+pub(crate) mod sobol_direction_numbers;
 pub mod stage0;
 pub mod wire_json;
+
+/// Returns the exact crate version string embedded at compile time (`PSM-REQ-008`).
+#[must_use]
+pub const fn crate_version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+
+/// Returns the exact Cargo compiler target triple embedded at compile time (`CONCEPT.md` §3.1).
+#[must_use]
+pub const fn crate_target_triple() -> &'static str {
+    env!("POWSEC_TARGET_TRIPLE")
+}
+
+/// Cryptographic and build provenance metadata emitted on every Monte Carlo and RQMC Sobol run
+/// receipt (`CONCEPT.md` §3.1, `PSM-REQ-008`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunProvenance {
+    /// Unique scenario identifier slug (`scenario_id`).
+    pub scenario_id: String,
+    /// Exact 64-character lowercase hexadecimal SHA-256 digest of the raw scenario JSON bytes.
+    pub config_sha256: String,
+    /// Exact 64-character lowercase hexadecimal SHA-256 digest of `scenario.schema.json`.
+    pub schema_sha256: String,
+    /// Exact scenario contract `schema_version` (`"0.5.0"`).
+    pub schema_version: String,
+    /// Repository-relative path to the SHA-256-pinned dataset manifest (`data/...json`).
+    pub dataset_manifest_path: String,
+    /// Exact 64-character lowercase hexadecimal SHA-256 digest of the raw dataset manifest bytes.
+    pub dataset_manifest_sha256: String,
+    /// 64-character lowercase hexadecimal 256-bit master `ChaCha20` seed (`seed_hex`).
+    pub seed_hex: String,
+    /// Exact `powsec-core` crate version (`CARGO_PKG_VERSION`).
+    pub crate_version: String,
+    /// Exact Rust compiler target triple (`POWSEC_TARGET_TRIPLE`).
+    pub target_triple: String,
+}
+
+impl RunProvenance {
+    /// Captures complete `PSM-REQ-008` provenance metadata from a [`scenario::VerifiedScenario`].
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use std::path::Path;
+    /// use powsec_core::RunProvenance;
+    /// use powsec_core::dataset::DatasetVerificationPolicy;
+    /// use powsec_core::scenario::{ScenarioLoaderPolicy, load_verified_scenario_file};
+    ///
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+    /// let policy = ScenarioLoaderPolicy {
+    ///     schema_rel_path: String::from("configuration/scenario.schema.json"),
+    ///     dataset_policy: DatasetVerificationPolicy {
+    ///         max_json_depth: 32,
+    ///         signaling_share_abs_tol: 1.0e-6,
+    ///     },
+    /// };
+    /// let verified = load_verified_scenario_file(
+    ///     Path::new("../../.."),
+    ///     "configuration/baseline-bitcoin-2026.json",
+    ///     &policy,
+    /// )?;
+    /// let prov = RunProvenance::from_verified_scenario(&verified);
+    /// assert_eq!(prov.config_sha256.len(), 64);
+    /// assert_eq!(prov.dataset_manifest_sha256.len(), 64);
+    /// # Ok(())
+    /// # }
+    /// ```
+    #[must_use]
+    pub fn from_verified_scenario(verified: &scenario::VerifiedScenario) -> Self {
+        Self {
+            scenario_id: verified.config.scenario_id.clone(),
+            config_sha256: verified.config_sha256.clone(),
+            schema_sha256: verified.schema_sha256.clone(),
+            schema_version: verified.config.schema_version.clone(),
+            dataset_manifest_path: verified.config.simulation.dataset_manifest_path.clone(),
+            dataset_manifest_sha256: verified.dataset_manifest.manifest_sha256.clone(),
+            seed_hex: verified.config.simulation.seed_hex.clone(),
+            crate_version: String::from(crate_version()),
+            target_triple: String::from(crate_target_triple()),
+        }
+    }
+
+    /// Encodes this provenance record as a deterministic RFC 8259 JSON object.
+    #[must_use]
+    pub fn to_wire_json(&self) -> wire_json::WireJsonValue {
+        use std::collections::BTreeMap;
+        use wire_json::WireJsonValue;
+        let mut map = BTreeMap::new();
+        map.insert(
+            String::from("config_sha256"),
+            WireJsonValue::String(self.config_sha256.clone()),
+        );
+        map.insert(
+            String::from("crate_version"),
+            WireJsonValue::String(self.crate_version.clone()),
+        );
+        map.insert(
+            String::from("dataset_manifest_path"),
+            WireJsonValue::String(self.dataset_manifest_path.clone()),
+        );
+        map.insert(
+            String::from("dataset_manifest_sha256"),
+            WireJsonValue::String(self.dataset_manifest_sha256.clone()),
+        );
+        map.insert(
+            String::from("scenario_id"),
+            WireJsonValue::String(self.scenario_id.clone()),
+        );
+        map.insert(
+            String::from("schema_sha256"),
+            WireJsonValue::String(self.schema_sha256.clone()),
+        );
+        map.insert(
+            String::from("schema_version"),
+            WireJsonValue::String(self.schema_version.clone()),
+        );
+        map.insert(
+            String::from("seed_hex"),
+            WireJsonValue::String(self.seed_hex.clone()),
+        );
+        map.insert(
+            String::from("target_triple"),
+            WireJsonValue::String(self.target_triple.clone()),
+        );
+        WireJsonValue::Object(map)
+    }
+}
 
 /// Validation and arithmetic errors returned when a scenario configuration or a derived
 /// quantity violates domain invariants.

@@ -311,6 +311,136 @@ impl WireJsonValue {
             }),
         }
     }
+
+    /// Constructs a finite IEEE-754 `f64` JSON number, canonicalizing `-0.0` to `+0.0`.
+    ///
+    /// # Errors
+    ///
+    /// Returns `WireJsonError::InvalidNumber` if `value` is `NaN` or infinite.
+    pub const fn float_finite(value: f64) -> Result<Self, WireJsonError> {
+        if !value.is_finite() {
+            return Err(WireJsonError::InvalidNumber { offset: 0 });
+        }
+        let canonical = if value == 0.0 { 0.0 } else { value };
+        Ok(Self::Number(WireJsonNumber::Float {
+            value: canonical,
+            has_fraction_or_exponent: true,
+        }))
+    }
+
+    /// Formats this JSON value as deterministic two-space-indented RFC 8259 UTF-8 JSON with a
+    /// trailing newline, preserving lexicographic `BTreeMap` key ordering.
+    ///
+    /// # Errors
+    ///
+    /// Returns `WireJsonError::InvalidNumber` if any nested `Float` value is non-finite.
+    pub fn to_pretty_json(&self) -> Result<String, WireJsonError> {
+        let mut out = String::new();
+        write_pretty_value(self, 0, &mut out)?;
+        out.push('\n');
+        Ok(out)
+    }
+}
+
+fn write_json_escaped_str(raw: &str, out: &mut String) {
+    use core::fmt::Write as _;
+    out.push('"');
+    for ch in raw.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\u{0008}' => out.push_str("\\b"),
+            '\u{000C}' => out.push_str("\\f"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => {
+                let _ = write!(out, "\\u{:04x}", c as u32);
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+}
+
+fn write_pretty_value(
+    value: &WireJsonValue,
+    indent: usize,
+    out: &mut String,
+) -> Result<(), WireJsonError> {
+    use core::fmt::Write as _;
+    match value {
+        WireJsonValue::Null => out.push_str("null"),
+        WireJsonValue::Bool(flag) => out.push_str(if *flag { "true" } else { "false" }),
+        WireJsonValue::Number(num) => match num {
+            WireJsonNumber::UnsignedInt(v) => {
+                let _ = write!(out, "{v}");
+            }
+            WireJsonNumber::SignedInt(v) => {
+                let _ = write!(out, "{v}");
+            }
+            WireJsonNumber::Float { value, .. } => {
+                if !value.is_finite() {
+                    return Err(WireJsonError::InvalidNumber { offset: 0 });
+                }
+                let canonical = if *value == 0.0 { 0.0 } else { *value };
+                let rendered = format!("{canonical}");
+                out.push_str(&rendered);
+                if !rendered.contains('.') && !rendered.contains('e') && !rendered.contains('E') {
+                    out.push_str(".0");
+                }
+            }
+        },
+        WireJsonValue::String(s) => write_json_escaped_str(s, out),
+        WireJsonValue::Array(items) => {
+            if items.is_empty() {
+                out.push_str("[]");
+            } else {
+                out.push_str("[\n");
+                let child_indent = indent.saturating_add(2);
+                for (idx, item) in items.iter().enumerate() {
+                    for _ in 0..child_indent {
+                        out.push(' ');
+                    }
+                    write_pretty_value(item, child_indent, out)?;
+                    if idx + 1 < items.len() {
+                        out.push(',');
+                    }
+                    out.push('\n');
+                }
+                for _ in 0..indent {
+                    out.push(' ');
+                }
+                out.push(']');
+            }
+        }
+        WireJsonValue::Object(map) => {
+            if map.is_empty() {
+                out.push_str("{}");
+            } else {
+                out.push_str("{\n");
+                let child_indent = indent.saturating_add(2);
+                let total = map.len();
+                for (idx, (key, val)) in map.iter().enumerate() {
+                    for _ in 0..child_indent {
+                        out.push(' ');
+                    }
+                    write_json_escaped_str(key, out);
+                    out.push_str(": ");
+                    write_pretty_value(val, child_indent, out)?;
+                    if idx + 1 < total {
+                        out.push(',');
+                    }
+                    out.push('\n');
+                }
+                for _ in 0..indent {
+                    out.push(' ');
+                }
+                out.push('}');
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Parses a raw byte slice as UTF-8 RFC 8259 JSON with duplicate-key rejection.

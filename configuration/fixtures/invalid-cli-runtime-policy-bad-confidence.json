@@ -1,0 +1,16 @@
+{
+  "$schema": "urn:powsec-models:schema:cli-runtime-policy:1",
+  "schema_version": "0.1.0",
+  "policy_id": "invalid-confidence-policy",
+  "scenario_schema_rel_path": "configuration/scenario.schema.json",
+  "max_json_depth": 24,
+  "signaling_share_abs_tol": 1e-6,
+  "rayon_threads": 2,
+  "sobol_confidence_level": 1.0,
+  "conservation_tolerances": {
+    "btc_abs_tol": 1e-9,
+    "btc_rel_tol": 1e-12,
+    "usd_abs_tol": 1e-4,
+    "usd_rel_tol": 1e-12
+  }
+}

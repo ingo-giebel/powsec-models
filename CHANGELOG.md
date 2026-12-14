@@ -2,17 +2,34 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.25.0"
+version: "0.26.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261214-001
+
+```yaml
+id: "CHG-20261214-001"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration"
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust"
+  - "project-manifest.json"
+breaking: false
+```
+
+Delivers Milestone `M2` Gate `M2.4` Slice 1 (`CONCEPT.md` §§3.1–3.2; `PSM-REQ-001`, `PSM-REQ-002`, `PSM-REQ-008`): parallel `rayon` Monte Carlo runner (`powsec_core::runner`) with preallocated path slots and thread-count-invariant ascending reductions, bijective `RQMC` Owen-scrambled Sobol sensitivity analyzer (`powsec_core::sobol`) with 64-column Joe & Kuo (2008) direction numbers, stateless `ChaCha20` binary-tree nested uniform Owen scrambling, Saltelli/Jansen estimators, three-branch mixed-null replicate aggregation ($R_{\text{valid}} = 0, 1, \ge 2$), and cancellation-free `libm` Student-$t$ confidence intervals, metadata-driven `powsec-cli` (`validate`, `simulate`, `sobol`) backed by `configuration/cli-runtime-policy.json` (`cli-runtime-policy.schema.json` `0.1.0` + `ENG-036` fixtures), and `proptest` property tests (`tests/m24_property_suite.rs`; `153/153` workspace tests passing, `94.66%` line coverage across `12,995` lines).
 
 ## CHG-20261213-005
 

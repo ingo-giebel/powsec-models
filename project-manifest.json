@@ -105,6 +105,17 @@
       ]
     },
     {
+      "schema": "configuration/cli-runtime-policy.schema.json",
+      "valid": [
+        "configuration/cli-runtime-policy.json",
+        "configuration/fixtures/valid-cli-runtime-policy.json"
+      ],
+      "invalid": [
+        "configuration/fixtures/invalid-cli-runtime-policy-bad-confidence.json",
+        "configuration/fixtures/invalid-cli-runtime-policy-unknown-property.json"
+      ]
+    },
+    {
       "schema": "data/dataset-manifest.schema.json",
       "valid": [
         "data/synthetic-baseline-manifest.json",

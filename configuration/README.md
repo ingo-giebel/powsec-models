@@ -2,11 +2,11 @@
 title: "PoW Security Models scenario configuration"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-14"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -24,5 +24,7 @@ Table 1 maps each entry of this directory to its responsibility.
 |---|---|
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 | [baseline-bitcoin-2026.json](baseline-bitcoin-2026.json) | Documented late-2026 Bitcoin baseline scenario validated against `scenario.schema.json` |
+| [cli-runtime-policy.json](cli-runtime-policy.json) | Documented default CLI runtime execution policy validated against `cli-runtime-policy.schema.json` |
+| [cli-runtime-policy.schema.json](cli-runtime-policy.schema.json) | Draft 2020-12 JSON Schema governing `powsec-cli` loader, thread-pool, conservation, and Sobol confidence parameters |
 | [fixtures](fixtures/README.md) | Positive and negative JSON fixtures wired into `project-manifest.json` `schema_fixtures` (`ENG-036`) |
 | [scenario.schema.json](scenario.schema.json) | Draft 2020-12 JSON Schema defining all simulation, exogenous-factor, and five-engine parameters |

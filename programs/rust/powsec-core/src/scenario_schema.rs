@@ -311,7 +311,12 @@ impl ScenarioSchemaContract {
 
 /// Validates that `rel_path` is a safe repository-relative `.json` path without traversal or
 /// newline characters.
-pub(crate) fn validate_safe_rel_json_path(rel_path: &str) -> Result<(), ScenarioError> {
+///
+/// # Errors
+///
+/// Returns [`ScenarioError::UnsafeRelativePath`] if `rel_path` is empty, absolute, contains `\`,
+/// `\r`, `\n`, `.` or `..` segments, or does not end with `.json`.
+pub fn validate_safe_rel_json_path(rel_path: &str) -> Result<(), ScenarioError> {
     if rel_path.is_empty()
         || rel_path.starts_with('/')
         || rel_path.contains('\\')

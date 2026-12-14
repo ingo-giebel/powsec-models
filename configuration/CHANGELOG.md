@@ -2,17 +2,34 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-14"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261214-001
+
+```yaml
+id: "CHG-20261214-001"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration/README.md"
+  - "configuration/cli-runtime-policy.json"
+  - "configuration/cli-runtime-policy.schema.json"
+  - "configuration/fixtures"
+breaking: false
+```
+
+Added `cli-runtime-policy.schema.json` (`0.1.0`), `cli-runtime-policy.json`, and positive/negative `ENG-036` fixtures in `configuration/fixtures/` so `powsec-cli` loads every JSON depth limit, signaling-share tolerance, `rayon` thread-pool policy, conservation tolerance, and RQMC Sobol confidence level from validated configuration with zero hard-coded tuning literals (`PSM-REQ-002`).
 
 ## CHG-20261206-006
 
