@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261214-002
+
+```yaml
+id: "CHG-20261214-002"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/Cargo.toml"
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Configures `[profile.test]` (`opt-level = 1`, `debug-assertions = true`, `overflow-checks = true`) and completes `check-deep.sh` (`cargo-mutants`) qualification across `powsec-cli` (`src/{main,lib}.rs`) and `powsec-core` (`src/{lib,runner,sobol}.rs`) with `548` caught, `47` unviable, `0` missed, and `0` timed-out mutants (`156/156` workspace tests passing, `95.09%` line coverage across `13,396` lines).
 
 ## CHG-20261214-001
 

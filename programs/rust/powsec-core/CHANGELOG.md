@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.6.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261214-002
+
+```yaml
+id: "CHG-20261214-002"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/runner.rs"
+  - "programs/rust/powsec-core/src/sobol.rs"
+breaking: false
+```
+
+Hardens `lib`, `runner`, and `sobol` for `TST-018` / `TST-028` mutation-testing qualification: bounds Student-$t$ upper-bracket doublings, extracts dedicated `rayon` pool-selection and DLMF §8.17.22 / Modified Lentz underflow helpers, deduplicates Sobol design dimension/sample validation, and adds reference-oracle `ChaCha20` binary-tree Owen-scrambling, exact dyadic `mpmath` quantile, closed-form mixed-null Student-$t$ interval, and positive-estimand CRN mean tests (`0` missed and `0` timed-out mutants across `lib.rs`, `runner.rs`, and `sobol.rs`; `115/115` unit tests, `11/11` integration and property tests, `20/20` doctests).
 
 ## CHG-20261214-001
 

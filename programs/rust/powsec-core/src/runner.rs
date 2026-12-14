@@ -471,6 +471,23 @@ fn simulate_path_summary(
     })
 }
 
+fn run_in_rayon_pool<T, F>(rayon_threads: usize, op: F) -> Result<T, RunnerError>
+where
+    T: Send,
+    F: FnOnce() -> T + Send,
+{
+    if rayon_threads == 0 {
+        Ok(op())
+    } else {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(rayon_threads)
+            .build()
+            .map_err(|err| RunnerError::ThreadPoolBuild {
+                detail: err.to_string(),
+            })?;
+        Ok(pool.install(op))
+    }
+}
 /// Evaluates paths `0 .. executed_paths - 1` on the current `rayon` pool, writing slot `m` from
 /// the worker that simulated path `m`.
 fn fill_slots_in_parallel(
@@ -744,41 +761,19 @@ pub fn execute_monte_carlo(
         usize::try_from(executed_paths).map_err(|_| RunnerError::InvalidExecutionPolicy {
             detail: "resolved Monte Carlo path count exceeds the address width of this target",
         })?;
-    let dedicated_pool = if policy.rayon_threads == 0 {
-        None
-    } else {
-        Some(
-            rayon::ThreadPoolBuilder::new()
-                .num_threads(policy.rayon_threads)
-                .build()
-                .map_err(|err| RunnerError::ThreadPoolBuild {
-                    detail: err.to_string(),
-                })?,
-        )
-    };
 
     let conservation_policy = &policy.conservation_policy;
     let mut slots: Vec<Option<Result<PathTrajectorySummary, SimulationError>>> =
         vec![None; executed_paths_usize];
-    match &dedicated_pool {
-        Some(pool) => pool.install(|| {
-            fill_slots_in_parallel(
-                &mut slots,
-                executed_paths,
-                config,
-                steps_per_path,
-                conservation_policy,
-            );
-        }),
-        None => fill_slots_in_parallel(
+    run_in_rayon_pool(policy.rayon_threads, || {
+        fill_slots_in_parallel(
             &mut slots,
             executed_paths,
             config,
             steps_per_path,
             conservation_policy,
-        ),
-    }
-    drop(dedicated_pool);
+        );
+    })?;
 
     let path_summaries = collect_in_path_order(slots, executed_paths, |path_index| {
         simulate_path_summary(config, path_index, steps_per_path, conservation_policy)
@@ -1645,5 +1640,25 @@ mod tests {
             std::error::Error::source(&wrapped_wire).map(|source| source.to_string()),
             Some(wire.to_string())
         );
+    }
+
+    #[test]
+    fn parallel_slot_writer_and_pool_selector_respect_thread_configuration() -> TestResult {
+        let calm = load(CALM_FIXTURE)?;
+        let tolerances = strict_tolerances();
+        let mut slots: Vec<PathSlot> = vec![None; 3];
+        fill_slots_in_parallel(&mut slots, 3, &calm.config, 4, &tolerances);
+        assert!(slots.iter().all(Option::is_some));
+
+        let outer_pool = rayon::ThreadPoolBuilder::new().num_threads(5).build()?;
+        let (ambient_threads, dedicated_threads) =
+            outer_pool.install(|| -> Result<_, RunnerError> {
+                let ambient = run_in_rayon_pool(0, rayon::current_num_threads)?;
+                let dedicated = run_in_rayon_pool(2, rayon::current_num_threads)?;
+                Ok((ambient, dedicated))
+            })?;
+        assert_eq!(ambient_threads, 5);
+        assert_eq!(dedicated_threads, 2);
+        Ok(())
     }
 }

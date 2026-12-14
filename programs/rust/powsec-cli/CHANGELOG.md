@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261214-002
+
+```yaml
+id: "CHG-20261214-002"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/src/lib.rs"
+breaking: false
+```
+
+Refactors CLI option parsing onto unconditional slice-iterator consumption and adds inclusive schema-maximum, single-clause slug-syntax, and nested output-directory unit tests, achieving `0` missed and `0` timed-out mutants across `powsec-cli` in `check-deep.sh`.
 
 ## CHG-20261214-001
 

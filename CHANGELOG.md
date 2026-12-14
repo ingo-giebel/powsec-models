@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.26.0"
+version: "0.27.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261214-002
+
+```yaml
+id: "CHG-20261214-002"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust"
+breaking: false
+```
+
+Completes Milestone `M2` Gate `M2.4` Slice 2a mutation-testing qualification (`TST-018`, `TST-028`) across `powsec-cli` (`src/{main,lib}.rs`) and `powsec-core` (`src/{lib,runner,sobol}.rs`): enables `[profile.test]` `opt-level = 1` with `debug-assertions = true` and `overflow-checks = true`, eliminates potential non-terminating loops under mutation via slice-iterator CLI flag consumption and bounded `Student-t` upper-bracket doubling, deduplicates Sobol net dimension/sample pre-validation, and expands contract-derived reference-oracle unit tests (`156/156` workspace tests passing, `95.09%` line coverage across `13,396` lines; `check-deep.sh` passes with `595` mutants tested, `548` caught, `47` unviable, `0` missed, `0` timeouts, and `0` tool errors).
 
 ## CHG-20261214-001
 

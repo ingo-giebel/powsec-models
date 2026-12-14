@@ -573,4 +573,12 @@ mod tests {
             Err(ConfigError::ArithmeticUnderflow)
         );
     }
+
+    #[test]
+    fn embedded_crate_version_and_target_triple_match_build_contract() {
+        assert_eq!(super::crate_version(), env!("CARGO_PKG_VERSION"));
+        assert!(super::crate_version().contains('.'));
+        assert_eq!(super::crate_target_triple(), env!("POWSEC_TARGET_TRIPLE"));
+        assert!(super::crate_target_triple().contains('-'));
+    }
 }

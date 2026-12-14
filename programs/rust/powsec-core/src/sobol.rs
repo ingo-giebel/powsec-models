@@ -33,6 +33,7 @@ const MAX_SOBOL_DIMENSIONS: usize = 32;
 
 /// Maximum Joe–Kuo digital-net columns $2 d_{\max} = 64$.
 const MAX_NET_COLUMNS: usize = 64;
+const _: () = assert!(2 * MAX_SOBOL_DIMENSIONS == MAX_NET_COLUMNS);
 
 /// Minimum power-of-two base sample count $N_{\text{sobol}} \ge 16$ (`SCENARIO-CONTRACT.md` §2.1).
 const MIN_SOBOL_SAMPLES: u32 = 16;
@@ -66,6 +67,10 @@ const LENTZ_MAX_ITERS: u32 = 200;
 
 /// Monotonic bracketed bisection steps pinning Student-$t$ quantiles to binary64 precision.
 const BISECTION_ITERS: u32 = 80;
+
+/// Bounded upper-bracket doubling steps ($2 \cdot 2^{32} \approx 8.59 \times 10^9$) preventing
+/// non-terminating loops while bracketing all representable Student-$t$ upper quantiles ($\nu \ge 3$).
+const MAX_QUANTILE_BRACKET_DOUBLINGS: usize = 32;
 
 /// Typed errors returned by RQMC Sobol digital-net generation, sensitivity estimation, and
 /// JSON receipt encoding (`ENG-019`).
@@ -357,6 +362,16 @@ pub type SobolBaseMatrices = (Vec<Vec<f64>>, Vec<Vec<f64>>);
 ///
 /// Returns [`SobolError::InvalidReplicateCount`] if `replicate_one_based == 0`,
 /// [`SobolError::InvalidDimensionCount`] if `dimensions == 0` or `dimensions > 32`, or
+fn validate_net_dimensions_and_samples(dimensions: usize, samples: u32) -> Result<(), SobolError> {
+    if dimensions == 0 || dimensions > MAX_SOBOL_DIMENSIONS {
+        return Err(SobolError::InvalidDimensionCount { dimensions });
+    }
+    if !(MIN_SOBOL_SAMPLES..=MAX_SOBOL_SAMPLES).contains(&samples) || !samples.is_power_of_two() {
+        return Err(SobolError::NonPowerOfTwoSamples { samples });
+    }
+    Ok(())
+}
+
 /// [`SobolError::NonPowerOfTwoSamples`] if `samples` is not a power of two in `[16, 1_048_576]`.
 pub fn generate_scrambled_sobol_ab_matrices(
     master_seed: &[u8; 32],
@@ -367,12 +382,7 @@ pub fn generate_scrambled_sobol_ab_matrices(
     if replicate_one_based == 0 {
         return Err(SobolError::InvalidReplicateCount { replicates: 0 });
     }
-    if dimensions == 0 || dimensions > MAX_SOBOL_DIMENSIONS || 2 * dimensions > MAX_NET_COLUMNS {
-        return Err(SobolError::InvalidDimensionCount { dimensions });
-    }
-    if !(MIN_SOBOL_SAMPLES..=MAX_SOBOL_SAMPLES).contains(&samples) || !samples.is_power_of_two() {
-        return Err(SobolError::NonPowerOfTwoSamples { samples });
-    }
+    validate_net_dimensions_and_samples(dimensions, samples)?;
 
     let total_cols = 2 * dimensions;
     let scramblers: Vec<ColumnOwenScrambler> = (0..total_cols)
@@ -449,31 +459,31 @@ pub fn student_t_upper_quantile(
     let half_nu = 0.5 * nu;
     let log_beta = log_beta_half_nu_half(degrees_of_freedom);
 
-    // Evaluate `true` when `t` lies strictly below the target upper quantile (i.e. two-sided
+    // Evaluate `true` when `t > 0` lies strictly below the target upper quantile (i.e. two-sided
     // tail > 1 - c, equivalently central probability < c), avoiding `1.0 - x` cancellation by
     // passing exact `x = nu / (nu + t^2)` and `y = t^2 / (nu + t^2)`.
     let is_below_quantile = |t: f64| -> bool {
-        if t <= 0.0 {
-            return true;
-        }
         let t2 = t * t;
         let denom = nu + t2;
         let x = nu / denom;
         let y = t2 / denom;
         let bt = libm::exp(half_nu * libm::log(x) + 0.5 * libm::log(y) - log_beta);
-        let threshold = (half_nu + 1.0) / (half_nu + 2.5);
-        if x < threshold {
+        let threshold = beta_cf_crossover(half_nu, 0.5);
+        if x.total_cmp(&threshold).is_lt() {
             let tail = bt * betacf_lentz(half_nu, 0.5, x) / half_nu;
-            tail > target_two_sided_tail
+            tail.total_cmp(&target_two_sided_tail).is_gt()
         } else {
             let central = 2.0 * bt * betacf_lentz(0.5, half_nu, y);
-            central < two_sided_confidence
+            central.total_cmp(&two_sided_confidence).is_lt()
         }
     };
 
     let mut lo = 0.0_f64;
     let mut hi = 2.0_f64;
-    while is_below_quantile(hi) {
+    for _ in 0..MAX_QUANTILE_BRACKET_DOUBLINGS {
+        if !is_below_quantile(hi) {
+            break;
+        }
         lo = hi;
         hi *= 2.0;
     }
@@ -487,6 +497,21 @@ pub fn student_t_upper_quantile(
         }
     }
     Ok(0.5 * (lo + hi))
+}
+
+/// DLMF §8.17.22 continued-fraction symmetry crossover `(a + 1) / (a + b + 2)`.
+fn beta_cf_crossover(a: f64, b: f64) -> f64 {
+    (a + 1.0) / (a + b + 2.0)
+}
+
+/// Clamps near-zero Modified Lentz denominators away from zero without altering values with
+/// magnitude `>= LENTZ_FPMIN`.
+fn guard_lentz_fpmin(value: f64) -> f64 {
+    if libm::fabs(value).total_cmp(&LENTZ_FPMIN).is_lt() {
+        LENTZ_FPMIN
+    } else {
+        value
+    }
 }
 
 /// Computes $\ln B(\nu / 2, 1/2)$ without `lgamma` subtraction cancellation via the exact
@@ -506,49 +531,37 @@ fn log_beta_half_nu_half(degrees_of_freedom: u32) -> f64 {
 }
 
 fn betacf_lentz(a: f64, b: f64, x: f64) -> f64 {
+    betacf_lentz_with_iters(a, b, x).0
+}
+
+fn betacf_lentz_with_iters(a: f64, b: f64, x: f64) -> (f64, u32) {
     let qab = a + b;
     let qap = a + 1.0;
     let qam = a - 1.0;
     let mut c = 1.0_f64;
-    let mut d = 1.0 - qab * x / qap;
-    if libm::fabs(d) < LENTZ_FPMIN {
-        d = LENTZ_FPMIN;
-    }
-    d = 1.0 / d;
+    let mut d = 1.0 / guard_lentz_fpmin(1.0 - qab * x / qap);
     let mut h = d;
+    let mut iters_used = LENTZ_MAX_ITERS;
 
     for m in 1..=LENTZ_MAX_ITERS {
         let mf = f64::from(m);
         let m2 = 2.0 * mf;
         let aa_even = mf * (b - mf) * x / ((qam + m2) * (a + m2));
-        d = 1.0 + aa_even * d;
-        if libm::fabs(d) < LENTZ_FPMIN {
-            d = LENTZ_FPMIN;
-        }
-        c = 1.0 + aa_even / c;
-        if libm::fabs(c) < LENTZ_FPMIN {
-            c = LENTZ_FPMIN;
-        }
-        d = 1.0 / d;
+        d = 1.0 / guard_lentz_fpmin(1.0 + aa_even * d);
+        c = guard_lentz_fpmin(1.0 + aa_even / c);
         h *= d * c;
 
         let aa_odd = -(a + mf) * (qab + mf) * x / ((a + m2) * (qap + m2));
-        d = 1.0 + aa_odd * d;
-        if libm::fabs(d) < LENTZ_FPMIN {
-            d = LENTZ_FPMIN;
-        }
-        c = 1.0 + aa_odd / c;
-        if libm::fabs(c) < LENTZ_FPMIN {
-            c = LENTZ_FPMIN;
-        }
-        d = 1.0 / d;
+        d = 1.0 / guard_lentz_fpmin(1.0 + aa_odd * d);
+        c = guard_lentz_fpmin(1.0 + aa_odd / c);
         let del = d * c;
         h *= del;
-        if libm::fabs(del - 1.0) <= LENTZ_REL_EPS {
+        if libm::fabs(del - 1.0).total_cmp(&LENTZ_REL_EPS).is_le() {
+            iters_used = m;
             break;
         }
     }
-    h
+    (h, iters_used)
 }
 
 /// Three-branch mixed-null replicate aggregation summary for a single Sobol index
@@ -903,21 +916,12 @@ where
     F: Fn(u32, &[f64]) -> Result<f64, SobolError> + Sync,
 {
     let d = dimension_meta.len();
-    if d == 0 || d > MAX_SOBOL_DIMENSIONS {
-        return Err(SobolError::InvalidDimensionCount { dimensions: d });
-    }
     if scramble_replicates < MIN_SOBOL_REPLICATES {
         return Err(SobolError::InvalidReplicateCount {
             replicates: scramble_replicates,
         });
     }
-    if !(MIN_SOBOL_SAMPLES..=MAX_SOBOL_SAMPLES).contains(&sobol_samples)
-        || !sobol_samples.is_power_of_two()
-    {
-        return Err(SobolError::NonPowerOfTwoSamples {
-            samples: sobol_samples,
-        });
-    }
+    validate_net_dimensions_and_samples(d, sobol_samples)?;
     if inner_paths == 0 {
         return Err(SobolError::ZeroInnerPaths);
     }
@@ -990,17 +994,7 @@ where
             });
     };
 
-    if rayon_threads == 0 {
-        run_parallel(&mut slots);
-    } else {
-        let pool = rayon::ThreadPoolBuilder::new()
-            .num_threads(rayon_threads)
-            .build()
-            .map_err(|err| SobolError::ThreadPoolBuild {
-                detail: err.to_string(),
-            })?;
-        pool.install(|| run_parallel(&mut slots));
-    }
+    run_in_sobol_pool(rayon_threads, || run_parallel(&mut slots))?;
 
     let mut values = Vec::with_capacity(total_tasks);
     for (slot_idx, slot_opt) in slots.into_iter().enumerate() {
@@ -1114,6 +1108,24 @@ where
         replicates: replicates_diag,
         dimensions: dim_reports,
     })
+}
+
+fn run_in_sobol_pool<T, F>(rayon_threads: usize, op: F) -> Result<T, SobolError>
+where
+    T: Send,
+    F: FnOnce() -> T + Send,
+{
+    if rayon_threads == 0 {
+        Ok(op())
+    } else {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(rayon_threads)
+            .build()
+            .map_err(|err| SobolError::ThreadPoolBuild {
+                detail: err.to_string(),
+            })?;
+        Ok(pool.install(op))
+    }
 }
 
 fn aggregate_mixed_null_replicates(
@@ -1254,21 +1266,14 @@ pub fn execute_sobol_sensitivity(
     policy.validate()?;
     let sim = &verified.config.simulation;
     let d = sim.sobol_dimensions.len();
-    if d == 0 || d > MAX_SOBOL_DIMENSIONS {
-        return Err(SobolError::InvalidDimensionCount { dimensions: d });
-    }
-
     let replicates = policy
         .override_replicates
         .unwrap_or(sim.sobol_scramble_replicates);
     if replicates < MIN_SOBOL_REPLICATES {
         return Err(SobolError::InvalidReplicateCount { replicates });
     }
-
     let samples = policy.override_samples.unwrap_or(sim.sobol_samples);
-    if !(MIN_SOBOL_SAMPLES..=MAX_SOBOL_SAMPLES).contains(&samples) || !samples.is_power_of_two() {
-        return Err(SobolError::NonPowerOfTwoSamples { samples });
-    }
+    validate_net_dimensions_and_samples(d, samples)?;
 
     let inner_paths = policy.override_inner_paths.unwrap_or(sim.sobol_inner_paths);
     if inner_paths == 0 {
@@ -1622,16 +1627,17 @@ mod tests {
         };
         let schema =
             ScenarioSchemaContract::from_file(&root, &loader.schema_rel_path, 32).expect("schema");
-        let verified =
+        let mut verified =
             load_verified_scenario_file(&root, "configuration/baseline-bitcoin-2026.json", &loader)
                 .expect("baseline scenario");
+        verified.config.simulation.sobol_estimand = SobolEstimand::MaxLogPriceDrawdown;
 
         let pol_t1 = SobolExecutionPolicy {
             rayon_threads: 1,
             confidence_level: 0.95,
-            override_replicates: Some(2),
+            override_replicates: Some(3),
             override_samples: Some(16),
-            override_inner_paths: Some(2),
+            override_inner_paths: Some(3),
             override_max_steps: Some(4),
             conservation_policy: default_tol(),
         };
@@ -1644,6 +1650,38 @@ mod tests {
         let rec3 = execute_sobol_sensitivity(&verified, &schema, &pol_t3).expect("sobol t3");
         assert_eq!(rec1.report, rec3.report);
         assert_eq!(rec1.provenance, rec3.provenance);
+        // 3 replicates * 16 samples * (6 + 2) blocks * 3 inner_paths * 4 steps = 4608.
+        assert_eq!(rec1.report.total_step_evaluations, 4_608);
+        assert_eq!(rec1.report.replicates[0].replicate_one_based, 1);
+        assert_eq!(rec1.report.replicates[1].replicate_one_based, 2);
+        assert_eq!(rec1.report.replicates[2].replicate_one_based, 3);
+        assert!(rec1.report.replicates[0].pooled_mean > 1.0e-5);
+
+        // Verify exact CRN inner-path arithmetic on replicate 1 against direct trajectory average.
+        let (mat_a, mat_b) =
+            generate_scrambled_sobol_ab_matrices(&verified.config.simulation.master_seed, 1, 6, 16)
+                .expect("ab matrices");
+        let mut expected_ab_sum = 0.0_f64;
+        for row in mat_a.iter().chain(mat_b.iter()) {
+            let mutated = verified
+                .config
+                .transform_sobol_point(row, &schema)
+                .expect("transform");
+            let mut inner_sum = 0.0_f64;
+            for m in 0..3_u64 {
+                let (_st, summary) =
+                    simulate_single_path(&mutated, m, Some(4), &default_tol()).expect("sim");
+                inner_sum +=
+                    summary.sobol_estimand_value(verified.config.simulation.sobol_estimand);
+            }
+            expected_ab_sum += inner_sum / 3.0;
+        }
+        let expected_pooled_mean = expected_ab_sum / 32.0;
+        assert!(
+            (rec1.report.replicates[0].pooled_mean - expected_pooled_mean).abs() < 1.0e-12,
+            "pooled_mean={} vs expected={expected_pooled_mean}",
+            rec1.report.replicates[0].pooled_mean
+        );
 
         let json_text = rec1.to_pretty_json().expect("pretty json");
         let parsed = parse_wire_json(&json_text, 32).expect("parse json");
@@ -1656,18 +1694,120 @@ mod tests {
             Some("sobol_sensitivity")
         );
 
-        // Budget exceedance check.
-        let over_budget = SobolExecutionPolicy {
-            override_replicates: Some(256),
-            override_samples: Some(1_048_576),
-            override_inner_paths: Some(100),
-            override_max_steps: None,
+        // Exact step-evaluation budget boundary (`4608` succeeds; `4607` and u64 overflow fail fast).
+        let mut exact_budget_verified = verified.clone();
+        exact_budget_verified
+            .config
+            .simulation
+            .max_sobol_step_evaluations = 4_608;
+        assert!(execute_sobol_sensitivity(&exact_budget_verified, &schema, &pol_t1).is_ok());
+
+        // Replicate boundary checks on execute_sobol_sensitivity (`1` rejected, `2` and `3` accepted).
+        assert_eq!(
+            execute_sobol_sensitivity(
+                &exact_budget_verified,
+                &schema,
+                &SobolExecutionPolicy {
+                    override_replicates: Some(1),
+                    ..pol_t1
+                }
+            ),
+            Err(SobolError::InvalidReplicateCount { replicates: 1 })
+        );
+        assert!(
+            execute_sobol_sensitivity(
+                &exact_budget_verified,
+                &schema,
+                &SobolExecutionPolicy {
+                    override_replicates: Some(2),
+                    ..pol_t1
+                }
+            )
+            .is_ok()
+        );
+
+        exact_budget_verified
+            .config
+            .simulation
+            .max_sobol_step_evaluations = 4_607;
+        assert_eq!(
+            execute_sobol_sensitivity(&exact_budget_verified, &schema, &pol_t1),
+            Err(SobolError::SobolStepBudgetExceeded {
+                requested_step_evaluations: 4_608,
+                max_sobol_step_evaluations: 4_607,
+            })
+        );
+
+        let mut overflow_verified = verified.clone();
+        overflow_verified.config.simulation.total_steps = u64::MAX;
+        let overflow_pol = SobolExecutionPolicy {
+            override_max_steps: Some(u64::MAX),
             ..pol_t1
         };
         assert!(matches!(
-            execute_sobol_sensitivity(&verified, &schema, &over_budget),
-            Err(SobolError::SobolStepBudgetExceeded { .. })
+            execute_sobol_sensitivity(&overflow_verified, &schema, &overflow_pol),
+            Err(SobolError::SobolStepBudgetExceeded {
+                requested_step_evaluations: u64::MAX,
+                ..
+            })
         ));
+
+        // Dimension and sample boundary checks on execute_sobol_sensitivity.
+        let mut zero_dim_verified = verified.clone();
+        zero_dim_verified.config.simulation.sobol_dimensions.clear();
+        zero_dim_verified
+            .config
+            .simulation
+            .max_sobol_step_evaluations = 0;
+        assert_eq!(
+            execute_sobol_sensitivity(&zero_dim_verified, &schema, &pol_t1),
+            Err(SobolError::InvalidDimensionCount { dimensions: 0 })
+        );
+
+        let first_dim = verified.config.simulation.sobol_dimensions[0].clone();
+        let mut max_dim_verified = verified.clone();
+        max_dim_verified.config.simulation.sobol_dimensions = vec![first_dim.clone(); 32];
+        // For 32 dimensions and 3 replicates: 3 * 16 * (32 + 2) * 1 * 1 = 1632 evaluations.
+        max_dim_verified
+            .config
+            .simulation
+            .max_sobol_step_evaluations = 1_631;
+        let pol_1x1 = SobolExecutionPolicy {
+            override_inner_paths: Some(1),
+            override_max_steps: Some(1),
+            ..pol_t1
+        };
+        assert_eq!(
+            execute_sobol_sensitivity(&max_dim_verified, &schema, &pol_1x1),
+            Err(SobolError::SobolStepBudgetExceeded {
+                requested_step_evaluations: 1_632,
+                max_sobol_step_evaluations: 1_631,
+            })
+        );
+
+        let mut over_dim_verified = verified;
+        over_dim_verified.config.simulation.sobol_dimensions = vec![first_dim; 33];
+        over_dim_verified
+            .config
+            .simulation
+            .max_sobol_step_evaluations = 0;
+        assert_eq!(
+            execute_sobol_sensitivity(&over_dim_verified, &schema, &pol_1x1),
+            Err(SobolError::InvalidDimensionCount { dimensions: 33 })
+        );
+
+        for bad_samples in [8_u32, 24_u32, 2_097_152_u32] {
+            let bad_pol = SobolExecutionPolicy {
+                override_samples: Some(bad_samples),
+                ..pol_1x1
+            };
+            assert_eq!(
+                execute_sobol_sensitivity(&exact_budget_verified, &schema, &bad_pol),
+                Err(SobolError::NonPowerOfTwoSamples {
+                    samples: bad_samples
+                })
+            );
+        }
     }
 
     #[test]
@@ -1816,7 +1956,7 @@ mod tests {
             .is_err()
         );
 
-        let variants = [
+        let without_source = [
             SobolError::InvalidExecutionPolicy { detail: "bad" },
             SobolError::InvalidDimensionCount { dimensions: 99 },
             SobolError::InvalidReplicateCount { replicates: 1 },
@@ -1830,13 +1970,354 @@ mod tests {
             SobolError::ThreadPoolBuild {
                 detail: String::from("pool err"),
             },
+        ];
+        for err in &without_source {
+            assert!(!err.to_string().is_empty());
+            assert!(err.source().is_none());
+        }
+
+        let with_source = [
             SobolError::from(ScenarioError::InvalidLoaderPolicy),
             SobolError::from(SimulationError::InvalidActiveHashrate { hashrate_ehs: -1.0 }),
             SobolError::from(WireJsonError::ZeroMaxDepth),
         ];
-        for err in &variants {
+        for err in &with_source {
             assert!(!err.to_string().is_empty());
-            let _ = err.source();
+            assert!(err.source().is_some());
         }
+    }
+
+    #[test]
+    fn owen_scrambler_lentz_helpers_and_closed_form_aggregation_match_reference_oracles() {
+        let seed = [0x42_u8; 32];
+
+        // 1. Direct reference-oracle verification of stateless ChaCha20 binary-tree Owen scrambling
+        // across all 32 dyadic depths (0..=8 cached top tree and 9..32 deep streams).
+        let reference_scramble = |v: u32, rep: u32, col: u32| -> u32 {
+            let rep_key = derive_sobol_scramble_key(&seed, rep);
+            let mut pre = [0_u8; 36];
+            pre[..32].copy_from_slice(&rep_key);
+            pre[32..36].copy_from_slice(&col.to_le_bytes());
+            let col_key = sha256_bytes(&pre);
+
+            let mut rng_top = ChaCha20Rng::from_seed(col_key);
+            rng_top.set_stream(0);
+            rng_top.set_word_pos(0);
+            let mut top_words = [0_u32; 16];
+            for w in &mut top_words {
+                *w = rng_top.next_u32();
+            }
+
+            let mut mask = 0_u32;
+            for depth in 0..=8_u32 {
+                let prefix = if depth == 0 { 0 } else { v >> (32 - depth) };
+                let node = ((1_usize << depth) - 1) + (prefix as usize);
+                let bit = (top_words[node >> 5] >> (node & 31)) & 1;
+                mask |= bit << (31 - depth);
+            }
+            for depth in 9..32_u32 {
+                let prefix = v >> (32 - depth);
+                let mut rng_d = ChaCha20Rng::from_seed(col_key);
+                rng_d.set_stream(u64::from(depth));
+                rng_d.set_word_pos(u128::from(prefix >> 5));
+                let word = rng_d.next_u32();
+                let bit = (word >> (prefix & 31)) & 1;
+                mask |= bit << (31 - depth);
+            }
+            v ^ mask
+        };
+
+        let probe_words = [
+            0x0000_0000_u32,
+            0xFFFF_FFFF,
+            0x8000_0001,
+            0x7FFF_FFFE,
+            0xA5A5_5A5A,
+            0x5A5A_A5A5,
+            0x1234_5678,
+            0xFEDC_BA98,
+        ];
+        for rep in [1_u32, 2] {
+            for col in [0_u32, 1, 7, 63] {
+                for &v in &probe_words {
+                    assert_eq!(
+                        owen_scramble_u32(v, &seed, rep, col),
+                        reference_scramble(v, rep, col),
+                        "rep={rep} col={col} v={v:#010x}"
+                    );
+                }
+            }
+        }
+
+        // Verify exact bit-level dyadic midpoint projection in generate_scrambled_sobol_ab_matrices
+        // and maximum 32-dimension acceptance (`2d = 64` Joe-Kuo columns).
+        let (mat_a, mat_b) =
+            generate_scrambled_sobol_ab_matrices(&seed, 1, 32, 16).expect("32 dimensions");
+        assert_eq!(mat_a.len(), 16);
+        assert_eq!(mat_a[0].len(), 32);
+        for n in 0..16_u32 {
+            for j in 0..32_usize {
+                let expected_a = (f64::from(owen_scramble_u32(
+                    unscrambled_sobol_u32(n, j).expect("raw a"),
+                    &seed,
+                    1,
+                    j as u32,
+                )) + 0.5)
+                    * EXP2_NEG_32;
+                let expected_b = (f64::from(owen_scramble_u32(
+                    unscrambled_sobol_u32(n, 32 + j).expect("raw b"),
+                    &seed,
+                    1,
+                    (32 + j) as u32,
+                )) + 0.5)
+                    * EXP2_NEG_32;
+                assert_eq!(mat_a[n as usize][j].to_bits(), expected_a.to_bits());
+                assert_eq!(mat_b[n as usize][j].to_bits(), expected_b.to_bits());
+            }
+        }
+        for bad_samples in [8_u32, 24_u32, 2_097_152_u32] {
+            assert_eq!(
+                generate_scrambled_sobol_ab_matrices(&seed, 1, 2, bad_samples),
+                Err(SobolError::NonPowerOfTwoSamples {
+                    samples: bad_samples
+                })
+            );
+        }
+
+        // 2. SobolExecutionPolicy::validate single-condition rejections.
+        let base_pol = SobolExecutionPolicy {
+            rayon_threads: 1,
+            confidence_level: 0.95,
+            override_replicates: None,
+            override_samples: None,
+            override_inner_paths: None,
+            override_max_steps: None,
+            conservation_policy: default_tol(),
+        };
+        assert_eq!(base_pol.validate(), Ok(()));
+        for bad_c in [f64::NAN, f64::INFINITY, 0.5, 1.0] {
+            assert!(
+                SobolExecutionPolicy {
+                    confidence_level: bad_c,
+                    ..base_pol
+                }
+                .validate()
+                .is_err(),
+                "expected bad confidence {bad_c} to fail"
+            );
+        }
+        let mut bad_tol = default_tol();
+        bad_tol.btc_abs_tol = -1.0;
+        assert!(
+            SobolExecutionPolicy {
+                conservation_policy: bad_tol,
+                ..base_pol
+            }
+            .validate()
+            .is_err()
+        );
+
+        // 3. DLMF 8.17.22 crossover, Lentz FPMIN guard, early Lentz convergence, and extreme mpmath quantiles.
+        assert_eq!(beta_cf_crossover(1.5, 0.5), 0.625);
+        assert_eq!(beta_cf_crossover(5.0, 0.5), 6.0 / 7.5);
+        assert_eq!(guard_lentz_fpmin(0.0), LENTZ_FPMIN);
+        assert_eq!(guard_lentz_fpmin(0.5 * LENTZ_FPMIN), LENTZ_FPMIN);
+        assert_eq!(guard_lentz_fpmin(-0.5 * LENTZ_FPMIN), LENTZ_FPMIN);
+        assert_eq!(guard_lentz_fpmin(LENTZ_FPMIN), LENTZ_FPMIN);
+        assert_eq!(guard_lentz_fpmin(-LENTZ_FPMIN), -LENTZ_FPMIN);
+        assert_eq!(guard_lentz_fpmin(1.0), 1.0);
+        let (_cf_val, iters_used) = betacf_lentz_with_iters(1.5, 0.5, 0.25);
+        assert!(
+            iters_used < 20,
+            "expected early Lentz convergence, got {iters_used}"
+        );
+
+        let c_dyadic = 1.0 - 2.0_f64.powi(-20);
+        let t_extreme_tail = student_t_upper_quantile(c_dyadic, 3).expect("extreme tail df=3");
+        assert!(
+            ((t_extreme_tail - 132.229_112_278_974_67) / 132.229_112_278_974_67).abs() < 1.0e-13,
+            "t_extreme_tail={t_extreme_tail}"
+        );
+        let c_near_half = 0.5 + 2.0_f64.powi(-13);
+        let t_large_df = student_t_upper_quantile(c_near_half, 10_000).expect("near-0.5 df=10000");
+        assert!(
+            ((t_large_df - 0.674_706_377_687_312_8) / 0.674_706_377_687_312_8).abs() < 1.0e-13,
+            "t_large_df={t_large_df}"
+        );
+
+        // 4. Pool selector, evaluate_sobol_with_oracle boundary checks, exact zero-variance boundary,
+        // and exact closed-form sample_std_dev + ci95_half_width arithmetic across R_valid = 3.
+        let outer_pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(5)
+            .build()
+            .expect("outer pool");
+        let (ambient_count, dedicated_count) = outer_pool
+            .install(|| -> Result<_, SobolError> {
+                Ok((
+                    run_in_sobol_pool(0, rayon::current_num_threads)?,
+                    run_in_sobol_pool(2, rayon::current_num_threads)?,
+                ))
+            })
+            .expect("pool counts");
+        assert_eq!(ambient_count, 5);
+        assert_eq!(dedicated_count, 2);
+
+        let meta_32: Vec<(String, String)> = (0..32)
+            .map(|i| (format!("d{i}"), format!("/d{i}")))
+            .collect();
+        assert!(
+            evaluate_sobol_with_oracle(
+                &seed,
+                &meta_32,
+                2,
+                16,
+                1,
+                1,
+                1_088,
+                SobolEstimand::PeakEpochDurationSeconds,
+                1.0e-12,
+                0.95,
+                1,
+                |_r, u| Ok(u[0]),
+            )
+            .is_ok()
+        );
+        let mut meta_33 = meta_32;
+        meta_33.push((String::from("d32"), String::from("/d32")));
+        assert_eq!(
+            evaluate_sobol_with_oracle(
+                &seed,
+                &meta_33,
+                2,
+                16,
+                1,
+                1,
+                1_120,
+                SobolEstimand::PeakEpochDurationSeconds,
+                1.0e-12,
+                0.95,
+                1,
+                |_r, u| Ok(u[0]),
+            ),
+            Err(SobolError::InvalidDimensionCount { dimensions: 33 })
+        );
+        let meta_1 = vec![(String::from("x"), String::from("/x"))];
+        for bad_samples in [8_u32, 24_u32, 2_097_152_u32] {
+            assert_eq!(
+                evaluate_sobol_with_oracle(
+                    &seed,
+                    &meta_1,
+                    2,
+                    bad_samples,
+                    1,
+                    1,
+                    64,
+                    SobolEstimand::PeakEpochDurationSeconds,
+                    1.0e-12,
+                    0.95,
+                    1,
+                    |_r, _u| Ok(1.0),
+                ),
+                Err(SobolError::NonPowerOfTwoSamples {
+                    samples: bad_samples
+                })
+            );
+        }
+        for bad_c in [f64::NAN, 0.5, 1.0] {
+            assert!(
+                evaluate_sobol_with_oracle(
+                    &seed,
+                    &meta_1,
+                    2,
+                    16,
+                    1,
+                    1,
+                    64,
+                    SobolEstimand::PeakEpochDurationSeconds,
+                    1.0e-12,
+                    bad_c,
+                    1,
+                    |_r, _u| Ok(1.0),
+                )
+                .is_err()
+            );
+        }
+
+        // Exact pooled_variance == zero_variance_tol boundary: u[0] in (0, 1) with two values +-1.0
+        // split by u[0] < 0.5 gives exact 50/50 stratification (`8` +1 and `8` -1 in both A and B),
+        // so pooled_mean = 0.0 and pooled_variance = 1.0 exactly!
+        let boundary_rep = evaluate_sobol_with_oracle(
+            &seed,
+            &meta_1,
+            2,
+            16,
+            1,
+            1,
+            96,
+            SobolEstimand::PeakEpochDurationSeconds,
+            1.0,
+            0.95,
+            1,
+            |_r, u| Ok(if u[0] < 0.5 { -1.0 } else { 1.0 }),
+        )
+        .expect("exact zero-variance tolerance boundary");
+        assert_eq!(boundary_rep.valid_replicates, 0);
+        assert!(boundary_rep.constant_estimand);
+        assert_eq!(boundary_rep.replicates[0].pooled_variance, 1.0);
+        assert!(!boundary_rep.replicates[0].valid);
+
+        // Closed-form verification of aggregate_mixed_null_replicates and t_{R_valid - 1} for R_valid = 3.
+        let t_df2 = student_t_upper_quantile(0.95, 2).expect("t df=2");
+        let per_rep = [Some(0.20), None, Some(0.50), Some(0.80)];
+        let valid_idx = [0_usize, 2, 3];
+        let agg = aggregate_mixed_null_replicates(&per_rep, &valid_idx, Some(t_df2));
+        assert_eq!(agg.valid_replicates, 3);
+        assert!(!agg.constant_estimand);
+        assert!((agg.point.expect("mean") - 0.50).abs() < 1.0e-15);
+        // Sample variance = ((0.2 - 0.5)^2 + 0 + (0.8 - 0.5)^2) / (3 - 1) = 0.18 / 2 = 0.09 => s = 0.30.
+        assert!((agg.sample_std_dev.expect("sd") - 0.30).abs() < 1.0e-15);
+        let expected_hw = t_df2 * 0.30 / libm::sqrt(3.0);
+        assert!((agg.ci95_half_width.expect("hw") - expected_hw).abs() < 1.0e-15);
+
+        // Also verify end-to-end t_{R_valid - 1} propagation through evaluate_sobol_with_oracle across 3 valid replicates.
+        let meta_2 = vec![
+            (String::from("x1"), String::from("/x1")),
+            (String::from("x2"), String::from("/x2")),
+        ];
+        let r3_exact = evaluate_sobol_with_oracle(
+            &seed,
+            &meta_2,
+            3,
+            16,
+            1,
+            1,
+            192,
+            SobolEstimand::PeakEpochDurationSeconds,
+            1.0e-12,
+            0.95,
+            1,
+            |rep, u| {
+                let w = f64::from(rep);
+                Ok(w * u[0] + (4.0 - w) * u[1])
+            },
+        )
+        .expect("r3 exact");
+        assert_eq!(r3_exact.valid_replicates, 3);
+        let d0 = &r3_exact.dimensions[0];
+        let s_vals: Vec<f64> = d0
+            .per_replicate_first_order
+            .iter()
+            .map(|v| v.expect("valid rep"))
+            .collect();
+        let mean_s = (s_vals[0] + s_vals[1] + s_vals[2]) / 3.0;
+        let var_s = ((s_vals[0] - mean_s).powi(2)
+            + (s_vals[1] - mean_s).powi(2)
+            + (s_vals[2] - mean_s).powi(2))
+            / 2.0;
+        let sd_s = libm::sqrt(var_s);
+        let hw_s = t_df2 * sd_s / libm::sqrt(3.0);
+        assert!((d0.first_order.point.expect("pt") - mean_s).abs() < 1.0e-15);
+        assert!((d0.first_order.sample_std_dev.expect("sd") - sd_s).abs() < 1.0e-15);
+        assert!((d0.first_order.ci95_half_width.expect("hw") - hw_s).abs() < 1.0e-15);
     }
 }

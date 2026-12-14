@@ -741,8 +741,7 @@ fn split_flag_tokens(tokens: &[String]) -> Vec<String> {
 }
 
 fn next_flag_value<'a>(
-    tokens: &'a [String],
-    idx: &mut usize,
+    iter: &mut std::slice::Iter<'a, String>,
     flag: &str,
     seen: &mut BTreeSet<String>,
 ) -> Result<&'a str, CliError> {
@@ -751,8 +750,7 @@ fn next_flag_value<'a>(
             detail: format!("duplicate option `{flag}`"),
         });
     }
-    let val_idx = *idx + 1;
-    let Some(val) = tokens.get(val_idx) else {
+    let Some(val) = iter.next() else {
         return Err(CliError::Usage {
             detail: format!("option `{flag}` requires a value"),
         });
@@ -762,46 +760,43 @@ fn next_flag_value<'a>(
             detail: format!("option `{flag}` value cannot be empty"),
         });
     }
-    *idx += 2;
     Ok(val.as_str())
 }
 
 fn parse_validate_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
     let tokens = split_flag_tokens(raw_tokens);
-    let mut idx = 0_usize;
+    let mut iter = tokens.iter();
     let mut seen = BTreeSet::new();
     let mut repo_root: Option<PathBuf> = None;
     let mut policy_rel_path: Option<String> = None;
     let mut scenario_rel_path: Option<String> = None;
     let mut output_path: Option<PathBuf> = None;
 
-    while let Some(tok) = tokens.get(idx).map(String::as_str) {
+    while let Some(tok) = iter.next().map(String::as_str) {
         match tok {
             "--help" | "-h" => return Ok(CliCommand::Help),
             "--repo-root" => {
                 repo_root = Some(PathBuf::from(next_flag_value(
-                    &tokens,
-                    &mut idx,
+                    &mut iter,
                     "--repo-root",
                     &mut seen,
                 )?));
             }
             "--policy" => {
                 policy_rel_path = Some(String::from(next_flag_value(
-                    &tokens, &mut idx, "--policy", &mut seen,
+                    &mut iter, "--policy", &mut seen,
                 )?));
             }
             "--scenario" => {
                 scenario_rel_path = Some(String::from(next_flag_value(
-                    &tokens,
-                    &mut idx,
+                    &mut iter,
                     "--scenario",
                     &mut seen,
                 )?));
             }
             "--output" => {
                 output_path = Some(PathBuf::from(next_flag_value(
-                    &tokens, &mut idx, "--output", &mut seen,
+                    &mut iter, "--output", &mut seen,
                 )?));
             }
             other => {
@@ -825,7 +820,7 @@ fn parse_validate_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
 
 fn parse_simulate_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
     let tokens = split_flag_tokens(raw_tokens);
-    let mut idx = 0_usize;
+    let mut iter = tokens.iter();
     let mut seen = BTreeSet::new();
     let mut repo_root: Option<PathBuf> = None;
     let mut policy_rel_path: Option<String> = None;
@@ -836,44 +831,42 @@ fn parse_simulate_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
     let mut include_paths = false;
     let mut output_path: Option<PathBuf> = None;
 
-    while let Some(tok) = tokens.get(idx).map(String::as_str) {
+    while let Some(tok) = iter.next().map(String::as_str) {
         match tok {
             "--help" | "-h" => return Ok(CliCommand::Help),
             "--repo-root" => {
                 repo_root = Some(PathBuf::from(next_flag_value(
-                    &tokens,
-                    &mut idx,
+                    &mut iter,
                     "--repo-root",
                     &mut seen,
                 )?));
             }
             "--policy" => {
                 policy_rel_path = Some(String::from(next_flag_value(
-                    &tokens, &mut idx, "--policy", &mut seen,
+                    &mut iter, "--policy", &mut seen,
                 )?));
             }
             "--scenario" => {
                 scenario_rel_path = Some(String::from(next_flag_value(
-                    &tokens,
-                    &mut idx,
+                    &mut iter,
                     "--scenario",
                     &mut seen,
                 )?));
             }
             "--threads" => {
-                let raw = next_flag_value(&tokens, &mut idx, "--threads", &mut seen)?;
+                let raw = next_flag_value(&mut iter, "--threads", &mut seen)?;
                 threads = Some(raw.parse::<usize>().map_err(|_| CliError::Usage {
                     detail: format!("`--threads` requires a non-negative integer, found `{raw}`"),
                 })?);
             }
             "--paths" => {
-                let raw = next_flag_value(&tokens, &mut idx, "--paths", &mut seen)?;
+                let raw = next_flag_value(&mut iter, "--paths", &mut seen)?;
                 paths = Some(raw.parse::<u32>().map_err(|_| CliError::Usage {
                     detail: format!("`--paths` requires a u32 integer, found `{raw}`"),
                 })?);
             }
             "--max-steps" => {
-                let raw = next_flag_value(&tokens, &mut idx, "--max-steps", &mut seen)?;
+                let raw = next_flag_value(&mut iter, "--max-steps", &mut seen)?;
                 max_steps = Some(raw.parse::<u64>().map_err(|_| CliError::Usage {
                     detail: format!("`--max-steps` requires a u64 integer, found `{raw}`"),
                 })?);
@@ -885,11 +878,10 @@ fn parse_simulate_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
                     });
                 }
                 include_paths = true;
-                idx += 1;
             }
             "--output" => {
                 output_path = Some(PathBuf::from(next_flag_value(
-                    &tokens, &mut idx, "--output", &mut seen,
+                    &mut iter, "--output", &mut seen,
                 )?));
             }
             other => {
@@ -917,7 +909,7 @@ fn parse_simulate_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
 
 fn parse_sobol_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
     let tokens = split_flag_tokens(raw_tokens);
-    let mut idx = 0_usize;
+    let mut iter = tokens.iter();
     let mut seen = BTreeSet::new();
     let mut repo_root: Option<PathBuf> = None;
     let mut policy_rel_path: Option<String> = None;
@@ -930,62 +922,60 @@ fn parse_sobol_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
     let mut confidence_level: Option<f64> = None;
     let mut output_path: Option<PathBuf> = None;
 
-    while let Some(tok) = tokens.get(idx).map(String::as_str) {
+    while let Some(tok) = iter.next().map(String::as_str) {
         match tok {
             "--help" | "-h" => return Ok(CliCommand::Help),
             "--repo-root" => {
                 repo_root = Some(PathBuf::from(next_flag_value(
-                    &tokens,
-                    &mut idx,
+                    &mut iter,
                     "--repo-root",
                     &mut seen,
                 )?));
             }
             "--policy" => {
                 policy_rel_path = Some(String::from(next_flag_value(
-                    &tokens, &mut idx, "--policy", &mut seen,
+                    &mut iter, "--policy", &mut seen,
                 )?));
             }
             "--scenario" => {
                 scenario_rel_path = Some(String::from(next_flag_value(
-                    &tokens,
-                    &mut idx,
+                    &mut iter,
                     "--scenario",
                     &mut seen,
                 )?));
             }
             "--threads" => {
-                let raw = next_flag_value(&tokens, &mut idx, "--threads", &mut seen)?;
+                let raw = next_flag_value(&mut iter, "--threads", &mut seen)?;
                 threads = Some(raw.parse::<usize>().map_err(|_| CliError::Usage {
                     detail: format!("`--threads` requires a non-negative integer, found `{raw}`"),
                 })?);
             }
             "--replicates" => {
-                let raw = next_flag_value(&tokens, &mut idx, "--replicates", &mut seen)?;
+                let raw = next_flag_value(&mut iter, "--replicates", &mut seen)?;
                 replicates = Some(raw.parse::<u32>().map_err(|_| CliError::Usage {
                     detail: format!("`--replicates` requires a u32 integer, found `{raw}`"),
                 })?);
             }
             "--samples" => {
-                let raw = next_flag_value(&tokens, &mut idx, "--samples", &mut seen)?;
+                let raw = next_flag_value(&mut iter, "--samples", &mut seen)?;
                 samples = Some(raw.parse::<u32>().map_err(|_| CliError::Usage {
                     detail: format!("`--samples` requires a u32 integer, found `{raw}`"),
                 })?);
             }
             "--inner-paths" => {
-                let raw = next_flag_value(&tokens, &mut idx, "--inner-paths", &mut seen)?;
+                let raw = next_flag_value(&mut iter, "--inner-paths", &mut seen)?;
                 inner_paths = Some(raw.parse::<u32>().map_err(|_| CliError::Usage {
                     detail: format!("`--inner-paths` requires a u32 integer, found `{raw}`"),
                 })?);
             }
             "--max-steps" => {
-                let raw = next_flag_value(&tokens, &mut idx, "--max-steps", &mut seen)?;
+                let raw = next_flag_value(&mut iter, "--max-steps", &mut seen)?;
                 max_steps = Some(raw.parse::<u64>().map_err(|_| CliError::Usage {
                     detail: format!("`--max-steps` requires a u64 integer, found `{raw}`"),
                 })?);
             }
             "--confidence-level" => {
-                let raw = next_flag_value(&tokens, &mut idx, "--confidence-level", &mut seen)?;
+                let raw = next_flag_value(&mut iter, "--confidence-level", &mut seen)?;
                 let parsed = raw.parse::<f64>().map_err(|_| CliError::Usage {
                     detail: format!("`--confidence-level` requires a finite float, found `{raw}`"),
                 })?;
@@ -998,7 +988,7 @@ fn parse_sobol_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
             }
             "--output" => {
                 output_path = Some(PathBuf::from(next_flag_value(
-                    &tokens, &mut idx, "--output", &mut seen,
+                    &mut iter, "--output", &mut seen,
                 )?));
             }
             other => {
@@ -1439,5 +1429,39 @@ mod tests {
                     .is_err()
             );
         }
+
+        let max_bound_payload = r#"{"$schema":"cli-runtime-policy.schema.json","schema_version":"0.1.0","policy_id":"abc-123","scenario_schema_rel_path":"configuration/scenario.schema.json","max_json_depth":256,"signaling_share_abs_tol":1e-3,"rayon_threads":1024,"sobol_confidence_level":0.95,"conservation_tolerances":{"btc_abs_tol":1e-3,"btc_rel_tol":1e-6,"usd_abs_tol":1.0,"usd_rel_tol":1e-6}}"#;
+        let max_wire = parse_wire_json_bytes(max_bound_payload.as_bytes(), 16).expect("max wire");
+        let max_pol =
+            validate_and_decode_policy(&schema_wire, &max_wire, "test.json", String::from("00"))
+                .expect("exact inclusive upper bounds are valid");
+        assert_eq!(max_pol.max_json_depth, 256);
+        assert_eq!(max_pol.rayon_threads, 1024);
+
+        for bad_slug in ["ab", "-abc", "ab_c"] {
+            let val = WireJsonValue::String(String::from(bad_slug));
+            assert!(
+                validate_slug_id(Some(&val), "policy_id", "test.json").is_err(),
+                "expected slug `{bad_slug}` to be rejected"
+            );
+        }
+        let long_slug = WireJsonValue::String("a".repeat(65));
+        assert!(validate_slug_id(Some(&long_slug), "policy_id", "test.json").is_err());
+
+        let unique_dir = std::env::temp_dir().join(format!(
+            "powsec-cli-deliver-{}-{}",
+            std::process::id(),
+            "nested"
+        ));
+        let _ = fs::remove_dir_all(&unique_dir);
+        let nested_file = unique_dir.join("sub_a").join("sub_b").join("receipt.json");
+        let delivered =
+            deliver_payload(String::from("{\"ok\":true}\n"), Some(&nested_file)).expect("deliver");
+        assert_eq!(delivered, None);
+        assert_eq!(
+            fs::read_to_string(&nested_file).expect("read nested receipt"),
+            "{\"ok\":true}\n"
+        );
+        let _ = fs::remove_dir_all(&unique_dir);
     }
 }
