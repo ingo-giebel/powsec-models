@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.2"
+version: "0.6.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261214-004
+
+```yaml
+id: "CHG-20261214-004"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/engine1.rs"
+  - "programs/rust/powsec-core/src/engine3.rs"
+  - "programs/rust/powsec-core/src/engine4.rs"
+  - "programs/rust/powsec-core/src/rng.rs"
+breaking: false
+```
+
+Qualifies `rng`, `engine1`, `engine3`, and `engine4` under `check-deep.sh` (`cargo-mutants` `TST-018` / `TST-028`) with `889/889` mutants (`866` caught, `23` unviable, `0` missed, `0` timeouts): bounds `sample_poisson` `PTRS` rejection iterations by `max_step_rng_words`, extracts bit-identical `PtrsSampler` decision evaluation, removes subsumed finiteness predicates in `engine1`, `engine3`, and `engine4`, and expands exact boundary and reference-oracle unit tests (`147/147` `powsec-core` unit tests, `11/11` integration and property tests, `20/20` doctests).
 
 ## CHG-20261214-003
 

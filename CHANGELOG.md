@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.29.0"
+version: "0.30.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261214-005
+
+```yaml
+id: "CHG-20261214-005"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust"
+breaking: false
+```
+
+Completes Milestone `M2` Gate `M2.4` Slice 2c-2 mutation-testing qualification (`TST-018`, `TST-028`) across all four Gate `M2.2` `powsec-core` modules (`rng`, `engine1`, `engine3`, and `engine4`): bounds `StepStageRng::sample_poisson` `PTRS` rejection iterations by `max_step_rng_words`, extracts pure `PtrsSampler` decision evaluation with bit-identical IEEE-754 arithmetic, eliminates subsumed finiteness predicates in `engine1`, `engine3`, and `engine4`, and expands exact boundary and reference-oracle unit tests (`188/188` workspace tests passing, `96.70%` line coverage across `16,080` lines; `check-deep.sh` passes across Gate `M2.2` with `889` mutants tested, `866` caught, `23` unviable, `0` missed, `0` timeouts, and `0` tool errors, bringing cumulative `M2` qualification to `2,352/2,352` mutants across `14` modules).
 
 ## CHG-20261214-004
 

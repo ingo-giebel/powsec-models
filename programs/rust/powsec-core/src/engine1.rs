@@ -163,9 +163,7 @@ impl Engine1State {
             * HASHES_PER_EXAHASH
             * config.target_block_seconds;
 
-        if !phi.is_finite()
-            || phi <= 0.0
-            || !min_attack_ehs.is_finite()
+        if !min_attack_ehs.is_finite()
             || !latency_sec.is_finite()
             || latency_sec <= 0.0
             || !expected_hashes.is_finite()
@@ -952,5 +950,140 @@ mod tests {
         ));
         assert_eq!(rng.words_consumed(), 2);
         assert_eq!(state, original);
+    }
+
+    #[test]
+    fn enforces_exact_difficulty_subsidy_and_retarget_boundaries() {
+        // Difficulty lower bound at exact 1.0 succeeds, just below 1.0 fails.
+        let eq_at_one = derive_equilibrium_hashrate_ehs(1.0, 600.0).unwrap();
+        assert!(eq_at_one > 0.0 && eq_at_one.is_finite());
+        assert!(matches!(
+            derive_equilibrium_hashrate_ehs(0.999_999, 600.0),
+            Err(SimulationError::InvalidDifficultyState { .. })
+        ));
+
+        // State difficulty at exact minimum_difficulty_floor succeeds, just below fails.
+        let mut cfg = sample_daa_config();
+        cfg.minimum_difficulty_floor = 50.0;
+        cfg.initial_difficulty = 50.0;
+        let eq_50 = derive_equilibrium_hashrate_ehs(50.0, 600.0).unwrap();
+        cfg.initial_equilibrium_hashrate_ehs = eq_50;
+        cfg.derived_initial_equilibrium_hashrate_ehs = eq_50;
+        let mut state = Engine1State::from_config(&cfg).unwrap();
+        assert!(state.validate(&cfg).is_ok());
+        state.difficulty = 49.999;
+        assert!(matches!(
+            state.validate(&cfg),
+            Err(SimulationError::InvalidDifficultyState { .. })
+        ));
+
+        // Zero block subsidy (post-halving terminal epoch) is valid; negative fails.
+        cfg.block_subsidy_btc = 0.0;
+        state.difficulty = 50.0;
+        assert!(state.validate(&cfg).is_ok());
+        cfg.block_subsidy_btc = -1.0e-9;
+        assert!(matches!(
+            state.validate(&cfg),
+            Err(SimulationError::InvalidDifficultyState { .. })
+        ));
+
+        // Non-clamped retarget factor verifies nominal = epoch_blocks * target_block_seconds.
+        let mut unclamped_cfg = sample_daa_config();
+        unclamped_cfg.epoch_blocks = 10;
+        unclamped_cfg.target_block_seconds = 600.0;
+        let mut unclamped_state = Engine1State::from_config(&unclamped_cfg).unwrap();
+        unclamped_state.intra_epoch_blocks = 10;
+        unclamped_state.epoch_elapsed_seconds = 3_000.0;
+        let event = unclamped_state.retarget(&unclamped_cfg).unwrap();
+        assert_eq!(event.retarget_factor, 2.0);
+        assert_eq!(event.new_difficulty, unclamped_cfg.initial_difficulty * 2.0);
+    }
+
+    #[test]
+    fn verifies_exact_expected_attack_hashes_and_independent_nonfinite_guards() {
+        let mut cfg = sample_daa_config();
+        cfg.attacker_margin_epsilon = 0.05;
+        cfg.confirmation_depth_blocks = 6;
+        cfg.target_block_seconds = 600.0;
+        let state = Engine1State::from_config(&cfg).unwrap();
+        let eq = state.equilibrium_hashrate_ehs;
+        let metrics = state.security_metrics(&cfg, eq, 0.0).unwrap();
+        let expected = (1.0 + 0.05) * 6.0 * eq * HASHES_PER_EXAHASH * 600.0;
+        assert_eq!(metrics.single_regime_expected_attack_hashes, Some(expected));
+
+        // 1. Only !min_attack_ehs.is_finite() triggers.
+        let mut cfg1 = cfg;
+        cfg1.target_block_seconds = 1.0e-285;
+        cfg1.attacker_margin_epsilon = 1.0;
+        cfg1.confirmation_depth_blocks = 6;
+        let state1 = Engine1State {
+            epoch_index: 0,
+            difficulty: 1.0,
+            equilibrium_hashrate_ehs: 1.0e280,
+            intra_epoch_blocks: 0,
+            epoch_elapsed_seconds: 0.0,
+        };
+        assert!(matches!(
+            state1.security_metrics(&cfg1, 1.0e308, 0.0),
+            Err(SimulationError::NonFiniteArithmetic { .. })
+        ));
+
+        // 2. Only !latency_sec.is_finite() triggers.
+        let state2 = Engine1State {
+            epoch_index: 0,
+            difficulty: 1.0,
+            equilibrium_hashrate_ehs: 1.0e5,
+            intra_epoch_blocks: 0,
+            epoch_elapsed_seconds: 0.0,
+        };
+        assert!(matches!(
+            state2.security_metrics(&cfg, 1.0e-300, 0.0),
+            Err(SimulationError::NonFiniteArithmetic { .. })
+        ));
+
+        // 3. Only latency_sec <= 0.0 triggers (underflow to 0.0).
+        let mut cfg3 = cfg;
+        cfg3.target_block_seconds = 1.0e-50;
+        cfg3.confirmation_depth_blocks = 1;
+        let state3 = Engine1State {
+            epoch_index: 0,
+            difficulty: 1.0,
+            equilibrium_hashrate_ehs: 1.0,
+            intra_epoch_blocks: 0,
+            epoch_elapsed_seconds: 0.0,
+        };
+        assert!(matches!(
+            state3.security_metrics(&cfg3, 1.0e300, 0.0),
+            Err(SimulationError::NonFiniteArithmetic { .. })
+        ));
+
+        // 4. Only !expected_hashes.is_finite() triggers.
+        let state4 = Engine1State {
+            epoch_index: 0,
+            difficulty: 1.0,
+            equilibrium_hashrate_ehs: 1.0e300,
+            intra_epoch_blocks: 0,
+            epoch_elapsed_seconds: 0.0,
+        };
+        assert!(matches!(
+            state4.security_metrics(&cfg, 1.0e300, 0.0),
+            Err(SimulationError::NonFiniteArithmetic { .. })
+        ));
+
+        // 5. Only expected_hashes <= 0.0 triggers (underflow to 0.0).
+        let mut cfg5 = cfg;
+        cfg5.target_block_seconds = 1.0e-50;
+        cfg5.confirmation_depth_blocks = 1;
+        let state5 = Engine1State {
+            epoch_index: 0,
+            difficulty: 1.0,
+            equilibrium_hashrate_ehs: f64::MIN_POSITIVE,
+            intra_epoch_blocks: 0,
+            epoch_elapsed_seconds: 0.0,
+        };
+        assert!(matches!(
+            state5.security_metrics(&cfg5, f64::MIN_POSITIVE, 0.0),
+            Err(SimulationError::NonFiniteArithmetic { .. })
+        ));
     }
 }

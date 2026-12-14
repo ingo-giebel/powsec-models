@@ -267,11 +267,7 @@ pub fn advance_engine4_step(
 
     let mean_mon = lambda_mon * step_seconds;
     let mean_ins = lambda_ins_eff * step_seconds;
-    if !lambda_mon.is_finite()
-        || !lambda_ins_eff.is_finite()
-        || !mean_mon.is_finite()
-        || !mean_ins.is_finite()
-    {
+    if !mean_mon.is_finite() || !mean_ins.is_finite() {
         return Err(SimulationError::NonFiniteArithmetic {
             stage: StageId::Stage2Engine4Fees,
             detail: "Poisson arrival mean overflowed finite f64",
@@ -409,15 +405,13 @@ pub fn advance_engine4_step(
 }
 
 fn validate_engine4_config(config: &Engine4FeeThermostatConfig) -> Result<(), SimulationError> {
-    if config.block_weight_limit_wu == 0
-        || config.reserved_header_coinbase_wu >= config.block_weight_limit_wu
-    {
+    if config.reserved_header_coinbase_wu >= config.block_weight_limit_wu {
         return Err(SimulationError::InvalidFeeMarketState {
             detail: "reserved_header_coinbase_wu must be strictly less than block_weight_limit_wu",
         });
     }
     let expected_eff = config.block_weight_limit_wu - config.reserved_header_coinbase_wu;
-    if config.effective_block_weight_wu == 0 || config.effective_block_weight_wu != expected_eff {
+    if config.effective_block_weight_wu != expected_eff {
         return Err(SimulationError::InvalidFeeMarketState {
             detail: "effective_block_weight_wu must equal block_weight_limit_wu - reserved_header_coinbase_wu > 0",
         });
@@ -947,6 +941,435 @@ mod tests {
                 })
             ));
             assert_eq!(state, initial);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn validates_state_fee_ema_zero_and_negative_boundaries() -> Result<(), SimulationError> {
+        let cfg = sample_fee_config();
+        let base = Engine4State::from_config(&cfg, false)?;
+
+        let zero_fees = Engine4State {
+            expected_total_fee_btc_per_block: 0.0,
+            expected_inscription_fee_btc_per_block: 0.0,
+            ..base
+        };
+        assert!(zero_fees.validate(&cfg).is_ok());
+
+        for bad in [
+            Engine4State {
+                expected_total_fee_btc_per_block: -0.5,
+                ..base
+            },
+            Engine4State {
+                expected_total_fee_btc_per_block: f64::NAN,
+                ..base
+            },
+            Engine4State {
+                expected_inscription_fee_btc_per_block: -0.5,
+                ..base
+            },
+            Engine4State {
+                expected_inscription_fee_btc_per_block: f64::NAN,
+                ..base
+            },
+        ] {
+            assert!(matches!(
+                bad.validate(&cfg),
+                Err(SimulationError::InvalidFeeMarketState { .. })
+            ));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn rejects_independent_arrival_mean_overflows() -> Result<(), SimulationError> {
+        let cfg = sample_fee_config();
+
+        let mon_overflow = Engine4FeeThermostatConfig {
+            base_monetary_arrival_tx_per_sec: 1.0e308,
+            base_inscription_arrival_tx_per_sec: 0.0,
+            ..cfg
+        };
+        let mut mon_state = Engine4State::from_config(&mon_overflow, false)?;
+        assert!(matches!(
+            advance_engine4_step(
+                &mon_overflow,
+                &mut mon_state,
+                1,
+                false,
+                0.5,
+                0.0,
+                10.0,
+                &mut fee_rng(0),
+            ),
+            Err(SimulationError::NonFiniteArithmetic {
+                stage: StageId::Stage2Engine4Fees,
+                ..
+            })
+        ));
+
+        let ins_overflow = Engine4FeeThermostatConfig {
+            base_monetary_arrival_tx_per_sec: 0.0,
+            base_inscription_arrival_tx_per_sec: 1.0e308,
+            ..cfg
+        };
+        let mut ins_state = Engine4State::from_config(&ins_overflow, false)?;
+        assert!(matches!(
+            advance_engine4_step(
+                &ins_overflow,
+                &mut ins_state,
+                1,
+                false,
+                0.5,
+                0.0,
+                10.0,
+                &mut fee_rng(1),
+            ),
+            Err(SimulationError::NonFiniteArithmetic {
+                stage: StageId::Stage2Engine4Fees,
+                ..
+            })
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn validates_every_engine4_config_clause_and_exact_boundary() -> Result<(), SimulationError> {
+        let cfg = sample_fee_config();
+
+        let valid_boundaries = [
+            Engine4FeeThermostatConfig {
+                reserved_header_coinbase_wu: 0,
+                effective_block_weight_wu: cfg.block_weight_limit_wu,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                mempool_eviction_limit_wu: cfg.block_weight_limit_wu,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_tx_weight_wu: 1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_tx_weight_wu: cfg.effective_block_weight_wu,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                inscription_tx_weight_wu: 1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                inscription_tx_weight_wu: cfg.effective_block_weight_wu,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_clearing_fee_sat_per_vb: cfg.min_relay_fee_sat_per_vb,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_monetary_backlog_wu: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_inscription_backlog_wu: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_expected_total_fee_btc_per_block: 0.0,
+                initial_expected_inscription_fee_btc_per_block: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_expected_inscription_fee_btc_per_block: cfg
+                    .initial_expected_total_fee_btc_per_block,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_priority_fee_premium: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                fee_ema_smoothing_alpha: 1.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                base_monetary_arrival_tx_per_sec: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                base_inscription_arrival_tx_per_sec: 0.0,
+                ..cfg
+            },
+        ];
+        for ok_cfg in valid_boundaries {
+            assert!(Engine4State::from_config(&ok_cfg, false).is_ok());
+        }
+
+        let invalid_single_clauses = [
+            Engine4FeeThermostatConfig {
+                reserved_header_coinbase_wu: cfg.block_weight_limit_wu,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                reserved_header_coinbase_wu: cfg.block_weight_limit_wu + 1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                effective_block_weight_wu: 0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                effective_block_weight_wu: cfg.effective_block_weight_wu - 1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                mempool_eviction_limit_wu: cfg.block_weight_limit_wu - 1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_tx_weight_wu: 0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_tx_weight_wu: cfg.effective_block_weight_wu + 1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_tx_weight_wu: cfg.effective_block_weight_wu + 100,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                inscription_tx_weight_wu: 0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                inscription_tx_weight_wu: cfg.effective_block_weight_wu + 1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                inscription_tx_weight_wu: cfg.effective_block_weight_wu + 100,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                min_relay_fee_sat_per_vb: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                min_relay_fee_sat_per_vb: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                min_relay_fee_sat_per_vb: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                min_relay_fee_sat_per_vb: -1.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                reference_fee_sat_per_vb: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                reference_fee_sat_per_vb: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                reference_fee_sat_per_vb: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                reference_fee_sat_per_vb: -1.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_clearing_fee_sat_per_vb: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_clearing_fee_sat_per_vb: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_clearing_fee_sat_per_vb: cfg.min_relay_fee_sat_per_vb - 0.5,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_monetary_backlog_wu: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_monetary_backlog_wu: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_monetary_backlog_wu: -0.5,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_inscription_backlog_wu: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_inscription_backlog_wu: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_inscription_backlog_wu: -0.5,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_expected_total_fee_btc_per_block: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_expected_total_fee_btc_per_block: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_expected_total_fee_btc_per_block: -0.5,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_expected_inscription_fee_btc_per_block: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_expected_inscription_fee_btc_per_block: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_expected_inscription_fee_btc_per_block: -0.5,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                initial_expected_inscription_fee_btc_per_block: cfg
+                    .initial_expected_total_fee_btc_per_block
+                    + 0.01,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_priority_fee_premium: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_priority_fee_premium: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_priority_fee_premium: -0.1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                congestion_exponent_kappa: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                congestion_exponent_kappa: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                congestion_exponent_kappa: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                congestion_exponent_kappa: -0.1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                fee_ema_smoothing_alpha: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                fee_ema_smoothing_alpha: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                fee_ema_smoothing_alpha: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                fee_ema_smoothing_alpha: -0.1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                fee_ema_smoothing_alpha: 1.01,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                base_monetary_arrival_tx_per_sec: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                base_monetary_arrival_tx_per_sec: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                base_monetary_arrival_tx_per_sec: -0.1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                base_inscription_arrival_tx_per_sec: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                base_inscription_arrival_tx_per_sec: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                base_inscription_arrival_tx_per_sec: -0.1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_fee_elasticity: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_fee_elasticity: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_fee_elasticity: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                monetary_fee_elasticity: -0.1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                inscription_fee_elasticity: f64::NAN,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                inscription_fee_elasticity: f64::INFINITY,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                inscription_fee_elasticity: 0.0,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                inscription_fee_elasticity: -0.1,
+                ..cfg
+            },
+            Engine4FeeThermostatConfig {
+                inscription_fee_elasticity: cfg.monetary_fee_elasticity,
+                ..cfg
+            },
+        ];
+        let valid_state = Engine4State::from_config(&cfg, false)?;
+        for bad_cfg in invalid_single_clauses {
+            assert!(matches!(
+                valid_state.validate(&bad_cfg),
+                Err(SimulationError::InvalidFeeMarketState { .. })
+            ));
+            assert!(matches!(
+                Engine4State::from_config(&bad_cfg, false),
+                Err(SimulationError::InvalidFeeMarketState { .. })
+            ));
         }
         Ok(())
     }

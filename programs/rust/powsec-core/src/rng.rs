@@ -734,32 +734,84 @@ impl StepStageRng {
 
         // Hörmann (1993), "The transformed rejection method for generating Poisson random
         // variables", Insurance: Mathematics and Economics 12(1), 39-45, Algorithm PTRS.
+        let ptrs = PtrsSampler::new(mean);
+        for _ in 0..self.max_step_rng_words {
+            let u = self.sample_uniform_closed0_open1()?;
+            let v = self.sample_uniform_open0_closed1()?;
+            match ptrs.evaluate(u, v) {
+                PtrsDecision::SqueezeAccept(k) | PtrsDecision::LogAccept(k) => return Ok(k),
+                PtrsDecision::OutOfRange
+                | PtrsDecision::TailPreReject
+                | PtrsDecision::LogReject => {}
+            }
+        }
+        let _ = self.sample_uniform_closed0_open1()?;
+        Err(SimulationError::StepRngWordBudgetExceeded {
+            path_index: self.path_index,
+            stage: stage_id,
+            step_index: self.step_index,
+            words_consumed: self.rng.get_word_pos(),
+            max_step_rng_words: self.max_step_rng_words,
+        })
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum PtrsDecision {
+    SqueezeAccept(u64),
+    OutOfRange,
+    TailPreReject,
+    LogAccept(u64),
+    LogReject,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct PtrsSampler {
+    mean: f64,
+    b: f64,
+    a: f64,
+    ln_inv_alpha: f64,
+    vr: f64,
+}
+
+impl PtrsSampler {
+    fn new(mean: f64) -> Self {
         let sqrt_mu = libm::sqrt(mean);
         let b = 0.931 + 2.53 * sqrt_mu;
         let a = -0.059 + 0.02483 * b;
         let ln_inv_alpha = libm::log(1.1239 + 1.1328 / (b - 3.4));
         let vr = 0.9277 - 3.6224 / (b - 2.0);
+        Self {
+            mean,
+            b,
+            a,
+            ln_inv_alpha,
+            vr,
+        }
+    }
 
-        loop {
-            let u = self.sample_uniform_closed0_open1()? - 0.5;
-            let v = self.sample_uniform_open0_closed1()?;
-            let us = 0.5 - libm::fabs(u);
-            let candidate_f = libm::floor((2.0 * a / us + b) * u + mean + 0.43);
-            if us >= 0.07 && v <= vr {
-                return Ok(candidate_f as u64);
-            }
-            if candidate_f < 0.0 || candidate_f > (u64::MAX as f64) {
-                continue;
-            }
-            if us < 0.013 && v > us {
-                continue;
-            }
-            let k = candidate_f as u64;
-            let lhs = libm::log(v) + ln_inv_alpha - libm::log(a / (us * us) + b);
-            let rhs = log_poisson_pmf_cancellation_free(k, mean);
-            if lhs <= rhs {
-                return Ok(k);
-            }
+    fn evaluate(self, u01_closed_open: f64, v01_open_closed: f64) -> PtrsDecision {
+        let u = u01_closed_open - 0.5;
+        let v = v01_open_closed;
+        let abs_u = libm::fabs(u);
+        let us = 0.5 - abs_u;
+        let candidate_f = libm::floor((2.0 * self.a / us + self.b) * u + self.mean + 0.43);
+        if us >= 0.07 && v <= self.vr {
+            return PtrsDecision::SqueezeAccept(candidate_f as u64);
+        }
+        if candidate_f < 0.0 || candidate_f > (u64::MAX as f64) {
+            return PtrsDecision::OutOfRange;
+        }
+        if abs_u > 0.487 && v > us {
+            return PtrsDecision::TailPreReject;
+        }
+        let k = candidate_f as u64;
+        let lhs = libm::log(v) + self.ln_inv_alpha - libm::log(self.a / (us * us) + self.b);
+        let rhs = log_poisson_pmf_cancellation_free(k, self.mean);
+        if lhs <= rhs {
+            PtrsDecision::LogAccept(k)
+        } else {
+            PtrsDecision::LogReject
         }
     }
 }
@@ -954,7 +1006,7 @@ mod tests {
     #[test]
     fn validates_samplers_and_moments_across_regimes() {
         let master = [0x77_u8; 32];
-        let mut rng = StepStageRng::new(&master, 0, RngStageId::Stage0Exogenous, 0, 1_000_000);
+        let mut rng = StepStageRng::new(&master, 0, RngStageId::Stage0Exogenous, 0, 262_144);
 
         // Zero-mean Poisson consumes zero words.
         assert_eq!(rng.sample_poisson(0.0).unwrap(), 0);
@@ -1088,6 +1140,285 @@ mod tests {
         ];
         for e in errs {
             assert!(!e.to_string().is_empty());
+        }
+    }
+
+    #[test]
+    fn verifies_stream_id_open0_closed1_bits_and_bernoulli_strict_lt() {
+        let master = [0x5A_u8; 32];
+        let mut rng = StepStageRng::new(&master, 1, RngStageId::Stage1Engine1Daa, 2, 64);
+        assert_eq!(rng.stream_id(), 0);
+        rng.rng.set_stream(42);
+        assert_eq!(rng.stream_id(), 42);
+
+        // Verify open0_closed1 adds +1 to shifted high 53 bits.
+        let mut probe = StepStageRng::new(&master, 1, RngStageId::Stage1Engine1Daa, 3, 64);
+        let mut replay = probe.clone();
+        let raw = probe.next_u64().unwrap();
+        assert!((raw >> U64_TO_F64_SHIFT) > 1);
+        let u_open = replay.sample_uniform_open0_closed1().unwrap();
+        assert_eq!(
+            u_open.to_bits(),
+            ((((raw >> U64_TO_F64_SHIFT) + 1) as f64) * DYADIC_2_POW_NEG_53).to_bits()
+        );
+
+        // Verify Bernoulli uses strict `<`: probability == exact_u -> false, +1 ULP -> true.
+        let mut bern_probe =
+            StepStageRng::new(&master, 2, RngStageId::Stage4Engine3Governance, 4, 64);
+        let mut bern_exact = bern_probe.clone();
+        let mut bern_above = bern_probe.clone();
+        let exact_u = bern_probe.sample_uniform_closed0_open1().unwrap();
+        assert!(exact_u > 0.0 && exact_u < 1.0);
+        assert!(!bern_exact.sample_bernoulli(exact_u).unwrap());
+        assert!(
+            bern_above
+                .sample_bernoulli(f64::from_bits(exact_u.to_bits() + 1))
+                .unwrap()
+        );
+    }
+
+    #[test]
+    fn verifies_ptrs_threshold_golden_draws_and_sampler_boundaries() {
+        // At exact threshold mean == 10.0, PTRS must execute (>= 4 words consumed vs 2 for CDF).
+        let master = [0x3C_u8; 32];
+        let mut r_zero = StepStageRng::new(&master, 0, RngStageId::Stage1Engine1Daa, 0, 0);
+        assert_eq!(
+            r_zero.sample_poisson(POISSON_PTRS_THRESHOLD).unwrap_err(),
+            SimulationError::StepRngWordBudgetExceeded {
+                path_index: 0,
+                stage: StageId::Stage1Engine1Daa,
+                step_index: 0,
+                words_consumed: 2,
+                max_step_rng_words: 0,
+            }
+        );
+
+        let mut r_thresh = StepStageRng::new(&master, 0, RngStageId::Stage1Engine1Daa, 0, 128);
+        let k_thresh = r_thresh.sample_poisson(POISSON_PTRS_THRESHOLD).unwrap();
+        assert!(r_thresh.words_consumed() >= 4);
+
+        // Pin deterministic golden draws across threshold and large-mean regimes.
+        let golden_cases: [(u64, f64); 5] = [
+            (0, 10.0),
+            (1, 15.5),
+            (2, 42.0),
+            (3, 1_000.0),
+            (4, MAX_EXACT_F64_INTEGER_MEAN),
+        ];
+        let mut observed_golden = Vec::new();
+        for (step, mean) in golden_cases {
+            let mut r1 = StepStageRng::new(&master, 7, RngStageId::Stage0Exogenous, step, 256);
+            let mut r2 = r1.clone();
+            let k1 = r1.sample_poisson(mean).unwrap();
+            let k2 = r2.sample_poisson(mean).unwrap();
+            assert_eq!(k1, k2);
+            assert_eq!(r1.words_consumed(), r2.words_consumed());
+            assert!(r1.words_consumed() >= 4);
+            observed_golden.push((k1, r1.words_consumed()));
+        }
+        assert_eq!(
+            (
+                k_thresh,
+                r_thresh.words_consumed(),
+                observed_golden.as_slice()
+            ),
+            (
+                15,
+                4,
+                &[
+                    (2, 4),
+                    (15, 4),
+                    (38, 4),
+                    (963, 4),
+                    (9_007_199_295_147_794, 4),
+                ][..]
+            )
+        );
+        // Also exercise a rejection-then-acceptance path in sample_poisson (words_consumed > 4).
+        let mut saw_retry = false;
+        for step in 0_u64..32 {
+            let mut r = StepStageRng::new(&master, 9, RngStageId::Stage1Engine1Daa, step, 128);
+            let _ = r.sample_poisson(10.0).unwrap();
+            if r.words_consumed() > 4 {
+                saw_retry = true;
+                break;
+            }
+        }
+        assert!(saw_retry);
+
+        // Verify PtrsSampler parameters to < 1e-15 at mean = 10.0 and mean = 144.0.
+        let p10 = PtrsSampler::new(10.0);
+        assert!(libm::fabs(p10.b - 8.931_562_480_225_999) < 1.0e-15);
+        assert!(libm::fabs(p10.a - 0.162_770_696_384_011_57) < 1.0e-15);
+        assert!(libm::fabs(p10.ln_inv_alpha - 0.284_192_313_392_955_2) < 1.0e-15);
+        assert!(libm::fabs(p10.vr - 0.405_104_984_758_660_97) < 1.0e-15);
+
+        let p144 = PtrsSampler::new(144.0);
+        assert!(libm::fabs(p144.b - 31.291) < 1.0e-15);
+        assert!(libm::fabs(p144.a - 0.717_955_53) < 1.0e-15);
+        assert!(libm::fabs(p144.ln_inv_alpha - 0.152_304_907_922_352_43) < 1.0e-15);
+        assert!(libm::fabs(p144.vr - 0.804_030_613_499_026_9) < 1.0e-15);
+
+        // Verify candidate_f arithmetic and SqueezeAccept boundaries on p144.
+        assert_eq!(
+            p144.evaluate(0.5, p144.vr),
+            PtrsDecision::SqueezeAccept(144)
+        );
+        assert_eq!(
+            p144.evaluate(0.1, p144.vr),
+            PtrsDecision::SqueezeAccept(126)
+        );
+
+        // Exact squeeze boundary: us == 0.07 (u01 = 0.07) & v == vr -> SqueezeAccept.
+        assert_eq!(
+            p144.evaluate(0.07, p144.vr),
+            PtrsDecision::SqueezeAccept(122)
+        );
+        // 1 ULP above vr -> leaves squeeze and enters log-PMF check.
+        let vr_plus_1 = f64::from_bits(p144.vr.to_bits() + 1);
+        assert!(!matches!(
+            p144.evaluate(0.07, vr_plus_1),
+            PtrsDecision::SqueezeAccept(_)
+        ));
+        // 1 ULP below us == 0.07 (u01 stepped by 2^-54) -> leaves squeeze even at v == vr.
+        let u_below_007 = f64::from_bits(0.07_f64.to_bits() - 2);
+        assert!(!matches!(
+            p144.evaluate(u_below_007, p144.vr),
+            PtrsDecision::SqueezeAccept(_)
+        ));
+
+        // candidate_f < 0.0 vs == 0.0 vs == u64::MAX as f64 vs > u64::MAX as f64.
+        assert_eq!(p10.evaluate(0.02, 0.5), PtrsDecision::OutOfRange);
+        assert_eq!(p10.evaluate(0.029, 0.5), PtrsDecision::LogReject);
+
+        let mean_exact_max = f64::from_bits(0x41ef_aceb_f366_e911);
+        let u_near_1 = f64::from_bits(0x3fef_ffff_ffff_fffe);
+        let p_max = PtrsSampler::new(mean_exact_max);
+        assert_eq!(p_max.evaluate(u_near_1, 1.0e-17), PtrsDecision::LogReject);
+
+        let p_2pow53 = PtrsSampler::new(MAX_EXACT_F64_INTEGER_MEAN);
+        assert_eq!(
+            p_2pow53.evaluate(u_near_1, 1.0e-17),
+            PtrsDecision::OutOfRange
+        );
+
+        // TailPreReject boundaries around |u| == 0.487 (equivalent to us < 0.013) and v > us.
+        let u_at_0487 = 0.987_f64;
+        let u_above_0487 = f64::from_bits(u_at_0487.to_bits() + 1);
+        let us_above = 0.5 - libm::fabs(u_above_0487 - 0.5);
+        assert_eq!(p144.evaluate(u_at_0487, 0.99), PtrsDecision::LogReject);
+        assert_eq!(
+            p144.evaluate(u_above_0487, 0.99),
+            PtrsDecision::TailPreReject
+        );
+        assert_eq!(
+            p144.evaluate(u_above_0487, us_above),
+            PtrsDecision::LogReject
+        );
+        assert_eq!(
+            p144.evaluate(u_above_0487, f64::from_bits(us_above.to_bits() - 1)),
+            PtrsDecision::LogReject
+        );
+        assert_eq!(p144.evaluate(0.95, 0.99), PtrsDecision::LogReject);
+
+        // Tight 1-ULP lhs <= rhs boundary checks at two distinct (mean, u01) points.
+        for (mean, u01, expected_k) in [
+            (144.0_f64, 0.94_f64, 168_u64),
+            (25.0_f64, 0.945_f64, 35_u64),
+        ] {
+            let sampler = PtrsSampler::new(mean);
+            let u = u01 - 0.5;
+            let us = 0.5 - libm::fabs(u);
+            let rhs = log_poisson_pmf_cancellation_free(expected_k, mean);
+            let denom_log = libm::log(sampler.a / (us * us) + sampler.b);
+            let v_star = libm::exp(rhs - sampler.ln_inv_alpha + denom_log);
+            // Step to exact transition between LogAccept and LogReject within a bounded 8-ULP window.
+            let mut v_acc = f64::from_bits(v_star.to_bits() - 4);
+            for _ in 0..8 {
+                let next_v = f64::from_bits(v_acc.to_bits() + 1);
+                if sampler.evaluate(u01, next_v) == PtrsDecision::LogAccept(expected_k) {
+                    v_acc = next_v;
+                } else {
+                    break;
+                }
+            }
+            let v_rej = f64::from_bits(v_acc.to_bits() + 1);
+            assert_eq!(
+                sampler.evaluate(u01, v_acc),
+                PtrsDecision::LogAccept(expected_k)
+            );
+            assert_eq!(sampler.evaluate(u01, v_rej), PtrsDecision::LogReject);
+        }
+
+        // Pin golden sample_poisson exact values at threshold and above.
+        assert!(k_thresh <= 40);
+    }
+
+    #[test]
+    fn verifies_log_poisson_pmf_cancellation_free_branches_and_terms() {
+        assert_eq!(
+            log_poisson_pmf_cancellation_free(0, 12.5).to_bits(),
+            (-12.5_f64).to_bits()
+        );
+        assert_eq!(
+            log_poisson_pmf_cancellation_free(1, 12.5).to_bits(),
+            (-12.5_f64 + libm::log(12.5)).to_bits()
+        );
+        assert_eq!(
+            log_poisson_pmf_cancellation_free(31, 25.0).to_bits(),
+            (-25.0_f64 + 31.0 * libm::log(25.0) - libm::lgamma(32.0)).to_bits()
+        );
+
+        // At k == STIRLING_LOG_PMF_MIN_K (32), Stirling differs in bits from lgamma formula.
+        let stirling_32 = log_poisson_pmf_cancellation_free(32, 32.125);
+        let lgamma_32 = -32.125_f64 + 32.0 * libm::log(32.125) - libm::lgamma(33.0);
+        assert_ne!(stirling_32.to_bits(), lgamma_32.to_bits());
+        assert!(libm::fabs(stirling_32 - lgamma_32) < 1.0e-13);
+
+        // At |v| == 1.0e-2 (k=10000, mean=10100.0), polynomial branch differs in bits from log1p.
+        let poly_boundary = log_poisson_pmf_cancellation_free(10_000, 10_100.0);
+        let v_exact = (10_100.0_f64 - 10_000.0) / 10_000.0;
+        assert_eq!(v_exact, 1.0e-2);
+        let inv_k = 1.0 / 10_000.0_f64;
+        let inv_k2 = inv_k * inv_k;
+        let rem = inv_k
+            * (1.0 / 12.0 - inv_k2 * (1.0 / 360.0 - inv_k2 * (1.0 / 1260.0 - inv_k2 / 1680.0)));
+        let log1p_alt =
+            (10_000.0 * libm::log1p(v_exact) - 100.0) - 0.5 * libm::log(2.0 * PI * 10_000.0) - rem;
+        assert_ne!(poly_boundary.to_bits(), log1p_alt.to_bits());
+        assert!(libm::fabs(poly_boundary - log1p_alt) < 1.0e-13);
+
+        // Pin exact 64-bit representation across poly signs, stirling_rem, and log1p branch.
+        let cases: [(u64, f64, f64, u64); 6] = [
+            (32, 32.125, -2.654_654_073_222_753_5, 0xc005_3cbb_4655_7ab5),
+            (32, 32.25, -2.655_382_072_378_029_3, 0xc005_3e38_f4b9_fc9a),
+            (64, 80.0, -4.718_494_863_512_775, 0xc012_dfbd_1e14_8681),
+            (
+                10_000,
+                10_100.0,
+                -6.020_808_520_845_268,
+                0xc018_154e_d432_08c4,
+            ),
+            (
+                10_000,
+                10_095.0,
+                -5.972_529_344_974_751,
+                0xc017_e3de_bb8c_4476,
+            ),
+            (
+                10_000,
+                9_905.0,
+                -5.978_245_487_840_412,
+                0xc017_e9b9_2f66_efc1,
+            ),
+        ];
+        for (k, mean, ref_val, expected_bits) in cases {
+            let got = log_poisson_pmf_cancellation_free(k, mean);
+            assert!(
+                libm::fabs(got - ref_val) <= 2.0e-15,
+                "k={k}, mean={mean}: got={got}, ref={ref_val}"
+            );
+            assert_eq!(got.to_bits(), expected_bits, "k={k}, mean={mean}");
         }
     }
 }

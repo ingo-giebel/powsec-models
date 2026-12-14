@@ -423,10 +423,7 @@ fn concentration_for_fleet(
         }
         pool_share_sum += s_p;
     }
-    if !pool_share_sum.is_finite()
-        || pool_share_sum <= 0.0
-        || libm::fabs(pool_share_sum - 1.0) > share_tol
-    {
+    if pool_share_sum <= 0.0 || libm::fabs(pool_share_sum - 1.0) > share_tol {
         return Err(SimulationError::InvalidGovernanceState {
             detail: "sum of opening_pool_shares deviates from 1.0 beyond configured tolerance",
         });
@@ -1534,5 +1531,296 @@ mod tests {
         .unwrap();
         assert_eq!(out.signaling_pools, [false, true, false, false, false]);
         assert_eq!(out.raw_signaling_share, 0.24);
+    }
+
+    #[test]
+    fn rejects_zero_and_infinite_raw_routing_weight_sums_and_bad_row_tol() {
+        let mut zero_routing = BTreeMap::new();
+        zero_routing.insert(String::from("pool-a"), 0.0);
+        zero_routing.insert(String::from("pool-b"), 0.0);
+        let e2_zero = Engine2MinersConfig {
+            pool_routing_row_sum_tol: 0.0,
+            cohorts: vec![MinerCohortConfig {
+                pool_routing_weights: zero_routing,
+                ..make_cohort("c1", "miner-1", false, 10.0, &[])
+            }],
+            initial_active_fleet_hashrate_ehs: 10.0,
+        };
+        let e3_two_pools = Engine3PoolGovernanceConfig {
+            censorship_horizon_blocks: 6,
+            nominal_share_sum_tol: 1.0e-6,
+            soft_fork_signaling: SoftForkSignalingConfig {
+                activation_threshold: 0.55,
+                signaling_window_blocks: 10,
+                initial_signaled_blocks_in_window: 0,
+                inscription_fee_loss_fraction: 0.85,
+                miner_switching_penalty_btc_per_block: 0.005,
+            },
+            pools: vec![
+                MiningPoolConfig {
+                    pool_id: String::from("pool-a"),
+                    nominal_share: 0.5,
+                    beneficial_entity_id: String::from("entity-a"),
+                    is_residual_bucket: false,
+                    stratum_v2_job_negotiation_share: 0.0,
+                    pre_activation_filters_inscriptions: false,
+                    ideological_utility_btc_per_block: 0.0,
+                },
+                MiningPoolConfig {
+                    pool_id: String::from("pool-b"),
+                    nominal_share: 0.5,
+                    beneficial_entity_id: String::from("entity-b"),
+                    is_residual_bucket: false,
+                    stratum_v2_job_negotiation_share: 0.0,
+                    pre_activation_filters_inscriptions: false,
+                    ideological_utility_btc_per_block: 0.0,
+                },
+            ],
+            initial_routed_pool_shares: BTreeMap::new(),
+        };
+
+        // Finite zero raw_weight_sum with positive active_hashrate -> InvalidGovernanceState.
+        assert_eq!(
+            Engine3RoutingState::compute_from_active_hashrates(
+                &e2_zero,
+                &e3_two_pools,
+                &[10.0],
+                true,
+            )
+            .unwrap_err(),
+            SimulationError::InvalidGovernanceState {
+                detail: "positive active hashrate produced zero or non-finite routed pool weight sum",
+            }
+        );
+
+        // +INFINITY raw_weight_sum with finite fleet_hashrate (1.0e308) -> InvalidGovernanceState.
+        let mut unit_routing = BTreeMap::new();
+        unit_routing.insert(String::from("pool-a"), 1.0);
+        unit_routing.insert(String::from("pool-b"), 1.0);
+        let mut e2_inf = e2_zero;
+        e2_inf.cohorts[0].pool_routing_weights = unit_routing;
+        assert_eq!(
+            Engine3RoutingState::compute_from_active_hashrates(
+                &e2_inf,
+                &e3_two_pools,
+                &[1.0e308],
+                true,
+            )
+            .unwrap_err(),
+            SimulationError::InvalidGovernanceState {
+                detail: "positive active hashrate produced zero or non-finite routed pool weight sum",
+            }
+        );
+
+        // pool_routing_row_sum_tol exact boundary (0.0 Ok, -1e-6/NaN/Inf Err).
+        let (mut e2, e3) = sample_governance_pair();
+        e2.pool_routing_row_sum_tol = 0.0;
+        assert!(Engine3RoutingState::initial_from_config(&e2, &e3, false).is_ok());
+
+        for bad_tol in [-1.0e-6, f64::NAN, f64::INFINITY] {
+            e2.pool_routing_row_sum_tol = bad_tol;
+            assert_eq!(
+                Engine3RoutingState::initial_from_config(&e2, &e3, false).unwrap_err(),
+                SimulationError::InvalidGovernanceState {
+                    detail: "pool_routing_row_sum_tol must be finite and non-negative",
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn concentration_enforces_share_sum_bounds_exact_tolerance_and_positive_mass() {
+        let mut routing = BTreeMap::new();
+        routing.insert(String::from("pool-a"), 0.6);
+        routing.insert(String::from("pool-b"), 0.4);
+        let e2 = Engine2MinersConfig {
+            pool_routing_row_sum_tol: 0.0,
+            cohorts: vec![make_cohort("c1", "entity-miner", false, 100.0, &[])],
+            initial_active_fleet_hashrate_ehs: 100.0,
+        };
+        let mut e2_with_routing = e2;
+        e2_with_routing.cohorts[0].pool_routing_weights = routing;
+
+        let mut e3 = Engine3PoolGovernanceConfig {
+            censorship_horizon_blocks: 6,
+            nominal_share_sum_tol: 0.25,
+            soft_fork_signaling: SoftForkSignalingConfig {
+                activation_threshold: 0.55,
+                signaling_window_blocks: 10,
+                initial_signaled_blocks_in_window: 0,
+                inscription_fee_loss_fraction: 0.85,
+                miner_switching_penalty_btc_per_block: 0.005,
+            },
+            pools: vec![
+                MiningPoolConfig {
+                    pool_id: String::from("pool-a"),
+                    nominal_share: 0.6,
+                    beneficial_entity_id: String::from("entity-pool"),
+                    is_residual_bucket: false,
+                    stratum_v2_job_negotiation_share: 0.5,
+                    pre_activation_filters_inscriptions: false,
+                    ideological_utility_btc_per_block: 0.0,
+                },
+                MiningPoolConfig {
+                    pool_id: String::from("pool-b"),
+                    nominal_share: 0.4,
+                    beneficial_entity_id: String::from("entity-pool"),
+                    is_residual_bucket: false,
+                    stratum_v2_job_negotiation_share: 0.5,
+                    pre_activation_filters_inscriptions: false,
+                    ideological_utility_btc_per_block: 0.0,
+                },
+            ],
+            initial_routed_pool_shares: BTreeMap::new(),
+        };
+
+        // Exact dyadic tolerance boundary: |1.25 - 1.0| == 0.25 -> Ok, and s_p = raw_s_p / 1.25
+        // gives 0.5 for entity-pool and 0.5 for entity-miner.
+        let metrics =
+            evaluate_entity_concentration(&e2_with_routing, &e3, &[100.0], &[0.75, 0.50]).unwrap();
+        assert!((metrics.named_entity_shares["entity-pool"] - 0.5).abs() < 1.0e-12);
+        assert!((metrics.named_entity_shares["entity-miner"] - 0.5).abs() < 1.0e-12);
+
+        // Just beyond exact tolerance -> Err.
+        assert_eq!(
+            evaluate_entity_concentration(&e2_with_routing, &e3, &[100.0], &[0.75, 0.500_001])
+                .unwrap_err(),
+            SimulationError::InvalidGovernanceState {
+                detail: "sum of opening_pool_shares deviates from 1.0 beyond configured tolerance",
+            }
+        );
+
+        // +INFINITY sum -> Err.
+        assert_eq!(
+            evaluate_entity_concentration(&e2_with_routing, &e3, &[100.0], &[1.0e308, 1.0e308])
+                .unwrap_err(),
+            SimulationError::InvalidGovernanceState {
+                detail: "sum of opening_pool_shares deviates from 1.0 beyond configured tolerance",
+            }
+        );
+
+        // pool_share_sum == 0.0 even when share_tol = 1.5 covers |0.0 - 1.0| -> Err.
+        e3.nominal_share_sum_tol = 1.5;
+        assert_eq!(
+            evaluate_entity_concentration(&e2_with_routing, &e3, &[100.0], &[0.0, 0.0])
+                .unwrap_err(),
+            SimulationError::InvalidGovernanceState {
+                detail: "sum of opening_pool_shares deviates from 1.0 beyond configured tolerance",
+            }
+        );
+
+        // Positive pool share sum with zero finite template mass (SV2 = 1.0 and routing weight = 0.0).
+        let mut zero_mass_routing = BTreeMap::new();
+        zero_mass_routing.insert(String::from("pool-a"), 0.0);
+        let e2_zero_mass = Engine2MinersConfig {
+            pool_routing_row_sum_tol: 0.0,
+            cohorts: vec![MinerCohortConfig {
+                pool_routing_weights: zero_mass_routing,
+                ..make_cohort("c1", "entity-miner", false, 100.0, &[])
+            }],
+            initial_active_fleet_hashrate_ehs: 100.0,
+        };
+        let e3_zero_mass = Engine3PoolGovernanceConfig {
+            nominal_share_sum_tol: 0.0,
+            pools: vec![MiningPoolConfig {
+                pool_id: String::from("pool-a"),
+                nominal_share: 1.0,
+                beneficial_entity_id: String::from("entity-pool"),
+                is_residual_bucket: false,
+                stratum_v2_job_negotiation_share: 1.0,
+                pre_activation_filters_inscriptions: false,
+                ideological_utility_btc_per_block: 0.0,
+            }],
+            ..e3
+        };
+        assert_eq!(
+            evaluate_entity_concentration(&e2_zero_mass, &e3_zero_mass, &[100.0], &[1.0])
+                .unwrap_err(),
+            SimulationError::InvalidGovernanceState {
+                detail: "template attribution requires positive finite mass",
+            }
+        );
+    }
+
+    #[test]
+    fn validates_engine3_step_and_config_exact_boundaries_and_word_counter() {
+        let (e2, mut e3) = sample_governance_pair();
+        // Exact config boundaries: nominal_share_sum_tol = 0.0, initial == window, threshold = 1.0,
+        // penalty = 0.0, SV2 in {0.0, 1.0}, ideological_utility = 0.0 -> all Ok.
+        e3.nominal_share_sum_tol = 0.0;
+        e3.soft_fork_signaling.signaling_window_blocks = 10;
+        e3.soft_fork_signaling.initial_signaled_blocks_in_window = 10;
+        e3.soft_fork_signaling.activation_threshold = 1.0;
+        e3.soft_fork_signaling.miner_switching_penalty_btc_per_block = 0.0;
+        e3.pools[0].stratum_v2_job_negotiation_share = 0.0;
+        e3.pools[1].stratum_v2_job_negotiation_share = 1.0;
+        e3.pools[0].ideological_utility_btc_per_block = 0.0;
+
+        let mut sig_state = Engine3SignalingState::from_config(&e3).unwrap();
+        assert!(sig_state.soft_fork_active);
+        let routing = Engine3RoutingState::initial_from_config(&e2, &e3, true).unwrap();
+
+        // Pre-advance RNG by 2 words (one u64), then run advance_engine3_step with 3 blocks (6 words)
+        // and inscription fee = 0.0 (exact >= 0.0 boundary): rng_words_consumed == 8 - 2 == 6.
+        let mut rng = StepStageRng::new(&[0x77; 32], 0, RngStageId::Stage4Engine3Governance, 0, 64);
+        rng.next_u64().unwrap();
+        assert_eq!(rng.words_consumed(), 2);
+        let out = advance_engine3_step(
+            &e2,
+            &e3,
+            &mut sig_state,
+            &[600.0, 400.0],
+            routing.pool_shares.as_deref(),
+            3,
+            0.0,
+            &mut rng,
+        )
+        .unwrap();
+        assert_eq!(rng.words_consumed(), 8);
+        assert_eq!(out.rng_words_consumed, 6);
+
+        // Negative inscription fee fails.
+        assert!(
+            advance_engine3_step(
+                &e2,
+                &e3,
+                &mut sig_state,
+                &[600.0, 400.0],
+                routing.pool_shares.as_deref(),
+                1,
+                -1.0e-9,
+                &mut rng,
+            )
+            .is_err()
+        );
+
+        // Single-field invalid config rejections.
+        let mut bad = e3.clone();
+        bad.nominal_share_sum_tol = -1.0e-9;
+        assert!(Engine3SignalingState::from_config(&bad).is_err());
+
+        let mut bad = e3.clone();
+        bad.soft_fork_signaling.initial_signaled_blocks_in_window = 11;
+        assert!(Engine3SignalingState::from_config(&bad).is_err());
+
+        let mut bad = e3.clone();
+        bad.soft_fork_signaling.activation_threshold = 1.000_1;
+        assert!(Engine3SignalingState::from_config(&bad).is_err());
+
+        let mut bad = e3.clone();
+        bad.soft_fork_signaling
+            .miner_switching_penalty_btc_per_block = -1.0e-9;
+        assert!(Engine3SignalingState::from_config(&bad).is_err());
+
+        for bad_sv2 in [f64::NAN, -0.01, 1.01] {
+            let mut bad = e3.clone();
+            bad.pools[0].stratum_v2_job_negotiation_share = bad_sv2;
+            assert!(Engine3SignalingState::from_config(&bad).is_err());
+        }
+        for bad_util in [f64::NAN, f64::INFINITY, -0.01] {
+            let mut bad = e3.clone();
+            bad.pools[0].ideological_utility_btc_per_block = bad_util;
+            assert!(Engine3SignalingState::from_config(&bad).is_err());
+        }
     }
 }
