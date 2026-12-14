@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.27.0"
+version: "0.28.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261214-003
+
+```yaml
+id: "CHG-20261214-003"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase"
+breaking: false
+```
+
+Assembles the 10-chapter draft Milestone `M2` showcase (`docs/showcase/M2.html`) bound to candidate revision `0a4b98f3be932e015442a0aa587ba0cf44fa3c20` (`SHW-001`–`SHW-006`), initializes the `docs/showcase/M2/` asset directory, links `docs/showcase/M2.html` from `README.md` (`0.5.1`) and `docs/PROJECT-STATUS.md` (`0.45.0`), and records measured `powsec-cli` validation, 400-step Monte Carlo conservation, RQMC Owen-scrambled Sobol sensitivity, `cargo-llvm-cov` (`95.09%` line coverage across `13,396` lines), and `cargo-mutants` census evidence (`595/595` Gate `M2.4` mutants qualified with `0` missed; `3,079` Gate `M2.1`–`M2.3` mutants queued prior to `M2` exit).
 
 ## CHG-20261214-002
 

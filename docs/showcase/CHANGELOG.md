@@ -2,17 +2,34 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-13"
+last_updated: "2026-12-14"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261214-001
+
+```yaml
+id: "CHG-20261214-001"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M2.html"
+  - "M2/README.md"
+  - "M2/CHANGELOG.md"
+  - "README.md"
+breaking: false
+```
+
+Authored the draft Milestone `M2` showcase (`M2.html`) bound to candidate revision `0a4b98f3be932e015442a0aa587ba0cf44fa3c20`. All ten chapters are present: an eight-tile evidence grid, four theme-adaptive inline SVG figures (lifecycle roadmap position, six-stage coupled `ChaCha20` step topology and 11-identity conservation auditor, measured 400-step RQMC Owen-scrambled Sobol sensitivity profile alongside the 12-step zero-variance Guardrail 4 null control, and Gate `M2.1`–`M2.4` execution and mutation-testing status), the `18`-module workspace coverage and mutant census (`156/156` tests, `95.09%` line coverage across `13,396` lines, `595/595` Gate `M2.4` mutants qualified with `0` missed and `3,079` `M2.1`–`M2.3` mutants queued), the `9`-schema / `53`-fixture `ENG-036` matrix, and scrubbed `powsec-cli` and `check-full.sh`/`check-deep.sh` transcripts. Initialized the `M2` asset directory (`M2/README.md`, `M2/CHANGELOG.md`) and registered both entries in `README.md` (`0.5.0`).
 
 ## CHG-20261213-001
 
