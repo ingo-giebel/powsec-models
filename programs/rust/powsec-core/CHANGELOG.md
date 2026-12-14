@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.1"
+version: "0.6.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261214-003
+
+```yaml
+id: "CHG-20261214-003"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/dataset.rs"
+  - "programs/rust/powsec-core/src/scenario.rs"
+  - "programs/rust/powsec-core/src/scenario_schema.rs"
+  - "programs/rust/powsec-core/src/sha256.rs"
+  - "programs/rust/powsec-core/src/wire_json.rs"
+breaking: false
+```
+
+Qualifies `sha256`, `wire_json`, `dataset`, `scenario_schema`, and `scenario` under `check-deep.sh` (`cargo-mutants` `TST-018` / `TST-028`) with `868/868` mutants (`808` caught, `60` unviable, `0` missed, `0` timeouts): corrects the lower-tail `exp_m1` sign and upper-tail geometric decay guard in `log_poisson_upper_tail`, removes equivalent boolean/accumulator branches in `sha256` (`ch`, `maj`), `wire_json` (`parse_hex4`), `dataset`, `scenario_schema`, and `scenario`, and expands boundary unit tests (`136/136` `powsec-core` unit tests, `11/11` integration and property tests, `20/20` doctests).
 
 ## CHG-20261214-002
 

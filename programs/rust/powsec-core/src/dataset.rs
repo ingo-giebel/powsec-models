@@ -314,9 +314,7 @@ impl fmt::Display for DatasetError {
 impl std::error::Error for DatasetError {}
 
 fn validate_safe_data_rel_path(rel_path: &str) -> Result<(), DatasetError> {
-    if rel_path.is_empty()
-        || rel_path.starts_with('/')
-        || rel_path.contains('\\')
+    if rel_path.contains('\\')
         || rel_path.contains('\r')
         || rel_path.contains('\n')
         || !Path::new(rel_path)
@@ -879,7 +877,9 @@ fn verify_table4_cross_record_invariants(
                 ),
             });
         }
-        if !chain_valid || (state == "MUST_SIGNAL" && signaling_blocks < window_blocks) {
+        // Earlier check already rejected MUST_SIGNAL windows with signaling_blocks < window_blocks
+        // and chain_valid == true, so `!chain_valid` captures every invalidation case.
+        if !chain_valid {
             chain_invalidated = true;
         }
     }
@@ -1110,7 +1110,8 @@ mod tests {
 
     use super::{
         DatasetError, DatasetMode, DatasetTableKind, DatasetVerificationPolicy,
-        verify_dataset_manifest_file, verify_dataset_table_value,
+        validate_iso_date_utc, validate_lower_hex64, validate_no_newlines, validate_rfc3339_utc,
+        validate_safe_data_rel_path, verify_dataset_manifest_file, verify_dataset_table_value,
     };
     use crate::sha256::sha256_hex;
     use crate::wire_json::{WireJsonError, parse_wire_json};
@@ -1588,5 +1589,540 @@ mod tests {
         ] {
             assert!(!err.to_string().is_empty());
         }
+    }
+
+    #[test]
+    fn validates_policy_boundaries_and_path_date_time_hex_helpers() {
+        assert_eq!(
+            (DatasetVerificationPolicy {
+                max_json_depth: 1,
+                signaling_share_abs_tol: 0.0,
+            })
+            .validate(),
+            Ok(())
+        );
+        assert_eq!(
+            (DatasetVerificationPolicy {
+                max_json_depth: 1,
+                signaling_share_abs_tol: 0.999,
+            })
+            .validate(),
+            Ok(())
+        );
+        for bad_tol in [-1.0e-12, 1.0, f64::NAN, f64::INFINITY] {
+            assert_eq!(
+                (DatasetVerificationPolicy {
+                    max_json_depth: 1,
+                    signaling_share_abs_tol: bad_tol,
+                })
+                .validate(),
+                Err(DatasetError::InvalidVerificationPolicy)
+            );
+        }
+
+        assert_eq!(validate_safe_data_rel_path("data/a.json"), Ok(()));
+        assert_eq!(validate_safe_data_rel_path("data/sub/b.JSON"), Ok(()));
+        for bad_path in [
+            "",
+            "/data/a.json",
+            "data/a\\b.json",
+            "data/a\rb.json",
+            "data/a\nb.json",
+            "data/a.txt",
+            "other/a.json",
+            "data//a.json",
+            "data/./a.json",
+            "data/../a.json",
+        ] {
+            assert!(
+                matches!(
+                    validate_safe_data_rel_path(bad_path),
+                    Err(DatasetError::UnsafeRelativePath { .. })
+                ),
+                "expected UnsafeRelativePath for {bad_path:?}"
+            );
+        }
+
+        for good_date in [
+            "2024-02-29",
+            "2000-02-29",
+            "2025-02-28",
+            "2025-04-30",
+            "2025-01-31",
+        ] {
+            assert_eq!(validate_iso_date_utc(good_date, "ctx"), Ok(()));
+        }
+        for bad_date in [
+            "2025-02-280",
+            "2025/02-28",
+            "2025-02/28",
+            "0000-02-28",
+            "2025-00-01",
+            "2025-13-01",
+            "2025-02-00",
+            "2025-02-29",
+            "1900-02-29",
+            "2025-04-31",
+            "202a-02-28",
+        ] {
+            assert!(
+                matches!(
+                    validate_iso_date_utc(bad_date, "ctx"),
+                    Err(DatasetError::InvalidCausalTimestamp { .. })
+                ),
+                "expected InvalidCausalTimestamp for date {bad_date:?}"
+            );
+        }
+
+        for good_ts in ["2025-02-28T23:59:59Z", "2025-02-28T23:59:60Z"] {
+            assert_eq!(validate_rfc3339_utc(good_ts, "ctx"), Ok(()));
+        }
+        for bad_ts in [
+            "2025-02-28T23:59:59Z0",
+            "2025-02-28 23:59:59Z",
+            "2025-02-28T23-59:59Z",
+            "2025-02-28T23:59-59Z",
+            "2025-02-28T23:59:59z",
+            "2025-02-28T24:00:00Z",
+            "2025-02-28T23:60:00Z",
+            "2025-02-28T23:59:61Z",
+            "2025-02-28T2a:00:00Z",
+        ] {
+            assert!(
+                matches!(
+                    validate_rfc3339_utc(bad_ts, "ctx"),
+                    Err(DatasetError::InvalidCausalTimestamp { .. })
+                ),
+                "expected InvalidCausalTimestamp for timestamp {bad_ts:?}"
+            );
+        }
+
+        assert_eq!(validate_no_newlines("ok", "ctx", "f"), Ok(()));
+        for bad_str in ["", "a\rb", "a\nb"] {
+            assert!(matches!(
+                validate_no_newlines(bad_str, "ctx", "f"),
+                Err(DatasetError::SchemaStructure { .. })
+            ));
+        }
+
+        let valid_hex = "0123456789abcdef".repeat(4);
+        assert_eq!(validate_lower_hex64(&valid_hex, "ctx", "sha256"), Ok(()));
+        let bad_hex_63 = "0".repeat(63);
+        let bad_hex_65 = "0".repeat(65);
+        let bad_hex_g = format!("{}g", "0".repeat(63));
+        let bad_hex_upper = format!("{}A", "0".repeat(63));
+        for bad_hex in [bad_hex_63, bad_hex_65, bad_hex_g, bad_hex_upper] {
+            assert!(matches!(
+                validate_lower_hex64(&bad_hex, "ctx", "sha256"),
+                Err(DatasetError::SchemaStructure { .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn verifies_table4_cross_record_boundaries_and_window_rules() {
+        let root = repo_root();
+        let fixture_text =
+            fs::read_to_string(root.join("data/fixtures/valid-mining-pools-and-bip110.json"))
+                .unwrap();
+        let policy = test_policy();
+
+        // Exact equalities:
+        // - evidence #1: eligible_from_date_utc == pub_day AND daily snapshot date_utc == eligible_from
+        // - evidence #2: source_published_utc == table_cutoff AND eligible_from_date_utc == pub_day
+        // - snapshot as_of_utc == table_cutoff
+        // - window #0: end_height == start_height, MUST_SIGNAL with signaling_blocks == window_blocks
+        //   and chain_valid == true, window as_of_utc == table_cutoff
+        // - window #1: |expected_share - signaling_share| == signaling_share_abs_tol (exact binary 0.25)
+        let boundary_valid = r#"{
+  "$schema": "urn:powsec-models:schema:mining-pools-and-bip110:1",
+  "schema_version": "0.4.0",
+  "table_id": "t4-boundary",
+  "cutoff_utc": "2026-12-06T23:59:59Z",
+  "null_policy": "test",
+  "template_capability_evidence": [
+    {
+      "pool_id": "ocean-pool",
+      "protocol": "datum",
+      "source_published_utc": "2026-09-15T00:00:00Z",
+      "eligible_from_date_utc": "2026-09-15",
+      "source_uri": "https://example.com/datum"
+    },
+    {
+      "pool_id": "braiins-pool",
+      "protocol": "stratum_v2_jd",
+      "source_published_utc": "2026-12-06T23:59:59Z",
+      "eligible_from_date_utc": "2026-12-06",
+      "source_uri": "https://example.com/sv2"
+    }
+  ],
+  "daily_pool_snapshots": [
+    {
+      "date_utc": "2026-09-15",
+      "as_of_utc": "2026-12-06T23:59:59Z",
+      "block_height_start": 914500,
+      "block_height_end": 914501,
+      "total_blocks": 2,
+      "pools": [
+        {
+          "pool_id": "ocean-pool",
+          "beneficial_entity_id": "ocean-group",
+          "is_residual_bucket": false,
+          "blocks_mined": 2,
+          "pool_block_share": 1.0,
+          "template_protocol": "datum"
+        }
+      ],
+      "hhi_entity_lower_bound": 1.0,
+      "hhi_entity_upper_bound_disjoint": 1.0,
+      "hhi_entity_upper_bound": 1.0,
+      "entity_nakamoto_coefficient_51": 1,
+      "no_entity_majority": false
+    }
+  ],
+  "bip110_signaling_windows": [
+    {
+      "window_id": "w0",
+      "start_height": 959616,
+      "end_height": 959616,
+      "deployment_state": "MUST_SIGNAL",
+      "window_blocks": 2016,
+      "signaling_blocks": 2016,
+      "signaling_share": 1.0,
+      "activation_threshold": null,
+      "mainnet_chain_valid_under_bip110": true,
+      "as_of_utc": "2026-12-06T23:59:59Z"
+    },
+    {
+      "window_id": "w1",
+      "start_height": 959617,
+      "end_height": 959618,
+      "deployment_state": "STARTED",
+      "window_blocks": 2,
+      "signaling_blocks": 1,
+      "signaling_share": 0.75,
+      "activation_threshold": 0.55,
+      "mainnet_chain_valid_under_bip110": true,
+      "as_of_utc": "2026-12-06T23:59:59Z"
+    }
+  ]
+}"#;
+        let tol_policy = DatasetVerificationPolicy {
+            max_json_depth: 32,
+            signaling_share_abs_tol: 0.25,
+        };
+        assert_eq!(
+            verify_dataset_table_value(
+                &parse_wire_json(boundary_valid, 32).unwrap(),
+                "t4-boundary",
+                Some("2026-12-06T23:59:59Z"),
+                &tol_policy
+            ),
+            Ok((
+                DatasetTableKind::MiningPoolsAndBip110,
+                String::from("0.4.0")
+            ))
+        );
+
+        // Evidence published strictly after table cutoff with matching eligible_from_date_utc.
+        let ev_after_cutoff = fixture_text
+            .replacen(
+                r#""source_published_utc": "2024-10-18T21:49:08Z""#,
+                r#""source_published_utc": "2026-12-07T00:00:00Z""#,
+                1,
+            )
+            .replacen(
+                r#""eligible_from_date_utc": "2024-10-19""#,
+                r#""eligible_from_date_utc": "2026-12-07""#,
+                1,
+            );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&ev_after_cutoff, 32).unwrap(),
+                "ev-after",
+                None,
+                &policy
+            ),
+            Err(DatasetError::CrossRecordInvariant { detail, .. })
+                if detail.contains("source_published_utc")
+        ));
+
+        // Daily snapshot as_of_utc strictly after table cutoff.
+        let snap_after_cutoff = fixture_text.replacen(
+            r#""as_of_utc": "2026-09-15T23:54:18Z""#,
+            r#""as_of_utc": "2026-12-07T00:00:00Z""#,
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&snap_after_cutoff, 32).unwrap(),
+                "snap-after",
+                None,
+                &policy
+            ),
+            Err(DatasetError::InvalidCausalTimestamp { detail, .. })
+                if detail.contains("daily snapshot as_of_utc")
+        ));
+
+        // Residual bucket claiming a template_protocol must fail SchemaStructure (not just capability lookup).
+        let residual_with_proto = fixture_text.replacen(
+            r#""is_residual_bucket": true,
+          "blocks_mined": 60,
+          "pool_block_share": 0.416667,
+          "template_protocol": null"#,
+            r#""is_residual_bucket": true,
+          "blocks_mined": 60,
+          "pool_block_share": 0.416667,
+          "template_protocol": "datum""#,
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&residual_with_proto, 32).unwrap(),
+                "res-proto",
+                None,
+                &policy
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+
+        // Non-residual pool with unknown template_protocol must fail SchemaStructure.
+        let unknown_proto = fixture_text.replacen(
+            r#""template_protocol": "datum""#,
+            r#""template_protocol": "unknown_proto""#,
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&unknown_proto, 32).unwrap(),
+                "unk-proto",
+                None,
+                &policy
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+
+        // Window end_height < start_height.
+        let bad_heights = fixture_text.replacen(
+            r#""start_height": 959616,
+      "end_height": 961631"#,
+            r#""start_height": 959616,
+      "end_height": 959615"#,
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&bad_heights, 32).unwrap(),
+                "bad-heights",
+                None,
+                &policy
+            ),
+            Err(DatasetError::CrossRecordInvariant { detail, .. })
+                if detail.contains("end_height")
+        ));
+
+        // Window with window_blocks == 0 and signaling_blocks == 0.
+        let zero_window = fixture_text.replacen(
+            r#""window_blocks": 2016,
+      "signaling_blocks": 51,
+      "signaling_share": 0.025298"#,
+            r#""window_blocks": 0,
+      "signaling_blocks": 0,
+      "signaling_share": 0.0"#,
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&zero_window, 32).unwrap(),
+                "zero-win",
+                None,
+                &policy
+            ),
+            Err(DatasetError::CrossRecordInvariant { detail, .. })
+                if detail.contains("invalid signaling block counts")
+        ));
+
+        // Window with signaling_blocks > window_blocks.
+        let over_window = fixture_text.replacen(
+            r#""window_blocks": 2016,
+      "signaling_blocks": 51,
+      "signaling_share": 0.025298"#,
+            r#""window_blocks": 2016,
+      "signaling_blocks": 2017,
+      "signaling_share": 1.000496"#,
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&over_window, 32).unwrap(),
+                "over-win",
+                None,
+                &policy
+            ),
+            Err(DatasetError::CrossRecordInvariant { detail, .. })
+                if detail.contains("invalid signaling block counts")
+        ));
+
+        // Signaling window as_of_utc strictly after table cutoff.
+        let win_after_cutoff = fixture_text.replacen(
+            r#""as_of_utc": "2026-08-08T19:33:48Z""#,
+            r#""as_of_utc": "2026-12-07T00:00:00Z""#,
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&win_after_cutoff, 32).unwrap(),
+                "win-after",
+                None,
+                &policy
+            ),
+            Err(DatasetError::InvalidCausalTimestamp { detail, .. })
+                if detail.contains("signaling window as_of_utc")
+        ));
+
+        // Non-MUST_SIGNAL window marking chain invalid must prevent subsequent window from restoring true.
+        let invalid_started = fixture_text
+            .replacen(
+                r#""deployment_state": "STARTED",
+      "window_blocks": 2016,
+      "signaling_blocks": 51,
+      "signaling_share": 0.025298,
+      "activation_threshold": 0.550099,
+      "mainnet_chain_valid_under_bip110": true"#,
+                r#""deployment_state": "STARTED",
+      "window_blocks": 2016,
+      "signaling_blocks": 51,
+      "signaling_share": 0.025298,
+      "activation_threshold": 0.550099,
+      "mainnet_chain_valid_under_bip110": false"#,
+                1,
+            )
+            .replacen(
+                r#""deployment_state": "MUST_SIGNAL",
+      "window_blocks": 2016,
+      "signaling_blocks": 0,
+      "signaling_share": 0.0,
+      "activation_threshold": null,
+      "mainnet_chain_valid_under_bip110": false"#,
+                r#""deployment_state": "LOCKED_IN",
+      "window_blocks": 2016,
+      "signaling_blocks": 0,
+      "signaling_share": 0.0,
+      "activation_threshold": null,
+      "mainnet_chain_valid_under_bip110": true"#,
+                1,
+            );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&invalid_started, 32).unwrap(),
+                "inv-started",
+                None,
+                &policy
+            ),
+            Err(DatasetError::CrossRecordInvariant { detail, .. })
+                if detail.contains("restore mainnet_chain_valid_under_bip110 = true")
+        ));
+    }
+
+    #[test]
+    fn verifies_manifest_causal_window_boundaries() {
+        let policy = test_policy();
+        let tmp =
+            std::env::temp_dir().join(format!("powsec-ds-causal-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(tmp.join("data")).unwrap();
+
+        let table_bytes = br#"{
+  "$schema": "urn:powsec-models:schema:btc-spot-and-ai-index-daily:1",
+  "schema_version": "0.1.0",
+  "table_id": "t2",
+  "cutoff_utc": "2026-02-17T00:00:00Z"
+}"#;
+        fs::write(tmp.join("data/t2.json"), table_bytes).unwrap();
+        let real_sha = sha256_hex(table_bytes);
+        let real_len = table_bytes.len();
+
+        let write_manifest = |name: &str, start: &str, end: &str, as_of: &str, cutoff: &str| {
+            let body = format!(
+                r#"{{
+  "$schema": "dataset-manifest.schema.json",
+  "manifest_version": "0.1.0",
+  "manifest_id": "m",
+  "dataset_mode": "empirical",
+  "cutoff_utc": "{cutoff}",
+  "description": "d",
+  "sources": [{{
+    "source_id": "s1",
+    "path": "data/t2.json",
+    "primary_source_uri": "https://example.com/s1",
+    "observation_window_start_utc": "{start}",
+    "observation_window_end_utc": "{end}",
+    "as_of_utc": "{as_of}",
+    "byte_length": {real_len},
+    "sha256": "{real_sha}"
+  }}]
+}}"#
+            );
+            fs::write(tmp.join("data").join(name), body).unwrap();
+            verify_dataset_manifest_file(&tmp, &format!("data/{name}"), &policy)
+        };
+
+        // Exact equalities: start == end == as_of == cutoff.
+        assert!(
+            write_manifest(
+                "eq.json",
+                "2026-02-17T23:59:59Z",
+                "2026-02-17T23:59:59Z",
+                "2026-02-17T23:59:59Z",
+                "2026-02-17T23:59:59Z",
+            )
+            .is_ok()
+        );
+
+        // Strictly increasing: start < end < as_of < cutoff.
+        assert!(
+            write_manifest(
+                "strict.json",
+                "2026-02-15T00:00:00Z",
+                "2026-02-16T00:00:00Z",
+                "2026-02-17T00:00:00Z",
+                "2026-02-17T23:59:59Z",
+            )
+            .is_ok()
+        );
+
+        // Each causal violation independently:
+        assert!(matches!(
+            write_manifest(
+                "start-gt-end.json",
+                "2026-02-17T00:00:01Z",
+                "2026-02-17T00:00:00Z",
+                "2026-02-17T00:00:00Z",
+                "2026-02-17T23:59:59Z",
+            ),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        assert!(matches!(
+            write_manifest(
+                "end-gt-asof.json",
+                "2026-02-16T00:00:00Z",
+                "2026-02-17T00:00:01Z",
+                "2026-02-17T00:00:00Z",
+                "2026-02-17T23:59:59Z",
+            ),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        assert!(matches!(
+            write_manifest(
+                "asof-gt-cutoff.json",
+                "2026-02-16T00:00:00Z",
+                "2026-02-17T00:00:00Z",
+                "2026-02-18T00:00:00Z",
+                "2026-02-17T23:59:59Z",
+            ),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+
+        let _ = fs::remove_dir_all(&tmp);
     }
 }

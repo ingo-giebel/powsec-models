@@ -628,7 +628,7 @@ impl Parser<'_> {
                 b'A'..=b'F' => u16::from(b - b'A' + 10),
                 _ => return Err(WireJsonError::InvalidStringEscape { offset: err_offset }),
             };
-            acc = (acc << 4) | nibble;
+            acc = (acc << 4) + nibble;
         }
         self.pos = end;
         Ok(acc)
@@ -999,5 +999,23 @@ mod tests {
         ] {
             assert!(!err.to_string().is_empty());
         }
+    }
+
+    #[test]
+    fn escapes_control_boundaries_and_parses_lowercase_hex_escapes() {
+        let value = WireJsonValue::String(String::from(
+            "\u{0000}\u{001f} !~\"\\\u{0008}\u{000c}\n\r\t",
+        ));
+        let encoded = value.to_pretty_json().expect("valid control escape string");
+        assert_eq!(encoded, "\"\\u0000\\u001f !~\\\"\\\\\\b\\f\\n\\r\\t\"\n");
+        let roundtrip = parse_wire_json(&encoded, 4).expect("roundtrip parse");
+        assert_eq!(roundtrip, value);
+
+        let lower_hex =
+            parse_wire_json(r#""\u001a\u00bc\u00de\u012f""#, 4).expect("lowercase hex4 escapes");
+        assert_eq!(
+            lower_hex.as_str().expect("string"),
+            "\u{001a}\u{00bc}\u{00de}\u{012f}"
+        );
     }
 }

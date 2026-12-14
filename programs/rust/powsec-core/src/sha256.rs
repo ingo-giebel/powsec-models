@@ -110,14 +110,14 @@ fn compress_block(state: &mut [u32; 8], block: &[u8; 64]) {
     let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h] = *state;
     for (&k_word, &w_word) in ROUND_CONSTANTS.iter().zip(schedule.iter()) {
         let sum1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
-        let ch = (e & f) ^ ((!e) & g);
+        let ch = g ^ (e & (f ^ g));
         let temp1 = h
             .wrapping_add(sum1)
             .wrapping_add(ch)
             .wrapping_add(k_word)
             .wrapping_add(w_word);
         let sum0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
-        let maj = (a & b) ^ (a & c) ^ (b & c);
+        let maj = a ^ ((a ^ b) & (a ^ c));
         let temp2 = sum0.wrapping_add(maj);
 
         h = g;

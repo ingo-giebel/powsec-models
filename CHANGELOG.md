@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.28.0"
+version: "0.29.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261214-004
+
+```yaml
+id: "CHG-20261214-004"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust"
+breaking: false
+```
+
+Completes Milestone `M2` Gate `M2.4` Slice 2c-1 mutation-testing qualification (`TST-018`, `TST-028`) across all five Gate `M2.1` `powsec-core` modules (`sha256`, `wire_json`, `dataset`, `scenario_schema`, and `scenario`): fixes the lower-tail `exp_m1` sign and upper-tail series strict-decay overflow guard in `log_poisson_upper_tail`, simplifies equivalent boolean and accumulator forms in `sha256`, `wire_json`, `dataset`, `scenario_schema`, and `scenario`, and adds boundary and reference-oracle unit tests (`177/177` workspace tests passing, `96.51%` line coverage across `15,113` lines; `check-deep.sh` passes across Gate `M2.1` with `868` mutants tested, `808` caught, `60` unviable, `0` missed, `0` timeouts, and `0` tool errors, bringing cumulative `M2` qualification to `1,463/1,463` mutants across `10` modules).
 
 ## CHG-20261214-003
 

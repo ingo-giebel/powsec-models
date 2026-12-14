@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.10.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261214-003
+
+```yaml
+id: "CHG-20261214-003"
+date: "2026-12-14"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes `check-deep.sh` (`cargo-mutants`) qualification across all five Gate `M2.1` modules of `powsec-core` (`sha256`, `wire_json`, `dataset`, `scenario_schema`, and `scenario`) with `808` caught, `60` unviable, `0` missed, and `0` timed-out mutants out of `868` (`1,463/1,463` cumulative mutants qualified across `10` modules; `177/177` workspace tests passing, `96.51%` line coverage across `15,113` lines).
 
 ## CHG-20261214-002
 

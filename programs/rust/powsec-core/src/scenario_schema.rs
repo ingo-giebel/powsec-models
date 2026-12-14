@@ -317,9 +317,7 @@ impl ScenarioSchemaContract {
 /// Returns [`ScenarioError::UnsafeRelativePath`] if `rel_path` is empty, absolute, contains `\`,
 /// `\r`, `\n`, `.` or `..` segments, or does not end with `.json`.
 pub fn validate_safe_rel_json_path(rel_path: &str) -> Result<(), ScenarioError> {
-    if rel_path.is_empty()
-        || rel_path.starts_with('/')
-        || rel_path.contains('\\')
+    if rel_path.contains('\\')
         || rel_path.contains('\r')
         || rel_path.contains('\n')
         || !Path::new(rel_path)
@@ -955,4 +953,271 @@ fn validate_object_constraints(
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        ScenarioSchemaContract, matches_ascii_slug, matches_declared_schema_pattern,
+        matches_manifest_rel_path, matches_sobol_pointer_pattern, mutate_wire_number_pointer,
+        parse_rfc6901_pointer, validate_safe_rel_json_path, wire_values_schema_equal,
+    };
+    use crate::scenario::ScenarioError;
+    use crate::wire_json::{WireJsonValue, parse_wire_json};
+
+    #[test]
+    fn validate_safe_rel_json_path_rejects_every_unsafe_condition() {
+        assert_eq!(validate_safe_rel_json_path("a/b.json"), Ok(()));
+        assert_eq!(validate_safe_rel_json_path("a/b.JSON"), Ok(()));
+        assert_eq!(validate_safe_rel_json_path("scenario.json"), Ok(()));
+
+        for bad in [
+            "",
+            "/a/b.json",
+            "a/b\\c.json",
+            "a/b\rc.json",
+            "a/b\nc.json",
+            "a/b.txt",
+            "a//b.json",
+            "a/./b.json",
+            "a/../b.json",
+        ] {
+            assert!(
+                matches!(
+                    validate_safe_rel_json_path(bad),
+                    Err(ScenarioError::UnsafeRelativePath { .. })
+                ),
+                "expected UnsafeRelativePath for {bad:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn parse_rfc6901_pointer_handles_escapes_and_rejects_invalid_tokens() {
+        assert_eq!(
+            parse_rfc6901_pointer("d1", "/a~0b/c~1d"),
+            Ok(vec![String::from("a~b"), String::from("c/d")])
+        );
+
+        for bad in ["a/b", "/a\rb", "/a\nb", "/a//b", "/a~2b", "/a~"] {
+            assert!(
+                matches!(
+                    parse_rfc6901_pointer("d1", bad),
+                    Err(ScenarioError::InvalidSobolTargetPointer { .. })
+                ),
+                "expected InvalidSobolTargetPointer for {bad:?}"
+            );
+        }
+
+        let schema_bytes = br#"{
+          "$id": "urn:powsec-models:schema:scenario:2",
+          "type": "object",
+          "properties": {
+            "exogenous_factors": {
+              "type": "object",
+              "properties": {
+                "a~b": {
+                  "type": "object",
+                  "properties": { "c/d": { "type": "number" } }
+                }
+              }
+            }
+          }
+        }"#;
+        let contract = ScenarioSchemaContract::from_json_bytes(schema_bytes, 16).unwrap();
+        let mut instance =
+            parse_wire_json(r#"{"exogenous_factors":{"a~b":{"c/d":1.5}}}"#, 16).unwrap();
+        let resolved = contract
+            .resolve_number_pointer("d1", "/exogenous_factors/a~0b/c~1d", &instance)
+            .unwrap();
+        assert!((resolved - 1.5).abs() < f64::EPSILON);
+        mutate_wire_number_pointer("d1", "/exogenous_factors/a~0b/c~1d", &mut instance, 2.5)
+            .unwrap();
+        let updated = contract
+            .resolve_number_pointer("d1", "/exogenous_factors/a~0b/c~1d", &instance)
+            .unwrap();
+        assert!((updated - 2.5).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn validate_instance_type_and_wire_equality_cover_big_int_and_numeric_equivalence() {
+        let schema_bytes = br#"{
+          "$id": "urn:powsec-models:schema:scenario:2",
+          "type": "object",
+          "properties": {
+            "big_int": { "type": "integer" },
+            "const_num": { "const": 1.0 },
+            "enum_num": { "enum": [1.0, 2.5] }
+          }
+        }"#;
+        let contract = ScenarioSchemaContract::from_json_bytes(schema_bytes, 16).unwrap();
+
+        let valid = parse_wire_json(
+            r#"{"big_int":18446744073709551616,"const_num":1,"enum_num":1}"#,
+            16,
+        )
+        .unwrap();
+        assert_eq!(contract.validate_scenario_wire(&valid), Ok(()));
+
+        let frac_int = parse_wire_json(r#"{"big_int":2016.0}"#, 16).unwrap();
+        assert!(matches!(
+            contract.validate_scenario_wire(&frac_int),
+            Err(ScenarioError::SchemaViolation { .. })
+        ));
+
+        let bad_const = parse_wire_json(r#"{"const_num":2}"#, 16).unwrap();
+        assert!(matches!(
+            contract.validate_scenario_wire(&bad_const),
+            Err(ScenarioError::SchemaViolation { .. })
+        ));
+
+        let bad_enum = parse_wire_json(r#"{"enum_num":2}"#, 16).unwrap();
+        assert!(matches!(
+            contract.validate_scenario_wire(&bad_enum),
+            Err(ScenarioError::SchemaViolation { .. })
+        ));
+
+        let one_int = parse_wire_json("1", 4).unwrap();
+        let one_float = parse_wire_json("1.0", 4).unwrap();
+        let two_int = parse_wire_json("2", 4).unwrap();
+        let str_a = WireJsonValue::String(String::from("a"));
+        let str_b = WireJsonValue::String(String::from("b"));
+        assert!(wire_values_schema_equal(&one_int, &one_float));
+        assert!(!wire_values_schema_equal(&one_int, &two_int));
+        assert!(wire_values_schema_equal(&str_a, &str_a));
+        assert!(!wire_values_schema_equal(&str_a, &str_b));
+        assert!(!wire_values_schema_equal(&one_int, &str_a));
+    }
+
+    #[test]
+    fn pattern_matchers_cover_every_branch_and_boundary() {
+        assert_eq!(matches_declared_schema_pattern(r"[\r\n]", "a\rb"), Ok(true));
+        assert_eq!(matches_declared_schema_pattern(r"[\r\n]", "a\nb"), Ok(true));
+        assert_eq!(matches_declared_schema_pattern(r"[\r\n]", "ab"), Ok(false));
+
+        assert_eq!(
+            matches_declared_schema_pattern(r"[\r\n]|\.\.", "a\rb"),
+            Ok(true)
+        );
+        assert_eq!(
+            matches_declared_schema_pattern(r"[\r\n]|\.\.", "a\nb"),
+            Ok(true)
+        );
+        assert_eq!(
+            matches_declared_schema_pattern(r"[\r\n]|\.\.", "a..b"),
+            Ok(true)
+        );
+        assert_eq!(
+            matches_declared_schema_pattern(r"[\r\n]|\.\.", "ab"),
+            Ok(false)
+        );
+
+        assert_eq!(
+            matches_declared_schema_pattern(r"^[0-9a-f]{64}$", "0"),
+            Ok(false)
+        );
+        assert_eq!(
+            matches_declared_schema_pattern(r"^[0-9a-f]{64}$", &"0".repeat(63)),
+            Ok(false)
+        );
+        assert_eq!(
+            matches_declared_schema_pattern(r"^[0-9a-f]{64}$", &format!("{}g", "0".repeat(63))),
+            Ok(false)
+        );
+        assert_eq!(
+            matches_declared_schema_pattern(r"^[0-9a-f]{64}$", &format!("{}A", "0".repeat(63))),
+            Ok(false)
+        );
+        assert_eq!(
+            matches_declared_schema_pattern(r"^[0-9a-f]{64}$", &"0123456789abcdef".repeat(4)),
+            Ok(true)
+        );
+
+        assert!(!matches_ascii_slug("", 2, 64));
+        assert!(!matches_ascii_slug("a", 2, 64));
+        assert!(matches_ascii_slug("ab", 2, 64));
+        assert!(!matches_ascii_slug("ab", 3, 64));
+        assert!(matches_ascii_slug("abc", 3, 64));
+        assert!(matches_ascii_slug("a0-b9", 2, 64));
+        assert!(matches_ascii_slug(&"a".repeat(64), 2, 64));
+        assert!(!matches_ascii_slug(&"a".repeat(65), 2, 64));
+        assert!(!matches_ascii_slug(&"a".repeat(66), 2, 64));
+        assert!(!matches_ascii_slug("-a", 2, 64));
+        assert!(!matches_ascii_slug("a_b", 2, 64));
+
+        assert!(!matches_manifest_rel_path("other/abc.json"));
+        assert!(!matches_manifest_rel_path("data/abc.txt"));
+        assert!(!matches_manifest_rel_path("data/a.json"));
+        assert!(!matches_manifest_rel_path("data/ab.json"));
+        assert!(matches_manifest_rel_path("data/abc.json"));
+        assert!(matches_manifest_rel_path("data/a0._/-b.json"));
+        assert!(matches_manifest_rel_path(&format!(
+            "data/{}.json",
+            "a".repeat(121)
+        )));
+        assert!(!matches_manifest_rel_path(&format!(
+            "data/{}.json",
+            "a".repeat(122)
+        )));
+        assert!(!matches_manifest_rel_path(&format!(
+            "data/{}.json",
+            "a".repeat(123)
+        )));
+        assert!(!matches_manifest_rel_path("data/-bc.json"));
+        assert!(!matches_manifest_rel_path("data/ab$c.json"));
+
+        assert!(!matches_sobol_pointer_pattern("exogenous_factors/a"));
+        assert!(!matches_sobol_pointer_pattern("/unknown/a"));
+        assert!(!matches_sobol_pointer_pattern("/exogenous_factors"));
+        assert!(!matches_sobol_pointer_pattern("/exogenous_factors/"));
+        assert!(!matches_sobol_pointer_pattern("/exogenous_factors//a"));
+        assert!(!matches_sobol_pointer_pattern("/exogenous_factors/BAD"));
+        assert!(matches_sobol_pointer_pattern("/engine1_daa/sub_0/x"));
+    }
+
+    #[test]
+    fn array_and_object_constraints_cover_boundaries_and_additional_properties_true() {
+        let schema_bytes = br#"{
+          "$id": "urn:powsec-models:schema:scenario:2",
+          "type": "object",
+          "properties": {
+            "arr": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": { "type": "integer" }
+            },
+            "obj": {
+              "type": "object",
+              "minProperties": 2,
+              "additionalProperties": true,
+              "properties": { "a": { "type": "number" } }
+            }
+          }
+        }"#;
+        let contract = ScenarioSchemaContract::from_json_bytes(schema_bytes, 16).unwrap();
+
+        let valid =
+            parse_wire_json(r#"{"arr":[1,2],"obj":{"a":1.0,"extra":"allowed"}}"#, 16).unwrap();
+        assert_eq!(contract.validate_scenario_wire(&valid), Ok(()));
+
+        let arr_min_ok = parse_wire_json(r#"{"arr":[1]}"#, 16).unwrap();
+        assert_eq!(contract.validate_scenario_wire(&arr_min_ok), Ok(()));
+
+        for bad in [
+            r#"{"arr":[]}"#,
+            r#"{"arr":[1,2,3]}"#,
+            r#"{"obj":{}}"#,
+            r#"{"obj":{"a":1.0}}"#,
+        ] {
+            let wire = parse_wire_json(bad, 16).unwrap();
+            assert!(
+                matches!(
+                    contract.validate_scenario_wire(&wire),
+                    Err(ScenarioError::SchemaViolation { .. })
+                ),
+                "expected SchemaViolation for {bad}"
+            );
+        }
+    }
 }

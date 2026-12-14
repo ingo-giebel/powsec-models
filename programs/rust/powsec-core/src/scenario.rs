@@ -1286,13 +1286,11 @@ pub fn log_poisson_upper_tail(lambda: f64, n_max: u32) -> Result<f64, ScenarioEr
         let mut logs = Vec::with_capacity(upper_start as usize);
         let mut log_fact = 0.0_f64;
         for k in 0..upper_start {
-            if k > 1 {
+            if k > 0 {
                 log_fact += (k as f64).ln();
             }
             let lk = -lambda + (k as f64) * lambda.ln() - log_fact;
-            if lk > max_log {
-                max_log = lk;
-            }
+            max_log = max_log.max(lk);
             logs.push(lk);
         }
         let sum_exp: f64 = logs.iter().map(|&lk| (lk - max_log).exp()).sum();
@@ -1300,8 +1298,8 @@ pub fn log_poisson_upper_tail(lambda: f64, n_max: u32) -> Result<f64, ScenarioEr
         if log_cdf >= 0.0 {
             return Ok(0.0);
         }
-        let tail = -(-log_cdf).exp_m1();
-        return Ok(if tail > 0.0 { tail.ln() } else { 0.0 });
+        let tail = -log_cdf.exp_m1();
+        return Ok(tail.ln());
     }
 
     // Exact cancellation-free positive series in log space:
@@ -1315,11 +1313,18 @@ pub fn log_poisson_upper_tail(lambda: f64, n_max: u32) -> Result<f64, ScenarioEr
     let mut term = 1.0_f64;
     let mut denom = upper_start + 1;
     loop {
-        term *= lambda / (denom as f64);
-        let next_sum = series_sum + term;
-        if next_sum == series_sum || !term.is_finite() {
+        let next_term = term * (lambda / (denom as f64));
+        if !next_term.is_finite() {
+            return Err(ScenarioError::ExogenousCompensatorOverflow);
+        }
+        let next_sum = series_sum + next_term;
+        if next_sum == series_sum {
             break;
         }
+        if next_term >= term {
+            return Err(ScenarioError::ExogenousCompensatorOverflow);
+        }
+        term = next_term;
         series_sum = next_sum;
         denom = denom.saturating_add(1);
     }
@@ -1479,20 +1484,22 @@ fn decode_and_validate_runtime(
         decode_engine2(req_obj(root, "engine2_miners", "scenario")?, &pool_id_set)?;
 
     // Verify step-0 fleet-routed share parity against normalized `pools[].nominal_share` (`CONCEPT.md` §2.6).
-    let mut routed_raw: BTreeMap<String, f64> = pool_id_set
+    let routed_raw: BTreeMap<String, f64> = pool_id_set
         .iter()
-        .map(|pid| (pid.clone(), 0.0_f64))
+        .map(|pid| {
+            let pool_ehs: f64 = engine2_miners
+                .cohorts
+                .iter()
+                .map(|cohort| {
+                    cohort.initial_active_hashrate_ehs()
+                        * cohort.pool_routing_weights.get(pid).copied().unwrap_or(0.0)
+                })
+                .sum();
+            (pid.clone(), pool_ehs)
+        })
         .collect();
-    for cohort in &engine2_miners.cohorts {
-        let h_act = cohort.initial_active_hashrate_ehs();
-        for (pid, &weight) in &cohort.pool_routing_weights {
-            if let Some(acc) = routed_raw.get_mut(pid) {
-                *acc += h_act * weight;
-            }
-        }
-    }
     let routed_sum: f64 = routed_raw.values().sum();
-    if !routed_sum.is_finite() || routed_sum <= 0.0 {
+    if !routed_sum.is_finite() {
         return Err(ScenarioError::NonPositiveInitialFleetHashrate {
             total_active_ehs: routed_sum,
         });
@@ -1708,11 +1715,7 @@ fn decode_simulation(
 }
 
 fn compute_step_grid(horizon_days: f64, time_step_hours: f64) -> Result<(u64, f64), ScenarioError> {
-    if !horizon_days.is_finite()
-        || horizon_days <= 0.0
-        || !time_step_hours.is_finite()
-        || time_step_hours <= 0.0
-    {
+    if !horizon_days.is_finite() || horizon_days <= 0.0 {
         return Err(ScenarioError::StepGridOverflow {
             horizon_days,
             time_step_hours,
@@ -1725,14 +1728,8 @@ fn compute_step_grid(horizon_days: f64, time_step_hours: f64) -> Result<(u64, f6
             time_step_hours,
         });
     }
-    if total_hours == 0.0 {
-        return Err(ScenarioError::StepGridUnderflow {
-            horizon_days,
-            time_step_hours,
-        });
-    }
     let raw_steps = (total_hours / time_step_hours).ceil();
-    if !raw_steps.is_finite() || raw_steps < 1.0 || raw_steps > (u64::MAX as f64) {
+    if !(1.0..=(u64::MAX as f64)).contains(&raw_steps) {
         return Err(ScenarioError::StepGridOverflow {
             horizon_days,
             time_step_hours,
@@ -1741,16 +1738,16 @@ fn compute_step_grid(horizon_days: f64, time_step_hours: f64) -> Result<(u64, f6
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let n_ceil = raw_steps as u64;
     // Guard against 1-ULP upward division rounding where `(n_ceil - 1) * time_step_hours >= total_hours`.
-    let (total_steps, final_step_hours) =
-        if n_ceil > 1 && ((n_ceil - 1) as f64) * time_step_hours >= total_hours {
-            (n_ceil - 1, time_step_hours)
-        } else {
-            let elapsed_before_last = ((n_ceil - 1) as f64) * time_step_hours;
-            let rem = (total_hours - elapsed_before_last).min(time_step_hours);
-            (n_ceil, rem)
-        };
+    let (total_steps, final_step_hours) = if ((n_ceil - 1) as f64) * time_step_hours >= total_hours
+    {
+        (n_ceil - 1, time_step_hours)
+    } else {
+        let elapsed_before_last = ((n_ceil - 1) as f64) * time_step_hours;
+        let rem = (total_hours - elapsed_before_last).min(time_step_hours);
+        (n_ceil, rem)
+    };
     let final_dt_yr = final_step_hours / HOURS_PER_YEAR;
-    if !final_step_hours.is_finite() || final_step_hours <= 0.0 || final_dt_yr == 0.0 {
+    if final_dt_yr == 0.0 {
         return Err(ScenarioError::StepGridUnderflow {
             horizon_days,
             time_step_hours,
@@ -1770,7 +1767,7 @@ fn decode_hex32(hex: &str) -> Result<[u8; 32], ScenarioError> {
     for (idx, &[hi_b, lo_b]) in hex.as_bytes().as_chunks::<2>().0.iter().enumerate() {
         let hi = decode_lower_hex_nibble(hi_b)?;
         let lo = decode_lower_hex_nibble(lo_b)?;
-        out[idx] = (hi << 4) | lo;
+        out[idx] = (hi << 4) + lo;
     }
     Ok(out)
 }
@@ -1803,12 +1800,7 @@ fn decode_exogenous(
     let max_posterior_jump_count = req_u32(obj, "max_posterior_jump_count", ctx)?;
     let posterior_jump_tail_mass_tol = req_f64(obj, "posterior_jump_tail_mass_tol", ctx)?;
 
-    let one_minus_rho_sq = 1.0 - correlation_btc_ai_equity * correlation_btc_ai_equity;
-    if !(-1.0..=1.0).contains(&correlation_btc_ai_equity)
-        || !one_minus_rho_sq.is_finite()
-        || one_minus_rho_sq < 0.0
-        || !one_minus_rho_sq.sqrt().is_finite()
-    {
+    if !(-1.0..=1.0).contains(&correlation_btc_ai_equity) {
         return Err(ScenarioError::InvalidCorrelation {
             correlation: correlation_btc_ai_equity,
         });
@@ -2456,8 +2448,8 @@ fn validate_sobol_image_extrema(
     // For each dimension `m`, compute the root index `chain_root[m]` of any contiguous
     // `positive_increment_above_previous` chain ending at `m`.
     let mut chain_root = vec![0_usize; d];
-    for m in 0..d {
-        if m > 0 && dims[m].transform_kind == SobolTransformKind::PositiveIncrementAbovePrevious {
+    for m in 1..d {
+        if dims[m].transform_kind == SobolTransformKind::PositiveIncrementAbovePrevious {
             chain_root[m] = chain_root[m - 1];
         } else {
             chain_root[m] = m;
@@ -2618,3 +2610,1299 @@ fn req_f64(
 #[cfg(test)]
 #[path = "scenario_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+mod unit_tests {
+    use super::*;
+    use crate::wire_json::WireJsonNumber;
+
+    fn repo_root() -> std::path::PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .canonicalize()
+            .unwrap()
+    }
+
+    fn test_policy() -> ScenarioLoaderPolicy {
+        ScenarioLoaderPolicy {
+            schema_rel_path: String::from("configuration/scenario.schema.json"),
+            dataset_policy: DatasetVerificationPolicy {
+                max_json_depth: 16,
+                signaling_share_abs_tol: 1.0e-6,
+            },
+        }
+    }
+
+    fn load_schema() -> ScenarioSchemaContract {
+        let root = repo_root();
+        let policy = test_policy();
+        ScenarioSchemaContract::from_file(
+            &root,
+            &policy.schema_rel_path,
+            policy.dataset_policy.max_json_depth,
+        )
+        .unwrap()
+    }
+
+    fn load_baseline_wire() -> WireJsonValue {
+        let raw = fs::read(repo_root().join("configuration/baseline-bitcoin-2026.json")).unwrap();
+        parse_wire_json_bytes(&raw, 16).unwrap()
+    }
+
+    fn wire_float(v: f64) -> WireJsonValue {
+        WireJsonValue::Number(WireJsonNumber::Float {
+            value: v,
+            has_fraction_or_exponent: true,
+        })
+    }
+
+    fn wire_uint(v: u64) -> WireJsonValue {
+        WireJsonValue::Number(WireJsonNumber::UnsignedInt(v))
+    }
+
+    fn set_path(root: &mut WireJsonValue, segments: &[&str], new_val: WireJsonValue) {
+        let mut cur = root;
+        for &seg in &segments[..segments.len() - 1] {
+            cur = match cur {
+                WireJsonValue::Object(map) => map.get_mut(seg).unwrap(),
+                WireJsonValue::Array(arr) => {
+                    let idx: usize = seg.parse().unwrap();
+                    &mut arr[idx]
+                }
+                _ => panic!("expected container at {seg}"),
+            };
+        }
+        let last = segments[segments.len() - 1];
+        match cur {
+            WireJsonValue::Object(map) => {
+                map.insert(String::from(last), new_val);
+            }
+            WireJsonValue::Array(arr) => {
+                let idx: usize = last.parse().unwrap();
+                arr[idx] = new_val;
+            }
+            _ => panic!("expected container for leaf {last}"),
+        }
+    }
+
+    fn make_sobol_dim(id: &str, ptr: &str, kind: &str, lower: f64, upper: f64) -> WireJsonValue {
+        let mut m = BTreeMap::new();
+        m.insert(
+            String::from("dimension_id"),
+            WireJsonValue::String(String::from(id)),
+        );
+        m.insert(
+            String::from("target_pointer"),
+            WireJsonValue::String(String::from(ptr)),
+        );
+        m.insert(
+            String::from("transform_kind"),
+            WireJsonValue::String(String::from(kind)),
+        );
+        m.insert(String::from("lower_bound"), wire_float(lower));
+        m.insert(String::from("upper_bound"), wire_float(upper));
+        WireJsonValue::Object(m)
+    }
+
+    #[test]
+    fn scenario_loader_policy_validate_rejects_invalid_and_accepts_valid() {
+        let valid = test_policy();
+        assert_eq!(valid.validate(), Ok(()));
+
+        let bad_depth = ScenarioLoaderPolicy {
+            schema_rel_path: String::from("configuration/scenario.schema.json"),
+            dataset_policy: DatasetVerificationPolicy {
+                max_json_depth: 0,
+                signaling_share_abs_tol: 1.0e-6,
+            },
+        };
+        assert_eq!(
+            bad_depth.validate(),
+            Err(ScenarioError::InvalidLoaderPolicy)
+        );
+        assert_eq!(
+            load_verified_scenario_file(
+                &repo_root(),
+                "configuration/baseline-bitcoin-2026.json",
+                &bad_depth
+            ),
+            Err(ScenarioError::InvalidLoaderPolicy)
+        );
+
+        let bad_path = ScenarioLoaderPolicy {
+            schema_rel_path: String::from("../escape.json"),
+            dataset_policy: DatasetVerificationPolicy {
+                max_json_depth: 16,
+                signaling_share_abs_tol: 1.0e-6,
+            },
+        };
+        assert!(matches!(
+            bad_path.validate(),
+            Err(ScenarioError::UnsafeRelativePath { .. })
+        ));
+    }
+
+    #[test]
+    fn log_poisson_upper_tail_covers_both_regimes_exact_values_and_errors() {
+        for bad in [-0.1, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert_eq!(
+                log_poisson_upper_tail(bad, 2),
+                Err(ScenarioError::ExogenousCompensatorOverflow)
+            );
+        }
+        assert_eq!(log_poisson_upper_tail(0.0, 0), Ok(f64::NEG_INFINITY));
+
+        // Lower-tail regime (lambda >= n_max + 1), with k >= 2 exercising factorial sum.
+        let actual_lower = log_poisson_upper_tail(5.0, 2).unwrap();
+        let expected_lower = (1.0 - (-5.0_f64).exp() * (1.0 + 5.0 + 12.5)).ln();
+        assert!(
+            (actual_lower - expected_lower).abs() < 1.0e-12,
+            "actual={actual_lower} expected={expected_lower}"
+        );
+
+        // Exact boundary lambda == n_max + 1.
+        let actual_boundary = log_poisson_upper_tail(2.0, 1).unwrap();
+        let expected_boundary = (1.0 - (-2.0_f64).exp() * 3.0).ln();
+        assert!((actual_boundary - expected_boundary).abs() < 1.0e-12);
+
+        // Upper-tail series regime (lambda < n_max + 1) with lambda > 1 so denom scaling is essential.
+        let actual_series = log_poisson_upper_tail(2.5, 3).unwrap();
+        let expected_series = (1.0 - (-2.5_f64).exp() * (1.0 + 2.5 + 3.125 + 15.625 / 6.0)).ln();
+        assert!(
+            (actual_series - expected_series).abs() < 1.0e-12,
+            "actual={actual_series} expected={expected_series}"
+        );
+
+        // Upper-tail series with n_max = 0 (upper_start = 1).
+        let actual_n0 = log_poisson_upper_tail(0.5, 0).unwrap();
+        let expected_n0 = (1.0 - (-0.5_f64).exp()).ln();
+        assert!((actual_n0 - expected_n0).abs() < 1.0e-12);
+    }
+
+    #[test]
+    fn interpolate_exact_endpoints_verifies_endpoints_and_interior() {
+        assert!((interpolate_linear_exact_endpoints(0.25, 1.75, 0.0) - 0.25).abs() < 1.0e-15);
+        assert!((interpolate_linear_exact_endpoints(0.25, 1.75, 1.0) - 1.75).abs() < 1.0e-15);
+        assert!(
+            (interpolate_linear_exact_endpoints(0.25, 1.75, 0.37) - (0.25 + 1.5 * 0.37)).abs()
+                < 1.0e-12
+        );
+
+        assert!((interpolate_log_exact_endpoints(0.25, 1.75, 0.0) - 0.25).abs() < 1.0e-15);
+        assert!((interpolate_log_exact_endpoints(0.25, 1.75, 1.0) - 1.75).abs() < 1.0e-15);
+        let expected_log = 0.25 * (1.75_f64 / 0.25_f64).powf(0.37);
+        assert!((interpolate_log_exact_endpoints(0.25, 1.75, 0.37) - expected_log).abs() < 1.0e-12);
+    }
+
+    #[test]
+    fn compute_step_grid_covers_boundaries_ulp_guard_and_underflow() {
+        for (h, dt) in [
+            (-1.0, -1.0),
+            (0.0, 1.0),
+            (f64::NAN, 1.0),
+            (f64::INFINITY, 1.0),
+            (1.0, 0.0),
+            (1.0, -1.0),
+            (1.0, f64::NAN),
+            (1.0, f64::INFINITY),
+            (1.0e308, 1.0),
+            (1.0e-310, 1.0e20),
+            (1.0e20, 1.0),
+        ] {
+            assert!(
+                matches!(
+                    compute_step_grid(h, dt),
+                    Err(ScenarioError::StepGridOverflow { .. })
+                ),
+                "expected overflow for h={h}, dt={dt}"
+            );
+        }
+
+        // Single-step exact boundary (`raw_steps == 1.0`).
+        assert_eq!(compute_step_grid(1.0, 24.0), Ok((1, 24.0)));
+        // Exact non-integer step without 1-ULP rounding (`239 / 0.1 >= 24.0` vs `239 * 0.1 < 24.0`).
+        let (steps_240, rem_240) = compute_step_grid(1.0, 0.1).unwrap();
+        assert_eq!(steps_240, 240);
+        assert!((rem_240 - 0.1).abs() < 1.0e-12);
+        // Enters 1-ULP upward division guard (`0.84 / 0.14 = 6.000000000000001`, ceil = 7, 6 * 0.14 >= 0.84).
+        assert_eq!(compute_step_grid(0.035, 0.14), Ok((6, 0.14)));
+        // Year-multiple hours (`8760.0 % 8760.0 == 0.0` must still succeed).
+        assert_eq!(compute_step_grid(365.0, 8_760.0), Ok((1, 8_760.0)));
+        // Boundary `raw_steps == u64::MAX as f64`.
+        assert_eq!(
+            compute_step_grid((u64::MAX as f64) / HOURS_PER_DAY, 1.0),
+            Ok((u64::MAX - 1, 1.0))
+        );
+
+        // Subnormal annual step underflow.
+        assert!(matches!(
+            compute_step_grid(1.0e-322, 1.0),
+            Err(ScenarioError::StepGridUnderflow { .. })
+        ));
+    }
+
+    #[test]
+    fn decode_hex32_handles_lowercase_a_to_f_nibbles() {
+        let hex = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        let bytes = decode_hex32(hex).unwrap();
+        assert_eq!(
+            &bytes[..8],
+            &[0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef]
+        );
+        assert_eq!(
+            &bytes[24..],
+            &[0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef]
+        );
+        assert!(matches!(
+            decode_hex32("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde"),
+            Err(ScenarioError::SchemaViolation { .. })
+        ));
+        assert!(matches!(
+            decode_hex32("0123456789abcdeg0123456789abcdef0123456789abcdef0123456789abcdef"),
+            Err(ScenarioError::SchemaViolation { .. })
+        ));
+        assert!(matches!(
+            decode_hex32("0123456789ABCDEf0123456789abcdef0123456789abcdef0123456789abcdef"),
+            Err(ScenarioError::SchemaViolation { .. })
+        ));
+    }
+
+    #[test]
+    fn decode_simulation_accepts_exact_budget_ceilings() {
+        let mut wire = load_baseline_wire();
+        set_path(
+            &mut wire,
+            &["simulation", "max_mc_step_evaluations"],
+            wire_uint(43_200_000),
+        );
+        set_path(
+            &mut wire,
+            &["simulation", "max_sobol_step_evaluations"],
+            wire_uint(283_115_520),
+        );
+        let sim = decode_simulation(
+            wire.as_object()
+                .unwrap()
+                .get("simulation")
+                .unwrap()
+                .as_object()
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(sim.mc_step_evaluations, 43_200_000);
+        assert_eq!(sim.sobol_step_evaluations, 283_115_520);
+    }
+
+    #[test]
+    fn decode_exogenous_verifies_compensators_correlation_and_poisson_tail() {
+        let mut wire = load_baseline_wire();
+        set_path(
+            &mut wire,
+            &["exogenous_factors", "correlation_btc_ai_equity"],
+            wire_float(-0.35),
+        );
+        set_path(
+            &mut wire,
+            &["exogenous_factors", "jump_intensity_per_year"],
+            wire_float(12.0),
+        );
+        set_path(
+            &mut wire,
+            &["exogenous_factors", "jump_mean_log_btc"],
+            wire_float(-0.35),
+        );
+        set_path(
+            &mut wire,
+            &["exogenous_factors", "jump_std_log_btc"],
+            wire_float(0.42),
+        );
+        set_path(
+            &mut wire,
+            &["exogenous_factors", "ai_cojump_beta"],
+            wire_float(0.65),
+        );
+        set_path(
+            &mut wire,
+            &["exogenous_factors", "max_posterior_jump_count"],
+            wire_uint(4),
+        );
+        set_path(
+            &mut wire,
+            &["exogenous_factors", "posterior_jump_tail_mass_tol"],
+            wire_float(1.0e-6),
+        );
+
+        let exo_obj = wire
+            .as_object()
+            .unwrap()
+            .get("exogenous_factors")
+            .unwrap()
+            .as_object()
+            .unwrap();
+        let cfg = decode_exogenous(exo_obj, 3.0).unwrap();
+        let expected_tail = log_poisson_upper_tail(12.0 * (3.0 / HOURS_PER_YEAR), 4).unwrap();
+        assert!((cfg.unconditional_poisson_log_tail - expected_tail).abs() < 1.0e-12);
+
+        // Exercise every operator in kappa_btc and kappa_ai overflow checks.
+        for (mu, sigma, beta, expect_ok) in [
+            (600.0, 15.0, 0.0, false), // kappa_btc overflows; tests + -> -, * -> /, +
+            (-10.0, 38.0, 0.0, false), // kappa_btc overflows; tests + -> *
+            (0.0, 30.0, 0.0, true),    // kappa_btc finite; tests 0.5 * sigma -> 0.5 + sigma
+            (0.0, 20.0, 2.0, false),   // kappa_ai overflows via ai_jump_std; tests *, +
+            (0.0, 15.0, 2.0, true),    // kappa_ai finite; tests 0.5 * ai_jump_std -> 0.5 + ...
+            (200.0, 0.0, 4.0, false),  // kappa_ai overflows via beta * mu; tests * -> +, /
+            (200.0, 10.0, 3.0, false), // kappa_ai overflows via sum; tests + -> -
+        ] {
+            let mut w = wire.clone();
+            set_path(
+                &mut w,
+                &["exogenous_factors", "jump_mean_log_btc"],
+                wire_float(mu),
+            );
+            set_path(
+                &mut w,
+                &["exogenous_factors", "jump_std_log_btc"],
+                wire_float(sigma),
+            );
+            set_path(
+                &mut w,
+                &["exogenous_factors", "ai_cojump_beta"],
+                wire_float(beta),
+            );
+            let res = decode_exogenous(
+                w.as_object()
+                    .unwrap()
+                    .get("exogenous_factors")
+                    .unwrap()
+                    .as_object()
+                    .unwrap(),
+                3.0,
+            );
+            if expect_ok {
+                assert!(
+                    res.is_ok(),
+                    "expected Ok for ({mu}, {sigma}, {beta}), got {res:?}"
+                );
+            } else {
+                assert_eq!(
+                    res,
+                    Err(ScenarioError::ExogenousCompensatorOverflow),
+                    "expected overflow for ({mu}, {sigma}, {beta})"
+                );
+            }
+        }
+
+        // Correlation boundaries [-1.0, 1.0] accepted; outside rejected.
+        for ok_rho in [-1.0, 1.0] {
+            let mut w = wire.clone();
+            set_path(
+                &mut w,
+                &["exogenous_factors", "correlation_btc_ai_equity"],
+                wire_float(ok_rho),
+            );
+            let obj = w
+                .as_object()
+                .unwrap()
+                .get("exogenous_factors")
+                .unwrap()
+                .as_object()
+                .unwrap();
+            assert!(decode_exogenous(obj, 3.0).is_ok());
+        }
+        for bad_rho in [-1.01, 1.01] {
+            let mut w = wire.clone();
+            set_path(
+                &mut w,
+                &["exogenous_factors", "correlation_btc_ai_equity"],
+                wire_float(bad_rho),
+            );
+            let obj = w
+                .as_object()
+                .unwrap()
+                .get("exogenous_factors")
+                .unwrap()
+                .as_object()
+                .unwrap();
+            assert!(matches!(
+                decode_exogenous(obj, 3.0),
+                Err(ScenarioError::InvalidCorrelation { .. })
+            ));
+        }
+
+        // Only kappa_btc overflows.
+        let mut ov_btc = wire.clone();
+        set_path(
+            &mut ov_btc,
+            &["exogenous_factors", "jump_mean_log_btc"],
+            wire_float(800.0),
+        );
+        set_path(
+            &mut ov_btc,
+            &["exogenous_factors", "ai_cojump_beta"],
+            wire_float(0.0),
+        );
+        assert_eq!(
+            decode_exogenous(
+                ov_btc
+                    .as_object()
+                    .unwrap()
+                    .get("exogenous_factors")
+                    .unwrap()
+                    .as_object()
+                    .unwrap(),
+                3.0
+            ),
+            Err(ScenarioError::ExogenousCompensatorOverflow)
+        );
+
+        // Only kappa_ai overflows while kappa_btc stays finite.
+        let mut ov_ai = wire.clone();
+        set_path(
+            &mut ov_ai,
+            &["exogenous_factors", "jump_mean_log_btc"],
+            wire_float(10.0),
+        );
+        set_path(
+            &mut ov_ai,
+            &["exogenous_factors", "jump_std_log_btc"],
+            wire_float(1.0),
+        );
+        set_path(
+            &mut ov_ai,
+            &["exogenous_factors", "ai_cojump_beta"],
+            wire_float(100.0),
+        );
+        assert_eq!(
+            decode_exogenous(
+                ov_ai
+                    .as_object()
+                    .unwrap()
+                    .get("exogenous_factors")
+                    .unwrap()
+                    .as_object()
+                    .unwrap(),
+                3.0
+            ),
+            Err(ScenarioError::ExogenousCompensatorOverflow)
+        );
+
+        // Exact boundary unconditional_poisson_log_tail == log_tol must pass.
+        let mut chosen_intensity = None;
+        for step in 1..40 {
+            let intensity = 10.0 + f64::from(step) * 0.37;
+            let tail = log_poisson_upper_tail(intensity * (3.0 / HOURS_PER_YEAR), 4).unwrap();
+            let tol = tail.exp();
+            if tol.is_finite() && tol > 0.0 && tol.ln() == tail {
+                chosen_intensity = Some((intensity, tol));
+                break;
+            }
+        }
+        let (intensity, exact_tol) = chosen_intensity.unwrap();
+        let mut eq_tail = wire.clone();
+        set_path(
+            &mut eq_tail,
+            &["exogenous_factors", "jump_intensity_per_year"],
+            wire_float(intensity),
+        );
+        set_path(
+            &mut eq_tail,
+            &["exogenous_factors", "posterior_jump_tail_mass_tol"],
+            wire_float(exact_tol),
+        );
+        assert!(
+            decode_exogenous(
+                eq_tail
+                    .as_object()
+                    .unwrap()
+                    .get("exogenous_factors")
+                    .unwrap()
+                    .as_object()
+                    .unwrap(),
+                3.0
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn decode_engine1_covers_boundaries_and_overflow_underflow() {
+        let base = load_baseline_wire();
+
+        // initial_difficulty == minimum_difficulty_floor boundary.
+        let mut eq_floor = base.clone();
+        let derived_at_one = (1.0 * HASHES_PER_UNIT_DIFFICULTY) / (600.0 * HASHES_PER_EXAHASH);
+        set_path(
+            &mut eq_floor,
+            &["engine1_daa", "initial_difficulty"],
+            wire_float(1.0),
+        );
+        set_path(
+            &mut eq_floor,
+            &["engine1_daa", "minimum_difficulty_floor"],
+            wire_float(1.0),
+        );
+        set_path(
+            &mut eq_floor,
+            &["engine1_daa", "initial_equilibrium_hashrate_ehs"],
+            wire_float(derived_at_one),
+        );
+        assert!(
+            decode_engine1(
+                eq_floor
+                    .as_object()
+                    .unwrap()
+                    .get("engine1_daa")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            )
+            .is_ok()
+        );
+
+        // Non-zero intra-epoch blocks with elapsed == 0.0 must fail; > 0.0 must pass.
+        let mut bad_elapsed = base.clone();
+        set_path(
+            &mut bad_elapsed,
+            &["engine1_daa", "initial_intra_epoch_blocks"],
+            wire_uint(5),
+        );
+        set_path(
+            &mut bad_elapsed,
+            &["engine1_daa", "initial_epoch_elapsed_seconds"],
+            wire_float(0.0),
+        );
+        assert!(matches!(
+            decode_engine1(
+                bad_elapsed
+                    .as_object()
+                    .unwrap()
+                    .get("engine1_daa")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            ),
+            Err(ScenarioError::EpochBoundaryElapsedMismatch { .. })
+        ));
+        let mut ok_elapsed = bad_elapsed;
+        set_path(
+            &mut ok_elapsed,
+            &["engine1_daa", "initial_epoch_elapsed_seconds"],
+            wire_float(3000.0),
+        );
+        assert!(
+            decode_engine1(
+                ok_elapsed
+                    .as_object()
+                    .unwrap()
+                    .get("engine1_daa")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            )
+            .is_ok()
+        );
+
+        // Derived hashrate overflow (+inf) and underflow (0.0).
+        let mut ov = base.clone();
+        set_path(
+            &mut ov,
+            &["engine1_daa", "initial_difficulty"],
+            wire_float(1.0e305),
+        );
+        set_path(
+            &mut ov,
+            &["engine1_daa", "target_block_seconds"],
+            wire_float(1.0),
+        );
+        assert_eq!(
+            decode_engine1(
+                ov.as_object()
+                    .unwrap()
+                    .get("engine1_daa")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            ),
+            Err(ScenarioError::ProtocolSchedule(
+                ConfigError::ArithmeticOverflow
+            ))
+        );
+        let mut uv = base.clone();
+        set_path(
+            &mut uv,
+            &["engine1_daa", "initial_difficulty"],
+            wire_float(1.0e-310),
+        );
+        set_path(
+            &mut uv,
+            &["engine1_daa", "minimum_difficulty_floor"],
+            wire_float(1.0e-310),
+        );
+        set_path(
+            &mut uv,
+            &["engine1_daa", "target_block_seconds"],
+            wire_float(1.0e10),
+        );
+        assert_eq!(
+            decode_engine1(
+                uv.as_object()
+                    .unwrap()
+                    .get("engine1_daa")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            ),
+            Err(ScenarioError::ProtocolSchedule(
+                ConfigError::ArithmeticOverflow
+            ))
+        );
+
+        // rel_diff division vs % / * and exact boundary rel_diff == equilibrium_hashrate_rel_tol.
+        let derived_base =
+            (136_900_000_000_000.0_f64 * HASHES_PER_UNIT_DIFFICULTY) / (600.0 * HASHES_PER_EXAHASH);
+        let declared_offset = derived_base + 0.05;
+        let exact_rel = (declared_offset - derived_base).abs() / derived_base;
+        let mut tol_test = base;
+        set_path(
+            &mut tol_test,
+            &["engine1_daa", "initial_equilibrium_hashrate_ehs"],
+            wire_float(declared_offset),
+        );
+        set_path(
+            &mut tol_test,
+            &["engine1_daa", "equilibrium_hashrate_rel_tol"],
+            wire_float(1.0e-4),
+        );
+        assert!(
+            decode_engine1(
+                tol_test
+                    .as_object()
+                    .unwrap()
+                    .get("engine1_daa")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            )
+            .is_ok()
+        );
+        set_path(
+            &mut tol_test,
+            &["engine1_daa", "equilibrium_hashrate_rel_tol"],
+            wire_float(exact_rel),
+        );
+        assert!(
+            decode_engine1(
+                tol_test
+                    .as_object()
+                    .unwrap()
+                    .get("engine1_daa")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn decode_engine2_and_engine3_and_runtime_boundaries() {
+        let schema = load_schema();
+        let base = load_baseline_wire();
+
+        // Engine 3: initial_signaled_blocks_in_window == signaling_window_blocks.
+        let mut e3_eq = base.clone();
+        set_path(
+            &mut e3_eq,
+            &[
+                "engine3_pool_governance",
+                "soft_fork_signaling",
+                "initial_signaled_blocks_in_window",
+            ],
+            wire_uint(2016),
+        );
+        let (_, pool_ids) = decode_engine3(
+            e3_eq
+                .as_object()
+                .unwrap()
+                .get("engine3_pool_governance")
+                .unwrap()
+                .as_object()
+                .unwrap(),
+        )
+        .unwrap();
+
+        // Engine 3: raw_nominal_sum == 0.0 with large tol -> NominalShareSumOutOfTolerance.
+        let mut e3_zero = base.clone();
+        set_path(
+            &mut e3_zero,
+            &["engine3_pool_governance", "nominal_share_sum_tol"],
+            wire_float(1.5),
+        );
+        for idx in 0..6 {
+            let idx_s = idx.to_string();
+            set_path(
+                &mut e3_zero,
+                &["engine3_pool_governance", "pools", &idx_s, "nominal_share"],
+                wire_float(0.0),
+            );
+        }
+        assert!(matches!(
+            decode_engine3(
+                e3_zero
+                    .as_object()
+                    .unwrap()
+                    .get("engine3_pool_governance")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            ),
+            Err(ScenarioError::NominalShareSumOutOfTolerance { .. })
+        ));
+
+        // Engine 3: exact boundary (raw_nominal_sum - 1.0).abs() == nominal_share_sum_tol.
+        let tol_exact = 2.0_f64.powi(-11);
+        let mut e3_tol = base.clone();
+        set_path(
+            &mut e3_tol,
+            &["engine3_pool_governance", "nominal_share_sum_tol"],
+            wire_float(tol_exact),
+        );
+        let dyadic_shares = [0.25 + tol_exact, 0.25, 0.125, 0.125, 0.125, 0.125];
+        for (idx, share) in dyadic_shares.iter().enumerate() {
+            let idx_s = idx.to_string();
+            set_path(
+                &mut e3_tol,
+                &["engine3_pool_governance", "pools", &idx_s, "nominal_share"],
+                wire_float(*share),
+            );
+        }
+        assert!(
+            decode_engine3(
+                e3_tol
+                    .as_object()
+                    .unwrap()
+                    .get("engine3_pool_governance")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            )
+            .is_ok()
+        );
+
+        // Engine 2: AdditiveCredit with 0.0 credit -> CurtailmentPayoffCreditMismatch.
+        let mut e2_credit = base.clone();
+        set_path(
+            &mut e2_credit,
+            &["engine2_miners", "cohorts", "0", "curtailment_payoff_mode"],
+            WireJsonValue::String(String::from("additive_credit")),
+        );
+        set_path(
+            &mut e2_credit,
+            &[
+                "engine2_miners",
+                "cohorts",
+                "0",
+                "curtailment_credit_usd_per_mwh",
+            ],
+            wire_float(0.0),
+        );
+        assert!(matches!(
+            decode_engine2(
+                e2_credit
+                    .as_object()
+                    .unwrap()
+                    .get("engine2_miners")
+                    .unwrap()
+                    .as_object()
+                    .unwrap(),
+                &pool_ids
+            ),
+            Err(ScenarioError::CurtailmentPayoffCreditMismatch { .. })
+        ));
+
+        // Engine 2: initial_revolver_debt_usd == max_revolver_debt_usd boundary.
+        let mut e2_debt = base.clone();
+        set_path(
+            &mut e2_debt,
+            &[
+                "engine2_miners",
+                "cohorts",
+                "0",
+                "initial_revolver_debt_usd",
+            ],
+            wire_float(75_000_000.0),
+        );
+        assert!(
+            decode_engine2(
+                e2_debt
+                    .as_object()
+                    .unwrap()
+                    .get("engine2_miners")
+                    .unwrap()
+                    .as_object()
+                    .unwrap(),
+                &pool_ids
+            )
+            .is_ok()
+        );
+
+        // Engine 2: row_sum == 0.0 with tol = 1.5 -> PoolRoutingRowSumOutOfTolerance.
+        let mut e2_zero_row = base.clone();
+        set_path(
+            &mut e2_zero_row,
+            &["engine2_miners", "pool_routing_row_sum_tol"],
+            wire_float(1.5),
+        );
+        for pid in &pool_ids {
+            set_path(
+                &mut e2_zero_row,
+                &[
+                    "engine2_miners",
+                    "cohorts",
+                    "0",
+                    "pool_routing_weights",
+                    pid,
+                ],
+                wire_float(0.0),
+            );
+        }
+        assert!(matches!(
+            decode_engine2(
+                e2_zero_row
+                    .as_object()
+                    .unwrap()
+                    .get("engine2_miners")
+                    .unwrap()
+                    .as_object()
+                    .unwrap(),
+                &pool_ids
+            ),
+            Err(ScenarioError::PoolRoutingRowSumOutOfTolerance { .. })
+        ));
+
+        // Engine 2: exact boundary (row_sum - 1.0).abs() == pool_routing_row_sum_tol.
+        let mut e2_row_tol = base.clone();
+        set_path(
+            &mut e2_row_tol,
+            &["engine2_miners", "pool_routing_row_sum_tol"],
+            wire_float(tol_exact),
+        );
+        for (pid, w) in [
+            ("antpool", 0.25 + tol_exact),
+            ("f2pool", 0.25),
+            ("foundry-usa", 0.125),
+            ("ocean-filtering-niche", 0.125),
+            ("spiderpool-and-others", 0.125),
+            ("viabtc", 0.125),
+        ] {
+            set_path(
+                &mut e2_row_tol,
+                &[
+                    "engine2_miners",
+                    "cohorts",
+                    "0",
+                    "pool_routing_weights",
+                    pid,
+                ],
+                wire_float(w),
+            );
+        }
+        assert!(
+            decode_engine2(
+                e2_row_tol
+                    .as_object()
+                    .unwrap()
+                    .get("engine2_miners")
+                    .unwrap()
+                    .as_object()
+                    .unwrap(),
+                &pool_ids
+            )
+            .is_ok()
+        );
+
+        // Engine 2: total_active_ehs == 0.0 AND total_active_ehs == inf.
+        let mut e2_inactive = base.clone();
+        for idx in 0..4 {
+            let idx_s = idx.to_string();
+            set_path(
+                &mut e2_inactive,
+                &[
+                    "engine2_miners",
+                    "cohorts",
+                    &idx_s,
+                    "initial_active_fraction",
+                ],
+                wire_float(0.0),
+            );
+        }
+        assert!(matches!(
+            decode_engine2(
+                e2_inactive
+                    .as_object()
+                    .unwrap()
+                    .get("engine2_miners")
+                    .unwrap()
+                    .as_object()
+                    .unwrap(),
+                &pool_ids
+            ),
+            Err(ScenarioError::NonPositiveInitialFleetHashrate { .. })
+        ));
+        let mut e2_inf = base.clone();
+        for idx in 0..2 {
+            let idx_s = idx.to_string();
+            set_path(
+                &mut e2_inf,
+                &[
+                    "engine2_miners",
+                    "cohorts",
+                    &idx_s,
+                    "installed_hashrate_ehs",
+                ],
+                wire_float(1.0e308),
+            );
+        }
+        assert!(matches!(
+            decode_engine2(
+                e2_inf
+                    .as_object()
+                    .unwrap()
+                    .get("engine2_miners")
+                    .unwrap()
+                    .as_object()
+                    .unwrap(),
+                &pool_ids
+            ),
+            Err(ScenarioError::NonPositiveInitialFleetHashrate { .. })
+        ));
+
+        // Step-0 routed share parity exact boundary: diff == parity_tol must pass.
+        let parity_tol = 2.0_f64.powi(-10);
+        let mut rt = base;
+        let pools_arr = rt
+            .as_object()
+            .unwrap()
+            .get("engine3_pool_governance")
+            .unwrap()
+            .as_object()
+            .unwrap()
+            .get("pools")
+            .unwrap()
+            .as_array()
+            .unwrap();
+        let two_pools = vec![pools_arr[0].clone(), pools_arr[1].clone()];
+        set_path(
+            &mut rt,
+            &["engine3_pool_governance", "pools"],
+            WireJsonValue::Array(two_pools),
+        );
+        set_path(
+            &mut rt,
+            &["engine3_pool_governance", "pools", "0", "nominal_share"],
+            wire_float(0.5),
+        );
+        set_path(
+            &mut rt,
+            &["engine3_pool_governance", "pools", "1", "nominal_share"],
+            wire_float(0.5),
+        );
+        set_path(
+            &mut rt,
+            &["engine3_pool_governance", "nominal_share_sum_tol"],
+            wire_float(parity_tol),
+        );
+        set_path(
+            &mut rt,
+            &["engine2_miners", "pool_routing_row_sum_tol"],
+            wire_float(parity_tol),
+        );
+        let cohorts_arr = rt
+            .as_object()
+            .unwrap()
+            .get("engine2_miners")
+            .unwrap()
+            .as_object()
+            .unwrap()
+            .get("cohorts")
+            .unwrap()
+            .as_array()
+            .unwrap();
+        let mut single_cohort = cohorts_arr[0].clone();
+        let mut routing = BTreeMap::new();
+        routing.insert(String::from("foundry-usa"), wire_float(0.5 + parity_tol));
+        routing.insert(String::from("antpool"), wire_float(0.5 - parity_tol));
+        set_path(
+            &mut single_cohort,
+            &["pool_routing_weights"],
+            WireJsonValue::Object(routing),
+        );
+        set_path(
+            &mut rt,
+            &["engine2_miners", "cohorts"],
+            WireJsonValue::Array(vec![single_cohort]),
+        );
+        assert!(decode_and_validate_runtime(rt, &schema, false).is_ok());
+    }
+
+    #[test]
+    fn decode_engine4_and_engine5_boundaries() {
+        let base = load_baseline_wire();
+
+        // Engine 4 boundaries: == accepted, +1 rejected.
+        let mut e4_ok = base.clone();
+        set_path(
+            &mut e4_ok,
+            &["engine4_fee_thermostat", "mempool_eviction_limit_wu"],
+            wire_uint(4_000_000),
+        );
+        set_path(
+            &mut e4_ok,
+            &["engine4_fee_thermostat", "initial_clearing_fee_sat_per_vb"],
+            wire_float(1.0),
+        );
+        set_path(
+            &mut e4_ok,
+            &["engine4_fee_thermostat", "monetary_tx_weight_wu"],
+            wire_uint(3_996_000),
+        );
+        set_path(
+            &mut e4_ok,
+            &["engine4_fee_thermostat", "inscription_tx_weight_wu"],
+            wire_uint(3_996_000),
+        );
+        set_path(
+            &mut e4_ok,
+            &[
+                "engine4_fee_thermostat",
+                "initial_expected_inscription_fee_btc_per_block",
+            ],
+            wire_float(0.07),
+        );
+        assert!(
+            decode_engine4(
+                e4_ok
+                    .as_object()
+                    .unwrap()
+                    .get("engine4_fee_thermostat")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            )
+            .is_ok()
+        );
+
+        let mut e4_bad_mon = e4_ok.clone();
+        set_path(
+            &mut e4_bad_mon,
+            &["engine4_fee_thermostat", "monetary_tx_weight_wu"],
+            wire_uint(3_996_001),
+        );
+        assert!(matches!(
+            decode_engine4(
+                e4_bad_mon
+                    .as_object()
+                    .unwrap()
+                    .get("engine4_fee_thermostat")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            ),
+            Err(ScenarioError::TransactionWeightExceedsEffectiveBlock { .. })
+        ));
+
+        let mut e4_bad_ins = e4_ok;
+        set_path(
+            &mut e4_bad_ins,
+            &["engine4_fee_thermostat", "inscription_tx_weight_wu"],
+            wire_uint(3_996_001),
+        );
+        assert!(matches!(
+            decode_engine4(
+                e4_bad_ins
+                    .as_object()
+                    .unwrap()
+                    .get("engine4_fee_thermostat")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            ),
+            Err(ScenarioError::TransactionWeightExceedsEffectiveBlock { .. })
+        ));
+
+        // Engine 5 boundary: otc_initial_inventory_used_btc == otc_max_inventory_btc.
+        let mut e5_ok = base;
+        set_path(
+            &mut e5_ok,
+            &[
+                "engine5_liquidity_cascade",
+                "otc_initial_inventory_used_btc",
+            ],
+            wire_float(45_000.0),
+        );
+        assert!(
+            decode_engine5(
+                e5_ok
+                    .as_object()
+                    .unwrap()
+                    .get("engine5_liquidity_cascade")
+                    .unwrap()
+                    .as_object()
+                    .unwrap()
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn req_bool_reads_false_and_rejects_non_bool() {
+        let mut map = BTreeMap::new();
+        map.insert(String::from("flag_false"), WireJsonValue::Bool(false));
+        map.insert(String::from("flag_true"), WireJsonValue::Bool(true));
+        map.insert(
+            String::from("not_bool"),
+            WireJsonValue::String(String::from("false")),
+        );
+        assert_eq!(req_bool(&map, "flag_false", "ctx"), Ok(false));
+        assert_eq!(req_bool(&map, "flag_true", "ctx"), Ok(true));
+        assert!(matches!(
+            req_bool(&map, "not_bool", "ctx"),
+            Err(ScenarioError::WireJson { .. })
+        ));
+
+        let cfg = load_verified_scenario_file(
+            &repo_root(),
+            "configuration/baseline-bitcoin-2026.json",
+            &test_policy(),
+        )
+        .unwrap()
+        .config;
+        assert!(!cfg.engine2_miners.cohorts[0].is_dispersed_fleet_bucket);
+        assert!(!cfg.engine3_pool_governance.pools[0].is_residual_bucket);
+        assert!(!cfg.engine3_pool_governance.pools[0].pre_activation_filters_inscriptions);
+    }
+
+    #[test]
+    fn validate_sobol_image_extrema_catches_chain_ordering_and_chain_root_mutations() {
+        let schema = load_schema();
+        let k_605 = HASHES_PER_UNIT_DIFFICULTY / (605.0 * HASHES_PER_EXAHASH);
+
+        // Case A: (u0=0.5, u1=0.0, u2=1.0) (`pair_min_1_after_max_2`) is the UNIQUE failing point.
+        let mut case_a = load_baseline_wire();
+        set_path(
+            &mut case_a,
+            &["engine1_daa", "target_block_seconds"],
+            wire_float(605.0),
+        );
+        set_path(
+            &mut case_a,
+            &["engine1_daa", "initial_equilibrium_hashrate_ehs"],
+            wire_float(99.8),
+        );
+        set_path(
+            &mut case_a,
+            &["engine1_daa", "initial_difficulty"],
+            wire_float(99.8 / k_605),
+        );
+        set_path(
+            &mut case_a,
+            &["engine1_daa", "equilibrium_hashrate_rel_tol"],
+            wire_float(0.0072),
+        );
+        let a_2 = 99.9 / k_605 - 99.6;
+        let b_2 = 100.4 / k_605 - 100.0;
+        let dims_a = vec![
+            make_sobol_dim(
+                "d0-tau",
+                "/engine1_daa/target_block_seconds",
+                "uniform_interval",
+                603.2,
+                606.8,
+            ),
+            make_sobol_dim(
+                "d1-heq",
+                "/engine1_daa/initial_equilibrium_hashrate_ehs",
+                "uniform_interval",
+                99.6,
+                100.0,
+            ),
+            make_sobol_dim(
+                "d2-diff",
+                "/engine1_daa/initial_difficulty",
+                "positive_increment_above_previous",
+                a_2,
+                b_2,
+            ),
+        ];
+        set_path(
+            &mut case_a,
+            &["simulation", "sobol_dimensions"],
+            WireJsonValue::Array(dims_a),
+        );
+        let err_a = decode_and_validate_runtime(case_a, &schema, true).unwrap_err();
+        assert!(
+            matches!(
+                err_a,
+                ScenarioError::InvalidSobolTransformedImage {
+                    ref unit_point_label,
+                    ..
+                } if unit_point_label == "pair_min_1_after_max_2"
+            ),
+            "expected pair_min_1_after_max_2 failure, got {err_a:?}"
+        );
+
+        // Case B: valid under chain_root[2]=1, but fails at (u0=0.0, u1=0.5, u2=1.0) if chain_root[2]=2.
+        let mut case_b = load_baseline_wire();
+        set_path(
+            &mut case_b,
+            &["engine1_daa", "target_block_seconds"],
+            wire_float(605.0),
+        );
+        set_path(
+            &mut case_b,
+            &["engine1_daa", "initial_equilibrium_hashrate_ehs"],
+            wire_float(100.0),
+        );
+        set_path(
+            &mut case_b,
+            &["engine1_daa", "initial_difficulty"],
+            wire_float(100.0 / k_605),
+        );
+        set_path(
+            &mut case_b,
+            &["engine1_daa", "equilibrium_hashrate_rel_tol"],
+            wire_float(0.008919),
+        );
+        let a_2_b = 99.8 / k_605 - 99.8;
+        let b_2_b = 100.6 / k_605 - 100.2;
+        let dims_b = vec![
+            make_sobol_dim(
+                "d0-tau",
+                "/engine1_daa/target_block_seconds",
+                "uniform_interval",
+                602.0,
+                608.0,
+            ),
+            make_sobol_dim(
+                "d1-heq",
+                "/engine1_daa/initial_equilibrium_hashrate_ehs",
+                "uniform_interval",
+                99.8,
+                100.2,
+            ),
+            make_sobol_dim(
+                "d2-diff",
+                "/engine1_daa/initial_difficulty",
+                "positive_increment_above_previous",
+                a_2_b,
+                b_2_b,
+            ),
+        ];
+        set_path(
+            &mut case_b,
+            &["simulation", "sobol_dimensions"],
+            WireJsonValue::Array(dims_b),
+        );
+        assert!(decode_and_validate_runtime(case_b, &schema, true).is_ok());
+    }
+}
