@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261215-002
+
+```yaml
+id: "CHG-20261215-002"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M2.html"
+breaking: false
+```
+
+Refreshed and re-bound the draft Milestone `M2` showcase (`M2.html`) to clean-tree post-remediation candidate revision `bfcd25c6868494889f0dea52dbbce2a943332811` (`powsec-core` `0.8.0`, `powsec-cli` `0.3.0`, `concept/CONCEPT.md` `0.6.3`, `concept/PRIOR-ART-EVALUATION.md` `0.6.0`). Embedded the uncapped `4,320`-step (`180`-day) default `powsec-cli simulate` (`10,000` paths = `43.2M` steps, `63` corporate equity wipeouts [`0.63%`]) and default `powsec-cli sobol` (`8 x 32 x 32` = `65,536` trajectories = `283.1M` steps, `8/8` valid replicates, `584` trajectory wipeouts [`0.891%`]) receipts alongside the `400`-step intermediate and `12`-step zero-variance control views, added `policy_sha256` to `RunProvenance` documentation, aligned multi-thread receipt-identity, multi-epoch retarget test, domain tuning-constant, and stylized `M2` vs. exact `M1`/`M3` guardrail scope statements across all ten chapters and four SVG figures, and updated the `18`-module coverage and clean-tree `.tree-binding.json` mutation census (`224/224` passing tests, `97.43%` line coverage across `19,033` lines, `94.54%` function coverage, and `3,600/3,600` unique column-span-bound mutants: `3,449` caught, `151` unviable, `0` missed, `0` timeouts, `0` tool errors).
 
 ## CHG-20261215-001
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.48.0"
+version: "0.49.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261215-007
+
+```yaml
+id: "CHG-20261215-007"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase/M2.html"
+breaking: false
+```
+
+Refreshes and re-binds the draft Milestone `M2` showcase (`docs/showcase/M2.html`) to clean-tree post-remediation candidate revision `bfcd25c6868494889f0dea52dbbce2a943332811` (`224/224` passing workspace tests, `97.43%` line coverage across `19,033` lines, `94.54%` function coverage, uncapped `4,320`-step default `simulate` and `sobol` receipts, and `3,600/3,600` clean-tree 8-tuple column-span-bound mutants across all `18/18` workspace Rust modules: `3,449` caught, `151` unviable, `0` missed, `0` timeouts, `0` tool errors) and updates `docs/PROJECT-STATUS.md` (`0.55.0`) to record active exact-revision architectural and mathematical/schema delta acceptance re-reviews.
 
 ## CHG-20261215-006
 

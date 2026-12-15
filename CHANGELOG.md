@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.37.0"
+version: "0.38.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261215-008
+
+```yaml
+id: "CHG-20261215-008"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase/M2.html"
+breaking: false
+```
+
+Refreshes and re-binds the draft Milestone `M2` showcase (`docs/showcase/M2.html`) to clean-tree post-remediation candidate revision `bfcd25c6868494889f0dea52dbbce2a943332811` (`tree 7957d99ccea68592217f151ddce840f558537cab`) with uncapped `4,320`-step (`180`-day) default `powsec-cli simulate` (`43.2M` steps) and `powsec-cli sobol` (`283.1M` steps) receipts, `RunProvenance::policy_sha256`, updated multi-thread determinism, multi-epoch retarget test, domain tuning-constant, and `M1`/`M3` vs. `M2` guardrail scope statements, and the clean-tree `18/18`-module `cargo-mutants` census (`1,230/1,230` freshly re-qualified across `powsec-cli/src/{main,lib}.rs` and `powsec-core/src/{engine5,orchestrator,runner,sobol}.rs` at `bfcd25c` + `2,370/2,370` carried across the `12` byte-identical SHA-256-verified `powsec-core` modules from `ac5c869` = `3,600/3,600` unique column-span-bound mutants: `3,449` caught, `151` unviable, `0` missed, `0` timeouts, `0` tool errors), and updates `docs/PROJECT-STATUS.md` (`0.55.0`) ahead of independent exact-revision delta acceptance re-reviews. Candidate code, frozen `M1` pins, `acceptance.json`, and release tag `v1.3.0` are unchanged.
 
 ## CHG-20261215-007
 
