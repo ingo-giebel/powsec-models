@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.45.0"
+version: "0.46.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261215-004
+
+```yaml
+id: "CHG-20261215-004"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates `docs/PROJECT-STATUS.md` (`0.52.0`) to record completion and clean-tree `1,166/1,166` `cargo-mutants` re-qualification (`3,588/3,588` cumulative across `18/18` modules; `217/217` tests, `94.44%` function / `97.38%` line coverage) of the Milestone `M2` loader, Sobol variance, `libm` determinism, trajectory error-context, `RunProvenance::policy_sha256`, and `check-deep.sh` tree-binding fixes, leaving the pending design-authority decisions on `CONCEPT.md` §2.7 corporate-equity wipeout and `PRIOR-ART-EVALUATION.md` §4 guardrail scope alignment plus the subsequent `docs/showcase/M2.html` refresh and delta re-reviews clearly tracked.
 
 ## CHG-20261215-003
 

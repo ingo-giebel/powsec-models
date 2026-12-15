@@ -1082,7 +1082,8 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
                 scenario_rel_path,
                 &policy.scenario_loader_policy(),
             )?;
-            let provenance = RunProvenance::from_verified_scenario(&verified);
+            let provenance = RunProvenance::from_verified_scenario(&verified)
+                .with_policy_sha256(policy.policy_sha256.clone());
             let dataset_mode = match verified.dataset_manifest.dataset_mode {
                 DatasetMode::Synthetic => "synthetic",
                 DatasetMode::Empirical => "empirical",
@@ -1154,7 +1155,8 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
                 override_max_steps: *max_steps,
                 conservation_policy: policy.conservation_tolerances,
             };
-            let receipt = execute_monte_carlo(&verified, &exec_policy)?;
+            let mut receipt = execute_monte_carlo(&verified, &exec_policy)?;
+            receipt.provenance = receipt.provenance.with_policy_sha256(policy.policy_sha256);
             let payload = receipt.to_pretty_json(*include_paths)?;
             deliver_payload(payload, output_path.as_deref())
         }
@@ -1188,7 +1190,8 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
                 override_max_steps: *max_steps,
                 conservation_policy: policy.conservation_tolerances,
             };
-            let receipt = execute_sobol_sensitivity(&verified, &schema, &exec_policy)?;
+            let mut receipt = execute_sobol_sensitivity(&verified, &schema, &exec_policy)?;
+            receipt.provenance = receipt.provenance.with_policy_sha256(policy.policy_sha256);
             let payload = receipt.to_pretty_json()?;
             deliver_payload(payload, output_path.as_deref())
         }

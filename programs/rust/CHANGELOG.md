@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.3"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261215-002
+
+```yaml
+id: "CHG-20261215-002"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Remediates the Milestone `M2` technical review findings across `powsec-core` (`0.7.0`: coupled-constraint joint-vertex Sobol image validation, overflow-free `libm` log-uniform transforms with zero production standard `f64` transcendental calls, anchor-shifted exact zero-variance constant-estimand Sobol moments down to `1e-35`, `RunProvenance::policy_sha256`, and `(path_index, step_index)` trajectory failure diagnostics) and `powsec-cli` (`0.2.0`: `provenance.policy_sha256` across `validate`, `simulate`, and `sobol` receipts), re-qualifying all `7` modified Rust modules on a clean committed tree (`1,166/1,166` mutants with `0` missed, `0` timeouts, and `0` tool errors; `3,588/3,588` cumulative workspace mutants across `18/18` modules; `217/217` workspace tests passing with `94.44%` function and `97.38%` line coverage across `18,755` lines).
 
 ## CHG-20261215-001
 

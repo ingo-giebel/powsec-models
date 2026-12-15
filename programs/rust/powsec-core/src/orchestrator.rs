@@ -8,6 +8,8 @@
 //! zero PRNG state on deterministic Stage 3, single-writer state slices, and explicit conservation
 //! verification across all cash, BTC inventory, and OTC dealer buffer balances.
 
+use core::fmt;
+
 use crate::engine1::{Engine1State, Engine1StepOutput, advance_engine1_step};
 use crate::engine2::{
     Engine2SettlementState, Engine2Stage3State, Engine2StepOutput, advance_engine2_step,
@@ -884,8 +886,87 @@ pub fn simulate_single_path(
     max_steps: Option<u64>,
     conservation_policy: &ConservationTolerancePolicy,
 ) -> Result<(CoupledPathState, PathTrajectorySummary), SimulationError> {
-    conservation_policy.validate()?;
-    let mut state = CoupledPathState::from_scenario(scenario)?;
+    simulate_single_path_detailed(scenario, path_index, max_steps, conservation_policy)
+        .map_err(|err| err.source)
+}
+
+/// A trajectory error located at initialization or at a specific simulation step.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PathSimulationFailure {
+    /// Zero-based trajectory index.
+    pub path_index: u64,
+    /// Zero-based step index, or `None` for errors before the step loop.
+    pub step_index: Option<u64>,
+    /// Original simulation error.
+    pub source: SimulationError,
+}
+
+impl fmt::Display for PathSimulationFailure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "path {} failed ", self.path_index)?;
+        match self.step_index {
+            Some(step) => write!(f, "at step {step}: {}", self.source),
+            None => write!(f, "before step 0: {}", self.source),
+        }
+    }
+}
+
+impl std::error::Error for PathSimulationFailure {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        Some(&self.source)
+    }
+}
+
+/// Simulates one trajectory, preserving the path and step of the first failure.
+///
+/// # Guarantees
+///
+/// Starts from fresh state, checks conservation at each step, and returns the same final state
+/// and summary as [`simulate_single_path`] on success.
+///
+/// # Caller requirements
+///
+/// Supply a validated scenario, a zero-based path index, and a conservation policy. `max_steps`
+/// can shorten but not extend the scenario horizon.
+///
+/// # Errors
+///
+/// Returns [`PathSimulationFailure`] with no step for policy or state initialization errors and
+/// the zero-based step for any error from [`advance_coupled_step`].
+///
+/// # Cancellation and commit point
+///
+/// Runs synchronously without a cancellation hook. State and summary are returned only after all
+/// requested steps succeed; an error discards the partial trajectory.
+///
+/// # Non-guarantees
+///
+/// Does not schedule other paths or persist checkpoints.
+///
+/// # Examples
+///
+/// ```
+/// use powsec_core::orchestrator::{ConservationTolerancePolicy, simulate_single_path_detailed};
+/// use powsec_core::scenario::ScenarioConfig;
+/// # fn run(config: &ScenarioConfig, policy: &ConservationTolerancePolicy) {
+/// if let Err(failure) = simulate_single_path_detailed(config, 7, None, policy) {
+///     assert_eq!(failure.path_index, 7);
+/// }
+/// # }
+/// ```
+pub fn simulate_single_path_detailed(
+    scenario: &ScenarioConfig,
+    path_index: u64,
+    max_steps: Option<u64>,
+    conservation_policy: &ConservationTolerancePolicy,
+) -> Result<(CoupledPathState, PathTrajectorySummary), PathSimulationFailure> {
+    let before_steps = |source| PathSimulationFailure {
+        path_index,
+        step_index: None,
+        source,
+    };
+    conservation_policy.validate().map_err(before_steps)?;
+    let mut state = CoupledPathState::from_scenario(scenario).map_err(before_steps)?;
     let steps_to_run = max_steps.map_or(scenario.simulation.total_steps, |cap| {
         cap.min(scenario.simulation.total_steps)
     });
@@ -916,7 +997,12 @@ pub fn simulate_single_path(
             path_index,
             step_idx,
             conservation_policy,
-        )?;
+        )
+        .map_err(|source| PathSimulationFailure {
+            path_index,
+            step_index: Some(step_idx),
+            source,
+        })?;
 
         // Intra-step Brownian-bridge trough log-price relative to running peak prior to step close.
         let intrastep_trough_log = opening_log_price + report.stage0.intra_step_log_minimum;

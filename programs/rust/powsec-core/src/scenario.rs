@@ -32,6 +32,8 @@ const HASHES_PER_EXAHASH: f64 = 1.0e18;
 /// Base matrices `(A, B)` added to `d` radial matrices `A^(1..d)` in Saltelli/Jansen RQMC designs
 /// (`CONCEPT.md` §3.2: `(d + 2)` design evaluations per base sample).
 const SOBOL_BASE_MATRIX_COUNT: usize = 2;
+/// Algorithmic bound on exact vertex enumeration: at most 2^10 = 1,024 corners per constraint.
+const MAX_COUPLED_SOBOL_GROUP_DIMS: usize = 10;
 
 /// Caller-supplied loader policy specifying the authoritative `scenario.schema.json` path and
 /// dataset verification tolerances (`PSM-REQ-002`; no `Default` implementation).
@@ -960,6 +962,16 @@ pub enum ScenarioError {
         /// Coordinate error detail.
         detail: String,
     },
+    /// More Sobol dimensions couple into one cross-field runtime constraint dependency group
+    /// than exact deterministic vertex enumeration supports.
+    SobolCoupledConstraintDimensionLimitExceeded {
+        /// Identifier of the coupled runtime constraint dependency group.
+        constraint_group: &'static str,
+        /// Number of Sobol dimensions (including increment-chain prefixes) affecting the group.
+        coupled_dimensions: usize,
+        /// Maximum supported coupled dimensions for exact `2^k` vertex enumeration.
+        max_supported: usize,
+    },
     /// A corner or chain extremum of `sobol_dimensions[]` produced an invalid transformed scenario.
     InvalidSobolTransformedImage {
         /// Label of the failing unit-hypercube test point.
@@ -1226,6 +1238,14 @@ impl fmt::Display for ScenarioError {
                 f,
                 "Invalid Sobol unit coordinates (expected {expected_len}, got {actual_len}): {detail}"
             ),
+            Self::SobolCoupledConstraintDimensionLimitExceeded {
+                constraint_group,
+                coupled_dimensions,
+                max_supported,
+            } => write!(
+                f,
+                "Sobol constraint group `{constraint_group}` couples {coupled_dimensions} dimensions; exact vertex enumeration supports at most {max_supported}"
+            ),
             Self::InvalidSobolTransformedImage {
                 unit_point_label,
                 cause,
@@ -1263,7 +1283,7 @@ impl std::error::Error for ScenarioError {}
 /// assert_eq!(log_poisson_upper_tail(0.0, 16), Ok(f64::NEG_INFINITY));
 /// // For hourly lambda_J = 4/yr (Lambda = 4 / 8760), tail above N_max = 16 is well below 1e-12.
 /// let log_tail = log_poisson_upper_tail(4.0 / 8_760.0, 16)?;
-/// assert!(log_tail < (1.0e-12_f64).ln());
+/// assert!(log_tail < libm::log(1.0e-12));
 /// # Ok::<(), powsec_core::scenario::ScenarioError>(())
 /// ```
 ///
@@ -1281,34 +1301,35 @@ pub fn log_poisson_upper_tail(lambda: f64, n_max: u32) -> Result<f64, ScenarioEr
     // P[J > n_max] > 0.5 (ln P > -ln 2). Sum directly from the lower tail in that regime to avoid
     // divergence of the upper geometric ratio `lambda / (n_max + 2)`.
     let upper_start = u64::from(n_max) + 1;
+    let log_lambda = libm::log(lambda);
     if lambda >= upper_start as f64 {
         let mut max_log = f64::NEG_INFINITY;
         let mut logs = Vec::with_capacity(upper_start as usize);
         let mut log_fact = 0.0_f64;
         for k in 0..upper_start {
             if k > 0 {
-                log_fact += (k as f64).ln();
+                log_fact += libm::log(k as f64);
             }
-            let lk = -lambda + (k as f64) * lambda.ln() - log_fact;
+            let lk = -lambda + (k as f64) * log_lambda - log_fact;
             max_log = max_log.max(lk);
             logs.push(lk);
         }
-        let sum_exp: f64 = logs.iter().map(|&lk| (lk - max_log).exp()).sum();
-        let log_cdf = max_log + sum_exp.ln();
+        let sum_exp: f64 = logs.iter().map(|&lk| libm::exp(lk - max_log)).sum();
+        let log_cdf = max_log + libm::log(sum_exp);
         if log_cdf >= 0.0 {
             return Ok(0.0);
         }
-        let tail = -log_cdf.exp_m1();
-        return Ok(tail.ln());
+        let tail = -libm::expm1(log_cdf);
+        return Ok(libm::log(tail));
     }
 
     // Exact cancellation-free positive series in log space:
     // P[J >= N+1] = p_{N+1} * (1 + Lambda/(N+2) + Lambda^2/((N+2)(N+3)) + ...)
     let mut log_fact_np1 = 0.0_f64;
     for i in 2..=upper_start {
-        log_fact_np1 += (i as f64).ln();
+        log_fact_np1 += libm::log(i as f64);
     }
-    let log_p_np1 = -lambda + (upper_start as f64) * lambda.ln() - log_fact_np1;
+    let log_p_np1 = -lambda + (upper_start as f64) * log_lambda - log_fact_np1;
     let mut series_sum = 1.0_f64;
     let mut term = 1.0_f64;
     let mut denom = upper_start + 1;
@@ -1328,7 +1349,7 @@ pub fn log_poisson_upper_tail(lambda: f64, n_max: u32) -> Result<f64, ScenarioEr
         series_sum = next_sum;
         denom = denom.saturating_add(1);
     }
-    Ok(log_p_np1 + series_sum.ln())
+    Ok(log_p_np1 + libm::log(series_sum))
 }
 
 /// Parses and validates raw UTF-8 scenario JSON bytes against `schema` and all Gate `M2.1`
@@ -1454,7 +1475,15 @@ fn interpolate_log_exact_endpoints(a: f64, b: f64, u: f64) -> f64 {
     } else if u == 1.0 {
         b
     } else {
-        (a * (b / a).powf(u)).clamp(a, b)
+        // Interpolate the logs directly: even finite positive endpoints can overflow b / a.
+        let log_a = libm::log(a);
+        let log_b = libm::log(b);
+        let raw = libm::exp((1.0 - u) * log_a + u * log_b);
+        if raw.is_finite() && raw > 0.0 {
+            raw.clamp(a, b)
+        } else {
+            f64::NAN
+        }
     }
 }
 
@@ -1728,7 +1757,7 @@ fn compute_step_grid(horizon_days: f64, time_step_hours: f64) -> Result<(u64, f6
             time_step_hours,
         });
     }
-    let raw_steps = (total_hours / time_step_hours).ceil();
+    let raw_steps = libm::ceil(total_hours / time_step_hours);
     if !(1.0..=(u64::MAX as f64)).contains(&raw_steps) {
         return Err(ScenarioError::StepGridOverflow {
             horizon_days,
@@ -1806,9 +1835,10 @@ fn decode_exogenous(
         });
     }
 
-    let kappa_btc = (jump_mean_log_btc + 0.5 * jump_std_log_btc * jump_std_log_btc).exp_m1();
+    let kappa_btc = libm::expm1(jump_mean_log_btc + 0.5 * jump_std_log_btc * jump_std_log_btc);
     let ai_jump_std = ai_cojump_beta * jump_std_log_btc;
-    let kappa_ai = (ai_cojump_beta * jump_mean_log_btc + 0.5 * ai_jump_std * ai_jump_std).exp_m1();
+    let kappa_ai =
+        libm::expm1(ai_cojump_beta * jump_mean_log_btc + 0.5 * ai_jump_std * ai_jump_std);
     if !kappa_btc.is_finite() || !kappa_ai.is_finite() {
         return Err(ScenarioError::ExogenousCompensatorOverflow);
     }
@@ -1817,7 +1847,7 @@ fn decode_exogenous(
     let lambda_step = jump_intensity_per_year * dt_yr;
     let unconditional_poisson_log_tail =
         log_poisson_upper_tail(lambda_step, max_posterior_jump_count)?;
-    let log_tol = posterior_jump_tail_mass_tol.ln();
+    let log_tol = libm::log(posterior_jump_tail_mass_tol);
     if unconditional_poisson_log_tail > log_tol {
         return Err(ScenarioError::PoissonTailTruncationExceeded {
             log_tail_mass: unconditional_poisson_log_tail,
@@ -2302,7 +2332,7 @@ fn decode_engine5(
     let initial_btc_price_usd = req_f64(obj, "initial_btc_price_usd", ctx)?;
     let min_log_price_clamp = req_f64(obj, "min_log_price_clamp", ctx)?;
     let max_log_price_clamp = req_f64(obj, "max_log_price_clamp", ctx)?;
-    let ln_p0 = initial_btc_price_usd.ln();
+    let ln_p0 = libm::log(initial_btc_price_usd);
     if !ln_p0.is_finite() || ln_p0 <= min_log_price_clamp || ln_p0 >= max_log_price_clamp {
         return Err(ScenarioError::InitialLogPriceOutsideClamps {
             ln_initial_price: ln_p0,
@@ -2435,18 +2465,121 @@ fn decode_engine5(
     })
 }
 
-/// Validates that the image of $[0, 1]^d$ under `sobol_dimensions[]` satisfies all structural
-/// schema bounds and runtime cross-field invariants at global corners, single-chain extrema, and
-/// all pairwise opposing chain extrema (`CONCEPT.md` §3.2, `SCENARIO-CONTRACT.md` §2.1).
+/// Collect the coordinates affecting each runtime constraint, including all earlier
+/// coordinates on which an increment depends. Group and bit order determine diagnostics.
+fn sobol_constraint_groups(
+    config: &ScenarioConfig,
+    chain_root: &[usize],
+) -> Vec<(&'static str, BTreeSet<usize>)> {
+    let dims = &config.simulation.sobol_dimensions;
+    let dependencies = |matches_pointer: &dyn Fn(&str) -> bool| -> BTreeSet<usize> {
+        dims.iter()
+            .enumerate()
+            .filter(|(_, dim)| matches_pointer(&dim.target_pointer))
+            .flat_map(|(m, _)| chain_root[m]..=m)
+            .collect()
+    };
+    let mut groups = Vec::new();
+    for (m, &root) in chain_root.iter().enumerate() {
+        if root != m {
+            groups.push(("sobol_increment_chain", (root..=m).collect()));
+        }
+    }
+    groups.push((
+        "simulation_and_exogenous",
+        dependencies(&|ptr| {
+            matches!(
+                ptr,
+                "/simulation/horizon_days"
+                    | "/simulation/time_step_hours"
+                    | "/exogenous_factors/jump_mean_log_btc"
+                    | "/exogenous_factors/jump_std_log_btc"
+                    | "/exogenous_factors/ai_cojump_beta"
+                    | "/exogenous_factors/jump_intensity_per_year"
+                    | "/exogenous_factors/posterior_jump_tail_mass_tol"
+            )
+        }),
+    ));
+    groups.push((
+        "engine1_daa",
+        dependencies(&|ptr| ptr.starts_with("/engine1_daa/")),
+    ));
+    for i in 0..config.engine2_miners.cohorts.len() {
+        let prefix = format!("/engine2_miners/cohorts/{i}/");
+        groups.push((
+            "engine2_cohort_balance_sheet",
+            dependencies(&|ptr| {
+                ptr.strip_prefix(&prefix)
+                    .is_some_and(|field| !field.starts_with("pool_routing_weights/"))
+            }),
+        ));
+    }
+    groups.push((
+        "fleet_routing_and_pool_shares",
+        dependencies(&|ptr| {
+            matches!(
+                ptr.split('/').collect::<Vec<_>>().as_slice(),
+                ["", "engine3_pool_governance", "nominal_share_sum_tol"]
+                    | ["", "engine3_pool_governance", "pools", _, "nominal_share"]
+                    | ["", "engine2_miners", "pool_routing_row_sum_tol"]
+                    | [
+                        "",
+                        "engine2_miners",
+                        "cohorts",
+                        _,
+                        "installed_hashrate_ehs" | "initial_active_fraction"
+                    ]
+                    | [
+                        "",
+                        "engine2_miners",
+                        "cohorts",
+                        _,
+                        "pool_routing_weights",
+                        _
+                    ]
+            )
+        }),
+    ));
+    groups.push((
+        "engine4_fee_thermostat",
+        dependencies(&|ptr| ptr.starts_with("/engine4_fee_thermostat/")),
+    ));
+    let mut liquidity = dependencies(&|ptr| ptr.starts_with("/engine5_liquidity_cascade/"));
+    if !liquidity.is_empty() {
+        liquidity.extend(dependencies(&|ptr| {
+            matches!(
+                ptr,
+                "/simulation/time_step_hours" | "/exogenous_factors/btc_vol_annual"
+            )
+        }));
+        groups.push(("engine5_liquidity_cascade", liquidity));
+    }
+    groups
+}
+
+/// Check global and single-chain extrema plus every vertex of each coupled constraint
+/// (`CONCEPT.md` §3.2, `SCENARIO-CONTRACT.md` §2.1).
 fn validate_sobol_image_extrema(
     config: &ScenarioConfig,
     schema: &ScenarioSchemaContract,
 ) -> Result<(), ScenarioError> {
+    visit_sobol_image_extrema(config, |label, coords| {
+        config
+            .transform_sobol_point(coords, schema)
+            .map(|_| ())
+            .map_err(|err| ScenarioError::InvalidSobolTransformedImage {
+                unit_point_label: label,
+                cause: Box::new(err),
+            })
+    })
+}
+
+fn visit_sobol_image_extrema(
+    config: &ScenarioConfig,
+    mut visit: impl FnMut(String, &[f64]) -> Result<(), ScenarioError>,
+) -> Result<(), ScenarioError> {
     let dims = &config.simulation.sobol_dimensions;
     let d = dims.len();
-
-    // For each dimension `m`, compute the root index `chain_root[m]` of any contiguous
-    // `positive_increment_above_previous` chain ending at `m`.
     let mut chain_root = vec![0_usize; d];
     for m in 1..d {
         if dims[m].transform_kind == SobolTransformKind::PositiveIncrementAbovePrevious {
@@ -2456,63 +2589,48 @@ fn validate_sobol_image_extrema(
         }
     }
 
-    let check_point = |label: String, coords: &[f64]| -> Result<(), ScenarioError> {
-        config
-            .transform_sobol_point(coords, schema)
-            .map(|_| ())
-            .map_err(|err| ScenarioError::InvalidSobolTransformedImage {
-                unit_point_label: label,
-                cause: Box::new(err),
-            })
+    let mut seen = BTreeSet::<Vec<u64>>::new();
+    let mut check_point = |label: String, coords: &[f64]| {
+        if seen.insert(coords.iter().map(|u| u.to_bits()).collect()) {
+            visit(label, coords)?;
+        }
+        Ok(())
     };
-
     check_point(String::from("u=all_zeros"), &vec![0.0; d])?;
     check_point(String::from("u=all_ones"), &vec![1.0; d])?;
     check_point(String::from("u=midpoint"), &vec![0.5; d])?;
 
-    for j in 0..d {
+    for (j, &root) in chain_root.iter().enumerate() {
         let mut low = vec![0.5; d];
-        for slot in &mut low[chain_root[j]..=j] {
-            *slot = 0.0;
-        }
+        low[root..=j].fill(0.0);
         check_point(format!("chain_min[{j}]"), &low)?;
-
         let mut high = vec![0.5; d];
-        for slot in &mut high[chain_root[j]..=j] {
-            *slot = 1.0;
-        }
+        high[root..=j].fill(1.0);
         check_point(format!("chain_max[{j}]"), &high)?;
     }
 
-    for j in 0..d {
-        for k in 0..d {
-            if j == k {
-                continue;
+    for (group_name, dim_set) in sobol_constraint_groups(config, &chain_root) {
+        let k = dim_set.len();
+        if matches!(k, 0 | 1) {
+            continue;
+        }
+        if k > MAX_COUPLED_SOBOL_GROUP_DIMS {
+            return Err(
+                ScenarioError::SobolCoupledConstraintDimensionLimitExceeded {
+                    constraint_group: group_name,
+                    coupled_dimensions: k,
+                    max_supported: MAX_COUPLED_SOBOL_GROUP_DIMS,
+                },
+            );
+        }
+        for mask in 0..(1_usize << k) {
+            let mut pt = vec![0.5; d];
+            for (bit, &dim_idx) in dim_set.iter().enumerate() {
+                pt[dim_idx] = if ((mask >> bit) & 1) == 1 { 1.0 } else { 0.0 };
             }
-            // Ordering A: minimize chain `k`, then maximize chain `j` (handles `j` inside `k`'s chain).
-            let mut pt_a = vec![0.5; d];
-            for slot in &mut pt_a[chain_root[k]..=k] {
-                *slot = 0.0;
-            }
-            for slot in &mut pt_a[chain_root[j]..=j] {
-                *slot = 1.0;
-            }
-            check_point(format!("pair_max_{j}_after_min_{k}"), &pt_a)?;
-
-            // Ordering B: maximize chain `j`, then minimize chain `k` (handles `k` inside `j`'s chain).
-            let mut pt_b = vec![0.5; d];
-            for slot in &mut pt_b[chain_root[j]..=j] {
-                *slot = 1.0;
-            }
-            for slot in &mut pt_b[chain_root[k]..=k] {
-                *slot = 0.0;
-            }
-            if pt_b != pt_a {
-                check_point(format!("pair_min_{k}_after_max_{j}"), &pt_b)?;
-            }
+            check_point(format!("{group_name}[mask={mask:#x}]"), &pt)?;
         }
     }
-
     Ok(())
 }
 
@@ -3091,8 +3209,8 @@ mod unit_tests {
         for step in 1..40 {
             let intensity = 10.0 + f64::from(step) * 0.37;
             let tail = log_poisson_upper_tail(intensity * (3.0 / HOURS_PER_YEAR), 4).unwrap();
-            let tol = tail.exp();
-            if tol.is_finite() && tol > 0.0 && tol.ln() == tail {
+            let tol = libm::exp(tail);
+            if tol.is_finite() && tol > 0.0 && libm::log(tol) == tail {
                 chosen_intensity = Some((intensity, tol));
                 break;
             }
@@ -3782,12 +3900,353 @@ mod unit_tests {
         assert!(!cfg.engine3_pool_governance.pools[0].pre_activation_filters_inscriptions);
     }
 
+    fn uniform_design(fields: &[(&str, f64, f64)]) -> WireJsonValue {
+        let mut wire = load_baseline_wire();
+        let dimensions = fields
+            .iter()
+            .enumerate()
+            .map(|(i, &(pointer, lower, upper))| {
+                make_sobol_dim(
+                    &format!("dim-{i}"),
+                    pointer,
+                    "uniform_interval",
+                    lower,
+                    upper,
+                )
+            })
+            .collect();
+        set_path(
+            &mut wire,
+            &["simulation", "sobol_dimensions"],
+            WireJsonValue::Array(dimensions),
+        );
+        wire
+    }
+
+    fn validate_design(
+        fields: &[(&str, f64, f64)],
+        schema: &ScenarioSchemaContract,
+    ) -> Result<ScenarioConfig, ScenarioError> {
+        let wire = uniform_design(fields);
+        schema.validate_scenario_wire(&wire)?;
+        decode_and_validate_runtime(wire, schema, true)
+    }
+
+    fn check_three_dimensional_control(
+        config: &ScenarioConfig,
+        schema: &ScenarioSchemaContract,
+    ) -> Result<(), ScenarioError> {
+        for x in [0.0, 1.0] {
+            for y in [0.0, 1.0] {
+                for z in [0.0, 1.0] {
+                    config.transform_sobol_point(&[x, y, z], schema)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn nominal_share_sum_checks_joint_maxima_at_minimum_tolerance() -> Result<(), ScenarioError> {
+        let schema = load_schema();
+        let mut fields = [
+            (
+                "/engine3_pool_governance/pools/0/nominal_share",
+                0.31,
+                0.3100008,
+            ),
+            (
+                "/engine3_pool_governance/pools/1/nominal_share",
+                0.24,
+                0.2400008,
+            ),
+            (
+                "/engine3_pool_governance/nominal_share_sum_tol",
+                1.25e-6,
+                2e-6,
+            ),
+        ];
+        let result = validate_design(&fields, &schema);
+        assert!(
+            matches!(&result,
+                Err(ScenarioError::InvalidSobolTransformedImage { unit_point_label, cause })
+                    if unit_point_label == "fleet_routing_and_pool_shares[mask=0x3]"
+                    && matches!(**cause, ScenarioError::NominalShareSumOutOfTolerance { .. })
+            ),
+            "{result:?}"
+        );
+        fields[2].1 = 1.7e-6;
+        check_three_dimensional_control(&validate_design(&fields, &schema)?, &schema)
+    }
+
+    #[test]
+    fn routing_row_checks_joint_maxima_at_minimum_tolerance() -> Result<(), ScenarioError> {
+        let schema = load_schema();
+        let mut fields = [
+            (
+                "/engine2_miners/cohorts/0/pool_routing_weights/antpool",
+                0.2,
+                0.2000008,
+            ),
+            (
+                "/engine2_miners/cohorts/0/pool_routing_weights/viabtc",
+                0.1,
+                0.1000008,
+            ),
+            ("/engine2_miners/pool_routing_row_sum_tol", 1.25e-6, 2e-6),
+        ];
+        let result = validate_design(&fields, &schema);
+        assert!(
+            matches!(&result,
+                Err(ScenarioError::InvalidSobolTransformedImage { unit_point_label, cause })
+                    if unit_point_label == "fleet_routing_and_pool_shares[mask=0x3]"
+                    && matches!(**cause, ScenarioError::PoolRoutingRowSumOutOfTolerance { .. })
+            ),
+            "{result:?}"
+        );
+        fields[2].1 = 1.7e-6;
+        check_three_dimensional_control(&validate_design(&fields, &schema)?, &schema)
+    }
+
+    #[test]
+    fn poisson_tail_checks_joint_maxima_at_minimum_tolerance() -> Result<(), ScenarioError> {
+        let schema = load_schema();
+        let mut wire = load_baseline_wire();
+        set_path(
+            &mut wire,
+            &["exogenous_factors", "max_posterior_jump_count"],
+            wire_uint(16),
+        );
+        let mut config = decode_and_validate_runtime(wire, &schema, false)?;
+        // The wire schema excludes simulation targets. Exercise the runtime validator
+        // directly with a typed design, retaining the original valid wire metadata.
+        let design = uniform_design(&[
+            ("/simulation/time_step_hours", 12.0, 24.0),
+            ("/exogenous_factors/jump_intensity_per_year", 50.0, 100.0),
+            (
+                "/exogenous_factors/posterior_jump_tail_mass_tol",
+                5e-25,
+                9e-25,
+            ),
+        ]);
+        config.simulation = decode_simulation(req_obj(
+            as_obj(&design, "scenario")?,
+            "simulation",
+            "scenario",
+        )?)?;
+        // P[J > 16] is about 5.993e-25 at the joint maximum, but below 5e-27
+        // when either time step or intensity is held at its midpoint.
+        let result = validate_sobol_image_extrema(&config, &schema);
+        assert!(
+            matches!(&result,
+                Err(ScenarioError::InvalidSobolTransformedImage { unit_point_label, cause })
+                    if unit_point_label == "simulation_and_exogenous[mask=0x3]"
+                    && matches!(**cause, ScenarioError::PoissonTailTruncationExceeded { .. })
+            ),
+            "{result:?}"
+        );
+        config.simulation.sobol_dimensions[2].lower_bound = 6e-25;
+        validate_sobol_image_extrema(&config, &schema)?;
+        check_three_dimensional_control(&config, &schema)
+    }
+
+    #[test]
+    fn liquidity_checks_low_price_against_high_minimum_clamp() -> Result<(), ScenarioError> {
+        let schema = load_schema();
+        let mut fields = [
+            (
+                "/engine5_liquidity_cascade/initial_btc_price_usd",
+                50_000.0,
+                100_000.0,
+            ),
+            ("/engine5_liquidity_cascade/min_log_price_clamp", 10.0, 11.0),
+            ("/engine5_liquidity_cascade/max_log_price_clamp", 12.0, 13.0),
+        ];
+        let result = validate_design(&fields, &schema);
+        assert!(
+            matches!(&result,
+                Err(ScenarioError::InvalidSobolTransformedImage { unit_point_label, cause })
+                    if unit_point_label == "engine5_liquidity_cascade[mask=0x2]"
+                    && matches!(**cause, ScenarioError::InitialLogPriceOutsideClamps { .. })
+            ),
+            "{result:?}"
+        );
+        fields[1].2 = 10.75;
+        check_three_dimensional_control(&validate_design(&fields, &schema)?, &schema)
+    }
+
+    #[test]
+    fn fleet_constraint_accepts_ten_dimensions_and_rejects_eleven() -> Result<(), ScenarioError> {
+        let schema = load_schema();
+        let fields = [
+            (
+                "/engine3_pool_governance/pools/0/nominal_share",
+                0.31,
+                0.31000001,
+            ),
+            (
+                "/engine3_pool_governance/pools/1/nominal_share",
+                0.24,
+                0.24000001,
+            ),
+            (
+                "/engine3_pool_governance/pools/2/nominal_share",
+                0.13,
+                0.13000001,
+            ),
+            (
+                "/engine3_pool_governance/pools/3/nominal_share",
+                0.11,
+                0.11000001,
+            ),
+            (
+                "/engine3_pool_governance/pools/4/nominal_share",
+                0.185,
+                0.18500001,
+            ),
+            (
+                "/engine3_pool_governance/pools/5/nominal_share",
+                0.025,
+                0.02500001,
+            ),
+            (
+                "/engine2_miners/cohorts/0/installed_hashrate_ehs",
+                300.0,
+                300.00001,
+            ),
+            (
+                "/engine2_miners/cohorts/0/initial_active_fraction",
+                0.99999999,
+                1.0,
+            ),
+            (
+                "/engine2_miners/cohorts/0/pool_routing_weights/viabtc",
+                0.1,
+                0.10000001,
+            ),
+            ("/engine3_pool_governance/nominal_share_sum_tol", 1e-6, 2e-6),
+            ("/engine2_miners/pool_routing_row_sum_tol", 1e-6, 2e-6),
+        ];
+        let config = validate_design(&fields[..10], &schema)?;
+        let mut seen = BTreeSet::new();
+        visit_sobol_image_extrema(&config, |_, point| {
+            assert!(seen.insert(point.iter().map(|u| u.to_bits()).collect::<Vec<_>>()));
+            Ok(())
+        })?;
+        // All 1,024 fleet corners (including global extrema), the midpoint, 20 single
+        // extrema, and four vertices for the two cohort fields with other inputs fixed.
+        assert_eq!(seen.len(), 1024 + 1 + 20 + 4);
+        let result = validate_design(&fields, &schema);
+        let limit = ScenarioError::SobolCoupledConstraintDimensionLimitExceeded {
+            constraint_group: "fleet_routing_and_pool_shares",
+            coupled_dimensions: 11,
+            max_supported: 10,
+        };
+        assert_eq!(
+            limit.to_string(),
+            "Sobol constraint group `fleet_routing_and_pool_shares` couples 11 dimensions; exact vertex enumeration supports at most 10"
+        );
+        assert_eq!(result, Err(limit));
+        Ok(())
+    }
+
+    #[test]
+    fn increment_prefixes_expand_cross_engine_constraints() -> Result<(), ScenarioError> {
+        let schema = load_schema();
+        let mut wire = uniform_design(&[
+            ("/exogenous_factors/btc_vol_annual", 0.3, 0.4),
+            ("/exogenous_factors/ai_equity_vol_annual", 0.2, 0.3),
+            ("/engine4_fee_thermostat/monetary_fee_elasticity", 0.1, 0.2),
+            (
+                "/engine5_liquidity_cascade/volatility_depth_decay_alpha",
+                0.1,
+                0.3,
+            ),
+            (
+                "/engine4_fee_thermostat/inscription_fee_elasticity",
+                1.0,
+                1.5,
+            ),
+        ]);
+        for index in ["2", "3"] {
+            set_path(
+                &mut wire,
+                &["simulation", "sobol_dimensions", index, "transform_kind"],
+                WireJsonValue::String(String::from("positive_increment_above_previous")),
+            );
+        }
+        let config = decode_and_validate_runtime(wire, &schema, false)?;
+        let mut points = BTreeMap::new();
+        visit_sobol_image_extrema(&config, |label, point| {
+            points.insert(label, point.to_vec());
+            Ok(())
+        })?;
+        assert_eq!(points["chain_min[3]"], [0.5, 0.0, 0.0, 0.0, 0.5]);
+        assert_eq!(points["chain_max[2]"], [0.5, 1.0, 1.0, 0.5, 0.5]);
+        assert_eq!(
+            points["sobol_increment_chain[mask=0x5]"],
+            [0.5, 1.0, 0.0, 1.0, 0.5]
+        );
+        assert_eq!(
+            points["engine4_fee_thermostat[mask=0x5]"],
+            [0.5, 1.0, 0.0, 0.5, 1.0]
+        );
+        assert_eq!(
+            points["engine5_liquidity_cascade[mask=0xc]"],
+            [0.0, 0.0, 1.0, 1.0, 0.5]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn log_uniform_quantiles_preserve_endpoints_and_wide_interiors() -> Result<(), ScenarioError> {
+        let schema = load_schema();
+        for (lower, midpoint) in [(0.3, 0.6), (1e-310, 1.0954451150103322e-155)] {
+            let mut wire = load_baseline_wire();
+            set_path(
+                &mut wire,
+                &["simulation", "sobol_dimensions", "0", "lower_bound"],
+                wire_float(lower),
+            );
+            let config = decode_and_validate_runtime(wire, &schema, true)?;
+            let mut values = Vec::new();
+            for u in [0.0, 0.25, 0.5, 0.75, 1.0] {
+                let mut coords = [0.5; 6];
+                coords[0] = u;
+                values.push(config.evaluate_sobol_coordinates(&coords)?[0]);
+            }
+            assert!(values.iter().all(|v| v.is_finite()));
+            assert!(values.windows(2).all(|pair| pair[0] < pair[1]));
+            assert_eq!(values[0], lower);
+            assert_eq!(values[4], 1.2);
+            if lower == 0.3 {
+                assert_eq!(values[2], midpoint);
+                assert!((values[1] - 0.4242640687119285).abs() < 1e-15);
+                assert!((values[3] - 0.848528137423857).abs() < 1e-15);
+            } else {
+                assert!((values[2] / midpoint - 1.0).abs() < 1e-12);
+            }
+        }
+        let mut config = decode_and_validate_runtime(load_baseline_wire(), &schema, false)?;
+        config.simulation.sobol_dimensions[0].lower_bound = 0.0;
+        assert!(matches!(
+            config.evaluate_sobol_coordinates(&[0.5; 6]),
+            Err(ScenarioError::InvalidSobolInterval {
+                transform_kind: SobolTransformKind::LogUniformInterval,
+                ..
+            })
+        ));
+        assert!(interpolate_log_exact_endpoints(0.0, 1.2, 0.5).is_nan());
+        assert!(interpolate_log_exact_endpoints(0.3, f64::INFINITY, 0.5).is_nan());
+        Ok(())
+    }
+
     #[test]
     fn validate_sobol_image_extrema_catches_chain_ordering_and_chain_root_mutations() {
         let schema = load_schema();
         let k_605 = HASHES_PER_UNIT_DIFFICULTY / (605.0 * HASHES_PER_EXAHASH);
 
-        // Case A: (u0=0.5, u1=0.0, u2=1.0) (`pair_min_1_after_max_2`) is the UNIQUE failing point.
+        // Case A: (u0=0.5, u1=0.0, u2=1.0) fails within the increment chain.
         let mut case_a = load_baseline_wire();
         set_path(
             &mut case_a,
@@ -3846,12 +4305,13 @@ mod unit_tests {
                 ScenarioError::InvalidSobolTransformedImage {
                     ref unit_point_label,
                     ..
-                } if unit_point_label == "pair_min_1_after_max_2"
+                } if unit_point_label == "sobol_increment_chain[mask=0x2]"
             ),
-            "expected pair_min_1_after_max_2 failure, got {err_a:?}"
+            "expected sobol_increment_chain[mask=0x2] failure, got {err_a:?}"
         );
 
-        // Case B: valid under chain_root[2]=1, but fails at (u0=0.0, u1=0.5, u2=1.0) if chain_root[2]=2.
+        // Case B: the chain alone passes, but minimizing both the block interval and
+        // equilibrium hashrate with maximum difficulty fails in the full DAA group.
         let mut case_b = load_baseline_wire();
         set_path(
             &mut case_b,
@@ -3871,7 +4331,7 @@ mod unit_tests {
         set_path(
             &mut case_b,
             &["engine1_daa", "equilibrium_hashrate_rel_tol"],
-            wire_float(0.008919),
+            wire_float(0.0095),
         );
         let a_2_b = 99.8 / k_605 - 99.8;
         let b_2_b = 100.6 / k_605 - 100.2;
@@ -3903,6 +4363,11 @@ mod unit_tests {
             &["simulation", "sobol_dimensions"],
             WireJsonValue::Array(dims_b),
         );
-        assert!(decode_and_validate_runtime(case_b, &schema, true).is_ok());
+        assert!(matches!(
+            decode_and_validate_runtime(case_b, &schema, true),
+            Err(ScenarioError::InvalidSobolTransformedImage { unit_point_label, cause })
+                if unit_point_label == "engine1_daa[mask=0x4]"
+                && matches!(*cause, ScenarioError::EquilibriumHashrateMismatch { .. })
+        ));
     }
 }

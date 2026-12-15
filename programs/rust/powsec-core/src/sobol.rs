@@ -20,7 +20,7 @@ use rand_chacha::rand_core::{Rng, SeedableRng};
 use rayon::iter::{IndexedParallelIterator, IntoParallelRefMutIterator, ParallelIterator};
 
 use crate::RunProvenance;
-use crate::orchestrator::{ConservationTolerancePolicy, simulate_single_path};
+use crate::orchestrator::{ConservationTolerancePolicy, simulate_single_path_detailed};
 use crate::rng::{SimulationError, derive_sobol_scramble_key};
 use crate::scenario::{ScenarioConfig, ScenarioError, SobolEstimand, VerifiedScenario};
 use crate::scenario_schema::ScenarioSchemaContract;
@@ -117,6 +117,17 @@ pub enum SobolError {
     /// Bijective Sobol coordinate transformation $T(\mathbf{u})$ rejected a design point.
     ScenarioTransform(ScenarioError),
     /// Inner coupled trajectory simulation failed on at least one design evaluation.
+    PathSimulation {
+        /// One-based scramble replicate number.
+        replicate_one_based: u32,
+        /// Zero-based trajectory index.
+        path_index: u64,
+        /// Zero-based step, or `None` if the path failed during initialization.
+        step_index: Option<u64>,
+        /// Original simulation error.
+        source: SimulationError,
+    },
+    /// A simulation error outside trajectory execution, such as a policy validation error.
     Simulation(SimulationError),
     /// Run-receipt JSON serialization encountered a non-finite floating-point value.
     JsonEncode(WireJsonError),
@@ -162,6 +173,21 @@ impl fmt::Display for SobolError {
             Self::ScenarioTransform(err) => {
                 write!(f, "Sobol design-point transformation failed: {err}")
             }
+            Self::PathSimulation {
+                replicate_one_based,
+                path_index,
+                step_index,
+                source,
+            } => {
+                write!(
+                    f,
+                    "Sobol replicate {replicate_one_based}, inner path {path_index} failed "
+                )?;
+                match step_index {
+                    Some(step) => write!(f, "at step {step}: {source}"),
+                    None => write!(f, "before step 0: {source}"),
+                }
+            }
             Self::Simulation(err) => write!(f, "Sobol inner trajectory simulation failed: {err}"),
             Self::JsonEncode(err) => write!(f, "Sobol receipt JSON encoding failed: {err}"),
         }
@@ -172,7 +198,7 @@ impl std::error::Error for SobolError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::ScenarioTransform(err) => Some(err),
-            Self::Simulation(err) => Some(err),
+            Self::PathSimulation { source, .. } | Self::Simulation(source) => Some(source),
             Self::JsonEncode(err) => Some(err),
             Self::InvalidExecutionPolicy { .. }
             | Self::InvalidDimensionCount { .. }
@@ -1021,23 +1047,27 @@ where
         let g_a = &values[base..base + n_usize];
         let g_b = &values[base + n_usize..base + 2 * n_usize];
 
-        let mut sum_ab = 0.0_f64;
+        // Shift both passes so a constant output has exactly zero variance, even when
+        // summing its unshifted values would round the pooled mean away from the constant.
+        let anchor = g_a[0];
+        let mut delta_sum = 0.0_f64;
         for &v in g_a {
-            sum_ab += v;
+            delta_sum += v - anchor;
         }
         for &v in g_b {
-            sum_ab += v;
+            delta_sum += v - anchor;
         }
-        let pooled_mean = sum_ab / two_n_f64;
+        let mean_delta = delta_sum / two_n_f64;
+        let pooled_mean = anchor + mean_delta;
 
         let mut sq_sum = 0.0_f64;
         for &v in g_a {
-            let diff = v - pooled_mean;
-            sq_sum += diff * diff;
+            let centered = (v - anchor) - mean_delta;
+            sq_sum += centered * centered;
         }
         for &v in g_b {
-            let diff = v - pooled_mean;
-            sq_sum += diff * diff;
+            let centered = (v - anchor) - mean_delta;
+            sq_sum += centered * centered;
         }
         let pooled_variance = sq_sum / two_n_f64;
         let is_valid = pooled_variance > zero_variance_tol;
@@ -1154,17 +1184,19 @@ fn aggregate_mixed_null_replicates(
         }
         _ => {
             let count_f = f64::from(r_valid);
-            let mut sum = 0.0_f64;
+            let anchor = per_rep[valid_indices[0]].unwrap_or(0.0);
+            let mut delta_sum = 0.0_f64;
             for &idx in valid_indices {
                 if let Some(v) = per_rep[idx] {
-                    sum += v;
+                    delta_sum += v - anchor;
                 }
             }
-            let mean = sum / count_f;
+            let mean_delta = delta_sum / count_f;
+            let mean = anchor + mean_delta;
             let mut sq = 0.0_f64;
             for &idx in valid_indices {
                 if let Some(v) = per_rep[idx] {
-                    let diff = v - mean;
+                    let diff = (v - anchor) - mean_delta;
                     sq += diff * diff;
                 }
             }
@@ -1325,17 +1357,23 @@ pub fn execute_sobol_sensitivity(
         sim.sobol_zero_variance_tol,
         policy.confidence_level,
         policy.rayon_threads,
-        |_rep_one_based, unit_coords| {
+        |replicate_one_based, unit_coords| {
             let mutated_cfg: ScenarioConfig =
                 verified.config.transform_sobol_point(unit_coords, schema)?;
             let mut sum_g = 0.0_f64;
             for m in 0..inner_paths {
-                let (_final_state, summary) = simulate_single_path(
+                let (_final_state, summary) = simulate_single_path_detailed(
                     &mutated_cfg,
                     u64::from(m),
                     Some(steps_per_path),
                     &policy.conservation_policy,
-                )?;
+                )
+                .map_err(|err| SobolError::PathSimulation {
+                    replicate_one_based,
+                    path_index: err.path_index,
+                    step_index: err.step_index,
+                    source: err.source,
+                })?;
                 sum_g += summary.sobol_estimand_value(estimand);
             }
             Ok(sum_g / inner_f64)
@@ -1355,6 +1393,7 @@ mod tests {
 
     use super::*;
     use crate::dataset::DatasetVerificationPolicy;
+    use crate::orchestrator::simulate_single_path;
     use crate::scenario::{ScenarioLoaderPolicy, load_verified_scenario_file};
     use crate::wire_json::parse_wire_json;
 
@@ -1506,6 +1545,107 @@ mod tests {
     }
 
     #[test]
+    fn nonbinary_constants_have_exact_zero_variance_and_null_indices()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let meta = [(String::from("x"), String::from("/x"))];
+        for c in [0.1, 0.037_073_883_388_504_036] {
+            for samples in [16, 32, 64, 128, 256] {
+                let report = evaluate_sobol_with_oracle(
+                    &[7; 32],
+                    &meta,
+                    2,
+                    samples,
+                    1,
+                    1,
+                    6 * u64::from(samples),
+                    SobolEstimand::MaxLogPriceDrawdown,
+                    1.0e-35,
+                    0.95,
+                    2,
+                    |_, _| Ok(c),
+                )?;
+                assert_eq!(report.valid_replicates, 0);
+                assert!(report.constant_estimand);
+                for replicate in &report.replicates {
+                    assert_eq!(replicate.pooled_mean, c);
+                    assert_eq!(replicate.pooled_variance, 0.0);
+                    assert!(!replicate.valid);
+                }
+                let dim = &report.dimensions[0];
+                for summary in [&dim.first_order, &dim.total_effect] {
+                    assert_eq!(summary.valid_replicates, 0);
+                    assert!(summary.constant_estimand);
+                    assert_eq!(summary.point, None);
+                    assert_eq!(summary.sample_std_dev, None);
+                    assert_eq!(summary.ci95_half_width, None);
+                    let json = summary.to_wire_json()?;
+                    for field in ["point", "sample_std_dev", "ci95_half_width"] {
+                        assert_eq!(json.as_object()?[field], WireJsonValue::Null);
+                    }
+                }
+            }
+            let repeated = aggregate_mixed_null_replicates(
+                &[None, Some(c), Some(c), Some(c)],
+                &[1, 2, 3],
+                Some(2.0),
+            );
+            assert_eq!(repeated.point, Some(c));
+            assert_eq!(repeated.sample_std_dev, Some(0.0));
+            assert_eq!(repeated.ci95_half_width, Some(0.0));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn asymmetric_shifted_moments_match_exact_population_and_sample_formulas()
+    -> Result<(), SobolError> {
+        // Each scrambled net places exactly one quarter of its points in the first quartile.
+        // The dyadic increment keeps both the mean shift and variance exactly representable.
+        let increment = 1.0 / 1024.0;
+        let report = evaluate_sobol_with_oracle(
+            &[7; 32],
+            &[(String::from("x"), String::from("/x"))],
+            2,
+            16,
+            1,
+            1,
+            96,
+            SobolEstimand::MaxLogPriceDrawdown,
+            1.0e-35,
+            0.95,
+            2,
+            |_, u| {
+                Ok(if u[0] < 0.25 {
+                    100.1 + increment
+                } else {
+                    100.1
+                })
+            },
+        )?;
+        for replicate in &report.replicates {
+            assert_eq!(replicate.pooled_mean, 100.1 + increment / 4.0);
+            assert_eq!(
+                replicate.pooled_variance,
+                3.0 * increment * increment / 16.0
+            );
+        }
+        // Three low values and one high value give a sample variance of increment² / 4.
+        let values = [
+            None,
+            Some(100.1),
+            Some(100.1 + increment),
+            None,
+            Some(100.1),
+            Some(100.1),
+        ];
+        let index = aggregate_mixed_null_replicates(&values, &[1, 2, 4, 5], Some(3.0));
+        assert_eq!(index.point, Some(100.1 + increment / 4.0));
+        assert_eq!(index.sample_std_dev, Some(increment / 2.0));
+        assert_eq!(index.ci95_half_width, Some(3.0 * increment / 4.0));
+        Ok(())
+    }
+
+    #[test]
     fn mixed_null_replicate_aggregation_covers_zero_one_and_multiple_valid_branches() {
         let seed = [0x99_u8; 32];
         let meta = vec![
@@ -1616,7 +1756,88 @@ mod tests {
     }
 
     #[test]
-    fn coupled_sobol_sensitivity_is_thread_count_invariant_and_roundtrips_json() {
+    fn sobol_preserves_inner_failure_location_and_source() -> Result<(), Box<dyn std::error::Error>>
+    {
+        use std::error::Error;
+        let root = repo_root();
+        let loader = ScenarioLoaderPolicy {
+            schema_rel_path: String::from("configuration/scenario.schema.json"),
+            dataset_policy: DatasetVerificationPolicy {
+                max_json_depth: 32,
+                signaling_share_abs_tol: 1.0e-6,
+            },
+        };
+        let schema = ScenarioSchemaContract::from_file(&root, &loader.schema_rel_path, 32)?;
+        let path = "configuration/baseline-bitcoin-2026.json";
+        let mut verified = load_verified_scenario_file(&root, path, &loader)?;
+        // Design transforms decode the original wire data, so set the budget there as well.
+        let raw = std::fs::read_to_string(root.join(path))?.replace(
+            "\"max_blocks_per_step\": 100000",
+            "\"max_blocks_per_step\": 1",
+        );
+        verified.config =
+            crate::scenario::parse_and_validate_scenario_bytes(raw.as_bytes(), &schema, 32)?;
+        let policy = SobolExecutionPolicy {
+            rayon_threads: 2,
+            confidence_level: 0.95,
+            override_replicates: Some(2),
+            override_samples: Some(16),
+            override_inner_paths: Some(3),
+            override_max_steps: Some(4),
+            conservation_policy: default_tol(),
+        };
+        let failure = execute_sobol_sensitivity(&verified, &schema, &policy)
+            .err()
+            .ok_or("block budget must fail")?;
+        let SobolError::PathSimulation {
+            replicate_one_based: 1,
+            path_index,
+            step_index: Some(step),
+            source,
+        } = &failure
+        else {
+            return Err("missing inner path context".into());
+        };
+        assert_eq!(
+            *source,
+            SimulationError::StepBlockBudgetExceeded {
+                path_index: *path_index,
+                step_index: *step,
+                max_blocks_per_step: 1
+            }
+        );
+        assert_eq!(
+            failure.to_string(),
+            format!("Sobol replicate 1, inner path {path_index} failed at step {step}: {source}")
+        );
+        assert_eq!(
+            failure
+                .source()
+                .and_then(|e| e.downcast_ref::<SimulationError>()),
+            Some(source)
+        );
+        let before = SobolError::PathSimulation {
+            replicate_one_based: 3,
+            path_index: 7,
+            step_index: None,
+            source: source.clone(),
+        };
+        assert_eq!(
+            before.to_string(),
+            format!("Sobol replicate 3, inner path 7 failed before step 0: {source}")
+        );
+        assert_eq!(
+            before
+                .source()
+                .and_then(|e| e.downcast_ref::<SimulationError>()),
+            Some(source)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn coupled_sobol_sensitivity_is_thread_count_invariant_and_roundtrips_json()
+    -> Result<(), Box<dyn std::error::Error>> {
         let root = repo_root();
         let loader = ScenarioLoaderPolicy {
             schema_rel_path: String::from("configuration/scenario.schema.json"),
@@ -1685,6 +1906,19 @@ mod tests {
 
         let json_text = rec1.to_pretty_json().expect("pretty json");
         let parsed = parse_wire_json(&json_text, 32).expect("parse json");
+        assert_eq!(rec1.provenance.policy_sha256, None);
+        assert_eq!(
+            parsed.as_object()?["provenance"].as_object()?["policy_sha256"],
+            WireJsonValue::Null
+        );
+        let mut governed = rec3;
+        let digest = "a".repeat(64);
+        governed.provenance = governed.provenance.with_policy_sha256(&digest);
+        let json = governed.to_wire_json()?;
+        assert_eq!(
+            json.as_object()?["provenance"].as_object()?["policy_sha256"].as_str()?,
+            digest
+        );
         assert_eq!(
             parsed
                 .as_object()
@@ -1808,6 +2042,7 @@ mod tests {
                 })
             );
         }
+        Ok(())
     }
 
     #[test]

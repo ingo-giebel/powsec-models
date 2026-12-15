@@ -2,17 +2,32 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.1"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261215-001
+
+```yaml
+id: "CHG-20261215-001"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-cli/src/lib.rs"
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Propagates the governing 64-character SHA-256 runtime-policy digest (`policy_sha256`) into `RunProvenance` across `validate`, `simulate`, and `sobol` JSON receipts (`PSM-REQ-008`) and verifies multi-thread receipt provenance parity in `tests/cli_integration.rs`.
 
 ## CHG-20261214-002
 

@@ -43,6 +43,9 @@ pub struct RunProvenance {
     pub scenario_id: String,
     /// Exact 64-character lowercase hexadecimal SHA-256 digest of the raw scenario JSON bytes.
     pub config_sha256: String,
+    /// Optional 64-character lowercase hexadecimal SHA-256 digest of the governing CLI runtime
+    /// policy JSON bytes. Direct in-memory library calls have no policy file and record `None`.
+    pub policy_sha256: Option<String>,
     /// Exact 64-character lowercase hexadecimal SHA-256 digest of `scenario.schema.json`.
     pub schema_sha256: String,
     /// Exact scenario contract `schema_version` (`"0.5.0"`).
@@ -86,6 +89,12 @@ impl RunProvenance {
     /// let prov = RunProvenance::from_verified_scenario(&verified);
     /// assert_eq!(prov.config_sha256.len(), 64);
     /// assert_eq!(prov.dataset_manifest_sha256.len(), 64);
+    /// assert_eq!(prov.policy_sha256, None);
+    /// let digest = powsec_core::sha256::sha256_hex(&std::fs::read(
+    ///     "../../../configuration/cli-runtime-policy.json",
+    /// )?);
+    /// let governed = prov.with_policy_sha256(&digest);
+    /// assert_eq!(governed.to_wire_json().as_object()?["policy_sha256"].as_str()?, digest);
     /// # Ok(())
     /// # }
     /// ```
@@ -94,6 +103,7 @@ impl RunProvenance {
         Self {
             scenario_id: verified.config.scenario_id.clone(),
             config_sha256: verified.config_sha256.clone(),
+            policy_sha256: None,
             schema_sha256: verified.schema_sha256.clone(),
             schema_version: verified.config.schema_version.clone(),
             dataset_manifest_path: verified.config.simulation.dataset_manifest_path.clone(),
@@ -102,6 +112,13 @@ impl RunProvenance {
             crate_version: String::from(crate_version()),
             target_triple: String::from(crate_target_triple()),
         }
+    }
+
+    /// Attaches the caller-supplied lowercase SHA-256 digest of the runtime policy file.
+    #[must_use]
+    pub fn with_policy_sha256(mut self, policy_sha256: impl Into<String>) -> Self {
+        self.policy_sha256 = Some(policy_sha256.into());
+        self
     }
 
     /// Encodes this provenance record as a deterministic RFC 8259 JSON object.
@@ -125,6 +142,13 @@ impl RunProvenance {
         map.insert(
             String::from("dataset_manifest_sha256"),
             WireJsonValue::String(self.dataset_manifest_sha256.clone()),
+        );
+        map.insert(
+            String::from("policy_sha256"),
+            match &self.policy_sha256 {
+                Some(s) => WireJsonValue::String(s.clone()),
+                None => WireJsonValue::Null,
+            },
         );
         map.insert(
             String::from("scenario_id"),

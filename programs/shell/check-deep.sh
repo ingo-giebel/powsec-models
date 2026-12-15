@@ -14,7 +14,12 @@ step() {
 
 project_root=$(CDPATH='' cd -- "$script_dir/../.." && pwd)
 summary_path="${PROJECT_SCAFFOLDER_MUTANTS_SUMMARY:-$project_root/scratch/mutants-summary.json}"
-head_sha=$(git -C "$project_root" rev-parse HEAD 2>/dev/null || printf 'unknown')
+binding_path="${PROJECT_SCAFFOLDER_MUTANTS_BINDING:-${summary_path%.json}.tree-binding.json}"
+allow_dirty="${CHECK_DEEP_ALLOW_DIRTY:-0}"
+head_sha=$(git -C "$project_root" rev-parse --verify HEAD 2>/dev/null || printf 'unknown')
+head_tree_sha=$(git -C "$project_root" rev-parse --verify 'HEAD^{tree}' 2>/dev/null || printf 'unknown')
+dirty_output=$(git -C "$project_root" status --porcelain --untracked-files=normal 2>/dev/null || printf 'unknown')
+dirty=false
 mutation_started=1
 summary_written=0
 mutants_rc=0
@@ -29,13 +34,18 @@ cleanup_deep() {
         stage="cleanup"
     fi
     if [ "${mutation_started:-0}" -eq 1 ] && [ "${summary_written:-0}" -eq 0 ] && [ -n "${summary_path:-}" ]; then
+        rm -f "$binding_path" "$summary_path.run.$$" || true
         mkdir -p "$(dirname "$summary_path")" 2>/dev/null || true
         tmp_incomplete="${summary_path}.tmp.$$"
         python3 - "$tmp_incomplete" "$summary_path" "$head_sha" "$mutants_rc" "$shell_rc" "$stage" <<'PY' || rm -f "$tmp_incomplete"
 import json, os, sys
 tmp_path, out_path, head_sha, mrc, src, stage = sys.argv[1:7]
 exit_code = int(mrc) if int(mrc) != 0 else (int(src) if int(src) != 0 else 1)
-if stage == "check-full":
+if stage == "dirty-worktree":
+    detail = "working tree has uncommitted or untracked changes; commit candidate first (or set CHECK_DEEP_ALLOW_DIRTY=1 for local pre-commit debugging)"
+elif stage == "tree-mismatch":
+    detail = "copied mutation inputs do not match the reviewed Git tree"
+elif stage == "check-full":
     detail = f"check-full.sh failed with exit code {exit_code} before the mutation run"
 elif stage == "cleanup":
     detail = "mutation workspace cleanup failed"
@@ -70,7 +80,15 @@ trap cleanup_deep EXIT
 
 # Remove any prior stale summary before anything can fail, so a failed
 # validation lane never leaves the receipt of an earlier run behind.
-rm -f "$summary_path"
+rm -f "$summary_path" "$binding_path"
+
+if [ "$head_sha" = unknown ] || [ "$head_tree_sha" = unknown ] || [ -n "$dirty_output" ]; then
+    dirty=true
+    if [ "$allow_dirty" != 1 ]; then
+        stage="dirty-worktree"
+        exit 1
+    fi
+fi
 
 "$script_dir/check-full.sh" < /dev/null
 stage="mutants"
@@ -91,18 +109,24 @@ if git -C "$tmp_base" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
     tmp_base="/tmp"
 fi
 work_root=$(mktemp -d "$tmp_base/powsec-models-mutants.XXXXXX")
-# Copy the checkout inputs, including pending edits, without recursion into private
-# scratch data, Git metadata, dependency caches, or previous compiler output.
-python3 - "$project_root" "$work_root/project" <<'PYTHON'
+# Only local debugging may include untracked files. Hash the copied inputs before
+# any build can generate additional files in the mutation workspace.
+python3 - "$project_root" "$work_root/project" "$allow_dirty" <<'PYTHON'
+import hashlib
+import json
 import os
 import pathlib
 import shutil
 import subprocess
 import sys
 
-source, dest = map(pathlib.Path, sys.argv[1:])
+source, dest = map(pathlib.Path, sys.argv[1:3])
 dest.mkdir()
-entries = subprocess.check_output(["git", "-C", source, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "."])
+args = ["git", "-C", source, "ls-files", "-z", "--cached"]
+if sys.argv[3] == "1":
+    args.extend(["--others", "--exclude-standard"])
+entries = subprocess.check_output([*args, "--", "."])
+digests = {}
 for entry in set(entries.split(b"\0")) - {b""}:
     rel = pathlib.Path(os.fsdecode(entry))
     path = source / rel
@@ -111,11 +135,25 @@ for entry in set(entries.split(b"\0")) - {b""}:
     target = dest / rel
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(path, target, follow_symlinks=False)
+    name = rel.as_posix()
+    if name.startswith(("programs/rust/", "programs/shell/", ".cargo/", "configuration/")):
+        content = os.fsencode(os.readlink(target)) if target.is_symlink() else target.read_bytes()
+        digests[name] = hashlib.sha256(content).hexdigest()
+with (dest.parent / "copied-digests.json").open("w", encoding="utf-8") as fh:
+    json.dump(digests, fh, sort_keys=True)
 PYTHON
 git -C "$work_root/project" init -q -b main
-git -C "$work_root/project" add -A
+git -C "$work_root/project" add -f -A
 git -C "$work_root/project" -c user.name="Mutation Baseline" -c user.email="mutants@example.invalid" \
     -c commit.gpgsign=false commit -q -m "mutation baseline"
+tested_tree_sha=$(git -C "$work_root/project" rev-parse 'HEAD^{tree}')
+if [ "$tested_tree_sha" != "$head_tree_sha" ]; then
+    dirty=true
+    if [ "$allow_dirty" != 1 ]; then
+        stage="tree-mismatch"
+        exit 1
+    fi
+fi
 
 mkdir -p "$work_root/bin" "$work_root/test-tmp" "$work_root/project/.mutants-tmp"
 real_cargo=$(command -v cargo)
@@ -145,13 +183,15 @@ TMPDIR="$work_root/project/.mutants-tmp" CARGO="$work_root/bin/cargo" PATH="$wor
     "$@" -- --locked < /dev/null || mutants_rc=$?
 
 analyze_rc=0
-python3 - "$work_root/out/mutants.out/outcomes.json" "$summary_path.run.$$" "$head_sha" "$mutants_rc" "$work_root" "$project_root" "$@" <<'PY' || analyze_rc=$?
+python3 - "$work_root/out/mutants.out/outcomes.json" "$summary_path.run.$$" "$head_sha" "$mutants_rc" "$work_root" "$project_root" \
+    "$binding_path" "$head_tree_sha" "$tested_tree_sha" "$dirty" "$@" <<'PY' || analyze_rc=$?
 import json
 import os
 import re
 import sys
 
-outcomes_file, summary_path, head_sha, mutants_rc_raw, work_root, project_root, *filters = sys.argv[1:]
+outcomes_file, summary_path, head_sha, mutants_rc_raw, work_root, project_root = sys.argv[1:7]
+binding_path, head_tree_sha, tested_tree_sha, dirty, *filters = sys.argv[7:]
 mutants_rc = int(mutants_rc_raw)
 
 def scrub(value):
@@ -161,15 +201,15 @@ def scrub(value):
             text = text.replace(secret_prefix, "<redacted>")
     return text
 
-def write_atomic(payload):
-    parent = os.path.dirname(summary_path)
+def write_atomic(payload, path=summary_path):
+    parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
-    tmp_path = f"{summary_path}.tmp.{os.getpid()}"
+    tmp_path = f"{path}.tmp.{os.getpid()}"
     with open(tmp_path, "w", encoding="utf-8") as fh:
         json.dump(payload, fh, indent=2)
         fh.write("\n")
-    os.replace(tmp_path, summary_path)
+    os.replace(tmp_path, path)
 
 if not os.path.isfile(outcomes_file):
     detail = f"cargo-mutants exited {mutants_rc} without writing outcomes.json"
@@ -240,11 +280,13 @@ tool_error = sum(
 )
 
 records = []
+span_outcomes = []
 for item in mutants:
     sc = item.get("scenario")
     mut = sc.get("Mutant", {}) if isinstance(sc, dict) else {}
     span = mut.get("span") or {}
     start = span.get("start") or {}
+    end = span.get("end") or {}
     fn_obj = mut.get("function")
     fn_name = fn_obj.get("function_name", "") if isinstance(fn_obj, dict) else str(fn_obj or "")
     failing_tests = set()
@@ -263,14 +305,22 @@ for item in mutants:
                 log_text = open(candidate_path, encoding="utf-8", errors="replace").read()
                 failing_tests.update(re.findall(r"(?m)^test (\S+) \.\.\. FAILED\b", log_text))
                 break
-    records.append({
+    record = {
         "package": scrub(mut.get("package", "")),
         "file": scrub(mut.get("file", "")),
-        "line": start.get("line", mut.get("line")),
         "function": scrub(fn_name),
         "replacement": scrub(mut.get("replacement", "")),
         "summary": str(item.get("summary", "")),
         "failing_tests": sorted(failing_tests),
+    }
+    line = start.get("line", mut.get("line"))
+    records.append({**record, "line": line})
+    span_outcomes.append({
+        **record,
+        "start_line": line,
+        "start_column": start.get("column"),
+        "end_line": end.get("line"),
+        "end_column": end.get("column"),
     })
 
 passed = baseline_passed and missed == 0 and timed_out == 0 and tool_error == 0 and caught > 0 and mutants_rc == 0
@@ -306,6 +356,17 @@ if not passed:
         reasons.append(f"cargo-mutants exited with code {mutants_rc}")
     payload["error_detail"] = "; ".join(reasons)
 
+with open(os.path.join(work_root, "copied-digests.json"), encoding="utf-8") as fh:
+    digests = json.load(fh)
+write_atomic({
+    "reviewed_head": head_sha,
+    "head_tree_sha": head_tree_sha,
+    "tested_tree_sha": tested_tree_sha,
+    "dirty": dirty == "true",
+    "filters": payload["filters"],
+    "tracked_rust_and_config_sha256": digests,
+    "span_outcomes": span_outcomes,
+}, binding_path)
 write_atomic(payload)
 baseline_label = "passed" if baseline_passed else "failed"
 print(

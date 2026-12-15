@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.4"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261215-002
+
+```yaml
+id: "CHG-20261215-002"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/orchestrator.rs"
+  - "programs/rust/powsec-core/src/runner.rs"
+  - "programs/rust/powsec-core/src/scenario.rs"
+  - "programs/rust/powsec-core/src/sobol.rs"
+breaking: false
+```
+
+Remediates the Milestone `M2` loader, Sobol variance, `libm` determinism, trajectory error-context, and receipt-provenance review findings across `powsec-core`: replaces pairwise Sobol extremum checks in `scenario` with deduplicated joint-vertex enumeration across coupled runtime constraint dependency sets (capped at `2^10` vertices with conservative fail-closed `ScenarioError::SobolCoupledConstraintDimensionLimitExceeded`), replaces ratio-form `log_uniform_interval` interpolation and all remaining production standard `f64` transcendental/rounding calls in `scenario` with overflow-free log-domain `libm` arithmetic, centers pooled replicate and cross-replicate moments in `sobol` on an observed anchor so constant non-binary-exact outputs produce exact `0.0` variance and JSON `null` indices down to `1e-35`, adds `RunProvenance::policy_sha256` (`lib`), and attaches `(path_index, step_index)` diagnostics to trajectory failures via `PathSimulationFailure` and `simulate_single_path_detailed` (`orchestrator`, `runner`, `sobol`; `175/175` unit tests, `11/11` integration and property tests, `21/21` doctests, and `1,088/1,088` clean-tree `powsec-core` slice mutants qualified with `0` missed and `0` timeouts).
 
 ## CHG-20261215-001
 

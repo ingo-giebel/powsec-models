@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.34.0"
+version: "0.35.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261215-005
+
+```yaml
+id: "CHG-20261215-005"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+  - "programs/shell/check-deep.sh"
+breaking: false
+```
+
+Delivers the Milestone `M2` technical review remediation slice across `powsec-core` (`0.7.0`), `powsec-cli` (`0.2.0`), `programs/shell/check-deep.sh` (`0.2.0`), and `docs/PROJECT-STATUS.md` (`0.52.0`): enforces joint-vertex Sobol image validation across coupled runtime constraint dependency sets (`scenario`), replaces ratio-form `log_uniform_interval` interpolation and all production standard `f64` transcendental/rounding calls in `scenario` with overflow-free log-domain `libm` arithmetic, centers pooled replicate and cross-replicate Sobol moments on observed anchors for exact `0.0` constant-estimand variance down to `1e-35` (`sobol`), attaches `(path_index, step_index)` diagnostics to trajectory errors (`orchestrator`, `runner`, `sobol`), embeds `policy_sha256` inside `RunProvenance` across `validate`, `simulate`, and `sobol` receipts (`lib`, `powsec-cli`), and binds `check-deep.sh` mutation qualification to clean committed Git trees (`HEAD` and `HEAD^{tree}`). All `7` modified Rust modules (`1,166/1,166` mutants; `3,588/3,588` cumulative across `18/18` modules) pass clean-tree mutation qualification with `0` missed and `0` timeouts (`217/217` tests, `94.44%` function / `97.38%` line coverage); frozen `M1` pins, `acceptance.json`, and release tag `v1.3.0` are unchanged.
 
 ## CHG-20261215-004
 

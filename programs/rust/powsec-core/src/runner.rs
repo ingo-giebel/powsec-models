@@ -20,14 +20,15 @@ use rayon::iter::{IndexedParallelIterator, IntoParallelRefMutIterator, ParallelI
 
 use crate::RunProvenance;
 use crate::orchestrator::{
-    ConservationTolerancePolicy, PathTrajectorySummary, simulate_single_path,
+    ConservationTolerancePolicy, PathSimulationFailure, PathTrajectorySummary,
+    simulate_single_path_detailed,
 };
 use crate::rng::SimulationError;
 use crate::scenario::{ScenarioConfig, VerifiedScenario};
 use crate::wire_json::{WireJsonError, WireJsonNumber, WireJsonValue};
 
 /// Result slot of one Monte Carlo trajectory, written by exactly one worker.
-type PathSlot = Option<Result<PathTrajectorySummary, SimulationError>>;
+type PathSlot = Option<Result<PathTrajectorySummary, PathSimulationFailure>>;
 
 /// Typed errors returned by Monte Carlo execution and run-receipt encoding (`ENG-019`).
 #[non_exhaustive]
@@ -56,6 +57,15 @@ pub enum RunnerError {
         detail: String,
     },
     /// The lowest-index failing trajectory returned a simulation error.
+    PathSimulation {
+        /// Zero-based trajectory index.
+        path_index: u64,
+        /// Zero-based step, or `None` if the path failed during initialization.
+        step_index: Option<u64>,
+        /// Original simulation error.
+        source: SimulationError,
+    },
+    /// A simulation error outside trajectory execution, such as a policy validation error.
     Simulation(SimulationError),
     /// Run-receipt JSON encoding rejected a non-finite or out-of-range value.
     JsonEncode(WireJsonError),
@@ -86,6 +96,17 @@ impl fmt::Display for RunnerError {
                     "Dedicated Rayon thread pool construction failed: {detail}"
                 )
             }
+            Self::PathSimulation {
+                path_index,
+                step_index,
+                source,
+            } => {
+                write!(f, "Monte Carlo path {path_index} failed ")?;
+                match step_index {
+                    Some(step) => write!(f, "at step {step}: {source}"),
+                    None => write!(f, "before step 0: {source}"),
+                }
+            }
             Self::Simulation(err) => write!(f, "Monte Carlo path simulation failed: {err}"),
             Self::JsonEncode(err) => write!(f, "Monte Carlo receipt JSON encoding failed: {err}"),
         }
@@ -95,7 +116,7 @@ impl fmt::Display for RunnerError {
 impl std::error::Error for RunnerError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
-            Self::Simulation(err) => Some(err),
+            Self::PathSimulation { source, .. } | Self::Simulation(source) => Some(source),
             Self::JsonEncode(err) => Some(err),
             Self::InvalidExecutionPolicy { .. }
             | Self::ZeroPathsRequested
@@ -458,8 +479,8 @@ fn simulate_path_summary(
     path_index: u64,
     steps_per_path: u64,
     conservation_policy: &ConservationTolerancePolicy,
-) -> Result<PathTrajectorySummary, SimulationError> {
-    simulate_single_path(
+) -> Result<PathTrajectorySummary, PathSimulationFailure> {
+    simulate_single_path_detailed(
         config,
         path_index,
         Some(steps_per_path),
@@ -518,9 +539,9 @@ fn collect_in_path_order<F>(
     slots: Vec<PathSlot>,
     executed_paths: u32,
     mut evaluate_missing: F,
-) -> Result<Vec<PathTrajectorySummary>, SimulationError>
+) -> Result<Vec<PathTrajectorySummary>, PathSimulationFailure>
 where
-    F: FnMut(u64) -> Result<PathTrajectorySummary, SimulationError>,
+    F: FnMut(u64) -> Result<PathTrajectorySummary, PathSimulationFailure>,
 {
     let mut path_summaries = Vec::with_capacity(slots.len());
     let mut remaining = slots.into_iter();
@@ -633,7 +654,7 @@ fn aggregate_in_path_order(
 ///   `paths * steps` stays within `simulation.max_mc_step_evaluations`. No trajectory starts and
 ///   no per-path storage is allocated before this check passes.
 /// - Simulates every path `m` in `0 .. M - 1` from freshly reset state through
-///   [`simulate_single_path`] with path index `m`, so each trajectory depends only on the
+///   [`simulate_single_path_detailed`] with path index `m`, so each trajectory depends only on the
 ///   scenario, `m`, the step count, and the conservation policy.
 /// - Keeps $O(M)$ scalar summaries: each worker drops the full Markov state of its trajectory
 ///   before it stores the summary.
@@ -663,7 +684,7 @@ fn aggregate_in_path_order(
 /// - [`RunnerError::McStepBudgetExceeded`] if `paths * steps` overflows `u64` (reported as
 ///   `u64::MAX`) or exceeds `simulation.max_mc_step_evaluations`.
 /// - [`RunnerError::ThreadPoolBuild`] if the dedicated thread pool cannot be constructed.
-/// - [`RunnerError::Simulation`] carrying the [`SimulationError`] of the lowest failing path.
+/// - [`RunnerError::PathSimulation`] with the lowest failing path, step, and original error.
 ///
 /// # Cancellation and commit point
 ///
@@ -763,8 +784,7 @@ pub fn execute_monte_carlo(
         })?;
 
     let conservation_policy = &policy.conservation_policy;
-    let mut slots: Vec<Option<Result<PathTrajectorySummary, SimulationError>>> =
-        vec![None; executed_paths_usize];
+    let mut slots: Vec<PathSlot> = vec![None; executed_paths_usize];
     run_in_rayon_pool(policy.rayon_threads, || {
         fill_slots_in_parallel(
             &mut slots,
@@ -777,6 +797,11 @@ pub fn execute_monte_carlo(
 
     let path_summaries = collect_in_path_order(slots, executed_paths, |path_index| {
         simulate_path_summary(config, path_index, steps_per_path, conservation_policy)
+    })
+    .map_err(|err| RunnerError::PathSimulation {
+        path_index: err.path_index,
+        step_index: err.step_index,
+        source: err.source,
     })?;
     let aggregate = aggregate_in_path_order(
         &path_summaries,
@@ -800,6 +825,7 @@ mod tests {
 
     use super::*;
     use crate::dataset::DatasetVerificationPolicy;
+    use crate::orchestrator::simulate_single_path;
     use crate::scenario::{ScenarioLoaderPolicy, load_verified_scenario_file};
     use crate::wire_json::parse_wire_json;
 
@@ -953,7 +979,15 @@ mod tests {
         }
     }
 
-    fn synthetic_failure(path_index: u64) -> SimulationError {
+    fn synthetic_failure(path_index: u64) -> PathSimulationFailure {
+        PathSimulationFailure {
+            path_index,
+            step_index: Some(0),
+            source: synthetic_source(path_index),
+        }
+    }
+
+    fn synthetic_source(path_index: u64) -> SimulationError {
         SimulationError::StepBlockBudgetExceeded {
             path_index,
             step_index: 0,
@@ -1010,6 +1044,7 @@ mod tests {
             provenance: RunProvenance {
                 scenario_id: String::from("synthetic-scenario"),
                 config_sha256: "a".repeat(64),
+                policy_sha256: None,
                 schema_sha256: "b".repeat(64),
                 schema_version: String::from("0.5.0"),
                 dataset_manifest_path: String::from("data/synthetic-manifest.json"),
@@ -1285,6 +1320,59 @@ mod tests {
     }
 
     #[test]
+    fn path_failures_distinguish_initialization_from_the_first_step() -> TestResult {
+        let mut calm = load(CALM_FIXTURE)?;
+        let tolerances = strict_tolerances();
+        let invalid = ConservationTolerancePolicy {
+            btc_abs_tol: -1.0,
+            ..tolerances
+        };
+        let before = simulate_single_path_detailed(&calm.config, 7, None, &invalid)
+            .err()
+            .ok_or("invalid policy must fail before step 0")?;
+        assert_eq!(before.path_index, 7);
+        assert_eq!(before.step_index, None);
+        assert_eq!(
+            before.to_string(),
+            format!("path 7 failed before step 0: {}", before.source)
+        );
+        assert_eq!(
+            before
+                .source()
+                .and_then(|e| e.downcast_ref::<SimulationError>()),
+            Some(&before.source)
+        );
+        assert_eq!(
+            simulate_single_path(&calm.config, 7, None, &invalid).err(),
+            Some(before.source)
+        );
+
+        calm.config.engine1_daa.initial_difficulty = 0.0;
+        let failure = execute_monte_carlo(&calm, &policy(2, Some(2), Some(1)))
+            .err()
+            .ok_or("invalid difficulty must fail during state initialization")?;
+        let RunnerError::PathSimulation {
+            path_index: 0,
+            step_index: None,
+            source,
+        } = &failure
+        else {
+            return Err("initialization attributed to the wrong path or step".into());
+        };
+        assert_eq!(
+            failure.to_string(),
+            format!("Monte Carlo path 0 failed before step 0: {source}")
+        );
+        assert_eq!(
+            failure
+                .source()
+                .and_then(|e| e.downcast_ref::<SimulationError>()),
+            Some(source)
+        );
+        Ok(())
+    }
+
+    #[test]
     fn returns_the_error_of_path_zero_when_every_path_fails() -> TestResult {
         let mut starved = load(CALM_FIXTURE)?;
         starved.config.simulation.max_step_rng_words = 0;
@@ -1307,7 +1395,11 @@ mod tests {
         for threads in [0, 1, 2, 4, 8] {
             assert_eq!(
                 execute_monte_carlo(&starved, &policy(threads, Some(6), Some(3))),
-                Err(RunnerError::Simulation(expected.clone())),
+                Err(RunnerError::PathSimulation {
+                    path_index: 0,
+                    step_index: Some(0),
+                    source: expected.clone()
+                }),
                 "threads {threads}"
             );
         }
@@ -1344,29 +1436,74 @@ mod tests {
             }
         }
 
-        // Prefer a ceiling whose lowest failing path is not path 0; otherwise accept any ceiling
-        // that mixes at least two failing paths with at least one successful path.
+        // A nonzero path and step distinguish the selected failure from initialization and step 0.
         let path_count = usize::try_from(paths)?;
-        let mixed = |failures: usize| (2..path_count).contains(&failures);
-        let chosen = patterns
-            .iter()
-            .find(|(_, failures, lowest_index, _)| mixed(*failures) && *lowest_index >= 1)
-            .or_else(|| patterns.iter().find(|(_, failures, _, _)| mixed(*failures)));
-        let Some((ceiling, _failures, lowest_index, lowest_error)) = chosen else {
-            return Err("no block ceiling produced a mixed success and failure pattern".into());
+        let Some((ceiling, _, lowest_index, lowest_error)) =
+            patterns.iter().find(|(_, failures, lowest_index, error)| {
+                (2..path_count).contains(failures)
+                    && *lowest_index >= 1
+                    && matches!(
+                        error,
+                        SimulationError::StepBlockBudgetExceeded {
+                            step_index: 1..,
+                            ..
+                        }
+                    )
+            })
+        else {
+            return Err(
+                "no mixed block ceiling produced a later-step failure on a nonzero path".into(),
+            );
         };
-        assert!(matches!(
-            lowest_error,
-            SimulationError::StepBlockBudgetExceeded { path_index, .. }
-                if path_index == lowest_index
-        ));
+        let SimulationError::StepBlockBudgetExceeded {
+            path_index,
+            step_index,
+            ..
+        } = lowest_error
+        else {
+            return Err("wrong simulation error".into());
+        };
+        assert_eq!(path_index, lowest_index);
+        let expected = RunnerError::PathSimulation {
+            path_index: *lowest_index,
+            step_index: Some(*step_index),
+            source: lowest_error.clone(),
+        };
+        assert_eq!(
+            expected.to_string(),
+            format!("Monte Carlo path {lowest_index} failed at step {step_index}: {lowest_error}")
+        );
+        assert_eq!(
+            expected
+                .source()
+                .and_then(|e| e.downcast_ref::<SimulationError>()),
+            Some(lowest_error)
+        );
 
         let mut scenario = calm.clone();
         scenario.config.simulation.max_blocks_per_step = *ceiling;
+        let detailed = simulate_single_path_detailed(
+            &scenario.config,
+            *lowest_index,
+            Some(steps),
+            &tolerances,
+        )
+        .err()
+        .ok_or("block ceiling must fail")?;
+        assert_eq!(
+            detailed.to_string(),
+            format!("path {lowest_index} failed at step {step_index}: {lowest_error}")
+        );
+        assert_eq!(
+            detailed
+                .source()
+                .and_then(|e| e.downcast_ref::<SimulationError>()),
+            Some(lowest_error)
+        );
         for threads in [0, 1, 2, 4, 8] {
             assert_eq!(
                 execute_monte_carlo(&scenario, &policy(threads, Some(paths), Some(steps))),
-                Err(RunnerError::Simulation(lowest_error.clone())),
+                Err(expected.clone()),
                 "threads {threads}, ceiling {ceiling}"
             );
         }
@@ -1452,6 +1589,19 @@ mod tests {
         assert_eq!(
             member(root, "provenance")?,
             &receipt.provenance.to_wire_json()
+        );
+        assert_eq!(receipt.provenance.policy_sha256, None);
+        assert_eq!(
+            member(root, "provenance")?.as_object()?["policy_sha256"],
+            WireJsonValue::Null
+        );
+        let mut governed = receipt.clone();
+        let digest = "d".repeat(64);
+        governed.provenance = governed.provenance.with_policy_sha256(&digest);
+        let governed_json = governed.to_wire_json(false)?;
+        assert_eq!(
+            governed_json.as_object()?["provenance"].as_object()?["policy_sha256"].as_str()?,
+            digest
         );
 
         let aggregate = member(root, "aggregate")?.as_object()?;
@@ -1576,7 +1726,7 @@ mod tests {
 
     #[test]
     fn errors_display_messages_convert_and_expose_sources() {
-        let simulation = synthetic_failure(3);
+        let simulation = synthetic_source(3);
         let wire = WireJsonError::IntegerOutOfRange;
         assert_eq!(
             RunnerError::from(simulation.clone()),

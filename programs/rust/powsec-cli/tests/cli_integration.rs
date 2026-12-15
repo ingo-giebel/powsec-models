@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::process::Command;
 
 use powsec_cli::{CliRuntimePolicy, DEFAULT_POLICY_REL_PATH, run_cli_with_writer};
+use powsec_core::sha256::sha256_hex;
 use powsec_core::wire_json::parse_wire_json;
 
 fn repo_root() -> PathBuf {
@@ -60,8 +61,13 @@ fn cli_help_and_version_execute_cleanly() {
 }
 
 #[test]
-fn cli_validate_simulate_and_sobol_emit_bit_identical_multi_thread_receipts() {
+fn cli_validate_simulate_and_sobol_emit_bit_identical_multi_thread_receipts()
+-> Result<(), Box<dyn std::error::Error>> {
     let root = repo_root();
+    let digest = sha256_hex(&fs::read(
+        root.join("configuration/cli-runtime-policy.json"),
+    )?);
+    assert_eq!(digest.len(), 64);
     let root_str = root.to_str().expect("utf8 root").to_owned();
 
     // 1. Validate baseline scenario.
@@ -80,6 +86,7 @@ fn cli_validate_simulate_and_sobol_emit_bit_identical_multi_thread_receipts() {
     let val_json = String::from_utf8(val_buf).expect("utf8");
     let val_parsed = parse_wire_json(&val_json, 32).expect("valid json");
     let val_obj = val_parsed.as_object().expect("object");
+    assert_eq!(val_obj["policy_sha256"].as_str()?, digest);
     assert_eq!(
         val_obj.get("receipt_kind").and_then(|v| v.as_str().ok()),
         Some("validation")
@@ -184,6 +191,11 @@ fn cli_validate_simulate_and_sobol_emit_bit_identical_multi_thread_receipts() {
         sob1_wire.as_object().expect("o1").get("report"),
         sob3_wire.as_object().expect("o3").get("report")
     );
+    for receipt in [&val_parsed, &sim1_wire, &sim3_wire, &sob1_wire, &sob3_wire] {
+        let provenance = receipt.as_object()?["provenance"].as_object()?;
+        assert_eq!(provenance["policy_sha256"].as_str()?, digest);
+    }
+    Ok(())
 }
 
 #[test]
