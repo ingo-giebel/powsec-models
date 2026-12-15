@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.33.0"
+version: "0.34.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261215-004
+
+```yaml
+id: "CHG-20261215-004"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records the first-hand verified findings from both independent exact-revision Milestone `M2` architectural and mathematical/schema acceptance reviews of candidate `3f0dea8cd5cff58b16aa12859d4884ae9d2afb87` and draft showcase `0f0368109b20b5fa90ee00f78964192d909a6761` in `docs/PROJECT-STATUS.md` (`0.51.0`), grouping the pending design-authority equation/scope decisions (`CONCEPT.md` §2.7 corporate-equity wipeout law and `PRIOR-ART-EVALUATION.md` §4 `G1`–`G2` / `G5`–`G7` scope alignment) alongside the loader, Sobol zero-variance centering, `libm` log-uniform transform, `RunProvenance` policy digest, `check-deep.sh` tree-binding, and showcase remediation items. Candidate code, frozen `M1` pins, `acceptance.json`, and release tag `v1.3.0` are unchanged.
 
 ## CHG-20261215-003
 
