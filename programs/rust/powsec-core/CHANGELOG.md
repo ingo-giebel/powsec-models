@@ -2,17 +2,34 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.3"
+version: "0.6.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261215-001
+
+```yaml
+id: "CHG-20261215-001"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/engine2.rs"
+  - "programs/rust/powsec-core/src/engine5.rs"
+  - "programs/rust/powsec-core/src/orchestrator.rs"
+  - "programs/rust/powsec-core/src/stage0.rs"
+breaking: false
+```
+
+Qualifies `stage0`, `engine2`, `engine5`, and `orchestrator` under `check-deep.sh` (`cargo-mutants` `TST-018` / `TST-028`) with `1,190/1,190` mutants (`1,172` caught, `18` unviable, `0` missed, `0` timeouts): simplifies equivalent revolver, treasury-trigger, margin-breach, and step-duration guards across `engine2`, `engine5`, and `orchestrator` without altering step semantics, and adds exact error-detail, multi-jump Brownian-bridge, window-capacity, and conservation-violation unit tests (`164/164` `powsec-core` unit tests, `11/11` integration and property tests, `20/20` doctests).
 
 ## CHG-20261214-004
 

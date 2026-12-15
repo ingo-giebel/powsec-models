@@ -105,6 +105,14 @@ impl Engine2SettlementState {
     ///
     /// Returns [`SimulationError::InvalidMinerState`] for invalid cash, capacity or zero initial fleet.
     pub fn from_config(config: &Engine2MinersConfig) -> Result<Self, SimulationError> {
+        if config.cohorts.iter().any(|cfg| {
+            !nonnegative(cfg.initial_cash_usd)
+                || !(0.0..=1.0).contains(&cfg.initial_active_fraction)
+        }) {
+            return Err(invalid(
+                "initial cash and fractions must be valid with positive opening fleet",
+            ));
+        }
         let state = Self {
             cohorts: config
                 .cohorts
@@ -117,12 +125,7 @@ impl Engine2SettlementState {
                 .collect(),
         };
         state.validate(config)?;
-        if state.total_active_hashrate_ehs() == 0.0
-            || config.cohorts.iter().any(|cfg| {
-                !nonnegative(cfg.initial_cash_usd)
-                    || !(0.0..=1.0).contains(&cfg.initial_active_fraction)
-            })
-        {
+        if state.total_active_hashrate_ehs() == 0.0 {
             return Err(invalid(
                 "initial cash and fractions must be valid with positive opening fleet",
             ));
@@ -424,24 +427,21 @@ fn advance_cohort(
             (0.0, 0.0, settled.cash_usd)
         };
 
-    let need = if solvent && pre_financing_cash_usd < cfg.min_cash_covenant_usd {
+    let need = if solvent {
         finite(
-            cfg.min_cash_covenant_usd - pre_financing_cash_usd,
+            (cfg.min_cash_covenant_usd - pre_financing_cash_usd).max(0.0),
             "cash covenant deficit",
         )?
     } else {
         0.0
     };
     let headroom = cfg.max_revolver_debt_usd - opening.revolver_debt_usd;
-    let revolver_draw_usd = if need > 0.0
-        && closing_equity_log_drawdown <= cfg.refinancing_max_equity_drawdown
-        && headroom > 0.0
-    {
+    let revolver_draw_usd = if closing_equity_log_drawdown <= cfg.refinancing_max_equity_drawdown {
         need.min(headroom)
     } else {
         0.0
     };
-    let revolver_debt_usd = if revolver_draw_usd > 0.0 && revolver_draw_usd == headroom {
+    let revolver_debt_usd = if revolver_draw_usd == headroom {
         cfg.max_revolver_debt_usd
     } else {
         (opening.revolver_debt_usd + revolver_draw_usd).min(cfg.max_revolver_debt_usd)
@@ -453,12 +453,11 @@ fn advance_cohort(
     )?;
     let requested = remaining_cash_shortfall_usd / step.price;
     // Stage 5 tests exhaustion by exact equality. Never leave a rounding residual on a full sale.
-    let (distressed_btc_sale, btc_treasury) =
-        if remaining_cash_shortfall_usd > 0.0 && requested >= available {
-            (available, 0.0)
-        } else {
-            (requested, available - requested)
-        };
+    let (distressed_btc_sale, btc_treasury) = if requested >= available {
+        (available, 0.0)
+    } else {
+        (requested, available - requested)
+    };
     let next = Engine2CohortStage3State {
         revolver_debt_usd,
         btc_treasury,
@@ -1054,6 +1053,377 @@ mod tests {
             Err(SimulationError::NonFiniteArithmetic { .. })
         ));
         assert_eq!(books, original);
+        Ok(())
+    }
+
+    #[test]
+    fn nonnegative_and_single_field_validation_boundaries() -> Result<(), SimulationError> {
+        assert!(!nonnegative(f64::NAN));
+        assert!(!nonnegative(-0.01));
+        assert!(!nonnegative(f64::INFINITY));
+        assert!(nonnegative(0.0));
+
+        // Engine2SettlementState::from_config single-field checks
+        assert!(
+            Engine2SettlementState::from_config(&miners(vec![MinerCohortConfig {
+                initial_cash_usd: -1.0,
+                ..cohort()
+            }]))
+            .is_err()
+        );
+        assert!(
+            Engine2SettlementState::from_config(&miners(vec![MinerCohortConfig {
+                initial_cash_usd: f64::NAN,
+                ..cohort()
+            }]))
+            .is_err()
+        );
+        for frac in [-0.1, 1.1, f64::NAN] {
+            assert!(
+                Engine2SettlementState::from_config(&miners(vec![MinerCohortConfig {
+                    initial_active_fraction: frac,
+                    ..cohort()
+                }]))
+                .is_err()
+            );
+        }
+
+        // Engine2Stage3State::validate empty & mismatch & single-field checks
+        let valid_cfg = miners(vec![cohort()]);
+        let two_cfg = miners(vec![cohort(), cohort()]);
+        assert!(
+            Engine2Stage3State { cohorts: vec![] }
+                .validate(&miners(vec![]))
+                .is_err()
+        );
+        assert!(
+            Engine2Stage3State::from_config(&two_cfg)?
+                .validate(&valid_cfg)
+                .is_err()
+        );
+
+        let base_s3 = Engine2Stage3State::from_config(&valid_cfg)?;
+        for mutator in [
+            Box::new(|s: &mut Engine2CohortStage3State| s.revolver_debt_usd = -0.01)
+                as Box<dyn Fn(&mut Engine2CohortStage3State)>,
+            Box::new(|s| s.revolver_debt_usd = 100.01),
+            Box::new(|s| s.revolver_debt_usd = f64::NAN),
+            Box::new(|s| s.btc_treasury = -0.01),
+            Box::new(|s| s.btc_treasury = f64::NAN),
+            Box::new(|s| s.equity_index = 0.0),
+            Box::new(|s| s.equity_index = -1.0),
+            Box::new(|s| s.equity_index = f64::NAN),
+            Box::new(|s| s.peak_equity_index = f64::NAN),
+            Box::new(|s| s.peak_equity_index = 0.5),
+        ] {
+            let mut s = base_s3.clone();
+            mutator(&mut s.cohorts[0]);
+            assert!(s.validate(&valid_cfg).is_err());
+        }
+
+        // Engine2SettlementState::validate empty & mismatch & single-field & overflow checks
+        assert!(
+            Engine2SettlementState { cohorts: vec![] }
+                .validate(&miners(vec![]))
+                .is_err()
+        );
+        assert!(
+            Engine2SettlementState::from_config(&two_cfg)?
+                .validate(&valid_cfg)
+                .is_err()
+        );
+        let base_settle = Engine2SettlementState::from_config(&valid_cfg)?;
+        for (mut_state, mut_cfg) in [
+            (
+                Box::new(|s: &mut Engine2CohortSettlementState| s.cash_usd = f64::NAN)
+                    as Box<dyn Fn(&mut Engine2CohortSettlementState)>,
+                Box::new(|_: &mut MinerCohortConfig| {}) as Box<dyn Fn(&mut MinerCohortConfig)>,
+            ),
+            (
+                Box::new(|s| s.active_hashrate_ehs = 0.0),
+                Box::new(|c| c.installed_hashrate_ehs = 0.0),
+            ),
+            (Box::new(|s| s.active_hashrate_ehs = -0.1), Box::new(|_| {})),
+            (Box::new(|s| s.active_hashrate_ehs = 4.1), Box::new(|_| {})),
+            (
+                Box::new(|s| s.active_hashrate_ehs = f64::NAN),
+                Box::new(|_| {}),
+            ),
+        ] {
+            let mut s = base_settle.clone();
+            let mut c = valid_cfg.clone();
+            mut_state(&mut s.cohorts[0]);
+            mut_cfg(&mut c.cohorts[0]);
+            assert!(s.validate(&c).is_err());
+        }
+
+        // Overflow checks on total_active vs total_idle_solvent separately
+        let big_cfg = miners(vec![
+            MinerCohortConfig {
+                installed_hashrate_ehs: 1.0e308,
+                initial_active_fraction: 1.0,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                cohort_id: "second".into(),
+                installed_hashrate_ehs: 1.0e308,
+                initial_active_fraction: 1.0,
+                ..cohort()
+            },
+        ]);
+        let active_overflow = Engine2SettlementState::from_config(&big_cfg);
+        assert!(active_overflow.is_err());
+        let idle_overflow_state = Engine2SettlementState {
+            cohorts: vec![
+                Engine2CohortSettlementState {
+                    cash_usd: 0.0,
+                    permanently_insolvent: false,
+                    active_hashrate_ehs: 0.0,
+                },
+                Engine2CohortSettlementState {
+                    cash_usd: 0.0,
+                    permanently_insolvent: false,
+                    active_hashrate_ehs: 0.0,
+                },
+            ],
+        };
+        assert!(idle_overflow_state.validate(&big_cfg).is_err());
+
+        // validate_terms: every field mutated to invalid one at a time
+        assert!(validate_terms(&cohort()).is_ok());
+        for bad in [
+            MinerCohortConfig {
+                curtailment_payoff_mode: CurtailmentPayoffMode::AdditiveCredit,
+                curtailment_credit_usd_per_mwh: 0.0,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                curtailment_payoff_mode: CurtailmentPayoffMode::StrikeReplacement,
+                curtailment_credit_usd_per_mwh: -1.0,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                installed_hashrate_ehs: 0.0,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                efficiency_j_per_th: 0.0,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                power_tariff_usd_per_mwh: 0.0,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                restart_hysteresis_usd_per_mwh: -0.1,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                fixed_opex_usd_per_day: -0.1,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                debt_service_usd_per_day: -0.1,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                min_cash_covenant_usd: -0.1,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                max_revolver_debt_usd: -0.1,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                ai_hpc_revenue_usd_per_day: -0.1,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                refinancing_max_equity_drawdown: -0.1,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                equity_beta_btc: f64::NAN,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                equity_beta_ai: f64::INFINITY,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                operating_btc_liquidation_fraction: 1.1,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                ai_counterparty_factor_threshold: -0.1,
+                ..cohort()
+            },
+            MinerCohortConfig {
+                ai_counterparty_haircut: 1.1,
+                ..cohort()
+            },
+        ] {
+            assert!(validate_terms(&bad).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn multi_hour_energy_revolver_partial_full_ulp_and_step_input_validation()
+    -> Result<(), SimulationError> {
+        // Non-unit step_hours = 4.0 verifies active/curtailed MWh multiplication
+        let multi_hr_cfg = MinerCohortConfig {
+            curtailment_payoff_mode: CurtailmentPayoffMode::AdditiveCredit,
+            curtailment_credit_usd_per_mwh: 3.0,
+            ..cohort()
+        };
+        let m_cfg = miners(vec![multi_hr_cfg]);
+        let mut books = Engine2Stage3State::from_config(&m_cfg)?;
+        let opening = Engine2SettlementState::from_config(&m_cfg)?;
+        let out = advance_engine2_step(
+            &m_cfg,
+            &daa(),
+            &mut books,
+            &opening,
+            4.0,
+            0,
+            30.0,
+            0.0,
+            0.0,
+            100.0,
+            0.0,
+            1.0,
+            0.0,
+        )?;
+        assert_eq!(out.cohorts[0].active_energy_mwh, 8.0);
+        assert_eq!(out.cohorts[0].curtailed_energy_mwh, 24.0);
+        assert_eq!(out.cohorts[0].net_energy_cashflow_usd, -8.0);
+
+        // Partial revolver draw: 0 < draw < headroom
+        let partial_cfg = MinerCohortConfig {
+            initial_cash_usd: 5.0,
+            min_cash_covenant_usd: 0.0,
+            initial_revolver_debt_usd: 70.0,
+            max_revolver_debt_usd: 100.0,
+            ..cohort()
+        };
+        let (partial_bal, partial_out) = run_one(partial_cfg, 0.0, 1.0)?;
+        assert_eq!(partial_out.pre_financing_cash_usd, -15.0);
+        assert_eq!(partial_out.revolver_draw_usd, 15.0);
+        assert_eq!(partial_bal.revolver_debt_usd, 85.0);
+
+        // Full revolver draw with IEEE-754 1-ULP pair where a + (b - a) < b
+        let a = 0.039_928_032_937_330_05_f64;
+        let b = 1.755_385_758_503_152_f64;
+        assert!(a + (b - a) < b);
+        let ulp_cfg = MinerCohortConfig {
+            initial_cash_usd: 0.0,
+            min_cash_covenant_usd: 10.0,
+            initial_revolver_debt_usd: a,
+            max_revolver_debt_usd: b,
+            ..cohort()
+        };
+        let (ulp_bal, ulp_out) = run_one(ulp_cfg, 0.0, 1.0)?;
+        assert_eq!(ulp_out.revolver_draw_usd, b - a);
+        assert_eq!(ulp_bal.revolver_debt_usd.to_bits(), b.to_bits());
+
+        // advance_engine2_step duration boundaries and single-field validation
+        let valid_miners = miners(vec![cohort()]);
+        let mut s3 = Engine2Stage3State::from_config(&valid_miners)?;
+        let settle = Engine2SettlementState::from_config(&valid_miners)?;
+        for bad_hours in [0.0, -1.0, 24.1, f64::NAN] {
+            assert!(matches!(
+                advance_engine2_step(
+                    &valid_miners,
+                    &daa(),
+                    &mut s3,
+                    &settle,
+                    bad_hours,
+                    0,
+                    30.0,
+                    0.0,
+                    0.0,
+                    100.0,
+                    0.0,
+                    1.0,
+                    0.0,
+                ),
+                Err(SimulationError::InvalidStepDurationHours { .. })
+            ));
+        }
+        assert!(
+            advance_engine2_step(
+                &valid_miners,
+                &daa(),
+                &mut s3,
+                &settle,
+                24.0,
+                0,
+                30.0,
+                0.0,
+                0.0,
+                100.0,
+                0.0,
+                1.0,
+                0.0,
+            )
+            .is_ok()
+        );
+
+        for (bad_daa, eq, fee, ema, price, btc_ret, ai_fac, ai_ret) in [
+            (
+                Engine1DaaConfig {
+                    target_block_seconds: 0.0,
+                    ..daa()
+                },
+                30.0,
+                0.0,
+                0.0,
+                100.0,
+                0.0,
+                1.0,
+                0.0,
+            ),
+            (
+                Engine1DaaConfig {
+                    block_subsidy_btc: -0.1,
+                    ..daa()
+                },
+                30.0,
+                0.0,
+                0.0,
+                100.0,
+                0.0,
+                1.0,
+                0.0,
+            ),
+            (daa(), 0.0, 0.0, 0.0, 100.0, 0.0, 1.0, 0.0),
+            (daa(), 30.0, -0.1, 0.0, 100.0, 0.0, 1.0, 0.0),
+            (daa(), 30.0, 0.0, -0.1, 100.0, 0.0, 1.0, 0.0),
+            (daa(), 30.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0),
+            (daa(), 30.0, 0.0, 0.0, 100.0, f64::NAN, 1.0, 0.0),
+            (daa(), 30.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0),
+            (daa(), 30.0, 0.0, 0.0, 100.0, 0.0, 1.0, f64::INFINITY),
+        ] {
+            assert!(matches!(
+                advance_engine2_step(
+                    &valid_miners,
+                    &bad_daa,
+                    &mut s3,
+                    &settle,
+                    1.0,
+                    0,
+                    eq,
+                    fee,
+                    ema,
+                    price,
+                    btc_ret,
+                    ai_fac,
+                    ai_ret,
+                ),
+                Err(SimulationError::InvalidMinerState { .. })
+            ));
+        }
         Ok(())
     }
 }

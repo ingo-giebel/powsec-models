@@ -466,9 +466,7 @@ pub fn advance_coupled_step(
     } else {
         scenario.simulation.time_step_hours
     };
-    if !step_hours.is_finite() || step_hours <= 0.0 {
-        return Err(SimulationError::InvalidStepDurationHours { step_hours });
-    }
+    // Stage 0 enforces `step_hours` in `(0, 24]` before any state mutation or PRNG draw.
     let step_seconds = step_hours * SECONDS_PER_HOUR;
 
     // Snapshot opening balances for exact post-step conservation verification.
@@ -660,12 +658,9 @@ pub fn advance_coupled_step(
     )?;
 
     // Compute and verify exact step-level BTC, OTC, and USD conservation identities.
-    let expected_network_mined_btc = if opening_active_total_ehs > 0.0 {
-        f64::from(out1.blocks_mined) * scenario.engine1_daa.block_subsidy_btc
-            + out2.total_fee_revenue_btc
-    } else {
-        0.0
-    };
+    let expected_network_mined_btc = f64::from(out1.blocks_mined)
+        * scenario.engine1_daa.block_subsidy_btc
+        + out2.total_fee_revenue_btc;
     let network_mined_btc_residual =
         libm::fabs(out3.total_gross_mined_btc - expected_network_mined_btc);
 
@@ -896,11 +891,6 @@ pub fn simulate_single_path(
     });
 
     let initial_active_ehs = state.engine2_settlement.total_active_hashrate_ehs();
-    if !initial_active_ehs.is_finite() || initial_active_ehs <= 0.0 {
-        return Err(SimulationError::InvalidMinerState {
-            detail: "step-zero active fleet hashrate H_0 must be finite and strictly positive",
-        });
-    }
 
     let mut min_active_ehs = initial_active_ehs;
     let mut completed_epochs_count = 0_u64;
@@ -1001,19 +991,612 @@ pub fn simulate_single_path(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::scenario::{CorporateTreasuryConfig, parse_and_validate_scenario_bytes};
+    use crate::scenario_schema::ScenarioSchemaContract;
+
+    type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
+
+    fn load_baseline_scenario() -> TestResult<ScenarioConfig> {
+        let schema = ScenarioSchemaContract::from_json_bytes(
+            include_bytes!("../../../../configuration/scenario.schema.json"),
+            16,
+        )?;
+        let cfg = parse_and_validate_scenario_bytes(
+            include_bytes!("../../../../configuration/baseline-bitcoin-2026.json"),
+            &schema,
+            16,
+        )?;
+        Ok(cfg)
+    }
 
     #[test]
     fn validates_conservation_policy_and_detects_each_violation_branch() {
-        let bad_policy = ConservationTolerancePolicy {
-            btc_abs_tol: -1.0,
-            btc_rel_tol: 0.0,
-            usd_abs_tol: 0.0,
-            usd_rel_tol: 0.0,
+        let valid_policy = ConservationTolerancePolicy {
+            btc_abs_tol: 0.25,
+            btc_rel_tol: 0.5,
+            usd_abs_tol: 2.0,
+            usd_rel_tol: 0.5,
         };
+        assert_eq!(valid_policy.validate(), Ok(()));
+
+        for bad in [-0.1, f64::NAN, f64::INFINITY] {
+            let p1 = ConservationTolerancePolicy {
+                btc_abs_tol: bad,
+                ..valid_policy
+            };
+            assert!(matches!(
+                p1.validate(),
+                Err(SimulationError::ConservationViolation { .. })
+            ));
+            let p2 = ConservationTolerancePolicy {
+                btc_rel_tol: bad,
+                ..valid_policy
+            };
+            assert!(matches!(
+                p2.validate(),
+                Err(SimulationError::ConservationViolation { .. })
+            ));
+            let p3 = ConservationTolerancePolicy {
+                usd_abs_tol: bad,
+                ..valid_policy
+            };
+            assert!(matches!(
+                p3.validate(),
+                Err(SimulationError::ConservationViolation { .. })
+            ));
+            let p4 = ConservationTolerancePolicy {
+                usd_rel_tol: bad,
+                ..valid_policy
+            };
+            assert!(matches!(
+                p4.validate(),
+                Err(SimulationError::ConservationViolation { .. })
+            ));
+        }
+
+        // Scale = 4.0 != 1.0:
+        // allow_btc(4.0) = 0.25 + 0.5 * 4.0 = 2.25 (whereas `/` gives 0.375)
+        // allow_usd(4.0) = 2.0 + 0.5 * 4.0 = 4.0 (whereas `/` gives 2.125 and `1.0` gives 1.0)
+        assert_eq!(valid_policy.allow_btc(4.0), 2.25);
+        assert_eq!(valid_policy.allow_usd(4.0), 4.0);
+
+        let zero_audit = StepConservationAudit {
+            network_mined_btc_residual: 0.0,
+            network_mined_btc_scale: 4.0,
+            max_miner_btc_inventory_residual: 0.0,
+            max_miner_btc_inventory_scale: 4.0,
+            etf_spot_stock_residual: 0.0,
+            basis_stock_residual: 0.0,
+            max_corporate_btc_residual: 0.0,
+            institutional_btc_stock_scale: 4.0,
+            eligible_flow_residual: 0.0,
+            raw_flow_channel_residual: 0.0,
+            raw_flow_venue_residual: 0.0,
+            raw_flow_btc_scale: 4.0,
+            otc_buffer_residual: 0.0,
+            otc_buffer_btc_scale: 4.0,
+            max_miner_cash_residual_usd: 0.0,
+            max_miner_cash_scale_usd: 4.0,
+            max_corporate_waterfall_residual_usd: 0.0,
+            max_corporate_waterfall_scale_usd: 4.0,
+        };
+        assert_eq!(zero_audit.verify(&valid_policy), Ok(()));
+        assert_eq!(zero_audit.max_btc_residual(), 0.0);
+        assert_eq!(zero_audit.max_usd_residual(), 0.0);
+
+        // Verify non-zero max_btc_residual across each of its 8 fields.
+        let btc_res = 0.375;
+        let btc_max_cases = [
+            StepConservationAudit {
+                network_mined_btc_residual: btc_res,
+                ..zero_audit
+            },
+            StepConservationAudit {
+                max_miner_btc_inventory_residual: btc_res,
+                ..zero_audit
+            },
+            StepConservationAudit {
+                etf_spot_stock_residual: btc_res,
+                ..zero_audit
+            },
+            StepConservationAudit {
+                basis_stock_residual: btc_res,
+                ..zero_audit
+            },
+            StepConservationAudit {
+                max_corporate_btc_residual: btc_res,
+                ..zero_audit
+            },
+            StepConservationAudit {
+                eligible_flow_residual: btc_res,
+                ..zero_audit
+            },
+            StepConservationAudit {
+                raw_flow_channel_residual: btc_res,
+                ..zero_audit
+            },
+            StepConservationAudit {
+                raw_flow_venue_residual: btc_res,
+                ..zero_audit
+            },
+        ];
+        for audit in btc_max_cases {
+            assert_eq!(audit.max_btc_residual(), btc_res);
+        }
+
+        // Verify non-zero max_usd_residual across each of its 2 fields.
+        let usd_res = 1.5;
+        for audit in [
+            StepConservationAudit {
+                max_miner_cash_residual_usd: usd_res,
+                ..zero_audit
+            },
+            StepConservationAudit {
+                max_corporate_waterfall_residual_usd: usd_res,
+                ..zero_audit
+            },
+        ] {
+            assert_eq!(audit.max_usd_residual(), usd_res);
+        }
+
+        // Boundary check on all 11 verify() inequalities:
+        // exact equality `residual == allow` passes, while `allow + 1e-9` fails.
+        let exact_btc = 2.25;
+        let over_btc = exact_btc + 1.0e-9;
+        let btc_boundary_cases = [
+            (
+                StepConservationAudit {
+                    network_mined_btc_residual: exact_btc,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    network_mined_btc_residual: over_btc,
+                    ..zero_audit
+                },
+            ),
+            (
+                StepConservationAudit {
+                    max_miner_btc_inventory_residual: exact_btc,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    max_miner_btc_inventory_residual: over_btc,
+                    ..zero_audit
+                },
+            ),
+            (
+                StepConservationAudit {
+                    etf_spot_stock_residual: exact_btc,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    etf_spot_stock_residual: over_btc,
+                    ..zero_audit
+                },
+            ),
+            (
+                StepConservationAudit {
+                    basis_stock_residual: exact_btc,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    basis_stock_residual: over_btc,
+                    ..zero_audit
+                },
+            ),
+            (
+                StepConservationAudit {
+                    max_corporate_btc_residual: exact_btc,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    max_corporate_btc_residual: over_btc,
+                    ..zero_audit
+                },
+            ),
+            (
+                StepConservationAudit {
+                    eligible_flow_residual: exact_btc,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    eligible_flow_residual: over_btc,
+                    ..zero_audit
+                },
+            ),
+            (
+                StepConservationAudit {
+                    raw_flow_channel_residual: exact_btc,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    raw_flow_channel_residual: over_btc,
+                    ..zero_audit
+                },
+            ),
+            (
+                StepConservationAudit {
+                    raw_flow_venue_residual: exact_btc,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    raw_flow_venue_residual: over_btc,
+                    ..zero_audit
+                },
+            ),
+            (
+                StepConservationAudit {
+                    otc_buffer_residual: exact_btc,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    otc_buffer_residual: over_btc,
+                    ..zero_audit
+                },
+            ),
+        ];
+        for (ok_case, err_case) in btc_boundary_cases {
+            assert_eq!(ok_case.verify(&valid_policy), Ok(()));
+            assert!(matches!(
+                err_case.verify(&valid_policy),
+                Err(SimulationError::ConservationViolation { .. })
+            ));
+        }
+
+        let exact_usd = 4.0;
+        let over_usd = exact_usd + 1.0e-9;
+        let usd_boundary_cases = [
+            (
+                StepConservationAudit {
+                    max_miner_cash_residual_usd: exact_usd,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    max_miner_cash_residual_usd: over_usd,
+                    ..zero_audit
+                },
+            ),
+            (
+                StepConservationAudit {
+                    max_corporate_waterfall_residual_usd: exact_usd,
+                    ..zero_audit
+                },
+                StepConservationAudit {
+                    max_corporate_waterfall_residual_usd: over_usd,
+                    ..zero_audit
+                },
+            ),
+        ];
+        for (ok_case, err_case) in usd_boundary_cases {
+            assert_eq!(ok_case.verify(&valid_policy), Ok(()));
+            assert!(matches!(
+                err_case.verify(&valid_policy),
+                Err(SimulationError::ConservationViolation { .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn sobol_estimand_value_maps_all_variants_and_boolean_extremes() {
+        let base = PathTrajectorySummary {
+            path_index: 0,
+            steps_executed: 1,
+            initial_active_hashrate_ehs: 100.0,
+            terminal_active_hashrate_ehs: 100.0,
+            min_active_hashrate_ehs: 100.0,
+            min_active_hashrate_fraction: 1.0,
+            hashrate_survival_exceeded: false,
+            completed_epochs_count: 0,
+            max_completed_epoch_duration_seconds: None,
+            peak_epoch_duration_seconds: 12_345.0,
+            initial_log_btc_price: 10.0,
+            terminal_log_btc_price: 10.0,
+            terminal_spot_btc_price_usd: 22_026.46,
+            peak_log_btc_price: 10.2,
+            max_log_price_drawdown: 0.42,
+            max_intrastep_exogenous_log_drawdown: 0.55,
+            total_blocks_mined: 6,
+            total_fee_revenue_btc: 0.125,
+            permanently_insolvent_cohorts: 0,
+            soft_fork_activated: false,
+            max_btc_conservation_residual: 0.0,
+            max_otc_conservation_residual: 0.0,
+            max_usd_conservation_residual: 0.0,
+        };
+        assert_eq!(
+            base.sobol_estimand_value(SobolEstimand::HashrateSurvivalExceedance),
+            0.0
+        );
+        assert_eq!(
+            base.sobol_estimand_value(SobolEstimand::PeakEpochDurationSeconds),
+            12_345.0
+        );
+        assert_eq!(
+            base.sobol_estimand_value(SobolEstimand::MaxLogPriceDrawdown),
+            0.42
+        );
+
+        let exceeded = PathTrajectorySummary {
+            hashrate_survival_exceeded: true,
+            ..base
+        };
+        assert_eq!(
+            exceeded.sobol_estimand_value(SobolEstimand::HashrateSurvivalExceedance),
+            1.0
+        );
+    }
+
+    #[test]
+    fn advance_coupled_step_validates_index_duration_and_final_step_hours() -> TestResult {
+        let mut cfg = load_baseline_scenario()?;
+        cfg.simulation.total_steps = 2;
+        cfg.simulation.time_step_hours = 4.0;
+        cfg.simulation.final_step_hours = 1.5;
+        // High difficulty ensures 0 blocks mined so epoch_elapsed_seconds advances by exact step_seconds.
+        cfg.engine1_daa.initial_difficulty = 1.0e24;
+        cfg.engine1_daa.epoch_blocks = 10_000;
+
+        let policy = ConservationTolerancePolicy {
+            btc_abs_tol: 1.0e-12,
+            btc_rel_tol: 1.0e-13,
+            usd_abs_tol: 1.0e-6,
+            usd_rel_tol: 1.0e-13,
+        };
+
+        let mut state = CoupledPathState::from_scenario(&cfg)?;
         assert!(matches!(
-            bad_policy.validate(),
-            Err(SimulationError::ConservationViolation { .. })
+            advance_coupled_step(&cfg, &mut state, 0, 2, &policy),
+            Err(SimulationError::InvalidStepDurationHours { .. })
         ));
+
+        let report0 = advance_coupled_step(&cfg, &mut state, 0, 0, &policy)?;
+        assert_eq!(report0.step_hours, 4.0);
+        assert_eq!(report0.stage1_engine1.blocks_mined, 0);
+        assert_eq!(state.engine1.epoch_elapsed_seconds, 4.0 * 3_600.0);
+
+        let report1 = advance_coupled_step(&cfg, &mut state, 0, 1, &policy)?;
+        assert_eq!(report1.step_hours, 1.5);
+        assert_eq!(report1.stage1_engine1.blocks_mined, 0);
+        assert_eq!(state.engine1.epoch_elapsed_seconds, (4.0 + 1.5) * 3_600.0);
+
+        let mut bad_nan_cfg = cfg.clone();
+        let mut bad_state = CoupledPathState::from_scenario(&bad_nan_cfg)?;
+        bad_nan_cfg.simulation.time_step_hours = f64::NAN;
+        assert!(matches!(
+            advance_coupled_step(&bad_nan_cfg, &mut bad_state, 0, 0, &policy),
+            Err(SimulationError::InvalidStepDurationHours { .. })
+        ));
+
+        let mut bad_zero_cfg = cfg;
+        let mut bad_zero_state = CoupledPathState::from_scenario(&bad_zero_cfg)?;
+        bad_zero_cfg.simulation.time_step_hours = 0.0;
+        assert!(matches!(
+            advance_coupled_step(&bad_zero_cfg, &mut bad_zero_state, 0, 0, &policy),
+            Err(SimulationError::InvalidStepDurationHours { .. })
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn advance_coupled_step_exercises_all_stressed_channels_and_exact_conservation_scales()
+    -> TestResult {
+        let mut cfg = load_baseline_scenario()?;
+        cfg.simulation.total_steps = 1;
+        cfg.simulation.time_step_hours = 4.0;
+        cfg.simulation.final_step_hours = 4.0;
+        // Negative drift with low diffusion pushes exogenous price below opening price -> ETF outflow.
+        cfg.exogenous_factors.btc_drift_annual = -10.0;
+        cfg.exogenous_factors.btc_vol_annual = 0.01;
+        cfg.exogenous_factors.jump_intensity_per_year = 0.0;
+        cfg.engine5_liquidity_cascade
+            .initial_futures_basis_annual_pct = 2.0;
+
+        // Cohort 1 (AI/HPC pivot): active, positive AI/HPC cashflow, forced revolver draw + distressed BTC sale.
+        cfg.engine2_miners.cohorts[1].operating_btc_liquidation_fraction = 0.5;
+        cfg.engine2_miners.cohorts[1].initial_cash_usd = 1_000_000.0;
+        cfg.engine2_miners.cohorts[1].min_cash_covenant_usd = 200_000_000.0;
+        cfg.engine2_miners.cohorts[1].initial_revolver_debt_usd = 10_000_000.0;
+        cfg.engine2_miners.cohorts[1].max_revolver_debt_usd = 50_000_000.0;
+        cfg.engine2_miners.cohorts[1].refinancing_max_equity_drawdown = 10.0;
+        cfg.engine2_miners.cohorts[1].initial_btc_treasury = 500.0;
+
+        // Two corporate treasuries:
+        // - Treasury 0: proceeds < secured_debt_usd (sec_repaid > 0 and closing secured_debt_usd > 0, plus max scale = sec + conv + cash).
+        // - Treasury 1: proceeds > secured_debt_usd + convertible_debt_usd (sec_repaid > 0, conv_repaid > 0, cash_added > 0).
+        let template_corp = cfg.engine5_liquidity_cascade.corporate_treasuries[0].clone();
+        cfg.engine5_liquidity_cascade.corporate_treasuries = vec![
+            CorporateTreasuryConfig {
+                entity_id: String::from("corp-partial-senior-repay"),
+                btc_holdings: 200_000.0,
+                secured_debt_usd: 5_000_000_000.0,
+                convertible_debt_usd: 1_000_000_000.0,
+                initial_corporate_cash_usd: 100_000_000.0,
+                secured_ltv_liquidation_threshold: 0.1,
+                forced_sale_rate_per_day: 0.05,
+                ..template_corp.clone()
+            },
+            CorporateTreasuryConfig {
+                entity_id: String::from("corp-full-waterfall-surplus"),
+                btc_holdings: 50_000.0,
+                secured_debt_usd: 1_000_000.0,
+                convertible_debt_usd: 2_000_000.0,
+                initial_corporate_cash_usd: 500_000.0,
+                secured_ltv_liquidation_threshold: 0.0001,
+                forced_sale_rate_per_day: 0.5,
+                ..template_corp
+            },
+        ];
+
+        let mut state = CoupledPathState::from_scenario(&cfg)?;
+        // Cohort 0 starts permanently insolvent so both insolvent and solvent branches execute.
+        state.engine2_settlement.cohorts[0].permanently_insolvent = true;
+        state.engine2_settlement.cohorts[0].active_hashrate_ehs = 0.0;
+        state.engine2_stage3.cohorts[0].btc_treasury = 0.0;
+
+        let opening_miner_cash: Vec<f64> = state
+            .engine2_settlement
+            .cohorts
+            .iter()
+            .map(|c| c.cash_usd)
+            .collect();
+        let opening_miner_debt: Vec<f64> = state
+            .engine2_stage3
+            .cohorts
+            .iter()
+            .map(|c| c.revolver_debt_usd)
+            .collect();
+        let opening_miner_insolv: Vec<bool> = state
+            .engine2_settlement
+            .cohorts
+            .iter()
+            .map(|c| c.permanently_insolvent)
+            .collect();
+        let opening_corp_sec: Vec<f64> = state
+            .engine5
+            .corporate_treasuries
+            .iter()
+            .map(|t| t.secured_debt_usd)
+            .collect();
+        let opening_corp_conv: Vec<f64> = state
+            .engine5
+            .corporate_treasuries
+            .iter()
+            .map(|t| t.convertible_debt_usd)
+            .collect();
+        let opening_corp_cash: Vec<f64> = state
+            .engine5
+            .corporate_treasuries
+            .iter()
+            .map(|t| t.corporate_cash_usd)
+            .collect();
+
+        let tight_policy = ConservationTolerancePolicy {
+            btc_abs_tol: 1.0e-12,
+            btc_rel_tol: 1.0e-13,
+            usd_abs_tol: 1.0e-6,
+            usd_rel_tol: 1.0e-13,
+        };
+        let report = advance_coupled_step(&cfg, &mut state, 0, 0, &tight_policy)?;
+
+        // Verify every stressed channel fired as constructed.
+        assert!(report.stage1_engine1.blocks_mined > 0);
+        assert!(report.stage2_engine4.total_fee_revenue_btc > 0.0);
+        let c1_out = &report.stage3_engine2.cohorts[1];
+        assert!(c1_out.operating_sold_btc > 0.0);
+        assert!(c1_out.operating_btc_proceeds_usd > 0.0);
+        assert_ne!(c1_out.net_energy_cashflow_usd, 0.0);
+        assert!(c1_out.ai_hpc_net_cashflow_usd > 0.0);
+        assert!(c1_out.fixed_opex_and_debt_service_usd > 0.0);
+        assert!(c1_out.revolver_draw_usd > 0.0);
+        assert!(c1_out.distressed_btc_sale > 0.0);
+        assert_ne!(report.stage5_engine5.execution_btc_price_usd, 1.0);
+
+        assert!(report.stage5_engine5.q_etf_spot_btc > 0.0);
+        assert!(report.stage5_engine5.q_basis_btc > 0.0);
+        assert!(report.stage5_engine5.q_corp_total_btc > 0.0);
+
+        let t0_out = &report.stage5_engine5.treasuries[0];
+        assert!(t0_out.secured_debt_repaid_usd > 0.0);
+        assert!(state.engine5.corporate_treasuries[0].secured_debt_usd > 0.0);
+
+        let t1_out = &report.stage5_engine5.treasuries[1];
+        assert!(t1_out.secured_debt_repaid_usd > 0.0);
+        assert!(t1_out.convertible_debt_repaid_usd > 0.0);
+        assert!(t1_out.cash_retained_usd > 0.0);
+
+        // Assert exact scale formulas on StepConservationAudit.
+        let expected_network_mined = f64::from(report.stage1_engine1.blocks_mined)
+            * cfg.engine1_daa.block_subsidy_btc
+            + report.stage2_engine4.total_fee_revenue_btc;
+        assert_eq!(
+            report.conservation.network_mined_btc_scale,
+            expected_network_mined
+        );
+
+        let summed_eligible = report.stage5_engine5.q_etf_spot_btc
+            + report.stage5_engine5.q_basis_btc
+            + report.stage5_engine5.q_corp_total_btc
+            + report.stage3_engine2.total_distressed_btc_sales;
+        assert_eq!(
+            report.conservation.raw_flow_btc_scale,
+            report.stage5_engine5.q_raw_btc.max(summed_eligible)
+        );
+
+        let mut expected_miner_cash_scale = 0.0_f64;
+        for ((((c_open, d_open), insolv), (s3_post, s3_out)), s5_post) in opening_miner_cash
+            .iter()
+            .zip(opening_miner_debt.iter())
+            .zip(opening_miner_insolv.iter())
+            .zip(
+                state
+                    .engine2_stage3
+                    .cohorts
+                    .iter()
+                    .zip(report.stage3_engine2.cohorts.iter()),
+            )
+            .zip(state.engine2_settlement.cohorts.iter())
+        {
+            let expected_delta = if *insolv {
+                0.0
+            } else {
+                s3_out.operating_btc_proceeds_usd
+                    + s3_out.net_energy_cashflow_usd
+                    + s3_out.ai_hpc_net_cashflow_usd
+                    - s3_out.fixed_opex_and_debt_service_usd
+                    + (s3_post.revolver_debt_usd - *d_open)
+                    + s3_out.distressed_btc_sale * report.stage5_engine5.execution_btc_price_usd
+            };
+            expected_miner_cash_scale = expected_miner_cash_scale
+                .max(libm::fabs(*c_open))
+                .max(libm::fabs(s5_post.cash_usd))
+                .max(libm::fabs(expected_delta));
+        }
+        assert_eq!(
+            report.conservation.max_miner_cash_scale_usd,
+            expected_miner_cash_scale
+        );
+
+        let mut expected_corp_scale = 0.0_f64;
+        for ((((sec_open, conv_open), cash_open), t_close), t_out) in opening_corp_sec
+            .iter()
+            .zip(opening_corp_conv.iter())
+            .zip(opening_corp_cash.iter())
+            .zip(state.engine5.corporate_treasuries.iter())
+            .zip(report.stage5_engine5.treasuries.iter())
+        {
+            let proceeds = t_out.btc_sold * report.stage5_engine5.execution_btc_price_usd;
+            expected_corp_scale = expected_corp_scale
+                .max(*sec_open + *conv_open + *cash_open)
+                .max(t_close.corporate_cash_usd)
+                .max(proceeds);
+        }
+        assert_eq!(
+            report.conservation.max_corporate_waterfall_scale_usd,
+            expected_corp_scale
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn simulate_single_path_tracks_exact_epochs_fees_drawdowns_and_survival_boundary() -> TestResult
+    {
+        let mut base_cfg = load_baseline_scenario()?;
+        base_cfg.simulation.total_steps = 4;
+        base_cfg.simulation.time_step_hours = 4.0;
+        base_cfg.simulation.final_step_hours = 4.0;
+        // Small epoch size so multiple retargets occur across 4 steps.
+        base_cfg.engine1_daa.epoch_blocks = 2;
+        base_cfg.engine1_daa.initial_difficulty = 1.0e14;
+        // Positive drift/vol so at least one deterministic path rises on step 0 then draws down.
+        base_cfg.exogenous_factors.btc_drift_annual = 0.5;
+        base_cfg.exogenous_factors.btc_vol_annual = 1.2;
+        base_cfg.exogenous_factors.jump_intensity_per_year = 6.0;
+        // Make cohort 2 marginal enough to curtail/drop below initial active hashrate while cohort 0 stays active.
+        base_cfg.engine2_miners.cohorts[2].power_tariff_usd_per_mwh = 500.0;
+        base_cfg.engine2_miners.cohorts[2].initial_cash_usd = 100.0;
+        base_cfg.engine2_miners.cohorts[2].min_cash_covenant_usd = 100.0;
+        base_cfg.engine2_miners.cohorts[2].max_revolver_debt_usd = 10_000_000.0;
+        base_cfg.engine2_miners.cohorts[2].initial_btc_treasury = 0.0;
 
         let policy = ConservationTolerancePolicy {
             btc_abs_tol: 1.0e-9,
@@ -1021,80 +1604,98 @@ mod tests {
             usd_abs_tol: 1.0e-4,
             usd_rel_tol: 1.0e-12,
         };
-        let zero_audit = StepConservationAudit {
-            network_mined_btc_residual: 0.0,
-            network_mined_btc_scale: 10.0,
-            max_miner_btc_inventory_residual: 0.0,
-            max_miner_btc_inventory_scale: 100.0,
-            etf_spot_stock_residual: 0.0,
-            basis_stock_residual: 0.0,
-            max_corporate_btc_residual: 0.0,
-            institutional_btc_stock_scale: 1_000.0,
-            eligible_flow_residual: 0.0,
-            raw_flow_channel_residual: 0.0,
-            raw_flow_venue_residual: 0.0,
-            raw_flow_btc_scale: 50.0,
-            otc_buffer_residual: 0.0,
-            otc_buffer_btc_scale: 500.0,
-            max_miner_cash_residual_usd: 0.0,
-            max_miner_cash_scale_usd: 1_000_000.0,
-            max_corporate_waterfall_residual_usd: 0.0,
-            max_corporate_waterfall_scale_usd: 1_000_000.0,
-        };
-        assert_eq!(zero_audit.verify(&policy), Ok(()));
-        assert_eq!(zero_audit.max_btc_residual(), 0.0);
-        assert_eq!(zero_audit.max_usd_residual(), 0.0);
 
-        let mut cases = Vec::new();
-        let mut a = zero_audit;
-        a.network_mined_btc_residual = 1.0e-3;
-        cases.push(a);
+        // Select deterministic path_index exhibiting:
+        // - peak_log_btc_price > initial_log_btc_price
+        // - max_intrastep_exogenous_log_drawdown > max_log_price_drawdown > 0.0
+        // - completed_epochs_count >= 2
+        // - 0.0 < min_active_hashrate_fraction < 1.0
+        let mut chosen_path = None;
+        for path_idx in 0_u64..64 {
+            let (_st, summ) = simulate_single_path(&base_cfg, path_idx, None, &policy)?;
+            if summ.peak_log_btc_price > summ.initial_log_btc_price
+                && summ.max_intrastep_exogenous_log_drawdown > summ.max_log_price_drawdown
+                && summ.max_log_price_drawdown > 0.0
+                && summ.completed_epochs_count >= 2
+                && summ.total_fee_revenue_btc > 0.0
+                && summ.min_active_hashrate_fraction > 0.0
+                && summ.min_active_hashrate_fraction < 1.0
+            {
+                chosen_path = Some((path_idx, summ));
+                break;
+            }
+        }
+        let (path_idx, summary) = chosen_path.ok_or(
+            "expected at least one deterministic path satisfying drawdown and epoch criteria",
+        )?;
 
-        let mut a = zero_audit;
-        a.max_miner_btc_inventory_residual = 1.0e-3;
-        cases.push(a);
+        // Independently replay step-by-step via advance_coupled_step and verify exact accumulators.
+        let mut replay_state = CoupledPathState::from_scenario(&base_cfg)?;
+        let initial_active = replay_state.engine2_settlement.total_active_hashrate_ehs();
+        assert_ne!(initial_active, 1.0);
 
-        let mut a = zero_audit;
-        a.etf_spot_stock_residual = 1.0e-3;
-        cases.push(a);
+        let mut min_active = initial_active;
+        let mut peak_log = replay_state.engine5.log_btc_price;
+        let mut expected_close_dd = 0.0_f64;
+        let mut expected_intrastep_dd = 0.0_f64;
+        let mut expected_epochs = 0_u64;
+        let mut expected_fees = 0.0_f64;
 
-        let mut a = zero_audit;
-        a.basis_stock_residual = 1.0e-3;
-        cases.push(a);
+        for step_idx in 0..base_cfg.simulation.total_steps {
+            let opening_log = replay_state.engine5.log_btc_price;
+            let report =
+                advance_coupled_step(&base_cfg, &mut replay_state, path_idx, step_idx, &policy)?;
+            let trough_log = opening_log + report.stage0.intra_step_log_minimum;
+            expected_intrastep_dd = expected_intrastep_dd.max((peak_log - trough_log).max(0.0));
+            let close_log = report.stage5_engine5.closing_log_btc_price;
+            peak_log = peak_log.max(close_log);
+            let close_dd = (peak_log - close_log).max(0.0);
+            expected_close_dd = expected_close_dd.max(close_dd);
+            expected_intrastep_dd = expected_intrastep_dd.max(close_dd);
+            min_active = min_active.min(report.stage5_engine5.committed_active_fleet_hashrate_ehs);
+            expected_epochs += u64::try_from(report.stage1_engine1.retargets.len())?;
+            expected_fees += report.stage2_engine4.total_fee_revenue_btc;
+        }
 
-        let mut a = zero_audit;
-        a.max_corporate_btc_residual = 1.0e-3;
-        cases.push(a);
+        assert_eq!(summary.completed_epochs_count, expected_epochs);
+        assert!(summary.completed_epochs_count >= 2);
+        assert_eq!(summary.total_fee_revenue_btc, expected_fees);
+        assert!(summary.total_fee_revenue_btc > 0.0);
+        assert_eq!(summary.max_log_price_drawdown, expected_close_dd);
+        assert_eq!(
+            summary.max_intrastep_exogenous_log_drawdown,
+            expected_intrastep_dd
+        );
+        assert_eq!(
+            summary.min_active_hashrate_fraction,
+            min_active / initial_active
+        );
 
-        let mut a = zero_audit;
-        a.eligible_flow_residual = 1.0e-3;
-        cases.push(a);
+        // Exact boundary verification on `min_active_fraction < sobol_critical_hashrate_fraction`.
+        let mut eq_cfg = base_cfg.clone();
+        eq_cfg.simulation.sobol_critical_hashrate_fraction = summary.min_active_hashrate_fraction;
+        let (_st_eq, summ_eq) = simulate_single_path(&eq_cfg, path_idx, None, &policy)?;
+        assert!(!summ_eq.hashrate_survival_exceeded);
 
-        let mut a = zero_audit;
-        a.raw_flow_channel_residual = 1.0e-3;
-        cases.push(a);
+        let mut above_cfg = base_cfg.clone();
+        above_cfg.simulation.sobol_critical_hashrate_fraction =
+            summary.min_active_hashrate_fraction + 1.0e-9;
+        let (_st_above, summ_above) = simulate_single_path(&above_cfg, path_idx, None, &policy)?;
+        assert!(summ_above.hashrate_survival_exceeded);
 
-        let mut a = zero_audit;
-        a.raw_flow_venue_residual = 1.0e-3;
-        cases.push(a);
-
-        let mut a = zero_audit;
-        a.otc_buffer_residual = 1.0e-3;
-        cases.push(a);
-
-        let mut a = zero_audit;
-        a.max_miner_cash_residual_usd = 10.0;
-        cases.push(a);
-
-        let mut a = zero_audit;
-        a.max_corporate_waterfall_residual_usd = 10.0;
-        cases.push(a);
-
-        for broken in cases {
+        for bad_hours in [0.0, -2.0, 25.0, f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            let mut st = CoupledPathState::from_scenario(&base_cfg)?;
+            let mut bad_cfg = base_cfg.clone();
+            bad_cfg.simulation.total_steps = 2;
+            bad_cfg.simulation.time_step_hours = bad_hours;
+            let err = advance_coupled_step(&bad_cfg, &mut st, 0, 0, &policy);
             assert!(matches!(
-                broken.verify(&policy),
-                Err(SimulationError::ConservationViolation { .. })
+                err,
+                Err(SimulationError::InvalidStepDurationHours { step_hours })
+                    if (bad_hours.is_nan() && step_hours.is_nan()) || step_hours == bad_hours
             ));
         }
+
+        Ok(())
     }
 }

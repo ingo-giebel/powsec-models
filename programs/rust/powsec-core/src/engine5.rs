@@ -511,9 +511,9 @@ fn treasury_order(
             finite(s.secured_debt_usd / collateral, "secured LTV")?,
         )
     };
-    let triggered = s.btc_holdings > 0.0
-        && ((gross_mnav < c.covenant_mnav_threshold && net_ltv > c.liquidation_ltv_threshold)
-            || secured_ltv > c.secured_ltv_liquidation_threshold);
+    let triggered = (gross_mnav < c.covenant_mnav_threshold
+        && net_ltv > c.liquidation_ltv_threshold)
+        || secured_ltv > c.secured_ltv_liquidation_threshold;
     let btc_sold = if triggered {
         s.btc_holdings * -libm::expm1(-c.forced_sale_rate_per_day * days)
     } else {
@@ -830,16 +830,12 @@ pub fn advance_engine5_step(
     let narrative_shock_events =
         rng.sample_poisson(c.narrative_shock_intensity_per_year * (step_hours / HOURS_PER_YEAR))?;
     let q_narrative_btc = narrative_shock_events as f64 * c.narrative_shock_liquidation_btc;
-    let breach = intra_step_relative_drawdown - c.derivatives_cascade_drawdown_trigger;
-    let q_margin_btc = if breach > 0.0 {
-        let exponent = finite(
-            -breach / c.maintenance_margin_band,
-            "margin liquidation exponent",
-        )?;
-        state.derivatives_open_interest_btc * -libm::expm1(exponent)
-    } else {
-        0.0
-    };
+    let breach = (intra_step_relative_drawdown - c.derivatives_cascade_drawdown_trigger).max(0.0);
+    let margin_exponent = finite(
+        -breach / c.maintenance_margin_band,
+        "margin liquidation exponent",
+    )?;
+    let q_margin_btc = state.derivatives_open_interest_btc * -libm::expm1(margin_exponent);
     let q_deriv_total_btc = finite(q_narrative_btc + q_margin_btc, "derivatives sales")?;
     let post_oi = state.derivatives_open_interest_btc - q_margin_btc;
     let refill = -libm::expm1(-c.derivatives_oi_replenishment_rate_per_day * days);
@@ -1394,6 +1390,933 @@ mod tests {
             Err(SimulationError::InvalidGovernanceState { .. })
         ));
         assert_eq!((f.state, f.miners, f.routing), before);
+        Ok(())
+    }
+
+    fn base_treasury(entity_id: &str) -> CorporateTreasuryConfig {
+        CorporateTreasuryConfig {
+            entity_id: entity_id.into(),
+            btc_holdings: 8.0,
+            cost_basis_usd_per_btc: 100.0,
+            convertible_debt_usd: 512.0,
+            secured_debt_usd: 256.0,
+            initial_corporate_cash_usd: 64.0,
+            initial_mnav_multiple: 0.5,
+            equity_btc_leverage_beta: 1.0,
+            index_exclusion_equity_outflow_usd: 100.0,
+            index_exclusion_start_day: 0.0,
+            index_exclusion_window_days: 10.0,
+            index_outflow_equity_impact: 0.5,
+            covenant_mnav_threshold: 1.0,
+            liquidation_ltv_threshold: 0.5,
+            secured_ltv_liquidation_threshold: 0.5,
+            forced_sale_rate_per_day: 2.0,
+        }
+    }
+
+    #[test]
+    fn domain_helpers_and_window_bounds() -> TestResult {
+        assert!(positive(1.0));
+        assert!(!positive(0.0));
+        assert!(!positive(-1.0));
+        assert!(!positive(f64::NAN));
+        assert!(!positive(f64::INFINITY));
+
+        assert!(check_hours(24.0).is_ok());
+        for bad in [0.0, -1.0, f64::NAN, 24.1, f64::from_bits(1)] {
+            assert!(check_hours(bad).is_err());
+        }
+
+        let f = Fixture::new(|_| {})?;
+        let mut big_mom = f.cfg.engine5_liquidity_cascade.clone();
+        big_mom.etf_momentum_window_days = 1.0e20;
+        big_mom.realized_vol_window_days = 1.0;
+        assert!(window_lengths(&big_mom, HOURS_PER_DAY).is_err());
+
+        let mut big_vol = f.cfg.engine5_liquidity_cascade.clone();
+        big_vol.etf_momentum_window_days = 1.0;
+        big_vol.realized_vol_window_days = 1.0e20;
+        assert!(window_lengths(&big_vol, HOURS_PER_DAY).is_err());
+
+        assert!(filled_window(3, 1.5)?.capacity() >= 4);
+
+        assert_eq!(continuous_time_ou_forcing_integral(0.0, 0.5)?, 0.5);
+        assert_eq!(
+            continuous_time_ou_forcing_integral(2.0, 0.25)?,
+            -libm::expm1(-0.5) / 2.0
+        );
+        assert!(continuous_time_ou_forcing_integral(1.0, 0.0).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn validate_config_enforces_every_domain_and_boundary() -> TestResult {
+        let f = Fixture::new(|c| {
+            c.corporate_treasuries = vec![base_treasury("t0")];
+        })?;
+        let base = f.cfg.engine5_liquidity_cascade;
+        assert!(validate_config(&base).is_ok());
+
+        type BoundaryCase<'a> = (
+            &'a str,
+            fn(&mut Engine5LiquidityCascadeConfig, f64),
+            f64,
+            bool,
+        );
+        type ConfigMutator<'a> = (&'a str, fn(&mut Engine5LiquidityCascadeConfig));
+        type TreasuryMutator<'a> = (&'a str, fn(&mut CorporateTreasuryConfig));
+
+        // Exact valid boundaries and just-beyond rejections.
+        let x0 = libm::log(base.initial_btc_price_usd);
+        let boundary_cases: Vec<BoundaryCase<'_>> = vec![
+            (
+                "depth_floor_ok",
+                |c, v| c.depth_floor_fraction = v,
+                1.0,
+                true,
+            ),
+            (
+                "depth_floor_hi",
+                |c, v| c.depth_floor_fraction = v,
+                1.01,
+                false,
+            ),
+            ("maint_ok", |c, v| c.maintenance_margin_band = v, 1.0, true),
+            (
+                "maint_hi",
+                |c, v| c.maintenance_margin_band = v,
+                1.01,
+                false,
+            ),
+            (
+                "dd_ok",
+                |c, v| c.derivatives_cascade_drawdown_trigger = v,
+                0.99,
+                true,
+            ),
+            (
+                "dd_hi",
+                |c, v| c.derivatives_cascade_drawdown_trigger = v,
+                1.0,
+                false,
+            ),
+            (
+                "nu_ok",
+                |c, v| c.temporary_impact_exponent_nu = v,
+                2.0,
+                true,
+            ),
+            (
+                "nu_hi",
+                |c, v| c.temporary_impact_exponent_nu = v,
+                2.01,
+                false,
+            ),
+            (
+                "otc_frac_0",
+                |c, v| c.otc_eligible_flow_fraction = v,
+                0.0,
+                true,
+            ),
+            (
+                "otc_frac_1",
+                |c, v| c.otc_eligible_flow_fraction = v,
+                1.0,
+                true,
+            ),
+            (
+                "otc_frac_lo",
+                |c, v| c.otc_eligible_flow_fraction = v,
+                -0.01,
+                false,
+            ),
+            (
+                "otc_frac_hi",
+                |c, v| c.otc_eligible_flow_fraction = v,
+                1.01,
+                false,
+            ),
+            ("min_clamp_eq", |c, v| c.min_log_price_clamp = v, x0, false),
+            ("max_clamp_eq", |c, v| c.max_log_price_clamp = v, x0, false),
+        ];
+        for (label, mutate, val, expect_ok) in boundary_cases {
+            let mut c = base.clone();
+            mutate(&mut c, val);
+            assert_eq!(validate_config(&c).is_ok(), expect_ok, "{label}");
+        }
+
+        let mut otc_eq = base.clone();
+        otc_eq.otc_max_inventory_btc = 5.0;
+        otc_eq.otc_initial_inventory_used_btc = 5.0;
+        assert!(validate_config(&otc_eq).is_ok());
+        otc_eq.otc_initial_inventory_used_btc = 5.01;
+        assert!(validate_config(&otc_eq).is_err());
+
+        // Every positive field set to 0.0.
+        let positive_mutators: Vec<ConfigMutator<'_>> = vec![
+            ("initial_btc_price_usd", |c| c.initial_btc_price_usd = 0.0),
+            ("min_denominator_btc", |c| c.min_denominator_btc = 0.0),
+            ("min_denominator_usd", |c| c.min_denominator_usd = 0.0),
+            ("normal_daily_adv_usd", |c| c.normal_daily_adv_usd = 0.0),
+            ("realized_vol_window_days", |c| {
+                c.realized_vol_window_days = 0.0
+            }),
+            ("etf_momentum_window_days", |c| {
+                c.etf_momentum_window_days = 0.0
+            }),
+            ("depth_floor_fraction", |c| c.depth_floor_fraction = 0.0),
+            ("temporary_impact_exponent_nu", |c| {
+                c.temporary_impact_exponent_nu = 0.0
+            }),
+            ("maintenance_margin_band", |c| {
+                c.maintenance_margin_band = 0.0
+            }),
+            ("derivatives_cascade_drawdown_trigger", |c| {
+                c.derivatives_cascade_drawdown_trigger = 0.0
+            }),
+        ];
+        for (label, mutate) in positive_mutators {
+            let mut c = base.clone();
+            mutate(&mut c);
+            assert!(validate_config(&c).is_err(), "{label}");
+        }
+
+        // Every finite field set to NaN.
+        let finite_mutators: Vec<ConfigMutator<'_>> = vec![
+            ("min_log_price_clamp", |c| c.min_log_price_clamp = f64::NAN),
+            ("max_log_price_clamp", |c| c.max_log_price_clamp = f64::NAN),
+            ("initial_temporary_dislocation", |c| {
+                c.initial_temporary_dislocation = f64::NAN
+            }),
+            ("initial_futures_basis_annual_pct", |c| {
+                c.initial_futures_basis_annual_pct = f64::NAN
+            }),
+            ("equilibrium_futures_basis_annual_pct", |c| {
+                c.equilibrium_futures_basis_annual_pct = f64::NAN
+            }),
+            ("basis_hurdle_annual_pct", |c| {
+                c.basis_hurdle_annual_pct = f64::NAN
+            }),
+        ];
+        for (label, mutate) in finite_mutators {
+            let mut c = base.clone();
+            mutate(&mut c);
+            assert!(validate_config(&c).is_err(), "{label}");
+        }
+
+        // Every nonnegative field set to -0.1.
+        let nonneg_mutators: Vec<ConfigMutator<'_>> = vec![
+            ("volatility_depth_decay_alpha", |c| {
+                c.volatility_depth_decay_alpha = -0.1
+            }),
+            ("velocity_depth_decay_beta", |c| {
+                c.velocity_depth_decay_beta = -0.1
+            }),
+            ("permanent_impact_gamma", |c| {
+                c.permanent_impact_gamma = -0.1
+            }),
+            ("temporary_impact_eta", |c| c.temporary_impact_eta = -0.1),
+            ("temporary_reversion_rate_per_day", |c| {
+                c.temporary_reversion_rate_per_day = -0.1
+            }),
+            ("otc_initial_inventory_used_btc", |c| {
+                c.otc_initial_inventory_used_btc = -0.1
+            }),
+            ("otc_max_inventory_btc", |c| c.otc_max_inventory_btc = -0.1),
+            ("otc_replenishment_btc_per_day", |c| {
+                c.otc_replenishment_btc_per_day = -0.1
+            }),
+            ("etf_initial_aum_btc", |c| c.etf_initial_aum_btc = -0.1),
+            ("etf_outflow_return_sensitivity", |c| {
+                c.etf_outflow_return_sensitivity = -0.1
+            }),
+            ("basis_initial_stock_btc", |c| {
+                c.basis_initial_stock_btc = -0.1
+            }),
+            ("basis_reversion_rate_per_day", |c| {
+                c.basis_reversion_rate_per_day = -0.1
+            }),
+            ("basis_return_sensitivity_pct", |c| {
+                c.basis_return_sensitivity_pct = -0.1
+            }),
+            ("basis_unwind_btc_per_annual_pct", |c| {
+                c.basis_unwind_btc_per_annual_pct = -0.1
+            }),
+            ("narrative_shock_intensity_per_year", |c| {
+                c.narrative_shock_intensity_per_year = -0.1
+            }),
+            ("narrative_shock_liquidation_btc", |c| {
+                c.narrative_shock_liquidation_btc = -0.1
+            }),
+            ("derivatives_open_interest_btc", |c| {
+                c.derivatives_open_interest_btc = -0.1
+            }),
+            ("derivatives_oi_replenishment_rate_per_day", |c| {
+                c.derivatives_oi_replenishment_rate_per_day = -0.1
+            }),
+        ];
+        for (label, mutate) in nonneg_mutators {
+            let mut c = base.clone();
+            mutate(&mut c);
+            assert!(validate_config(&c).is_err(), "{label}");
+        }
+
+        // Every corporate treasury field.
+        let treasury_mutators: Vec<TreasuryMutator<'_>> = vec![
+            ("btc_holdings", |t| t.btc_holdings = 0.0),
+            ("initial_mnav_multiple", |t| t.initial_mnav_multiple = 0.0),
+            ("cost_basis_usd_per_btc", |t| t.cost_basis_usd_per_btc = 0.0),
+            ("index_exclusion_window_days", |t| {
+                t.index_exclusion_window_days = 0.0
+            }),
+            ("convertible_debt_usd", |t| t.convertible_debt_usd = -0.1),
+            ("secured_debt_usd", |t| t.secured_debt_usd = -0.1),
+            ("initial_corporate_cash_usd", |t| {
+                t.initial_corporate_cash_usd = -0.1
+            }),
+            ("equity_btc_leverage_beta", |t| {
+                t.equity_btc_leverage_beta = -0.1
+            }),
+            ("index_exclusion_equity_outflow_usd", |t| {
+                t.index_exclusion_equity_outflow_usd = -0.1
+            }),
+            ("index_exclusion_start_day", |t| {
+                t.index_exclusion_start_day = -0.1
+            }),
+            ("index_outflow_equity_impact", |t| {
+                t.index_outflow_equity_impact = -0.1
+            }),
+            ("covenant_mnav_threshold", |t| {
+                t.covenant_mnav_threshold = -0.1
+            }),
+            ("liquidation_ltv_threshold", |t| {
+                t.liquidation_ltv_threshold = -0.1
+            }),
+            ("secured_ltv_liquidation_threshold", |t| {
+                t.secured_ltv_liquidation_threshold = -0.1
+            }),
+            ("forced_sale_rate_per_day", |t| {
+                t.forced_sale_rate_per_day = -0.1
+            }),
+        ];
+        for (label, mutate) in treasury_mutators {
+            let mut c = base.clone();
+            mutate(&mut c.corporate_treasuries[0]);
+            assert!(validate_config(&c).is_err(), "{label}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn engine5_state_validate_enforces_every_invariant() -> TestResult {
+        let f = Fixture::new(|c| {
+            c.etf_initial_aum_btc = 10.0;
+            c.basis_initial_stock_btc = 5.0;
+            c.otc_max_inventory_btc = 8.0;
+            c.otc_initial_inventory_used_btc = 2.0;
+            c.derivatives_open_interest_btc = 4.0;
+            c.corporate_treasuries = vec![base_treasury("t0")];
+        })?;
+        let cfg = &f.cfg.engine5_liquidity_cascade;
+        assert!(f.state.validate(cfg).is_ok());
+
+        type StateMutator<'a> = (&'a str, Box<dyn Fn(&mut Engine5State) + 'a>);
+        let state_mutators: Vec<StateMutator<'_>> = vec![
+            (
+                "spot_btc_price_usd",
+                Box::new(|s| s.spot_btc_price_usd = 0.0),
+            ),
+            (
+                "prev_exo_btc_price_usd",
+                Box::new(|s| s.prev_exo_btc_price_usd = 0.0),
+            ),
+            (
+                "log_price_history_len",
+                Box::new(|s| {
+                    s.log_price_history.pop_back();
+                }),
+            ),
+            (
+                "log_price_history_front",
+                Box::new(|s| s.log_price_history[0] += 0.1),
+            ),
+            (
+                "log_price_history_clamp",
+                Box::new(|s| s.log_price_history[1] = cfg.min_log_price_clamp - 0.1),
+            ),
+            (
+                "squared_return_ring_len",
+                Box::new(|s| {
+                    s.squared_return_ring.pop_back();
+                }),
+            ),
+            (
+                "squared_return_ring_neg",
+                Box::new(|s| s.squared_return_ring[0] = -0.1),
+            ),
+            (
+                "realized_vol_annual",
+                Box::new(|s| s.realized_vol_annual = -0.1),
+            ),
+            (
+                "futures_basis_annual_pct",
+                Box::new(|s| s.futures_basis_annual_pct = f64::NAN),
+            ),
+            (
+                "temporary_dislocation",
+                Box::new(|s| s.temporary_dislocation = f64::NAN),
+            ),
+            ("etf_aum_neg", Box::new(|s| s.etf_aum_btc = -0.1)),
+            ("etf_aum_hi", Box::new(|s| s.etf_aum_btc = 10.1)),
+            ("basis_neg", Box::new(|s| s.basis_stock_btc = -0.1)),
+            ("basis_hi", Box::new(|s| s.basis_stock_btc = 5.1)),
+            (
+                "oi_neg",
+                Box::new(|s| s.derivatives_open_interest_btc = -0.1),
+            ),
+            ("oi_hi", Box::new(|s| s.derivatives_open_interest_btc = 4.1)),
+            ("otc_neg", Box::new(|s| s.otc_inventory_used_btc = -0.1)),
+            ("otc_hi", Box::new(|s| s.otc_inventory_used_btc = 8.1)),
+            (
+                "corp_len",
+                Box::new(|s| {
+                    s.corporate_treasuries.pop();
+                }),
+            ),
+            (
+                "corp_btc_neg",
+                Box::new(|s| s.corporate_treasuries[0].btc_holdings = -0.1),
+            ),
+            (
+                "corp_btc_hi",
+                Box::new(|s| s.corporate_treasuries[0].btc_holdings = 8.1),
+            ),
+            (
+                "corp_conv_neg",
+                Box::new(|s| s.corporate_treasuries[0].convertible_debt_usd = -0.1),
+            ),
+            (
+                "corp_conv_hi",
+                Box::new(|s| s.corporate_treasuries[0].convertible_debt_usd = 512.1),
+            ),
+            (
+                "corp_sec_neg",
+                Box::new(|s| s.corporate_treasuries[0].secured_debt_usd = -0.1),
+            ),
+            (
+                "corp_sec_hi",
+                Box::new(|s| s.corporate_treasuries[0].secured_debt_usd = 256.1),
+            ),
+            (
+                "corp_cash_neg",
+                Box::new(|s| s.corporate_treasuries[0].corporate_cash_usd = -0.1),
+            ),
+            (
+                "corp_eq_zero",
+                Box::new(|s| s.corporate_treasuries[0].corporate_equity_usd = 0.0),
+            ),
+            (
+                "corp_outflow_neg",
+                Box::new(|s| s.corporate_treasuries[0].cumulative_index_outflow_usd = -0.1),
+            ),
+            (
+                "corp_outflow_hi",
+                Box::new(|s| s.corporate_treasuries[0].cumulative_index_outflow_usd = 100.1),
+            ),
+        ];
+        for (label, mutate) in state_mutators {
+            let mut s = f.state.clone();
+            mutate(&mut s);
+            assert!(s.validate(cfg).is_err(), "{label}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn treasury_order_boundaries_subday_and_settlement_accounting() -> TestResult {
+        let mut t_trigger = base_treasury("trigger");
+        // collateral = 8 * 256 = 2048; net = 1024 + 256 - 128 = 1152 -> net_ltv = 1152 / 2048 = 0.5625
+        t_trigger.convertible_debt_usd = 1024.0;
+        t_trigger.secured_debt_usd = 256.0;
+        t_trigger.initial_corporate_cash_usd = 128.0;
+        t_trigger.initial_mnav_multiple = 0.5;
+        t_trigger.cost_basis_usd_per_btc = 100.0;
+
+        let mut t_net_eq = base_treasury("net-eq");
+        // net = 768 + 256 - 0 = 1024 -> net_ltv == 0.5 == liquidation_ltv_threshold
+        t_net_eq.convertible_debt_usd = 768.0;
+        t_net_eq.secured_debt_usd = 256.0;
+        t_net_eq.initial_corporate_cash_usd = 0.0;
+        t_net_eq.initial_mnav_multiple = 0.5;
+
+        let mut t_sec_eq = base_treasury("sec-eq");
+        // secured_ltv = 1024 / 2048 == 0.5 == secured_ltv_liquidation_threshold
+        t_sec_eq.convertible_debt_usd = 0.0;
+        t_sec_eq.secured_debt_usd = 1024.0;
+        t_sec_eq.initial_corporate_cash_usd = 0.0;
+        t_sec_eq.initial_mnav_multiple = 2.0;
+
+        let t_zero = base_treasury("zero-btc");
+        let t_cap = base_treasury("capped-outflow");
+
+        let mut f = Fixture::new(|c| {
+            c.otc_eligible_flow_fraction = 1.0;
+            c.corporate_treasuries = vec![t_trigger, t_net_eq, t_sec_eq, t_zero, t_cap];
+        })?;
+        f.state.grid_time_step_hours = 6.0;
+        let (hlen, kvol) = window_lengths(&f.cfg.engine5_liquidity_cascade, 6.0)?;
+        f.state.log_price_history = filled_window(hlen, libm::log(MARK))?;
+        f.state.squared_return_ring = filled_window(kvol, 0.0)?;
+        f.state.corporate_treasuries[3].btc_holdings = 0.0;
+        f.state.corporate_treasuries[4].cumulative_index_outflow_usd = 99.0;
+
+        let mut rng = StepStageRng::new(&[1; 32], 0, RngStageId::Stage5Engine5Cascade, 1, 128);
+        let exo_ret = -0.1;
+        let out = advance_engine5_step(
+            &f.cfg.engine5_liquidity_cascade,
+            &f.cfg.engine2_miners,
+            &f.cfg.engine3_pool_governance,
+            f.cfg.exogenous_factors.btc_vol_annual,
+            &mut f.state,
+            &f.post,
+            &f.orders,
+            &mut f.miners,
+            true,
+            &mut f.routing,
+            1,
+            6.0,
+            MARK,
+            exo_ret,
+            0.0,
+            &mut rng,
+        )?;
+
+        let o0 = out.treasuries[0];
+        assert!(o0.forced_sale_triggered);
+        assert_eq!(o0.opening_net_ltv, (1024.0 + 256.0 - 128.0) / 2048.0);
+        let expected_sold = 8.0 * -libm::expm1(-2.0 * 0.25);
+        assert_eq!(o0.btc_sold, expected_sold);
+        assert_eq!(o0.index_outflow_increment_usd, 100.0 * (0.25 / 10.0));
+        let expected_eq =
+            1024.0 * libm::exp(1.0 * exo_ret - 0.5 * (o0.index_outflow_increment_usd / 1024.0));
+        assert_eq!(o0.closing_corporate_equity_usd, expected_eq);
+        assert_eq!(
+            o0.accounting_unrealized_pnl_usd,
+            (8.0 - expected_sold) * (out.closing_spot_btc_price_usd - 100.0)
+        );
+
+        assert!(!out.treasuries[1].forced_sale_triggered);
+        assert!(!out.treasuries[2].forced_sale_triggered);
+
+        let o3 = out.treasuries[3];
+        assert!(!o3.forced_sale_triggered);
+        assert_eq!(o3.opening_gross_mnav, 0.0);
+        assert_eq!(o3.opening_net_ltv, 0.0);
+        assert_eq!(o3.opening_secured_ltv, 0.0);
+
+        assert_eq!(out.treasuries[4].index_outflow_increment_usd, 1.0);
+        Ok(())
+    }
+
+    #[test]
+    fn miner_orders_validation_and_settlement_cash_boundary() -> TestResult {
+        let mut f = Fixture::new(|_| {})?;
+        let installed = f.cfg.engine2_miners.cohorts[0].installed_hashrate_ehs;
+
+        let mut empty_cfg = f.cfg.engine2_miners.clone();
+        empty_cfg.cohorts.clear();
+        assert!(matches!(
+            miner_orders(&empty_cfg, &f.post, &f.orders, &f.miners),
+            Err(SimulationError::InvalidMinerState { .. })
+        ));
+
+        let mut short_post = f.post.clone();
+        short_post.cohorts.pop();
+        assert!(matches!(
+            miner_orders(&f.cfg.engine2_miners, &short_post, &f.orders, &f.miners),
+            Err(SimulationError::InvalidMinerState { .. })
+        ));
+
+        let mut short_orders = f.orders.clone();
+        short_orders.cohorts.pop();
+        assert!(matches!(
+            miner_orders(&f.cfg.engine2_miners, &f.post, &short_orders, &f.miners),
+            Err(SimulationError::InvalidMinerState { .. })
+        ));
+
+        let mut short_open = f.miners.clone();
+        short_open.cohorts.pop();
+        assert!(matches!(
+            miner_orders(&f.cfg.engine2_miners, &f.post, &f.orders, &short_open),
+            Err(SimulationError::InvalidMinerState { .. })
+        ));
+
+        type MinerMut = Box<
+            dyn Fn(&mut Engine2Stage3State, &mut Engine2StepOutput, &mut Engine2SettlementState),
+        >;
+        let cases: Vec<(&str, MinerMut)> = vec![
+            (
+                "cash_nan",
+                Box::new(|_, _, m| m.cohorts[0].cash_usd = f64::NAN),
+            ),
+            (
+                "pre_nan",
+                Box::new(|_, o, _| o.cohorts[0].pre_financing_cash_usd = f64::NAN),
+            ),
+            (
+                "active_neg",
+                Box::new(|_, _, m| m.cohorts[0].active_hashrate_ehs = -1.0),
+            ),
+            (
+                "btc_neg",
+                Box::new(|p, _, _| p.cohorts[0].btc_treasury = -1.0),
+            ),
+            (
+                "rev_neg",
+                Box::new(|_, o, _| o.cohorts[0].revolver_draw_usd = -1.0),
+            ),
+            (
+                "sale_neg",
+                Box::new(|_, o, _| o.cohorts[0].distressed_btc_sale = -1.0),
+            ),
+            (
+                "prop_neg",
+                Box::new(|_, o, _| o.cohorts[0].proposed_active_hashrate_ehs = -1.0),
+            ),
+            (
+                "prop_hi",
+                Box::new(move |_, o, _| {
+                    o.cohorts[0].proposed_active_hashrate_ehs = installed + 1.0
+                }),
+            ),
+            (
+                "insolv_sale",
+                Box::new(|p, o, m| {
+                    m.cohorts[0].permanently_insolvent = true;
+                    p.cohorts[0].btc_treasury = 0.0;
+                    o.cohorts[0].distressed_btc_sale = 1.0;
+                }),
+            ),
+            (
+                "insolv_rev",
+                Box::new(|p, o, m| {
+                    m.cohorts[0].permanently_insolvent = true;
+                    p.cohorts[0].btc_treasury = 0.0;
+                    o.cohorts[0].revolver_draw_usd = 1.0;
+                }),
+            ),
+            (
+                "insolv_btc",
+                Box::new(|p, _, m| {
+                    m.cohorts[0].permanently_insolvent = true;
+                    p.cohorts[0].btc_treasury = 1.0;
+                }),
+            ),
+            (
+                "agg_mismatch",
+                Box::new(|_, o, _| o.total_distressed_btc_sales = 1.0),
+            ),
+        ];
+        for (label, mutate) in cases {
+            let mut p = f.post.clone();
+            let mut o = f.orders.clone();
+            let mut m = f.miners.clone();
+            mutate(&mut p, &mut o, &mut m);
+            assert!(
+                matches!(
+                    miner_orders(&f.cfg.engine2_miners, &p, &o, &m),
+                    Err(SimulationError::InvalidMinerState { .. })
+                ),
+                "{label}"
+            );
+        }
+
+        // Exact cash arithmetic with pre + revolver + distressed * execution (execution != 1.0)
+        // and settled_cash_usd == 0.0 boundary on cohort 1.
+        f.orders.cohorts[0].pre_financing_cash_usd = 10.0;
+        f.orders.cohorts[0].revolver_draw_usd = 20.0;
+        f.orders.cohorts[0].distressed_btc_sale = 2.0;
+        f.orders.total_distressed_btc_sales = 2.0;
+        f.post.cohorts[0].btc_treasury = 0.0;
+
+        f.orders.cohorts[1].pre_financing_cash_usd = 0.0;
+        f.orders.cohorts[1].revolver_draw_usd = 0.0;
+        f.orders.cohorts[1].distressed_btc_sale = 0.0;
+        f.post.cohorts[1].btc_treasury = 0.0;
+
+        let out = f.step(0, 0.0)?;
+        assert_eq!(
+            out.miner_settlements[0].settled_cash_usd,
+            10.0 + 20.0 + 2.0 * out.execution_btc_price_usd
+        );
+        assert!(!out.miner_settlements[0].newly_insolvent);
+        assert_eq!(out.miner_settlements[1].settled_cash_usd, 0.0);
+        assert!(!out.miner_settlements[1].newly_insolvent);
+        assert!(!out.miner_settlements[1].permanently_insolvent);
+        Ok(())
+    }
+
+    #[test]
+    fn advance_engine5_step_multi_channel_subday_and_input_guards() -> TestResult {
+        let mut f = Fixture::new(|c| {
+            c.etf_momentum_window_days = 0.375;
+            c.realized_vol_window_days = 0.5;
+            c.etf_initial_aum_btc = 10.0;
+            c.etf_outflow_return_sensitivity = 5.0;
+            c.basis_initial_stock_btc = 10.0;
+            c.initial_futures_basis_annual_pct = 5.0;
+            c.equilibrium_futures_basis_annual_pct = 2.0;
+            c.basis_reversion_rate_per_day = 2.0;
+            c.basis_return_sensitivity_pct = 3.0;
+            c.basis_hurdle_annual_pct = 7.0;
+            c.basis_unwind_btc_per_annual_pct = 2.0;
+            c.otc_max_inventory_btc = 8.0;
+            c.otc_initial_inventory_used_btc = 7.0;
+            c.otc_replenishment_btc_per_day = 2.0;
+            c.otc_eligible_flow_fraction = 0.25;
+            c.narrative_shock_intensity_per_year = 8_760.0;
+            c.narrative_shock_liquidation_btc = 3.0;
+            c.derivatives_open_interest_btc = 4.0;
+            c.derivatives_cascade_drawdown_trigger = 0.2;
+            c.maintenance_margin_band = 0.25;
+            c.derivatives_oi_replenishment_rate_per_day = 2.0;
+            c.normal_daily_adv_usd = MARK * 64.0;
+            c.depth_floor_fraction = 0.1;
+            c.volatility_depth_decay_alpha = 0.5;
+            c.velocity_depth_decay_beta = 0.1;
+            c.permanent_impact_gamma = 0.5;
+            c.temporary_impact_eta = 0.5;
+            c.temporary_impact_exponent_nu = 1.5;
+            c.temporary_reversion_rate_per_day = 2.0;
+            c.initial_temporary_dislocation = 0.1;
+            let mut t0 = base_treasury("t0");
+            t0.index_exclusion_start_day = 0.5;
+            t0.index_exclusion_window_days = 2.0;
+            t0.index_exclusion_equity_outflow_usd = 200.0;
+            let mut t1 = t0.clone();
+            t1.entity_id = "t1".into();
+            t1.btc_holdings = 6.0;
+            c.corporate_treasuries = vec![t0, t1];
+        })?;
+        let vol = f.cfg.exogenous_factors.btc_vol_annual;
+        f.state.grid_time_step_hours = 6.0;
+        let (hlen, kvol) = window_lengths(&f.cfg.engine5_liquidity_cascade, 6.0)?;
+        let x = libm::log(MARK);
+        f.state.log_price_history = filled_window(hlen, x)?;
+        f.state.log_price_history[1] = x + 0.4;
+        f.state.log_price_history[2] = x + 1.0;
+        f.state.squared_return_ring = filled_window(kvol, 0.0)?;
+        f.state.realized_vol_annual = 2.0 * vol;
+
+        // Input domain guards.
+        for (vol_arg, mark_arg, ret_arg, dd_arg) in [
+            (0.0, MARK, 0.0, 0.0),
+            (vol, 0.0, 0.0, 0.0),
+            (vol, MARK, f64::NAN, 0.0),
+            (vol, MARK, 0.0, -0.1),
+            (vol, MARK, 0.0, 1.1),
+        ] {
+            let mut bad_state = f.state.clone();
+            let mut bad_miners = f.miners.clone();
+            let mut bad_routing = f.routing.clone();
+            let mut rng = StepStageRng::new(&[2; 32], 0, RngStageId::Stage5Engine5Cascade, 3, 128);
+            assert!(
+                advance_engine5_step(
+                    &f.cfg.engine5_liquidity_cascade,
+                    &f.cfg.engine2_miners,
+                    &f.cfg.engine3_pool_governance,
+                    vol_arg,
+                    &mut bad_state,
+                    &f.post,
+                    &f.orders,
+                    &mut bad_miners,
+                    true,
+                    &mut bad_routing,
+                    3,
+                    6.0,
+                    mark_arg,
+                    ret_arg,
+                    dd_arg,
+                    &mut rng,
+                )
+                .is_err()
+            );
+        }
+
+        // Pre-advance RNG so starting_words == 2 > 0.
+        let mut rng = StepStageRng::new(&[3; 32], 0, RngStageId::Stage5Engine5Cascade, 3, 128);
+        let _ = rng.next_u64()?;
+        assert_eq!(rng.words_consumed(), 2);
+
+        let out = advance_engine5_step(
+            &f.cfg.engine5_liquidity_cascade,
+            &f.cfg.engine2_miners,
+            &f.cfg.engine3_pool_governance,
+            vol,
+            &mut f.state,
+            &f.post,
+            &f.orders,
+            &mut f.miners,
+            true,
+            &mut f.routing,
+            3,
+            6.0,
+            MARK,
+            -0.2,
+            0.45,
+            &mut rng,
+        )?;
+
+        let days = 0.25;
+        let expected_lag = 0.5 * (x + 0.4) + 0.5 * (x + 1.0);
+        assert_eq!(out.interpolated_lagged_log_price, expected_lag);
+        let hazard = 5.0 * (expected_lag - x) / 10.0;
+        assert_eq!(out.q_etf_spot_btc, 10.0 * -libm::expm1(-hazard * days));
+        assert_eq!(out.q_basis_btc, 2.0 * (7.0 - 5.0) * days);
+        assert_eq!(
+            out.closing_futures_basis_annual_pct,
+            2.0 + libm::exp(-2.0 * days) * (5.0 - 2.0) + 3.0 * (-0.2)
+        );
+        assert_eq!(
+            out.q_corp_total_btc,
+            out.treasuries[0].btc_sold + out.treasuries[1].btc_sold
+        );
+        // start_day = 3 * 6 / 24 = 0.75 falls cleanly inside [0.5, 2.5].
+        assert_eq!(
+            out.treasuries[0].index_outflow_increment_usd,
+            200.0 * (days / 2.0)
+        );
+        assert!(out.narrative_shock_events > 0);
+        assert_eq!(out.q_narrative_btc, out.narrative_shock_events as f64 * 3.0);
+        assert_eq!(out.rng_words_consumed, rng.words_consumed() - 2);
+        let expected_margin = 4.0 * -libm::expm1(-0.25 / 0.25);
+        assert_eq!(out.q_margin_btc, expected_margin);
+        let post_oi = 4.0 - expected_margin;
+        let refill = -libm::expm1(-2.0 * days);
+        assert_eq!(
+            f.state.derivatives_open_interest_btc,
+            post_oi + refill * (4.0 - post_oi)
+        );
+        assert_eq!(out.otc_replenished_btc, 0.5);
+
+        let lit_usd = out.q_lit_btc * MARK;
+        let v0 = lit_usd / (MARK * 64.0 * days);
+        assert_eq!(out.baseline_sell_velocity_ratio, v0);
+        let eff_liq = MARK * 64.0 * libm::exp(-0.5 * 1.0 - 0.1 * v0);
+        assert_eq!(out.effective_daily_liquidity_usd, eff_liq);
+        let v_eff = lit_usd / (eff_liq * days);
+        assert_eq!(out.permanent_log_impact, -0.5 * v_eff * days);
+        let forcing = continuous_time_ou_forcing_integral(2.0, days)?;
+        assert_eq!(
+            out.closing_temporary_dislocation,
+            libm::exp(-2.0 * days) * 0.1 + 0.5 * libm::pow(v_eff, 1.5) * forcing
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn underflow_guards_reject_zero_spot_and_zero_execution_independently() -> TestResult {
+        // Case A: closing_spot_btc_price_usd underflows to 0.0 while execution == mark > 0.0.
+        let mut fa = Fixture::new(|c| {
+            c.min_log_price_clamp = -1000.0;
+            c.permanent_impact_gamma = 1000.0;
+        })?;
+        assert!(matches!(
+            fa.step(0, 0.5),
+            Err(SimulationError::InvalidLiquidityCascadeState { .. })
+        ));
+
+        // Case B: execution_btc_price_usd underflows to 0.0 while closing_spot_btc_price_usd > 0.0.
+        let tiny_mark = 1.0e-20;
+        let mut fb = Fixture::new(|c| {
+            c.initial_btc_price_usd = tiny_mark;
+            c.min_log_price_clamp = -1000.0;
+            c.max_log_price_clamp = 0.0;
+            c.normal_daily_adv_usd = tiny_mark;
+            c.permanent_impact_gamma = 0.0;
+            c.temporary_impact_eta = 0.0;
+            c.derivatives_open_interest_btc = 0.0;
+            c.otc_eligible_flow_fraction = 0.0;
+        })?;
+        fb.sell(1.0e-310);
+        let mut rng = StepStageRng::new(&[4; 32], 0, RngStageId::Stage5Engine5Cascade, 0, 128);
+        assert!(matches!(
+            advance_engine5_step(
+                &fb.cfg.engine5_liquidity_cascade,
+                &fb.cfg.engine2_miners,
+                &fb.cfg.engine3_pool_governance,
+                fb.cfg.exogenous_factors.btc_vol_annual,
+                &mut fb.state,
+                &fb.post,
+                &fb.orders,
+                &mut fb.miners,
+                true,
+                &mut fb.routing,
+                0,
+                HOURS_PER_DAY,
+                tiny_mark,
+                0.0,
+                0.0,
+                &mut rng,
+            ),
+            Err(SimulationError::InvalidLiquidityCascadeState { .. })
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn filled_window_capacity_and_step_domain_guards_reject_each_invalid_input() -> TestResult {
+        let empty = filled_window(0, 1.5)?;
+        assert!(empty.is_empty());
+        assert!(empty.capacity() >= 1);
+        for len in [1_usize, 3, 4, 7, 8, 15, 16] {
+            let win = filled_window(len, -2.25)?;
+            assert_eq!(win.len(), len);
+            assert!(win.capacity() > len);
+        }
+
+        let expected = Err(invalid(
+            "invalid diffusion volatility, exogenous mark, return or drawdown",
+        ));
+        let cases: &[(f64, f64, f64, f64)] = &[
+            (0.0, MARK, 0.0, 0.1),
+            (-0.25, MARK, 0.0, 0.1),
+            (f64::NAN, MARK, 0.0, 0.1),
+            (f64::INFINITY, MARK, 0.0, 0.1),
+            (0.55, 0.0, 0.0, 0.1),
+            (0.55, -10.0, 0.0, 0.1),
+            (0.55, f64::NAN, 0.0, 0.1),
+            (0.55, f64::INFINITY, 0.0, 0.1),
+            (0.55, MARK, f64::NAN, 0.1),
+            (0.55, MARK, f64::INFINITY, 0.1),
+            (0.55, MARK, f64::NEG_INFINITY, 0.1),
+            (0.55, MARK, 0.0, -0.01),
+            (0.55, MARK, 0.0, 1.01),
+            (0.55, MARK, 0.0, f64::NAN),
+        ];
+        for &(vol, exo_mark, exo_ret, dd) in cases {
+            let mut f = Fixture::new(|_| {})?;
+            let mut rng = StepStageRng::new(&[9; 32], 0, RngStageId::Stage5Engine5Cascade, 0, 128);
+            let res = advance_engine5_step(
+                &f.cfg.engine5_liquidity_cascade,
+                &f.cfg.engine2_miners,
+                &f.cfg.engine3_pool_governance,
+                vol,
+                &mut f.state,
+                &f.post,
+                &f.orders,
+                &mut f.miners,
+                false,
+                &mut f.routing,
+                0,
+                HOURS_PER_DAY,
+                exo_mark,
+                exo_ret,
+                dd,
+                &mut rng,
+            );
+            assert_eq!(res, expected);
+        }
         Ok(())
     }
 }

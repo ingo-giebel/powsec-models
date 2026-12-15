@@ -753,18 +753,395 @@ mod tests {
 
     #[test]
     fn invalid_segments_are_not_silently_truncated() {
-        for u in [0.0, 1.1, f64::NAN] {
-            assert!(brownian_bridge_log_minimum(0.0, 0.0, 0.0, u).is_err());
+        for (x_start, x_end, var, u) in [
+            (f64::NAN, 0.0, 1.0, 0.5),
+            (0.0, f64::NAN, 1.0, 0.5),
+            (0.0, 0.0, f64::INFINITY, 0.5),
+            (0.0, 0.0, -0.01, 0.5),
+            (0.0, 0.0, 1.0, 0.0),
+            (0.0, 0.0, 1.0, 1.01),
+            (0.0, 0.0, 1.0, f64::NAN),
+        ] {
+            assert!(brownian_bridge_log_minimum(x_start, x_end, var, u).is_err());
         }
-        assert!(brownian_bridge_log_minimum(0.0, 0.0, -1.0, 1.0).is_err());
         let jumps = [(0.8, 0.0), (0.1, 0.0)];
         assert!(
             evaluate_jump_segmented_brownian_bridge(0.0, 1.0, 1.0, &jumps, &[0.0; 2], &[1.0; 3])
                 .is_err()
         );
-        assert!(
-            evaluate_jump_segmented_brownian_bridge(0.0, 1.0, 1.0, &[], &[0.0], &[1.0]).is_err()
+        for (inc, vol, dt, jumps, normals, uniforms) in [
+            (f64::NAN, 1.0, 1.0, &[][..], &[][..], &[0.5][..]),
+            (0.0, f64::NAN, 1.0, &[], &[], &[0.5]),
+            (0.0, -0.1, 1.0, &[], &[], &[0.5]),
+            (0.0, 1.0, f64::NAN, &[], &[], &[0.5]),
+            (0.0, 1.0, 0.0, &[], &[], &[0.5]),
+            (0.0, 1.0, 1.0, &[(0.5, 0.0)], &[], &[0.5, 0.5]),
+            (0.0, 1.0, 1.0, &[(0.5, 0.0)], &[0.0], &[0.5]),
+            (0.0, 1.0, 1.0, &[(1.1, 0.0)], &[0.0], &[0.5, 0.5]),
+            (0.0, 1.0, 1.0, &[(0.5, f64::NAN)], &[0.0], &[0.5, 0.5]),
+            (0.0, 1.0, 1.0, &[(0.5, 0.0)], &[f64::NAN], &[0.5, 0.5]),
+            (0.0, 1.0, 1.0, &[], &[], &[]),
+        ] {
+            assert!(
+                evaluate_jump_segmented_brownian_bridge(inc, vol, dt, jumps, normals, uniforms)
+                    .is_err()
+            );
+        }
+    }
+
+    #[test]
+    fn bridge_short_circuits_huge_endpoints_and_matches_closed_form() -> Result<(), SimulationError>
+    {
+        assert_eq!(
+            brownian_bridge_log_minimum(-1.0e200, 1.0e200, 0.0, 0.5)?,
+            -1.0e200
         );
-        assert!(evaluate_jump_segmented_brownian_bridge(0.0, 1.0, 1.0, &[], &[], &[]).is_err());
+        assert_eq!(
+            brownian_bridge_log_minimum(-1.0e200, 1.0e200, 1.0, 1.0)?,
+            -1.0e200
+        );
+
+        let x_start = 0.35;
+        let x_end = -0.15;
+        let var = 0.64;
+        let u = 0.25;
+        let delta = x_end - x_start;
+        let root = libm::sqrt(delta * delta - 2.0 * var * libm::log(u));
+        let expected_single = 0.5 * ((x_start + x_end) - root);
+        let actual_single = brownian_bridge_log_minimum(x_start, x_end, var, u)?;
+        assert!(libm::fabs(actual_single - expected_single) < 1.0e-14);
+
+        let inc = 0.7;
+        let vol = 0.6;
+        let dt = 0.25;
+        let jumps = [(0.25, -0.35), (0.60, -0.25)];
+        let normals = [1.1, -0.8];
+        let uniforms = [0.3, 0.4, 0.2];
+        let total_var = vol * vol * dt;
+        let alpha0 = 0.25;
+        let next0 = alpha0 * inc + vol * libm::sqrt(dt * 0.25 * (1.0 - alpha0)) * normals[0];
+        let low0 = brownian_bridge_log_minimum(0.0, next0, total_var * 0.25, uniforms[0])?;
+        let alpha1 = (0.60 - 0.25) / (1.0 - 0.25);
+        let next1 = next0
+            + alpha1 * (inc - next0)
+            + vol * libm::sqrt(dt * 0.35 * (1.0 - alpha1)) * normals[1];
+        let low1 =
+            brownian_bridge_log_minimum(next0 - 0.35, next1 - 0.35, total_var * 0.35, uniforms[1])?;
+        let start2 = next1 - 0.60;
+        let end2 = inc - 0.60;
+        let low2 = brownian_bridge_log_minimum(start2, end2, total_var * 0.40, uniforms[2])?;
+        let expected_segmented = 0.0_f64.min(low0).min(low1).min(low2).min(start2).min(end2);
+        let actual_segmented =
+            evaluate_jump_segmented_brownian_bridge(inc, vol, dt, &jumps, &normals, &uniforms)?;
+        assert!(libm::fabs(actual_segmented - expected_segmented) < 1.0e-14);
+        Ok(())
+    }
+
+    #[test]
+    fn validate_config_and_step_closed_form_and_overflow_guards() -> Result<(), SimulationError> {
+        let zero_jump_std = ExogenousFactorsConfig {
+            jump_std_log_btc: 0.0,
+            ..config()
+        };
+        assert!(Stage0State::from_config(&zero_jump_std).is_ok());
+
+        for bad in [
+            ExogenousFactorsConfig {
+                btc_drift_annual: f64::NAN,
+                ..config()
+            },
+            ExogenousFactorsConfig {
+                ai_equity_drift_annual: f64::NAN,
+                ..config()
+            },
+            ExogenousFactorsConfig {
+                btc_vol_annual: f64::NAN,
+                ..config()
+            },
+            ExogenousFactorsConfig {
+                btc_vol_annual: -0.1,
+                ..config()
+            },
+            ExogenousFactorsConfig {
+                ai_equity_vol_annual: -0.1,
+                ..config()
+            },
+            ExogenousFactorsConfig {
+                correlation_btc_ai_equity: 1.1,
+                ..config()
+            },
+            ExogenousFactorsConfig {
+                jump_intensity_per_year: f64::NAN,
+                ..config()
+            },
+            ExogenousFactorsConfig {
+                jump_std_log_btc: f64::NAN,
+                ..config()
+            },
+            ExogenousFactorsConfig {
+                jump_std_log_btc: -0.01,
+                ..config()
+            },
+            ExogenousFactorsConfig {
+                jump_mean_log_btc: f64::NAN,
+                ..config()
+            },
+            ExogenousFactorsConfig {
+                ai_cojump_beta: f64::NAN,
+                ..config()
+            },
+        ] {
+            assert!(matches!(
+                Stage0State::from_config(&bad),
+                Err(SimulationError::InvalidExogenousState { .. })
+            ));
+        }
+
+        let cfg = ExogenousFactorsConfig {
+            btc_drift_annual: 0.18,
+            btc_vol_annual: 0.55,
+            ai_equity_drift_annual: 0.27,
+            ai_equity_vol_annual: 0.45,
+            correlation_btc_ai_equity: 0.35,
+            jump_intensity_per_year: 365.0 * 4.0,
+            jump_mean_log_btc: -0.15,
+            jump_std_log_btc: 0.12,
+            ai_cojump_beta: -1.25,
+            ..config()
+        };
+        let dt = HOURS_PER_DAY / HOURS_PER_YEAR;
+        let mut replay = stream(3, 4096);
+        let (eps1, eps2) = replay.sample_standard_normal_pair()?;
+        let _ = replay.sample_uniform_open0_closed1()?;
+        let _ = replay.sample_poisson(cfg.jump_intensity_per_year * dt)?;
+        let mut state = Stage0State::new();
+        let out = advance_stage0_step(
+            &cfg,
+            &mut state,
+            100.0,
+            100.0,
+            HOURS_PER_DAY,
+            &mut stream(3, 4096),
+        )?;
+        let kappa_j =
+            libm::expm1(cfg.jump_mean_log_btc + 0.5 * cfg.jump_std_log_btc * cfg.jump_std_log_btc);
+        let kappa_j_ai = libm::expm1(
+            cfg.ai_cojump_beta * cfg.jump_mean_log_btc
+                + 0.5 * (cfg.ai_cojump_beta * cfg.jump_std_log_btc).powi(2),
+        );
+        let expected_btc_diff = (cfg.btc_drift_annual
+            - 0.5 * cfg.btc_vol_annual * cfg.btc_vol_annual
+            - cfg.jump_intensity_per_year * kappa_j)
+            * dt
+            + cfg.btc_vol_annual * libm::sqrt(dt) * eps1;
+        let z_f = cfg.correlation_btc_ai_equity * eps1
+            + libm::sqrt(
+                (1.0 - cfg.correlation_btc_ai_equity) * (1.0 + cfg.correlation_btc_ai_equity),
+            ) * eps2;
+        let expected_ai_ret = (cfg.ai_equity_drift_annual
+            - 0.5 * cfg.ai_equity_vol_annual * cfg.ai_equity_vol_annual
+            - cfg.jump_intensity_per_year * kappa_j_ai)
+            * dt
+            + cfg.ai_equity_vol_annual * libm::sqrt(dt) * z_f
+            + cfg.ai_cojump_beta * out.cumulative_btc_log_jump;
+        assert!(libm::fabs(out.diffusive_btc_log_increment - expected_btc_diff) < 1.0e-14);
+        assert!(libm::fabs(out.ai_equity_log_return - expected_ai_ret) < 1.0e-14);
+        assert!(out.intra_step_log_minimum < 0.0);
+        assert!(out.intra_step_relative_drawdown > 0.0);
+        assert!(
+            libm::fabs(
+                out.intra_step_relative_drawdown - (-libm::expm1(out.intra_step_log_minimum))
+            ) < 1.0e-14
+        );
+
+        let expected_level_err = Err(arithmetic("BTC or AI equity level overflow or underflow"));
+        let btc_overflow_cfg = ExogenousFactorsConfig {
+            btc_drift_annual: 100.0 * 365.0,
+            ..config()
+        };
+        assert_eq!(
+            advance_stage0_step(
+                &btc_overflow_cfg,
+                &mut Stage0State::new(),
+                1.0e308,
+                100.0,
+                HOURS_PER_DAY,
+                &mut stream(0, 64),
+            ),
+            expected_level_err
+        );
+        let btc_underflow_cfg = ExogenousFactorsConfig {
+            btc_drift_annual: -1000.0 * 365.0,
+            ..config()
+        };
+        assert_eq!(
+            advance_stage0_step(
+                &btc_underflow_cfg,
+                &mut Stage0State::new(),
+                1.0e-300,
+                100.0,
+                HOURS_PER_DAY,
+                &mut stream(0, 64),
+            ),
+            expected_level_err
+        );
+        let ai_overflow_cfg = ExogenousFactorsConfig {
+            ai_equity_drift_annual: 100.0 * 365.0,
+            ..config()
+        };
+        assert_eq!(
+            advance_stage0_step(
+                &ai_overflow_cfg,
+                &mut Stage0State {
+                    ai_equity_factor: 1.0e308
+                },
+                100.0,
+                100.0,
+                HOURS_PER_DAY,
+                &mut stream(0, 64),
+            ),
+            expected_level_err
+        );
+        let ai_underflow_cfg = ExogenousFactorsConfig {
+            ai_equity_drift_annual: -1000.0 * 365.0,
+            ..config()
+        };
+        assert_eq!(
+            advance_stage0_step(
+                &ai_underflow_cfg,
+                &mut Stage0State {
+                    ai_equity_factor: 1.0e-300
+                },
+                100.0,
+                100.0,
+                HOURS_PER_DAY,
+                &mut stream(0, 64),
+            ),
+            expected_level_err
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn bridge_and_segmented_bridge_enforce_exact_domain_errors_and_multi_jump_offsets()
+    -> Result<(), SimulationError> {
+        let bridge_err = Err(invalid(
+            "bridge requires finite endpoints, finite variance >= 0 and U in (0, 1]",
+        ));
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert_eq!(brownian_bridge_log_minimum(bad, 10.0, 1.0, 0.5), bridge_err);
+            assert_eq!(brownian_bridge_log_minimum(0.0, bad, 1.0, 0.5), bridge_err);
+            assert_eq!(brownian_bridge_log_minimum(0.0, 10.0, bad, 0.5), bridge_err);
+            assert_eq!(brownian_bridge_log_minimum(0.0, 10.0, 1.0, bad), bridge_err);
+        }
+        assert_eq!(
+            brownian_bridge_log_minimum(0.0, 10.0, -1.0, 0.5),
+            bridge_err
+        );
+        assert_eq!(brownian_bridge_log_minimum(0.0, 10.0, 1.0, 0.0), bridge_err);
+        assert_eq!(
+            brownian_bridge_log_minimum(0.0, 10.0, 1.0, -0.25),
+            bridge_err
+        );
+        assert_eq!(
+            brownian_bridge_log_minimum(0.0, 10.0, 1.0, 1.25),
+            bridge_err
+        );
+
+        let input_err = Err(invalid(
+            "invalid diffusion inputs or jump/segment draw counts",
+        ));
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert_eq!(
+                evaluate_jump_segmented_brownian_bridge(bad, 0.6, 0.25, &[], &[], &[0.5]),
+                input_err
+            );
+            assert_eq!(
+                evaluate_jump_segmented_brownian_bridge(0.1, bad, 0.25, &[], &[], &[0.5]),
+                input_err
+            );
+            assert_eq!(
+                evaluate_jump_segmented_brownian_bridge(0.1, 0.6, bad, &[], &[], &[0.5]),
+                input_err
+            );
+        }
+
+        let jump_err = Err(invalid(
+            "jump times must be ordered in [0, 1] with finite sizes and normals",
+        ));
+        assert_eq!(
+            evaluate_jump_segmented_brownian_bridge(
+                0.1,
+                0.6,
+                0.25,
+                &[(-0.05, -0.1)],
+                &[0.0],
+                &[0.5, 0.5]
+            ),
+            jump_err
+        );
+        assert_eq!(
+            evaluate_jump_segmented_brownian_bridge(
+                0.1,
+                0.6,
+                0.25,
+                &[(1.05, -0.1)],
+                &[0.0],
+                &[0.5, 0.5]
+            ),
+            jump_err
+        );
+        assert_eq!(
+            evaluate_jump_segmented_brownian_bridge(
+                0.1,
+                0.6,
+                0.25,
+                &[(0.5, f64::NAN)],
+                &[0.0],
+                &[0.5, 0.5]
+            ),
+            jump_err
+        );
+        assert_eq!(
+            evaluate_jump_segmented_brownian_bridge(
+                0.1,
+                0.6,
+                0.25,
+                &[(0.5, -0.1)],
+                &[f64::NAN],
+                &[0.5, 0.5]
+            ),
+            jump_err
+        );
+
+        // Two-jump path with nonzero diffusion and nonzero cumulative jump offset on segment 1.
+        let diff_inc = 0.20;
+        let vol = 0.80;
+        let dt = 0.25;
+        let jumps = [(0.25, -0.40), (0.75, 0.50)];
+        let normals = [1.20, -0.50];
+        let uniforms = [1.0, 0.02, 1.0];
+        let actual_low = evaluate_jump_segmented_brownian_bridge(
+            diff_inc, vol, dt, &jumps, &normals, &uniforms,
+        )?;
+
+        let var_total = vol * vol * dt;
+        let alpha0 = 0.25;
+        let d1 = alpha0 * diff_inc + vol * libm::sqrt(dt * 0.25 * (1.0 - alpha0)) * normals[0];
+        let low0 = brownian_bridge_log_minimum(0.0, d1, var_total * 0.25, uniforms[0])?;
+        let j1 = jumps[0].1;
+        let span1 = 0.50;
+        let alpha1 = span1 / (1.0 - 0.25);
+        let d2 = d1
+            + alpha1 * (diff_inc - d1)
+            + vol * libm::sqrt(dt * span1 * (1.0 - alpha1)) * normals[1];
+        let low1 = brownian_bridge_log_minimum(d1 + j1, d2 + j1, var_total * span1, uniforms[1])?;
+        let j2 = j1 + jumps[1].1;
+        let low2 =
+            brownian_bridge_log_minimum(d2 + j2, diff_inc + j2, var_total * 0.25, uniforms[2])?;
+        let expected_low = 0.0_f64.min(low0).min(low1).min(low2);
+        assert_eq!(expected_low, low1);
+        assert!(libm::fabs(actual_low - expected_low) < 1.0e-14);
+        Ok(())
     }
 }
