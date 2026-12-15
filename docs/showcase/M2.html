@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="milestone" content="M2">
 <meta name="tag" content="untagged">
-<meta name="commit" content="0a4b98f3be932e015442a0aa587ba0cf44fa3c20">
-<meta name="date" content="2026-12-14">
+<meta name="commit" content="3f0dea8cd5cff58b16aa12859d4884ae9d2afb87">
+<meta name="date" content="2026-12-15">
 <meta name="design-authority" content="Ingo Giebel">
 <meta name="standard-set" content="2.0.1">
 <title>PoW Security Models: M2</title>
@@ -28,20 +28,20 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "project": "powsec-models",
   "standard_set": "2.0.1",
   "status": "draft",
-  "reviewed_commit": "0a4b98f3be932e015442a0aa587ba0cf44fa3c20",
-  "date": "2026-12-14",
+  "reviewed_commit": "3f0dea8cd5cff58b16aa12859d4884ae9d2afb87",
+  "date": "2026-12-15",
   "design_authority": "Ingo Giebel",
   "generator": "project-scaffolder 2.0.1",
   "chapters": [
     {
       "id": "result",
       "state": "present",
-      "reason": "M2 draft candidate at 0a4b98f: delivers the two-crate safe-Rust v2.0.0 simulation workspace (powsec-core and powsec-cli, 18 instrumented source modules, 13,396 lines, zero unsafe blocks, zero hard-coded tuning constants) implementing the six-stage coupled PoW engine, 11-identity step-level conservation auditor, parallel rayon Monte Carlo runner, and 64-dimension bijective RQMC Owen-scrambled Sobol analyzer across Gates M2.1-M2.4 Slice 2a."
+      "reason": "M2 draft candidate at 3f0dea8: delivers the two-crate safe-Rust v2.0.0 simulation workspace (powsec-core and powsec-cli, 18 instrumented source modules, 18,060 lines, zero unsafe blocks, zero hard-coded tuning constants) implementing the six-stage coupled PoW engine, 11-identity step-level conservation auditor, parallel rayon Monte Carlo runner, and 64-dimension bijective RQMC Owen-scrambled Sobol analyzer with 100% (18/18-module, 3,542/3,542) cargo-mutants qualification across Gates M2.1-M2.4."
     },
     {
       "id": "interfaces",
       "state": "present",
-      "reason": "Documents the powsec-cli command-line contract (validate, simulate, sobol; exit codes 0/1/2), metadata-driven configuration/cli-runtime-policy.json (schema 0.1.0), all 18 workspace modules grouped by Gate M2.1-M2.4 with per-file coverage and mutant counts, and scrubbed validate and 400-step simulate receipts."
+      "reason": "Documents the powsec-cli command-line contract (validate, simulate, sobol; exit codes 0/1/2), metadata-driven configuration/cli-runtime-policy.json (schema 0.1.0), all 18 workspace modules grouped by Gate M2.1-M2.4 with per-file coverage and qualified mutant counts (3,542/3,542, 0 missed), and scrubbed validate and 400-step simulate receipts."
     },
     {
       "id": "data",
@@ -66,22 +66,22 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "quality",
       "state": "present",
-      "reason": "Records 156/156 passing workspace tests (118 unit, 15 integration/proptest, 23 doctests), 95.09% line coverage (12,738/13,396 lines), 168/168 Standard Set 2.0.1 rules (0 errors, 0 warnings), and Gate M2.4 Slice 2a cargo-mutants qualification (595/595 mutants across 5 modules: 548 caught, 47 unviable, 0 missed, 0 timeouts), while tracking the remaining 3,079 M2.1-M2.3 mutants before M2 exit."
+      "reason": "Records 205/205 passing workspace tests (167 unit, 15 integration/proptest, 23 doctests), 97.28% line coverage (17,568/18,060 lines; 93.88% functions [797/849]; 94.16% regions [18,944/20,118]), 168/168 Standard Set 2.0.1 rules (0 errors, 0 warnings), and 100% 18/18-module cargo-mutants qualification (3,542/3,542 mutants: 3,394 caught, 148 unviable, 0 missed, 0 timeouts, 0 tool errors across Slices 2a [0a4b98f], 2c-1 [4fc9271], 2c-2 [a417073], and 2c-3 [3f0dea8])."
     },
     {
       "id": "limits",
       "state": "present",
-      "reason": "Explicitly bounds remaining pre-acceptance cargo-mutants scope (3,079 mutants across M2.1-M2.3 modules), distinguishes synthetic baseline execution from M3 empirical hindcast scoring, notes illustrative CLI sample sizes vs. full 180-day production grids, states target-level IEEE 754 determinism scope, and records disabled GitHub-hosted CI."
+      "reason": "Explicitly bounds the pending peer-review and design-authority acceptance gates, distinguishes synthetic baseline execution from M3 empirical hindcast scoring, notes illustrative CLI sample sizes vs. full 180-day production grids, states target-level IEEE 754 determinism scope, and records disabled GitHub-hosted CI."
     },
     {
       "id": "next",
       "state": "present",
-      "reason": "Sequences remaining M2 exit steps (check-deep.sh across M2.1-M2.3 modules, showcase rebind, independent architectural and mathematical/schema peer reviews, design-authority acceptance, and v2.0.0 release decision) followed by M3 (to 2027-01-04), M4 (to 2027-01-16), and M5 (to 2027-01-23)."
+      "reason": "Sequences remaining M2 exit steps (independent exact-revision architectural and mathematical/schema peer-review approvals, design-authority acceptance in acceptance.json, and v2.0.0 release decision) followed by M3 backtesting, M4 manuscript/DOI release (v2.1.0), and M5 technical synthesis."
     },
     {
       "id": "acceptance",
       "state": "present",
-      "reason": "Draft bound to candidate revision 0a4b98f3be932e015442a0aa587ba0cf44fa3c20. Automated check-full.sh and Gate M2.4 cargo-mutants pass; M2.1-M2.3 cargo-mutants qualification, independent peer reviews, and design-authority acceptance remain pending."
+      "reason": "Draft bound to candidate revision 3f0dea8cd5cff58b16aa12859d4884ae9d2afb87. Automated check-full.sh and full 18/18-module cargo-mutants qualification (3,542/3,542 mutants, 0 missed, 0 timeouts) pass; independent architectural and mathematical/schema peer reviews and design-authority acceptance remain pending."
     }
   ]
 }
@@ -341,7 +341,7 @@ pre {
 </head>
 <body>
 <h1>PoW Security Models: M2</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>0a4b98f3be932e015442a0aa587ba0cf44fa3c20</code>. Date: 2026-12-14. Design authority: Ingo Giebel.</p>
+<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>3f0dea8cd5cff58b16aa12859d4884ae9d2afb87</code>. Date: 2026-12-15. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <nav class="toc" aria-label="Showcase chapters">
@@ -351,8 +351,8 @@ pre {
   <a href="#services">4. Coupled Engines &amp; Sobol <span class="badge badge-ok">present</span></a>
   <a href="#resources">5. Resources <span class="badge badge-ok">present</span></a>
   <a href="#software">6. Software &amp; Crates <span class="badge badge-ok">present</span></a>
-  <a href="#quality">7. Quality &amp; Mutants <span class="badge badge-warn">595/3,674</span></a>
-  <a href="#limits">8. Scope Limits <span class="badge badge-warn">scoped</span></a>
+  <a href="#quality">7. Quality &amp; Mutants <span class="badge badge-ok">3,542/3,542</span></a>
+  <a href="#limits">8. Scope Limits <span class="badge badge-ok">bounded</span></a>
   <a href="#next">9. Next Steps <span class="badge badge-plan">M2→M5</span></a>
   <a href="#acceptance">10. Acceptance <span class="badge badge-accent">draft</span></a>
 </nav>
@@ -364,12 +364,12 @@ pre {
   </p>
 
   <div class="callout">
-    <strong>Where are we in the overall development process?</strong> <a href="M0.html"><code>M0</code></a> was accepted and released as <code>v1.3.0</code> on <code>2026-12-07</code> (<code>a918d7f</code>), and <a href="M1.html"><code>M1</code></a> was formally accepted on <code>2026-12-13</code> at reviewed revision <code>4606463</code>. In <strong>M2</strong> (<strong>Stage 3 of 6</strong> in <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>), all four implementation gates—<code>M2.1</code> (<code>3d50f60</code>), <code>M2.2</code> (<code>a19f966</code>), <code>M2.3</code> (<code>ffc8d6c</code>), and <code>M2.4</code> Slice 1 (<code>8a63efc</code>)—plus Gate <code>M2.4</code> Slice 2a <code>cargo-mutants</code> qualification (<code>0a4b98f</code>, <code>595/595</code> mutants with <code>0</code> missed and <code>0</code> timeouts) are delivered on <code>main</code>. Completing <code>check-deep.sh</code> across the remaining <code>3,079</code> Gate <code>M2.1</code>–<code>M2.3</code> mutants and passing independent architectural and mathematical/schema peer reviews remain before design-authority acceptance of <code>M2</code>.
+    <strong>Where are we in the overall development process?</strong> <a href="M0.html"><code>M0</code></a> was accepted and released as <code>v1.3.0</code> on <code>2026-12-07</code> (<code>a918d7f</code>), and <a href="M1.html"><code>M1</code></a> was formally accepted on <code>2026-12-13</code> at reviewed revision <code>4606463</code>. In <strong>M2</strong> (<strong>Stage 3 of 6</strong> in <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a>), all four implementation gates—<code>M2.1</code> (<code>3d50f60</code>), <code>M2.2</code> (<code>a19f966</code>), <code>M2.3</code> (<code>ffc8d6c</code>), and <code>M2.4</code> Slice 1 (<code>8a63efc</code>)—and <strong>full <code>18/18</code>-module <code>cargo-mutants</code> qualification across Slices 2a (<code>0a4b98f</code>, <code>595/595</code>), 2c-1 (<code>4fc9271</code>, <code>868/868</code>), 2c-2 (<code>a417073</code>, <code>889/889</code>), and 2c-3 (<code>3f0dea8</code>, <code>1,190/1,190</code>)</strong> are delivered on <code>main</code> (<code>3,542/3,542</code> total mutants qualified: <code>3,394</code> caught, <code>148</code> unviable, <code>0</code> missed, <code>0</code> timeouts). Independent exact-revision architectural and mathematical/schema peer reviews and design-authority acceptance are the final exit steps of <code>M2</code>.
   </div>
 
   <figure id="fig-m2-position">
-    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 350" role="img" aria-label="Development lifecycle overview showing v1.2.0 archived, M0 released as v1.3.0, M1 accepted at 4606463, active Milestone M2 draft candidate at 0a4b98f, and planned M3 through M5">
-      <desc>Two-row milestone roadmap for PoW Security Models. Row 1: v1.2.0 baseline archived in legacy/, M0 accepted at a918d7f and released as v1.3.0, M1 prior-art and 2023-2026 dataset freeze accepted at 4606463, and active M2 coupled safe-Rust engine draft candidate at 0a4b98f targeting v2.0.0. Row 2: M3 February-vs-December 2026 backtest, M4 follow-up paper and DOI targeting v2.1.0, and M5 community technical series.</desc>
+    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 350" role="img" aria-label="Development lifecycle overview showing v1.2.0 archived, M0 released as v1.3.0, M1 accepted at 4606463, active Milestone M2 qualified candidate at 3f0dea8, and planned M3 through M5">
+      <desc>Two-row milestone roadmap for PoW Security Models. Row 1: v1.2.0 baseline archived in legacy/, M0 accepted at a918d7f and released as v1.3.0, M1 prior-art and 2023-2026 dataset freeze accepted at 4606463, and active M2 coupled safe-Rust engine qualified candidate at 3f0dea8 (18/18 modules, 3,542/3,542 mutants, 0 missed) targeting v2.0.0. Row 2: M3 February-vs-December 2026 backtest, M4 follow-up paper and DOI targeting v2.1.0, and M5 community technical series.</desc>
       <defs>
         <marker id="m2-rm-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <polygon points="0,1 6,3.5 0,6" class="svg-head"></polygon>
@@ -377,25 +377,25 @@ pre {
       </defs>
 
       <rect x="20" y="14" width="920" height="8" rx="4" class="svg-track-bg"></rect>
-      <rect x="20" y="14" width="760" height="8" rx="4" class="svg-track-fill"></rect>
-      <text x="20" y="38" class="svg-zone-title">Lifecycle Progress: v1.2.0 Archived · M0 Released (v1.3.0) · M1 Accepted (4606463) · M2 Candidate 0a4b98f (Gates M2.1–M2.4 Implemented)</text>
+      <rect x="20" y="14" width="840" height="8" rx="4" class="svg-track-fill"></rect>
+      <text x="20" y="38" class="svg-zone-title">Lifecycle Progress: v1.2.0 Archived · M0 Released (v1.3.0) · M1 Accepted (4606463) · M2 Candidate 3f0dea8 (18/18 Mutants Qualified)</text>
 
-      <line x1="230" y1="106" x2="248" y2="106" class="svg-arrow" marker-end="url(#m2-rm-arrow)"></line>
-      <line x1="460" y1="106" x2="478" y2="106" class="svg-arrow" marker-end="url(#m2-rm-arrow)"></line>
+      <line x1="225" y1="106" x2="243" y2="106" class="svg-arrow" marker-end="url(#m2-rm-arrow)"></line>
+      <line x1="465" y1="106" x2="478" y2="106" class="svg-arrow" marker-end="url(#m2-rm-arrow)"></line>
       <line x1="700" y1="106" x2="718" y2="106" class="svg-arrow" marker-end="url(#m2-rm-arrow)"></line>
-      <path d="M 830,162 L 830,182 L 175,182 L 175,200" fill="none" class="svg-arrow" stroke-dasharray="4,3" marker-end="url(#m2-rm-arrow)"></path>
+      <path d="M 830 162 L 830 182 L 175 182 L 175 200" class="svg-arrow" marker-end="url(#m2-rm-arrow)"></path>
       <line x1="310" y1="254" x2="343" y2="254" class="svg-arrow" marker-end="url(#m2-rm-arrow)"></line>
       <line x1="615" y1="254" x2="648" y2="254" class="svg-arrow" marker-end="url(#m2-rm-arrow)"></line>
 
-      <rect x="20" y="50" width="210" height="112" rx="8" class="svg-card-done"></rect>
-      <text x="125" y="73" text-anchor="middle" class="svg-code">v1.2.0 · Baseline</text>
-      <text x="125" y="91" text-anchor="middle" class="svg-date">Feb 17, 2026</text>
-      <text x="125" y="112" class="svg-title">Python Baseline</text>
-      <text x="125" y="131" class="svg-sub">25 SHA-256 Digests</text>
-      <text x="125" y="150" class="svg-gate-done">ARCHIVED IN legacy/</text>
+      <rect x="20" y="50" width="205" height="112" rx="8" class="svg-card-done"></rect>
+      <text x="122" y="73" text-anchor="middle" class="svg-code">v1.2.0 · Legacy</text>
+      <text x="122" y="91" text-anchor="middle" class="svg-date">Feb 17, 2026 (dc836b1)</text>
+      <text x="122" y="112" class="svg-title">Python + Preprint</text>
+      <text x="122" y="131" class="svg-sub">Zenodo 18675186</text>
+      <text x="122" y="150" class="svg-gate-done">ARCHIVED IN legacy/</text>
 
-      <rect x="250" y="50" width="210" height="112" rx="8" class="svg-card-done"></rect>
-      <text x="355" y="73" text-anchor="middle" class="svg-code">M0 · Spec &amp; Core</text>
+      <rect x="245" y="50" width="220" height="112" rx="8" class="svg-card-done"></rect>
+      <text x="355" y="73" text-anchor="middle" class="svg-code">M0 · Architecture</text>
       <text x="355" y="91" text-anchor="middle" class="svg-date">Released Dec 7, 2026</text>
       <text x="355" y="112" class="svg-title">Accepted at a918d7f</text>
       <text x="355" y="131" class="svg-sub">Tag v1.3.0 · 168 Rules</text>
@@ -410,10 +410,10 @@ pre {
 
       <rect x="720" y="50" width="220" height="112" rx="8" class="svg-card-current"></rect>
       <text x="830" y="73" text-anchor="middle" class="svg-code">M2 · Coupled Rust</text>
-      <text x="830" y="91" text-anchor="middle" class="svg-date">Draft Candidate 0a4b98f</text>
+      <text x="830" y="91" text-anchor="middle" class="svg-date">Candidate 3f0dea8</text>
       <text x="830" y="112" class="svg-title">6 Stages + RQMC Sobol</text>
-      <text x="830" y="131" class="svg-sub">156 Tests · 95.09% Line Cov</text>
-      <text x="830" y="150" class="svg-gate-current">TARGET v2.0.0 · IN REVIEW PREP</text>
+      <text x="830" y="131" class="svg-sub">205 Tests · 97.28% Line Cov</text>
+      <text x="830" y="150" class="svg-gate-current">3,542/3,542 MUT · REVIEW</text>
 
       <rect x="40" y="202" width="270" height="104" rx="8" class="svg-card-next"></rect>
       <text x="175" y="225" text-anchor="middle" class="svg-code">M3 · Feb vs Dec Backtest</text>
@@ -433,7 +433,7 @@ pre {
       <text x="785" y="264" class="svg-title">Multi-Part Technical Series</text>
       <text x="785" y="285" class="svg-gate-plan">PLANNED · POST-v2.1.0</text>
     </svg>
-    <figcaption>Figure 1. PoW Security Models milestone progression, showing accepted baselines <code>M0</code> (<code>v1.3.0</code>) and <code>M1</code> (<code>4606463</code>) feeding active Milestone <code>M2</code> at draft candidate <code>0a4b98f</code>.</figcaption>
+    <figcaption>Figure 1. PoW Security Models milestone progression, showing accepted baselines <code>M0</code> (<code>v1.3.0</code>) and <code>M1</code> (<code>4606463</code>) feeding active Milestone <code>M2</code> at fully mutant-qualified candidate <code>3f0dea8</code>.</figcaption>
   </figure>
 
   <div class="kpi-grid">
@@ -458,19 +458,19 @@ pre {
       <div class="kpi-detail">Joe &amp; Kuo (2008) digital nets, stateless <code>ChaCha20</code> binary-tree Owen scrambling, Saltelli/Jansen indices, and <code>&lt;1e-13</code> Lentz Student-<em>t</em> intervals</div>
     </div>
     <div class="tile">
-      <div class="kpi-value">156 / 156</div>
+      <div class="kpi-value">205 / 205</div>
       <div class="kpi-label">Workspace tests passing</div>
-      <div class="kpi-detail"><code>118</code> unit + <code>15</code> integration &amp; <code>proptest</code> suites + <code>23</code> doctests finishing in <code>3.25 s</code> with debug assertions and overflow checks active</div>
+      <div class="kpi-detail"><code>167</code> unit + <code>15</code> integration &amp; <code>proptest</code> suites + <code>23</code> doctests finishing in <code>1.30 s</code> with debug assertions and overflow checks active</div>
     </div>
     <div class="tile">
-      <div class="kpi-value">95.09%</div>
+      <div class="kpi-value">97.28%</div>
       <div class="kpi-label">Measured line coverage</div>
-      <div class="kpi-detail"><code>12,738 / 13,396</code> lines (<code>91.81%</code> functions [<code>594 / 647</code>], <code>92.22%</code> regions [<code>14,260 / 15,463</code>]) vs. <code>70%</code> manifest threshold</div>
+      <div class="kpi-detail"><code>17,568 / 18,060</code> lines (<code>93.88%</code> functions [<code>797 / 849</code>], <code>94.16%</code> regions [<code>18,944 / 20,118</code>]) vs. <code>70%</code> manifest threshold</div>
     </div>
     <div class="tile">
-      <div class="kpi-value">595 / 595</div>
-      <div class="kpi-label">Gate M2.4 mutants qualified</div>
-      <div class="kpi-detail"><code>548</code> caught, <code>47</code> unviable, <code>0</code> missed, <code>0</code> timeouts across <code>powsec-cli</code> &amp; <code>{lib,runner,sobol}</code>; <code>3,079</code> <code>M2.1</code>–<code>M2.3</code> mutants pending</div>
+      <div class="kpi-value">3,542 / 3,542</div>
+      <div class="kpi-label">18/18 module mutants qualified</div>
+      <div class="kpi-detail"><code>3,394</code> caught, <code>148</code> unviable, <code>0</code> missed, <code>0</code> timeouts, <code>0</code> tool errors across all <code>18</code> instrumented Rust modules in <code>powsec-core</code> &amp; <code>powsec-cli</code></div>
     </div>
     <div class="tile">
       <div class="kpi-value">168 / 168</div>
@@ -492,11 +492,11 @@ pre {
       <p class="kpi-label">All mathematical equations, nine prior-art guardrails, and frozen empirical datasets were in place, awaiting safe-Rust engine implementation.</p>
     </div>
     <div class="tile tile-after">
-      <h4>M2 draft candidate — integrated on main (Dec 14, 2026 · 0a4b98f)</h4>
+      <h4>M2 qualified candidate — integrated on main (Dec 15, 2026 · 3f0dea8)</h4>
       <ul class="tree">
-        <li><span class="added">+</span> <code>powsec-core</code> (<code>0.6.1</code>) — <code>16</code> instrumented modules (<code>sha256</code>, <code>wire_json</code>, <code>dataset</code>, <code>scenario_schema</code>, <code>scenario</code>, <code>rng</code>, <code>stage0</code>, <code>engine1..5</code>, <code>orchestrator</code>, <code>runner</code>, <code>sobol</code>)</li>
+        <li><span class="added">+</span> <code>powsec-core</code> (<code>0.6.4</code>) — <code>16</code> instrumented modules (<code>sha256</code>, <code>wire_json</code>, <code>dataset</code>, <code>scenario_schema</code>, <code>scenario</code>, <code>rng</code>, <code>stage0</code>, <code>engine1..5</code>, <code>orchestrator</code>, <code>runner</code>, <code>sobol</code>)</li>
         <li><span class="added">+</span> <code>powsec-cli</code> (<code>0.1.1</code>) — safe-Rust binary (<code>validate</code>, <code>simulate</code>, <code>sobol</code>) + <code>cli-runtime-policy.json</code> (<code>0.1.0</code>)</li>
-        <li><span class="added">+</span> <code>powsec-core/tests/</code> &amp; <code>powsec-cli/tests/</code> — coupled multi-stage, conservation, multi-thread bit-identity, and <code>proptest</code> suites</li>
+        <li><span class="added">+</span> <code>powsec-core/tests/</code> &amp; <code>powsec-cli/tests/</code> — coupled multi-stage, conservation, multi-thread bit-identity, <code>proptest</code>, and <code>18/18</code>-module mutation-qualified suites</li>
         <li><span class="added">+</span> <code>data/fixtures/</code> &amp; <code>configuration/fixtures/</code> — expanded to <code>53</code> registered <code>ENG-036</code> fixtures across <code>9</code> schemas (closing <code>OI-20261213-01</code> <code>3/3</code>)</li>
         <li><span class="added">+</span> <code>programs/rust/Cargo.toml</code> — <code>[profile.test]</code> <code>opt-level = 1</code> with debug assertions &amp; overflow checks (<code>11.5x</code> faster test lane)</li>
       </ul>
@@ -549,7 +549,7 @@ pre {
   </table>
 
   <table>
-    <caption>Workspace source modules across Gates M2.1–M2.4 with measured cargo-llvm-cov coverage and cargo-mutants census at candidate revision 0a4b98f.</caption>
+    <caption>Workspace source modules across Gates M2.1–M2.4 with measured cargo-llvm-cov coverage and full 18/18-module cargo-mutants qualification at candidate revision 3f0dea8.</caption>
     <thead>
       <tr>
         <th scope="col">Gate</th>
@@ -569,7 +569,7 @@ pre {
         <td class="num">315</td>
         <td class="num">100.00%</td>
         <td class="num">50</td>
-        <td><span class="badge badge-ok">QUALIFIED (0 missed)</span></td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 48 caught · 2 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.1</code></td>
@@ -577,116 +577,116 @@ pre {
         <td>Pure safe-Rust FIPS 180-4 SHA-256 digest and hex formatter</td>
         <td class="num">113</td>
         <td class="num">95.58%</td>
-        <td class="num">44</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">41</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 41 caught · 0 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.1</code></td>
         <td><code>powsec-core/src/wire_json.rs</code></td>
         <td>Duplicate-key- and fractional-integer-rejecting UTF-8 JSON parser &amp; canonical pretty-printer</td>
-        <td class="num">605</td>
-        <td class="num">94.05%</td>
+        <td class="num">618</td>
+        <td class="num">95.63%</td>
         <td class="num">136</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 122 caught · 14 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.1</code></td>
         <td><code>powsec-core/src/dataset.rs</code></td>
         <td>Manifest SHA-256 pin verifier, exact <code>schema_version</code> matcher &amp; Table 4 <code>BIP-110</code>/capability checks</td>
-        <td class="num">1,087</td>
-        <td class="num">90.71%</td>
-        <td class="num">190</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">1,505</td>
+        <td class="num">97.14%</td>
+        <td class="num">182</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 171 caught · 11 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.1</code></td>
         <td><code>powsec-core/src/scenario_schema.rs</code></td>
         <td>Metadata-driven Draft 2020-12 structural and numeric validator backed by <code>scenario.schema.json</code></td>
-        <td class="num">716</td>
-        <td class="num">86.31%</td>
-        <td class="num">166</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">911</td>
+        <td class="num">90.67%</td>
+        <td class="num">164</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 151 caught · 13 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.1</code></td>
         <td><code>powsec-core/src/scenario.rs</code></td>
         <td>Typed <code>171</code>-parameter <code>ScenarioConfig</code> loader, Poisson jump-tail bound &amp; bijective Sobol transforms</td>
-        <td class="num">1,305</td>
-        <td class="num">90.65%</td>
-        <td class="num">393</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">2,396</td>
+        <td class="num">96.99%</td>
+        <td class="num">345</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 323 caught · 22 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.2</code></td>
         <td><code>powsec-core/src/rng.rs</code></td>
         <td>Domain-separated <code>(path, stage, step)</code> 64+64-bit Bernstein <code>ChaCha20Rng</code> stream keys &amp; value-stable samplers</td>
-        <td class="num">489</td>
-        <td class="num">98.77%</td>
-        <td class="num">304</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">728</td>
+        <td class="num">98.08%</td>
+        <td class="num">284</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 277 caught · 7 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.2</code></td>
         <td><code>powsec-core/src/engine1.rs</code></td>
         <td>Stage 1 discrete 2016-block Poisson DAA, integer retarget clamps &amp; conditional arrival splitting</td>
-        <td class="num">638</td>
-        <td class="num">99.37%</td>
-        <td class="num">134</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">734</td>
+        <td class="num">99.46%</td>
+        <td class="num">130</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 126 caught · 4 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.2</code></td>
         <td><code>powsec-core/src/engine3.rs</code></td>
         <td>Stage 4 all-template SV2 + pool entity <code>[LB, UB]</code> <code>HHI</code>, <code>NC_51</code> &amp; absorbing soft-fork lock-in</td>
-        <td class="num">1,030</td>
-        <td class="num">99.13%</td>
-        <td class="num">239</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">1,268</td>
+        <td class="num">99.76%</td>
+        <td class="num">237</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 227 caught · 10 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.2</code></td>
         <td><code>powsec-core/src/engine4.rs</code></td>
         <td>Stage 2 fluid-weight priority fee clearing, backlog thermostat &amp; one-time disallowed-inscription purge</td>
-        <td class="num">636</td>
+        <td class="num">1,030</td>
         <td class="num">100.00%</td>
-        <td class="num">246</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">238</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 236 caught · 2 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.3</code></td>
         <td><code>powsec-core/src/stage0.rs</code></td>
         <td>Stage 0 bivariate Merton jump-diffusion, singular <code>ρ = ±1</code> Cholesky &amp; jump-segmented Brownian bridge</td>
-        <td class="num">533</td>
-        <td class="num">99.62%</td>
+        <td class="num">866</td>
+        <td class="num">99.77%</td>
         <td class="num">271</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 267 caught · 4 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.3</code></td>
         <td><code>powsec-core/src/engine2.rs</code></td>
         <td>Stage 3 miner accounting, 3 PPA curtailment modes, credit revolver gating &amp; restart from <code>H_t = 0</code></td>
-        <td class="num">741</td>
-        <td class="num">99.06%</td>
-        <td class="num">287</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">1,079</td>
+        <td class="num">100.00%</td>
+        <td class="num">266</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 261 caught · 5 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.3</code></td>
         <td><code>powsec-core/src/engine5.rs</code></td>
         <td>Stage 5 Spot ETF/CME basis/treasury/derivatives/OTC cascades &amp; ZOH Ornstein-Uhlenbeck transient impact</td>
-        <td class="num">996</td>
-        <td class="num">96.08%</td>
-        <td class="num">480</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">1,814</td>
+        <td class="num">99.01%</td>
+        <td class="num">473</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 467 caught · 6 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.3</code></td>
         <td><code>powsec-core/src/orchestrator.rs</code></td>
         <td>Coupled six-stage single-trajectory step driver &amp; 11-identity BTC/OTC/USD conservation auditor</td>
-        <td class="num">638</td>
-        <td class="num">98.43%</td>
-        <td class="num">189</td>
-        <td><span class="badge badge-plan">Pending Slice 2b</span></td>
+        <td class="num">1,129</td>
+        <td class="num">100.00%</td>
+        <td class="num">180</td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 177 caught · 3 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.4</code></td>
@@ -695,7 +695,7 @@ pre {
         <td class="num">1,096</td>
         <td class="num">97.63%</td>
         <td class="num">55</td>
-        <td><span class="badge badge-ok">QUALIFIED (0 missed)</span></td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 42 caught · 13 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.4</code></td>
@@ -704,7 +704,7 @@ pre {
         <td class="num">1,493</td>
         <td class="num">97.32%</td>
         <td class="num">412</td>
-        <td><span class="badge badge-ok">QUALIFIED (0 missed)</span></td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 399 caught · 13 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.4</code></td>
@@ -713,7 +713,7 @@ pre {
         <td class="num">945</td>
         <td class="num">84.23%</td>
         <td class="num">76</td>
-        <td><span class="badge badge-ok">QUALIFIED (0 missed)</span></td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 57 caught · 19 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><code>M2.4</code></td>
@@ -722,16 +722,16 @@ pre {
         <td class="num">20</td>
         <td class="num">80.00%</td>
         <td class="num">2</td>
-        <td><span class="badge badge-ok">QUALIFIED (0 missed)</span></td>
+        <td><span class="badge badge-ok">QUALIFIED (0 missed · 2 caught · 0 unviable)</span></td>
       </tr>
       <tr>
         <td class="nowrap"><strong>Total</strong></td>
         <td><strong>18 instrumented source files</strong> (plus <code>const</code> table <code>sobol_direction_numbers.rs</code>)</td>
         <td><strong>Complete two-crate workspace</strong></td>
-        <td class="num"><strong>13,396</strong></td>
-        <td class="num"><strong>95.09%</strong></td>
-        <td class="num"><strong>3,674</strong></td>
-        <td><strong>595 qualified · 3,079 queued</strong></td>
+        <td class="num"><strong>18,060</strong></td>
+        <td class="num"><strong>97.28%</strong></td>
+        <td class="num"><strong>3,542</strong></td>
+        <td><strong>3,542 / 3,542 qualified (3,394 caught · 148 unviable · 0 missed · 0 timeouts)</strong></td>
       </tr>
     </tbody>
   </table>
@@ -1144,21 +1144,21 @@ $ powsec-cli sobol --scenario configuration/baseline-bitcoin-2026.json --threads
 </section>
 
 <section id="quality">
-  <h2>7. Quality evidence: Gate <code>M2.1</code>–<code>M2.4</code> verification, coverage &amp; mutation testing</h2>
+  <h2>7. Quality evidence: Gate <code>M2.1</code>–<code>M2.4</code> verification, coverage &amp; <code>18/18</code>-module mutation testing</h2>
   <p>
-    Milestone <code>M2</code> advanced sequentially across four internal gates on <code>main</code>, pairing unit, multi-stage integration, and generative <code>proptest</code> suites with line/function coverage and <code>cargo-mutants</code> qualification (<a href="../TESTING-STANDARD.md"><code>TESTING-STANDARD</code></a> <code>TST-018</code>, <code>TST-028</code>):
+    Milestone <code>M2</code> advanced sequentially across four internal gates on <code>main</code>, pairing unit, multi-stage integration, and generative <code>proptest</code> suites with line/function coverage and complete <code>18/18</code>-module <code>cargo-mutants</code> qualification (<a href="../TESTING-STANDARD.md"><code>TESTING-STANDARD</code></a> <code>TST-018</code>, <code>TST-028</code>) with zero <code>.cargo/mutants.toml</code> exclusions:
   </p>
 
   <figure id="fig-m2-gates">
-    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 210" role="img" aria-label="Milestone M2 internal gate progression from Gate M2.1 through Gate M2.4 Slice 2a at 0a4b98f and remaining Slice 2b exit gate">
-      <desc>Five sequential Gate cards for Milestone M2: 1. Gate M2.1 (7e04299, 3d50f60) strict JSON, dataset SHA-256, 171-param scenario loader, OI-20261213-01 closed; 2. Gate M2.2 (a19f966) ChaCha20 RNG streams and Engines 1, 3, 4; 3. Gate M2.3 (ffc8d6c) Stage 0, Engines 2 and 5, 11-identity coupled orchestrator; 4. Gate M2.4 Slice 1 and 2a (8a63efc, 0a4b98f) Rayon runner, 64-dim Sobol, powsec-cli, proptest, 595/595 mutants 0 missed; 5. Gate M2.4 Slice 2b (next) remaining 3,079 M2.1-M2.3 mutants and peer reviews.</desc>
+    <svg xmlns="http://www.w3.org/2000/svg" class="flow-svg" viewBox="0 0 960 210" role="img" aria-label="Milestone M2 internal gate progression showing all 18 workspace modules qualified under cargo-mutants across Gates M2.1 through M2.4 at candidate 3f0dea8 and the active peer-review exit gate">
+      <desc>Five sequential Gate cards for Milestone M2: 1. Gate M2.1 (7e04299, 3d50f60, mutants qualified at 4fc9271: 868/868, 0 missed); 2. Gate M2.2 (a19f966, mutants qualified at a417073: 889/889, 0 missed); 3. Gate M2.3 (ffc8d6c, mutants qualified at 3f0dea8: 1,190/1,190, 0 missed); 4. Gate M2.4 Slice 1 and 2a (8a63efc, 0a4b98f: 595/595, 0 missed); 5. M2 Exit Gate (showcase rebound to 3f0dea8, 2 independent peer reviews, and design-authority acceptance).</desc>
       <defs>
         <marker id="m2-gt-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <polygon points="0,1 6,3.5 0,6" class="svg-head"></polygon>
         </marker>
       </defs>
 
-      <text x="20" y="22" class="svg-zone-title">Milestone M2 Gate Execution &amp; Qualification Status at Candidate Revision 0a4b98f</text>
+      <text x="20" y="22" class="svg-zone-title">Milestone M2 Gate Execution &amp; 18/18-Module Mutation Qualification at Candidate Revision 3f0dea8</text>
 
       <line x1="192" y1="114" x2="208" y2="114" class="svg-arrow" marker-end="url(#m2-gt-arrow)"></line>
       <line x1="382" y1="114" x2="398" y2="114" class="svg-arrow" marker-end="url(#m2-gt-arrow)"></line>
@@ -1167,27 +1167,27 @@ $ powsec-cli sobol --scenario configuration/baseline-bitcoin-2026.json --threads
 
       <rect x="20" y="36" width="172" height="156" rx="8" class="svg-card-done"></rect>
       <text x="106" y="58" class="svg-title">Gate M2.1</text>
-      <text x="106" y="76" class="svg-sub">7e04299 · 3d50f60</text>
+      <text x="106" y="76" class="svg-sub">3d50f60 · 4fc9271</text>
       <text x="106" y="96" class="svg-sub">wire_json · sha256</text>
       <text x="106" y="114" class="svg-sub">dataset · 171-param</text>
-      <text x="106" y="132" class="svg-sub">OI-20261213-01 3/3</text>
-      <text x="106" y="172" class="svg-gate-done">DELIVERED (929 mut)</text>
+      <text x="106" y="132" class="svg-sub">868/868 mut · 0 miss</text>
+      <text x="106" y="172" class="svg-gate-done">QUALIFIED AT 4fc9271</text>
 
       <rect x="210" y="36" width="172" height="156" rx="8" class="svg-card-done"></rect>
       <text x="296" y="58" class="svg-title">Gate M2.2</text>
-      <text x="296" y="76" class="svg-sub">commit a19f966</text>
+      <text x="296" y="76" class="svg-sub">a19f966 · a417073</text>
       <text x="296" y="96" class="svg-sub">(m, s, n) ChaCha20</text>
-      <text x="296" y="114" class="svg-sub">Engine 1 · DAA</text>
-      <text x="296" y="132" class="svg-sub">Engines 3 &amp; 4</text>
-      <text x="296" y="172" class="svg-gate-done">DELIVERED (923 mut)</text>
+      <text x="296" y="114" class="svg-sub">Engines 1, 3 &amp; 4</text>
+      <text x="296" y="132" class="svg-sub">889/889 mut · 0 miss</text>
+      <text x="296" y="172" class="svg-gate-done">QUALIFIED AT a417073</text>
 
       <rect x="400" y="36" width="172" height="156" rx="8" class="svg-card-done"></rect>
       <text x="486" y="58" class="svg-title">Gate M2.3</text>
-      <text x="486" y="76" class="svg-sub">commit ffc8d6c</text>
-      <text x="486" y="96" class="svg-sub">Stage 0 Jump/Bridge</text>
-      <text x="486" y="114" class="svg-sub">Engines 2 &amp; 5</text>
-      <text x="486" y="132" class="svg-sub">11-Law Orchestrator</text>
-      <text x="486" y="172" class="svg-gate-done">DELIVERED (1,227 mut)</text>
+      <text x="486" y="76" class="svg-sub">ffc8d6c · 3f0dea8</text>
+      <text x="486" y="96" class="svg-sub">Stage 0 · Eng 2 &amp; 5</text>
+      <text x="486" y="114" class="svg-sub">11-Law Orchestrator</text>
+      <text x="486" y="132" class="svg-sub">1,190/1,190 · 0 miss</text>
+      <text x="486" y="172" class="svg-gate-done">QUALIFIED AT 3f0dea8</text>
 
       <rect x="590" y="36" width="172" height="156" rx="8" class="svg-card-done"></rect>
       <text x="676" y="58" class="svg-title">M2.4 Slice 1 &amp; 2a</text>
@@ -1197,19 +1197,19 @@ $ powsec-cli sobol --scenario configuration/baseline-bitcoin-2026.json --threads
       <text x="676" y="132" class="svg-sub">595/595 mut · 0 miss</text>
       <text x="676" y="172" class="svg-gate-done">QUALIFIED AT 0a4b98f</text>
 
-      <rect x="780" y="36" width="160" height="156" rx="8" class="svg-card-next"></rect>
-      <text x="860" y="58" class="svg-title">M2.4 Slice 2b</text>
-      <text x="860" y="76" class="svg-sub">Pre-Acceptance Gate</text>
-      <text x="860" y="96" class="svg-sub">3,079 M2.1–M2.3 mut</text>
-      <text x="860" y="114" class="svg-sub">Showcase Rebind</text>
-      <text x="860" y="132" class="svg-sub">2 Peer Reviews</text>
-      <text x="860" y="172" class="svg-gate-warn">PENDING EXIT GATE</text>
+      <rect x="780" y="36" width="160" height="156" rx="8" class="svg-card-current"></rect>
+      <text x="860" y="58" class="svg-title">M2 Exit Gate</text>
+      <text x="860" y="76" class="svg-sub">Bound to 3f0dea8</text>
+      <text x="860" y="96" class="svg-sub">3,542/3,542 Qualified</text>
+      <text x="860" y="114" class="svg-sub">2 Peer Reviews</text>
+      <text x="860" y="132" class="svg-sub">Authority Decision</text>
+      <text x="860" y="172" class="svg-gate-current">IN ACCEPTANCE REVIEW</text>
     </svg>
-    <figcaption>Figure 4. Milestone <code>M2</code> gate delivery and mutation-testing status across <code>powsec-core</code> and <code>powsec-cli</code>.</figcaption>
+    <figcaption>Figure 4. Milestone <code>M2</code> gate delivery and complete <code>18/18</code>-module mutation-testing qualification (<code>3,542/3,542</code> mutants, <code>0</code> missed, <code>0</code> timeouts) across <code>powsec-core</code> and <code>powsec-cli</code> at candidate revision <code>3f0dea8</code>.</figcaption>
   </figure>
 
   <table>
-    <caption>Verification gates and measured quality evidence at candidate revision 0a4b98f.</caption>
+    <caption>Verification gates and measured quality evidence at candidate revision 3f0dea8.</caption>
     <thead>
       <tr>
         <th scope="col">Verification gate</th>
@@ -1220,23 +1220,33 @@ $ powsec-cli sobol --scenario configuration/baseline-bitcoin-2026.json --threads
     <tbody>
       <tr>
         <td>Workspace unit, integration &amp; doctests</td>
-        <td><span class="badge badge-ok">156 / 156 PASS</span></td>
-        <td><code>118</code> unit tests (<code>3</code> <code>powsec-cli</code> + <code>115</code> <code>powsec-core</code>), <code>15</code> integration and <code>proptest</code> tests (<code>4</code> CLI + <code>2</code> <code>M2.2</code> + <code>5</code> <code>M2.3</code> + <code>4</code> <code>M2.4</code> properties), and <code>23</code> doctests pass in <code>3.25 s</code> under <code>[profile.test]</code> (<code>opt-level = 1</code>, debug assertions &amp; overflow checks enabled).</td>
+        <td><span class="badge badge-ok">205 / 205 PASS</span></td>
+        <td><code>167</code> unit tests (<code>3</code> <code>powsec-cli</code> + <code>164</code> <code>powsec-core</code>), <code>15</code> integration and <code>proptest</code> tests (<code>4</code> CLI + <code>2</code> <code>M2.2</code> + <code>5</code> <code>M2.3</code> + <code>4</code> <code>M2.4</code> properties), and <code>23</code> doctests pass in <code>1.30 s</code> under <code>[profile.test]</code> (<code>opt-level = 1</code>, debug assertions &amp; overflow checks enabled).</td>
       </tr>
       <tr>
         <td><code>cargo-llvm-cov</code> coverage</td>
-        <td><span class="badge badge-ok">95.09% LINES</span></td>
-        <td><code>12,738 / 13,396</code> lines (<code>95.09%</code>), <code>594 / 647</code> functions (<code>91.81%</code>), and <code>14,260 / 15,463</code> regions (<code>92.22%</code>), exceeding the <code>70%</code> manifest floor by <code>+25.09 pp</code>.</td>
+        <td><span class="badge badge-ok">97.28% LINES</span></td>
+        <td><code>17,568 / 18,060</code> lines (<code>97.28%</code>), <code>797 / 849</code> functions (<code>93.88%</code>), and <code>18,944 / 20,118</code> regions (<code>94.16%</code>), exceeding the <code>70%</code> manifest floor by <code>+27.28 pp</code> (with <code>lib.rs</code>, <code>engine2.rs</code>, <code>engine4.rs</code>, and <code>orchestrator.rs</code> at <code>100.00%</code> line coverage).</td>
       </tr>
       <tr>
         <td>Gate <code>M2.4</code> &amp; root <code>cargo-mutants</code></td>
         <td><span class="badge badge-ok">595 / 595 PASS</span></td>
-        <td><code>programs/shell/check-deep.sh</code> across <code>powsec-cli/src/{main,lib}.rs</code> and <code>powsec-core/src/{lib,runner,sobol}.rs</code>: <code>548</code> caught, <code>47</code> unviable, <code>0</code> missed, <code>0</code> timeouts, <code>0</code> tool errors, with zero <code>.cargo/mutants.toml</code> exclusions.</td>
+        <td><code>programs/shell/check-deep.sh</code> across <code>powsec-cli/src/{main,lib}.rs</code> and <code>powsec-core/src/{lib,runner,sobol}.rs</code> at <code>0a4b98f</code>: <code>548</code> caught, <code>47</code> unviable, <code>0</code> missed, <code>0</code> timeouts, <code>0</code> tool errors.</td>
       </tr>
       <tr>
-        <td>Gates <code>M2.1</code>–<code>M2.3</code> <code>cargo-mutants</code></td>
-        <td><span class="badge badge-warn">3,079 QUEUED</span></td>
-        <td><code>929</code> (<code>M2.1</code>) + <code>923</code> (<code>M2.2</code>) + <code>1,227</code> (<code>M2.3</code>) = <code>3,079</code> mutants scheduled for unfiltered workspace <code>check-deep.sh</code> qualification prior to <code>M2</code> acceptance review.</td>
+        <td>Gate <code>M2.1</code> <code>cargo-mutants</code></td>
+        <td><span class="badge badge-ok">868 / 868 PASS</span></td>
+        <td><code>programs/shell/check-deep.sh</code> across <code>powsec-core/src/{sha256,wire_json,dataset,scenario_schema,scenario}.rs</code> at <code>4fc9271</code>: <code>808</code> caught, <code>60</code> unviable, <code>0</code> missed, <code>0</code> timeouts, <code>0</code> tool errors.</td>
+      </tr>
+      <tr>
+        <td>Gate <code>M2.2</code> <code>cargo-mutants</code></td>
+        <td><span class="badge badge-ok">889 / 889 PASS</span></td>
+        <td><code>programs/shell/check-deep.sh</code> across <code>powsec-core/src/{rng,engine1,engine3,engine4}.rs</code> at <code>a417073</code>: <code>866</code> caught, <code>23</code> unviable, <code>0</code> missed, <code>0</code> timeouts, <code>0</code> tool errors.</td>
+      </tr>
+      <tr>
+        <td>Gate <code>M2.3</code> <code>cargo-mutants</code></td>
+        <td><span class="badge badge-ok">1,190 / 1,190 PASS</span></td>
+        <td><code>programs/shell/check-deep.sh</code> across <code>powsec-core/src/{stage0,engine2,engine5,orchestrator}.rs</code> at <code>3f0dea8</code>: <code>1,172</code> caught, <code>18</code> unviable, <code>0</code> missed, <code>0</code> timeouts, <code>0</code> tool errors — completing <code>3,542 / 3,542</code> (<code>3,394</code> caught, <code>148</code> unviable, <code>0</code> missed) across all <code>18/18</code> workspace modules with zero <code>.cargo/mutants.toml</code> exclusions.</td>
       </tr>
       <tr>
         <td><code>ENG-036</code> schema &amp; fixture matrix</td>
@@ -1251,21 +1261,21 @@ $ powsec-cli sobol --scenario configuration/baseline-bitcoin-2026.json --threads
       <tr>
         <td>Project Scaffolder <code>2.0.1</code> conformance</td>
         <td><span class="badge badge-ok">168 / 168 PASS</span></td>
-        <td><code>0</code> errors and <code>0</code> warnings across all repository files, including <code>SHW-006</code> showcase linkage and <code>TST-015</code> integration-test contract headers.</td>
+        <td><code>0</code> errors and <code>0</code> warnings across all <code>1,406</code> repository files, including <code>SHW-006</code> showcase linkage and <code>TST-015</code> integration-test contract headers.</td>
       </tr>
       <tr>
         <td>Generated showcase header</td>
         <td><span class="badge badge-ok">MATCHED</span></td>
-        <td><code>project-scaffolder showcase M2 --check</code> reports <code>"matched": true</code> for this draft bound to <code>0a4b98f3be932e015442a0aa587ba0cf44fa3c20</code>.</td>
+        <td><code>project-scaffolder showcase M2 --check</code> reports <code>"matched": true</code> for this draft bound to <code>3f0dea8cd5cff58b16aa12859d4884ae9d2afb87</code>.</td>
       </tr>
     </tbody>
   </table>
 
   <details open>
-    <summary>Selected output — Full validation lane &amp; Gate M2.4 mutation qualification (<code>check-full.sh</code> &amp; <code>check-deep.sh</code>)</summary>
+    <summary>Selected output — Full validation lane &amp; 18/18-module mutation qualification (<code>check-full.sh</code> &amp; <code>check-deep.sh</code>)</summary>
     <pre>$ ./programs/shell/check-full.sh
 ==&gt; gitleaks
-scanned ~26720204 bytes (26.72 MB) in 911ms — no leaks found
+scanned ~26789357 bytes (26.79 MB) in 913ms — no leaks found
 ==&gt; typos
 ==&gt; shellcheck
 ==&gt; snapshot operator state
@@ -1274,21 +1284,25 @@ scanned ~26720204 bytes (26.72 MB) in 911ms — no leaks found
 ==&gt; Rust formatting, lints, Rustdoc, and tests
 powsec-cli lib unit tests:       3 passed; 0 failed
 powsec-cli cli_integration:      4 passed; 0 failed
-powsec-core lib unit tests:    115 passed; 0 failed
+powsec-core lib unit tests:    164 passed; 0 failed
 powsec-core m22_coupled:         2 passed; 0 failed
 powsec-core m23_orchestrator:    5 passed; 0 failed
 powsec-core m24_property_suite:  4 passed; 0 failed
 workspace doctests:             23 passed; 0 failed
 ==&gt; project-scaffolder check
-Checked 1403+ files against 168 rules of standard set 2.0.1: 0 errors, 0 warnings.
+Checked 1406 files against 168 rules of standard set 2.0.1: 0 errors, 0 warnings.
 ==&gt; Rust supply chain and coverage
 cargo-deny: advisories ok, bans ok, licenses ok, sources ok
 cargo-llvm-cov summary:
-TOTAL   Regions 15,463 (92.22%)   Functions 647 (91.81%)   Lines 13,396 (95.09%)
+TOTAL   Regions 20,118 (94.16%)   Functions 849 (93.88%)   Lines 18,060 (97.28%)
 ==&gt; check-full passed
 
-$ ./programs/shell/check-deep.sh -f powsec-cli/src/main.rs -f powsec-cli/src/lib.rs -f powsec-core/src/lib.rs -f powsec-core/src/runner.rs -f powsec-core/src/sobol.rs
-595 mutants tested: 548 caught, 47 unviable, 0 missed, 0 timeouts
+$ # Cumulative cargo-mutants qualification across all 18 instrumented workspace modules:
+Slice 2a   (M2.4 + roots @ 0a4b98f):   595 tested —   548 caught,  47 unviable, 0 missed, 0 timeouts
+Slice 2c-1 (Gate M2.1    @ 4fc9271):   868 tested —   808 caught,  60 unviable, 0 missed, 0 timeouts
+Slice 2c-2 (Gate M2.2    @ a417073):   889 tested —   866 caught,  23 unviable, 0 missed, 0 timeouts
+Slice 2c-3 (Gate M2.3    @ 3f0dea8): 1,190 tested — 1,172 caught,  18 unviable, 0 missed, 0 timeouts
+TOTAL      (18/18 modules @ 3f0dea8): 3,542 tested — 3,394 caught, 148 unviable, 0 missed, 0 timeouts
 ==&gt; check-deep passed</pre>
   </details>
 </section>
@@ -1296,10 +1310,10 @@ $ ./programs/shell/check-deep.sh -f powsec-cli/src/main.rs -f powsec-cli/src/lib
 <section id="limits">
   <h2>8. Scope limits &amp; remaining pre-acceptance gates</h2>
   <p>
-    To prevent over-interpreting draft candidate <code>0a4b98f</code>, five explicit scope boundaries govern this showcase:
+    To prevent over-interpreting draft candidate <code>3f0dea8</code>, five explicit scope boundaries govern this showcase:
   </p>
   <ul class="guardrails">
-    <li><strong>Remaining <code>cargo-mutants</code> qualification (<code>3,079 / 3,674</code> mutants pending):</strong> While all <code>18</code> source modules achieve <code>80.00%–100.00%</code> line coverage (<code>95.09%</code> overall) and Gate <code>M2.4</code> + crate-root modules (<code>595</code> mutants) passed <code>check-deep.sh</code> with <code>0</code> missed mutants, the <code>3,079</code> mutants in Gates <code>M2.1</code> (<code>929</code>), <code>M2.2</code> (<code>923</code>), and <code>M2.3</code> (<code>1,227</code>) have not yet completed their unfiltered <code>check-deep.sh</code> run. <a href="../MILESTONES.md"><code>docs/MILESTONES.md</code></a> requires full workspace mutation qualification before <code>M2</code> closes.</li>
+    <li><strong>Pending independent peer reviews &amp; design-authority acceptance:</strong> While all automated verification lanes (<code>check-full.sh</code>, <code>205/205</code> tests, <code>97.28%</code> line coverage, <code>168/168</code> Standard-Set rules) and complete <code>18/18</code>-module <code>cargo-mutants</code> qualification (<code>3,542/3,542</code> mutants, <code>0</code> missed, <code>0</code> timeouts) pass at <code>3f0dea8</code>, independent exact-revision architectural and mathematical/schema peer-review approvals and design-authority acceptance in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a> remain required before <code>M2</code> closes or release <code>v2.0.0</code> is tagged.</li>
     <li><strong>Synthetic baseline vs. empirical <code>M3</code> hindcasts:</strong> <code>configuration/baseline-bitcoin-2026.json</code> binds <code>data/synthetic-baseline-manifest.json</code> (<code>dataset_mode: "synthetic"</code>, <code>sources: []</code>) to exercise all six coupled stages without leaking December 2026 evaluation observations into engine construction. Empirical calibration on the February 17, 2026 ex-ante vintage and out-of-sample proper scoring against the December 6, 2026 evaluation vintage belong exclusively to Milestone <code>M3</code>.</li>
     <li><strong>Illustrative showcase horizons vs. full 180-day scenario grid:</strong> The <code>400</code>-hour (<code>16.67</code>-day) <code>simulate</code> (<code>M = 64</code>) and <code>sobol</code> (<code>R = 4</code>, <code>N = 16</code>, <code>M_inner = 2</code>) transcripts in Chapters 2 and 4 verify multi-epoch retarget mechanics, conservation bounds, and Student-<em>t</em> intervals within rapid CLI verification budgets; full <code>4,320</code>-step (<code>180</code>-day) production ensembles (<code>M = 10,000</code>, <code>R = 8</code>, <code>N = 32</code>, <code>M_inner = 32</code>) are executed in <code>M3</code> and <code>M4</code>.</li>
     <li><strong>Target-level floating-point determinism:</strong> Pure-Rust <code>libm</code> (<code>0.2.16</code>) without hardware FMA and strict ascending path-index reductions guarantee bit-identical JSON receipts across arbitrary <code>rayon</code> thread counts on a given target triple (verified on <code>aarch64-apple-darwin</code>); cross-ISA receipt identity across distinct CPU targets is not claimed until multi-architecture release verification runs.</li>
@@ -1310,10 +1324,10 @@ $ ./programs/shell/check-deep.sh -f powsec-cli/src/main.rs -f powsec-cli/src/lib
 <section id="next">
   <h2>9. Next steps &amp; remaining milestones to v2.0.0 and v2.1.0</h2>
   <p>
-    The <a href="../MILESTONES.md">milestone plan (<code>docs/MILESTONES.md</code>)</a> sequences the immediate <code>M2</code> exit steps and the three downstream milestones:
+    The <a href="../MILESTONES.md">milestone plan (<code>docs/MILESTONES.md</code>)</a> sequences the immediate <code>M2</code> acceptance exit steps and the three downstream milestones:
   </p>
   <ul>
-    <li><strong>Complete Milestone M2 exit gates</strong> <em>(active → target <code>2026-12-26</code> · release <code>v2.0.0</code>)</em>: Run <code>programs/shell/check-deep.sh</code> across Gates <code>M2.1</code> (<code>929</code> mutants), <code>M2.2</code> (<code>923</code> mutants), and <code>M2.3</code> (<code>1,227</code> mutants) and close any surviving missed or timed-out mutants; re-bind this <code>M2.html</code> showcase to the resulting commit; obtain independent exact-revision architectural and mathematical/schema peer-review approvals; and request design-authority acceptance of <code>M2</code> and release decision for <code>v2.0.0</code> (<code>VCS-011</code>).</li>
+    <li><strong>Complete Milestone M2 peer-review &amp; acceptance gates</strong> <em>(active → target <code>2026-12-26</code> · release <code>v2.0.0</code>)</em>: Obtain independent exact-revision architectural and mathematical/schema peer-review approvals on candidate evidence <code>3f0dea8</code> and this rebound draft <code>M2.html</code> (remediating any findings if raised), record design-authority acceptance of <code>M2</code> in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a>, promote <code>M2.html</code> to <code>accepted</code>, and obtain the release decision for <code>v2.0.0</code> (<code>VCS-011</code>).</li>
     <li><strong>M3 — February-vs.-December 2026 ex-post backtest and early-warning indicators</strong> <em>(planned <code>2026-12-26 → 2027-01-04</code> · target <code>v2.1.0</code>)</em>: Score frozen <code>v1.2.0</code> predictions head-to-head against realized Feb–Dec 2026 empirical stress data and <code>v2.0.0</code> hindcasts conditioned strictly on the <code>2026-02-17T23:59:59Z</code> ex-ante manifest, including conjugate Poisson-Gaussian jump-posterior and early-warning indicator validation.</li>
     <li><strong>M4 — Follow-up research paper, adversarial review, and Zenodo/arXiv release</strong> <em>(planned <code>2027-01-04 → 2027-01-16</code> · target <code>v2.1.0</code>)</em>: Author the standalone follow-up manuscript and reproducible vector figures in <code>paper/</code>, pass adversarial scientific and technical audits, and publish <code>v2.1.0</code> with a new archival DOI.</li>
     <li><strong>M5 — Technical community series and synthesis</strong> <em>(planned <code>2027-01-16 → 2027-01-23</code> · post-<code>v2.1.0</code>)</em>: Publish a multi-part public technical synthesis addressing February 2026 community peer critiques and presenting the empirical backtest verdict and open-source <code>v2.1.0</code> Rust suite.</li>
@@ -1324,13 +1338,13 @@ $ ./programs/shell/check-deep.sh -f powsec-cli/src/main.rs -f powsec-cli/src/lib
   <h2>10. Acceptance evidence</h2>
   <div class="status-strip">
     <span class="badge badge-accent">status: draft</span>
-    <span class="badge badge-ok">check-full.sh: passed</span>
-    <span class="badge badge-warn">cargo-mutants: 595 / 3,674 qualified</span>
+    <span class="badge badge-ok">check-full.sh: passed (205/205 tests · 97.28% line cov)</span>
+    <span class="badge badge-ok">cargo-mutants: 3,542 / 3,542 qualified (0 missed)</span>
     <span class="badge badge-warn">peer reviews: pending</span>
     <span class="badge badge-warn">design-authority decision: pending</span>
   </div>
   <p>
-    This showcase is a <strong>draft</strong> bound to candidate revision <code>0a4b98f3be932e015442a0aa587ba0cf44fa3c20</code> on <code>main</code>. All automated gates in <code>check-full.sh</code> and Gate <code>M2.4</code> Slice 2a <code>cargo-mutants</code> qualification (<code>595/595</code> mutants, <code>0</code> missed) pass at that revision, while unfiltered <code>cargo-mutants</code> qualification across Gates <code>M2.1</code>–<code>M2.3</code> (<code>3,079</code> mutants) and independent architectural and mathematical/schema peer reviews have not yet been completed. Acceptance becomes effective only when those exit gates pass, this showcase is rebound to the final reviewed commit, design authority <strong>Ingo Giebel</strong> records an <code>M2</code> entry with that exact commit in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a>, and the showcase status moves to <code>accepted</code>. Until then, <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> lists <code>M2</code> as the current milestone, and the latest release tag remains <code>v1.3.0</code> (<code>VCS-011</code>).
+    This showcase is a <strong>draft</strong> bound to candidate revision <code>3f0dea8cd5cff58b16aa12859d4884ae9d2afb87</code> on <code>main</code>. All automated verification gates in <code>check-full.sh</code> (<code>205/205</code> tests, <code>97.28%</code> line coverage across <code>18,060</code> lines, <code>168/168</code> Standard-Set <code>2.0.1</code> rules) and complete <code>18/18</code>-module <code>cargo-mutants</code> qualification (<code>3,542/3,542</code> mutants: <code>3,394</code> caught, <code>148</code> unviable, <code>0</code> missed, <code>0</code> timeouts) pass at that revision. Independent exact-revision architectural and mathematical/schema peer reviews and formal design-authority acceptance remain pending. Acceptance becomes effective only when both peer reviews approve, design authority <strong>Ingo Giebel</strong> records an <code>M2</code> entry with that exact commit in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a>, and this showcase status moves to <code>accepted</code>. Until then, <a href="../PROJECT-STATUS.md"><code>docs/PROJECT-STATUS.md</code></a> lists <code>M2</code> as the current milestone, and the latest release tag remains <code>v1.3.0</code> (<code>VCS-011</code>).
   </p>
 </section>
 </main>

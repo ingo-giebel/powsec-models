@@ -2,17 +2,32 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.42.0"
+version: "0.43.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-13"
+last_updated: "2026-12-15"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261215-001
+
+```yaml
+id: "CHG-20261215-001"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase/M2.html"
+breaking: false
+```
+
+Re-binds the draft Milestone `M2` showcase (`docs/showcase/M2.html`) to frozen `18/18`-module post-mutation candidate revision `3f0dea8cd5cff58b16aa12859d4884ae9d2afb87` (`205/205` tests, `97.28%` line coverage across `18,060` lines, `3,542/3,542` qualified mutants with `0` missed and `0` timeouts) and updates `docs/PROJECT-STATUS.md` (`0.49.0`) ahead of independent exact-revision peer reviews.
 
 ## CHG-20261213-007
 

@@ -2,17 +2,31 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-14"
+last_updated: "2026-12-15"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261215-001
+
+```yaml
+id: "CHG-20261215-001"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M2.html"
+breaking: false
+```
+
+Re-bound the draft Milestone `M2` showcase (`M2.html`) to frozen `18/18`-module post-mutation candidate revision `3f0dea8cd5cff58b16aa12859d4884ae9d2afb87`. Updated all ten chapters, lifecycle and gate-progression SVG figures, and the `18`-module workspace coverage and mutation-testing census to reflect `205/205` passing workspace tests (`167` unit, `15` integration and `proptest`, `23` doctests), `97.28%` measured line coverage (`17,568 / 18,060` lines; `93.88%` function coverage [`797 / 849`]; `94.16%` region coverage [`18,944 / 20,118`]), and `100%` (`3,542/3,542`) `cargo-mutants` qualification across all `18` instrumented Rust modules (`3,394` caught, `148` unviable, `0` missed, `0` timeouts, `0` tool errors across Slices 2a [`0a4b98f`], 2c-1 [`4fc9271`], 2c-2 [`a417073`], and 2c-3 [`3f0dea8`]), with byte-identical `powsec-cli` validation, Monte Carlo, and RQMC Sobol receipts.
 
 ## CHG-20261214-001
 
