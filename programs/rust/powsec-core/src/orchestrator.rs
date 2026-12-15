@@ -353,6 +353,8 @@ pub struct PathTrajectorySummary {
     pub total_fee_revenue_btc: f64,
     /// Terminal count of permanently insolvent miner cohorts ($\sum_i \iota_{i,T}$).
     pub permanently_insolvent_cohorts: usize,
+    /// Terminal count of corporate treasuries with zero secondary-market equity.
+    pub wiped_out_corporate_treasuries: usize,
     /// Terminal absorbing soft-fork activation state ($\Lambda^{\text{sf}}_T$).
     pub soft_fork_activated: bool,
     /// Worst BTC conservation residual across all steps (`BTC`).
@@ -1066,6 +1068,12 @@ pub fn simulate_single_path_detailed(
         total_blocks_mined,
         total_fee_revenue_btc,
         permanently_insolvent_cohorts,
+        wiped_out_corporate_treasuries: state
+            .engine5
+            .corporate_treasuries
+            .iter()
+            .filter(|t| t.corporate_equity_usd == 0.0)
+            .count(),
         soft_fork_activated: state.engine3_signaling.soft_fork_active,
         max_btc_conservation_residual: max_btc_res,
         max_otc_conservation_residual: max_otc_res,
@@ -1384,6 +1392,7 @@ mod tests {
             total_blocks_mined: 6,
             total_fee_revenue_btc: 0.125,
             permanently_insolvent_cohorts: 0,
+            wiped_out_corporate_treasuries: 0,
             soft_fork_activated: false,
             max_btc_conservation_residual: 0.0,
             max_otc_conservation_residual: 0.0,
@@ -1410,6 +1419,33 @@ mod tests {
             exceeded.sobol_estimand_value(SobolEstimand::HashrateSurvivalExceedance),
             1.0
         );
+    }
+
+    #[test]
+    fn path_summary_counts_zero_equity_but_not_positive_equity() -> TestResult {
+        let mut cfg = load_baseline_scenario()?;
+        let policy = ConservationTolerancePolicy {
+            btc_abs_tol: 1.0e-12,
+            btc_rel_tol: 1.0e-13,
+            usd_abs_tol: 1.0e-6,
+            usd_rel_tol: 1.0e-13,
+        };
+        let (live, summary) = simulate_single_path(&cfg, 0, Some(1), &policy)?;
+        assert!(live.engine5.corporate_treasuries[0].corporate_equity_usd > 0.0);
+        assert_eq!(summary.wiped_out_corporate_treasuries, 0);
+        // Keep initial holdings and mNAV strictly positive, but start the
+        // exclusion window immediately and exhaust the tiny equity balance.
+        let treasury = &mut cfg.engine5_liquidity_cascade.corporate_treasuries[0];
+        treasury.initial_mnav_multiple = 1.0e-300;
+        treasury.index_exclusion_start_day = 0.0;
+        treasury.index_outflow_equity_impact = 10.0;
+        let (wiped, summary) = simulate_single_path(&cfg, 0, Some(1), &policy)?;
+        assert_eq!(
+            wiped.engine5.corporate_treasuries[0].corporate_equity_usd,
+            0.0
+        );
+        assert_eq!(summary.wiped_out_corporate_treasuries, 1);
+        Ok(())
     }
 
     #[test]

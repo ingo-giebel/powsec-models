@@ -220,6 +220,10 @@ pub struct MonteCarloAggregateSummary {
     pub any_cohort_insolvency_count: u32,
     /// Fraction of paths counted in `any_cohort_insolvency_count`.
     pub any_cohort_insolvency_rate: f64,
+    /// Paths ending with at least one corporate equity wipeout, counted once per path.
+    pub corporate_equity_wipeout_count: u32,
+    /// Fraction of executed paths with a corporate equity wipeout.
+    pub corporate_equity_wipeout_rate: f64,
     /// Worst BTC conservation residual over all paths and steps (`BTC`).
     pub worst_btc_conservation_residual: f64,
     /// Worst OTC buffer conservation residual over all paths and steps (`BTC`).
@@ -250,6 +254,10 @@ impl MonteCarloAggregateSummary {
             (
                 "any_cohort_insolvency_count",
                 u64::from(self.any_cohort_insolvency_count),
+            ),
+            (
+                "corporate_equity_wipeout_count",
+                u64::from(self.corporate_equity_wipeout_count),
             ),
         ];
         let floats = [
@@ -294,6 +302,10 @@ impl MonteCarloAggregateSummary {
             (
                 "any_cohort_insolvency_rate",
                 self.any_cohort_insolvency_rate,
+            ),
+            (
+                "corporate_equity_wipeout_rate",
+                self.corporate_equity_wipeout_rate,
             ),
             (
                 "worst_btc_conservation_residual",
@@ -461,6 +473,10 @@ fn path_summary_to_wire_json(
         String::from("permanently_insolvent_cohorts"),
         json_usize(summary.permanently_insolvent_cohorts)?,
     );
+    map.insert(
+        String::from("wiped_out_corporate_treasuries"),
+        json_usize(summary.wiped_out_corporate_treasuries)?,
+    );
     let max_completed_epoch = match summary.max_completed_epoch_duration_seconds {
         Some(seconds) => WireJsonValue::float_finite(seconds)?,
         None => WireJsonValue::Null,
@@ -567,6 +583,7 @@ fn aggregate_in_path_order(
     let mut hashrate_survival_exceedance_count = 0_u32;
     let mut soft_fork_activation_count = 0_u32;
     let mut any_cohort_insolvency_count = 0_u32;
+    let mut corporate_equity_wipeout_count = 0_u32;
 
     let mut sum_min_active_hashrate_fraction = 0.0_f64;
     let mut sum_terminal_active_hashrate_ehs = 0.0_f64;
@@ -592,6 +609,9 @@ fn aggregate_in_path_order(
         }
         if summary.permanently_insolvent_cohorts > 0 {
             any_cohort_insolvency_count = any_cohort_insolvency_count.saturating_add(1);
+        }
+        if summary.wiped_out_corporate_treasuries > 0 {
+            corporate_equity_wipeout_count = corporate_equity_wipeout_count.saturating_add(1);
         }
 
         sum_min_active_hashrate_fraction += summary.min_active_hashrate_fraction;
@@ -636,6 +656,8 @@ fn aggregate_in_path_order(
         soft_fork_activation_rate: f64::from(soft_fork_activation_count) / path_count,
         any_cohort_insolvency_count,
         any_cohort_insolvency_rate: f64::from(any_cohort_insolvency_count) / path_count,
+        corporate_equity_wipeout_count,
+        corporate_equity_wipeout_rate: f64::from(corporate_equity_wipeout_count) / path_count,
         worst_btc_conservation_residual,
         worst_otc_conservation_residual,
         worst_usd_conservation_residual,
@@ -878,7 +900,7 @@ mod tests {
     }
 
     /// Every aggregate field as raw bits, so comparisons distinguish `-0.0` and `NaN` payloads.
-    fn aggregate_bits(aggregate: &MonteCarloAggregateSummary) -> [u64; 21] {
+    fn aggregate_bits(aggregate: &MonteCarloAggregateSummary) -> [u64; 23] {
         [
             u64::from(aggregate.executed_paths),
             aggregate.steps_per_path,
@@ -898,6 +920,8 @@ mod tests {
             aggregate.soft_fork_activation_rate.to_bits(),
             u64::from(aggregate.any_cohort_insolvency_count),
             aggregate.any_cohort_insolvency_rate.to_bits(),
+            u64::from(aggregate.corporate_equity_wipeout_count),
+            aggregate.corporate_equity_wipeout_rate.to_bits(),
             aggregate.worst_btc_conservation_residual.to_bits(),
             aggregate.worst_otc_conservation_residual.to_bits(),
             aggregate.worst_usd_conservation_residual.to_bits(),
@@ -972,6 +996,7 @@ mod tests {
             total_blocks_mined: 96,
             total_fee_revenue_btc: 1.5,
             permanently_insolvent_cohorts: 0,
+            wiped_out_corporate_treasuries: 0,
             soft_fork_activated: false,
             max_btc_conservation_residual: 0.0,
             max_otc_conservation_residual: 0.0,
@@ -1004,6 +1029,7 @@ mod tests {
         first.max_intrastep_exogenous_log_drawdown = 0.125;
         first.terminal_spot_btc_price_usd = 90_000.0;
         first.soft_fork_activated = true;
+        first.wiped_out_corporate_treasuries = 2;
         first.max_btc_conservation_residual = 1.0e-12;
         first.max_otc_conservation_residual = 3.0e-12;
         first.max_usd_conservation_residual = 2.0e-6;
@@ -1181,6 +1207,8 @@ mod tests {
             aggregate.soft_fork_activation_rate.to_bits(),
             (2.0_f64 / 3.0).to_bits()
         );
+        assert_eq!(aggregate.corporate_equity_wipeout_count, 1);
+        assert_eq!(aggregate.corporate_equity_wipeout_rate, 1.0 / 3.0);
         assert_eq!(aggregate.any_cohort_insolvency_count, 2);
         assert_eq!(
             aggregate.any_cohort_insolvency_rate.to_bits(),
@@ -1605,7 +1633,15 @@ mod tests {
         );
 
         let aggregate = member(root, "aggregate")?.as_object()?;
-        assert_eq!(aggregate.len(), 21);
+        assert_eq!(aggregate.len(), 23);
+        assert_eq!(
+            aggregate["corporate_equity_wipeout_count"].as_u32_exact()?,
+            0
+        );
+        assert_eq!(
+            aggregate["corporate_equity_wipeout_rate"].as_f64_finite()?,
+            0.0
+        );
         assert_eq!(member(aggregate, "executed_paths")?.as_u32_exact()?, 5);
         assert_eq!(member(aggregate, "steps_per_path")?.as_u64_exact()?, 9);
         assert_eq!(
@@ -1629,7 +1665,8 @@ mod tests {
         assert_eq!(paths.len(), 5);
         for ((path_index, entry), summary) in (0_u64..).zip(paths).zip(&receipt.path_summaries) {
             let object = entry.as_object()?;
-            assert_eq!(object.len(), 23);
+            assert_eq!(object.len(), 24);
+            assert_eq!(object["wiped_out_corporate_treasuries"].as_u64_exact()?, 0);
             assert_eq!(member(object, "path_index")?.as_u64_exact()?, path_index);
             assert_eq!(member(object, "steps_executed")?.as_u64_exact()?, 9);
             assert_eq!(
@@ -1659,6 +1696,26 @@ mod tests {
             member(compact_root, "aggregate")?,
             member(root, "aggregate")?
         );
+        Ok(())
+    }
+
+    #[test]
+    fn wire_counts_each_wiped_out_path_only_once() -> TestResult {
+        let summaries = three_synthetic_summaries();
+        let aggregate = aggregate_in_path_order(&summaries, 3, 4, 12).to_wire_json()?;
+        let obj = aggregate.as_object()?;
+        assert_eq!(obj["corporate_equity_wipeout_count"].as_u32_exact()?, 1);
+        assert_eq!(
+            obj["corporate_equity_wipeout_rate"].as_f64_finite()?,
+            1.0 / 3.0
+        );
+        for (summary, expected) in summaries.iter().zip([2, 0, 0]) {
+            let path = path_summary_to_wire_json(summary)?;
+            assert_eq!(
+                path.as_object()?["wiped_out_corporate_treasuries"].as_u64_exact()?,
+                expected
+            );
+        }
         Ok(())
     }
 

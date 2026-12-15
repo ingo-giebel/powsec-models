@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.36.0"
+version: "0.37.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261215-007
+
+```yaml
+id: "CHG-20261215-007"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adopts the bounded log-share secondary index-exclusion equity impact law $-\gamma_{\text{eq},m} \ln(1 + \Delta U^{\text{idx}}_{m,t} / \max(E^{\text{corp}}_{m,t}, \varepsilon_{\text{USD}}))$ (`libm::log1p`) with absorbing non-negative corporate equity $E^{\text{corp}}_{m,t} \ge 0$ (`0.0` = secondary-market equity wipeout preserving closed treasury BTC, cash, and senior-secured-first debt waterfall conservation) across `concept/CONCEPT.md` (`0.6.3`), `powsec-core` (`0.8.0`: `engine5`, `orchestrator`, `runner`, `sobol`), and `powsec-cli` (`0.3.0`, adding full `4,320`-step `180`-day `simulate` and `sobol` CLI regression tests on `configuration/baseline-bitcoin-2026.json` alongside trajectory- and run-level wipeout diagnostics), separates exact historical `M1` dataset and `M3` epoch-boundary scoring rules from the stylized continuous-step `M2` simulation abstractions across `concept/CONCEPT.md` §2.6 and `concept/PRIOR-ART-EVALUATION.md` (`0.6.0`) §4 (`G1`–`G2`, `G5`–`G7`), and updates `docs/PROJECT-STATUS.md` (`0.54.0`; `224/224` workspace tests passing, `94.54%` function coverage and `97.43%` line coverage across `19,033` lines). Frozen `M1` pins, `acceptance.json`, and release tag `v1.3.0` are unchanged.
 
 ## CHG-20261215-006
 

@@ -14,6 +14,7 @@
 use core::f64::consts::PI;
 use core::fmt;
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use rand_chacha::ChaCha20Rng;
 use rand_chacha::rand_core::{Rng, SeedableRng};
@@ -863,6 +864,10 @@ pub struct SobolRunReceipt {
     pub provenance: RunProvenance,
     /// Configured `rayon` thread count (`0` = automatic parallelism).
     pub rayon_threads_configured: usize,
+    /// Inner trajectories with at least one equity wipeout across all A, B and hybrid rows.
+    pub corporate_equity_wipeout_count: u64,
+    /// Fraction of evaluated inner trajectories, not a population probability estimate.
+    pub corporate_equity_wipeout_rate: f64,
     /// Complete RQMC Sobol sensitivity report.
     pub report: SobolSensitivityReport,
 }
@@ -876,6 +881,16 @@ impl SobolRunReceipt {
     pub fn to_wire_json(&self) -> Result<WireJsonValue, SobolError> {
         let mut map = BTreeMap::new();
         map.insert(String::from("provenance"), self.provenance.to_wire_json());
+        map.insert(
+            String::from("corporate_equity_wipeout_count"),
+            WireJsonValue::Number(WireJsonNumber::UnsignedInt(
+                self.corporate_equity_wipeout_count,
+            )),
+        );
+        map.insert(
+            String::from("corporate_equity_wipeout_rate"),
+            WireJsonValue::float_finite(self.corporate_equity_wipeout_rate)?,
+        );
         map.insert(
             String::from("rayon_threads_configured"),
             WireJsonValue::Number(WireJsonNumber::UnsignedInt(
@@ -1344,6 +1359,9 @@ pub fn execute_sobol_sensitivity(
         .collect();
     let estimand = sim.sobol_estimand;
     let inner_f64 = f64::from(inner_paths);
+    // The checked step budget bounds this order-independent integer reduction.
+    // Keep trajectory diagnostics separate from the generic scalar oracle report.
+    let wipeouts = AtomicU64::new(0);
 
     let report = evaluate_sobol_with_oracle(
         &sim.master_seed,
@@ -1374,15 +1392,22 @@ pub fn execute_sobol_sensitivity(
                     step_index: err.step_index,
                     source: err.source,
                 })?;
+                if summary.wiped_out_corporate_treasuries > 0 {
+                    wipeouts.fetch_add(1, Ordering::Relaxed);
+                }
                 sum_g += summary.sobol_estimand_value(estimand);
             }
             Ok(sum_g / inner_f64)
         },
     )?;
 
+    let corporate_equity_wipeout_count = wipeouts.into_inner();
+    let evaluations = total_step_evaluations / steps_per_path;
     Ok(SobolRunReceipt {
         provenance: RunProvenance::from_verified_scenario(verified),
         rayon_threads_configured: policy.rayon_threads,
+        corporate_equity_wipeout_count,
+        corporate_equity_wipeout_rate: corporate_equity_wipeout_count as f64 / evaluations as f64,
         report,
     })
 }
@@ -1870,6 +1895,8 @@ mod tests {
         let rec1 = execute_sobol_sensitivity(&verified, &schema, &pol_t1).expect("sobol t1");
         let rec3 = execute_sobol_sensitivity(&verified, &schema, &pol_t3).expect("sobol t3");
         assert_eq!(rec1.report, rec3.report);
+        assert_eq!(rec1.corporate_equity_wipeout_count, 0);
+        assert_eq!(rec3.corporate_equity_wipeout_rate, 0.0);
         assert_eq!(rec1.provenance, rec3.provenance);
         // 3 replicates * 16 samples * (6 + 2) blocks * 3 inner_paths * 4 steps = 4608.
         assert_eq!(rec1.report.total_step_evaluations, 4_608);
@@ -1926,6 +1953,35 @@ mod tests {
                 .get("receipt_kind")
                 .and_then(|v| v.as_str().ok()),
             Some("sobol_sensitivity")
+        );
+
+        // Every design row starts with tiny equity and immediate passive sales.
+        // Count inner trajectories, not steps, design points or replicates.
+        let stressed = include_str!("../../../../configuration/baseline-bitcoin-2026.json")
+            .replace(
+                "\"initial_mnav_multiple\": 1.18",
+                "\"initial_mnav_multiple\": 1e-300",
+            )
+            .replace(
+                "\"index_exclusion_start_day\": 15.0",
+                "\"index_exclusion_start_day\": 0.0",
+            )
+            .replace(
+                "\"index_outflow_equity_impact\": 0.85",
+                "\"index_outflow_equity_impact\": 10.0",
+            );
+        let mut wipeout = verified.clone();
+        wipeout.config =
+            crate::scenario::parse_and_validate_scenario_bytes(stressed.as_bytes(), &schema, 32)?;
+        let stressed_receipt = execute_sobol_sensitivity(&wipeout, &schema, &pol_t3)?;
+        let wire = stressed_receipt.to_wire_json()?;
+        assert_eq!(
+            wire.as_object()?["corporate_equity_wipeout_count"].as_u64_exact()?,
+            1152
+        );
+        assert_eq!(
+            wire.as_object()?["corporate_equity_wipeout_rate"].as_f64_finite()?,
+            1.0
         );
 
         // Exact step-evaluation budget boundary (`4608` succeeds; `4607` and u64 overflow fail fast).

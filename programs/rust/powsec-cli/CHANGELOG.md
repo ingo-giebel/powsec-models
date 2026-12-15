@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261215-002
+
+```yaml
+id: "CHG-20261215-002"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Runs the baseline `simulate` and `sobol` binaries for all 4,320 steps without a horizon override. Verifies successful conservation audits, policy provenance, trajectory counts and corporate equity wipeout diagnostics, including completion of Monte Carlo path 3.
 
 ## CHG-20261215-001
 

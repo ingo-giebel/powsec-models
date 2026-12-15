@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261215-003
+
+```yaml
+id: "CHG-20261215-003"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src/engine5.rs"
+  - "programs/rust/powsec-core/src/orchestrator.rs"
+  - "programs/rust/powsec-core/src/runner.rs"
+  - "programs/rust/powsec-core/src/sobol.rs"
+breaking: false
+```
+
+Applies `libm::log1p` to the passive index outflow ratio and treats zero secondary-market equity as an absorbing state, not a balance-sheet default. Tests cover equity underflow, the denominator floor, velocity-dependent impact, convertible liquidation gates and secured-first repayment. Monte Carlo receipts count wiped-out treasuries per path and affected paths per run. Sobol receipts count affected inner trajectories across all design rows separately from sensitivity indices.
 
 ## CHG-20261215-002
 

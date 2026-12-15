@@ -199,6 +199,84 @@ fn cli_validate_simulate_and_sobol_emit_bit_identical_multi_thread_receipts()
 }
 
 #[test]
+fn full_horizon_baseline_simulation_and_sobol_conserve_every_step()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repo_root();
+    let policy = CliRuntimePolicy::load_from_repo(&root, DEFAULT_POLICY_REL_PATH)?;
+    let tol = policy.conservation_tolerances;
+    // Both commands fail on any per-step BTC, OTC or USD policy violation.
+    // Only the Monte Carlo aggregate also reports the worst absolute residuals.
+    for (command, args, trajectories) in [
+        ("simulate", &["--paths=16", "--include-paths"][..], 16_u64),
+        // The smallest admissible Sobol base net has 16 samples; six
+        // dimensions yield eight design blocks per replicate.
+        (
+            "sobol",
+            &["--replicates=2", "--samples=16", "--inner-paths=2"][..],
+            2 * 16 * 8 * 2,
+        ),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_powsec-cli"))
+            .arg(command)
+            .arg("--repo-root")
+            .arg(&root)
+            .args([
+                "--scenario=configuration/baseline-bitcoin-2026.json",
+                "--threads=4",
+            ])
+            .args(args)
+            .output()?;
+        assert_eq!(
+            output.status.code(),
+            Some(0),
+            "{command}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let wire = parse_wire_json(std::str::from_utf8(&output.stdout)?, 32)?;
+        let receipt = wire.as_object()?;
+        assert_eq!(
+            receipt["provenance"].as_object()?["policy_sha256"].as_str()?,
+            policy.policy_sha256
+        );
+        let (report, diagnostics) = if command == "simulate" {
+            let agg = receipt["aggregate"].as_object()?;
+            for (key, bound) in [
+                ("worst_btc_conservation_residual", tol.btc_abs_tol),
+                ("worst_otc_conservation_residual", tol.btc_abs_tol),
+                ("worst_usd_conservation_residual", tol.usd_abs_tol),
+            ] {
+                assert!((0.0..=bound).contains(&agg[key].as_f64_finite()?), "{key}");
+            }
+            let paths = receipt["paths"].as_array()?;
+            assert_eq!(paths.len(), 16);
+            let mut count = 0;
+            for (index, path) in (0..).zip(paths) {
+                let path = path.as_object()?;
+                assert_eq!(path["path_index"].as_u64_exact()?, index);
+                assert_eq!(path["steps_executed"].as_u64_exact()?, 4320);
+                count += u64::from(path["wiped_out_corporate_treasuries"].as_u64_exact()? > 0);
+            }
+            assert_eq!(agg["corporate_equity_wipeout_count"].as_u64_exact()?, count);
+            (agg, agg)
+        } else {
+            (receipt["report"].as_object()?, receipt)
+        };
+        assert_eq!(report["steps_per_path"].as_u64_exact()?, 4320);
+        assert_eq!(
+            report["total_step_evaluations"].as_u64_exact()?,
+            trajectories * 4320
+        );
+        let count = diagnostics["corporate_equity_wipeout_count"].as_u64_exact()?;
+        assert!(count <= trajectories);
+        assert_eq!(
+            diagnostics["corporate_equity_wipeout_rate"].as_f64_finite()?,
+            count as f64 / trajectories as f64
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn cli_binary_subprocess_handles_output_file_and_exit_codes() {
     let bin = env!("CARGO_BIN_EXE_powsec-cli");
     let root = repo_root();

@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261215-003
+
+```yaml
+id: "CHG-20261215-003"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Updates `powsec-core` (`0.8.0`) to model absorbing corporate equity wipeouts without interrupting treasury settlement. Adds trajectory-level and run-level diagnostics and exercises both `powsec-cli` (`0.3.0`) simulation commands over the full 180-day baseline.
 
 ## CHG-20261215-002
 

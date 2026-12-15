@@ -1,6 +1,8 @@
 //! Stage 5: closed liquidity stocks, execution impact and post-settlement routing.
 //! All triggers use opening balances and the exogenous mark. Only after pricing
 //! the combined order do corporate creditors and miner cohorts receive proceeds.
+//! Corporate equity $E^{\text{corp}}_{m,t} \ge 0$ is a secondary-market value:
+//! zero is absorbing but does not extinguish BTC, cash or creditor claims.
 
 use std::collections::VecDeque;
 
@@ -28,7 +30,7 @@ pub struct CorporateTreasuryState {
     pub secured_debt_usd: f64,
     /// Cash on the corporate balance sheet in USD.
     pub corporate_cash_usd: f64,
-    /// Positive market value of corporate equity in USD.
+    /// Non-negative market value of corporate equity in USD (`0.0` = wipeout).
     pub corporate_equity_usd: f64,
     /// Secondary-market index sales already applied to equity in USD.
     pub cumulative_index_outflow_usd: f64,
@@ -312,7 +314,7 @@ impl Engine5State {
                 || !(0.0..=c.convertible_debt_usd).contains(&s.convertible_debt_usd)
                 || !(0.0..=c.secured_debt_usd).contains(&s.secured_debt_usd)
                 || !nonnegative(s.corporate_cash_usd)
-                || !positive(s.corporate_equity_usd)
+                || !nonnegative(s.corporate_equity_usd)
                 || !(0.0..=c.index_exclusion_equity_outflow_usd)
                     .contains(&s.cumulative_index_outflow_usd)
             {
@@ -526,18 +528,19 @@ fn treasury_order(
     let total = c.index_exclusion_equity_outflow_usd;
     let index_flow = finite(total * (overlap / window), "index outflow increment")?
         .min((total - s.cumulative_index_outflow_usd).max(0.0));
+    let outflow_ratio = finite(
+        index_flow / s.corporate_equity_usd.max(usd_floor),
+        "corporate index outflow ratio",
+    )?;
     let equity_return = finite(
         c.equity_btc_leverage_beta * exo_return
-            - c.index_outflow_equity_impact * (index_flow / s.corporate_equity_usd.max(usd_floor)),
+            - c.index_outflow_equity_impact * libm::log1p(outflow_ratio),
         "corporate equity log-return",
     )?;
     let equity = finite(
         s.corporate_equity_usd * libm::exp(equity_return),
         "closing corporate equity",
     )?;
-    if equity <= 0.0 {
-        return Err(invalid("corporate equity underflowed to zero"));
-    }
     Ok(TreasuryOrder {
         gross_mnav,
         net_ltv,
@@ -1129,6 +1132,16 @@ mod tests {
             index: u64,
             drawdown: f64,
         ) -> Result<Engine5StepOutput, SimulationError> {
+            self.step_with_return(index, drawdown, 0.0)
+        }
+
+        fn step_with_return(
+            &mut self,
+            index: u64,
+            drawdown: f64,
+            exo_return: f64,
+        ) -> Result<Engine5StepOutput, SimulationError> {
+            let hours = self.state.grid_time_step_hours;
             let mut rng =
                 StepStageRng::new(&[0; 32], 0, RngStageId::Stage5Engine5Cascade, index, 128);
             advance_engine5_step(
@@ -1143,9 +1156,9 @@ mod tests {
                 true,
                 &mut self.routing,
                 index,
-                HOURS_PER_DAY,
+                hours,
                 MARK,
-                0.0,
+                exo_return,
                 drawdown,
                 &mut rng,
             )
@@ -1193,6 +1206,48 @@ mod tests {
             out.execution_btc_price_usd,
             (3.0 * MARK + libm::sqrt(MARK) * libm::sqrt(out.closing_spot_btc_price_usd)) / 4.0
         );
+        Ok(())
+    }
+
+    #[test]
+    fn permanent_impact_depends_on_volume_at_flat_depth_and_velocity_at_variable_depth()
+    -> TestResult {
+        let quantity = 0.5;
+        let gamma = 0.75;
+        let adv = 2.0 * MARK;
+        let execute = |hours, beta, orders: &[f64]| -> TestResult<f64> {
+            let mut f = Fixture::new(|c| {
+                c.normal_daily_adv_usd = adv;
+                c.permanent_impact_gamma = gamma;
+                c.volatility_depth_decay_alpha = 0.0;
+                c.velocity_depth_decay_beta = beta;
+                c.depth_floor_fraction = 0.25;
+                c.temporary_reversion_rate_per_day = 0.0;
+            })?;
+            f.state = Engine5State::from_config(
+                &f.cfg.engine5_liquidity_cascade,
+                hours,
+                f.cfg.exogenous_factors.btc_vol_annual,
+            )?;
+            let mut cumulative = 0.0;
+            for (index, &q) in (0..).zip(orders) {
+                f.sell(q);
+                let out = f.step(index, 0.0)?;
+                assert_eq!(out.q_lit_btc, q);
+                cumulative += out.permanent_log_impact;
+            }
+            Ok(cumulative)
+        };
+        let half = HOURS_PER_DAY / 2.0;
+        let split = [quantity / 2.0; 2];
+        let expected = -gamma * quantity * MARK / adv;
+        assert_eq!(execute(HOURS_PER_DAY, 0.0, &[quantity])?, expected);
+        assert_eq!(execute(half, 0.0, &split)?, expected);
+        // A day-long order and two half-day slices have the same velocity. To
+        // double velocity, concentrate all volume into the first half-day.
+        let spread = execute(half, 1.0, &split)?;
+        assert_eq!(execute(HOURS_PER_DAY, 1.0, &[quantity])?, spread);
+        assert!(execute(half, 1.0, &[quantity, 0.0])? < spread);
         Ok(())
     }
 
@@ -1262,7 +1317,7 @@ mod tests {
         assert_eq!(boundary.index_outflow_increment_usd, 64.0);
         assert_eq!(
             boundary.closing_corporate_equity_usd,
-            2048.0 * libm::exp(-64.0 / 2048.0)
+            2048.0 * libm::exp(-expected_outflow_impact(64.0 / 2048.0))
         );
         assert_eq!(f.state.corporate_treasuries[2].corporate_cash_usd, 64.0);
         assert_eq!(out.treasuries[3].secured_debt_repaid_usd, 1024.0);
@@ -1301,6 +1356,8 @@ mod tests {
             );
             f.sell(0.0);
             let quiet = f.step(1, 0.0)?;
+            assert_eq!(quiet.q_lit_btc, 0.0);
+            assert_eq!(quiet.permanent_log_impact, 0.0);
             assert_eq!(
                 quiet.closing_temporary_dislocation,
                 decay * out.closing_temporary_dislocation
@@ -1812,8 +1869,16 @@ mod tests {
                 Box::new(|s| s.corporate_treasuries[0].corporate_cash_usd = -0.1),
             ),
             (
-                "corp_eq_zero",
-                Box::new(|s| s.corporate_treasuries[0].corporate_equity_usd = 0.0),
+                "corp_eq_neg",
+                Box::new(|s| s.corporate_treasuries[0].corporate_equity_usd = -1.0),
+            ),
+            (
+                "corp_eq_nan",
+                Box::new(|s| s.corporate_treasuries[0].corporate_equity_usd = f64::NAN),
+            ),
+            (
+                "corp_eq_inf",
+                Box::new(|s| s.corporate_treasuries[0].corporate_equity_usd = f64::INFINITY),
             ),
             (
                 "corp_outflow_neg",
@@ -1828,6 +1893,120 @@ mod tests {
             let mut s = f.state.clone();
             mutate(&mut s);
             assert!(s.validate(cfg).is_err(), "{label}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn convertible_only_requires_both_opening_covenant_breaches() -> TestResult {
+        let mut f = Fixture::new(|c| {
+            c.otc_eligible_flow_fraction = 1.0;
+            let convertible = CorporateTreasuryConfig {
+                secured_debt_usd: 0.0,
+                convertible_debt_usd: 1536.0,
+                forced_sale_rate_per_day: libm::log(2.0),
+                ..base_treasury("breach")
+            };
+            c.corporate_treasuries = vec![
+                CorporateTreasuryConfig {
+                    entity_id: "mnav-boundary".into(),
+                    initial_mnav_multiple: convertible.covenant_mnav_threshold,
+                    ..convertible.clone()
+                },
+                CorporateTreasuryConfig {
+                    entity_id: "cash-buffer".into(),
+                    initial_corporate_cash_usd: 512.0,
+                    ..convertible.clone()
+                },
+                convertible,
+            ];
+        })?;
+        let out = f.step(0, 0.0)?;
+        let t = &f.cfg.engine5_liquidity_cascade.corporate_treasuries[2];
+        let [mnav, cash, breach] = [out.treasuries[0], out.treasuries[1], out.treasuries[2]];
+        assert_eq!(mnav.opening_gross_mnav, t.covenant_mnav_threshold);
+        assert!(mnav.opening_net_ltv > t.liquidation_ltv_threshold);
+        assert!(cash.opening_gross_mnav < t.covenant_mnav_threshold);
+        assert_eq!(cash.opening_net_ltv, t.liquidation_ltv_threshold);
+        for safe in [mnav, cash] {
+            assert!(!safe.forced_sale_triggered);
+            assert_eq!(safe.btc_sold, 0.0);
+        }
+        assert!(breach.opening_gross_mnav < t.covenant_mnav_threshold);
+        assert!(breach.opening_net_ltv > t.liquidation_ltv_threshold);
+        assert!(breach.forced_sale_triggered);
+        assert_eq!(breach.btc_sold, 4.0);
+        assert_eq!(breach.secured_debt_repaid_usd, 0.0);
+        assert_eq!(breach.convertible_debt_repaid_usd, 1024.0);
+        Ok(())
+    }
+
+    #[test]
+    fn wiped_out_equity_is_absorbing_but_the_senior_waterfall_continues() -> TestResult {
+        let mut f = Fixture::new(|c| {
+            c.otc_eligible_flow_fraction = 1.0;
+            c.corporate_treasuries = vec![CorporateTreasuryConfig {
+                initial_mnav_multiple: 1.0,
+                secured_debt_usd: 1280.0,
+                secured_ltv_liquidation_threshold: 0.75,
+                convertible_debt_usd: 1024.0,
+                forced_sale_rate_per_day: libm::log(2.0),
+                ..base_treasury("wipeout")
+            }];
+        })?;
+        let crash = f.step_with_return(0, 0.0, -1000.0)?.treasuries[0];
+        assert_eq!(crash.opening_gross_mnav, 1.0);
+        assert_eq!(crash.closing_corporate_equity_usd, 0.0);
+        assert_eq!(crash.btc_sold, 0.0);
+        for (index, ret, senior, convertible) in [(1, 0.25, 1024.0, 0.0), (2, -0.5, 256.0, 256.0)] {
+            f.state.validate(&f.cfg.engine5_liquidity_cascade)?;
+            let before = f.state.corporate_treasuries[0];
+            let sale = f.step_with_return(index, 0.0, ret)?.treasuries[0];
+            let after = &f.state.corporate_treasuries[0];
+            assert_eq!(sale.opening_gross_mnav, 0.0);
+            assert_eq!(sale.closing_corporate_equity_usd, 0.0);
+            assert_eq!(after.corporate_equity_usd, 0.0);
+            assert_eq!(before.btc_holdings, after.btc_holdings + sale.btc_sold);
+            assert_eq!(sale.sale_proceeds_usd, sale.btc_sold * MARK);
+            assert_eq!(sale.secured_debt_repaid_usd, senior);
+            assert_eq!(sale.convertible_debt_repaid_usd, convertible);
+            assert_eq!(before.secured_debt_usd, after.secured_debt_usd + senior);
+            assert_eq!(
+                before.convertible_debt_usd,
+                after.convertible_debt_usd + convertible
+            );
+            assert_eq!(
+                before.corporate_cash_usd + sale.sale_proceeds_usd,
+                after.corporate_cash_usd + senior + convertible
+            );
+        }
+        assert_eq!(f.state.corporate_treasuries[0].secured_debt_usd, 0.0);
+        Ok(())
+    }
+
+    fn expected_outflow_impact(ratio: f64) -> f64 {
+        libm::log1p(ratio)
+    }
+
+    #[test]
+    fn equity_repricing_matches_small_large_and_floor_limited_outflows() -> TestResult {
+        let mut f = Fixture::new(|c| c.corporate_treasuries.push(base_treasury("index")))?;
+        let t = &mut f.cfg.engine5_liquidity_cascade.corporate_treasuries[0];
+        let s = &mut f.state.corporate_treasuries[0];
+        t.index_exclusion_window_days = 1.0;
+        t.index_outflow_equity_impact = 1.5;
+        t.equity_btc_leverage_beta = 1.25;
+        let floor = 2.0;
+        let ret = -0.125;
+        for (equity, flow) in [(1.0e9, 100.0), (1.0e7, 1.0e9), (0.5 * floor, 3.0)] {
+            t.index_exclusion_equity_outflow_usd = flow;
+            s.corporate_equity_usd = equity;
+            let order = treasury_order(t, s, MARK, ret, 0.0, 1.0, floor)?;
+            let ratio = flow / equity.max(floor);
+            let expected = equity * libm::exp(1.25 * ret - 1.5 * expected_outflow_impact(ratio));
+            assert_eq!(order.index_flow, flow);
+            assert_eq!(order.equity, expected);
+            assert!(order.equity > 0.0);
         }
         Ok(())
     }
@@ -1897,8 +2076,10 @@ mod tests {
         let expected_sold = 8.0 * -libm::expm1(-2.0 * 0.25);
         assert_eq!(o0.btc_sold, expected_sold);
         assert_eq!(o0.index_outflow_increment_usd, 100.0 * (0.25 / 10.0));
-        let expected_eq =
-            1024.0 * libm::exp(1.0 * exo_ret - 0.5 * (o0.index_outflow_increment_usd / 1024.0));
+        let expected_eq = 1024.0
+            * libm::exp(
+                exo_ret - 0.5 * expected_outflow_impact(o0.index_outflow_increment_usd / 1024.0),
+            );
         assert_eq!(o0.closing_corporate_equity_usd, expected_eq);
         assert_eq!(
             o0.accounting_unrealized_pnl_usd,

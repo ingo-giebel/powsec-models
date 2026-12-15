@@ -2,17 +2,32 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-15"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261215-001
+
+```yaml
+id: "CHG-20261215-001"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/PRIOR-ART-EVALUATION.md"
+breaking: true
+```
+
+Updated `CONCEPT.md` (`0.6.3`) and `PRIOR-ART-EVALUATION.md` (`0.6.0`) following the Milestone `M2` peer-review findings on the corporate-treasury equity law and the scope of the prior-art guardrails. In `CONCEPT.md`, §2.6 now states the consensus abstraction of Engine 3: historical `BIP-9` / `BIP-110` deployments tally signaling over fixed `2016`-block periods and pass through `STARTED`, `MUST_SIGNAL`, `LOCKED_IN`, `ACTIVE`, and `EXPIRED` (enforced on `M1` Table 4 snapshots by `powsec_core::dataset`), whereas the `M2` simulation uses a rolling `W_sig`-block FIFO ring with immediate absorbing lock-in, and `M3` maps empirical epoch windows onto `W_sig = 2016` explicitly. §2.7 replaces the linear-in-exponent index-exclusion equity impact with the bounded log-share-outflow law $-\gamma_{\text{eq},m} \ln(1 + \Delta U^{\text{idx}}_{m,t} / \max(E^{\text{corp}}_{m,t}, \varepsilon_{\text{USD}}))$ (first-order equal to the linear impact for small outflows, without a singularity as equity shrinks) and declares corporate equity $E^{\text{corp}}_{m,t} \ge 0$ a valid state whose zero value is an absorbing equity wipeout rather than a runtime abort, while treasury BTC, cash, and the senior-secured-first debt waterfall remain closed stock-and-flow conserved. §3.1 adds `policy_sha256` to the emitted run receipt fields, and §3.2 writes the `log_uniform_interval` transform as the overflow-free log interpolation $\exp((1 - u_j)\ln a_j + u_j \ln b_j)$, which is algebraically identical to the previous form. In `PRIOR-ART-EVALUATION.md`, §4 now separates the exact historical protocol, header, and point-in-time disclosure rules enforced in `M1` dataset validation and `M3` epoch-boundary scoring from the stylized continuous-step `M2` abstractions in `CONCEPT.md` §§2.2–2.7, refining guardrails 1, 2, 5, 6, and 7. All source links, corpus counts, tiers, and the remaining guardrails are unchanged.
 
 ## CHG-20261212-001
 

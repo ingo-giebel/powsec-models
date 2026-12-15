@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.47.0"
+version: "0.48.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261215-006
+
+```yaml
+id: "CHG-20261215-006"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates `docs/PROJECT-STATUS.md` (`0.54.0`) to record completion of the Milestone `M2` equation and prior-art guardrail scope remediation across `concept/CONCEPT.md` (`0.6.3`), `concept/PRIOR-ART-EVALUATION.md` (`0.6.0`), `powsec-core` (`0.8.0`), and `powsec-cli` (`0.3.0`) (`224/224` workspace tests passing, `94.54%` function coverage and `97.43%` line coverage across `19,033` lines, full `4,320`-step baseline `simulate` and `sobol` completion), ahead of clean-tree `check-deep.sh` re-qualification of the `4` modified Rust modules, `docs/showcase/M2.html` refresh, and exact-revision delta acceptance re-reviews.
 
 ## CHG-20261215-005
 
