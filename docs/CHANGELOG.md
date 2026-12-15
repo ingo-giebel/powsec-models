@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.46.0"
+version: "0.47.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261215-005
+
+```yaml
+id: "CHG-20261215-005"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates `docs/PROJECT-STATUS.md` (`0.53.0`) to record clean-tree `check-deep.sh` (`0.2.0`) `HEAD` + `HEAD^{tree}` + 8-tuple column-span `.tree-binding.json` qualification across the remaining `11` workspace Rust modules (`2,422/2,422` mutants: `2,346` caught, `76` unviable) at `ac5c86953a03dace8762661bf6073f7850de4751` (`tree 623aec019c6bb8ad6c8006466b5bac4413ad87af`, `dirty: false`), completing contemporaneous exact-tree mutation qualification across all `18/18` workspace Rust modules (`3,588/3,588` unique column-span-bound mutants: `3,437` caught, `151` unviable, `0` missed, `0` timeouts, `0` tool errors across all `65` SHA-256-verified Rust/shell/configuration files), leaving only the pending design-authority decisions on `CONCEPT.md` §2.7 corporate-equity wipeout and `PRIOR-ART-EVALUATION.md` §4 guardrail scope alignment plus the subsequent `docs/showcase/M2.html` refresh and delta re-reviews open.
 
 ## CHG-20261215-004
 
