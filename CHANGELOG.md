@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.32.0"
+version: "0.33.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261215-003
+
+```yaml
+id: "CHG-20261215-003"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records the active Milestone `M2` exact-revision architectural and mathematical/schema peer-review requests for candidate implementation `3f0dea8cd5cff58b16aa12859d4884ae9d2afb87` and rebound draft showcase `0f0368109b20b5fa90ee00f78964192d909a6761` in `docs/PROJECT-STATUS.md` (`0.50.0`). Both verdicts are pending; the candidate, showcase binding, acceptance registry, and release tag (`v1.3.0`) are unchanged.
 
 ## CHG-20261215-002
 
