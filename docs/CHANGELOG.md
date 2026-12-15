@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.49.0"
+version: "0.50.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261215-008
+
+```yaml
+id: "CHG-20261215-008"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates `docs/PROJECT-STATUS.md` (`0.56.0`) to record completion of the Milestone `M2` delta-review regularisations across `concept/CONCEPT.md` (`0.6.4`), `concept/SCENARIO-CONTRACT.md` (`0.5.2`), `powsec-core` (`0.9.0`), and `powsec-cli` (`0.4.0`) (`228/228` passing workspace tests, `97.50%` line coverage across `19,787` lines, `94.74%` function coverage, `724 / 10,000` [`7.24%`] corporate-equity wipeouts on the default `43.2M`-step Monte Carlo baseline and `6,184 / 65,536` [`9.436%`] across the `283.1M`-step default Sobol ensemble), ahead of clean-tree `check-deep.sh` re-qualification of `powsec-core/src/{scenario,engine5,orchestrator}.rs`, `docs/showcase/M2.html` refresh, and exact-revision delta acceptance re-reviews.
 
 ## CHG-20261215-007
 

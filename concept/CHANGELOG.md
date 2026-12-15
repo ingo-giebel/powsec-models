@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261215-002
+
+```yaml
+id: "CHG-20261215-002"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+breaking: false
+```
+
+Updates `CONCEPT.md` (`0.6.4`) and `SCENARIO-CONTRACT.md` (`0.5.2`) following delta peer-review findings on corporate-treasury equity wipeout regularisation and nonlinear Sobol image admission. In `CONCEPT.md` §2.7, declared `min_denominator_usd` ($\varepsilon_{\text{USD}} > 0$) now also acts as the absorbing corporate-equity wipeout floor ($E^{\text{corp}}_{m,t+\Delta t} \leftarrow 0$ whenever $E^{\text{corp}}_{m,t} = 0$ or $E^{\text{corp,raw}}_{m,t+\Delta t} < \varepsilon_{\text{USD}}$), bypassing repricing directly at $E^{\text{corp}}_{m,t} = 0$ and falling back to overflow-free $\ln \Delta U^{\text{idx}}_{m,t} - \ln \max(E^{\text{corp}}_{m,t}, \varepsilon_{\text{USD}})$ whenever an extreme configured floor overflows the intermediate quotient, so the absorbing wipeout indicator fires on economic wipeout rather than IEEE-754 subnormal underflow. In `CONCEPT.md` §3.2 and `SCENARIO-CONTRACT.md` §1, load-time Sobol image validation supplements $2^k$ coupled-group vertex checks with outward-rounded IEEE-754 interval branch-and-bound certification across the continuous unit hypercube for nonlinear coupled step-zero fleet-routing pool-share parity with a reserved $2^{-36}$ absolute binary64 evaluation margin, failing closed if safety cannot be certified within the subdivision ceiling.
 
 ## CHG-20261215-001
 

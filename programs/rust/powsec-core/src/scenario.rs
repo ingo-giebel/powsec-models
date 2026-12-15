@@ -34,6 +34,16 @@ const HASHES_PER_EXAHASH: f64 = 1.0e18;
 const SOBOL_BASE_MATRIX_COUNT: usize = 2;
 /// Algorithmic bound on exact vertex enumeration: at most 2^10 = 1,024 corners per constraint.
 const MAX_COUPLED_SOBOL_GROUP_DIMS: usize = 10;
+/// Algorithmic branch-and-bound ceiling for outward-rounded interval certification of coupled
+/// nonlinear Sobol images before failing closed (`4 * 2^10 = 4,096` bisections).
+const MAX_SOBOL_INTERVAL_SUBDIVISIONS: usize = 4 << MAX_COUPLED_SOBOL_GROUP_DIMS;
+/// Algorithmic absolute share margin ($2^{-36} \approx 1.46 \times 10^{-11}$) added to interval
+/// parity enclosures so certification also dominates the binary64 evaluation error of the runtime
+/// loader path, not only exact real arithmetic: log-domain interpolation perturbs a transformed
+/// input by at most about $2(|\ln a| + |\ln b|)\,\varepsilon \le 3{,}000\,\varepsilon$ relative,
+/// step-0 shares in $[0, 1]$ move by at most six times the largest relative input error, and loader
+/// normalization, products, sums and the final division add a few hundred ULPs of 1.0 at most.
+const SOBOL_PARITY_FLOAT_MARGIN: f64 = f64::EPSILON * 65_536.0;
 
 /// Caller-supplied loader policy specifying the authoritative `scenario.schema.json` path and
 /// dataset verification tolerances (`PSM-REQ-002`; no `Default` implementation).
@@ -972,7 +982,16 @@ pub enum ScenarioError {
         /// Maximum supported coupled dimensions for exact `2^k` vertex enumeration.
         max_supported: usize,
     },
-    /// A corner or chain extremum of `sobol_dimensions[]` produced an invalid transformed scenario.
+    /// Outward-rounded interval branch-and-bound could not certify a coupled nonlinear Sobol
+    /// constraint image collision-free within the deterministic subdivision budget.
+    UncertifiedSobolConstraintImage {
+        /// Identifier of the coupled runtime constraint dependency group.
+        constraint_group: &'static str,
+        /// Deterministic branch-and-bound bisection ceiling reached before failing closed.
+        max_subdivisions: usize,
+    },
+    /// A corner, chain extremum, or interior point of `sobol_dimensions[]` produced an invalid
+    /// transformed scenario.
     InvalidSobolTransformedImage {
         /// Label of the failing unit-hypercube test point.
         unit_point_label: String,
@@ -1245,6 +1264,13 @@ impl fmt::Display for ScenarioError {
             } => write!(
                 f,
                 "Sobol constraint group `{constraint_group}` couples {coupled_dimensions} dimensions; exact vertex enumeration supports at most {max_supported}"
+            ),
+            Self::UncertifiedSobolConstraintImage {
+                constraint_group,
+                max_subdivisions,
+            } => write!(
+                f,
+                "Sobol constraint group `{constraint_group}` could not be certified across the continuous unit hypercube within {max_subdivisions} interval subdivisions"
             ),
             Self::InvalidSobolTransformedImage {
                 unit_point_label,
@@ -2557,7 +2583,8 @@ fn sobol_constraint_groups(
     groups
 }
 
-/// Check global and single-chain extrema plus every vertex of each coupled constraint
+/// Check global and single-chain extrema, every vertex of each coupled constraint, and
+/// outward-rounded interval branch-and-bound across nonlinear coupled fleet-routing images
 /// (`CONCEPT.md` §3.2, `SCENARIO-CONTRACT.md` §2.1).
 fn validate_sobol_image_extrema(
     config: &ScenarioConfig,
@@ -2571,7 +2598,322 @@ fn validate_sobol_image_extrema(
                 unit_point_label: label,
                 cause: Box::new(err),
             })
-    })
+    })?;
+    certify_fleet_routing_continuum(config, schema)
+}
+
+fn sobol_chain_roots(dims: &[SobolDimensionConfig]) -> Vec<usize> {
+    let mut chain_root = vec![0_usize; dims.len()];
+    for m in 1..dims.len() {
+        if dims[m].transform_kind == SobolTransformKind::PositiveIncrementAbovePrevious {
+            chain_root[m] = chain_root[m - 1];
+        } else {
+            chain_root[m] = m;
+        }
+    }
+    chain_root
+}
+
+#[derive(Clone, Copy)]
+enum LeafSource {
+    Fixed(f64),
+    Sobol(usize),
+}
+
+/// Certifies step-0 fleet-routed pool share parity across the entire continuous unit hypercube
+/// $[0, 1]^k$ of coupled `fleet_routing_and_pool_shares` Sobol coordinates via outward-rounded
+/// IEEE-754 interval enclosures and exact $(C - 1)$-prefix fractional extrema.
+fn certify_fleet_routing_continuum(
+    config: &ScenarioConfig,
+    schema: &ScenarioSchemaContract,
+) -> Result<(), ScenarioError> {
+    let dims = &config.simulation.sobol_dimensions;
+    let d = dims.len();
+    let chain_root = sobol_chain_roots(dims);
+    let active_dims: Vec<usize> = sobol_constraint_groups(config, &chain_root)
+        .into_iter()
+        .find(|(name, _)| *name == "fleet_routing_and_pool_shares")
+        .map(|(_, set)| set.into_iter().collect())
+        .unwrap_or_default();
+    let k = active_dims.len();
+    if active_dims.is_empty() {
+        return Ok(());
+    }
+
+    let ptr_to_dim: BTreeMap<&str, usize> = dims
+        .iter()
+        .enumerate()
+        .map(|(idx, dim)| (dim.target_pointer.as_str(), idx))
+        .collect();
+    let source_for = |ptr: &str, raw_val: f64| -> LeafSource {
+        ptr_to_dim
+            .get(ptr)
+            .copied()
+            .map_or(LeafSource::Fixed(raw_val), LeafSource::Sobol)
+    };
+
+    let root = as_obj(&config.wire_backing, "scenario")?;
+    let g_obj = req_obj(root, "engine3_pool_governance", "scenario")?;
+    let m_obj = req_obj(root, "engine2_miners", "scenario")?;
+    let nom_tol_src = source_for(
+        "/engine3_pool_governance/nominal_share_sum_tol",
+        req_f64(g_obj, "nominal_share_sum_tol", "engine3_pool_governance")?,
+    );
+    let row_tol_src = source_for(
+        "/engine2_miners/pool_routing_row_sum_tol",
+        req_f64(m_obj, "pool_routing_row_sum_tol", "engine2_miners")?,
+    );
+
+    let pools_arr = req_arr(g_obj, "pools", "engine3_pool_governance")?;
+    let num_pools = pools_arr.len();
+    let mut pool_nom_srcs = Vec::with_capacity(num_pools);
+    for (p_idx, p_val) in pools_arr.iter().enumerate() {
+        let p_obj = as_obj(p_val, "engine3_pool_governance.pools")?;
+        let raw_nom = req_f64(p_obj, "nominal_share", "engine3_pool_governance.pools")?;
+        let ptr = format!("/engine3_pool_governance/pools/{p_idx}/nominal_share");
+        pool_nom_srcs.push(source_for(&ptr, raw_nom));
+    }
+
+    let cohorts_arr = req_arr(m_obj, "cohorts", "engine2_miners")?;
+    let num_cohorts = cohorts_arr.len();
+    let mut cohort_inst_srcs = Vec::with_capacity(num_cohorts);
+    let mut cohort_act_srcs = Vec::with_capacity(num_cohorts);
+    let mut cohort_weight_srcs = Vec::with_capacity(num_cohorts);
+    for (c_idx, c_val) in cohorts_arr.iter().enumerate() {
+        let c_obj = as_obj(c_val, "engine2_miners.cohorts")?;
+        let inst_ptr = format!("/engine2_miners/cohorts/{c_idx}/installed_hashrate_ehs");
+        cohort_inst_srcs.push(source_for(
+            &inst_ptr,
+            req_f64(c_obj, "installed_hashrate_ehs", "engine2_miners.cohorts")?,
+        ));
+        let act_ptr = format!("/engine2_miners/cohorts/{c_idx}/initial_active_fraction");
+        cohort_act_srcs.push(source_for(
+            &act_ptr,
+            req_f64(c_obj, "initial_active_fraction", "engine2_miners.cohorts")?,
+        ));
+        let w_obj = req_obj(c_obj, "pool_routing_weights", "engine2_miners.cohorts")?;
+        let mut row = Vec::with_capacity(num_pools);
+        for pool in &config.engine3_pool_governance.pools {
+            let w_ptr = format!(
+                "/engine2_miners/cohorts/{c_idx}/pool_routing_weights/{}",
+                pool.pool_id
+            );
+            row.push(source_for(
+                &w_ptr,
+                req_f64(w_obj, &pool.pool_id, "pool_routing_weights")?,
+            ));
+        }
+        cohort_weight_srcs.push(row);
+    }
+
+    let simplex_enclosure = |xs: &[(f64, f64)]| -> Vec<(f64, f64)> {
+        let mut out = Vec::with_capacity(xs.len());
+        for (p, &(xp_lo, xp_hi)) in xs.iter().enumerate() {
+            let mut rest_lo = 0.0_f64;
+            let mut rest_hi = 0.0_f64;
+            for (q, &(xq_lo, xq_hi)) in xs.iter().enumerate() {
+                if q != p {
+                    rest_lo = (rest_lo + xq_lo).next_down().max(0.0);
+                    rest_hi = (rest_hi + xq_hi).next_up();
+                }
+            }
+            let lo = (xp_lo / (xp_lo + rest_hi).next_up().max(f64::MIN_POSITIVE))
+                .next_down()
+                .max(0.0);
+            let hi = (xp_hi / (xp_hi + rest_lo).next_down().max(f64::MIN_POSITIVE))
+                .next_up()
+                .min(1.0);
+            out.push((lo, hi));
+        }
+        out
+    };
+
+    let box_exceedance = |subbox: &[(f64, f64)]| -> f64 {
+        let mut u_lo = vec![0.5_f64; d];
+        let mut u_hi = vec![0.5_f64; d];
+        for (slot, &dim_idx) in active_dims.iter().enumerate() {
+            u_lo[dim_idx] = subbox[slot].0;
+            u_hi[dim_idx] = subbox[slot].1;
+        }
+        let mut dim_iv = Vec::<(f64, f64)>::with_capacity(d);
+        for (idx, dim) in dims.iter().enumerate() {
+            let a = dim.lower_bound;
+            let b = dim.upper_bound;
+            let (u0, u1) = (u_lo[idx], u_hi[idx]);
+            let pair = match dim.transform_kind {
+                SobolTransformKind::UniformInterval => (
+                    interpolate_linear_exact_endpoints(a, b, u0)
+                        .next_down()
+                        .max(a),
+                    interpolate_linear_exact_endpoints(a, b, u1)
+                        .next_up()
+                        .min(b),
+                ),
+                SobolTransformKind::LogUniformInterval => (
+                    interpolate_log_exact_endpoints(a, b, u0)
+                        .next_down()
+                        .next_down()
+                        .max(a),
+                    interpolate_log_exact_endpoints(a, b, u1)
+                        .next_up()
+                        .next_up()
+                        .min(b),
+                ),
+                SobolTransformKind::PositiveIncrementAbovePrevious => {
+                    let (p_lo, p_hi) = dim_iv[idx - 1];
+                    let inc_lo = interpolate_linear_exact_endpoints(a, b, u0)
+                        .next_down()
+                        .max(a);
+                    let inc_hi = interpolate_linear_exact_endpoints(a, b, u1)
+                        .next_up()
+                        .min(b);
+                    ((p_lo + inc_lo).next_down(), (p_hi + inc_hi).next_up())
+                }
+            };
+            dim_iv.push(pair);
+        }
+
+        let resolve = |src: LeafSource| -> (f64, f64) {
+            match src {
+                LeafSource::Fixed(v) => (v.max(0.0), v.max(0.0)),
+                LeafSource::Sobol(idx) => (dim_iv[idx].0.max(0.0), dim_iv[idx].1.max(0.0)),
+            }
+        };
+
+        let parity_tol_lo = resolve(nom_tol_src).0.max(resolve(row_tol_src).0);
+        let raw_nom_iv: Vec<(f64, f64)> = pool_nom_srcs.iter().map(|&s| resolve(s)).collect();
+        let s_bar_iv = simplex_enclosure(&raw_nom_iv);
+
+        let mut h_iv = Vec::with_capacity(num_cohorts);
+        let mut w_iv = Vec::with_capacity(num_cohorts);
+        for c_idx in 0..num_cohorts {
+            let (inst_lo, inst_hi) = resolve(cohort_inst_srcs[c_idx]);
+            let (act_lo, act_hi) = resolve(cohort_act_srcs[c_idx]);
+            h_iv.push((
+                (inst_lo * act_lo).next_down().max(0.0),
+                (inst_hi * act_hi).next_up(),
+            ));
+            let raw_row_iv: Vec<(f64, f64)> = cohort_weight_srcs[c_idx]
+                .iter()
+                .map(|&s| resolve(s))
+                .collect();
+            w_iv.push(simplex_enclosure(&raw_row_iv));
+        }
+
+        let split_end = num_cohorts.max(2);
+        let mut worst_exceedance = f64::NEG_INFINITY;
+        for (p, &(s_bar_lo, s_bar_hi)) in s_bar_iv.iter().enumerate() {
+            let mut desc_idx: Vec<usize> = (0..num_cohorts).collect();
+            desc_idx.sort_by(|&a, &b| w_iv[b][p].1.total_cmp(&w_iv[a][p].1));
+            let mut routed_hi = 0.0_f64;
+            for split in 1..split_end {
+                let mut num_hi = 0.0_f64;
+                let mut den_lo = 0.0_f64;
+                for (rank, &ci) in desc_idx.iter().enumerate() {
+                    let h = if rank < split { h_iv[ci].1 } else { h_iv[ci].0 };
+                    num_hi = (num_hi + (h * w_iv[ci][p].1).next_up()).next_up();
+                    den_lo = (den_lo + h).next_down().max(0.0);
+                }
+                routed_hi =
+                    routed_hi.max((num_hi / den_lo.max(f64::MIN_POSITIVE)).next_up().min(1.0));
+            }
+
+            let mut asc_idx: Vec<usize> = (0..num_cohorts).collect();
+            asc_idx.sort_by(|&a, &b| w_iv[a][p].0.total_cmp(&w_iv[b][p].0));
+            let mut routed_lo = 1.0_f64;
+            for split in 1..split_end {
+                let mut num_lo = 0.0_f64;
+                let mut den_hi = 0.0_f64;
+                for (rank, &ci) in asc_idx.iter().enumerate() {
+                    let h = if rank < split { h_iv[ci].1 } else { h_iv[ci].0 };
+                    num_lo = (num_lo + (h * w_iv[ci][p].0).next_down().max(0.0))
+                        .next_down()
+                        .max(0.0);
+                    den_hi = (den_hi + h).next_up();
+                }
+                routed_lo = routed_lo.min(
+                    (num_lo / den_hi.max(f64::MIN_POSITIVE))
+                        .next_down()
+                        .max(0.0),
+                );
+            }
+
+            let dev_hi = (routed_hi - s_bar_lo)
+                .next_up()
+                .max((s_bar_hi - routed_lo).next_up());
+            worst_exceedance = worst_exceedance
+                .max(((dev_hi + SOBOL_PARITY_FLOAT_MARGIN).next_up() - parity_tol_lo).next_up());
+        }
+        worst_exceedance
+    };
+
+    let root_box = vec![(0.0_f64, 1.0_f64); k];
+    if !box_exceedance(&root_box).is_sign_positive() {
+        return Ok(());
+    }
+
+    let mut worklist = vec![root_box];
+    for subdivisions in 0..MAX_SOBOL_INTERVAL_SUBDIVISIONS {
+        let Some(mut subbox) = worklist.pop() else {
+            return Ok(());
+        };
+        let mut pt_mid = vec![0.5_f64; d];
+        for (slot, &dim_idx) in active_dims.iter().enumerate() {
+            pt_mid[dim_idx] = 0.5 * (subbox[slot].0 + subbox[slot].1);
+        }
+        config
+            .transform_sobol_point(&pt_mid, schema)
+            .map_err(|err| ScenarioError::InvalidSobolTransformedImage {
+                unit_point_label: format!("fleet_routing_and_pool_shares[interior={subdivisions}]"),
+                cause: Box::new(err),
+            })?;
+
+        struct SplitCandidate {
+            slot: usize,
+            mid: f64,
+            score: f64,
+            l_exc: f64,
+            r_exc: f64,
+        }
+        let chosen = (0..k)
+            .map(|slot| {
+                let (lo, hi) = subbox[slot];
+                let mid = 0.5 * (lo + hi);
+                subbox[slot] = (lo, mid);
+                let l_exc = box_exceedance(&subbox);
+                subbox[slot] = (mid, hi);
+                let r_exc = box_exceedance(&subbox);
+                subbox[slot] = (lo, hi);
+                SplitCandidate {
+                    slot,
+                    mid,
+                    score: l_exc.max(r_exc),
+                    l_exc,
+                    r_exc,
+                }
+            })
+            .min_by(|a, b| a.score.total_cmp(&b.score));
+
+        if let Some(chosen) = chosen {
+            if chosen.l_exc.is_sign_positive() {
+                let mut left = subbox.clone();
+                left[chosen.slot].1 = chosen.mid;
+                worklist.push(left);
+            }
+            if chosen.r_exc.is_sign_positive() {
+                subbox[chosen.slot].0 = chosen.mid;
+                worklist.push(subbox);
+            }
+        }
+    }
+    if worklist.is_empty() {
+        Ok(())
+    } else {
+        Err(ScenarioError::UncertifiedSobolConstraintImage {
+            constraint_group: "fleet_routing_and_pool_shares",
+            max_subdivisions: MAX_SOBOL_INTERVAL_SUBDIVISIONS,
+        })
+    }
 }
 
 fn visit_sobol_image_extrema(
@@ -2580,14 +2922,7 @@ fn visit_sobol_image_extrema(
 ) -> Result<(), ScenarioError> {
     let dims = &config.simulation.sobol_dimensions;
     let d = dims.len();
-    let mut chain_root = vec![0_usize; d];
-    for m in 1..d {
-        if dims[m].transform_kind == SobolTransformKind::PositiveIncrementAbovePrevious {
-            chain_root[m] = chain_root[m - 1];
-        } else {
-            chain_root[m] = m;
-        }
-    }
+    let chain_root = sobol_chain_roots(dims);
 
     let mut seen = BTreeSet::<Vec<u64>>::new();
     let mut check_point = |label: String, coords: &[f64]| {
@@ -4369,5 +4704,466 @@ mod unit_tests {
                 if unit_point_label == "engine1_daa[mask=0x4]"
                 && matches!(*cause, ScenarioError::EquilibriumHashrateMismatch { .. })
         ));
+    }
+
+    fn build_chained_fleet_routing_wire(
+        slope: f64,
+        tol: f64,
+        root_kind: &str,
+        root_bounds: (f64, f64),
+        nom_scale: f64,
+        row_scale: f64,
+    ) -> WireJsonValue {
+        let mut wire = load_baseline_wire();
+        set_path(
+            &mut wire,
+            &["engine3_pool_governance", "nominal_share_sum_tol"],
+            wire_float(tol),
+        );
+        set_path(
+            &mut wire,
+            &["engine2_miners", "pool_routing_row_sum_tol"],
+            wire_float(tol),
+        );
+        let pool_shares: Vec<(String, f64)> = wire
+            .as_object()
+            .expect("root")
+            .get("engine3_pool_governance")
+            .and_then(|g| g.as_object().ok())
+            .and_then(|g| g.get("pools"))
+            .and_then(|p| p.as_array().ok())
+            .expect("pools")
+            .iter()
+            .map(|p| {
+                let obj = p.as_object().expect("pool");
+                let id = obj["pool_id"].as_str().expect("id").to_owned();
+                let share = obj["nominal_share"].as_f64_finite().expect("share");
+                (id, share)
+            })
+            .collect();
+
+        for (p_idx, (_, share)) in pool_shares.iter().enumerate() {
+            let p_str = p_idx.to_string();
+            set_path(
+                &mut wire,
+                &["engine3_pool_governance", "pools", &p_str, "nominal_share"],
+                wire_float(share * nom_scale),
+            );
+        }
+
+        for (idx, (h, f)) in [(0.0727, 1.0), (0.5, 0.5), (0.49, 0.48), (170.0, 0.0)]
+            .into_iter()
+            .enumerate()
+        {
+            let i_str = idx.to_string();
+            set_path(
+                &mut wire,
+                &[
+                    "engine2_miners",
+                    "cohorts",
+                    &i_str,
+                    "installed_hashrate_ehs",
+                ],
+                wire_float(h),
+            );
+            set_path(
+                &mut wire,
+                &[
+                    "engine2_miners",
+                    "cohorts",
+                    &i_str,
+                    "initial_active_fraction",
+                ],
+                wire_float(f),
+            );
+            let delta = slope * ((if idx == 1 { 1.0 } else { 0.0 }) - 0.27);
+            for (pid, share) in &pool_shares {
+                let adjusted = if pid == "foundry-usa" {
+                    share + delta
+                } else if matches!(pid.as_str(), "antpool" | "viabtc" | "f2pool") {
+                    share - delta / 3.0
+                } else {
+                    *share
+                };
+                set_path(
+                    &mut wire,
+                    &[
+                        "engine2_miners",
+                        "cohorts",
+                        &i_str,
+                        "pool_routing_weights",
+                        pid,
+                    ],
+                    wire_float(adjusted * row_scale),
+                );
+            }
+        }
+        let dims = vec![
+            make_sobol_dim(
+                "axis-0",
+                "/engine2_miners/cohorts/2/initial_active_fraction",
+                root_kind,
+                root_bounds.0,
+                root_bounds.1,
+            ),
+            make_sobol_dim(
+                "axis-1",
+                "/engine2_miners/cohorts/2/installed_hashrate_ehs",
+                "positive_increment_above_previous",
+                0.00999,
+                0.01001,
+            ),
+            make_sobol_dim(
+                "axis-2",
+                "/engine2_miners/cohorts/1/initial_active_fraction",
+                "positive_increment_above_previous",
+                0.00999,
+                0.01001,
+            ),
+        ];
+        set_path(
+            &mut wire,
+            &["simulation", "sobol_dimensions"],
+            WireJsonValue::Array(dims),
+        );
+        wire
+    }
+
+    #[test]
+    fn certifies_safe_chained_fleet_routing_and_rejects_interior_and_tangent_images()
+    -> Result<(), ScenarioError> {
+        let schema = load_schema();
+
+        // Safe paired control (max interior deviation ~0.000899 < 0.001) passes continuum certification,
+        // both at unit sum and with tolerance-perturbed raw nominal (1.0008) / routing (0.9992) sums.
+        let safe_wire = build_chained_fleet_routing_wire(
+            0.0040,
+            0.001,
+            "uniform_interval",
+            (0.0, 0.96),
+            1.0,
+            1.0,
+        );
+        let safe_cfg = decode_and_validate_runtime(safe_wire, &schema, true)?;
+        assert!(
+            safe_cfg
+                .transform_sobol_point(&[0.25, 0.5, 0.5], &schema)
+                .is_ok()
+        );
+        let safe_perturbed = build_chained_fleet_routing_wire(
+            0.0036,
+            0.001,
+            "uniform_interval",
+            (0.0, 0.96),
+            1.0008,
+            0.9992,
+        );
+        decode_and_validate_runtime(safe_perturbed, &schema, true)?;
+
+        // Unsafe chained design (all 8 corners <= 0.000716 and midpoint 0.000855 pass, but
+        // interior peak ~0.001079 > 0.001) is rejected at admission with an explicit interior point.
+        let bad_wire = build_chained_fleet_routing_wire(
+            0.0048,
+            0.001,
+            "uniform_interval",
+            (0.0, 0.96),
+            1.0,
+            1.0,
+        );
+        let bad_err = decode_and_validate_runtime(bad_wire, &schema, true).unwrap_err();
+        assert!(
+            matches!(
+                bad_err,
+                ScenarioError::InvalidSobolTransformedImage { ref unit_point_label, ref cause }
+                    if unit_point_label.starts_with("fleet_routing_and_pool_shares[interior=")
+                    && matches!(**cause, ScenarioError::StepZeroRoutedShareMismatch { ref pool_id, .. } if pool_id == "foundry-usa")
+            ),
+            "expected interior StepZeroRoutedShareMismatch on foundry-usa, got {bad_err:?}"
+        );
+
+        // Log-uniform root with negative slope on foundry-usa (-D) balanced by +D/3 across three
+        // other pools so routed_lo < s_bar_hi on foundry-usa is the unique violation channel.
+        let log_safe = build_chained_fleet_routing_wire(
+            -0.0036,
+            0.001,
+            "log_uniform_interval",
+            (0.01, 0.96),
+            1.0008,
+            0.9992,
+        );
+        decode_and_validate_runtime(log_safe, &schema, true)?;
+
+        let log_bad = build_chained_fleet_routing_wire(
+            -0.0048,
+            0.001,
+            "log_uniform_interval",
+            (0.01, 0.96),
+            1.0,
+            1.0,
+        );
+        let unguarded = decode_and_validate_runtime(log_bad.clone(), &schema, false)?;
+        assert!(
+            unguarded
+                .transform_sobol_point(&[0.25, 0.5, 0.5], &schema)
+                .is_ok()
+        );
+        let log_err = decode_and_validate_runtime(log_bad, &schema, true).unwrap_err();
+        assert!(matches!(
+            log_err,
+            ScenarioError::InvalidSobolTransformedImage { ref unit_point_label, ref cause }
+                if unit_point_label.starts_with("fleet_routing_and_pool_shares[interior=")
+                && matches!(**cause, ScenarioError::StepZeroRoutedShareMismatch { ref pool_id, .. } if pool_id == "foundry-usa")
+        ));
+
+        // Razor-tangent ridge (nominal_share_sum_tol placed 1 ULP above the exact continuum peak
+        // across an invariant ridge where axis-1 and axis-2 have near-machine-epsilon span) cannot
+        // be certified by outward-rounded intervals and fails closed.
+        let probe_cfg = decode_and_validate_runtime(
+            build_chained_fleet_routing_wire(
+                0.0042,
+                0.001,
+                "uniform_interval",
+                (0.0, 0.96),
+                1.0,
+                1.0,
+            ),
+            &schema,
+            false,
+        )?;
+        // Maximize actual decoded deviation over fine grid around x ~ 0.242 (u0 ~ 0.252) with u1=1, u2=1.
+        let mut max_dev = 0.0_f64;
+        for step in 0..=8000 {
+            let u0 = 0.24 + 0.03 * (f64::from(step) / 8000.0);
+            let pt_cfg = probe_cfg.transform_sobol_point(&[u0, 1.0, 1.0], &schema)?;
+            let foundry_nom = pt_cfg
+                .engine3_pool_governance
+                .pools
+                .iter()
+                .find(|p| p.pool_id == "foundry-usa")
+                .expect("foundry")
+                .nominal_share;
+            let foundry_routed =
+                pt_cfg.engine3_pool_governance.initial_routed_pool_shares["foundry-usa"];
+            max_dev = max_dev.max((foundry_routed - foundry_nom).abs());
+        }
+        let tangent_wire = build_chained_fleet_routing_wire(
+            0.0042,
+            max_dev.next_up(),
+            "uniform_interval",
+            (0.0, 0.96),
+            1.0,
+            1.0,
+        );
+        let tangent_err = decode_and_validate_runtime(tangent_wire, &schema, true).unwrap_err();
+        assert!(
+            matches!(
+                tangent_err,
+                ScenarioError::UncertifiedSobolConstraintImage {
+                    constraint_group: "fleet_routing_and_pool_shares",
+                    max_subdivisions,
+                } if max_subdivisions > 0 && max_subdivisions <= MAX_SOBOL_INTERVAL_SUBDIVISIONS
+            ),
+            "expected fail-closed UncertifiedSobolConstraintImage, got {tangent_err:?}"
+        );
+        assert!(
+            tangent_err
+                .to_string()
+                .contains("could not be certified across the continuous unit hypercube")
+        );
+
+        // Two-cohort fleet (split_end == 2, single split == 1) with delta spread across all five
+        // non-Foundry pools so both upper (`+0.0022`) and lower (`-0.0022`) interior peaks pass
+        // all 8 corners and u=0.5 while failing around u0 ~ 0.035 only via `rank < split`.
+        for two_cohort_slope in [0.0022_f64, -0.0022_f64] {
+            let mut two_wire = load_baseline_wire();
+            set_path(
+                &mut two_wire,
+                &["engine3_pool_governance", "nominal_share_sum_tol"],
+                wire_float(0.001),
+            );
+            set_path(
+                &mut two_wire,
+                &["engine2_miners", "pool_routing_row_sum_tol"],
+                wire_float(0.001),
+            );
+            let base_cohorts = two_wire
+                .as_object()
+                .expect("root")
+                .get("engine2_miners")
+                .and_then(|m| m.as_object().ok())
+                .and_then(|m| m.get("cohorts"))
+                .and_then(|c| c.as_array().ok())
+                .expect("cohorts")[..2]
+                .to_vec();
+            set_path(
+                &mut two_wire,
+                &["engine2_miners", "cohorts"],
+                WireJsonValue::Array(base_cohorts),
+            );
+            let pool_shares: Vec<(String, f64)> = two_wire
+                .as_object()
+                .expect("root")
+                .get("engine3_pool_governance")
+                .and_then(|g| g.as_object().ok())
+                .and_then(|g| g.get("pools"))
+                .and_then(|p| p.as_array().ok())
+                .expect("pools")
+                .iter()
+                .map(|p| {
+                    let obj = p.as_object().expect("pool");
+                    (
+                        obj["pool_id"].as_str().expect("id").to_owned(),
+                        obj["nominal_share"].as_f64_finite().expect("share"),
+                    )
+                })
+                .collect();
+            for (idx, (h, f)) in [(0.25, 0.4), (0.42, 0.44)].into_iter().enumerate() {
+                let i_str = idx.to_string();
+                set_path(
+                    &mut two_wire,
+                    &[
+                        "engine2_miners",
+                        "cohorts",
+                        &i_str,
+                        "installed_hashrate_ehs",
+                    ],
+                    wire_float(h),
+                );
+                set_path(
+                    &mut two_wire,
+                    &[
+                        "engine2_miners",
+                        "cohorts",
+                        &i_str,
+                        "initial_active_fraction",
+                    ],
+                    wire_float(f),
+                );
+                let delta = two_cohort_slope * ((if idx == 0 { 1.0 } else { 0.0 }) - 0.18);
+                for (pid, share) in &pool_shares {
+                    let adj = if pid == "foundry-usa" {
+                        share + delta
+                    } else {
+                        share - delta / 5.0
+                    };
+                    set_path(
+                        &mut two_wire,
+                        &[
+                            "engine2_miners",
+                            "cohorts",
+                            &i_str,
+                            "pool_routing_weights",
+                            pid,
+                        ],
+                        wire_float(adj),
+                    );
+                }
+            }
+            set_path(
+                &mut two_wire,
+                &["simulation", "sobol_dimensions"],
+                WireJsonValue::Array(vec![
+                    make_sobol_dim(
+                        "c0-act",
+                        "/engine2_miners/cohorts/0/initial_active_fraction",
+                        "uniform_interval",
+                        0.0,
+                        0.80,
+                    ),
+                    make_sobol_dim(
+                        "c1-inst",
+                        "/engine2_miners/cohorts/1/installed_hashrate_ehs",
+                        "positive_increment_above_previous",
+                        0.0199,
+                        0.0201,
+                    ),
+                    make_sobol_dim(
+                        "c1-act",
+                        "/engine2_miners/cohorts/1/initial_active_fraction",
+                        "positive_increment_above_previous",
+                        0.0199,
+                        0.0201,
+                    ),
+                ]),
+            );
+            let two_err = decode_and_validate_runtime(two_wire, &schema, true).unwrap_err();
+            assert!(
+                matches!(
+                    two_err,
+                    ScenarioError::InvalidSobolTransformedImage { ref unit_point_label, ref cause }
+                        if unit_point_label.starts_with("fleet_routing_and_pool_shares[interior=")
+                        && matches!(**cause, ScenarioError::StepZeroRoutedShareMismatch { ref pool_id, .. } if pool_id == "foundry-usa")
+                ),
+                "expected 2-cohort interior mismatch for slope {two_cohort_slope}, got {two_err:?}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn continuum_certification_reserves_runtime_float_margin_below_parity_tolerance()
+    -> Result<(), ScenarioError> {
+        let schema = load_schema();
+        // One monotone axis (cohort 1 active fraction): the step-0 routed share is a Moebius
+        // function of the axis, so the runtime maximum deviation sits at a vertex.
+        let single_axis_wire = |tol: f64| {
+            let mut wire = build_chained_fleet_routing_wire(
+                0.002,
+                tol,
+                "uniform_interval",
+                (0.0, 0.96),
+                1.0,
+                1.0,
+            );
+            set_path(
+                &mut wire,
+                &["simulation", "sobol_dimensions"],
+                WireJsonValue::Array(vec![make_sobol_dim(
+                    "c1-act",
+                    "/engine2_miners/cohorts/1/initial_active_fraction",
+                    "uniform_interval",
+                    0.3,
+                    0.7,
+                )]),
+            );
+            wire
+        };
+        let probe = decode_and_validate_runtime(single_axis_wire(0.001), &schema, false)?;
+        let mut dev_max = 0.0_f64;
+        for u in [0.0, 1.0] {
+            let image = probe.transform_sobol_point(&[u], &schema)?;
+            for pool in &image.engine3_pool_governance.pools {
+                let routed =
+                    image.engine3_pool_governance.initial_routed_pool_shares[&pool.pool_id];
+                dev_max = dev_max.max((routed - pool.nominal_share).abs());
+            }
+        }
+        assert!(dev_max > 1.0e-4 && dev_max < 1.0e-3);
+
+        // Tolerance 2^-38 above the runtime peak: every runtime row passes, but the peak lies
+        // inside the reserved 2^-36 float margin, so certification fails closed.
+        let tight = dev_max + SOBOL_PARITY_FLOAT_MARGIN / 4.0;
+        let tight_err =
+            decode_and_validate_runtime(single_axis_wire(tight), &schema, true).unwrap_err();
+        assert!(
+            matches!(
+                tight_err,
+                ScenarioError::UncertifiedSobolConstraintImage {
+                    constraint_group: "fleet_routing_and_pool_shares",
+                    max_subdivisions: MAX_SOBOL_INTERVAL_SUBDIVISIONS,
+                }
+            ),
+            "expected fail-closed certification inside the float margin, got {tight_err:?}"
+        );
+        let unguarded = decode_and_validate_runtime(single_axis_wire(tight), &schema, false)?;
+        for u in [0.0, 0.25, 0.5, 0.75, 1.0] {
+            unguarded.transform_sobol_point(&[u], &schema)?;
+        }
+
+        // Tolerance 2^-33 above the peak clears the margin and certifies.
+        let roomy = dev_max + 8.0 * SOBOL_PARITY_FLOAT_MARGIN;
+        decode_and_validate_runtime(single_axis_wire(roomy), &schema, true)?;
+        assert_eq!(SOBOL_PARITY_FLOAT_MARGIN, 1.0 / 68_719_476_736.0);
+        Ok(())
     }
 }

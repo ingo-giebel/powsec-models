@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261215-004
+
+```yaml
+id: "CHG-20261215-004"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src/engine5.rs"
+  - "programs/rust/powsec-core/src/orchestrator.rs"
+  - "programs/rust/powsec-core/src/scenario.rs"
+breaking: false
+```
+
+Latches corporate-treasury equity to the absorbing wipeout state (`0.0`) whenever repriced closing equity drops below declared `min_denominator_usd`, bypasses repricing directly once equity is zero while preserving cumulative outflow accounting and senior-secured-first debt settlement, and evaluates overflowing intermediate outflow ratios in log space (`ln(flow) - ln(den)`). Supplements $2^k$ Sobol vertex checks in `scenario.rs` with outward-rounded IEEE-754 interval branch-and-bound continuum certification of nonlinear coupled step-zero fleet-routing share parity, reserving an algorithmic $2^{-36}$ absolute share margin so certification dominates binary64 evaluation error of the runtime loader path (`ScenarioError::UncertifiedSobolConstraintImage` on uncertified tangent or within-margin boundaries), and adds unit regressions covering interior fleet-routing violations, non-underflow wipeout latching, baseline path 3 wipeout classification, the reserved float margin, and extreme small `min_denominator_usd` floors.
 
 ## CHG-20261215-003
 

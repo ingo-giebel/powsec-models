@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261215-003
+
+```yaml
+id: "CHG-20261215-003"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Expands the uncapped 4,320-step baseline CLI integration regression to 64 Monte Carlo trajectories and 1,024 Sobol inner trajectories, asserting nonzero ensemble corporate-equity wipeout counts and verifying that baseline path 3 latches to wiped-out corporate equity while path 0 remains solvent.
 
 ## CHG-20261215-002
 

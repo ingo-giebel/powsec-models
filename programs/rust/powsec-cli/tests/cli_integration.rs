@@ -207,13 +207,13 @@ fn full_horizon_baseline_simulation_and_sobol_conserve_every_step()
     // Both commands fail on any per-step BTC, OTC or USD policy violation.
     // Only the Monte Carlo aggregate also reports the worst absolute residuals.
     for (command, args, trajectories) in [
-        ("simulate", &["--paths=16", "--include-paths"][..], 16_u64),
+        ("simulate", &["--paths=64", "--include-paths"][..], 64_u64),
         // The smallest admissible Sobol base net has 16 samples; six
         // dimensions yield eight design blocks per replicate.
         (
             "sobol",
-            &["--replicates=2", "--samples=16", "--inner-paths=2"][..],
-            2 * 16 * 8 * 2,
+            &["--replicates=2", "--samples=16", "--inner-paths=4"][..],
+            2 * 16 * 8 * 4,
         ),
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_powsec-cli"))
@@ -248,7 +248,15 @@ fn full_horizon_baseline_simulation_and_sobol_conserve_every_step()
                 assert!((0.0..=bound).contains(&agg[key].as_f64_finite()?), "{key}");
             }
             let paths = receipt["paths"].as_array()?;
-            assert_eq!(paths.len(), 16);
+            assert_eq!(paths.len(), 64);
+            assert_eq!(
+                paths[0].as_object()?["wiped_out_corporate_treasuries"].as_u64_exact()?,
+                0
+            );
+            assert_eq!(
+                paths[3].as_object()?["wiped_out_corporate_treasuries"].as_u64_exact()?,
+                1
+            );
             let mut count = 0;
             for (index, path) in (0..).zip(paths) {
                 let path = path.as_object()?;
@@ -267,7 +275,7 @@ fn full_horizon_baseline_simulation_and_sobol_conserve_every_step()
             trajectories * 4320
         );
         let count = diagnostics["corporate_equity_wipeout_count"].as_u64_exact()?;
-        assert!(count <= trajectories);
+        assert!(count > 0 && count < trajectories);
         assert_eq!(
             diagnostics["corporate_equity_wipeout_rate"].as_f64_finite()?,
             count as f64 / trajectories as f64

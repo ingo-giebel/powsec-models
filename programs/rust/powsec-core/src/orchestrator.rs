@@ -1449,6 +1449,48 @@ mod tests {
     }
 
     #[test]
+    fn baseline_path_three_latches_wipeout_and_survives_extreme_usd_floor() -> TestResult {
+        let base_cfg = load_baseline_scenario()?;
+        let policy = ConservationTolerancePolicy {
+            btc_abs_tol: 1.0e-9,
+            btc_rel_tol: 1.0e-12,
+            usd_abs_tol: 1.0e-4,
+            usd_rel_tol: 1.0e-12,
+        };
+
+        // Baseline path 0 survives above min_denominator_usd; path 3 collapses below $1.00 during
+        // the passive index-exclusion window and latches cleanly to absorbing 0.0 equity.
+        let (state0, summary0) = simulate_single_path(&base_cfg, 0, None, &policy)?;
+        assert!(
+            state0.engine5.corporate_treasuries[0].corporate_equity_usd
+                >= base_cfg.engine5_liquidity_cascade.min_denominator_usd
+        );
+        assert_eq!(summary0.wiped_out_corporate_treasuries, 0);
+
+        let (state3, summary3) = simulate_single_path(&base_cfg, 3, None, &policy)?;
+        assert_eq!(
+            state3.engine5.corporate_treasuries[0].corporate_equity_usd,
+            0.0
+        );
+        assert_eq!(summary3.wiped_out_corporate_treasuries, 1);
+        assert_eq!(summary3.steps_executed, 4_320);
+
+        // Even with min_denominator_usd lowered to 1e-305 (so step_outflow / floor overflows f64),
+        // path 3 wipes out and continues past step 460 without post-wipeout arithmetic failure.
+        let mut tiny_floor_cfg = base_cfg;
+        tiny_floor_cfg.engine5_liquidity_cascade.min_denominator_usd = 1.0e-305;
+        let (tiny_state3, tiny_summary3) =
+            simulate_single_path(&tiny_floor_cfg, 3, Some(465), &policy)?;
+        assert_eq!(
+            tiny_state3.engine5.corporate_treasuries[0].corporate_equity_usd,
+            0.0
+        );
+        assert_eq!(tiny_summary3.wiped_out_corporate_treasuries, 1);
+        assert_eq!(tiny_summary3.steps_executed, 465);
+        Ok(())
+    }
+
+    #[test]
     fn advance_coupled_step_validates_index_duration_and_final_step_hours() -> TestResult {
         let mut cfg = load_baseline_scenario()?;
         cfg.simulation.total_steps = 2;

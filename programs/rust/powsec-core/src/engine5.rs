@@ -528,19 +528,33 @@ fn treasury_order(
     let total = c.index_exclusion_equity_outflow_usd;
     let index_flow = finite(total * (overlap / window), "index outflow increment")?
         .min((total - s.cumulative_index_outflow_usd).max(0.0));
-    let outflow_ratio = finite(
-        index_flow / s.corporate_equity_usd.max(usd_floor),
-        "corporate index outflow ratio",
-    )?;
-    let equity_return = finite(
-        c.equity_btc_leverage_beta * exo_return
-            - c.index_outflow_equity_impact * libm::log1p(outflow_ratio),
-        "corporate equity log-return",
-    )?;
-    let equity = finite(
-        s.corporate_equity_usd * libm::exp(equity_return),
-        "closing corporate equity",
-    )?;
+    let equity = if s.corporate_equity_usd == 0.0 {
+        0.0
+    } else {
+        let den = s.corporate_equity_usd.max(usd_floor);
+        let ratio = index_flow / den;
+        let outflow_log1p = finite(
+            if ratio.is_finite() {
+                libm::log1p(ratio)
+            } else {
+                libm::log(index_flow) - libm::log(den)
+            },
+            "corporate index outflow log1p",
+        )?;
+        let equity_return = finite(
+            c.equity_btc_leverage_beta * exo_return - c.index_outflow_equity_impact * outflow_log1p,
+            "corporate equity log-return",
+        )?;
+        let raw_equity = finite(
+            s.corporate_equity_usd * libm::exp(equity_return),
+            "closing corporate equity",
+        )?;
+        if raw_equity < usd_floor {
+            0.0
+        } else {
+            raw_equity
+        }
+    };
     Ok(TreasuryOrder {
         gross_mnav,
         net_ltv,
@@ -1997,8 +2011,11 @@ mod tests {
         t.index_outflow_equity_impact = 1.5;
         t.equity_btc_leverage_beta = 1.25;
         let floor = 2.0;
-        let ret = -0.125;
-        for (equity, flow) in [(1.0e9, 100.0), (1.0e7, 1.0e9), (0.5 * floor, 3.0)] {
+        for (equity, flow, ret) in [
+            (1.0e9, 100.0, -0.125),
+            (1.0e7, 1.0e9, -0.125),
+            (0.5 * floor, 3.0, 2.0),
+        ] {
             t.index_exclusion_equity_outflow_usd = flow;
             s.corporate_equity_usd = equity;
             let order = treasury_order(t, s, MARK, ret, 0.0, 1.0, floor)?;
@@ -2006,8 +2023,113 @@ mod tests {
             let expected = equity * libm::exp(1.25 * ret - 1.5 * expected_outflow_impact(ratio));
             assert_eq!(order.index_flow, flow);
             assert_eq!(order.equity, expected);
-            assert!(order.equity > 0.0);
+            assert!(order.equity >= floor);
         }
+        Ok(())
+    }
+
+    #[test]
+    fn wipeout_floor_latch_and_extreme_ratio_outflows_stay_absorbing_and_conserved() -> TestResult {
+        let floor = 2.0;
+        let mut f = Fixture::new(|c| {
+            c.min_denominator_usd = floor;
+            c.otc_eligible_flow_fraction = 1.0;
+            c.corporate_treasuries = vec![CorporateTreasuryConfig {
+                // 8 BTC * 256 USD/BTC = 2048 USD collateral -> mNAV 1/1024 gives opening equity = 2.0 == floor.
+                initial_mnav_multiple: 1.0 / 1024.0,
+                equity_btc_leverage_beta: 1.0,
+                index_exclusion_equity_outflow_usd: 1.0e8,
+                index_exclusion_start_day: 1.0,
+                index_exclusion_window_days: 2.0,
+                index_outflow_equity_impact: 1.0,
+                secured_debt_usd: 512.0,
+                convertible_debt_usd: 512.0,
+                covenant_mnav_threshold: 0.5,
+                liquidation_ltv_threshold: 0.25,
+                forced_sale_rate_per_day: libm::log(2.0),
+                ..base_treasury("floor-latch")
+            }];
+        })?;
+        assert_eq!(f.state.corporate_treasuries[0].corporate_equity_usd, floor);
+
+        // Exact boundary: closing raw_equity == floor does NOT latch to zero.
+        let at_floor = treasury_order(
+            &f.cfg.engine5_liquidity_cascade.corporate_treasuries[0],
+            &f.state.corporate_treasuries[0],
+            MARK,
+            0.0,
+            0.0,
+            1.0,
+            floor,
+        )?;
+        assert_eq!(at_floor.equity, floor);
+
+        // Overflowing intermediate quotient (flow / den == +inf) still evaluates finite log-return.
+        {
+            let mut extreme_cfg = f.cfg.engine5_liquidity_cascade.corporate_treasuries[0].clone();
+            let mut extreme_st = f.state.corporate_treasuries[0];
+            extreme_cfg.index_exclusion_start_day = 0.0;
+            extreme_cfg.index_exclusion_window_days = 1.0;
+            extreme_cfg.index_exclusion_equity_outflow_usd = 4.0e7;
+            extreme_cfg.index_outflow_equity_impact = 0.01;
+            extreme_cfg.equity_btc_leverage_beta = 1.0;
+            extreme_st.corporate_equity_usd = 1.0e-305;
+            let tiny_floor = 1.0e-310;
+            assert!(!(4.0e7_f64 / 1.0e-305_f64).is_finite());
+            let recovered =
+                treasury_order(&extreme_cfg, &extreme_st, MARK, 8.0, 0.0, 1.0, tiny_floor)?;
+            let expected =
+                1.0e-305 * libm::exp(8.0 - 0.01 * (libm::log(4.0e7) - libm::log(1.0e-305)));
+            assert_eq!(recovered.equity, expected);
+            assert!(recovered.equity > tiny_floor);
+        }
+
+        // Step 0: gentle -1% return drops raw_equity (~1.98 USD) strictly below floor = 2.0 USD
+        // without floating-point underflow, latching closing equity to 0.0 while conserving stocks.
+        let before0 = f.state.corporate_treasuries[0];
+        let step0 = f.step_with_return(0, 0.0, -0.01)?.treasuries[0];
+        let after0 = f.state.corporate_treasuries[0];
+        assert_eq!(step0.closing_corporate_equity_usd, 0.0);
+        assert_eq!(after0.corporate_equity_usd, 0.0);
+        assert_eq!(before0.btc_holdings, after0.btc_holdings + step0.btc_sold);
+        assert_eq!(
+            before0.corporate_cash_usd + step0.sale_proceeds_usd,
+            after0.corporate_cash_usd
+                + step0.secured_debt_repaid_usd
+                + step0.convertible_debt_repaid_usd
+        );
+
+        // Step 1: lower min_denominator_usd to 1e-310 while $5e7 secondary index outflow executes
+        // and exogenous return rebounds strongly (+0.5 and +1000.0 probe): wiped-out equity stays
+        // absorbing at 0.0 without overflow, secondary cash debit, or conservation drift.
+        f.cfg.engine5_liquidity_cascade.min_denominator_usd = 1.0e-310;
+        let absorb_probe = treasury_order(
+            &f.cfg.engine5_liquidity_cascade.corporate_treasuries[0],
+            &f.state.corporate_treasuries[0],
+            MARK,
+            1000.0,
+            1.0,
+            1.0,
+            1.0e-310,
+        )?;
+        assert_eq!(absorb_probe.equity, 0.0);
+        assert_eq!(absorb_probe.index_flow, 5.0e7);
+
+        let before1 = f.state.corporate_treasuries[0];
+        let step1 = f.step_with_return(1, 0.0, 0.5)?.treasuries[0];
+        let after1 = f.state.corporate_treasuries[0];
+        assert_eq!(step1.opening_gross_mnav, 0.0);
+        assert_eq!(step1.closing_corporate_equity_usd, 0.0);
+        assert_eq!(after1.corporate_equity_usd, 0.0);
+        assert_eq!(step1.index_outflow_increment_usd, 5.0e7);
+        assert_eq!(after1.cumulative_index_outflow_usd, 5.0e7);
+        assert_eq!(before1.btc_holdings, after1.btc_holdings + step1.btc_sold);
+        assert_eq!(
+            before1.corporate_cash_usd + step1.sale_proceeds_usd,
+            after1.corporate_cash_usd
+                + step1.secured_debt_repaid_usd
+                + step1.convertible_debt_repaid_usd
+        );
         Ok(())
     }
 

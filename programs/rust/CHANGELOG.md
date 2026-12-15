@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261215-004
+
+```yaml
+id: "CHG-20261215-004"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Updates `powsec-core` (`0.9.0`) with the `min_denominator_usd` corporate-equity wipeout floor latch, post-wipeout repricing bypass and overflow-free log-ratio fallback, and outward-rounded interval branch-and-bound Sobol continuum certification for nonlinear coupled fleet-routing share parity, and expands `powsec-cli` (`0.4.0`) full-horizon 4,320-step regressions to 64 Monte Carlo and 1,024 Sobol trajectories asserting nonzero wipeout counts.
 
 ## CHG-20261215-003
 

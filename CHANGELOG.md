@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.38.0"
+version: "0.39.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261215-009
+
+```yaml
+id: "CHG-20261215-009"
+date: "2026-12-15"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Latches corporate-treasury equity to absorbing zero whenever repriced closing equity drops below declared `min_denominator_usd`, bypasses repricing directly at zero equity, evaluates extreme overflowing intermediate outflow ratios in log space across `concept/CONCEPT.md` (`0.6.4`) and `powsec-core` (`0.9.0`: `724 / 10,000` [`7.24%`] wipeouts on default `43.2M`-step `simulate`, `6,184 / 65,536` [`9.436%`] on default `283.1M`-step `sobol`), supplements $2^k$ Sobol vertex validation with outward-rounded IEEE-754 interval branch-and-bound continuum certification of nonlinear coupled step-zero fleet-routing share parity across `concept/SCENARIO-CONTRACT.md` (`0.5.2`) and `powsec_core::scenario`, expands `powsec-cli` (`0.4.0`) full-horizon `4,320`-step baseline tests to `64` Monte Carlo and `1,024` Sobol trajectories asserting nonzero wipeout counts (`228/228` tests passing, `97.50%` line coverage across `19,787` lines, `94.74%` function coverage), and updates `docs/PROJECT-STATUS.md` (`0.56.0`).
 
 ## CHG-20261215-008
 
