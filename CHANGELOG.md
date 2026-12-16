@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.40.0"
+version: "0.41.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261216-002
+
+```yaml
+id: "CHG-20261216-002"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates `docs/PROJECT-STATUS.md` (`0.58.0`) to record the December 16, 2026 exact-revision delta-2 acceptance re-review outcomes on Milestone `M2` candidate `f1833a84280ea81c809016a3b2e64786920cad9a` and rebound draft showcase `3de253674f574ce02a77d4f72822d7d8681da4ce` (architectural `APPROVE` with `0` `P0`/`P1`/`P2` and `2` nonblocking `P3` wording/caption items; mathematical/schema `CHANGES REQUESTED` with `0` `P0`/`P1`, `1` `P2` half-ULP `positive_increment_above_previous` binary64 rounding-tie edge case, and all four prior delta-1 items closed).
 
 ## CHG-20261216-001
 
