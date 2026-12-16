@@ -2,17 +2,31 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261216-001
+
+```yaml
+id: "CHG-20261216-001"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Updates `powsec-core` (`0.10.0`) to require finite, strictly increasing binary64 sums throughout Sobol increment chains. The scenario loader checks each propagated range before sampling, and point evaluation reports a typed error if the sum fails to advance or overflows.
 
 ## CHG-20261215-004
 

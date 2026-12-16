@@ -481,7 +481,7 @@ pub struct Engine5LiquidityCascadeConfig {
     pub max_log_price_clamp: f64,
     /// Positive BTC denominator safety floor $\varepsilon_{\text{BTC}}$.
     pub min_denominator_btc: f64,
-    /// Positive USD denominator safety floor $\varepsilon_{\text{USD}}$.
+    /// Positive USD denominator safety floor and corporate-treasury absorbing equity-wipeout floor $\varepsilon_{\text{USD}}$ (`CONCEPT.md` §2.7).
     pub min_denominator_usd: f64,
     /// Baseline daily traded volume proxy $V_0$ (`USD/day`).
     pub normal_daily_adv_usd: f64,
@@ -582,9 +582,11 @@ impl ScenarioConfig {
     /// # Errors
     ///
     /// Returns [`ScenarioError::InvalidSobolUnitCoordinates`] if `unit_coords.len()` differs from
-    /// `self.simulation.sobol_dimensions.len()` or any coordinate lies outside `[0.0, 1.0]`, or
-    /// [`ScenarioError::PositiveIncrementAtFirstSobolDimension`] / [`ScenarioError::InvalidSobolInterval`]
-    /// if a transform overflows finite `f64`.
+    /// `self.simulation.sobol_dimensions.len()` or any coordinate lies outside `[0.0, 1.0]`.
+    /// Returns [`ScenarioError::PositiveIncrementAtFirstSobolDimension`] for an increment without
+    /// a predecessor, [`ScenarioError::NonRepresentableSobolPositiveIncrement`] if the binary64
+    /// sum is not finite and strictly greater than its predecessor, or
+    /// [`ScenarioError::InvalidSobolInterval`] for a non-finite interval transform.
     pub fn evaluate_sobol_coordinates(
         &self,
         unit_coords: &[f64],
@@ -599,7 +601,7 @@ impl ScenarioConfig {
                 ),
             });
         }
-        let mut transformed = Vec::with_capacity(dims.len());
+        let mut transformed: Vec<f64> = Vec::with_capacity(dims.len());
         for (idx, (dim, &u)) in dims.iter().zip(unit_coords.iter()).enumerate() {
             if !u.is_finite() || !(0.0..=1.0).contains(&u) {
                 return Err(ScenarioError::InvalidSobolUnitCoordinates {
@@ -621,7 +623,18 @@ impl ScenarioConfig {
                     }
                     let prev = transformed[idx - 1];
                     let inc = interpolate_linear_exact_endpoints(a, b, u);
-                    prev + inc
+                    let next = prev + inc;
+                    if !next.is_finite() || next <= prev {
+                        return Err(ScenarioError::NonRepresentableSobolPositiveIncrement {
+                            dimension_id: dim.dimension_id.clone(),
+                            predecessor_min: prev,
+                            predecessor_max: prev,
+                            lower_bound: a,
+                            upper_bound: b,
+                            half_max_upward_ulp: 0.5 * (prev.next_up() - prev),
+                        });
+                    }
+                    next
                 }
             };
             if !val.is_finite() {
@@ -949,6 +962,21 @@ pub enum ScenarioError {
         /// Offending `dimension_id` at index `0`.
         dimension_id: String,
     },
+    /// A Sobol increment cannot guarantee a finite, strictly larger binary64 result.
+    NonRepresentableSobolPositiveIncrement {
+        /// Offending increment's `dimension_id`.
+        dimension_id: String,
+        /// Minimum predecessor value, or the evaluated predecessor at a single point.
+        predecessor_min: f64,
+        /// Maximum predecessor value, or the evaluated predecessor at a single point.
+        predecessor_max: f64,
+        /// Configured lower increment bound.
+        lower_bound: f64,
+        /// Configured upper increment bound.
+        upper_bound: f64,
+        /// Half the largest gap to the next greater binary64 value over the predecessor range.
+        half_max_upward_ulp: f64,
+    },
     /// Two Sobol dimensions targeted the same RFC 6901 `target_pointer`, breaking bijectivity.
     DuplicateSobolTargetPointer {
         /// Repeated `target_pointer`.
@@ -1237,6 +1265,17 @@ impl fmt::Display for ScenarioError {
             Self::PositiveIncrementAtFirstSobolDimension { dimension_id } => write!(
                 f,
                 "Sobol dimension `{dimension_id}` at index 0 cannot use positive_increment_above_previous."
+            ),
+            Self::NonRepresentableSobolPositiveIncrement {
+                dimension_id,
+                predecessor_min,
+                predecessor_max,
+                lower_bound,
+                upper_bound,
+                half_max_upward_ulp,
+            } => write!(
+                f,
+                "Sobol dimension `{dimension_id}` cannot guarantee a finite strict increase over [{predecessor_min}, {predecessor_max}] with increments [{lower_bound}, {upper_bound}] (half maximum upward ULP: {half_max_upward_ulp})."
             ),
             Self::DuplicateSobolTargetPointer { target_pointer } => {
                 write!(f, "Duplicate Sobol target_pointer `{target_pointer}`.")
@@ -1667,6 +1706,7 @@ fn decode_simulation(
     let mut seen_dim_ids = BTreeSet::new();
     let mut seen_pointers = BTreeSet::new();
     let mut sobol_dimensions = Vec::with_capacity(dims_arr.len());
+    let mut prev_range: Option<(f64, f64)> = None;
     for (idx, item) in dims_arr.iter().enumerate() {
         let d_ctx = format!("simulation.sobol_dimensions[{idx}]");
         let d_obj = as_obj(item, &d_ctx)?;
@@ -1694,9 +1734,6 @@ fn decode_simulation(
                 });
             }
         };
-        if idx == 0 && transform_kind == SobolTransformKind::PositiveIncrementAbovePrevious {
-            return Err(ScenarioError::PositiveIncrementAtFirstSobolDimension { dimension_id });
-        }
         let lower_bound = req_f64(d_obj, "lower_bound", &d_ctx)?;
         let upper_bound = req_f64(d_obj, "upper_bound", &d_ctx)?;
         let needs_positive_lower = matches!(
@@ -1712,6 +1749,37 @@ fn decode_simulation(
                 upper_bound,
             });
         }
+        let next_range = match transform_kind {
+            SobolTransformKind::UniformInterval | SobolTransformKind::LogUniformInterval => {
+                (lower_bound, upper_bound)
+            }
+            SobolTransformKind::PositiveIncrementAbovePrevious => {
+                let Some((prev_min, prev_max)) = prev_range else {
+                    return Err(ScenarioError::PositiveIncrementAtFirstSobolDimension {
+                        dimension_id,
+                    });
+                };
+                // Either endpoint can have the widest upward spacing. A half-ULP tie
+                // can round back to an even predecessor strictly inside the range.
+                let ulp_lo = prev_min.next_up() - prev_min;
+                let ulp_hi = prev_max.next_up() - prev_max;
+                let half_max_upward_ulp = 0.5 * ulp_lo.max(ulp_hi);
+                let next_min = prev_min + lower_bound;
+                let next_max = prev_max + upper_bound;
+                if lower_bound <= half_max_upward_ulp || !next_max.is_finite() {
+                    return Err(ScenarioError::NonRepresentableSobolPositiveIncrement {
+                        dimension_id,
+                        predecessor_min: prev_min,
+                        predecessor_max: prev_max,
+                        lower_bound,
+                        upper_bound,
+                        half_max_upward_ulp,
+                    });
+                }
+                (next_min, next_max)
+            }
+        };
+        prev_range = Some(next_range);
         sobol_dimensions.push(SobolDimensionConfig {
             dimension_id,
             target_pointer,

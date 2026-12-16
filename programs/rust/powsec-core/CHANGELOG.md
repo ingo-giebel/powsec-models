@@ -2,17 +2,32 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261216-001
+
+```yaml
+id: "CHG-20261216-001"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src/scenario.rs"
+  - "programs/rust/powsec-core/src/scenario_tests.rs"
+breaking: false
+```
+
+Rejects Sobol increments that can round back to their predecessor or overflow. The loader propagates both range endpoints through each chain, and the evaluator checks the actual sum. `ScenarioError::NonRepresentableSobolPositiveIncrement` reports the dimension, predecessor range, increment bounds and half-ULP floor. Regression tests cover interior ties, signed ranges, chained sums, overflow and in-memory edits. The `min_denominator_usd` field documentation now includes its equity-wipeout role.
 
 ## CHG-20261215-004
 

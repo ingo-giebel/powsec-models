@@ -937,6 +937,185 @@ fn enforces_sobol_rfc6901_resolution_bijectivity_and_image_validity() {
 }
 
 #[test]
+fn certifies_sobol_positive_increment_binary64_strict_ordering() -> Result<(), ScenarioError> {
+    let baseline = load_baseline_wire();
+    let load_chain = |schema: &ScenarioSchemaContract, chain: &[(&str, f64, f64)]| {
+        let dims = chain
+            .iter()
+            .enumerate()
+            .map(|(index, &(pointer, lower, upper))| {
+                let kind = if index == 0 {
+                    "uniform_interval"
+                } else {
+                    "positive_increment_above_previous"
+                };
+                WireJsonValue::Object(std::collections::BTreeMap::from([
+                    (
+                        "dimension_id".into(),
+                        WireJsonValue::String(format!("d{index}")),
+                    ),
+                    (
+                        "target_pointer".into(),
+                        WireJsonValue::String(pointer.into()),
+                    ),
+                    ("transform_kind".into(), WireJsonValue::String(kind.into())),
+                    ("lower_bound".into(), wire_float(lower)),
+                    ("upper_bound".into(), wire_float(upper)),
+                ]))
+            })
+            .collect();
+        let mut wire = baseline.clone();
+        set_path(
+            &mut wire,
+            &["simulation", "sobol_dimensions"],
+            WireJsonValue::Array(dims),
+        );
+        parse_and_validate_scenario_bytes(serialize_wire_json(&wire).as_bytes(), schema, 16)
+    };
+    let schema = load_schema();
+    let monetary = "/engine4_fee_thermostat/monetary_fee_elasticity";
+    let inscription = "/engine4_fee_thermostat/inscription_fee_elasticity";
+    let btc = "/exogenous_factors/btc_drift_annual";
+    let ai = "/exogenous_factors/ai_equity_drift_annual";
+    let ulp = f64::EPSILON;
+    let half = ulp * 0.5;
+
+    // Both endpoints advance at a half-ULP tie, but an even interior predecessor stalls.
+    let odd = 1.25_f64.next_up();
+    let elasticities = |a, b| load_chain(&schema, &[(monetary, 0.5, odd), (inscription, a, b)]);
+    assert_eq!(
+        elasticities(half, half.next_up()),
+        Err(ScenarioError::NonRepresentableSobolPositiveIncrement {
+            dimension_id: "d1".into(),
+            predecessor_min: 0.5,
+            predecessor_max: odd,
+            lower_bound: half,
+            upper_bound: half.next_up(),
+            half_max_upward_ulp: half,
+        })
+    );
+    assert!(matches!(
+        elasticities(half * 0.5, half),
+        Err(ScenarioError::NonRepresentableSobolPositiveIncrement { .. })
+    ));
+    let mut config = elasticities(ulp, ulp.next_up())?;
+    let even = f64::from_bits(0x3ff0_04e1_0daa_0000);
+    let u_interior = (even - 0.5) / (odd - 0.5);
+    assert_eq!(even + half, even);
+    assert_eq!(
+        config.evaluate_sobol_coordinates(&[u_interior, 0.0])?[0],
+        even
+    );
+    for point in [[0.0, 0.0], [1.0, 0.0], [0.5, 0.5], [u_interior, 0.0]] {
+        let fees = config
+            .transform_sobol_point(&point, &schema)?
+            .engine4_fee_thermostat;
+        assert!(fees.inscription_fee_elasticity > fees.monetary_fee_elasticity);
+    }
+
+    // On a negative interval the lower endpoint has the wider upward spacing.
+    let drifts = |a| load_chain(&schema, &[(btc, -2.0, -0.5), (ai, a, ulp)]);
+    assert!(matches!(
+        drifts(half),
+        Err(ScenarioError::NonRepresentableSobolPositiveIncrement { half_max_upward_ulp, .. })
+            if half_max_upward_ulp == half
+    ));
+    drifts(half.next_up())?;
+
+    // Crossing 1.0 doubles the spacing at the propagated maximum; crossing -1.0
+    // halves it at the propagated minimum. Test the third link against both changes.
+    let arrivals = |a, b| {
+        load_chain(
+            &schema,
+            &[
+                (monetary, 0.5, 0.75),
+                (
+                    "/engine4_fee_thermostat/base_monetary_arrival_tx_per_sec",
+                    0.2,
+                    0.3,
+                ),
+                (
+                    "/engine4_fee_thermostat/base_inscription_arrival_tx_per_sec",
+                    a,
+                    b,
+                ),
+            ],
+        )
+    };
+    assert_eq!(
+        arrivals(half, ulp),
+        Err(ScenarioError::NonRepresentableSobolPositiveIncrement {
+            dimension_id: "d2".into(),
+            predecessor_min: 0.7,
+            predecessor_max: 1.05,
+            lower_bound: half,
+            upper_bound: ulp,
+            half_max_upward_ulp: half,
+        })
+    );
+    arrivals(ulp, 2.0 * ulp)?;
+    load_chain(
+        &schema,
+        &[
+            (btc, -1.5, -1.25),
+            (ai, 0.75, 0.8),
+            ("/exogenous_factors/jump_mean_log_btc", half, ulp),
+        ],
+    )?;
+
+    // Remove the drift caps to isolate overflow of the upper sum, not its product.
+    let permissive = ScenarioSchemaContract::from_json_bytes(
+        br#"{
+            "$id": "urn:powsec-models:schema:scenario:2",
+            "type": "object", "additionalProperties": true,
+            "properties": {"exogenous_factors": {"type": "object", "properties": {
+                "btc_drift_annual": {"type": "number"},
+                "ai_equity_drift_annual": {"type": "number"}
+            }}}
+        }"#,
+        16,
+    )?;
+    assert!(matches!(
+        load_chain(&permissive, &[(btc, 1.0, 1e308), (ai, 1e292, 1e308)]),
+        Err(ScenarioError::NonRepresentableSobolPositiveIncrement { .. })
+    ));
+    load_chain(&permissive, &[(btc, 1.0, 2.0), (ai, 1.0, 1e308)])?;
+
+    // In-memory edits can bypass load-time certification. Guard each evaluated sum too.
+    let dims = &mut config.simulation.sobol_dimensions;
+    dims[0].lower_bound = 1.0;
+    dims[1].lower_bound = half;
+    dims[1].upper_bound = ulp;
+    assert_eq!(
+        config.evaluate_sobol_coordinates(&[0.0, 0.0]),
+        Err(ScenarioError::NonRepresentableSobolPositiveIncrement {
+            dimension_id: "d1".into(),
+            predecessor_min: 1.0,
+            predecessor_max: 1.0,
+            lower_bound: half,
+            upper_bound: ulp,
+            half_max_upward_ulp: half,
+        })
+    );
+    let dims = &mut config.simulation.sobol_dimensions;
+    dims[1].lower_bound = -0.25;
+    dims[1].upper_bound = -0.1;
+    assert!(matches!(
+        config.evaluate_sobol_coordinates(&[0.0, 0.0]),
+        Err(ScenarioError::NonRepresentableSobolPositiveIncrement { .. })
+    ));
+    let dims = &mut config.simulation.sobol_dimensions;
+    dims[0].upper_bound = 1e308;
+    dims[1].lower_bound = 1e308;
+    dims[1].upper_bound = 1.5e308;
+    assert!(matches!(
+        config.evaluate_sobol_coordinates(&[1.0, 1.0]),
+        Err(ScenarioError::NonRepresentableSobolPositiveIncrement { .. })
+    ));
+    Ok(())
+}
+
+#[test]
 fn detects_dataset_manifest_sha256_mismatch_and_formats_errors() {
     let root = repo_root();
     let policy = test_policy();
@@ -1117,6 +1296,14 @@ fn detects_dataset_manifest_sha256_mismatch_and_formats_errors() {
         },
         ScenarioError::PositiveIncrementAtFirstSobolDimension {
             dimension_id: String::from("d1"),
+        },
+        ScenarioError::NonRepresentableSobolPositiveIncrement {
+            dimension_id: String::from("d1"),
+            predecessor_min: 0.5,
+            predecessor_max: 1.0,
+            lower_bound: f64::EPSILON * 0.5,
+            upper_bound: f64::EPSILON,
+            half_max_upward_ulp: f64::EPSILON * 0.5,
         },
         ScenarioError::DuplicateSobolTargetPointer {
             target_pointer: String::from("/exogenous_factors/btc_vol_annual"),

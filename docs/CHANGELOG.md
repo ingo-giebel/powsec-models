@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.52.0"
+version: "0.53.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261216-003
+
+```yaml
+id: "CHG-20261216-003"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates `docs/PROJECT-STATUS.md` (`0.59.0`) for the delta-3 IEEE-754 binary64 strict Sobol positive-increment certification (`CONCEPT.md` `0.6.5`, `SCENARIO-CONTRACT.md` `0.5.3`, `powsec-core` `0.10.0`, `229/229` passing tests, `97.51%` line coverage across `19,822` lines) ahead of clean-tree `scenario.rs` `cargo-mutants` re-qualification and `M2.html` refresh.
 
 ## CHG-20261216-002
 

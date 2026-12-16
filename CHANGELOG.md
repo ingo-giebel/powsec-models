@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.41.0"
+version: "0.42.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261216-003
+
+```yaml
+id: "CHG-20261216-003"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Aligns `powsec-core` (`0.10.0`) with `CONCEPT.md` (`0.6.5`) §3.2 and `SCENARIO-CONTRACT.md` (`0.5.3`) §§1 and 2.1 on finite, strictly increasing Sobol increments in IEEE-754 binary64: the scenario loader propagates `[prev_min + lower_bound, prev_max + upper_bound]` through every `positive_increment_above_previous` chain and rejects half-ULP ties (`lower_bound <= 0.5 * max(ulp_up(prev_min), ulp_up(prev_max))`) or overflowing upper sums before sampling, while `evaluate_sobol_coordinates` guards point evaluation with `ScenarioError::NonRepresentableSobolPositiveIncrement`. Clarifies `min_denominator_usd`'s dual denominator-floor and absorbing corporate-treasury equity-wipeout role across `SCENARIO-CONTRACT.md` §2.7 and Rustdoc, and updates `docs/PROJECT-STATUS.md` (`0.59.0`).
 
 ## CHG-20261216-002
 

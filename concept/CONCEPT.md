@@ -2,11 +2,11 @@
 title: "PoW Security Models v2.0 architectural and mathematical concept"
 document_type: "concept"
 status: "current"
-version: "0.6.4"
+version: "0.6.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -301,7 +301,15 @@ Global sensitivity analysis evaluates $d \in [1, 32]$ configured `sobol_dimensio
 
 $$T_j(\mathbf{u}) = \begin{cases} a_j + (b_j - a_j) u_j, & \texttt{uniform\_interval}, \\ \exp\bigl((1 - u_j)\ln a_j + u_j \ln b_j\bigr), & \texttt{log\_uniform\_interval}\ (0 < a_j < b_j), \\ T_{j-1}(\mathbf{u}) + a_j + (b_j - a_j) u_j, & \texttt{positive\_increment\_above\_previous}\ (j > 0,\, 0 < a_j < b_j), \end{cases}$$
 
-where the `log_uniform_interval` branch is the IEEE-754 overflow-free log-interpolation form of $a_j (b_j / a_j)^{u_j}$ (algebraically identical, with exact endpoints $a_j$ at $u_j = 0$ and $b_j$ at $u_j = 1$, and never forming an overflowing ratio $b_j / a_j$). Load-time Sobol image validation checks global and increment-chain extrema, enumerates all $2^k$ joint vertices of every coupled cross-field runtime constraint group ($k \le 10$), and certifies nonlinear coupled step-zero fleet-routing pool-share parity across the continuous unit hypercube via outward-rounded IEEE-754 interval branch-and-bound enclosures that reserve an algorithmic $2^{-36}$ absolute share margin for binary64 evaluation error of the runtime loader path (failing closed if a boundary-tangent image cannot be certified within the subdivision ceiling), guaranteeing zero invalid parameter combinations across any scrambled Sobol row. The primary scalar estimand $g(\mathbf{u})$ averages across $M_{\text{inner}}$ paths using **common random numbers** (shared `(path, stage, step)` keys $K_{m,s,n}$ across design rows), defaulting to tail active-hashrate survival exceedance probability alongside configurable scalar functionals for peak epoch duration and maximum log-price drawdown:
+where the `log_uniform_interval` branch is the IEEE-754 overflow-free log-interpolation form of $a_j (b_j / a_j)^{u_j}$ (algebraically identical, with exact endpoints $a_j$ at $u_j = 0$ and $b_j$ at $u_j = 1$, and never forming an overflowing ratio $b_j / a_j$).
+
+At load time, the scenario loader certifies a finite, strictly increasing IEEE-754 binary64 sum at every `positive_increment_above_previous` link. A uniform or log-uniform coordinate starts a chain with range $[a_j, b_j]$. Given predecessor range $[p_{\min,j-1}, p_{\max,j-1}]$ and upward spacing $\Delta^+(x) = \operatorname{nextUp}(x) - x$, the loader requires
+
+$$a_j > \frac{1}{2} \max(\Delta^+(p_{\min,j-1}), \Delta^+(p_{\max,j-1}))$$
+
+and a finite upper sum $p_{\max,j-1} + b_j$. Either endpoint can have the largest spacing. Equality at the half-ULP floor is insufficient: a tie can round back to an even-significand predecessor inside the interval even when both endpoints advance. The loader propagates the binary64 sums $[p_{\min,j-1} + a_j, p_{\max,j-1} + b_j]$ to the next link. At evaluation, each sum must also be finite and strictly greater than its actual predecessor.
+
+Load-time Sobol image validation checks global and increment-chain extrema, enumerates all $2^k$ joint vertices of every coupled cross-field runtime constraint group ($k \le 10$), and certifies nonlinear coupled step-zero fleet-routing pool-share parity across the continuous unit hypercube via outward-rounded IEEE-754 interval branch-and-bound enclosures that reserve an algorithmic $2^{-36}$ absolute share margin for binary64 evaluation error of the runtime loader path (failing closed if a boundary-tangent image cannot be certified within the subdivision ceiling), guaranteeing zero invalid parameter combinations across any scrambled Sobol row. The primary scalar estimand $g(\mathbf{u})$ averages across $M_{\text{inner}}$ paths using **common random numbers** (shared `(path, stage, step)` keys $K_{m,s,n}$ across design rows), defaulting to tail active-hashrate survival exceedance probability alongside configurable scalar functionals for peak epoch duration and maximum log-price drawdown:
 
 $$g(\mathbf{u}) = \frac{1}{M_{\text{inner}}} \sum_{m=0}^{M_{\text{inner}}-1} \mathbb{I}\!\left[\min_{0 \le t \le T} \frac{H_t\bigl(T(\mathbf{u}), \omega_m\bigr)}{H_0} < \theta_{\text{crit}}\right].$$
 

@@ -2,17 +2,32 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261216-001
+
+```yaml
+id: "CHG-20261216-001"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "concept/CONCEPT.md"
+  - "concept/SCENARIO-CONTRACT.md"
+breaking: false
+```
+
+Defines the binary64 strict-increment rule in `CONCEPT.md` (`0.6.5`) §3.2 and `SCENARIO-CONTRACT.md` (`0.5.3`) §§1 and 2.1. Each Sobol increment must exceed half the largest upward spacing over the preceding range, and the maximum sum must remain finite. Section 2.7 of the contract now identifies `min_denominator_usd` as both a denominator floor and the absorbing corporate-treasury equity-wipeout threshold.
 
 ## CHG-20261215-002
 

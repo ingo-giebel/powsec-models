@@ -2,17 +2,17 @@
 title: "PoW Security Models scenario configuration contract"
 document_type: "concept"
 status: "current"
-version: "0.5.2"
+version: "0.5.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models scenario configuration contract
 
-This document specifies the normative configuration contract between scenario JSON files under [configuration](../configuration/README.md), the Draft 2020-12 JSON Schema [scenario.schema.json](../configuration/scenario.schema.json) (`schema_version: "0.5.0"`), [dataset-manifest.schema.json](../data/dataset-manifest.schema.json), and the Rust domain structs of `powsec-core`. Under `PSM-REQ-002`, no simulation routine may embed hard-coded tuning literals; every parameter below is explicitly supplied by configuration with a documented physical unit, mathematical symbol in [CONCEPT](CONCEPT.md) (`0.6.1`), and declared validation layer.
+This document specifies the normative configuration contract between scenario JSON files under [configuration](../configuration/README.md), the Draft 2020-12 JSON Schema [scenario.schema.json](../configuration/scenario.schema.json) (`schema_version: "0.5.0"`), [dataset-manifest.schema.json](../data/dataset-manifest.schema.json), and the Rust domain structs of `powsec-core`. Under `PSM-REQ-002`, no simulation routine may embed hard-coded tuning literals; every parameter below is explicitly supplied by configuration with a documented physical unit, mathematical symbol in [CONCEPT](CONCEPT.md) (`0.6.5`), and declared validation layer.
 
 ## 1. Requirement traceability and validation layers
 
@@ -20,9 +20,9 @@ Scenario acceptance is partitioned cleanly across three complementary verificati
 
 1. **Parser checks (`M2` Rust scenario loader, Gate `M2.1`):** Strict UTF-8 JSON parsing that rejects duplicate JSON object member names on wire input, rejects fractional float tokens (`2016.0`) on integer fields, and enforces finite IEEE-754 `f64` bounds on all floating-point parameters and derived arithmetic.
 2. **Structural JSON Schema (`M0` `ENG-036` + `schema_fixtures`):** Draft 2020-12 validation against [scenario.schema.json](../configuration/scenario.schema.json) enforcing the pinned `$schema` enum (`"scenario.schema.json"` or `"urn:powsec-models:schema:scenario:2"`), independent contract version `schema_version: "0.5.0"`, exact 64-character lowercase hexadecimal lengths (`minLength`/`maxLength: 64`) and newline exclusion (`"not": { "pattern": "[\\r\\n]" }`) on every string identifier, hash, path, and description, `u32` upper bounds (`4294967295`), power-of-two `sobol_samples` enumeration (`16..1048576`), `cohorts.contains` ($H_0 > 0$), closed objects (`additionalProperties: false`), and Draft 2020-12 `allOf` conditional rules (`curtailment_payoff_mode` vs. `curtailment_credit_usd_per_mwh`, `initial_intra_epoch_blocks` vs. `initial_epoch_elapsed_seconds`, `mempool_eviction_limit_wu >= 4000000` when `block_weight_limit_wu >= 4000000`, and `sobol_dimensions[].lower_bound > 0` for `log_uniform_interval` / `positive_increment_above_previous`).
-3. **Runtime cross-field invariants (`M2` Rust scenario loader, Gate `M2.1` unit tests):** Cross-field equations and provenance checks enforced before simulation starts, covering step-resolution policy, checked per-mode Monte Carlo and RQMC Sobol step-evaluation budgets, Poisson posterior truncation tail mass (`<= posterior_jump_tail_mass_tol` in log space at load time, plus per-observation conditional posterior tail certification up to `max_posterior_jump_count` in `M3` Stage 0, returning `SimulationError::PosteriorJumpTruncationExceeded` if $N_{J,\max}$ cannot certify), `initial_intra_epoch_blocks < epoch_blocks`, `initial_difficulty >= minimum_difficulty_floor`, $H_0 > 0$, difficulty-implied equilibrium hashrate consistency, unique identifiers, tolerance-checked and canonically loader-normalized routing/pool weights, transaction feasibility, log-price bracket containment, OTC inventory bounds, `sobol_dimensions[]` interval ordering (`lower_bound < upper_bound`), `j > 0` for `positive_increment_above_previous`, RFC 6901 `target_pointer` resolution and Sobol image validity (global/chain extrema, $2^k$ coupled-group joint vertices for $k \le 10$, and outward-rounded interval branch-and-bound continuum certification of nonlinear coupled step-zero fleet-routing pool-share parity with a reserved $2^{-36}$ absolute binary64 evaluation margin, failing closed if uncertified within the subdivision ceiling), and exact raw-file SHA-256 verification of `dataset_manifest_path`.
+3. **Runtime cross-field invariants (`M2` Rust scenario loader, Gate `M2.1` unit tests):** Cross-field equations and provenance checks enforced before simulation starts, covering step-resolution policy, checked per-mode Monte Carlo and RQMC Sobol step-evaluation budgets, Poisson posterior truncation tail mass (`<= posterior_jump_tail_mass_tol` in log space at load time, plus per-observation conditional posterior tail certification up to `max_posterior_jump_count` in `M3` Stage 0, returning `SimulationError::PosteriorJumpTruncationExceeded` if $N_{J,\max}$ cannot certify), `initial_intra_epoch_blocks < epoch_blocks`, `initial_difficulty >= minimum_difficulty_floor`, $H_0 > 0$, difficulty-implied equilibrium hashrate consistency, unique identifiers, tolerance-checked and canonically loader-normalized routing/pool weights, transaction feasibility, log-price bracket containment, OTC inventory bounds, `sobol_dimensions[]` interval ordering (`lower_bound < upper_bound`), `j > 0` and strict IEEE-754 binary64 ordering for every `positive_increment_above_previous` link (the lower increment must exceed half the largest upward ULP over the propagated predecessor range and the upper sum must be finite; see §2.1), RFC 6901 `target_pointer` resolution and Sobol image validity (global/chain extrema, $2^k$ coupled-group joint vertices for $k \le 10$, and outward-rounded interval branch-and-bound continuum certification of nonlinear coupled step-zero fleet-routing pool-share parity with a reserved $2^{-36}$ absolute binary64 evaluation margin, failing closed if uncertified within the subdivision ceiling), and exact raw-file SHA-256 verification of `dataset_manifest_path`.
 
-Table 1 maps every binding requirement (`PSM-REQ-001` through `PSM-REQ-008`) of [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) to its owning section in [CONCEPT](CONCEPT.md) (`0.6.1`), its RFC 6901 JSON Pointer in `scenario.schema.json` (or `"none"` when the requirement governs code/archive structure rather than scenario parameters), and its verification layer obligations.
+Table 1 maps every binding requirement (`PSM-REQ-001` through `PSM-REQ-008`) of [BINDING-REQUIREMENTS](../BINDING-REQUIREMENTS.md) to its owning section in [CONCEPT](CONCEPT.md) (`0.6.5`), its RFC 6901 JSON Pointer in `scenario.schema.json` (or `"none"` when the requirement governs code/archive structure rather than scenario parameters), and its verification layer obligations.
 
 **Table 1.** Traceability from binding requirements to owning concept sections, schema pointers, and verification layers. `Requirement and concept` names the invariant and its owning section, `Schema pointer` gives the RFC 6901 JSON Pointer in `scenario.schema.json`, and `Verification layer and obligation` separates parser, structural, compile/archive, and M2 runtime checks.
 
@@ -53,7 +53,7 @@ Every scenario file declares `$schema` (`"scenario.schema.json"` or `"urn:powsec
 | `engine4_fee_thermostat` | Weight units (`WU`), `sat/vB`, `BTC/block`, `tx/s`, elasticities | Eviction `>= W_max`; tx weights `<= W_eff`; clearing fee `>= f_min`; `r_hat_ins_0 <= r_hat_fee_0`; `eta_ins > eta_mon > 0` |
 | `engine5_liquidity_cascade` | `USD`, `USD/day`, `BTC`, `1/day`, `pct/yr`, `mNAV` and `LTV` ratios | Unique `entity_id` across `corporate_treasuries[]`; `min_log_price_clamp < ln(initial_btc_price_usd) < max_log_price_clamp`; `otc_initial_inventory_used_btc <= otc_max_inventory_btc` |
 
-Subsections 2.1 through 2.7 specify every parameter key of `scenario.schema.json` (`0.5.0`) with its physical unit, symbol in [CONCEPT](CONCEPT.md) (`0.6.1`), and validation layer:
+Subsections 2.1 through 2.7 specify every parameter key of `scenario.schema.json` (`0.5.0`) with its physical unit, symbol in [CONCEPT](CONCEPT.md) (`0.6.5`), and validation layer:
 
 ### 2.1 Simulation control (`simulation`)
 
@@ -77,8 +77,8 @@ The `simulation` block specifies Monte Carlo, Sobol, and provenance parameters:
   - `dimension_id` (`#/$defs/slug_id`, `M0` + `M2` uniqueness).
   - `target_pointer` (RFC 6901 JSON Pointer under `exogenous_factors` or `engine1..engine5`, `M0` + `M2` resolution).
   - `transform_kind` (`enum` `"uniform_interval" | "log_uniform_interval" | "positive_increment_above_previous"`, `M0` `allOf` + `M2` `j > 0`).
-  - `lower_bound` (`number`, $a_j$, `M0` `allOf` `> 0` for `log_uniform_interval`/`positive_increment_above_previous` + `M2` `< upper_bound`).
-  - `upper_bound` (`number`, $b_j$, `M0` + `M2` `> lower_bound` and transformed image validity).
+  - `lower_bound` (`number`, $a_j$, `M0` `allOf` `> 0` for `log_uniform_interval`/`positive_increment_above_previous` + `M2` `< upper_bound`). For `positive_increment_above_previous`, `M2` additionally requires $a_j > \frac{1}{2} \max(\Delta^+(p_{\min,j-1}), \Delta^+(p_{\max,j-1}))$, where $[p_{\min,j-1}, p_{\max,j-1}]$ is the propagated predecessor range and $\Delta^+(x) = \operatorname{nextUp}(x) - x$ is the upward IEEE-754 binary64 spacing. The strict inequality excludes ties that can round back to the predecessor.
+  - `upper_bound` (`number`, $b_j$, `M0` + `M2` `> lower_bound` and transformed image validity). For `positive_increment_above_previous`, `M2` requires a finite binary64 upper sum $p_{\max,j-1} + b_j$ and propagates $[p_{\min,j-1} + a_j, p_{\max,j-1} + b_j]$ to the next link. Both interval transforms reset the range to $[a_j, b_j]$.
 - `dataset_manifest_path` (`#/$defs/manifest_rel_path` matching `^data/[a-z0-9][a-z0-9._/-]{2,120}\.json$` without `..` or `[\r\n]`, `M0` + `M2` schema check against [dataset-manifest.schema.json](../data/dataset-manifest.schema.json)): repository-relative path to the pinned dataset manifest.
 - `dataset_manifest_sha256` (`#/$defs/hex64`, unconditional 64-character lowercase hexadecimal SHA-256 digest, `M0` + `M2` raw-file digest check against `dataset_manifest_path`): dataset provenance pin (`PSM-REQ-008`, zero unpinned sentinel strings).
 
@@ -200,7 +200,7 @@ The `engine5_liquidity_cascade` block specifies price-impact, OTC buffer, Spot E
 - `min_log_price_clamp` (log-price in `[-5, 15]`, $X_{\min}$, `M0` + `M2` `< ln(P_0)`).
 - `max_log_price_clamp` (log-price in `[5, 30]`, $X_{\max}$, `M0` + `M2` `> ln(P_0)`).
 - `min_denominator_btc` (`BTC` in `(0, 1]`, $\varepsilon_{\text{BTC}}$, `M0`).
-- `min_denominator_usd` (`USD` in `(0, 1e6]`, $\varepsilon_{\text{USD}}$, `M0`).
+- `min_denominator_usd` (`USD` in `(0, 1e6]`, $\varepsilon_{\text{USD}}$, `M0`): positive USD denominator safety floor and absorbing corporate-treasury equity-wipeout threshold. When raw repriced equity falls strictly below $\varepsilon_{\text{USD}}$, set $E^{\text{corp}}_{m,t+\Delta t} \leftarrow 0$; zero equity remains absorbing ([CONCEPT](CONCEPT.md) §2.7).
 - `normal_daily_adv_usd` (`USD/day > 0`, $V_0$, `M0`).
 - `realized_vol_window_days` (`days` in `(0, 365]`, $W_{\text{vol}}$, `M0`).
 - `depth_floor_fraction` (dimensionless in `(0, 1]`, $d_{\min}$, `M0`).
