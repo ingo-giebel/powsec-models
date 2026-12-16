@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.53.0"
+version: "0.54.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261216-004
+
+```yaml
+id: "CHG-20261216-004"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase/M2.html"
+breaking: false
+```
+
+Re-binds the draft Milestone `M2` showcase (`docs/showcase/M2.html`) to candidate revision `668909e2b453d2eae5eb422bac3cb59566eb7771` (tree `c25b8cf051184911adccd6a4b2199767cd01a5d6`): `229/229` tests, `97.51%` line coverage across `19,822` lines, `3,693/3,693` unique column-span-bound mutants across all `18/18` workspace modules (`3,542` caught, `151` unviable, `0` missed, `0` timeouts, `0` tool errors; `457` fresh across `powsec-core/src/scenario.rs` [`435` caught, `22` unviable] plus `3,236` carried from `17` SHA-256-identical modules [`3,107` caught, `129` unviable]); verifies `95/95` numeric tokens against the authoritative `powsec-cli` JSON receipts; and updates the Figure 1, Figure 4, and schema-fixture revision captions. Updates `docs/PROJECT-STATUS.md` (`0.60.0`).
 
 ## CHG-20261216-003
 
