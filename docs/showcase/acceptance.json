@@ -10,5 +10,11 @@
     "reviewed_commit": "4606463d4a386360f42d27e2a2c947a41cb7ad9f",
     "accepted_by": "Ingo Giebel",
     "accepted_on": "2026-12-13"
+  },
+  {
+    "milestone": "M2",
+    "reviewed_commit": "668909e2b453d2eae5eb422bac3cb59566eb7771",
+    "accepted_by": "Ingo Giebel",
+    "accepted_on": "2026-12-16"
   }
 ]

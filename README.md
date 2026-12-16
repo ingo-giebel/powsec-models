@@ -2,11 +2,11 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.5.1"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-14"
+last_updated: "2026-12-16"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -21,8 +21,8 @@ PoW Security Models (`powsec-models`) is an open-source quantitative risk and Mo
 The repository spans three coordinated layers across its baseline and active Rust architecture:
 
 - **Frozen `v1.2.0` baseline ([legacy](legacy/README.md)):** Preserves the standalone Python simulation scripts, CSV/PDF outputs, and Quarto/LaTeX manuscript of the February 17, 2026 study *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (`DOI: 10.5281/zenodo.18675186`, concept `DOI: 10.5281/zenodo.18673975`).
-- **Active `v2.0` Rust architecture ([rust](programs/rust/README.md), [concept](concept/README.md)):** Rebuilds the framework in safe Rust as five coupled engines—discrete 2016-block Poisson difficulty epochs with vulnerability-window dilation, bivariate miner balance-sheet and AI/HPC equity-beta stress, entity-adjusted pool concentration and signaling governance (`BIP-110`), self-regulating congested fee auctions, and state-dependent panic-liquidity cascades across Spot ETFs, CME basis unwinds, and corporate BTC treasuries (`MSTR`/index mechanics).
-- **Live roadmap, visual vision, and milestone showcases:** Tracked in [VISION.html](VISION.html), [MILESTONES](docs/MILESTONES.md), [PROJECT-STATUS](docs/PROJECT-STATUS.md), the accepted [M0 showcase](docs/showcase/M0.html) and [M1 showcase](docs/showcase/M1.html), and the draft [M2 showcase](docs/showcase/M2.html).
+- **Released `v2.0.0` Rust architecture ([rust](programs/rust/README.md), [concept](concept/README.md)):** Rebuilds the framework in safe Rust as five coupled engines—discrete 2016-block Poisson difficulty epochs with vulnerability-window dilation, bivariate miner balance-sheet and AI/HPC equity-beta stress, entity-adjusted pool concentration and signaling governance (`BIP-110`), self-regulating congested fee auctions, and state-dependent panic-liquidity cascades across Spot ETFs, CME basis unwinds, and corporate BTC treasuries (`MSTR`/index mechanics)—with bijective RQMC Owen-scrambled Sobol global sensitivity analysis (`powsec-core` and `powsec-cli` `2.0.0`).
+- **Live roadmap, visual vision, and milestone showcases:** Tracked in [VISION.html](VISION.html), [MILESTONES](docs/MILESTONES.md), [PROJECT-STATUS](docs/PROJECT-STATUS.md), and the accepted [M0 showcase](docs/showcase/M0.html), [M1 showcase](docs/showcase/M1.html), and [M2 showcase](docs/showcase/M2.html), with Milestone `M3` (February-vs.-December 2026 out-of-sample backtest and early-warning indicator validation) currently active toward `v2.1.0`.
 
 ## 2. Repository contents
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261216-002
+
+```yaml
+id: "CHG-20261216-002"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "programs/rust/Cargo.lock"
+  - "programs/rust/Cargo.toml"
+breaking: false
+```
+
+Promotes the Rust workspace package version (`powsec-core` and `powsec-cli`) from `2.0.0-alpha.1` to `2.0.0` for the tagged `v2.0.0` release following Milestone `M2` acceptance.
 
 ## CHG-20261216-001
 

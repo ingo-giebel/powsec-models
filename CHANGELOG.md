@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.44.0"
+version: "0.45.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261216-006
+
+```yaml
+id: "CHG-20261216-006"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase"
+  - "programs/rust"
+breaking: false
+```
+
+Release `v2.0.0` (Milestones `M1` and `M2` accepted and released on `2026-12-16`): records formal design-authority acceptance of Milestone `M2` bound to reviewed revision `668909e2b453d2eae5eb422bac3cb59566eb7771` (`docs/showcase/acceptance.json`, accepted `docs/showcase/M2.html`), promotes the safe-Rust simulation workspace (`powsec-core` and `powsec-cli`) to `2.0.0`, updates `README.md` (`0.6.0`), `VISION.html`, `docs/MILESTONES.md` (`0.9.0`), and `docs/PROJECT-STATUS.md` (`0.62.0`), and activates Milestone `M3` (*February-vs.-December 2026 ex-post backtest and early-warning indicators*, Gates `M3.1`–`M3.4`) toward `v2.1.0`.
 
 ## CHG-20261216-005
 

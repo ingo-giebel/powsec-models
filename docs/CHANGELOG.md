@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.55.0"
+version: "0.56.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261216-006
+
+```yaml
+id: "CHG-20261216-006"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase"
+breaking: false
+```
+
+Records design-authority acceptance of Milestone `M2` at reviewed revision `668909e2b453d2eae5eb422bac3cb59566eb7771` (`docs/showcase/acceptance.json`, accepted `docs/showcase/M2.html`), marks release `v2.0.0` (`M1` + `M2`) released on `2026-12-16` in `docs/MILESTONES.md` (`0.9.0`) and `docs/PROJECT-STATUS.md` (`0.62.0`), and activates Milestone `M3` (*February-vs.-December 2026 ex-post backtest and early-warning indicators*, Gates `M3.1`–`M3.4`) toward `v2.1.0`.
 
 ## CHG-20261216-005
 
