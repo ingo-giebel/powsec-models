@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.54.0"
+version: "0.55.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261216-005
+
+```yaml
+id: "CHG-20261216-005"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records both exact-revision delta-3 architectural and mathematical/schema acceptance re-review `APPROVE` verdicts (`0` `P0`, `0` `P1`, `0` `P2`, `0` `P3` across both reviews) on Milestone `M2` candidate `668909e2b453d2eae5eb422bac3cb59566eb7771` and rebound draft showcase `f10ff00aa16c6f2363c09e574be905e3df1c4592` in `docs/PROJECT-STATUS.md` (`0.61.0`), clearing `M2` for design-authority acceptance.
 
 ## CHG-20261216-004
 
