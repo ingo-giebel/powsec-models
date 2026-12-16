@@ -2,17 +2,31 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-15"
+last_updated: "2026-12-16"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261216-001
+
+```yaml
+id: "CHG-20261216-001"
+date: "2026-12-16"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M2.html"
+breaking: false
+```
+
+Re-binds the draft Milestone `M2` showcase (`M2.html`) to candidate revision `f1833a84280ea81c809016a3b2e64786920cad9a` (tree `34ce394991de662c17fefb3319e915aa8a80d469`): `228/228` tests, `97.50%` line coverage across `19,787` lines, `3,676/3,676` unique column-span-bound mutants across all `18/18` workspace modules (`3,525` caught, `151` unviable, `0` missed, `0` timeouts, `0` tool errors; `1,103` fresh across `powsec-core/src/{scenario,engine5,orchestrator}.rs` [`1,070` caught, `33` unviable] plus `2,573` carried from `15` SHA-256-identical modules); regenerates every receipt excerpt from the final JSON keyed by field and dimension ID (default `powsec-cli simulate` `724/10,000` [`7.24%`] and `powsec-cli sobol` `6,184/65,536` [`9.436%`] corporate equity wipeouts); states the Sobol work as `R × (d + 2) × N × M_inner × T = 8 × 8 × 32 × 32 × 4,320 = 283,115,520` steps; and separates per-step tolerance enforcement in both runs from the observed Monte Carlo residual maxima.
 
 ## CHG-20261215-002
 
