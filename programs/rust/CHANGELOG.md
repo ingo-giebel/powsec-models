@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.18.0"
+version: "0.19.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261217-004
+
+```yaml
+id: "CHG-20261217-004"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds dependency-free paired-calendar loss summaries and Table 3 contract tests.
 
 ## CHG-20261217-003
 

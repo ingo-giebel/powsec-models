@@ -19,6 +19,7 @@ pub mod rng;
 pub mod runner;
 pub mod scenario;
 pub mod scenario_schema;
+pub mod scoring;
 pub mod sha256;
 pub mod sobol;
 pub(crate) mod sobol_direction_numbers;
