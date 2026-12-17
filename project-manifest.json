@@ -90,6 +90,7 @@
       "schema": "configuration/scenario.schema.json",
       "valid": [
         "configuration/baseline-bitcoin-2026.json",
+        "configuration/ex-ante-bitcoin-20260217.json",
         "configuration/fixtures/valid-calm-stationary-no-treasury.json"
       ],
       "invalid": [

@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261217-002
+
+```yaml
+id: "CHG-20261217-002"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/dataset.rs"
+  - "programs/rust/powsec-core/src/legacy_v1.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/scenario.rs"
+  - "programs/rust/powsec-core/src/scenario_tests.rs"
+  - "programs/rust/powsec-core/tests/m31_legacy_and_calibration.rs"
+breaking: false
+```
+
+Completes Milestone `M3` Gate `M3.1` in `powsec-core`: adds `legacy_v1` (`load_verified_legacy_v1_baseline`, `verify_provenance_table1_files`, and `parse_provenance_table1_pins`) authenticating `legacy/PROVENANCE.md` Table 1 and all five frozen `v1.2.0` (`DOI: 10.5281/zenodo.18675186`) CSV outputs before RFC 4180 parsing, rejecting symlinks, and reconciling 36-month exit-cascade conservation (`100.00%` function / `99.71%` line coverage), alongside `verify_ex_ante_calibration_scenario` and `load_verified_ex_ante_scenario_file` in `scenario` enforcing strict pre-cutoff (`<= max_cutoff_utc`) empirical six-table coverage (`DatasetTableKind::ALL`).
 
 ## CHG-20261217-001
 

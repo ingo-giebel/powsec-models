@@ -1,10 +1,11 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use crate::dataset::DatasetVerificationPolicy;
+use crate::dataset::{DatasetMode, DatasetTableKind, DatasetVerificationPolicy};
 use crate::scenario::{
     CurtailmentPayoffMode, ScenarioError, ScenarioLoaderPolicy, SobolEstimand, SobolTransformKind,
-    load_verified_scenario_file, log_poisson_upper_tail, parse_and_validate_scenario_bytes,
+    load_verified_ex_ante_scenario_file, load_verified_scenario_file, log_poisson_upper_tail,
+    parse_and_validate_scenario_bytes, verify_ex_ante_calibration_scenario,
 };
 use crate::scenario_schema::ScenarioSchemaContract;
 use crate::wire_json::{WireJsonNumber, WireJsonValue, parse_wire_json_bytes};
@@ -1440,4 +1441,138 @@ fn exercises_schema_contract_and_pointer_error_branches() {
         )
         .unwrap();
     assert!((routing_val - 0.2).abs() <= 1.0e-12);
+}
+
+#[test]
+fn ex_ante_calibration_guard_accepts_pre_cutoff_and_rejects_lookahead_or_synthetic() {
+    let root = repo_root();
+    let policy = ScenarioLoaderPolicy {
+        schema_rel_path: String::from("configuration/scenario.schema.json"),
+        dataset_policy: DatasetVerificationPolicy {
+            max_json_depth: 32,
+            signaling_share_abs_tol: 1.0e-6,
+        },
+    };
+
+    // 1. Malformed max_cutoff_utc fails fast before or after scenario load.
+    for bad_cutoff in [
+        "",
+        "2026-02-17",
+        "2026-02-29T23:59:59Z",
+        "2026-02-17 23:59:59Z",
+    ] {
+        let err = load_verified_ex_ante_scenario_file(
+            &root,
+            "configuration/ex-ante-bitcoin-20260217.json",
+            &policy,
+            bad_cutoff,
+        )
+        .unwrap_err();
+        assert!(matches!(
+            err,
+            ScenarioError::InvalidCalibrationCutoffTimestamp { .. }
+        ));
+        assert!(
+            err.to_string()
+                .contains("Invalid ex-ante calibration cutoff timestamp")
+        );
+    }
+
+    // 2. Live ex-ante configuration passes at exact boundary 2026-02-17T23:59:59Z and later,
+    //    and fails 1 second earlier (2026-02-17T23:59:58Z).
+    let ex_ante = load_verified_ex_ante_scenario_file(
+        &root,
+        "configuration/ex-ante-bitcoin-20260217.json",
+        &policy,
+        "2026-02-17T23:59:59Z",
+    )
+    .unwrap();
+    assert_eq!(
+        ex_ante.config.scenario_id,
+        "ex-ante-bitcoin-cutoff-20260217"
+    );
+    assert_eq!(ex_ante.config.simulation.total_steps, 7_008);
+    assert_eq!(
+        ex_ante.dataset_manifest.dataset_mode,
+        DatasetMode::Empirical
+    );
+    assert_eq!(ex_ante.dataset_manifest.cutoff_utc, "2026-02-17T23:59:59Z");
+    assert_eq!(ex_ante.dataset_manifest.sources.len(), 6);
+    assert_eq!(
+        verify_ex_ante_calibration_scenario(&ex_ante, "2026-02-18T00:00:00Z"),
+        Ok(())
+    );
+
+    let one_sec_early =
+        verify_ex_ante_calibration_scenario(&ex_ante, "2026-02-17T23:59:58Z").unwrap_err();
+    assert_eq!(
+        one_sec_early,
+        ScenarioError::CalibrationCutoffExceeded {
+            manifest_id: String::from("empirical-v1-cutoff-20260217"),
+            manifest_cutoff_utc: String::from("2026-02-17T23:59:59Z"),
+            max_cutoff_utc: String::from("2026-02-17T23:59:58Z"),
+        }
+    );
+    assert!(
+        one_sec_early
+            .to_string()
+            .contains("exceeds ex-ante calibration cutoff")
+    );
+
+    // 3. Synthetic baseline scenario is rejected for empirical M3 calibration.
+    let synth_err = load_verified_ex_ante_scenario_file(
+        &root,
+        "configuration/baseline-bitcoin-2026.json",
+        &policy,
+        "2026-12-06T23:59:59Z",
+    )
+    .unwrap_err();
+    assert_eq!(
+        synth_err,
+        ScenarioError::NonEmpiricalCalibrationDataset {
+            manifest_id: String::from("synthetic-baseline-dec-2026"),
+            dataset_mode: DatasetMode::Synthetic,
+        }
+    );
+    assert!(
+        synth_err
+            .to_string()
+            .contains("requires an empirical dataset manifest")
+    );
+
+    // 4. Incomplete or duplicate table families in manifest sources are rejected, covering all 6
+    //    canonical table names.
+    for (idx, kind) in DatasetTableKind::ALL.iter().copied().enumerate() {
+        let mut missing = ex_ante.clone();
+        missing
+            .dataset_manifest
+            .sources
+            .retain(|s| s.table_kind != kind);
+        let err =
+            verify_ex_ante_calibration_scenario(&missing, "2026-02-17T23:59:59Z").unwrap_err();
+        assert!(matches!(
+            err,
+            ScenarioError::IncompleteCalibrationDatasetTables { .. }
+        ));
+        assert!(
+            err.to_string().contains(kind.canonical_name()),
+            "missing table {idx} message `{err}` did not include `{}`",
+            kind.canonical_name()
+        );
+    }
+
+    let mut duplicated = ex_ante.clone();
+    let dup_source = duplicated.dataset_manifest.sources[0].clone();
+    duplicated.dataset_manifest.sources.push(dup_source);
+    let dup_err =
+        verify_ex_ante_calibration_scenario(&duplicated, "2026-02-17T23:59:59Z").unwrap_err();
+    assert!(matches!(
+        dup_err,
+        ScenarioError::IncompleteCalibrationDatasetTables { .. }
+    ));
+    assert!(
+        dup_err
+            .to_string()
+            .contains("duplicate empirical table family")
+    );
 }

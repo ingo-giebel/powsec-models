@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.46.0"
+version: "0.47.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261217-002
+
+```yaml
+id: "CHG-20261217-002"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "concept/SCENARIO-CONTRACT.md"
+  - "configuration/ex-ante-bitcoin-20260217.json"
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust"
+  - "project-manifest.json"
+breaking: false
+```
+
+Completes Milestone `M3` Gate `M3.1` by delivering the immutable SHA-256-verified `legacy/python-v1/output/*.csv` `v1.2.0` reader (`powsec-core::legacy_v1`, `legacy/PROVENANCE.md` Table 1 cross-authentication and 36-month exit-cascade conservation), the strict pre-cutoff (`<= 2026-02-17T23:59:59Z`) ex-ante calibration scenario configuration (`configuration/ex-ante-bitcoin-20260217.json`, registered in `project-manifest.json` `schema_fixtures`), and the pre-cutoff empirical calibration guard (`powsec-core::scenario::{verify_ex_ante_calibration_scenario, load_verified_ex_ante_scenario_file}`, `SCENARIO-CONTRACT.md` `0.5.4`), verified by `256/256` passing workspace tests (`97.72%` line coverage across `22,127` lines, `95.35%` function coverage), and updates `docs/PROJECT-STATUS.md` (`0.64.0`).
 
 ## CHG-20261217-001
 

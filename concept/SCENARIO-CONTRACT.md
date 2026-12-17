@@ -2,11 +2,11 @@
 title: "PoW Security Models scenario configuration contract"
 document_type: "concept"
 status: "current"
-version: "0.5.3"
+version: "0.5.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -79,7 +79,7 @@ The `simulation` block specifies Monte Carlo, Sobol, and provenance parameters:
   - `transform_kind` (`enum` `"uniform_interval" | "log_uniform_interval" | "positive_increment_above_previous"`, `M0` `allOf` + `M2` `j > 0`).
   - `lower_bound` (`number`, $a_j$, `M0` `allOf` `> 0` for `log_uniform_interval`/`positive_increment_above_previous` + `M2` `< upper_bound`). For `positive_increment_above_previous`, `M2` additionally requires $a_j > \frac{1}{2} \max(\Delta^+(p_{\min,j-1}), \Delta^+(p_{\max,j-1}))$, where $[p_{\min,j-1}, p_{\max,j-1}]$ is the propagated predecessor range and $\Delta^+(x) = \operatorname{nextUp}(x) - x$ is the upward IEEE-754 binary64 spacing. The strict inequality excludes ties that can round back to the predecessor.
   - `upper_bound` (`number`, $b_j$, `M0` + `M2` `> lower_bound` and transformed image validity). For `positive_increment_above_previous`, `M2` requires a finite binary64 upper sum $p_{\max,j-1} + b_j$ and propagates $[p_{\min,j-1} + a_j, p_{\max,j-1} + b_j]$ to the next link. Both interval transforms reset the range to $[a_j, b_j]$.
-- `dataset_manifest_path` (`#/$defs/manifest_rel_path` matching `^data/[a-z0-9][a-z0-9._/-]{2,120}\.json$` without `..` or `[\r\n]`, `M0` + `M2` schema check against [dataset-manifest.schema.json](../data/dataset-manifest.schema.json)): repository-relative path to the pinned dataset manifest.
+- `dataset_manifest_path` (`#/$defs/manifest_rel_path` matching `^data/[a-z0-9][a-z0-9._/-]{2,120}\.json$` without `..` or `[\r\n]`, `M0` + `M2` schema check against [dataset-manifest.schema.json](../data/dataset-manifest.schema.json), plus `M3` pre-cutoff empirical calibration check via `verify_ex_ante_calibration_scenario` / `load_verified_ex_ante_scenario_file` requiring `dataset_mode == "empirical"`, `cutoff_utc <= max_cutoff_utc`, and complete six-table `M1` coverage): repository-relative path to the pinned dataset manifest.
 - `dataset_manifest_sha256` (`#/$defs/hex64`, unconditional 64-character lowercase hexadecimal SHA-256 digest, `M0` + `M2` raw-file digest check against `dataset_manifest_path`): dataset provenance pin (`PSM-REQ-008`, zero unpinned sentinel strings).
 
 ### 2.2 Exogenous jump-diffusion factors (`exogenous_factors`)

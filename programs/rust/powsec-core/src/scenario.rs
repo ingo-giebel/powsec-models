@@ -12,7 +12,8 @@ use std::fs;
 use std::path::Path;
 
 use crate::dataset::{
-    DatasetError, DatasetVerificationPolicy, VerifiedDatasetManifest, verify_dataset_manifest_file,
+    DatasetError, DatasetMode, DatasetTableKind, DatasetVerificationPolicy,
+    VerifiedDatasetManifest, validate_rfc3339_utc, verify_dataset_manifest_file,
 };
 use crate::scenario_schema::{
     ScenarioSchemaContract, mutate_wire_number_pointer, validate_safe_rel_json_path,
@@ -1037,6 +1038,36 @@ pub enum ScenarioError {
         /// Actual SHA-256 of the verified manifest file on disk.
         actual: String,
     },
+    /// Caller-supplied `max_cutoff_utc` is not a valid canonical `YYYY-MM-DDTHH:MM:SSZ` UTC timestamp.
+    InvalidCalibrationCutoffTimestamp {
+        /// Offending `max_cutoff_utc` string supplied by the caller.
+        max_cutoff_utc: String,
+        /// Calendar or format diagnostic.
+        detail: String,
+    },
+    /// Ex-ante `M3` calibration requires `DatasetMode::Empirical`, rejecting `Synthetic` manifests.
+    NonEmpiricalCalibrationDataset {
+        /// Verified `manifest_id`.
+        manifest_id: String,
+        /// Observed non-empirical dataset mode.
+        dataset_mode: DatasetMode,
+    },
+    /// Pinned dataset manifest `cutoff_utc` exceeds the permitted ex-ante calibration boundary.
+    CalibrationCutoffExceeded {
+        /// Verified `manifest_id`.
+        manifest_id: String,
+        /// Manifest's `cutoff_utc` timestamp.
+        manifest_cutoff_utc: String,
+        /// Maximum permitted ex-ante `cutoff_utc` timestamp.
+        max_cutoff_utc: String,
+    },
+    /// Empirical calibration manifest omits or duplicates one of the six required `M1` table families.
+    IncompleteCalibrationDatasetTables {
+        /// Verified `manifest_id`.
+        manifest_id: String,
+        /// Diagnostic listing the missing or duplicated table family.
+        detail: String,
+    },
 }
 
 impl fmt::Display for ScenarioError {
@@ -1329,6 +1360,35 @@ impl fmt::Display for ScenarioError {
                 f,
                 "Dataset manifest SHA-256 mismatch for `{path}`: scenario expects {expected}, disk has {actual}."
             ),
+            Self::InvalidCalibrationCutoffTimestamp {
+                max_cutoff_utc,
+                detail,
+            } => write!(
+                f,
+                "Invalid ex-ante calibration cutoff timestamp `{max_cutoff_utc}`: {detail}"
+            ),
+            Self::NonEmpiricalCalibrationDataset {
+                manifest_id,
+                dataset_mode,
+            } => write!(
+                f,
+                "Ex-ante calibration requires an empirical dataset manifest, but `{manifest_id}` has mode {dataset_mode:?}."
+            ),
+            Self::CalibrationCutoffExceeded {
+                manifest_id,
+                manifest_cutoff_utc,
+                max_cutoff_utc,
+            } => write!(
+                f,
+                "Dataset manifest `{manifest_id}` cutoff_utc `{manifest_cutoff_utc}` exceeds ex-ante calibration cutoff `{max_cutoff_utc}`."
+            ),
+            Self::IncompleteCalibrationDatasetTables {
+                manifest_id,
+                detail,
+            } => write!(
+                f,
+                "Empirical calibration dataset manifest `{manifest_id}` has incomplete table coverage: {detail}"
+            ),
         }
     }
 }
@@ -1522,6 +1582,130 @@ pub fn load_verified_scenario_file(
         schema_sha256: String::from(schema.schema_sha256()),
         dataset_manifest,
     })
+}
+
+/// Verifies that an already-loaded [`VerifiedScenario`] satisfies the strict Milestone `M3`
+/// pre-cutoff empirical calibration boundary (`CONCEPT.md` §4.1, `MILESTONES.md` §2.5 Gate `M3.1`).
+///
+/// Specifically enforces:
+/// 1. `max_cutoff_utc` is a valid canonical ISO-8601 UTC timestamp (`YYYY-MM-DDTHH:MM:SSZ`).
+/// 2. `verified.dataset_manifest.dataset_mode == DatasetMode::Empirical` (rejecting synthetic
+///    manifests such as `data/synthetic-baseline-manifest.json`).
+/// 3. `verified.dataset_manifest.cutoff_utc <= max_cutoff_utc` (preventing post-cutoff evaluation
+///    manifests such as `2026-12-06T23:59:59Z` from leaking into `<= 2026-02-17T23:59:59Z` ex-ante
+///    calibration).
+/// 4. Exactly one verified snapshot is present for each of the six canonical `M1` empirical table
+///    families ([`DatasetTableKind::ALL`]).
+///
+/// # Examples
+///
+/// ```no_run
+/// use std::path::Path;
+/// use powsec_core::dataset::DatasetVerificationPolicy;
+/// use powsec_core::scenario::{
+///     ScenarioLoaderPolicy, load_verified_scenario_file, verify_ex_ante_calibration_scenario,
+/// };
+///
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let policy = ScenarioLoaderPolicy {
+///     schema_rel_path: String::from("configuration/scenario.schema.json"),
+///     dataset_policy: DatasetVerificationPolicy {
+///         max_json_depth: 32,
+///         signaling_share_abs_tol: 1.0e-6,
+///     },
+/// };
+/// let verified = load_verified_scenario_file(
+///     Path::new("../../.."),
+///     "configuration/ex-ante-bitcoin-20260217.json",
+///     &policy,
+/// )?;
+/// verify_ex_ante_calibration_scenario(&verified, "2026-02-17T23:59:59Z")?;
+/// # Ok(())
+/// # }
+/// ```
+///
+/// # Errors
+///
+/// Returns [`ScenarioError::InvalidCalibrationCutoffTimestamp`] if `max_cutoff_utc` is malformed,
+/// [`ScenarioError::NonEmpiricalCalibrationDataset`] if the pinned manifest is not empirical,
+/// [`ScenarioError::CalibrationCutoffExceeded`] if `dataset_manifest.cutoff_utc > max_cutoff_utc`,
+/// or [`ScenarioError::IncompleteCalibrationDatasetTables`] if any of the six canonical empirical
+/// table families is missing or duplicated.
+pub fn verify_ex_ante_calibration_scenario(
+    verified: &VerifiedScenario,
+    max_cutoff_utc: &str,
+) -> Result<(), ScenarioError> {
+    if let Err(err) = validate_rfc3339_utc(max_cutoff_utc, "max_cutoff_utc") {
+        return Err(ScenarioError::InvalidCalibrationCutoffTimestamp {
+            max_cutoff_utc: String::from(max_cutoff_utc),
+            detail: err.to_string(),
+        });
+    }
+    let manifest = &verified.dataset_manifest;
+    if manifest.dataset_mode != DatasetMode::Empirical {
+        return Err(ScenarioError::NonEmpiricalCalibrationDataset {
+            manifest_id: manifest.manifest_id.clone(),
+            dataset_mode: manifest.dataset_mode,
+        });
+    }
+    if manifest.cutoff_utc.as_str() > max_cutoff_utc {
+        return Err(ScenarioError::CalibrationCutoffExceeded {
+            manifest_id: manifest.manifest_id.clone(),
+            manifest_cutoff_utc: manifest.cutoff_utc.clone(),
+            max_cutoff_utc: String::from(max_cutoff_utc),
+        });
+    }
+    let mut seen_kinds = BTreeSet::new();
+    for src in &manifest.sources {
+        if !seen_kinds.insert(src.table_kind) {
+            return Err(ScenarioError::IncompleteCalibrationDatasetTables {
+                manifest_id: manifest.manifest_id.clone(),
+                detail: format!(
+                    "duplicate empirical table family `{}` in source `{}`",
+                    src.table_kind.canonical_name(),
+                    src.source_id
+                ),
+            });
+        }
+    }
+    for required_kind in DatasetTableKind::ALL {
+        if !seen_kinds.contains(&required_kind) {
+            return Err(ScenarioError::IncompleteCalibrationDatasetTables {
+                manifest_id: manifest.manifest_id.clone(),
+                detail: format!(
+                    "missing required empirical table family `{}`",
+                    required_kind.canonical_name()
+                ),
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Loads, validates, SHA-256-verifies, and enforces the strict Milestone `M3` pre-cutoff empirical
+/// calibration boundary (`<= max_cutoff_utc`) on a repository scenario JSON file.
+///
+/// # Errors
+///
+/// Returns [`ScenarioError`] if `max_cutoff_utc` is not a canonical `YYYY-MM-DDTHH:MM:SSZ` UTC
+/// timestamp, if [`load_verified_scenario_file`] fails, or if
+/// [`verify_ex_ante_calibration_scenario`] rejects a non-empirical, post-cutoff, or table-incomplete
+/// dataset manifest.
+pub fn load_verified_ex_ante_scenario_file(
+    repo_root: &Path,
+    scenario_rel_path: &str,
+    policy: &ScenarioLoaderPolicy,
+    max_cutoff_utc: &str,
+) -> Result<VerifiedScenario, ScenarioError> {
+    if let Err(err) = validate_rfc3339_utc(max_cutoff_utc, "max_cutoff_utc") {
+        return Err(ScenarioError::InvalidCalibrationCutoffTimestamp {
+            max_cutoff_utc: String::from(max_cutoff_utc),
+            detail: err.to_string(),
+        });
+    }
+    let verified = load_verified_scenario_file(repo_root, scenario_rel_path, policy)?;
+    verify_ex_ante_calibration_scenario(&verified, max_cutoff_utc)?;
+    Ok(verified)
 }
 
 fn interpolate_linear_exact_endpoints(a: f64, b: f64, u: f64) -> f64 {

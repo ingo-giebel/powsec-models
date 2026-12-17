@@ -2,17 +2,32 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-14"
+last_updated: "2026-12-17"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261217-001
+
+```yaml
+id: "CHG-20261217-001"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration/README.md"
+  - "configuration/ex-ante-bitcoin-20260217.json"
+breaking: false
+```
+
+Adds `ex-ante-bitcoin-20260217.json`, the strict pre-cutoff (`<= 2026-02-17T23:59:59Z`) ex-ante Bitcoin calibration scenario configuration for Milestone `M3` Regime 2 structural hindcasts (`2026-02-18` through `2026-12-06`, `292.0` days), pinned exclusively to `data/empirical-v1-cutoff-20260217-manifest.json` (`f0207d84680acd1e7dfba7b410aada4b792554f49fc482cee9db564afe4f469a`) with zero post-cutoff look-ahead.
 
 ## CHG-20261214-001
 

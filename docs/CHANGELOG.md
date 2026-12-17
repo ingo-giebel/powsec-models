@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.57.0"
+version: "0.58.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261217-002
+
+```yaml
+id: "CHG-20261217-002"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates `docs/PROJECT-STATUS.md` (`0.64.0`) to record completion of Milestone `M3` Gate `M3.1` (`powsec-core::legacy_v1` SHA-256-verified `v1.2.0` CSV reader, `configuration/ex-ante-bitcoin-20260217.json`, and pre-cutoff empirical calibration guard; `256/256` passing workspace tests, `97.72%` line coverage) and advance next steps to Gate `M3.2`.
 
 ## CHG-20261217-001
 

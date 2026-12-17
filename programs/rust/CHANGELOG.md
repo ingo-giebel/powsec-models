@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261217-002
+
+```yaml
+id: "CHG-20261217-002"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes Milestone `M3` Gate `M3.1` in `powsec-core` (`0.12.0` changelog) with the immutable SHA-256-verified `v1.2.0` legacy CSV reader (`powsec_core::legacy_v1`), the strict pre-cutoff empirical calibration guard (`powsec_core::scenario::{verify_ex_ante_calibration_scenario, load_verified_ex_ante_scenario_file}`), and end-to-end tamper/leakage integration tests (`256/256` passing workspace tests, `97.72%` line coverage across `22,127` lines).
 
 ## CHG-20261217-001
 

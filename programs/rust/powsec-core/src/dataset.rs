@@ -53,7 +53,7 @@ pub enum DatasetMode {
 }
 
 /// Canonical empirical table family recognized by the pinned `M1`/`M2` dataset contracts.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum DatasetTableKind {
     /// Table 1 (`data/btc-consensus-epochs.schema.json`, exact `schema_version == "0.2.0"`).
     BtcConsensusEpochs,
@@ -100,6 +100,30 @@ impl DatasetTableKind {
             other => Err(DatasetError::UnknownTableSchema {
                 schema: String::from(other),
             }),
+        }
+    }
+
+    /// All six canonical empirical table families required for a complete point-in-time `M1`/`M3`
+    /// calibration or evaluation corpus.
+    pub const ALL: [Self; 6] = [
+        Self::BtcConsensusEpochs,
+        Self::BtcSpotAndAiIndexDaily,
+        Self::PublicMinersFilings,
+        Self::MiningPoolsAndBip110,
+        Self::EtfAndCmeFlows,
+        Self::CorporateTreasuriesMnav,
+    ];
+
+    /// Returns a stable short identifier for diagnostic messages.
+    #[must_use]
+    pub const fn canonical_name(self) -> &'static str {
+        match self {
+            Self::BtcConsensusEpochs => "btc-consensus-epochs",
+            Self::BtcSpotAndAiIndexDaily => "btc-spot-and-ai-index-daily",
+            Self::PublicMinersFilings => "public-miners-filings",
+            Self::MiningPoolsAndBip110 => "mining-pools-and-bip110",
+            Self::EtfAndCmeFlows => "etf-and-cme-flows",
+            Self::CorporateTreasuriesMnav => "corporate-treasuries-mnav",
         }
     }
 
@@ -390,7 +414,7 @@ fn validate_iso_date_utc(date_str: &str, context: &str) -> Result<(), DatasetErr
     Ok(())
 }
 
-fn validate_rfc3339_utc(ts: &str, context: &str) -> Result<(), DatasetError> {
+pub(crate) fn validate_rfc3339_utc(ts: &str, context: &str) -> Result<(), DatasetError> {
     let b = ts.as_bytes();
     if b.len() != 20
         || b.get(10) != Some(&b'T')

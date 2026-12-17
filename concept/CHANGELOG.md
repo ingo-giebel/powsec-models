@@ -2,17 +2,31 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.18.0"
+version: "0.19.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261217-001
+
+```yaml
+id: "CHG-20261217-001"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "concept/SCENARIO-CONTRACT.md"
+breaking: false
+```
+
+Documents the Milestone `M3` Gate `M3.1` pre-cutoff empirical calibration guard (`verify_ex_ante_calibration_scenario` and `load_verified_ex_ante_scenario_file`) in `SCENARIO-CONTRACT.md` (`0.5.4`) §2.1, requiring `dataset_mode == "empirical"`, `cutoff_utc <= max_cutoff_utc`, and complete six-table `M1` empirical snapshot coverage for Regime 2 structural hindcast scenarios.
 
 ## CHG-20261216-001
 
