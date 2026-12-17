@@ -1,7 +1,8 @@
 //! Loss summaries for already-aligned calendar forecasts (`CONCEPT.md` §4.2).
 //!
-//! This module does not align dates, apply release gates, fill missing observations, or
-//! estimate sampling uncertainty. Supply one homogeneous series in the target's units.
+//! This module does not align dates, apply release gates, or fill missing observations. Supply
+//! one homogeneous series in the target's units. For standard errors of mean calendar losses,
+//! see [`crate::inference`].
 
 use core::fmt;
 

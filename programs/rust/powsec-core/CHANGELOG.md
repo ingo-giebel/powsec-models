@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261217-005
+
+```yaml
+id: "CHG-20261217-005"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/inference.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/scoring.rs"
+  - "programs/rust/powsec-core/tests/m32_inference.rs"
+breaking: false
+```
+
+Adds caller-configured standard errors of mean losses or paired loss differences on an already aligned calendar series. Tests use direct Bartlett and exact conditional bootstrap variance references.
 
 ## CHG-20261217-004
 
