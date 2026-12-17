@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261217-007
+
+```yaml
+id: "CHG-20261217-007"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/alignment.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/tests/m32_release_alignment.rs"
+breaking: false
+```
+
+Pairs only eligible observations on exact keys and preserves unpaired forecast slots. Regressions cover the delayed CFTC report and native SEC sale windows.
 
 ## CHG-20261217-006
 
