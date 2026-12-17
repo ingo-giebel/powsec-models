@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.56.0"
+version: "0.57.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261217-001
+
+```yaml
+id: "CHG-20261217-001"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates `docs/PROJECT-STATUS.md` (`0.63.0`) to record delivery of the Milestone `M3` Gate `M3.1` Regime 2 conditioned Stage 0 adaptive conjugate Poisson-Gaussian jump-posterior driver and regression suite (`239/239` passing workspace tests, `97.64%` line coverage).
 
 ## CHG-20261216-006
 

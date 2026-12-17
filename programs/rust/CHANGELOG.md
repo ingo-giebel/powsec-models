@@ -2,17 +2,31 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261217-001
+
+```yaml
+id: "CHG-20261217-001"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds the Milestone `M3` Gate `M3.1` Regime 2 conditioned Stage 0 adaptive conjugate Poisson-Gaussian jump-posterior driver and integration/property test suite to `powsec-core` (`0.11.0` changelog), expanding the workspace test suite from `229` to `239` passing tests (`97.64%` line coverage).
 
 ## CHG-20261216-002
 

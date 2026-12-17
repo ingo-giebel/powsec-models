@@ -2,17 +2,32 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261217-001
+
+```yaml
+id: "CHG-20261217-001"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/stage0.rs"
+  - "programs/rust/powsec-core/tests/m31_conditioned_stage0.rs"
+breaking: false
+```
+
+Implements the `M3` Regime 2 conditioned Stage 0 adaptive conjugate Poisson-Gaussian jump-posterior driver (`CONCEPT.md` §§3.1 Table 2, 4.1; Gate `M3.1`) via `ConditionedJumpPosterior`, `evaluate_conditioned_jump_posterior`, `advance_stage0_conditioned_step`, and `advance_stage0_conditioned_step_with_posterior`. Certifies per-observation omitted posterior tail mass in log-space without `1 - CDF` cancellation, returns `SimulationError::PosteriorJumpTruncationExceeded` deterministically when `max_posterior_jump_count` cannot certify `posterior_jump_tail_mass_tol`, enforces zero-probability-safe CDF inversion and exact exchangeable Gaussian jump-mark splitting under $K_{m,0,n}$, and verifies both normative posterior benchmarks alongside Bayesian tower-property moment/covariance and `proptest` suites.
 
 ## CHG-20261216-001
 

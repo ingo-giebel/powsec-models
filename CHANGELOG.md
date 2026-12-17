@@ -2,17 +2,32 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.45.0"
+version: "0.46.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-16"
+last_updated: "2026-12-17"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261217-001
+
+```yaml
+id: "CHG-20261217-001"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust"
+breaking: false
+```
+
+Delivers the Milestone `M3` Gate `M3.1` Regime 2 conditioned Stage 0 adaptive conjugate Poisson-Gaussian jump-posterior driver in `powsec-core::stage0` (`ConditionedJumpPosterior`, `evaluate_conditioned_jump_posterior`, `advance_stage0_conditioned_step`, and `advance_stage0_conditioned_step_with_posterior`, `CONCEPT.md` §4.1), verified across both normative posterior truncation regression benchmarks, Bayesian tower-property marginal moment/covariance identities, and `proptest` invariants (`239/239` passing workspace tests, `97.64%` line coverage), and updates `docs/PROJECT-STATUS.md` (`0.63.0`).
 
 ## CHG-20261216-006
 
