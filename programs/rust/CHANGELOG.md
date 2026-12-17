@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261217-003
+
+```yaml
+id: "CHG-20261217-003"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds the Milestone `M3` Gate `M3.2` historical consensus header and height-aligned `BIP-110` (`NO_TIMEOUT`) replay module (`powsec-core::consensus`, `0.13.0` crate changelog) and integration/tamper test suite (`m32_consensus_replay.rs`), expanding the workspace test suite from `256` to `284` passing tests (`97.78%` line coverage across `23,451` lines, `95.75%` function coverage).
 
 ## CHG-20261217-002
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.58.0"
+version: "0.59.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261217-003
+
+```yaml
+id: "CHG-20261217-003"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates `docs/PROJECT-STATUS.md` (`0.65.0`) to record delivery of the Milestone `M3` Gate `M3.2` exact `256`-bit `pow.cpp` consensus header and height-aligned `BIP-110` (`NO_TIMEOUT`) historical replay module (`powsec-core::consensus`, `284/284` passing workspace tests, `97.78%` line coverage) and narrow the remaining Gate `M3.2` step to the `CONCEPT.md` Table 3 12-row scoring engine.
 
 ## CHG-20261217-002
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.47.0"
+version: "0.48.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261217-003
+
+```yaml
+id: "CHG-20261217-003"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust"
+breaking: false
+```
+
+Delivers the Milestone `M3` Gate `M3.2` historical consensus header and `BIP-110` deployment replay module (`powsec-core::consensus`, `PRIOR-ART-EVALUATION.md` §4 Guardrails 1 and 2, `CONCEPT.md` §4.2): implements exact `256`-bit `SetCompact`/`GetCompact` target arithmetic, `src/pow.cpp` `CalculateNextWorkRequired` / `PermittedDifficultyTransition` / `CheckProofOfWork`, shift-scaled `GetDifficulty`, independent `BIP-54` and `BIP-94` timewarp boundary diagnostics, the height-aligned `BIP-110` (`NO_TIMEOUT`) `DEFINED -> STARTED -> MUST_SIGNAL -> LOCKED_IN -> ACTIVE -> EXPIRED` state machine, and SHA-256-pinned manifest replay (`83/83` retargets and `4/4` `BIP-110` windows on `2026-02-17`; `104/104` retargets and `19/19` `BIP-110` windows on `2026-12-06`; `284/284` passing workspace tests, `97.78%` line coverage across `23,451` lines), and updates `docs/PROJECT-STATUS.md` (`0.65.0`).
 
 ## CHG-20261217-002
 

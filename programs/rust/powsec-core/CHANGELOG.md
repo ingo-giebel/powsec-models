@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261217-003
+
+```yaml
+id: "CHG-20261217-003"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/consensus.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/tests/m32_consensus_replay.rs"
+breaking: false
+```
+
+Implements the Milestone `M3` Gate `M3.2` exact `256`-bit `src/pow.cpp` consensus header and `BIP-110` (`NO_TIMEOUT`) deployment replay module (`powsec-core::consensus`, `PRIOR-ART-EVALUATION.md` §4 Guardrails 1 and 2, `CONCEPT.md` §4.2; `100.00%` function [`102/102`] and `98.72%` line [`1,307/1,324`] coverage): `Uint256` `from_compact`/`to_compact` (`SetCompact`/`GetCompact`), `calculate_next_work_required`, `permitted_difficulty_transition`, `check_proof_of_work`, `difficulty_from_nbits`, independent `BIP-54` and `BIP-94` timewarp diagnostics, `block_version_signals_bip110` (`BIP-320` ASICBoost disambiguation), `evaluate_bip110_windows`, and symlink-rejecting SHA-256-pinned manifest replay (`replay_and_verify_manifest_consensus`) across both frozen `2026-02-17` (`83/83` retargets, `251` PoW hashes, `4/4` `BIP-110` windows) and `2026-12-06` (`104/104` retargets, `314` PoW hashes, `19/19` `BIP-110` windows) empirical manifests.
 
 ## CHG-20261217-002
 

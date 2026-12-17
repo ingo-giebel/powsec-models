@@ -6,6 +6,7 @@
 
 use core::fmt;
 
+pub mod consensus;
 pub mod dataset;
 pub mod engine1;
 pub mod engine2;
