@@ -1,4 +1,4 @@
-//! Loss summaries for already-aligned calendar forecasts (`CONCEPT.md` §4.2).
+//! Calendar loss summaries and rank agreement for matched comparisons (`CONCEPT.md` §4.2).
 //!
 //! This module does not align dates, apply release gates, or fill missing observations. Supply
 //! one homogeneous series in the target's units. For standard errors of mean calendar losses,
@@ -127,4 +127,76 @@ pub fn score_forecasts(pairs: &[ForecastPair]) -> Result<ForecastScores, Scoring
         mean_pinball,
         exceedance: exceedances.map(|events| events as f64 / count as f64),
     })
+}
+
+/// Invalid input to Spearman rank agreement.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RankError {
+    /// Zero-based index of the first pair with a nonfinite value.
+    pub index: usize,
+}
+
+impl fmt::Display for RankError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "nonfinite value at rank pair {}", self.index)
+    }
+}
+
+impl std::error::Error for RankError {}
+
+/// Pearson correlation of the average ranks of already matched curve bins or scenario rows.
+///
+/// Both columns are ranked independently. Exact ties (including signed zeros) receive the
+/// average of their occupied ranks. Returns `Ok(None)` when there are fewer than two pairs or
+/// either margin is constant. This function does not match rows, weight bins, or assume a
+/// calendar cadence.
+///
+/// # Errors
+///
+/// Returns the index of the first pair with a nonfinite value, even in a short sample.
+pub fn spearman_rank_agreement(pairs: &[(f64, f64)]) -> Result<Option<f64>, RankError> {
+    for (index, &(left, right)) in pairs.iter().enumerate() {
+        if !left.is_finite() || !right.is_finite() {
+            return Err(RankError { index });
+        }
+    }
+    if pairs.len() < 2 {
+        return Ok(None);
+    }
+
+    let left = centered_ranks(pairs.iter().map(|pair| pair.0));
+    let right = centered_ranks(pairs.iter().map(|pair| pair.1));
+    let (mut covariance, mut left_squares, mut right_squares) = (0.0, 0.0, 0.0);
+    for (&x, y) in left.iter().zip(right) {
+        covariance += x * y;
+        left_squares += x * x;
+        right_squares += y * y;
+    }
+    if left_squares == 0.0 || right_squares == 0.0 {
+        return Ok(None);
+    }
+    let coefficient = covariance / libm::sqrt(left_squares * right_squares);
+    Ok(Some(coefficient.clamp(-1.0, 1.0)))
+}
+
+fn centered_ranks(values: impl Iterator<Item = f64>) -> Vec<f64> {
+    let mut order: Vec<_> = values.enumerate().collect();
+    order.sort_unstable_by(|a, b| a.1.total_cmp(&b.1));
+    let mut ranks = vec![0.0; order.len()];
+    // Zero-based ranks have mean (n - 1)/2 even with ties. Under total_cmp the two signed
+    // zeros are adjacent, and numerical equality assigns both to the same tie group.
+    let center = (order.len() - 1) as f64 / 2.0;
+    let mut start = 0;
+    while start < order.len() {
+        let mut end = start + 1;
+        while end < order.len() && order[end].1 == order[start].1 {
+            end += 1;
+        }
+        let midrank = start as f64 + (end - start - 1) as f64 / 2.0 - center;
+        for &(index, _) in &order[start..end] {
+            ranks[index] = midrank;
+        }
+        start = end;
+    }
+    ranks
 }

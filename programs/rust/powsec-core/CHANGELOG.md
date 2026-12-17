@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261217-006
+
+```yaml
+id: "CHG-20261217-006"
+date: "2026-12-17"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/scoring.rs"
+breaking: false
+```
+
+Scores already matched numeric pairs with average ranks for ties and an explicit undefined result for short or constant margins.
 
 ## CHG-20261217-005
 
