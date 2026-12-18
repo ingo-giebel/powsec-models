@@ -140,3 +140,112 @@ fn duplicate_diagnostics_do_not_consult_future_revisions() -> Result<(), Alignme
     );
     Ok(())
 }
+
+#[test]
+fn verified_treasury_vintages_preserve_all_reported_sale_windows()
+-> Result<(), Box<dyn std::error::Error>> {
+    use powsec_core::dataset::{
+        DatasetError, DatasetVerificationPolicy, TreasurySaleWindowKey,
+        load_verified_treasury_sale_windows,
+    };
+    use std::path::Path;
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let policy = DatasetVerificationPolicy {
+        max_json_depth: 32,
+        signaling_share_abs_tol: 1.0e-6,
+    };
+    let evaluation = load_verified_treasury_sale_windows(
+        &root,
+        "data/empirical-m3-eval-20261206-manifest.json",
+        &policy,
+    )?;
+    let ex_ante = load_verified_treasury_sale_windows(
+        &root,
+        "data/empirical-v1-cutoff-20260217-manifest.json",
+        &policy,
+    )?;
+    assert!(matches!(
+        load_verified_treasury_sale_windows(
+            &root,
+            "data/synthetic-baseline-manifest.json",
+            &policy
+        ),
+        Err(DatasetError::InvalidManifestSources { .. })
+    ));
+    assert_eq!(ex_ante, evaluation[..1]);
+    let key = |start: &str, end: &str| TreasurySaleWindowKey {
+        issuer_cik: String::from("0001050446"),
+        start_date_utc: String::from(start),
+        end_date_utc: String::from(end),
+    };
+    let actual: Vec<_> = evaluation
+        .iter()
+        .map(|row| {
+            let obs = &row.observation;
+            (
+                row.accession_number.as_str(),
+                obs.key.clone(),
+                obs.released_at_ms,
+                obs.value,
+            )
+        })
+        .collect();
+    assert_eq!(
+        actual,
+        [
+            (
+                "0001193125-22-313098",
+                key("2022-12-22", "2022-12-22"),
+                1_672_232_516_000,
+                Some(704.0)
+            ),
+            (
+                "0001193125-26-249768",
+                key("2026-05-26", "2026-05-31"),
+                1_780_315_216_000,
+                Some(32.0)
+            ),
+            (
+                "0001193125-26-295586",
+                key("2026-06-29", "2026-06-30"),
+                1_783_339_215_000,
+                Some(1_363.0)
+            ),
+            (
+                "0001193125-26-295586",
+                key("2026-07-01", "2026-07-05"),
+                1_783_339_215_000,
+                Some(2_225.0)
+            ),
+            (
+                "0001193125-26-329565",
+                key("2026-07-27", "2026-08-02"),
+                1_785_758_416_000,
+                Some(1_638.0)
+            ),
+            (
+                "0001193125-26-341297",
+                key("2026-08-03", "2026-08-09"),
+                1_786_363_215_000,
+                Some(1_690.0)
+            ),
+        ]
+    );
+    let forecasts = [
+        forecast(key("2026-06-29", "2026-06-30")),
+        forecast(key("2026-07-01", "2026-07-01")),
+        forecast(key("2026-07-01", "2026-07-05")),
+    ];
+    let observations: Vec<_> = evaluation.into_iter().map(|row| row.observation).collect();
+    let release = 1_783_339_215_000;
+    assert_eq!(
+        align_released_observations(&forecasts, &observations, release - 1)?,
+        [None; 3]
+    );
+    assert_eq!(
+        align_released_observations(&forecasts, &observations, release)?,
+        [pair(1_363.0), None, pair(2_225.0)]
+    );
+    Ok(())
+}

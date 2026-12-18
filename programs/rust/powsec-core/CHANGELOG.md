@@ -2,17 +2,33 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-17"
+last_updated: "2026-12-18"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261218-001
+
+```yaml
+id: "CHG-20261218-001"
+date: "2026-12-18"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/dataset.rs"
+  - "programs/rust/powsec-core/src/consensus.rs"
+  - "programs/rust/powsec-core/tests/m32_release_alignment.rs"
+breaking: false
+```
+
+Loads native BTC sale windows from a verified empirical Table 6 snapshot, retaining exact issuer, window, and SEC acceptance provenance without inventing daily outcomes. Shares the existing whole-second UTC conversion with consensus replay.
 
 ## CHG-20261217-007
 

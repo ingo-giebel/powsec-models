@@ -12,7 +12,7 @@ use std::path::{Component, Path, PathBuf};
 
 use crate::dataset::{
     DatasetError, DatasetMode, DatasetTableKind, DatasetVerificationPolicy,
-    VerifiedDatasetManifest, validate_rfc3339_utc, verify_dataset_manifest_file,
+    VerifiedDatasetManifest, utc_unix_seconds, verify_dataset_manifest_file,
 };
 use crate::sha256::sha256_hex;
 use crate::wire_json::{WireJsonError, WireJsonValue, parse_wire_json_bytes};
@@ -740,23 +740,7 @@ pub fn evaluate_bip110_windows(
 /// # Errors
 /// Rejects invalid calendar dates, leap seconds, fractional seconds and non-UTC forms.
 pub fn parse_rfc3339_utc_seconds(ts: &str) -> Result<i64, ConsensusError> {
-    if !ts.is_ascii() || validate_rfc3339_utc(ts, "consensus").is_err() || &ts[17..19] == "60" {
-        return Err(ConsensusError::InvalidTimestamp);
-    }
-    let number = |range: std::ops::Range<usize>| {
-        ts[range]
-            .parse::<i64>()
-            .map_err(|_| ConsensusError::InvalidTimestamp)
-    };
-    let month = number(5..7)?;
-    // Howard Hinnant's days_from_civil: March starts the year, so leap days come last.
-    let year = number(0..4)? - i64::from(month <= 2);
-    let era = year.div_euclid(400);
-    let y = year - era * 400;
-    let m = if month > 2 { month - 3 } else { month + 9 };
-    let day_of_year = (153 * m + 2) / 5 + number(8..10)? - 1;
-    let days = era * 146097 + y * 365 + y / 4 - y / 100 + day_of_year - 719468;
-    Ok(days * 86400 + number(11..13)? * 3600 + number(14..16)? * 60 + number(17..19)?)
+    utc_unix_seconds(ts).ok_or(ConsensusError::InvalidTimestamp)
 }
 
 /// One frozen Table 1 epoch with the original and parsed compact encoding.

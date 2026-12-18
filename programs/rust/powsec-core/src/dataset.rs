@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
+use crate::alignment::ReleasedObservation;
 use crate::sha256::sha256_hex;
 use crate::wire_json::{WireJsonError, WireJsonValue, parse_wire_json_bytes};
 
@@ -446,6 +447,23 @@ pub(crate) fn validate_rfc3339_utc(ts: &str, context: &str) -> Result<(), Datase
         });
     }
     Ok(())
+}
+
+pub(crate) fn utc_unix_seconds(ts: &str) -> Option<i64> {
+    if !ts.is_ascii() || validate_rfc3339_utc(ts, "Unix timestamp").is_err() || &ts[17..19] == "60"
+    {
+        return None;
+    }
+    let number = |range: std::ops::Range<usize>| ts[range].parse::<i64>().ok();
+    let month = number(5..7)?;
+    // Howard Hinnant's days_from_civil: March starts the year, so leap days come last.
+    let year = number(0..4)? - i64::from(month <= 2);
+    let era = year.div_euclid(400);
+    let y = year - era * 400;
+    let m = if month > 2 { month - 3 } else { month + 9 };
+    let day_of_year = (153 * m + 2) / 5 + number(8..10)? - 1;
+    let days = era * 146097 + y * 365 + y / 4 - y / 100 + day_of_year - 719468;
+    Some(days * 86400 + number(11..13)? * 3600 + number(14..16)? * 60 + number(17..19)?)
 }
 
 fn validate_no_newlines(value: &str, context: &str, field: &str) -> Result<(), DatasetError> {
@@ -911,6 +929,40 @@ fn verify_table4_cross_record_invariants(
     Ok(())
 }
 
+fn read_pinned_source(
+    repo_root: &Path,
+    path: &str,
+    expected_len: u64,
+    expected_sha: &str,
+) -> Result<Vec<u8>, DatasetError> {
+    let raw_bytes = match fs::read(repo_root.join(path)) {
+        Ok(bytes) => bytes,
+        Err(err) => {
+            return Err(DatasetError::IoError {
+                path: String::from(path),
+                detail: err.to_string(),
+            });
+        }
+    };
+    let actual_len = u64::try_from(raw_bytes.len()).unwrap_or(u64::MAX);
+    if actual_len != expected_len {
+        return Err(DatasetError::ByteLengthMismatch {
+            path: String::from(path),
+            expected: expected_len,
+            actual: actual_len,
+        });
+    }
+    let actual_sha = sha256_hex(&raw_bytes);
+    if actual_sha != expected_sha {
+        return Err(DatasetError::Sha256Mismatch {
+            path: String::from(path),
+            expected: String::from(expected_sha),
+            actual: actual_sha,
+        });
+    }
+    Ok(raw_bytes)
+}
+
 /// Loads a `dataset-manifest.schema.json` file relative to `repo_root`, verifies its contract,
 /// checks raw-file byte lengths and SHA-256 digests for every declared source snapshot, and
 /// validates each pinned snapshot's exact `schema_version` and cross-record invariants.
@@ -1074,32 +1126,7 @@ pub fn verify_dataset_manifest_file(
         let expected_sha = req_str(src_obj, "sha256", &src_ctx)?;
         validate_lower_hex64(expected_sha, &src_ctx, "sha256")?;
 
-        let raw_bytes = match fs::read(repo_root.join(src_path)) {
-            Ok(bytes) => bytes,
-            Err(err) => {
-                return Err(DatasetError::IoError {
-                    path: String::from(src_path),
-                    detail: err.to_string(),
-                });
-            }
-        };
-        let actual_len = u64::try_from(raw_bytes.len()).unwrap_or(u64::MAX);
-        if actual_len != expected_len {
-            return Err(DatasetError::ByteLengthMismatch {
-                path: String::from(src_path),
-                expected: expected_len,
-                actual: actual_len,
-            });
-        }
-        let actual_sha = sha256_hex(&raw_bytes);
-        if actual_sha != expected_sha {
-            return Err(DatasetError::Sha256Mismatch {
-                path: String::from(src_path),
-                expected: String::from(expected_sha),
-                actual: actual_sha,
-            });
-        }
-
+        let raw_bytes = read_pinned_source(repo_root, src_path, expected_len, expected_sha)?;
         let table_val = map_wire(
             parse_wire_json_bytes(&raw_bytes, policy.max_json_depth),
             src_path,
@@ -1112,8 +1139,8 @@ pub fn verify_dataset_manifest_file(
             path: String::from(src_path),
             table_kind,
             schema_version,
-            byte_length: actual_len,
-            sha256: actual_sha,
+            byte_length: expected_len,
+            sha256: String::from(expected_sha),
         });
     }
 
@@ -1125,6 +1152,148 @@ pub fn verify_dataset_manifest_file(
         manifest_sha256,
         sources: verified_sources,
     })
+}
+
+/// Target identity for a disclosed BTC sale total, independent of the filing that released it.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct TreasurySaleWindowKey {
+    /// Zero-padded SEC Central Index Key of the treasury issuer, not the submitter's CIK.
+    pub issuer_cik: String,
+    /// First included calendar date (`YYYY-MM-DD`), as reported.
+    pub start_date_utc: String,
+    /// Last included calendar date (`YYYY-MM-DD`), as reported.
+    pub end_date_utc: String,
+}
+
+/// One Form 8-K disclosure of incremental BTC sales over an inclusive date interval.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TreasurySaleDisclosure {
+    /// SEC accession number of the filing that disclosed the total.
+    pub accession_number: String,
+    /// BTC sold as reported, eligible at the filing's SEC acceptance time.
+    pub observation: ReleasedObservation<TreasurySaleWindowKey>,
+}
+
+/// Extracts native BTC sale windows from the sole Table 6 snapshot in an empirical manifest.
+///
+/// Verifies all manifest pins, then rechecks the Table 6 bytes it parses. A window is not a
+/// daily series, and empty disclosure arrays contribute no observations, including no zeros.
+/// Different accessions for the same target remain separate records: resolve any revisions
+/// explicitly before alignment if more than one has been released. Records retain snapshot order.
+/// The result covers the selected vintage; callers must apply their own evaluation cutoff.
+///
+/// # Errors
+///
+/// Returns [`DatasetError`] for manifest or pin failures, missing or multiple Table 6 sources,
+/// or invalid extracted fields, window or release chronology, or repeated keys in one accession.
+pub fn load_verified_treasury_sale_windows(
+    repo_root: &Path,
+    manifest_rel_path: &str,
+    policy: &DatasetVerificationPolicy,
+) -> Result<Vec<TreasurySaleDisclosure>, DatasetError> {
+    let manifest = verify_dataset_manifest_file(repo_root, manifest_rel_path, policy)?;
+    let mut matching = manifest
+        .sources
+        .iter()
+        .filter(|source| source.table_kind == DatasetTableKind::CorporateTreasuriesMnav);
+    let source = matching
+        .next()
+        .filter(|_| manifest.dataset_mode == DatasetMode::Empirical && matching.next().is_none())
+        .ok_or_else(|| DatasetError::InvalidManifestSources {
+            detail: String::from("expected an empirical manifest with exactly one Table 6 source"),
+        })?;
+    let bytes = read_pinned_source(repo_root, &source.path, source.byte_length, &source.sha256)?;
+    let table = map_wire(
+        parse_wire_json_bytes(&bytes, policy.max_json_depth),
+        &source.path,
+    )?;
+    parse_treasury_sale_windows(&table, &source.path)
+}
+
+fn parse_treasury_sale_windows(
+    table: &WireJsonValue,
+    context: &str,
+) -> Result<Vec<TreasurySaleDisclosure>, DatasetError> {
+    let table = as_obj(table, context)?;
+    let cutoff = req_str(table, "cutoff_utc", context)?;
+    let mut result = Vec::new();
+    let mut seen = BTreeSet::new();
+    for (index, filing) in req_arr(table, "filings", context)?.iter().enumerate() {
+        let filing_ctx = format!("{context}:filings[{index}]");
+        let filing = as_obj(filing, &filing_ctx)?;
+        let windows = req_arr(filing, "disclosed_sale_windows", &filing_ctx)?;
+        if windows.is_empty() {
+            continue;
+        }
+        let cik = req_str(filing, "cik", &filing_ctx)?;
+        let accession = req_str(filing, "accession_number", &filing_ctx)?;
+        let accession_valid = accession.len() == 20
+            && accession.bytes().enumerate().all(|(i, b)| {
+                if matches!(i, 10 | 13) {
+                    b == b'-'
+                } else {
+                    b.is_ascii_digit()
+                }
+            });
+        if req_str(filing, "form_type", &filing_ctx)? != "8-K"
+            || cik.len() != 10
+            || !cik.bytes().all(|b| b.is_ascii_digit())
+            || !accession_valid
+        {
+            return Err(DatasetError::SchemaStructure {
+                context: filing_ctx,
+                detail: String::from("sale windows require Form 8-K with valid CIK and accession"),
+            });
+        }
+        let acceptance = req_str(filing, "as_of_utc", &filing_ctx)?;
+        let released_at_ms = utc_unix_seconds(acceptance)
+            .filter(|_| acceptance <= cutoff)
+            .ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+                context: filing_ctx.clone(),
+                detail: String::from(
+                    "invalid SEC acceptance time or acceptance after table cutoff",
+                ),
+            })?
+            * 1000;
+        for (window_index, window) in windows.iter().enumerate() {
+            let window_ctx = format!("{filing_ctx}:disclosed_sale_windows[{window_index}]");
+            let window = as_obj(window, &window_ctx)?;
+            let start = req_str(window, "window_start_date_utc", &window_ctx)?;
+            let end = req_str(window, "window_end_date_utc", &window_ctx)?;
+            validate_iso_date_utc(start, &window_ctx)?;
+            validate_iso_date_utc(end, &window_ctx)?;
+            if start > end || end > &acceptance[..10] {
+                return Err(DatasetError::InvalidCausalTimestamp {
+                    context: window_ctx,
+                    detail: String::from(
+                        "sale window dates must be ordered and not follow acceptance",
+                    ),
+                });
+            }
+            let btc_sold = req_f64(window, "btc_sold", &window_ctx)?;
+            if btc_sold <= 0.0 || !seen.insert((accession, cik, start, end)) {
+                return Err(DatasetError::CrossRecordInvariant {
+                    context: window_ctx,
+                    detail: String::from(
+                        "sale total must be positive and the target unique within the accession",
+                    ),
+                });
+            }
+            result.push(TreasurySaleDisclosure {
+                accession_number: String::from(accession),
+                observation: ReleasedObservation {
+                    key: TreasurySaleWindowKey {
+                        issuer_cik: String::from(cik),
+                        start_date_utc: String::from(start),
+                        end_date_utc: String::from(end),
+                    },
+                    released_at_ms,
+                    value: Some(btc_sold),
+                },
+            });
+        }
+    }
+    Ok(result)
 }
 
 #[cfg(test)]
@@ -1151,6 +1320,65 @@ mod tests {
         DatasetVerificationPolicy {
             max_json_depth: 32,
             signaling_share_abs_tol: 1.0e-6,
+        }
+    }
+
+    #[test]
+    fn rejects_invalid_sale_windows_without_filling_gaps() {
+        let source = fs::read_to_string(
+            repo_root().join("data/fixtures/valid-corporate-treasuries-mnav.json"),
+        )
+        .unwrap();
+        let parse = |text: &str| {
+            super::parse_treasury_sale_windows(&parse_wire_json(text, 32).unwrap(), "control")
+        };
+        let baseline = parse(&source).unwrap();
+        assert_eq!(baseline.len(), 2);
+        assert_eq!(
+            parse(&source.replace("1363.0", "1363.25")).unwrap()[0]
+                .observation
+                .value,
+            Some(1363.25)
+        );
+
+        for (old, new) in [
+            ("2026-06-29", "2026-06-31"),
+            ("2026-06-30", "2026-06-28"),
+            ("2026-07-05", "2026-07-07"),
+            ("2026-07-06T12:00:15Z", "2026-07-06T12:00:60Z"),
+            ("2026-07-06T12:00:15Z", "2026-12-07T00:00:00Z"),
+        ] {
+            assert!(
+                matches!(
+                    parse(&source.replace(old, new)),
+                    Err(DatasetError::InvalidCausalTimestamp { .. })
+                ),
+                "{new}"
+            );
+        }
+        for (old, new) in [
+            (r#""8-K""#, r#""10-Q""#),
+            ("0001050446", "000105044X"),
+            ("0001193125-26-295586", "0001193125-26-29558X"),
+        ] {
+            assert!(
+                matches!(
+                    parse(&source.replace(old, new)),
+                    Err(DatasetError::SchemaStructure { .. })
+                ),
+                "{new}"
+            );
+        }
+        for mutant in [
+            source.replace("1363.0", "0.0"),
+            source
+                .replace("2026-07-01", "2026-06-29")
+                .replace("2026-07-05", "2026-06-30"),
+        ] {
+            assert!(matches!(
+                parse(&mutant),
+                Err(DatasetError::CrossRecordInvariant { .. })
+            ));
         }
     }
 
