@@ -2,17 +2,32 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.18.0"
+version: "0.19.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-18"
+last_updated: "2026-12-20"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261220-001
+
+```yaml
+id: "CHG-20261220-001"
+date: "2026-12-20"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/dataset.rs"
+  - "programs/rust/powsec-core/tests/m32_release_alignment.rs"
+breaking: false
+```
+
+Loads native listed-miner SEC EDGAR filings from a verified empirical Table 3 snapshot at reporting-period granularity, preserving registrant CIK, period end, form type, accession, millisecond SEC acceptance, disclosed zero balances, and `null` unstandardized operating `EH/s` measures without daily interpolation.
 
 ## CHG-20261218-001
 

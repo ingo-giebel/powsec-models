@@ -249,3 +249,125 @@ fn verified_treasury_vintages_preserve_all_reported_sale_windows()
     );
     Ok(())
 }
+
+#[test]
+fn verified_miner_vintages_preserve_native_periods_zeros_and_null_hashrate()
+-> Result<(), Box<dyn std::error::Error>> {
+    use powsec_core::dataset::{
+        DatasetError, DatasetVerificationPolicy, MinerFilingMeasure, MinerFilingPeriodKey,
+        MinerSecFormType, MinerTicker, load_verified_public_miner_filings,
+    };
+    use std::collections::BTreeSet;
+    use std::path::Path;
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let policy = DatasetVerificationPolicy {
+        max_json_depth: 32,
+        signaling_share_abs_tol: 1.0e-6,
+    };
+    assert!(matches!(
+        load_verified_public_miner_filings(&root, "data/synthetic-baseline-manifest.json", &policy),
+        Err(DatasetError::InvalidManifestSources { .. })
+    ));
+
+    let ex_ante = load_verified_public_miner_filings(
+        &root,
+        "data/empirical-v1-cutoff-20260217-manifest.json",
+        &policy,
+    )?;
+    let evaluation = load_verified_public_miner_filings(
+        &root,
+        "data/empirical-m3-eval-20261206-manifest.json",
+        &policy,
+    )?;
+    let cutoff_ms = parse_rfc3339_utc_seconds("2026-02-17T23:59:59Z")? * 1000;
+    assert_eq!(ex_ante.len(), 96);
+    assert_eq!(evaluation.len(), 130);
+
+    let pre_cutoff: Vec<_> = evaluation
+        .iter()
+        .filter(|row| row.released_at_ms <= cutoff_ms)
+        .cloned()
+        .collect();
+    let post_cutoff: Vec<_> = evaluation
+        .iter()
+        .filter(|row| row.released_at_ms > cutoff_ms)
+        .collect();
+    assert_eq!(pre_cutoff, ex_ante);
+    assert_eq!(post_cutoff.len(), 34);
+
+    let tickers: BTreeSet<_> = evaluation.iter().map(|row| row.ticker).collect();
+    let ciks: BTreeSet<_> = evaluation
+        .iter()
+        .map(|row| row.period.issuer_cik.as_str())
+        .collect();
+    assert_eq!(tickers.len(), 9);
+    // HUT spans predecessor Canadian MJDS registrant 0001731805 (40-F) and US registrant 0001964789.
+    assert_eq!(ciks.len(), 10);
+    assert!(evaluation.iter().any(|row| {
+        row.ticker == MinerTicker::Hut
+            && row.form_type == MinerSecFormType::Form40F
+            && row.period.issuer_cik == "0001731805"
+            && row.cash_and_equivalents_usd.is_none()
+            && row.total_debt_usd.is_none()
+            && row.btc_treasury == Some(9_086.0)
+    }));
+
+    // Standardized operating/installed EH/s and J/TH are unobservable in both SEC XBRL vintages.
+    for measure in [
+        MinerFilingMeasure::FleetEfficiencyJPerTh,
+        MinerFilingMeasure::InstalledHashrateEhs,
+        MinerFilingMeasure::ActiveHashrateEhs,
+    ] {
+        assert!(
+            evaluation
+                .iter()
+                .all(|row| row.measure_value(measure).is_none())
+        );
+    }
+
+    let period_key = |cik: &str, date: &str| MinerFilingPeriodKey {
+        issuer_cik: String::from(cik),
+        period_end_date_utc: String::from(date),
+    };
+
+    // CleanSpark June 30, 2026 10-Q (0001193125-26-338382): unrestricted 12,205 BTC on hand
+    // releases at 2026-08-06T21:00:52Z, while an intra-quarter date remains unpaired and
+    // active_hashrate_ehs stays None even after acceptance.
+    let clsk_release = parse_rfc3339_utc_seconds("2026-08-06T21:00:52Z")? * 1000;
+    let clsk_q3 = period_key("0000827876", "2026-06-30");
+    let clsk_intra_day = period_key("0000827876", "2026-06-15");
+    let btc_obs: Vec<_> = evaluation
+        .iter()
+        .map(|row| row.released_observation(MinerFilingMeasure::BtcTreasury))
+        .collect();
+    let ehs_obs: Vec<_> = evaluation
+        .iter()
+        .map(|row| row.released_observation(MinerFilingMeasure::ActiveHashrateEhs))
+        .collect();
+
+    let clsk_forecasts = [forecast(clsk_q3.clone()), forecast(clsk_intra_day)];
+    assert_eq!(
+        align_released_observations(&clsk_forecasts, &btc_obs, clsk_release - 1)?,
+        [None, None]
+    );
+    assert_eq!(
+        align_released_observations(&clsk_forecasts, &btc_obs, clsk_release)?,
+        [pair(12_205.0), None]
+    );
+    assert_eq!(
+        align_released_observations(&clsk_forecasts[..1], &ehs_obs, clsk_release)?,
+        [None]
+    );
+
+    // November 5, 2026 Q3 filings distinguish BITF's undisclosed null BTC count (12:02:18Z)
+    // from IREN's disclosed 0.0 BTC balance (21:06:52Z).
+    let bitf_q3 = period_key("0001812477", "2026-09-30");
+    let iren_q3 = period_key("0001878848", "2026-09-30");
+    let nov5_end = parse_rfc3339_utc_seconds("2026-11-05T21:06:52Z")? * 1000;
+    assert_eq!(
+        align_released_observations(&[forecast(bitf_q3), forecast(iren_q3)], &btc_obs, nov5_end)?,
+        [None, pair(0.0)]
+    );
+    Ok(())
+}

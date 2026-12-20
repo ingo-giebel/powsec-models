@@ -1174,6 +1174,47 @@ pub struct TreasurySaleDisclosure {
     pub observation: ReleasedObservation<TreasurySaleWindowKey>,
 }
 
+fn is_valid_sec_cik(cik: &str) -> bool {
+    cik.len() == 10 && cik.bytes().all(|b| b.is_ascii_digit())
+}
+
+fn is_valid_sec_accession(accession: &str) -> bool {
+    accession.len() == 20
+        && accession.bytes().enumerate().all(|(i, b)| {
+            if matches!(i, 10 | 13) {
+                b == b'-'
+            } else {
+                b.is_ascii_digit()
+            }
+        })
+}
+
+fn load_verified_empirical_table_value(
+    repo_root: &Path,
+    manifest_rel_path: &str,
+    policy: &DatasetVerificationPolicy,
+    expected_kind: DatasetTableKind,
+    table_label: &str,
+) -> Result<(String, WireJsonValue), DatasetError> {
+    let manifest = verify_dataset_manifest_file(repo_root, manifest_rel_path, policy)?;
+    let mut matching = manifest
+        .sources
+        .iter()
+        .filter(|source| source.table_kind == expected_kind);
+    let source = matching
+        .next()
+        .filter(|_| manifest.dataset_mode == DatasetMode::Empirical && matching.next().is_none())
+        .ok_or_else(|| DatasetError::InvalidManifestSources {
+            detail: format!("expected an empirical manifest with exactly one {table_label} source"),
+        })?;
+    let bytes = read_pinned_source(repo_root, &source.path, source.byte_length, &source.sha256)?;
+    let table = map_wire(
+        parse_wire_json_bytes(&bytes, policy.max_json_depth),
+        &source.path,
+    )?;
+    Ok((source.path.clone(), table))
+}
+
 /// Extracts native BTC sale windows from the sole Table 6 snapshot in an empirical manifest.
 ///
 /// Verifies all manifest pins, then rechecks the Table 6 bytes it parses. A window is not a
@@ -1191,23 +1232,14 @@ pub fn load_verified_treasury_sale_windows(
     manifest_rel_path: &str,
     policy: &DatasetVerificationPolicy,
 ) -> Result<Vec<TreasurySaleDisclosure>, DatasetError> {
-    let manifest = verify_dataset_manifest_file(repo_root, manifest_rel_path, policy)?;
-    let mut matching = manifest
-        .sources
-        .iter()
-        .filter(|source| source.table_kind == DatasetTableKind::CorporateTreasuriesMnav);
-    let source = matching
-        .next()
-        .filter(|_| manifest.dataset_mode == DatasetMode::Empirical && matching.next().is_none())
-        .ok_or_else(|| DatasetError::InvalidManifestSources {
-            detail: String::from("expected an empirical manifest with exactly one Table 6 source"),
-        })?;
-    let bytes = read_pinned_source(repo_root, &source.path, source.byte_length, &source.sha256)?;
-    let table = map_wire(
-        parse_wire_json_bytes(&bytes, policy.max_json_depth),
-        &source.path,
+    let (source_path, table) = load_verified_empirical_table_value(
+        repo_root,
+        manifest_rel_path,
+        policy,
+        DatasetTableKind::CorporateTreasuriesMnav,
+        "Table 6",
     )?;
-    parse_treasury_sale_windows(&table, &source.path)
+    parse_treasury_sale_windows(&table, &source_path)
 }
 
 fn parse_treasury_sale_windows(
@@ -1227,18 +1259,9 @@ fn parse_treasury_sale_windows(
         }
         let cik = req_str(filing, "cik", &filing_ctx)?;
         let accession = req_str(filing, "accession_number", &filing_ctx)?;
-        let accession_valid = accession.len() == 20
-            && accession.bytes().enumerate().all(|(i, b)| {
-                if matches!(i, 10 | 13) {
-                    b == b'-'
-                } else {
-                    b.is_ascii_digit()
-                }
-            });
         if req_str(filing, "form_type", &filing_ctx)? != "8-K"
-            || cik.len() != 10
-            || !cik.bytes().all(|b| b.is_ascii_digit())
-            || !accession_valid
+            || !is_valid_sec_cik(cik)
+            || !is_valid_sec_accession(accession)
         {
             return Err(DatasetError::SchemaStructure {
                 context: filing_ctx,
@@ -1296,6 +1319,534 @@ fn parse_treasury_sale_windows(
     Ok(result)
 }
 
+/// Canonical listed-miner ticker symbols declared by `public-miners-filings.schema.json`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum MinerTicker {
+    /// MARA Holdings, Inc. (`MARA`).
+    Mara,
+    /// CleanSpark, Inc. (`CLSK`).
+    Clsk,
+    /// Riot Platforms, Inc. (`RIOT`).
+    Riot,
+    /// Core Scientific, Inc. (`CORZ`).
+    Corz,
+    /// IREN Limited (`IREN`).
+    Iren,
+    /// Cipher Mining Inc. (`CIFR`).
+    Cifr,
+    /// TeraWulf Inc. (`WULF`).
+    Wulf,
+    /// Bitfarms Ltd. (`BITF`).
+    Bitf,
+    /// Hut 8 Corp. / predecessor Hut 8 Mining Corp. (`HUT`).
+    Hut,
+}
+
+impl MinerTicker {
+    /// Canonical uppercase ticker symbol as stored in Table 3 JSON snapshots.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Mara => "MARA",
+            Self::Clsk => "CLSK",
+            Self::Riot => "RIOT",
+            Self::Corz => "CORZ",
+            Self::Iren => "IREN",
+            Self::Cifr => "CIFR",
+            Self::Wulf => "WULF",
+            Self::Bitf => "BITF",
+            Self::Hut => "HUT",
+        }
+    }
+
+    /// Parses a Table 3 ticker string into its canonical [`MinerTicker`] variant.
+    #[must_use]
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "MARA" => Some(Self::Mara),
+            "CLSK" => Some(Self::Clsk),
+            "RIOT" => Some(Self::Riot),
+            "CORZ" => Some(Self::Corz),
+            "IREN" => Some(Self::Iren),
+            "CIFR" => Some(Self::Cifr),
+            "WULF" => Some(Self::Wulf),
+            "BITF" => Some(Self::Bitf),
+            "HUT" => Some(Self::Hut),
+            _ => None,
+        }
+    }
+}
+
+impl fmt::Display for MinerTicker {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// SEC EDGAR periodic and current form types permitted in Table 3 `filings` records.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum MinerSecFormType {
+    /// Quarterly domestic report (`10-Q`).
+    Form10Q,
+    /// Annual domestic report (`10-K`).
+    Form10K,
+    /// Annual foreign private issuer report (`20-F`).
+    Form20F,
+    /// Annual MJDS Canadian issuer report (`40-F`).
+    Form40F,
+    /// Foreign private issuer interim/current report (`6-K`).
+    Form6K,
+    /// Domestic current report (`8-K`).
+    Form8K,
+}
+
+impl MinerSecFormType {
+    /// Canonical SEC EDGAR form designator string.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Form10Q => "10-Q",
+            Self::Form10K => "10-K",
+            Self::Form20F => "20-F",
+            Self::Form40F => "40-F",
+            Self::Form6K => "6-K",
+            Self::Form8K => "8-K",
+        }
+    }
+
+    /// Parses a Table 3 `form_type` string into its canonical [`MinerSecFormType`] variant.
+    #[must_use]
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "10-Q" => Some(Self::Form10Q),
+            "10-K" => Some(Self::Form10K),
+            "20-F" => Some(Self::Form20F),
+            "40-F" => Some(Self::Form40F),
+            "6-K" => Some(Self::Form6K),
+            "8-K" => Some(Self::Form8K),
+            _ => None,
+        }
+    }
+}
+
+impl fmt::Display for MinerSecFormType {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// Quantitative measure reported on a listed-miner SEC filing at native period-end granularity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum MinerFilingMeasure {
+    /// Reported average fleet energy efficiency (`fleet_efficiency_j_per_th`, `J/TH`).
+    FleetEfficiencyJPerTh,
+    /// Installed or energized fleet capacity (`installed_hashrate_ehs`, `EH/s`).
+    InstalledHashrateEhs,
+    /// Realized operating hashrate (`active_hashrate_ehs`, `EH/s`).
+    ActiveHashrateEhs,
+    /// Unrestricted cash and cash equivalents (`cash_and_equivalents_usd`, `USD`).
+    CashAndEquivalentsUsd,
+    /// Unrestricted bitcoin units held on hand (`btc_treasury`, `BTC`).
+    BtcTreasury,
+    /// Aggregate balance-sheet carrying value of financial debt (`total_debt_usd`, `USD`).
+    TotalDebtUsd,
+    /// Drawn revolving credit or liquidity facility balance (`revolver_drawn_usd`, `USD`).
+    RevolverDrawnUsd,
+    /// Total committed revolving credit limit (`revolver_limit_usd`, `USD`).
+    RevolverLimitUsd,
+    /// Weighted-average annual debt interest coupon (`weighted_avg_coupon_pct`, `%`).
+    WeightedAvgCouponPct,
+    /// Period SG&A and fixed hosting overhead (`fixed_opex_usd_per_day`, `USD/day`).
+    FixedOpexUsdPerDay,
+    /// Disclosed average electricity cost (`power_tariff_usd_per_mwh`, `USD/MWh`).
+    PowerTariffUsdPerMwh,
+    /// Disclosed demand-response or curtailment credit (`curtailment_credit_usd_per_mwh`, `USD/MWh`).
+    CurtailmentCreditUsdPerMwh,
+    /// Recognized or run-rate AI/HPC revenue (`ai_hpc_contracted_revenue_usd_per_day`, `USD/day`).
+    AiHpcContractedRevenueUsdPerDay,
+    /// Reported AI/HPC segment gross margin fraction (`ai_hpc_gross_margin_fraction`, `[0, 1]`).
+    AiHpcGrossMarginFraction,
+}
+
+/// Target reporting-period identity for a listed-miner SEC balance-sheet or fleet disclosure,
+/// independent of the filing accession or acceptance instant that released it.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct MinerFilingPeriodKey {
+    /// Zero-padded 10-digit SEC Central Index Key of the reporting miner registrant (`cik`).
+    pub issuer_cik: String,
+    /// Accounting or operational reporting period end date (`YYYY-MM-DD`).
+    pub period_end_date_utc: String,
+}
+
+/// One verified SEC EDGAR periodic or current filing for the listed-miner cohort at native
+/// reporting-period granularity (`CONCEPT.md` §4.2, Table 3).
+#[derive(Debug, Clone, PartialEq)]
+pub struct MinerFilingDisclosure {
+    /// Listed public miner ticker symbol as of the filing.
+    pub ticker: MinerTicker,
+    /// Reporting registrant CIK and accounting/operational `period_end_date_utc`.
+    pub period: MinerFilingPeriodKey,
+    /// SEC EDGAR form type (`10-Q`, `10-K`, `20-F`, `40-F`, `6-K`, or `8-K`).
+    pub form_type: MinerSecFormType,
+    /// Hyphenated 20-character SEC EDGAR accession number (`NNNNNNNNNN-YY-NNNNNN`).
+    pub accession_number: String,
+    /// Exact SEC EDGAR `acceptanceDateTime` in UTC Unix milliseconds (`as_of_utc`).
+    pub released_at_ms: i64,
+    /// Canonical SEC EDGAR Archives URL (`https://www.sec.gov/Archives/edgar/data/...`).
+    pub primary_source_uri: String,
+    /// Reported average fleet energy efficiency in `J/TH`, or `None` when undisclosed.
+    pub fleet_efficiency_j_per_th: Option<f64>,
+    /// Installed or energized fleet capacity in `EH/s`, or `None` when undisclosed.
+    pub installed_hashrate_ehs: Option<f64>,
+    /// Realized operating hashrate in `EH/s`, or `None` when undisclosed.
+    pub active_hashrate_ehs: Option<f64>,
+    /// Unrestricted cash and cash equivalents in `USD`, or `None` when undisclosed.
+    pub cash_and_equivalents_usd: Option<f64>,
+    /// Unrestricted bitcoin units (`BTC`) held on hand at `period_end_date_utc`, or `None`.
+    pub btc_treasury: Option<f64>,
+    /// Aggregate financial debt carrying value in `USD` at `period_end_date_utc`, or `None`.
+    pub total_debt_usd: Option<f64>,
+    /// Drawn revolving credit facility balance in `USD`, or `None` when undisclosed.
+    pub revolver_drawn_usd: Option<f64>,
+    /// Committed revolving credit limit in `USD`, or `None` when undisclosed.
+    pub revolver_limit_usd: Option<f64>,
+    /// Weighted-average annual debt interest coupon in percent, or `None` when undisclosed.
+    pub weighted_avg_coupon_pct: Option<f64>,
+    /// Nearest material debt maturity date or UTC timestamp, or `None`.
+    pub nearest_debt_maturity_utc: Option<String>,
+    /// Summary of minimum liquidity or leverage covenants, or `None`.
+    pub debt_covenant_notes: Option<String>,
+    /// Period SG&A and fixed hosting overhead normalized to `USD/day`, or `None`.
+    pub fixed_opex_usd_per_day: Option<f64>,
+    /// Disclosed average electricity cost in `USD/MWh`, or `None`.
+    pub power_tariff_usd_per_mwh: Option<f64>,
+    /// Disclosed demand-response or curtailment credit in `USD/MWh`, or `None`.
+    pub curtailment_credit_usd_per_mwh: Option<f64>,
+    /// Recognized or run-rate AI/HPC revenue in `USD/day`, or `None`.
+    pub ai_hpc_contracted_revenue_usd_per_day: Option<f64>,
+    /// Reported AI/HPC segment gross margin fraction in `[0, 1]`, or `None`.
+    pub ai_hpc_gross_margin_fraction: Option<f64>,
+    /// Whether the issuer belongs to the active AI/HPC colocation pivot cohort as of this filing.
+    pub is_ai_pivot_cohort: bool,
+}
+
+impl MinerFilingDisclosure {
+    /// Returns the disclosed native period-end quantity for `measure`, or `None` when undisclosed.
+    #[must_use]
+    pub const fn measure_value(&self, measure: MinerFilingMeasure) -> Option<f64> {
+        match measure {
+            MinerFilingMeasure::FleetEfficiencyJPerTh => self.fleet_efficiency_j_per_th,
+            MinerFilingMeasure::InstalledHashrateEhs => self.installed_hashrate_ehs,
+            MinerFilingMeasure::ActiveHashrateEhs => self.active_hashrate_ehs,
+            MinerFilingMeasure::CashAndEquivalentsUsd => self.cash_and_equivalents_usd,
+            MinerFilingMeasure::BtcTreasury => self.btc_treasury,
+            MinerFilingMeasure::TotalDebtUsd => self.total_debt_usd,
+            MinerFilingMeasure::RevolverDrawnUsd => self.revolver_drawn_usd,
+            MinerFilingMeasure::RevolverLimitUsd => self.revolver_limit_usd,
+            MinerFilingMeasure::WeightedAvgCouponPct => self.weighted_avg_coupon_pct,
+            MinerFilingMeasure::FixedOpexUsdPerDay => self.fixed_opex_usd_per_day,
+            MinerFilingMeasure::PowerTariffUsdPerMwh => self.power_tariff_usd_per_mwh,
+            MinerFilingMeasure::CurtailmentCreditUsdPerMwh => self.curtailment_credit_usd_per_mwh,
+            MinerFilingMeasure::AiHpcContractedRevenueUsdPerDay => {
+                self.ai_hpc_contracted_revenue_usd_per_day
+            }
+            MinerFilingMeasure::AiHpcGrossMarginFraction => self.ai_hpc_gross_margin_fraction,
+        }
+    }
+
+    /// Projects `measure` into a release-gated [`ReleasedObservation`] keyed by [`MinerFilingPeriodKey`].
+    ///
+    /// Preserves `None` when `measure` is undisclosed in the filing (for example unstandardized
+    /// XBRL `EH/s` or non-USD debt) and preserves `Some(0.0)` when the filing establishes zero.
+    #[must_use]
+    pub fn released_observation(
+        &self,
+        measure: MinerFilingMeasure,
+    ) -> ReleasedObservation<MinerFilingPeriodKey> {
+        ReleasedObservation {
+            key: self.period.clone(),
+            released_at_ms: self.released_at_ms,
+            value: self.measure_value(measure),
+        }
+    }
+}
+
+const MINER_FILING_ALLOWED_KEYS: [&str; 24] = [
+    "ticker",
+    "cik",
+    "form_type",
+    "accession_number",
+    "period_end_date_utc",
+    "as_of_utc",
+    "primary_source_uri",
+    "fleet_efficiency_j_per_th",
+    "installed_hashrate_ehs",
+    "active_hashrate_ehs",
+    "cash_and_equivalents_usd",
+    "btc_treasury",
+    "total_debt_usd",
+    "revolver_drawn_usd",
+    "revolver_limit_usd",
+    "weighted_avg_coupon_pct",
+    "nearest_debt_maturity_utc",
+    "debt_covenant_notes",
+    "fixed_opex_usd_per_day",
+    "power_tariff_usd_per_mwh",
+    "curtailment_credit_usd_per_mwh",
+    "ai_hpc_contracted_revenue_usd_per_day",
+    "ai_hpc_gross_margin_fraction",
+    "is_ai_pivot_cohort",
+];
+
+const SEC_EDGAR_ARCHIVES_PREFIX: &str = "https://www.sec.gov/Archives/edgar/data/";
+
+fn opt_f64(
+    obj: &BTreeMap<String, WireJsonValue>,
+    field: &str,
+    context: &str,
+) -> Result<Option<f64>, DatasetError> {
+    let raw = require_field(obj, field, context)?;
+    if raw.is_null() {
+        return Ok(None);
+    }
+    let val = map_wire(raw.as_f64_finite(), context)?;
+    Ok(Some(if val == 0.0 { 0.0 } else { val }))
+}
+
+fn opt_nonneg_f64(
+    obj: &BTreeMap<String, WireJsonValue>,
+    field: &str,
+    context: &str,
+) -> Result<Option<f64>, DatasetError> {
+    let parsed = opt_f64(obj, field, context)?;
+    if let Some(val) = parsed
+        && val < 0.0
+    {
+        return Err(DatasetError::SchemaStructure {
+            context: String::from(context),
+            detail: format!("field `{field}` must be non-negative"),
+        });
+    }
+    Ok(parsed)
+}
+
+/// Extracts native listed-miner SEC EDGAR filings from the sole Table 3 snapshot in an empirical
+/// manifest (`CONCEPT.md` §4.2).
+///
+/// Verifies all manifest pins, then rechecks the Table 3 bytes it parses. Preserves native
+/// reporting-period granularity (`period_end_date_utc`) and exact SEC acceptance times (`as_of_utc`)
+/// without interpolating daily series or substituting zeros for `null` undisclosed measures (such
+/// as unstandardized XBRL operating `EH/s`). Different accessions for the same reporting period
+/// remain separate records in snapshot order so any restatement or revision is resolved explicitly
+/// before alignment; duplicate `(cik, accession_number)` entries are rejected.
+///
+/// # Errors
+///
+/// Returns [`DatasetError`] for manifest or pin failures, missing or multiple Table 3 sources,
+/// empty `filings`, closed-object or domain-bound violations, period-end or acceptance chronology
+/// errors, inconsistent capacity/revolver bounds, or duplicate `(cik, accession_number)` records.
+pub fn load_verified_public_miner_filings(
+    repo_root: &Path,
+    manifest_rel_path: &str,
+    policy: &DatasetVerificationPolicy,
+) -> Result<Vec<MinerFilingDisclosure>, DatasetError> {
+    let (source_path, table) = load_verified_empirical_table_value(
+        repo_root,
+        manifest_rel_path,
+        policy,
+        DatasetTableKind::PublicMinersFilings,
+        "Table 3",
+    )?;
+    parse_public_miner_filings(&table, &source_path)
+}
+
+fn parse_public_miner_filings(
+    table: &WireJsonValue,
+    context: &str,
+) -> Result<Vec<MinerFilingDisclosure>, DatasetError> {
+    let table = as_obj(table, context)?;
+    let cutoff = req_str(table, "cutoff_utc", context)?;
+    let filings = req_arr(table, "filings", context)?;
+    if filings.is_empty() {
+        return Err(DatasetError::SchemaStructure {
+            context: String::from(context),
+            detail: String::from("Table 3 filings array must not be empty"),
+        });
+    }
+    let mut result = Vec::with_capacity(filings.len());
+    let mut seen_accessions = BTreeSet::new();
+    for (index, filing_val) in filings.iter().enumerate() {
+        let filing_ctx = format!("{context}:filings[{index}]");
+        let filing = as_obj(filing_val, &filing_ctx)?;
+        check_closed_keys(filing, &MINER_FILING_ALLOWED_KEYS, &filing_ctx)?;
+
+        let Some(ticker) = MinerTicker::parse(req_str(filing, "ticker", &filing_ctx)?) else {
+            return Err(DatasetError::SchemaStructure {
+                context: filing_ctx,
+                detail: String::from("unrecognized listed-miner ticker"),
+            });
+        };
+        let cik = req_str(filing, "cik", &filing_ctx)?;
+        let Some(form_type) = MinerSecFormType::parse(req_str(filing, "form_type", &filing_ctx)?)
+        else {
+            return Err(DatasetError::SchemaStructure {
+                context: filing_ctx,
+                detail: String::from("unrecognized Table 3 SEC form_type"),
+            });
+        };
+        let accession = req_str(filing, "accession_number", &filing_ctx)?;
+        let primary_source_uri = req_str(filing, "primary_source_uri", &filing_ctx)?;
+        validate_no_newlines(primary_source_uri, &filing_ctx, "primary_source_uri")?;
+        let uri_valid = primary_source_uri
+            .strip_prefix(SEC_EDGAR_ARCHIVES_PREFIX)
+            .is_some_and(|rest| !rest.is_empty());
+        if !is_valid_sec_cik(cik) || !is_valid_sec_accession(accession) || !uri_valid {
+            return Err(DatasetError::SchemaStructure {
+                context: filing_ctx,
+                detail: String::from(
+                    "Table 3 filing requires valid 10-digit CIK, SEC accession, and EDGAR Archives URI",
+                ),
+            });
+        }
+
+        let period_end = req_str(filing, "period_end_date_utc", &filing_ctx)?;
+        validate_iso_date_utc(period_end, &filing_ctx)?;
+        let acceptance = req_str(filing, "as_of_utc", &filing_ctx)?;
+        let released_at_ms = utc_unix_seconds(acceptance)
+            .filter(|_| acceptance <= cutoff)
+            .ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+                context: filing_ctx.clone(),
+                detail: String::from(
+                    "invalid SEC acceptance time or acceptance after table cutoff",
+                ),
+            })?
+            * 1000;
+        if period_end > &acceptance[..10] {
+            return Err(DatasetError::InvalidCausalTimestamp {
+                context: filing_ctx,
+                detail: String::from(
+                    "filing period_end_date_utc cannot follow SEC acceptance date",
+                ),
+            });
+        }
+        if !seen_accessions.insert((cik, accession)) {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: filing_ctx,
+                detail: String::from(
+                    "duplicate SEC accession_number for issuer CIK in Table 3 filings",
+                ),
+            });
+        }
+
+        let fleet_efficiency_j_per_th = opt_f64(filing, "fleet_efficiency_j_per_th", &filing_ctx)?;
+        if let Some(eff) = fleet_efficiency_j_per_th
+            && eff <= 0.0
+        {
+            return Err(DatasetError::SchemaStructure {
+                context: filing_ctx,
+                detail: String::from("fleet_efficiency_j_per_th must be strictly positive"),
+            });
+        }
+        let installed_hashrate_ehs = opt_nonneg_f64(filing, "installed_hashrate_ehs", &filing_ctx)?;
+        let active_hashrate_ehs = opt_nonneg_f64(filing, "active_hashrate_ehs", &filing_ctx)?;
+        if let (Some(active), Some(installed)) = (active_hashrate_ehs, installed_hashrate_ehs)
+            && active > installed
+        {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: filing_ctx,
+                detail: String::from("active_hashrate_ehs cannot exceed installed_hashrate_ehs"),
+            });
+        }
+        let cash_and_equivalents_usd =
+            opt_nonneg_f64(filing, "cash_and_equivalents_usd", &filing_ctx)?;
+        let btc_treasury = opt_nonneg_f64(filing, "btc_treasury", &filing_ctx)?;
+        let total_debt_usd = opt_nonneg_f64(filing, "total_debt_usd", &filing_ctx)?;
+        let revolver_drawn_usd = opt_nonneg_f64(filing, "revolver_drawn_usd", &filing_ctx)?;
+        let revolver_limit_usd = opt_nonneg_f64(filing, "revolver_limit_usd", &filing_ctx)?;
+        if let (Some(drawn), Some(limit)) = (revolver_drawn_usd, revolver_limit_usd)
+            && drawn > limit
+        {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: filing_ctx,
+                detail: String::from("revolver_drawn_usd cannot exceed revolver_limit_usd"),
+            });
+        }
+        let weighted_avg_coupon_pct =
+            opt_nonneg_f64(filing, "weighted_avg_coupon_pct", &filing_ctx)?;
+        let fixed_opex_usd_per_day = opt_nonneg_f64(filing, "fixed_opex_usd_per_day", &filing_ctx)?;
+        let power_tariff_usd_per_mwh =
+            opt_nonneg_f64(filing, "power_tariff_usd_per_mwh", &filing_ctx)?;
+        let curtailment_credit_usd_per_mwh =
+            opt_nonneg_f64(filing, "curtailment_credit_usd_per_mwh", &filing_ctx)?;
+        let ai_hpc_contracted_revenue_usd_per_day =
+            opt_nonneg_f64(filing, "ai_hpc_contracted_revenue_usd_per_day", &filing_ctx)?;
+        let ai_hpc_gross_margin_fraction =
+            opt_nonneg_f64(filing, "ai_hpc_gross_margin_fraction", &filing_ctx)?;
+        if let Some(margin) = ai_hpc_gross_margin_fraction
+            && margin > 1.0
+        {
+            return Err(DatasetError::SchemaStructure {
+                context: filing_ctx,
+                detail: String::from("ai_hpc_gross_margin_fraction cannot exceed 1.0"),
+            });
+        }
+
+        let maturity_raw = require_field(filing, "nearest_debt_maturity_utc", &filing_ctx)?;
+        let nearest_debt_maturity_utc = if maturity_raw.is_null() {
+            None
+        } else {
+            let mat = map_wire(maturity_raw.as_str(), &filing_ctx)?;
+            if mat.len() == 10 {
+                validate_iso_date_utc(mat, &filing_ctx)?;
+            } else {
+                validate_rfc3339_utc(mat, &filing_ctx)?;
+            }
+            Some(String::from(mat))
+        };
+
+        let covenant_raw = require_field(filing, "debt_covenant_notes", &filing_ctx)?;
+        let debt_covenant_notes = if covenant_raw.is_null() {
+            None
+        } else {
+            let notes = map_wire(covenant_raw.as_str(), &filing_ctx)?;
+            validate_no_newlines(notes, &filing_ctx, "debt_covenant_notes")?;
+            Some(String::from(notes))
+        };
+
+        let is_ai_pivot_cohort = req_bool(filing, "is_ai_pivot_cohort", &filing_ctx)?;
+
+        result.push(MinerFilingDisclosure {
+            ticker,
+            period: MinerFilingPeriodKey {
+                issuer_cik: String::from(cik),
+                period_end_date_utc: String::from(period_end),
+            },
+            form_type,
+            accession_number: String::from(accession),
+            released_at_ms,
+            primary_source_uri: String::from(primary_source_uri),
+            fleet_efficiency_j_per_th,
+            installed_hashrate_ehs,
+            active_hashrate_ehs,
+            cash_and_equivalents_usd,
+            btc_treasury,
+            total_debt_usd,
+            revolver_drawn_usd,
+            revolver_limit_usd,
+            weighted_avg_coupon_pct,
+            nearest_debt_maturity_utc,
+            debt_covenant_notes,
+            fixed_opex_usd_per_day,
+            power_tariff_usd_per_mwh,
+            curtailment_credit_usd_per_mwh,
+            ai_hpc_contracted_revenue_usd_per_day,
+            ai_hpc_gross_margin_fraction,
+            is_ai_pivot_cohort,
+        });
+    }
+    Ok(result)
+}
+
 #[cfg(test)]
 mod tests {
     use std::fs;
@@ -1307,7 +1858,7 @@ mod tests {
         validate_safe_data_rel_path, verify_dataset_manifest_file, verify_dataset_table_value,
     };
     use crate::sha256::sha256_hex;
-    use crate::wire_json::{WireJsonError, parse_wire_json};
+    use crate::wire_json::{WireJsonError, WireJsonValue, parse_wire_json};
 
     fn repo_root() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -1380,6 +1931,209 @@ mod tests {
                 Err(DatasetError::CrossRecordInvariant { .. })
             ));
         }
+    }
+
+    #[test]
+    fn parses_public_miner_filings_and_rejects_invalid_mutations() {
+        use super::{MinerFilingMeasure, MinerSecFormType, MinerTicker};
+
+        let source =
+            fs::read_to_string(repo_root().join("data/fixtures/valid-public-miners-filings.json"))
+                .unwrap();
+        let parse = |text: &str| {
+            super::parse_public_miner_filings(&parse_wire_json(text, 32).unwrap(), "control")
+        };
+
+        for (raw, variant) in [
+            ("MARA", MinerTicker::Mara),
+            ("CLSK", MinerTicker::Clsk),
+            ("RIOT", MinerTicker::Riot),
+            ("CORZ", MinerTicker::Corz),
+            ("IREN", MinerTicker::Iren),
+            ("CIFR", MinerTicker::Cifr),
+            ("WULF", MinerTicker::Wulf),
+            ("BITF", MinerTicker::Bitf),
+            ("HUT", MinerTicker::Hut),
+        ] {
+            assert_eq!(MinerTicker::parse(raw), Some(variant));
+            assert_eq!(variant.as_str(), raw);
+            assert_eq!(variant.to_string(), raw);
+        }
+        assert_eq!(MinerTicker::parse("MSTR"), None);
+
+        for (raw, variant) in [
+            ("10-Q", MinerSecFormType::Form10Q),
+            ("10-K", MinerSecFormType::Form10K),
+            ("20-F", MinerSecFormType::Form20F),
+            ("40-F", MinerSecFormType::Form40F),
+            ("6-K", MinerSecFormType::Form6K),
+            ("8-K", MinerSecFormType::Form8K),
+        ] {
+            assert_eq!(MinerSecFormType::parse(raw), Some(variant));
+            assert_eq!(variant.as_str(), raw);
+            assert_eq!(variant.to_string(), raw);
+        }
+        assert_eq!(MinerSecFormType::parse("S-1"), None);
+
+        let rows = parse(&source).unwrap();
+        assert_eq!(rows.len(), 1);
+        let row = &rows[0];
+        assert_eq!(row.ticker, MinerTicker::Riot);
+        assert_eq!(row.form_type, MinerSecFormType::Form10Q);
+        assert_eq!(row.period.issuer_cik, "0001167419");
+        assert_eq!(row.period.period_end_date_utc, "2025-09-30");
+        assert_eq!(row.released_at_ms, 1_761_855_492_000);
+        assert_eq!(row.nearest_debt_maturity_utc.as_deref(), Some("2030-01-15"));
+        assert!(!row.is_ai_pivot_cohort);
+
+        for (measure, expected) in [
+            (MinerFilingMeasure::FleetEfficiencyJPerTh, Some(21.2)),
+            (MinerFilingMeasure::InstalledHashrateEhs, Some(31.5)),
+            (MinerFilingMeasure::ActiveHashrateEhs, Some(28.4)),
+            (
+                MinerFilingMeasure::CashAndEquivalentsUsd,
+                Some(355_200_000.0),
+            ),
+            (MinerFilingMeasure::BtcTreasury, Some(19_287.0)),
+            (MinerFilingMeasure::TotalDebtUsd, Some(579_000_000.0)),
+            (MinerFilingMeasure::RevolverDrawnUsd, Some(0.0)),
+            (MinerFilingMeasure::RevolverLimitUsd, Some(100_000_000.0)),
+            (MinerFilingMeasure::WeightedAvgCouponPct, Some(0.75)),
+            (MinerFilingMeasure::FixedOpexUsdPerDay, Some(685_000.0)),
+            (MinerFilingMeasure::PowerTariffUsdPerMwh, Some(34.5)),
+            (MinerFilingMeasure::CurtailmentCreditUsdPerMwh, Some(48.0)),
+            (
+                MinerFilingMeasure::AiHpcContractedRevenueUsdPerDay,
+                Some(0.0),
+            ),
+            (MinerFilingMeasure::AiHpcGrossMarginFraction, None),
+        ] {
+            assert_eq!(row.measure_value(measure), expected);
+            let obs = row.released_observation(measure);
+            assert_eq!(obs.key, row.period);
+            assert_eq!(obs.released_at_ms, row.released_at_ms);
+            assert_eq!(obs.value, expected);
+        }
+
+        // RFC3339 debt maturity, boundary margin 1.0, and negative-zero normalization are valid.
+        let rfc_mat = source
+            .replace(
+                r#""nearest_debt_maturity_utc": "2030-01-15""#,
+                r#""nearest_debt_maturity_utc": "2030-01-15T00:00:00Z""#,
+            )
+            .replace(
+                r#""ai_hpc_gross_margin_fraction": null"#,
+                r#""ai_hpc_gross_margin_fraction": 1.0"#,
+            )
+            .replace(
+                r#""revolver_drawn_usd": 0.0"#,
+                r#""revolver_drawn_usd": -0.0"#,
+            );
+        let parsed_mat = &parse(&rfc_mat).unwrap()[0];
+        assert_eq!(
+            parsed_mat.nearest_debt_maturity_utc.as_deref(),
+            Some("2030-01-15T00:00:00Z")
+        );
+        assert_eq!(
+            parsed_mat.measure_value(MinerFilingMeasure::AiHpcGrossMarginFraction),
+            Some(1.0)
+        );
+        assert_eq!(
+            parsed_mat.revolver_drawn_usd.unwrap().to_bits(),
+            0.0_f64.to_bits()
+        );
+
+        // Causal timestamp rejections.
+        for (old, new) in [
+            ("2025-09-30", "2025-09-31"),
+            ("2025-09-30", "2025-10-31"),
+            ("2025-10-30T20:18:12Z", "2025-10-30T20:18:60Z"),
+            ("2025-10-30T20:18:12Z", "2026-02-18T00:00:00Z"),
+            ("2030-01-15", "2030-02-30"),
+            (
+                r#""nearest_debt_maturity_utc": "2030-01-15""#,
+                r#""nearest_debt_maturity_utc": "2030-01-15T25:00:00Z""#,
+            ),
+        ] {
+            assert!(
+                matches!(
+                    parse(&source.replace(old, new)),
+                    Err(DatasetError::InvalidCausalTimestamp { .. })
+                ),
+                "expected InvalidCausalTimestamp for {new}"
+            );
+        }
+
+        // SchemaStructure rejections.
+        for (old, new) in [
+            (r#""filings": ["#, r#""filings": [], "unused": ["#),
+            (r#""RIOT""#, r#""UNKNOWN""#),
+            (r#""10-Q""#, r#""10-Q/A""#),
+            ("0001167419", "000116741X"),
+            ("0001167419-25-000048", "0001167419-25-00004X"),
+            (
+                "https://www.sec.gov/Archives/edgar/data/1167419/000116741925000048/riot-20250930.htm",
+                "https://www.sec.gov/Archives/edgar/data/",
+            ),
+            (
+                r#""fleet_efficiency_j_per_th": 21.2"#,
+                r#""fleet_efficiency_j_per_th": 0.0"#,
+            ),
+            (r#""btc_treasury": 19287.0"#, r#""btc_treasury": -1.0"#),
+            (
+                r#""ai_hpc_gross_margin_fraction": null"#,
+                r#""ai_hpc_gross_margin_fraction": 1.01"#,
+            ),
+            (
+                r#""debt_covenant_notes": "Senior convertible notes due 2030 without minimum BTC collateral maintenance covenants.""#,
+                r#""debt_covenant_notes": """#,
+            ),
+            (
+                r#""is_ai_pivot_cohort": false"#,
+                r#""is_ai_pivot_cohort": false, "extra_field": 1"#,
+            ),
+        ] {
+            let mutated = if old == r#""filings": ["# {
+                r#"{"$schema":"public-miners-filings.schema.json","schema_version":"0.2.0","table_id":"empty","cutoff_utc":"2026-02-17T23:59:59Z","null_policy":"none","filings":[],"calibrated_betas":[],"daily_equity_returns":[]}"#.to_string()
+            } else {
+                source.replacen(old, new, 1)
+            };
+            assert!(
+                matches!(parse(&mutated), Err(DatasetError::SchemaStructure { .. })),
+                "expected SchemaStructure for {new}"
+            );
+        }
+
+        // CrossRecordInvariant rejections: active > installed, revolver drawn > limit, duplicate accession.
+        for mutant in [
+            source.replacen(
+                r#""active_hashrate_ehs": 28.4"#,
+                r#""active_hashrate_ehs": 31.6"#,
+                1,
+            ),
+            source.replacen(
+                r#""revolver_drawn_usd": 0.0"#,
+                r#""revolver_drawn_usd": 100000001.0"#,
+                1,
+            ),
+        ] {
+            assert!(matches!(
+                parse(&mutant),
+                Err(DatasetError::CrossRecordInvariant { .. })
+            ));
+        }
+
+        let mut dup_val = parse_wire_json(&source, 32).unwrap();
+        if let WireJsonValue::Object(root_map) = &mut dup_val
+            && let Some(WireJsonValue::Array(arr)) = root_map.get_mut("filings")
+        {
+            let first = arr[0].clone();
+            arr.push(first);
+        }
+        assert!(matches!(
+            super::parse_public_miner_filings(&dup_val, "dup"),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
     }
 
     #[test]

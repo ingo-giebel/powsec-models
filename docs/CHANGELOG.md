@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.64.0"
+version: "0.65.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-18"
+last_updated: "2026-12-20"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261220-001
+
+```yaml
+id: "CHG-20261220-001"
+date: "2026-12-20"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records delivery of the verified Table 3 listed-miner SEC filing adapter and updates remaining M3.2 source integration steps.
 
 ## CHG-20261218-001
 
