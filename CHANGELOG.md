@@ -2,17 +2,34 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.52.0"
+version: "0.53.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-17"
+last_updated: "2026-12-20"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261220-001
+
+```yaml
+id: "CHG-20261220-001"
+date: "2026-12-20"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "project-manifest.json"
+  - "data"
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Registers the supplemental Milestone `M3` dated CFTC Commitments of Traders (`133741` + `133742`) release-evidence schema, point-in-time vintage manifests, and `ENG-036` polarity fixtures in `project-manifest.json`, and adds native CFTC release-gated and Table 5 ETF/CME loaders with bit-exact settlement-session reconciliation while preserving all `15` frozen `M1` artifacts unchanged.
 
 ## CHG-20261217-007
 

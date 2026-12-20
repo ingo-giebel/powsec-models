@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:powsec-models:schema:cftc-cot-releases:1",
+  "title": "PoW Security Models CFTC Commitments of Traders Futures-Only Release Series",
+  "description": "Strict Draft 2020-12 dataset contract for dated CFTC Commitments of Traders CME Bitcoin (133741) and Micro Bitcoin (133742) futures-only open-interest report releases with millisecond portal timestamps and report-interval changes (PSM-REQ-008).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "table_id",
+    "cutoff_utc",
+    "null_policy",
+    "reports"
+  ],
+  "properties": {
+    "$schema": {
+      "description": "Canonical relative schema filename or URN identifier.",
+      "type": "string",
+      "enum": [
+        "cftc-cot-releases.schema.json",
+        "urn:powsec-models:schema:cftc-cot-releases:1"
+      ],
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "schema_version": {
+      "description": "Independent dataset table schema contract version.",
+      "type": "string",
+      "const": "0.1.0",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "table_id": {
+      "description": "Unique dataset table identifier slug.",
+      "$ref": "#/$defs/slug_id"
+    },
+    "cutoff_utc": {
+      "description": "Point-in-time vintage cutoff timestamp in UTC ISO-8601 format.",
+      "$ref": "#/$defs/utc_timestamp"
+    },
+    "null_policy": {
+      "description": "Explicit missing-data policy: previous_report_date_utc and report_change_btc are null only on the initial anchor report, and report intervals are never interpolated into synthetic daily unwinds.",
+      "type": "string",
+      "minLength": 3,
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "reports": {
+      "description": "Strictly ordered CFTC Commitments of Traders futures-only report releases.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/cftc_cot_report"
+      }
+    }
+  },
+  "$defs": {
+    "slug_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_date": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_timestamp": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)Z$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "utc_millis_timestamp": {
+      "type": "string",
+      "pattern": "^(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:0[48]|[2468][048]|[13579][26])00|0000)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9]:(?:[0-5][0-9]|60)\\.[0-9]{3}Z$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "cftc_cot_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_date_utc",
+        "scheduled_release_utc",
+        "standard_133741_created_utc",
+        "standard_133741_updated_utc",
+        "standard_133741_open_interest_contracts",
+        "micro_133742_created_utc",
+        "micro_133742_updated_utc",
+        "micro_133742_open_interest_contracts",
+        "effective_released_utc",
+        "futures_open_interest_tenths_btc",
+        "futures_open_interest_btc",
+        "previous_report_date_utc",
+        "report_change_btc"
+      ],
+      "properties": {
+        "report_date_utc": {
+          "description": "CFTC Commitments of Traders Tuesday (or holiday-shifted Monday) observation date (YYYY-MM-DD).",
+          "$ref": "#/$defs/utc_date"
+        },
+        "scheduled_release_utc": {
+          "description": "Official scheduled CFTC release instant (15:30 America/New_York including holiday and catch-up notices) in UTC.",
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "standard_133741_created_utc": {
+          "description": "CFTC public-reporting portal :created_at timestamp for CME Bitcoin 5-BTC contract 133741.",
+          "$ref": "#/$defs/utc_millis_timestamp"
+        },
+        "standard_133741_updated_utc": {
+          "description": "CFTC public-reporting portal :updated_at timestamp for CME Bitcoin 5-BTC contract 133741.",
+          "$ref": "#/$defs/utc_millis_timestamp"
+        },
+        "standard_133741_open_interest_contracts": {
+          "description": "Futures-only open interest in contracts for CME Bitcoin 5-BTC contract 133741.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "micro_133742_created_utc": {
+          "description": "CFTC public-reporting portal :created_at timestamp for CME Micro Bitcoin 0.1-BTC contract 133742.",
+          "$ref": "#/$defs/utc_millis_timestamp"
+        },
+        "micro_133742_updated_utc": {
+          "description": "CFTC public-reporting portal :updated_at timestamp for CME Micro Bitcoin 0.1-BTC contract 133742.",
+          "$ref": "#/$defs/utc_millis_timestamp"
+        },
+        "micro_133742_open_interest_contracts": {
+          "description": "Futures-only open interest in contracts for CME Micro Bitcoin 0.1-BTC contract 133742.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "effective_released_utc": {
+          "description": "Effective public availability timestamp in UTC milliseconds: max(scheduled_release_utc, standard_133741_created_utc, standard_133741_updated_utc, micro_133742_created_utc, micro_133742_updated_utc).",
+          "$ref": "#/$defs/utc_millis_timestamp"
+        },
+        "futures_open_interest_tenths_btc": {
+          "description": "Exact futures-only open interest in tenths of BTC (50 * standard_133741 + micro_133742).",
+          "type": "integer",
+          "minimum": 0
+        },
+        "futures_open_interest_btc": {
+          "description": "Futures-only open interest in BTC (futures_open_interest_tenths_btc / 10.0).",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "previous_report_date_utc": {
+          "description": "Preceding CFTC report observation date (YYYY-MM-DD), or null on the initial anchor report.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/utc_date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "report_change_btc": {
+          "description": "Signed report-to-report change in futures-only open interest in BTC across (previous_report_date_utc, report_date_utc], or null on the initial anchor report.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "previous_report_date_utc": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "previous_report_date_utc"
+            ]
+          },
+          "then": {
+            "properties": {
+              "report_change_btc": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "report_change_btc": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

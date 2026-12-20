@@ -1,0 +1,20 @@
+{
+  "$schema": "dataset-manifest.schema.json",
+  "manifest_version": "0.1.0",
+  "manifest_id": "empirical-cftc-cot-v1-cutoff-20260217",
+  "dataset_mode": "empirical",
+  "cutoff_utc": "2026-02-17T23:59:59Z",
+  "description": "Supplemental M3 point-in-time CFTC Commitments of Traders futures-only release corpus frozen at the v1.2.0 cutoff (2026-02-17T23:59:59Z); excludes the 2026-02-17 report released on 2026-02-20.",
+  "sources": [
+    {
+      "source_id": "cftc-cot-releases-v1-cutoff-20260217",
+      "path": "data/cftc-cot-releases-2023-20260217.json",
+      "primary_source_uri": "https://publicreporting.cftc.gov/resource/6dca-aqww.json",
+      "observation_window_start_utc": "2023-12-05T00:00:00Z",
+      "observation_window_end_utc": "2026-02-10T23:59:59Z",
+      "as_of_utc": "2026-02-13T20:31:05Z",
+      "byte_length": 82134,
+      "sha256": "a325066dd7dfd4d82a9518abc8b0113251f6a24624047c5fb07f937bc0391059"
+    }
+  ]
+}

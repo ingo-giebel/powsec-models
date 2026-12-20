@@ -1,0 +1,20 @@
+{
+  "$schema": "dataset-manifest.schema.json",
+  "manifest_version": "0.1.0",
+  "manifest_id": "empirical-cftc-cot-m3-eval-20261206",
+  "dataset_mode": "empirical",
+  "cutoff_utc": "2026-12-06T23:59:59Z",
+  "description": "Supplemental M3 point-in-time CFTC Commitments of Traders futures-only release corpus frozen at the evaluation cutoff (2026-12-06T23:59:59Z) with millisecond portal timestamps for release-gated CME open-interest comparisons.",
+  "sources": [
+    {
+      "source_id": "cftc-cot-releases-2023-2026",
+      "path": "data/cftc-cot-releases-2023-2026.json",
+      "primary_source_uri": "https://publicreporting.cftc.gov/resource/6dca-aqww.json",
+      "observation_window_start_utc": "2023-12-05T00:00:00Z",
+      "observation_window_end_utc": "2026-12-01T23:59:59Z",
+      "as_of_utc": "2026-12-04T20:30:13Z",
+      "byte_length": 111874,
+      "sha256": "12a116c50de51d9f6b48e30e6792fb3584372c48aef5c096e7c1ef5fe564d097"
+    }
+  ]
+}

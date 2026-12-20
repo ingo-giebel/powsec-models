@@ -122,6 +122,8 @@
         "data/synthetic-baseline-manifest.json",
         "data/empirical-v1-cutoff-20260217-manifest.json",
         "data/empirical-m3-eval-20261206-manifest.json",
+        "data/empirical-cftc-cot-v1-cutoff-20260217-manifest.json",
+        "data/empirical-cftc-cot-m3-eval-20261206-manifest.json",
         "data/fixtures/valid-dataset-manifest.json"
       ],
       "invalid": [
@@ -201,6 +203,18 @@
       "invalid": [
         "data/fixtures/invalid-corporate-treasuries-mnav-closed-market-mnav.json",
         "data/fixtures/invalid-corporate-treasuries-mnav-extra-property.json"
+      ]
+    },
+    {
+      "schema": "data/cftc-cot-releases.schema.json",
+      "valid": [
+        "data/cftc-cot-releases-2023-20260217.json",
+        "data/cftc-cot-releases-2023-2026.json",
+        "data/fixtures/valid-cftc-cot-releases.json"
+      ],
+      "invalid": [
+        "data/fixtures/invalid-cftc-cot-releases-null-change-with-previous-date.json",
+        "data/fixtures/invalid-cftc-cot-releases-whole-second-portal-timestamp.json"
       ]
     }
   ],

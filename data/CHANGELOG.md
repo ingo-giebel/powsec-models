@@ -2,17 +2,37 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.1"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-13"
+last_updated: "2026-12-20"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261220-001
+
+```yaml
+id: "CHG-20261220-001"
+date: "2026-12-20"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "data/README.md"
+  - "data/cftc-cot-releases.schema.json"
+  - "data/cftc-cot-releases-2023-20260217.json"
+  - "data/cftc-cot-releases-2023-2026.json"
+  - "data/empirical-cftc-cot-v1-cutoff-20260217-manifest.json"
+  - "data/empirical-cftc-cot-m3-eval-20261206-manifest.json"
+  - "data/fixtures/"
+breaking: false
+```
+
+Adds separately identified Milestone `M3` supplemental CFTC Commitments of Traders futures-only (`133741` + `133742`) release-evidence snapshots, Draft 2020-12 schema (`0.1.0`), `ENG-036` polarity fixtures, and SHA-256 provenance manifests (`115` ex-ante reports through `2026-02-10` and `157` evaluation reports through `2026-12-01` with millisecond portal publication timestamps) while keeping all `15` frozen `M1` manifests and snapshots byte-identical.
 
 ## CHG-20261213-001
 

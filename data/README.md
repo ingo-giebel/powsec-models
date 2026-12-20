@@ -2,11 +2,11 @@
 title: "PoW Security Models empirical calibration datasets"
 document_type: "readme"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-20"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -29,16 +29,21 @@ Table 1 maps each entry of this directory to its responsibility.
 | [btc-spot-and-ai-index-daily-2023-2026.json](btc-spot-and-ai-index-daily-2023-2026.json) | Full `2026-12-06T23:59:59Z` daily `BTC-USD` OHLCV and 10-constituent AI/HPC index series (`1,436` rows, `985` US trading sessions) |
 | [btc-spot-and-ai-index-daily-2023-20260217.json](btc-spot-and-ai-index-daily-2023-20260217.json) | Ex-ante `2026-02-17T23:59:59Z` daily `BTC-USD` OHLCV and AI/HPC index series (`1,144` rows, `783` US trading sessions) |
 | [btc-spot-and-ai-index-daily.schema.json](btc-spot-and-ai-index-daily.schema.json) | Draft 2020-12 JSON Schema for daily `BTC-USD` spot market candles and AI/HPC benchmark closes without holiday forward-fill |
+| [cftc-cot-releases-2023-2026.json](cftc-cot-releases-2023-2026.json) | Supplemental `M3` `2026-12-06T23:59:59Z` CFTC Commitments of Traders futures-only release series (`157` reports `2023-12-05`–`2026-12-01` across `133741` + `133742`, `42` post-cutoff releases) |
+| [cftc-cot-releases-2023-20260217.json](cftc-cot-releases-2023-20260217.json) | Supplemental `M3` ex-ante `2026-02-17T23:59:59Z` CFTC Commitments of Traders futures-only release series (`115` reports `2023-12-05`–`2026-02-10`, excluding the `2026-02-17` report published `2026-02-20`) |
+| [cftc-cot-releases.schema.json](cftc-cot-releases.schema.json) | Draft 2020-12 JSON Schema for dated CFTC Commitments of Traders CME Bitcoin (`133741`) and Micro Bitcoin (`133742`) futures-only releases with millisecond portal timestamps |
 | [corporate-treasuries-mnav-2023-2026.json](corporate-treasuries-mnav-2023-2026.json) | Full `2026-12-06T23:59:59Z` `MSTR` SEC EDGAR treasury panel (`129` filings, `6` sale windows, `5` MSCI notices and `1` Nasdaq-100 notice, `1,436` daily `mNAV`/LTV rows) |
 | [corporate-treasuries-mnav-2023-20260217.json](corporate-treasuries-mnav-2023-20260217.json) | Ex-ante `2026-02-17T23:59:59Z` `MSTR` SEC EDGAR treasury panel (`90` filings, `1` pre-sample sale window, `2` MSCI notices and `1` Nasdaq-100 notice, `1,144` daily `mNAV`/LTV rows) |
 | [corporate-treasuries-mnav.schema.json](corporate-treasuries-mnav.schema.json) | Draft 2020-12 JSON Schema for corporate BTC treasury SEC disclosures, index consultation events, and daily `mNAV`/LTV metrics |
 | [dataset-manifest.schema.json](dataset-manifest.schema.json) | Draft 2020-12 JSON Schema governing synthetic and empirical provenance manifests (`PSM-REQ-008`) |
+| [empirical-cftc-cot-m3-eval-20261206-manifest.json](empirical-cftc-cot-m3-eval-20261206-manifest.json) | Supplemental `M3` provenance manifest frozen at `2026-12-06T23:59:59Z` pinning [cftc-cot-releases-2023-2026.json](cftc-cot-releases-2023-2026.json) |
+| [empirical-cftc-cot-v1-cutoff-20260217-manifest.json](empirical-cftc-cot-v1-cutoff-20260217-manifest.json) | Supplemental `M3` ex-ante provenance manifest frozen at `2026-02-17T23:59:59Z` pinning [cftc-cot-releases-2023-20260217.json](cftc-cot-releases-2023-20260217.json) |
 | [empirical-m3-eval-20261206-manifest.json](empirical-m3-eval-20261206-manifest.json) | Point-in-time empirical provenance manifest frozen at `2026-12-06T23:59:59Z` pinning the six full `2023–2026` tables |
 | [empirical-v1-cutoff-20260217-manifest.json](empirical-v1-cutoff-20260217-manifest.json) | Ex-ante empirical provenance manifest frozen at `2026-02-17T23:59:59Z` (`v1.2.0` cutoff) pinning the six ex-ante tables |
 | [etf-and-cme-flows-2024-2026.json](etf-and-cme-flows-2024-2026.json) | Full `2026-12-06T23:59:59Z` US Spot Bitcoin ETF daily flows and CME futures basis/OI panel (`1,061` rows, `728` NYSE / `729` CME settlement sessions) |
 | [etf-and-cme-flows-2024-20260217.json](etf-and-cme-flows-2024-20260217.json) | Ex-ante `2026-02-17T23:59:59Z` US Spot Bitcoin ETF daily flows and CME futures basis/OI panel (`769` rows, `526` NYSE / `527` CME settlement sessions) |
 | [etf-and-cme-flows.schema.json](etf-and-cme-flows.schema.json) | Draft 2020-12 JSON Schema for daily Spot BTC ETF net flows/AUM and CME futures annualized basis and CFTC open interest |
-| [fixtures](fixtures/README.md) | Positive (`7`) and single-violation negative (`14`) Draft 2020-12 schema validation fixtures registered under `ENG-036` |
+| [fixtures](fixtures/README.md) | Positive (`8`) and single-violation negative (`18`) Draft 2020-12 schema validation fixtures registered under `ENG-036` |
 | [mining-pools-and-bip110-2023-2026.json](mining-pools-and-bip110-2023-2026.json) | Full `2026-12-06T23:59:59Z` entity-consolidated pool concentration (`209,299` blocks) and `19` completed `BIP-110` signaling windows |
 | [mining-pools-and-bip110-2023-20260217.json](mining-pools-and-bip110-2023-20260217.json) | Ex-ante `2026-02-17T23:59:59Z` entity-consolidated pool concentration (`167,369` blocks) and `4` pre-cutoff `BIP-110` signaling windows |
 | [mining-pools-and-bip110.schema.json](mining-pools-and-bip110.schema.json) | Draft 2020-12 JSON Schema for daily pool block attribution, beneficial-entity HHI bounds, `NC_51`, dated miner-template capability evidence, and `BIP-110` windows |
@@ -118,3 +123,16 @@ Table 2 records the exact raw byte lengths and SHA-256 digests of the three prov
 | [mining-pools-and-bip110-2023-2026.json](mining-pools-and-bip110-2023-2026.json) | `2026-12-06T23:59:59Z` | `5,385,566` | `e8af25726e0e980f54d7c62f2faf4c6291c20a062b9e7f4718ca3a8d7747272e` |
 | [etf-and-cme-flows-2024-2026.json](etf-and-cme-flows-2024-2026.json) | `2026-12-06T23:59:59Z` | `601,563` | `ef8fcdc3cc7530b0e142d05202523dff86c65b817d44de50c5aeedf1e7bbc8b4` |
 | [corporate-treasuries-mnav-2023-2026.json](corporate-treasuries-mnav-2023-2026.json) | `2026-12-06T23:59:59Z` | `599,280` | `cb753a368290ad99924d55f9b06b2b95517a6eeebe83717bf925e19224a3df1c` |
+
+## 4. Supplemental M3 CFTC release-evidence checksum inventory
+
+Because frozen Table 5 records step-held open interest on CME settlement sessions rather than underlying CFTC observation dates or millisecond portal timestamps, Milestone `M3` adds separately identified CFTC Commitments of Traders futures-only (`133741` + `133742`) vintage snapshots and manifests under section 2 rule 5 without altering any frozen `M1` file in Table 2. Table 3 records their exact raw byte lengths and SHA-256 digests.
+
+**Table 3.** Supplemental Milestone `M3` CFTC Commitments of Traders manifests and snapshots. `Artifact` links the file, `Vintage cutoff` states `cutoff_utc`, `Bytes` gives the exact UTF-8 byte length, and `SHA-256` records the lowercase hexadecimal digest.
+
+| Artifact | Vintage cutoff | Bytes | SHA-256 |
+|---|---|---|---|
+| [empirical-cftc-cot-v1-cutoff-20260217-manifest.json](empirical-cftc-cot-v1-cutoff-20260217-manifest.json) | `2026-02-17T23:59:59Z` | `935` | `9a18a2dbdd18237bdca69c999bfc2394f302f4b9e610b07fa8f2f3353602d3f2` |
+| [empirical-cftc-cot-m3-eval-20261206-manifest.json](empirical-cftc-cot-m3-eval-20261206-manifest.json) | `2026-12-06T23:59:59Z` | `953` | `7bcf163e1e9eb35c79f31add490ecb0c054888cf719507de5afeb34cafb02279` |
+| [cftc-cot-releases-2023-20260217.json](cftc-cot-releases-2023-20260217.json) | `2026-02-17T23:59:59Z` | `82,134` | `a325066dd7dfd4d82a9518abc8b0113251f6a24624047c5fb07f937bc0391059` |
+| [cftc-cot-releases-2023-2026.json](cftc-cot-releases-2023-2026.json) | `2026-12-06T23:59:59Z` | `111,874` | `12a116c50de51d9f6b48e30e6792fb3584372c48aef5c096e7c1ef5fe564d097` |

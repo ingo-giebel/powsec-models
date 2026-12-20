@@ -68,6 +68,8 @@ pub enum DatasetTableKind {
     EtfAndCmeFlows,
     /// Table 6 (`data/corporate-treasuries-mnav.schema.json`, exact `schema_version == "0.1.3"`).
     CorporateTreasuriesMnav,
+    /// Supplemental M3 CFTC COT release table (`data/cftc-cot-releases.schema.json`, exact `schema_version == "0.1.0"`).
+    CftcCotReleases,
 }
 
 impl DatasetTableKind {
@@ -75,7 +77,7 @@ impl DatasetTableKind {
     ///
     /// # Errors
     ///
-    /// Returns [`DatasetError::UnknownTableSchema`] if `schema_id` is not one of the six frozen
+    /// Returns [`DatasetError::UnknownTableSchema`] if `schema_id` is not one of the pinned
     /// `powsec-models` empirical table schemas.
     pub fn from_schema_id(schema_id: &str) -> Result<Self, DatasetError> {
         match schema_id {
@@ -97,6 +99,9 @@ impl DatasetTableKind {
             "corporate-treasuries-mnav.schema.json"
             | "urn:powsec-models:schema:corporate-treasuries-mnav:1" => {
                 Ok(Self::CorporateTreasuriesMnav)
+            }
+            "cftc-cot-releases.schema.json" | "urn:powsec-models:schema:cftc-cot-releases:1" => {
+                Ok(Self::CftcCotReleases)
             }
             other => Err(DatasetError::UnknownTableSchema {
                 schema: String::from(other),
@@ -125,15 +130,16 @@ impl DatasetTableKind {
             Self::MiningPoolsAndBip110 => "mining-pools-and-bip110",
             Self::EtfAndCmeFlows => "etf-and-cme-flows",
             Self::CorporateTreasuriesMnav => "corporate-treasuries-mnav",
+            Self::CftcCotReleases => "cftc-cot-releases",
         }
     }
 
-    /// Returns the exact pinned `schema_version` required by Gate `M2.1` for this table family.
+    /// Returns the exact pinned `schema_version` required by Gate `M2.1` / `M3.2` for this table family.
     #[must_use]
     pub const fn expected_schema_version(self) -> &'static str {
         match self {
             Self::BtcConsensusEpochs | Self::PublicMinersFilings => "0.2.0",
-            Self::BtcSpotAndAiIndexDaily => "0.1.0",
+            Self::BtcSpotAndAiIndexDaily | Self::CftcCotReleases => "0.1.0",
             Self::MiningPoolsAndBip110 => "0.4.0",
             Self::EtfAndCmeFlows => "0.3.0",
             Self::CorporateTreasuriesMnav => "0.1.3",
@@ -633,6 +639,8 @@ pub fn verify_dataset_table_value(
 
     if kind == DatasetTableKind::MiningPoolsAndBip110 {
         verify_table4_cross_record_invariants(obj, context, table_cutoff, policy)?;
+    } else if kind == DatasetTableKind::CftcCotReleases {
+        parse_cftc_cot_releases(root, context).map(|_| ())?;
     }
 
     Ok((kind, String::from(actual_ver)))
@@ -1845,6 +1853,865 @@ fn parse_public_miner_filings(
         });
     }
     Ok(result)
+}
+
+/// CME Bitcoin standard contract (`133741`) unit size in tenths of BTC (`5.0 BTC = 50 tenths`).
+const CME_STANDARD_133741_TENTHS_BTC: u64 = 50;
+/// CME Micro Bitcoin contract (`133742`) unit size in tenths of BTC (`0.1 BTC = 1 tenth`).
+const CME_MICRO_133742_TENTHS_BTC: u64 = 1;
+/// Exact conversion denominator from integer tenths of BTC to binary64 BTC (`10.0`).
+const TENTHS_PER_BTC: f64 = 10.0;
+/// Milliseconds per UTC second (`1000`).
+const MILLIS_PER_SECOND: i64 = 1000;
+/// Seconds per UTC civil day (`86,400`).
+const SECONDS_PER_DAY: i64 = 86_400;
+
+/// Target observation-date identity for a CFTC Commitments of Traders futures-only open-interest
+/// level (`CONCEPT.md` §4.2, Table 3).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct CftcCotReportKey {
+    /// CFTC Commitments of Traders Tuesday (or holiday-shifted Monday) report date (`YYYY-MM-DD`).
+    pub report_date_utc: String,
+}
+
+/// Target report-interval identity for a signed CFTC Commitments of Traders futures-only
+/// open-interest change across `(previous_report_date_utc, report_date_utc]`.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct CftcCotIntervalKey {
+    /// Preceding CFTC report observation date (`YYYY-MM-DD`).
+    pub previous_report_date_utc: String,
+    /// Current CFTC report observation date (`YYYY-MM-DD`).
+    pub report_date_utc: String,
+}
+
+/// One verified CFTC Commitments of Traders futures-only report release pairing CME Bitcoin
+/// (`133741`, `5.0 BTC`) and CME Micro Bitcoin (`133742`, `0.1 BTC`) with exact millisecond portal
+/// publication provenance (`CONCEPT.md` §4.2).
+#[derive(Debug, Clone, PartialEq)]
+pub struct CftcCotReportRelease {
+    /// CFTC Commitments of Traders observation date (`YYYY-MM-DD`, Monday or Tuesday).
+    pub report_date_utc: String,
+    /// Official scheduled release instant (`15:30 America/New_York` plus federal/catch-up notices) in UTC Unix milliseconds.
+    pub scheduled_released_at_ms: i64,
+    /// CFTC public-reporting portal `:created_at` instant for contract `133741` in UTC Unix milliseconds.
+    pub standard_133741_created_at_ms: i64,
+    /// CFTC public-reporting portal `:updated_at` instant for contract `133741` in UTC Unix milliseconds.
+    pub standard_133741_updated_at_ms: i64,
+    /// Futures-only open interest in contracts for CME Bitcoin `133741` (`5.0 BTC` per contract).
+    pub standard_133741_open_interest_contracts: u64,
+    /// CFTC public-reporting portal `:created_at` instant for contract `133742` in UTC Unix milliseconds.
+    pub micro_133742_created_at_ms: i64,
+    /// CFTC public-reporting portal `:updated_at` instant for contract `133742` in UTC Unix milliseconds.
+    pub micro_133742_updated_at_ms: i64,
+    /// Futures-only open interest in contracts for CME Micro Bitcoin `133742` (`0.1 BTC` per contract).
+    pub micro_133742_open_interest_contracts: u64,
+    /// Effective public availability instant (`max` of scheduled and both contracts' portal timestamps) in UTC Unix milliseconds.
+    pub released_at_ms: i64,
+    /// Exact combined futures-only open interest in tenths of BTC (`50 * standard + micro`).
+    pub futures_open_interest_tenths_btc: u64,
+    /// Combined futures-only open interest in BTC (`futures_open_interest_tenths_btc / 10.0`).
+    pub futures_open_interest_btc: f64,
+    /// Preceding CFTC report observation date (`YYYY-MM-DD`), or `None` on the initial anchor report.
+    pub previous_report_date_utc: Option<String>,
+    /// Signed report-to-report open-interest change in BTC, or `None` on the initial anchor report.
+    pub report_change_btc: Option<f64>,
+}
+
+impl CftcCotReportRelease {
+    /// Projects total futures-only open interest (`BTC`) into a release-gated [`ReleasedObservation`]
+    /// keyed by [`CftcCotReportKey`] at millisecond release precision.
+    #[must_use]
+    pub fn released_open_interest_observation(&self) -> ReleasedObservation<CftcCotReportKey> {
+        ReleasedObservation {
+            key: CftcCotReportKey {
+                report_date_utc: self.report_date_utc.clone(),
+            },
+            released_at_ms: self.released_at_ms,
+            value: Some(self.futures_open_interest_btc),
+        }
+    }
+
+    /// Projects the signed report-to-report open-interest change (`BTC`) into a release-gated
+    /// [`ReleasedObservation`] keyed by [`CftcCotIntervalKey`], returning `None` on the initial
+    /// anchor report where no prior report exists in the series.
+    #[must_use]
+    pub fn released_interval_change_observation(
+        &self,
+    ) -> Option<ReleasedObservation<CftcCotIntervalKey>> {
+        let prev = self.previous_report_date_utc.as_ref()?;
+        let delta = self.report_change_btc?;
+        Some(ReleasedObservation {
+            key: CftcCotIntervalKey {
+                previous_report_date_utc: prev.clone(),
+                report_date_utc: self.report_date_utc.clone(),
+            },
+            released_at_ms: self.released_at_ms,
+            value: Some(delta),
+        })
+    }
+}
+
+const CFTC_COT_ROOT_KEYS: [&str; 6] = [
+    "$schema",
+    "schema_version",
+    "table_id",
+    "cutoff_utc",
+    "null_policy",
+    "reports",
+];
+
+const CFTC_COT_REPORT_KEYS: [&str; 13] = [
+    "report_date_utc",
+    "scheduled_release_utc",
+    "standard_133741_created_utc",
+    "standard_133741_updated_utc",
+    "standard_133741_open_interest_contracts",
+    "micro_133742_created_utc",
+    "micro_133742_updated_utc",
+    "micro_133742_open_interest_contracts",
+    "effective_released_utc",
+    "futures_open_interest_tenths_btc",
+    "futures_open_interest_btc",
+    "previous_report_date_utc",
+    "report_change_btc",
+];
+
+fn parse_utc_millis_exact_3dp(ts: &str, context: &str, field: &str) -> Result<i64, DatasetError> {
+    let b = ts.as_bytes();
+    if b.len() != 24 || b.get(19) != Some(&b'.') || b.get(23) != Some(&b'Z') {
+        return Err(DatasetError::InvalidCausalTimestamp {
+            context: String::from(context),
+            detail: format!("field `{field}` must be YYYY-MM-DDTHH:MM:SS.sssZ, found `{ts}`"),
+        });
+    }
+    let Some(millis) = b.get(20..23).and_then(parse_uint_ascii) else {
+        return Err(DatasetError::InvalidCausalTimestamp {
+            context: String::from(context),
+            detail: format!("field `{field}` carries non-digit milliseconds in `{ts}`"),
+        });
+    };
+    let mut whole_sec_bytes = [0_u8; 20];
+    whole_sec_bytes[..19].copy_from_slice(&b[..19]);
+    whole_sec_bytes[19] = b'Z';
+    let whole_sec_str = std::str::from_utf8(&whole_sec_bytes).map_err(|_| {
+        DatasetError::InvalidCausalTimestamp {
+            context: String::from(context),
+            detail: format!("field `{field}` is non-ASCII in `{ts}`"),
+        }
+    })?;
+    let secs =
+        utc_unix_seconds(whole_sec_str).ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+            context: String::from(context),
+            detail: format!("field `{field}` carries an invalid UTC timestamp `{ts}`"),
+        })?;
+    Ok(secs * MILLIS_PER_SECOND + i64::from(millis))
+}
+
+fn iso_date_epoch_days(date_str: &str, context: &str) -> Result<i64, DatasetError> {
+    validate_iso_date_utc(date_str, context)?;
+    let ts = format!("{date_str}T00:00:00Z");
+    let secs = utc_unix_seconds(&ts).ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+        context: String::from(context),
+        detail: format!("invalid UTC date `{date_str}`"),
+    })?;
+    Ok(secs.div_euclid(SECONDS_PER_DAY))
+}
+
+/// Loads and verifies dated CFTC Commitments of Traders futures-only report releases (`133741` +
+/// `133742`) from a supplemental empirical manifest (`CONCEPT.md` §4.2).
+///
+/// Verifies all manifest SHA-256 pins, rechecks the CFTC table bytes, validates every closed
+/// object, Monday/Tuesday report-date chronology, millisecond portal timestamps, exact contract
+/// arithmetic (`50 * standard + micro == tenths`), and report-to-report interval changes without
+/// interpolating daily unwinds.
+///
+/// # Errors
+///
+/// Returns [`DatasetError`] for manifest/pin mismatches, missing or duplicate CFTC sources,
+/// closed-object or timestamp violations, post-cutoff releases, or contract/delta mismatches.
+pub fn load_verified_cftc_cot_releases(
+    repo_root: &Path,
+    manifest_rel_path: &str,
+    policy: &DatasetVerificationPolicy,
+) -> Result<Vec<CftcCotReportRelease>, DatasetError> {
+    let (source_path, table) = load_verified_empirical_table_value(
+        repo_root,
+        manifest_rel_path,
+        policy,
+        DatasetTableKind::CftcCotReleases,
+        "CFTC COT releases",
+    )?;
+    parse_cftc_cot_releases(&table, &source_path)
+}
+
+fn parse_cftc_cot_releases(
+    table: &WireJsonValue,
+    context: &str,
+) -> Result<Vec<CftcCotReportRelease>, DatasetError> {
+    let table_obj = as_obj(table, context)?;
+    check_closed_keys(table_obj, &CFTC_COT_ROOT_KEYS, context)?;
+    let null_policy = req_str(table_obj, "null_policy", context)?;
+    validate_no_newlines(null_policy, context, "null_policy")?;
+    let cutoff = req_str(table_obj, "cutoff_utc", context)?;
+    let cutoff_ms =
+        utc_unix_seconds(cutoff).ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+            context: String::from(context),
+            detail: format!("invalid table cutoff_utc `{cutoff}`"),
+        })? * MILLIS_PER_SECOND;
+    let reports = req_arr(table_obj, "reports", context)?;
+    if reports.is_empty() {
+        return Err(DatasetError::SchemaStructure {
+            context: String::from(context),
+            detail: String::from("CFTC COT reports array must not be empty"),
+        });
+    }
+
+    let mut out = Vec::with_capacity(reports.len());
+    let mut prev_report: Option<(String, i64, u64)> = None;
+    for (idx, item) in reports.iter().enumerate() {
+        let rep_ctx = format!("{context}:reports[{idx}]");
+        let rep = as_obj(item, &rep_ctx)?;
+        check_closed_keys(rep, &CFTC_COT_REPORT_KEYS, &rep_ctx)?;
+
+        let report_date = req_str(rep, "report_date_utc", &rep_ctx)?;
+        let report_days = iso_date_epoch_days(report_date, &rep_ctx)?;
+        // 1970-01-01 was Thursday (ISO weekday 4); CFTC observation dates are Tuesday (2) or holiday Monday (1).
+        let iso_weekday = (report_days + 3).rem_euclid(7) + 1;
+        if !matches!(iso_weekday, 1 | 2) {
+            return Err(DatasetError::InvalidCausalTimestamp {
+                context: rep_ctx,
+                detail: format!(
+                    "CFTC report_date_utc `{report_date}` must fall on Monday or Tuesday"
+                ),
+            });
+        }
+        if let Some((_, prev_days, _)) = &prev_report
+            && report_days <= *prev_days
+        {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: rep_ctx,
+                detail: format!("CFTC report_date_utc `{report_date}` must be strictly ascending"),
+            });
+        }
+
+        let scheduled_str = req_str(rep, "scheduled_release_utc", &rep_ctx)?;
+        let scheduled_released_at_ms = utc_unix_seconds(scheduled_str).ok_or_else(|| {
+            DatasetError::InvalidCausalTimestamp {
+                context: rep_ctx.clone(),
+                detail: format!("invalid scheduled_release_utc `{scheduled_str}`"),
+            }
+        })? * MILLIS_PER_SECOND;
+        let report_end_ms = report_days * SECONDS_PER_DAY * MILLIS_PER_SECOND;
+        if scheduled_released_at_ms <= report_end_ms {
+            return Err(DatasetError::InvalidCausalTimestamp {
+                context: rep_ctx,
+                detail: format!(
+                    "scheduled_release_utc `{scheduled_str}` must follow report_date_utc `{report_date}`"
+                ),
+            });
+        }
+
+        let standard_133741_created_at_ms = parse_utc_millis_exact_3dp(
+            req_str(rep, "standard_133741_created_utc", &rep_ctx)?,
+            &rep_ctx,
+            "standard_133741_created_utc",
+        )?;
+        let standard_133741_updated_at_ms = parse_utc_millis_exact_3dp(
+            req_str(rep, "standard_133741_updated_utc", &rep_ctx)?,
+            &rep_ctx,
+            "standard_133741_updated_utc",
+        )?;
+        let micro_133742_created_at_ms = parse_utc_millis_exact_3dp(
+            req_str(rep, "micro_133742_created_utc", &rep_ctx)?,
+            &rep_ctx,
+            "micro_133742_created_utc",
+        )?;
+        let micro_133742_updated_at_ms = parse_utc_millis_exact_3dp(
+            req_str(rep, "micro_133742_updated_utc", &rep_ctx)?,
+            &rep_ctx,
+            "micro_133742_updated_utc",
+        )?;
+        if standard_133741_updated_at_ms < standard_133741_created_at_ms
+            || micro_133742_updated_at_ms < micro_133742_created_at_ms
+        {
+            return Err(DatasetError::InvalidCausalTimestamp {
+                context: rep_ctx,
+                detail: String::from("CFTC portal :updated_at cannot precede :created_at"),
+            });
+        }
+        let released_at_ms = parse_utc_millis_exact_3dp(
+            req_str(rep, "effective_released_utc", &rep_ctx)?,
+            &rep_ctx,
+            "effective_released_utc",
+        )?;
+        let expected_released_ms = scheduled_released_at_ms
+            .max(standard_133741_created_at_ms)
+            .max(standard_133741_updated_at_ms)
+            .max(micro_133742_created_at_ms)
+            .max(micro_133742_updated_at_ms);
+        if released_at_ms != expected_released_ms || released_at_ms > cutoff_ms {
+            return Err(DatasetError::InvalidCausalTimestamp {
+                context: rep_ctx,
+                detail: String::from(
+                    "effective_released_utc must equal max(scheduled, portal timestamps) and not exceed cutoff_utc",
+                ),
+            });
+        }
+
+        let standard_133741_open_interest_contracts =
+            req_u64(rep, "standard_133741_open_interest_contracts", &rep_ctx)?;
+        let micro_133742_open_interest_contracts =
+            req_u64(rep, "micro_133742_open_interest_contracts", &rep_ctx)?;
+        let futures_open_interest_tenths_btc =
+            req_u64(rep, "futures_open_interest_tenths_btc", &rep_ctx)?;
+        let expected_tenths = standard_133741_open_interest_contracts
+            .checked_mul(CME_STANDARD_133741_TENTHS_BTC)
+            .and_then(|v| {
+                v.checked_add(micro_133742_open_interest_contracts * CME_MICRO_133742_TENTHS_BTC)
+            })
+            .ok_or_else(|| DatasetError::CrossRecordInvariant {
+                context: rep_ctx.clone(),
+                detail: String::from("CFTC open-interest tenths-of-BTC overflow"),
+            })?;
+        let futures_open_interest_btc = req_f64(rep, "futures_open_interest_btc", &rep_ctx)?;
+        let expected_oi_btc = (expected_tenths as f64) / TENTHS_PER_BTC;
+        if futures_open_interest_tenths_btc != expected_tenths
+            || futures_open_interest_btc.to_bits() != expected_oi_btc.to_bits()
+        {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: rep_ctx,
+                detail: String::from(
+                    "CFTC futures_open_interest_tenths_btc and futures_open_interest_btc must match 5.0 * standard + 0.1 * micro",
+                ),
+            });
+        }
+
+        let prev_date_raw = require_field(rep, "previous_report_date_utc", &rep_ctx)?;
+        let previous_report_date_utc = if prev_date_raw.is_null() {
+            None
+        } else {
+            let s = map_wire(prev_date_raw.as_str(), &rep_ctx)?;
+            validate_iso_date_utc(s, &rep_ctx)?;
+            Some(String::from(s))
+        };
+        let report_change_btc = opt_f64(rep, "report_change_btc", &rep_ctx)?;
+
+        match (&prev_report, &previous_report_date_utc, report_change_btc) {
+            (None, None, None) => {}
+            (Some((prev_date, _, prev_tenths)), Some(actual_prev), Some(actual_change))
+                if actual_prev == prev_date =>
+            {
+                let delta_tenths = i128::from(expected_tenths) - i128::from(*prev_tenths);
+                let expected_change = (delta_tenths as f64) / TENTHS_PER_BTC;
+                let normalized_expected = if expected_change == 0.0 {
+                    0.0
+                } else {
+                    expected_change
+                };
+                if actual_change.to_bits() != normalized_expected.to_bits() {
+                    return Err(DatasetError::CrossRecordInvariant {
+                        context: rep_ctx,
+                        detail: String::from(
+                            "report_change_btc does not match exact tenths-of-BTC difference from previous report",
+                        ),
+                    });
+                }
+            }
+            _ => {
+                return Err(DatasetError::CrossRecordInvariant {
+                    context: rep_ctx,
+                    detail: String::from(
+                        "previous_report_date_utc and report_change_btc must be null only at index 0 and chain to the preceding report thereafter",
+                    ),
+                });
+            }
+        }
+
+        prev_report = Some((String::from(report_date), report_days, expected_tenths));
+        out.push(CftcCotReportRelease {
+            report_date_utc: String::from(report_date),
+            scheduled_released_at_ms,
+            standard_133741_created_at_ms,
+            standard_133741_updated_at_ms,
+            standard_133741_open_interest_contracts,
+            micro_133742_created_at_ms,
+            micro_133742_updated_at_ms,
+            micro_133742_open_interest_contracts,
+            released_at_ms,
+            futures_open_interest_tenths_btc,
+            futures_open_interest_btc: expected_oi_btc,
+            previous_report_date_utc,
+            report_change_btc,
+        });
+    }
+    Ok(out)
+}
+
+/// Three-state CME Bitcoin futures settlement observation regime declared by
+/// `etf-and-cme-flows.schema.json`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CmeObservationStatus {
+    /// Dated CME settlement session with archived front-month settlement price and annualized basis (`"observed"`).
+    Observed,
+    /// Open CME expiry session whose next-month contract settlement is unarchived (`"unarchived-expiry-roll"`).
+    UnarchivedExpiryRoll,
+    /// Date without a separate CME settlement session (`"no-settlement-session"`).
+    NoSettlementSession,
+}
+
+impl CmeObservationStatus {
+    /// Parses a wire string into its canonical [`CmeObservationStatus`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`DatasetError::SchemaStructure`] if `raw` is not one of the three schema states.
+    pub fn from_wire_str(raw: &str, context: &str) -> Result<Self, DatasetError> {
+        match raw {
+            "observed" => Ok(Self::Observed),
+            "unarchived-expiry-roll" => Ok(Self::UnarchivedExpiryRoll),
+            "no-settlement-session" => Ok(Self::NoSettlementSession),
+            other => Err(DatasetError::SchemaStructure {
+                context: String::from(context),
+                detail: format!("unknown cme_observation_status `{other}`"),
+            }),
+        }
+    }
+
+    /// Returns the exact schema string representation.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Observed => "observed",
+            Self::UnarchivedExpiryRoll => "unarchived-expiry-roll",
+            Self::NoSettlementSession => "no-settlement-session",
+        }
+    }
+}
+
+impl core::fmt::Display for CmeObservationStatus {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// One verified daily US Spot BTC ETF flow and CME futures settlement observation from Table 5
+/// (`data/etf-and-cme-flows-*.json`, `CONCEPT.md` §4.2 Table 3 Rows 6 and 7).
+#[derive(Debug, Clone, PartialEq)]
+pub struct EtfAndCmeFlowRecord {
+    /// UTC calendar date (`YYYY-MM-DD`).
+    pub date_utc: String,
+    /// Point-in-time issuer/exchange settlement availability timestamp (`as_of_utc`) in UTC Unix milliseconds.
+    pub released_at_ms: i64,
+    /// Whether an active US equity trading session governed Spot BTC ETF creations/redemptions.
+    pub nyse_market_open: bool,
+    /// Flow-reconstructed aggregate US Spot BTC ETF AUM in BTC once the GBTC 10-K anchor is public, or `None`.
+    pub estimated_etf_total_aum_btc: Option<f64>,
+    /// Signed daily net US Spot BTC ETF flow in `BTC/day` (`Some` iff `nyse_market_open`), or `None`.
+    pub etf_net_flow_btc: Option<f64>,
+    /// Signed daily net US Spot BTC ETF flow in `USD/day` (`Some` iff `nyse_market_open`), or `None`.
+    pub etf_net_flow_usd: Option<f64>,
+    /// Whether a dated CME Bitcoin futures settlement session occurred on `date_utc`.
+    pub cme_market_open: bool,
+    /// Three-state CME front-month settlement status.
+    pub cme_observation_status: CmeObservationStatus,
+    /// Synchronous Coinbase `BTC-USD` spot reference mark at CME settlement (`Some` iff `cme_market_open`), or `None`.
+    pub cme_spot_ref_usd: Option<f64>,
+    /// Archived CME front-month settlement price in `USD/BTC` (`Some` iff `Observed`), or `None`.
+    pub cme_front_month_futures_usd: Option<f64>,
+    /// Calendar days to active front-month CME contract expiration (`Some(>= 1)` iff `cme_market_open`), or `None`.
+    pub cme_front_month_days_to_expiry: Option<u32>,
+    /// Annualized CME front-month futures basis in `%/yr` (`Some` iff `Observed`), or `None`.
+    pub cme_annualized_basis_pct: Option<f64>,
+    /// Step-held CFTC futures-only open interest (`BTC`) visible at `released_at_ms` on open CME sessions, or `None`.
+    pub cme_settlement_visible_cftc_oi_btc: Option<f64>,
+    /// Session-to-session change (`BTC`) of step-held visible CFTC open interest (not an observed daily unwind).
+    pub cme_settlement_oi_step_change_btc: Option<f64>,
+}
+
+impl EtfAndCmeFlowRecord {
+    /// Projects signed daily US Spot BTC ETF net flow (`BTC/day`) into a release-gated
+    /// [`ReleasedObservation`] keyed by `date_utc`, preserving `None` on closed NYSE dates.
+    #[must_use]
+    pub fn released_etf_net_flow_btc_observation(&self) -> ReleasedObservation<String> {
+        ReleasedObservation {
+            key: self.date_utc.clone(),
+            released_at_ms: self.released_at_ms,
+            value: self.etf_net_flow_btc,
+        }
+    }
+
+    /// Projects annualized CME front-month futures basis (`%/yr`) into a release-gated
+    /// [`ReleasedObservation`] keyed by `date_utc`, preserving `None` on both
+    /// `no-settlement-session` dates and `unarchived-expiry-roll` open sessions.
+    #[must_use]
+    pub fn released_cme_annualized_basis_pct_observation(&self) -> ReleasedObservation<String> {
+        ReleasedObservation {
+            key: self.date_utc.clone(),
+            released_at_ms: self.released_at_ms,
+            value: self.cme_annualized_basis_pct,
+        }
+    }
+}
+
+const TABLE5_ROOT_KEYS: [&str; 6] = [
+    "$schema",
+    "schema_version",
+    "table_id",
+    "cutoff_utc",
+    "null_policy",
+    "daily_flows",
+];
+
+const TABLE5_FLOW_KEYS: [&str; 14] = [
+    "date_utc",
+    "as_of_utc",
+    "nyse_market_open",
+    "estimated_etf_total_aum_btc",
+    "etf_net_flow_btc",
+    "etf_net_flow_usd",
+    "cme_market_open",
+    "cme_observation_status",
+    "cme_spot_ref_usd",
+    "cme_front_month_futures_usd",
+    "cme_front_month_days_to_expiry",
+    "cme_annualized_basis_pct",
+    "cme_open_interest_btc",
+    "cme_oi_change_btc_per_day",
+];
+
+/// Extracts verified daily US Spot BTC ETF net flows and CME futures settlement observations from
+/// the sole Table 5 snapshot in an empirical manifest (`CONCEPT.md` §4.2).
+///
+/// Verifies all manifest SHA-256 pins, rechecks the Table 5 bytes, enforces all NYSE and 3-state
+/// CME nullability invariants (`observed`, `unarchived-expiry-roll`, `no-settlement-session`), and
+/// keeps closed sessions and unarchived expiry rolls `None` without zero-filling or interpolation.
+/// Step-held `cme_open_interest_btc` and `cme_oi_change_btc_per_day` are retained strictly for
+/// settlement-session provenance checks via [`verify_table5_cftc_settlement_join`]; release-level
+/// CFTC comparisons must use [`load_verified_cftc_cot_releases`].
+///
+/// # Errors
+///
+/// Returns [`DatasetError`] for manifest/pin failures, missing or duplicate Table 5 sources,
+/// closed-object violations, non-ascending `date_utc`, post-cutoff `as_of_utc`, or NYSE/CME
+/// field-nullability mismatches.
+pub fn load_verified_etf_and_cme_flows(
+    repo_root: &Path,
+    manifest_rel_path: &str,
+    policy: &DatasetVerificationPolicy,
+) -> Result<Vec<EtfAndCmeFlowRecord>, DatasetError> {
+    let (source_path, table) = load_verified_empirical_table_value(
+        repo_root,
+        manifest_rel_path,
+        policy,
+        DatasetTableKind::EtfAndCmeFlows,
+        "Table 5",
+    )?;
+    parse_etf_and_cme_flows(&table, &source_path)
+}
+
+fn parse_etf_and_cme_flows(
+    table: &WireJsonValue,
+    context: &str,
+) -> Result<Vec<EtfAndCmeFlowRecord>, DatasetError> {
+    let table_obj = as_obj(table, context)?;
+    check_closed_keys(table_obj, &TABLE5_ROOT_KEYS, context)?;
+    let null_policy = req_str(table_obj, "null_policy", context)?;
+    validate_no_newlines(null_policy, context, "null_policy")?;
+    let cutoff = req_str(table_obj, "cutoff_utc", context)?;
+    let cutoff_ms =
+        utc_unix_seconds(cutoff).ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+            context: String::from(context),
+            detail: format!("invalid Table 5 cutoff_utc `{cutoff}`"),
+        })? * MILLIS_PER_SECOND;
+    let rows = req_arr(table_obj, "daily_flows", context)?;
+    if rows.is_empty() {
+        return Err(DatasetError::SchemaStructure {
+            context: String::from(context),
+            detail: String::from("Table 5 daily_flows array must not be empty"),
+        });
+    }
+
+    let mut out = Vec::with_capacity(rows.len());
+    let mut prev_days: Option<i64> = None;
+    let mut seen_open_cme = false;
+    for (idx, item) in rows.iter().enumerate() {
+        let row_ctx = format!("{context}:daily_flows[{idx}]");
+        let row = as_obj(item, &row_ctx)?;
+        check_closed_keys(row, &TABLE5_FLOW_KEYS, &row_ctx)?;
+
+        let date_utc = req_str(row, "date_utc", &row_ctx)?;
+        let day_num = iso_date_epoch_days(date_utc, &row_ctx)?;
+        if let Some(prev) = prev_days
+            && day_num <= prev
+        {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: row_ctx,
+                detail: format!("Table 5 date_utc `{date_utc}` must be strictly ascending"),
+            });
+        }
+        prev_days = Some(day_num);
+
+        let as_of_str = req_str(row, "as_of_utc", &row_ctx)?;
+        let released_at_ms =
+            utc_unix_seconds(as_of_str).ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+                context: row_ctx.clone(),
+                detail: format!("invalid Table 5 as_of_utc `{as_of_str}`"),
+            })? * MILLIS_PER_SECOND;
+        let day_start_ms = day_num * SECONDS_PER_DAY * MILLIS_PER_SECOND;
+        if released_at_ms < day_start_ms || released_at_ms > cutoff_ms {
+            return Err(DatasetError::InvalidCausalTimestamp {
+                context: row_ctx,
+                detail: format!(
+                    "Table 5 as_of_utc `{as_of_str}` must fall on or after `{date_utc}` and not exceed `{cutoff}`"
+                ),
+            });
+        }
+
+        let nyse_market_open = req_bool(row, "nyse_market_open", &row_ctx)?;
+        let estimated_etf_total_aum_btc =
+            opt_nonneg_f64(row, "estimated_etf_total_aum_btc", &row_ctx)?;
+        let etf_net_flow_btc = opt_f64(row, "etf_net_flow_btc", &row_ctx)?;
+        let etf_net_flow_usd = opt_f64(row, "etf_net_flow_usd", &row_ctx)?;
+        if nyse_market_open {
+            if etf_net_flow_btc.is_none() || etf_net_flow_usd.is_none() {
+                return Err(DatasetError::SchemaStructure {
+                    context: row_ctx,
+                    detail: String::from(
+                        "open NYSE sessions require non-null etf_net_flow_btc and etf_net_flow_usd",
+                    ),
+                });
+            }
+        } else if estimated_etf_total_aum_btc.is_some()
+            || etf_net_flow_btc.is_some()
+            || etf_net_flow_usd.is_some()
+        {
+            return Err(DatasetError::SchemaStructure {
+                context: row_ctx,
+                detail: String::from("closed NYSE sessions must keep all ETF fields null"),
+            });
+        }
+
+        let cme_market_open = req_bool(row, "cme_market_open", &row_ctx)?;
+        let cme_observation_status = CmeObservationStatus::from_wire_str(
+            req_str(row, "cme_observation_status", &row_ctx)?,
+            &row_ctx,
+        )?;
+        let cme_spot_ref_usd = opt_f64(row, "cme_spot_ref_usd", &row_ctx)?;
+        if let Some(spot) = cme_spot_ref_usd
+            && spot <= 0.0
+        {
+            return Err(DatasetError::SchemaStructure {
+                context: row_ctx,
+                detail: String::from("cme_spot_ref_usd must be strictly positive when present"),
+            });
+        }
+        let cme_front_month_futures_usd = opt_f64(row, "cme_front_month_futures_usd", &row_ctx)?;
+        if let Some(fut) = cme_front_month_futures_usd
+            && fut <= 0.0
+        {
+            return Err(DatasetError::SchemaStructure {
+                context: row_ctx,
+                detail: String::from(
+                    "cme_front_month_futures_usd must be strictly positive when present",
+                ),
+            });
+        }
+        let days_raw = require_field(row, "cme_front_month_days_to_expiry", &row_ctx)?;
+        let cme_front_month_days_to_expiry = if days_raw.is_null() {
+            None
+        } else {
+            let d = map_wire(days_raw.as_u32_exact(), &row_ctx)?;
+            if d == 0 {
+                return Err(DatasetError::SchemaStructure {
+                    context: row_ctx,
+                    detail: String::from("cme_front_month_days_to_expiry must be >= 1"),
+                });
+            }
+            Some(d)
+        };
+        let cme_annualized_basis_pct = opt_f64(row, "cme_annualized_basis_pct", &row_ctx)?;
+        let cme_settlement_visible_cftc_oi_btc =
+            opt_nonneg_f64(row, "cme_open_interest_btc", &row_ctx)?;
+        let cme_settlement_oi_step_change_btc =
+            opt_f64(row, "cme_oi_change_btc_per_day", &row_ctx)?;
+
+        match cme_observation_status {
+            CmeObservationStatus::Observed => {
+                if !cme_market_open
+                    || cme_spot_ref_usd.is_none()
+                    || cme_front_month_futures_usd.is_none()
+                    || cme_front_month_days_to_expiry.is_none()
+                    || cme_annualized_basis_pct.is_none()
+                    || cme_settlement_visible_cftc_oi_btc.is_none()
+                {
+                    return Err(DatasetError::SchemaStructure {
+                        context: row_ctx,
+                        detail: String::from(
+                            "observed CME session requires cme_market_open=true and non-null spot, futures, expiry, basis, and open interest",
+                        ),
+                    });
+                }
+            }
+            CmeObservationStatus::UnarchivedExpiryRoll => {
+                if !cme_market_open
+                    || cme_spot_ref_usd.is_none()
+                    || cme_front_month_futures_usd.is_some()
+                    || cme_front_month_days_to_expiry.is_none()
+                    || cme_annualized_basis_pct.is_some()
+                    || cme_settlement_visible_cftc_oi_btc.is_none()
+                {
+                    return Err(DatasetError::SchemaStructure {
+                        context: row_ctx,
+                        detail: String::from(
+                            "unarchived-expiry-roll CME session requires cme_market_open=true, null futures/basis, and non-null spot, expiry, and open interest",
+                        ),
+                    });
+                }
+            }
+            CmeObservationStatus::NoSettlementSession => {
+                if cme_market_open
+                    || cme_spot_ref_usd.is_some()
+                    || cme_front_month_futures_usd.is_some()
+                    || cme_front_month_days_to_expiry.is_some()
+                    || cme_annualized_basis_pct.is_some()
+                    || cme_settlement_visible_cftc_oi_btc.is_some()
+                    || cme_settlement_oi_step_change_btc.is_some()
+                {
+                    return Err(DatasetError::SchemaStructure {
+                        context: row_ctx,
+                        detail: String::from(
+                            "no-settlement-session requires cme_market_open=false and all CME fields null",
+                        ),
+                    });
+                }
+            }
+        }
+        if cme_market_open {
+            if !seen_open_cme {
+                if cme_settlement_oi_step_change_btc.is_some() {
+                    return Err(DatasetError::CrossRecordInvariant {
+                        context: row_ctx,
+                        detail: String::from(
+                            "first open CME session in Table 5 must keep cme_oi_change_btc_per_day null",
+                        ),
+                    });
+                }
+                seen_open_cme = true;
+            } else if cme_settlement_oi_step_change_btc.is_none() {
+                return Err(DatasetError::CrossRecordInvariant {
+                    context: row_ctx,
+                    detail: String::from(
+                        "subsequent open CME sessions in Table 5 require non-null cme_oi_change_btc_per_day",
+                    ),
+                });
+            }
+        }
+
+        out.push(EtfAndCmeFlowRecord {
+            date_utc: String::from(date_utc),
+            released_at_ms,
+            nyse_market_open,
+            estimated_etf_total_aum_btc,
+            etf_net_flow_btc,
+            etf_net_flow_usd,
+            cme_market_open,
+            cme_observation_status,
+            cme_spot_ref_usd,
+            cme_front_month_futures_usd,
+            cme_front_month_days_to_expiry,
+            cme_annualized_basis_pct,
+            cme_settlement_visible_cftc_oi_btc,
+            cme_settlement_oi_step_change_btc,
+        });
+    }
+    Ok(out)
+}
+
+/// Cross-verifies every open CME settlement session in `flows` against the dated CFTC Commitments
+/// of Traders report releases in `cftc_releases` (`data/README.md` §2).
+///
+/// Selects on each open CME settlement session the latest CFTC report by `(report_date_utc,
+/// released_at_ms)` whose millisecond publication instant `released_at_ms <= session.released_at_ms`,
+/// proving bit-exact agreement with `cme_settlement_visible_cftc_oi_btc` and the session-to-session
+/// step change `cme_settlement_oi_step_change_btc`.
+///
+/// # Errors
+///
+/// Returns [`DatasetError::CrossRecordInvariant`] if an open CME session has no eligible CFTC
+/// report at or before `session.released_at_ms`, or if its visible open interest or step change
+/// disagrees with the eligible CFTC report.
+pub fn verify_table5_cftc_settlement_join(
+    flows: &[EtfAndCmeFlowRecord],
+    cftc_releases: &[CftcCotReportRelease],
+) -> Result<(), DatasetError> {
+    let mut prev_open_tenths: Option<u64> = None;
+    for (idx, row) in flows.iter().enumerate() {
+        if !row.cme_market_open {
+            continue;
+        }
+        let ctx = format!("Table 5 CFTC join:daily_flows[{idx}]({})", row.date_utc);
+        let eligible = cftc_releases
+            .iter()
+            .filter(|rep| rep.released_at_ms <= row.released_at_ms)
+            .max_by(|a, b| {
+                a.report_date_utc
+                    .cmp(&b.report_date_utc)
+                    .then_with(|| a.released_at_ms.cmp(&b.released_at_ms))
+            })
+            .ok_or_else(|| DatasetError::CrossRecordInvariant {
+                context: ctx.clone(),
+                detail: String::from("no CFTC report released at or before CME session as_of_utc"),
+            })?;
+
+        let expected_oi = (eligible.futures_open_interest_tenths_btc as f64) / TENTHS_PER_BTC;
+        let Some(actual_oi) = row.cme_settlement_visible_cftc_oi_btc else {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: ctx,
+                detail: String::from("open CME session missing cme_open_interest_btc"),
+            });
+        };
+        if actual_oi.to_bits() != expected_oi.to_bits() {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: ctx,
+                detail: format!(
+                    "CME session open interest `{actual_oi}` disagrees with eligible CFTC report `{}` (`{expected_oi}`)",
+                    eligible.report_date_utc
+                ),
+            });
+        }
+
+        match (prev_open_tenths, row.cme_settlement_oi_step_change_btc) {
+            (None, None) => {}
+            (Some(prev_t), Some(actual_delta)) => {
+                let delta_tenths =
+                    i128::from(eligible.futures_open_interest_tenths_btc) - i128::from(prev_t);
+                let raw_expected = (delta_tenths as f64) / TENTHS_PER_BTC;
+                let expected_delta = if raw_expected == 0.0 {
+                    0.0
+                } else {
+                    raw_expected
+                };
+                if actual_delta.to_bits() != expected_delta.to_bits() {
+                    return Err(DatasetError::CrossRecordInvariant {
+                        context: ctx,
+                        detail: format!(
+                            "CME session step OI change `{actual_delta}` disagrees with CFTC step change `{expected_delta}`"
+                        ),
+                    });
+                }
+            }
+            _ => {
+                return Err(DatasetError::CrossRecordInvariant {
+                    context: ctx,
+                    detail: String::from(
+                        "cme_oi_change_btc_per_day nullability does not match first vs. subsequent open CME session",
+                    ),
+                });
+            }
+        }
+        prev_open_tenths = Some(eligible.futures_open_interest_tenths_btc);
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -3130,5 +3997,352 @@ mod tests {
         ));
 
         let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn parses_cftc_cot_releases_and_rejects_timestamp_contract_and_chain_mutations() {
+        let root = repo_root();
+        let policy = test_policy();
+        let valid_text =
+            fs::read_to_string(root.join("data/fixtures/valid-cftc-cot-releases.json")).unwrap();
+        let valid_val = parse_wire_json(&valid_text, 32).unwrap();
+        let (kind, ver) =
+            verify_dataset_table_value(&valid_val, "cftc-fixture", None, &policy).unwrap();
+        assert_eq!(kind, DatasetTableKind::CftcCotReleases);
+        assert_eq!(kind.canonical_name(), "cftc-cot-releases");
+        assert_eq!(ver, "0.1.0");
+
+        let parsed = super::parse_cftc_cot_releases(&valid_val, "cftc-fixture").unwrap();
+        assert_eq!(parsed.len(), 2);
+        assert!(parsed[0].released_interval_change_observation().is_none());
+        let second_interval = parsed[1].released_interval_change_observation().unwrap();
+        assert_eq!(second_interval.key.previous_report_date_utc, "2025-12-16");
+        assert_eq!(second_interval.key.report_date_utc, "2025-12-23");
+        assert_eq!(second_interval.value, Some(-12_876.4));
+
+        // Verify negative ENG-036 fixtures also fail native Rust verification.
+        for neg in [
+            "data/fixtures/invalid-cftc-cot-releases-null-change-with-previous-date.json",
+            "data/fixtures/invalid-cftc-cot-releases-whole-second-portal-timestamp.json",
+        ] {
+            let neg_val =
+                parse_wire_json(&fs::read_to_string(root.join(neg)).unwrap(), 32).unwrap();
+            assert!(verify_dataset_table_value(&neg_val, neg, None, &policy).is_err());
+        }
+
+        // Targeted mutations covering closed keys, weekday, order, schedule, portal order,
+        // tenths arithmetic, overflow, and chain mismatches.
+        let parse_mut = |old: &str, new: &str| {
+            assert!(valid_text.contains(old), "missing `{old}` in fixture");
+            let mutated = valid_text.replacen(old, new, 1);
+            super::parse_cftc_cot_releases(&parse_wire_json(&mutated, 32).unwrap(), "mut")
+        };
+
+        assert!(matches!(
+            parse_mut(
+                "\"schema_version\": \"0.1.0\",",
+                "\"schema_version\": \"0.1.0\", \"extra\": 1,",
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        assert!(matches!(
+            parse_mut(
+                "\"report_date_utc\": \"2025-12-16\",",
+                "\"report_date_utc\": \"2025-12-16\", \"extra\": 1,",
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        // Empty reports array
+        let empty_reports = r#"{
+  "$schema": "cftc-cot-releases.schema.json",
+  "schema_version": "0.1.0",
+  "table_id": "empty-cftc",
+  "cutoff_utc": "2026-02-17T23:59:59Z",
+  "null_policy": "valid policy",
+  "reports": []
+}"#;
+        assert!(matches!(
+            super::parse_cftc_cot_releases(&parse_wire_json(empty_reports, 32).unwrap(), "empty"),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        // Wednesday report_date_utc rejected
+        assert!(matches!(
+            parse_mut(
+                "\"report_date_utc\": \"2025-12-16\"",
+                "\"report_date_utc\": \"2025-12-17\""
+            ),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        // Non-ascending second report_date_utc rejected (Monday 2025-12-15 <= Tuesday 2025-12-16)
+        assert!(matches!(
+            parse_mut(
+                "\"report_date_utc\": \"2025-12-23\"",
+                "\"report_date_utc\": \"2025-12-15\""
+            ),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+        // Scheduled release on or before report_date_utc 00:00:00Z rejected
+        assert!(matches!(
+            parse_mut(
+                "\"scheduled_release_utc\": \"2025-12-23T20:30:00Z\"",
+                "\"scheduled_release_utc\": \"2025-12-16T00:00:00Z\""
+            ),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        // Non-digit milliseconds rejected
+        assert!(matches!(
+            parse_mut(".627Z", ".62aZ"),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        // Invalid calendar day in millisecond timestamp rejected
+        assert!(matches!(
+            parse_mut("2025-12-31T20:30:46.627Z", "2025-02-29T20:30:46.627Z"),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        // :updated_at < :created_at rejected
+        assert!(matches!(
+            parse_mut(
+                "\"standard_133741_updated_utc\": \"2025-12-31T20:30:46.627Z\"",
+                "\"standard_133741_updated_utc\": \"2025-12-31T20:30:46.626Z\""
+            ),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        // effective_released_utc exceeding cutoff_utc rejected
+        assert!(matches!(
+            parse_mut(
+                "\"cutoff_utc\": \"2026-02-17T23:59:59Z\"",
+                "\"cutoff_utc\": \"2025-12-30T23:59:59Z\""
+            ),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        // Contract tenths arithmetic mismatch rejected
+        assert!(matches!(
+            parse_mut(
+                "\"futures_open_interest_tenths_btc\": 1130230",
+                "\"futures_open_interest_tenths_btc\": 1130231"
+            ),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+        // Contract count u64 overflow rejected
+        assert!(matches!(
+            parse_mut(
+                "\"standard_133741_open_interest_contracts\": 21988",
+                "\"standard_133741_open_interest_contracts\": 18446744073709551615"
+            ),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+        // Anchor report carrying non-null report_change_btc rejected
+        assert!(matches!(
+            parse_mut("\"report_change_btc\": null", "\"report_change_btc\": 0.0"),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+        // Subsequent report carrying wrong delta rejected
+        assert!(matches!(
+            parse_mut(
+                "\"report_change_btc\": -12876.4",
+                "\"report_change_btc\": -12876.3"
+            ),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+    }
+
+    #[test]
+    fn parses_table5_flows_and_validates_cme_states_and_cftc_join_boundaries() {
+        use super::{
+            CftcCotReportRelease, CmeObservationStatus, parse_cftc_cot_releases,
+            parse_etf_and_cme_flows, verify_table5_cftc_settlement_join,
+        };
+
+        assert_eq!(CmeObservationStatus::Observed.to_string(), "observed");
+        assert_eq!(
+            CmeObservationStatus::UnarchivedExpiryRoll.to_string(),
+            "unarchived-expiry-roll"
+        );
+        assert_eq!(
+            CmeObservationStatus::NoSettlementSession.to_string(),
+            "no-settlement-session"
+        );
+        assert!(matches!(
+            CmeObservationStatus::from_wire_str("bogus", "ctx"),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+
+        let root = repo_root();
+        let valid_text =
+            fs::read_to_string(root.join("data/fixtures/valid-etf-and-cme-flows.json")).unwrap();
+        let rows =
+            parse_etf_and_cme_flows(&parse_wire_json(&valid_text, 32).unwrap(), "t5").unwrap();
+        assert_eq!(rows.len(), 4);
+        assert_eq!(
+            rows[0].released_etf_net_flow_btc_observation().value,
+            Some(14_159.794_6)
+        );
+        assert_eq!(
+            rows[1]
+                .released_cme_annualized_basis_pct_observation()
+                .value,
+            None
+        );
+        assert_eq!(rows[3].released_etf_net_flow_btc_observation().value, None);
+
+        let parse_mut = |old: &str, new: &str| {
+            assert!(
+                valid_text.contains(old),
+                "missing `{old}` in Table 5 fixture"
+            );
+            let mutated = valid_text.replacen(old, new, 1);
+            parse_etf_and_cme_flows(&parse_wire_json(&mutated, 32).unwrap(), "t5-mut")
+        };
+
+        for neg in [
+            "data/fixtures/invalid-etf-and-cme-flows-cme-open-null-basis.json",
+            "data/fixtures/invalid-etf-and-cme-flows-nyse-closed-nonnull-flow.json",
+        ] {
+            let neg_val =
+                parse_wire_json(&fs::read_to_string(root.join(neg)).unwrap(), 32).unwrap();
+            assert!(parse_etf_and_cme_flows(&neg_val, neg).is_err());
+        }
+
+        // Empty daily_flows
+        let empty_t5 = r#"{
+  "$schema": "etf-and-cme-flows.schema.json",
+  "schema_version": "0.3.0",
+  "table_id": "empty-t5",
+  "cutoff_utc": "2026-02-17T23:59:59Z",
+  "null_policy": "valid policy",
+  "daily_flows": []
+}"#;
+        assert!(matches!(
+            parse_etf_and_cme_flows(&parse_wire_json(empty_t5, 32).unwrap(), "empty"),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        // Duplicate / non-ascending date_utc
+        assert!(matches!(
+            parse_mut(
+                "\"date_utc\": \"2026-01-30\"",
+                "\"date_utc\": \"2024-01-11\""
+            ),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+        // as_of_utc before date_utc
+        assert!(matches!(
+            parse_mut(
+                "\"as_of_utc\": \"2024-01-11T23:30:00Z\"",
+                "\"as_of_utc\": \"2024-01-10T23:30:00Z\""
+            ),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        // Open NYSE with null flow
+        assert!(matches!(
+            parse_mut(
+                "\"etf_net_flow_btc\": 14159.7946",
+                "\"etf_net_flow_btc\": null"
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        // Non-positive spot ref or zero expiry days
+        assert!(matches!(
+            parse_mut(
+                "\"cme_spot_ref_usd\": 46278.92",
+                "\"cme_spot_ref_usd\": 0.0"
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        assert!(matches!(
+            parse_mut(
+                "\"cme_front_month_futures_usd\": 46350.0",
+                "\"cme_front_month_futures_usd\": -1.0"
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        assert!(matches!(
+            parse_mut(
+                "\"cme_front_month_days_to_expiry\": 15",
+                "\"cme_front_month_days_to_expiry\": 0"
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        // Unarchived expiry roll carrying non-null basis
+        assert!(matches!(
+            parse_mut(
+                "\"cme_observation_status\": \"unarchived-expiry-roll\",\n      \"cme_spot_ref_usd\": 102000.0,\n      \"cme_front_month_futures_usd\": null,\n      \"cme_front_month_days_to_expiry\": 28,\n      \"cme_annualized_basis_pct\": null",
+                "\"cme_observation_status\": \"unarchived-expiry-roll\",\n      \"cme_spot_ref_usd\": 102000.0,\n      \"cme_front_month_futures_usd\": null,\n      \"cme_front_month_days_to_expiry\": 28,\n      \"cme_annualized_basis_pct\": 1.5"
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        // No-settlement-session carrying cme_market_open=true
+        assert!(matches!(
+            parse_mut(
+                "\"cme_market_open\": false,\n      \"cme_observation_status\": \"no-settlement-session\"",
+                "\"cme_market_open\": true,\n      \"cme_observation_status\": \"no-settlement-session\""
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        // First open CME session carrying non-null OI change
+        assert!(matches!(
+            parse_mut(
+                "\"cme_oi_change_btc_per_day\": null",
+                "\"cme_oi_change_btc_per_day\": 0.0"
+            ),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+        // Subsequent open CME session carrying null OI change
+        assert!(matches!(
+            parse_mut(
+                "\"cme_oi_change_btc_per_day\": 1240.0",
+                "\"cme_oi_change_btc_per_day\": null"
+            ),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+
+        // CFTC settlement join error branches + late-restatement precedence by report_date_utc
+        let cftc_fixture = parse_cftc_cot_releases(
+            &parse_wire_json(
+                &fs::read_to_string(root.join("data/fixtures/valid-cftc-cot-releases.json"))
+                    .unwrap(),
+                32,
+            )
+            .unwrap(),
+            "cftc",
+        )
+        .unwrap();
+        // rows[0] is 2024-01-11, before 2025-12-23 CFTC release -> rejected
+        assert!(matches!(
+            verify_table5_cftc_settlement_join(&rows[..1], &cftc_fixture),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+
+        let mut synthetic_flow = rows[0].clone();
+        synthetic_flow.date_utc = String::from("2025-12-31");
+        synthetic_flow.released_at_ms = cftc_fixture[1].released_at_ms;
+        synthetic_flow.cme_settlement_visible_cftc_oi_btc = Some(113_023.0);
+        synthetic_flow.cme_settlement_oi_step_change_btc = None;
+
+        // Even if an older report had a later restatement timestamp, latest report_date_utc wins.
+        let mut restated_older: CftcCotReportRelease = cftc_fixture[0].clone();
+        restated_older.released_at_ms = cftc_fixture[1].released_at_ms;
+        assert!(
+            verify_table5_cftc_settlement_join(
+                &[synthetic_flow.clone()],
+                &[restated_older, cftc_fixture[1].clone()]
+            )
+            .is_ok()
+        );
+
+        let mut bad_oi = synthetic_flow.clone();
+        bad_oi.cme_settlement_visible_cftc_oi_btc = Some(113_023.1);
+        assert!(matches!(
+            verify_table5_cftc_settlement_join(&[bad_oi], &cftc_fixture),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+
+        let mut second_flow = synthetic_flow.clone();
+        second_flow.date_utc = String::from("2026-01-02");
+        second_flow.released_at_ms += 86_400_000;
+        second_flow.cme_settlement_oi_step_change_btc = Some(1.0);
+        assert!(matches!(
+            verify_table5_cftc_settlement_join(&[synthetic_flow, second_flow], &cftc_fixture),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
     }
 }

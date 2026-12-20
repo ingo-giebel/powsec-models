@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.65.0"
+version: "0.66.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261220-002
+
+```yaml
+id: "CHG-20261220-002"
+date: "2026-12-20"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records delivery of the supplemental M3 dated CFTC Commitments of Traders release-evidence corpus, Table 5 ETF/CME adapter, and bit-exact settlement-session join verification, updating the remaining Gate M3.2 cadence and 12-row Table 3 integration steps.
 
 ## CHG-20261220-001
 

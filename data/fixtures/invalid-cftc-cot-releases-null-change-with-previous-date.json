@@ -1,0 +1,39 @@
+{
+  "$schema": "urn:powsec-models:schema:cftc-cot-releases:1",
+  "schema_version": "0.1.0",
+  "table_id": "cftc-cot-releases-fixture",
+  "cutoff_utc": "2026-02-17T23:59:59Z",
+  "null_policy": "Each record pairs the CME Bitcoin standard 5-BTC contract (133741) and CME Micro Bitcoin 0.1-BTC contract (133742) for one CFTC Commitments of Traders report_date_utc. Only the initial anchor report (2023-12-05) carries null previous_report_date_utc and null report_change_btc; every subsequent report records the exact previous_report_date_utc and signed report-to-report open-interest delta without interpolating daily unwinds.",
+  "reports": [
+    {
+      "report_date_utc": "2025-12-16",
+      "scheduled_release_utc": "2025-12-23T20:30:00Z",
+      "standard_133741_created_utc": "2025-12-23T20:30:45.500Z",
+      "standard_133741_updated_utc": "2025-12-23T20:30:45.500Z",
+      "standard_133741_open_interest_contracts": 24502,
+      "micro_133742_created_utc": "2025-12-23T20:30:45.500Z",
+      "micro_133742_updated_utc": "2025-12-23T20:30:45.500Z",
+      "micro_133742_open_interest_contracts": 33894,
+      "effective_released_utc": "2025-12-23T20:30:45.500Z",
+      "futures_open_interest_tenths_btc": 1258994,
+      "futures_open_interest_btc": 125899.4,
+      "previous_report_date_utc": null,
+      "report_change_btc": null
+    },
+    {
+      "report_date_utc": "2025-12-23",
+      "scheduled_release_utc": "2025-12-31T20:30:00Z",
+      "standard_133741_created_utc": "2025-12-31T20:30:46.627Z",
+      "standard_133741_updated_utc": "2025-12-31T20:30:46.627Z",
+      "standard_133741_open_interest_contracts": 21988,
+      "micro_133742_created_utc": "2025-12-31T20:30:46.627Z",
+      "micro_133742_updated_utc": "2025-12-31T20:30:46.627Z",
+      "micro_133742_open_interest_contracts": 30830,
+      "effective_released_utc": "2025-12-31T20:30:46.627Z",
+      "futures_open_interest_tenths_btc": 1130230,
+      "futures_open_interest_btc": 113023.0,
+      "previous_report_date_utc": "2025-12-16",
+      "report_change_btc": null
+    }
+  ]
+}

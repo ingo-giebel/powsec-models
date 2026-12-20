@@ -371,3 +371,205 @@ fn verified_miner_vintages_preserve_native_periods_zeros_and_null_hashrate()
     );
     Ok(())
 }
+
+#[test]
+fn verified_cftc_cot_releases_reconcile_table5_and_gate_millisecond_cutoffs()
+-> Result<(), Box<dyn std::error::Error>> {
+    use powsec_core::dataset::{
+        CftcCotIntervalKey, CftcCotReportKey, CmeObservationStatus, DatasetError,
+        DatasetVerificationPolicy, load_verified_cftc_cot_releases,
+        load_verified_etf_and_cme_flows, verify_table5_cftc_settlement_join,
+    };
+    use std::path::Path;
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let policy = DatasetVerificationPolicy {
+        max_json_depth: 32,
+        signaling_share_abs_tol: 1.0e-6,
+    };
+
+    assert!(matches!(
+        load_verified_cftc_cot_releases(&root, "data/synthetic-baseline-manifest.json", &policy,),
+        Err(DatasetError::InvalidManifestSources { .. })
+    ));
+    assert!(matches!(
+        load_verified_etf_and_cme_flows(&root, "data/synthetic-baseline-manifest.json", &policy,),
+        Err(DatasetError::InvalidManifestSources { .. })
+    ));
+
+    let cftc_ex_ante = load_verified_cftc_cot_releases(
+        &root,
+        "data/empirical-cftc-cot-v1-cutoff-20260217-manifest.json",
+        &policy,
+    )?;
+    let cftc_eval = load_verified_cftc_cot_releases(
+        &root,
+        "data/empirical-cftc-cot-m3-eval-20261206-manifest.json",
+        &policy,
+    )?;
+    assert_eq!(cftc_ex_ante.len(), 115);
+    assert_eq!(cftc_eval.len(), 157);
+    assert_eq!(&cftc_eval[..115], cftc_ex_ante.as_slice());
+
+    let flows_ex_ante = load_verified_etf_and_cme_flows(
+        &root,
+        "data/empirical-v1-cutoff-20260217-manifest.json",
+        &policy,
+    )?;
+    let flows_eval = load_verified_etf_and_cme_flows(
+        &root,
+        "data/empirical-m3-eval-20261206-manifest.json",
+        &policy,
+    )?;
+    assert_eq!(flows_ex_ante.len(), 769);
+    assert_eq!(flows_eval.len(), 1_061);
+    assert_eq!(&flows_eval[..769], flows_ex_ante.as_slice());
+
+    // Every single open CME settlement session in both frozen Table 5 vintages (527 ex-ante,
+    // 729 evaluation) reconciles bit-for-bit against the dated CFTC release series.
+    verify_table5_cftc_settlement_join(&flows_ex_ante, &cftc_ex_ante)?;
+    verify_table5_cftc_settlement_join(&flows_eval, &cftc_eval)?;
+
+    // Out-of-sample Table 5 window (2026-02-18..2026-12-06): 292 calendar days with 202 NYSE
+    // ETF-flow sessions, 193 observed CME basis sessions, 9 unarchived expiry rolls (basis None),
+    // and 90 non-settlement days (all CME fields None).
+    let oos_flows = &flows_eval[769..];
+    assert_eq!(oos_flows.len(), 292);
+    assert_eq!(
+        oos_flows.first().map(|r| r.date_utc.as_str()),
+        Some("2026-02-18")
+    );
+    assert_eq!(
+        oos_flows.last().map(|r| r.date_utc.as_str()),
+        Some("2026-12-06")
+    );
+    assert_eq!(oos_flows.iter().filter(|r| r.nyse_market_open).count(), 202);
+    assert_eq!(
+        oos_flows
+            .iter()
+            .filter(|r| r.cme_observation_status == CmeObservationStatus::Observed)
+            .count(),
+        193
+    );
+    assert_eq!(
+        oos_flows
+            .iter()
+            .filter(|r| r.cme_observation_status == CmeObservationStatus::UnarchivedExpiryRoll)
+            .count(),
+        9
+    );
+    assert_eq!(
+        oos_flows
+            .iter()
+            .filter(|r| r.cme_observation_status == CmeObservationStatus::NoSettlementSession)
+            .count(),
+        90
+    );
+
+    // Millisecond release gating on the real CFTC series:
+    // 1) Dec 23, 2025 report appeared at 2025-12-31T20:30:46.627Z (113,023.0 BTC, -12,876.4 BTC).
+    // 2) Feb 17, 2026 cutoff-day report appeared at 2026-02-20T20:31:07.090Z (119,877.4 BTC, -4,250.5 BTC),
+    //    so it is strictly excluded at the 2026-02-17T23:59:59Z ex-ante cutoff.
+    let oi_obs: Vec<_> = cftc_eval
+        .iter()
+        .map(|r| r.released_open_interest_observation())
+        .collect();
+    let delta_obs: Vec<_> = cftc_eval
+        .iter()
+        .filter_map(|r| r.released_interval_change_observation())
+        .collect();
+    assert_eq!(delta_obs.len(), 156);
+
+    let dec23_release_ms = parse_rfc3339_utc_seconds("2025-12-31T20:30:46Z")? * 1000 + 627;
+    let feb17_cutoff_ms = parse_rfc3339_utc_seconds("2026-02-17T23:59:59Z")? * 1000;
+    let feb17_release_ms = parse_rfc3339_utc_seconds("2026-02-20T20:31:07Z")? * 1000 + 90;
+
+    let dec23_key = CftcCotReportKey {
+        report_date_utc: String::from("2025-12-23"),
+    };
+    let feb17_key = CftcCotReportKey {
+        report_date_utc: String::from("2026-02-17"),
+    };
+    let non_report_day = CftcCotReportKey {
+        report_date_utc: String::from("2026-02-18"),
+    };
+
+    assert_eq!(
+        align_released_observations(
+            &[forecast(dec23_key.clone())],
+            &oi_obs,
+            dec23_release_ms - 1
+        )?,
+        [None]
+    );
+    assert_eq!(
+        align_released_observations(&[forecast(dec23_key)], &oi_obs, dec23_release_ms)?,
+        [pair(113_023.0)]
+    );
+    assert_eq!(
+        align_released_observations(&[forecast(feb17_key.clone())], &oi_obs, feb17_cutoff_ms)?,
+        [None]
+    );
+    assert_eq!(
+        align_released_observations(
+            &[forecast(feb17_key.clone())],
+            &oi_obs,
+            feb17_release_ms - 1
+        )?,
+        [None]
+    );
+    assert_eq!(
+        align_released_observations(
+            &[forecast(feb17_key), forecast(non_report_day)],
+            &oi_obs,
+            feb17_release_ms
+        )?,
+        [pair(119_877.4), None]
+    );
+
+    let feb17_interval = CftcCotIntervalKey {
+        previous_report_date_utc: String::from("2026-02-10"),
+        report_date_utc: String::from("2026-02-17"),
+    };
+    assert_eq!(
+        align_released_observations(
+            &[forecast(feb17_interval.clone())],
+            &delta_obs,
+            feb17_release_ms - 1
+        )?,
+        [None]
+    );
+    assert_eq!(
+        align_released_observations(&[forecast(feb17_interval)], &delta_obs, feb17_release_ms)?,
+        [pair(-4_250.5)]
+    );
+
+    // Table 5 daily basis projection preserves unarchived expiry rolls and weekends as None.
+    let basis_obs: Vec<_> = oos_flows
+        .iter()
+        .map(|r| r.released_cme_annualized_basis_pct_observation())
+        .collect();
+    let eval_end_ms = parse_rfc3339_utc_seconds("2026-12-06T23:59:59Z")? * 1000;
+    let unarchived_day = oos_flows
+        .iter()
+        .find(|r| r.cme_observation_status == CmeObservationStatus::UnarchivedExpiryRoll)
+        .expect("at least one unarchived expiry roll in OOS window")
+        .date_utc
+        .clone();
+    let thanksgiving_friday = String::from("2026-11-27");
+    let weekend_day = String::from("2026-11-28");
+    assert_eq!(
+        align_released_observations(
+            &[
+                forecast(unarchived_day),
+                forecast(thanksgiving_friday),
+                forecast(weekend_day)
+            ],
+            &basis_obs,
+            eval_end_ms
+        )?,
+        [None, pair(0.8674), None]
+    );
+
+    Ok(())
+}

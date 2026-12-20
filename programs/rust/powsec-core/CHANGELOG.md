@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.0"
+version: "0.20.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261220-002
+
+```yaml
+id: "CHG-20261220-002"
+date: "2026-12-20"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/dataset.rs"
+  - "programs/rust/powsec-core/tests/m32_release_alignment.rs"
+breaking: false
+```
+
+Adds `DatasetTableKind::CftcCotReleases`, `load_verified_cftc_cot_releases`, `load_verified_etf_and_cme_flows`, and `verify_table5_cftc_settlement_join`, pairing dated CFTC `133741`/`133742` open-interest levels and report-interval deltas at millisecond portal timestamps while preserving Table 5 unarchived expiry rolls and closed NYSE/CME days as `None` without inferring daily unwinds.
 
 ## CHG-20261220-001
 
