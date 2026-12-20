@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.20.0"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261220-003
+
+```yaml
+id: "CHG-20261220-003"
+date: "2026-12-20"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/cadence.rs"
+  - "programs/rust/powsec-core/src/inference.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/scoring.rs"
+  - "programs/rust/powsec-core/tests/m32_cadence.rs"
+breaking: false
+```
+
+Adds `powsec_core::cadence` (`parse_utc_civil_day`, `VerifiedCadenceLosses`, `verify_utc_daily_cadence`, `verify_active_session_cadence`, and `verify_ordinal_step_cadence`), `MeanLossMetric` and per-observation / paired loss-difference evaluators in `scoring.rs`, and `newey_west_cadence_mean_se` / `stationary_bootstrap_cadence_mean_se` in `inference.rs`, verified across the `2026-02-18`–`2026-12-06` evaluation vintage (`202` open NYSE ETF sessions, `9` rejected unarchived CME expiry rolls, `41` in-window weekly CFTC COT report dates across `42` post-cutoff releases, and `21` completed `2016`-block consensus epochs `464..=484`).
 
 ## CHG-20261220-002
 

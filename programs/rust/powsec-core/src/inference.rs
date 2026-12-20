@@ -55,6 +55,30 @@ pub struct StationaryBootstrap {
     pub seed: [u8; 32],
 }
 
+/// Newey–West standard error of a mean loss or paired difference on a verified grid.
+/// `max_lag` counts verified steps, not elapsed days unless the cadence is daily.
+///
+/// # Errors
+/// Propagates lag and representability errors from [`newey_west_mean_se`].
+pub fn newey_west_cadence_mean_se(
+    series: &crate::cadence::VerifiedCadenceLosses,
+    max_lag: usize,
+) -> Result<f64, InferenceError> {
+    newey_west_mean_se(series.losses(), max_lag)
+}
+
+/// Stationary bootstrap standard error of a mean loss or paired difference on a verified grid.
+/// Block lengths count verified steps.
+///
+/// # Errors
+/// Propagates settings and representability errors from [`stationary_bootstrap_mean_se`].
+pub fn stationary_bootstrap_cadence_mean_se(
+    series: &crate::cadence::VerifiedCadenceLosses,
+    settings: StationaryBootstrap,
+) -> Result<f64, InferenceError> {
+    stationary_bootstrap_mean_se(series.losses(), settings)
+}
+
 /// Newey–West standard error of the mean with Bartlett weights.
 ///
 /// Autocovariances use denominator `n` and weight `1 - k / (max_lag + 1)` at lag `k`.

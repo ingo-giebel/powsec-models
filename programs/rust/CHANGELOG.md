@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.23.0"
+version: "0.24.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261220-002
+
+```yaml
+id: "CHG-20261220-002"
+date: "2026-12-20"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds `powsec_core::cadence` (`VerifiedCadenceLosses`, `verify_utc_daily_cadence`, `verify_active_session_cadence`, `verify_ordinal_step_cadence`, and `parse_utc_civil_day`), per-observation paired loss differences in `powsec_core::scoring`, and cadence-gated HAC/bootstrap mean-loss inference in `powsec_core::inference` without new dependencies.
 
 ## CHG-20261220-001
 

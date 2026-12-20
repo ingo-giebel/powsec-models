@@ -20,6 +20,142 @@ pub struct ForecastPair {
     pub quantiles: [f64; 3],
 }
 
+/// Per-observation loss whose arithmetic mean supports mean-loss inference.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MeanLossMetric {
+    /// Squared point error; its mean is MSE, not the nonlinear RMSE.
+    SquaredError,
+    /// Pinball loss at the 5th percentile.
+    Pinball05,
+    /// Pinball loss at the median.
+    Pinball50,
+    /// Pinball loss at the 95th percentile.
+    Pinball95,
+}
+
+/// Invalid per-observation loss or unmatched forecast comparison.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PairLossError {
+    /// An observation or forecast is nonfinite.
+    NonFinite,
+    /// Quantile forecasts are not nondecreasing.
+    CrossedQuantiles,
+    /// A point or quantile residual overflows binary64.
+    ResidualOverflow,
+    /// The requested loss, e.g. a squared residual, overflows binary64.
+    LossOverflow,
+    /// The forecasts refer to different realized values.
+    ObservedMismatch,
+    /// Only one forecast has an eligible observation in the supplied slot.
+    AvailabilityMismatch,
+}
+
+impl fmt::Display for PairLossError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::NonFinite => "nonfinite observation or forecast",
+            Self::CrossedQuantiles => "crossed forecast quantiles",
+            Self::ResidualOverflow => "forecast residual overflows",
+            Self::LossOverflow => "forecast loss overflows",
+            Self::ObservedMismatch => "paired forecasts disagree on the observation",
+            Self::AvailabilityMismatch => "paired forecasts disagree on availability",
+        })
+    }
+}
+
+impl std::error::Error for PairLossError {}
+
+enum InvalidPair {
+    NonFinite,
+    CrossedQuantiles,
+    ResidualOverflow,
+}
+
+fn checked_residuals(pair: &ForecastPair) -> Result<(f64, [f64; 3]), InvalidPair> {
+    if !pair.observed.is_finite()
+        || !pair.point.is_finite()
+        || !pair.quantiles.into_iter().all(f64::is_finite)
+    {
+        return Err(InvalidPair::NonFinite);
+    }
+    if pair.quantiles[0] > pair.quantiles[1] || pair.quantiles[1] > pair.quantiles[2] {
+        return Err(InvalidPair::CrossedQuantiles);
+    }
+    let point_error = pair.observed - pair.point;
+    let residuals = pair.quantiles.map(|forecast| pair.observed - forecast);
+    if !point_error.is_finite() || !residuals.into_iter().all(f64::is_finite) {
+        return Err(InvalidPair::ResidualOverflow);
+    }
+    Ok((point_error, residuals))
+}
+
+fn pinball(residual: f64, q: f64) -> f64 {
+    if residual < 0.0 {
+        -residual * (1.0 - q)
+    } else {
+        residual.abs() * q
+    }
+}
+
+/// Evaluates one loss, validating the entire forecast regardless of the selected metric.
+///
+/// # Errors
+/// Rejects invalid pairs, residual overflow and unrepresentable losses. Unlike the rescaled
+/// RMSE in [`score_forecasts`], squared error must be representable in squared target units.
+pub fn evaluate_pair_loss(
+    pair: &ForecastPair,
+    metric: MeanLossMetric,
+) -> Result<f64, PairLossError> {
+    let (point_error, residuals) = checked_residuals(pair).map_err(|error| match error {
+        InvalidPair::NonFinite => PairLossError::NonFinite,
+        InvalidPair::CrossedQuantiles => PairLossError::CrossedQuantiles,
+        InvalidPair::ResidualOverflow => PairLossError::ResidualOverflow,
+    })?;
+    let loss = match metric {
+        MeanLossMetric::SquaredError => point_error * point_error,
+        MeanLossMetric::Pinball05 => pinball(residuals[0], QUANTILE_LEVELS[0]),
+        MeanLossMetric::Pinball50 => pinball(residuals[1], QUANTILE_LEVELS[1]),
+        MeanLossMetric::Pinball95 => pinball(residuals[2], QUANTILE_LEVELS[2]),
+    };
+    if !loss.is_finite() {
+        return Err(PairLossError::LossOverflow);
+    }
+    Ok(loss)
+}
+
+/// Returns candidate minus benchmark loss for the same observation. Negative favors candidate.
+///
+/// # Errors
+/// Rejects invalid losses and unequal realized values. Callers must align target identities first.
+pub fn evaluate_paired_loss_difference(
+    candidate: &ForecastPair,
+    benchmark: &ForecastPair,
+    metric: MeanLossMetric,
+) -> Result<f64, PairLossError> {
+    let candidate_loss = evaluate_pair_loss(candidate, metric)?;
+    let benchmark_loss = evaluate_pair_loss(benchmark, metric)?;
+    if candidate.observed != benchmark.observed {
+        return Err(PairLossError::ObservedMismatch);
+    }
+    Ok(candidate_loss - benchmark_loss)
+}
+
+/// Compares an aligned grid slot, preserving a jointly missing pair as `None` for cadence checks.
+///
+/// # Errors
+/// Rejects one-sided availability and propagates errors from [`evaluate_paired_loss_difference`].
+pub fn evaluate_optional_paired_loss_difference(
+    candidate: Option<&ForecastPair>,
+    benchmark: Option<&ForecastPair>,
+    metric: MeanLossMetric,
+) -> Result<Option<f64>, PairLossError> {
+    match (candidate, benchmark) {
+        (None, None) => Ok(None),
+        (Some(c), Some(b)) => evaluate_paired_loss_difference(c, b, metric).map(Some),
+        _ => Err(PairLossError::AvailabilityMismatch),
+    }
+}
+
 /// Calendar loss summaries with a common paired-sample denominator.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ForecastScores {
@@ -82,28 +218,14 @@ pub fn score_forecasts(pairs: &[ForecastPair]) -> Result<ForecastScores, Scoring
     let mut mean_pinball = [0.0; 3];
     let mut exceedances = [0_usize; 3];
     for (index, pair) in pairs.iter().enumerate() {
-        if !pair.observed.is_finite()
-            || !pair.point.is_finite()
-            || !pair.quantiles.into_iter().all(f64::is_finite)
-        {
-            return Err(ScoringError::NonFinite(index));
-        }
-        if pair.quantiles[0] > pair.quantiles[1] || pair.quantiles[1] > pair.quantiles[2] {
-            return Err(ScoringError::CrossedQuantiles(index));
-        }
-        let point_error = pair.observed - pair.point;
-        let residuals = pair.quantiles.map(|forecast| pair.observed - forecast);
-        if !point_error.is_finite() || !residuals.into_iter().all(f64::is_finite) {
-            return Err(ScoringError::ResidualOverflow(index));
-        }
+        let (point_error, residuals) = checked_residuals(pair).map_err(|error| match error {
+            InvalidPair::NonFinite => ScoringError::NonFinite(index),
+            InvalidPair::CrossedQuantiles => ScoringError::CrossedQuantiles(index),
+            InvalidPair::ResidualOverflow => ScoringError::ResidualOverflow(index),
+        })?;
         scale = scale.max(point_error.abs());
         for (i, q) in QUANTILE_LEVELS.into_iter().enumerate() {
-            let residual = residuals[i];
-            let loss = if residual < 0.0 {
-                -residual * (1.0 - q)
-            } else {
-                residual.abs() * q
-            };
+            let loss = pinball(residuals[i], q);
             mean_pinball[i] += (loss - mean_pinball[i]) / (index + 1) as f64;
             exceedances[i] += usize::from(pair.observed > pair.quantiles[i]);
         }

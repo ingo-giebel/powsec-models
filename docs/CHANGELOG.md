@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.66.0"
+version: "0.67.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261220-003
+
+```yaml
+id: "CHG-20261220-003"
+date: "2026-12-20"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records delivery of explicit M3 Gate M3.2 calendar-cadence verification (`powsec_core::cadence`), per-observation paired loss differences, and cadence-gated Newey–West HAC and stationary block-bootstrap inference, advancing the next-step queue to the remaining Table 1/2/4/6 evaluation series loaders and 12-row Table 3 integration.
 
 ## CHG-20261220-002
 

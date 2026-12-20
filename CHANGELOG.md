@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.53.0"
+version: "0.54.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261220-002
+
+```yaml
+id: "CHG-20261220-002"
+date: "2026-12-20"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds explicit calendar-cadence verification (`powsec_core::cadence`), per-observation loss and paired loss-difference evaluation (`powsec_core::scoring`), and cadence-gated Newey–West HAC and stationary block-bootstrap mean-loss standard-error entry points (`powsec_core::inference`), preventing silent gap compression across unarchived active market sessions or irregular filing intervals.
 
 ## CHG-20261220-001
 

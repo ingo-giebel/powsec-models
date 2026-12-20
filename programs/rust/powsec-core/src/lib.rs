@@ -7,6 +7,7 @@
 use core::fmt;
 
 pub mod alignment;
+pub mod cadence;
 pub mod consensus;
 pub mod dataset;
 pub mod engine1;
