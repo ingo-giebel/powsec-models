@@ -716,6 +716,277 @@ fn sample_conditioned_jump_marks(
     Ok((s_y, marks))
 }
 
+pub(crate) fn two_sum(a: f64, b: f64) -> (f64, f64) {
+    let s = a + b;
+    let bb = s - a;
+    let e = (a - (s - bb)) + (b - bb);
+    (s, e)
+}
+
+pub(crate) fn grow_expansion(e: &mut Vec<f64>, b: f64) {
+    if b == 0.0 {
+        return;
+    }
+    let mut q = b;
+    let mut write = 0_usize;
+    for i in 0..e.len() {
+        let (sum, err) = two_sum(q, e[i]);
+        q = sum;
+        if err != 0.0 {
+            e[write] = err;
+            write += 1;
+        }
+    }
+    e.truncate(write);
+    if q != 0.0 {
+        e.push(q);
+    }
+}
+
+pub(crate) fn compress_expansion(e: &mut Vec<f64>) {
+    if e.len() <= 1 {
+        e.retain(|&v| v != 0.0);
+        return;
+    }
+    let mut q = e[e.len() - 1];
+    let mut bottom = e.len() - 1;
+    for i in (0..e.len() - 1).rev() {
+        let (sum, err) = two_sum(q, e[i]);
+        if err != 0.0 {
+            e[bottom] = sum;
+            bottom -= 1;
+            q = err;
+        } else {
+            q = sum;
+        }
+    }
+    e[bottom] = q;
+    let mut top = 0_usize;
+    q = e[bottom];
+    for i in (bottom + 1)..e.len() {
+        let (sum, err) = two_sum(e[i], q);
+        if err != 0.0 {
+            e[top] = err;
+            top += 1;
+        }
+        q = sum;
+    }
+    e[top] = q;
+    e.truncate(top + 1);
+    e.retain(|&v| v != 0.0);
+}
+
+const LN2_HI: f64 = f64::from_bits(0x3fe6_2e42_fee0_0000);
+const LN2_LO: f64 = f64::from_bits(0x3dea_39ef_3579_3c76);
+
+fn exogenous_law_sha256(config: &ExogenousFactorsConfig) -> [u8; 32] {
+    let mut buf = [0_u8; 128];
+    let mut pos = 0_usize;
+    let domain = b"powsec:stage0:exog-law:v1\0";
+    buf[..domain.len()].copy_from_slice(domain);
+    pos += domain.len();
+    for v in [
+        config.btc_drift_annual,
+        config.btc_vol_annual,
+        config.ai_equity_drift_annual,
+        config.ai_equity_vol_annual,
+        config.correlation_btc_ai_equity,
+        config.jump_intensity_per_year,
+        config.jump_mean_log_btc,
+        config.jump_std_log_btc,
+        config.ai_cojump_beta,
+        config.posterior_jump_tail_mass_tol,
+    ] {
+        buf[pos..pos + 8].copy_from_slice(&v.to_bits().to_le_bytes());
+        pos += 8;
+    }
+    buf[pos..pos + 4].copy_from_slice(&config.max_posterior_jump_count.to_le_bytes());
+    pos += 4;
+    crate::sha256::sha256_bytes(&buf[..pos])
+}
+
+pub(crate) fn round_compressed_expansion(e: &mut Vec<f64>) -> f64 {
+    compress_expansion(e);
+    let n = e.len();
+    if n == 0 {
+        return 0.0;
+    }
+    if n == 1 {
+        return e[0];
+    }
+    let top = e[n - 1];
+    let mut second = e[n - 2];
+    if n >= 3 {
+        let third = e[n - 3];
+        if libm::fabs(second) >= libm::scalbn(1.0, -1021)
+            && (second.to_bits() & 0x000f_ffff_ffff_ffff) == 0
+        {
+            second = if third > 0.0 {
+                second.next_up()
+            } else {
+                second.next_down()
+            };
+        }
+    }
+    top + second
+}
+
+fn try_reserve_vec<T>(cap: usize, detail: &'static str) -> Result<Vec<T>, SimulationError> {
+    let mut v = Vec::new();
+    v.try_reserve_exact(cap).map_err(|_| invalid(detail))?;
+    Ok(v)
+}
+
+fn scale_level_by_log_return(
+    opening: f64,
+    log_return: f64,
+    detail: &'static str,
+) -> Result<f64, SimulationError> {
+    let exp_factor = libm::exp(log_return);
+    if opening >= f64::MIN_POSITIVE && exp_factor.is_finite() && exp_factor >= f64::MIN_POSITIVE {
+        let direct = opening * exp_factor;
+        if direct.is_finite() && direct >= f64::MIN_POSITIVE {
+            return Ok(direct);
+        }
+    }
+    if !(-1_500.0..=1_500.0).contains(&log_return) {
+        return Err(arithmetic(detail));
+    }
+    let k_open = libm::ilogb(opening);
+    let m_open = libm::scalbn(opening, -k_open);
+    let k_ret = libm::rint(log_return / core::f64::consts::LN_2) as i32;
+    let kf = f64::from(k_ret);
+    let r = (log_return - kf * LN2_HI) - kf * LN2_LO;
+    let m_prod = m_open * libm::exp(r);
+    let scaled = libm::scalbn(m_prod, k_open.saturating_add(k_ret));
+    if scaled.is_finite() && scaled > 0.0 {
+        Ok(scaled)
+    } else {
+        Err(arithmetic(detail))
+    }
+}
+
+pub(crate) fn safe_log_ratio(cur: f64, prev: f64) -> f64 {
+    if cur >= f64::MIN_POSITIVE && prev >= f64::MIN_POSITIVE {
+        let ratio = cur / prev;
+        if ratio.is_finite() && ratio >= f64::MIN_POSITIVE {
+            return libm::log(ratio);
+        }
+    }
+    let k_cur = libm::ilogb(cur);
+    let m_cur = libm::scalbn(cur, -k_cur);
+    let k_prev = libm::ilogb(prev);
+    let m_prev = libm::scalbn(prev, -k_prev);
+    let dk = (k_cur - k_prev) as f64;
+    (dk * LN2_HI) + (libm::log(m_cur / m_prev) + dk * LN2_LO)
+}
+
+fn advance_stage0_unconditional_core(
+    config: &ExogenousFactorsConfig,
+    state: &mut Stage0State,
+    opening_btc_price_usd: f64,
+    prev_exo_btc_price_usd: f64,
+    step_hours: f64,
+    hold_ai_equity: bool,
+    rng: &mut StepStageRng,
+) -> Result<Stage0StepOutput, SimulationError> {
+    rng.ensure_stage(RngStageId::Stage0Exogenous)?;
+    if !(step_hours > 0.0 && step_hours <= HOURS_PER_DAY) {
+        return Err(SimulationError::InvalidStepDurationHours { step_hours });
+    }
+    if !opening_btc_price_usd.is_finite()
+        || opening_btc_price_usd <= 0.0
+        || !prev_exo_btc_price_usd.is_finite()
+        || prev_exo_btc_price_usd <= 0.0
+    {
+        return Err(invalid("BTC marks must be finite and positive"));
+    }
+    state.validate()?;
+    validate_config(config)?;
+    let step_years = step_hours / HOURS_PER_YEAR;
+    if step_years == 0.0 {
+        return Err(arithmetic("step duration underflow in years"));
+    }
+    let start_words = rng.words_consumed();
+    let (eps1, eps2) = rng.sample_standard_normal_pair()?;
+    let u_bridge = rng.sample_uniform_open0_closed1()?;
+    let lambda = config.jump_intensity_per_year;
+    let jump_count = rng.sample_poisson(lambda * step_years)?;
+
+    let mu_j = config.jump_mean_log_btc;
+    let sigma_j = config.jump_std_log_btc;
+    let sigma_p = config.btc_vol_annual;
+    let kappa_j = libm::expm1(mu_j + 0.5 * sigma_j * sigma_j);
+    let root_dt = libm::sqrt(step_years);
+    let diffusive_btc_log_increment = finite(
+        (config.btc_drift_annual - 0.5 * sigma_p * sigma_p - lambda * kappa_j) * step_years
+            + sigma_p * root_dt * eps1,
+        "BTC diffusion increment",
+    )?;
+    let (cumulative_btc_log_jump, intra_step_log_minimum) = sample_jump_bridge(
+        config,
+        step_years,
+        diffusive_btc_log_increment,
+        jump_count,
+        u_bridge,
+        rng,
+    )?;
+    let exo_btc_log_return = diffusive_btc_log_increment + cumulative_btc_log_jump;
+    let opening_ai_equity_factor = state.ai_equity_factor;
+    let exo_btc_price_usd = scale_level_by_log_return(
+        opening_btc_price_usd,
+        exo_btc_log_return,
+        "BTC or AI equity level overflow or underflow",
+    )?;
+    let (ai_equity_log_return, closing_ai_equity_factor) = if hold_ai_equity {
+        (0.0, opening_ai_equity_factor)
+    } else {
+        let rho = config.correlation_btc_ai_equity;
+        let one_minus_rho_sq = ((1.0 - rho) * (1.0 + rho)).max(0.0);
+        let z_f = rho * eps1 + libm::sqrt(one_minus_rho_sq) * eps2;
+        let beta = config.ai_cojump_beta;
+        let sigma_f = config.ai_equity_vol_annual;
+        let kappa_j_ai = libm::expm1(beta * mu_j + 0.5 * (beta * sigma_j) * (beta * sigma_j));
+        let ai_ret = finite(
+            (config.ai_equity_drift_annual - 0.5 * sigma_f * sigma_f - lambda * kappa_j_ai)
+                * step_years
+                + sigma_f * root_dt * z_f
+                + beta * cumulative_btc_log_jump,
+            "AI equity log return",
+        )?;
+        let closing_ai = scale_level_by_log_return(
+            opening_ai_equity_factor,
+            ai_ret,
+            "BTC or AI equity level overflow or underflow",
+        )?;
+        (ai_ret, closing_ai)
+    };
+    let non_overlapping_exo_btc_log_return = finite(
+        safe_log_ratio(exo_btc_price_usd, prev_exo_btc_price_usd),
+        "consecutive exogenous mark log return",
+    )?;
+    let intra_step_relative_drawdown = (-libm::expm1(intra_step_log_minimum)).clamp(0.0, 1.0);
+    let rng_words_consumed = rng.words_consumed() - start_words;
+    if !hold_ai_equity {
+        state.ai_equity_factor = closing_ai_equity_factor;
+    }
+    Ok(Stage0StepOutput {
+        opening_btc_price_usd,
+        exo_btc_log_return,
+        exo_btc_price_usd,
+        non_overlapping_exo_btc_log_return,
+        opening_ai_equity_factor,
+        ai_equity_log_return,
+        closing_ai_equity_factor,
+        jump_count,
+        cumulative_btc_log_jump,
+        diffusive_btc_log_increment,
+        intra_step_log_minimum,
+        intra_step_relative_drawdown,
+        rng_words_consumed,
+    })
+}
+
 /// Advances the forward bivariate Merton process by one step (`CONCEPT.md` §2.2, §3.1).
 ///
 /// # Guarantees
@@ -763,93 +1034,868 @@ pub fn advance_stage0_step(
     step_hours: f64,
     rng: &mut StepStageRng,
 ) -> Result<Stage0StepOutput, SimulationError> {
-    rng.ensure_stage(RngStageId::Stage0Exogenous)?;
-    if !(step_hours > 0.0 && step_hours <= HOURS_PER_DAY) {
-        return Err(SimulationError::InvalidStepDurationHours { step_hours });
-    }
-    if !opening_btc_price_usd.is_finite()
-        || opening_btc_price_usd <= 0.0
-        || !prev_exo_btc_price_usd.is_finite()
-        || prev_exo_btc_price_usd <= 0.0
-    {
-        return Err(invalid("BTC marks must be finite and positive"));
-    }
-    state.validate()?;
-    validate_config(config)?;
-    let step_years = step_hours / HOURS_PER_YEAR;
-    if step_years == 0.0 {
-        return Err(arithmetic("step duration underflow in years"));
-    }
-    let start_words = rng.words_consumed();
-    let (eps1, eps2) = rng.sample_standard_normal_pair()?;
-    let u_bridge = rng.sample_uniform_open0_closed1()?;
-    let lambda = config.jump_intensity_per_year;
-    let jump_count = rng.sample_poisson(lambda * step_years)?;
+    advance_stage0_unconditional_core(
+        config,
+        state,
+        opening_btc_price_usd,
+        prev_exo_btc_price_usd,
+        step_hours,
+        false,
+        rng,
+    )
+}
 
-    let rho = config.correlation_btc_ai_equity;
-    let one_minus_rho_sq = ((1.0 - rho) * (1.0 + rho)).max(0.0);
-    let z_f = rho * eps1 + libm::sqrt(one_minus_rho_sq) * eps2;
+/// Explicit caller-supplied window-size and RNG word ceilings for
+/// [`sample_conditioned_window_substeps`] (`PSM-REQ-002`; no `Default` implementation).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConditionedWindowSamplingPolicy {
+    /// Explicit maximum allowed `substeps_in_window` (`>= 1`), checked before posterior evaluation
+    /// or heap reservation.
+    pub max_substeps_in_window: u32,
+    /// Per-`(path, stage, step)` `ChaCha20Rng` 32-bit word ceiling.
+    pub max_step_rng_words: u32,
+}
+
+/// Opaque multiplicative log-space innovation for a single Stage 0 substep sampled under the `M3`
+/// Regime 2 conditional law (`CONCEPT.md` §§3.1 Table 2, 4.1).
+///
+/// Constructed exclusively by [`sample_conditioned_window_substeps`] (or internal single-step
+/// conditioning) so replay identity `(master_seed, exogenous_law_sha256, path_index, step_index,
+/// step_hours)`, derived `exo_btc_log_return`, derived `intra_step_relative_drawdown`, and word
+/// count cannot be forged by callers.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ConditionedSubstepShock {
+    master_seed: [u8; 32],
+    exogenous_law_sha256: [u8; 32],
+    path_index: u64,
+    step_index: u64,
+    step_hours: f64,
+    exo_btc_log_return: f64,
+    ai_equity_log_return: f64,
+    jump_count: u64,
+    cumulative_btc_log_jump: f64,
+    diffusive_btc_log_increment: f64,
+    intra_step_log_minimum: f64,
+    intra_step_relative_drawdown: f64,
+    rng_words_consumed: u128,
+    is_window_terminal: bool,
+    observed_window_ai_log_return: f64,
+}
+
+impl ConditionedSubstepShock {
+    /// Returns the 32-byte scenario `master_seed` bound to this shock.
+    #[must_use]
+    pub const fn master_seed(&self) -> [u8; 32] {
+        self.master_seed
+    }
+
+    pub(crate) fn matches_exogenous_config(&self, config: &ExogenousFactorsConfig) -> bool {
+        self.exogenous_law_sha256 == exogenous_law_sha256(config)
+    }
+
+    /// Returns the zero-based Monte Carlo path index bound to this shock.
+    #[must_use]
+    pub const fn path_index(&self) -> u64 {
+        self.path_index
+    }
+
+    /// Returns the zero-based simulation step index bound to this shock.
+    #[must_use]
+    pub const fn step_index(&self) -> u64 {
+        self.step_index
+    }
+
+    /// Returns the substep duration in hours bound to this shock.
+    #[must_use]
+    pub const fn step_hours(&self) -> f64 {
+        self.step_hours
+    }
+
+    /// Returns the BTC log change from the substep opening price to the exogenous mark.
+    #[must_use]
+    pub const fn exo_btc_log_return(&self) -> f64 {
+        self.exo_btc_log_return
+    }
+
+    /// Returns the AI/HPC equity log return allocated to this substep.
+    #[must_use]
+    pub const fn ai_equity_log_return(&self) -> f64 {
+        self.ai_equity_log_return
+    }
+
+    /// Returns the number of shared jumps assigned to this substep.
+    #[must_use]
+    pub const fn jump_count(&self) -> u64 {
+        self.jump_count
+    }
+
+    /// Returns the sum of BTC log-jump sizes assigned to this substep.
+    #[must_use]
+    pub const fn cumulative_btc_log_jump(&self) -> f64 {
+        self.cumulative_btc_log_jump
+    }
+
+    /// Returns the compensated BTC log drift plus Gaussian innovation, excluding jumps.
+    #[must_use]
+    pub const fn diffusive_btc_log_increment(&self) -> f64 {
+        self.diffusive_btc_log_increment
+    }
+
+    /// Returns the lowest log price relative to the substep opening mark, before liquidity impact.
+    #[must_use]
+    pub const fn intra_step_log_minimum(&self) -> f64 {
+        self.intra_step_log_minimum
+    }
+
+    /// Returns the fraction lost from the opening mark to the exogenous intra-substep low.
+    #[must_use]
+    pub const fn intra_step_relative_drawdown(&self) -> f64 {
+        self.intra_step_relative_drawdown
+    }
+
+    /// Returns the number of 32-bit stream words consumed when sampling this substep shock.
+    #[must_use]
+    pub const fn rng_words_consumed(&self) -> u128 {
+        self.rng_words_consumed
+    }
+
+    /// Returns `true` when this shock is the final substep of its conditioning window.
+    #[must_use]
+    pub const fn is_window_terminal(&self) -> bool {
+        self.is_window_terminal
+    }
+
+    /// Returns the observed aggregate window AI/HPC equity log return bound to this shock.
+    #[must_use]
+    pub const fn observed_window_ai_log_return(&self) -> f64 {
+        self.observed_window_ai_log_return
+    }
+
+    /// Applies this precomputed log-space shock to `state` and the current BTC marks, returning
+    /// the resulting [`Stage0StepOutput`].
+    ///
+    /// # Guarantees
+    ///
+    /// - Validates positive finite BTC marks, `state`, all finite shock fields, derived
+    ///   `exo_btc_log_return == diffusive_btc_log_increment + cumulative_btc_log_jump`,
+    ///   `intra_step_log_minimum <= 0.0.min(exo_btc_log_return)`, and derived
+    ///   `intra_step_relative_drawdown == (-libm::expm1(intra_step_log_minimum)).clamp(0.0, 1.0)`
+    ///   before mutating `state`.
+    /// - Preserves `opening * exp(r)` and `log(cur / prev)` normal-case operation order, falling
+    ///   back to `exp(log(opening) + r)` and `log(cur) - log(prev)` only when the intermediate
+    ///   overflows/underflows while the result remains finite and positive.
+    /// - Commits `state.ai_equity_factor` only after all checks pass.
+    ///
+    /// # Caller requirements
+    ///
+    /// Supply positive finite `opening_btc_price_usd` and `prev_exo_btc_price_usd` (both equal to
+    /// the initial spot price on step zero) and a valid [`Stage0State`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SimulationError::InvalidExogenousState`] on invalid marks, state, or shock
+    /// domain bounds, and [`SimulationError::NonFiniteArithmetic`] on overflow, underflow to zero,
+    /// or non-finite log return calculation.
+    ///
+    /// # Cancellation and commit point
+    ///
+    /// Synchronous and atomic on `state`: `state.ai_equity_factor` is updated only on `Ok`.
+    ///
+    /// # Non-guarantees
+    ///
+    /// Does not verify `(master_seed, path_index, step_index, step_hours)` against a scenario;
+    /// use `advance_coupled_precomputed_stage0_step` for full replay-identity enforcement. Does
+    /// not settle Stage 5 liquidity impact.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use powsec_core::rng::SimulationError;
+    /// use powsec_core::scenario::ExogenousFactorsConfig;
+    /// use powsec_core::stage0::{
+    ///     ConditionedWindowSamplingPolicy, Stage0State, sample_conditioned_window_substeps,
+    /// };
+    ///
+    /// # fn example(config: &ExogenousFactorsConfig) -> Result<(), SimulationError> {
+    /// let sp = ConditionedWindowSamplingPolicy {
+    ///     max_substeps_in_window: 24,
+    ///     max_step_rng_words: 1024,
+    /// };
+    /// let (shocks, _post) = sample_conditioned_window_substeps(
+    ///     config, &[7; 32], 0, 0, 1, 24.0, -0.02, sp,
+    /// )?;
+    /// let mut state = Stage0State::new();
+    /// let out = shocks[0].apply_to_marks(&mut state, 90_000.0, 90_000.0)?;
+    /// assert_eq!(out.exo_btc_price_usd, 90_000.0 * libm::exp(shocks[0].exo_btc_log_return()));
+    /// # Ok(()) }
+    /// ```
+    pub fn apply_to_marks(
+        &self,
+        state: &mut Stage0State,
+        opening_btc_price_usd: f64,
+        prev_exo_btc_price_usd: f64,
+    ) -> Result<Stage0StepOutput, SimulationError> {
+        self.apply_to_marks_with_window_open(
+            state,
+            opening_btc_price_usd,
+            prev_exo_btc_price_usd,
+            None,
+        )
+    }
+
+    /// Applies this precomputed shock to `state` and BTC marks, optionally pinning the terminal
+    /// substep's closing AI factor directly to `window_opening_ai_equity_factor * exp(y_window)`
+    /// (with log-domain fallback) before Stage 3 (`Engine 2`) reads it.
+    ///
+    /// # Guarantees
+    ///
+    /// - Identical validation and BTC mark behavior to [`Self::apply_to_marks`].
+    /// - On the window terminal substep (`is_window_terminal() == true`), when
+    ///   `window_opening_ai_equity_factor` is `Some(win_open)` (finite and positive), sets
+    ///   `closing_ai_equity_factor` directly from `(win_open, observed_window_ai_log_return)` so
+    ///   multi-substep multiplication rounding cannot drift across threshold boundaries.
+    ///
+    /// # Caller requirements
+    ///
+    /// Pass the exact `state.ai_equity_factor` observed immediately prior to substep `0` of the
+    /// same conditioning window (or `None` to step incrementally via `ai_equity_log_return`).
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SimulationError::InvalidExogenousState`] on invalid marks, window-opening factor,
+    /// state, or shock consistency checks, and [`SimulationError::NonFiniteArithmetic`] on
+    /// overflow, underflow to zero, or non-finite log return calculation.
+    ///
+    /// # Cancellation and commit point
+    ///
+    /// Synchronous and atomic on `state`: `state.ai_equity_factor` is updated only on `Ok`.
+    ///
+    /// # Non-guarantees
+    ///
+    /// Does not verify `(master_seed, path_index, step_index, step_hours)` against a scenario or
+    /// settle Stage 5 liquidity impact.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use powsec_core::rng::SimulationError;
+    /// use powsec_core::scenario::ExogenousFactorsConfig;
+    /// use powsec_core::stage0::{
+    ///     ConditionedWindowSamplingPolicy, Stage0State, sample_conditioned_window_substeps,
+    /// };
+    ///
+    /// # fn example(config: &ExogenousFactorsConfig) -> Result<(), SimulationError> {
+    /// let sp = ConditionedWindowSamplingPolicy {
+    ///     max_substeps_in_window: 24,
+    ///     max_step_rng_words: 1024,
+    /// };
+    /// let (shocks, _post) = sample_conditioned_window_substeps(
+    ///     config, &[7; 32], 0, 0, 2, 12.0, -0.02, sp,
+    /// )?;
+    /// let mut state = Stage0State::new();
+    /// let win_open = state.ai_equity_factor;
+    /// let out0 = shocks[0].apply_to_marks_with_window_open(&mut state, 90_000.0, 90_000.0, Some(win_open))?;
+    /// let out1 = shocks[1].apply_to_marks_with_window_open(&mut state, out0.exo_btc_price_usd, out0.exo_btc_price_usd, Some(win_open))?;
+    /// assert_eq!(out1.closing_ai_equity_factor, win_open * libm::exp(-0.02));
+    /// # Ok(()) }
+    /// ```
+    pub fn apply_to_marks_with_window_open(
+        &self,
+        state: &mut Stage0State,
+        opening_btc_price_usd: f64,
+        prev_exo_btc_price_usd: f64,
+        window_opening_ai_equity_factor: Option<f64>,
+    ) -> Result<Stage0StepOutput, SimulationError> {
+        if !opening_btc_price_usd.is_finite()
+            || opening_btc_price_usd <= 0.0
+            || !prev_exo_btc_price_usd.is_finite()
+            || prev_exo_btc_price_usd <= 0.0
+        {
+            return Err(invalid("BTC marks must be finite and positive"));
+        }
+        if let Some(win_open) = window_opening_ai_equity_factor
+            && (!win_open.is_finite() || win_open <= 0.0)
+        {
+            return Err(invalid(
+                "window_opening_ai_equity_factor must be finite and positive",
+            ));
+        }
+        state.validate()?;
+        if !self.exo_btc_log_return.is_finite()
+            || !self.ai_equity_log_return.is_finite()
+            || !self.cumulative_btc_log_jump.is_finite()
+            || !self.diffusive_btc_log_increment.is_finite()
+            || !self.intra_step_log_minimum.is_finite()
+            || !self.intra_step_relative_drawdown.is_finite()
+            || !self.observed_window_ai_log_return.is_finite()
+            || !self.step_hours.is_finite()
+            || !(self.step_hours > 0.0 && self.step_hours <= HOURS_PER_DAY)
+        {
+            return Err(invalid("conditioned substep shock fields must be finite"));
+        }
+        if self.exo_btc_log_return
+            != self.diffusive_btc_log_increment + self.cumulative_btc_log_jump
+        {
+            return Err(invalid(
+                "exo_btc_log_return does not match diffusion plus cumulative jump",
+            ));
+        }
+        if self.intra_step_log_minimum > 0.0_f64.min(self.exo_btc_log_return) {
+            return Err(invalid(
+                "intra_step_log_minimum cannot exceed min(0, exo_btc_log_return)",
+            ));
+        }
+        let expected_drawdown = (-libm::expm1(self.intra_step_log_minimum)).clamp(0.0, 1.0);
+        if self.intra_step_relative_drawdown != expected_drawdown
+            || !(0.0..=1.0).contains(&self.intra_step_relative_drawdown)
+        {
+            return Err(invalid(
+                "intra_step_relative_drawdown does not match intra_step_log_minimum",
+            ));
+        }
+        let opening_ai_equity_factor = state.ai_equity_factor;
+        let exo_btc_price_usd = scale_level_by_log_return(
+            opening_btc_price_usd,
+            self.exo_btc_log_return,
+            "BTC or AI equity level overflow or underflow",
+        )?;
+        let closing_ai_equity_factor =
+            match (self.is_window_terminal, window_opening_ai_equity_factor) {
+                (true, Some(win_open)) => scale_level_by_log_return(
+                    win_open,
+                    self.observed_window_ai_log_return,
+                    "BTC or AI equity level overflow or underflow",
+                )?,
+                _ => scale_level_by_log_return(
+                    opening_ai_equity_factor,
+                    self.ai_equity_log_return,
+                    "BTC or AI equity level overflow or underflow",
+                )?,
+            };
+        let non_overlapping_exo_btc_log_return = finite(
+            safe_log_ratio(exo_btc_price_usd, prev_exo_btc_price_usd),
+            "consecutive exogenous mark log return",
+        )?;
+        state.ai_equity_factor = closing_ai_equity_factor;
+        Ok(Stage0StepOutput {
+            opening_btc_price_usd,
+            exo_btc_log_return: self.exo_btc_log_return,
+            exo_btc_price_usd,
+            non_overlapping_exo_btc_log_return,
+            opening_ai_equity_factor,
+            ai_equity_log_return: self.ai_equity_log_return,
+            closing_ai_equity_factor,
+            jump_count: self.jump_count,
+            cumulative_btc_log_jump: self.cumulative_btc_log_jump,
+            diffusive_btc_log_increment: self.diffusive_btc_log_increment,
+            intra_step_log_minimum: self.intra_step_log_minimum,
+            intra_step_relative_drawdown: self.intra_step_relative_drawdown,
+            rng_words_consumed: self.rng_words_consumed,
+        })
+    }
+}
+
+/// Advances Stage 0 by one step for a closed US equity session (`ai_market_open == false`,
+/// `CONCEPT.md` §4.1).
+///
+/// 24/7 BTC spot evolves under its exact unconditional Merton jump-diffusion law on stream
+/// $K_{m,0,n}$, while `state.ai_equity_factor` is held unchanged at its last open-session close
+/// without evaluating the discarded AI/HPC equity return, co-jump compensator, or exponential.
+///
+/// # Guarantees
+///
+/// - Identical BTC shock, jump count, bridge minimum, and PRNG draw sequence to
+///   [`advance_stage0_step`].
+/// - Never computes `z_f`, `kappa_j_ai`, `ai_equity_log_return`, or `exp(unused_ai_return)`, so
+///   extreme `ai_equity_factor` (e.g., `f64::MAX`) or extreme `beta * mu_J` cannot cause spurious
+///   overflow/underflow failures.
+/// - Returns `ai_equity_log_return == 0.0` and `closing_ai_equity_factor == opening_ai_equity_factor`,
+///   leaving `state.ai_equity_factor` unchanged.
+///
+/// # Caller requirements
+///
+/// Use the step's Stage 0 [`StepStageRng`], validated [`ExogenousFactorsConfig`] and
+/// [`Stage0State`], positive finite BTC marks, and `step_hours` in `(0, 24]`.
+///
+/// # Errors
+///
+/// Returns [`SimulationError`] on stream stage mismatch, invalid duration/state/config/marks, RNG
+/// word budget exhaustion, BTC arithmetic overflow/underflow, or non-finite log return.
+///
+/// # Cancellation and commit point
+///
+/// Synchronous. `state.ai_equity_factor` is never mutated on either `Ok` or `Err`; PRNG draws
+/// consumed before a failure are not rolled back.
+///
+/// # Non-guarantees
+///
+/// Does not evaluate the conditioned posterior or settle Stage 5 liquidity impact.
+///
+/// # Examples
+///
+/// ```
+/// use powsec_core::rng::{RngStageId, SimulationError, StepStageRng};
+/// use powsec_core::scenario::ExogenousFactorsConfig;
+/// use powsec_core::stage0::{Stage0State, advance_stage0_closed_equity_step};
+/// # fn example(config: &ExogenousFactorsConfig) -> Result<(), SimulationError> {
+/// let mut rng = StepStageRng::new(&[0; 32], 0, RngStageId::Stage0Exogenous, 0, 1024);
+/// let mut state = Stage0State::new();
+/// let step = advance_stage0_closed_equity_step(config, &mut state, 90_000.0, 90_000.0, 1.0, &mut rng)?;
+/// assert_eq!(step.ai_equity_log_return, 0.0);
+/// assert_eq!(state.ai_equity_factor, 1.0);
+/// # Ok(()) }
+/// ```
+pub fn advance_stage0_closed_equity_step(
+    config: &ExogenousFactorsConfig,
+    state: &mut Stage0State,
+    opening_btc_price_usd: f64,
+    prev_exo_btc_price_usd: f64,
+    step_hours: f64,
+    rng: &mut StepStageRng,
+) -> Result<Stage0StepOutput, SimulationError> {
+    advance_stage0_unconditional_core(
+        config,
+        state,
+        opening_btc_price_usd,
+        prev_exo_btc_price_usd,
+        step_hours,
+        true,
+        rng,
+    )
+}
+
+fn sample_single_conditioned_shock(
+    config: &ExogenousFactorsConfig,
+    master_seed: [u8; 32],
+    step_hours: f64,
+    posterior: &ConditionedJumpPosterior,
+    moments: ConditionedAiMoments,
+    observed_ai_log_return: f64,
+    rng: &mut StepStageRng,
+) -> Result<ConditionedSubstepShock, SimulationError> {
+    let start_words = rng.words_consumed();
+    let eps1 = rng.sample_standard_normal()?;
+    let u_post = rng.sample_uniform_closed0_open1()?;
+    let u_bridge = rng.sample_uniform_open0_closed1()?;
+    let jump_count = posterior.invert_cdf(u_post)?;
+
+    let (cumulative_btc_log_jump, marks) =
+        sample_conditioned_jump_marks(config, moments, observed_ai_log_return, jump_count, rng)?;
+
+    let step_years = moments.step_years;
+    let root_dt = libm::sqrt(step_years);
+    let sigma_f = config.ai_equity_vol_annual;
+    let sigma_p = config.btc_vol_annual;
     let beta = config.ai_cojump_beta;
+    let rho = config.correlation_btc_ai_equity;
+    let lambda = config.jump_intensity_per_year;
     let mu_j = config.jump_mean_log_btc;
     let sigma_j = config.jump_std_log_btc;
-    let sigma_p = config.btc_vol_annual;
-    let sigma_f = config.ai_equity_vol_annual;
-    let kappa_j = libm::expm1(mu_j + 0.5 * sigma_j * sigma_j);
-    let kappa_j_ai = libm::expm1(beta * mu_j + 0.5 * (beta * sigma_j) * (beta * sigma_j));
-    let root_dt = libm::sqrt(step_years);
+    let kappa_j = finite(
+        libm::expm1(finite(
+            mu_j + 0.5 * sigma_j * sigma_j,
+            "BTC jump moment exponent",
+        )?),
+        "BTC jump compensator",
+    )?;
+
+    let z_obs_f = finite(
+        (observed_ai_log_return - moments.base_ai_mean - beta * cumulative_btc_log_jump)
+            / (sigma_f * root_dt),
+        "observed AI standardized innovation",
+    )?;
+    let one_minus_rho_sq = ((1.0 - rho) * (1.0 + rho)).max(0.0);
+    let z_p = finite(
+        rho * z_obs_f + libm::sqrt(one_minus_rho_sq) * eps1,
+        "conditioned BTC Gaussian innovation",
+    )?;
     let diffusive_btc_log_increment = finite(
         (config.btc_drift_annual - 0.5 * sigma_p * sigma_p - lambda * kappa_j) * step_years
-            + sigma_p * root_dt * eps1,
-        "BTC diffusion increment",
+            + sigma_p * root_dt * z_p,
+        "conditioned BTC diffusion increment",
     )?;
-    let (cumulative_btc_log_jump, intra_step_log_minimum) = sample_jump_bridge(
+    let exo_btc_log_return = finite(
+        diffusive_btc_log_increment + cumulative_btc_log_jump,
+        "conditioned exogenous BTC log return",
+    )?;
+    let bridge_low = sample_bridge_given_jump_marks(
         config,
         step_years,
         diffusive_btc_log_increment,
-        jump_count,
+        &marks,
         u_bridge,
         rng,
     )?;
-    let exo_btc_log_return = diffusive_btc_log_increment + cumulative_btc_log_jump;
-    let ai_equity_log_return = finite(
-        (config.ai_equity_drift_annual - 0.5 * sigma_f * sigma_f - lambda * kappa_j_ai)
-            * step_years
-            + sigma_f * root_dt * z_f
-            + beta * cumulative_btc_log_jump,
-        "AI equity log return",
-    )?;
-    let opening_ai_equity_factor = state.ai_equity_factor;
-    let exo_btc_price_usd = opening_btc_price_usd * libm::exp(exo_btc_log_return);
-    let closing_ai_equity_factor = opening_ai_equity_factor * libm::exp(ai_equity_log_return);
-    if !exo_btc_price_usd.is_finite()
-        || exo_btc_price_usd <= 0.0
-        || !closing_ai_equity_factor.is_finite()
-        || closing_ai_equity_factor <= 0.0
-    {
-        return Err(arithmetic("BTC or AI equity level overflow or underflow"));
-    }
-    let non_overlapping_exo_btc_log_return = finite(
-        libm::log(exo_btc_price_usd / prev_exo_btc_price_usd),
-        "consecutive exogenous mark log return",
-    )?;
+    let intra_step_log_minimum = bridge_low.min(exo_btc_log_return);
     let intra_step_relative_drawdown = (-libm::expm1(intra_step_log_minimum)).clamp(0.0, 1.0);
     let rng_words_consumed = rng.words_consumed() - start_words;
-    state.ai_equity_factor = closing_ai_equity_factor;
-    Ok(Stage0StepOutput {
-        opening_btc_price_usd,
+
+    Ok(ConditionedSubstepShock {
+        master_seed,
+        exogenous_law_sha256: exogenous_law_sha256(config),
+        path_index: rng.path_index(),
+        step_index: rng.step_index(),
+        step_hours,
         exo_btc_log_return,
-        exo_btc_price_usd,
-        non_overlapping_exo_btc_log_return,
-        opening_ai_equity_factor,
-        ai_equity_log_return,
-        closing_ai_equity_factor,
-        jump_count,
+        ai_equity_log_return: observed_ai_log_return,
+        jump_count: u64::from(jump_count),
         cumulative_btc_log_jump,
         diffusive_btc_log_increment,
         intra_step_log_minimum,
         intra_step_relative_drawdown,
         rng_words_consumed,
+        is_window_terminal: true,
+        observed_window_ai_log_return: observed_ai_log_return,
     })
+}
+
+/// Samples all `substeps_in_window` Stage 0 shocks inside one conditioning window given observed
+/// aggregate AI/HPC equity log return `observed_window_ai_log_return` (`CONCEPT.md` §§3.1 Table 2,
+/// 4.1).
+///
+/// # Guarantees
+///
+/// - Checks `sampling_policy.max_substeps_in_window >= 1` and
+///   `1 <= substeps_in_window <= sampling_policy.max_substeps_in_window` **before** evaluating the
+///   posterior or reserving any heap storage, preventing unbounded window allocations.
+/// - When `substeps_in_window == 1`, executes the exact single-step Table 2 draw schedule on
+///   stream $K_{m,0,\text{start\_step\_index}}$ so applying the returned shock via
+///   [`ConditionedSubstepShock::apply_to_marks`] is bit-for-bit identical to
+///   [`advance_stage0_conditioned_step_with_posterior`].
+/// - **Versioned `M3` multi-substep stream extension (`K > 1`):** this branch intentionally uses a
+///   window-level draw order distinct from the single-step `K = 1` Table 2 schedule (and is not
+///   expected to achieve bit parity with `K = 1`). It certifies the window jump posterior before any
+///   PRNG draw, samples the window jump count, conditioned marks, and unbiased rejection-sampled
+///   substep bucket assignments on stream `start_step_index`, draws `(eps1, eps2, u_bridge)` and
+///   jump-bridge segment lows on each substep stream `start_step_index + h`, and computes the
+///   Gaussian bridge means with Knuth `two_sum` compensation and the final substep AI log return
+///   via a Shewchuk error-free residual expansion.
+/// - Every returned [`ConditionedSubstepShock`] binds `(master_seed, exogenous_law_sha256,
+///   path_index, step_index, step_hours)` and marks only the final substep
+///   `h == substeps_in_window - 1` with `is_window_terminal() == true` and
+///   `observed_window_ai_log_return`.
+///
+/// # Scale-aware floating-point accuracy note
+///
+/// - For $K = 1$, $r_0 = y_{\text{win}}$ is returned directly with zero prefix subtraction
+///   ($|r_0 - y_{\text{win}}| = 0$).
+/// - For $K > 1$, let $(e_0, \dots, e_{m-1})$ be the compressed non-overlapping Shewchuk expansion
+///   of the exact prefix residual $R = y_{\text{win}} - \sum_{j=0}^{K-2} r_j$ (so $\sum_{l=0}^{m-1}
+///   e_l = R$ in real arithmetic whenever all intermediates remain finite and no `two_sum` error
+///   term underflows subnormal binary64; discarding the tail to the leading term alone satisfies
+///   $|R - e_{m-1}| \le \sum_{l=0}^{m-2} |e_l|$).
+/// - `round_compressed_expansion` evaluates $r_{K-1}$ as `0.0` when $m = 0$, $e_0$ when $m = 1$,
+///   and $e_{m-1} \oplus e_{m-2}^{\text{adj}}$ when $m \ge 2$, where for $m \ge 3$ an exact normal
+///   power-of-two second component ($|e_{m-2}| \ge 2^{-1021}$ with zero significand fraction bits)
+///   is nudged by one representable `f64` step (`next_up` when $e_{m-3} > 0$, `next_down` when
+///   $e_{m-3} < 0$) so non-zero lower tails break midpoint ties in the exact direction of
+///   $\sum_{l=0}^{m-3} e_l$ rather than losing tiny tails in an intermediate `fl(e_0 + ... + e_{m-2})`.
+/// - For the returned $r_{K-1}$, any left-to-right floating-point re-summation
+///   $\widehat{S}_K = (((r_0 \oplus r_1) \oplus r_2) \dots \oplus r_{K-1})$ with partial sums
+///   $\widehat{S}_{h+1} = \widehat{S}_h \oplus r_h$ satisfies
+///   $\bigl|\widehat{S}_K - y_{\text{win}}\bigr| \le |r_{K-1} - R| + \frac{1}{2}\sum_{h=1}^{K-1}
+///   \operatorname{ulp}(\widehat{S}_{h+1})$ (the addition-roundoff sum is also bounded a priori by
+///   $\gamma_{K-1}\sum_{h=0}^{K-1} |r_h|$ with $\gamma_n = n u / (1 - n u)$ and $u = 2^{-53}$ when
+///   $n u < 1$).
+/// - Because rounded substep re-summation or sequential factor multiplication can still lose tiny
+///   $y_{\text{win}}$ against larger intermediate substeps (for example,
+///   $0.01 \oplus (10^{-20} - 0.01) = 0.0$), callers requiring the closing AI factor to match the
+///   observed window close directly before Stage 3 (`Engine 2`) should pass
+///   `Some(window_opening_ai_equity_factor)` to
+///   [`ConditionedSubstepShock::apply_to_marks_with_window_open`], which pins the terminal substep
+///   directly to $F_{\text{open}} \exp(y_{\text{win}})$ (distinct from a rounded substep re-sum).
+///
+/// # Caller requirements
+///
+/// Supply a validated [`ExogenousFactorsConfig`], `1 <= substeps_in_window <=
+/// sampling_policy.max_substeps_in_window`, positive `step_hours` with `substeps_in_window *
+/// step_hours` in `(0, 24]`, non-overflowing `start_step_index + (substeps_in_window - 1)`, finite
+/// `observed_window_ai_log_return`, and explicit [`ConditionedWindowSamplingPolicy`].
+///
+/// # Errors
+///
+/// Returns [`SimulationError`] on invalid policy/window count, step/window duration, step-index
+/// overflow, posterior truncation failure, allocation failure, RNG budget exhaustion (with the
+/// exact failing stream's `step_index`), or non-finite arithmetic.
+///
+/// # Cancellation and commit point
+///
+/// Pure sampling helper; no caller-owned simulation state is mutated.
+///
+/// # Non-guarantees
+///
+/// Does not apply the sampled shocks to BTC/AI price levels or run Stages 1–5.
+///
+/// # Examples
+///
+/// ```
+/// use powsec_core::rng::SimulationError;
+/// use powsec_core::scenario::ExogenousFactorsConfig;
+/// use powsec_core::stage0::{
+///     ConditionedWindowSamplingPolicy, Stage0State, sample_conditioned_window_substeps,
+/// };
+///
+/// # fn example(config: &ExogenousFactorsConfig) -> Result<(), SimulationError> {
+/// let sp = ConditionedWindowSamplingPolicy {
+///     max_substeps_in_window: 24,
+///     max_step_rng_words: 1024,
+/// };
+/// let (shocks, _post) = sample_conditioned_window_substeps(
+///     config, &[7; 32], 0, 0, 1, 24.0, -0.02, sp,
+/// )?;
+/// let mut state = Stage0State::new();
+/// let out = shocks[0].apply_to_marks(&mut state, 90_000.0, 90_000.0)?;
+/// assert_eq!(out.ai_equity_log_return, -0.02);
+/// # Ok(()) }
+/// ```
+#[allow(clippy::too_many_arguments)]
+pub fn sample_conditioned_window_substeps(
+    config: &ExogenousFactorsConfig,
+    master_seed: &[u8; 32],
+    path_index: u64,
+    start_step_index: u64,
+    substeps_in_window: u32,
+    step_hours: f64,
+    observed_window_ai_log_return: f64,
+    sampling_policy: ConditionedWindowSamplingPolicy,
+) -> Result<(Vec<ConditionedSubstepShock>, ConditionedJumpPosterior), SimulationError> {
+    if sampling_policy.max_substeps_in_window < 1 {
+        return Err(invalid("max_substeps_in_window must be >= 1"));
+    }
+    if substeps_in_window < 1 {
+        return Err(invalid("substeps_in_window must be >= 1"));
+    }
+    if substeps_in_window > sampling_policy.max_substeps_in_window {
+        return Err(invalid(
+            "substeps_in_window exceeds max_substeps_in_window policy ceiling",
+        ));
+    }
+    let max_step_rng_words = sampling_policy.max_step_rng_words;
+    if !(step_hours > 0.0 && step_hours <= HOURS_PER_DAY) {
+        return Err(SimulationError::InvalidStepDurationHours { step_hours });
+    }
+    let window_hours = f64::from(substeps_in_window) * step_hours;
+    if !window_hours.is_finite() || !(window_hours > 0.0 && window_hours <= HOURS_PER_DAY) {
+        return Err(SimulationError::InvalidStepDurationHours {
+            step_hours: window_hours,
+        });
+    }
+    if start_step_index
+        .checked_add(u64::from(substeps_in_window - 1))
+        .is_none()
+    {
+        return Err(invalid("window step indices overflow u64"));
+    }
+    let (posterior, window_moments) = evaluate_conditioned_posterior_and_moments(
+        config,
+        window_hours,
+        observed_window_ai_log_return,
+        path_index,
+        start_step_index,
+    )?;
+
+    if substeps_in_window == 1 {
+        let mut rng = StepStageRng::new(
+            master_seed,
+            path_index,
+            RngStageId::Stage0Exogenous,
+            start_step_index,
+            max_step_rng_words,
+        );
+        let shock = sample_single_conditioned_shock(
+            config,
+            *master_seed,
+            step_hours,
+            &posterior,
+            window_moments,
+            observed_window_ai_log_return,
+            &mut rng,
+        )?;
+        return Ok((vec![shock], posterior));
+    }
+
+    let k = substeps_in_window as usize;
+    let kf = f64::from(substeps_in_window);
+    let step_years = step_hours / HOURS_PER_YEAR;
+    if step_years == 0.0 {
+        return Err(arithmetic("step duration underflow in years"));
+    }
+    let root_step_dt = libm::sqrt(step_years);
+    let root_win_dt = libm::sqrt(window_moments.step_years);
+
+    let mut rngs = try_reserve_vec(k, "failed to allocate conditioned substep RNG streams")?;
+    for h in 0..k {
+        rngs.push(StepStageRng::new(
+            master_seed,
+            path_index,
+            RngStageId::Stage0Exogenous,
+            start_step_index + (h as u64),
+            max_step_rng_words,
+        ));
+    }
+
+    let u_post = rngs[0].sample_uniform_closed0_open1()?;
+    let jump_count = posterior.invert_cdf(u_post)?;
+    let (s_y_win, marks) = sample_conditioned_jump_marks(
+        config,
+        window_moments,
+        observed_window_ai_log_return,
+        jump_count,
+        &mut rngs[0],
+    )?;
+
+    let bound = u64::from(substeps_in_window);
+    let zone = (1_u64 << 32) - ((1_u64 << 32) % bound);
+    let mut substep_marks: Vec<Vec<f64>> =
+        try_reserve_vec(k, "failed to allocate conditioned substep jump buckets")?;
+    for _ in 0..k {
+        substep_marks.push(Vec::new());
+    }
+    for mark in marks {
+        let bucket = loop {
+            let w = u64::from(rngs[0].next_u32()?);
+            if w < zone {
+                break (w % bound) as usize;
+            }
+        };
+        substep_marks[bucket].push(mark);
+    }
+
+    let mut eps1 = try_reserve_vec(k, "failed to allocate conditioned eps1 buffer")?;
+    let mut eps2 = try_reserve_vec(k, "failed to allocate conditioned eps2 buffer")?;
+    let mut u_bridge = try_reserve_vec(k, "failed to allocate conditioned bridge buffer")?;
+    for rng in &mut rngs {
+        let (e1, e2) = rng.sample_standard_normal_pair()?;
+        let ub = rng.sample_uniform_open0_closed1()?;
+        eps1.push(e1);
+        eps2.push(e2);
+        u_bridge.push(ub);
+    }
+
+    // Knuth two_sum compensated Gaussian bridge means.
+    let (mut sum_e1, mut err_e1) = (0.0_f64, 0.0_f64);
+    for &e in &eps1 {
+        let (s, err) = two_sum(sum_e1, e);
+        sum_e1 = s;
+        err_e1 += err;
+    }
+    let mean_eps1 = finite((sum_e1 + err_e1) / kf, "window mean eps1")?;
+
+    let (mut sum_e2, mut err_e2) = (0.0_f64, 0.0_f64);
+    for &e in &eps2 {
+        let (s, err) = two_sum(sum_e2, e);
+        sum_e2 = s;
+        err_e2 += err;
+    }
+    let mean_eps2 = finite((sum_e2 + err_e2) / kf, "window mean eps2")?;
+
+    let sigma_f = config.ai_equity_vol_annual;
+    let sigma_p = config.btc_vol_annual;
+    let beta = config.ai_cojump_beta;
+    let rho = config.correlation_btc_ai_equity;
+    let lambda = config.jump_intensity_per_year;
+    let mu_j = config.jump_mean_log_btc;
+    let sigma_j = config.jump_std_log_btc;
+    let kappa_j = finite(
+        libm::expm1(finite(
+            mu_j + 0.5 * sigma_j * sigma_j,
+            "BTC jump moment exponent",
+        )?),
+        "BTC jump compensator",
+    )?;
+    let kappa_j_ai = finite(
+        libm::expm1(finite(
+            beta * mu_j + 0.5 * (beta * sigma_j) * (beta * sigma_j),
+            "AI jump moment exponent",
+        )?),
+        "AI jump compensator",
+    )?;
+    let z_obs_f_bar = finite(
+        (observed_window_ai_log_return - window_moments.base_ai_mean - beta * s_y_win)
+            / (sigma_f * root_win_dt),
+        "observed window AI standardized innovation",
+    )?;
+    let root_one_minus_rho_sq = libm::sqrt(((1.0 - rho) * (1.0 + rho)).max(0.0));
+    let inv_root_k = 1.0 / libm::sqrt(kf);
+    let btc_drift_term =
+        (config.btc_drift_annual - 0.5 * sigma_p * sigma_p - lambda * kappa_j) * step_years;
+    let ai_drift_term =
+        (config.ai_equity_drift_annual - 0.5 * sigma_f * sigma_f - lambda * kappa_j_ai)
+            * step_years;
+
+    let law_sha256 = exogenous_law_sha256(config);
+    let mut shocks = try_reserve_vec(k, "failed to allocate conditioned substep shocks")?;
+    let mut ai_residual_exp = try_reserve_vec(
+        k.saturating_add(1),
+        "failed to allocate conditioned AI residual expansion",
+    )?;
+    grow_expansion(&mut ai_residual_exp, observed_window_ai_log_return);
+    for h in 0..k {
+        let d_e1 = eps1[h] - mean_eps1;
+        let d_e2 = eps2[h] - mean_eps2;
+        let z_p_h = finite(
+            d_e1 + root_one_minus_rho_sq * mean_eps1 + rho * inv_root_k * z_obs_f_bar,
+            "conditioned substep BTC Gaussian innovation",
+        )?;
+        let z_f_h = finite(
+            rho * d_e1 + root_one_minus_rho_sq * d_e2 + inv_root_k * z_obs_f_bar,
+            "conditioned substep AI Gaussian innovation",
+        )?;
+        let cumulative_btc_log_jump = finite(
+            substep_marks[h].iter().sum::<f64>(),
+            "substep cumulative BTC log jump",
+        )?;
+        let diffusive_btc_log_increment = finite(
+            btc_drift_term + sigma_p * root_step_dt * z_p_h,
+            "conditioned substep BTC diffusion increment",
+        )?;
+        let exo_btc_log_return = finite(
+            diffusive_btc_log_increment + cumulative_btc_log_jump,
+            "conditioned substep exogenous BTC log return",
+        )?;
+        let is_window_terminal = h + 1 == k;
+        let ai_equity_log_return = if is_window_terminal {
+            let final_ret = round_compressed_expansion(&mut ai_residual_exp);
+            finite(final_ret, "conditioned final substep AI equity log return")?
+        } else {
+            let ret_h = finite(
+                ai_drift_term + sigma_f * root_step_dt * z_f_h + beta * cumulative_btc_log_jump,
+                "conditioned substep AI equity log return",
+            )?;
+            grow_expansion(&mut ai_residual_exp, -ret_h);
+            ret_h
+        };
+        let bridge_low_h = sample_bridge_given_jump_marks(
+            config,
+            step_years,
+            diffusive_btc_log_increment,
+            &substep_marks[h],
+            u_bridge[h],
+            &mut rngs[h],
+        )?;
+        let intra_step_log_minimum = bridge_low_h.min(exo_btc_log_return);
+        let intra_step_relative_drawdown = (-libm::expm1(intra_step_log_minimum)).clamp(0.0, 1.0);
+        let rng_words_consumed = rngs[h].words_consumed();
+        shocks.push(ConditionedSubstepShock {
+            master_seed: *master_seed,
+            exogenous_law_sha256: law_sha256,
+            path_index,
+            step_index: start_step_index + (h as u64),
+            step_hours,
+            exo_btc_log_return,
+            ai_equity_log_return,
+            jump_count: substep_marks[h].len() as u64,
+            cumulative_btc_log_jump,
+            diffusive_btc_log_increment,
+            intra_step_log_minimum,
+            intra_step_relative_drawdown,
+            rng_words_consumed,
+            is_window_terminal,
+            observed_window_ai_log_return,
+        });
+    }
+
+    Ok((shocks, posterior))
 }
 
 /// Advances Stage 0 by one step under the `M3` Regime 2 conditional law given realized
@@ -932,98 +1978,17 @@ pub fn advance_stage0_conditioned_step_with_posterior(
         return Err(invalid("BTC marks must be finite and positive"));
     }
     state.validate()?;
-
-    let start_words = rng.words_consumed();
-    let eps1 = rng.sample_standard_normal()?;
-    let u_post = rng.sample_uniform_closed0_open1()?;
-    let u_bridge = rng.sample_uniform_open0_closed1()?;
-    let jump_count = posterior.invert_cdf(u_post)?;
-
-    let (cumulative_btc_log_jump, marks) =
-        sample_conditioned_jump_marks(config, moments, observed_ai_log_return, jump_count, rng)?;
-
-    let step_years = moments.step_years;
-    let root_dt = libm::sqrt(step_years);
-    let sigma_f = config.ai_equity_vol_annual;
-    let sigma_p = config.btc_vol_annual;
-    let beta = config.ai_cojump_beta;
-    let rho = config.correlation_btc_ai_equity;
-    let lambda = config.jump_intensity_per_year;
-    let mu_j = config.jump_mean_log_btc;
-    let sigma_j = config.jump_std_log_btc;
-    let kappa_j = finite(
-        libm::expm1(finite(
-            mu_j + 0.5 * sigma_j * sigma_j,
-            "BTC jump moment exponent",
-        )?),
-        "BTC jump compensator",
-    )?;
-
-    let z_obs_f = finite(
-        (observed_ai_log_return - moments.base_ai_mean - beta * cumulative_btc_log_jump)
-            / (sigma_f * root_dt),
-        "observed AI standardized innovation",
-    )?;
-    let one_minus_rho_sq = ((1.0 - rho) * (1.0 + rho)).max(0.0);
-    let z_p = finite(
-        rho * z_obs_f + libm::sqrt(one_minus_rho_sq) * eps1,
-        "conditioned BTC Gaussian innovation",
-    )?;
-    let diffusive_btc_log_increment = finite(
-        (config.btc_drift_annual - 0.5 * sigma_p * sigma_p - lambda * kappa_j) * step_years
-            + sigma_p * root_dt * z_p,
-        "conditioned BTC diffusion increment",
-    )?;
-    let exo_btc_log_return = finite(
-        diffusive_btc_log_increment + cumulative_btc_log_jump,
-        "conditioned exogenous BTC log return",
-    )?;
-    let bridge_low = sample_bridge_given_jump_marks(
+    let shock = sample_single_conditioned_shock(
         config,
-        step_years,
-        diffusive_btc_log_increment,
-        &marks,
-        u_bridge,
+        [0_u8; 32],
+        step_hours,
+        &posterior,
+        moments,
+        observed_ai_log_return,
         rng,
     )?;
-    let intra_step_log_minimum = bridge_low.min(exo_btc_log_return);
-
-    let opening_ai_equity_factor = state.ai_equity_factor;
-    let ai_equity_log_return = observed_ai_log_return;
-    let exo_btc_price_usd = opening_btc_price_usd * libm::exp(exo_btc_log_return);
-    let closing_ai_equity_factor = opening_ai_equity_factor * libm::exp(ai_equity_log_return);
-    if !exo_btc_price_usd.is_finite()
-        || exo_btc_price_usd <= 0.0
-        || !closing_ai_equity_factor.is_finite()
-        || closing_ai_equity_factor <= 0.0
-    {
-        return Err(arithmetic("BTC or AI equity level overflow or underflow"));
-    }
-    let non_overlapping_exo_btc_log_return = finite(
-        libm::log(exo_btc_price_usd / prev_exo_btc_price_usd),
-        "consecutive exogenous mark log return",
-    )?;
-    let intra_step_relative_drawdown = (-libm::expm1(intra_step_log_minimum)).clamp(0.0, 1.0);
-    let rng_words_consumed = rng.words_consumed() - start_words;
-    state.ai_equity_factor = closing_ai_equity_factor;
-    Ok((
-        Stage0StepOutput {
-            opening_btc_price_usd,
-            exo_btc_log_return,
-            exo_btc_price_usd,
-            non_overlapping_exo_btc_log_return,
-            opening_ai_equity_factor,
-            ai_equity_log_return,
-            closing_ai_equity_factor,
-            jump_count: u64::from(jump_count),
-            cumulative_btc_log_jump,
-            diffusive_btc_log_increment,
-            intra_step_log_minimum,
-            intra_step_relative_drawdown,
-            rng_words_consumed,
-        },
-        posterior,
-    ))
+    let step = shock.apply_to_marks(state, opening_btc_price_usd, prev_exo_btc_price_usd)?;
+    Ok((step, posterior))
 }
 
 /// Advances Stage 0 by one step under the `M3` Regime 2 conditional law given realized
@@ -2692,5 +3657,535 @@ mod tests {
             level_err
         );
         assert_eq!(state.ai_equity_factor, 1.75);
+    }
+
+    #[test]
+    fn closed_equity_step_holds_ai_factor_constant_and_matches_unconditional_btc()
+    -> Result<(), SimulationError> {
+        let cfg = ExogenousFactorsConfig {
+            jump_intensity_per_year: 4.0,
+            ..config()
+        };
+        let mut s_uncond = Stage0State {
+            ai_equity_factor: 1.35,
+        };
+        let mut s_closed = s_uncond;
+        let mut r_uncond = stream(3, 256);
+        let mut r_closed = stream(3, 256);
+        let out_u =
+            advance_stage0_step(&cfg, &mut s_uncond, 85_000.0, 84_000.0, 1.0, &mut r_uncond)?;
+        let out_c = advance_stage0_closed_equity_step(
+            &cfg,
+            &mut s_closed,
+            85_000.0,
+            84_000.0,
+            1.0,
+            &mut r_closed,
+        )?;
+        assert_eq!(s_closed.ai_equity_factor, 1.35);
+        assert_eq!(out_c.opening_ai_equity_factor, 1.35);
+        assert_eq!(out_c.closing_ai_equity_factor, 1.35);
+        assert_eq!(out_c.ai_equity_log_return, 0.0);
+        assert_eq!(out_c.exo_btc_price_usd, out_u.exo_btc_price_usd);
+        assert_eq!(out_c.exo_btc_log_return, out_u.exo_btc_log_return);
+        assert_eq!(out_c.jump_count, out_u.jump_count);
+        assert_eq!(
+            out_c.diffusive_btc_log_increment,
+            out_u.diffusive_btc_log_increment
+        );
+        assert_eq!(out_c.intra_step_log_minimum, out_u.intra_step_log_minimum);
+        assert_eq!(
+            out_c.intra_step_relative_drawdown,
+            out_u.intra_step_relative_drawdown
+        );
+        assert_eq!(out_c.rng_words_consumed, out_u.rng_words_consumed);
+        Ok(())
+    }
+
+    #[test]
+    fn conditioned_window_k1_is_bit_identical_and_k24_conserves_ai_log_return()
+    -> Result<(), SimulationError> {
+        let cfg = ExogenousFactorsConfig {
+            jump_intensity_per_year: 5.0,
+            ..config()
+        };
+        let seed = [17_u8; 32];
+        let y_obs = -0.045_f64;
+
+        // K = 1 bit-for-bit identity across multiple paths.
+        for path in 0..8_u64 {
+            let mut s_ref = Stage0State {
+                ai_equity_factor: 1.12,
+            };
+            let mut s_win = s_ref;
+            let mut rng_ref = StepStageRng::new(&seed, path, RngStageId::Stage0Exogenous, 5, 1024);
+            let (out_ref, post_ref) = advance_stage0_conditioned_step_with_posterior(
+                &cfg,
+                &mut s_ref,
+                92_000.0,
+                91_500.0,
+                24.0,
+                y_obs,
+                &mut rng_ref,
+            )?;
+            let (shocks, post_win) = sample_conditioned_window_substeps(
+                &cfg,
+                &seed,
+                path,
+                5,
+                1,
+                24.0,
+                y_obs,
+                ConditionedWindowSamplingPolicy {
+                    max_substeps_in_window: 24,
+                    max_step_rng_words: 1024,
+                },
+            )?;
+            assert_eq!(shocks.len(), 1);
+            assert_eq!(post_win, post_ref);
+            let out_win = shocks[0].apply_to_marks(&mut s_win, 92_000.0, 91_500.0)?;
+            assert_eq!(out_win, out_ref);
+            assert_eq!(s_win, s_ref);
+        }
+
+        // K = 24 exact AI log-return sum conservation and valid substep invariants.
+        let (shocks_24, _post_24) = sample_conditioned_window_substeps(
+            &cfg,
+            &seed,
+            42,
+            0,
+            24,
+            1.0,
+            y_obs,
+            ConditionedWindowSamplingPolicy {
+                max_substeps_in_window: 24,
+                max_step_rng_words: 1024,
+            },
+        )?;
+        assert_eq!(shocks_24.len(), 24);
+        let sum_ai: f64 = shocks_24.iter().map(|s| s.ai_equity_log_return()).sum();
+        assert!(
+            (sum_ai - y_obs).abs() <= 1.0e-15,
+            "sum_ai={sum_ai}, y_obs={y_obs}"
+        );
+        let mut state = Stage0State::new();
+        let win_open = state.ai_equity_factor;
+        let mut btc = 90_000.0;
+        let mut prev_exo = 90_000.0;
+        for (h, s) in shocks_24.iter().enumerate() {
+            assert_eq!(s.master_seed(), seed);
+            assert_eq!(s.path_index(), 42);
+            assert_eq!(s.step_index(), h as u64);
+            assert_eq!(s.step_hours(), 1.0);
+            assert_eq!(s.is_window_terminal(), h == 23);
+            assert_eq!(s.observed_window_ai_log_return(), y_obs);
+            assert!(s.intra_step_log_minimum() <= 0.0_f64.min(s.exo_btc_log_return()));
+            assert!((0.0..=1.0).contains(&s.intra_step_relative_drawdown()));
+            let out =
+                s.apply_to_marks_with_window_open(&mut state, btc, prev_exo, Some(win_open))?;
+            btc = out.exo_btc_price_usd;
+            prev_exo = out.exo_btc_price_usd;
+        }
+        assert_eq!(
+            state.ai_equity_factor.to_bits(),
+            (win_open * libm::exp(y_obs)).to_bits()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn conditioned_window_and_apply_to_marks_reject_invalid_domains() -> Result<(), SimulationError>
+    {
+        let cfg = config();
+        let seed = [5_u8; 32];
+        let sp24 = ConditionedWindowSamplingPolicy {
+            max_substeps_in_window: 24,
+            max_step_rng_words: 1024,
+        };
+        let sp32 = ConditionedWindowSamplingPolicy {
+            max_substeps_in_window: 32,
+            max_step_rng_words: 1024,
+        };
+        assert!(matches!(
+            sample_conditioned_window_substeps(
+                &cfg,
+                &seed,
+                0,
+                0,
+                1,
+                1.0,
+                0.0,
+                ConditionedWindowSamplingPolicy {
+                    max_substeps_in_window: 0,
+                    max_step_rng_words: 1024,
+                },
+            ),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+        // Oversized K = 2^30 is rejected at the policy gate before posterior evaluation or allocation.
+        assert!(matches!(
+            sample_conditioned_window_substeps(
+                &cfg,
+                &seed,
+                0,
+                0,
+                1_u32 << 30,
+                24.0 / f64::from(1_u32 << 30),
+                0.0,
+                ConditionedWindowSamplingPolicy {
+                    max_substeps_in_window: 24,
+                    max_step_rng_words: 1,
+                },
+            ),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+        assert!(matches!(
+            sample_conditioned_window_substeps(&cfg, &seed, 0, 0, 0, 1.0, 0.0, sp24),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+        assert!(matches!(
+            sample_conditioned_window_substeps(&cfg, &seed, 0, 0, 25, 1.0, 0.0, sp32),
+            Err(SimulationError::InvalidStepDurationHours { .. })
+        ));
+        assert!(matches!(
+            sample_conditioned_window_substeps(&cfg, &seed, 0, 0, 1, 0.0, 0.0, sp24),
+            Err(SimulationError::InvalidStepDurationHours { .. })
+        ));
+        assert!(matches!(
+            sample_conditioned_window_substeps(&cfg, &seed, 0, u64::MAX, 2, 1.0, 0.0, sp24),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+
+        let valid_shock = ConditionedSubstepShock {
+            master_seed: seed,
+            exogenous_law_sha256: exogenous_law_sha256(&cfg),
+            path_index: 0,
+            step_index: 0,
+            step_hours: 1.0,
+            exo_btc_log_return: -0.02,
+            ai_equity_log_return: 0.01,
+            jump_count: 0,
+            cumulative_btc_log_jump: 0.0,
+            diffusive_btc_log_increment: -0.02,
+            intra_step_log_minimum: -0.03,
+            intra_step_relative_drawdown: -libm::expm1(-0.03),
+            rng_words_consumed: 0,
+            is_window_terminal: true,
+            observed_window_ai_log_return: 0.01,
+        };
+        let mut s = Stage0State::new();
+        assert!(matches!(
+            valid_shock.apply_to_marks(&mut s, 0.0, 90_000.0),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+        assert!(matches!(
+            valid_shock.apply_to_marks_with_window_open(&mut s, 90_000.0, 90_000.0, Some(0.0)),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+        assert!(matches!(
+            ConditionedSubstepShock {
+                intra_step_log_minimum: -0.01,
+                ..valid_shock
+            }
+            .apply_to_marks(&mut s, 90_000.0, 90_000.0),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+        assert!(matches!(
+            ConditionedSubstepShock {
+                intra_step_relative_drawdown: 1.01,
+                ..valid_shock
+            }
+            .apply_to_marks(&mut s, 90_000.0, 90_000.0),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+        // Forged drawdown that lies in [0, 1] but disagrees with intra_step_log_minimum.
+        assert!(matches!(
+            ConditionedSubstepShock {
+                intra_step_log_minimum: -0.03,
+                intra_step_relative_drawdown: 0.99,
+                ..valid_shock
+            }
+            .apply_to_marks(&mut s, 90_000.0, 90_000.0),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+        // Forged exogenous return disagreeing with diffusion + jump.
+        assert!(matches!(
+            ConditionedSubstepShock {
+                exo_btc_log_return: -0.05,
+                diffusive_btc_log_increment: -0.02,
+                cumulative_btc_log_jump: 0.0,
+                ..valid_shock
+            }
+            .apply_to_marks(&mut s, 90_000.0, 90_000.0),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+        assert!(matches!(
+            ConditionedSubstepShock {
+                exo_btc_log_return: f64::NAN,
+                ..valid_shock
+            }
+            .apply_to_marks(&mut s, 90_000.0, 90_000.0),
+            Err(SimulationError::InvalidExogenousState { .. })
+        ));
+        assert_eq!(s.ai_equity_factor, 1.0);
+        Ok(())
+    }
+
+    #[test]
+    fn closed_equity_step_skips_ai_exp_on_extreme_factor_and_cojump_params()
+    -> Result<(), SimulationError> {
+        let extreme_cfg = ExogenousFactorsConfig {
+            ai_cojump_beta: 5.0,
+            jump_mean_log_btc: 2.0,
+            jump_std_log_btc: 0.0,
+            jump_intensity_per_year: 100.0,
+            ..config()
+        };
+        let seed = [29_u8; 32];
+        // F_open = f64::MAX must succeed on closed equity session even when unconditional fails.
+        let mut s_closed = Stage0State {
+            ai_equity_factor: f64::MAX,
+        };
+        let mut rng_closed = StepStageRng::new(&seed, 0, RngStageId::Stage0Exogenous, 0, 1024);
+        let out_closed = advance_stage0_closed_equity_step(
+            &extreme_cfg,
+            &mut s_closed,
+            90_000.0,
+            90_000.0,
+            24.0,
+            &mut rng_closed,
+        )?;
+        assert_eq!(out_closed.opening_ai_equity_factor, f64::MAX);
+        assert_eq!(out_closed.closing_ai_equity_factor, f64::MAX);
+        assert_eq!(out_closed.ai_equity_log_return.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(s_closed.ai_equity_factor, f64::MAX);
+
+        // Even from F_open = 1.0, extreme beta * mu_J compensator causes unconditional AI return to underflow/fail,
+        // while closed-equity step still succeeds cleanly.
+        let mut s_uncond = Stage0State::new();
+        let mut s_closed_one = Stage0State::new();
+        let mut rng_u = StepStageRng::new(&seed, 1, RngStageId::Stage0Exogenous, 0, 1024);
+        let mut rng_c = StepStageRng::new(&seed, 1, RngStageId::Stage0Exogenous, 0, 1024);
+        assert!(matches!(
+            advance_stage0_step(
+                &extreme_cfg,
+                &mut s_uncond,
+                90_000.0,
+                90_000.0,
+                24.0,
+                &mut rng_u
+            ),
+            Err(SimulationError::NonFiniteArithmetic { .. })
+        ));
+        let out_c = advance_stage0_closed_equity_step(
+            &extreme_cfg,
+            &mut s_closed_one,
+            90_000.0,
+            90_000.0,
+            24.0,
+            &mut rng_c,
+        )?;
+        assert_eq!(out_c.closing_ai_equity_factor, 1.0);
+        assert_eq!(out_c.ai_equity_log_return.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(s_closed_one.ai_equity_factor, 1.0);
+        Ok(())
+    }
+
+    #[test]
+    fn conditioned_log_domain_fallback_and_tiny_y_and_later_bucket_budget_error()
+    -> Result<(), SimulationError> {
+        let cfg = config();
+        let seed = [31_u8; 32];
+
+        // Log-domain fallback: opening = 1e-300, log_return = +710 overflows exp(710) alone,
+        // while opening * exp(710) is finite normal.
+        let s_tiny_open = Stage0State {
+            ai_equity_factor: 1.0e-300,
+        };
+        let s_shock = ConditionedSubstepShock {
+            master_seed: seed,
+            exogenous_law_sha256: exogenous_law_sha256(&cfg),
+            path_index: 0,
+            step_index: 0,
+            step_hours: 1.0,
+            exo_btc_log_return: 0.0,
+            ai_equity_log_return: 710.0,
+            jump_count: 0,
+            cumulative_btc_log_jump: 0.0,
+            diffusive_btc_log_increment: 0.0,
+            intra_step_log_minimum: 0.0,
+            intra_step_relative_drawdown: 0.0,
+            rng_words_consumed: 0,
+            is_window_terminal: true,
+            observed_window_ai_log_return: 710.0,
+        };
+        let mut s_fb = s_tiny_open;
+        let out_fb = s_shock.apply_to_marks(&mut s_fb, 1.0e-300, 1.0e300)?;
+        assert!(
+            out_fb.closing_ai_equity_factor.is_finite() && out_fb.closing_ai_equity_factor > 0.0
+        );
+        assert!(out_fb.non_overlapping_exo_btc_log_return.is_finite());
+
+        // Nonzero subnormal intermediate witnesses:
+        // 1) opening = 2^1000, y = -745 where exp(-745) rounds to 2^-1074 (1-bit subnormal),
+        //    so naive opening * exp(y) would return 2^-74 instead of ~0.5712501645539106 * 2^-74.
+        let sub_exp_val =
+            scale_level_by_log_return(libm::scalbn(1.0, 1000), -745.0, "subnormal-exp-witness")?;
+        let expected_sub_exp = 3.024_173_100_199_129_5e-23_f64;
+        assert_eq!(sub_exp_val.to_bits(), expected_sub_exp.to_bits());
+
+        // 2) safe_log_ratio(2^-1074, 1.5) where cur / prev rounds to 2^-1074, losing ln(1.5).
+        let slr = safe_log_ratio(f64::from_bits(1), 1.5);
+        let expected_slr = -744.845_537_029_489_4_f64;
+        assert_eq!(slr.to_bits(), expected_slr.to_bits());
+
+        // 3) Unconditional and closed-equity wrappers both handle extreme subnormal previous BTC
+        //    marks (`prev = 2^-1074` with ordinary opening mark) identically without quotient overflow.
+        let mut s_u_ext = Stage0State::new();
+        let mut s_c_ext = Stage0State::new();
+        let mut rng_u_ext = StepStageRng::new(&seed, 9, RngStageId::Stage0Exogenous, 0, 1024);
+        let mut rng_c_ext = StepStageRng::new(&seed, 9, RngStageId::Stage0Exogenous, 0, 1024);
+        let out_u_ext = advance_stage0_step(
+            &cfg,
+            &mut s_u_ext,
+            1.0,
+            f64::from_bits(1),
+            1.0,
+            &mut rng_u_ext,
+        )?;
+        let out_c_ext = advance_stage0_closed_equity_step(
+            &cfg,
+            &mut s_c_ext,
+            1.0,
+            f64::from_bits(1),
+            1.0,
+            &mut rng_c_ext,
+        )?;
+        assert!(out_u_ext.non_overlapping_exo_btc_log_return.is_finite());
+        assert_eq!(
+            out_u_ext.exo_btc_price_usd.to_bits(),
+            out_c_ext.exo_btc_price_usd.to_bits()
+        );
+        assert_eq!(
+            out_u_ext.non_overlapping_exo_btc_log_return.to_bits(),
+            out_c_ext.non_overlapping_exo_btc_log_return.to_bits()
+        );
+        assert_eq!(out_c_ext.ai_equity_log_return.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(s_c_ext.ai_equity_factor, 1.0);
+
+        // 4) Residual expansion tie-break nudges exact half-ULP second component toward tail sign
+        //    `[2^-108, 2^-53, 1.0] -> 1 + 2^-52` and `[-2^-108, 2^-53, 1 + 2^-52] -> 1 + 2^-52`.
+        let mut tail_exp = Vec::new();
+        grow_expansion(&mut tail_exp, 1.0);
+        grow_expansion(&mut tail_exp, libm::scalbn(1.0, -53));
+        grow_expansion(&mut tail_exp, libm::scalbn(1.0, -108));
+        let folded = round_compressed_expansion(&mut tail_exp);
+        assert_eq!(folded.to_bits(), 1.0_f64.next_up().to_bits());
+
+        let mut neg_tail_exp = Vec::new();
+        grow_expansion(&mut neg_tail_exp, 1.0_f64.next_up());
+        grow_expansion(&mut neg_tail_exp, libm::scalbn(1.0, -53));
+        grow_expansion(&mut neg_tail_exp, -libm::scalbn(1.0, -108));
+        let folded_neg = round_compressed_expansion(&mut neg_tail_exp);
+        assert_eq!(folded_neg.to_bits(), 1.0_f64.next_up().to_bits());
+
+        // True overflow leaves state untouched.
+        let mut s_ov = Stage0State {
+            ai_equity_factor: 1.0e300,
+        };
+        assert!(matches!(
+            s_shock.apply_to_marks(&mut s_ov, 90_000.0, 90_000.0),
+            Err(SimulationError::NonFiniteArithmetic { .. })
+        ));
+        assert_eq!(s_ov.ai_equity_factor, 1.0e300);
+
+        // Tiny y = 1e-20 with K = 6 and window_opening_ai_equity_factor preserves exact target.
+        let (shocks_tiny, _) = sample_conditioned_window_substeps(
+            &cfg,
+            &seed,
+            3,
+            10,
+            6,
+            4.0,
+            1.0e-20,
+            ConditionedWindowSamplingPolicy {
+                max_substeps_in_window: 24,
+                max_step_rng_words: 1024,
+            },
+        )?;
+        let mut s_win = Stage0State {
+            ai_equity_factor: 1.25,
+        };
+        let win_open = s_win.ai_equity_factor;
+        let mut btc = 90_000.0;
+        for sh in &shocks_tiny {
+            let out = sh.apply_to_marks_with_window_open(&mut s_win, btc, btc, Some(win_open))?;
+            btc = out.exo_btc_price_usd;
+        }
+        assert_eq!(
+            s_win.ai_equity_factor.to_bits(),
+            (win_open * libm::exp(1.0e-20)).to_bits()
+        );
+
+        // Search deterministically for a path where stream 0 completes all its draws (including jumps)
+        // and a later bucket h > 0 hits StepRngWordBudgetExceeded on its bridge draw.
+        let jump_cfg = ExogenousFactorsConfig {
+            jump_intensity_per_year: 200.0,
+            max_posterior_jump_count: 64,
+            ..config()
+        };
+        let mut found_later_bucket = false;
+        for path in 0..128_u64 {
+            let (full, _) = sample_conditioned_window_substeps(
+                &jump_cfg,
+                &seed,
+                path,
+                100,
+                4,
+                6.0,
+                -0.08,
+                ConditionedWindowSamplingPolicy {
+                    max_substeps_in_window: 24,
+                    max_step_rng_words: 2048,
+                },
+            )?;
+            if let Some(h) = (1..4_usize).find(|&idx| {
+                let w_h = full[idx].rng_words_consumed();
+                (0..idx).all(|prev| full[prev].rng_words_consumed() < w_h)
+            }) {
+                let tight_budget = (full[h].rng_words_consumed() - 1) as u32;
+                let err = sample_conditioned_window_substeps(
+                    &jump_cfg,
+                    &seed,
+                    path,
+                    100,
+                    4,
+                    6.0,
+                    -0.08,
+                    ConditionedWindowSamplingPolicy {
+                        max_substeps_in_window: 24,
+                        max_step_rng_words: tight_budget,
+                    },
+                );
+                assert!(
+                    matches!(
+                        err,
+                        Err(SimulationError::StepRngWordBudgetExceeded {
+                            step_index,
+                            ..
+                        }) if step_index == 100 + (h as u64)
+                    ),
+                    "expected failure at step {}, got {err:?}",
+                    100 + (h as u64)
+                );
+                found_later_bucket = true;
+                break;
+            }
+        }
+        assert!(
+            found_later_bucket,
+            "did not find multi-jump later-bucket witness"
+        );
+        Ok(())
     }
 }

@@ -677,6 +677,510 @@ impl ScenarioConfig {
         schema.validate_scenario_wire(&mutated_wire)?;
         decode_and_validate_runtime(mutated_wire, schema, false)
     }
+
+    /// Computes a deterministic SHA-256 digest over all effective public fields of this
+    /// [`ScenarioConfig`] (using IEEE-754 `f64::to_bits()` and exact integer/string encodings) so
+    /// in-memory mutations and synthetic runs have an unambiguous replay identity (`PSM-REQ-008`).
+    ///
+    /// # Guarantees
+    ///
+    /// - Commits deterministically to every public field across `schema_id`, `schema_version`,
+    ///   `scenario_id`, `description`, `simulation`, `exogenous_factors`, `engine1_daa`,
+    ///   `engine2_miners`, `engine3_pool_governance`, `engine4_fee_thermostat`, and
+    ///   `engine5_liquidity_cascade`, distinguishing `-0.0` from `+0.0` and distinct `NaN` payloads
+    ///   via `f64::to_bits()`.
+    /// - Returns a 64-character lowercase hexadecimal SHA-256 digest and never panics or fails.
+    ///
+    /// # Caller requirements
+    ///
+    /// Can be called on any [`ScenarioConfig`] reference, whether freshly loaded or mutated in
+    /// memory for synthetic experiments.
+    ///
+    /// # Cancellation and commit point
+    ///
+    /// Pure synchronous in-memory hashing with no side effects, global state mutation, or I/O.
+    ///
+    /// # Non-guarantees
+    ///
+    /// - Excludes private `wire_backing` formatting tokens, whitespace, and raw file byte layout;
+    ///   use [`VerifiedScenario::config_sha256`] for raw JSON file byte identity.
+    /// - Computes an in-memory structural identity digest, not cryptographic authentication of an
+    ///   external file or schema validation proof for fields mutated after loading.
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use std::path::Path;
+    /// use powsec_core::dataset::DatasetVerificationPolicy;
+    /// use powsec_core::scenario::{ScenarioLoaderPolicy, load_verified_scenario_file};
+    ///
+    /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+    /// let policy = ScenarioLoaderPolicy {
+    ///     schema_rel_path: String::from("configuration/scenario.schema.json"),
+    ///     dataset_policy: DatasetVerificationPolicy {
+    ///         max_json_depth: 16,
+    ///         signaling_share_abs_tol: 1.0e-6,
+    ///     },
+    /// };
+    /// let mut cfg = load_verified_scenario_file(
+    ///     Path::new("../../.."),
+    ///     "configuration/baseline-bitcoin-2026.json",
+    ///     &policy,
+    /// )?
+    /// .config;
+    /// let d0 = cfg.canonical_effective_config_sha256();
+    /// cfg.exogenous_factors.btc_vol_annual += 0.01;
+    /// assert_ne!(d0, cfg.canonical_effective_config_sha256());
+    /// # Ok(())
+    /// # }
+    /// ```
+    #[must_use]
+    pub fn canonical_effective_config_sha256(&self) -> String {
+        fn push_str(buf: &mut Vec<u8>, s: &str) {
+            buf.extend_from_slice(&(s.len() as u64).to_le_bytes());
+            buf.extend_from_slice(s.as_bytes());
+        }
+        fn push_f64(buf: &mut Vec<u8>, v: f64) {
+            buf.extend_from_slice(&v.to_bits().to_le_bytes());
+        }
+        fn push_u32(buf: &mut Vec<u8>, v: u32) {
+            buf.extend_from_slice(&v.to_le_bytes());
+        }
+        fn push_u64(buf: &mut Vec<u8>, v: u64) {
+            buf.extend_from_slice(&v.to_le_bytes());
+        }
+
+        let mut buf = Vec::with_capacity(2048);
+        buf.extend_from_slice(b"powsec:scenario-effective-config:v1\0");
+
+        let Self {
+            schema_id,
+            schema_version,
+            scenario_id,
+            description,
+            simulation,
+            exogenous_factors,
+            engine1_daa,
+            engine2_miners,
+            engine3_pool_governance,
+            engine4_fee_thermostat,
+            engine5_liquidity_cascade,
+            wire_backing: _,
+        } = self;
+
+        push_str(&mut buf, schema_id);
+        push_str(&mut buf, schema_version);
+        push_str(&mut buf, scenario_id);
+        push_str(&mut buf, description);
+
+        let SimulationControlConfig {
+            seed_hex,
+            master_seed,
+            monte_carlo_paths,
+            horizon_days,
+            time_step_hours,
+            total_steps,
+            final_step_hours,
+            max_mc_step_evaluations,
+            mc_step_evaluations,
+            max_sobol_step_evaluations,
+            sobol_step_evaluations,
+            max_blocks_per_step,
+            max_step_rng_words,
+            sobol_scramble_replicates,
+            sobol_samples,
+            sobol_inner_paths,
+            sobol_estimand,
+            sobol_critical_hashrate_fraction,
+            sobol_zero_variance_tol,
+            sobol_dimensions,
+            dataset_manifest_path,
+            dataset_manifest_sha256,
+        } = simulation;
+        push_str(&mut buf, seed_hex);
+        buf.extend_from_slice(master_seed);
+        push_u32(&mut buf, *monte_carlo_paths);
+        push_f64(&mut buf, *horizon_days);
+        push_f64(&mut buf, *time_step_hours);
+        push_u64(&mut buf, *total_steps);
+        push_f64(&mut buf, *final_step_hours);
+        push_u64(&mut buf, *max_mc_step_evaluations);
+        push_u64(&mut buf, *mc_step_evaluations);
+        push_u64(&mut buf, *max_sobol_step_evaluations);
+        push_u64(&mut buf, *sobol_step_evaluations);
+        push_u32(&mut buf, *max_blocks_per_step);
+        push_u32(&mut buf, *max_step_rng_words);
+        push_u32(&mut buf, *sobol_scramble_replicates);
+        push_u32(&mut buf, *sobol_samples);
+        push_u32(&mut buf, *sobol_inner_paths);
+        buf.push(match sobol_estimand {
+            SobolEstimand::HashrateSurvivalExceedance => 1,
+            SobolEstimand::PeakEpochDurationSeconds => 2,
+            SobolEstimand::MaxLogPriceDrawdown => 3,
+        });
+        push_f64(&mut buf, *sobol_critical_hashrate_fraction);
+        push_f64(&mut buf, *sobol_zero_variance_tol);
+        push_u64(&mut buf, sobol_dimensions.len() as u64);
+        for SobolDimensionConfig {
+            dimension_id,
+            target_pointer,
+            transform_kind,
+            lower_bound,
+            upper_bound,
+        } in sobol_dimensions
+        {
+            push_str(&mut buf, dimension_id);
+            push_str(&mut buf, target_pointer);
+            buf.push(match transform_kind {
+                SobolTransformKind::UniformInterval => 1,
+                SobolTransformKind::LogUniformInterval => 2,
+                SobolTransformKind::PositiveIncrementAbovePrevious => 3,
+            });
+            push_f64(&mut buf, *lower_bound);
+            push_f64(&mut buf, *upper_bound);
+        }
+        push_str(&mut buf, dataset_manifest_path);
+        push_str(&mut buf, dataset_manifest_sha256);
+
+        let ExogenousFactorsConfig {
+            btc_drift_annual,
+            btc_vol_annual,
+            ai_equity_drift_annual,
+            ai_equity_vol_annual,
+            correlation_btc_ai_equity,
+            jump_intensity_per_year,
+            jump_mean_log_btc,
+            jump_std_log_btc,
+            ai_cojump_beta,
+            max_posterior_jump_count,
+            posterior_jump_tail_mass_tol,
+            unconditional_poisson_log_tail,
+        } = exogenous_factors;
+        push_f64(&mut buf, *btc_drift_annual);
+        push_f64(&mut buf, *btc_vol_annual);
+        push_f64(&mut buf, *ai_equity_drift_annual);
+        push_f64(&mut buf, *ai_equity_vol_annual);
+        push_f64(&mut buf, *correlation_btc_ai_equity);
+        push_f64(&mut buf, *jump_intensity_per_year);
+        push_f64(&mut buf, *jump_mean_log_btc);
+        push_f64(&mut buf, *jump_std_log_btc);
+        push_f64(&mut buf, *ai_cojump_beta);
+        push_u32(&mut buf, *max_posterior_jump_count);
+        push_f64(&mut buf, *posterior_jump_tail_mass_tol);
+        push_f64(&mut buf, *unconditional_poisson_log_tail);
+
+        let Engine1DaaConfig {
+            target_block_seconds,
+            epoch_blocks,
+            min_downward_retarget_factor,
+            max_upward_retarget_factor,
+            minimum_difficulty_floor,
+            initial_difficulty,
+            initial_equilibrium_hashrate_ehs,
+            derived_initial_equilibrium_hashrate_ehs,
+            equilibrium_hashrate_rel_tol,
+            initial_intra_epoch_blocks,
+            initial_epoch_elapsed_seconds,
+            block_subsidy_btc,
+            confirmation_depth_blocks,
+            attacker_margin_epsilon,
+        } = engine1_daa;
+        push_f64(&mut buf, *target_block_seconds);
+        push_u32(&mut buf, *epoch_blocks);
+        push_f64(&mut buf, *min_downward_retarget_factor);
+        push_f64(&mut buf, *max_upward_retarget_factor);
+        push_f64(&mut buf, *minimum_difficulty_floor);
+        push_f64(&mut buf, *initial_difficulty);
+        push_f64(&mut buf, *initial_equilibrium_hashrate_ehs);
+        push_f64(&mut buf, *derived_initial_equilibrium_hashrate_ehs);
+        push_f64(&mut buf, *equilibrium_hashrate_rel_tol);
+        push_u32(&mut buf, *initial_intra_epoch_blocks);
+        push_f64(&mut buf, *initial_epoch_elapsed_seconds);
+        push_f64(&mut buf, *block_subsidy_btc);
+        push_u32(&mut buf, *confirmation_depth_blocks);
+        push_f64(&mut buf, *attacker_margin_epsilon);
+
+        let Engine2MinersConfig {
+            pool_routing_row_sum_tol,
+            cohorts,
+            initial_active_fleet_hashrate_ehs,
+        } = engine2_miners;
+        push_f64(&mut buf, *pool_routing_row_sum_tol);
+        push_f64(&mut buf, *initial_active_fleet_hashrate_ehs);
+        push_u64(&mut buf, cohorts.len() as u64);
+        for MinerCohortConfig {
+            cohort_id,
+            template_entity_id,
+            is_dispersed_fleet_bucket,
+            installed_hashrate_ehs,
+            initial_active_fraction,
+            efficiency_j_per_th,
+            curtailment_payoff_mode,
+            power_tariff_usd_per_mwh,
+            curtailment_credit_usd_per_mwh,
+            restart_hysteresis_usd_per_mwh,
+            operating_btc_liquidation_fraction,
+            fixed_opex_usd_per_day,
+            debt_service_usd_per_day,
+            min_cash_covenant_usd,
+            initial_cash_usd,
+            initial_btc_treasury,
+            initial_revolver_debt_usd,
+            max_revolver_debt_usd,
+            ai_hpc_revenue_usd_per_day,
+            ai_counterparty_factor_threshold,
+            ai_counterparty_haircut,
+            equity_beta_btc,
+            equity_beta_ai,
+            refinancing_max_equity_drawdown,
+            pool_routing_weights,
+        } in cohorts
+        {
+            push_str(&mut buf, cohort_id);
+            push_str(&mut buf, template_entity_id);
+            buf.push(u8::from(*is_dispersed_fleet_bucket));
+            push_f64(&mut buf, *installed_hashrate_ehs);
+            push_f64(&mut buf, *initial_active_fraction);
+            push_f64(&mut buf, *efficiency_j_per_th);
+            buf.push(match curtailment_payoff_mode {
+                CurtailmentPayoffMode::AvoidedTariffOnly => 1,
+                CurtailmentPayoffMode::AdditiveCredit => 2,
+                CurtailmentPayoffMode::StrikeReplacement => 3,
+            });
+            push_f64(&mut buf, *power_tariff_usd_per_mwh);
+            push_f64(&mut buf, *curtailment_credit_usd_per_mwh);
+            push_f64(&mut buf, *restart_hysteresis_usd_per_mwh);
+            push_f64(&mut buf, *operating_btc_liquidation_fraction);
+            push_f64(&mut buf, *fixed_opex_usd_per_day);
+            push_f64(&mut buf, *debt_service_usd_per_day);
+            push_f64(&mut buf, *min_cash_covenant_usd);
+            push_f64(&mut buf, *initial_cash_usd);
+            push_f64(&mut buf, *initial_btc_treasury);
+            push_f64(&mut buf, *initial_revolver_debt_usd);
+            push_f64(&mut buf, *max_revolver_debt_usd);
+            push_f64(&mut buf, *ai_hpc_revenue_usd_per_day);
+            push_f64(&mut buf, *ai_counterparty_factor_threshold);
+            push_f64(&mut buf, *ai_counterparty_haircut);
+            push_f64(&mut buf, *equity_beta_btc);
+            push_f64(&mut buf, *equity_beta_ai);
+            push_f64(&mut buf, *refinancing_max_equity_drawdown);
+            push_u64(&mut buf, pool_routing_weights.len() as u64);
+            for (k, v) in pool_routing_weights {
+                push_str(&mut buf, k);
+                push_f64(&mut buf, *v);
+            }
+        }
+
+        let Engine3PoolGovernanceConfig {
+            censorship_horizon_blocks,
+            nominal_share_sum_tol,
+            soft_fork_signaling:
+                SoftForkSignalingConfig {
+                    activation_threshold,
+                    signaling_window_blocks,
+                    initial_signaled_blocks_in_window,
+                    inscription_fee_loss_fraction,
+                    miner_switching_penalty_btc_per_block,
+                },
+            pools,
+            initial_routed_pool_shares,
+        } = engine3_pool_governance;
+        push_u32(&mut buf, *censorship_horizon_blocks);
+        push_f64(&mut buf, *nominal_share_sum_tol);
+        push_f64(&mut buf, *activation_threshold);
+        push_u32(&mut buf, *signaling_window_blocks);
+        push_u32(&mut buf, *initial_signaled_blocks_in_window);
+        push_f64(&mut buf, *inscription_fee_loss_fraction);
+        push_f64(&mut buf, *miner_switching_penalty_btc_per_block);
+        push_u64(&mut buf, pools.len() as u64);
+        for MiningPoolConfig {
+            pool_id,
+            nominal_share,
+            beneficial_entity_id,
+            is_residual_bucket,
+            stratum_v2_job_negotiation_share,
+            pre_activation_filters_inscriptions,
+            ideological_utility_btc_per_block,
+        } in pools
+        {
+            push_str(&mut buf, pool_id);
+            push_f64(&mut buf, *nominal_share);
+            push_str(&mut buf, beneficial_entity_id);
+            buf.push(u8::from(*is_residual_bucket));
+            push_f64(&mut buf, *stratum_v2_job_negotiation_share);
+            buf.push(u8::from(*pre_activation_filters_inscriptions));
+            push_f64(&mut buf, *ideological_utility_btc_per_block);
+        }
+        push_u64(&mut buf, initial_routed_pool_shares.len() as u64);
+        for (k, v) in initial_routed_pool_shares {
+            push_str(&mut buf, k);
+            push_f64(&mut buf, *v);
+        }
+
+        let Engine4FeeThermostatConfig {
+            block_weight_limit_wu,
+            reserved_header_coinbase_wu,
+            effective_block_weight_wu,
+            mempool_eviction_limit_wu,
+            min_relay_fee_sat_per_vb,
+            reference_fee_sat_per_vb,
+            initial_clearing_fee_sat_per_vb,
+            monetary_priority_fee_premium,
+            congestion_exponent_kappa,
+            monetary_tx_weight_wu,
+            inscription_tx_weight_wu,
+            initial_monetary_backlog_wu,
+            initial_inscription_backlog_wu,
+            fee_ema_smoothing_alpha,
+            initial_expected_total_fee_btc_per_block,
+            initial_expected_inscription_fee_btc_per_block,
+            base_monetary_arrival_tx_per_sec,
+            base_inscription_arrival_tx_per_sec,
+            monetary_fee_elasticity,
+            inscription_fee_elasticity,
+        } = engine4_fee_thermostat;
+        push_u64(&mut buf, *block_weight_limit_wu);
+        push_u64(&mut buf, *reserved_header_coinbase_wu);
+        push_u64(&mut buf, *effective_block_weight_wu);
+        push_u64(&mut buf, *mempool_eviction_limit_wu);
+        push_f64(&mut buf, *min_relay_fee_sat_per_vb);
+        push_f64(&mut buf, *reference_fee_sat_per_vb);
+        push_f64(&mut buf, *initial_clearing_fee_sat_per_vb);
+        push_f64(&mut buf, *monetary_priority_fee_premium);
+        push_f64(&mut buf, *congestion_exponent_kappa);
+        push_u64(&mut buf, *monetary_tx_weight_wu);
+        push_u64(&mut buf, *inscription_tx_weight_wu);
+        push_f64(&mut buf, *initial_monetary_backlog_wu);
+        push_f64(&mut buf, *initial_inscription_backlog_wu);
+        push_f64(&mut buf, *fee_ema_smoothing_alpha);
+        push_f64(&mut buf, *initial_expected_total_fee_btc_per_block);
+        push_f64(&mut buf, *initial_expected_inscription_fee_btc_per_block);
+        push_f64(&mut buf, *base_monetary_arrival_tx_per_sec);
+        push_f64(&mut buf, *base_inscription_arrival_tx_per_sec);
+        push_f64(&mut buf, *monetary_fee_elasticity);
+        push_f64(&mut buf, *inscription_fee_elasticity);
+
+        let Engine5LiquidityCascadeConfig {
+            initial_btc_price_usd,
+            min_log_price_clamp,
+            max_log_price_clamp,
+            min_denominator_btc,
+            min_denominator_usd,
+            normal_daily_adv_usd,
+            realized_vol_window_days,
+            depth_floor_fraction,
+            volatility_depth_decay_alpha,
+            velocity_depth_decay_beta,
+            permanent_impact_gamma,
+            temporary_impact_eta,
+            temporary_impact_exponent_nu,
+            temporary_reversion_rate_per_day,
+            initial_temporary_dislocation,
+            otc_max_inventory_btc,
+            otc_initial_inventory_used_btc,
+            otc_eligible_flow_fraction,
+            otc_replenishment_btc_per_day,
+            etf_initial_aum_btc,
+            etf_momentum_window_days,
+            etf_outflow_return_sensitivity,
+            basis_initial_stock_btc,
+            initial_futures_basis_annual_pct,
+            equilibrium_futures_basis_annual_pct,
+            basis_reversion_rate_per_day,
+            basis_return_sensitivity_pct,
+            basis_hurdle_annual_pct,
+            basis_unwind_btc_per_annual_pct,
+            narrative_shock_intensity_per_year,
+            narrative_shock_liquidation_btc,
+            derivatives_open_interest_btc,
+            derivatives_cascade_drawdown_trigger,
+            maintenance_margin_band,
+            derivatives_oi_replenishment_rate_per_day,
+            corporate_treasuries,
+        } = engine5_liquidity_cascade;
+        push_f64(&mut buf, *initial_btc_price_usd);
+        push_f64(&mut buf, *min_log_price_clamp);
+        push_f64(&mut buf, *max_log_price_clamp);
+        push_f64(&mut buf, *min_denominator_btc);
+        push_f64(&mut buf, *min_denominator_usd);
+        push_f64(&mut buf, *normal_daily_adv_usd);
+        push_f64(&mut buf, *realized_vol_window_days);
+        push_f64(&mut buf, *depth_floor_fraction);
+        push_f64(&mut buf, *volatility_depth_decay_alpha);
+        push_f64(&mut buf, *velocity_depth_decay_beta);
+        push_f64(&mut buf, *permanent_impact_gamma);
+        push_f64(&mut buf, *temporary_impact_eta);
+        push_f64(&mut buf, *temporary_impact_exponent_nu);
+        push_f64(&mut buf, *temporary_reversion_rate_per_day);
+        push_f64(&mut buf, *initial_temporary_dislocation);
+        push_f64(&mut buf, *otc_max_inventory_btc);
+        push_f64(&mut buf, *otc_initial_inventory_used_btc);
+        push_f64(&mut buf, *otc_eligible_flow_fraction);
+        push_f64(&mut buf, *otc_replenishment_btc_per_day);
+        push_f64(&mut buf, *etf_initial_aum_btc);
+        push_f64(&mut buf, *etf_momentum_window_days);
+        push_f64(&mut buf, *etf_outflow_return_sensitivity);
+        push_f64(&mut buf, *basis_initial_stock_btc);
+        push_f64(&mut buf, *initial_futures_basis_annual_pct);
+        push_f64(&mut buf, *equilibrium_futures_basis_annual_pct);
+        push_f64(&mut buf, *basis_reversion_rate_per_day);
+        push_f64(&mut buf, *basis_return_sensitivity_pct);
+        push_f64(&mut buf, *basis_hurdle_annual_pct);
+        push_f64(&mut buf, *basis_unwind_btc_per_annual_pct);
+        push_f64(&mut buf, *narrative_shock_intensity_per_year);
+        push_f64(&mut buf, *narrative_shock_liquidation_btc);
+        push_f64(&mut buf, *derivatives_open_interest_btc);
+        push_f64(&mut buf, *derivatives_cascade_drawdown_trigger);
+        push_f64(&mut buf, *maintenance_margin_band);
+        push_f64(&mut buf, *derivatives_oi_replenishment_rate_per_day);
+        push_u64(&mut buf, corporate_treasuries.len() as u64);
+        for CorporateTreasuryConfig {
+            entity_id,
+            btc_holdings,
+            cost_basis_usd_per_btc,
+            convertible_debt_usd,
+            secured_debt_usd,
+            initial_corporate_cash_usd,
+            initial_mnav_multiple,
+            equity_btc_leverage_beta,
+            index_exclusion_equity_outflow_usd,
+            index_exclusion_start_day,
+            index_exclusion_window_days,
+            index_outflow_equity_impact,
+            covenant_mnav_threshold,
+            liquidation_ltv_threshold,
+            secured_ltv_liquidation_threshold,
+            forced_sale_rate_per_day,
+        } in corporate_treasuries
+        {
+            push_str(&mut buf, entity_id);
+            push_f64(&mut buf, *btc_holdings);
+            push_f64(&mut buf, *cost_basis_usd_per_btc);
+            push_f64(&mut buf, *convertible_debt_usd);
+            push_f64(&mut buf, *secured_debt_usd);
+            push_f64(&mut buf, *initial_corporate_cash_usd);
+            push_f64(&mut buf, *initial_mnav_multiple);
+            push_f64(&mut buf, *equity_btc_leverage_beta);
+            push_f64(&mut buf, *index_exclusion_equity_outflow_usd);
+            push_f64(&mut buf, *index_exclusion_start_day);
+            push_f64(&mut buf, *index_exclusion_window_days);
+            push_f64(&mut buf, *index_outflow_equity_impact);
+            push_f64(&mut buf, *covenant_mnav_threshold);
+            push_f64(&mut buf, *liquidation_ltv_threshold);
+            push_f64(&mut buf, *secured_ltv_liquidation_threshold);
+            push_f64(&mut buf, *forced_sale_rate_per_day);
+        }
+
+        sha256_hex(&buf)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+struct VerifiedScenarioSeal {
+    effective_config_sha256: String,
+    config_sha256: String,
+    schema_sha256: String,
+    dataset_manifest: VerifiedDatasetManifest,
 }
 
 /// Fully verified scenario configuration paired with its raw-file SHA-256 digest and verified
@@ -691,6 +1195,34 @@ pub struct VerifiedScenario {
     pub schema_sha256: String,
     /// Verified dataset manifest and all SHA-256-pinned empirical snapshots it references.
     pub dataset_manifest: VerifiedDatasetManifest,
+    loader_seal: VerifiedScenarioSeal,
+}
+
+impl VerifiedScenario {
+    pub(crate) fn verify_untampered(&self) -> Result<(), String> {
+        if self.config_sha256 != self.loader_seal.config_sha256 {
+            return Err(String::from(
+                "VerifiedScenario.config_sha256 was mutated after load",
+            ));
+        }
+        if self.schema_sha256 != self.loader_seal.schema_sha256 {
+            return Err(String::from(
+                "VerifiedScenario.schema_sha256 was mutated after load",
+            ));
+        }
+        if self.dataset_manifest != self.loader_seal.dataset_manifest {
+            return Err(String::from(
+                "VerifiedScenario.dataset_manifest was mutated after load",
+            ));
+        }
+        let current_effective = self.config.canonical_effective_config_sha256();
+        if current_effective != self.loader_seal.effective_config_sha256 {
+            return Err(String::from(
+                "VerifiedScenario.config was mutated in memory after load",
+            ));
+        }
+        Ok(())
+    }
 }
 
 /// Typed errors returned when loading, parsing, or validating a scenario configuration
@@ -1576,11 +2108,19 @@ pub fn load_verified_scenario_file(
             actual: dataset_manifest.manifest_sha256,
         });
     }
+    let schema_sha256 = String::from(schema.schema_sha256());
+    let loader_seal = VerifiedScenarioSeal {
+        effective_config_sha256: config.canonical_effective_config_sha256(),
+        config_sha256: config_sha256.clone(),
+        schema_sha256: schema_sha256.clone(),
+        dataset_manifest: dataset_manifest.clone(),
+    };
     Ok(VerifiedScenario {
         config,
         config_sha256,
-        schema_sha256: String::from(schema.schema_sha256()),
+        schema_sha256,
         dataset_manifest,
+        loader_seal,
     })
 }
 

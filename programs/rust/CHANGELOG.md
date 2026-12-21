@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.26.0"
+version: "0.27.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261221-003
+
+```yaml
+id: "CHG-20261221-003"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds `powsec_core::hindcast` with SHA-256-sealed conditioning schedules (`load_verified_regime2_conditioning_schedule`), multi-substep conditioned Stage 0 window sampling and closed-equity BTC evolution (`powsec_core::stage0`), shared 11-identity conservation hooks (`powsec_core::orchestrator`), canonical effective scenario digests (`powsec_core::scenario`), allocation-free workspace/epoch/tail preflight bounds, and parallel Rayon path execution with bit-identical ascending-path reductions on the calling thread (`CONCEPT.md` §§4.1–4.2, `PSM-REQ-002`, `PSM-REQ-008`).
 
 ## CHG-20261221-002
 

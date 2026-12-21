@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.56.0"
+version: "0.57.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261221-003
+
+```yaml
+id: "CHG-20261221-003"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds the deterministic parallel `M3` Regime 2 conditioned coupled hindcast runner (`powsec_core::hindcast`), multi-substep exact Gaussian bridge and Shewchuk residual-expansion Stage 0 window conditioning plus closed-equity unconditional BTC steps (`powsec_core::stage0`), shared 11-identity conservation step hooks (`powsec_core::orchestrator`), and sealed canonical effective scenario digests (`powsec_core::scenario::ScenarioConfig::canonical_effective_config_sha256`) under `CONCEPT.md` §§4.1–4.2, `PSM-REQ-002`, and `PSM-REQ-008`. Verified across `373/373` workspace tests (`96.76%` line coverage across `34,188` lines) including live `292`-day (`7,008`-step) `ex-ante-bitcoin-20260217.json` conditioned execution against `data/empirical-m3-eval-20261206-manifest.json` with bit-for-bit `f64::to_bits()` parity across dedicated (`1`, `2`) and ambient (`0`) Rayon thread pools and allocation-free workspace preflight guards.
 
 ## CHG-20261221-002
 

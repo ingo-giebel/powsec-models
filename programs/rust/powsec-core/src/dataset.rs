@@ -1472,14 +1472,13 @@ fn is_valid_sec_accession(accession: &str) -> bool {
         })
 }
 
-pub(crate) fn load_verified_empirical_table_value(
+pub(crate) fn load_verified_empirical_table_from_manifest(
     repo_root: &Path,
-    manifest_rel_path: &str,
+    manifest: &VerifiedDatasetManifest,
     policy: &DatasetVerificationPolicy,
     expected_kind: DatasetTableKind,
     table_label: &str,
-) -> Result<(String, WireJsonValue), DatasetError> {
-    let manifest = verify_dataset_manifest_file(repo_root, manifest_rel_path, policy)?;
+) -> Result<(VerifiedDatasetSource, WireJsonValue), DatasetError> {
     let mut matching = manifest
         .sources
         .iter()
@@ -1495,7 +1494,25 @@ pub(crate) fn load_verified_empirical_table_value(
         parse_wire_json_bytes(&bytes, policy.max_json_depth),
         &source.path,
     )?;
-    Ok((source.path.clone(), table))
+    Ok((source.clone(), table))
+}
+
+pub(crate) fn load_verified_empirical_table_value(
+    repo_root: &Path,
+    manifest_rel_path: &str,
+    policy: &DatasetVerificationPolicy,
+    expected_kind: DatasetTableKind,
+    table_label: &str,
+) -> Result<(String, WireJsonValue), DatasetError> {
+    let manifest = verify_dataset_manifest_file(repo_root, manifest_rel_path, policy)?;
+    let (source, table) = load_verified_empirical_table_from_manifest(
+        repo_root,
+        &manifest,
+        policy,
+        expected_kind,
+        table_label,
+    )?;
+    Ok((source.path, table))
 }
 
 /// Extracts native BTC sale windows from the sole Table 6 snapshot in an empirical manifest.

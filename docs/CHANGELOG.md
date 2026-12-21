@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.69.0"
+version: "0.70.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261221-003
+
+```yaml
+id: "CHG-20261221-003"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records delivery of the deterministic parallel `M3` Regime 2 conditioned coupled hindcast runner (`powsec_core::hindcast`) and supporting `stage0`, `orchestrator`, and `scenario` replay-provenance hooks (`373/373` workspace tests passing at `96.76%` line coverage across `34,188` lines), narrowing the remaining Gate `M3.2` scope to the 12-row `CONCEPT.md` Table 3 scorecard evaluator.
 
 ## CHG-20261221-002
 

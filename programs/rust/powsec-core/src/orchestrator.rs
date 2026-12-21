@@ -20,8 +20,12 @@ use crate::engine3::{
 use crate::engine4::{Engine4State, Engine4StepOutput, advance_engine4_step};
 use crate::engine5::{Engine5State, Engine5StepOutput, advance_engine5_step};
 use crate::rng::{RngStageId, SimulationError, StageId, StepStageRng};
-use crate::scenario::{ScenarioConfig, SobolEstimand};
-use crate::stage0::{Stage0State, Stage0StepOutput, advance_stage0_step};
+use crate::scenario::{ExogenousFactorsConfig, ScenarioConfig, SobolEstimand};
+use crate::stage0::{
+    ConditionedJumpPosterior, ConditionedSubstepShock, Stage0State, Stage0StepOutput,
+    advance_stage0_closed_equity_step, advance_stage0_conditioned_step_with_posterior,
+    advance_stage0_step,
+};
 
 /// Exact SI conversion from hours to seconds (`CONCEPT.md` §2: $\Delta t_{\text{sec}} = 3600 \Delta t_h$).
 const SECONDS_PER_HOUR: f64 = 3_600.0;
@@ -384,83 +388,25 @@ impl PathTrajectorySummary {
     }
 }
 
-/// Executes one complete six-stage causal step (`Stage 0 -> Stage 5`) on `state` for
-/// `(path_index, step_index)` and verifies all cash, BTC inventory, and OTC buffer conservation
-/// laws against `conservation_policy` (`CONCEPT.md` §§2.1–2.7).
-///
-/// # Guarantees
-///
-/// - Executes stages in the exact causal order `0 -> 1 -> 2 -> 3 -> 4 -> 5`, deriving isolated
-///   256-bit `ChaCha20Rng` keys $K_{m,s,n}$ for stochastic stages `{0, 1, 2, 4, 5}` and passing no
-///   PRNG stream to deterministic Stage 3.
-/// - Uses `scenario.simulation.final_step_hours` on step `scenario.simulation.total_steps - 1` and
-///   `scenario.simulation.time_step_hours` on all earlier steps.
-/// - Audits all 11 cash, BTC inventory, flow-routing, and OTC buffer conservation identities before
-///   returning [`CoupledStepReport`].
-///
-/// # Caller requirements
-///
-/// - `scenario` must be a validated [`ScenarioConfig`] and `state` must be initialized from
-///   [`CoupledPathState::from_scenario`] (or advanced by prior sequential steps).
-/// - `step_index` must satisfy `step_index < scenario.simulation.total_steps`.
-///
-/// # Errors
-///
-/// Returns [`SimulationError`] if `step_index >= scenario.simulation.total_steps`, if any stage
-/// violates a work ceiling (`max_blocks_per_step`, `max_step_rng_words`) or domain precondition, or
-/// if any conservation residual exceeds `conservation_policy`.
-///
-/// # Cancellation and commit point
-///
-/// Operates exclusively on caller-owned in-memory `state` without external I/O. If an error occurs,
-/// execution aborts immediately and returns the typed [`SimulationError`].
-///
-/// # Non-guarantees
-///
-/// Does not perform multi-path parallel `rayon` orchestration or RQMC Sobol aggregation (`Gate M2.4`).
-///
-/// # Examples
-///
-/// ```no_run
-/// use std::path::Path;
-/// use powsec_core::dataset::DatasetVerificationPolicy;
-/// use powsec_core::orchestrator::{
-///     ConservationTolerancePolicy, CoupledPathState, advance_coupled_step,
-/// };
-/// use powsec_core::scenario::{ScenarioLoaderPolicy, load_verified_scenario_file};
-///
-/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// let policy = ScenarioLoaderPolicy {
-///     schema_rel_path: String::from("configuration/scenario.schema.json"),
-///     dataset_policy: DatasetVerificationPolicy {
-///         max_json_depth: 16,
-///         signaling_share_abs_tol: 1.0e-6,
-///     },
-/// };
-/// let verified = load_verified_scenario_file(
-///     Path::new("."),
-///     "configuration/fixtures/valid-calm-stationary-no-treasury.json",
-///     &policy,
-/// )?;
-/// let mut state = CoupledPathState::from_scenario(&verified.config)?;
-/// let tol = ConservationTolerancePolicy {
-///     btc_abs_tol: 1.0e-9,
-///     btc_rel_tol: 1.0e-12,
-///     usd_abs_tol: 1.0e-4,
-///     usd_rel_tol: 1.0e-12,
-/// };
-/// let report = advance_coupled_step(&verified.config, &mut state, 0, 0, &tol)?;
-/// assert_eq!(report.step_index, 0);
-/// # Ok(())
-/// # }
-/// ```
-pub fn advance_coupled_step(
+// Shared six-stage causal execution core (`Stage 0 -> Stage 5`) and 11-identity conservation
+// audit parameterized solely over the Stage 0 exogenous shock driver.
+fn advance_coupled_step_with_stage0<TStage0, F>(
     scenario: &ScenarioConfig,
     state: &mut CoupledPathState,
     path_index: u64,
     step_index: u64,
     conservation_policy: &ConservationTolerancePolicy,
-) -> Result<CoupledStepReport, SimulationError> {
+    run_stage0: F,
+) -> Result<(CoupledStepReport, TStage0), SimulationError>
+where
+    F: FnOnce(
+        &ExogenousFactorsConfig,
+        &mut Stage0State,
+        f64,
+        f64,
+        f64,
+    ) -> Result<(Stage0StepOutput, TStage0), SimulationError>,
+{
     conservation_policy.validate()?;
     if step_index >= scenario.simulation.total_steps {
         return Err(SimulationError::InvalidStepDurationHours { step_hours: 0.0 });
@@ -540,21 +486,14 @@ pub fn advance_coupled_step(
     let master_seed = &scenario.simulation.master_seed;
     let max_rng_words = scenario.simulation.max_step_rng_words;
 
-    // Stage 0: Exogenous bivariate Merton jump-diffusion & jump-segmented Brownian-bridge low.
-    let mut rng_s0 = StepStageRng::new(
-        master_seed,
-        path_index,
-        RngStageId::Stage0Exogenous,
-        step_index,
-        max_rng_words,
-    );
-    let out0 = advance_stage0_step(
+    // Stage 0: Caller-selected exogenous shock driver (unconditional, conditioned, closed-equity,
+    // or precomputed window substep).
+    let (out0, stage0_aux) = run_stage0(
         &scenario.exogenous_factors,
         &mut state.stage0,
         opening_btc_price_usd,
         prev_exo_btc_price_usd,
         step_hours,
-        &mut rng_s0,
     )?;
 
     // Stage 1: Engine 1 discrete 2016-block DAA & conditional exponential arrival splitting.
@@ -805,18 +744,582 @@ pub fn advance_coupled_step(
     };
     conservation.verify(conservation_policy)?;
 
-    Ok(CoupledStepReport {
+    Ok((
+        CoupledStepReport {
+            path_index,
+            step_index,
+            step_hours,
+            stage0: out0,
+            stage1_engine1: out1,
+            stage2_engine4: out2,
+            stage3_engine2: out3,
+            stage4_engine3: out4,
+            stage5_engine5: out5,
+            conservation,
+        },
+        stage0_aux,
+    ))
+}
+
+/// Executes one complete six-stage causal step (`Stage 0 -> Stage 5`) on `state` for
+/// `(path_index, step_index)` and verifies all cash, BTC inventory, and OTC buffer conservation
+/// laws against `conservation_policy` (`CONCEPT.md` §§2.1–2.7).
+///
+/// # Guarantees
+///
+/// - Executes stages in the exact causal order `0 -> 1 -> 2 -> 3 -> 4 -> 5`, deriving isolated
+///   256-bit `ChaCha20Rng` keys $K_{m,s,n}$ for stochastic stages `{0, 1, 2, 4, 5}` and passing no
+///   PRNG stream to deterministic Stage 3.
+/// - Uses `scenario.simulation.final_step_hours` on step `scenario.simulation.total_steps - 1` and
+///   `scenario.simulation.time_step_hours` on all earlier steps.
+/// - Audits all 11 cash, BTC inventory, flow-routing, and OTC buffer conservation identities before
+///   returning [`CoupledStepReport`].
+///
+/// # Caller requirements
+///
+/// - `scenario` must be a validated [`ScenarioConfig`] and `state` must be initialized from
+///   [`CoupledPathState::from_scenario`] (or advanced by prior sequential steps).
+/// - `step_index` must satisfy `step_index < scenario.simulation.total_steps`.
+///
+/// # Errors
+///
+/// Returns [`SimulationError`] if `step_index >= scenario.simulation.total_steps`, if any stage
+/// violates a work ceiling (`max_blocks_per_step`, `max_step_rng_words`) or domain precondition, or
+/// if any conservation residual exceeds `conservation_policy`.
+///
+/// # Cancellation and commit point
+///
+/// Operates exclusively on caller-owned in-memory `state` without external I/O. If an error occurs
+/// on a later stage, earlier stages may already have mutated `state` and execution aborts
+/// immediately returning the typed [`SimulationError`].
+///
+/// # Non-guarantees
+///
+/// Does not perform multi-path parallel `rayon` orchestration or RQMC Sobol aggregation (`Gate M2.4`).
+///
+/// # Examples
+///
+/// ```no_run
+/// use std::path::Path;
+/// use powsec_core::dataset::DatasetVerificationPolicy;
+/// use powsec_core::orchestrator::{
+///     ConservationTolerancePolicy, CoupledPathState, advance_coupled_step,
+/// };
+/// use powsec_core::scenario::{ScenarioLoaderPolicy, load_verified_scenario_file};
+///
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let policy = ScenarioLoaderPolicy {
+///     schema_rel_path: String::from("configuration/scenario.schema.json"),
+///     dataset_policy: DatasetVerificationPolicy {
+///         max_json_depth: 16,
+///         signaling_share_abs_tol: 1.0e-6,
+///     },
+/// };
+/// let verified = load_verified_scenario_file(
+///     Path::new("."),
+///     "configuration/fixtures/valid-calm-stationary-no-treasury.json",
+///     &policy,
+/// )?;
+/// let mut state = CoupledPathState::from_scenario(&verified.config)?;
+/// let tol = ConservationTolerancePolicy {
+///     btc_abs_tol: 1.0e-9,
+///     btc_rel_tol: 1.0e-12,
+///     usd_abs_tol: 1.0e-4,
+///     usd_rel_tol: 1.0e-12,
+/// };
+/// let report = advance_coupled_step(&verified.config, &mut state, 0, 0, &tol)?;
+/// assert_eq!(report.step_index, 0);
+/// # Ok(())
+/// # }
+/// ```
+pub fn advance_coupled_step(
+    scenario: &ScenarioConfig,
+    state: &mut CoupledPathState,
+    path_index: u64,
+    step_index: u64,
+    conservation_policy: &ConservationTolerancePolicy,
+) -> Result<CoupledStepReport, SimulationError> {
+    let master_seed = &scenario.simulation.master_seed;
+    let max_rng_words = scenario.simulation.max_step_rng_words;
+    let (report, ()) = advance_coupled_step_with_stage0(
+        scenario,
+        state,
         path_index,
         step_index,
-        step_hours,
-        stage0: out0,
-        stage1_engine1: out1,
-        stage2_engine4: out2,
-        stage3_engine2: out3,
-        stage4_engine3: out4,
-        stage5_engine5: out5,
-        conservation,
-    })
+        conservation_policy,
+        |cfg, s0, open_btc, prev_exo, dt_h| {
+            let mut rng_s0 = StepStageRng::new(
+                master_seed,
+                path_index,
+                RngStageId::Stage0Exogenous,
+                step_index,
+                max_rng_words,
+            );
+            let out0 = advance_stage0_step(cfg, s0, open_btc, prev_exo, dt_h, &mut rng_s0)?;
+            Ok((out0, ()))
+        },
+    )?;
+    Ok(report)
+}
+
+/// Executes one six-stage coupled step under the `M3` Regime 2 single-step conditional Stage 0
+/// law given `observed_ai_log_return`, returning both the [`CoupledStepReport`] and certified
+/// [`ConditionedJumpPosterior`].
+///
+/// # Guarantees
+///
+/// - Executes stages in the exact causal order `0 -> 1 -> 2 -> 3 -> 4 -> 5`, certifying the
+///   per-observation conditional jump posterior before any Stage 0 PRNG draw and using isolated
+///   streams $K_{m,s,n}$ for stochastic stages `{0, 1, 2, 4, 5}`.
+/// - Audits all 11 cash, BTC inventory, flow-routing, and OTC buffer conservation identities before
+///   returning.
+///
+/// # Caller requirements
+///
+/// - `scenario` must be validated, `state` initialized via [`CoupledPathState::from_scenario`] (or
+///   advanced sequentially), `step_index < scenario.simulation.total_steps`, and
+///   `observed_ai_log_return` finite.
+///
+/// # Errors
+///
+/// Propagates any [`SimulationError`] from step bounds, posterior certification, stage execution,
+/// or conservation checks.
+///
+/// # Cancellation and commit point
+///
+/// Operates exclusively in memory on `state`. If Stage 0 fails, `state` is unchanged; if a later
+/// stage fails, earlier stages may already have mutated `state`.
+///
+/// # Non-guarantees
+///
+/// Does not perform multi-substep window conditioning (`K > 1`); use
+/// [`crate::stage0::sample_conditioned_window_substeps`] paired with
+/// [`advance_coupled_precomputed_stage0_step_with_window_open`] for multi-substep windows.
+///
+/// # Examples
+///
+/// ```no_run
+/// use std::path::Path;
+/// use powsec_core::dataset::DatasetVerificationPolicy;
+/// use powsec_core::orchestrator::{
+///     ConservationTolerancePolicy, CoupledPathState, advance_coupled_conditioned_step,
+/// };
+/// use powsec_core::scenario::{ScenarioLoaderPolicy, load_verified_scenario_file};
+///
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let policy = ScenarioLoaderPolicy {
+///     schema_rel_path: String::from("configuration/scenario.schema.json"),
+///     dataset_policy: DatasetVerificationPolicy {
+///         max_json_depth: 16,
+///         signaling_share_abs_tol: 1.0e-6,
+///     },
+/// };
+/// let verified = load_verified_scenario_file(
+///     Path::new("."),
+///     "configuration/fixtures/valid-calm-stationary-no-treasury.json",
+///     &policy,
+/// )?;
+/// let mut state = CoupledPathState::from_scenario(&verified.config)?;
+/// let tol = ConservationTolerancePolicy {
+///     btc_abs_tol: 1.0e-9,
+///     btc_rel_tol: 1.0e-12,
+///     usd_abs_tol: 1.0e-4,
+///     usd_rel_tol: 1.0e-12,
+/// };
+/// let (report, _posterior) = advance_coupled_conditioned_step(&verified.config, &mut state, 0, 0, -0.01, &tol)?;
+/// assert_eq!(report.stage0.ai_equity_log_return, -0.01);
+/// # Ok(())
+/// # }
+/// ```
+pub fn advance_coupled_conditioned_step(
+    scenario: &ScenarioConfig,
+    state: &mut CoupledPathState,
+    path_index: u64,
+    step_index: u64,
+    observed_ai_log_return: f64,
+    conservation_policy: &ConservationTolerancePolicy,
+) -> Result<(CoupledStepReport, ConditionedJumpPosterior), SimulationError> {
+    let master_seed = &scenario.simulation.master_seed;
+    let max_rng_words = scenario.simulation.max_step_rng_words;
+    advance_coupled_step_with_stage0(
+        scenario,
+        state,
+        path_index,
+        step_index,
+        conservation_policy,
+        |cfg, s0, open_btc, prev_exo, dt_h| {
+            let mut rng_s0 = StepStageRng::new(
+                master_seed,
+                path_index,
+                RngStageId::Stage0Exogenous,
+                step_index,
+                max_rng_words,
+            );
+            advance_stage0_conditioned_step_with_posterior(
+                cfg,
+                s0,
+                open_btc,
+                prev_exo,
+                dt_h,
+                observed_ai_log_return,
+                &mut rng_s0,
+            )
+        },
+    )
+}
+
+/// Executes one six-stage coupled step for a closed US equity session (`ai_market_open == false`),
+/// advancing 24/7 BTC spot under its unconditional Merton law while holding `ai_equity_factor`
+/// constant at its last open-session close without evaluating the discarded AI return or `exp`.
+///
+/// # Guarantees
+///
+/// - Uses the exact same Stage 0 BTC shock, jump count, bridge minimum, and PRNG draw sequence as
+///   [`advance_coupled_step`], while setting `ai_equity_log_return == 0.0` and holding
+///   `state.stage0.ai_equity_factor` unchanged.
+/// - Runs Stages 1–5 and all 11 conservation audits identically to [`advance_coupled_step`].
+///
+/// # Caller requirements
+///
+/// - `scenario` must be validated, `state` initialized via [`CoupledPathState::from_scenario`] (or
+///   advanced sequentially), and `step_index < scenario.simulation.total_steps`.
+///
+/// # Errors
+///
+/// Propagates any [`SimulationError`] from step bounds, stage execution, or conservation checks.
+///
+/// # Cancellation and commit point
+///
+/// Operates exclusively in memory on `state`. If Stage 0 fails, `state` is unchanged; if a later
+/// stage fails, earlier stages may already have mutated `state`.
+///
+/// # Non-guarantees
+///
+/// Does not verify externally that `step_index` belongs to a NYSE/NASDAQ holiday or weekend; use
+/// `powsec_core::hindcast::load_verified_regime2_conditioning_schedule` for empirical calendar binding.
+///
+/// # Examples
+///
+/// ```no_run
+/// use std::path::Path;
+/// use powsec_core::dataset::DatasetVerificationPolicy;
+/// use powsec_core::orchestrator::{
+///     ConservationTolerancePolicy, CoupledPathState, advance_coupled_closed_equity_step,
+/// };
+/// use powsec_core::scenario::{ScenarioLoaderPolicy, load_verified_scenario_file};
+///
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let policy = ScenarioLoaderPolicy {
+///     schema_rel_path: String::from("configuration/scenario.schema.json"),
+///     dataset_policy: DatasetVerificationPolicy {
+///         max_json_depth: 16,
+///         signaling_share_abs_tol: 1.0e-6,
+///     },
+/// };
+/// let verified = load_verified_scenario_file(
+///     Path::new("."),
+///     "configuration/fixtures/valid-calm-stationary-no-treasury.json",
+///     &policy,
+/// )?;
+/// let mut state = CoupledPathState::from_scenario(&verified.config)?;
+/// let tol = ConservationTolerancePolicy {
+///     btc_abs_tol: 1.0e-9,
+///     btc_rel_tol: 1.0e-12,
+///     usd_abs_tol: 1.0e-4,
+///     usd_rel_tol: 1.0e-12,
+/// };
+/// let report = advance_coupled_closed_equity_step(&verified.config, &mut state, 0, 0, &tol)?;
+/// assert_eq!(report.stage0.ai_equity_log_return, 0.0);
+/// # Ok(())
+/// # }
+/// ```
+pub fn advance_coupled_closed_equity_step(
+    scenario: &ScenarioConfig,
+    state: &mut CoupledPathState,
+    path_index: u64,
+    step_index: u64,
+    conservation_policy: &ConservationTolerancePolicy,
+) -> Result<CoupledStepReport, SimulationError> {
+    let master_seed = &scenario.simulation.master_seed;
+    let max_rng_words = scenario.simulation.max_step_rng_words;
+    let (report, ()) = advance_coupled_step_with_stage0(
+        scenario,
+        state,
+        path_index,
+        step_index,
+        conservation_policy,
+        |cfg, s0, open_btc, prev_exo, dt_h| {
+            let mut rng_s0 = StepStageRng::new(
+                master_seed,
+                path_index,
+                RngStageId::Stage0Exogenous,
+                step_index,
+                max_rng_words,
+            );
+            let out0 =
+                advance_stage0_closed_equity_step(cfg, s0, open_btc, prev_exo, dt_h, &mut rng_s0)?;
+            Ok((out0, ()))
+        },
+    )?;
+    Ok(report)
+}
+
+/// Executes one six-stage coupled step using a precomputed [`ConditionedSubstepShock`] for Stage 0
+/// and running Stages 1–5 plus all 11 conservation checks identically to [`advance_coupled_step`].
+///
+/// # Guarantees
+///
+/// - Verifies that `shock` matches `(scenario.simulation.master_seed, path_index, step_index,
+///   dt_h)` and satisfies `shock.rng_words_consumed() <= scenario.simulation.max_step_rng_words`
+///   before mutating any state.
+/// - Runs Stages 1–5 and all 11 conservation audits identically to [`advance_coupled_step`].
+///
+/// # Caller requirements
+///
+/// - `shock` must have been produced by [`crate::stage0::sample_conditioned_window_substeps`] for
+///   the exact `(scenario.simulation.master_seed, path_index, step_index, step_hours)`.
+///
+/// # Errors
+///
+/// Returns [`SimulationError::InvalidExogenousState`] on seed/path/step/duration mismatch,
+/// [`SimulationError::StepRngWordBudgetExceeded`] if `shock.rng_words_consumed()` exceeds the
+/// scenario ceiling, or any [`SimulationError`] from stage execution or conservation checks.
+///
+/// # Cancellation and commit point
+///
+/// Operates exclusively in memory on `state`. Replay-identity and budget checks execute before any
+/// mutation; if a later stage fails, earlier stages may already have mutated `state`.
+///
+/// # Non-guarantees
+///
+/// Does not pin the terminal substep's AI factor directly to `window_opening * exp(y_window)`; use
+/// [`advance_coupled_precomputed_stage0_step_with_window_open`] when multi-substep exact terminal
+/// factor pinning is required before Engine 2 runs.
+///
+/// # Examples
+///
+/// ```no_run
+/// use std::path::Path;
+/// use powsec_core::dataset::DatasetVerificationPolicy;
+/// use powsec_core::orchestrator::{
+///     ConservationTolerancePolicy, CoupledPathState, advance_coupled_precomputed_stage0_step,
+/// };
+/// use powsec_core::scenario::{ScenarioLoaderPolicy, load_verified_scenario_file};
+/// use powsec_core::stage0::{
+///     ConditionedWindowSamplingPolicy, sample_conditioned_window_substeps,
+/// };
+///
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let policy = ScenarioLoaderPolicy {
+///     schema_rel_path: String::from("configuration/scenario.schema.json"),
+///     dataset_policy: DatasetVerificationPolicy {
+///         max_json_depth: 16,
+///         signaling_share_abs_tol: 1.0e-6,
+///     },
+/// };
+/// let verified = load_verified_scenario_file(
+///     Path::new("."),
+///     "configuration/fixtures/valid-calm-stationary-no-treasury.json",
+///     &policy,
+/// )?;
+/// let cfg = &verified.config;
+/// let (shocks, _) = sample_conditioned_window_substeps(
+///     &cfg.exogenous_factors,
+///     &cfg.simulation.master_seed,
+///     0,
+///     0,
+///     1,
+///     cfg.simulation.time_step_hours,
+///     -0.01,
+///     ConditionedWindowSamplingPolicy {
+///         max_substeps_in_window: 24,
+///         max_step_rng_words: cfg.simulation.max_step_rng_words,
+///     },
+/// )?;
+/// let mut state = CoupledPathState::from_scenario(cfg)?;
+/// let tol = ConservationTolerancePolicy {
+///     btc_abs_tol: 1.0e-9,
+///     btc_rel_tol: 1.0e-12,
+///     usd_abs_tol: 1.0e-4,
+///     usd_rel_tol: 1.0e-12,
+/// };
+/// let report = advance_coupled_precomputed_stage0_step(cfg, &mut state, 0, 0, &shocks[0], &tol)?;
+/// assert_eq!(report.step_index, 0);
+/// # Ok(())
+/// # }
+/// ```
+pub fn advance_coupled_precomputed_stage0_step(
+    scenario: &ScenarioConfig,
+    state: &mut CoupledPathState,
+    path_index: u64,
+    step_index: u64,
+    shock: &ConditionedSubstepShock,
+    conservation_policy: &ConservationTolerancePolicy,
+) -> Result<CoupledStepReport, SimulationError> {
+    advance_coupled_precomputed_stage0_step_with_window_open(
+        scenario,
+        state,
+        path_index,
+        step_index,
+        shock,
+        None,
+        conservation_policy,
+    )
+}
+
+/// Variant of [`advance_coupled_precomputed_stage0_step`] that forwards an optional
+/// `window_opening_ai_equity_factor` into
+/// [`ConditionedSubstepShock::apply_to_marks_with_window_open`] so terminal substeps commit
+/// `window_opening * exp(y_window)` (with log-domain fallback) directly before Stage 3
+/// (`Engine 2`) executes.
+///
+/// # Guarantees
+///
+/// - Enforces all replay-identity (`master_seed`, `ExogenousFactorsConfig` generative law,
+///   `path_index`, `step_index`, `step_hours`), word-budget, and Stage 1–5 conservation guarantees
+///   of [`advance_coupled_precomputed_stage0_step`].
+///
+/// # Caller requirements
+///
+/// - Supply the exact `state.stage0.ai_equity_factor` observed immediately prior to substep `0` of
+///   the conditioning window (or `None`).
+///
+/// # Errors
+///
+/// Propagates all [`SimulationError`] variants from [`advance_coupled_precomputed_stage0_step`]
+/// and [`ConditionedSubstepShock::apply_to_marks_with_window_open`].
+///
+/// # Cancellation and commit point
+///
+/// Replay-identity, budget, and window-opening checks execute before mutating `state`; if a later
+/// stage fails, earlier stages may already have mutated `state`.
+///
+/// # Non-guarantees
+///
+/// Does not verify externally that `window_opening_ai_equity_factor` equals the actual factor
+/// observed at substep `0` of the window.
+///
+/// # Examples
+///
+/// ```no_run
+/// use std::path::Path;
+/// use powsec_core::dataset::DatasetVerificationPolicy;
+/// use powsec_core::orchestrator::{
+///     ConservationTolerancePolicy, CoupledPathState,
+///     advance_coupled_precomputed_stage0_step_with_window_open,
+/// };
+/// use powsec_core::scenario::{ScenarioLoaderPolicy, load_verified_scenario_file};
+/// use powsec_core::stage0::{
+///     ConditionedWindowSamplingPolicy, sample_conditioned_window_substeps,
+/// };
+///
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let policy = ScenarioLoaderPolicy {
+///     schema_rel_path: String::from("configuration/scenario.schema.json"),
+///     dataset_policy: DatasetVerificationPolicy {
+///         max_json_depth: 16,
+///         signaling_share_abs_tol: 1.0e-6,
+///     },
+/// };
+/// let verified = load_verified_scenario_file(
+///     Path::new("."),
+///     "configuration/fixtures/valid-calm-stationary-no-treasury.json",
+///     &policy,
+/// )?;
+/// let cfg = &verified.config;
+/// let (shocks, _) = sample_conditioned_window_substeps(
+///     &cfg.exogenous_factors,
+///     &cfg.simulation.master_seed,
+///     0,
+///     0,
+///     1,
+///     cfg.simulation.time_step_hours,
+///     -0.01,
+///     ConditionedWindowSamplingPolicy {
+///         max_substeps_in_window: 24,
+///         max_step_rng_words: cfg.simulation.max_step_rng_words,
+///     },
+/// )?;
+/// let mut state = CoupledPathState::from_scenario(cfg)?;
+/// let win_open = state.stage0.ai_equity_factor;
+/// let tol = ConservationTolerancePolicy {
+///     btc_abs_tol: 1.0e-9,
+///     btc_rel_tol: 1.0e-12,
+///     usd_abs_tol: 1.0e-4,
+///     usd_rel_tol: 1.0e-12,
+/// };
+/// let report = advance_coupled_precomputed_stage0_step_with_window_open(
+///     cfg, &mut state, 0, 0, &shocks[0], Some(win_open), &tol,
+/// )?;
+/// assert_eq!(report.stage0.closing_ai_equity_factor, win_open * libm::exp(-0.01));
+/// # Ok(())
+/// # }
+/// ```
+pub fn advance_coupled_precomputed_stage0_step_with_window_open(
+    scenario: &ScenarioConfig,
+    state: &mut CoupledPathState,
+    path_index: u64,
+    step_index: u64,
+    shock: &ConditionedSubstepShock,
+    window_opening_ai_equity_factor: Option<f64>,
+    conservation_policy: &ConservationTolerancePolicy,
+) -> Result<CoupledStepReport, SimulationError> {
+    let master_seed = scenario.simulation.master_seed;
+    let max_words = scenario.simulation.max_step_rng_words;
+    let (report, ()) = advance_coupled_step_with_stage0(
+        scenario,
+        state,
+        path_index,
+        step_index,
+        conservation_policy,
+        |cfg, s0, open_btc, prev_exo, dt_h| {
+            if !(dt_h > 0.0 && dt_h <= 24.0) {
+                return Err(SimulationError::InvalidStepDurationHours { step_hours: dt_h });
+            }
+            if shock.master_seed() != master_seed {
+                return Err(SimulationError::InvalidExogenousState {
+                    detail: "precomputed shock master_seed does not match scenario",
+                });
+            }
+            if !shock.matches_exogenous_config(cfg) {
+                return Err(SimulationError::InvalidExogenousState {
+                    detail: "precomputed shock exogenous Stage 0 configuration does not match scenario",
+                });
+            }
+            if shock.path_index() != path_index {
+                return Err(SimulationError::InvalidExogenousState {
+                    detail: "precomputed shock path_index does not match requested path",
+                });
+            }
+            if shock.step_index() != step_index {
+                return Err(SimulationError::InvalidExogenousState {
+                    detail: "precomputed shock step_index does not match requested step",
+                });
+            }
+            if shock.step_hours() != dt_h {
+                return Err(SimulationError::InvalidExogenousState {
+                    detail: "precomputed shock step_hours does not match scenario step duration",
+                });
+            }
+            if shock.rng_words_consumed() > u128::from(max_words) {
+                return Err(SimulationError::StepRngWordBudgetExceeded {
+                    path_index,
+                    stage: StageId::Stage0Exogenous,
+                    step_index,
+                    words_consumed: shock.rng_words_consumed(),
+                    max_step_rng_words: max_words,
+                });
+            }
+            let out0 = shock.apply_to_marks_with_window_open(
+                s0,
+                open_btc,
+                prev_exo,
+                window_opening_ai_equity_factor,
+            )?;
+            Ok((out0, ()))
+        },
+    )?;
+    Ok(report)
 }
 
 /// Simulates a complete single Monte Carlo trajectory $m$ (`path_index`) across `steps_to_run`

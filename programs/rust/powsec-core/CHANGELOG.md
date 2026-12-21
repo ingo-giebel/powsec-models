@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.23.0"
+version: "0.24.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261221-003
+
+```yaml
+id: "CHG-20261221-003"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/dataset.rs"
+  - "programs/rust/powsec-core/src/hindcast.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/orchestrator.rs"
+  - "programs/rust/powsec-core/src/scenario.rs"
+  - "programs/rust/powsec-core/src/stage0.rs"
+  - "programs/rust/powsec-core/tests/m32_regime2_hindcast.rs"
+breaking: false
+```
+
+Adds `powsec_core::hindcast` (`VerifiedConditioningSchedule`, `load_verified_regime2_conditioning_schedule`, `build_daily_ai_conditioning_schedule`, `Regime2ExperimentBoundary`, `HindcastExecutionPolicy`, `EnsembleSummary`, `Regime2HindcastReport`, `execute_regime2_hindcast`, and `execute_synthetic_conditioned_hindcast`), multi-substep exact Gaussian bridge decomposition with Shewchuk residual-expansion midpoint tie-breaking (`sample_conditioned_window_substeps`, `ConditionedSubstepShock`) and closed-equity BTC evolution (`advance_stage0_closed_equity_step`) in `powsec_core::stage0`, shared six-stage 11-identity conservation hooks (`advance_coupled_conditioned_step`, `advance_coupled_closed_equity_step`, `advance_coupled_precomputed_stage0_step`, and `advance_coupled_precomputed_stage0_step_with_window_open`) in `powsec_core::orchestrator`, single-manifest Table 2 pinning (`load_verified_empirical_table_from_manifest`) in `powsec_core::dataset`, and sealed effective scenario digests (`ScenarioConfig::canonical_effective_config_sha256`) in `powsec_core::scenario`. Verified across `373/373` workspace tests (`96.76%` line coverage across `34,188` lines) with bit-for-bit `f64::to_bits()` identity across `rayon_threads` `{0, 1, 2}` on the `292`-day (`7,008`-step) `ex-ante-bitcoin-20260217.json` evaluation run, `K = 1` coupled-step parity, `K = 6` Bayesian tower-property recovery, and allocation-free workspace/epoch/tail preflight bounds.
 
 ## CHG-20261221-002
 

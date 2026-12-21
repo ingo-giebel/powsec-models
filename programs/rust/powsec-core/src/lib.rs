@@ -16,6 +16,7 @@ pub mod engine2;
 pub mod engine3;
 pub mod engine4;
 pub mod engine5;
+pub mod hindcast;
 pub mod inference;
 pub mod legacy_matching;
 pub mod legacy_v1;
