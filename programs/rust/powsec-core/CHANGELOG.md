@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.26.0"
+version: "0.27.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261221-006
+
+```yaml
+id: "CHG-20261221-006"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/early_warning.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/tests/m33_early_warning.rs"
+breaking: false
+```
+
+Adds `powsec_core::early_warning` (`EarlyWarningError`, `EarlyWarningPolicy`, `BinaryClassificationSummary`, `UncensoredForwardHorizonSummary`, `EpisodeOnsetLeadSummary`, `HashpriceCompressionReport`, `EpochDilationAndAttackWindowReport`, `InstitutionalCascadeTriggerReport`, `CompositeEarlyWarningSummary`, `EarlyWarningReport`, and `evaluate_early_warning_indicators`) and integration suite `tests/m33_early_warning.rs` (`CONCEPT.md` §§2.3, 2.5, 2.7, 4.1–4.2; `PSM-REQ-002`, `PSM-REQ-004`, `PSM-REQ-005`, `PSM-REQ-007`, `PSM-REQ-008`), completing Gate `M3.3` Slice `3b`. Enforces full producer-binding parity against `Regime2HindcastReport`, overflow-safe lookback bounds, local day-end UTC release gating (`released_at_ms <= day_end_utc_ms`), checked finite arithmetic across all derived products/sums/ratios plus pre-seal finiteness checks, pre-cutoff Table 2 warm-up parity on trailing Spot ETF momentum, observed-vs-unarchived-roll CME basis separation and weekly CFTC COT pre-interval vs pre-release nowcast classification without zero-imputing unobserved intervals, explicit policy-configured approved index-deletion event classifications, bidirectional `(entity_id, cik)` binding and strictly pre-window (`released_at_ms < w_start_ms`) SEC Form `8-K` sale-window evaluation, right-censoring-free forward classification, and thread-count-invariant private `Sha256Stream` report seals (`436/436` workspace tests passing at `93.86%` line coverage across `49,661` lines; `early_warning.rs` at `90.94%` across `5,100` lines).
 
 ## CHG-20261221-005
 

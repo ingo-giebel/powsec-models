@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.72.0"
+version: "0.73.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261221-006
+
+```yaml
+id: "CHG-20261221-006"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Marks Milestone `M3` Gate `M3.3` delivered in `docs/PROJECT-STATUS.md` (`0.79.0`) upon completion of Slice `3b` operational early-warning indicator validation (`powsec_core::early_warning`, `436/436` workspace tests passing at `93.86%` line coverage across `49,661` lines) and promotes Gate `M3.4` (`powsec-cli backtest`, JSON/CSV scorecards and vector SVGs, clean-tree `cargo-mutants`, `M3` showcase, and peer reviews) to immediate priority #1.
 
 ## CHG-20261221-005
 

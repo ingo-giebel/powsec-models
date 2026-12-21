@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.29.0"
+version: "0.30.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261221-006
+
+```yaml
+id: "CHG-20261221-006"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes Gate `M3.3` in `powsec-core` with the operational early-warning indicator validation harness (`powsec_core::early_warning` and integration suite `tests/m33_early_warning.rs`, `436/436` workspace tests passing at `93.86%` line coverage across `49,661` lines).
 
 ## CHG-20261221-005
 

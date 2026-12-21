@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.59.0"
+version: "0.60.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261221-006
+
+```yaml
+id: "CHG-20261221-006"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes Milestone `M3` Gate `M3.3` (Slice `3b`) by adding the operational early-warning indicator validation harness (`powsec_core::early_warning`: `evaluate_early_warning_indicators`, `EarlyWarningPolicy`, and private-sealed `EarlyWarningReport`) across hashprice breakeven compression, `2016`-block consensus epoch dilation and transient majority-attack throughput-barrier windows, Spot ETF negative-momentum redemptions, CME futures basis hurdle compression and weekly CFTC COT unwinds, corporate-treasury `mNAV` / `LTV` / index-exclusion and SEC Form `8-K` sale windows, and multi-pillar co-movement (`CONCEPT.md` §§2.3, 2.5, 2.7, 4.1–4.2; `PSM-REQ-002`, `PSM-REQ-004`, `PSM-REQ-005`, `PSM-REQ-007`, `PSM-REQ-008`), verified across `436/436` passing workspace tests (`93.86%` line coverage across `49,661` lines; `early_warning.rs` at `90.94%` across `5,100` lines).
 
 ## CHG-20261221-005
 
