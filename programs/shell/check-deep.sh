@@ -270,8 +270,7 @@ while [ "$#" -gt 0 ]; do
             shift
             ;;
         -h|--help)
-            usage
-            exit 0
+            fail_stage "arg-validation" "--help cannot be combined with other arguments"
             ;;
         *)
             fail_stage "arg-validation" "unknown argument: $1"
@@ -574,12 +573,23 @@ def verify_test_only_parent_guards(rel_path):
     crate_src_prefix = f"programs/rust/{crate_match.group(1)}/src/"
 
     cfg_test_attr_re = re.compile(r"^#\[\s*cfg\s*\(\s*test\s*\)\s*\]$")
-    path_attr_re = re.compile(r'^#\[\s*path\s*=\s*"([^"]+)"\s*\]$')
+    path_attr_re = re.compile(r'^#\[\s*path\s*=\s*(?:r#*"([^"]+)"#*|"(?:\\.|[^"\\])*")\s*\]$')
     mod_decl_re = re.compile(r"^(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;")
     attr_token_re = re.compile(r"#\[[^\]]*\]")
-    include_pat = re.compile(rf"\binclude!\s*\([^)]*{re.escape(basename)}")
+    include_pat = re.compile(rf"\binclude!\s*[\(\[\{{][^\)\]\}}]*{re.escape(basename)}", re.DOTALL)
+
+    def extract_path_value(attr_text):
+        m_raw = re.match(r'^#\[\s*path\s*=\s*r(#*)"(.*?)"\1\s*\]$', attr_text)
+        if m_raw:
+            return m_raw.group(2)
+        m_std = re.match(r'^#\[\s*path\s*=\s*"((?:\\.|[^"\\])*)"\s*\]$', attr_text)
+        if m_std:
+            return m_std.group(1)
+        return None
 
     def path_targets_file(attr_val):
+        if attr_val is None:
+            return False
         norm = attr_val.replace("\\", "/")
         return norm == basename or norm.endswith("/" + basename)
 
@@ -598,6 +608,7 @@ def verify_test_only_parent_guards(rel_path):
             include_refs.append(candidate)
             continue
 
+        file_guarded = 0
         pending_attrs = []
         for lineno, line in enumerate(cleaned.splitlines(), 1):
             s = line.strip()
@@ -619,21 +630,29 @@ def verify_test_only_parent_guards(rel_path):
                 continue
 
             has_cfg_test = any(cfg_test_attr_re.match(a) for a in pending_attrs)
+            any_path_attr = any(extract_path_value(a) is not None for a in pending_attrs)
             targets_by_path = any(
-                (mp := path_attr_re.match(a)) and path_targets_file(mp.group(1))
+                path_targets_file(extract_path_value(a))
                 for a in pending_attrs
             )
             mod_match = mod_decl_re.match(rest)
             if mod_match:
                 mod_ident = mod_match.group(1)
-                if targets_by_path or (not any(path_attr_re.match(a) for a in pending_attrs) and mod_ident == stem):
+                if targets_by_path or (not any_path_attr and mod_ident == stem):
                     if has_cfg_test:
                         guarded_refs += 1
+                        file_guarded += 1
                     else:
                         unguarded_refs.append(f"{candidate}:{lineno}")
             elif targets_by_path:
                 unguarded_refs.append(f"{candidate}:{lineno}")
+            elif basename in rest or any(basename in a and not path_targets_file(extract_path_value(a)) for a in pending_attrs):
+                unguarded_refs.append(f"{candidate}:{lineno}")
             pending_attrs = []
+        if any(basename in a for a in pending_attrs):
+            unguarded_refs.append(f"{candidate}:eof")
+        if basename in cleaned and file_guarded == 0 and not unguarded_refs:
+            unguarded_refs.append(f"{candidate}:unrecognized_ref")
 
     if include_refs:
         return False, f"test_only_source_files entry {rel_path} is referenced via include! in {', '.join(include_refs)}"
@@ -1405,8 +1424,8 @@ import sys
 ) = sys.argv[1:]
 mutants_rc = int(mutants_rc_raw)
 ansi_re = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
-cargo_fail_re = re.compile(r"(?m)^test (\S+) \.\.\. FAILED\b")
-nextest_fail_re = re.compile(r"(?m)^\s*FAIL \[[^\]]*\] (?:\([^)]+\)\s+)?(\S+)\s+(\S+)")
+cargo_fail_re = re.compile(r"^test ([^\s]+) \.\.\. FAILED\b")
+nextest_fail_re = re.compile(r"^[ \t]*FAIL \[[^\]\r\n]*\][ \t]+(?:\([0-9]+/[0-9]+\)[ \t]+)?([^\s()]+)[ \t]+([^\s]+)[ \t]*$")
 
 def scrub(value):
     text = str(value or "")
@@ -1580,9 +1599,12 @@ for item in mutants:
                 if raw_log.strip():
                     found_nonempty_log = True
                 clean_log = ansi_re.sub("", raw_log)
-                failing_tests.update(cargo_fail_re.findall(clean_log))
-                for binary_name, test_name in nextest_fail_re.findall(clean_log):
-                    failing_tests.add(f"{binary_name}::{test_name}")
+                for log_line in clean_log.splitlines():
+                    for m_cargo in cargo_fail_re.findall(log_line):
+                        failing_tests.add(m_cargo)
+                    m_nx = nextest_fail_re.match(log_line)
+                    if m_nx:
+                        failing_tests.add(f"{m_nx.group(1)}::{m_nx.group(2)}")
                 break
 
     if item.get("summary") == "CaughtMutant":
