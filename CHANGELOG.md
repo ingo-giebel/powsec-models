@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.60.0"
+version: "0.62.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,41 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261221-008
+
+```yaml
+id: "CHG-20261221-008"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration"
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-cli"
+  - "project-manifest.json"
+breaking: false
+```
+
+Delivers the Milestone `M3` Gate `M3.4` `powsec-cli backtest` command, policy schema, and deterministic vector SVG rendering suite ([backtest-policy.schema.json](configuration/backtest-policy.schema.json), [backtest-policy.json](configuration/backtest-policy.json), `3` `ENG-036` polarity fixtures, and `programs/rust/powsec-cli/src/{backtest,backtest_policy,backtest_svg}.rs` registered in `mutation-policy.json` across `34` production Rust source files), emitting SHA-256-sealed JSON and CSV scorecards (`table3-scorecard.{json,csv}`, `regime2-hindcast-daily.{json,csv}`, `engine-ablation-shapley.{json,csv}`, `early-warning-indicators.{json,csv}`, `backtest-manifest.json`) and four deterministic Okabe-Ito vector comparison figures (`fig1`–`fig4.svg`) via single-install atomic directory publication (`PSM-REQ-002`, `PSM-REQ-008`).
+
+## CHG-20261221-007
+
+```yaml
+id: "CHG-20261221-007"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration"
+  - "docs"
+  - "paper"
+  - "programs/shell"
+  - "project-manifest.json"
+breaking: false
+```
+
+Delivers the Milestone `M3` Gate `M3.4` change-scoped and affected-test `cargo-mutants` qualification contract ([mutation-policy.schema.json](configuration/mutation-policy.schema.json), [mutation-policy.json](configuration/mutation-policy.json), `3` `ENG-036` polarity fixtures across `25` disjoint Rust module scopes covering all `31` production `.rs` files, and upgraded [check-deep.sh](programs/shell/check-deep.sh) supporting `--plan`, `--changed-since`, `--scope`, `cargo-nextest` fail-fast target routing, catalog multiset bijection checks, and `--workspace` major-release sweeps under `PSM-REQ-002` and `TST-028`) and initializes the standalone Milestone `M4` `v2.1.0` follow-up research manuscript package under [paper](paper/README.md) (`paper.qmd`, `paper.tex`, `20`-page `paper.pdf`, `55` primary-source-verified BibTeX citations in `references.bib` anchoring the frozen February 17, 2026 `v1.2.0` baseline `DOI: 10.5281/zenodo.18675186`, and standalone follow-up deposit metadata `.zenodo.json`).
 
 ## CHG-20261221-006
 

@@ -2,17 +2,31 @@
 title: "PoW Security Models Shell root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-15"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Shell root changelog
 
 This changelog records intentional changes to the Shell language root of PoW Security Models and their consequences.
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/shell/check-deep.sh"
+breaking: false
+```
+
+Upgrades `programs/shell/check-deep.sh` to enforce `configuration/mutation-policy.json` (`PSM-REQ-002`) with fail-closed source-file coverage checks, `--plan`, `--workspace`, `--changed-since <git_ref>` (strict-ancestor guard, default `previous_release_tag`), `--scope <scope_id>` (zero-mutant diff clean-pass receipts, `--test-workspace false --package <pkg> --test-tool nextest` with exact affected targets), `--skip-check-full` (allowed only in `--scope` mode), `cargo test` and `cargo nextest` failing-test extraction, all-unviable diff handling, strict `schema_version: 1` `deep` lane-evidence output, and extended `.tree-binding.json` qualification metadata.
 
 ## CHG-20261215-001
 

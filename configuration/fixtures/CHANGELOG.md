@@ -2,7 +2,7 @@
 title: "PoW Security Models scenario schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -14,10 +14,10 @@ parent: "README.md"
 
 This changelog records intentional changes in `configuration/fixtures/` and their consequences.
 
-## CHG-20261221-001
+## CHG-20261221-002
 
 ```yaml
-id: "CHG-20261221-001"
+id: "CHG-20261221-002"
 date: "2026-12-21"
 author: "Ingo Giebel"
 category: "feature"
@@ -29,7 +29,24 @@ scope:
 breaking: false
 ```
 
-Added `valid-backtest-policy.json`, `invalid-backtest-policy-unknown-property.json`, and `invalid-backtest-policy-bad-alpha.json` bound to `urn:powsec-models:schema:backtest-policy:1` (`ENG-036`).
+Adds `valid-backtest-policy.json`, `invalid-backtest-policy-unknown-property.json`, and `invalid-backtest-policy-bad-alpha.json` bound to `urn:powsec-models:schema:backtest-policy:1` (`ENG-036`).
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration/fixtures/README.md"
+  - "configuration/fixtures/invalid-mutation-policy-empty-scopes.json"
+  - "configuration/fixtures/invalid-mutation-policy-unknown-property.json"
+  - "configuration/fixtures/valid-mutation-policy.json"
+breaking: false
+```
+
+Adds `valid-mutation-policy.json`, `invalid-mutation-policy-unknown-property.json`, and `invalid-mutation-policy-empty-scopes.json` bound to `urn:powsec-models:schema:mutation-policy:1` (`ENG-036`).
 
 ## CHG-20261214-001
 

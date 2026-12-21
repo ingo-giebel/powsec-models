@@ -2,7 +2,7 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -14,6 +14,24 @@ parent: "README.md"
 
 This changelog records intentional changes in `configuration/` and their consequences.
 
+## CHG-20261221-002
+
+```yaml
+id: "CHG-20261221-002"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration/README.md"
+  - "configuration/backtest-policy.json"
+  - "configuration/backtest-policy.schema.json"
+  - "configuration/fixtures"
+  - "configuration/mutation-policy.json"
+breaking: false
+```
+
+Adds `backtest-policy.schema.json` (`0.1.0`), `backtest-policy.json`, and positive/negative `ENG-036` polarity fixtures in `configuration/fixtures/` (`valid-backtest-policy.json`, `invalid-backtest-policy-unknown-property.json`, `invalid-backtest-policy-bad-alpha.json`) governing `powsec-cli backtest` with zero hard-coded domain or plotting constants (`PSM-REQ-002`), and registers `backtest.rs`, `backtest_policy.rs`, and `backtest_svg.rs` under the `powsec-cli` scope of `mutation-policy.json` (`34` production Rust source files covered).
+
 ## CHG-20261221-001
 
 ```yaml
@@ -23,13 +41,13 @@ author: "Ingo Giebel"
 category: "feature"
 scope:
   - "configuration/README.md"
-  - "configuration/backtest-policy.json"
-  - "configuration/backtest-policy.schema.json"
+  - "configuration/mutation-policy.json"
+  - "configuration/mutation-policy.schema.json"
   - "configuration/fixtures"
 breaking: false
 ```
 
-Adds `backtest-policy.schema.json` (`0.1.0`), `backtest-policy.json`, and positive/negative `ENG-036` polarity fixtures in `configuration/fixtures/` (`valid-backtest-policy.json`, `invalid-backtest-policy-unknown-property.json`, `invalid-backtest-policy-bad-alpha.json`) governing `powsec-cli backtest` with zero hard-coded domain or plotting constants (`PSM-REQ-002`).
+Adds `mutation-policy.schema.json` (`0.1.0`), `mutation-policy.json`, and positive/negative `ENG-036` fixtures in `configuration/fixtures/` so `programs/shell/check-deep.sh` runs change-scoped and affected-test `cargo-mutants` qualification (`--changed-since v2.0.0`, `nextest`, disjoint scopes covering all `31` production Rust source files across `powsec-core` and `powsec-cli`, excluding `scenario_tests.rs` as test-only) with zero hard-coded scope lists (`PSM-REQ-002`).
 
 ## CHG-20261217-001
 

@@ -1,0 +1,17 @@
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{etoolbox}
+\usepackage{float}
+\usepackage[section]{placeins}
+
+% Keep multi-page tables bounded by float barriers without overriding \section
+\BeforeBeginEnvironment{longtable}{\FloatBarrier}
+\AfterEndEnvironment{longtable}{\FloatBarrier}
+
+% Clean display-equation spacing and allow breaks in long aligned derivations
+\allowdisplaybreaks[2]

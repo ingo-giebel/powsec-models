@@ -2,17 +2,59 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261221-003
+
+```yaml
+id: "CHG-20261221-003"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Closed the final delta-2 polish findings (`2 P2 + 2 P3`): replaced causal wording on December 4, 2026 miner returns in `paper.qmd` §§1 and 8 with strict descriptive comparison plus separate modeling motivation from positive pre-cutoff AI-factor equity betas; replaced unbreakable legacy CSV filenames in Table 5 (`@tbl-scoring`) column 2 with compact artifact tags keyed to exact `legacy/python-v1/output/*.csv` paths and column names directly below the table; replaced monospace `` `1/2016 ≈ 0.0496%` `` in §7 item 5 with inline math `$1/2016 \approx 0.0496\%$` to eliminate the missing U+FFFD glyph; and replaced the miscased `\LuaTeXversion` guard in both `paper/arxiv.sty` and `paper/_extensions/arxiv/arxiv.sty` with `\RequirePackage{iftex}` + `\ifPDFTeX`. Re-rendered `paper.tex` and `paper.pdf`.
+
+## CHG-20261221-002
+
+```yaml
+id: "CHG-20261221-002"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Remediated all eight independent counter-read findings (`B-01`--`B-08`, `3 P1 + 3 P2 + 2 P3`): updated `.zenodo.json` and `paper.qmd` to Zenodo's canonical `continues` relation; aligned December 4, 2026 miner cohort returns and November/December BTC spot figures in `paper.qmd` §§1 and 8 directly to the pinned `2023–2026` evaluation snapshot; split the `ChaCha20`/`Sobol` key-derivation display equation across two `aligned` rows and guarded legacy `ptm`/`phv` font overrides in `arxiv.sty` under XeLaTeX/LuaLaTeX; restored the `1,443`-record `excluded-lower-priority-tail` row in PRISMA-2020 Table 1; restored missing `CONCEPT.md` and `hindcast.rs` boundary conditions across §3 (insolvent miner freeze and `(1 - \iota)` AI cashflow factor, named-entity max with `{0}`, positive corporate BTC guard, `Q_deriv = Q_narr + Q_margin`, closing log-price clamp with `\Delta \psi^{\text{temp}}`, `\Lambda_J = 0` deterministic branch, and `24`-hour open/closed session bridge distinction); restored Table 3 disclosure and legacy distinctions (`Row 7`, `Row 8`, `Row 11`, `Row 12`) in §4; separated the `2015`-gap convention (`1/2016 ≈ 0.0496%`) from compact `nBits` quantization in §6; and normalized three literal CSL typography strings in `references.bib` (`Easley`, `Fissler`, `Merton 1974`). Re-rendered `paper.tex` and `paper.pdf`.
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+Initialized the standalone `v2.1.0` follow-up research paper package in `paper/`: copied and hardened the Quarto/arXiv LaTeX build infrastructure (`_extensions/`, `_quarto.yml`, `arxiv.sty`, `orcidlink.sty`, `preamble.tex`), extracted `55` verified BibTeX records directly from `literature/*.md` CSL-JSON metadata into `references.bib` (including `@techreport{giebel2026v1}` citing frozen baseline DOI `10.5281/zenodo.18675186`), created standalone new-DOI deposit metadata in `.zenodo.json`, drafted and compiled `paper.qmd` to `paper.tex` and `paper.pdf` with complete `Sections 1–3` and structured `Sections 4–8` grounded in verified repository evidence, and updated `README.md` (`0.2.0`).
 
 ## CHG-20261206-001
 

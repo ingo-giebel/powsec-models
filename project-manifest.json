@@ -117,6 +117,17 @@
       ]
     },
     {
+      "schema": "configuration/mutation-policy.schema.json",
+      "valid": [
+        "configuration/mutation-policy.json",
+        "configuration/fixtures/valid-mutation-policy.json"
+      ],
+      "invalid": [
+        "configuration/fixtures/invalid-mutation-policy-unknown-property.json",
+        "configuration/fixtures/invalid-mutation-policy-empty-scopes.json"
+      ]
+    },
+    {
       "schema": "configuration/backtest-policy.schema.json",
       "valid": [
         "configuration/backtest-policy.json",
