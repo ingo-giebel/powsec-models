@@ -277,9 +277,108 @@ const MAX_PATH_SYMLINK_HOPS: u8 = 32;
 /// final_is_symlink)`.
 ///
 /// Walks every component in OS filesystem order relative to `current_dir()`:
+/// Rejects invalid terminal path syntax before `Path::components()` normalizes away trailing
+/// separators or dot segments.
+///
+/// - Rejects empty paths, `.`, `..`, and paths ending with `/.` or `/..` for both directory and
+///   file targets.
+/// - For file targets (`is_file_target == true`), also rejects any raw path ending with `/` (or
+///   the platform main separator).
+pub(crate) fn validate_raw_path_syntax(path: &Path, is_file_target: bool) -> Result<(), CliError> {
+    let raw = path.as_os_str().as_encoded_bytes();
+    if raw.is_empty() {
+        return Err(CliError::Usage {
+            detail: String::from("path must not be empty"),
+        });
+    }
+    let main_sep = std::path::MAIN_SEPARATOR as u8;
+    let is_sep = |b: u8| b == b'/' || b == main_sep;
+
+    if is_file_target && raw.last().copied().is_some_and(is_sep) {
+        return Err(CliError::Usage {
+            detail: format!(
+                "file output path `{}` must not end with a directory separator",
+                path.display()
+            ),
+        });
+    }
+
+    let check = if is_file_target {
+        raw
+    } else {
+        let mut end = raw.len();
+        while end > 0 && is_sep(raw[end - 1]) {
+            end -= 1;
+        }
+        &raw[..end]
+    };
+
+    if check.is_empty() {
+        return Err(CliError::Usage {
+            detail: format!("path `{}` must name a valid terminal entry", path.display()),
+        });
+    }
+
+    let is_dot_terminal = check == b"."
+        || check == b".."
+        || (check.len() >= 2 && check[check.len() - 1] == b'.' && is_sep(check[check.len() - 2]))
+        || (check.len() >= 3
+            && check[check.len() - 1] == b'.'
+            && check[check.len() - 2] == b'.'
+            && is_sep(check[check.len() - 3]));
+    if is_dot_terminal {
+        return Err(CliError::Usage {
+            detail: format!(
+                "path `{}` must not be `.` or `..` or end with `/.` or `/..`",
+                path.display()
+            ),
+        });
+    }
+    Ok(())
+}
+
+/// Verifies that `cur` exists and is a directory (following symlinks at intermediate traversal
+/// steps) before applying a subsequent `.`, `..`, or child path segment.
+fn ensure_traversable_dir(cur: &Path, full_path: &Path) -> Result<(), CliError> {
+    match fs::metadata(cur) {
+        Ok(meta) if meta.is_dir() => Ok(()),
+        Ok(_) => Err(CliError::Usage {
+            detail: format!(
+                "path `{}` traverses non-directory component `{}`",
+                full_path.display(),
+                cur.display()
+            ),
+        }),
+        Err(err) if err.kind() == ErrorKind::NotFound => Err(CliError::Usage {
+            detail: format!(
+                "path `{}` traverses non-existent component `{}`",
+                full_path.display(),
+                cur.display()
+            ),
+        }),
+        Err(err) if err.kind() == ErrorKind::NotADirectory => Err(CliError::Usage {
+            detail: format!(
+                "path `{}` traverses non-directory component `{}`",
+                full_path.display(),
+                cur.display()
+            ),
+        }),
+        Err(err) => Err(CliError::OutputIo {
+            destination: cur.display().to_string(),
+            detail: format!(
+                "failed inspecting traversed path component in `{}`: {err}",
+                full_path.display()
+            ),
+        }),
+    }
+}
+
 /// - While the accumulated prefix exists on disk, symlinks are resolved via `read_link` before
 ///   applying subsequent components (especially `..`), so `A/link/../out` with `link -> B/child`
 ///   resolves to `<canon B>/out` rather than `<canon A>/out`.
+/// - Before applying any subsequent `.`, `..`, or child segment to an existing prefix, verifies
+///   via `fs::metadata` that the prefix is an actual directory (rejecting `ENOTDIR` such as
+///   `regular/../copy.json` or `link_to_regular/../out` with [`CliError::Usage`]).
 /// - Once any component does not exist on disk (`NotFound`), a subsequent `..`
 ///   (`Component::ParentDir`) is rejected with [`CliError::Usage`] because `nonexistent/../x` is
 ///   invalid to the OS kernel and lexically ambiguous.
@@ -328,7 +427,11 @@ fn resolve_path_fs_order_core(
                     existing.push(Component::RootDir.as_os_str());
                 }
             }
-            Component::CurDir => {}
+            Component::CurDir => {
+                if trailing.is_empty() && !existing.as_os_str().is_empty() {
+                    ensure_traversable_dir(&existing, path)?;
+                }
+            }
             Component::ParentDir => {
                 if !trailing.is_empty() {
                     return Err(CliError::Usage {
@@ -343,6 +446,7 @@ fn resolve_path_fs_order_core(
                         detail: format!("path `{}` has no valid parent component", path.display()),
                     });
                 }
+                ensure_traversable_dir(&existing, path)?;
                 existing.pop();
                 if existing.as_os_str().is_empty() {
                     existing.push(Component::RootDir.as_os_str());
@@ -350,6 +454,9 @@ fn resolve_path_fs_order_core(
             }
             Component::Normal(seg) => {
                 if trailing.is_empty() {
+                    if !existing.as_os_str().is_empty() {
+                        ensure_traversable_dir(&existing, path)?;
+                    }
                     let next = existing.join(seg);
                     match fs::symlink_metadata(&next) {
                         Ok(meta) if meta.file_type().is_symlink() => {
@@ -392,6 +499,15 @@ fn resolve_path_fs_order_core(
                         Err(err) if err.kind() == ErrorKind::NotFound => {
                             trailing.push(seg.to_string_lossy().into_owned());
                         }
+                        Err(err) if err.kind() == ErrorKind::NotADirectory => {
+                            return Err(CliError::Usage {
+                                detail: format!(
+                                    "path `{}` traverses non-directory component `{}`",
+                                    path.display(),
+                                    existing.display()
+                                ),
+                            });
+                        }
                         Err(err) => {
                             return Err(CliError::OutputIo {
                                 destination: next.display().to_string(),
@@ -415,11 +531,33 @@ fn resolve_path_fs_order_core(
     Ok((existing, trailing, final_is_symlink))
 }
 
+/// Validates raw path syntax and resolves any filesystem path strictly in OS component order
+/// into `(existing_canonical_base, absent_trailing_segments, final_is_symlink)`.
+pub(crate) fn resolve_path_fs_order_split(
+    path: &Path,
+    follow_final_symlink: bool,
+    is_file_target: bool,
+) -> Result<(PathBuf, Vec<String>, bool), CliError> {
+    validate_raw_path_syntax(path, is_file_target)?;
+    resolve_path_fs_order_core(path, follow_final_symlink, MAX_PATH_SYMLINK_HOPS)
+}
+
+/// Validates and resolves a file target path (such as `--output`) in OS component order.
+pub(crate) fn resolve_output_file_path(path: &Path) -> Result<PathBuf, CliError> {
+    let (base, tail, _) = resolve_path_fs_order_split(path, true, true)?;
+    let mut out = base;
+    for seg in tail {
+        out.push(seg);
+    }
+    Ok(out)
+}
+
 /// Resolves any filesystem path strictly in OS component order (following symlinks before `..`
-/// and rejecting `..` after any absent component). Used identically by collision checks and
-/// destination resolution.
+/// and rejecting `..` after any absent component or non-directory traversal). Used identically
+/// by collision checks and destination resolution.
+#[cfg(test)]
 pub(crate) fn resolve_path_fs_order(path: &Path) -> Result<PathBuf, CliError> {
-    let (base, tail, _) = resolve_path_fs_order_core(path, true, MAX_PATH_SYMLINK_HOPS)?;
+    let (base, tail, _) = resolve_path_fs_order_split(path, true, false)?;
     let mut out = base;
     for seg in tail {
         out.push(seg);
@@ -496,14 +634,7 @@ fn validate_resolved_target_installable(target: &Path) -> Result<(), CliError> {
 pub(crate) fn validate_and_resolve_output_dir(
     output_dir: &Path,
 ) -> Result<ResolvedOutputDir, CliError> {
-    if output_dir == Path::new(".")
-        || output_dir.components().next_back() == Some(Component::CurDir)
-    {
-        return Err(CliError::OutputIo {
-            destination: output_dir.display().to_string(),
-            detail: String::from("refusing to publish into `.` or trailing `/.` directory path"),
-        });
-    }
+    validate_raw_path_syntax(output_dir, false)?;
     let (base, tail, final_is_symlink) =
         resolve_path_fs_order_core(output_dir, false, MAX_PATH_SYMLINK_HOPS)?;
     if final_is_symlink {
@@ -5827,11 +5958,70 @@ mod tests {
             Err(CliError::OutputIo { .. })
         ));
 
-        // Explicit `.` must be refused.
-        assert!(matches!(
-            validate_and_resolve_output_dir(Path::new(".")),
-            Err(CliError::OutputIo { .. })
-        ));
+        // Explicit `.`, `..`, and trailing `/.` / `/..` must be refused with CliError::Usage.
+        for bad_dir in [
+            Path::new("."),
+            Path::new(".."),
+            Path::new("out/."),
+            Path::new("out/.."),
+            Path::new("out/./"),
+        ] {
+            assert!(
+                matches!(
+                    validate_and_resolve_output_dir(bad_dir),
+                    Err(CliError::Usage { .. })
+                ),
+                "expected Usage for bad dir `{}`",
+                bad_dir.display()
+            );
+        }
+
+        // File target rejects trailing `/`, `/.`, `/..`, `.`, `..`.
+        for bad_file in [
+            Path::new("."),
+            Path::new(".."),
+            Path::new("copy.json/"),
+            Path::new("copy.json/."),
+            Path::new("copy.json/.."),
+        ] {
+            assert!(
+                matches!(
+                    resolve_output_file_path(bad_file),
+                    Err(CliError::Usage { .. })
+                ),
+                "expected Usage for bad file `{}`",
+                bad_file.display()
+            );
+        }
+
+        // ENOTDIR traversal via regular file or symlink to regular file before `..` / `.` / child.
+        let regular_file = base.join("regular");
+        fs::write(&regular_file, b"not-a-dir")?;
+        let link_to_regular = dir_a.join("link_to_regular");
+        std::os::unix::fs::symlink(&regular_file, &link_to_regular)?;
+        for bad in [
+            regular_file.join("..").join("copy.json"),
+            regular_file.join("..").join("out"),
+            regular_file.join(".").join("copy.json"),
+            regular_file.join("child"),
+            link_to_regular.join("..").join("out"),
+            link_to_regular.join("..").join("copy.json"),
+            link_to_regular.join("child"),
+        ] {
+            assert!(
+                matches!(resolve_output_file_path(&bad), Err(CliError::Usage { .. })),
+                "expected Usage for ENOTDIR file path `{}`",
+                bad.display()
+            );
+            assert!(
+                matches!(
+                    validate_and_resolve_output_dir(&bad),
+                    Err(CliError::Usage { .. })
+                ),
+                "expected Usage for ENOTDIR dir path `{}`",
+                bad.display()
+            );
+        }
 
         let _ = fs::remove_dir_all(&base);
         Ok(())

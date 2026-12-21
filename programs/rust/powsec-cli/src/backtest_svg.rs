@@ -18,7 +18,7 @@ use powsec_core::scoring::QUANTILE_LEVELS;
 
 use crate::CliError;
 use crate::backtest_policy::{
-    MIN_SVG_X_TICK_GAP_PX, SVG_CHAR_WIDTH_FACTOR, SVG_DATE_TICK_CHARS, SvgRenderPolicy,
+    MIN_SVG_X_TICK_GAP_PX, SVG_CHAR_WIDTH_FACTOR, SvgRenderPolicy,
     validate_svg_render_policy_invariants,
 };
 
@@ -266,13 +266,37 @@ struct SvgCanvas<'a> {
     total_h: f64,
 }
 
+const SVG_VIEWPORT_EDGE_PAD_PX: f64 = 2.0;
+
+struct XTickLabel {
+    x_frac: f64,
+    label: String,
+    anchor: &'static str,
+    text_x: Option<f64>,
+    left_x: f64,
+    right_x: f64,
+}
+
+impl XTickLabel {
+    fn centered(x_frac: f64, label: String) -> Self {
+        Self {
+            x_frac,
+            label,
+            anchor: "middle",
+            text_x: None,
+            left_x: 0.0,
+            right_x: 0.0,
+        }
+    }
+}
+
 struct PanelSpec<'a> {
     panel_idx: usize,
     panel_title: &'a str,
     y_label: &'a str,
     y_lo: f64,
     y_hi: f64,
-    x_labels: &'a [(f64, String)],
+    x_labels: &'a [XTickLabel],
     y_decimals: usize,
 }
 
@@ -426,8 +450,9 @@ impl<'a> SvgCanvas<'a> {
             );
         }
 
-        for &(x_frac, ref label) in spec.x_labels {
-            let px = x0 + x_frac * w;
+        for tick in spec.x_labels {
+            let px = x0 + tick.x_frac * w;
+            let text_x = tick.text_x.unwrap_or(px);
             let _ = writeln!(
                 self.buf,
                 "  <line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"{}\" stroke-width=\"{}\" />",
@@ -440,12 +465,13 @@ impl<'a> SvgCanvas<'a> {
             );
             let _ = writeln!(
                 self.buf,
-                "  <text x=\"{}\" y=\"{}\" text-anchor=\"middle\" font-size=\"{}\" fill=\"{}\">{}</text>",
-                fmt_coord(px, dec)?,
+                "  <text x=\"{}\" y=\"{}\" text-anchor=\"{}\" font-size=\"{}\" fill=\"{}\">{}</text>",
+                fmt_coord(text_x, dec)?,
                 fmt_coord(y0 + h + 16.0, dec)?,
+                tick.anchor,
                 fmt_coord(self.policy.tick_font_px, 1)?,
                 self.policy.palette.muted_text,
-                xml_escape(label),
+                xml_escape(&tick.label),
             );
         }
 
@@ -630,41 +656,82 @@ impl<'a> SvgCanvas<'a> {
     }
 }
 
-fn build_date_ticks(
-    dates: &[String],
-    target_ticks: usize,
-    plot_w: f64,
-    tick_font_px: f64,
-) -> Vec<(f64, String)> {
+fn compute_date_tick_layout(tx: f64, label_w: f64, width_px: f64) -> (&'static str, f64, f64, f64) {
+    let half_w = label_w * 0.5;
+    let min_x = SVG_VIEWPORT_EDGE_PAD_PX;
+    let max_x = (width_px - SVG_VIEWPORT_EDGE_PAD_PX).max(min_x);
+    if tx - half_w < min_x {
+        let anchor_x = tx.max(min_x);
+        let left_x = anchor_x.min((max_x - label_w).max(min_x));
+        ("start", left_x, left_x, left_x + label_w)
+    } else if tx + half_w > max_x {
+        let anchor_x = tx.min(max_x);
+        let right_x = anchor_x.max((min_x + label_w).min(max_x));
+        ("end", right_x, right_x - label_w, right_x)
+    } else {
+        ("middle", tx, tx - half_w, tx + half_w)
+    }
+}
+
+fn build_date_ticks(dates: &[String], policy: &SvgRenderPolicy) -> Vec<XTickLabel> {
     let n = dates.len();
     if n == 0 {
         return Vec::new();
     }
+    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let char_w = (policy.tick_font_px * SVG_CHAR_WIDTH_FACTOR).max(4.0);
     if n == 1 {
-        return vec![(0.5, dates[0].clone())];
+        let label = dates[0].clone();
+        let label_w = (label.chars().count() as f64) * char_w;
+        let tx = policy.margin_left_px + 0.5 * plot_w;
+        let (anchor, text_x, left_x, right_x) =
+            compute_date_tick_layout(tx, label_w, policy.width_px);
+        return vec![XTickLabel {
+            x_frac: 0.5,
+            label,
+            anchor,
+            text_x: Some(text_x),
+            left_x,
+            right_x,
+        }];
     }
-    let count = target_ticks.max(2).min(n);
-    let label_w = SVG_DATE_TICK_CHARS * (tick_font_px * SVG_CHAR_WIDTH_FACTOR).max(4.0);
-    let min_center_dist = label_w + MIN_SVG_X_TICK_GAP_PX;
-    let mut out = Vec::with_capacity(count);
+    let count = policy.x_ticks.max(2).min(n);
+    let mut out: Vec<XTickLabel> = Vec::with_capacity(count);
     for i in 0..count {
         let idx = ((i * (n - 1)) as f64 / (count - 1) as f64).round() as usize;
         let idx = idx.min(n - 1);
         let frac = (idx as f64) / ((n - 1) as f64);
-        let px = frac * plot_w;
+        let tx = policy.margin_left_px + frac * plot_w;
+        let label = dates[idx].clone();
+        let label_w = (label.chars().count() as f64) * char_w;
+        let (anchor, text_x, left_x, right_x) =
+            compute_date_tick_layout(tx, label_w, policy.width_px);
+        let cur = XTickLabel {
+            x_frac: frac,
+            label,
+            anchor,
+            text_x: Some(text_x),
+            left_x,
+            right_x,
+        };
         let is_last = i + 1 == count;
-        if let Some(&(prev_frac, _)) = out.last() {
-            let prev_px = prev_frac * plot_w;
+        if let Some(prev) = out.last() {
             if is_last {
-                if px - prev_px < min_center_dist && out.len() > 1 {
-                    out.pop();
+                while out.len() > 1 {
+                    if let Some(last) = out.last()
+                        && cur.left_x - last.right_x < MIN_SVG_X_TICK_GAP_PX
+                    {
+                        out.pop();
+                    } else {
+                        break;
+                    }
                 }
-                out.push((frac, dates[idx].clone()));
-            } else if px - prev_px >= min_center_dist {
-                out.push((frac, dates[idx].clone()));
+                out.push(cur);
+            } else if cur.left_x - prev.right_x >= MIN_SVG_X_TICK_GAP_PX {
+                out.push(cur);
             }
         } else {
-            out.push((frac, dates[idx].clone()));
+            out.push(cur);
         }
     }
     out
@@ -692,7 +759,7 @@ pub fn render_fig1_hindcast_trajectories(
     }
     let dates: Vec<String> = points.iter().map(|p| p.date_utc.clone()).collect();
     let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
-    let x_labels = build_date_ticks(&dates, policy.x_ticks, plot_w, policy.tick_font_px);
+    let x_labels = build_date_ticks(&dates, policy);
     let subtitle = format!(
         "Regime 2 conditioned hindcast (M={} paths, {} UTC days, {} to {})",
         hindcast.paths_executed,
@@ -1024,11 +1091,11 @@ pub fn render_fig2_table3_scorecard_comparison(
         bar_vals.push(b);
     }
     let (_, max_rmse) = nice_bounds(&bar_vals);
-    let x_labels_a: Vec<(f64, String)> = rmse_pairs
+    let x_labels_a: Vec<XTickLabel> = rmse_pairs
         .iter()
         .enumerate()
         .map(|(i, &(lbl, _, _))| {
-            (
+            XTickLabel::centered(
                 ((i as f64) + 0.5) / (rmse_pairs.len() as f64),
                 String::from(lbl),
             )
@@ -1156,10 +1223,12 @@ pub fn render_fig2_table3_scorecard_comparison(
                 .exceedance,
         ),
     ];
-    let x_labels_b: Vec<(f64, String)> = rows
+    let x_labels_b: Vec<XTickLabel> = rows
         .iter()
         .enumerate()
-        .map(|(i, &(lbl, _))| (((i as f64) + 0.5) / (rows.len() as f64), String::from(lbl)))
+        .map(|(i, &(lbl, _))| {
+            XTickLabel::centered(((i as f64) + 0.5) / (rows.len() as f64), String::from(lbl))
+        })
         .collect();
     let panel_b_title = format!(
         "Panel B: v2.0 Empirical Exceedance P(realized > q) vs. Nominal Targets ({:.2}, {:.2}, {:.2})",
@@ -1280,10 +1349,10 @@ pub fn render_fig3_engine_shapley_attribution(
         "E4 Fees",
         "E5 Liq/mNAV",
     ];
-    let x_labels: Vec<(f64, String)> = engine_labels
+    let x_labels: Vec<XTickLabel> = engine_labels
         .iter()
         .enumerate()
-        .map(|(i, &lbl)| (((i as f64) + 0.5) / 5.0, String::from(lbl)))
+        .map(|(i, &lbl)| XTickLabel::centered(((i as f64) + 0.5) / 5.0, String::from(lbl)))
         .collect();
     let h = policy.panel_height_px;
     let w = canvas.plot_w;
@@ -1481,7 +1550,7 @@ pub fn render_fig4_early_warning_timeline_for_entity(
         )?;
     }
     let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
-    let x_labels = build_date_ticks(&dates, policy.x_ticks, plot_w, policy.tick_font_px);
+    let x_labels = build_date_ticks(&dates, policy);
     let subtitle = format!(
         "3-pillar early-warning timeline ({} to {}, peak discount {}% on {}, seal {}...)",
         ew.start_date_utc,

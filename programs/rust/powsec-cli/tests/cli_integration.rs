@@ -1019,7 +1019,7 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
 
     assert!(matches!(
         backtest::publish_backtest_bundle_atomic(Path::new("."), &gen2_payloads, "{\"gen\":2}\n"),
-        Err(CliError::OutputIo { .. })
+        Err(CliError::Usage { .. })
     ));
 
     let notes_dir = base_tmp.join("notes_dir");
@@ -1346,16 +1346,17 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
             .replace("&apos;", "'")
             .replace("&amp;", "&")
     }
-    let plot_w = narrow_ok_policy.width_px
-        - narrow_ok_policy.margin_left_px
-        - narrow_ok_policy.margin_right_px;
-    for (name, svg, check_date_ticks) in [
-        ("fig1", fig1_narrow.as_str(), true),
-        ("fig2", fig2_narrow.as_str(), false),
-        ("fig3", fig3_narrow.as_str(), false),
-        ("fig4", fig4_narrow.as_str(), true),
-    ] {
-        let mut tick_xs: Vec<(f64, f64, f64)> = Vec::new(); // (y, x_center, width)
+    fn assert_svg_layout_and_date_bounds(
+        name: &str,
+        svg: &str,
+        render_policy: &powsec_cli::backtest_policy::SvgRenderPolicy,
+        check_date_ticks: bool,
+        expect_clamped_endpoints: bool,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let plot_w =
+            render_policy.width_px - render_policy.margin_left_px - render_policy.margin_right_px;
+        let mut tick_rows: std::collections::BTreeMap<i64, Vec<(f64, f64, String)>> =
+            std::collections::BTreeMap::new(); // y_key -> (left_x, right_x, anchor)
         let mut header_bottom = 0.0_f64;
         let mut panel_a_top: Option<f64> = None;
         for line in svg.lines() {
@@ -1379,8 +1380,8 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
                 panel_a_top = Some(y - font_sz);
             } else if content.starts_with("Panel ") || attrs.contains("transform=") {
                 continue;
-            } else if (font_sz - narrow_ok_policy.title_font_px).abs() < 1e-6
-                || (font_sz - narrow_ok_policy.subtitle_font_px).abs() < 1e-6
+            } else if (font_sz - render_policy.title_font_px).abs() < 1e-6
+                || (font_sz - render_policy.subtitle_font_px).abs() < 1e-6
             {
                 assert!(
                     est_w <= plot_w + 1e-6,
@@ -1388,11 +1389,32 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
                 );
                 header_bottom = header_bottom.max(y);
             } else if check_date_ticks
-                && xml_attr(attrs, "text-anchor") == Some("middle")
                 && content.len() == 10
                 && content.as_bytes()[4] == b'-'
+                && content.as_bytes()[7] == b'-'
             {
-                tick_xs.push((y, x, est_w));
+                let anchor = xml_attr(attrs, "text-anchor").unwrap_or("start");
+                let (left_edge, right_edge) = match anchor {
+                    "start" => (x, x + est_w),
+                    "middle" => (x - est_w * 0.5, x + est_w * 0.5),
+                    "end" => (x - est_w, x),
+                    other => panic!("{name}: unexpected text-anchor `{other}`"),
+                };
+                assert!(
+                    left_edge >= 0.0,
+                    "{name}: date tick `{content}` clips left edge ({left_edge:.2} < 0.0, anchor={anchor}, x={x:.2})"
+                );
+                assert!(
+                    right_edge <= render_policy.width_px,
+                    "{name}: date tick `{content}` clips right edge ({right_edge:.2} > {:.2}, anchor={anchor}, x={x:.2})",
+                    render_policy.width_px
+                );
+                let y_key = (y * 100.0).round() as i64;
+                tick_rows.entry(y_key).or_default().push((
+                    left_edge,
+                    right_edge,
+                    String::from(anchor),
+                ));
             }
         }
         if let Some(pa_top) = panel_a_top {
@@ -1402,25 +1424,67 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
             );
         }
         if check_date_ticks {
-            assert!(!tick_xs.is_empty(), "{name}: expected date ticks");
-            let first_y = tick_xs[0].0;
-            let mut row_ticks: Vec<(f64, f64)> = tick_xs
-                .into_iter()
-                .filter(|&(y, _, _)| (y - first_y).abs() < 1e-6)
-                .map(|(_, x, w)| (x, w))
-                .collect();
-            row_ticks.sort_by(|a, b| a.0.total_cmp(&b.0));
-            assert!(row_ticks.len() >= 2, "{name}: expected >= 2 x-ticks");
-            for pair in row_ticks.windows(2) {
-                let right_edge_prev = pair[0].0 + pair[0].1 * 0.5;
-                let left_edge_next = pair[1].0 - pair[1].1 * 0.5;
-                let gap = left_edge_next - right_edge_prev;
+            assert!(!tick_rows.is_empty(), "{name}: expected date ticks");
+            for (y_key, mut row_ticks) in tick_rows {
+                row_ticks.sort_by(|a, b| a.0.total_cmp(&b.0));
                 assert!(
-                    gap > 0.0,
-                    "{name}: adjacent x-tick labels overlap (gap={gap:.2} px)"
+                    row_ticks.len() >= 2,
+                    "{name} (y={y_key}): expected >= 2 x-ticks"
                 );
+                if expect_clamped_endpoints {
+                    assert_eq!(
+                        row_ticks.first().unwrap().2,
+                        "start",
+                        "{name}: expected left endpoint anchored start at narrow margin"
+                    );
+                    assert_eq!(
+                        row_ticks.last().unwrap().2,
+                        "end",
+                        "{name}: expected right endpoint anchored end at narrow margin"
+                    );
+                }
+                for pair in row_ticks.windows(2) {
+                    let gap = pair[1].0 - pair[0].1;
+                    assert!(
+                        gap >= 8.0 - 1e-3,
+                        "{name} (y={y_key}): adjacent x-tick gap {gap:.2} px < MIN_SVG_X_TICK_GAP_PX (8.0 px)"
+                    );
+                }
             }
         }
+        Ok(())
+    }
+
+    for (name, svg, check_date_ticks) in [
+        ("fig1", fig1_narrow.as_str(), true),
+        ("fig2", fig2_narrow.as_str(), false),
+        ("fig3", fig3_narrow.as_str(), false),
+        ("fig4", fig4_narrow.as_str(), true),
+    ] {
+        assert_svg_layout_and_date_bounds(name, svg, &narrow_ok_policy, check_date_ticks, false)?;
+    }
+
+    // Schema-minimum narrow margins (margin_left_px=10, margin_right_px=10, width_px=472, x_ticks=5):
+    // date endpoints must anchor inward (`start`/`end`) and stay inside [0, 472] with >= 8 px gap.
+    let mut min_margin_policy = policy.svg_render.clone();
+    min_margin_policy.width_px = 472.0;
+    min_margin_policy.x_ticks = 5;
+    min_margin_policy.margin_left_px = 10.0;
+    min_margin_policy.margin_right_px = 10.0;
+    let fig1_min =
+        backtest_svg::render_fig1_hindcast_trajectories(&fig1_pts, &hc, &min_margin_policy)?;
+    let fig2_min =
+        backtest_svg::render_fig2_table3_scorecard_comparison(&scorecard, &min_margin_policy)?;
+    let fig3_min =
+        backtest_svg::render_fig3_engine_shapley_attribution(&ablation, &min_margin_policy)?;
+    let fig4_min = backtest_svg::render_fig4_early_warning_timeline(&ew, &min_margin_policy)?;
+    for (name, svg, check_date_ticks) in [
+        ("fig1-min-margin", fig1_min.as_str(), true),
+        ("fig2-min-margin", fig2_min.as_str(), false),
+        ("fig3-min-margin", fig3_min.as_str(), false),
+        ("fig4-min-margin", fig4_min.as_str(), true),
+    ] {
+        assert_svg_layout_and_date_bounds(name, svg, &min_margin_policy, check_date_ticks, true)?;
     }
 
     // Additional P2: misaligned Fig. 4 P1 vector returns InvalidRuntimePolicy without panicking.
@@ -1618,6 +1682,160 @@ fn backtest_cli_always_validates_ex_ante_scenario_rel_path_even_with_override()
         matches!(res, Err(CliError::InvalidBacktestPolicy { .. })),
         "expected InvalidBacktestPolicy even when --scenario overrides ex_ante_scenario_rel_path, got {res:?}"
     );
+    let _ = fs::remove_dir_all(&base_tmp);
+    Ok(())
+}
+
+#[test]
+fn backtest_cli_rejects_enotdir_terminal_syntax_and_unicode_aliases_before_execution()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repo_root();
+    let base_tmp =
+        std::env::temp_dir().join(format!("powsec-cli-rem4-preflight-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&base_tmp);
+    fs::create_dir_all(&base_tmp)?;
+
+    let regular = base_tmp.join("regular");
+    fs::write(&regular, b"regular-file")?;
+    let copy_sentinel = base_tmp.join("copy.json");
+    fs::write(&copy_sentinel, b"keep-sentinel")?;
+    let dir_a = base_tmp.join("A");
+    let dir_b_child = base_tmp.join("B").join("child");
+    fs::create_dir_all(&dir_a)?;
+    fs::create_dir_all(&dir_b_child)?;
+    #[cfg(unix)]
+    let via_link_out = {
+        let link = dir_a.join("link");
+        std::os::unix::fs::symlink(&dir_b_child, &link)?;
+        link.join("..").join("out")
+    };
+    #[cfg(not(unix))]
+    let via_link_out = base_tmp.join("B").join("out");
+
+    let b_out = base_tmp.join("B").join("out");
+    let out_plain = base_tmp.join("out");
+    let nfc_dir = base_tmp.join("café");
+    let nfd_dir = base_tmp.join("cafe\u{0301}");
+    let nfd_upper_dir = base_tmp.join("CAFE\u{0301}");
+
+    let root_s = root.to_str().ok_or("utf8")?;
+    let cases: Vec<(&str, String, Option<String>)> = vec![
+        (
+            "enotdir --output regular/../copy.json",
+            via_link_out.to_str().ok_or("utf8")?.to_owned(),
+            Some(
+                regular
+                    .join("..")
+                    .join("copy.json")
+                    .to_str()
+                    .ok_or("utf8")?
+                    .to_owned(),
+            ),
+        ),
+        (
+            "enotdir --output-dir regular/../out",
+            regular
+                .join("..")
+                .join("out")
+                .to_str()
+                .ok_or("utf8")?
+                .to_owned(),
+            None,
+        ),
+        (
+            "trailing dot --output-dir out/.",
+            format!("{}/.", out_plain.to_str().ok_or("utf8")?),
+            None,
+        ),
+        (
+            "trailing slash --output copy.json/",
+            via_link_out.to_str().ok_or("utf8")?.to_owned(),
+            Some(format!("{}/", copy_sentinel.to_str().ok_or("utf8")?)),
+        ),
+        (
+            "trailing dot --output copy.json/.",
+            via_link_out.to_str().ok_or("utf8")?.to_owned(),
+            Some(format!("{}/.", copy_sentinel.to_str().ok_or("utf8")?)),
+        ),
+        (
+            "first-install NFC vs NFD reserved artifact",
+            nfc_dir.to_str().ok_or("utf8")?.to_owned(),
+            Some(
+                nfd_dir
+                    .join("table3-scorecard.json")
+                    .to_str()
+                    .ok_or("utf8")?
+                    .to_owned(),
+            ),
+        ),
+        (
+            "first-install NFC vs uppercase NFD reserved artifact",
+            nfc_dir.to_str().ok_or("utf8")?.to_owned(),
+            Some(
+                nfd_upper_dir
+                    .join("TABLE3-SCORECARD.JSON")
+                    .to_str()
+                    .ok_or("utf8")?
+                    .to_owned(),
+            ),
+        ),
+        (
+            "first-install NFC vs NFD direct dir collision",
+            nfc_dir.to_str().ok_or("utf8")?.to_owned(),
+            Some(nfd_dir.to_str().ok_or("utf8")?.to_owned()),
+        ),
+    ];
+
+    // Intentionally missing scenario ensures every case fails at preflight BEFORE scenario loading.
+    for (label, out_dir_s, out_file_opt) in cases {
+        let mut args = vec![
+            String::from("backtest"),
+            String::from("--repo-root"),
+            String::from(root_s),
+            String::from("--scenario"),
+            String::from("configuration/does-not-exist.json"),
+            String::from("--output-dir"),
+            out_dir_s,
+        ];
+        if let Some(f) = out_file_opt {
+            args.push(String::from("--output"));
+            args.push(f);
+        }
+        let mut stdout = Vec::new();
+        let res = run_cli_with_writer(&args, &mut stdout);
+        assert!(
+            matches!(res, Err(CliError::Usage { .. })),
+            "{label}: expected preflight CliError::Usage before scenario load, got {res:?}"
+        );
+    }
+
+    assert_eq!(fs::read(&copy_sentinel)?, b"keep-sentinel");
+    assert_eq!(fs::read(&regular)?, b"regular-file");
+    assert!(
+        !b_out.exists(),
+        "bundle dir B/out must not have been created"
+    );
+    assert!(!out_plain.exists(), "dir out must not have been created");
+    assert!(
+        fs::symlink_metadata(&nfc_dir).is_err(),
+        "NFC dir must not have been created"
+    );
+    assert!(
+        fs::symlink_metadata(&nfd_dir).is_err(),
+        "NFD dir must not have been created"
+    );
+    assert!(
+        fs::symlink_metadata(&nfd_upper_dir).is_err(),
+        "uppercase NFD dir must not have been created"
+    );
+    for entry in fs::read_dir(&base_tmp)? {
+        let name = entry?.file_name().to_string_lossy().into_owned();
+        assert!(
+            !name.starts_with(".powsec-alias-probe-"),
+            "leftover alias probe directory `{name}`"
+        );
+    }
+
     let _ = fs::remove_dir_all(&base_tmp);
     Ok(())
 }

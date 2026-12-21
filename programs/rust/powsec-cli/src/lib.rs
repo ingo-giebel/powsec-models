@@ -1370,7 +1370,7 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
             let resolved_output_dir = backtest::validate_and_resolve_output_dir(output_dir)?;
             let resolved_output_path = match output_path.as_deref() {
                 Some(out) => {
-                    let resolved_out = backtest::resolve_path_fs_order(out)?;
+                    let resolved_out = backtest::resolve_output_file_path(out)?;
                     reject_backtest_output_collision(&resolved_output_dir.target, &resolved_out)?;
                     Some(resolved_out)
                 }
@@ -1386,6 +1386,14 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
                 ablation_paths_override: *ablation_paths,
                 output_dir: &resolved_output_dir.target,
             })?;
+            // Live post-install, pre-copy inode guard: refuse to write `--output` if it aliases
+            // the installed bundle directory or any of the 12 reserved artifact files.
+            if let Some(out_dest) = resolved_output_path.as_deref() {
+                verify_output_file_disjoint_from_installed_bundle(
+                    &resolved_output_dir.target,
+                    out_dest,
+                )?;
+            }
             let result = deliver_payload(payload, resolved_output_path.as_deref())?;
             if resolved_output_path.is_some() {
                 backtest::verify_published_bundle(&resolved_output_dir.target)?;
@@ -1395,6 +1403,456 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
     }
 }
 
+/// Canonical binary decompositions `(codepoint, first, second)` for precomposed characters in
+/// Latin-1 Supplement (`U+00C0..=U+00FF`), Latin Extended-A (`U+0100..=U+017F`), and Latin
+/// Extended-B (`U+0180..=U+024F`). Sorted by `codepoint`.
+const LATIN_CANON_DECOMPS: &[(u32, u32, u32)] = &[
+    (0x00C0, 0x0041, 0x0300),
+    (0x00C1, 0x0041, 0x0301),
+    (0x00C2, 0x0041, 0x0302),
+    (0x00C3, 0x0041, 0x0303),
+    (0x00C4, 0x0041, 0x0308),
+    (0x00C5, 0x0041, 0x030A),
+    (0x00C7, 0x0043, 0x0327),
+    (0x00C8, 0x0045, 0x0300),
+    (0x00C9, 0x0045, 0x0301),
+    (0x00CA, 0x0045, 0x0302),
+    (0x00CB, 0x0045, 0x0308),
+    (0x00CC, 0x0049, 0x0300),
+    (0x00CD, 0x0049, 0x0301),
+    (0x00CE, 0x0049, 0x0302),
+    (0x00CF, 0x0049, 0x0308),
+    (0x00D1, 0x004E, 0x0303),
+    (0x00D2, 0x004F, 0x0300),
+    (0x00D3, 0x004F, 0x0301),
+    (0x00D4, 0x004F, 0x0302),
+    (0x00D5, 0x004F, 0x0303),
+    (0x00D6, 0x004F, 0x0308),
+    (0x00D9, 0x0055, 0x0300),
+    (0x00DA, 0x0055, 0x0301),
+    (0x00DB, 0x0055, 0x0302),
+    (0x00DC, 0x0055, 0x0308),
+    (0x00DD, 0x0059, 0x0301),
+    (0x00E0, 0x0061, 0x0300),
+    (0x00E1, 0x0061, 0x0301),
+    (0x00E2, 0x0061, 0x0302),
+    (0x00E3, 0x0061, 0x0303),
+    (0x00E4, 0x0061, 0x0308),
+    (0x00E5, 0x0061, 0x030A),
+    (0x00E7, 0x0063, 0x0327),
+    (0x00E8, 0x0065, 0x0300),
+    (0x00E9, 0x0065, 0x0301),
+    (0x00EA, 0x0065, 0x0302),
+    (0x00EB, 0x0065, 0x0308),
+    (0x00EC, 0x0069, 0x0300),
+    (0x00ED, 0x0069, 0x0301),
+    (0x00EE, 0x0069, 0x0302),
+    (0x00EF, 0x0069, 0x0308),
+    (0x00F1, 0x006E, 0x0303),
+    (0x00F2, 0x006F, 0x0300),
+    (0x00F3, 0x006F, 0x0301),
+    (0x00F4, 0x006F, 0x0302),
+    (0x00F5, 0x006F, 0x0303),
+    (0x00F6, 0x006F, 0x0308),
+    (0x00F9, 0x0075, 0x0300),
+    (0x00FA, 0x0075, 0x0301),
+    (0x00FB, 0x0075, 0x0302),
+    (0x00FC, 0x0075, 0x0308),
+    (0x00FD, 0x0079, 0x0301),
+    (0x00FF, 0x0079, 0x0308),
+    (0x0100, 0x0041, 0x0304),
+    (0x0101, 0x0061, 0x0304),
+    (0x0102, 0x0041, 0x0306),
+    (0x0103, 0x0061, 0x0306),
+    (0x0104, 0x0041, 0x0328),
+    (0x0105, 0x0061, 0x0328),
+    (0x0106, 0x0043, 0x0301),
+    (0x0107, 0x0063, 0x0301),
+    (0x0108, 0x0043, 0x0302),
+    (0x0109, 0x0063, 0x0302),
+    (0x010A, 0x0043, 0x0307),
+    (0x010B, 0x0063, 0x0307),
+    (0x010C, 0x0043, 0x030C),
+    (0x010D, 0x0063, 0x030C),
+    (0x010E, 0x0044, 0x030C),
+    (0x010F, 0x0064, 0x030C),
+    (0x0112, 0x0045, 0x0304),
+    (0x0113, 0x0065, 0x0304),
+    (0x0114, 0x0045, 0x0306),
+    (0x0115, 0x0065, 0x0306),
+    (0x0116, 0x0045, 0x0307),
+    (0x0117, 0x0065, 0x0307),
+    (0x0118, 0x0045, 0x0328),
+    (0x0119, 0x0065, 0x0328),
+    (0x011A, 0x0045, 0x030C),
+    (0x011B, 0x0065, 0x030C),
+    (0x011C, 0x0047, 0x0302),
+    (0x011D, 0x0067, 0x0302),
+    (0x011E, 0x0047, 0x0306),
+    (0x011F, 0x0067, 0x0306),
+    (0x0120, 0x0047, 0x0307),
+    (0x0121, 0x0067, 0x0307),
+    (0x0122, 0x0047, 0x0327),
+    (0x0123, 0x0067, 0x0327),
+    (0x0124, 0x0048, 0x0302),
+    (0x0125, 0x0068, 0x0302),
+    (0x0128, 0x0049, 0x0303),
+    (0x0129, 0x0069, 0x0303),
+    (0x012A, 0x0049, 0x0304),
+    (0x012B, 0x0069, 0x0304),
+    (0x012C, 0x0049, 0x0306),
+    (0x012D, 0x0069, 0x0306),
+    (0x012E, 0x0049, 0x0328),
+    (0x012F, 0x0069, 0x0328),
+    (0x0130, 0x0049, 0x0307),
+    (0x0134, 0x004A, 0x0302),
+    (0x0135, 0x006A, 0x0302),
+    (0x0136, 0x004B, 0x0327),
+    (0x0137, 0x006B, 0x0327),
+    (0x0139, 0x004C, 0x0301),
+    (0x013A, 0x006C, 0x0301),
+    (0x013B, 0x004C, 0x0327),
+    (0x013C, 0x006C, 0x0327),
+    (0x013D, 0x004C, 0x030C),
+    (0x013E, 0x006C, 0x030C),
+    (0x0143, 0x004E, 0x0301),
+    (0x0144, 0x006E, 0x0301),
+    (0x0145, 0x004E, 0x0327),
+    (0x0146, 0x006E, 0x0327),
+    (0x0147, 0x004E, 0x030C),
+    (0x0148, 0x006E, 0x030C),
+    (0x014C, 0x004F, 0x0304),
+    (0x014D, 0x006F, 0x0304),
+    (0x014E, 0x004F, 0x0306),
+    (0x014F, 0x006F, 0x0306),
+    (0x0150, 0x004F, 0x030B),
+    (0x0151, 0x006F, 0x030B),
+    (0x0154, 0x0052, 0x0301),
+    (0x0155, 0x0072, 0x0301),
+    (0x0156, 0x0052, 0x0327),
+    (0x0157, 0x0072, 0x0327),
+    (0x0158, 0x0052, 0x030C),
+    (0x0159, 0x0072, 0x030C),
+    (0x015A, 0x0053, 0x0301),
+    (0x015B, 0x0073, 0x0301),
+    (0x015C, 0x0053, 0x0302),
+    (0x015D, 0x0073, 0x0302),
+    (0x015E, 0x0053, 0x0327),
+    (0x015F, 0x0073, 0x0327),
+    (0x0160, 0x0053, 0x030C),
+    (0x0161, 0x0073, 0x030C),
+    (0x0162, 0x0054, 0x0327),
+    (0x0163, 0x0074, 0x0327),
+    (0x0164, 0x0054, 0x030C),
+    (0x0165, 0x0074, 0x030C),
+    (0x0168, 0x0055, 0x0303),
+    (0x0169, 0x0075, 0x0303),
+    (0x016A, 0x0055, 0x0304),
+    (0x016B, 0x0075, 0x0304),
+    (0x016C, 0x0055, 0x0306),
+    (0x016D, 0x0075, 0x0306),
+    (0x016E, 0x0055, 0x030A),
+    (0x016F, 0x0075, 0x030A),
+    (0x0170, 0x0055, 0x030B),
+    (0x0171, 0x0075, 0x030B),
+    (0x0172, 0x0055, 0x0328),
+    (0x0173, 0x0075, 0x0328),
+    (0x0174, 0x0057, 0x0302),
+    (0x0175, 0x0077, 0x0302),
+    (0x0176, 0x0059, 0x0302),
+    (0x0177, 0x0079, 0x0302),
+    (0x0178, 0x0059, 0x0308),
+    (0x0179, 0x005A, 0x0301),
+    (0x017A, 0x007A, 0x0301),
+    (0x017B, 0x005A, 0x0307),
+    (0x017C, 0x007A, 0x0307),
+    (0x017D, 0x005A, 0x030C),
+    (0x017E, 0x007A, 0x030C),
+    (0x01A0, 0x004F, 0x031B),
+    (0x01A1, 0x006F, 0x031B),
+    (0x01AF, 0x0055, 0x031B),
+    (0x01B0, 0x0075, 0x031B),
+    (0x01CD, 0x0041, 0x030C),
+    (0x01CE, 0x0061, 0x030C),
+    (0x01CF, 0x0049, 0x030C),
+    (0x01D0, 0x0069, 0x030C),
+    (0x01D1, 0x004F, 0x030C),
+    (0x01D2, 0x006F, 0x030C),
+    (0x01D3, 0x0055, 0x030C),
+    (0x01D4, 0x0075, 0x030C),
+    (0x01D5, 0x00DC, 0x0304),
+    (0x01D6, 0x00FC, 0x0304),
+    (0x01D7, 0x00DC, 0x0301),
+    (0x01D8, 0x00FC, 0x0301),
+    (0x01D9, 0x00DC, 0x030C),
+    (0x01DA, 0x00FC, 0x030C),
+    (0x01DB, 0x00DC, 0x0300),
+    (0x01DC, 0x00FC, 0x0300),
+    (0x01DE, 0x00C4, 0x0304),
+    (0x01DF, 0x00E4, 0x0304),
+    (0x01E0, 0x0226, 0x0304),
+    (0x01E1, 0x0227, 0x0304),
+    (0x01E2, 0x00C6, 0x0304),
+    (0x01E3, 0x00E6, 0x0304),
+    (0x01E6, 0x0047, 0x030C),
+    (0x01E7, 0x0067, 0x030C),
+    (0x01E8, 0x004B, 0x030C),
+    (0x01E9, 0x006B, 0x030C),
+    (0x01EA, 0x004F, 0x0328),
+    (0x01EB, 0x006F, 0x0328),
+    (0x01EC, 0x01EA, 0x0304),
+    (0x01ED, 0x01EB, 0x0304),
+    (0x01EE, 0x01B7, 0x030C),
+    (0x01EF, 0x0292, 0x030C),
+    (0x01F0, 0x006A, 0x030C),
+    (0x01F4, 0x0047, 0x0301),
+    (0x01F5, 0x0067, 0x0301),
+    (0x01F8, 0x004E, 0x0300),
+    (0x01F9, 0x006E, 0x0300),
+    (0x01FA, 0x00C5, 0x0301),
+    (0x01FB, 0x00E5, 0x0301),
+    (0x01FC, 0x00C6, 0x0301),
+    (0x01FD, 0x00E6, 0x0301),
+    (0x01FE, 0x00D8, 0x0301),
+    (0x01FF, 0x00F8, 0x0301),
+    (0x0200, 0x0041, 0x030F),
+    (0x0201, 0x0061, 0x030F),
+    (0x0202, 0x0041, 0x0311),
+    (0x0203, 0x0061, 0x0311),
+    (0x0204, 0x0045, 0x030F),
+    (0x0205, 0x0065, 0x030F),
+    (0x0206, 0x0045, 0x0311),
+    (0x0207, 0x0065, 0x0311),
+    (0x0208, 0x0049, 0x030F),
+    (0x0209, 0x0069, 0x030F),
+    (0x020A, 0x0049, 0x0311),
+    (0x020B, 0x0069, 0x0311),
+    (0x020C, 0x004F, 0x030F),
+    (0x020D, 0x006F, 0x030F),
+    (0x020E, 0x004F, 0x0311),
+    (0x020F, 0x006F, 0x0311),
+    (0x0210, 0x0052, 0x030F),
+    (0x0211, 0x0072, 0x030F),
+    (0x0212, 0x0052, 0x0311),
+    (0x0213, 0x0072, 0x0311),
+    (0x0214, 0x0055, 0x030F),
+    (0x0215, 0x0075, 0x030F),
+    (0x0216, 0x0055, 0x0311),
+    (0x0217, 0x0075, 0x0311),
+    (0x0218, 0x0053, 0x0326),
+    (0x0219, 0x0073, 0x0326),
+    (0x021A, 0x0054, 0x0326),
+    (0x021B, 0x0074, 0x0326),
+    (0x021E, 0x0048, 0x030C),
+    (0x021F, 0x0068, 0x030C),
+    (0x0226, 0x0041, 0x0307),
+    (0x0227, 0x0061, 0x0307),
+    (0x0228, 0x0045, 0x0327),
+    (0x0229, 0x0065, 0x0327),
+    (0x022A, 0x00D6, 0x0304),
+    (0x022B, 0x00F6, 0x0304),
+    (0x022C, 0x00D5, 0x0304),
+    (0x022D, 0x00F5, 0x0304),
+    (0x022E, 0x004F, 0x0307),
+    (0x022F, 0x006F, 0x0307),
+    (0x0230, 0x022E, 0x0304),
+    (0x0231, 0x022F, 0x0304),
+    (0x0232, 0x0059, 0x0304),
+    (0x0233, 0x0079, 0x0304),
+];
+
+/// Canonical Combining Classes for Combining Diacritical Marks (`U+0300..=U+036F`).
+/// Sorted by `codepoint`.
+const CCC_0300_036F: &[(u32, u8)] = &[
+    (0x0300, 230),
+    (0x0301, 230),
+    (0x0302, 230),
+    (0x0303, 230),
+    (0x0304, 230),
+    (0x0305, 230),
+    (0x0306, 230),
+    (0x0307, 230),
+    (0x0308, 230),
+    (0x0309, 230),
+    (0x030A, 230),
+    (0x030B, 230),
+    (0x030C, 230),
+    (0x030D, 230),
+    (0x030E, 230),
+    (0x030F, 230),
+    (0x0310, 230),
+    (0x0311, 230),
+    (0x0312, 230),
+    (0x0313, 230),
+    (0x0314, 230),
+    (0x0315, 232),
+    (0x0316, 220),
+    (0x0317, 220),
+    (0x0318, 220),
+    (0x0319, 220),
+    (0x031A, 232),
+    (0x031B, 216),
+    (0x031C, 220),
+    (0x031D, 220),
+    (0x031E, 220),
+    (0x031F, 220),
+    (0x0320, 220),
+    (0x0321, 202),
+    (0x0322, 202),
+    (0x0323, 220),
+    (0x0324, 220),
+    (0x0325, 220),
+    (0x0326, 220),
+    (0x0327, 202),
+    (0x0328, 202),
+    (0x0329, 220),
+    (0x032A, 220),
+    (0x032B, 220),
+    (0x032C, 220),
+    (0x032D, 220),
+    (0x032E, 220),
+    (0x032F, 220),
+    (0x0330, 220),
+    (0x0331, 220),
+    (0x0332, 220),
+    (0x0333, 220),
+    (0x0334, 1),
+    (0x0335, 1),
+    (0x0336, 1),
+    (0x0337, 1),
+    (0x0338, 1),
+    (0x0339, 220),
+    (0x033A, 220),
+    (0x033B, 220),
+    (0x033C, 220),
+    (0x033D, 230),
+    (0x033E, 230),
+    (0x033F, 230),
+    (0x0340, 230),
+    (0x0341, 230),
+    (0x0342, 230),
+    (0x0343, 230),
+    (0x0344, 230),
+    (0x0345, 240),
+    (0x0346, 230),
+    (0x0347, 220),
+    (0x0348, 220),
+    (0x0349, 220),
+    (0x034A, 230),
+    (0x034B, 230),
+    (0x034C, 230),
+    (0x034D, 220),
+    (0x034E, 220),
+    (0x0350, 230),
+    (0x0351, 230),
+    (0x0352, 230),
+    (0x0353, 220),
+    (0x0354, 220),
+    (0x0355, 220),
+    (0x0356, 220),
+    (0x0357, 230),
+    (0x0358, 232),
+    (0x0359, 220),
+    (0x035A, 220),
+    (0x035B, 230),
+    (0x035C, 233),
+    (0x035D, 234),
+    (0x035E, 234),
+    (0x035F, 233),
+    (0x0360, 234),
+    (0x0361, 234),
+    (0x0362, 233),
+    (0x0363, 230),
+    (0x0364, 230),
+    (0x0365, 230),
+    (0x0366, 230),
+    (0x0367, 230),
+    (0x0368, 230),
+    (0x0369, 230),
+    (0x036A, 230),
+    (0x036B, 230),
+    (0x036C, 230),
+    (0x036D, 230),
+    (0x036E, 230),
+    (0x036F, 230),
+];
+
+fn unicode_ccc(ch: char) -> u8 {
+    let cp = ch as u32;
+    if !(0x0300..=0x036F).contains(&cp) {
+        return 0;
+    }
+    CCC_0300_036F
+        .binary_search_by_key(&cp, |&(k, _)| k)
+        .map_or(0, |idx| CCC_0300_036F[idx].1)
+}
+
+fn decompose_char_nfd(ch: char, out: &mut Vec<char>) {
+    let cp = ch as u32;
+    // Hangul syllable canonical decomposition (Unicode Standard §3.12).
+    if (0xAC00..=0xD7A3).contains(&cp) {
+        let s_idx = cp - 0xAC00;
+        let l_idx = s_idx / 588;
+        let v_idx = (s_idx % 588) / 28;
+        let t_idx = s_idx % 28;
+        if let Some(l) = char::from_u32(0x1100 + l_idx) {
+            out.push(l);
+        }
+        if let Some(v) = char::from_u32(0x1161 + v_idx) {
+            out.push(v);
+        }
+        if t_idx > 0
+            && let Some(t) = char::from_u32(0x11A7 + t_idx)
+        {
+            out.push(t);
+        }
+        return;
+    }
+    if let Ok(idx) = LATIN_CANON_DECOMPS.binary_search_by_key(&cp, |&(k, _, _)| k) {
+        let (_, a, b) = LATIN_CANON_DECOMPS[idx];
+        if let Some(ca) = char::from_u32(a) {
+            decompose_char_nfd(ca, out);
+        }
+        if let Some(cb) = char::from_u32(b) {
+            decompose_char_nfd(cb, out);
+        }
+        return;
+    }
+    out.push(ch);
+}
+
+/// Pure-Rust Unicode canonical decomposition (NFD) covering Latin-1, Latin Extended-A/B, and
+/// Hangul syllables, canonical combining class ordering (`U+0300..=U+036F`), and full Unicode
+/// lowercase folding. Zero external dependencies.
+fn fold_unicode_nfd_lower(s: &str) -> String {
+    if s.is_ascii() {
+        return s.to_ascii_lowercase();
+    }
+    let mut decomposed = Vec::with_capacity(s.len());
+    for ch in s.chars() {
+        decompose_char_nfd(ch, &mut decomposed);
+    }
+    let mut folded = Vec::with_capacity(decomposed.len());
+    for ch in decomposed {
+        for lc in ch.to_lowercase() {
+            decompose_char_nfd(lc, &mut folded);
+        }
+    }
+    let mut i = 0;
+    while i < folded.len() {
+        if unicode_ccc(folded[i]) == 0 {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        while i < folded.len() && unicode_ccc(folded[i]) > 0 {
+            i += 1;
+        }
+        folded[start..i].sort_by_key(|&c| unicode_ccc(c));
+    }
+    folded.into_iter().collect()
+}
+
 fn path_components_vec(path: &Path) -> Vec<String> {
     path.components()
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
@@ -1402,7 +1860,7 @@ fn path_components_vec(path: &Path) -> Vec<String> {
 }
 
 fn segment_names_alias(a: &str, b: &str) -> bool {
-    a == b || a.eq_ignore_ascii_case(b) || a.to_lowercase() == b.to_lowercase()
+    a == b || a.eq_ignore_ascii_case(b) || fold_unicode_nfd_lower(a) == fold_unicode_nfd_lower(b)
 }
 
 fn paths_alias_case_insensitive(a: &[String], b: &[String]) -> bool {
@@ -1413,7 +1871,7 @@ fn paths_alias_case_insensitive(a: &[String], b: &[String]) -> bool {
 }
 
 #[cfg(unix)]
-fn same_existing_file(a: &Path, b: &Path) -> bool {
+fn same_existing_inode(a: &Path, b: &Path) -> bool {
     use std::os::unix::fs::MetadataExt;
     match (fs::metadata(a), fs::metadata(b)) {
         (Ok(ma), Ok(mb)) => ma.dev() == mb.dev() && ma.ino() == mb.ino(),
@@ -1422,35 +1880,281 @@ fn same_existing_file(a: &Path, b: &Path) -> bool {
 }
 
 #[cfg(not(unix))]
-fn same_existing_file(_a: &Path, _b: &Path) -> bool {
-    false
+fn same_existing_inode(a: &Path, b: &Path) -> bool {
+    a == b
 }
 
-/// Rejects any `--output` destination that aliases a reserved artifact filename inside
-/// `output_dir` (including `backtest-manifest.json`, symlinks, `..` traversal across symlinks,
-/// and ASCII/Unicode case variants of absent components on case-insensitive filesystems) before
-/// running the backtest pipeline.
+#[cfg(unix)]
+fn same_existing_symlink_or_target(a: &Path, b: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let sym_match = match (fs::symlink_metadata(a), fs::symlink_metadata(b)) {
+        (Ok(ma), Ok(mb)) => ma.dev() == mb.dev() && ma.ino() == mb.ino(),
+        _ => false,
+    };
+    sym_match || same_existing_inode(a, b)
+}
+
+#[cfg(not(unix))]
+fn same_existing_symlink_or_target(a: &Path, b: &Path) -> bool {
+    a == b
+}
+
+/// Ephemeral exclusive probe directory removed unconditionally on drop.
+struct AliasProbeGuard {
+    dir: PathBuf,
+}
+
+impl AliasProbeGuard {
+    fn create_exclusive(parent: &Path) -> Option<Self> {
+        let pid = std::process::id();
+        for _ in 0..1024 {
+            let seq = TEMP_FILE_SEQ.fetch_add(1, Ordering::Relaxed);
+            let candidate = parent.join(format!(".powsec-alias-probe-{pid}-{seq}"));
+            match fs::create_dir(&candidate) {
+                Ok(()) => return Some(Self { dir: candidate }),
+                Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                // Gracefully skip FS probe on read-only / non-writable parents; Layers (a) and (c)
+                // still guard against aliasing.
+                Err(_) => return None,
+            }
+        }
+        None
+    }
+
+    fn path(&self) -> &Path {
+        &self.dir
+    }
+}
+
+impl Drop for AliasProbeGuard {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.dir);
+    }
+}
+
+/// Checks via the OS kernel whether two absent child names `seg_dir` and `seg_out` alias inside
+/// `parent_dir`, and if `out_leaf` is supplied, whether it aliases any reserved artifact filename
+/// inside that same probed directory. Unconditionally removes the ephemeral probe directory.
+fn probe_absent_segments_alias_on_fs(
+    parent_dir: &Path,
+    seg_dir: &str,
+    seg_out: &str,
+    out_leaf: Option<&str>,
+) -> Option<&'static str> {
+    let probe = AliasProbeGuard::create_exclusive(parent_dir)?;
+    let dir_entry = probe.path().join(seg_dir);
+    fs::create_dir(&dir_entry).ok()?;
+    let out_entry = probe.path().join(seg_out);
+    let dir_aliases =
+        fs::symlink_metadata(&out_entry).is_ok() && same_existing_inode(&dir_entry, &out_entry);
+    if !dir_aliases {
+        return None;
+    }
+    let Some(leaf) = out_leaf else {
+        return Some("<output-dir>");
+    };
+    for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+        if segment_names_alias(leaf, reserved) {
+            return Some(*reserved);
+        }
+    }
+    let leaf_path = dir_entry.join(leaf);
+    if fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&leaf_path)
+        .is_ok()
+    {
+        for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+            let cand = dir_entry.join(reserved);
+            if fs::symlink_metadata(&cand).is_ok() && same_existing_inode(&leaf_path, &cand) {
+                return Some(*reserved);
+            }
+        }
+    }
+    None
+}
+
+/// Layer (c): Post-install, pre-`deliver_payload` live inode guard.
+/// Refuses to write `--output` if its path or parent directory resolves to the installed bundle
+/// directory or any of the 12 reserved artifact files.
+fn verify_output_file_disjoint_from_installed_bundle(
+    bundle_dir: &Path,
+    output_dest: &Path,
+) -> Result<(), CliError> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let bundle_meta = fs::metadata(bundle_dir).map_err(|err| CliError::OutputIo {
+            destination: bundle_dir.display().to_string(),
+            detail: format!("failed inspecting installed bundle directory: {err}"),
+        })?;
+        let bundle_id = (bundle_meta.dev(), bundle_meta.ino());
+        let mut reserved_ids: Vec<(&'static str, (u64, u64))> =
+            Vec::with_capacity(backtest::BACKTEST_ALL_ARTIFACT_FILES.len());
+        for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+            let p = bundle_dir.join(reserved);
+            if let Ok(m) = fs::symlink_metadata(&p) {
+                reserved_ids.push((*reserved, (m.dev(), m.ino())));
+            }
+        }
+        // Check existing destination inode (both symlink itself and resolved target).
+        for m in [fs::symlink_metadata(output_dest), fs::metadata(output_dest)]
+            .into_iter()
+            .flatten()
+        {
+            let id = (m.dev(), m.ino());
+            if id == bundle_id {
+                return Err(CliError::Usage {
+                    detail: format!(
+                        "`--output` (`{}`) aliases installed `--output-dir` (`{}`)",
+                        output_dest.display(),
+                        bundle_dir.display(),
+                    ),
+                });
+            }
+            if let Some((reserved, _)) = reserved_ids.iter().find(|&&(_, rid)| rid == id) {
+                return Err(CliError::Usage {
+                    detail: format!(
+                        "`--output` (`{}`) aliases installed reserved artifact `{reserved}` inside `{}`",
+                        output_dest.display(),
+                        bundle_dir.display(),
+                    ),
+                });
+            }
+        }
+        // Check whether `--output`'s parent directory is the installed bundle directory (same
+        // `(dev, ino)`), catching NFC/NFD/case/volume-equivalent leaf aliases before write.
+        if let Some(parent) = output_dest.parent().filter(|p| !p.as_os_str().is_empty())
+            && let Ok(pm) = fs::metadata(parent)
+            && (pm.dev(), pm.ino()) == bundle_id
+            && let Some(leaf) = output_dest.file_name()
+        {
+            let leaf_str = leaf.to_string_lossy();
+            for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+                if segment_names_alias(&leaf_str, reserved) {
+                    return Err(CliError::Usage {
+                        detail: format!(
+                            "`--output` (`{}`) aliases reserved artifact `{reserved}` inside installed bundle `{}`",
+                            output_dest.display(),
+                            bundle_dir.display(),
+                        ),
+                    });
+                }
+            }
+            let via_bundle = bundle_dir.join(leaf);
+            if let Ok(lm) = fs::symlink_metadata(&via_bundle) {
+                let lid = (lm.dev(), lm.ino());
+                if let Some((reserved, _)) = reserved_ids.iter().find(|&&(_, rid)| rid == lid) {
+                    return Err(CliError::Usage {
+                        detail: format!(
+                            "`--output` (`{}`) aliases installed reserved artifact `{reserved}` inside `{}`",
+                            output_dest.display(),
+                            bundle_dir.display(),
+                        ),
+                    });
+                }
+            }
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        if let Some(parent) = output_dest.parent().filter(|p| !p.as_os_str().is_empty())
+            && parent == bundle_dir
+            && let Some(leaf) = output_dest.file_name()
+        {
+            let leaf_str = leaf.to_string_lossy();
+            for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+                if segment_names_alias(&leaf_str, reserved) {
+                    return Err(CliError::Usage {
+                        detail: format!(
+                            "`--output` (`{}`) aliases reserved artifact `{reserved}` inside installed bundle `{}`",
+                            output_dest.display(),
+                            bundle_dir.display(),
+                        ),
+                    });
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Rejects any `--output` destination that aliases `--output-dir` or a reserved artifact filename
+/// inside `output_dir` (including `backtest-manifest.json`, symlinks, `..` traversal across
+/// symlinks, invalid terminal syntax, ENOTDIR traversal, Unicode NFC/NFD and case variants of
+/// absent components, and host-volume aliases verified via an ephemeral OS probe) before running
+/// the backtest pipeline.
 pub fn reject_backtest_output_collision(
     output_dir: &Path,
     output_path: &Path,
 ) -> Result<(), CliError> {
-    let resolved_out = backtest::resolve_path_fs_order(output_path)?;
-    let resolved_dir = backtest::resolve_path_fs_order(output_dir)?;
+    let (dir_base, dir_tail, _) = backtest::resolve_path_fs_order_split(output_dir, true, false)?;
+    let (out_base, out_tail, _) = backtest::resolve_path_fs_order_split(output_path, true, true)?;
+    let mut resolved_dir = dir_base.clone();
+    for seg in &dir_tail {
+        resolved_dir.push(seg);
+    }
+    let mut resolved_out = out_base.clone();
+    for seg in &out_tail {
+        resolved_out.push(seg);
+    }
     let out_parts = path_components_vec(&resolved_out);
     let dir_parts = path_components_vec(&resolved_dir);
 
+    // Direct directory collision (`--output` aliases `--output-dir` itself).
+    if paths_alias_case_insensitive(&out_parts, &dir_parts)
+        || same_existing_symlink_or_target(&resolved_out, &resolved_dir)
+    {
+        return Err(CliError::Usage {
+            detail: format!(
+                "`--output` (`{}`) collides with `--output-dir` (`{}`)",
+                output_path.display(),
+                output_dir.display(),
+            ),
+        });
+    }
+
+    // Layer (a): Pure-memory Unicode NFD + case-folded segment comparison + live inode check.
     for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
         let mut reserved_parts = dir_parts.clone();
         reserved_parts.push(String::from(*reserved));
         let reserved_path = resolved_dir.join(reserved);
         if paths_alias_case_insensitive(&out_parts, &reserved_parts)
-            || same_existing_file(&resolved_out, &reserved_path)
+            || same_existing_symlink_or_target(&resolved_out, &reserved_path)
         {
             return Err(CliError::Usage {
                 detail: format!(
                     "`--output` (`{}`) collides with reserved backtest artifact `{}` inside `--output-dir` (`{}`)",
                     output_path.display(),
                     reserved,
+                    output_dir.display(),
+                ),
+            });
+        }
+    }
+
+    // Layer (b): OS-kernel equivalence probe on shared existing ancestor directory when both paths
+    // have absent child segments (catches volume normalization rules outside our static tables).
+    if same_existing_inode(&dir_base, &out_base)
+        && !dir_tail.is_empty()
+        && !out_tail.is_empty()
+        && dir_tail.len() <= out_tail.len()
+        && out_tail.len() <= dir_tail.len() + 1
+    {
+        let out_leaf = if out_tail.len() == dir_tail.len() + 1 {
+            out_tail.last().map(String::as_str)
+        } else {
+            None
+        };
+        if dir_tail.len() == 1
+            && let Some(hit) =
+                probe_absent_segments_alias_on_fs(&dir_base, &dir_tail[0], &out_tail[0], out_leaf)
+        {
+            return Err(CliError::Usage {
+                detail: format!(
+                    "`--output` (`{}`) aliases `{hit}` inside `--output-dir` (`{}`) on the target filesystem",
+                    output_path.display(),
                     output_dir.display(),
                 ),
             });
@@ -1808,5 +2512,95 @@ mod tests {
             sentinel_bytes
         );
         let _ = fs::remove_dir_all(&unique_dir);
+    }
+
+    #[test]
+    fn unicode_nfd_folder_and_alias_guards_catch_nfc_nfd_and_case_variants() {
+        let nfc_cafe = String::from("café");
+        let nfc_cafe_upper = String::from("CAFÉ");
+        let nfd_cafe = String::from("cafe\u{0301}");
+        let nfd_cafe_upper = String::from("CAFE\u{0301}");
+        // Pure-memory Layer (a): Latin-1, Latin Ext-A/B, Hangul, CCC ordering, uppercase folding.
+        assert_eq!(
+            fold_unicode_nfd_lower(&nfc_cafe),
+            fold_unicode_nfd_lower(&nfd_cafe)
+        );
+        assert_eq!(
+            fold_unicode_nfd_lower(&nfc_cafe_upper),
+            fold_unicode_nfd_lower(&nfd_cafe)
+        );
+        assert!(segment_names_alias(&nfc_cafe, &nfd_cafe_upper));
+        assert!(segment_names_alias("\u{010c}esky", "c\u{030c}esky"));
+        assert!(segment_names_alias("\u{0218}tefan", "s\u{0326}tefan"));
+        assert!(segment_names_alias(
+            "\u{d55c}글",
+            "\u{1112}\u{1161}\u{11ab}글"
+        ));
+        assert!(segment_names_alias(
+            "a\u{0327}\u{0301}",
+            "a\u{0301}\u{0327}"
+        ));
+        assert!(!segment_names_alias(&nfc_cafe, "cafe"));
+
+        // Layer (b) & Layer (c) against a real temp dir on the host filesystem.
+        let base =
+            std::env::temp_dir().join(format!("powsec-unicode-guard-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(&base).expect("mkdir");
+
+        // Probe must leave zero .powsec-alias-probe-* residue.
+        let probe_res = probe_absent_segments_alias_on_fs(
+            &base,
+            &nfc_cafe,
+            &nfd_cafe,
+            Some("TABLE3-SCORECARD.JSON"),
+        );
+        // Check if host filesystem is normalization-insensitive (e.g. macOS APFS).
+        let check_dir = base.join("normcheck");
+        fs::create_dir(&check_dir).expect("normcheck");
+        fs::create_dir(check_dir.join(&nfc_cafe)).expect("create nfc");
+        let fs_normalizes = fs::symlink_metadata(check_dir.join(&nfd_cafe)).is_ok();
+        if fs_normalizes {
+            assert_eq!(probe_res, Some("table3-scorecard.json"));
+        }
+        for entry in fs::read_dir(&base).expect("readdir") {
+            let name = entry
+                .expect("entry")
+                .file_name()
+                .to_string_lossy()
+                .into_owned();
+            assert!(
+                !name.starts_with(".powsec-alias-probe-"),
+                "leftover alias probe directory `{name}`"
+            );
+        }
+
+        // Layer (c): live inode guard refuses NFC/NFD/case aliases pointing into an installed bundle.
+        let bundle = base.join(&nfc_cafe);
+        fs::create_dir_all(&bundle).expect("bundle dir");
+        for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+            fs::write(bundle.join(reserved), b"bundle-data").expect("write reserved");
+        }
+        let nfd_alias_leaf = base.join(&nfd_cafe).join("TABLE3-SCORECARD.JSON");
+        if fs_normalizes {
+            assert!(matches!(
+                verify_output_file_disjoint_from_installed_bundle(&bundle, &nfd_alias_leaf),
+                Err(CliError::Usage { .. })
+            ));
+        }
+        let direct_alias = bundle.join("TABLE3-SCORECARD.JSON");
+        assert!(matches!(
+            verify_output_file_disjoint_from_installed_bundle(&bundle, &direct_alias),
+            Err(CliError::Usage { .. })
+        ));
+        let distinct_leaf = bundle.join("copy.json");
+        assert!(verify_output_file_disjoint_from_installed_bundle(&bundle, &distinct_leaf).is_ok());
+        // Direct directory collision.
+        assert!(matches!(
+            verify_output_file_disjoint_from_installed_bundle(&bundle, &bundle),
+            Err(CliError::Usage { .. })
+        ));
+
+        let _ = fs::remove_dir_all(&base);
     }
 }
