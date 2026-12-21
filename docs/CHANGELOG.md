@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.68.0"
+version: "0.69.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261221-002
+
+```yaml
+id: "CHG-20261221-002"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records delivery of the immutable `v1.2.0` curve-bin and scenario-row matchers (`powsec_core::legacy_matching`) for `CONCEPT.md` Table 3 Rows 9–12, including the `0..=8` complete 30-day Table 5 ETF-only empirical fixture (negative-day net ETF outflow magnitude and signed net outflow vs `70,000 BTC`, distinct from the full `v2.0` ETF-plus-basis hindcast, with the `22`-day remainder excluded and a separate synthetic `0..=9` month-9 `FBTC` ledger fixture; `342/342` workspace tests passing), narrowing the remaining Gate `M3.2` scope to 12-row Table 3 integration.
 
 ## CHG-20261221-001
 

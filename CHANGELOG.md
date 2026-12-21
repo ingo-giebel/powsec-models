@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.55.0"
+version: "0.56.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261221-002
+
+```yaml
+id: "CHG-20261221-002"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds `powsec_core::legacy_matching` (`PriceBinGridPolicy`, `PriceBinGrid`, `bin_conditional_means`, `bin_legacy_stress_test_curves`, `compare_binned_conditional_curves`, `match_legacy_miners_to_released_filings`, `match_hashrate_concentration_scenarios`, and `match_institutional_exit_cascade_months`) to match immutable `v1.2.0` (`legacy_v1`) stress-curve bins and scenario rows prior to Spearman rank-agreement and conditional-curve RMSE scoring (`CONCEPT.md` §§4.1–4.2 Table 3 Rows 9–12, `PSM-REQ-002`). Zero hard-coded tuning literals, zero interpolation of unvisited bins or undisclosed SEC XBRL `EH/s`, zero calendar scoring of undated legacy grids, and `libm::sqrt` rescaled RMSE are enforced and verified against `data/empirical-m3-eval-20261206-manifest.json` (Row 9 model-vs-empirical orientation, Row 10 observed `2026-09-30` mark bin 12, Row 11 constant smoke plus nonconstant reversed-key check, and Row 12 `0..=8` complete 30-day Table 5 ETF-only empirical fixture measuring negative-day net ETF outflow magnitude vs signed net outflow with the trailing `22`-day remainder separated and a separate synthetic `0..=9` month-9 `FBTC` exit check, distinct from the full `v2.0` ETF-plus-basis hindcast; `342/342` workspace tests passing).
 
 ## CHG-20261221-001
 

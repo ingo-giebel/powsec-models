@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.25.0"
+version: "0.26.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261221-002
+
+```yaml
+id: "CHG-20261221-002"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds `powsec_core::legacy_matching` with exact IEEE-754 price-bin grids (capacity-checked `try_reserve_exact`), Neumaier compensated/overflow-rescaled conditional curve binning and independently validated matched-bin scoring, cross-firm SEC XBRL balance-sheet distress contrasts preserving undisclosed operational `EH/s`, canonical 5-scenario hashrate concentration matching, and contiguous elapsed-month institutional exit cascade reconciliation rejecting zero-exit phantom sales (`CONCEPT.md` §§4.1–4.2 Table 3 Rows 9–12; Row 12 exercised as a `0..=8` complete 30-day Table 5 ETF-only empirical fixture measuring negative-day net ETF outflow magnitude, distinct from the full `v2.0` ETF-plus-basis hindcast).
 
 ## CHG-20261221-001
 

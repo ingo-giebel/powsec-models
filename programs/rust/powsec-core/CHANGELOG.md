@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.22.0"
+version: "0.23.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261221-002
+
+```yaml
+id: "CHG-20261221-002"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/legacy_matching.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/tests/m32_legacy_matching.rs"
+breaking: false
+```
+
+Adds `powsec_core::legacy_matching` (`PriceBinGridPolicy`, `PriceBinGrid`, `PriceBinPlacement`, `PriceOutcomeSample`, `PriceBinSummary`, `BinnedConditionalCurve`, `LegacyNamedMiner`, `BinnedLegacyStressCurves`, `MatchedBinnedCurveComparison`, `MatchedMinerFilingContrast`, `ConcentrationScenarioCandidate`, `MatchedConcentrationScenarios`, `ExitCascadeMonthCandidate`, `MatchedInstitutionalExitCascade`, and `LegacyMatchingError`) matching immutable `v1.2.0` stress-curve bins and scenario rows across `CONCEPT.md` Table 3 Rows 9–12 without hard-coded tuning literals, interpolation of unvisited bins, invented SEC XBRL `EH/s`, or calendar scoring of undated legacy grids. Verified at `342/342` passing workspace tests against the SHA-256-verified `legacy_v1` bundle and `data/empirical-m3-eval-20261206-manifest.json` (`292` post-cutoff days across `10` populated `$5k` bins `[40k, 90k)` out of `16` bins `[20k, 100k]`, exact `50 = 4 + 14*3 + 4` legacy partition, Row 9 model-vs-empirical orientation weighting by empirical counts `[1, 2, 1, 13, 77, 43, 35, 66, 49, 5]`, Row 10 `6`-firm `2026-09-30` SEC XBRL contrast at observed mark bin `12` (`[$80k, $85k)`) with `0` disclosed operational `EH/s`, Row 11 constant-margin smoke test plus nonconstant reversed-key `5`-scenario concentration matching, and Row 12 `0..=8` complete 30-day post-cutoff Table 5 ETF-only empirical fixture contrasting negative-day net ETF outflow magnitude (`294,446.6318 BTC`, not intraday gross creations/redemptions and distinct from the full `v2.0` ETF-plus-basis hindcast) and signed net ETF outflow (`8,133.1715 BTC`) vs `70,000 BTC` (`3` triggered holders) with the trailing `22`-day remainder separated, plus a synthetic `0..=9` complete-window fixture verifying month-9 `FBTC` exit at `275,000 BTC` / `4` holders).
 
 ## CHG-20261221-001
 
