@@ -379,12 +379,13 @@ that directly tested the modeling assumptions of the uncoupled baseline:
   miners (\texttt{CIFR}, \texttt{CORZ}, \texttt{HUT}, \texttt{IREN},
   \texttt{WULF}) versus \textbf{\texttt{-11.71\%}} (\texttt{-11.04\%}
   simple) across the four pure-play BTC miners (\texttt{BITF},
-  \texttt{CLSK}, \texttt{MARA}, \texttt{RIOT}). Thus, AI/HPC hosting
-  diversification cushioned rather than amplified single-day equity
-  drawdown relative to pure-play peers even during a dual selloff, while
-  positive AI-factor equity beta still transmitted correlated systemic
-  stress across all nine balance sheets---motivating explicit bivariate
-  BTC/AI factor and hyperscaler credit-beta modeling.
+  \texttt{CLSK}, \texttt{MARA}, \texttt{RIOT}). Descriptively, AI-pivot
+  miners recorded smaller mean log losses (\texttt{-9.77\%}) than
+  pure-play peers (\texttt{-11.71\%}) on December 4; this single-day
+  cross-sectional comparison does not isolate the causal effect of
+  hosting. Separately, positive pre-cutoff AI-factor equity betas
+  provide the empirical motivation for modeling joint BTC/AI
+  equity-market exposure and hyperscaler credit-beta risk.
 \item
   \textbf{Institutional outflows, basis unwinds, and corporate-treasury
   \texttt{mNAV} dynamics:} November 2026 recorded \texttt{\$5.4–\$6.2B}
@@ -1459,25 +1460,30 @@ sales (\texttt{BTC}) & \texttt{N/A} (not emitted) &
 \(Q^{\text{corp}}\) & Open-session \texttt{mNAV} RMSE/pinball;
 release-gated Form \texttt{8-K} sale windows \\
 \textbf{Curve:} DAA ratio vs.~BTC price (\texttt{\$5k} bins) &
-\texttt{stress\_test\_data.csv} &
-\(E[D_{k_t}/D_0 \mid P_t \text{ bin}]\) & Binned curve RMSE \& Spearman
-rank \\
+stress-test CSV & \(E[D_{k_t}/D_0 \mid P_t \text{ bin}]\) & Binned curve
+RMSE \& Spearman rank \\
 \textbf{Curve:} Miner capitulation proxy (\texttt{\$5k} bins) &
-\texttt{stress\_test\_data.csv} &
-\(P[\iota_{i,t}=1 \mid P_t \text{ bin}]\) & Directional \& Spearman rank
-contrast (\texttt{EH/s} absent in XBRL) \\
+stress-test CSV & \(P[\iota_{i,t}=1 \mid P_t \text{ bin}]\) &
+Directional \& Spearman rank contrast (\texttt{EH/s} absent in XBRL) \\
 \textbf{Scenario:} Pool \texttt{NC}, \texttt{HHI}, \texttt{BIP-110}
-(\texttt{Aug\ 2026}) & \texttt{hashrate\_concentration\_data.csv}
-(\texttt{hhi} \(\times 10^{-4}\); \texttt{BIP-110\ =\ N/A}) &
+(\texttt{Aug\ 2026}) & concentration CSV (\texttt{hhi}
+\(\times 10^{-4}\); \texttt{BIP-110}: N/A) &
 \(NC_{51\%,t}, \operatorname{HHI}^{\text{LB/UB}}, S^{\text{sig}}_t\) &
 Row rank agreement; binomial \& bootstrap CIs \\
 \textbf{Scenario:} Compliance exit curve (\texttt{BTC/month}) &
-\texttt{institutional\_exit\_cascade.csv}
-(\texttt{btc\_sold\_this\_month}),
-\texttt{institutional\_exit\_risk.csv} (\texttt{months\_to\_trigger}) &
-Cum. \(Q^{\text{ETF,spot}}_t + Q^{\text{basis}}_t\) & Directional
-contrast: ETF-only empirical vs.~combined modeled ETF+basis exits \\
+exit-cascade CSV, exit-risk CSV & Cum.
+\(Q^{\text{ETF,spot}}_t + Q^{\text{basis}}_t\) & Directional contrast:
+ETF-only empirical vs.~combined modeled ETF+basis exits \\
 \end{longtable}
+
+\emph{Legacy artifact key (\texttt{legacy/python-v1/output/}):}
+\texttt{stress-test\ CSV} = \texttt{stress\_test\_data.csv};
+\texttt{concentration\ CSV} = \texttt{hashrate\_concentration\_data.csv}
+(column \texttt{hhi} scaled by \(10^{-4}\); \texttt{BIP-110} unmodeled);
+\texttt{exit-cascade\ CSV} = \texttt{institutional\_exit\_cascade.csv}
+(column \texttt{btc\_sold\_this\_month}); \texttt{exit-risk\ CSV} =
+\texttt{institutional\_exit\_risk.csv} (column
+\texttt{months\_to\_trigger}).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1639,7 +1645,7 @@ of this study:
 \item
   \textbf{Consensus-engine abstraction boundaries:} Continuous-step
   Engine 1 uses \texttt{2016} target intervals without Bitcoin Core's
-  \texttt{2015}-timestamp-gap convention (a \texttt{1/2016\ ≈\ 0.0496\%}
+  \texttt{2015}-timestamp-gap convention (a \(1/2016 \approx 0.0496\%\)
   one-gap offset) and separately omits 32-bit compact \texttt{nBits}
   target mantissa quantization rounding relative to exact
   \texttt{256}-bit replay. Engine 3 abstracts fixed-epoch
@@ -1666,16 +1672,17 @@ baseline DOI \texttt{10.5281/zenodo.18675186}) into a coupled,
 conservation-verified, cryptographically reproducible five-engine
 stochastic framework grounded in \texttt{1,161} PRISMA-2020-evaluated
 domain sources and a dual-vintage SHA-256-pinned \texttt{2023–2026}
-empirical dataset. Early-warning and consensus-replay results confirm
+empirical dataset. Early-warning and consensus-replay results indicate
 that endogenously modeling discrete \texttt{2016}-block retarget lags,
 miner breakeven compression, bivariate BTC/AI equity-beta exposure
-(where AI/HPC hosting cushioned rather than amplified the December 4,
-2026 cross-sectional drawdown while still transmitting correlated
-systemic stress), ETF/basis separation, and corporate-treasury
-\texttt{mNAV}/LTV covenants captures key structural stress mechanisms
-observed across February--December 2026---while also exposing where
-static pool-share and balance-sheet proxies overstate or misattribute
-acute risk.
+(separately motivated by positive pre-cutoff AI-factor equity betas; on
+December 4, 2026, AI-pivot miners recorded smaller mean log losses of
+\texttt{-9.77\%} than pure-play peers at \texttt{-11.71\%}, a single-day
+cross-sectional comparison that does not isolate the causal effect of
+hosting), ETF/basis separation, and corporate-treasury \texttt{mNAV}/LTV
+covenants captures key structural stress mechanisms observed across
+February--December 2026---while also exposing where static pool-share
+and balance-sheet proxies overstate or misattribute acute risk.
 
 \subsection{Reproducibility and Licensing}\label{sec-repro}
 

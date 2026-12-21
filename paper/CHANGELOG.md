@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.2.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261221-003
+
+```yaml
+id: "CHG-20261221-003"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Closed the final delta-2 polish findings (`2 P2 + 2 P3`): replaced causal wording on December 4, 2026 miner returns in `paper.qmd` §§1 and 8 with strict descriptive comparison plus separate modeling motivation from positive pre-cutoff AI-factor equity betas; replaced unbreakable legacy CSV filenames in Table 5 (`@tbl-scoring`) column 2 with compact artifact tags keyed to exact `legacy/python-v1/output/*.csv` paths and column names directly below the table; replaced monospace `` `1/2016 ≈ 0.0496%` `` in §7 item 5 with inline math `$1/2016 \approx 0.0496\%$` to eliminate the missing U+FFFD glyph; and replaced the miscased `\LuaTeXversion` guard in both `paper/arxiv.sty` and `paper/_extensions/arxiv/arxiv.sty` with `\RequirePackage{iftex}` + `\ifPDFTeX`. Re-rendered `paper.tex` and `paper.pdf`.
 
 ## CHG-20261221-002
 

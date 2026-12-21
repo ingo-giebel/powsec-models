@@ -3,11 +3,10 @@
 \ProcessOptions\relax
 
 % fonts (legacy pdftex only; XeLaTeX/LuaLaTeX use OpenType Latin Modern)
-\ifx\XeTeXversion\undefined
-  \ifx\LuaTeXversion\undefined
-    \renewcommand{\rmdefault}{ptm}
-    \renewcommand{\sfdefault}{phv}
-  \fi
+\RequirePackage{iftex}
+\ifPDFTeX
+  \renewcommand{\rmdefault}{ptm}
+  \renewcommand{\sfdefault}{phv}
 \fi
 
 % set page geometry
