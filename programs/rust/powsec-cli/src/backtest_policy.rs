@@ -988,10 +988,22 @@ fn decode_hex_u32(s: &str, label: &str, path: &str) -> Result<u32, CliError> {
 }
 
 /// Minimum usable SVG plot width after subtracting left and right margins.
-pub(crate) const MIN_SVG_PLOT_WIDTH_PX: f64 = 200.0;
+pub(crate) const MIN_SVG_PLOT_WIDTH_PX: f64 = 360.0;
 
 /// Minimum usable SVG plot height per panel.
 pub(crate) const MIN_SVG_PLOT_HEIGHT_PX: f64 = 120.0;
+
+/// Computes the minimum top margin (px) required so the rendered title, subtitle, and first
+/// panel title never overlap vertically.
+pub(crate) fn required_svg_margin_top_px(policy: &SvgRenderPolicy) -> f64 {
+    // Title baseline sits at `title_font_px + 10.0`.
+    // Subtitle baseline sits at `title_font_px + subtitle_font_px + 16.0`.
+    // First panel title baseline sits at `margin_top_px - 8.0`; its ascent extends by
+    // `axis_label_font_px` above that baseline. Require >= 6.0 px vertical clearance between
+    // subtitle baseline and first panel title top.
+    let subtitle_baseline = policy.title_font_px + policy.subtitle_font_px + 16.0;
+    subtitle_baseline + 6.0 + policy.axis_label_font_px + 8.0
+}
 
 pub(crate) fn is_valid_hex_color(s: &str) -> bool {
     let b = s.as_bytes();
@@ -1063,6 +1075,20 @@ pub(crate) fn validate_svg_render_policy_invariants(
     if policy.coordinate_decimals > 6 {
         return Err(String::from(
             "`svg_render.coordinate_decimals` must be <= 6",
+        ));
+    }
+    let req_margin_top = required_svg_margin_top_px(policy);
+    if !req_margin_top.is_finite() || policy.margin_top_px < req_margin_top {
+        return Err(format!(
+            "`svg_render.margin_top_px` ({:.2} px) must be >= {req_margin_top:.2} px to keep header/subtitle clear of first panel title",
+            policy.margin_top_px
+        ));
+    }
+    let req_panel_gap = policy.axis_label_font_px + policy.tick_font_px + 12.0;
+    if !req_panel_gap.is_finite() || policy.panel_gap_px < req_panel_gap {
+        return Err(format!(
+            "`svg_render.panel_gap_px` ({:.2} px) must be >= {req_panel_gap:.2} px to keep panel titles clear of prior x-axis ticks",
+            policy.panel_gap_px
         ));
     }
     let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;

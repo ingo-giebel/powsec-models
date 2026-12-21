@@ -641,15 +641,48 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
     assert!(r8.contains_key("daily_btc_sales_disclosure"));
     assert!(r8.contains_key("form_8k_sale_windows"));
     let r10 = sc_rows["row10_miner_capitulation"].as_object()?;
+    assert!(r10.contains_key("miner_curve_contrasts"));
     assert_eq!(r10["miner_curve_contrasts"].as_array()?.len(), 6);
+    let first_mc = r10["miner_curve_contrasts"].as_array()?[0].as_object()?;
+    let first_ins = first_mc["permanent_insolvency_vs_legacy"].as_object()?;
+    assert!(first_ins.contains_key("matched_bins"));
+    assert!(!first_ins["matched_bins"].as_array()?.is_empty());
     assert!(!r10["period_evaluations"].as_array()?.is_empty());
+    let first_pe = r10["period_evaluations"].as_array()?[0].as_object()?;
+    let first_dm = first_pe["v2_date_matched_insolvency"].as_object()?;
+    assert!(first_dm.contains_key("rows"));
+    assert_eq!(
+        first_dm["rows"].as_array()?.len(),
+        match &first_dm["matched_rows_count"] {
+            powsec_core::wire_json::WireJsonValue::Number(
+                powsec_core::wire_json::WireJsonNumber::UnsignedInt(n),
+            ) => *n as usize,
+            _ => panic!("matched_rows_count must be unsigned int"),
+        }
+    );
+    let r9_json = sc_rows["row9_binned_difficulty_curve"].as_object()?;
+    assert!(r9_json.contains_key("realized_curve"));
+    assert!(
+        r9_json["three_way_comparison"]
+            .as_object()?
+            .contains_key("joint_populated_bin_indices")
+    );
     let r11 = sc_rows["row11_pool_concentration_and_bip110"].as_object()?;
+    assert!(r11.contains_key("binomial_confidence_level"));
+    assert!(r11.contains_key("bootstrap_confidence_level"));
     let r11_focus = r11["focus_window_daily"].as_object()?;
     assert!(r11_focus.contains_key("hhi_entity_ub"));
     assert!(r11_focus.contains_key("hhi_entity_lb_bootstrap_ci"));
     assert!(r11.contains_key("empirical_focus_perturbation_match"));
     assert!(r11.contains_key("v2_initial_perturbation_match"));
     assert!(r11.contains_key("focus_window_v2_signaling_bootstrap_se"));
+    if let Some(first_bip) = r11["bip110_windows"].as_array()?.first() {
+        let bip_obj = first_bip.as_object()?;
+        let ens = bip_obj["v2_window_signaling_share"].as_object()?;
+        for k in ["sample_count", "mean", "q05", "q50", "q95"] {
+            assert!(ens.contains_key(k), "bip110 ensemble missing {k}");
+        }
+    }
     let r12 = sc_rows["row12_compliance_exit_cascade"].as_object()?;
     for key in [
         "v2_combined_exit_vs_legacy",
@@ -664,7 +697,15 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
 
     let sc_csv = fs::read_to_string(out_t1.join("table3-scorecard.csv"))?;
     assert!(sc_csv.contains("nw_pinball_q05_se"));
+    assert!(sc_csv.contains("bs_mean_se"));
+    assert!(sc_csv.contains("stationary_bootstrap_mean_se_and_ci"));
     assert!(sc_csv.contains("ci_confidence_level"));
+    assert!(sc_csv.contains("spearman_net_debt_after_btc_mark"));
+    assert!(sc_csv.contains("spearman_debt_to_cash_ratio"));
+    assert!(sc_csv.contains("spearman_operational_ehs"));
+    assert!(sc_csv.contains("matched_filing"));
+    assert!(sc_csv.contains("matched_bin"));
+    assert!(sc_csv.contains("realized_bin"));
     for rid in 1..=12 {
         assert!(
             sc_csv.contains(&format!("\r\nR{rid},")),
@@ -734,9 +775,32 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
             .contains_key("predictive_forward_horizon_evaluation")
     );
     let ew_csv = fs::read_to_string(out_t1.join("early-warning-indicators.csv"))?;
-    assert!(ew_csv.contains("p3_active"));
+    let ew_header = ew_csv.lines().next().ok_or("missing EW header")?;
+    for col in [
+        "p3_active",
+        "min_lead_steps",
+        "max_lead_steps",
+        "parity_warned_windows",
+        "covenant_window_recall",
+        "parity_volume_recall",
+    ] {
+        assert!(ew_header.contains(col), "EW CSV header missing {col}");
+    }
     assert!(ew_csv.contains("\r\nforward_horizon_predictive,"));
     assert!(ew_csv.contains("\r\ntreasury_entity_summary,"));
+    for line in ew_csv.lines().skip(1) {
+        let cols: Vec<&str> = line.split(',').collect();
+        assert_eq!(cols.len(), 41, "expected 41 EW CSV cols in {line}");
+        if cols[0] == "onset_lead" {
+            assert_eq!(cols[23], "", "onset_lead must not populate ci_lower");
+            assert_eq!(cols[24], "", "onset_lead must not populate ci_upper");
+        } else if cols[0] == "treasury_entity_summary" {
+            assert_eq!(cols[19], "", "treasury summary must not populate fp");
+            assert_eq!(cols[23], "", "treasury summary must not populate ci_lower");
+            assert_eq!(cols[24], "", "treasury summary must not populate ci_upper");
+        }
+    }
+    backtest::verify_published_bundle(&out_t1)?;
 
     // P3-2, P3-3, P2-9: SVG panel counts, legend, descriptions, and entity binding.
     let fig1 = fs::read_to_string(out_t1.join("fig1-hindcast-trajectories.svg"))?;
@@ -780,9 +844,53 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
             ),
             "expected relative-alias collision error for {reserved}"
         );
+        let upper_alias = out_dir.join(reserved.to_ascii_uppercase());
+        assert!(
+            matches!(
+                reject_backtest_output_collision(&out_dir, &upper_alias),
+                Err(CliError::Usage { .. })
+            ),
+            "expected case-alias collision error for {reserved}"
+        );
     }
+    // First-run absent output directory + uppercase alias must also be rejected.
+    let absent_dir = base_tmp.join("never-created-dir");
+    assert!(
+        matches!(
+            reject_backtest_output_collision(
+                &absent_dir,
+                &absent_dir.join("TABLE3-SCORECARD.JSON")
+            ),
+            Err(CliError::Usage { .. })
+        ),
+        "expected first-run absent-dir case-alias collision rejection"
+    );
     // Distinct path outside reserved filenames is permitted.
     assert!(reject_backtest_output_collision(&out_dir, &out_dir.join("copy.json")).is_ok());
+
+    // Symlink + .. traversal must resolve symlinks before popping parent components.
+    #[cfg(unix)]
+    {
+        let real_a = base_tmp.join("real_a");
+        let link_parent = base_tmp.join("link_parent");
+        let real_sibling = base_tmp.join("real_sibling");
+        fs::create_dir_all(&real_a)?;
+        fs::create_dir_all(&real_sibling)?;
+        let link_to_a = link_parent.join("to_a");
+        fs::create_dir_all(&link_parent)?;
+        std::os::unix::fs::symlink(&real_a, &link_to_a)?;
+        let traversed = link_to_a
+            .join("..")
+            .join("real_sibling")
+            .join("table3-scorecard.json");
+        assert!(
+            matches!(
+                reject_backtest_output_collision(&real_sibling, &traversed),
+                Err(CliError::Usage { .. })
+            ),
+            "expected symlink + .. traversal collision rejection"
+        );
+    }
 
     // P2-1: directory at second artifact blocks publication without mutating file #1 or prior manifest.
     let gen1_payloads: Vec<(&str, &[u8])> = backtest::BACKTEST_ARTIFACT_FILES
@@ -820,29 +928,45 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
         "{\"old\":true}\n"
     );
 
-    // Concurrent publication produces a complete generation with zero leftover staging dirs.
-    let conc_dir = base_tmp.join("concurrent");
+    // Concurrent publication produces a single complete generation where every file matches
+    // the winning backtest-manifest.json SHA-256 digest and zero staging/backup dirs remain.
+    let conc_parent = base_tmp.join("conc_parent");
+    fs::create_dir_all(&conc_parent)?;
+    let conc_dir = conc_parent.join("concurrent");
     std::thread::scope(|s| {
         for g in 0..4_u8 {
             let dir_ref = &conc_dir;
             s.spawn(move || {
                 let body = format!("gen-{g}");
-                let manifest = format!("{{\"gen\":{g}}}\n");
+                let mut art_entries = Vec::with_capacity(backtest::BACKTEST_ARTIFACT_FILES.len());
                 let payloads: Vec<(&str, &[u8])> = backtest::BACKTEST_ARTIFACT_FILES
                     .iter()
-                    .map(|&f| (f, body.as_bytes()))
+                    .map(|&f| {
+                        let b = body.as_bytes();
+                        art_entries.push(format!(
+                            "{{\"file\":\"{f}\",\"bytes\":{},\"sha256\":\"{}\"}}",
+                            b.len(),
+                            powsec_core::sha256::sha256_hex(b),
+                        ));
+                        (f, b)
+                    })
                     .collect();
+                let manifest = format!(
+                    "{{\"gen\":{g},\"artifacts\":[{}]}}\n",
+                    art_entries.join(",")
+                );
                 backtest::publish_backtest_bundle_atomic(dir_ref, &payloads, &manifest)
                     .expect("concurrent publish");
             });
         }
     });
     assert!(conc_dir.join("backtest-manifest.json").is_file());
-    for entry in fs::read_dir(&conc_dir)? {
+    backtest::verify_published_bundle(&conc_dir)?;
+    for entry in fs::read_dir(&conc_parent)? {
         let name = entry?.file_name().to_string_lossy().into_owned();
         assert!(
-            !name.starts_with(".powsec-staging-"),
-            "leftover staging dir {name}"
+            !name.starts_with(".powsec-staging-") && !name.starts_with(".powsec-backup-"),
+            "leftover temp dir {name} in parent"
         );
     }
 
@@ -902,7 +1026,7 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         "expected InvalidRuntimePolicy for injected color, got {err:?}"
     );
 
-    // P2-7: invalid geometry (negative plot width) rejected at public API boundary.
+    // P2-7: invalid geometry (negative plot width, <360px plot width, overlapping header margin).
     let mut bad_geom_policy = policy.svg_render.clone();
     bad_geom_policy.width_px = 320.0;
     bad_geom_policy.margin_left_px = 200.0;
@@ -912,6 +1036,170 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         matches!(geom_err, Err(CliError::InvalidRuntimePolicy { .. })),
         "expected InvalidRuntimePolicy for negative plot width, got {geom_err:?}"
     );
+    let mut narrow_policy = policy.svg_render.clone();
+    narrow_policy.width_px = 320.0; // 320 - 78 - 34 = 208 < 360
+    let narrow_err = backtest_svg::render_fig1_hindcast_trajectories(&pts, &hc, &narrow_policy);
+    assert!(
+        matches!(narrow_err, Err(CliError::InvalidRuntimePolicy { .. })),
+        "expected InvalidRuntimePolicy for plot width < 360px, got {narrow_err:?}"
+    );
+    let mut overlap_policy = policy.svg_render.clone();
+    overlap_policy.margin_top_px = 50.0; // collides subtitle & first panel title
+    let overlap_err = backtest_svg::render_fig1_hindcast_trajectories(&pts, &hc, &overlap_policy);
+    assert!(
+        matches!(overlap_err, Err(CliError::InvalidRuntimePolicy { .. })),
+        "expected InvalidRuntimePolicy for overlapping header margin_top_px, got {overlap_err:?}"
+    );
+    let mut huge_legend_policy = policy.svg_render.clone();
+    huge_legend_policy.width_px = 480.0; // 480 - 78 - 34 = 368 >= 360
+    huge_legend_policy.legend_font_px = 40.0; // single legend item wider than 368px
+    let leg_err = backtest_svg::render_fig1_hindcast_trajectories(&pts, &hc, &huge_legend_policy);
+    assert!(
+        matches!(leg_err, Err(CliError::InvalidRuntimePolicy { .. })),
+        "expected InvalidRuntimePolicy for oversized single legend item, got {leg_err:?}"
+    );
+    // Additional P2: misaligned Fig. 4 P1 vector returns InvalidRuntimePolicy without panicking.
+    let ew_pol = policy.early_warning_policy(dataset_policy);
+    let mut ew_short = powsec_core::early_warning::evaluate_early_warning_indicators(
+        &root, &scenario, &hc_pol, &hc, &ew_pol,
+    )?;
+    assert!(ew_short.pillar1_hashprice_compression.daily_records.len() >= 2);
+    ew_short.pillar1_hashprice_compression.daily_records.pop();
+    let align_err = backtest_svg::render_fig4_early_warning_timeline(&ew_short, &policy.svg_render);
+    assert!(
+        matches!(align_err, Err(CliError::InvalidRuntimePolicy { .. })),
+        "expected InvalidRuntimePolicy for shortened Fig. 4 P1 series, got {align_err:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn backtest_separates_binomial_and_bootstrap_confidence_levels()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repo_root();
+    let base_tmp =
+        std::env::temp_dir().join(format!("powsec-cli-unequal-alpha-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&base_tmp);
+    let cfg_dir = base_tmp.join("configuration");
+    fs::create_dir_all(&cfg_dir)?;
+    fn copy_dir_all(src: &std::path::Path, dst: &std::path::Path) -> std::io::Result<()> {
+        fs::create_dir_all(dst)?;
+        for entry in fs::read_dir(src)? {
+            let entry = entry?;
+            let ty = entry.file_type()?;
+            let to = dst.join(entry.file_name());
+            if ty.is_dir() {
+                copy_dir_all(&entry.path(), &to)?;
+            } else {
+                fs::copy(entry.path(), to)?;
+            }
+        }
+        Ok(())
+    }
+
+    copy_dir_all(&root.join("configuration"), &cfg_dir)?;
+    copy_dir_all(&root.join("data"), &base_tmp.join("data"))?;
+    copy_dir_all(&root.join("legacy"), &base_tmp.join("legacy"))?;
+    let policy_text =
+        fs::read_to_string(root.join("configuration/fixtures/valid-backtest-policy.json"))?;
+    let modified = policy_text.replacen(
+        "\"binomial_ci_alpha\": 0.05",
+        "\"binomial_ci_alpha\": 0.1",
+        1,
+    );
+    assert!(
+        modified.contains("\"binomial_ci_alpha\": 0.1"),
+        "expected fixture replacement for binomial_ci_alpha"
+    );
+    let custom_policy_rel = "configuration/unequal-alpha-policy.json";
+    fs::write(base_tmp.join(custom_policy_rel), modified)?;
+
+    let out_dir = base_tmp.join("out");
+    let mut stdout = Vec::new();
+    run_cli_with_writer(
+        &[
+            String::from("backtest"),
+            String::from("--repo-root"),
+            base_tmp.to_str().ok_or("utf8")?.to_owned(),
+            String::from("--backtest-policy"),
+            String::from(custom_policy_rel),
+            String::from("--threads"),
+            String::from("1"),
+            String::from("--paths"),
+            String::from("4"),
+            String::from("--ablation-paths"),
+            String::from("4"),
+            String::from("--output-dir"),
+            out_dir.to_str().ok_or("utf8")?.to_owned(),
+        ],
+        &mut stdout,
+    )?;
+
+    let sc_wire = parse_wire_json_bytes(&fs::read(out_dir.join("table3-scorecard.json"))?, 32)?;
+    let r11 = sc_wire.as_object()?["rows"].as_object()?["row11_pool_concentration_and_bip110"]
+        .as_object()?;
+    let bin_lvl = match &r11["binomial_confidence_level"] {
+        powsec_core::wire_json::WireJsonValue::Number(
+            powsec_core::wire_json::WireJsonNumber::Float { value, .. },
+        ) => *value,
+        other => panic!("unexpected binomial_confidence_level: {other:?}"),
+    };
+    let bs_lvl = match &r11["bootstrap_confidence_level"] {
+        powsec_core::wire_json::WireJsonValue::Number(
+            powsec_core::wire_json::WireJsonNumber::Float { value, .. },
+        ) => *value,
+        other => panic!("unexpected bootstrap_confidence_level: {other:?}"),
+    };
+    assert!(
+        (bin_lvl - 0.90).abs() < 1e-12,
+        "expected 0.90, got {bin_lvl}"
+    );
+    assert!((bs_lvl - 0.95).abs() < 1e-12, "expected 0.95, got {bs_lvl}");
+    if let Some(w0) = r11["bip110_windows"].as_array()?.first() {
+        let cp_lvl = match &w0.as_object()?["clopper_pearson_confidence_level"] {
+            powsec_core::wire_json::WireJsonValue::Number(
+                powsec_core::wire_json::WireJsonNumber::Float { value, .. },
+            ) => *value,
+            other => panic!("unexpected clopper_pearson_confidence_level: {other:?}"),
+        };
+        assert!(
+            (cp_lvl - 0.90).abs() < 1e-12,
+            "expected Clopper-Pearson level 0.90, got {cp_lvl}"
+        );
+    }
+
+    let sc_csv = fs::read_to_string(out_dir.join("table3-scorecard.csv"))?;
+    let mut saw_bip_row = false;
+    let mut saw_sig_se = false;
+    for line in sc_csv.lines().skip(1) {
+        let cols: Vec<&str> = line.split(',').collect();
+        if cols[0] == "R11"
+            && cols[1].starts_with("bip110_epoch_")
+            && cols[1].ends_with("_signaling")
+        {
+            saw_bip_row = true;
+            assert_eq!(
+                cols[24], "0.9",
+                "CSV Clopper-Pearson confidence level must be 0.9"
+            );
+        }
+        if cols[0] == "R11" && cols[1] == "focus_window_v2_signaling_bootstrap_se" {
+            saw_sig_se = true;
+            assert_eq!(cols[3], "stationary_bootstrap_mean_se_and_ci");
+            assert_eq!(cols[19], "", "R11 share SE must not be placed in bs_mse_se");
+            assert!(
+                !cols[20].is_empty(),
+                "R11 share SE must populate bs_mean_se"
+            );
+        }
+    }
+    assert!(
+        saw_bip_row,
+        "expected at least one R11 BIP-110 signaling row"
+    );
+    assert!(saw_sig_se, "expected R11 signaling bootstrap SE row");
+
+    let _ = fs::remove_dir_all(&base_tmp);
     Ok(())
 }
 

@@ -8,6 +8,7 @@
 //! coordinates (never `-0.000`), and `<title>`/`<desc>` accessibility metadata.
 
 use core::fmt::Write as _;
+use std::collections::BTreeMap;
 
 use powsec_core::ablation::{AblationEngineId, AblationEstimand, MatchedStreamAblationReport};
 use powsec_core::early_warning::EarlyWarningReport;
@@ -113,17 +114,27 @@ fn map_linear(val: f64, domain_lo: f64, domain_hi: f64, range_lo: f64, range_hi:
     range_lo + t * (range_hi - range_lo)
 }
 
+type LegendRow<'a> = Vec<(&'a str, &'a str, bool, f64)>;
+
 fn layout_legend_rows<'a>(
     items: &[(&'a str, &'a str, bool)],
     plot_w: f64,
     legend_font_px: f64,
-) -> Vec<Vec<(&'a str, &'a str, bool, f64)>> {
+) -> Result<Vec<LegendRow<'a>>, CliError> {
     let char_w = (legend_font_px * 0.56).max(4.0);
     let mut rows: Vec<Vec<(&'a str, &'a str, bool, f64)>> = Vec::new();
     let mut current: Vec<(&'a str, &'a str, bool, f64)> = Vec::new();
     let mut used_w = 0.0_f64;
     for &(color, label, is_dashed) in items {
         let item_w = 34.0 + (label.len() as f64) * char_w;
+        if !item_w.is_finite() || item_w > plot_w {
+            return Err(CliError::InvalidRuntimePolicy {
+                path: String::from("svg_render"),
+                detail: format!(
+                    "legend item `{label}` estimated width ({item_w:.2} px) exceeds usable plot width ({plot_w:.2} px)"
+                ),
+            });
+        }
         if !current.is_empty() && used_w + item_w > plot_w {
             rows.push(current);
             current = Vec::new();
@@ -135,7 +146,45 @@ fn layout_legend_rows<'a>(
     if !current.is_empty() {
         rows.push(current);
     }
-    rows
+    Ok(rows)
+}
+
+fn validate_aligned_series_dates<'a>(
+    expected_dates: &[&str],
+    actual_dates: impl Iterator<Item = &'a str>,
+    series_name: &str,
+) -> Result<(), CliError> {
+    let mut count = 0_usize;
+    for (idx, actual) in actual_dates.enumerate() {
+        let Some(&expected) = expected_dates.get(idx) else {
+            return Err(CliError::InvalidRuntimePolicy {
+                path: String::from("fig4.date_alignment"),
+                detail: format!(
+                    "{series_name} has more records than Pillar 1 date axis ({} records)",
+                    expected_dates.len()
+                ),
+            });
+        };
+        if actual != expected {
+            return Err(CliError::InvalidRuntimePolicy {
+                path: String::from("fig4.date_alignment"),
+                detail: format!(
+                    "{series_name} date mismatch at index {idx}: expected `{expected}`, found `{actual}`"
+                ),
+            });
+        }
+        count += 1;
+    }
+    if count != expected_dates.len() {
+        return Err(CliError::InvalidRuntimePolicy {
+            path: String::from("fig4.date_alignment"),
+            detail: format!(
+                "{series_name} length ({count}) does not match Pillar 1 date axis ({})",
+                expected_dates.len()
+            ),
+        });
+    }
+    Ok(())
 }
 
 fn validate_policy_at_entry(policy: &SvgRenderPolicy) -> Result<(), CliError> {
@@ -557,7 +606,7 @@ pub fn render_fig1_hindcast_trajectories(
         (policy.palette.positive.as_str(), "v2.0 Fee/blk", true),
     ];
     let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
-    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px);
+    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px)?;
 
     let mut canvas = SvgCanvas::new(
         policy,
@@ -838,7 +887,7 @@ pub fn render_fig2_table3_scorecard_comparison(
         (policy.palette.positive.as_str(), "Nominal targets", true),
     ];
     let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
-    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px);
+    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px)?;
 
     let mut canvas = SvgCanvas::new(
         policy,
@@ -1106,7 +1155,7 @@ pub fn render_fig3_engine_shapley_attribution(
         ),
     ];
     let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
-    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px);
+    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px)?;
 
     let mut canvas = SvgCanvas::new(
         policy,
@@ -1311,6 +1360,19 @@ pub fn render_fig4_early_warning_timeline_for_entity(
         .iter()
         .map(|r| r.date_utc.clone())
         .collect();
+    let expected_date_refs: Vec<&str> = dates.iter().map(String::as_str).collect();
+    validate_aligned_series_dates(
+        &expected_date_refs,
+        p2.daily_records.iter().map(|r| r.date_utc.as_str()),
+        "pillar2.daily_records",
+    )?;
+    if let Some(ent) = entity {
+        validate_aligned_series_dates(
+            &expected_date_refs,
+            ent.daily_records.iter().map(|r| r.date_utc.as_str()),
+            &format!("pillar3.treasury.{}.daily_records", ent.entity_id),
+        )?;
+    }
     let x_labels = build_date_ticks(&dates, policy.x_ticks);
     let subtitle = format!(
         "3-pillar early-warning timeline ({} to {}, peak discount {}% on {}, seal {}...)",
@@ -1340,7 +1402,7 @@ pub fn render_fig4_early_warning_timeline_for_entity(
         ),
     ];
     let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
-    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px);
+    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px)?;
 
     let mut canvas = SvgCanvas::new(
         policy,
@@ -1357,6 +1419,21 @@ pub fn render_fig4_early_warning_timeline_for_entity(
     let xs: Vec<f64> = (0..dates.len())
         .map(|i| policy.margin_left_px + (i as f64 / denom) * w)
         .collect();
+    let mut date_to_x: BTreeMap<&str, f64> = BTreeMap::new();
+    for (idx, d) in dates.iter().enumerate() {
+        let Some(&x) = xs.get(idx) else {
+            return Err(CliError::InvalidRuntimePolicy {
+                path: String::from("fig4.date_alignment"),
+                detail: format!("missing x coordinate for date index {idx}"),
+            });
+        };
+        if date_to_x.insert(d.as_str(), x).is_some() {
+            return Err(CliError::InvalidRuntimePolicy {
+                path: String::from("fig4.date_alignment"),
+                detail: format!("duplicate Pillar 1 date `{d}` in early-warning report"),
+            });
+        }
+    }
 
     // Panel A: Pillar 1 sub-marginal fleet share (0..1).
     let (_, y0) = canvas.draw_panel_frame(&PanelSpec {
@@ -1368,19 +1445,21 @@ pub fn render_fig4_early_warning_timeline_for_entity(
         x_labels: &x_labels,
         y_decimals: 2,
     })?;
-    let p1_pts: Vec<Option<(f64, f64)>> = p1
-        .daily_records
-        .iter()
-        .enumerate()
-        .map(|(i, r)| {
-            r.observed_sub_marginal_fleet_share.is_finite().then(|| {
-                (
-                    xs[i],
-                    map_linear(r.observed_sub_marginal_fleet_share, 0.0, 1.05, y0 + h, y0),
-                )
-            })
-        })
-        .collect();
+    let mut p1_pts: Vec<Option<(f64, f64)>> = Vec::with_capacity(p1.daily_records.len());
+    for r in &p1.daily_records {
+        let Some(&x) = date_to_x.get(r.date_utc.as_str()) else {
+            return Err(CliError::InvalidRuntimePolicy {
+                path: String::from("fig4.date_alignment"),
+                detail: format!("Pillar 1 date `{}` missing from axis map", r.date_utc),
+            });
+        };
+        p1_pts.push(r.observed_sub_marginal_fleet_share.is_finite().then(|| {
+            (
+                x,
+                map_linear(r.observed_sub_marginal_fleet_share, 0.0, 1.05, y0 + h, y0),
+            )
+        }));
+    }
     canvas.draw_segmented_series(
         &p1_pts,
         &policy.palette.v2_primary,
@@ -1404,14 +1483,20 @@ pub fn render_fig4_early_warning_timeline_for_entity(
         x_labels: &x_labels,
         y_decimals: 1,
     })?;
-    let p2_pts: Vec<Option<(f64, f64)>> = discounts
-        .iter()
-        .enumerate()
-        .map(|(i, &d)| {
+    let mut p2_pts: Vec<Option<(f64, f64)>> = Vec::with_capacity(p2.daily_records.len());
+    for r in &p2.daily_records {
+        let Some(&x) = date_to_x.get(r.date_utc.as_str()) else {
+            return Err(CliError::InvalidRuntimePolicy {
+                path: String::from("fig4.date_alignment"),
+                detail: format!("Pillar 2 date `{}` missing from Pillar 1 axis", r.date_utc),
+            });
+        };
+        let d = r.transient_attack_barrier_discount * 100.0;
+        p2_pts.push(
             d.is_finite()
-                .then(|| (xs[i], map_linear(d, 0.0, max_disc.max(5.0), y1 + h, y1)))
-        })
-        .collect();
+                .then(|| (x, map_linear(d, 0.0, max_disc.max(5.0), y1 + h, y1))),
+        );
+    }
     canvas.draw_segmented_series(
         &p2_pts,
         &policy.palette.legacy_v1,
@@ -1454,9 +1539,9 @@ pub fn render_fig4_early_warning_timeline_for_entity(
                 dates.iter().position(|d| d >= &win.start_date_utc),
                 dates.iter().rposition(|d| d <= &win.end_date_utc),
             ) && i0 <= i1
+                && let (Some(&sx0), Some(&sx_end)) = (xs.get(i0), xs.get(i1))
             {
-                let sx0 = xs[i0];
-                let sx1 = (xs[i1] - xs[i0]).max(3.0);
+                let sx1 = (sx_end - sx0).max(3.0);
                 let _ = writeln!(
                     canvas.buf,
                     "  <rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\" fill-opacity=\"{}\" />",
@@ -1480,16 +1565,23 @@ pub fn render_fig4_early_warning_timeline_for_entity(
             policy.palette.accent_pink,
             fmt_coord(policy.secondary_stroke_px, 2)?,
         );
-        let mnav_pts: Vec<Option<(f64, f64)>> = ent
-            .daily_records
-            .iter()
-            .enumerate()
-            .map(|(i, r)| {
+        let mut mnav_pts: Vec<Option<(f64, f64)>> = Vec::with_capacity(ent.daily_records.len());
+        for r in &ent.daily_records {
+            let Some(&x) = date_to_x.get(r.date_utc.as_str()) else {
+                return Err(CliError::InvalidRuntimePolicy {
+                    path: String::from("fig4.date_alignment"),
+                    detail: format!(
+                        "treasury `{}` date `{}` missing from Pillar 1 axis",
+                        ent.entity_id, r.date_utc
+                    ),
+                });
+            };
+            mnav_pts.push(
                 r.gross_mnav_multiple
                     .filter(|m| m.is_finite())
-                    .map(|m| (xs[i], map_linear(m, m_lo, m_hi, y2 + h, y2)))
-            })
-            .collect();
+                    .map(|m| (x, map_linear(m, m_lo, m_hi, y2 + h, y2))),
+            );
+        }
         canvas.draw_segmented_series(
             &mnav_pts,
             &policy.palette.positive,

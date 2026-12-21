@@ -431,7 +431,7 @@
         "palette"
       ],
       "properties": {
-        "width_px": { "type": "number", "minimum": 320.0, "maximum": 4096.0 },
+        "width_px": { "type": "number", "minimum": 390.0, "maximum": 4096.0 },
         "panel_height_px": { "type": "number", "minimum": 120.0, "maximum": 2048.0 },
         "margin_left_px": { "type": "number", "minimum": 20.0, "maximum": 400.0 },
         "margin_right_px": { "type": "number", "minimum": 10.0, "maximum": 400.0 },

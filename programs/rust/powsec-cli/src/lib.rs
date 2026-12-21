@@ -1377,12 +1377,16 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
                 ablation_paths_override: *ablation_paths,
                 output_dir,
             })?;
-            deliver_payload(payload, output_path.as_deref())
+            let result = deliver_payload(payload, output_path.as_deref())?;
+            if output_path.is_some() {
+                backtest::verify_published_bundle(output_dir)?;
+            }
+            Ok(result)
         }
     }
 }
 
-fn normalize_path_for_collision(path: &Path) -> PathBuf {
+fn resolve_path_stepwise_with_hops(path: &Path, hops_left: u8) -> (PathBuf, Vec<String>) {
     let abs = if path.is_absolute() {
         path.to_path_buf()
     } else {
@@ -1390,50 +1394,121 @@ fn normalize_path_for_collision(path: &Path) -> PathBuf {
             .map(|cwd| cwd.join(path))
             .unwrap_or_else(|_| path.to_path_buf())
     };
-    let mut lex = PathBuf::new();
+    let mut existing = PathBuf::new();
+    let mut trailing: Vec<String> = Vec::new();
     for comp in abs.components() {
         match comp {
+            Component::Prefix(p) => {
+                if trailing.is_empty() {
+                    existing.push(p.as_os_str());
+                }
+            }
+            Component::RootDir => {
+                if trailing.is_empty() {
+                    existing.push(Component::RootDir.as_os_str());
+                }
+            }
             Component::CurDir => {}
             Component::ParentDir => {
-                lex.pop();
+                if let Some(_popped) = trailing.pop() {
+                    // Pop non-existent trailing component.
+                } else {
+                    if let Ok(canon) = fs::canonicalize(&existing) {
+                        existing = canon;
+                    }
+                    existing.pop();
+                }
             }
-            other => lex.push(other.as_os_str()),
+            Component::Normal(seg) => {
+                if trailing.is_empty() {
+                    let next = existing.join(seg);
+                    if let Ok(canon) = fs::canonicalize(&next) {
+                        existing = canon;
+                    } else if hops_left > 0
+                        && let Ok(meta) = fs::symlink_metadata(&next)
+                        && meta.file_type().is_symlink()
+                        && let Ok(target) = fs::read_link(&next)
+                    {
+                        let joined = if target.is_absolute() {
+                            target
+                        } else {
+                            existing.join(target)
+                        };
+                        let (res_base, res_tail) =
+                            resolve_path_stepwise_with_hops(&joined, hops_left - 1);
+                        existing = res_base;
+                        trailing = res_tail;
+                    } else {
+                        trailing.push(seg.to_string_lossy().into_owned());
+                    }
+                } else {
+                    trailing.push(seg.to_string_lossy().into_owned());
+                }
+            }
         }
     }
-    // Canonicalize the deepest existing ancestor so symlinks (e.g. /var vs /private/var) match.
-    let mut probe = lex.as_path();
-    let mut suffix: Vec<&std::ffi::OsStr> = Vec::new();
-    while !probe.exists() {
-        let Some(name) = probe.file_name() else {
-            return lex;
-        };
-        suffix.push(name);
-        let Some(parent) = probe.parent() else {
-            return lex;
-        };
-        probe = parent;
+    if trailing.is_empty()
+        && let Ok(canon) = fs::canonicalize(&existing)
+    {
+        existing = canon;
     }
-    if let Ok(mut canon) = fs::canonicalize(probe) {
-        for part in suffix.into_iter().rev() {
-            canon.push(part);
-        }
-        canon
-    } else {
-        lex
+    (existing, trailing)
+}
+
+fn path_components_vec(base: &Path, tail: &[String]) -> Vec<String> {
+    let mut parts: Vec<String> = base
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    parts.extend(tail.iter().cloned());
+    parts
+}
+
+fn segment_names_alias(a: &str, b: &str) -> bool {
+    a == b || a.eq_ignore_ascii_case(b) || a.to_lowercase() == b.to_lowercase()
+}
+
+fn paths_alias_case_insensitive(a: &[String], b: &[String]) -> bool {
+    a.len() == b.len()
+        && a.iter()
+            .zip(b.iter())
+            .all(|(x, y)| segment_names_alias(x, y))
+}
+
+#[cfg(unix)]
+fn same_existing_file(a: &Path, b: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    match (fs::metadata(a), fs::metadata(b)) {
+        (Ok(ma), Ok(mb)) => ma.dev() == mb.dev() && ma.ino() == mb.ino(),
+        _ => false,
     }
 }
 
+#[cfg(not(unix))]
+fn same_existing_file(_a: &Path, _b: &Path) -> bool {
+    false
+}
+
 /// Rejects any `--output` destination that aliases a reserved artifact filename inside
-/// `output_dir` (including `backtest-manifest.json`) before running the backtest pipeline.
+/// `output_dir` (including `backtest-manifest.json`, symlinks, `..` traversal across symlinks,
+/// and ASCII/Unicode case variants of absent components on case-insensitive filesystems) before
+/// running the backtest pipeline.
 pub fn reject_backtest_output_collision(
     output_dir: &Path,
     output_path: &Path,
 ) -> Result<(), CliError> {
-    let norm_out = normalize_path_for_collision(output_path);
-    let norm_dir = normalize_path_for_collision(output_dir);
+    let (out_base, out_tail) = resolve_path_stepwise_with_hops(output_path, 16);
+    let (dir_base, dir_tail) = resolve_path_stepwise_with_hops(output_dir, 16);
+    let out_parts = path_components_vec(&out_base, &out_tail);
+    let dir_parts = path_components_vec(&dir_base, &dir_tail);
+
     for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
-        let norm_reserved = norm_dir.join(reserved);
-        if norm_out == norm_reserved {
+        let mut reserved_parts = dir_parts.clone();
+        reserved_parts.push(String::from(*reserved));
+        let reserved_path = output_dir.join(reserved);
+        if paths_alias_case_insensitive(&out_parts, &reserved_parts)
+            || same_existing_file(output_path, &reserved_path)
+        {
             return Err(CliError::Usage {
                 detail: format!(
                     "`--output` (`{}`) collides with reserved backtest artifact `{}` inside `--output-dir` (`{}`)",
@@ -1470,9 +1545,39 @@ fn deliver_payload(
             .file_name()
             .and_then(|s| s.to_str())
             .unwrap_or("output");
-        let seq = TEMP_FILE_SEQ.fetch_add(1, Ordering::Relaxed);
-        let tmp = parent.join(format!(".{fname}.tmp.{}.{seq}", std::process::id()));
-        let write_res = fs::write(&tmp, payload.as_bytes());
+        let pid = std::process::id();
+        let mut owned_tmp: Option<(PathBuf, fs::File)> = None;
+        for _ in 0..1024 {
+            let seq = TEMP_FILE_SEQ.fetch_add(1, Ordering::Relaxed);
+            let candidate = parent.join(format!(".{fname}.tmp.{pid}.{seq}"));
+            match fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&candidate)
+            {
+                Ok(file) => {
+                    owned_tmp = Some((candidate, file));
+                    break;
+                }
+                Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(err) => {
+                    return Err(CliError::OutputIo {
+                        destination: candidate.display().to_string(),
+                        detail: err.to_string(),
+                    });
+                }
+            }
+        }
+        let Some((tmp, mut file)) = owned_tmp else {
+            return Err(CliError::OutputIo {
+                destination: dest.display().to_string(),
+                detail: String::from("exhausted attempts creating exclusive temporary file"),
+            });
+        };
+        let write_res = file
+            .write_all(payload.as_bytes())
+            .and_then(|()| file.sync_all());
+        drop(file);
         if let Err(err) = write_res {
             let _ = fs::remove_file(&tmp);
             return Err(CliError::OutputIo {
@@ -1736,6 +1841,34 @@ mod tests {
         assert_eq!(
             fs::read_to_string(&nested_file).expect("read nested receipt"),
             "{\"ok\":true}\n"
+        );
+        let _ = fs::remove_dir_all(&unique_dir);
+    }
+
+    #[test]
+    fn deliver_payload_preserves_preexisting_temp_file() {
+        let unique_dir =
+            std::env::temp_dir().join(format!("powsec-cli-tmp-sentinel-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&unique_dir);
+        fs::create_dir_all(&unique_dir).expect("mkdir");
+        let dest = unique_dir.join("target.json");
+        let next_seq = TEMP_FILE_SEQ.load(Ordering::Relaxed);
+        let sentinel_path = unique_dir.join(format!(
+            ".target.json.tmp.{}.{next_seq}",
+            std::process::id()
+        ));
+        let sentinel_bytes = b"do-not-truncate-or-delete";
+        fs::write(&sentinel_path, sentinel_bytes).expect("write sentinel");
+
+        deliver_payload(String::from("{\"fresh\":true}\n"), Some(&dest)).expect("deliver");
+
+        assert_eq!(
+            fs::read_to_string(&dest).expect("read dest"),
+            "{\"fresh\":true}\n"
+        );
+        assert_eq!(
+            fs::read(&sentinel_path).expect("sentinel survived"),
+            sentinel_bytes
         );
         let _ = fs::remove_dir_all(&unique_dir);
     }
