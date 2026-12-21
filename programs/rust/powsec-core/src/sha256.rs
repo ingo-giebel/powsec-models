@@ -129,7 +129,7 @@ impl Sha256Stream {
     /// Absorbs `bytes` into the running SHA-256 state without allocating on the heap.
     pub fn update(&mut self, mut bytes: &[u8]) {
         self.total_bytes = self.total_bytes.wrapping_add(bytes.len() as u128);
-        if self.buffered_len > 0 {
+        if self.buffered_len != 0 {
             let needed = 64_usize.saturating_sub(self.buffered_len);
             let take = bytes.len().min(needed);
             if let Some(dst) = self

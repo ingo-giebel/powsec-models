@@ -37,8 +37,7 @@ use powsec_core::inference::{
 use powsec_core::orchestrator::ConservationTolerancePolicy;
 use powsec_core::rng::{RngStageId, StepStageRng};
 use powsec_core::scenario::{
-    ExogenousFactorsConfig, ScenarioError, ScenarioLoaderPolicy, VerifiedScenario,
-    load_verified_scenario_file,
+    ExogenousFactorsConfig, ScenarioLoaderPolicy, VerifiedScenario, load_verified_scenario_file,
 };
 use powsec_core::scoring::{ForecastPair, score_forecasts, spearman_rank_agreement};
 use powsec_core::stage0::{
@@ -52,34 +51,38 @@ fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
-fn load_ex_ante_scenario() -> Result<VerifiedScenario, ScenarioError> {
-    let policy = ScenarioLoaderPolicy {
-        schema_rel_path: String::from("configuration/scenario.schema.json"),
+fn load_runtime_scenario_loader_policy() -> PropertyLoaderResult<ScenarioLoaderPolicy> {
+    let raw = fs::read(repo_root().join("configuration/cli-runtime-policy.json"))?;
+    let wire = parse_wire_json_bytes(&raw, 32)?;
+    let root = wire.as_object()?;
+    let schema_rel_path = root["scenario_schema_rel_path"].as_str()?.to_owned();
+    let max_json_depth = usize::try_from(root["max_json_depth"].as_u64_exact()?)?;
+    let signaling_share_abs_tol = root["signaling_share_abs_tol"].as_f64_finite()?;
+    Ok(ScenarioLoaderPolicy {
+        schema_rel_path,
         dataset_policy: DatasetVerificationPolicy {
-            max_json_depth: 32,
-            signaling_share_abs_tol: 1.0e-6,
+            max_json_depth,
+            signaling_share_abs_tol,
         },
-    };
-    load_verified_scenario_file(
+    })
+}
+
+fn load_ex_ante_scenario() -> PropertyLoaderResult<VerifiedScenario> {
+    let policy = load_runtime_scenario_loader_policy()?;
+    Ok(load_verified_scenario_file(
         &repo_root(),
         "configuration/ex-ante-bitcoin-20260217.json",
         &policy,
-    )
+    )?)
 }
 
-fn load_baseline_scenario() -> Result<VerifiedScenario, ScenarioError> {
-    let policy = ScenarioLoaderPolicy {
-        schema_rel_path: String::from("configuration/scenario.schema.json"),
-        dataset_policy: DatasetVerificationPolicy {
-            max_json_depth: 32,
-            signaling_share_abs_tol: 1.0e-6,
-        },
-    };
-    load_verified_scenario_file(
+fn load_baseline_scenario() -> PropertyLoaderResult<VerifiedScenario> {
+    let policy = load_runtime_scenario_loader_policy()?;
+    Ok(load_verified_scenario_file(
         &repo_root(),
         "configuration/baseline-bitcoin-2026.json",
         &policy,
-    )
+    )?)
 }
 
 struct BacktestTestPolicies {
@@ -154,6 +157,7 @@ proptest! {
         pairs in prop::collection::vec(forecast_pair_strategy(), 1..=32),
         shift in -250.0_f64..250.0_f64,
         scale in 0.05_f64..20.0_f64,
+        dyadic_exp in -6_i32..=6_i32,
     ) {
         let base = score_forecasts(&pairs)
             .map_err(|err| TestCaseError::fail(err.to_string()))?;
@@ -240,7 +244,18 @@ proptest! {
                 scaled.mean_pinball[k]
             );
         }
-        prop_assert_eq!(scaled.exceedance, base.exceedance);
+        let dyadic_scale = 2.0_f64.powi(dyadic_exp);
+        let dyadic_pairs: Vec<ForecastPair> = pairs
+            .iter()
+            .map(|p| ForecastPair {
+                observed: p.observed * dyadic_scale,
+                point: p.point * dyadic_scale,
+                quantiles: p.quantiles.map(|q| q * dyadic_scale),
+            })
+            .collect();
+        let dyadic_scaled = score_forecasts(&dyadic_pairs)
+            .map_err(|err| TestCaseError::fail(err.to_string()))?;
+        prop_assert_eq!(dyadic_scaled.exceedance, base.exceedance);
     }
 
     #[test]

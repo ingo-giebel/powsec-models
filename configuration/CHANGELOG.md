@@ -26,7 +26,7 @@ scope:
 breaking: false
 ```
 
-Registers `m34_backtest_properties` in `test_targets` (sorted and deduplicated, validated against `mutation-policy.schema.json`) for scopes `lib`, `sha256`, `wire-json`, `rng`, `scenario`, `scenario-schema`, `stage0`, `consensus`, `scoring`, `inference`, `ablation`, and `early-warning`.
+Registers `m34_backtest_properties` in `test_targets` (sorted and deduplicated, validated against `mutation-policy.schema.json`) for scopes `lib`, `sha256`, `wire-json`, `rng`, `scenario`, `scenario-schema`, `stage0`, `consensus`, `scoring`, `inference`, `ablation`, and `early-warning`, and narrows `powsec-core` internal M3 scopes from setup-only blanket workspace test binaries down to `--lib` plus their concretely affected contract, caller-verification, and property integration suites (`include_workspace_cli_tests` retained on cross-crate foundation and CLI digest-verifying scopes `lib`, `sha256`, `wire-json`, `rng`, `scenario-schema`, `sobol`, and `runner`).
 
 ## CHG-20261221-002
 

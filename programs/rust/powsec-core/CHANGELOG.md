@@ -22,11 +22,13 @@ date: "2026-12-21"
 author: "Ingo Giebel"
 category: "test"
 scope:
+  - "programs/rust/powsec-core/src/scenario_tests.rs"
+  - "programs/rust/powsec-core/src/sha256.rs"
   - "programs/rust/powsec-core/tests/m34_backtest_properties.rs"
 breaking: false
 ```
 
-Adds `tests/m34_backtest_properties.rs` (`ProptestConfig::with_cases(24)`, `unsafe_code = "forbid"`, configuration-driven parameters loaded from `configuration/ex-ante-bitcoin-20260217.json`, `configuration/baseline-bitcoin-2026.json`, and `configuration/backtest-policy.json`) covering `scoring::score_forecasts`, `inference` (`newey_west_mean_se`, `stationary_bootstrap_mean_se`) and `scoring::spearman_rank_agreement`, `stage0` (`evaluate_conditioned_jump_posterior`, `advance_stage0_conditioned_step`), `consensus` (`Uint256` compact `nBits` round-trips, `calculate_next_work_required`), `ablation` (`compute_exact_shapley_5`, short `FullFactorial32` Stage 0 matching), and `early_warning::compute_binary_classification` (`Clopper-Pearson` interval containment and Hanssen-Kuipers skill bounds).
+Adds `tests/m34_backtest_properties.rs` (`ProptestConfig::with_cases(24)`, `unsafe_code = "forbid"`, configuration-driven parameters loaded from `configuration/cli-runtime-policy.json`, `configuration/ex-ante-bitcoin-20260217.json`, `configuration/baseline-bitcoin-2026.json`, and `configuration/backtest-policy.json`) covering `scoring::score_forecasts` (including exact dyadic power-of-two scale invariance for strict exceedance), `inference` (`newey_west_mean_se`, `stationary_bootstrap_mean_se`) and `scoring::spearman_rank_agreement`, `stage0` (`evaluate_conditioned_jump_posterior`, `advance_stage0_conditioned_step`), `consensus` (`Uint256` compact `nBits` round-trips, `calculate_next_work_required`), `ablation` (`compute_exact_shapley_5`, short `FullFactorial32` Stage 0 matching), and `early_warning::compute_binary_classification` (`Clopper-Pearson` interval containment and Hanssen-Kuipers skill bounds); adds direct unit coverage for all string/length-prefix serialization branches of `ScenarioConfig::canonical_effective_config_sha256()` in `src/scenario_tests.rs`; and replaces `self.buffered_len > 0` with `self.buffered_len != 0` in `Sha256Stream::update` (`src/sha256.rs`) to eliminate an equivalent `>= 0` mutant.
 
 ## CHG-20261221-006
 
