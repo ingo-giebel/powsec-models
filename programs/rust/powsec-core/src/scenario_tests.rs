@@ -1576,3 +1576,159 @@ fn ex_ante_calibration_guard_accepts_pre_cutoff_and_rejects_lookahead_or_synthet
             .contains("duplicate empirical table family")
     );
 }
+
+#[test]
+fn canonical_effective_config_sha256_covers_all_string_fields_boundaries_and_primitives() {
+    let root = repo_root();
+    let policy = test_policy();
+    let base_verified =
+        load_verified_scenario_file(&root, "configuration/baseline-bitcoin-2026.json", &policy)
+            .unwrap();
+    let base = &base_verified.config;
+    let base_digest = base.canonical_effective_config_sha256();
+    assert_eq!(base_digest.len(), 64);
+    assert_eq!(base_digest, base.canonical_effective_config_sha256());
+
+    assert_eq!(base_verified.verify_untampered(), Ok(()));
+    let mut tampered = base_verified.clone();
+    tampered.config.exogenous_factors.btc_vol_annual += 0.01;
+    assert!(tampered.verify_untampered().is_err());
+
+    let mut tampered_cfg_sha = base_verified.clone();
+    tampered_cfg_sha.config_sha256.push('x');
+    assert!(tampered_cfg_sha.verify_untampered().is_err());
+
+    let mut tampered_schema_sha = base_verified.clone();
+    tampered_schema_sha.schema_sha256.push('x');
+    assert!(tampered_schema_sha.verify_untampered().is_err());
+
+    let mut tampered_manifest = base_verified.clone();
+    tampered_manifest.dataset_manifest.manifest_id.push('x');
+    assert!(tampered_manifest.verify_untampered().is_err());
+
+    // Length-prefix boundary collision check (catches dropping s.len() in push_str)
+    // and same-length content check (catches dropping s.as_bytes() in push_str).
+    let mut split_ab_c = base.clone();
+    split_ab_c.scenario_id = String::from("ab");
+    split_ab_c.description = String::from("c");
+    let mut split_a_bc = base.clone();
+    split_a_bc.scenario_id = String::from("a");
+    split_a_bc.description = String::from("bc");
+    let mut split_ac_c = base.clone();
+    split_ac_c.scenario_id = String::from("ac");
+    split_ac_c.description = String::from("c");
+    assert_ne!(
+        split_ab_c.canonical_effective_config_sha256(),
+        split_a_bc.canonical_effective_config_sha256(),
+        "push_str must encode length prefix to prevent adjacent-string boundary collisions"
+    );
+    assert_ne!(
+        split_ab_c.canonical_effective_config_sha256(),
+        split_ac_c.canonical_effective_config_sha256(),
+        "push_str must encode string bytes, not only length"
+    );
+
+    // Mutate every string field serialized via push_str.
+    assert!(!base.simulation.sobol_dimensions.is_empty());
+    assert!(!base.engine2_miners.cohorts.is_empty());
+    assert!(
+        !base.engine2_miners.cohorts[0]
+            .pool_routing_weights
+            .is_empty()
+    );
+    assert!(!base.engine3_pool_governance.pools.is_empty());
+    assert!(
+        !base
+            .engine3_pool_governance
+            .initial_routed_pool_shares
+            .is_empty()
+    );
+    assert!(
+        !base
+            .engine5_liquidity_cascade
+            .corporate_treasuries
+            .is_empty()
+    );
+
+    type ConfigMutator = fn(&mut crate::scenario::ScenarioConfig);
+    let string_mutations: [(&str, ConfigMutator); 16] = [
+        ("schema_id", |c| c.schema_id.push('x')),
+        ("schema_version", |c| c.schema_version.push('x')),
+        ("scenario_id", |c| c.scenario_id.push('x')),
+        ("description", |c| c.description.push('x')),
+        ("simulation.seed_hex", |c| c.simulation.seed_hex.push('x')),
+        ("simulation.sobol_dimensions[0].dimension_id", |c| {
+            c.simulation.sobol_dimensions[0].dimension_id.push('x')
+        }),
+        ("simulation.sobol_dimensions[0].target_pointer", |c| {
+            c.simulation.sobol_dimensions[0].target_pointer.push('x')
+        }),
+        ("simulation.dataset_manifest_path", |c| {
+            c.simulation.dataset_manifest_path.push('x')
+        }),
+        ("simulation.dataset_manifest_sha256", |c| {
+            c.simulation.dataset_manifest_sha256.push('x')
+        }),
+        ("engine2_miners.cohorts[0].cohort_id", |c| {
+            c.engine2_miners.cohorts[0].cohort_id.push('x')
+        }),
+        ("engine2_miners.cohorts[0].template_entity_id", |c| {
+            c.engine2_miners.cohorts[0].template_entity_id.push('x')
+        }),
+        ("engine2_miners.cohorts[0].pool_routing_weights.key", |c| {
+            let map = &mut c.engine2_miners.cohorts[0].pool_routing_weights;
+            let (k, v) = map.pop_first().unwrap();
+            map.insert(format!("{k}x"), v);
+        }),
+        ("engine3_pool_governance.pools[0].pool_id", |c| {
+            c.engine3_pool_governance.pools[0].pool_id.push('x')
+        }),
+        (
+            "engine3_pool_governance.pools[0].beneficial_entity_id",
+            |c| {
+                c.engine3_pool_governance.pools[0]
+                    .beneficial_entity_id
+                    .push('x')
+            },
+        ),
+        (
+            "engine3_pool_governance.initial_routed_pool_shares.key",
+            |c| {
+                let map = &mut c.engine3_pool_governance.initial_routed_pool_shares;
+                let (k, v) = map.pop_first().unwrap();
+                map.insert(format!("{k}x"), v);
+            },
+        ),
+        (
+            "engine5_liquidity_cascade.corporate_treasuries[0].entity_id",
+            |c| {
+                c.engine5_liquidity_cascade.corporate_treasuries[0]
+                    .entity_id
+                    .push('x')
+            },
+        ),
+    ];
+
+    for (field, mutate) in string_mutations {
+        let mut cfg = base.clone();
+        mutate(&mut cfg);
+        assert_ne!(
+            cfg.canonical_effective_config_sha256(),
+            base_digest,
+            "mutating {field} must change canonical_effective_config_sha256"
+        );
+    }
+
+    // Primitive helpers: push_f64, push_u32, push_u64.
+    let mut cfg_f64 = base.clone();
+    cfg_f64.exogenous_factors.btc_vol_annual += 0.01;
+    assert_ne!(cfg_f64.canonical_effective_config_sha256(), base_digest);
+
+    let mut cfg_u32 = base.clone();
+    cfg_u32.simulation.monte_carlo_paths += 1;
+    assert_ne!(cfg_u32.canonical_effective_config_sha256(), base_digest);
+
+    let mut cfg_u64 = base.clone();
+    cfg_u64.simulation.total_steps += 1;
+    assert_ne!(cfg_u64.canonical_effective_config_sha256(), base_digest);
+}
