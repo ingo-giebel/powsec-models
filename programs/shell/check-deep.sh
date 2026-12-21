@@ -575,14 +575,6 @@ def verify_test_only_parent_guards(rel_path):
         return False, f"test_only_source_files entry {rel_path} is outside programs/rust/<crate>/src/"
     crate_src_prefix = f"programs/rust/{crate_match.group(1)}/src/"
 
-    cfg_test_attr_re = re.compile(r"^#\[\s*cfg\s*\(\s*test\s*\)\s*\]$")
-    mod_decl_re = re.compile(r"^(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;$")
-    mod_stem_token_re = re.compile(rf"\bmod\s+(?:r#)?{re.escape(stem)}\b")
-    path_ident_re = re.compile(r"\bpath\b")
-    attr_token_re = re.compile(r"#\[[^\]]*\]")
-    include_head_re = re.compile(r"\binclude(?:_str|_bytes)?!\s*([\(\[\{])")
-    rust_str_token_re = re.compile(r'r(#*)"(.*?)"\1|"((?:\\.|[^"\\])*)"', re.DOTALL)
-
     def decode_rust_escaped_str(raw_body):
         out = []
         i = 0
@@ -636,47 +628,152 @@ def verify_test_only_parent_guards(rel_path):
                 return None
         return "".join(out)
 
-    def parse_plain_literal(expr_text):
-        t = expr_text.strip()
-        if t.endswith(","):
-            t = t[:-1].strip()
-        m_raw = re.match(r'^r(#*)"([^"\r\n]*?)"\1$', t)
-        if m_raw:
-            return m_raw.group(2)
-        m_std = re.match(r'^"([^"\\\r\n]*)"$', t)
-        if m_std:
-            return m_std.group(1)
-        return None
+    raw_str_open_re = re.compile(r'(?:br|rb|cr|rc|r)(#*)"')
+    std_str_open_re = re.compile(r'[bc]?"')
+    byte_char_re = re.compile(r"b'(?:\\x[0-9a-fA-F]{2}|\\.|[^'\\\r\n])'")
+    lifetime_re = re.compile(r"'(?:r#)?[A-Za-z_][A-Za-z0-9_]*(?!')")
+    char_lit_re = re.compile(r"'(?:\\u\{[0-9a-fA-F_]+\}|\\x[0-9a-fA-F]{2}|\\.|[^'\\\r\n])'")
+    ident_re = re.compile(r"(?:r#)?[A-Za-z_][A-Za-z0-9_]*")
 
-    def scan_balanced_group(src, open_idx):
-        pairs = {"(": ")", "[": "]", "{": "}"}
-        closer = pairs[src[open_idx]]
-        depth = 1
-        i = open_idx + 1
+    def tokenize_rust(src):
+        tokens = []
+        i = 0
         n = len(src)
-        while i < n and depth > 0:
-            m_str = rust_str_token_re.match(src, i)
-            if m_str:
-                i = m_str.end()
-                continue
+        while i < n:
             c = src[i]
-            if c == src[open_idx]:
-                depth += 1
-            elif c == closer:
-                depth -= 1
-                if depth == 0:
-                    return src[open_idx + 1 : i], i + 1
+            if c.isspace():
+                i += 1
+                continue
+            if src.startswith("//", i):
+                nl = src.find("\n", i + 2)
+                i = n if nl == -1 else nl + 1
+                continue
+            if src.startswith("/*", i):
+                depth = 1
+                i += 2
+                while i < n and depth > 0:
+                    if src.startswith("/*", i):
+                        depth += 1
+                        i += 2
+                    elif src.startswith("*/", i):
+                        depth -= 1
+                        i += 2
+                    else:
+                        i += 1
+                if depth != 0:
+                    return None
+                continue
+            m_raw = raw_str_open_re.match(src, i)
+            if m_raw:
+                hashes = '"' + ("#" * len(m_raw.group(1)))
+                body_start = m_raw.end()
+                close_pos = src.find(hashes, body_start)
+                if close_pos == -1:
+                    return None
+                tokens.append(("str", src[body_start:close_pos], False))
+                i = close_pos + len(hashes)
+                continue
+            m_std = std_str_open_re.match(src, i)
+            if m_std:
+                body_start = m_std.end()
+                j = body_start
+                closed = False
+                while j < n:
+                    if src[j] == "\\":
+                        if j + 1 >= n:
+                            return None
+                        j += 2
+                        continue
+                    if src[j] == '"':
+                        closed = True
+                        break
+                    j += 1
+                if not closed:
+                    return None
+                raw_body = src[body_start:j]
+                tokens.append(("str", decode_rust_escaped_str(raw_body), "\\" in raw_body))
+                i = j + 1
+                continue
+            if c == "b" and i + 1 < n and src[i + 1] == "'":
+                m_bc = byte_char_re.match(src, i)
+                if not m_bc:
+                    return None
+                tokens.append(("char", "", False))
+                i = m_bc.end()
+                continue
+            if c == "'":
+                m_lt = lifetime_re.match(src, i)
+                if m_lt:
+                    tokens.append(("lifetime", m_lt.group(0), False))
+                    i = m_lt.end()
+                    continue
+                m_ch = char_lit_re.match(src, i)
+                if not m_ch:
+                    return None
+                tokens.append(("char", "", False))
+                i = m_ch.end()
+                continue
+            m_id = ident_re.match(src, i)
+            if m_id:
+                tokens.append(("ident", m_id.group(0), False))
+                i = m_id.end()
+                continue
+            tokens.append(("punct", c, False))
             i += 1
-        return None, n
+        return tokens
 
-    def extract_path_value(attr_text):
-        m_raw = re.match(r'^#\[\s*path\s*=\s*r(#*)"([^"\r\n]*?)"\1\s*\]$', attr_text)
-        if m_raw:
-            return m_raw.group(2)
-        m_std = re.match(r'^#\[\s*path\s*=\s*"([^"\\\r\n]*)"\s*\]$', attr_text)
-        if m_std:
-            return m_std.group(1)
+    def collect_balanced_tokens(toks, open_idx):
+        pairs = {"(": ")", "[": "]", "{": "}"}
+        opener = toks[open_idx][1]
+        closer = pairs[opener]
+        depth = 1
+        j = open_idx + 1
+        n_toks = len(toks)
+        while j < n_toks and depth > 0:
+            if toks[j][0] == "punct":
+                if toks[j][1] == opener:
+                    depth += 1
+                elif toks[j][1] == closer:
+                    depth -= 1
+                    if depth == 0:
+                        return toks[open_idx + 1 : j], j + 1
+            j += 1
+        return None, n_toks
+
+    def is_cfg_test_attr(attr_toks):
+        return [
+            (k, v.removeprefix("r#") if k == "ident" else v)
+            for k, v, _ in attr_toks
+        ] == [("ident", "cfg"), ("punct", "("), ("ident", "test"), ("punct", ")")]
+
+    def extract_attr_path_literal(attr_toks):
+        if len(attr_toks) != 3:
+            return None
+        k0, v0, _ = attr_toks[0]
+        k1, v1, _ = attr_toks[1]
+        k2, v2, esc2 = attr_toks[2]
+        if (
+            k0 == "ident"
+            and v0.removeprefix("r#") == "path"
+            and k1 == "punct"
+            and v1 == "="
+            and k2 == "str"
+            and not esc2
+            and v2 is not None
+            and "\n" not in v2
+            and "\r" not in v2
+        ):
+            return v2
         return None
+
+    def attr_mentions_path_ident(attr_toks):
+        return any(k == "ident" and v.removeprefix("r#") == "path" for k, v, _ in attr_toks)
+
+    def attr_mentions_basename(attr_toks):
+        return any(
+            k == "str" and (v is None or basename in v or path_targets_file(v))
+            for k, v, _ in attr_toks
+        )
 
     def path_targets_file(attr_val):
         if attr_val is None:
@@ -694,128 +791,157 @@ def verify_test_only_parent_guards(rel_path):
         full = project_root / candidate
         if not full.is_file():
             continue
-        cleaned = strip_comments_keep_lines(full.read_text(encoding="utf-8"))
+        tokens = tokenize_rust(full.read_text(encoding="utf-8"))
+        if tokens is None:
+            unguarded_refs.append(f"{candidate}:lex_error")
+            continue
+
         file_has_bad_include = False
-        for m_inc in include_head_re.finditer(cleaned):
-            inc_body, _ = scan_balanced_group(cleaned, m_inc.end() - 1)
-            if inc_body is None:
-                include_refs.append(candidate)
-                file_has_bad_include = True
-                break
-            lit_val = parse_plain_literal(inc_body)
-            if lit_val is None or path_targets_file(lit_val) or basename in lit_val:
-                include_refs.append(candidate)
-                file_has_bad_include = True
-                break
+        n_toks = len(tokens)
+        for k_idx, (t_kind, t_val, _) in enumerate(tokens):
+            if t_kind == "ident" and t_val.removeprefix("r#") in ("include", "include_str", "include_bytes"):
+                if k_idx + 1 < n_toks and tokens[k_idx + 1][:2] == ("punct", "!"):
+                    if k_idx + 2 >= n_toks or tokens[k_idx + 2][0] != "punct" or tokens[k_idx + 2][1] not in ("(", "[", "{"):
+                        include_refs.append(candidate)
+                        file_has_bad_include = True
+                        break
+                    inc_inner, _ = collect_balanced_tokens(tokens, k_idx + 2)
+                    if inc_inner is None:
+                        include_refs.append(candidate)
+                        file_has_bad_include = True
+                        break
+                    if inc_inner and inc_inner[-1][:2] == ("punct", ","):
+                        inc_inner = inc_inner[:-1]
+                    if (
+                        len(inc_inner) != 1
+                        or inc_inner[0][0] != "str"
+                        or inc_inner[0][2]
+                        or inc_inner[0][1] is None
+                        or path_targets_file(inc_inner[0][1])
+                        or basename in inc_inner[0][1]
+                    ):
+                        include_refs.append(candidate)
+                        file_has_bad_include = True
+                        break
         if file_has_bad_include:
             continue
 
-        # Multi-line attribute scan: every #[...] attribute mentioning `path`
-        # anywhere in `cleaned` must be a single-line plain unescaped #[path = "..."].
-        attr_scan_pos = 0
-        while True:
-            hash_idx = cleaned.find("#", attr_scan_pos)
-            if hash_idx == -1:
-                break
-            # Skip if inside a string literal by advancing via rust_str_token_re from attr_scan_pos.
-            m_skip = rust_str_token_re.search(cleaned, attr_scan_pos)
-            if m_skip and m_skip.start() < hash_idx:
-                attr_scan_pos = m_skip.end()
-                continue
-            after_hash = hash_idx + 1
-            if after_hash < len(cleaned) and cleaned[after_hash] == "!":
-                after_hash += 1
-            while after_hash < len(cleaned) and cleaned[after_hash].isspace():
-                after_hash += 1
-            if after_hash < len(cleaned) and cleaned[after_hash] == "[":
-                attr_inner, end_pos = scan_balanced_group(cleaned, after_hash)
-                if attr_inner is None:
-                    unguarded_refs.append(f"{candidate}:unclosed_attr")
-                    break
-                full_attr_span = cleaned[hash_idx:end_pos]
-                attr_without_strs = rust_str_token_re.sub('""', attr_inner)
-                if path_ident_re.search(attr_without_strs) and extract_path_value(full_attr_span) is None:
-                    unguarded_refs.append(f"{candidate}:ambiguous_path_attr")
-                attr_scan_pos = end_pos
-            else:
-                attr_scan_pos = hash_idx + 1
+        decoded_basename_hits = sum(
+            1
+            for t_kind, t_val, _ in tokens
+            if t_kind == "str" and (t_val is None or basename in t_val or path_targets_file(t_val))
+        )
+        mod_stem_hits = sum(
+            1
+            for k_idx in range(n_toks - 1)
+            if tokens[k_idx][:2] == ("ident", "mod")
+            and tokens[k_idx + 1][0] == "ident"
+            and tokens[k_idx + 1][1].removeprefix("r#") == stem
+        )
 
-        decoded_basename_hits = 0
-        for m_lit in rust_str_token_re.finditer(cleaned):
-            if m_lit.group(2) is not None:
-                decoded = m_lit.group(2)
-            else:
-                decoded = decode_rust_escaped_str(m_lit.group(3))
-            if decoded is None or basename in decoded or path_targets_file(decoded):
-                decoded_basename_hits += 1
-
-        file_guarded = 0
         path_guarded_count = 0
         ident_guarded_count = 0
         pending_attrs = []
-        for lineno, line in enumerate(cleaned.splitlines(), 1):
-            s = line.strip()
-            if not s:
-                continue
-            # Extract leading outer attributes on this line (supports multi-line and single-line forms).
-            pos = 0
-            while pos < len(s):
-                m_attr = attr_token_re.match(s, pos)
-                if m_attr:
-                    pending_attrs.append(m_attr.group(0))
-                    pos = m_attr.end()
-                    while pos < len(s) and s[pos].isspace():
-                        pos += 1
-                    continue
-                break
-            rest = s[pos:].strip()
-            if not rest:
+        idx = 0
+        while idx < n_toks:
+            # Inner attribute #![...]
+            if (
+                tokens[idx][:2] == ("punct", "#")
+                and idx + 2 < n_toks
+                and tokens[idx + 1][:2] == ("punct", "!")
+                and tokens[idx + 2][:2] == ("punct", "[")
+            ):
+                inner_attr, next_idx = collect_balanced_tokens(tokens, idx + 2)
+                if inner_attr is None:
+                    unguarded_refs.append(f"{candidate}:unclosed_inner_attr")
+                    break
+                if attr_mentions_path_ident(inner_attr) or attr_mentions_basename(inner_attr):
+                    unguarded_refs.append(f"{candidate}:inner_path_attr")
+                idx = next_idx
                 continue
 
-            has_cfg_test = any(cfg_test_attr_re.match(a) for a in pending_attrs)
-            extracted_paths = [extract_path_value(a) for a in pending_attrs]
-            ambiguous_path_attr = any(
-                path_ident_re.search(rust_str_token_re.sub('""', a)) and pv is None
-                for a, pv in zip(pending_attrs, extracted_paths)
+            # Outer attribute #[...]
+            if (
+                tokens[idx][:2] == ("punct", "#")
+                and idx + 1 < n_toks
+                and tokens[idx + 1][:2] == ("punct", "[")
+            ):
+                outer_attr, next_idx = collect_balanced_tokens(tokens, idx + 1)
+                if outer_attr is None:
+                    unguarded_refs.append(f"{candidate}:unclosed_attr")
+                    break
+                pending_attrs.append(outer_attr)
+                idx = next_idx
+                continue
+
+            # Check optional visibility `pub` or `pub(...)` before `mod <ident>;`
+            vis_end = idx
+            if tokens[vis_end][:2] == ("ident", "pub"):
+                vis_end += 1
+                if vis_end < n_toks and tokens[vis_end][:2] == ("punct", "("):
+                    vis_inner, after_vis = collect_balanced_tokens(tokens, vis_end)
+                    if vis_inner is None:
+                        unguarded_refs.append(f"{candidate}:unclosed_vis")
+                        break
+                    vis_end = after_vis
+
+            is_mod_semi = (
+                vis_end + 2 < n_toks
+                and tokens[vis_end][:2] == ("ident", "mod")
+                and tokens[vis_end + 1][0] == "ident"
+                and tokens[vis_end + 2][:2] == ("punct", ";")
             )
-            any_path_attr = any(pv is not None for pv in extracted_paths) or ambiguous_path_attr
-            matching_path_attrs = sum(1 for pv in extracted_paths if path_targets_file(pv))
-            targets_by_path = matching_path_attrs > 0
-            unrecognized_attr_mention = any(
-                basename in a and not path_targets_file(pv)
-                for a, pv in zip(pending_attrs, extracted_paths)
-            )
-            mod_match = mod_decl_re.match(rest)
-            if ambiguous_path_attr or unrecognized_attr_mention:
-                unguarded_refs.append(f"{candidate}:{lineno}")
-            elif mod_match:
-                mod_ident = mod_match.group(1)
-                if targets_by_path and matching_path_attrs == 1 and sum(a.count(basename) for a in pending_attrs) == 1 and basename not in rest:
-                    if has_cfg_test:
-                        guarded_refs += 1
-                        file_guarded += 1
-                        path_guarded_count += 1
-                        if mod_ident == stem:
+
+            if pending_attrs or is_mod_semi:
+                has_cfg_test = any(is_cfg_test_attr(a) for a in pending_attrs)
+                extracted_paths = [extract_attr_path_literal(a) for a in pending_attrs]
+                ambiguous_path_attr = any(
+                    attr_mentions_path_ident(a) and pv is None
+                    for a, pv in zip(pending_attrs, extracted_paths)
+                )
+                any_path_attr = any(pv is not None for pv in extracted_paths) or ambiguous_path_attr
+                matching_path_attrs = sum(1 for pv in extracted_paths if path_targets_file(pv))
+                targets_by_path = matching_path_attrs > 0
+                unrecognized_attr_mention = any(
+                    attr_mentions_basename(a) and not path_targets_file(pv)
+                    for a, pv in zip(pending_attrs, extracted_paths)
+                )
+
+                if ambiguous_path_attr or unrecognized_attr_mention:
+                    unguarded_refs.append(f"{candidate}:attr_violation")
+                elif is_mod_semi:
+                    mod_ident = tokens[vis_end + 1][1].removeprefix("r#")
+                    if targets_by_path and matching_path_attrs == 1:
+                        if has_cfg_test:
+                            guarded_refs += 1
+                            path_guarded_count += 1
+                            if mod_ident == stem:
+                                ident_guarded_count += 1
+                        else:
+                            unguarded_refs.append(f"{candidate}:unguarded_path_mod")
+                    elif not any_path_attr and mod_ident == stem:
+                        if has_cfg_test:
+                            guarded_refs += 1
                             ident_guarded_count += 1
-                    else:
-                        unguarded_refs.append(f"{candidate}:{lineno}")
-                elif not any_path_attr and mod_ident == stem and basename not in rest:
-                    if has_cfg_test:
-                        guarded_refs += 1
-                        file_guarded += 1
-                        ident_guarded_count += 1
-                    else:
-                        unguarded_refs.append(f"{candidate}:{lineno}")
-                elif targets_by_path or basename in rest:
-                    unguarded_refs.append(f"{candidate}:{lineno}")
-            elif targets_by_path or basename in rest:
-                unguarded_refs.append(f"{candidate}:{lineno}")
-            pending_attrs = []
-        if any(basename in a or (path_ident_re.search(rust_str_token_re.sub('""', a)) and extract_path_value(a) is None) for a in pending_attrs):
+                        else:
+                            unguarded_refs.append(f"{candidate}:unguarded_ident_mod")
+                    elif targets_by_path:
+                        unguarded_refs.append(f"{candidate}:duplicate_path_attr")
+                elif targets_by_path:
+                    unguarded_refs.append(f"{candidate}:path_on_non_mod")
+
+                pending_attrs = []
+                if is_mod_semi:
+                    idx = vis_end + 3
+                    continue
+
+            idx += 1
+
+        if any(attr_mentions_basename(a) or attr_mentions_path_ident(a) for a in pending_attrs):
             unguarded_refs.append(f"{candidate}:eof")
-        if cleaned.count(basename) != path_guarded_count or decoded_basename_hits != path_guarded_count:
+        if decoded_basename_hits != path_guarded_count:
             unguarded_refs.append(f"{candidate}:basename_count_mismatch")
-        if len(mod_stem_token_re.findall(cleaned)) != ident_guarded_count:
+        if mod_stem_hits != ident_guarded_count:
             unguarded_refs.append(f"{candidate}:mod_stem_count_mismatch")
 
     if include_refs:
