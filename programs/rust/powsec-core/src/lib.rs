@@ -6,6 +6,7 @@
 
 use core::fmt;
 
+pub mod ablation;
 pub mod alignment;
 pub mod cadence;
 pub mod consensus;

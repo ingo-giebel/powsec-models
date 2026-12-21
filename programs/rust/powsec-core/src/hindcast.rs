@@ -67,7 +67,7 @@ fn normalize_zero(value: f64) -> f64 {
     if value == 0.0 { 0.0 } else { value }
 }
 
-fn is_lower_sha256_hex(s: &str) -> bool {
+pub(crate) fn is_lower_sha256_hex(s: &str) -> bool {
     s.len() == 64
         && s.bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
@@ -1043,7 +1043,7 @@ pub struct EnsembleSummary {
     pub quantiles: [f64; 3],
 }
 
-fn two_prod_fma(a: f64, b: f64) -> (f64, f64) {
+pub(crate) fn two_prod_fma(a: f64, b: f64) -> (f64, f64) {
     let prod = a * b;
     let err = libm::fma(a, b, -prod);
     (prod, err)
@@ -1158,7 +1158,7 @@ fn finish_banded_quotient(
     Ok(normalize_zero(raw))
 }
 
-fn exact_banded_mean(samples: &[f64]) -> Result<f64, &'static str> {
+pub(crate) fn exact_banded_mean(samples: &[f64]) -> Result<f64, &'static str> {
     let mut high = Vec::new();
     let mut mid = Vec::new();
     let mut low = Vec::new();
@@ -1178,6 +1178,296 @@ fn exact_banded_mean(samples: &[f64]) -> Result<f64, &'static str> {
     }
 
     finish_banded_quotient(high, mid, low, samples.len() as f64)
+}
+
+const EXACT_SUM_E_MIN: i32 = -2_148;
+const EXACT_SUM_WORDS: usize = 68;
+const EXACT_SUM_MAX_TERMS: usize = 1_usize << 30;
+
+/// Decomposes a finite IEEE-754 `f64` into `(neg, mantissa, exponent)` such that
+/// `x == (-1)^neg * mantissa * 2^exponent` exactly, with `mantissa < 2^53` and
+/// `-1074 <= exponent <= 971` (`mantissa == 0` iff `x == +-0.0`).
+fn decompose_finite_f64(x: f64) -> Result<(bool, u64, i32), &'static str> {
+    if !x.is_finite() {
+        return Err("non-finite f64 operand");
+    }
+    let bits = x.to_bits();
+    let neg = (bits >> 63) != 0;
+    let raw_exp = ((bits >> 52) & 0x7ff) as i32;
+    let frac = bits & ((1_u64 << 52) - 1);
+    if raw_exp == 0 {
+        Ok((neg, frac, -1_074))
+    } else {
+        Ok((neg, (1_u64 << 52) | frac, raw_exp - 1_075))
+    }
+}
+
+fn exact_word(words: &[u64; EXACT_SUM_WORDS], idx: usize) -> u64 {
+    words.get(idx).copied().unwrap_or(0)
+}
+
+fn exact_cmp_ge_shifted(words: &[u64; EXACT_SUM_WORDS], md: u64, s: i32) -> bool {
+    if s < 0 {
+        return ((words[0] as u128) << ((-s) as u32)) >= (md as u128);
+    }
+    let su = s as usize;
+    let wi = su / 64;
+    let bo = (su % 64) as u32;
+    let d_lo = md << bo;
+    let d_hi = if bo == 0 { 0 } else { md >> (64 - bo) };
+    let mut i = EXACT_SUM_WORDS;
+    while i > 0 {
+        i -= 1;
+        let rhs = if i == wi {
+            d_lo
+        } else if i == wi + 1 {
+            d_hi
+        } else {
+            0
+        };
+        let lhs = words[i];
+        if lhs != rhs {
+            return lhs > rhs;
+        }
+    }
+    true
+}
+
+fn exact_extract_u128_shr(words: &[u64; EXACT_SUM_WORDS], r: usize) -> u128 {
+    let wi = r / 64;
+    let bo = (r % 64) as u32;
+    if bo == 0 {
+        let w0 = exact_word(words, wi);
+        let w1 = exact_word(words, wi + 1);
+        (w0 as u128) | ((w1 as u128) << 64)
+    } else {
+        let w0 = (exact_word(words, wi) >> bo) | (exact_word(words, wi + 1) << (64 - bo));
+        let w1 = (exact_word(words, wi + 1) >> bo) | (exact_word(words, wi + 2) << (64 - bo));
+        (w0 as u128) | ((w1 as u128) << 64)
+    }
+}
+
+fn exact_get_bit(words: &[u64; EXACT_SUM_WORDS], bit_idx: usize) -> u64 {
+    let wi = bit_idx / 64;
+    let bo = (bit_idx % 64) as u32;
+    (exact_word(words, wi) >> bo) & 1
+}
+
+fn exact_any_bit_below(words: &[u64; EXACT_SUM_WORDS], bit_idx: usize) -> bool {
+    let wi = bit_idx / 64;
+    let bo = (bit_idx % 64) as u32;
+    let word_limit = wi.min(EXACT_SUM_WORDS);
+    for &w in &words[..word_limit] {
+        if w != 0 {
+            return true;
+        }
+    }
+    if wi < EXACT_SUM_WORDS && bo > 0 {
+        let mask = (1_u64 << bo) - 1;
+        if (words[wi] & mask) != 0 {
+            return true;
+        }
+    }
+    false
+}
+
+/// Zero-heap-allocation `4,352`-bit (`[u64; 68]`, base `2^-2148`) signed two's-complement exact
+/// fixed-point dyadic accumulator supporting arbitrary finite IEEE-754 `f64` products followed by
+/// a single binary64 `RoundTiesToEven` quotient rounding at exit.
+///
+/// Every finite product `weight * value` lies on the exact lattice `2^-2148 * Z` with magnitude
+/// strictly below `2^4196`. Limiting accumulation to fewer than `2^30` terms guarantees magnitude
+/// strictly below `2^4226 << 2^4351`, so signed two's-complement arithmetic never overflows.
+pub(crate) struct ExactWeightedSum68 {
+    words: [u64; EXACT_SUM_WORDS],
+    term_count: usize,
+}
+
+impl ExactWeightedSum68 {
+    /// Constructs a zero-initialized accumulator on the stack without heap allocation.
+    pub(crate) const fn new() -> Self {
+        Self {
+            words: [0_u64; EXACT_SUM_WORDS],
+            term_count: 0,
+        }
+    }
+
+    /// Adds the exact product `weight * value` to the accumulator.
+    pub(crate) fn add_product(&mut self, weight: f64, value: f64) -> Result<(), &'static str> {
+        if !weight.is_finite() || !value.is_finite() {
+            return Err("non-finite weighted term operand");
+        }
+        if self.term_count >= EXACT_SUM_MAX_TERMS {
+            return Err("exact weighted sum term limit exceeded");
+        }
+        let (neg_w, mant_w, exp_w) = decompose_finite_f64(weight)?;
+        let (neg_v, mant_v, exp_v) = decompose_finite_f64(value)?;
+        if mant_w == 0 || mant_v == 0 {
+            return Ok(());
+        }
+        self.term_count += 1;
+
+        let mag128 = (mant_w as u128) * (mant_v as u128);
+        let shift = ((exp_w + exp_v) - EXACT_SUM_E_MIN) as usize;
+        let word_idx = shift / 64;
+        let bit_off = (shift % 64) as u32;
+        let (lo, mid, hi) = if bit_off == 0 {
+            (mag128 as u64, (mag128 >> 64) as u64, 0_u64)
+        } else {
+            (
+                (mag128 << bit_off) as u64,
+                (mag128 >> (64 - bit_off)) as u64,
+                (mag128 >> (128 - bit_off)) as u64,
+            )
+        };
+        let limbs = [lo, mid, hi];
+
+        if !(neg_w ^ neg_v) {
+            let mut carry = false;
+            for (offset, &limb) in limbs.iter().enumerate() {
+                if let Some(slot) = self.words.get_mut(word_idx + offset) {
+                    let (s1, c1) = slot.overflowing_add(limb);
+                    let (s2, c2) = s1.overflowing_add(u64::from(carry));
+                    *slot = s2;
+                    carry = c1 || c2;
+                }
+            }
+            let mut idx = word_idx + 3;
+            while carry && idx < EXACT_SUM_WORDS {
+                let (s, c) = self.words[idx].overflowing_add(1);
+                self.words[idx] = s;
+                carry = c;
+                idx += 1;
+            }
+        } else {
+            let mut borrow = false;
+            for (offset, &limb) in limbs.iter().enumerate() {
+                if let Some(slot) = self.words.get_mut(word_idx + offset) {
+                    let (d1, b1) = slot.overflowing_sub(limb);
+                    let (d2, b2) = d1.overflowing_sub(u64::from(borrow));
+                    *slot = d2;
+                    borrow = b1 || b2;
+                }
+            }
+            let mut idx = word_idx + 3;
+            while borrow && idx < EXACT_SUM_WORDS {
+                let (d, b) = self.words[idx].overflowing_sub(1);
+                self.words[idx] = d;
+                borrow = b;
+                idx += 1;
+            }
+        }
+        Ok(())
+    }
+
+    /// Divides the exact accumulated sum by finite nonzero `denom` and rounds once to the nearest
+    /// IEEE-754 binary64 value (`RoundTiesToEven`), returning `+0.0` on exact zero or underflow
+    /// and `Err` on overflow beyond finite `f64`.
+    pub(crate) fn finish_quotient(mut self, denom: f64) -> Result<f64, &'static str> {
+        if !denom.is_finite() || denom == 0.0 {
+            return Err("non-finite or zero denominator");
+        }
+        let (neg_d, md, ed) = decompose_finite_f64(denom)?;
+        if self.words.iter().all(|&w| w == 0) {
+            return Ok(0.0);
+        }
+
+        let neg_s = (self.words[EXACT_SUM_WORDS - 1] >> 63) != 0;
+        if neg_s {
+            let mut carry = true;
+            for w in &mut self.words {
+                let inv = !*w;
+                let (s, c) = inv.overflowing_add(u64::from(carry));
+                *w = s;
+                carry = c;
+            }
+        }
+        let res_neg = neg_s ^ neg_d;
+        let cap_e = EXACT_SUM_E_MIN - ed;
+
+        let Some(top_w) = self.words.iter().rposition(|&w| w != 0) else {
+            return Ok(0.0);
+        };
+        let b_m = (top_w * 64) as i32 + (63 - self.words[top_w].leading_zeros() as i32);
+        let b_d = 63 - md.leading_zeros() as i32;
+        let s = b_m - b_d;
+        let log2_ratio = if exact_cmp_ge_shifted(&self.words, md, s) {
+            s
+        } else {
+            s - 1
+        };
+        let e = log2_ratio + cap_e;
+        if e > 1_023 {
+            return Err("quotient overflowed finite f64");
+        }
+        if e < -1_075 {
+            return Ok(0.0);
+        }
+
+        let u_exp = (e - 52).max(-1_074);
+        let k = cap_e - u_exp;
+        let md128 = md as u128;
+        let (q, round_up) = if k == 0 {
+            let num = (self.words[0] as u128) | ((self.words[1] as u128) << 64);
+            let q = (num / md128) as u64;
+            let rem = (num % md128) as u64;
+            let two_rem = rem.wrapping_mul(2);
+            let up = (two_rem > md) || (two_rem == md && (q & 1) == 1);
+            (q, up)
+        } else {
+            let r = (-k) as usize;
+            let m_hi = exact_extract_u128_shr(&self.words, r);
+            let q = (m_hi / md128) as u64;
+            let rem_hi = (m_hi % md128) as u64;
+            let top_bit = exact_get_bit(&self.words, r - 1);
+            let has_lower = exact_any_bit_below(&self.words, r - 1);
+            let lhs = 2 * rem_hi + top_bit;
+            let up = if lhs > md {
+                true
+            } else if lhs < md {
+                false
+            } else if has_lower {
+                true
+            } else {
+                (q & 1) == 1
+            };
+            (q, up)
+        };
+
+        let q_rnd = q + u64::from(round_up);
+        if q_rnd == 0 {
+            return Ok(0.0);
+        }
+        let mut bits = if u_exp == -1_074 && q_rnd < (1_u64 << 52) {
+            q_rnd
+        } else if u_exp == -1_074 && q_rnd == (1_u64 << 52) {
+            1_u64 << 52
+        } else if q_rnd == (1_u64 << 53) {
+            if e == 1_023 {
+                return Err("quotient overflowed finite f64");
+            }
+            ((e + 1 + 1_023) as u64) << 52
+        } else {
+            (((e + 1_023) as u64) << 52) | (q_rnd & ((1_u64 << 52) - 1))
+        };
+        if res_neg {
+            bits |= 1_u64 << 63;
+        }
+        Ok(f64::from_bits(bits))
+    }
+}
+
+/// Evaluates `(sum_k w_k * v_k) / denom` exactly in [`ExactWeightedSum68`] on the stack with
+/// zero heap allocation and a single binary64 `RoundTiesToEven` rounding at exit.
+pub(crate) fn exact_weighted_quotient(
+    terms: &[(f64, f64)],
+    denom: f64,
+) -> Result<f64, &'static str> {
+    let mut acc = ExactWeightedSum68::new();
+    for &(weight, value) in terms {
+        acc.add_product(weight, value)?;
+    }
+    acc.finish_quotient(denom)
 }
 
 fn exact_banded_type7_quantile(
@@ -2543,7 +2833,7 @@ fn preflight_workspace_bytes(
     Ok(())
 }
 
-fn validate_step_grid_alignment(
+pub(crate) fn validate_step_grid_alignment(
     scenario: &ScenarioConfig,
     schedule_days: usize,
     max_substeps_per_day: u32,
@@ -2598,7 +2888,7 @@ fn validate_step_grid_alignment(
     Ok(steps_per_day)
 }
 
-fn preflight_window_prior_jump_tail(
+pub(crate) fn preflight_window_prior_jump_tail(
     scenario: &ScenarioConfig,
     schedule: &[DailyAiConditioningSlot],
 ) -> Result<(), HindcastError> {
@@ -3606,7 +3896,9 @@ fn encode_lower_hex_32(bytes: &[u8; 32]) -> String {
     out
 }
 
-fn verify_scenario_replay_metadata(scenario: &ScenarioConfig) -> Result<String, HindcastError> {
+pub(crate) fn verify_scenario_replay_metadata(
+    scenario: &ScenarioConfig,
+) -> Result<String, HindcastError> {
     let actual_seed_hex = encode_lower_hex_32(&scenario.simulation.master_seed);
     if scenario.simulation.seed_hex != actual_seed_hex {
         return Err(HindcastError::InconsistentScenarioMetadata {
@@ -3651,7 +3943,7 @@ fn compute_synthetic_schedule_sha256(slots: &[DailyAiConditioningSlot]) -> Strin
     sha256_hex(&preimage)
 }
 
-fn verify_declared_experiment_boundary(
+pub(crate) fn verify_declared_experiment_boundary(
     verified: &VerifiedScenario,
     schedule: &VerifiedConditioningSchedule,
     boundary: &Regime2ExperimentBoundary,

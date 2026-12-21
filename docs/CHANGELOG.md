@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.71.0"
+version: "0.72.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261221-005
+
+```yaml
+id: "CHG-20261221-005"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records Milestone `M3` Gate `M3.3` Slice `3a` (`powsec_core::ablation` matched-stream leave-one-out, pairwise, and exact 5-player Shapley ablation runner, `418/418` workspace tests passing) in `docs/PROJECT-STATUS.md` and advances immediate priority #1 to Gate `M3.3` Slice `3b` operational early-warning indicator validation.
 
 ## CHG-20261221-004
 

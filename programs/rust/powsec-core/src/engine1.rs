@@ -437,6 +437,151 @@ pub fn advance_engine1_step(
     })
 }
 
+/// Advances Stage 1 using the continuous `v1` partial-adjustment DAA proxy (`CONCEPT.md` §§1,
+/// 4.1 item 3) while keeping the `epoch_blocks` window clock and `Engine1State::validate`
+/// invariants intact. Used exclusively by `powsec_core::ablation` when Engine 1 is ablated.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn advance_engine1_continuous_daa_proxy_step(
+    config: &Engine1DaaConfig,
+    state: &mut Engine1State,
+    opening_active_hashrate_ehs: f64,
+    idle_solvent_hashrate_ehs: f64,
+    initial_active_fleet_hashrate_ehs: f64,
+    adjustment_rate_per_day: f64,
+    min_difficulty_factor: f64,
+    step_seconds: f64,
+    max_blocks_per_step: u32,
+    rng: &mut StepStageRng,
+) -> Result<Engine1StepOutput, SimulationError> {
+    rng.ensure_stage(RngStageId::Stage1Engine1Daa)?;
+    if !step_seconds.is_finite() || step_seconds <= 0.0 {
+        return Err(SimulationError::InvalidStepDurationSeconds { step_seconds });
+    }
+    if !initial_active_fleet_hashrate_ehs.is_finite() || initial_active_fleet_hashrate_ehs <= 0.0 {
+        return Err(SimulationError::InvalidActiveHashrate {
+            hashrate_ehs: initial_active_fleet_hashrate_ehs,
+        });
+    }
+    if !adjustment_rate_per_day.is_finite() || adjustment_rate_per_day < 0.0 {
+        return Err(SimulationError::InvalidDifficultyState {
+            detail: "continuous DAA adjustment_rate_per_day must be finite and non-negative",
+        });
+    }
+    if !min_difficulty_factor.is_finite()
+        || min_difficulty_factor <= 0.0
+        || min_difficulty_factor > 1.0
+    {
+        return Err(SimulationError::InvalidDifficultyState {
+            detail: "continuous DAA min_difficulty_factor must be finite in (0.0, 1.0]",
+        });
+    }
+    validate_hashrates(opening_active_hashrate_ehs, idle_solvent_hashrate_ehs)?;
+    state.validate(config)?;
+
+    let mut working = *state;
+    let opening_difficulty = working.difficulty;
+    let mut blocks_mined: u32 = 0;
+    let mut retargets = Vec::new();
+
+    let mut residual_seconds = step_seconds;
+    if opening_active_hashrate_ehs == 0.0 {
+        working.advance_clock(step_seconds)?;
+        let security = working.security_metrics(config, 0.0, idle_solvent_hashrate_ehs)?;
+        *state = working;
+        return Ok(Engine1StepOutput {
+            blocks_mined: 0,
+            retargets: Vec::new(),
+            security,
+            rng_words_consumed: rng.words_consumed(),
+        });
+    }
+    let lambda_blk = (opening_active_hashrate_ehs / working.equilibrium_hashrate_ehs)
+        / config.target_block_seconds;
+    while residual_seconds > 0.0 {
+        if !lambda_blk.is_finite() || lambda_blk <= 0.0 {
+            return Err(SimulationError::NonFiniteArithmetic {
+                stage: StageId::Stage1Engine1Daa,
+                detail: "block arrival intensity lambda_blk is not finite and strictly positive",
+            });
+        }
+        let delta_tau = rng.sample_exponential(lambda_blk)?;
+        if delta_tau > residual_seconds {
+            working.advance_clock(residual_seconds)?;
+            break;
+        }
+        if blocks_mined >= max_blocks_per_step {
+            return Err(SimulationError::StepBlockBudgetExceeded {
+                path_index: rng.path_index(),
+                step_index: rng.step_index(),
+                max_blocks_per_step,
+            });
+        }
+        residual_seconds -= delta_tau;
+        working.advance_clock(delta_tau)?;
+        blocks_mined += 1;
+        working.intra_epoch_blocks += 1;
+
+        if working.intra_epoch_blocks == config.epoch_blocks {
+            let event = EpochRetargetEvent {
+                completed_epoch_index: working.epoch_index,
+                realized_epoch_seconds: working.epoch_elapsed_seconds,
+                previous_difficulty: opening_difficulty,
+                retarget_factor: 1.0,
+                new_difficulty: opening_difficulty,
+            };
+            working.epoch_index =
+                working
+                    .epoch_index
+                    .checked_add(1)
+                    .ok_or(SimulationError::NonFiniteArithmetic {
+                        stage: StageId::Stage1Engine1Daa,
+                        detail: "epoch_index overflowed u64",
+                    })?;
+            working.intra_epoch_blocks = 0;
+            working.epoch_elapsed_seconds = 0.0;
+            if retargets.len() == retargets.capacity() {
+                retargets
+                    .try_reserve(1)
+                    .map_err(|_| SimulationError::NonFiniteArithmetic {
+                        stage: StageId::Stage1Engine1Daa,
+                        detail: "failed to reserve continuous DAA retarget buffer",
+                    })?;
+            }
+            retargets.push(event);
+        }
+    }
+
+    let dt_days = step_seconds / (24.0 * 3_600.0);
+    let d_target = config.initial_difficulty
+        * (opening_active_hashrate_ehs / initial_active_fleet_hashrate_ehs);
+    let alpha_daa = -libm::expm1(-adjustment_rate_per_day * dt_days);
+    let d_floor =
+        (min_difficulty_factor * config.initial_difficulty).max(config.minimum_difficulty_floor);
+    let d_next = (opening_difficulty + alpha_daa * (d_target - opening_difficulty)).max(d_floor);
+    if !d_target.is_finite() || !alpha_daa.is_finite() || !d_next.is_finite() {
+        return Err(SimulationError::NonFiniteArithmetic {
+            stage: StageId::Stage1Engine1Daa,
+            detail: "continuous DAA proxy update overflowed finite f64",
+        });
+    }
+    working.difficulty = d_next;
+    working.equilibrium_hashrate_ehs =
+        derive_equilibrium_hashrate_ehs(d_next, config.target_block_seconds)?;
+
+    let security = working.security_metrics(
+        config,
+        opening_active_hashrate_ehs,
+        idle_solvent_hashrate_ehs,
+    )?;
+    *state = working;
+    Ok(Engine1StepOutput {
+        blocks_mined,
+        retargets,
+        security,
+        rng_words_consumed: rng.words_consumed(),
+    })
+}
+
 fn validate_hashrates(active: f64, idle: f64) -> Result<(), SimulationError> {
     for hashrate_ehs in [active, idle] {
         if !hashrate_ehs.is_finite() || hashrate_ehs < 0.0 {
@@ -1085,5 +1230,139 @@ mod tests {
             state5.security_metrics(&cfg5, f64::MIN_POSITIVE, 0.0),
             Err(SimulationError::NonFiniteArithmetic { .. })
         ));
+    }
+
+    #[test]
+    fn continuous_daa_proxy_preserves_state_bitwise_during_zero_hashrate_halt_and_restarts() {
+        let mut cfg = sample_daa_config();
+        // Set floor well below initial_difficulty / 4 so any spurious decay would be visible.
+        cfg.minimum_difficulty_floor = cfg.initial_difficulty * 0.05;
+        let initial_state = Engine1State::from_config(&cfg).unwrap();
+        let mut state = initial_state;
+        let eq = state.equilibrium_hashrate_ehs;
+        let rate_ln2 = libm::log(2.0);
+        let min_factor = 0.25;
+        let one_day = 24.0 * 3_600.0;
+
+        // Repeated full-day total shutdowns must advance only the clock and preserve
+        // difficulty, equilibrium hashrate, epoch index, and intra-epoch block count bitwise.
+        for step in 0..3_u64 {
+            let mut rng =
+                StepStageRng::new(&[0x11_u8; 32], 0, RngStageId::Stage1Engine1Daa, step, 1_024);
+            let out = advance_engine1_continuous_daa_proxy_step(
+                &cfg, &mut state, 0.0, eq, eq, rate_ln2, min_factor, one_day, 10_000, &mut rng,
+            )
+            .unwrap();
+            assert_eq!(out.blocks_mined, 0);
+            assert!(out.retargets.is_empty());
+            assert_eq!(out.rng_words_consumed, 0);
+            assert!(out.security.chain_halted);
+            assert_eq!(
+                state.difficulty.to_bits(),
+                initial_state.difficulty.to_bits()
+            );
+            assert_eq!(
+                state.equilibrium_hashrate_ehs.to_bits(),
+                initial_state.equilibrium_hashrate_ehs.to_bits()
+            );
+            assert_eq!(state.epoch_index, initial_state.epoch_index);
+            assert_eq!(state.intra_epoch_blocks, initial_state.intra_epoch_blocks);
+            assert_eq!(
+                state.epoch_elapsed_seconds,
+                initial_state.epoch_elapsed_seconds + (step + 1) as f64 * one_day
+            );
+        }
+
+        // Restart with positive hashrate H = 0.5 * eq for 1 day and rate ln(2)/day:
+        // alpha = 1 - exp(-ln(2)) = 0.5, D_target = 0.5 * D_0, D_next = 0.75 * D_0
+        // computed strictly from the preserved opening difficulty D_0.
+        let mut rng_restart =
+            StepStageRng::new(&[0x11_u8; 32], 0, RngStageId::Stage1Engine1Daa, 3, 100_000);
+        let out_restart = advance_engine1_continuous_daa_proxy_step(
+            &cfg,
+            &mut state,
+            0.5 * eq,
+            0.5 * eq,
+            eq,
+            rate_ln2,
+            min_factor,
+            one_day,
+            10_000,
+            &mut rng_restart,
+        )
+        .unwrap();
+        assert!(!out_restart.security.chain_halted);
+        assert!(out_restart.blocks_mined > 0);
+        let alpha = -libm::expm1(-rate_ln2);
+        let expected_d = initial_state.difficulty
+            + alpha * (0.5 * cfg.initial_difficulty - initial_state.difficulty);
+        assert_eq!(state.difficulty.to_bits(), expected_d.to_bits());
+        assert_eq!(
+            state.equilibrium_hashrate_ehs.to_bits(),
+            derive_equilibrium_hashrate_ehs(expected_d, cfg.target_block_seconds)
+                .unwrap()
+                .to_bits()
+        );
+    }
+
+    #[test]
+    fn continuous_daa_proxy_positive_hash_enforces_floor_partial_window_and_multi_epoch() {
+        let mut cfg = sample_daa_config();
+        cfg.epoch_blocks = 10;
+        cfg.minimum_difficulty_floor = cfg.initial_difficulty * 0.1;
+        let mut state = Engine1State::from_config(&cfg).unwrap();
+        let eq = state.equilibrium_hashrate_ehs;
+
+        // Positive tiny hashrate with fast adjustment hits min_difficulty_factor * initial_difficulty.
+        let mut rng_floor =
+            StepStageRng::new(&[0x22_u8; 32], 0, RngStageId::Stage1Engine1Daa, 0, 100_000);
+        let half_day = 12.0 * 3_600.0;
+        let out_floor = advance_engine1_continuous_daa_proxy_step(
+            &cfg,
+            &mut state,
+            0.01 * eq,
+            0.0,
+            eq,
+            50.0,
+            0.25,
+            half_day,
+            10_000,
+            &mut rng_floor,
+        )
+        .unwrap();
+        assert!(!out_floor.security.chain_halted);
+        assert_eq!(
+            state.difficulty.to_bits(),
+            (0.25 * cfg.initial_difficulty).to_bits()
+        );
+
+        // Partial window with strong positive hashrate crosses multiple short epochs.
+        let mut state_multi = Engine1State::from_config(&cfg).unwrap();
+        let mut rng_multi =
+            StepStageRng::new(&[0x33_u8; 32], 0, RngStageId::Stage1Engine1Daa, 0, 100_000);
+        let out_multi = advance_engine1_continuous_daa_proxy_step(
+            &cfg,
+            &mut state_multi,
+            eq * 4.0,
+            0.0,
+            eq,
+            0.25,
+            0.25,
+            10.0 * 3_600.0,
+            10_000,
+            &mut rng_multi,
+        )
+        .unwrap();
+        assert!(out_multi.blocks_mined >= 2 * cfg.epoch_blocks);
+        assert!(out_multi.retargets.len() >= 2);
+        assert!(state_multi.epoch_index >= 2);
+        assert_eq!(
+            state_multi.intra_epoch_blocks,
+            out_multi.blocks_mined % cfg.epoch_blocks
+        );
+        let alpha = -libm::expm1(-0.25 * (10.0 / 24.0));
+        let expected_d = cfg.initial_difficulty
+            + alpha * (4.0 * cfg.initial_difficulty - cfg.initial_difficulty);
+        assert_eq!(state_multi.difficulty.to_bits(), expected_d.to_bits());
     }
 }

@@ -493,6 +493,7 @@ struct TreasuryOrder {
     equity: f64,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn treasury_order(
     c: &CorporateTreasuryConfig,
     s: &CorporateTreasuryState,
@@ -501,6 +502,7 @@ fn treasury_order(
     start_day: f64,
     days: f64,
     usd_floor: f64,
+    corp_gate_enabled: bool,
 ) -> Result<TreasuryOrder, SimulationError> {
     let (gross_mnav, net_ltv, secured_ltv) = if s.btc_holdings == 0.0 {
         (0.0, 0.0, 0.0)
@@ -513,9 +515,9 @@ fn treasury_order(
             finite(s.secured_debt_usd / collateral, "secured LTV")?,
         )
     };
-    let triggered = (gross_mnav < c.covenant_mnav_threshold
-        && net_ltv > c.liquidation_ltv_threshold)
-        || secured_ltv > c.secured_ltv_liquidation_threshold;
+    let triggered = corp_gate_enabled
+        && ((gross_mnav < c.covenant_mnav_threshold && net_ltv > c.liquidation_ltv_threshold)
+            || secured_ltv > c.secured_ltv_liquidation_threshold);
     let btc_sold = if triggered {
         s.btc_holdings * -libm::expm1(-c.forced_sale_rate_per_day * days)
     } else {
@@ -762,6 +764,49 @@ pub fn advance_engine5_step(
     intra_step_relative_drawdown: f64,
     rng: &mut StepStageRng,
 ) -> Result<Engine5StepOutput, SimulationError> {
+    advance_engine5_step_with_ablation(
+        cascade_cfg,
+        miners_cfg,
+        governance_cfg,
+        btc_vol_annual,
+        state,
+        miner_stage3_post,
+        miner_step_out,
+        miner_settlement,
+        closing_soft_fork_active,
+        routing_state,
+        step_index,
+        step_hours,
+        exo_btc_price_usd,
+        non_overlapping_exo_btc_log_return,
+        intra_step_relative_drawdown,
+        rng,
+        true,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn advance_engine5_step_with_ablation(
+    cascade_cfg: &Engine5LiquidityCascadeConfig,
+    miners_cfg: &Engine2MinersConfig,
+    governance_cfg: &Engine3PoolGovernanceConfig,
+    btc_vol_annual: f64,
+    state: &mut Engine5State,
+    miner_stage3_post: &Engine2Stage3State,
+    miner_step_out: &Engine2StepOutput,
+    miner_settlement: &mut Engine2SettlementState,
+    closing_soft_fork_active: bool,
+    routing_state: &mut Engine3RoutingState,
+    step_index: u64,
+    step_hours: f64,
+    exo_btc_price_usd: f64,
+    non_overlapping_exo_btc_log_return: f64,
+    intra_step_relative_drawdown: f64,
+    rng: &mut StepStageRng,
+    depth_evap_and_corp_gate_enabled: bool,
+    engine3_static_init_shares: Option<&[f64]>,
+) -> Result<Engine5StepOutput, SimulationError> {
     rng.ensure_stage(RngStageId::Stage5Engine5Cascade)?;
     let starting_words = rng.words_consumed();
     let c = cascade_cfg;
@@ -834,6 +879,7 @@ pub fn advance_engine5_step(
             start_day,
             days,
             c.min_denominator_usd,
+            depth_evap_and_corp_gate_enabled,
         )?;
         q_corp_total_btc += order.btc_sold;
         orders.push(order);
@@ -889,8 +935,11 @@ pub fn advance_engine5_step(
             - c.velocity_depth_decay_beta * baseline_sell_velocity_ratio,
         "liquidity contraction exponent",
     )?;
-    let effective_daily_liquidity_usd =
-        c.normal_daily_adv_usd * c.depth_floor_fraction.max(libm::exp(contraction));
+    let effective_daily_liquidity_usd = if depth_evap_and_corp_gate_enabled {
+        c.normal_daily_adv_usd * c.depth_floor_fraction.max(libm::exp(contraction))
+    } else {
+        c.normal_daily_adv_usd
+    };
     let effective_sell_velocity_ratio = finite(
         lit_usd / (effective_daily_liquidity_usd * days),
         "effective sell velocity",
@@ -958,12 +1007,25 @@ pub fn advance_engine5_step(
         .iter()
         .map(|m| m.committed_active_hashrate_ehs)
         .collect();
-    let routing = Engine3RoutingState::compute_from_active_hashrates(
+    let mut routing = Engine3RoutingState::compute_from_active_hashrates(
         miners_cfg,
         governance_cfg,
         &committed_active_hashrates,
         closing_soft_fork_active,
     )?;
+    if let Some(static_shares) = engine3_static_init_shares {
+        if static_shares.len() != governance_cfg.pools.len() {
+            return Err(SimulationError::InvalidGovernanceState {
+                detail: "static pool share slice length does not match configured pools",
+            });
+        }
+        routing.pre_activation_filter_share = 0.0;
+        routing.pool_shares = if routing.active_fleet_hashrate_ehs == 0.0 {
+            None
+        } else {
+            Some(static_shares.to_vec())
+        };
+    }
     let committed_active_fleet_hashrate_ehs = routing.active_fleet_hashrate_ehs;
 
     // Sum in the same oldest-first order as the closing ring without mutating it yet.
@@ -2018,7 +2080,7 @@ mod tests {
         ] {
             t.index_exclusion_equity_outflow_usd = flow;
             s.corporate_equity_usd = equity;
-            let order = treasury_order(t, s, MARK, ret, 0.0, 1.0, floor)?;
+            let order = treasury_order(t, s, MARK, ret, 0.0, 1.0, floor, true)?;
             let ratio = flow / equity.max(floor);
             let expected = equity * libm::exp(1.25 * ret - 1.5 * expected_outflow_impact(ratio));
             assert_eq!(order.index_flow, flow);
@@ -2061,6 +2123,7 @@ mod tests {
             0.0,
             1.0,
             floor,
+            true,
         )?;
         assert_eq!(at_floor.equity, floor);
 
@@ -2076,8 +2139,16 @@ mod tests {
             extreme_st.corporate_equity_usd = 1.0e-305;
             let tiny_floor = 1.0e-310;
             assert!(!(4.0e7_f64 / 1.0e-305_f64).is_finite());
-            let recovered =
-                treasury_order(&extreme_cfg, &extreme_st, MARK, 8.0, 0.0, 1.0, tiny_floor)?;
+            let recovered = treasury_order(
+                &extreme_cfg,
+                &extreme_st,
+                MARK,
+                8.0,
+                0.0,
+                1.0,
+                tiny_floor,
+                true,
+            )?;
             let expected =
                 1.0e-305 * libm::exp(8.0 - 0.01 * (libm::log(4.0e7) - libm::log(1.0e-305)));
             assert_eq!(recovered.equity, expected);
@@ -2111,6 +2182,7 @@ mod tests {
             1.0,
             1.0,
             1.0e-310,
+            true,
         )?;
         assert_eq!(absorb_probe.equity, 0.0);
         assert_eq!(absorb_probe.index_flow, 5.0e7);

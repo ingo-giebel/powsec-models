@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.25.0"
+version: "0.26.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,28 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261221-005
+
+```yaml
+id: "CHG-20261221-005"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/ablation.rs"
+  - "programs/rust/powsec-core/src/engine1.rs"
+  - "programs/rust/powsec-core/src/engine2.rs"
+  - "programs/rust/powsec-core/src/engine4.rs"
+  - "programs/rust/powsec-core/src/engine5.rs"
+  - "programs/rust/powsec-core/src/hindcast.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/orchestrator.rs"
+  - "programs/rust/powsec-core/tests/m33_ablation.rs"
+breaking: false
+```
+
+Adds `powsec_core::ablation` (`AblationEngineId`, `EngineAblationMask`, `ContinuousDaaProxyPolicy`, `AblationDesignMode`, `AblationExecutionPolicy`, `Regime2AblationBoundaryPolicy`, `AblationEstimand`, `AblationError`, `MatchedStreamAblationReport`, `compute_exact_shapley_5`, `execute_matched_stream_ablation`, and `execute_regime2_conditioned_ablation`) plus minimal `pub(crate)` ablation hooks in `engine1`, `engine2`, `engine4`, and `engine5`, shared `ConservationOpeningSnapshot` verification in `orchestrator`, and shared Regime 2 preflight helpers in `hindcast` (`CONCEPT.md` §4.1 Regime 3, `PSM-REQ-002`, `PSM-REQ-008`). Verified by analytic cooperative game tests (including a zero-heap-allocation `O(1)`-stack `4,352`-bit `[u64; 68]` base-`2^-2148` exact fixed-point dyadic accumulator rounded once to IEEE-754 binary64 `RoundTiesToEven`, covering normal/subnormal midpoints, subnormal-to-normal rollover, and exact finite-vs-overflow boundaries), 0-ULP forward baseline parity, single-path Regime 2 terminal spot (`<= 1 ULP`) and conservation residual (`0 ULP`) parity plus cumulative daily fee agreement, mixed open/closed Regime 2 full-factorial execution with sealed optional experiment-boundary pinning, exact bitwise step-zero static Engine 3 concentration across positive, changed positive, halted, and restarted `H_t` transitions, zero-hashrate continuous DAA halt preservation, phase-bounded checked workspace memory preflight (charging live completed payloads in Phase A, `max(open, closed)` Stage 0 workload, power-of-two retarget growth with the four-event `RawVec` floor and fallible growth guard, and pre-reserved expansion capacities), all-5-channel stressed directional sensitivity and non-additivity checks, thread-count-invariant private producer `Sha256Stream` seals (with `compile_fail` doctests), deterministic owned-parent collision safety, and tamper/budget/policy negative guards (`418/418` workspace tests passing).
 
 ## CHG-20261221-004
 

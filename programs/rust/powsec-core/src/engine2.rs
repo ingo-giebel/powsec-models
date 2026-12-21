@@ -334,6 +334,7 @@ struct Step {
     btc_return: f64,
     ai_factor: f64,
     ai_return: f64,
+    ai_coupling_enabled: bool,
 }
 
 fn advance_cohort(
@@ -393,8 +394,13 @@ fn advance_cohort(
         };
 
     // Equity marks continue to track the factors even when operations have permanently stopped.
+    let eff_beta_ai = if step.ai_coupling_enabled {
+        cfg.equity_beta_ai
+    } else {
+        0.0
+    };
     let equity_return = finite(
-        cfg.equity_beta_btc * step.btc_return + cfg.equity_beta_ai * step.ai_return,
+        cfg.equity_beta_btc * step.btc_return + eff_beta_ai * step.ai_return,
         "miner equity return",
     )?;
     let equity_index = finite(
@@ -406,7 +412,8 @@ fn advance_cohort(
         libm::log(peak_equity_index / equity_index),
         "equity log drawdown",
     )?;
-    let ai_counterparty_distressed = step.ai_factor < cfg.ai_counterparty_factor_threshold;
+    let ai_counterparty_distressed =
+        step.ai_coupling_enabled && step.ai_factor < cfg.ai_counterparty_factor_threshold;
     let haircut = if ai_counterparty_distressed {
         cfg.ai_counterparty_haircut
     } else {
@@ -549,6 +556,41 @@ pub fn advance_engine2_step(
     closing_ai_equity_factor: f64,
     ai_equity_log_return: f64,
 ) -> Result<Engine2StepOutput, SimulationError> {
+    advance_engine2_step_with_ai_coupling(
+        miners_cfg,
+        daa_cfg,
+        stage3_state,
+        settlement_state,
+        step_hours,
+        blocks_mined,
+        post_stage1_equilibrium_hashrate_ehs,
+        step_total_fee_revenue_btc,
+        post_stage2_expected_fee_btc_per_block,
+        exo_btc_price_usd,
+        non_overlapping_exo_btc_log_return,
+        closing_ai_equity_factor,
+        ai_equity_log_return,
+        true,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn advance_engine2_step_with_ai_coupling(
+    miners_cfg: &Engine2MinersConfig,
+    daa_cfg: &Engine1DaaConfig,
+    stage3_state: &mut Engine2Stage3State,
+    settlement_state: &Engine2SettlementState,
+    step_hours: f64,
+    blocks_mined: u32,
+    post_stage1_equilibrium_hashrate_ehs: f64,
+    step_total_fee_revenue_btc: f64,
+    post_stage2_expected_fee_btc_per_block: f64,
+    exo_btc_price_usd: f64,
+    non_overlapping_exo_btc_log_return: f64,
+    closing_ai_equity_factor: f64,
+    ai_equity_log_return: f64,
+    ai_coupling_enabled: bool,
+) -> Result<Engine2StepOutput, SimulationError> {
     if !(step_hours > 0.0 && step_hours <= HOURS_PER_DAY) {
         return Err(SimulationError::InvalidStepDurationHours { step_hours });
     }
@@ -591,6 +633,7 @@ pub fn advance_engine2_step(
         btc_return: non_overlapping_exo_btc_log_return,
         ai_factor: closing_ai_equity_factor,
         ai_return: ai_equity_log_return,
+        ai_coupling_enabled,
     };
     let mut next = Vec::with_capacity(miners_cfg.cohorts.len());
     let mut out = Engine2StepOutput {

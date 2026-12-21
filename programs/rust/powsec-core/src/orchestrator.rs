@@ -388,6 +388,239 @@ impl PathTrajectorySummary {
     }
 }
 
+/// Opening balance snapshot for the 11 step-level BTC, OTC, and USD conservation identities.
+pub(crate) struct ConservationOpeningSnapshot {
+    miner_btc: Vec<f64>,
+    miner_debt: Vec<f64>,
+    miner_cash: Vec<f64>,
+    miner_insolvent: Vec<bool>,
+    etf_aum_btc: f64,
+    basis_stock_btc: f64,
+    otc_used_btc: f64,
+    corp_btc: Vec<f64>,
+    corp_sec_debt: Vec<f64>,
+    corp_conv_debt: Vec<f64>,
+    corp_cash: Vec<f64>,
+}
+
+impl ConservationOpeningSnapshot {
+    pub(crate) fn capture(state: &CoupledPathState) -> Self {
+        Self {
+            miner_btc: state
+                .engine2_stage3
+                .cohorts
+                .iter()
+                .map(|c| c.btc_treasury)
+                .collect(),
+            miner_debt: state
+                .engine2_stage3
+                .cohorts
+                .iter()
+                .map(|c| c.revolver_debt_usd)
+                .collect(),
+            miner_cash: state
+                .engine2_settlement
+                .cohorts
+                .iter()
+                .map(|c| c.cash_usd)
+                .collect(),
+            miner_insolvent: state
+                .engine2_settlement
+                .cohorts
+                .iter()
+                .map(|c| c.permanently_insolvent)
+                .collect(),
+            etf_aum_btc: state.engine5.etf_aum_btc,
+            basis_stock_btc: state.engine5.basis_stock_btc,
+            otc_used_btc: state.engine5.otc_inventory_used_btc,
+            corp_btc: state
+                .engine5
+                .corporate_treasuries
+                .iter()
+                .map(|t| t.btc_holdings)
+                .collect(),
+            corp_sec_debt: state
+                .engine5
+                .corporate_treasuries
+                .iter()
+                .map(|t| t.secured_debt_usd)
+                .collect(),
+            corp_conv_debt: state
+                .engine5
+                .corporate_treasuries
+                .iter()
+                .map(|t| t.convertible_debt_usd)
+                .collect(),
+            corp_cash: state
+                .engine5
+                .corporate_treasuries
+                .iter()
+                .map(|t| t.corporate_cash_usd)
+                .collect(),
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn compute_and_verify(
+        &self,
+        scenario: &ScenarioConfig,
+        state: &CoupledPathState,
+        out1: &Engine1StepOutput,
+        out2: &Engine4StepOutput,
+        out3: &Engine2StepOutput,
+        out5: &Engine5StepOutput,
+        conservation_policy: &ConservationTolerancePolicy,
+    ) -> Result<StepConservationAudit, SimulationError> {
+        let expected_network_mined_btc = f64::from(out1.blocks_mined)
+            * scenario.engine1_daa.block_subsidy_btc
+            + out2.total_fee_revenue_btc;
+        let network_mined_btc_residual =
+            libm::fabs(out3.total_gross_mined_btc - expected_network_mined_btc);
+
+        let mut max_miner_btc_inventory_residual = 0.0_f64;
+        let mut max_miner_btc_inventory_scale = 0.0_f64;
+        let mut max_miner_cash_residual_usd = 0.0_f64;
+        let mut max_miner_cash_scale_usd = 0.0_f64;
+
+        for ((((b_open, debt_open), cash_open), insolv_open), ((s3_post, s3_out), s5_post)) in self
+            .miner_btc
+            .iter()
+            .zip(self.miner_debt.iter())
+            .zip(self.miner_cash.iter())
+            .zip(self.miner_insolvent.iter())
+            .zip(
+                state
+                    .engine2_stage3
+                    .cohorts
+                    .iter()
+                    .zip(out3.cohorts.iter())
+                    .zip(state.engine2_settlement.cohorts.iter()),
+            )
+        {
+            let b_close = s3_post.btc_treasury;
+            let debt_close = s3_post.revolver_debt_usd;
+            let cash_close = s5_post.cash_usd;
+
+            let btc_lhs =
+                (b_close - *b_open) + s3_out.operating_sold_btc + s3_out.distressed_btc_sale;
+            let btc_res = libm::fabs(btc_lhs - s3_out.gross_mined_btc);
+            max_miner_btc_inventory_residual = max_miner_btc_inventory_residual.max(btc_res);
+            max_miner_btc_inventory_scale = max_miner_btc_inventory_scale
+                .max(libm::fabs(*b_open))
+                .max(libm::fabs(b_close))
+                .max(s3_out.gross_mined_btc);
+
+            let debt_delta = debt_close - *debt_open;
+            let expected_cash_delta = if *insolv_open {
+                0.0
+            } else {
+                s3_out.operating_btc_proceeds_usd
+                    + s3_out.net_energy_cashflow_usd
+                    + s3_out.ai_hpc_net_cashflow_usd
+                    - s3_out.fixed_opex_and_debt_service_usd
+                    + debt_delta
+                    + s3_out.distressed_btc_sale * out5.execution_btc_price_usd
+            };
+            let actual_cash_delta = cash_close - *cash_open;
+            let cash_res = libm::fabs(actual_cash_delta - expected_cash_delta);
+            max_miner_cash_residual_usd = max_miner_cash_residual_usd.max(cash_res);
+            max_miner_cash_scale_usd = max_miner_cash_scale_usd
+                .max(libm::fabs(*cash_open))
+                .max(libm::fabs(cash_close))
+                .max(libm::fabs(expected_cash_delta));
+        }
+
+        let etf_spot_stock_residual =
+            libm::fabs((self.etf_aum_btc - state.engine5.etf_aum_btc) - out5.q_etf_spot_btc);
+        let basis_stock_residual =
+            libm::fabs((self.basis_stock_btc - state.engine5.basis_stock_btc) - out5.q_basis_btc);
+
+        let mut max_corporate_btc_residual = 0.0_f64;
+        let mut max_corporate_waterfall_residual_usd = 0.0_f64;
+        let mut max_corporate_waterfall_scale_usd = 0.0_f64;
+        let mut max_corp_btc_scale = 0.0_f64;
+
+        for ((((b_open, sec_open), conv_open), cash_open), (t_close, t_out)) in self
+            .corp_btc
+            .iter()
+            .zip(self.corp_sec_debt.iter())
+            .zip(self.corp_conv_debt.iter())
+            .zip(self.corp_cash.iter())
+            .zip(
+                state
+                    .engine5
+                    .corporate_treasuries
+                    .iter()
+                    .zip(out5.treasuries.iter()),
+            )
+        {
+            let corp_btc_res = libm::fabs((*b_open - t_close.btc_holdings) - t_out.btc_sold);
+            max_corporate_btc_residual = max_corporate_btc_residual.max(corp_btc_res);
+            max_corp_btc_scale = max_corp_btc_scale.max(*b_open);
+
+            let sec_repaid = *sec_open - t_close.secured_debt_usd;
+            let conv_repaid = *conv_open - t_close.convertible_debt_usd;
+            let cash_added = t_close.corporate_cash_usd - *cash_open;
+            let expected_proceeds = t_out.btc_sold * out5.execution_btc_price_usd;
+            let waterfall_res =
+                libm::fabs((sec_repaid + conv_repaid + cash_added) - expected_proceeds);
+            max_corporate_waterfall_residual_usd =
+                max_corporate_waterfall_residual_usd.max(waterfall_res);
+            max_corporate_waterfall_scale_usd = max_corporate_waterfall_scale_usd
+                .max(*sec_open + *conv_open + *cash_open)
+                .max(t_close.corporate_cash_usd)
+                .max(expected_proceeds);
+        }
+
+        let institutional_btc_stock_scale = self
+            .etf_aum_btc
+            .max(self.basis_stock_btc)
+            .max(max_corp_btc_scale);
+
+        let summed_eligible = out5.q_etf_spot_btc
+            + out5.q_basis_btc
+            + out5.q_corp_total_btc
+            + out3.total_distressed_btc_sales;
+        let eligible_flow_residual = libm::fabs(out5.q_eligible_btc - summed_eligible);
+        let raw_flow_channel_residual =
+            libm::fabs(out5.q_raw_btc - (out5.q_eligible_btc + out5.q_deriv_total_btc));
+        let raw_flow_venue_residual =
+            libm::fabs(out5.q_raw_btc - (out5.q_lit_btc + out5.q_otc_absorbed_btc));
+        let otc_buffer_residual = libm::fabs(
+            state.engine5.otc_inventory_used_btc
+                - (self.otc_used_btc - out5.otc_replenished_btc + out5.q_otc_absorbed_btc),
+        );
+        let otc_buffer_btc_scale = scenario
+            .engine5_liquidity_cascade
+            .otc_max_inventory_btc
+            .max(self.otc_used_btc)
+            .max(out5.q_otc_absorbed_btc);
+
+        let conservation = StepConservationAudit {
+            network_mined_btc_residual,
+            network_mined_btc_scale: expected_network_mined_btc,
+            max_miner_btc_inventory_residual,
+            max_miner_btc_inventory_scale,
+            etf_spot_stock_residual,
+            basis_stock_residual,
+            max_corporate_btc_residual,
+            institutional_btc_stock_scale,
+            eligible_flow_residual,
+            raw_flow_channel_residual,
+            raw_flow_venue_residual,
+            raw_flow_btc_scale: out5.q_raw_btc.max(summed_eligible),
+            otc_buffer_residual,
+            otc_buffer_btc_scale,
+            max_miner_cash_residual_usd,
+            max_miner_cash_scale_usd,
+            max_corporate_waterfall_residual_usd,
+            max_corporate_waterfall_scale_usd,
+        };
+        conservation.verify(conservation_policy)?;
+        Ok(conservation)
+    }
+}
+
 // Shared six-stage causal execution core (`Stage 0 -> Stage 5`) and 11-identity conservation
 // audit parameterized solely over the Stage 0 exogenous shock driver.
 fn advance_coupled_step_with_stage0<TStage0, F>(
@@ -430,58 +663,7 @@ where
     let opening_soft_fork_active = state.engine3_signaling.soft_fork_active;
     let opening_filter_share = state.engine3_routing.pre_activation_filter_share;
 
-    let opening_miner_btc: Vec<f64> = state
-        .engine2_stage3
-        .cohorts
-        .iter()
-        .map(|c| c.btc_treasury)
-        .collect();
-    let opening_miner_debt: Vec<f64> = state
-        .engine2_stage3
-        .cohorts
-        .iter()
-        .map(|c| c.revolver_debt_usd)
-        .collect();
-    let opening_miner_cash: Vec<f64> = state
-        .engine2_settlement
-        .cohorts
-        .iter()
-        .map(|c| c.cash_usd)
-        .collect();
-    let opening_miner_insolvent: Vec<bool> = state
-        .engine2_settlement
-        .cohorts
-        .iter()
-        .map(|c| c.permanently_insolvent)
-        .collect();
-
-    let opening_etf_aum_btc = state.engine5.etf_aum_btc;
-    let opening_basis_stock_btc = state.engine5.basis_stock_btc;
-    let opening_otc_used_btc = state.engine5.otc_inventory_used_btc;
-    let opening_corp_btc: Vec<f64> = state
-        .engine5
-        .corporate_treasuries
-        .iter()
-        .map(|t| t.btc_holdings)
-        .collect();
-    let opening_corp_sec_debt: Vec<f64> = state
-        .engine5
-        .corporate_treasuries
-        .iter()
-        .map(|t| t.secured_debt_usd)
-        .collect();
-    let opening_corp_conv_debt: Vec<f64> = state
-        .engine5
-        .corporate_treasuries
-        .iter()
-        .map(|t| t.convertible_debt_usd)
-        .collect();
-    let opening_corp_cash: Vec<f64> = state
-        .engine5
-        .corporate_treasuries
-        .iter()
-        .map(|t| t.corporate_cash_usd)
-        .collect();
+    let snapshot = ConservationOpeningSnapshot::capture(state);
 
     let master_seed = &scenario.simulation.master_seed;
     let max_rng_words = scenario.simulation.max_step_rng_words;
@@ -601,148 +783,15 @@ where
     )?;
 
     // Compute and verify exact step-level BTC, OTC, and USD conservation identities.
-    let expected_network_mined_btc = f64::from(out1.blocks_mined)
-        * scenario.engine1_daa.block_subsidy_btc
-        + out2.total_fee_revenue_btc;
-    let network_mined_btc_residual =
-        libm::fabs(out3.total_gross_mined_btc - expected_network_mined_btc);
-
-    let mut max_miner_btc_inventory_residual = 0.0_f64;
-    let mut max_miner_btc_inventory_scale = 0.0_f64;
-    let mut max_miner_cash_residual_usd = 0.0_f64;
-    let mut max_miner_cash_scale_usd = 0.0_f64;
-
-    for ((((b_open, debt_open), cash_open), insolv_open), ((s3_post, s3_out), s5_post)) in
-        opening_miner_btc
-            .iter()
-            .zip(opening_miner_debt.iter())
-            .zip(opening_miner_cash.iter())
-            .zip(opening_miner_insolvent.iter())
-            .zip(
-                state
-                    .engine2_stage3
-                    .cohorts
-                    .iter()
-                    .zip(out3.cohorts.iter())
-                    .zip(state.engine2_settlement.cohorts.iter()),
-            )
-    {
-        let b_close = s3_post.btc_treasury;
-        let debt_close = s3_post.revolver_debt_usd;
-        let cash_close = s5_post.cash_usd;
-
-        let btc_lhs = (b_close - *b_open) + s3_out.operating_sold_btc + s3_out.distressed_btc_sale;
-        let btc_res = libm::fabs(btc_lhs - s3_out.gross_mined_btc);
-        max_miner_btc_inventory_residual = max_miner_btc_inventory_residual.max(btc_res);
-        max_miner_btc_inventory_scale = max_miner_btc_inventory_scale
-            .max(libm::fabs(*b_open))
-            .max(libm::fabs(b_close))
-            .max(s3_out.gross_mined_btc);
-
-        let debt_delta = debt_close - *debt_open;
-        let expected_cash_delta = if *insolv_open {
-            0.0
-        } else {
-            s3_out.operating_btc_proceeds_usd
-                + s3_out.net_energy_cashflow_usd
-                + s3_out.ai_hpc_net_cashflow_usd
-                - s3_out.fixed_opex_and_debt_service_usd
-                + debt_delta
-                + s3_out.distressed_btc_sale * out5.execution_btc_price_usd
-        };
-        let actual_cash_delta = cash_close - *cash_open;
-        let cash_res = libm::fabs(actual_cash_delta - expected_cash_delta);
-        max_miner_cash_residual_usd = max_miner_cash_residual_usd.max(cash_res);
-        max_miner_cash_scale_usd = max_miner_cash_scale_usd
-            .max(libm::fabs(*cash_open))
-            .max(libm::fabs(cash_close))
-            .max(libm::fabs(expected_cash_delta));
-    }
-
-    let etf_spot_stock_residual =
-        libm::fabs((opening_etf_aum_btc - state.engine5.etf_aum_btc) - out5.q_etf_spot_btc);
-    let basis_stock_residual =
-        libm::fabs((opening_basis_stock_btc - state.engine5.basis_stock_btc) - out5.q_basis_btc);
-
-    let mut max_corporate_btc_residual = 0.0_f64;
-    let mut max_corporate_waterfall_residual_usd = 0.0_f64;
-    let mut max_corporate_waterfall_scale_usd = 0.0_f64;
-    let mut max_corp_btc_scale = 0.0_f64;
-
-    for ((((b_open, sec_open), conv_open), cash_open), (t_close, t_out)) in opening_corp_btc
-        .iter()
-        .zip(opening_corp_sec_debt.iter())
-        .zip(opening_corp_conv_debt.iter())
-        .zip(opening_corp_cash.iter())
-        .zip(
-            state
-                .engine5
-                .corporate_treasuries
-                .iter()
-                .zip(out5.treasuries.iter()),
-        )
-    {
-        let corp_btc_res = libm::fabs((*b_open - t_close.btc_holdings) - t_out.btc_sold);
-        max_corporate_btc_residual = max_corporate_btc_residual.max(corp_btc_res);
-        max_corp_btc_scale = max_corp_btc_scale.max(*b_open);
-
-        let sec_repaid = *sec_open - t_close.secured_debt_usd;
-        let conv_repaid = *conv_open - t_close.convertible_debt_usd;
-        let cash_added = t_close.corporate_cash_usd - *cash_open;
-        let expected_proceeds = t_out.btc_sold * out5.execution_btc_price_usd;
-        let waterfall_res = libm::fabs((sec_repaid + conv_repaid + cash_added) - expected_proceeds);
-        max_corporate_waterfall_residual_usd =
-            max_corporate_waterfall_residual_usd.max(waterfall_res);
-        max_corporate_waterfall_scale_usd = max_corporate_waterfall_scale_usd
-            .max(*sec_open + *conv_open + *cash_open)
-            .max(t_close.corporate_cash_usd)
-            .max(expected_proceeds);
-    }
-
-    let institutional_btc_stock_scale = opening_etf_aum_btc
-        .max(opening_basis_stock_btc)
-        .max(max_corp_btc_scale);
-
-    let summed_eligible = out5.q_etf_spot_btc
-        + out5.q_basis_btc
-        + out5.q_corp_total_btc
-        + out3.total_distressed_btc_sales;
-    let eligible_flow_residual = libm::fabs(out5.q_eligible_btc - summed_eligible);
-    let raw_flow_channel_residual =
-        libm::fabs(out5.q_raw_btc - (out5.q_eligible_btc + out5.q_deriv_total_btc));
-    let raw_flow_venue_residual =
-        libm::fabs(out5.q_raw_btc - (out5.q_lit_btc + out5.q_otc_absorbed_btc));
-    let otc_buffer_residual = libm::fabs(
-        state.engine5.otc_inventory_used_btc
-            - (opening_otc_used_btc - out5.otc_replenished_btc + out5.q_otc_absorbed_btc),
-    );
-    let otc_buffer_btc_scale = scenario
-        .engine5_liquidity_cascade
-        .otc_max_inventory_btc
-        .max(opening_otc_used_btc)
-        .max(out5.q_otc_absorbed_btc);
-
-    let conservation = StepConservationAudit {
-        network_mined_btc_residual,
-        network_mined_btc_scale: expected_network_mined_btc,
-        max_miner_btc_inventory_residual,
-        max_miner_btc_inventory_scale,
-        etf_spot_stock_residual,
-        basis_stock_residual,
-        max_corporate_btc_residual,
-        institutional_btc_stock_scale,
-        eligible_flow_residual,
-        raw_flow_channel_residual,
-        raw_flow_venue_residual,
-        raw_flow_btc_scale: out5.q_raw_btc.max(summed_eligible),
-        otc_buffer_residual,
-        otc_buffer_btc_scale,
-        max_miner_cash_residual_usd,
-        max_miner_cash_scale_usd,
-        max_corporate_waterfall_residual_usd,
-        max_corporate_waterfall_scale_usd,
-    };
-    conservation.verify(conservation_policy)?;
+    let conservation = snapshot.compute_and_verify(
+        scenario,
+        state,
+        &out1,
+        &out2,
+        &out3,
+        &out5,
+        conservation_policy,
+    )?;
 
     Ok((
         CoupledStepReport {

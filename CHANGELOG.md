@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.58.0"
+version: "0.59.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261221-005
+
+```yaml
+id: "CHG-20261221-005"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Delivers Milestone `M3` Gate `M3.3` Slice `3a` by adding the matched-stream leave-one-out, pairwise leave-two-out, and exact 5-player Shapley / Grabisch-Roubens interaction ablation runner (`powsec_core::ablation`) across Engines 1–5 (`CONCEPT.md` §4.1 Regime 3, `PSM-REQ-002`, `PSM-REQ-008`), with runtime `f64::to_bits()` Stage 0 pathwise-identity enforcement, bit-identical `ALL_ENABLED` baseline delegation, 11-identity BTC/OTC/USD conservation verification across all 32 coalition masks, shared Regime 2 preflight guards, `Layout::array` workspace budgeting, rescaled Shewchuk-expansion means and paired CRN standard errors, and thread-count-invariant streaming `Sha256Stream` report seals (`418/418` workspace tests passing).
 
 ## CHG-20261221-004
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.28.0"
+version: "0.29.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261221-005
+
+```yaml
+id: "CHG-20261221-005"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Delivers Gate `M3.3` Slice `3a` in `powsec-core` with the matched-stream Engine 1–5 ablation runner (`powsec_core::ablation`), minimal `pub(crate)` ablation hooks across Engines 1, 2, 4, and 5, shared conservation snapshot verification in `orchestrator`, and shared Regime 2 preflight helpers in `hindcast` (`418/418` workspace tests passing).
 
 ## CHG-20261221-004
 

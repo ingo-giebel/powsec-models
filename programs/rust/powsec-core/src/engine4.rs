@@ -224,6 +224,31 @@ pub fn advance_engine4_step(
     step_seconds: f64,
     rng: &mut StepStageRng,
 ) -> Result<Engine4StepOutput, SimulationError> {
+    advance_engine4_step_with_ablation(
+        config,
+        state,
+        blocks_mined,
+        opening_soft_fork_active,
+        inscription_fee_loss_fraction,
+        opening_pre_activation_filter_share,
+        step_seconds,
+        rng,
+        true,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn advance_engine4_step_with_ablation(
+    config: &Engine4FeeThermostatConfig,
+    state: &mut Engine4State,
+    blocks_mined: u32,
+    opening_soft_fork_active: bool,
+    inscription_fee_loss_fraction: f64,
+    opening_pre_activation_filter_share: f64,
+    step_seconds: f64,
+    rng: &mut StepStageRng,
+    elastic_and_eviction_enabled: bool,
+) -> Result<Engine4StepOutput, SimulationError> {
     rng.ensure_stage(RngStageId::Stage2Engine4Fees)?;
     if !step_seconds.is_finite() || step_seconds <= 0.0 {
         return Err(SimulationError::InvalidStepDurationSeconds { step_seconds });
@@ -254,16 +279,24 @@ pub fn advance_engine4_step(
             detail: "clearing-to-reference fee ratio overflowed finite f64",
         });
     }
-    let lambda_mon = config.base_monetary_arrival_tx_per_sec
-        * libm::pow(fee_ratio, -config.monetary_fee_elasticity);
+    let lambda_mon = if elastic_and_eviction_enabled {
+        config.base_monetary_arrival_tx_per_sec
+            * libm::pow(fee_ratio, -config.monetary_fee_elasticity)
+    } else {
+        config.base_monetary_arrival_tx_per_sec
+    };
     let sf_admission_factor = if opening_soft_fork_active {
         1.0 - inscription_fee_loss_fraction
     } else {
         1.0
     };
-    let lambda_ins_eff = sf_admission_factor
-        * config.base_inscription_arrival_tx_per_sec
-        * libm::pow(fee_ratio, -config.inscription_fee_elasticity);
+    let lambda_ins_eff = if elastic_and_eviction_enabled {
+        sf_admission_factor
+            * config.base_inscription_arrival_tx_per_sec
+            * libm::pow(fee_ratio, -config.inscription_fee_elasticity)
+    } else {
+        sf_admission_factor * config.base_inscription_arrival_tx_per_sec
+    };
 
     let mean_mon = lambda_mon * step_seconds;
     let mean_ins = lambda_ins_eff * step_seconds;
@@ -310,11 +343,20 @@ pub fn advance_engine4_step(
     // 5. Head-of-line monetary preservation and inscription-first mempool tail eviction.
     let residual_mon_wu = (pre_clearing_mon_wu - serviced_monetary_wu).max(0.0);
     let residual_ins_wu = (pre_clearing_ins_wu - serviced_inscription_wu).max(0.0);
-    let m_max = config.mempool_eviction_limit_wu as f64;
-    let next_mon_backlog_wu = residual_mon_wu.min(m_max);
-    let next_ins_backlog_wu = residual_ins_wu.min((m_max - next_mon_backlog_wu).max(0.0));
-    let evicted_monetary_wu = (residual_mon_wu - next_mon_backlog_wu).max(0.0);
-    let evicted_inscription_wu = (residual_ins_wu - next_ins_backlog_wu).max(0.0);
+    let (next_mon_backlog_wu, next_ins_backlog_wu, evicted_monetary_wu, evicted_inscription_wu) =
+        if elastic_and_eviction_enabled {
+            let m_max = config.mempool_eviction_limit_wu as f64;
+            let next_mon = residual_mon_wu.min(m_max);
+            let next_ins = residual_ins_wu.min((m_max - next_mon).max(0.0));
+            (
+                next_mon,
+                next_ins,
+                (residual_mon_wu - next_mon).max(0.0),
+                (residual_ins_wu - next_ins).max(0.0),
+            )
+        } else {
+            (residual_mon_wu, residual_ins_wu, 0.0, 0.0)
+        };
 
     // 6. Exact sat/vB -> BTC step fee revenues.
     let f_mon = working.clearing_fee_sat_per_vb * (1.0 + config.monetary_priority_fee_premium);
