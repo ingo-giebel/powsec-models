@@ -25,6 +25,7 @@ pub mod rng;
 pub mod runner;
 pub mod scenario;
 pub mod scenario_schema;
+pub mod scorecard;
 pub mod scoring;
 pub mod sha256;
 pub mod sobol;

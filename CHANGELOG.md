@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.57.0"
+version: "0.58.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261221-004
+
+```yaml
+id: "CHG-20261221-004"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes Milestone `M3` Gate `M3.2` by adding the unified 12-row `CONCEPT.md` Table 3 out-of-sample backtest scorecard evaluator (`powsec_core::scorecard`: `evaluate_table3_scorecard`, `Table3ScorecardPolicy`, `Table3ScorecardReport`, `canonical_report_digest`, and outward-rounded two-sided certified `clopper_pearson_binomial_ci`), `O(1)`-workspace streaming FIPS 180-4 SHA-256 hashing (`powsec_core::sha256::Sha256Stream`, eliminating report-sized heap serialization buffers during producer sealing and scorecard digesting), and cryptographic producer-report seals plus shared boundary/policy binding (`powsec_core::hindcast::verify_regime2_producer_binding`) under `CONCEPT.md` §§4.1–4.2, `PSM-REQ-002`, and `PSM-REQ-008`. Enforces zero synthetic daily interpolation of coarse SEC/CFTC disclosures, zero calendar scoring of static `v1.2.0` grids, bidirectional `(entity_id, cik)` corporate sale-window verification, `Layout::array::<f64>`-validated seeded stationary circular block-bootstrap confidence intervals on Rows 5 and 11, and exact single-normalization Engine 3 baseline parity, verified across `392/392` workspace tests (`94.52%` line coverage across `40,749` lines) with thread-count-invariant scorecard digests on `ex-ante-bitcoin-20260217.json` against `data/empirical-m3-eval-20261206-manifest.json`.
 
 ## CHG-20261221-003
 

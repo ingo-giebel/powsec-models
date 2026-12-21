@@ -85,6 +85,122 @@ const ROUND_CONSTANTS: [u32; 64] = [
 
 const LOWER_HEX: [u8; 16] = *b"0123456789abcdef";
 
+fn digest_to_hex(digest: [u8; 32]) -> String {
+    let mut out = String::with_capacity(64);
+    for byte in digest {
+        let hi = usize::from(byte >> 4);
+        let lo = usize::from(byte & 0x0f);
+        out.push(char::from(LOWER_HEX.get(hi).copied().unwrap_or(b'0')));
+        out.push(char::from(LOWER_HEX.get(lo).copied().unwrap_or(b'0')));
+    }
+    out
+}
+
+/// Stack-only incremental FIPS 180-4 SHA-256 hasher with zero heap allocation during updates.
+///
+/// Holds only the standardized FIPS 180-4 chaining words, a single 64-byte block buffer, and the
+/// ingested byte count; there are no configurable parameters.
+#[derive(Debug, Clone)]
+pub struct Sha256Stream {
+    state: [u32; 8],
+    buffer: [u8; 64],
+    buffered_len: usize,
+    total_bytes: u128,
+}
+
+impl Default for Sha256Stream {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Sha256Stream {
+    /// Creates a new stream initialized with the FIPS 180-4 §5.3.3 initial hash values.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            state: INITIAL_STATE,
+            buffer: [0_u8; 64],
+            buffered_len: 0,
+            total_bytes: 0,
+        }
+    }
+
+    /// Absorbs `bytes` into the running SHA-256 state without allocating on the heap.
+    pub fn update(&mut self, mut bytes: &[u8]) {
+        self.total_bytes = self.total_bytes.wrapping_add(bytes.len() as u128);
+        if self.buffered_len > 0 {
+            let needed = 64_usize.saturating_sub(self.buffered_len);
+            let take = bytes.len().min(needed);
+            if let Some(dst) = self
+                .buffer
+                .get_mut(self.buffered_len..self.buffered_len.saturating_add(take))
+                && let Some(src) = bytes.get(..take)
+            {
+                dst.copy_from_slice(src);
+            }
+            self.buffered_len = self.buffered_len.saturating_add(take);
+            bytes = bytes.get(take..).unwrap_or(&[]);
+            if self.buffered_len == 64 {
+                compress_block(&mut self.state, &self.buffer);
+                self.buffered_len = 0;
+            }
+        }
+        let (blocks, rem) = bytes.as_chunks::<64>();
+        for block in blocks {
+            compress_block(&mut self.state, block);
+        }
+        if !rem.is_empty() {
+            if let Some(dst) = self.buffer.get_mut(..rem.len()) {
+                dst.copy_from_slice(rem);
+            }
+            self.buffered_len = rem.len();
+        }
+    }
+
+    /// Finalizes FIPS 180-4 padding and returns the 32-byte SHA-256 digest.
+    #[must_use]
+    pub fn finalize_bytes(mut self) -> [u8; 32] {
+        let mut final_block = [0_u8; 64];
+        if let Some(prefix) = final_block.get_mut(..self.buffered_len)
+            && let Some(src) = self.buffer.get(..self.buffered_len)
+        {
+            prefix.copy_from_slice(src);
+        }
+        if let Some(pad_byte) = final_block.get_mut(self.buffered_len) {
+            *pad_byte = 0x80;
+        }
+
+        let bit_len = self.total_bytes.wrapping_mul(8);
+        let bit_len_u64 = u64::try_from(bit_len).unwrap_or(u64::MAX);
+        let len_bytes = bit_len_u64.to_be_bytes();
+
+        if self.buffered_len >= 56 {
+            compress_block(&mut self.state, &final_block);
+            final_block = [0_u8; 64];
+        }
+        if let Some(tail) = final_block.get_mut(56..64) {
+            tail.copy_from_slice(&len_bytes);
+        }
+        compress_block(&mut self.state, &final_block);
+
+        let mut digest = [0_u8; 32];
+        for (idx, word) in self.state.iter().enumerate() {
+            let offset = idx.saturating_mul(4);
+            if let Some(slot) = digest.get_mut(offset..offset.saturating_add(4)) {
+                slot.copy_from_slice(&word.to_be_bytes());
+            }
+        }
+        digest
+    }
+
+    /// Finalizes FIPS 180-4 padding and returns the 64-character lowercase hexadecimal digest.
+    #[must_use]
+    pub fn finalize_hex(self) -> String {
+        digest_to_hex(self.finalize_bytes())
+    }
+}
+
 fn compress_block(state: &mut [u32; 8], block: &[u8; 64]) {
     let mut schedule = [0_u32; 64];
     for (idx, word) in schedule.iter_mut().take(16).enumerate() {
@@ -143,59 +259,20 @@ fn compress_block(state: &mut [u32; 8], block: &[u8; 64]) {
 /// Computes the 32-byte FIPS 180-4 SHA-256 digest of `bytes`.
 #[must_use]
 pub fn sha256_bytes(bytes: &[u8]) -> [u8; 32] {
-    let mut state = INITIAL_STATE;
-    let (blocks, rem) = bytes.as_chunks::<64>();
-    for block in blocks {
-        compress_block(&mut state, block);
-    }
-    let mut final_block = [0_u8; 64];
-    if let Some(prefix) = final_block.get_mut(..rem.len()) {
-        prefix.copy_from_slice(rem);
-    }
-    if let Some(pad_byte) = final_block.get_mut(rem.len()) {
-        *pad_byte = 0x80;
-    }
-
-    let bit_len = (bytes.len() as u128).wrapping_mul(8);
-    let bit_len_u64 = u64::try_from(bit_len).unwrap_or(u64::MAX);
-    let len_bytes = bit_len_u64.to_be_bytes();
-
-    if rem.len() >= 56 {
-        compress_block(&mut state, &final_block);
-        final_block = [0_u8; 64];
-    }
-    if let Some(tail) = final_block.get_mut(56..64) {
-        tail.copy_from_slice(&len_bytes);
-    }
-    compress_block(&mut state, &final_block);
-
-    let mut digest = [0_u8; 32];
-    for (idx, word) in state.iter().enumerate() {
-        let offset = idx.saturating_mul(4);
-        if let Some(slot) = digest.get_mut(offset..offset.saturating_add(4)) {
-            slot.copy_from_slice(&word.to_be_bytes());
-        }
-    }
-    digest
+    let mut stream = Sha256Stream::new();
+    stream.update(bytes);
+    stream.finalize_bytes()
 }
 
 /// Computes the 64-character lowercase hexadecimal FIPS 180-4 SHA-256 digest of `bytes`.
 #[must_use]
 pub fn sha256_hex(bytes: &[u8]) -> String {
-    let digest = sha256_bytes(bytes);
-    let mut out = String::with_capacity(64);
-    for byte in digest {
-        let hi = usize::from(byte >> 4);
-        let lo = usize::from(byte & 0x0f);
-        out.push(char::from(LOWER_HEX.get(hi).copied().unwrap_or(b'0')));
-        out.push(char::from(LOWER_HEX.get(lo).copied().unwrap_or(b'0')));
-    }
-    out
+    digest_to_hex(sha256_bytes(bytes))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{sha256_bytes, sha256_hex};
+    use super::{Sha256Stream, sha256_bytes, sha256_hex};
 
     #[test]
     fn matches_nist_fips_180_4_vectors_and_block_boundaries() {
@@ -229,5 +306,46 @@ mod tests {
             "ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb"
         );
         assert_eq!(sha256_bytes(b"abc").len(), 32);
+    }
+
+    #[test]
+    fn streaming_matches_single_shot_across_chunk_splits() {
+        let payload: Vec<u8> = (0_usize..257)
+            .map(|i| (i.wrapping_mul(37).wrapping_add(13) & 0xff) as u8)
+            .collect();
+        let lengths = [0, 1, 3, 55, 56, 63, 64, 65, 119, 120, 128, 257];
+        let chunk_sizes = [1, 7, 55, 56, 64, 128];
+
+        for &len in &lengths {
+            let msg = &payload[..len];
+            let expected_bytes = sha256_bytes(msg);
+            let expected_hex = sha256_hex(msg);
+
+            for &chunk in &chunk_sizes {
+                let mut stream = Sha256Stream::default();
+                for part in msg.chunks(chunk) {
+                    stream.update(part);
+                }
+                assert_eq!(stream.clone().finalize_bytes(), expected_bytes);
+                assert_eq!(stream.finalize_hex(), expected_hex);
+            }
+
+            // Asymmetric multi-block split crossing buffer refill and block boundaries.
+            let mut asym = Sha256Stream::new();
+            let mut cursor = 0_usize;
+            for step in [0_usize, 5, 59, 64, 1, 55, 56, 17] {
+                if cursor >= msg.len() {
+                    break;
+                }
+                let end = cursor.saturating_add(step).min(msg.len());
+                asym.update(&msg[cursor..end]);
+                cursor = end;
+            }
+            if cursor < msg.len() {
+                asym.update(&msg[cursor..]);
+            }
+            assert_eq!(asym.clone().finalize_bytes(), expected_bytes);
+            assert_eq!(asym.finalize_hex(), expected_hex);
+        }
     }
 }

@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.27.0"
+version: "0.28.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261221-004
+
+```yaml
+id: "CHG-20261221-004"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes Gate `M3.2` in `powsec-core` with the 12-row `CONCEPT.md` Table 3 scorecard evaluator (`powsec_core::scorecard`), `O(1)`-workspace stack-streaming SHA-256 (`powsec_core::sha256::Sha256Stream`), producer-sealed `Regime2HindcastReport` binding (`powsec_core::hindcast`), outward-rounded two-sided certified Clopper–Pearson confidence intervals, `Layout::array::<f64>`-guarded per-draw-rescaled stationary circular block-bootstrap confidence intervals, and exact Engine 3 single-normalization entity concentration baseline parity (`392/392` workspace tests passing).
 
 ## CHG-20261221-003
 

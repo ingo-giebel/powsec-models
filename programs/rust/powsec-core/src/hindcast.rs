@@ -43,7 +43,7 @@ use crate::scenario::{
     ScenarioConfig, ScenarioError, VerifiedScenario, log_poisson_upper_tail,
     verify_ex_ante_calibration_scenario,
 };
-use crate::sha256::sha256_hex;
+use crate::sha256::{Sha256Stream, sha256_hex};
 use crate::stage0::{
     ConditionedSubstepShock, ConditionedWindowSamplingPolicy, compress_expansion, grow_expansion,
     safe_log_ratio, sample_conditioned_window_substeps, two_sum,
@@ -54,6 +54,7 @@ const HOURS_PER_YEAR: f64 = 8_760.0;
 const SCHEDULE_DIGEST_DOMAIN: &[u8] = b"powsec:m3:regime2-conditioning-schedule:v1\0";
 const SYNTHETIC_SCHEDULE_DIGEST_DOMAIN: &[u8] = b"powsec:m3:synthetic-conditioning-schedule:v1\0";
 const EFFECTIVE_POLICY_DIGEST_DOMAIN: &[u8] = b"powsec:m3:hindcast-effective-policy:v1\0";
+const REPORT_SEAL_DIGEST_DOMAIN: &[u8] = b"powsec:m3:regime2-hindcast-report-seal:v1\0";
 const QUANTILE_NUMERATORS: [u128; 3] = [1, 10, 19];
 const QUANTILE_DENOM: u128 = 20;
 const BAND_HIGH_MIN_EXP: i32 = 512;
@@ -1534,6 +1535,316 @@ pub struct Regime2HindcastReport {
     pub max_otc_conservation_residual: f64,
     /// Maximum USD conservation residual observed across all paths and steps.
     pub max_usd_conservation_residual: f64,
+    /// Producer-computed SHA-256 seal over all fields except `rayon_threads_configured` and
+    /// `seal_sha256`. The seal itself is identical across `rayon_threads_configured`, while
+    /// [`Regime2HindcastReport`]'s derived `PartialEq` still compares `rayon_threads_configured`.
+    seal_sha256: String,
+}
+
+fn seal_push_str(h: &mut Sha256Stream, s: &str) {
+    h.update(&(s.len() as u64).to_le_bytes());
+    h.update(s.as_bytes());
+}
+
+fn seal_push_opt_str(h: &mut Sha256Stream, s: &Option<String>) {
+    match s {
+        None => h.update(&[0]),
+        Some(v) => {
+            h.update(&[1]);
+            seal_push_str(h, v);
+        }
+    }
+}
+
+fn seal_push_bool(h: &mut Sha256Stream, v: bool) {
+    h.update(&[u8::from(v)]);
+}
+
+fn seal_push_u32(h: &mut Sha256Stream, v: u32) {
+    h.update(&v.to_le_bytes());
+}
+
+fn seal_push_opt_u32(h: &mut Sha256Stream, v: Option<u32>) {
+    match v {
+        None => h.update(&[0]),
+        Some(x) => {
+            h.update(&[1]);
+            seal_push_u32(h, x);
+        }
+    }
+}
+
+fn seal_push_u64(h: &mut Sha256Stream, v: u64) {
+    h.update(&v.to_le_bytes());
+}
+
+fn seal_push_usize(h: &mut Sha256Stream, v: usize) {
+    h.update(&(v as u64).to_le_bytes());
+}
+
+fn seal_push_f64(h: &mut Sha256Stream, v: f64) {
+    h.update(&normalize_zero(v).to_bits().to_le_bytes());
+}
+
+fn seal_push_opt_f64(h: &mut Sha256Stream, v: Option<f64>) {
+    match v {
+        None => h.update(&[0]),
+        Some(x) => {
+            h.update(&[1]);
+            seal_push_f64(h, x);
+        }
+    }
+}
+
+fn seal_push_ensemble(h: &mut Sha256Stream, e: &EnsembleSummary) {
+    seal_push_usize(h, e.sample_count);
+    seal_push_f64(h, e.point_mean);
+    for q in e.quantiles {
+        seal_push_f64(h, q);
+    }
+}
+
+fn seal_push_opt_ensemble(h: &mut Sha256Stream, e: &Option<EnsembleSummary>) {
+    match e {
+        None => h.update(&[0]),
+        Some(x) => {
+            h.update(&[1]);
+            seal_push_ensemble(h, x);
+        }
+    }
+}
+
+fn seal_push_binned_curve(h: &mut Sha256Stream, c: &BinnedConditionalCurve) {
+    seal_push_usize(h, c.in_grid_count);
+    seal_push_usize(h, c.below_grid_count);
+    seal_push_usize(h, c.above_grid_count);
+    seal_push_usize(h, c.bins.len());
+    for b in &c.bins {
+        seal_push_usize(h, b.bin_index);
+        seal_push_f64(h, b.lower_usd);
+        seal_push_f64(h, b.upper_usd);
+        seal_push_bool(h, b.upper_inclusive);
+        seal_push_usize(h, b.sample_count);
+        seal_push_opt_f64(h, b.conditional_mean);
+    }
+}
+
+fn compute_hindcast_report_seal(report: &Regime2HindcastReport) -> String {
+    let mut h = Sha256Stream::new();
+    h.update(REPORT_SEAL_DIGEST_DOMAIN);
+
+    let p = &report.provenance;
+    seal_push_str(&mut h, &p.scenario_id);
+    seal_push_str(&mut h, &p.config_sha256);
+    seal_push_opt_str(&mut h, &p.policy_sha256);
+    seal_push_str(&mut h, &p.schema_sha256);
+    seal_push_str(&mut h, &p.schema_version);
+    seal_push_str(&mut h, &p.dataset_manifest_path);
+    seal_push_str(&mut h, &p.dataset_manifest_sha256);
+    seal_push_str(&mut h, &p.seed_hex);
+    seal_push_str(&mut h, &p.crate_version);
+    seal_push_str(&mut h, &p.target_triple);
+
+    seal_push_str(&mut h, &report.effective_config_sha256);
+    seal_push_str(&mut h, &report.effective_policy_sha256);
+    seal_push_opt_u32(&mut h, report.override_paths_configured);
+
+    let cp = &report.conditioning_provenance;
+    seal_push_str(&mut h, &cp.origin_cutoff_utc);
+    seal_push_str(&mut h, &cp.evaluation_manifest_path);
+    seal_push_str(&mut h, &cp.evaluation_manifest_sha256);
+    seal_push_str(&mut h, &cp.evaluation_table2_path);
+    seal_push_str(&mut h, &cp.evaluation_table2_sha256);
+    seal_push_str(&mut h, &cp.start_date_utc);
+    seal_push_str(&mut h, &cp.end_date_utc);
+    seal_push_usize(&mut h, cp.schedule_days);
+    seal_push_usize(&mut h, cp.open_equity_sessions);
+    seal_push_usize(&mut h, cp.closed_equity_days);
+    seal_push_str(&mut h, &cp.schedule_sha256);
+
+    seal_push_str(&mut h, &report.scenario_id);
+    seal_push_u32(&mut h, report.paths_executed);
+    // `rayon_threads_configured` is intentionally excluded so `seal_sha256` itself is identical
+    // across thread counts; `Regime2HindcastReport`'s derived `PartialEq` still compares
+    // `rayon_threads_configured`.
+    seal_push_f64(&mut h, report.time_step_hours);
+    seal_push_u32(&mut h, report.steps_per_day);
+    seal_push_u64(&mut h, report.total_steps_per_path);
+
+    seal_push_usize(&mut h, report.daily.len());
+    for d in &report.daily {
+        seal_push_str(&mut h, &d.date_utc);
+        seal_push_bool(&mut h, d.ai_market_open);
+        seal_push_ensemble(&mut h, &d.spot_btc_close_usd);
+        seal_push_ensemble(&mut h, &d.active_hashrate_ehs);
+        seal_push_ensemble(&mut h, &d.difficulty_close);
+        seal_push_ensemble(&mut h, &d.blocks_mined);
+        seal_push_ensemble(&mut h, &d.total_fee_btc);
+        seal_push_ensemble(&mut h, &d.inscription_fee_btc);
+        seal_push_opt_ensemble(&mut h, &d.inscription_fee_share);
+        seal_push_ensemble(&mut h, &d.clearing_fee_sat_per_vb);
+        seal_push_ensemble(&mut h, &d.ai_equity_factor);
+        seal_push_opt_ensemble(&mut h, &d.open_session_equity_spread_log_return);
+        seal_push_ensemble(&mut h, &d.etf_redemption_btc);
+        seal_push_ensemble(&mut h, &d.etf_aum_btc);
+        seal_push_ensemble(&mut h, &d.futures_basis_annual_pct);
+        seal_push_ensemble(&mut h, &d.basis_unwind_btc);
+        seal_push_usize(&mut h, d.cohorts.len());
+        for c in &d.cohorts {
+            seal_push_str(&mut h, &c.cohort_id);
+            seal_push_ensemble(&mut h, &c.active_hashrate_ehs);
+            seal_push_ensemble(&mut h, &c.equity_index);
+            seal_push_f64(&mut h, c.permanently_insolvent_fraction);
+        }
+        seal_push_usize(&mut h, d.corporate_treasuries.len());
+        for t in &d.corporate_treasuries {
+            seal_push_str(&mut h, &t.entity_id);
+            seal_push_ensemble(&mut h, &t.btc_sold);
+            seal_push_ensemble(&mut h, &t.gross_mnav);
+            seal_push_ensemble(&mut h, &t.net_ltv);
+            seal_push_ensemble(&mut h, &t.secured_ltv);
+            seal_push_f64(&mut h, t.wiped_out_fraction);
+        }
+        let g = &d.governance;
+        seal_push_opt_ensemble(&mut h, &g.nakamoto_coefficient_51);
+        seal_push_f64(&mut h, g.no_entity_majority_fraction);
+        seal_push_opt_ensemble(&mut h, &g.hhi_entity_lb);
+        seal_push_opt_ensemble(&mut h, &g.hhi_entity_ub_disjoint);
+        seal_push_opt_ensemble(&mut h, &g.hhi_entity_ub);
+        seal_push_opt_ensemble(&mut h, &g.max_named_entity_share);
+        seal_push_ensemble(&mut h, &g.window_signaling_share);
+        seal_push_f64(&mut h, g.soft_fork_active_fraction);
+    }
+
+    seal_push_usize(&mut h, report.completed_epochs.len());
+    for ep in &report.completed_epochs {
+        seal_push_u64(&mut h, ep.epoch_ordinal);
+        seal_push_f64(&mut h, ep.completion_fraction);
+        seal_push_ensemble(&mut h, &ep.realized_epoch_seconds);
+        seal_push_ensemble(&mut h, &ep.new_difficulty);
+    }
+
+    seal_push_usize(&mut h, report.corporate_sale_windows.len());
+    for w in &report.corporate_sale_windows {
+        seal_push_str(&mut h, &w.entity_id);
+        seal_push_str(&mut h, &w.start_date_utc);
+        seal_push_str(&mut h, &w.end_date_utc);
+        seal_push_ensemble(&mut h, &w.btc_sold);
+    }
+
+    seal_push_binned_curve(&mut h, &report.binned_difficulty_ratio);
+
+    seal_push_usize(&mut h, report.binned_cohort_capitulation.len());
+    for bc in &report.binned_cohort_capitulation {
+        seal_push_str(&mut h, &bc.cohort_id);
+        seal_push_binned_curve(&mut h, &bc.permanent_insolvency_curve);
+        seal_push_binned_curve(&mut h, &bc.inactive_hashrate_fraction_curve);
+    }
+
+    seal_push_usize(&mut h, report.exit_cascade_months.len());
+    for m in &report.exit_cascade_months {
+        seal_push_usize(&mut h, m.month_index);
+        seal_push_str(&mut h, &m.start_date_utc);
+        seal_push_str(&mut h, &m.end_date_utc);
+        seal_push_ensemble(&mut h, &m.etf_redemption_btc);
+        seal_push_ensemble(&mut h, &m.basis_unwind_btc);
+        seal_push_ensemble(&mut h, &m.combined_exit_btc);
+    }
+
+    seal_push_usize(&mut h, report.exit_cascade_trailing_remainder_days);
+    seal_push_f64(&mut h, report.max_btc_conservation_residual);
+    seal_push_f64(&mut h, report.max_otc_conservation_residual);
+    seal_push_f64(&mut h, report.max_usd_conservation_residual);
+
+    h.finalize_hex()
+}
+
+impl Regime2HindcastReport {
+    /// Verifies that no field of this report (outside `rayon_threads_configured`) was mutated
+    /// after production by [`execute_regime2_hindcast`].
+    pub(crate) fn verify_untampered(&self) -> Result<(), String> {
+        let recomputed = compute_hindcast_report_seal(self);
+        if self.seal_sha256 != recomputed {
+            return Err(String::from(
+                "Regime2HindcastReport seal_sha256 verification failed: report was modified after production",
+            ));
+        }
+        Ok(())
+    }
+}
+
+/// Shared crate-internal producer-binding validator ensuring a [`Regime2HindcastReport`] is
+/// untampered and strictly consistent with the verified scenario, conditioning schedule, and
+/// execution policy (including step-grid parity, declared experiment boundary exact cutoff, and
+/// sale-window sequence).
+pub(crate) fn verify_regime2_producer_binding(
+    verified: &VerifiedScenario,
+    schedule: &VerifiedConditioningSchedule,
+    policy: &HindcastExecutionPolicy,
+    report: &Regime2HindcastReport,
+) -> Result<(), HindcastError> {
+    report
+        .verify_untampered()
+        .map_err(|detail| HindcastError::TamperedVerifiedScenario { detail })?;
+    validate_policy_scalars(&verified.config, policy)?;
+    let steps_per_day = validate_step_grid_alignment(
+        &verified.config,
+        schedule.len(),
+        policy.max_substeps_per_day,
+    )?;
+    if report.time_step_hours.to_bits() != verified.config.simulation.time_step_hours.to_bits()
+        || report.steps_per_day != steps_per_day
+        || report.total_steps_per_path != verified.config.simulation.total_steps
+    {
+        return Err(HindcastError::StepGridMismatch {
+            schedule_days: schedule.len(),
+            time_step_hours: report.time_step_hours,
+            total_steps: report.total_steps_per_path,
+            final_step_hours: verified.config.simulation.final_step_hours,
+        });
+    }
+    if let Some(boundary) = &policy.expected_experiment_boundary {
+        verify_declared_experiment_boundary(
+            verified,
+            schedule,
+            boundary,
+            &policy.max_calibration_cutoff_utc,
+        )?;
+    }
+    resolve_corporate_sale_windows(&verified.config, schedule.slots(), policy)?;
+    if report.corporate_sale_windows.len() != policy.corporate_sale_windows.len() {
+        return Err(HindcastError::InvalidExecutionPolicy {
+            detail: format!(
+                "report.corporate_sale_windows len ({}) disagrees with policy.corporate_sale_windows len ({})",
+                report.corporate_sale_windows.len(),
+                policy.corporate_sale_windows.len()
+            ),
+        });
+    }
+    for (idx, (rep_w, pol_w)) in report
+        .corporate_sale_windows
+        .iter()
+        .zip(policy.corporate_sale_windows.iter())
+        .enumerate()
+    {
+        if rep_w.entity_id != pol_w.entity_id
+            || rep_w.start_date_utc != pol_w.start_date_utc
+            || rep_w.end_date_utc != pol_w.end_date_utc
+        {
+            return Err(HindcastError::InvalidExecutionPolicy {
+                detail: format!(
+                    "report.corporate_sale_windows[{idx}] ({}, {}, {}) disagrees with policy ({}, {}, {})",
+                    rep_w.entity_id,
+                    rep_w.start_date_utc,
+                    rep_w.end_date_utc,
+                    pol_w.entity_id,
+                    pol_w.start_date_utc,
+                    pol_w.end_date_utc
+                ),
+            });
+        }
+    }
+    Ok(())
 }
 
 /// Complete `PSM-REQ-008` effective replay provenance recorded on every
@@ -3622,7 +3933,7 @@ pub fn execute_regime2_hindcast(
         provenance = provenance.with_policy_sha256(policy_sha.clone());
     }
 
-    Ok(Regime2HindcastReport {
+    let mut report = Regime2HindcastReport {
         provenance,
         effective_config_sha256: verified.config.canonical_effective_config_sha256(),
         effective_policy_sha256: policy.effective_policy_sha256(),
@@ -3644,7 +3955,10 @@ pub fn execute_regime2_hindcast(
         max_btc_conservation_residual: core.max_btc_conservation_residual,
         max_otc_conservation_residual: core.max_otc_conservation_residual,
         max_usd_conservation_residual: core.max_usd_conservation_residual,
-    })
+        seal_sha256: String::new(),
+    };
+    report.seal_sha256 = compute_hindcast_report_seal(&report);
+    Ok(report)
 }
 
 /// Executes the deterministic parallel conditioned hindcast core on an in-memory
@@ -3995,6 +4309,94 @@ mod tests {
         assert!(errs[10].source().is_some());
         assert!(errs[12].source().is_some());
         assert!(errs[5].source().is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn streaming_seal_fits_tight_workspace_budget_for_large_grid()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .canonicalize()?;
+        let dp = DatasetVerificationPolicy {
+            max_json_depth: 32,
+            signaling_share_abs_tol: 1.0e-6,
+        };
+        let loader_policy = crate::scenario::ScenarioLoaderPolicy {
+            schema_rel_path: String::from("configuration/scenario.schema.json"),
+            dataset_policy: dp,
+        };
+        let verified = crate::scenario::load_verified_scenario_file(
+            &root,
+            "configuration/ex-ante-bitcoin-20260217.json",
+            &loader_policy,
+        )?;
+        let schedule = load_verified_regime2_conditioning_schedule(
+            &root,
+            "data/empirical-m3-eval-20261206-manifest.json",
+            &dp,
+            "2026-02-17T23:59:59Z",
+            "2026-12-06",
+        )?;
+        let bin_count = 16_384_usize;
+        let mut policy = HindcastExecutionPolicy {
+            rayon_threads: 1,
+            override_paths: Some(2),
+            policy_sha256: None,
+            max_calibration_cutoff_utc: String::from("2026-02-17T23:59:59Z"),
+            expected_experiment_boundary: None,
+            max_substeps_per_day: 24,
+            max_completed_epochs_per_path: 128,
+            max_retained_path_day_records: 100_000,
+            max_workspace_bytes: usize::MAX,
+            conservation_policy: ConservationTolerancePolicy {
+                btc_abs_tol: 1.0e-7,
+                btc_rel_tol: 1.0e-10,
+                usd_abs_tol: 1.0e-2,
+                usd_rel_tol: 1.0e-10,
+            },
+            ai_pivot_cohort_indices: vec![1],
+            pure_play_cohort_indices: vec![0, 2, 3],
+            corporate_sale_windows: Vec::new(),
+            price_bin_grid_policy: PriceBinGridPolicy {
+                lower_bound_usd: 20_000.0,
+                bin_width_usd: 5.0,
+                bin_count,
+            },
+            exit_cascade_window_days: 30,
+        };
+        let steps_per_day = validate_step_grid_alignment(
+            &verified.config,
+            schedule.len(),
+            policy.max_substeps_per_day,
+        )?;
+        let estimated_peak = estimate_hindcast_workspace_bytes(
+            &verified.config,
+            schedule.len(),
+            steps_per_day,
+            2,
+            &policy,
+        )?;
+        policy.max_workspace_bytes = estimated_peak;
+
+        let curve_count = 1 + 2 * verified.config.engine2_miners.cohorts.len();
+        let report_curves_bytes = curve_count * bin_count * core::mem::size_of::<PriceBinSummary>();
+        // Each empty bin encodes 8+8+8+1+8+1 = 34 bytes before any optional mean payload.
+        let seal_buf_lower_bound = curve_count * bin_count * 34;
+        assert!(
+            report_curves_bytes + seal_buf_lower_bound > policy.max_workspace_bytes,
+            "test grid must exceed max_workspace_bytes if a full seal Vec<u8> were allocated"
+        );
+
+        let report = execute_regime2_hindcast(&verified, &schedule, &policy)?;
+        report
+            .verify_untampered()
+            .map_err(|detail| format!("streaming seal verification failed: {detail}"))?;
+        assert_eq!(report.binned_difficulty_ratio.bins.len(), bin_count);
+        assert_eq!(
+            report.binned_cohort_capitulation.len(),
+            verified.config.engine2_miners.cohorts.len()
+        );
         Ok(())
     }
 }

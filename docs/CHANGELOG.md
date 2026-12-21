@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.70.0"
+version: "0.71.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261221-004
+
+```yaml
+id: "CHG-20261221-004"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Marks Milestone `M3` Gate `M3.2` delivered upon integration of the 12-row `CONCEPT.md` Table 3 out-of-sample scorecard evaluator (`powsec_core::scorecard`), streaming `Sha256Stream` producer seals, and verified empirical evaluation tests (`392/392` workspace tests passing at `94.52%` line coverage across `40,749` lines), advancing immediate priority #1 to Gate `M3.3` matched-stream ablations and early-warning indicators.
 
 ## CHG-20261221-003
 

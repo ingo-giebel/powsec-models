@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261221-004
+
+```yaml
+id: "CHG-20261221-004"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/hindcast.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/src/scorecard.rs"
+  - "programs/rust/powsec-core/src/sha256.rs"
+  - "programs/rust/powsec-core/tests/m32_table3_scorecard.rs"
+breaking: false
+```
+
+Adds `powsec_core::scorecard` (`Table3ScorecardPolicy`, `Table3ScorecardReport`, `ScorecardError`, `evaluate_table3_scorecard`, `canonical_report_digest`, and `clopper_pearson_binomial_ci`), `powsec_core::sha256::Sha256Stream`, and producer-report cryptographic sealing plus shared boundary/policy binding (`verify_regime2_producer_binding`) in `powsec_core::hindcast` (`CONCEPT.md` §§4.1–4.2 Table 3 Rows 1–12, `PSM-REQ-002`, `PSM-REQ-008`). Evaluates all 8 calendar hindcast rows and all 4 conditional curve/scenario rows without interpolating coarse SEC/CFTC disclosures or calendar-scoring static `v1.2.0` grids, enforces bidirectional `(entity_id, cik)` binding on SEC Form `8-K` sale windows, certifies two-sided outward-rounded Clopper–Pearson roots in extended-exponent binary64 intervals, computes `Layout::array::<f64>`-validated per-draw-rescaled stationary circular block-bootstrap confidence intervals on Rows 5 and 11, preserves exact single-normalization Engine 3 entity-key HHI and `NC_51` parity, and streams report/policy seals and recursive leaf-level digests in `O(1)` stack workspace (`392/392` workspace tests passing at `94.52%` line coverage across `40,749` lines).
 
 ## CHG-20261221-003
 
