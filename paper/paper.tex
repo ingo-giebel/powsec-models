@@ -274,11 +274,22 @@ jump-posterior bridge driven by observed AI/HPC equity returns. All
 stochastic trajectories are partitioned by cryptographic
 \texttt{(master\_seed,\ path,\ stage,\ step)} \texttt{ChaCha20} keys and
 paired with a 64-dimension Owen-scrambled Sobol sensitivity suite and
-exact five-player Shapley ablation harness. We document the
-SHA-256-pinned empirical freeze, the 12-row outcome-to-artifact scoring
-contract separating dated calendar hindcasts from static legacy stress
-grids, and verified engine-level and early-warning validation outcomes
-across late-2026 stress episodes.
+exact five-player Shapley ablation harness. Across \texttt{256} Regime 2
+conditioned hindcast paths and \texttt{2,048} full-factorial ablation
+paths (\texttt{32} coalitions \(\times\) \texttt{64} paths), the coupled
+framework reduces Row 9 binned difficulty-ratio equal-bin RMSE by
+\texttt{5.65x} relative to the static \texttt{v1.2.0} baseline
+(\texttt{0.3656} to \texttt{0.0647}; realized-weighted RMSE
+\texttt{0.2768} to \texttt{0.0755}), tracks AI-pivot vs.~pure-play miner
+equity spreads at RMSE \texttt{0.0280} (\texttt{95\%} stationary
+bootstrap CI \texttt{{[}0.0241,\ 0.0317{]}}), achieves \texttt{100\%}
+strictly pre-close warning recall across \texttt{4/4} dilated epochs and
+\texttt{9/9} downward retargets, and precedes \texttt{4/5} post-cutoff
+corporate Form \texttt{8-K} BTC sale windows
+(\texttt{6,916.0/6,948.0\ BTC} = \texttt{99.54\%} volume recall), while
+transparently isolating unconditioned spot-price drift (\texttt{R1} RMSE
+\texttt{\$39,896.57}), fee-spike variance (\texttt{R4}), and static-grid
+versus calendar comparability boundaries.
 \end{abstract}
 {\bfseries \emph Keywords}
 \def\sep{\textbullet\ }
@@ -1387,11 +1398,9 @@ Table~\ref{tbl-scoring} specifies the formal predeclared 12-row
 evaluation design contract (\texttt{concept/CONCEPT.md} Table 3) mapping
 every empirical target to its immutable \texttt{v1.2.0} artifact (or
 explicit \texttt{N/A} where unmodeled), its \texttt{v2.0} output series,
-and its dependence-aware scoring rule. Full tabular execution of all 12
-rows via \texttt{powsec-cli\ backtest} is deferred to the subsequent
-release-packaging pass; Section~\ref{sec-results} reports only the
-verified Gate \texttt{M3.1}--\texttt{M3.3} empirical invariants
-currently established.
+and its dependence-aware scoring rule. Complete empirical execution of
+all 12 rows via \texttt{powsec-cli\ backtest} is reported in
+Section~\ref{sec-results}.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
@@ -1487,15 +1496,21 @@ ETF-only empirical vs.~combined modeled ETF+basis exits \\
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
-\section{Verified Engine Benchmarks, Ablation Harness, and Early-Warning
-Indicators}\label{sec-results}
+\section{Empirical Backtest Results, Shapley Attribution, and
+Early-Warning Validation}\label{sec-results}
 
-This section consolidates the verified computational benchmarks,
-ablation design, and empirical early-warning validation outcomes
-established by \texttt{powsec-core} ahead of full CLI backtest table and
-vector-figure packaging (\texttt{powsec-cli\ backtest}, binding all 12
-rows of Table~\ref{tbl-scoring} alongside publication figures in the
-subsequent release-packaging pass).
+This section reports the complete canonical
+\texttt{powsec-cli\ backtest} results pinned to scenario
+\texttt{ex-ante-bitcoin-cutoff-20260217}, root seed
+\texttt{2026021700000000000000000000000000000000000000000000000000000001},
+evaluation cutoff \texttt{2026-12-06T23:59:59Z}, and sealed report
+digests \texttt{a98b09dfcd21} (\texttt{table3-scorecard.json}),
+\texttt{2ebb6a9618f4} (\texttt{engine-ablation-shapley.json}), and
+\texttt{0eb3d3aff079} (\texttt{early-warning-indicators.json}). All
+Regime 2 hindcast metrics aggregate \texttt{256} conditioned stochastic
+paths over \texttt{292} UTC calendar days; all Regime 3 ablation metrics
+evaluate \texttt{32} coalitions \(\times\) \texttt{64} matched paths
+(\texttt{2,048} trajectories).
 
 \subsection{\texorpdfstring{Baseline Engine Qualification
 (\texttt{powsec-core}
@@ -1528,82 +1543,596 @@ step-level identities:
   (\texttt{93.86\%} line coverage across \texttt{49,661} lines).
 \end{itemize}
 
-\subsection{Matched-Stream Ablation Harness}\label{sec-ablation}
+\subsection{\texorpdfstring{Head-to-Head Out-of-Sample Scorecard
+(\texttt{R1}--\texttt{R12})}{Head-to-Head Out-of-Sample Scorecard (R1--R12)}}\label{sec-scorecard-results}
 
-\texttt{powsec\_core::ablation} implements both
-\texttt{LeaveOneAndTwoOut17} and \texttt{FullFactorial32} matched-stream
-designs across Engines 1--5 (\texttt{0b00000..=0b11111}), enforcing
-exact \texttt{f64::to\_bits()} pathwise identity of Stage 0 exogenous
-innovations across coalitions, bit-for-bit delegation of
-\texttt{ALL\_ENABLED} (\texttt{0b11111}) to the standalone
-simulation/hindcast runner, all eleven conservation laws on every
-coalition mask, and exact zero-heap-allocation \texttt{4,352}-bit
-fixed-point dyadic Shapley and Grabisch--Roubens interaction
-accumulation rounded once to IEEE-754 binary64
-(\texttt{RoundTiesToEven}).
+Figure~\ref{fig-hindcast} plots the realized consensus and fee-market
+series against the Regime 2 conditioned \texttt{v2.0} predictive bands
+(\texttt{q05}--\texttt{q95} and \texttt{q50}, \texttt{M=256} paths),
+preserving missing-observation gaps without interpolation.
+Figure~\ref{fig-scorecard} contrasts the frozen \texttt{v1.2.0} baseline
+(Giebel 2026) against \texttt{v2.0} on Row 9 binned difficulty-ratio
+RMSE and displays empirical quantile exceedance rates across the dated
+calendar rows (\texttt{R1}--\texttt{R7}).
 
-\subsection{\texorpdfstring{Operational Early-Warning Indicator
-Validation
-(\texttt{2026-02-18}--\texttt{2026-12-06})}{Operational Early-Warning Indicator Validation (2026-02-18--2026-12-06)}}\label{sec-ews}
+\begin{figure}[H]
 
-Table~\ref{tbl-ews} summarizes the verified empirical validation
-outcomes across all three operational early-warning pillars computed by
-\texttt{powsec\_core::early\_warning} against SHA-256-pinned
-\texttt{2026-02-18}--\texttt{2026-12-06} realizations under strict
-day-end UTC release gating.
+\centering{
+
+\includegraphics[width=0.84\linewidth,height=\textheight,keepaspectratio]{figures/fig1-hindcast-trajectories.pdf}
+
+}
+
+\caption{\label{fig-hindcast}Realized vs.~Regime 2 conditioned hindcast
+trajectories (\texttt{M=256} paths, \texttt{292} UTC days,
+\texttt{2026-02-18}--\texttt{2026-12-06}): active network hashrate
+(Panel A, \texttt{EH/s}), closing consensus difficulty (Panel B,
+\texttt{D/10\^{}\{12\}}), equilibrium hashprice (Panel C,
+\texttt{USD/PH/day}), and average fee revenue per block (Panel D,
+\texttt{BTC/block}). Missing-observation gaps are preserved without
+interpolation.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/fig2-table3-scorecard-comparison.pdf}
+
+}
+
+\caption{\label{fig-scorecard}Table 3 head-to-head out-of-sample error
+and calibration (as of \texttt{2026-12-06T23:59:59Z}, seal
+\texttt{a98b09dfcd21}). Panel A compares Row 9 binned difficulty-ratio
+RMSE (\texttt{v1.2.0} static curve vs.~\texttt{v2.0} coupled hindcast)
+on both equal-bin and realized-weighted bases. Panel B compares
+\texttt{v2.0} empirical exceedance rates \(P(\text{realized} > q)\)
+against nominal targets \texttt{(0.95,\ 0.50,\ 0.05)} across dated
+calendar rows \texttt{R1}--\texttt{R7}.}
+
+\end{figure}%
+
+Table~\ref{tbl-scorecard-results} consolidates the quantitative
+scorecard across all twelve rows of Table~\ref{tbl-scoring}, preserving
+cadence-audit flags (\texttt{broken\_cadence} and
+\texttt{irregular\_intervals}, with no synthetic HAC or bootstrap
+standard errors computed) and primary-disclosure gaps (\texttt{27} SEC
+XBRL filings verified without operational \texttt{EH/s}).
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
-\caption{Verified operational early-warning validation outcomes across
-late-2026 market stress
-(\protect\texttt{powsec\_core::early\_warning}).}\label{tbl-ews}\tabularnewline
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2800}}@{}}
+\caption{Empirical out-of-sample Table 3 scorecard across
+\protect\texttt{R1}--\protect\texttt{R12}
+(\protect\texttt{powsec-cli\ backtest}, \protect\texttt{M=256} Regime 2
+paths, seed \protect\texttt{20260217...0001}). NW and BS denote Bartlett
+Newey--West HAC and stationary block-bootstrap standard errors of the
+\protect\texttt{q50} pinball loss (except \protect\texttt{R5}, where the
+\protect\texttt{95\%} bootstrap CI is reported for
+RMSE).}\label{tbl-scorecard-results}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Warning Pillar
+Row \& Target
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Verified Empirical Observation
-(\texttt{2026-02-18}--\texttt{2026-12-06})
+\(n\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\texttt{v2.0} Point Error (RMSE)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\texttt{q50} Pinball / Exc. \texttt{(q05,q50,q95)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SE / \texttt{v1.2.0} Contrast
 \end{minipage} \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Warning Pillar
+Row \& Target
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Verified Empirical Observation
-(\texttt{2026-02-18}--\texttt{2026-12-06})
+\(n\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\texttt{v2.0} Point Error (RMSE)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\texttt{q50} Pinball / Exc. \texttt{(q05,q50,q95)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SE / \texttt{v1.2.0} Contrast
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-\textbf{Pillar 1:} Hashprice breakeven compression & Pre-cutoff marginal
-breakeven ladder \texttt{\$20.856–\$39.168/PH/day} (all-in cash
-\texttt{\$27.452–\$48.394/PH/day}, \texttt{0.024\ MWh/PH/day} per
-\texttt{J/TH}); realized equilibrium hashprice compressed to
-\texttt{\$19.097/PH/day} on December 5, 2026 (\texttt{100\%}
-sub-marginal fleet compression across December 4--6, 2026). \\
-\textbf{Pillar 2:} Epoch dilation \& attack barrier & \texttt{21}
-completed post-cutoff \texttt{2016}-block epochs (\texttt{464–484}) +
-\texttt{1} open epoch replayed under exact \texttt{256}-bit
-\texttt{pow.cpp} rules; peak pre-retarget physical attack-barrier
-discount \texttt{25.00\%} on June 3, 2026; \texttt{100\%} strictly
-pre-close warning recall across \texttt{4/4} dilated epochs (including
-\texttt{1.1127x} epoch \texttt{472} and \texttt{1.1012x} epoch
-\texttt{483}) and \texttt{9/9} downward difficulty retargets. \\
-\textbf{Pillar 3:} ETF, CME basis \& \texttt{mNAV} cascades &
-\texttt{10}-day warm-up-verified ETF negative momentum across
-\texttt{202} open NYSE sessions; \texttt{193} observed CME basis
-sessions and \texttt{41} weekly CFTC COT unwind intervals
-(shortfall-vs.-unwind Spearman \texttt{+0.5320}; \texttt{9} unarchived
-expiry rolls preserved, \texttt{0} synthetic daily unwinds); strictly
-pre-window \texttt{mNAV\ \textless{}\ 0.70} warnings preceded
-\texttt{4/5} post-cutoff SEC Form \texttt{8-K} corporate BTC sale
-windows (\texttt{6,916.0\ /\ 6,948.0\ BTC} = \texttt{99.54\%} volume
-recall), while \texttt{max\ net\_ltv\ =\ 0.172443\ \textless{}\ 0.65}
-recorded \texttt{0/5} collateral-liquidation triggers. \\
+\textbf{R1} Spot BTC (\texttt{USD}) & \texttt{292} d &
+\texttt{\$39,896.57} & \texttt{\$19,853.63};
+\texttt{(1.000,0.979,0.380)} & NW \texttt{\$2,259.94}, BS
+\texttt{\$2,754.88}; \texttt{v1.2.0}: N/A \\
+\textbf{R2a} Active HR (\texttt{EH/s}) & \texttt{292} d &
+\texttt{699.80} & \texttt{347.30}; \texttt{(0.983,0.832,0.264)} & NW
+\texttt{41.18}, BS \texttt{51.47}; XBRL \texttt{EH/s}: \texttt{0/27} \\
+\textbf{R2b} Diff. close (\texttt{T}) & \texttt{292} d & \texttt{11.81}
+& \texttt{5.03}; \texttt{(0.760,0.137,0.000)} & NW \texttt{0.62}, BS
+\texttt{0.78}; \texttt{v1.2.0}: N/A \\
+\textbf{R2c} Retarget \(D_k\) (\texttt{T}) & \texttt{19/21} ep &
+\texttt{5.74} & \texttt{5.00}; \texttt{(1.000,0.105,0.053)} &
+\texttt{broken\_cadence} (\texttt{2} unreached); no HAC \\
+\textbf{R3} Epoch dur. (\texttt{s}) & \texttt{19/21} ep &
+\texttt{183,507.18} (\texttt{2.12} d) & \texttt{22,440.09};
+\texttt{(0.947,0.474,0.000)} & \texttt{broken\_cadence} (\texttt{2}
+unreached); no HAC \\
+\textbf{R4a} Fee rate (\texttt{sat/vB}) & \texttt{292} d &
+\texttt{11,188.20} & \texttt{4,946.59}; \texttt{(0.877,0.144,0.000)} &
+NW \texttt{913.57}, BS \texttt{1,120.32}; \texttt{v1.2.0}: N/A \\
+\textbf{R4b} Ins. fee share & \texttt{292} d & \texttt{0.2578} &
+\texttt{0.1414}; \texttt{(0.075,0.000,0.000)} & NW \texttt{0.0019}, BS
+\texttt{0.0024}; \texttt{v1.2.0}: N/A \\
+\textbf{R5} AI--pure spread & \texttt{202} sess & \texttt{0.0280} &
+\texttt{0.0096}; \texttt{(0.827,0.460,0.149)} & NW/BS \texttt{0.0006};
+\texttt{95\%} BS CI \texttt{{[}0.0241,0.0317{]}} \\
+\textbf{R6} ETF redemp. (\texttt{BTC/d}) & \texttt{202} sess &
+\texttt{7,723.43} pos / \texttt{8,777.35} net & \texttt{1,099.03} pos;
+\texttt{(0.510,0.465,0.144)} & Pos NW \texttt{194.79}, BS
+\texttt{197.42}; net NW \texttt{138.08} \\
+\textbf{R7a} CME basis (\texttt{\%/yr}) & \texttt{193/202} &
+\texttt{5.0794} & \texttt{1.8843}; \texttt{(0.674,0.124,0.041)} &
+\texttt{broken\_cadence} (\texttt{9} unarchived rolls) \\
+\textbf{R7b} COT unwind (\texttt{BTC}) & \texttt{41} wk &
+\texttt{7,196.39} pos / \texttt{9,508.80} net & Pos
+\(\rho_s = -0.0774\); net \(-0.1132\) & Contiguous \texttt{7}-d; daily
+unwind N/A \\
+\textbf{R8a} \texttt{MSTR} \texttt{mNAV} & \texttt{202} sess &
+\texttt{0.1252} & \texttt{0.0518}; \texttt{(1.000,0.718,0.406)} & NW
+\texttt{0.0055}, BS \texttt{0.0060}; \texttt{v1.2.0}: N/A \\
+\textbf{R8b} \texttt{8-K} windows (\texttt{BTC}) & \texttt{5} filings &
+\texttt{1,501.45} & \texttt{694.80}; \texttt{(1.000,1.000,0.000)} &
+\texttt{irregular\_intervals}; total \texttt{6,948.0\ BTC} \\
+\textbf{R9} DAA ratio (\texttt{\$5k} bins) & \texttt{10/16} bins &
+\texttt{0.0647} eq / \texttt{0.0755} wt & \(\rho_s = -0.3988\); bias
+\texttt{+0.0375} & \textbf{\texttt{v1.2.0}: \texttt{0.3656} eq
+(\texttt{5.65x}), \texttt{0.2768} wt}, \(\rho_s=-0.7424\) \\
+\textbf{R10} Miner cap. (\texttt{6} SEC) & \texttt{16} bins & Inact.
+\texttt{0.2629}--\texttt{0.3968} & Insolv. \texttt{0.000} (vs.~leg.
+\texttt{0.1761}--\texttt{0.6526}) & Inact. \(\rho_s = +0.9331\); insolv.
+\(\rho_s\): \texttt{null} \\
+\textbf{R11} Pool / \texttt{BIP-110} & \texttt{31} d / \texttt{15} ep &
+\texttt{HHI} LB \texttt{0.0206}, UB \texttt{0.1770} & \texttt{NC}
+\texttt{0.5593}; \texttt{BIP-110} \texttt{0.0103} & \texttt{5}-row
+matrix \(\rho_s = 1.0000\) (\texttt{LB/UB/NC}) \\
+\textbf{R12} Exit curve (\texttt{BTC/mo}) & \texttt{9} windows &
+\texttt{165,947.49} ETF / \texttt{184,176.36} comb. & Cum.
+\(\rho_s = 1.0000\) (mo. \texttt{0.15}/\texttt{0.25}) & Real.
+\texttt{294.4k} pos; \texttt{v1.2.0}: \texttt{70.0k} (\texttt{3}
+exits) \\
 \end{longtable}
+
+\endgroup
+
+\textbf{Diagnostic interpretation of calendar rows
+(\texttt{R1}--\texttt{R8}).} Conditioning solely on realized AI/HPC
+equity returns in Stage 0 preserves structural realism in miner relative
+returns (\texttt{R5} spread \texttt{RMSE\ =\ 0.0280}, \texttt{95\%}
+stationary bootstrap CI \texttt{{[}0.0241,\ 0.0317{]}}, centered median
+exceedance \texttt{0.460}) and corporate \texttt{mNAV} tracking
+(\texttt{R8a} \texttt{RMSE\ =\ 0.1252}, \texttt{q50} pinball
+\texttt{0.0518}), while exposing two expected regime-drift mechanisms:
+(i) \textbf{unconditioned BTC drift} (\texttt{R1}
+\texttt{RMSE\ =\ \$39,896.57}, \texttt{q50} exceedance \texttt{0.979},
+meaning realized BTC outperformed the high-volatility downward-skewed
+coupled price paths), which propagates directly into lower simulated
+active hashrate (\texttt{R2a} \texttt{q50} exceedance \texttt{0.832})
+and higher cumulative ETF redemptions (\texttt{R6}, \texttt{R12}); and
+(ii) \textbf{mempool fee-spike variance} (\texttt{R4a} clearing-fee
+\texttt{RMSE\ =\ 11,188.20\ sat/vB}, \texttt{q50} pinball
+\texttt{4,946.59}, \texttt{R4b} inscription-share
+\texttt{RMSE\ =\ 0.2578}), reflecting the gap between continuous-step
+fluid-weight fee clearing under low simulated hashrate and realized
+post-halving fee regimes. On consensus retarget rows (\texttt{R2c},
+\texttt{R3}), \texttt{19} of \texttt{21} completed post-cutoff epochs
+are reached within the simulated horizon (\texttt{2} unreached,
+\texttt{broken\_cadence}, no synthetic HAC emitted; \texttt{R3}
+epoch-duration \texttt{RMSE\ =\ 183,507.18\ s} = \texttt{2.12} days,
+\texttt{q50} exceedance \texttt{0.474}). On \texttt{R7}, \texttt{193} of
+\texttt{202} open CME sessions are observed (\texttt{9} unarchived
+expiry-roll dates preserved as missing, \texttt{broken\_cadence};
+annualized basis \texttt{RMSE\ =\ 5.0794\%/yr}), paired with \texttt{41}
+contiguous \texttt{7}-day CFTC COT intervals. On \texttt{R8b},
+\texttt{5} post-cutoff Form \texttt{8-K} corporate BTC sale windows
+totaling \texttt{6,948.0\ BTC} occur at irregular filing dates
+(\texttt{irregular\_intervals}; \texttt{RMSE\ =\ 1,501.45\ BTC}).
+
+\textbf{Head-to-head static stress-curve and scenario rows
+(\texttt{R9}--\texttt{R12}).}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Row 9 (DAA difficulty-ratio curve):} Across the \texttt{10}
+  jointly populated \texttt{\$5k} BTC price bins
+  (\texttt{{[}\$40k,\ \$90k)}, \texttt{292} realized daily observations;
+  \texttt{6} extreme bins unpopulated in realization), the coupled
+  \texttt{v2.0} hindcast reduces equal-bin RMSE by
+  \textbf{\texttt{5.65x}} from \texttt{0.3656} (\texttt{v1.2.0} static
+  curve) to \textbf{\texttt{0.0647}} (difference \texttt{-0.3009}), and
+  realized-weighted RMSE by \textbf{\texttt{3.67x}} from \texttt{0.2768}
+  to \textbf{\texttt{0.0755}} (difference \texttt{-0.2013}). Mean signed
+  bias shrinks from \texttt{-0.3428} to \texttt{+0.0375} and maximum
+  absolute bin error drops from \texttt{0.5555} to \texttt{0.1051}.
+  Spearman rank agreement improves from \texttt{-0.7424}
+  (\texttt{v1.2.0}) to \texttt{-0.3988} (\texttt{v2.0}), remaining
+  modestly negative because realized difficulty adjusts with a lagged
+  \texttt{2016}-block memory across path-dependent drawdowns rather than
+  following a memoryless price function.
+\item
+  \textbf{Row 10 (Miner capitulation contrast):} Six SEC-matched public
+  miners (\texttt{WULF}, \texttt{CIFR}, \texttt{CORZ} in
+  \texttt{tier2-ai-hpc-pivot-colocation}; \texttt{MARA}, \texttt{RIOT},
+  \texttt{CLSK} in \texttt{tier1-hydro-ppa-pureplay}) are evaluated
+  across \texttt{16} \texttt{\$5k} price bins
+  (\texttt{{[}\$20k,\ \$100k{]}}) and three quarterly filing dates
+  (\texttt{2026-03-31}, \texttt{2026-06-30}, \texttt{2026-09-30};
+  \texttt{0/6} operational \texttt{EH/s} disclosures in SEC XBRL).
+  Unlike \texttt{v1.2.0}'s undifferentiated static offline probability
+  curves, \texttt{v2.0} strictly separates \textbf{reversible energy
+  curtailment} (\texttt{inactive\_hashrate\_fraction}, reaching
+  \texttt{1.000} at \texttt{\$20k-\/-\$25k} and dropping to
+  \texttt{0.000} by \texttt{\$60k-\/-\$65k}; Spearman \texttt{+0.9331}
+  with legacy ordering across all \texttt{6} miners; equal-bin RMSE
+  \texttt{0.2629}--\texttt{0.3968}) from \textbf{absorbing balance-sheet
+  insolvency} (\texttt{permanent\_insolvency\ =\ 0.000} across all
+  matched hindcast bins; Spearman \texttt{null} on constant zero vector;
+  equal-bin RMSE vs.~legacy \texttt{0.1761}--\texttt{0.6526}, highest
+  for \texttt{CIFR} and \texttt{MARA} where legacy static curves
+  assigned \texttt{0.896}--\texttt{0.909} failure probabilities at
+  \texttt{\$20k-\/-\$25k}).
+\item
+  \textbf{Row 11 (August 2026 pool concentration and \texttt{BIP-110}):}
+  Across the \texttt{5}-row static perturbation matrix
+  (\texttt{Current\ (Baseline)} through \texttt{Top\ entity\ +20\%}),
+  both empirical-focus and initial-state \texttt{v2.0} runs achieve
+  exact \textbf{\texttt{1.0000} Spearman rank agreement} with legacy
+  \texttt{HHI} and \texttt{NC\_\{51\%\}} ordering (empirical-focus
+  \texttt{HHI\^{}LB} RMSE \texttt{0.0216}, \texttt{HHI\^{}UB} RMSE
+  \texttt{0.0103}; initial-state \texttt{HHI\^{}LB} RMSE
+  \texttt{0.0190}, \texttt{HHI\^{}UB} RMSE \texttt{0.2047} due to wider
+  residual pool share). Over the August 2026 daily window (\texttt{31}
+  UTC days), \texttt{HHI\^{}LB} RMSE is \texttt{0.0206} (\texttt{95\%}
+  bootstrap CI \texttt{{[}0.0161,\ 0.0241{]}}), \texttt{HHI\^{}UB} RMSE
+  is \texttt{0.1770} (\texttt{{[}0.1729,\ 0.1808{]}}), and
+  \texttt{NC\_\{51\%\}} RMSE is \texttt{0.5593}
+  (\texttt{{[}0.4774,\ 0.6277{]}}; full \texttt{292}-day window:
+  \texttt{0.0330}, \texttt{0.1732}, and \texttt{0.6512}). Across
+  \texttt{15} \texttt{BIP-110} epochs (\texttt{464-\/-478}),
+  \texttt{v2.0} signaling share achieves RMSE \texttt{0.0103} (August
+  \texttt{2026} bootstrap CI \texttt{{[}0.0129,\ 0.0130{]}}; realized
+  signaling peaked at \texttt{51/2016\ =\ 2.53\%} in epoch \texttt{476},
+  followed by \texttt{0/2016} during the \texttt{NO\_TIMEOUT} schedule
+  states \texttt{MUST\_SIGNAL} in epoch \texttt{477} and
+  \texttt{LOCKED\_IN} in epoch \texttt{478}).
+\item
+  \textbf{Row 12 (Compliance exit curve):} Across \texttt{9} complete
+  \texttt{30}-day windows (\texttt{22} trailing remainder days omitted;
+  opening institutional stock \texttt{1,150,500\ BTC}), realized
+  cumulative positive Spot ETF outflows reach \texttt{294,446.63\ BTC}
+  (\texttt{8,133.17\ BTC} net signed outflow) versus \texttt{v1.2.0}'s
+  static exit-cascade total of \texttt{70,000.00\ BTC} across \texttt{3}
+  triggered holders (cumulative Spearman \texttt{0.9037}, monthly
+  \texttt{-0.2967}). Modeled \texttt{v2.0} ETF-only cumulative outflows
+  reach \texttt{1,263,256.80\ BTC} (\texttt{RMSE\ =\ 165,947.49\ BTC}
+  vs.~realized positive, cumulative Spearman \texttt{1.0000}, monthly
+  \texttt{0.1500}) and combined ETF+CME basis outflows reach
+  \texttt{1,386,155.93\ BTC} (\texttt{RMSE\ =\ 184,176.36\ BTC},
+  cumulative Spearman \texttt{1.0000}, monthly \texttt{0.2500}),
+  reflecting upward outflow amplification under unconditioned spot-price
+  drawdowns.
+\end{itemize}
+
+\subsection{Full-Factorial Five-Engine Shapley
+Attribution}\label{sec-ablation}
+
+\texttt{powsec\_core::ablation} executes the complete
+\texttt{FullFactorial32} matched-stream design across Engines 1--5
+(\texttt{0b00000..=0b11111}, \texttt{64} paths per coalition =
+\texttt{2,048} trajectories), enforcing exact \texttt{f64::to\_bits()}
+pathwise identity of Stage 0 exogenous innovations, bit-for-bit
+delegation of \texttt{ALL\_ENABLED} (\texttt{0b11111}) to the standalone
+runner, all eleven conservation laws on every coalition mask, and
+zero-heap-allocation \texttt{4,352}-bit fixed-point dyadic Shapley and
+Grabisch--Roubens interaction accumulation rounded once to IEEE-754
+binary64 (\texttt{RoundTiesToEven}). Note that this stress-ablation
+ensemble produces deeper simulated drawdowns
+(\texttt{max\_log\_price\_drawdown\ =\ 2.2723}, permanently insolvent
+cohort fraction \texttt{0.4023} under \texttt{ALL\_ENABLED}) than the
+\texttt{292}-day Row 10 hindcast grid.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/fig3-engine-shapley-attribution.pdf}
+
+}
+
+\caption{\label{fig-shapley}Exact five-engine Shapley attribution
+\(\phi_i\) versus leave-one-out effects \(v(N) - v(N\setminus\{i\})\)
+across \texttt{32} matched coalitions (\texttt{M=64} paths/coalition,
+seal \texttt{2ebb6a9618f4}). Panel A decomposes minimum active hashrate
+fraction (\texttt{E5} liquidity/corporate gate and \texttt{E1} discrete
+DAA dominate). Panel B decomposes peak entity \texttt{HHI} lower bound
+(\texttt{E3} cohort pool routing dominates).}
+
+\end{figure}%
+
+\begingroup\scriptsize\setlength{\tabcolsep}{2pt}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0700}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0700}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 20\tabcolsep) * \real{0.0900}}@{}}
+\caption{Full-factorial \protect\texttt{32}-coalition exact Shapley
+attributions (\(\phi_1\)--\(\phi_5\)), dominant Grabisch--Roubens
+pairwise interaction (\(\mathcal{I}_{ij}\)), and dyadic efficiency
+residuals (\protect\texttt{powsec-cli\ backtest}, \protect\texttt{64}
+paths/coalition). Estimand keys map verbatim to
+\protect\texttt{engine-ablation-shapley.json}:
+\protect\texttt{hashrate\_survival\_exceedance},
+\protect\texttt{min\_active\_hashrate\_fraction},
+\protect\texttt{peak\_epoch\_duration\_seconds} (\protect\texttt{s}),
+\protect\texttt{max\_log\_price\_drawdown},
+\protect\texttt{terminal\_log\_btc\_price},
+\protect\texttt{total\_fee\_revenue\_btc} (\protect\texttt{BTC}),
+\protect\texttt{permanently\_insolvent\_cohort\_fraction},
+\protect\texttt{corporate\_equity\_wipeout\_rate}, and
+\protect\texttt{peak\_entity\_hhi\_lb}.}\label{tbl-shapley}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Estimand
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(v(\varnothing)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(v(N)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\Delta_{\text{tot}} \pm \text{SE}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\phi_1\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\phi_2\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\phi_3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\phi_4\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\phi_5\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Max \(\mathcal{I}_{ij}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Resid.
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Estimand
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(v(\varnothing)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(v(N)\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\Delta_{\text{tot}} \pm \text{SE}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\phi_1\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\phi_2\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\phi_3\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\phi_4\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(\phi_5\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Max \(\mathcal{I}_{ij}\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Resid.
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{hr\_surv\_exc} & 0.9219 & 1.0000 & +0.0781±0.0338 & 0.0260 &
+0.0000 & 0.0000 & 0.0026 & 0.0495 & E1,E4: 0.0078 & 4.77e-18 \\
+\texttt{min\_act\_hr} & 0.0866 & 0.0000 & -0.0866±0.0276 & -0.0309 &
+0.0000 & 0.0000 & 0.0024 & -0.0581 & E1,E5: 0.0641 & 2.60e-18 \\
+\texttt{peak\_ep\_dur} & 2.59e6 & 1.69e7 & +1.43e7±7.98e5 & 4.42e6 &
+7.61e3 & 3.01e4 & 9.18e5 & 8.93e6 & E1,E4: 2.42e6 & 7.64e-11 \\
+\texttt{max\_log\_dd} & 1.0791 & 2.2723 & +1.1932±0.0532 & -4.47e-4 &
+-2.09e-6 & 1.19e-5 & 1.20e-4 & 1.1935 & E1,E5: 1.08e-4 & 1.11e-16 \\
+\texttt{term\_log\_px} & 10.4259 & 9.2140 & -1.2118±0.0524 & 4.81e-4 &
+-2.58e-6 & -1.25e-5 & -2.49e-4 & -1.2120 & E1,E5: 1.40e-4 & 1.02e-17 \\
+\texttt{tot\_fee\_btc} & 1.82e6 & 7,121.8 & -1.81e6±9.63e5 & 1.19e7 &
+-7.16e4 & 2.26e4 & -1.37e7 & 2.98e4 & E4,E5: 9.96e5 & 5.46e-11 \\
+\texttt{insolv\_frac} & 0.2969 & 0.4023 & +0.1055±0.0183 & -0.0318 &
+6.51e-5 & 7.16e-4 & 0.0274 & 0.1091 & E1,E4: 0.0319 & 7.05e-19 \\
+\texttt{corp\_wipe} & 0.0000 & 0.0000 & 0.0000±0.0000 & 0.0000 & 0.0000
+& 0.0000 & 0.0000 & 0.0000 & E4,E5: 0.0000 & 0.00e+00 \\
+\texttt{peak\_hhi\_lb} & 0.1443 & 0.1776 & +0.0333±0.0018 & 9.94e-4 &
+0.0000 & 0.0353 & 1.78e-4 & -0.0032 & E1,E3: 0.0016 & 1.44e-18 \\
+\end{longtable}
+
+\endgroup
+
+Three structural coupling findings emerge from Table~\ref{tbl-shapley}:
+(i) \textbf{Engine 5 (liquidity contraction and corporate gate)} drives
+\texttt{\textgreater{}99.9\%} of both \texttt{max\_log\_price\_drawdown}
+(\texttt{+1.1935} of \texttt{+1.1932}) and
+\texttt{terminal\_log\_btc\_price} (\texttt{-1.2120} of
+\texttt{-1.2118}), and dominates \texttt{peak\_epoch\_duration\_seconds}
+(\texttt{+8.93e6\ s}), \texttt{min\_active\_hashrate\_fraction}
+(\texttt{-0.0581}), and
+\texttt{permanently\_insolvent\_cohort\_fraction} (\texttt{+0.1091});
+(ii) \textbf{Engine 1 (discrete \texttt{2016}-block DAA)} and
+\textbf{Engine 4 (elastic fee eviction)} exhibit sharp countervailing
+interaction on \texttt{total\_fee\_revenue\_btc}
+(\(\phi_1 = +1.19\times 10^7\), \(\phi_4 = -1.37\times 10^7\), net
+\texttt{-1.81e6\ BTC}) and \texttt{peak\_epoch\_duration\_seconds}
+(\(\mathcal{I}_{1,4} = +2.42\times 10^6\) s), proving why uncoupled
+sub-models systematically misestimate fee offsets during slow epochs;
+and (iii) \textbf{Engine 3 (cohort pool routing)} dominates
+\texttt{peak\_entity\_hhi\_lb} (\texttt{+0.0353} of \texttt{+0.0333}),
+while all unit-scale probability/fraction estimands satisfy dyadic
+Shapley efficiency residuals \texttt{\textless{}=\ 4.77e-18} (and
+scale-normalized machine epsilon on
+\texttt{peak\_epoch\_duration\_seconds} \texttt{7.64e-11} and
+\texttt{total\_fee\_revenue\_btc} \texttt{5.46e-11}).
+
+\subsection{\texorpdfstring{Operational Early-Warning Timeline and
+Classification Skill
+(\texttt{2026-02-18}--\texttt{2026-12-06})}{Operational Early-Warning Timeline and Classification Skill (2026-02-18--2026-12-06)}}\label{sec-ews}
+
+Figure~\ref{fig-ews} traces all three operational early-warning pillars
+across the \texttt{292}-day evaluation horizon
+(\texttt{2026-02-18}--\texttt{2026-12-06}), while Table~\ref{tbl-ews}
+reports the exact confusion-matrix recall, false-alarm rate,
+Hanssen--Kuipers skill score (\texttt{HK\ =\ Recall\ -\ FAR}),
+\texttt{95\%} Clopper--Pearson confidence intervals, and pre-event lead
+ranges from \texttt{early-warning-indicators.json} under strict day-end
+UTC release gating (\texttt{0} late after-day-close leaks across all
+pillars).
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/fig4-early-warning-timeline.pdf}
+
+}
+
+\caption{\label{fig-ews}Three-pillar operational early-warning timeline
+(\texttt{2026-02-18}--\texttt{2026-12-06}, seal \texttt{0eb3d3aff079}):
+Pillar 1 sub-marginal installed fleet share (Panel A, reaching
+\texttt{1.00} across Dec 4--6), Pillar 2 transient majority-attack
+barrier discount (Panel B, peaking at \texttt{25.00\%} on June 3, 2026),
+and Pillar 3 \texttt{mstr-strategy} (\texttt{CIK\ 0001050446}) gross
+\texttt{mNAV} against shaded SEC Form \texttt{8-K} BTC sale windows and
+the \texttt{0.70} covenant threshold (Panel C).}
+
+\end{figure}%
+
+\begingroup\scriptsize\setlength{\tabcolsep}{3pt}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2400}}@{}}
+\caption{Operational early-warning classification skill,
+\protect\texttt{95\%} Clopper--Pearson confidence intervals (CP CI),
+Hanssen--Kuipers skill scores (HK), and pre-event lead ranges across
+\protect\texttt{2026-02-18}--\protect\texttt{2026-12-06}
+(\protect\texttt{powsec-cli\ backtest}, seal
+\protect\texttt{0eb3d3aff079}).}\label{tbl-ews}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pillar / Event Test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\texttt{TP/FP/FN/TN} (\(n\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall (\texttt{95\%} CP CI)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FAR (\texttt{95\%} CP CI)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+HK Skill
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pre-Event Lead / Realized Summary
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pillar / Event Test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\texttt{TP/FP/FN/TN} (\(n\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Recall (\texttt{95\%} CP CI)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+FAR (\texttt{95\%} CP CI)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+HK Skill
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Pre-Event Lead / Realized Summary
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{P1} Hashprice retreat (coinc.) & \texttt{1/3/60/228}
+(\texttt{292}) & \texttt{0.016} \texttt{{[}0.000,0.088{]}} &
+\texttt{0.013} \texttt{{[}0.003,0.037{]}} & \texttt{0.003} & Min
+\texttt{\$19.097/PH/d} (Dec 5); \texttt{100\%} sub-marg. Dec 4--6 \\
+\textbf{P1} \texttt{7}-d forward retreat & \texttt{0/0/204/81}
+(\texttt{285}) & \texttt{0.000} \texttt{{[}0.000,0.018{]}} &
+\texttt{0.000} \texttt{{[}0.000,0.045{]}} & \texttt{0.000} & Onset
+\texttt{1/38} (\texttt{2.6\%}), lead \texttt{1} d (\texttt{7} tail
+excl.) \\
+\textbf{P2} Dilated epochs (\texttt{\textgreater{}1.05x}) &
+\texttt{4/10/0/7} (\texttt{21}) & \textbf{\texttt{1.000}}
+\texttt{{[}0.398,1.000{]}} & \texttt{0.588} \texttt{{[}0.329,0.816{]}} &
+\texttt{0.412} & Lead \texttt{7.91}--\texttt{12.82} d (ep \texttt{472}
+\texttt{1.1127x}, \texttt{483} \texttt{1.1012x}) \\
+\textbf{P2} Downward retargets & \texttt{9/5/0/7} (\texttt{21}) &
+\textbf{\texttt{1.000}} \texttt{{[}0.664,1.000{]}} & \texttt{0.417}
+\texttt{{[}0.152,0.723{]}} & \texttt{0.583} & Lead
+\texttt{7.91}--\texttt{13.30} d; peak disc. \texttt{25.00\%} (Jun 3) \\
+\textbf{P2} \texttt{14}-d daily retarget & \texttt{39/6/87/146}
+(\texttt{278}) & \texttt{0.310} \texttt{{[}0.230,0.398{]}} &
+\texttt{0.039} \texttt{{[}0.015,0.084{]}} & \texttt{0.270} & Precision
+\texttt{0.867}; \texttt{14} tail excl.; \(\rho_s = 0.4439\) \\
+\textbf{P3a} ETF acute outflow (coinc.) & \texttt{32/15/22/133}
+(\texttt{202}) & \texttt{0.593} \texttt{{[}0.450,0.724{]}} &
+\texttt{0.101} \texttt{{[}0.058,0.162{]}} & \texttt{0.491} & Precision
+\texttt{0.681}; \texttt{10}-d warm-up verified \\
+\textbf{P3a} ETF \texttt{5}-d forward acute & \texttt{34/11/98/54}
+(\texttt{197}) & \texttt{0.258} \texttt{{[}0.185,0.341{]}} &
+\texttt{0.169} \texttt{{[}0.088,0.283{]}} & \texttt{0.088} & Onset
+\texttt{11/27} (\texttt{40.7\%}), lead \texttt{1}--\texttt{5} sess \\
+\textbf{P3b} CME acute unwind (nowc.) & \texttt{13/19/1/8} (\texttt{41})
+& \texttt{0.929} \texttt{{[}0.661,0.998{]}} & \texttt{0.704}
+\texttt{{[}0.498,0.862{]}} & \texttt{0.225} & Shortfall--unwind
+\(\rho_s = +0.5320\); \texttt{9} rolls missing \\
+\textbf{P3b} CME pre-int. contraction & \texttt{17/15/5/4} (\texttt{41})
+& \texttt{0.773} \texttt{{[}0.546,0.922{]}} & \texttt{0.789}
+\texttt{{[}0.544,0.939{]}} & \texttt{-0.017} & \texttt{193} obs.
+sessions; \texttt{0} synthetic daily unwinds \\
+\textbf{P3c} \texttt{MSTR} \texttt{mNAV\ \textless{}\ 0.70} &
+\texttt{4/5} windows & \texttt{0.800} (\texttt{99.54\%} vol.) & --- &
+--- & \texttt{6,916.0/6,948.0\ BTC}; parity \texttt{5/5}
+(\texttt{100\%}) \\
+\textbf{P3c} \texttt{MSTR} conj. \texttt{LTV\textgreater{}=0.65} &
+\texttt{0/5} windows & \texttt{0.000} (\texttt{0\%} vol.) & --- & --- &
+Max \texttt{net\_ltv\ =\ 0.172443\ \textless{}\ 0.65}; min
+\texttt{mNAV\ =\ 0.5705} \\
+\textbf{Comp.} Multi-pillar (coinc.) & \texttt{5/21/6/260}
+(\texttt{292}) & \texttt{0.455} \texttt{{[}0.167,0.766{]}} &
+\texttt{0.075} \texttt{{[}0.047,0.112{]}} & \texttt{0.380} & \texttt{26}
+warning d / \texttt{11} acute drop d \\
+\textbf{Comp.} \texttt{5}-d forward acute & \texttt{5/19/32/231}
+(\texttt{287}) & \texttt{0.135} \texttt{{[}0.045,0.288{]}} &
+\texttt{0.076} \texttt{{[}0.046,0.116{]}} & \texttt{0.059} & Onset
+\texttt{4/8} (\texttt{50.0\%}), lead \texttt{1}--\texttt{3} d \\
+\end{longtable}
+
+\endgroup
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1672,17 +2201,32 @@ baseline DOI \texttt{10.5281/zenodo.18675186}) into a coupled,
 conservation-verified, cryptographically reproducible five-engine
 stochastic framework grounded in \texttt{1,161} PRISMA-2020-evaluated
 domain sources and a dual-vintage SHA-256-pinned \texttt{2023–2026}
-empirical dataset. Early-warning and consensus-replay results indicate
-that endogenously modeling discrete \texttt{2016}-block retarget lags,
-miner breakeven compression, bivariate BTC/AI equity-beta exposure
-(separately motivated by positive pre-cutoff AI-factor equity betas; on
-December 4, 2026, AI-pivot miners recorded smaller mean log losses of
-\texttt{-9.77\%} than pure-play peers at \texttt{-11.71\%}, a single-day
-cross-sectional comparison that does not isolate the causal effect of
-hosting), ETF/basis separation, and corporate-treasury \texttt{mNAV}/LTV
-covenants captures key structural stress mechanisms observed across
-February--December 2026---while also exposing where static pool-share
-and balance-sheet proxies overstate or misattribute acute risk.
+empirical dataset. Across \texttt{256} Regime 2 conditioned hindcast
+paths and \texttt{2,048} full-factorial Shapley ablation trajectories,
+the coupled architecture reduces Row 9 binned difficulty-ratio equal-bin
+RMSE by \texttt{5.65x} (\texttt{0.3656} to \texttt{0.0647};
+realized-weighted \texttt{3.67x}, \texttt{0.2768} to \texttt{0.0755}),
+reproduces AI-pivot versus pure-play miner equity spreads at
+\texttt{RMSE\ =\ 0.0280} (\texttt{95\%} bootstrap CI
+\texttt{{[}0.0241,\ 0.0317{]}}; separately motivated by positive
+pre-cutoff AI-factor equity betas, while noting that the December 4,
+2026 single-day mean log losses of \texttt{-9.77\%}
+vs.~\texttt{-11.71\%} do not isolate the causal effect of hosting),
+separates reversible curtailment from permanent insolvency across
+SEC-matched miners, matches \texttt{v1.2.0} pool-concentration scenario
+ranks exactly (\texttt{Spearman\ =\ 1.0000}), and quantifies how Engine
+5 liquidity/corporate gates and Engine 1--4 DAA--fee interactions
+dominate systemic drawdown and fee-revenue risk. Operational
+early-warning evaluation confirms \texttt{100\%} pre-close recall across
+\texttt{4/4} dilated epochs and \texttt{9/9} downward retargets
+(\texttt{7.91}--\texttt{13.30} days lead), \texttt{99.54\%}
+volume-weighted recall on corporate Form \texttt{8-K} BTC sale windows
+(\texttt{mNAV\ \textless{}\ 0.70}), and \texttt{0/5}
+collateral-liquidation triggers
+(\texttt{max\ net\_ltv\ =\ 0.172443\ \textless{}\ 0.65}), while openly
+reporting high false-alarm rates in single-pillar triggers,
+unconditioned BTC price drift (\texttt{R1}
+\texttt{RMSE\ =\ \$39,896.57}), and fee-spike variance (\texttt{R4}).
 
 \subsection{Reproducibility and Licensing}\label{sec-repro}
 

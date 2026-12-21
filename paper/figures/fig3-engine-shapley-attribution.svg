@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960.00 666.00" width="960.00" height="666.00" role="img" aria-labelledby="svg-title svg-desc" font-family="ui-sans-serif, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+  <title id="svg-title">Figure 3: Engine 1-5 Exact Shapley Attribution vs. Leave-One-Out</title>
+  <desc id="svg-desc">Grouped bar chart comparing exact 5-player Shapley values and leave-one-out marginal contributions across Engines 1 through 5 for two headline security estimands: minimum active hashrate fraction and peak entity HHI lower bound.</desc>
+  <rect x="0" y="0" width="960.00" height="666.00" fill="#FFFFFF" />
+  <text x="78.00" y="25.00" font-size="15.0" font-weight="700" fill="#0F172A">Figure 3: Engine 1-5 Exact Shapley Attribution vs. Leave-One-Out</text>
+  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">Matched-stream Regime 2 ablation (M=64 paths/coalition, 32 coalitions, seal 2ebb6a9618f4...)</text>
+  <rect x="78.00" y="70.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
+  <text x="78.00" y="62.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel A: Min Active Hashrate Fraction (phi_i vs LOO)</text>
+  <line x1="78.00" y1="320.00" x2="926.00" y2="320.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
+  <text x="70.00" y="323.50" text-anchor="end" font-size="10.0" fill="#475569">-0.062</text>
+  <line x1="78.00" y1="257.50" x2="926.00" y2="257.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
+  <text x="70.00" y="261.00" text-anchor="end" font-size="10.0" fill="#475569">-0.045</text>
+  <line x1="78.00" y1="195.00" x2="926.00" y2="195.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
+  <text x="70.00" y="198.50" text-anchor="end" font-size="10.0" fill="#475569">-0.028</text>
+  <line x1="78.00" y1="132.50" x2="926.00" y2="132.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
+  <text x="70.00" y="136.00" text-anchor="end" font-size="10.0" fill="#475569">-0.011</text>
+  <line x1="78.00" y1="70.00" x2="926.00" y2="70.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
+  <text x="70.00" y="73.50" text-anchor="end" font-size="10.0" fill="#475569">0.006</text>
+  <line x1="162.80" y1="320.00" x2="162.80" y2="325.00" stroke="#334155" stroke-width="0.80" />
+  <text x="162.80" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">E1 DAA</text>
+  <line x1="332.40" y1="320.00" x2="332.40" y2="325.00" stroke="#334155" stroke-width="0.80" />
+  <text x="332.40" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">E2 AI/Beta</text>
+  <line x1="502.00" y1="320.00" x2="502.00" y2="325.00" stroke="#334155" stroke-width="0.80" />
+  <text x="502.00" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">E3 Routing</text>
+  <line x1="671.60" y1="320.00" x2="671.60" y2="325.00" stroke="#334155" stroke-width="0.80" />
+  <text x="671.60" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">E4 Fees</text>
+  <line x1="841.20" y1="320.00" x2="841.20" y2="325.00" stroke="#334155" stroke-width="0.80" />
+  <text x="841.20" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">E5 Liq/mNAV</text>
+  <text x="24.00" y="195.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 195.00)">Attribution</text>
+  <line x1="78.00" y1="92.23" x2="926.00" y2="92.23" stroke="#334155" stroke-width="1.50" />
+  <rect x="122.80" y="92.23" width="38.00" height="114.04" fill="#0072B2" />
+  <line x1="174.30" y1="92.23" x2="193.30" y2="92.23" stroke="#D55E00" stroke-width="1.2" />
+  <line x1="301.90" y1="92.23" x2="320.90" y2="92.23" stroke="#0072B2" stroke-width="1.2" />
+  <line x1="343.90" y1="92.23" x2="362.90" y2="92.23" stroke="#D55E00" stroke-width="1.2" />
+  <line x1="471.50" y1="92.23" x2="490.50" y2="92.23" stroke="#0072B2" stroke-width="1.2" />
+  <line x1="513.50" y1="92.23" x2="532.50" y2="92.23" stroke="#D55E00" stroke-width="1.2" />
+  <rect x="631.60" y="83.39" width="38.00" height="8.84" fill="#0072B2" />
+  <line x1="683.10" y1="92.23" x2="702.10" y2="92.23" stroke="#D55E00" stroke-width="1.2" />
+  <rect x="801.20" y="92.23" width="38.00" height="214.38" fill="#0072B2" />
+  <rect x="843.20" y="92.23" width="38.00" height="92.24" fill="#D55E00" />
+  <rect x="78.00" y="368.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
+  <text x="78.00" y="360.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel B: Peak Entity HHI Lower Bound (phi_i vs LOO)</text>
+  <line x1="78.00" y1="618.00" x2="926.00" y2="618.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
+  <text x="70.00" y="621.50" text-anchor="end" font-size="10.0" fill="#475569">-0.008</text>
+  <line x1="78.00" y1="555.50" x2="926.00" y2="555.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
+  <text x="70.00" y="559.00" text-anchor="end" font-size="10.0" fill="#475569">0.004</text>
+  <line x1="78.00" y1="493.00" x2="926.00" y2="493.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
+  <text x="70.00" y="496.50" text-anchor="end" font-size="10.0" fill="#475569">0.015</text>
+  <line x1="78.00" y1="430.50" x2="926.00" y2="430.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
+  <text x="70.00" y="434.00" text-anchor="end" font-size="10.0" fill="#475569">0.026</text>
+  <line x1="78.00" y1="368.00" x2="926.00" y2="368.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
+  <text x="70.00" y="371.50" text-anchor="end" font-size="10.0" fill="#475569">0.038</text>
+  <line x1="162.80" y1="618.00" x2="162.80" y2="623.00" stroke="#334155" stroke-width="0.80" />
+  <text x="162.80" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">E1 DAA</text>
+  <line x1="332.40" y1="618.00" x2="332.40" y2="623.00" stroke="#334155" stroke-width="0.80" />
+  <text x="332.40" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">E2 AI/Beta</text>
+  <line x1="502.00" y1="618.00" x2="502.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
+  <text x="502.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">E3 Routing</text>
+  <line x1="671.60" y1="618.00" x2="671.60" y2="623.00" stroke="#334155" stroke-width="0.80" />
+  <text x="671.60" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">E4 Fees</text>
+  <line x1="841.20" y1="618.00" x2="841.20" y2="623.00" stroke="#334155" stroke-width="0.80" />
+  <text x="841.20" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">E5 Liq/mNAV</text>
+  <text x="24.00" y="493.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 493.00)">Attribution</text>
+  <line x1="78.00" y1="575.05" x2="926.00" y2="575.05" stroke="#334155" stroke-width="1.50" />
+  <rect x="122.80" y="569.60" width="38.00" height="5.45" fill="#0072B2" />
+  <rect x="164.80" y="559.23" width="38.00" height="15.82" fill="#D55E00" />
+  <line x1="301.90" y1="575.05" x2="320.90" y2="575.05" stroke="#0072B2" stroke-width="1.2" />
+  <line x1="343.90" y1="575.05" x2="362.90" y2="575.05" stroke="#D55E00" stroke-width="1.2" />
+  <rect x="462.00" y="381.39" width="38.00" height="193.66" fill="#0072B2" />
+  <rect x="504.00" y="392.33" width="38.00" height="182.72" fill="#D55E00" />
+  <rect x="631.60" y="574.07" width="38.00" height="0.97" fill="#0072B2" />
+  <rect x="673.60" y="572.31" width="38.00" height="2.74" fill="#D55E00" />
+  <rect x="801.20" y="575.05" width="38.00" height="17.36" fill="#0072B2" />
+  <rect x="843.20" y="575.05" width="38.00" height="29.56" fill="#D55E00" />
+  <line x1="78.00" y1="650.50" x2="94.00" y2="650.50" stroke="#0072B2" stroke-width="2.00" />
+  <text x="99.00" y="654.00" font-size="10.0" fill="#0F172A">Exact Shapley phi_i</text>
+  <line x1="218.40" y1="650.50" x2="234.40" y2="650.50" stroke="#D55E00" stroke-width="2.00" />
+  <text x="239.40" y="654.00" font-size="10.0" fill="#0F172A">Leave-one-out v(N)-v(N\{i})</text>
+  <line x1="403.60" y1="650.50" x2="419.60" y2="650.50" stroke="#334155" stroke-width="2.00" />
+  <text x="424.60" y="654.00" font-size="10.0" fill="#0F172A">Zero effect baseline tick</text>
+</svg>

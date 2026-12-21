@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.1"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261221-004
+
+```yaml
+id: "CHG-20261221-004"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+  - "paper/figures"
+breaking: false
+```
+
+Integrated complete canonical `powsec-cli backtest` empirical results (`256` Regime 2 hindcast paths, `32 x 64 = 2,048` full-factorial five-engine ablation paths, seed `20260217...0001`) into `paper.qmd`, `.zenodo.json`, and `README.md` (`0.3.0`): added governed `paper/figures/` with SHA-256-verified canonical vector SVGs and `rsvg-convert` PDF conversions (`fig1`--`fig4`), embedded all four publication figures with detailed captions, added the full Table 3 empirical scorecard (`R1`--`R12`), the 9-estimand exact Shapley and Grabisch--Roubens interaction table, and the upgraded early-warning confusion-matrix table with `95%` Clopper--Pearson confidence intervals and Hanssen--Kuipers skill scores.
 
 ## CHG-20261221-003
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -26,9 +26,10 @@ Table 1 maps each entry of this directory to its responsibility.
 | [`_extensions`](_extensions) | Quarto `arxiv` format extension templates, partials, and Lua shortcodes |
 | [`_quarto.yml`](_quarto.yml) | Quarto project and `arxiv-pdf` build configuration |
 | [arxiv.sty](arxiv.sty) | LaTeX preprint style package |
+| [`figures`](figures/README.md) | Canonical SHA-256-sealed `powsec-cli backtest` vector SVGs and rendered PDFs (`fig1`--`fig4`) |
 | [orcidlink.sty](orcidlink.sty) | LaTeX macro package for ORCID author links |
 | [paper.pdf](paper.pdf) | Compiled standalone `v2.1.0` follow-up manuscript PDF |
-| [paper.qmd](paper.qmd) | Primary Quarto manuscript source (`Sections 1–3` complete; `Sections 4–8` structured for final backtest table and figure binding) |
+| [paper.qmd](paper.qmd) | Primary Quarto manuscript source (all sections complete, including Table 3 empirical backtest scorecard `R1`--`R12`, full-factorial five-engine Shapley attribution, early-warning classification skill, and embedded vector figures `fig1`--`fig4`) |
 | [paper.tex](paper.tex) | Rendered LaTeX source for the arXiv submission bundle |
 | [preamble.tex](preamble.tex) | LaTeX preamble packages (`amsmath`, `amssymb`, `mathtools`, `bm`, `booktabs`, `longtable`, `graphicx`, `placeins`) and float rules |
 | [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (55 entries extracted from canonical CSL-JSON records in `literature/`) |
