@@ -24,7 +24,9 @@ set -euo pipefail
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 project_root=$(CDPATH='' cd -- "$script_dir/../.." && pwd)
 rust_root="$project_root/programs/rust"
-policy_path="${MUTATION_POLICY_PATH:-$project_root/configuration/mutation-policy.json}"
+default_policy_path="$project_root/configuration/mutation-policy.json"
+policy_override="${MUTATION_POLICY_PATH:-}"
+policy_path="$default_policy_path"
 schema_path="$project_root/configuration/mutation-policy.schema.json"
 
 step() {
@@ -42,62 +44,6 @@ Usage: check-deep.sh [--plan] [--workspace | [--changed-since <git_ref>] [--scop
 EOF
 }
 
-mode_plan=0
-mode_workspace=0
-skip_check_full=0
-changed_since_ref=""
-scope_id=""
-changed_since_given=0
-
-while [ "$#" -gt 0 ]; do
-    case "$1" in
-        --plan)
-            mode_plan=1
-            shift
-            ;;
-        --workspace)
-            mode_workspace=1
-            shift
-            ;;
-        --changed-since)
-            if [ "$#" -lt 2 ] || [ -z "${2:-}" ]; then
-                die "--changed-since requires a Git revision argument"
-            fi
-            changed_since_ref="$2"
-            changed_since_given=1
-            shift 2
-            ;;
-        --scope)
-            if [ "$#" -lt 2 ] || [ -z "${2:-}" ]; then
-                die "--scope requires a scope_id argument"
-            fi
-            scope_id="$2"
-            shift 2
-            ;;
-        --skip-check-full)
-            skip_check_full=1
-            shift
-            ;;
-        -h|--help)
-            usage
-            exit 0
-            ;;
-        *)
-            die "unknown argument: $1"
-            ;;
-    esac
-done
-
-if [ "$mode_workspace" -eq 1 ] && { [ "$changed_since_given" -eq 1 ] || [ -n "$scope_id" ]; }; then
-    die "--workspace cannot be combined with --changed-since or --scope"
-fi
-if [ "$skip_check_full" -eq 1 ] && [ -z "$scope_id" ]; then
-    die "--skip-check-full is allowed only together with --scope <scope_id>"
-fi
-if [ "$skip_check_full" -eq 1 ] && [ "$mode_workspace" -eq 1 ]; then
-    die "--skip-check-full cannot be combined with --workspace"
-fi
-
 head_sha=$(git -C "$project_root" rev-parse --verify HEAD 2>/dev/null || printf 'unknown')
 head_tree_sha=$(git -C "$project_root" rev-parse --verify 'HEAD^{tree}' 2>/dev/null || printf 'unknown')
 dirty_output=$(git -C "$project_root" status --porcelain --untracked-files=normal 2>/dev/null || printf 'unknown')
@@ -112,7 +58,7 @@ summary_written=0
 mutants_rc=0
 work_root=""
 plan_tmp=""
-stage="preflight"
+stage="arg-validation"
 failure_detail=""
 declare -a filter_args=()
 
@@ -147,6 +93,8 @@ tmp_path, out_path, head_sha, mrc, src, stage, detail_override, *filters = sys.a
 exit_code = int(mrc) if int(mrc) != 0 else (int(src) if int(src) != 0 else 1)
 if detail_override:
     detail = detail_override
+elif stage == "arg-validation":
+    detail = "invalid command-line arguments"
 elif stage == "dirty-worktree":
     detail = "working tree has uncommitted or untracked changes; commit candidate first (or set CHECK_DEEP_ALLOW_DIRTY=1 for local pre-commit debugging)"
 elif stage == "tree-mismatch":
@@ -190,12 +138,194 @@ PY
     exit "$shell_rc"
 }
 
-# For real runs (anything except --plan and --help/-h), arm cleanup_deep and
-# immediately delete prior summary/binding receipts BEFORE any fallible preflight.
+# Pure side-effect-free pre-scan to classify help-only and conflict-free --plan
+# invocations before touching receipts or arming cleanup_deep.
+pre_help=0
+pre_non_help=0
+pre_plan=0
+pre_workspace=0
+pre_changed_since=0
+pre_scope=""
+pre_skip_full=0
+pre_syntax_ok=1
+if [ "$#" -gt 0 ]; then
+    orig_args=("$@")
+    idx=0
+    while [ "$idx" -lt "${#orig_args[@]}" ]; do
+        arg="${orig_args[$idx]}"
+        case "$arg" in
+            -h|--help)
+                pre_help=1
+                idx=$((idx + 1))
+                ;;
+            --plan)
+                pre_plan=1
+                pre_non_help=1
+                idx=$((idx + 1))
+                ;;
+            --workspace)
+                pre_workspace=1
+                pre_non_help=1
+                idx=$((idx + 1))
+                ;;
+            --skip-check-full)
+                pre_skip_full=1
+                pre_non_help=1
+                idx=$((idx + 1))
+                ;;
+            --changed-since)
+                pre_changed_since=1
+                pre_non_help=1
+                next_idx=$((idx + 1))
+                if [ "$next_idx" -ge "${#orig_args[@]}" ] || [ -z "${orig_args[$next_idx]}" ]; then
+                    pre_syntax_ok=0
+                    idx=$((idx + 1))
+                else
+                    idx=$((idx + 2))
+                fi
+                ;;
+            --scope)
+                pre_non_help=1
+                next_idx=$((idx + 1))
+                if [ "$next_idx" -ge "${#orig_args[@]}" ] || [ -z "${orig_args[$next_idx]}" ]; then
+                    pre_syntax_ok=0
+                    idx=$((idx + 1))
+                else
+                    pre_scope="${orig_args[$next_idx]}"
+                    idx=$((idx + 2))
+                fi
+                ;;
+            *)
+                pre_non_help=1
+                pre_syntax_ok=0
+                idx=$((idx + 1))
+                ;;
+        esac
+    done
+fi
+
+if [ "$pre_help" -eq 1 ] && [ "$pre_non_help" -eq 0 ]; then
+    usage
+    exit 0
+fi
+
+pre_plan_conflict=0
+if [ "$pre_workspace" -eq 1 ] && { [ "$pre_changed_since" -eq 1 ] || [ -n "$pre_scope" ]; }; then
+    pre_plan_conflict=1
+fi
+if [ "$pre_skip_full" -eq 1 ] && [ -z "$pre_scope" ]; then
+    pre_plan_conflict=1
+fi
+if [ "$pre_skip_full" -eq 1 ] && [ "$pre_workspace" -eq 1 ]; then
+    pre_plan_conflict=1
+fi
+
+mode_plan=0
+if [ "$pre_plan" -eq 1 ] && [ "$pre_syntax_ok" -eq 1 ] && [ "$pre_plan_conflict" -eq 0 ]; then
+    mode_plan=1
+fi
+
+# For every non-help, non-plan invocation, arm cleanup_deep and immediately
+# remove prior summary/binding receipts BEFORE fallible CLI validation.
 if [ "$mode_plan" -eq 0 ]; then
     mutation_started=1
+    stage="arg-validation"
     trap cleanup_deep EXIT
     rm -f "$summary_path" "$binding_path"
+fi
+
+mode_workspace=0
+skip_check_full=0
+changed_since_ref=""
+scope_id=""
+changed_since_given=0
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --plan)
+            mode_plan=1
+            shift
+            ;;
+        --workspace)
+            mode_workspace=1
+            shift
+            ;;
+        --changed-since)
+            if [ "$#" -lt 2 ] || [ -z "${2:-}" ]; then
+                fail_stage "arg-validation" "--changed-since requires a Git revision argument"
+            fi
+            changed_since_ref="$2"
+            changed_since_given=1
+            shift 2
+            ;;
+        --scope)
+            if [ "$#" -lt 2 ] || [ -z "${2:-}" ]; then
+                fail_stage "arg-validation" "--scope requires a scope_id argument"
+            fi
+            scope_id="$2"
+            shift 2
+            ;;
+        --skip-check-full)
+            skip_check_full=1
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            fail_stage "arg-validation" "unknown argument: $1"
+            ;;
+    esac
+done
+
+if [ "$mode_workspace" -eq 1 ] && { [ "$changed_since_given" -eq 1 ] || [ -n "$scope_id" ]; }; then
+    fail_stage "arg-validation" "--workspace cannot be combined with --changed-since or --scope"
+fi
+if [ "$skip_check_full" -eq 1 ] && [ -z "$scope_id" ]; then
+    fail_stage "arg-validation" "--skip-check-full is allowed only together with --scope <scope_id>"
+fi
+if [ "$skip_check_full" -eq 1 ] && [ "$mode_workspace" -eq 1 ]; then
+    fail_stage "arg-validation" "--skip-check-full cannot be combined with --workspace"
+fi
+
+stage="policy"
+
+# Enforce policy source binding: external MUTATION_POLICY_PATH is allowed only
+# for --plan or CHECK_DEEP_ALLOW_DIRTY=1 (dirty local debug runs).
+policy_overridden=0
+if [ -n "$policy_override" ]; then
+    if ! resolved_pair=$(python3 - "$default_policy_path" "$policy_override" <<'PY'
+import os
+import sys
+
+print(os.path.realpath(sys.argv[1]))
+print(os.path.realpath(sys.argv[2]))
+PY
+    ); then
+        fail_stage "policy" "failed to resolve MUTATION_POLICY_PATH"
+    fi
+    resolved_default=$(printf '%s\n' "$resolved_pair" | sed -n '1p')
+    resolved_override=$(printf '%s\n' "$resolved_pair" | sed -n '2p')
+    if [ "$resolved_override" != "$resolved_default" ]; then
+        policy_overridden=1
+    fi
+fi
+
+if [ "$policy_overridden" -eq 1 ]; then
+    if [ "$mode_plan" -eq 0 ] && [ "$allow_dirty" != 1 ]; then
+        fail_stage "policy" "MUTATION_POLICY_PATH override is forbidden on qualifying runs (allowed only with --plan or CHECK_DEEP_ALLOW_DIRTY=1)"
+    fi
+    policy_path="$policy_override"
+    if [ "$mode_plan" -eq 0 ]; then
+        dirty=true
+    fi
+fi
+
+require_head_policy_blob=0
+if [ "$mode_plan" -eq 0 ] && [ "$allow_dirty" != 1 ]; then
+    policy_path="$default_policy_path"
+    require_head_policy_blob=1
 fi
 
 if [ ! -f "$policy_path" ]; then
@@ -211,7 +341,8 @@ fi
 policy_info=""
 policy_err=""
 policy_err_file=$(mktemp "${TMPDIR:-/tmp}/powsec-policy-err.XXXXXX")
-if ! policy_info=$(python3 - "$project_root" "$policy_path" "$schema_path" "$scope_id" 2>"$policy_err_file" <<'PY'
+if ! policy_info=$(python3 - "$project_root" "$policy_path" "$schema_path" "$scope_id" "$require_head_policy_blob" 2>"$policy_err_file" <<'PY'
+import hashlib
 import json
 import pathlib
 import re
@@ -222,6 +353,7 @@ project_root = pathlib.Path(sys.argv[1])
 policy_path = pathlib.Path(sys.argv[2])
 schema_path = pathlib.Path(sys.argv[3])
 requested_scope = sys.argv[4]
+require_head_policy_blob = sys.argv[5] == "1"
 
 def fail(msg):
     print(msg, file=sys.stderr)
@@ -233,9 +365,26 @@ except Exception as exc:
     fail(f"failed to parse mutation policy schema: {exc}")
 
 try:
-    policy = json.loads(policy_path.read_text(encoding="utf-8"))
+    policy_bytes = policy_path.read_bytes()
+    policy_sha256 = hashlib.sha256(policy_bytes).hexdigest()
+    policy = json.loads(policy_bytes.decode("utf-8"))
 except Exception as exc:
     fail(f"failed to parse mutation policy: {exc}")
+
+if require_head_policy_blob:
+    try:
+        head_policy_bytes = subprocess.check_output(
+            ["git", "-C", str(project_root), "cat-file", "-p", "HEAD:configuration/mutation-policy.json"],
+            stderr=subprocess.PIPE,
+        )
+    except subprocess.CalledProcessError as exc:
+        fail(f"failed to read HEAD:configuration/mutation-policy.json from Git: {exc.stderr.decode('utf-8', errors='replace').strip()}")
+    head_policy_sha256 = hashlib.sha256(head_policy_bytes).hexdigest()
+    if policy_sha256 != head_policy_sha256 or policy_bytes != head_policy_bytes:
+        fail(
+            f"mutation policy SHA-256 ({policy_sha256}) does not match "
+            f"HEAD:configuration/mutation-policy.json ({head_policy_sha256})"
+        )
 
 def json_equal(a, b):
     if type(a) is not type(b):
@@ -386,9 +535,7 @@ def has_non_test_pub_item(rs_text):
     cfg_test_depth = None
     for line in lines:
         stripped = line.strip()
-        if re.match(r"^#!?\[\s*cfg\s*\(\s*test\s*\)\s*\]", stripped):
-            if stripped.startswith("#!["):
-                return False
+        if re.match(r"^#\[\s*cfg\s*\(\s*test\s*\)\s*\]", stripped):
             pending_cfg_test = True
             continue
         if stripped.startswith("#[") and pending_cfg_test:
@@ -409,45 +556,95 @@ def has_non_test_pub_item(rs_text):
             cfg_test_depth = None
     return False
 
-def included_under_cfg_test(rel_path):
+def has_whole_file_cfg_test(rs_text):
+    cleaned = strip_comments_keep_lines(rs_text)
+    return bool(re.match(r"^\s*#!\[\s*cfg\s*\(\s*test\s*\)\s*\]", cleaned))
+
+def verify_test_only_parent_guards(rel_path):
     target_path = pathlib.PurePosixPath(rel_path)
-    parent = target_path.parent
     basename = target_path.name
-    sibling_prefix = parent.as_posix() + "/"
-    include_pat = re.compile(rf'^#\[\s*path\s*=\s*"{re.escape(basename)}"\s*\]')
+    stem = target_path.stem
+    if basename in ("lib.rs", "main.rs"):
+        return False, f"test_only_source_files entry {rel_path} is {basename} and lacks leading #![cfg(test)] inner attribute"
+    if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", stem):
+        return False, f"test_only_source_files entry {rel_path} has non-identifier stem {stem!r} and lacks leading #![cfg(test)] inner attribute"
+    crate_match = re.match(r"^programs/rust/([^/]+)/src/", rel_path)
+    if not crate_match:
+        return False, f"test_only_source_files entry {rel_path} is outside programs/rust/<crate>/src/"
+    crate_src_prefix = f"programs/rust/{crate_match.group(1)}/src/"
+
+    cfg_test_attr_re = re.compile(r"^#\[\s*cfg\s*\(\s*test\s*\)\s*\]$")
+    path_attr_re = re.compile(r'^#\[\s*path\s*=\s*"([^"]+)"\s*\]$')
+    mod_decl_re = re.compile(r"^(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;")
+    attr_token_re = re.compile(r"#\[[^\]]*\]")
+    include_pat = re.compile(rf"\binclude!\s*\([^)]*{re.escape(basename)}")
+
+    def path_targets_file(attr_val):
+        norm = attr_val.replace("\\", "/")
+        return norm == basename or norm.endswith("/" + basename)
+
+    guarded_refs = 0
+    unguarded_refs = []
+    include_refs = []
+
     for candidate in sorted(tracked_files):
-        if candidate == rel_path or not candidate.startswith(sibling_prefix) or not candidate.endswith(".rs"):
-            continue
-        if "/" in candidate[len(sibling_prefix):]:
+        if candidate == rel_path or not candidate.startswith(crate_src_prefix) or not candidate.endswith(".rs"):
             continue
         full = project_root / candidate
         if not full.is_file():
             continue
-        lines = strip_comments_keep_lines(full.read_text(encoding="utf-8")).splitlines()
-        seen_cfg_test = False
-        seen_path = False
-        for line in lines:
+        cleaned = strip_comments_keep_lines(full.read_text(encoding="utf-8"))
+        if include_pat.search(cleaned):
+            include_refs.append(candidate)
+            continue
+
+        pending_attrs = []
+        for lineno, line in enumerate(cleaned.splitlines(), 1):
             s = line.strip()
             if not s:
                 continue
-            if re.match(r"^#\[\s*cfg\s*\(\s*test\s*\)\s*\]", s):
-                seen_cfg_test = True
+            # Extract leading outer attributes on this line (supports multi-line and single-line forms).
+            pos = 0
+            while pos < len(s):
+                m_attr = attr_token_re.match(s, pos)
+                if m_attr:
+                    pending_attrs.append(m_attr.group(0))
+                    pos = m_attr.end()
+                    while pos < len(s) and s[pos].isspace():
+                        pos += 1
+                    continue
+                break
+            rest = s[pos:].strip()
+            if not rest:
                 continue
-            if include_pat.match(s):
-                if seen_cfg_test:
-                    return True
-                seen_path = True
-                continue
-            if seen_path and re.match(r"^#\[\s*cfg\s*\(\s*test\s*\)\s*\]", s):
-                return True
-            if s.startswith("#["):
-                continue
-            seen_cfg_test = False
-            seen_path = False
-    return False
 
-# Validate test_only_source_files exist, are tracked, are genuinely test-only,
-# and have zero non-test public items.
+            has_cfg_test = any(cfg_test_attr_re.match(a) for a in pending_attrs)
+            targets_by_path = any(
+                (mp := path_attr_re.match(a)) and path_targets_file(mp.group(1))
+                for a in pending_attrs
+            )
+            mod_match = mod_decl_re.match(rest)
+            if mod_match:
+                mod_ident = mod_match.group(1)
+                if targets_by_path or (not any(path_attr_re.match(a) for a in pending_attrs) and mod_ident == stem):
+                    if has_cfg_test:
+                        guarded_refs += 1
+                    else:
+                        unguarded_refs.append(f"{candidate}:{lineno}")
+            elif targets_by_path:
+                unguarded_refs.append(f"{candidate}:{lineno}")
+            pending_attrs = []
+
+    if include_refs:
+        return False, f"test_only_source_files entry {rel_path} is referenced via include! in {', '.join(include_refs)}"
+    if unguarded_refs:
+        return False, f"test_only_source_files entry {rel_path} has unguarded mod/path reference(s): {', '.join(unguarded_refs)}"
+    if guarded_refs == 0:
+        return False, f"test_only_source_files entry lacks leading #![cfg(test)] or parent #[cfg(test)] mod/path declaration: {rel_path}"
+    return True, ""
+
+# Validate test_only_source_files exist, are tracked, and are strictly
+# whole-file #![cfg(test)] or exclusively included via parent #[cfg(test)].
 test_only_list = policy["test_only_source_files"]
 test_only = set(test_only_list)
 for rel_path in test_only_list:
@@ -457,12 +654,12 @@ for rel_path in test_only_list:
     if not full.is_file():
         fail(f"test_only_source_files entry does not exist as a regular file: {rel_path}")
     rs_text = full.read_text(encoding="utf-8")
-    cleaned = strip_comments_keep_lines(rs_text)
-    self_cfg_test = bool(re.search(r"#!?\[\s*cfg\s*\(\s*test\s*\)\s*\]", cleaned))
-    if not self_cfg_test and not included_under_cfg_test(rel_path):
-        fail(f"test_only_source_files entry lacks #[cfg(test)] guard or parent #[cfg(test)] #[path=...] include: {rel_path}")
-    if has_non_test_pub_item(rs_text):
-        fail(f"test_only_source_files entry contains non-test pub item(s): {rel_path}")
+    if not has_whole_file_cfg_test(rs_text):
+        ok, err_msg = verify_test_only_parent_guards(rel_path)
+        if not ok:
+            fail(err_msg)
+        if has_non_test_pub_item(rs_text):
+            fail(f"test_only_source_files entry contains non-test pub item(s): {rel_path}")
 
 # Validate scopes for uniqueness, package/path membership, tracked targets, and
 # cross-crate constraints.
@@ -520,6 +717,7 @@ if requested_scope:
     selected = seen_scopes[requested_scope]
 
 print(json.dumps({
+    "policy_sha256": policy_sha256,
     "previous_release_tag": policy["previous_release_tag"],
     "default_test_tool": policy["default_test_tool"],
     "default_workers": policy["default_workers"],
@@ -544,6 +742,7 @@ read_policy_scalar() {
     python3 -c 'import json, sys; d = json.loads(sys.argv[1]); print(d[sys.argv[2]])' "$policy_info" "$1"
 }
 
+policy_sha256=$(read_policy_scalar policy_sha256) || fail_stage "policy" "failed to read policy_sha256"
 previous_release_tag=$(read_policy_scalar previous_release_tag) || fail_stage "policy" "failed to read previous_release_tag"
 default_test_tool=$(read_policy_scalar default_test_tool) || fail_stage "policy" "failed to read default_test_tool"
 default_workers=$(read_policy_scalar default_workers) || fail_stage "policy" "failed to read default_workers"
@@ -659,6 +858,12 @@ if [ "$mode_workspace" -eq 0 ] && [ -z "$scope_id" ]; then
         [ -n "$f" ] || continue
         all_rel_files+=("${f#programs/rust/}")
     done <<< "$all_files_raw"
+fi
+
+if [ -n "$scope_id" ]; then
+    selected_files_json=$(python3 -c 'import json,sys; print(json.dumps(sorted(json.loads(sys.argv[1])["scope"]["files"])))' "$policy_info") || fail_stage "policy" "failed to serialize selected scope files"
+else
+    selected_files_json=$(python3 -c 'import json,sys; print(json.dumps(sorted(json.loads(sys.argv[1])["all_production_files"])))' "$policy_info") || fail_stage "policy" "failed to serialize selected production files"
 fi
 
 # Helper: build nextest filterset expression for cross-crate powsec-core + powsec-cli runs.
@@ -903,6 +1108,7 @@ emit_zero_mutant_pass() {
         "$scope_package" "$effective_test_tool" "$scope_targets_csv" \
         "$scope_include_workspace_cli_tests" "$effective_workers" "$effective_build_jobs" \
         "$effective_test_threads" "$effective_rayon_threads" \
+        "$policy_sha256" "$selected_files_json" \
         "${filter_args[@]+"${filter_args[@]}"}" <<'PY'
 import json
 import os
@@ -928,6 +1134,8 @@ import sys
     build_jobs,
     test_threads,
     rayon_threads,
+    policy_sha256,
+    selected_files_json,
     *filters,
 ) = sys.argv[1:]
 
@@ -949,6 +1157,8 @@ binding = {
     "head_tree_sha": head_tree_sha,
     "tested_tree_sha": tested_tree_sha,
     "dirty": dirty == "true",
+    "policy_sha256": policy_sha256,
+    "selected_files": json.loads(selected_files_json),
     "filters": filters,
     "qualification_mode": qmode,
     "scope_id": scope_id or None,
@@ -1157,6 +1367,7 @@ python3 - "$work_root/out/mutants.out/outcomes.json" "$expected_catalog_path" "$
     "$scope_package" "$effective_test_tool" "$scope_targets_csv" \
     "$scope_include_workspace_cli_tests" "$effective_workers" "$effective_build_jobs" \
     "$effective_test_threads" "$effective_rayon_threads" \
+    "$policy_sha256" "$selected_files_json" \
     "${filter_args[@]+"${filter_args[@]}"}" <<'PY' || analyze_rc=$?
 import collections
 import json
@@ -1188,6 +1399,8 @@ import sys
     build_jobs,
     test_threads,
     rayon_threads,
+    policy_sha256,
+    selected_files_json,
     *filters,
 ) = sys.argv[1:]
 mutants_rc = int(mutants_rc_raw)
@@ -1292,18 +1505,32 @@ entries = data["outcomes"]
 outcomes_dir = os.path.dirname(outcomes_file)
 
 def is_baseline(item):
-    sc = item.get("scenario")
-    return sc == "Baseline" or (isinstance(sc, str) and "Baseline" in sc)
+    return isinstance(item, dict) and item.get("scenario") == "Baseline"
 
-baselines = [item for item in entries if is_baseline(item)]
+def is_mutant_entry(item):
+    if not isinstance(item, dict):
+        return False
+    sc = item.get("scenario")
+    return isinstance(sc, dict) and set(sc.keys()) == {"Mutant"} and isinstance(sc.get("Mutant"), dict)
+
+baselines = []
+mutants = []
+unknown_scenario_count = 0
+for item in entries:
+    if is_baseline(item):
+        baselines.append(item)
+    elif is_mutant_entry(item):
+        mutants.append(item)
+    else:
+        unknown_scenario_count += 1
+
 baseline_passed = len(baselines) == 1 and baselines[0].get("summary") == "Success"
 
-mutants = [item for item in entries if not is_baseline(item)]
 caught = sum(1 for item in mutants if item.get("summary") == "CaughtMutant")
 unviable = sum(1 for item in mutants if item.get("summary") == "Unviable")
 missed = sum(1 for item in mutants if item.get("summary") == "MissedMutant")
 timed_out = sum(1 for item in mutants if "Timeout" in str(item.get("summary", "")))
-tool_error = sum(
+tool_error = unknown_scenario_count + sum(
     1
     for item in mutants
     if item.get("summary") not in ("CaughtMutant", "Unviable", "MissedMutant")
@@ -1313,6 +1540,7 @@ tool_error = sum(
 observed_counter = collections.Counter()
 invalid_span_count = 0
 missing_caught_log_count = 0
+missing_failing_test_count = 0
 records = []
 span_outcomes = []
 
@@ -1362,17 +1590,8 @@ for item in mutants:
             missing_caught_log_count += 1
             tool_error += 1
         elif not failing_tests:
-            # Fallback attribution from failed phase_results so genuine catches
-            # caught by build/exit status never silently drop attribution.
-            for phase in phase_results:
-                if not isinstance(phase, dict):
-                    continue
-                p_status = str(phase.get("process_status", ""))
-                p_name = str(phase.get("phase", "") or "test")
-                if p_status and p_status != "Success":
-                    failing_tests.add(f"phase:{p_name}:{p_status}")
-            if not failing_tests:
-                failing_tests.add("phase:test:caught_without_named_test")
+            missing_failing_test_count += 1
+            tool_error += 1
 
     record = {
         "package": scrub(mut.get("package", "")),
@@ -1406,15 +1625,27 @@ viable = len(mutants) - unviable
 all_unviable_only = len(mutants) > 0 and viable == 0 and missed == 0
 passed = (
     baseline_passed
+    and unknown_scenario_count == 0
     and catalog_bijection_ok
     and missing_caught_log_count == 0
+    and missing_failing_test_count == 0
     and missed == 0
     and timed_out == 0
     and tool_error == 0
     and mutants_rc == 0
     and (all_unviable_only or caught > 0)
 )
-status = "passed" if passed else ("incomplete" if (not catalog_bijection_ok or missing_caught_log_count > 0 or not baseline_passed and len(baselines) != 1) else "failed")
+status = "passed" if passed else (
+    "incomplete"
+    if (
+        unknown_scenario_count > 0
+        or not catalog_bijection_ok
+        or missing_caught_log_count > 0
+        or missing_failing_test_count > 0
+        or (not baseline_passed and len(baselines) != 1)
+    )
+    else "failed"
+)
 
 payload = {
     "schema_version": 1,
@@ -1434,6 +1665,8 @@ payload = {
 }
 if not passed:
     reasons = []
+    if unknown_scenario_count > 0:
+        reasons.append(f"{unknown_scenario_count} outcome(s) had unknown scenario shape (expected 'Baseline' or {{'Mutant': {{...}}}})")
     if len(baselines) != 1:
         reasons.append(f"expected exactly 1 baseline outcome, got {len(baselines)}")
     elif not baseline_passed:
@@ -1446,6 +1679,8 @@ if not passed:
         )
     if missing_caught_log_count > 0:
         reasons.append(f"{missing_caught_log_count} CaughtMutant outcome(s) missing or empty log")
+    if missing_failing_test_count > 0:
+        reasons.append(f"{missing_failing_test_count} caught mutant missing parsed failing test attribution")
     if viable > 0 and caught == 0:
         reasons.append("no viable mutant was caught by tests")
     if len(mutants) == 0:
@@ -1454,7 +1689,7 @@ if not passed:
         reasons.append(f"{missed} mutant(s) missed")
     if timed_out > 0:
         reasons.append(f"{timed_out} mutant(s) timed out")
-    if tool_error > 0 and catalog_bijection_ok and missing_caught_log_count == 0:
+    if tool_error > 0 and catalog_bijection_ok and missing_caught_log_count == 0 and missing_failing_test_count == 0 and unknown_scenario_count == 0:
         reasons.append(f"{tool_error} mutant(s) ended with tool_error")
     if mutants_rc != 0 and not reasons:
         reasons.append(f"cargo-mutants exited with code {mutants_rc}")
@@ -1467,6 +1702,8 @@ write_atomic({
     "head_tree_sha": head_tree_sha,
     "tested_tree_sha": tested_tree_sha,
     "dirty": dirty == "true",
+    "policy_sha256": policy_sha256,
+    "selected_files": json.loads(selected_files_json),
     "filters": payload["filters"],
     "qualification_mode": qmode,
     "scope_id": scope_id or None,
