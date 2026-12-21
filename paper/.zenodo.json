@@ -1,0 +1,54 @@
+{
+  "title": "Out-of-Sample Empirical Evaluation and Coupled Stochastic Risk Modeling of Bitcoin's Proof-of-Work Security (2023-2026)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-22",
+  "version": "2.1.0",
+  "language": "eng",
+  "access_right": "open",
+  "license": "mit",
+  "creators": [
+    {
+      "name": "Giebel, Ingo",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-4238-000X"
+    }
+  ],
+  "keywords": [
+    "Bitcoin",
+    "Proof-of-Work",
+    "mining economics",
+    "difficulty adjustment",
+    "hashrate concentration",
+    "Stratum V2",
+    "BIP-110",
+    "market microstructure",
+    "Spot Bitcoin ETF",
+    "corporate bitcoin treasury",
+    "quasi-Monte Carlo",
+    "Sobol sensitivity analysis",
+    "out-of-sample backtest",
+    "reproducible simulation"
+  ],
+  "description": "<p>This standalone follow-up research paper evaluates the frozen February 17, 2026 ex-ante baseline study (<em>Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model</em>, Version 1.2.0, DOI: <a href=\"https://doi.org/10.5281/zenodo.18675186\">10.5281/zenodo.18675186</a>; Concept DOI: <a href=\"https://doi.org/10.5281/zenodo.18673975\">10.5281/zenodo.18673975</a>) against realized Bitcoin consensus, miner balance-sheet, mempool fee-market, pool-governance, Spot ETP, CME basis, and corporate-treasury market dynamics through December 6, 2026. Built atop a PRISMA-2020 systematic synthesis of 2,635 candidate records (2,628 deduplicated works; 1,161 admitted domain sources across ten research pillars) and a SHA-256-pinned point-in-time dataset separating the February 17, 2026 ex-ante cutoff from the December 6, 2026 evaluation cutoff (292 UTC calendar days; 202 open US equity sessions; 21 completed and 1 open 2016-block retarget epochs), we formalize and implement a coupled five-engine stochastic simulation framework in safe Rust (<code>powsec-core</code> and <code>powsec-cli</code>) with eleven step-level BTC, OTC, and USD conservation laws, an adaptive conjugate Poisson-Gaussian conditional jump-posterior bridge for ex-post structural hindcasts, domain-separated <code>ChaCha20</code> PRNG partitioning, and 64-dimension Owen-scrambled Sobol sensitivity analysis.</p>",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.18675186",
+      "relation": "continues",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.18673975",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/IngoGiebel/powsec-models/tree/v2.1.0",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ]
+}
