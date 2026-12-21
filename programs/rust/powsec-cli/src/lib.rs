@@ -16,10 +16,13 @@ pub use backtest_policy::{
 };
 
 use core::fmt;
+use core::sync::atomic::{AtomicU64, Ordering};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
+
+static TEMP_FILE_SEQ: AtomicU64 = AtomicU64::new(0);
 
 use powsec_core::dataset::{DatasetMode, DatasetVerificationPolicy};
 use powsec_core::orchestrator::ConservationTolerancePolicy;
@@ -1361,6 +1364,9 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
             output_dir,
             output_path,
         } => {
+            if let Some(out) = output_path.as_deref() {
+                reject_backtest_output_collision(output_dir, out)?;
+            }
             let payload = backtest::execute_backtest_pipeline(&backtest::BacktestRequest {
                 repo_root,
                 policy_rel_path,
@@ -1376,23 +1382,111 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
     }
 }
 
+fn normalize_path_for_collision(path: &Path) -> PathBuf {
+    let abs = if path.is_absolute() {
+        path.to_path_buf()
+    } else {
+        std::env::current_dir()
+            .map(|cwd| cwd.join(path))
+            .unwrap_or_else(|_| path.to_path_buf())
+    };
+    let mut lex = PathBuf::new();
+    for comp in abs.components() {
+        match comp {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                lex.pop();
+            }
+            other => lex.push(other.as_os_str()),
+        }
+    }
+    // Canonicalize the deepest existing ancestor so symlinks (e.g. /var vs /private/var) match.
+    let mut probe = lex.as_path();
+    let mut suffix: Vec<&std::ffi::OsStr> = Vec::new();
+    while !probe.exists() {
+        let Some(name) = probe.file_name() else {
+            return lex;
+        };
+        suffix.push(name);
+        let Some(parent) = probe.parent() else {
+            return lex;
+        };
+        probe = parent;
+    }
+    if let Ok(mut canon) = fs::canonicalize(probe) {
+        for part in suffix.into_iter().rev() {
+            canon.push(part);
+        }
+        canon
+    } else {
+        lex
+    }
+}
+
+/// Rejects any `--output` destination that aliases a reserved artifact filename inside
+/// `output_dir` (including `backtest-manifest.json`) before running the backtest pipeline.
+pub fn reject_backtest_output_collision(
+    output_dir: &Path,
+    output_path: &Path,
+) -> Result<(), CliError> {
+    let norm_out = normalize_path_for_collision(output_path);
+    let norm_dir = normalize_path_for_collision(output_dir);
+    for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+        let norm_reserved = norm_dir.join(reserved);
+        if norm_out == norm_reserved {
+            return Err(CliError::Usage {
+                detail: format!(
+                    "`--output` (`{}`) collides with reserved backtest artifact `{}` inside `--output-dir` (`{}`)",
+                    output_path.display(),
+                    reserved,
+                    output_dir.display(),
+                ),
+            });
+        }
+    }
+    Ok(())
+}
+
 fn deliver_payload(
     payload: String,
     output_path: Option<&Path>,
 ) -> Result<Option<String>, CliError> {
     if let Some(dest) = output_path {
-        if let Some(parent) = dest.parent()
-            && !parent.as_os_str().is_empty()
-        {
-            fs::create_dir_all(parent).map_err(|err| CliError::OutputIo {
+        if dest.is_dir() {
+            return Err(CliError::OutputIo {
                 destination: dest.display().to_string(),
-                detail: err.to_string(),
-            })?;
+                detail: String::from("destination path is a directory"),
+            });
         }
-        fs::write(dest, payload.as_bytes()).map_err(|err| CliError::OutputIo {
+        let parent = match dest.parent() {
+            Some(p) if !p.as_os_str().is_empty() => p,
+            _ => Path::new("."),
+        };
+        fs::create_dir_all(parent).map_err(|err| CliError::OutputIo {
             destination: dest.display().to_string(),
             detail: err.to_string(),
         })?;
+        let fname = dest
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("output");
+        let seq = TEMP_FILE_SEQ.fetch_add(1, Ordering::Relaxed);
+        let tmp = parent.join(format!(".{fname}.tmp.{}.{seq}", std::process::id()));
+        let write_res = fs::write(&tmp, payload.as_bytes());
+        if let Err(err) = write_res {
+            let _ = fs::remove_file(&tmp);
+            return Err(CliError::OutputIo {
+                destination: tmp.display().to_string(),
+                detail: err.to_string(),
+            });
+        }
+        if let Err(err) = fs::rename(&tmp, dest) {
+            let _ = fs::remove_file(&tmp);
+            return Err(CliError::OutputIo {
+                destination: dest.display().to_string(),
+                detail: err.to_string(),
+            });
+        }
         Ok(None)
     } else {
         Ok(Some(payload))

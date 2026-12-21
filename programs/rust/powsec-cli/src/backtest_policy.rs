@@ -886,27 +886,62 @@ fn is_valid_slug(s: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || *b == b'-')
 }
 
+fn is_valid_utc_date_bytes(b: &[u8]) -> bool {
+    if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
+        return false;
+    }
+    if !b
+        .iter()
+        .enumerate()
+        .all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit())
+    {
+        return false;
+    }
+    let year = u32::from(b[0] - b'0') * 1000
+        + u32::from(b[1] - b'0') * 100
+        + u32::from(b[2] - b'0') * 10
+        + u32::from(b[3] - b'0');
+    let month = u32::from(b[5] - b'0') * 10 + u32::from(b[6] - b'0');
+    let day = u32::from(b[8] - b'0') * 10 + u32::from(b[9] - b'0');
+    if year == 0 || !(1..=12).contains(&month) || day == 0 {
+        return false;
+    }
+    let is_leap = (year.is_multiple_of(4) && !year.is_multiple_of(100)) || year.is_multiple_of(400);
+    let max_day = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if is_leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    day <= max_day
+}
+
 fn is_valid_utc_date(s: &str) -> bool {
-    let b = s.as_bytes();
-    b.len() == 10
-        && b[4] == b'-'
-        && b[7] == b'-'
-        && b.iter()
-            .enumerate()
-            .all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit())
+    s.is_ascii() && is_valid_utc_date_bytes(s.as_bytes())
 }
 
 fn is_valid_utc_timestamp(s: &str) -> bool {
+    if !s.is_ascii() {
+        return false;
+    }
     let b = s.as_bytes();
-    b.len() == 20
-        && is_valid_utc_date(&s[0..10])
-        && b[10] == b'T'
-        && b[13] == b':'
-        && b[16] == b':'
-        && b[19] == b'Z'
-        && [11, 12, 14, 15, 17, 18]
+    if b.len() != 20
+        || !is_valid_utc_date_bytes(&b[0..10])
+        || b[10] != b'T'
+        || b[13] != b':'
+        || b[16] != b':'
+        || b[19] != b'Z'
+        || ![11, 12, 14, 15, 17, 18]
             .into_iter()
             .all(|i| b[i].is_ascii_digit())
+    {
+        return false;
+    }
+    let hour = (b[11] - b'0') * 10 + (b[12] - b'0');
+    let minute = (b[14] - b'0') * 10 + (b[15] - b'0');
+    let second = (b[17] - b'0') * 10 + (b[18] - b'0');
+    hour <= 23 && minute <= 59 && second <= 59
 }
 
 fn decode_hex_exact(
@@ -952,10 +987,136 @@ fn decode_hex_u32(s: &str, label: &str, path: &str) -> Result<u32, CliError> {
     Ok(u32::from_be_bytes(arr))
 }
 
+/// Minimum usable SVG plot width after subtracting left and right margins.
+pub(crate) const MIN_SVG_PLOT_WIDTH_PX: f64 = 200.0;
+
+/// Minimum usable SVG plot height per panel.
+pub(crate) const MIN_SVG_PLOT_HEIGHT_PX: f64 = 120.0;
+
+pub(crate) fn is_valid_hex_color(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 7 && b[0] == b'#' && b[1..].iter().all(u8::is_ascii_hexdigit)
+}
+
+pub(crate) fn validate_svg_render_policy_invariants(
+    policy: &SvgRenderPolicy,
+) -> Result<(), String> {
+    let fields: &[(&str, f64)] = &[
+        ("width_px", policy.width_px),
+        ("panel_height_px", policy.panel_height_px),
+        ("margin_left_px", policy.margin_left_px),
+        ("margin_right_px", policy.margin_right_px),
+        ("margin_top_px", policy.margin_top_px),
+        ("margin_bottom_px", policy.margin_bottom_px),
+        ("panel_gap_px", policy.panel_gap_px),
+        ("title_font_px", policy.title_font_px),
+        ("subtitle_font_px", policy.subtitle_font_px),
+        ("axis_label_font_px", policy.axis_label_font_px),
+        ("tick_font_px", policy.tick_font_px),
+        ("legend_font_px", policy.legend_font_px),
+        ("annotation_font_px", policy.annotation_font_px),
+        ("primary_stroke_px", policy.primary_stroke_px),
+        ("secondary_stroke_px", policy.secondary_stroke_px),
+        ("grid_stroke_px", policy.grid_stroke_px),
+        ("band_opacity", policy.band_opacity),
+        ("highlight_opacity", policy.highlight_opacity),
+    ];
+    for &(name, val) in fields {
+        if !val.is_finite() {
+            return Err(format!("`svg_render.{name}` must be finite"));
+        }
+    }
+    if policy.margin_left_px < 0.0
+        || policy.margin_right_px < 0.0
+        || policy.margin_top_px < 0.0
+        || policy.margin_bottom_px < 0.0
+        || policy.panel_gap_px < 0.0
+    {
+        return Err(String::from(
+            "`svg_render` margins and panel gap must be non-negative",
+        ));
+    }
+    let fonts = [
+        ("title_font_px", policy.title_font_px),
+        ("subtitle_font_px", policy.subtitle_font_px),
+        ("axis_label_font_px", policy.axis_label_font_px),
+        ("tick_font_px", policy.tick_font_px),
+        ("legend_font_px", policy.legend_font_px),
+        ("annotation_font_px", policy.annotation_font_px),
+        ("primary_stroke_px", policy.primary_stroke_px),
+        ("secondary_stroke_px", policy.secondary_stroke_px),
+        ("grid_stroke_px", policy.grid_stroke_px),
+    ];
+    for (name, val) in fonts {
+        if val <= 0.0 {
+            return Err(format!("`svg_render.{name}` must be strictly positive"));
+        }
+    }
+    if !(policy.band_opacity > 0.0 && policy.band_opacity <= 1.0)
+        || !(policy.highlight_opacity > 0.0 && policy.highlight_opacity <= 1.0)
+    {
+        return Err(String::from("`svg_render` opacities must lie in (0, 1]"));
+    }
+    if policy.x_ticks < 2 || policy.y_ticks < 2 {
+        return Err(String::from("`svg_render.{x,y}_ticks` must be >= 2"));
+    }
+    if policy.coordinate_decimals > 6 {
+        return Err(String::from(
+            "`svg_render.coordinate_decimals` must be <= 6",
+        ));
+    }
+    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    if !plot_w.is_finite() || plot_w < MIN_SVG_PLOT_WIDTH_PX {
+        return Err(format!(
+            "`svg_render` usable plot width ({plot_w:.2} px) must be >= {MIN_SVG_PLOT_WIDTH_PX:.1} px (width_px - margin_left_px - margin_right_px)"
+        ));
+    }
+    if policy.panel_height_px < MIN_SVG_PLOT_HEIGHT_PX {
+        return Err(format!(
+            "`svg_render.panel_height_px` ({:.2} px) must be >= {MIN_SVG_PLOT_HEIGHT_PX:.1} px",
+            policy.panel_height_px
+        ));
+    }
+    let total_single_panel_h =
+        policy.margin_top_px + policy.panel_height_px + policy.margin_bottom_px;
+    if !total_single_panel_h.is_finite()
+        || total_single_panel_h
+            <= policy.margin_top_px + policy.margin_bottom_px + (MIN_SVG_PLOT_HEIGHT_PX - 1.0)
+    {
+        return Err(String::from(
+            "`svg_render` canvas height must exceed margins plus minimum plot height",
+        ));
+    }
+    let palette = &policy.palette;
+    let colors: &[(&str, &str)] = &[
+        ("background", &palette.background),
+        ("surface", &palette.surface),
+        ("text", &palette.text),
+        ("muted_text", &palette.muted_text),
+        ("grid", &palette.grid),
+        ("axis", &palette.axis),
+        ("realized", &palette.realized),
+        ("v2_primary", &palette.v2_primary),
+        ("v2_secondary", &palette.v2_secondary),
+        ("legacy_v1", &palette.legacy_v1),
+        ("warning", &palette.warning),
+        ("positive", &palette.positive),
+        ("accent_pink", &palette.accent_pink),
+        ("accent_yellow", &palette.accent_yellow),
+    ];
+    for &(name, val) in colors {
+        if !is_valid_hex_color(val) {
+            return Err(format!(
+                "`svg_render.palette.{name}` must be a #RRGGBB hex color, found `{val}`"
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn decode_hex_color(obj: &JsonMap, key: &str, path: &str, label: &str) -> Result<String, CliError> {
     let s = decode_clean_str(obj, key, path, label)?;
-    let b = s.as_bytes();
-    if b.len() != 7 || b[0] != b'#' || !b[1..].iter().all(u8::is_ascii_hexdigit) {
+    if !is_valid_hex_color(&s) {
         return Err(policy_err(
             path,
             format!("`{label}.{key}` must be a #RRGGBB hex color, found `{s}`"),
@@ -1003,6 +1164,40 @@ fn decode_bootstrap(
     })
 }
 
+fn is_valid_rel_path_grammar(s: &str, suffix: &str, allow_uppercase: bool) -> bool {
+    if !s.is_ascii() {
+        return false;
+    }
+    if s.contains("..") || s.contains('\\') || s.contains('\r') || s.contains('\n') {
+        return false;
+    }
+    let Some(stem) = s.strip_suffix(suffix) else {
+        return false;
+    };
+    let b = stem.as_bytes();
+    // Exact schema grammar: ^[a-z0-9][a-z0-9._/-]{2,127}\.json$ (or [a-zA-Z0-9] for .md)
+    // Total stem length before suffix is 1 + [2..=127] = 3..=128 bytes.
+    if !(3..=128).contains(&b.len()) {
+        return false;
+    }
+    let valid_first = |c: u8| {
+        c.is_ascii_lowercase() || c.is_ascii_digit() || (allow_uppercase && c.is_ascii_uppercase())
+    };
+    let valid_rest = |c: u8| valid_first(c) || matches!(c, b'.' | b'_' | b'/' | b'-');
+    if !valid_first(b[0]) || !b[1..].iter().all(|&c| valid_rest(c)) {
+        return false;
+    }
+    if stem.ends_with('/') || stem.contains("//") {
+        return false;
+    }
+    for seg in stem.split('/') {
+        if seg.is_empty() || seg == "." || seg == ".." {
+            return false;
+        }
+    }
+    true
+}
+
 fn decode_rel_path_checked(
     obj: &JsonMap,
     key: &str,
@@ -1010,10 +1205,13 @@ fn decode_rel_path_checked(
     path: &str,
 ) -> Result<String, CliError> {
     let s = decode_clean_str(obj, key, path, "root")?;
-    if !s.ends_with(suffix) || s.contains("..") || s.contains('\\') || s.starts_with('/') {
+    let allow_uppercase = suffix == ".md";
+    if !is_valid_rel_path_grammar(&s, suffix, allow_uppercase) {
         return Err(policy_err(
             path,
-            format!("`{key}` must be a safe repository-relative `{suffix}` path"),
+            format!(
+                "`{key}` (`{s}`) does not match required schema relative `{suffix}` path grammar"
+            ),
         ));
     }
     if suffix == ".json" {
@@ -1024,15 +1222,33 @@ fn decode_rel_path_checked(
 }
 
 fn decode_unique_cohort_indices(
-    arr_val: &WireJsonValue,
+    root_schema: &JsonMap,
+    props: &JsonMap,
+    obj: &JsonMap,
+    key: &str,
     label: &str,
     path: &str,
 ) -> Result<Vec<usize>, CliError> {
+    let prop_schema = prop_map(root_schema, props, key)?;
+    let items_schema = prop_schema
+        .get("items")
+        .and_then(|v| v.as_object().ok())
+        .ok_or_else(|| {
+            policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                format!("schema property `{key}` missing `items` object"),
+            )
+        })?;
+    let bounds = NumericBounds::from_schema(items_schema, DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH)?;
+    let arr_val = req_value(obj, key, path, label)?;
     let items = arr_val
         .as_array()
-        .map_err(|err| policy_err(path, format!("`{label}` must be an array: {err}")))?;
+        .map_err(|err| policy_err(path, format!("`{label}.{key}` must be an array: {err}")))?;
     if items.is_empty() {
-        return Err(policy_err(path, format!("`{label}` must be non-empty")));
+        return Err(policy_err(
+            path,
+            format!("`{label}.{key}` must be non-empty"),
+        ));
     }
     let mut seen = BTreeSet::new();
     let mut out = Vec::with_capacity(items.len());
@@ -1040,21 +1256,16 @@ fn decode_unique_cohort_indices(
         let WireJsonValue::Number(WireJsonNumber::UnsignedInt(u)) = item else {
             return Err(policy_err(
                 path,
-                format!("`{label}` elements must be non-negative integers"),
+                format!("`{label}.{key}` elements must be non-negative integers"),
             ));
         };
-        if *u > 1024 {
-            return Err(policy_err(
-                path,
-                format!("`{label}` element {u} exceeds maximum 1024"),
-            ));
-        }
+        bounds.check(*u as f64, &format!("{label}.{key}[]"), path)?;
         let idx = usize::try_from(*u)
-            .map_err(|_| policy_err(path, format!("`{label}` element exceeds usize")))?;
+            .map_err(|_| policy_err(path, format!("`{label}.{key}` element exceeds usize")))?;
         if !seen.insert(idx) {
             return Err(policy_err(
                 path,
-                format!("duplicate cohort index {idx} in `{label}`"),
+                format!("duplicate cohort index {idx} in `{label}.{key}`"),
             ));
         }
         out.push(idx);
@@ -1256,13 +1467,19 @@ fn decode_hindcast_config(
     let label = "hindcast";
     let (props, obj) = check_closed_object(root_schema, schema_obj, val, path, label)?;
     let ai_pivot_cohort_indices = decode_unique_cohort_indices(
-        req_value(obj, "ai_pivot_cohort_indices", path, label)?,
-        "hindcast.ai_pivot_cohort_indices",
+        root_schema,
+        props,
+        obj,
+        "ai_pivot_cohort_indices",
+        label,
         path,
     )?;
     let pure_play_cohort_indices = decode_unique_cohort_indices(
-        req_value(obj, "pure_play_cohort_indices", path, label)?,
-        "hindcast.pure_play_cohort_indices",
+        root_schema,
+        props,
+        obj,
+        "pure_play_cohort_indices",
+        label,
         path,
     )?;
     let ai_set: BTreeSet<usize> = ai_pivot_cohort_indices.iter().copied().collect();
@@ -1833,9 +2050,24 @@ fn decode_ablation_config(
 ) -> Result<AblationPolicyConfig, CliError> {
     let label = "ablation";
     let (props, obj) = check_closed_object(root_schema, schema_obj, val, path, label)?;
-    let design_mode = match decode_clean_str(obj, "design_mode", path, label)?.as_str() {
+    let expected_design = prop_map(root_schema, props, "design_mode")?
+        .get("const")
+        .and_then(|v| v.as_str().ok())
+        .ok_or_else(|| {
+            policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                "schema `ablation.design_mode.const` missing",
+            )
+        })?;
+    let design_str = decode_clean_str(obj, "design_mode", path, label)?;
+    if design_str != expected_design {
+        return Err(policy_err(
+            path,
+            format!("`ablation.design_mode` must be `{expected_design}`, found `{design_str}`"),
+        ));
+    }
+    let design_mode = match design_str.as_str() {
         "full_factorial_32" => AblationDesignMode::FullFactorial32,
-        "leave_one_and_two_out_17" => AblationDesignMode::LeaveOneAndTwoOut17,
         other => {
             return Err(policy_err(
                 path,
@@ -2142,7 +2374,7 @@ fn decode_svg_render_config(
         accent_pink: decode_hex_color(pal, "accent_pink", path, p_label)?,
         accent_yellow: decode_hex_color(pal, "accent_yellow", path, p_label)?,
     };
-    Ok(SvgRenderPolicy {
+    let svg_render = SvgRenderPolicy {
         width_px: decode_f64(root_schema, props, obj, "width_px", path, label)?,
         panel_height_px: decode_f64(root_schema, props, obj, "panel_height_px", path, label)?,
         margin_left_px: decode_f64(root_schema, props, obj, "margin_left_px", path, label)?,
@@ -2179,5 +2411,220 @@ fn decode_svg_render_config(
             label,
         )?,
         palette,
-    })
+    };
+    validate_svg_render_policy_invariants(&svg_render)
+        .map_err(|detail| policy_err(path, detail))?;
+    Ok(svg_render)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+
+    use super::*;
+
+    fn load_default_schema_and_policy() -> (WireJsonValue, String) {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let schema_bytes =
+            fs::read(root.join(DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH)).expect("schema bytes");
+        let schema = parse_wire_json_bytes(&schema_bytes, BACKTEST_POLICY_AST_MAX_DEPTH)
+            .expect("schema wire json");
+        let policy_text =
+            fs::read_to_string(root.join(DEFAULT_BACKTEST_POLICY_REL_PATH)).expect("policy text");
+        (schema, policy_text)
+    }
+
+    #[test]
+    fn path_grammar_rejects_schema_invalid_and_accepts_boundary_lengths() {
+        // Reject leading dot, uppercase in .json, spaces, traversal, backslash, newline, too short/long stems.
+        let bad_json = [
+            "A.json",
+            "ab.json",
+            "config/my policy.json",
+            "./configuration/foo.json",
+            "configuration/Foo.json",
+            "/configuration/foo.json",
+            "configuration/../foo.json",
+            "configuration\\foo.json",
+            "configuration/foo.json\n",
+            "configuration/./foo.json",
+            "configuration//foo.json",
+        ];
+        for p in bad_json {
+            assert!(
+                !is_valid_rel_path_grammar(p, ".json", false),
+                "expected invalid json path `{p}` to be rejected"
+            );
+        }
+        let too_long_json = format!("{}.json", "a".repeat(129));
+        assert!(!is_valid_rel_path_grammar(&too_long_json, ".json", false));
+        assert!(is_valid_rel_path_grammar("abc.json", ".json", false));
+        let max_len_json = format!("{}.json", "a".repeat(128));
+        assert!(is_valid_rel_path_grammar(&max_len_json, ".json", false));
+
+        // .md permits ASCII uppercase but still rejects leading ./, spaces, traversal, too short/long stems.
+        assert!(is_valid_rel_path_grammar(
+            "legacy/PROVENANCE.md",
+            ".md",
+            true
+        ));
+        assert!(is_valid_rel_path_grammar("A12.md", ".md", true));
+        assert!(!is_valid_rel_path_grammar(
+            "./legacy/PROVENANCE.md",
+            ".md",
+            true
+        ));
+        assert!(!is_valid_rel_path_grammar("legacy/my doc.md", ".md", true));
+        assert!(!is_valid_rel_path_grammar("ab.md", ".md", true));
+        let too_long_md = format!("{}.md", "A".repeat(129));
+        assert!(!is_valid_rel_path_grammar(&too_long_md, ".md", true));
+        let max_len_md = format!("{}.md", "A".repeat(128));
+        assert!(is_valid_rel_path_grammar(&max_len_md, ".md", true));
+    }
+
+    #[test]
+    fn utc_validators_reject_multibyte_utf8_boundaries_without_panicking() {
+        // Exact 20 UTF-8 bytes with multibyte `é` straddling byte index 10.
+        let bad_ts_20b = "2026-02-1é00:00:00Z";
+        assert_eq!(bad_ts_20b.len(), 20);
+        assert!(!is_valid_utc_timestamp(bad_ts_20b));
+
+        // Exact 10 UTF-8 bytes with multibyte `é`.
+        let bad_date_10b = "2026-02-é";
+        assert_eq!(bad_date_10b.len(), 10);
+        assert!(!is_valid_utc_date(bad_date_10b));
+
+        // Calendar bounds.
+        assert!(is_valid_utc_date("2024-02-29"));
+        assert!(!is_valid_utc_date("2026-02-29"));
+        assert!(!is_valid_utc_date("2026-02-30"));
+        assert!(!is_valid_utc_date("2026-13-01"));
+        assert!(!is_valid_utc_date("2026-00-10"));
+        assert!(is_valid_utc_timestamp("2026-02-18T23:59:59Z"));
+        assert!(!is_valid_utc_timestamp("2026-02-18T24:00:00Z"));
+        assert!(!is_valid_utc_timestamp("2026-02-18T12:60:00Z"));
+        assert!(!is_valid_utc_timestamp("2026-02-18T12:00:60Z"));
+
+        // Verify full policy decoder rejects multibyte UTF-8 timestamps cleanly (no panic).
+        let (schema, base_policy) = load_default_schema_and_policy();
+        for (old, new) in [
+            (
+                "\"origin_cutoff_utc\": \"2026-02-17T23:59:59Z\"",
+                "\"origin_cutoff_utc\": \"2026-02-1é00:00:00Z\"",
+            ),
+            (
+                "\"evaluation_as_of_utc\": \"2026-12-06T23:59:59Z\"",
+                "\"evaluation_as_of_utc\": \"2026-12-0é00:00:00Z\"",
+            ),
+            (
+                "\"hindcast_start_date_utc\": \"2026-02-18\"",
+                "\"hindcast_start_date_utc\": \"2026-02-é\"",
+            ),
+            (
+                "\"hindcast_end_date_utc\": \"2026-12-06\"",
+                "\"hindcast_end_date_utc\": \"2026-12-é\"",
+            ),
+            (
+                "\"row11_focus_window_start_utc\": \"2026-08-01\"",
+                "\"row11_focus_window_start_utc\": \"2026-08-é\"",
+            ),
+            (
+                "\"row11_focus_window_end_utc\": \"2026-08-31\"",
+                "\"row11_focus_window_end_utc\": \"2026-08-é\"",
+            ),
+        ] {
+            let mutated = base_policy.replace(old, new);
+            assert_ne!(mutated, base_policy, "replacement target `{old}` missing");
+            let wire = parse_wire_json_bytes(mutated.as_bytes(), BACKTEST_POLICY_AST_MAX_DEPTH)
+                .expect("valid UTF-8 JSON");
+            assert!(
+                validate_and_decode_backtest_policy(
+                    &schema,
+                    &wire,
+                    "test.json",
+                    String::from("00")
+                )
+                .is_err(),
+                "expected Err for `{new}`"
+            );
+        }
+    }
+
+    #[test]
+    fn policy_rejects_reduced_ablation_design_invalid_svg_geometry_and_honors_schema_cohort_max() {
+        let (schema, base_policy) = load_default_schema_and_policy();
+
+        // P2-2: reduced 17-coalition design rejected up front.
+        let bad_design = base_policy.replace(
+            "\"design_mode\": \"full_factorial_32\"",
+            "\"design_mode\": \"leave_one_and_two_out_17\"",
+        );
+        let wire = parse_wire_json_bytes(bad_design.as_bytes(), BACKTEST_POLICY_AST_MAX_DEPTH)
+            .expect("wire");
+        assert!(
+            validate_and_decode_backtest_policy(&schema, &wire, "test.json", String::from("00"))
+                .is_err()
+        );
+
+        // P1-1: invalid ex_ante_scenario_rel_path rejected at policy decode.
+        for bad_path in [
+            "A.json",
+            "config/my policy.json",
+            "./configuration/ex-ante-bitcoin-20260217.json",
+        ] {
+            let mutated =
+                base_policy.replace("configuration/ex-ante-bitcoin-20260217.json", bad_path);
+            let wire = parse_wire_json_bytes(mutated.as_bytes(), BACKTEST_POLICY_AST_MAX_DEPTH)
+                .expect("wire");
+            assert!(
+                validate_and_decode_backtest_policy(
+                    &schema,
+                    &wire,
+                    "test.json",
+                    String::from("00")
+                )
+                .is_err(),
+                "expected invalid scenario path `{bad_path}` to be rejected"
+            );
+        }
+
+        // P2-7: schema-valid margins that yield negative plot width rejected.
+        let bad_geom = base_policy
+            .replace("\"width_px\": 960.0", "\"width_px\": 320.0")
+            .replace("\"margin_left_px\": 78.0", "\"margin_left_px\": 200.0")
+            .replace("\"margin_right_px\": 34.0", "\"margin_right_px\": 200.0");
+        let wire = parse_wire_json_bytes(bad_geom.as_bytes(), BACKTEST_POLICY_AST_MAX_DEPTH)
+            .expect("wire");
+        assert!(
+            validate_and_decode_backtest_policy(&schema, &wire, "test.json", String::from("00"))
+                .is_err()
+        );
+
+        // P2-5: cohort index ceiling comes dynamically from schema items.maximum, not hardcoded 1024.
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let schema_text = fs::read_to_string(root.join(DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH))
+            .expect("schema text");
+        let tightened_schema_text = schema_text.replace(
+            "\"items\": { \"type\": \"integer\", \"minimum\": 0, \"maximum\": 1024 }",
+            "\"items\": { \"type\": \"integer\", \"minimum\": 0, \"maximum\": 2 }",
+        );
+        let tightened_schema = parse_wire_json_bytes(
+            tightened_schema_text.as_bytes(),
+            BACKTEST_POLICY_AST_MAX_DEPTH,
+        )
+        .expect("tightened schema");
+        let default_wire =
+            parse_wire_json_bytes(base_policy.as_bytes(), BACKTEST_POLICY_AST_MAX_DEPTH)
+                .expect("default wire");
+        // Default policy has pure_play_cohort_indices: [0, 2, 3], so index 3 exceeds tightened maximum 2!
+        assert!(
+            validate_and_decode_backtest_policy(
+                &tightened_schema,
+                &default_wire,
+                "test.json",
+                String::from("00"),
+            )
+            .is_err()
+        );
+    }
 }

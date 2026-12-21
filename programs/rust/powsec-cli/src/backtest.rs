@@ -1,32 +1,41 @@
 //! End-to-end Gate `M3.4` backtest orchestration, deterministic JSON/RFC-4180 CSV serialization,
-//! SHA-256 artifact sealing, and vector SVG figure emission for `powsec-cli backtest`
-//! (`PSM-REQ-001`, `PSM-REQ-002`, `PSM-REQ-008`).
+//! SHA-256 artifact sealing, atomic bundle staging, and vector SVG figure emission for
+//! `powsec-cli backtest` (`PSM-REQ-001`, `PSM-REQ-002`, `PSM-REQ-008`).
 
+use core::sync::atomic::{AtomicU64, Ordering};
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use powsec_core::ablation::{
-    AblationEngineId, AblationEstimand, MatchedStreamAblationReport,
-    execute_regime2_conditioned_ablation,
+    AblationDesignMode, AblationEngineId, AblationEstimand, MatchedStreamAblationReport,
+    PairwiseLeaveTwoOutEffect, ShapleyPairwiseInteraction, execute_regime2_conditioned_ablation,
 };
+use powsec_core::cadence::CadenceKind;
 use powsec_core::dataset::{load_verified_treasury_sale_windows, verify_dataset_manifest_file};
 use powsec_core::dataset_series::{
     load_verified_btc_spot_and_ai_index_daily, load_verified_daily_chain_stats,
 };
 use powsec_core::early_warning::{
     BinaryClassificationSummary, ContinuousSeriesComparison, EarlyWarningReport,
-    evaluate_early_warning_indicators,
+    EpisodeOnsetLeadSummary, UncensoredForwardHorizonSummary, evaluate_early_warning_indicators,
 };
 use powsec_core::hindcast::{
     HindcastSaleWindowSpec, Regime2HindcastReport, execute_regime2_hindcast,
     load_verified_regime2_conditioning_schedule,
 };
+use powsec_core::legacy_matching::{
+    LegacyNamedMiner, MatchedBinnedCurveComparison, MatchedConcentrationScenarios,
+    MatchedInstitutionalExitCascade, MatchedMinerFilingContrast,
+};
 use powsec_core::scenario::load_verified_scenario_file;
 use powsec_core::scorecard::{
-    CadenceInferenceReport, CalendarSeriesEvaluation, DisclosureScoringStatus,
-    LegacyCalendarStatus, Table3ScorecardReport, canonical_report_digest,
-    evaluate_table3_scorecard,
+    BootstrapConfidenceInterval, CadenceInferenceReport, CalendarSeriesEvaluation,
+    ConcentrationBootstrapConfidenceIntervals, ConcentrationPerturbationEvaluation,
+    ConcentrationWindowScores, DailyDisclosureEvaluation, DisclosureScoringStatus,
+    ForecastBootstrapConfidenceIntervals, LegacyCalendarStatus, PriceBinAtMarkStatus,
+    QuarterlyCohortUnmappedDisclosureStatus, Row10PeriodFilingEvaluation, Table3ScorecardReport,
+    canonical_report_digest, evaluate_table3_scorecard,
 };
 use powsec_core::scoring::ForecastScores;
 use powsec_core::sha256::sha256_hex;
@@ -36,9 +45,45 @@ use crate::backtest_policy::BacktestPolicy;
 use crate::backtest_svg::{
     DailyTrajectoryPoint, render_fig1_hindcast_trajectories,
     render_fig2_table3_scorecard_comparison, render_fig3_engine_shapley_attribution,
-    render_fig4_early_warning_timeline,
+    render_fig4_early_warning_timeline_for_entity,
 };
 use crate::{CliError, CliRuntimePolicy};
+
+/// Non-manifest artifacts published by `powsec-cli backtest` (11 files).
+pub const BACKTEST_ARTIFACT_FILES: &[&str] = &[
+    "table3-scorecard.json",
+    "table3-scorecard.csv",
+    "engine-ablation-shapley.json",
+    "engine-ablation-shapley.csv",
+    "early-warning-indicators.json",
+    "early-warning-indicators.csv",
+    "hindcast-daily-summary.csv",
+    "fig1-hindcast-trajectories.svg",
+    "fig2-table3-scorecard-comparison.svg",
+    "fig3-engine-shapley-attribution.svg",
+    "fig4-early-warning-timeline.svg",
+];
+
+/// All reserved output filenames inside `--output-dir` (11 artifacts + `backtest-manifest.json`).
+pub const BACKTEST_ALL_ARTIFACT_FILES: &[&str] = &[
+    "table3-scorecard.json",
+    "table3-scorecard.csv",
+    "engine-ablation-shapley.json",
+    "engine-ablation-shapley.csv",
+    "early-warning-indicators.json",
+    "early-warning-indicators.csv",
+    "hindcast-daily-summary.csv",
+    "fig1-hindcast-trajectories.svg",
+    "fig2-table3-scorecard-comparison.svg",
+    "fig3-engine-shapley-attribution.svg",
+    "fig4-early-warning-timeline.svg",
+    "backtest-manifest.json",
+];
+
+/// Commit-marker manifest filename published strictly last in an atomic bundle write.
+pub const BACKTEST_MANIFEST_FILE: &str = "backtest-manifest.json";
+
+static STAGING_DIR_SEQ: AtomicU64 = AtomicU64::new(0);
 
 /// Inputs controlling one `powsec-cli backtest` execution.
 #[derive(Debug, Clone)]
@@ -67,6 +112,57 @@ struct EmittedArtifact {
     file: String,
     bytes: u64,
     sha256: String,
+}
+
+struct StagingGuard {
+    dir: PathBuf,
+    active: bool,
+}
+
+impl StagingGuard {
+    fn create_exclusive(output_dir: &Path) -> Result<Self, CliError> {
+        let pid = std::process::id();
+        for _ in 0..1024 {
+            let seq = STAGING_DIR_SEQ.fetch_add(1, Ordering::Relaxed);
+            let candidate = output_dir.join(format!(".powsec-staging-{pid}-{seq}"));
+            match fs::create_dir(&candidate) {
+                Ok(()) => {
+                    return Ok(Self {
+                        dir: candidate,
+                        active: true,
+                    });
+                }
+                Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(err) => {
+                    return Err(CliError::OutputIo {
+                        destination: candidate.display().to_string(),
+                        detail: format!("failed to create exclusive staging directory: {err}"),
+                    });
+                }
+            }
+        }
+        Err(CliError::OutputIo {
+            destination: output_dir.display().to_string(),
+            detail: String::from("exhausted attempts creating unique staging directory"),
+        })
+    }
+
+    fn path(&self) -> &Path {
+        &self.dir
+    }
+
+    fn finish(mut self) {
+        let _ = fs::remove_dir_all(&self.dir);
+        self.active = false;
+    }
+}
+
+impl Drop for StagingGuard {
+    fn drop(&mut self) {
+        if self.active {
+            let _ = fs::remove_dir_all(&self.dir);
+        }
+    }
 }
 
 fn bt_err(detail: impl Into<String>) -> CliError {
@@ -99,8 +195,35 @@ fn json_u64(val: u64) -> WireJsonValue {
     WireJsonValue::Number(WireJsonNumber::UnsignedInt(val))
 }
 
+fn json_i64(val: i64) -> WireJsonValue {
+    if val >= 0 {
+        WireJsonValue::Number(WireJsonNumber::UnsignedInt(val as u64))
+    } else {
+        WireJsonValue::Number(WireJsonNumber::SignedInt(val))
+    }
+}
+
+fn json_opt_i64(val: Option<i64>) -> WireJsonValue {
+    val.map(json_i64).unwrap_or(WireJsonValue::Null)
+}
+
+fn json_opt_u64(val: Option<u64>) -> WireJsonValue {
+    val.map(json_u64).unwrap_or(WireJsonValue::Null)
+}
+
+fn json_bool(val: bool) -> WireJsonValue {
+    WireJsonValue::Bool(val)
+}
+
 fn json_str(val: impl Into<String>) -> WireJsonValue {
     WireJsonValue::String(val.into())
+}
+
+fn json_opt_str(val: Option<&str>) -> WireJsonValue {
+    match val {
+        Some(s) => json_str(s),
+        None => WireJsonValue::Null,
+    }
 }
 
 fn csv_escape(raw: &str) -> String {
@@ -120,57 +243,148 @@ fn csv_escape(raw: &str) -> String {
     }
 }
 
-fn fmt_csv_f64(val: f64) -> String {
+/// Lossless IEEE-754 binary64 decimal formatting for CSV; refuses non-finite values and
+/// canonicalizes `-0.0` to `"0"`.
+fn fmt_csv_f64(val: f64) -> Result<String, CliError> {
     if !val.is_finite() {
-        String::from("nan")
+        return Err(bt_err(format!(
+            "non-finite float `{val}` cannot be serialized to CSV"
+        )));
+    }
+    let clean = if val == 0.0 { 0.0 } else { val };
+    let s = format!("{clean}");
+    if s == "-0" || s == "-0.0" {
+        Ok(String::from("0"))
     } else {
-        let clean = if val == 0.0 { 0.0 } else { val };
-        if clean.abs() >= 1.0e9 || (clean != 0.0 && clean.abs() < 1.0e-4) {
-            format!("{clean:.8e}")
-        } else {
-            let s = format!("{clean:.10}");
-            let trimmed = s.trim_end_matches('0').trim_end_matches('.');
-            if trimmed.is_empty() || trimmed == "-0" {
-                String::from("0")
-            } else {
-                String::from(trimmed)
-            }
-        }
+        Ok(s)
     }
 }
 
-fn fmt_csv_opt_f64(val: Option<f64>) -> String {
-    val.map(fmt_csv_f64).unwrap_or_default()
+fn fmt_csv_opt_f64(val: Option<f64>) -> Result<String, CliError> {
+    match val {
+        Some(v) => fmt_csv_f64(v),
+        None => Ok(String::new()),
+    }
 }
 
-fn write_artifact_atomic(
+fn fmt_csv_opt_usize(val: Option<usize>) -> String {
+    val.map(|v| v.to_string()).unwrap_or_default()
+}
+
+fn validate_output_targets_not_dirs(output_dir: &Path) -> Result<(), CliError> {
+    if output_dir.exists() && !output_dir.is_dir() {
+        return Err(CliError::OutputIo {
+            destination: output_dir.display().to_string(),
+            detail: String::from("output directory path exists and is not a directory"),
+        });
+    }
+    for file_name in BACKTEST_ALL_ARTIFACT_FILES {
+        let target = output_dir.join(file_name);
+        if target.is_dir() {
+            return Err(CliError::OutputIo {
+                destination: target.display().to_string(),
+                detail: format!("target artifact path `{file_name}` is a directory"),
+            });
+        }
+    }
+    Ok(())
+}
+
+/// Atomically stages all 11 artifacts + `backtest-manifest.json` in an exclusive staging
+/// directory, verifies every staged file, deletes any stale manifest first, moves the 11
+/// artifacts, and moves `backtest-manifest.json` strictly last as the commit marker.
+pub fn publish_backtest_bundle_atomic(
     output_dir: &Path,
-    file_name: &str,
-    content: &[u8],
-) -> Result<EmittedArtifact, CliError> {
-    let dest = output_dir.join(file_name);
-    let tmp = output_dir.join(format!(".{file_name}.tmp.{}", std::process::id()));
-    fs::write(&tmp, content).map_err(|err| CliError::OutputIo {
-        destination: tmp.display().to_string(),
+    payloads: &[(&str, &[u8])],
+    manifest_text: &str,
+) -> Result<(), CliError> {
+    fs::create_dir_all(output_dir).map_err(|err| CliError::OutputIo {
+        destination: output_dir.display().to_string(),
         detail: err.to_string(),
     })?;
-    fs::rename(&tmp, &dest).map_err(|err| {
-        let _ = fs::remove_file(&tmp);
-        CliError::OutputIo {
+    validate_output_targets_not_dirs(output_dir)?;
+
+    let staging = StagingGuard::create_exclusive(output_dir)?;
+    for &(file_name, content) in payloads {
+        let staged = staging.path().join(file_name);
+        fs::write(&staged, content).map_err(|err| CliError::OutputIo {
+            destination: staged.display().to_string(),
+            detail: err.to_string(),
+        })?;
+    }
+    let staged_manifest = staging.path().join(BACKTEST_MANIFEST_FILE);
+    fs::write(&staged_manifest, manifest_text.as_bytes()).map_err(|err| CliError::OutputIo {
+        destination: staged_manifest.display().to_string(),
+        detail: err.to_string(),
+    })?;
+
+    // Verify every staged file prior to touching output_dir.
+    for &(file_name, content) in payloads {
+        let staged = staging.path().join(file_name);
+        let meta = fs::metadata(&staged).map_err(|err| CliError::OutputIo {
+            destination: staged.display().to_string(),
+            detail: format!("failed verifying staged artifact: {err}"),
+        })?;
+        if !meta.is_file() || meta.len() != content.len() as u64 {
+            return Err(CliError::OutputIo {
+                destination: staged.display().to_string(),
+                detail: format!("staged artifact `{file_name}` failed size verification"),
+            });
+        }
+    }
+    let m_meta = fs::metadata(&staged_manifest).map_err(|err| CliError::OutputIo {
+        destination: staged_manifest.display().to_string(),
+        detail: format!("failed verifying staged manifest: {err}"),
+    })?;
+    if !m_meta.is_file() || m_meta.len() != manifest_text.len() as u64 {
+        return Err(CliError::OutputIo {
+            destination: staged_manifest.display().to_string(),
+            detail: String::from("staged manifest failed size verification"),
+        });
+    }
+
+    // Re-check destinations right before publishing so a directory at any target aborts cleanly.
+    validate_output_targets_not_dirs(output_dir)?;
+
+    // Drop any stale manifest before replacing artifacts so no receipt ever describes a mixed set.
+    let dest_manifest = output_dir.join(BACKTEST_MANIFEST_FILE);
+    if let Err(err) = fs::remove_file(&dest_manifest)
+        && err.kind() != std::io::ErrorKind::NotFound
+    {
+        return Err(CliError::OutputIo {
+            destination: dest_manifest.display().to_string(),
+            detail: format!("failed clearing prior manifest before commit: {err}"),
+        });
+    }
+
+    for &(file_name, _) in payloads {
+        let staged = staging.path().join(file_name);
+        let dest = output_dir.join(file_name);
+        fs::rename(&staged, &dest).map_err(|err| CliError::OutputIo {
             destination: dest.display().to_string(),
             detail: err.to_string(),
-        }
+        })?;
+    }
+
+    // Commit marker published strictly last.
+    fs::rename(&staged_manifest, &dest_manifest).map_err(|err| CliError::OutputIo {
+        destination: dest_manifest.display().to_string(),
+        detail: err.to_string(),
     })?;
-    Ok(EmittedArtifact {
-        file: String::from(file_name),
-        bytes: content.len() as u64,
-        sha256: sha256_hex(content),
-    })
+    staging.finish();
+    Ok(())
 }
 
 fn serialize_pretty_json(val: &WireJsonValue) -> Result<String, CliError> {
     val.to_pretty_json()
         .map_err(|err| bt_err(format!("JSON serialization failed: {err}")))
+}
+
+fn design_mode_slug(mode: AblationDesignMode) -> &'static str {
+    match mode {
+        AblationDesignMode::FullFactorial32 => "full_factorial_32",
+        AblationDesignMode::LeaveOneAndTwoOut17 => "leave_one_and_two_out_17",
+    }
 }
 
 fn engine_slug(eng: AblationEngineId) -> &'static str {
@@ -196,6 +410,34 @@ fn estimand_slug(est: AblationEstimand) -> &'static str {
         }
         AblationEstimand::CorporateEquityWipeoutRate => "corporate_equity_wipeout_rate",
         AblationEstimand::PeakEntityHhiLb => "peak_entity_hhi_lb",
+    }
+}
+
+fn legacy_miner_ticker(miner: LegacyNamedMiner) -> &'static str {
+    match miner {
+        LegacyNamedMiner::Wulf => "WULF",
+        LegacyNamedMiner::Cifr => "CIFR",
+        LegacyNamedMiner::Corz => "CORZ",
+        LegacyNamedMiner::Mara => "MARA",
+        LegacyNamedMiner::Riot => "RIOT",
+        LegacyNamedMiner::Clsk => "CLSK",
+    }
+}
+
+fn legacy_calendar_status_to_json(status: &LegacyCalendarStatus) -> WireJsonValue {
+    let mut m = BTreeMap::new();
+    match status {
+        LegacyCalendarStatus::NotApplicable { reason } => {
+            m.insert(String::from("status"), json_str("not_applicable"));
+            m.insert(String::from("reason"), json_str(*reason));
+        }
+    }
+    WireJsonValue::Object(m)
+}
+
+fn legacy_calendar_reason(status: &LegacyCalendarStatus) -> &'static str {
+    match status {
+        LegacyCalendarStatus::NotApplicable { reason } => reason,
     }
 }
 
@@ -230,46 +472,196 @@ fn scores_to_json(scores: &ForecastScores) -> Result<WireJsonValue, CliError> {
     Ok(WireJsonValue::Object(m))
 }
 
+fn ci_to_json(ci: BootstrapConfidenceInterval) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    m.insert(String::from("lower"), json_num_f64(ci.lower)?);
+    m.insert(String::from("upper"), json_num_f64(ci.upper)?);
+    Ok(WireJsonValue::Object(m))
+}
+
+fn forecast_bs_ci_to_json(
+    ci: &ForecastBootstrapConfidenceIntervals,
+    confidence_level: f64,
+) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    m.insert(
+        String::from("confidence_level"),
+        json_num_f64(confidence_level)?,
+    );
+    m.insert(String::from("rmse"), ci_to_json(ci.rmse)?);
+    m.insert(
+        String::from("mean_pinball_q05"),
+        ci_to_json(ci.mean_pinball[0])?,
+    );
+    m.insert(
+        String::from("mean_pinball_q50"),
+        ci_to_json(ci.mean_pinball[1])?,
+    );
+    m.insert(
+        String::from("mean_pinball_q95"),
+        ci_to_json(ci.mean_pinball[2])?,
+    );
+    m.insert(
+        String::from("exceedance_q05"),
+        ci_to_json(ci.exceedance[0])?,
+    );
+    m.insert(
+        String::from("exceedance_q50"),
+        ci_to_json(ci.exceedance[1])?,
+    );
+    m.insert(
+        String::from("exceedance_q95"),
+        ci_to_json(ci.exceedance[2])?,
+    );
+    Ok(WireJsonValue::Object(m))
+}
+
+fn concentration_bs_ci_to_json(
+    ci: &ConcentrationBootstrapConfidenceIntervals,
+    confidence_level: f64,
+) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    m.insert(
+        String::from("confidence_level"),
+        json_num_f64(confidence_level)?,
+    );
+    m.insert(String::from("rmse"), ci_to_json(ci.rmse)?);
+    m.insert(
+        String::from("mean_pinball_q05"),
+        ci_to_json(ci.mean_pinball[0])?,
+    );
+    m.insert(
+        String::from("mean_pinball_q50"),
+        ci_to_json(ci.mean_pinball[1])?,
+    );
+    m.insert(
+        String::from("mean_pinball_q95"),
+        ci_to_json(ci.mean_pinball[2])?,
+    );
+    Ok(WireJsonValue::Object(m))
+}
+
 struct InferenceFields {
     status: &'static str,
+    cadence_kind: &'static str,
+    gap_count: Option<usize>,
+    detail: Option<String>,
     nw_mse: Option<f64>,
+    nw_p05: Option<f64>,
     nw_p50: Option<f64>,
     nw_p95: Option<f64>,
     bs_mse: Option<f64>,
+    bs_p05: Option<f64>,
     bs_p50: Option<f64>,
     bs_p95: Option<f64>,
+}
+
+fn cadence_kind_slug(kind: &CadenceKind) -> &'static str {
+    match kind {
+        CadenceKind::UtcCalendarDay { .. } => "utc_calendar_day",
+        CadenceKind::ActiveMarketSession { .. } => "active_market_session",
+        CadenceKind::OrdinalStep { .. } => "ordinal_step",
+    }
+}
+
+fn cadence_kind_to_json(kind: &CadenceKind) -> WireJsonValue {
+    let mut m = BTreeMap::new();
+    m.insert(String::from("kind"), json_str(cadence_kind_slug(kind)));
+    match kind {
+        CadenceKind::UtcCalendarDay {
+            start_date_utc,
+            end_date_utc,
+        } => {
+            m.insert(
+                String::from("start_date_utc"),
+                json_str(start_date_utc.clone()),
+            );
+            m.insert(String::from("end_date_utc"), json_str(end_date_utc.clone()));
+        }
+        CadenceKind::ActiveMarketSession {
+            start_date_utc,
+            end_date_utc,
+            calendar_days,
+            inactive_days,
+        } => {
+            m.insert(
+                String::from("start_date_utc"),
+                json_str(start_date_utc.clone()),
+            );
+            m.insert(String::from("end_date_utc"), json_str(end_date_utc.clone()));
+            m.insert(
+                String::from("calendar_days"),
+                json_u64(*calendar_days as u64),
+            );
+            m.insert(
+                String::from("inactive_days"),
+                json_u64(*inactive_days as u64),
+            );
+        }
+        CadenceKind::OrdinalStep {
+            start_step,
+            end_step,
+        } => {
+            m.insert(String::from("start_step"), json_u64(*start_step));
+            m.insert(String::from("end_step"), json_u64(*end_step));
+        }
+    }
+    WireJsonValue::Object(m)
 }
 
 fn extract_inference_fields(inf: &CadenceInferenceReport) -> InferenceFields {
     match inf {
         CadenceInferenceReport::Verified {
+            cadence,
+            step_count: _,
             newey_west_se,
             stationary_bootstrap_se,
-            ..
         } => InferenceFields {
             status: "verified",
+            cadence_kind: cadence_kind_slug(cadence),
+            gap_count: Some(0),
+            detail: None,
             nw_mse: Some(newey_west_se.squared_error),
+            nw_p05: Some(newey_west_se.pinball_05),
             nw_p50: Some(newey_west_se.pinball_50),
             nw_p95: Some(newey_west_se.pinball_95),
             bs_mse: Some(stationary_bootstrap_se.squared_error),
+            bs_p05: Some(stationary_bootstrap_se.pinball_05),
             bs_p50: Some(stationary_bootstrap_se.pinball_50),
             bs_p95: Some(stationary_bootstrap_se.pinball_95),
         },
-        CadenceInferenceReport::BrokenCadence { .. } => InferenceFields {
+        CadenceInferenceReport::BrokenCadence {
+            error,
+            missing_active_slots,
+            detail,
+        } => InferenceFields {
             status: "broken_cadence",
+            cadence_kind: "broken",
+            gap_count: Some(*missing_active_slots),
+            detail: Some(format!("{error:?}: {detail}")),
             nw_mse: None,
+            nw_p05: None,
             nw_p50: None,
             nw_p95: None,
             bs_mse: None,
+            bs_p05: None,
             bs_p50: None,
             bs_p95: None,
         },
-        CadenceInferenceReport::IrregularDisclosureIntervals { .. } => InferenceFields {
+        CadenceInferenceReport::IrregularDisclosureIntervals {
+            interval_count: _,
+            detail,
+        } => InferenceFields {
             status: "irregular_intervals",
+            cadence_kind: "irregular_disclosure",
+            gap_count: None,
+            detail: Some(detail.clone()),
             nw_mse: None,
+            nw_p05: None,
             nw_p50: None,
             nw_p95: None,
             bs_mse: None,
+            bs_p05: None,
             bs_p50: None,
             bs_p95: None,
         },
@@ -283,33 +675,444 @@ fn series_eval_to_json(eval: &CalendarSeriesEvaluation) -> Result<WireJsonValue,
         json_u64(eval.evaluated_pairs as u64),
     );
     m.insert(String::from("scores"), scores_to_json(&eval.scores)?);
-    let f = extract_inference_fields(&eval.inference);
-    m.insert(String::from("cadence_status"), json_str(f.status));
-    m.insert(String::from("newey_west_mse_se"), json_opt_f64(f.nw_mse)?);
+    let mut inf = BTreeMap::new();
+    match &eval.inference {
+        CadenceInferenceReport::Verified {
+            cadence,
+            step_count,
+            newey_west_se,
+            stationary_bootstrap_se,
+        } => {
+            inf.insert(String::from("status"), json_str("verified"));
+            inf.insert(String::from("cadence"), cadence_kind_to_json(cadence));
+            inf.insert(String::from("step_count"), json_u64(*step_count as u64));
+            inf.insert(String::from("missing_active_slots"), json_u64(0));
+            let mut nw = BTreeMap::new();
+            nw.insert(
+                String::from("squared_error"),
+                json_num_f64(newey_west_se.squared_error)?,
+            );
+            nw.insert(
+                String::from("pinball_q05"),
+                json_num_f64(newey_west_se.pinball_05)?,
+            );
+            nw.insert(
+                String::from("pinball_q50"),
+                json_num_f64(newey_west_se.pinball_50)?,
+            );
+            nw.insert(
+                String::from("pinball_q95"),
+                json_num_f64(newey_west_se.pinball_95)?,
+            );
+            inf.insert(String::from("newey_west_se"), WireJsonValue::Object(nw));
+            let mut bs = BTreeMap::new();
+            bs.insert(
+                String::from("squared_error"),
+                json_num_f64(stationary_bootstrap_se.squared_error)?,
+            );
+            bs.insert(
+                String::from("pinball_q05"),
+                json_num_f64(stationary_bootstrap_se.pinball_05)?,
+            );
+            bs.insert(
+                String::from("pinball_q50"),
+                json_num_f64(stationary_bootstrap_se.pinball_50)?,
+            );
+            bs.insert(
+                String::from("pinball_q95"),
+                json_num_f64(stationary_bootstrap_se.pinball_95)?,
+            );
+            inf.insert(
+                String::from("stationary_bootstrap_se"),
+                WireJsonValue::Object(bs),
+            );
+        }
+        CadenceInferenceReport::BrokenCadence {
+            error,
+            missing_active_slots,
+            detail,
+        } => {
+            inf.insert(String::from("status"), json_str("broken_cadence"));
+            inf.insert(String::from("error"), json_str(format!("{error:?}")));
+            inf.insert(
+                String::from("missing_active_slots"),
+                json_u64(*missing_active_slots as u64),
+            );
+            inf.insert(String::from("detail"), json_str(detail.clone()));
+            inf.insert(String::from("newey_west_se"), WireJsonValue::Null);
+            inf.insert(String::from("stationary_bootstrap_se"), WireJsonValue::Null);
+        }
+        CadenceInferenceReport::IrregularDisclosureIntervals {
+            interval_count,
+            detail,
+        } => {
+            inf.insert(String::from("status"), json_str("irregular_intervals"));
+            inf.insert(
+                String::from("interval_count"),
+                json_u64(*interval_count as u64),
+            );
+            inf.insert(String::from("detail"), json_str(detail.clone()));
+            inf.insert(String::from("newey_west_se"), WireJsonValue::Null);
+            inf.insert(String::from("stationary_bootstrap_se"), WireJsonValue::Null);
+        }
+    }
+    m.insert(String::from("inference"), WireJsonValue::Object(inf));
+    Ok(WireJsonValue::Object(m))
+}
+
+fn matched_curve_to_json(c: &MatchedBinnedCurveComparison) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
     m.insert(
-        String::from("newey_west_pinball_q50_se"),
-        json_opt_f64(f.nw_p50)?,
+        String::from("matched_bin_count"),
+        json_u64(c.matched_bin_count as u64),
     );
     m.insert(
-        String::from("newey_west_pinball_q95_se"),
-        json_opt_f64(f.nw_p95)?,
-    );
-    m.insert(String::from("bootstrap_mse_se"), json_opt_f64(f.bs_mse)?);
-    m.insert(
-        String::from("bootstrap_pinball_q50_se"),
-        json_opt_f64(f.bs_p50)?,
+        String::from("skipped_candidate_only_bins"),
+        json_u64(c.skipped_candidate_only_bins as u64),
     );
     m.insert(
-        String::from("bootstrap_pinball_q95_se"),
-        json_opt_f64(f.bs_p95)?,
+        String::from("skipped_reference_only_bins"),
+        json_u64(c.skipped_reference_only_bins as u64),
     );
+    m.insert(
+        String::from("skipped_both_empty_bins"),
+        json_u64(c.skipped_both_empty_bins as u64),
+    );
+    m.insert(
+        String::from("equal_bin_rmse"),
+        json_num_f64(c.equal_bin_rmse)?,
+    );
+    m.insert(
+        String::from("reference_weighted_rmse"),
+        json_num_f64(c.reference_weighted_rmse)?,
+    );
+    m.insert(
+        String::from("mean_signed_difference"),
+        json_num_f64(c.mean_signed_difference)?,
+    );
+    m.insert(
+        String::from("max_abs_difference"),
+        json_num_f64(c.max_abs_difference)?,
+    );
+    m.insert(
+        String::from("spearman_rank_agreement"),
+        json_opt_f64(c.spearman_rank_agreement)?,
+    );
+    Ok(WireJsonValue::Object(m))
+}
+
+fn filing_contrast_to_json(c: &MatchedMinerFilingContrast) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    m.insert(
+        String::from("period_end_date_utc"),
+        json_str(c.period_end_date_utc.clone()),
+    );
+    m.insert(
+        String::from("matched_rows_count"),
+        json_u64(c.rows.len() as u64),
+    );
+    m.insert(
+        String::from("unmatched_miners"),
+        WireJsonValue::Array(
+            c.unmatched_miners
+                .iter()
+                .map(|x| json_str(legacy_miner_ticker(*x)))
+                .collect(),
+        ),
+    );
+    m.insert(
+        String::from("spearman_vs_net_debt_ex_btc"),
+        json_opt_f64(c.spearman_vs_net_debt_ex_btc)?,
+    );
+    m.insert(
+        String::from("spearman_vs_net_debt_after_btc_mark"),
+        json_opt_f64(c.spearman_vs_net_debt_after_btc_mark)?,
+    );
+    m.insert(
+        String::from("spearman_vs_debt_to_cash_ratio"),
+        json_opt_f64(c.spearman_vs_debt_to_cash_ratio)?,
+    );
+    m.insert(
+        String::from("operational_ehs_disclosed_count"),
+        json_u64(c.operational_ehs_disclosed_count as u64),
+    );
+    m.insert(
+        String::from("operational_ehs_spearman"),
+        json_opt_f64(c.operational_ehs_spearman)?,
+    );
+    Ok(WireJsonValue::Object(m))
+}
+
+fn mark_status_to_json(
+    status: &PriceBinAtMarkStatus<MatchedMinerFilingContrast>,
+) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    match status {
+        PriceBinAtMarkStatus::Evaluated(c) => {
+            m.insert(String::from("status"), json_str("evaluated"));
+            m.insert(String::from("contrast"), filing_contrast_to_json(c)?);
+        }
+        PriceBinAtMarkStatus::UnpopulatedMarkBin {
+            bin_index,
+            mark_btc_usd,
+        } => {
+            m.insert(String::from("status"), json_str("unpopulated_mark_bin"));
+            m.insert(String::from("bin_index"), json_u64(*bin_index as u64));
+            m.insert(String::from("mark_btc_usd"), json_num_f64(*mark_btc_usd)?);
+        }
+    }
+    Ok(WireJsonValue::Object(m))
+}
+
+fn concentration_match_to_json(
+    m_res: &ConcentrationPerturbationEvaluation,
+) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    match m_res {
+        ConcentrationPerturbationEvaluation::Matched(s) => {
+            m.insert(String::from("status"), json_str("matched"));
+            m.insert(
+                String::from("matched"),
+                matched_concentration_scenarios_to_json(s)?,
+            );
+        }
+        ConcentrationPerturbationEvaluation::UnrankableNoNamedMajority {
+            scenario,
+            named_total_share,
+        } => {
+            m.insert(
+                String::from("status"),
+                json_str("unrankable_no_named_majority"),
+            );
+            m.insert(String::from("scenario"), json_str(scenario.clone()));
+            m.insert(
+                String::from("named_total_share"),
+                json_num_f64(*named_total_share)?,
+            );
+        }
+    }
+    Ok(WireJsonValue::Object(m))
+}
+
+fn matched_concentration_scenarios_to_json(
+    s: &MatchedConcentrationScenarios,
+) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    m.insert(
+        String::from("nakamoto_coeff_spearman"),
+        json_opt_f64(s.nakamoto_coeff_spearman)?,
+    );
+    m.insert(
+        String::from("hhi_lower_bound_spearman"),
+        json_opt_f64(s.hhi_lower_bound_spearman)?,
+    );
+    m.insert(
+        String::from("hhi_upper_bound_spearman"),
+        json_opt_f64(s.hhi_upper_bound_spearman)?,
+    );
+    m.insert(
+        String::from("hhi_lower_bound_rmse"),
+        json_num_f64(s.hhi_lower_bound_rmse)?,
+    );
+    m.insert(
+        String::from("hhi_upper_bound_rmse"),
+        json_num_f64(s.hhi_upper_bound_rmse)?,
+    );
+    let mut rows = Vec::with_capacity(s.rows.len());
+    for r in &s.rows {
+        let mut rm = BTreeMap::new();
+        rm.insert(String::from("scenario"), json_str(r.scenario.clone()));
+        rm.insert(
+            String::from("legacy_top_entity_share"),
+            json_num_f64(r.legacy_top_entity_share)?,
+        );
+        rm.insert(
+            String::from("legacy_nakamoto_coeff"),
+            json_u64(u64::from(r.legacy_nakamoto_coeff)),
+        );
+        rm.insert(
+            String::from("legacy_hhi_unit"),
+            json_num_f64(r.legacy_hhi_unit)?,
+        );
+        rm.insert(
+            String::from("legacy_cr_score"),
+            json_num_f64(r.legacy_cr_score)?,
+        );
+        rm.insert(
+            String::from("candidate_nakamoto_coeff_51"),
+            json_num_f64(r.candidate_nakamoto_coeff_51)?,
+        );
+        rm.insert(
+            String::from("candidate_hhi_entity_lower_bound"),
+            json_num_f64(r.candidate_hhi_entity_lower_bound)?,
+        );
+        rm.insert(
+            String::from("candidate_hhi_entity_upper_bound"),
+            json_num_f64(r.candidate_hhi_entity_upper_bound)?,
+        );
+        rm.insert(
+            String::from("hhi_lower_signed_difference"),
+            json_num_f64(r.hhi_lower_signed_difference)?,
+        );
+        rm.insert(
+            String::from("hhi_upper_signed_difference"),
+            json_num_f64(r.hhi_upper_signed_difference)?,
+        );
+        rows.push(WireJsonValue::Object(rm));
+    }
+    m.insert(String::from("rows"), WireJsonValue::Array(rows));
+    Ok(WireJsonValue::Object(m))
+}
+
+fn concentration_window_to_json(
+    win: &ConcentrationWindowScores,
+    confidence_level: f64,
+) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    m.insert(
+        String::from("start_date_utc"),
+        json_str(win.start_date_utc.clone()),
+    );
+    m.insert(
+        String::from("end_date_utc"),
+        json_str(win.end_date_utc.clone()),
+    );
+    m.insert(
+        String::from("hhi_entity_lb"),
+        series_eval_to_json(&win.hhi_entity_lb)?,
+    );
+    m.insert(
+        String::from("hhi_entity_lb_bootstrap_ci"),
+        match &win.hhi_entity_lb_bootstrap_ci {
+            Some(ci) => concentration_bs_ci_to_json(ci, confidence_level)?,
+            None => WireJsonValue::Null,
+        },
+    );
+    m.insert(
+        String::from("hhi_entity_ub"),
+        series_eval_to_json(&win.hhi_entity_ub)?,
+    );
+    m.insert(
+        String::from("hhi_entity_ub_bootstrap_ci"),
+        match &win.hhi_entity_ub_bootstrap_ci {
+            Some(ci) => concentration_bs_ci_to_json(ci, confidence_level)?,
+            None => WireJsonValue::Null,
+        },
+    );
+    m.insert(
+        String::from("nakamoto_coefficient_51"),
+        series_eval_to_json(&win.nakamoto_coefficient_51)?,
+    );
+    m.insert(
+        String::from("nakamoto_coefficient_51_bootstrap_ci"),
+        match &win.nakamoto_coefficient_51_bootstrap_ci {
+            Some(ci) => concentration_bs_ci_to_json(ci, confidence_level)?,
+            None => WireJsonValue::Null,
+        },
+    );
+    Ok(WireJsonValue::Object(m))
+}
+
+fn matched_exit_cascade_to_json(
+    c: &MatchedInstitutionalExitCascade,
+) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    m.insert(
+        String::from("opening_institutional_btc"),
+        json_num_f64(c.opening_institutional_btc)?,
+    );
+    m.insert(
+        String::from("terminal_month"),
+        json_u64(u64::from(c.terminal_month)),
+    );
+    m.insert(
+        String::from("terminal_legacy_cumulative_btc_sold"),
+        json_num_f64(c.terminal_legacy_cumulative_btc_sold)?,
+    );
+    m.insert(
+        String::from("terminal_legacy_triggered_holder_count"),
+        json_u64(c.terminal_legacy_triggered_holder_count as u64),
+    );
+    m.insert(
+        String::from("terminal_candidate_cumulative_outflow_btc"),
+        json_num_f64(c.terminal_candidate_cumulative_outflow_btc)?,
+    );
+    m.insert(
+        String::from("terminal_cumulative_signed_difference_btc"),
+        json_num_f64(c.terminal_cumulative_signed_difference_btc)?,
+    );
+    m.insert(
+        String::from("monthly_outflow_spearman"),
+        json_opt_f64(c.monthly_outflow_spearman)?,
+    );
+    m.insert(
+        String::from("cumulative_outflow_spearman"),
+        json_opt_f64(c.cumulative_outflow_spearman)?,
+    );
+    let mut rows = Vec::with_capacity(c.rows.len());
+    for r in &c.rows {
+        let mut rm = BTreeMap::new();
+        rm.insert(String::from("month"), json_u64(u64::from(r.month)));
+        rm.insert(
+            String::from("legacy_pollution_rate"),
+            json_num_f64(r.legacy_pollution_rate)?,
+        );
+        rm.insert(
+            String::from("legacy_btc_price_usd"),
+            json_num_f64(r.legacy_btc_price_usd)?,
+        );
+        rm.insert(
+            String::from("legacy_exits_this_month"),
+            WireJsonValue::Array(
+                r.legacy_exits_this_month
+                    .iter()
+                    .map(|t| json_str(t.clone()))
+                    .collect(),
+            ),
+        );
+        rm.insert(
+            String::from("legacy_btc_sold_this_month"),
+            json_num_f64(r.legacy_btc_sold_this_month)?,
+        );
+        rm.insert(
+            String::from("legacy_cumulative_btc_sold"),
+            json_num_f64(r.legacy_cumulative_btc_sold)?,
+        );
+        rm.insert(
+            String::from("legacy_triggered_holder_count"),
+            json_u64(r.legacy_triggered_holder_count as u64),
+        );
+        rm.insert(
+            String::from("legacy_remaining_institutional_btc"),
+            json_num_f64(r.legacy_remaining_institutional_btc)?,
+        );
+        rm.insert(
+            String::from("candidate_outflow_btc"),
+            json_num_f64(r.candidate_outflow_btc)?,
+        );
+        rm.insert(
+            String::from("candidate_cumulative_outflow_btc"),
+            json_num_f64(r.candidate_cumulative_outflow_btc)?,
+        );
+        rm.insert(
+            String::from("monthly_signed_difference_btc"),
+            json_num_f64(r.monthly_signed_difference_btc)?,
+        );
+        rm.insert(
+            String::from("cumulative_signed_difference_btc"),
+            json_num_f64(r.cumulative_signed_difference_btc)?,
+        );
+        rows.push(WireJsonValue::Object(rm));
+    }
+    m.insert(String::from("rows"), WireJsonValue::Array(rows));
     Ok(WireJsonValue::Object(m))
 }
 
 struct ScorecardRowCsv {
     row_id: &'static str,
-    metric: &'static str,
+    metric: String,
     model_version: &'static str,
+    status: &'static str,
     sample_count: usize,
     rmse: Option<f64>,
     pinball_q05: Option<f64>,
@@ -319,24 +1122,82 @@ struct ScorecardRowCsv {
     exceedance_q50: Option<f64>,
     exceedance_q95: Option<f64>,
     cadence_status: &'static str,
+    cadence_kind: &'static str,
+    cadence_gap_count: Option<usize>,
     nw_mse_se: Option<f64>,
+    nw_p05_se: Option<f64>,
+    nw_p50_se: Option<f64>,
+    nw_p95_se: Option<f64>,
     bs_mse_se: Option<f64>,
+    bs_p05_se: Option<f64>,
+    bs_p50_se: Option<f64>,
+    bs_p95_se: Option<f64>,
+    ci_confidence_level: Option<f64>,
+    ci_lower: Option<f64>,
+    ci_upper: Option<f64>,
     spearman: Option<f64>,
     note: String,
+}
+
+impl ScorecardRowCsv {
+    fn blank(
+        row_id: &'static str,
+        metric: impl Into<String>,
+        model_version: &'static str,
+        status: &'static str,
+        sample_count: usize,
+        note: impl Into<String>,
+    ) -> Self {
+        Self {
+            row_id,
+            metric: metric.into(),
+            model_version,
+            status,
+            sample_count,
+            rmse: None,
+            pinball_q05: None,
+            pinball_q50: None,
+            pinball_q95: None,
+            exceedance_q05: None,
+            exceedance_q50: None,
+            exceedance_q95: None,
+            cadence_status: "not_applicable",
+            cadence_kind: "",
+            cadence_gap_count: None,
+            nw_mse_se: None,
+            nw_p05_se: None,
+            nw_p50_se: None,
+            nw_p95_se: None,
+            bs_mse_se: None,
+            bs_p05_se: None,
+            bs_p50_se: None,
+            bs_p95_se: None,
+            ci_confidence_level: None,
+            ci_lower: None,
+            ci_upper: None,
+            spearman: None,
+            note: note.into(),
+        }
+    }
 }
 
 fn push_eval_row(
     rows: &mut Vec<ScorecardRowCsv>,
     row_id: &'static str,
-    metric: &'static str,
+    metric: impl Into<String>,
     eval: &CalendarSeriesEvaluation,
-    note: &str,
+    note: impl Into<String>,
 ) {
-    let f = extract_inference_fields(&eval.inference);
+    let inf = extract_inference_fields(&eval.inference);
+    let mut final_note = note.into();
+    if let Some(detail) = inf.detail {
+        final_note = format!("{final_note}; {detail}");
+    }
     rows.push(ScorecardRowCsv {
         row_id,
-        metric,
+        metric: metric.into(),
         model_version: "v2.0.0",
+        status: "scored",
         sample_count: eval.evaluated_pairs,
         rmse: Some(eval.scores.rmse),
         pinball_q05: Some(eval.scores.mean_pinball[0]),
@@ -345,30 +1206,215 @@ fn push_eval_row(
         exceedance_q05: Some(eval.scores.exceedance[0]),
         exceedance_q50: Some(eval.scores.exceedance[1]),
         exceedance_q95: Some(eval.scores.exceedance[2]),
-        cadence_status: f.status,
-        nw_mse_se: f.nw_mse,
-        bs_mse_se: f.bs_mse,
+        cadence_status: inf.status,
+        cadence_kind: inf.cadence_kind,
+        cadence_gap_count: inf.gap_count,
+        nw_mse_se: inf.nw_mse,
+        nw_p05_se: inf.nw_p05,
+        nw_p50_se: inf.nw_p50,
+        nw_p95_se: inf.nw_p95,
+        bs_mse_se: inf.bs_mse,
+        bs_p05_se: inf.bs_p05,
+        bs_p50_se: inf.bs_p50,
+        bs_p95_se: inf.bs_p95,
+        ci_confidence_level: None,
+        ci_lower: None,
+        ci_upper: None,
         spearman: None,
-        note: String::from(note),
+        note: final_note,
     });
 }
 
-fn legacy_status_str(st: &LegacyCalendarStatus) -> &'static str {
-    match st {
-        LegacyCalendarStatus::NotApplicable { .. } => "not_applicable",
+fn push_legacy_na_row(
+    rows: &mut Vec<ScorecardRowCsv>,
+    row_id: &'static str,
+    status: &LegacyCalendarStatus,
+) {
+    rows.push(ScorecardRowCsv::blank(
+        row_id,
+        "legacy_calendar_metric",
+        "v1.2.0",
+        "not_applicable",
+        0,
+        legacy_calendar_reason(status),
+    ));
+}
+
+fn push_ci_row(
+    rows: &mut Vec<ScorecardRowCsv>,
+    row_id: &'static str,
+    metric: impl Into<String>,
+    confidence_level: f64,
+    ci: BootstrapConfidenceInterval,
+    note: impl Into<String>,
+) {
+    let mut r = ScorecardRowCsv::blank(row_id, metric, "v2.0.0", "bootstrap_ci", 0, note);
+    r.ci_confidence_level = Some(confidence_level);
+    r.ci_lower = Some(ci.lower);
+    r.ci_upper = Some(ci.upper);
+    rows.push(r);
+}
+
+fn push_concentration_window_csv_rows(
+    rows: &mut Vec<ScorecardRowCsv>,
+    prefix: &str,
+    win: &ConcentrationWindowScores,
+    confidence_level: f64,
+) {
+    let span = format!("{}..={}", win.start_date_utc, win.end_date_utc);
+    push_eval_row(
+        rows,
+        "R11",
+        format!("{prefix}_hhi_entity_lb"),
+        &win.hhi_entity_lb,
+        format!("{span} beneficial-entity HHI lower bound"),
+    );
+    if let Some(ci) = &win.hhi_entity_lb_bootstrap_ci {
+        push_ci_row(
+            rows,
+            "R11",
+            format!("{prefix}_hhi_entity_lb_rmse_ci"),
+            confidence_level,
+            ci.rmse,
+            format!("{span} bootstrap CI"),
+        );
+        for (idx, q_lbl) in ["q05", "q50", "q95"].iter().enumerate() {
+            push_ci_row(
+                rows,
+                "R11",
+                format!("{prefix}_hhi_entity_lb_pinball_{q_lbl}_ci"),
+                confidence_level,
+                ci.mean_pinball[idx],
+                format!("{span} bootstrap CI"),
+            );
+        }
+    }
+    push_eval_row(
+        rows,
+        "R11",
+        format!("{prefix}_hhi_entity_ub"),
+        &win.hhi_entity_ub,
+        format!("{span} beneficial-entity HHI upper bound"),
+    );
+    if let Some(ci) = &win.hhi_entity_ub_bootstrap_ci {
+        push_ci_row(
+            rows,
+            "R11",
+            format!("{prefix}_hhi_entity_ub_rmse_ci"),
+            confidence_level,
+            ci.rmse,
+            format!("{span} bootstrap CI"),
+        );
+        for (idx, q_lbl) in ["q05", "q50", "q95"].iter().enumerate() {
+            push_ci_row(
+                rows,
+                "R11",
+                format!("{prefix}_hhi_entity_ub_pinball_{q_lbl}_ci"),
+                confidence_level,
+                ci.mean_pinball[idx],
+                format!("{span} bootstrap CI"),
+            );
+        }
+    }
+    push_eval_row(
+        rows,
+        "R11",
+        format!("{prefix}_nakamoto_51"),
+        &win.nakamoto_coefficient_51,
+        format!("{span} 51% Nakamoto coefficient"),
+    );
+    if let Some(ci) = &win.nakamoto_coefficient_51_bootstrap_ci {
+        push_ci_row(
+            rows,
+            "R11",
+            format!("{prefix}_nakamoto_51_rmse_ci"),
+            confidence_level,
+            ci.rmse,
+            format!("{span} bootstrap CI"),
+        );
+        for (idx, q_lbl) in ["q05", "q50", "q95"].iter().enumerate() {
+            push_ci_row(
+                rows,
+                "R11",
+                format!("{prefix}_nakamoto_51_pinball_{q_lbl}_ci"),
+                confidence_level,
+                ci.mean_pinball[idx],
+                format!("{span} bootstrap CI"),
+            );
+        }
+    }
+}
+
+fn push_r10_filing_csv_row(
+    rows: &mut Vec<ScorecardRowCsv>,
+    metric: impl Into<String>,
+    model_version: &'static str,
+    period_end: &str,
+    mark_btc_usd: f64,
+    mark_bin: usize,
+    status: &PriceBinAtMarkStatus<MatchedMinerFilingContrast>,
+) {
+    match status {
+        PriceBinAtMarkStatus::Evaluated(c) => {
+            let mut r = ScorecardRowCsv::blank(
+                "R10",
+                metric,
+                model_version,
+                "evaluated",
+                c.rows.len(),
+                format!(
+                    "period={period_end} mark={mark_btc_usd} bin={mark_bin} unmatched={} ehs_disclosed={}",
+                    c.unmatched_miners.len(),
+                    c.operational_ehs_disclosed_count,
+                ),
+            );
+            r.spearman = c.spearman_vs_net_debt_ex_btc;
+            rows.push(r);
+        }
+        PriceBinAtMarkStatus::UnpopulatedMarkBin {
+            bin_index,
+            mark_btc_usd,
+        } => {
+            rows.push(ScorecardRowCsv::blank(
+                "R10",
+                metric,
+                model_version,
+                "unpopulated_mark_bin",
+                0,
+                format!("period={period_end} mark={mark_btc_usd} bin={bin_index}"),
+            ));
+        }
     }
 }
 
 fn build_scorecard_artifacts(
     scorecard: &Table3ScorecardReport,
+    exit_cascade_window_days: usize,
 ) -> Result<(String, String), CliError> {
-    let mut rows = Vec::new();
+    let confidence_level = 1.0 - scorecard.bootstrap_ci_alpha;
+    let mut rows: Vec<ScorecardRowCsv> = Vec::new();
+
+    // Row 1
+    push_legacy_na_row(
+        &mut rows,
+        "R1",
+        &scorecard.row1_spot_btc.legacy_calendar_status,
+    );
     push_eval_row(
         &mut rows,
         "R1",
         "spot_btc_close_usd",
         &scorecard.row1_spot_btc.v2_spot_btc_close_usd,
-        legacy_status_str(&scorecard.row1_spot_btc.legacy_calendar_status),
+        "daily UTC close",
+    );
+
+    // Row 2
+    push_legacy_na_row(
+        &mut rows,
+        "R2",
+        &scorecard
+            .row2_hashrate_and_difficulty
+            .legacy_calendar_status,
     );
     push_eval_row(
         &mut rows,
@@ -377,7 +1423,7 @@ fn build_scorecard_artifacts(
         &scorecard
             .row2_hashrate_and_difficulty
             .v2_daily_active_hashrate_ehs,
-        "daily active hashrate",
+        "daily active network hashrate",
     );
     push_eval_row(
         &mut rows,
@@ -397,12 +1443,68 @@ fn build_scorecard_artifacts(
             .v2_epoch_retarget_difficulty,
         "completed retarget epochs",
     );
+    match &scorecard
+        .row2_hashrate_and_difficulty
+        .listed_miner_operational_ehs
+    {
+        QuarterlyCohortUnmappedDisclosureStatus::UnavailableInReleasedPrimaryDisclosures {
+            eligible_filings_checked,
+        } => {
+            rows.push(ScorecardRowCsv::blank(
+                "R2",
+                "listed_miner_operational_ehs",
+                "v2.0.0",
+                "unavailable_in_released_primary_disclosures",
+                *eligible_filings_checked,
+                format!("{eligible_filings_checked} eligible filings checked"),
+            ));
+        }
+        QuarterlyCohortUnmappedDisclosureStatus::DisclosedInQuarterlyFilingsUnmappedToAggregatedCohorts {
+            eligible_filings_checked,
+            disclosed_filings_count,
+        } => {
+            rows.push(ScorecardRowCsv::blank(
+                "R2",
+                "listed_miner_operational_ehs",
+                "v2.0.0",
+                "disclosed_unmapped_to_aggregated_cohorts",
+                *disclosed_filings_count,
+                format!(
+                    "{disclosed_filings_count}/{eligible_filings_checked} filings disclosed operational EH/s"
+                ),
+            ));
+        }
+    }
+
+    // Row 3 (derived epoch labels, never hardcoded)
+    let r3 = &scorecard.row3_epoch_duration;
+    let r3_note = if r3.uncompleted_tail_epoch_censored {
+        format!(
+            "completed epochs {}..={}; open tail {} censored",
+            r3.first_post_cutoff_epoch_index,
+            r3.last_completed_epoch_index,
+            r3.last_completed_epoch_index + 1,
+        )
+    } else {
+        format!(
+            "completed epochs {}..={}; no open tail censored",
+            r3.first_post_cutoff_epoch_index, r3.last_completed_epoch_index,
+        )
+    };
+    push_legacy_na_row(&mut rows, "R3", &r3.legacy_calendar_status);
     push_eval_row(
         &mut rows,
         "R3",
         "epoch_duration_seconds",
-        &scorecard.row3_epoch_duration.v2_epoch_duration_seconds,
-        "completed epochs 464..=484; open tail 485 censored",
+        &r3.v2_epoch_duration_seconds,
+        r3_note,
+    );
+
+    // Row 4
+    push_legacy_na_row(
+        &mut rows,
+        "R4",
+        &scorecard.row4_fee_and_feerate.legacy_calendar_status,
     );
     push_eval_row(
         &mut rows,
@@ -418,12 +1520,49 @@ fn build_scorecard_artifacts(
         &scorecard.row4_fee_and_feerate.v2_clearing_fee_sat_per_vb,
         "daily closing fee rate",
     );
+
+    // Row 5 + bootstrap CIs
+    let r5 = &scorecard.row5_ai_equity_spread;
+    push_legacy_na_row(&mut rows, "R5", &r5.legacy_calendar_status);
     push_eval_row(
         &mut rows,
         "R5",
         "ai_pivot_vs_pureplay_equity_spread",
-        &scorecard.row5_ai_equity_spread.v2_equity_spread_log_return,
+        &r5.v2_equity_spread_log_return,
         "open US equity sessions",
+    );
+    push_ci_row(
+        &mut rows,
+        "R5",
+        "ai_pivot_vs_pureplay_equity_spread_rmse_ci",
+        confidence_level,
+        r5.v2_equity_spread_bootstrap_ci.rmse,
+        "stationary bootstrap percentile CI",
+    );
+    for (idx, q_lbl) in ["q05", "q50", "q95"].iter().enumerate() {
+        push_ci_row(
+            &mut rows,
+            "R5",
+            format!("ai_pivot_vs_pureplay_equity_spread_pinball_{q_lbl}_ci"),
+            confidence_level,
+            r5.v2_equity_spread_bootstrap_ci.mean_pinball[idx],
+            "stationary bootstrap percentile CI",
+        );
+        push_ci_row(
+            &mut rows,
+            "R5",
+            format!("ai_pivot_vs_pureplay_equity_spread_exceedance_{q_lbl}_ci"),
+            confidence_level,
+            r5.v2_equity_spread_bootstrap_ci.exceedance[idx],
+            "stationary bootstrap percentile CI",
+        );
+    }
+
+    // Row 6
+    push_legacy_na_row(
+        &mut rows,
+        "R6",
+        &scorecard.row6_spot_etf_redemption.legacy_calendar_status,
     );
     push_eval_row(
         &mut rows,
@@ -441,238 +1580,580 @@ fn build_scorecard_artifacts(
         &scorecard.row6_spot_etf_redemption.v2_signed_net_outflow_btc,
         "open NYSE sessions",
     );
+
+    // Row 7 (daily CME basis + daily unwind status + BOTH CFTC weekly targets)
+    let r7 = &scorecard.row7_cme_basis_and_unwind;
+    push_legacy_na_row(&mut rows, "R7", &r7.legacy_calendar_status);
     push_eval_row(
         &mut rows,
         "R7",
         "cme_annualized_basis_pct",
-        &scorecard
-            .row7_cme_basis_and_unwind
-            .v2_cme_annualized_basis_pct,
-        "observed CME sessions excluding expiry rolls",
+        &r7.v2_cme_annualized_basis_pct,
+        format!(
+            "open_sessions={} unarchived_expiry_rolls={}",
+            r7.open_cme_sessions, r7.unarchived_expiry_roll_sessions
+        ),
     );
-    let cftc = &scorecard.row7_cme_basis_and_unwind.cftc_interval_unwind;
-    rows.push(ScorecardRowCsv {
-        row_id: "R7",
-        metric: "cftc_weekly_oi_unwind_btc",
-        model_version: "v2.0.0",
-        sample_count: cftc.interval_count,
-        rmse: Some(cftc.positive_part_unwind.point_rmse_btc),
-        pinball_q05: None,
-        pinball_q50: None,
-        pinball_q95: None,
-        exceedance_q05: None,
-        exceedance_q50: None,
-        exceedance_q95: None,
-        cadence_status: if cftc.uniform_contiguous_cadence {
+    match &r7.daily_basis_unwind_disclosure {
+        DisclosureScoringStatus::Scored(count) => {
+            rows.push(ScorecardRowCsv::blank(
+                "R7",
+                "daily_basis_unwind_disclosure",
+                "v2.0.0",
+                "scored",
+                *count,
+                format!("{count} daily basis unwind disclosures"),
+            ));
+        }
+        DisclosureScoringStatus::UnavailableInPrimaryDisclosures {
+            checked_records,
+            detail,
+        } => {
+            rows.push(ScorecardRowCsv::blank(
+                "R7",
+                "daily_basis_unwind_disclosure",
+                "v2.0.0",
+                "unavailable_in_primary_disclosures",
+                *checked_records,
+                detail.clone(),
+            ));
+        }
+    }
+    let cftc = &r7.cftc_interval_unwind;
+    for (metric_name, tgt, note) in [
+        (
+            "cftc_weekly_oi_positive_part_unwind_btc",
+            &cftc.positive_part_unwind,
+            "positive-part weekly CFTC COT unwind",
+        ),
+        (
+            "cftc_weekly_oi_signed_net_outflow_btc",
+            &cftc.signed_net_outflow,
+            "signed weekly CFTC COT net outflow",
+        ),
+    ] {
+        let mut row = ScorecardRowCsv::blank(
+            "R7",
+            metric_name,
+            "v2.0.0",
+            "scored",
+            cftc.interval_count,
+            format!(
+                "{note}; mean_signed_diff_btc={}",
+                fmt_csv_f64(tgt.mean_signed_difference_btc)?
+            ),
+        );
+        row.rmse = Some(tgt.point_rmse_btc);
+        row.cadence_status = if cftc.uniform_contiguous_cadence {
             "verified"
         } else {
             "irregular_intervals"
-        },
-        nw_mse_se: cftc.positive_part_unwind.newey_west_mse_se,
-        bs_mse_se: cftc.positive_part_unwind.stationary_bootstrap_mse_se,
-        spearman: cftc.positive_part_unwind.spearman_rank_agreement,
-        note: String::from("positive-part weekly CFTC COT unwind"),
-    });
-    for ent in &scorecard.row8_corporate_treasury.daily_gross_mnav {
+        };
+        row.cadence_kind = "cftc_weekly_interval";
+        row.nw_mse_se = tgt.newey_west_mse_se;
+        row.bs_mse_se = tgt.stationary_bootstrap_mse_se;
+        row.spearman = tgt.spearman_rank_agreement;
+        rows.push(row);
+    }
+
+    // Row 8 (daily mNAV + daily BTC sales disclosure + Form 8-K sale windows scored or unavailable)
+    let r8 = &scorecard.row8_corporate_treasury;
+    push_legacy_na_row(&mut rows, "R8", &r8.legacy_calendar_status);
+    for ent in &r8.daily_gross_mnav {
         push_eval_row(
             &mut rows,
             "R8",
-            "treasury_daily_gross_mnav",
+            format!("treasury_daily_gross_mnav_{}", ent.entity_id),
             &ent.gross_mnav,
-            &ent.entity_id,
+            format!("entity_id={}", ent.entity_id),
         );
     }
-    if let DisclosureScoringStatus::Scored(eval) =
-        &scorecard.row8_corporate_treasury.form_8k_sale_windows
-    {
-        push_eval_row(
-            &mut rows,
-            "R8",
-            "form_8k_sale_windows_btc",
-            eval,
-            "released post-cutoff Form 8-K sale windows",
-        );
+    match &r8.daily_btc_sales_disclosure {
+        DailyDisclosureEvaluation::Scored {
+            evaluated_pairs,
+            scores,
+        } => {
+            let mut r = ScorecardRowCsv::blank(
+                "R8",
+                "daily_btc_sales_disclosure",
+                "v2.0.0",
+                "scored",
+                *evaluated_pairs,
+                "released post-cutoff daily corporate BTC sales",
+            );
+            r.rmse = Some(scores.rmse);
+            r.pinball_q05 = Some(scores.mean_pinball[0]);
+            r.pinball_q50 = Some(scores.mean_pinball[1]);
+            r.pinball_q95 = Some(scores.mean_pinball[2]);
+            r.exceedance_q05 = Some(scores.exceedance[0]);
+            r.exceedance_q50 = Some(scores.exceedance[1]);
+            r.exceedance_q95 = Some(scores.exceedance[2]);
+            rows.push(r);
+        }
+        DailyDisclosureEvaluation::UnavailableInReleasedPrimaryDisclosures {
+            eligible_records_checked,
+        } => {
+            rows.push(ScorecardRowCsv::blank(
+                "R8",
+                "daily_btc_sales_disclosure",
+                "v2.0.0",
+                "unavailable_in_released_primary_disclosures",
+                *eligible_records_checked,
+                format!("{eligible_records_checked} eligible daily records checked"),
+            ));
+        }
     }
+    match &r8.form_8k_sale_windows {
+        DisclosureScoringStatus::Scored(eval) => {
+            push_eval_row(
+                &mut rows,
+                "R8",
+                "form_8k_sale_windows_btc",
+                eval,
+                "released post-cutoff Form 8-K sale windows",
+            );
+        }
+        DisclosureScoringStatus::UnavailableInPrimaryDisclosures {
+            checked_records,
+            detail,
+        } => {
+            rows.push(ScorecardRowCsv::blank(
+                "R8",
+                "form_8k_sale_windows_btc",
+                "v2.0.0",
+                "unavailable_in_primary_disclosures",
+                *checked_records,
+                detail.clone(),
+            ));
+        }
+    }
+
+    // Row 9 (3-way + pairwise)
     let r9 = &scorecard.row9_binned_difficulty_curve.three_way_comparison;
-    rows.push(ScorecardRowCsv {
-        row_id: "R9",
-        metric: "binned_difficulty_ratio_equal_bin",
-        model_version: "v1.2.0",
-        sample_count: r9.joint_bin_indices.len(),
-        rmse: Some(r9.legacy_equal_bin_rmse),
-        pinball_q05: None,
-        pinball_q50: None,
-        pinball_q95: None,
-        exceedance_q05: None,
-        exceedance_q50: None,
-        exceedance_q95: None,
-        cadence_status: "price_bins",
-        nw_mse_se: None,
-        bs_mse_se: None,
-        spearman: r9.legacy_spearman_rank_agreement,
-        note: String::from("3-way joint populated bins"),
-    });
-    rows.push(ScorecardRowCsv {
-        row_id: "R9",
-        metric: "binned_difficulty_ratio_equal_bin",
-        model_version: "v2.0.0",
-        sample_count: r9.joint_bin_indices.len(),
-        rmse: Some(r9.v2_equal_bin_rmse),
-        pinball_q05: None,
-        pinball_q50: None,
-        pinball_q95: None,
-        exceedance_q05: None,
-        exceedance_q50: None,
-        exceedance_q95: None,
-        cadence_status: "price_bins",
-        nw_mse_se: None,
-        bs_mse_se: None,
-        spearman: r9.v2_spearman_rank_agreement,
-        note: String::from("3-way joint populated bins"),
-    });
-    rows.push(ScorecardRowCsv {
-        row_id: "R9",
-        metric: "binned_difficulty_ratio_weighted",
-        model_version: "v1.2.0",
-        sample_count: r9.joint_bin_indices.len(),
-        rmse: Some(r9.legacy_realized_weighted_rmse),
-        pinball_q05: None,
-        pinball_q50: None,
-        pinball_q95: None,
-        exceedance_q05: None,
-        exceedance_q50: None,
-        exceedance_q95: None,
-        cadence_status: "price_bins",
-        nw_mse_se: None,
-        bs_mse_se: None,
-        spearman: r9.legacy_spearman_rank_agreement,
-        note: String::from("3-way realized-count weighted"),
-    });
-    rows.push(ScorecardRowCsv {
-        row_id: "R9",
-        metric: "binned_difficulty_ratio_weighted",
-        model_version: "v2.0.0",
-        sample_count: r9.joint_bin_indices.len(),
-        rmse: Some(r9.v2_realized_weighted_rmse),
-        pinball_q05: None,
-        pinball_q50: None,
-        pinball_q95: None,
-        exceedance_q05: None,
-        exceedance_q50: None,
-        exceedance_q95: None,
-        cadence_status: "price_bins",
-        nw_mse_se: None,
-        bs_mse_se: None,
-        spearman: r9.v2_spearman_rank_agreement,
-        note: String::from("3-way realized-count weighted"),
-    });
-    rows.push(ScorecardRowCsv {
-        row_id: "R10",
-        metric: "miner_capitulation_curves",
-        model_version: "v2.0.0",
-        sample_count: scorecard
-            .row10_miner_capitulation
-            .miner_curve_contrasts
-            .len(),
-        rmse: None,
-        pinball_q05: None,
-        pinball_q50: None,
-        pinball_q95: None,
-        exceedance_q05: None,
-        exceedance_q50: None,
-        exceedance_q95: None,
-        cadence_status: "quarterly_filings",
-        nw_mse_se: None,
-        bs_mse_se: None,
-        spearman: None,
-        note: format!(
-            "{} period-end SEC XBRL evaluations",
-            scorecard.row10_miner_capitulation.period_evaluations.len()
+    for (metric, model_version, rmse, spearman, note) in [
+        (
+            "binned_difficulty_ratio_equal_bin",
+            "v1.2.0",
+            r9.legacy_equal_bin_rmse,
+            r9.legacy_spearman_rank_agreement,
+            "3-way joint populated bins",
         ),
-    });
-    push_eval_row(
+        (
+            "binned_difficulty_ratio_equal_bin",
+            "v2.0.0",
+            r9.v2_equal_bin_rmse,
+            r9.v2_spearman_rank_agreement,
+            "3-way joint populated bins",
+        ),
+        (
+            "binned_difficulty_ratio_weighted",
+            "v1.2.0",
+            r9.legacy_realized_weighted_rmse,
+            r9.legacy_spearman_rank_agreement,
+            "3-way realized-count weighted",
+        ),
+        (
+            "binned_difficulty_ratio_weighted",
+            "v2.0.0",
+            r9.v2_realized_weighted_rmse,
+            r9.v2_spearman_rank_agreement,
+            "3-way realized-count weighted",
+        ),
+    ] {
+        let mut r = ScorecardRowCsv::blank(
+            "R9",
+            metric,
+            model_version,
+            "scored",
+            r9.joint_bin_indices.len(),
+            note,
+        );
+        r.rmse = Some(rmse);
+        r.cadence_status = "price_bins";
+        r.cadence_kind = "price_bins";
+        r.spearman = spearman;
+        rows.push(r);
+    }
+
+    // Row 10 (all 6 miner curve contrasts + all period-end SEC XBRL filing evaluations)
+    let r10 = &scorecard.row10_miner_capitulation;
+    for mc in &r10.miner_curve_contrasts {
+        let ticker = legacy_miner_ticker(mc.miner);
+        for (kind, cmp) in [
+            (
+                "permanent_insolvency_vs_legacy",
+                &mc.permanent_insolvency_vs_legacy,
+            ),
+            (
+                "inactive_hashrate_fraction_vs_legacy",
+                &mc.inactive_hashrate_fraction_vs_legacy,
+            ),
+        ] {
+            let mut r = ScorecardRowCsv::blank(
+                "R10",
+                format!("miner_curve_{ticker}_{kind}"),
+                "v2.0.0_vs_v1.2.0",
+                "scored",
+                cmp.matched_bin_count,
+                format!(
+                    "cohort_index={} cohort_id={} mean_signed_diff={}",
+                    mc.cohort_index,
+                    mc.cohort_id,
+                    fmt_csv_f64(cmp.mean_signed_difference)?
+                ),
+            );
+            r.rmse = Some(cmp.equal_bin_rmse);
+            r.cadence_status = "price_bins";
+            r.cadence_kind = "price_bins";
+            r.spearman = cmp.spearman_rank_agreement;
+            rows.push(r);
+        }
+    }
+    for pe in &r10.period_evaluations {
+        let p = &pe.period_end_date_utc;
+        push_r10_filing_csv_row(
+            &mut rows,
+            format!("period_filing_{p}_legacy_v1_at_mark"),
+            "v1.2.0",
+            p,
+            pe.mark_btc_usd,
+            pe.mark_bin_index,
+            &pe.legacy_v1_at_mark,
+        );
+        push_r10_filing_csv_row(
+            &mut rows,
+            format!("period_filing_{p}_v2_insolvency_curve_at_mark"),
+            "v2.0.0",
+            p,
+            pe.mark_btc_usd,
+            pe.mark_bin_index,
+            &pe.v2_insolvency_curve_at_mark,
+        );
+        push_r10_filing_csv_row(
+            &mut rows,
+            format!("period_filing_{p}_v2_inactive_curve_at_mark"),
+            "v2.0.0",
+            p,
+            pe.mark_btc_usd,
+            pe.mark_bin_index,
+            &pe.v2_inactive_curve_at_mark,
+        );
+        for (lbl, c) in [
+            ("v2_date_matched_insolvency", &pe.v2_date_matched_insolvency),
+            (
+                "v2_date_matched_inactive_fraction",
+                &pe.v2_date_matched_inactive_fraction,
+            ),
+        ] {
+            let mut r = ScorecardRowCsv::blank(
+                "R10",
+                format!("period_filing_{p}_{lbl}"),
+                "v2.0.0",
+                "evaluated",
+                c.rows.len(),
+                format!(
+                    "period={p} mark={} unmatched={} ehs_disclosed={}",
+                    pe.mark_btc_usd,
+                    c.unmatched_miners.len(),
+                    c.operational_ehs_disclosed_count,
+                ),
+            );
+            r.spearman = c.spearman_vs_net_debt_ex_btc;
+            rows.push(r);
+        }
+    }
+
+    // Row 11 (full + focus HHI LB/UB + Nakamoto + CIs + scenario matches + BIP-110 windows + focus SE/CIs)
+    let r11 = &scorecard.row11_pool_concentration_and_bip110;
+    push_legacy_na_row(&mut rows, "R11", &r11.legacy_calendar_status);
+    push_concentration_window_csv_rows(
+        &mut rows,
+        "full_window",
+        &r11.full_window_daily,
+        confidence_level,
+    );
+    push_concentration_window_csv_rows(
+        &mut rows,
+        "focus_window",
+        &r11.focus_window_daily,
+        confidence_level,
+    );
+    for (lbl, pm) in [
+        (
+            "empirical_focus_perturbation_match",
+            &r11.empirical_focus_perturbation_match,
+        ),
+        (
+            "v2_initial_perturbation_match",
+            &r11.v2_initial_perturbation_match,
+        ),
+    ] {
+        match pm {
+            ConcentrationPerturbationEvaluation::Matched(s) => {
+                let mut r_lb = ScorecardRowCsv::blank(
+                    "R11",
+                    format!("{lbl}_hhi_lb"),
+                    "v2.0.0_vs_v1.2.0",
+                    "matched",
+                    s.rows.len(),
+                    "legacy concentration perturbation match (HHI lower bound)",
+                );
+                r_lb.rmse = Some(s.hhi_lower_bound_rmse);
+                r_lb.spearman = s.hhi_lower_bound_spearman;
+                rows.push(r_lb);
+
+                let mut r_ub = ScorecardRowCsv::blank(
+                    "R11",
+                    format!("{lbl}_hhi_ub"),
+                    "v2.0.0_vs_v1.2.0",
+                    "matched",
+                    s.rows.len(),
+                    "legacy concentration perturbation match (HHI upper bound)",
+                );
+                r_ub.rmse = Some(s.hhi_upper_bound_rmse);
+                r_ub.spearman = s.hhi_upper_bound_spearman;
+                rows.push(r_ub);
+
+                let mut r_nk = ScorecardRowCsv::blank(
+                    "R11",
+                    format!("{lbl}_nakamoto"),
+                    "v2.0.0_vs_v1.2.0",
+                    "matched",
+                    s.rows.len(),
+                    "legacy concentration perturbation match (Nakamoto)",
+                );
+                r_nk.spearman = s.nakamoto_coeff_spearman;
+                rows.push(r_nk);
+            }
+            ConcentrationPerturbationEvaluation::UnrankableNoNamedMajority {
+                scenario,
+                named_total_share,
+            } => {
+                rows.push(ScorecardRowCsv::blank(
+                    "R11",
+                    lbl,
+                    "v2.0.0_vs_v1.2.0",
+                    "unrankable_no_named_majority",
+                    0,
+                    format!("scenario={scenario} named_total_share={named_total_share}"),
+                ));
+            }
+        }
+    }
+    for w in &r11.bip110_windows {
+        let mut r = ScorecardRowCsv::blank(
+            "R11",
+            format!("bip110_epoch_{}_signaling", w.epoch_index),
+            "v2.0.0",
+            w.deployment_state.as_dataset_str(),
+            w.period_blocks as usize,
+            format!(
+                "date={} heights={}..={} signal_share={} v2_mean={} valid={}",
+                w.completion_date_utc,
+                w.start_height,
+                w.end_height,
+                fmt_csv_f64(w.signaling_share)?,
+                fmt_csv_f64(w.v2_window_signaling_share.point_mean)?,
+                w.chain_valid_under_bip110,
+            ),
+        );
+        r.ci_confidence_level = Some(confidence_level);
+        r.ci_lower = Some(w.clopper_pearson_lower);
+        r.ci_upper = Some(w.clopper_pearson_upper);
+        rows.push(r);
+    }
+    let mut r_bip = ScorecardRowCsv::blank(
+        "R11",
+        "bip110_window_scores",
+        "v2.0.0",
+        "scored",
+        r11.bip110_window_scores.count,
+        "post-cutoff completed BIP-110 signaling windows",
+    );
+    r_bip.rmse = Some(r11.bip110_window_scores.rmse);
+    r_bip.pinball_q05 = Some(r11.bip110_window_scores.mean_pinball[0]);
+    r_bip.pinball_q50 = Some(r11.bip110_window_scores.mean_pinball[1]);
+    r_bip.pinball_q95 = Some(r11.bip110_window_scores.mean_pinball[2]);
+    r_bip.exceedance_q05 = Some(r11.bip110_window_scores.exceedance[0]);
+    r_bip.exceedance_q50 = Some(r11.bip110_window_scores.exceedance[1]);
+    r_bip.exceedance_q95 = Some(r11.bip110_window_scores.exceedance[2]);
+    rows.push(r_bip);
+
+    let mut r_sig_se = ScorecardRowCsv::blank(
+        "R11",
+        "focus_window_v2_signaling_bootstrap_se",
+        "v2.0.0",
+        "bootstrap_ci",
+        0,
+        "stationary block-bootstrap SE of focus-window v2.0 signaling share",
+    );
+    r_sig_se.bs_mse_se = Some(r11.focus_window_v2_signaling_bootstrap_se);
+    rows.push(r_sig_se);
+    push_ci_row(
         &mut rows,
         "R11",
-        "hhi_entity_lb_full_window",
-        &scorecard
-            .row11_pool_concentration_and_bip110
-            .full_window_daily
-            .hhi_entity_lb,
-        "full window beneficial-entity HHI lower bound",
+        "full_window_v2_signaling_bootstrap_ci",
+        confidence_level,
+        r11.full_window_v2_signaling_bootstrap_ci,
+        "full-window v2.0 signaling share bootstrap CI",
     );
-    push_eval_row(
+    push_ci_row(
         &mut rows,
         "R11",
-        "nakamoto_51_full_window",
-        &scorecard
-            .row11_pool_concentration_and_bip110
-            .full_window_daily
-            .nakamoto_coefficient_51,
-        "full window 51% Nakamoto coefficient",
+        "focus_window_v2_signaling_bootstrap_ci",
+        confidence_level,
+        r11.focus_window_v2_signaling_bootstrap_ci,
+        "focus-window v2.0 signaling share bootstrap CI",
     );
+
+    // Row 12 (all 4 legacy contrasts + ETF-only vs combined empirical contrasts, derived window days)
     let r12 = &scorecard.row12_compliance_exit_cascade;
-    rows.push(ScorecardRowCsv {
-        row_id: "R12",
-        metric: "exit_cascade_v2_etf_vs_realized_pos_btc",
-        model_version: "v2.0.0",
-        sample_count: r12.complete_window_count,
-        rmse: Some(r12.v2_etf_vs_realized_positive_scores.rmse),
-        pinball_q05: Some(r12.v2_etf_vs_realized_positive_scores.mean_pinball[0]),
-        pinball_q50: Some(r12.v2_etf_vs_realized_positive_scores.mean_pinball[1]),
-        pinball_q95: Some(r12.v2_etf_vs_realized_positive_scores.mean_pinball[2]),
-        exceedance_q05: Some(r12.v2_etf_vs_realized_positive_scores.exceedance[0]),
-        exceedance_q50: Some(r12.v2_etf_vs_realized_positive_scores.exceedance[1]),
-        exceedance_q95: Some(r12.v2_etf_vs_realized_positive_scores.exceedance[2]),
-        cadence_status: "monthly_windows",
-        nw_mse_se: None,
-        bs_mse_se: None,
-        spearman: r12.v2_etf_vs_realized_positive_monthly_spearman,
-        note: String::from("complete 30-day windows vs positive-day ETF outflows"),
-    });
-    rows.push(ScorecardRowCsv {
-        row_id: "R12",
-        metric: "exit_cascade_v2_combined_vs_realized_pos_btc",
-        model_version: "v2.0.0",
-        sample_count: r12.complete_window_count,
-        rmse: Some(r12.v2_combined_vs_realized_positive_scores.rmse),
-        pinball_q05: Some(r12.v2_combined_vs_realized_positive_scores.mean_pinball[0]),
-        pinball_q50: Some(r12.v2_combined_vs_realized_positive_scores.mean_pinball[1]),
-        pinball_q95: Some(r12.v2_combined_vs_realized_positive_scores.mean_pinball[2]),
-        exceedance_q05: Some(r12.v2_combined_vs_realized_positive_scores.exceedance[0]),
-        exceedance_q50: Some(r12.v2_combined_vs_realized_positive_scores.exceedance[1]),
-        exceedance_q95: Some(r12.v2_combined_vs_realized_positive_scores.exceedance[2]),
-        cadence_status: "monthly_windows",
-        nw_mse_se: None,
-        bs_mse_se: None,
-        spearman: r12.v2_combined_vs_realized_positive_monthly_spearman,
-        note: String::from("complete 30-day windows ETF+basis vs positive-day ETF outflows"),
-    });
+    for (lbl, c) in [
+        (
+            "v2_combined_exit_vs_legacy",
+            &r12.v2_combined_exit_vs_legacy,
+        ),
+        (
+            "v2_etf_redemption_vs_legacy",
+            &r12.v2_etf_redemption_vs_legacy,
+        ),
+        (
+            "realized_positive_etf_vs_legacy",
+            &r12.realized_positive_etf_vs_legacy,
+        ),
+        (
+            "realized_signed_etf_vs_legacy",
+            &r12.realized_signed_etf_vs_legacy,
+        ),
+    ] {
+        let mut r_m = ScorecardRowCsv::blank(
+            "R12",
+            format!("{lbl}_monthly"),
+            "v1.2.0",
+            "matched",
+            c.rows.len(),
+            format!(
+                "{exit_cascade_window_days}-day windows; terminal_month={} terminal_diff_btc={} triggered_holders={}",
+                c.terminal_month,
+                fmt_csv_f64(c.terminal_cumulative_signed_difference_btc)?,
+                c.terminal_legacy_triggered_holder_count,
+            ),
+        );
+        r_m.spearman = c.monthly_outflow_spearman;
+        r_m.cadence_status = "monthly_windows";
+        r_m.cadence_kind = "elapsed_months";
+        rows.push(r_m);
+
+        let mut r_c = ScorecardRowCsv::blank(
+            "R12",
+            format!("{lbl}_cumulative"),
+            "v1.2.0",
+            "matched",
+            c.rows.len(),
+            format!(
+                "{exit_cascade_window_days}-day windows; legacy_cum_btc={} cand_cum_btc={}",
+                fmt_csv_f64(c.terminal_legacy_cumulative_btc_sold)?,
+                fmt_csv_f64(c.terminal_candidate_cumulative_outflow_btc)?,
+            ),
+        );
+        r_c.spearman = c.cumulative_outflow_spearman;
+        r_c.cadence_status = "monthly_windows";
+        r_c.cadence_kind = "elapsed_months";
+        rows.push(r_c);
+    }
+
+    for (metric, sc, m_sp, c_sp, desc) in [
+        (
+            "exit_cascade_v2_etf_vs_realized_pos_btc",
+            &r12.v2_etf_vs_realized_positive_scores,
+            r12.v2_etf_vs_realized_positive_monthly_spearman,
+            r12.v2_etf_vs_realized_positive_cumulative_spearman,
+            format!(
+                "ETF-only modeled exits vs positive-day ETF outflows ({exit_cascade_window_days}-day windows)"
+            ),
+        ),
+        (
+            "exit_cascade_v2_combined_vs_realized_pos_btc",
+            &r12.v2_combined_vs_realized_positive_scores,
+            r12.v2_combined_vs_realized_positive_monthly_spearman,
+            r12.v2_combined_vs_realized_positive_cumulative_spearman,
+            format!(
+                "Combined ETF+basis modeled exits vs positive-day ETF outflows ({exit_cascade_window_days}-day windows)"
+            ),
+        ),
+    ] {
+        let mut rm = ScorecardRowCsv::blank(
+            "R12",
+            metric,
+            "v2.0.0",
+            "scored",
+            r12.complete_window_count,
+            desc,
+        );
+        rm.rmse = Some(sc.rmse);
+        rm.pinball_q05 = Some(sc.mean_pinball[0]);
+        rm.pinball_q50 = Some(sc.mean_pinball[1]);
+        rm.pinball_q95 = Some(sc.mean_pinball[2]);
+        rm.exceedance_q05 = Some(sc.exceedance[0]);
+        rm.exceedance_q50 = Some(sc.exceedance[1]);
+        rm.exceedance_q95 = Some(sc.exceedance[2]);
+        rm.cadence_status = "monthly_windows";
+        rm.cadence_kind = "elapsed_months";
+        rm.spearman = m_sp;
+        rows.push(rm);
+
+        let mut rc = ScorecardRowCsv::blank(
+            "R12",
+            format!("{metric}_cumulative_spearman"),
+            "v2.0.0",
+            "scored",
+            r12.complete_window_count,
+            format!("cumulative Spearman ({exit_cascade_window_days}-day windows)"),
+        );
+        rc.spearman = c_sp;
+        rc.cadence_status = "monthly_windows";
+        rc.cadence_kind = "elapsed_months";
+        rows.push(rc);
+    }
 
     let mut csv = String::from(
-        "row_id,metric,model_version,sample_count,rmse,mean_pinball_q05,mean_pinball_q50,mean_pinball_q95,exceedance_q05,exceedance_q50,exceedance_q95,cadence_status,newey_west_mse_se,bootstrap_mse_se,spearman_rank,note\r\n",
+        "row_id,metric,model_version,status,sample_count,rmse,mean_pinball_q05,mean_pinball_q50,mean_pinball_q95,exceedance_q05,exceedance_q50,exceedance_q95,cadence_status,cadence_kind,cadence_gap_count,nw_mse_se,nw_pinball_q05_se,nw_pinball_q50_se,nw_pinball_q95_se,bs_mse_se,bs_pinball_q05_se,bs_pinball_q50_se,bs_pinball_q95_se,ci_confidence_level,ci_lower,ci_upper,spearman_rank,note\r\n",
     );
     for r in &rows {
         csv.push_str(&format!(
-            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}\r\n",
+            "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}\r\n",
             r.row_id,
-            r.metric,
+            csv_escape(&r.metric),
             r.model_version,
+            r.status,
             r.sample_count,
-            fmt_csv_opt_f64(r.rmse),
-            fmt_csv_opt_f64(r.pinball_q05),
-            fmt_csv_opt_f64(r.pinball_q50),
-            fmt_csv_opt_f64(r.pinball_q95),
-            fmt_csv_opt_f64(r.exceedance_q05),
-            fmt_csv_opt_f64(r.exceedance_q50),
-            fmt_csv_opt_f64(r.exceedance_q95),
+            fmt_csv_opt_f64(r.rmse)?,
+            fmt_csv_opt_f64(r.pinball_q05)?,
+            fmt_csv_opt_f64(r.pinball_q50)?,
+            fmt_csv_opt_f64(r.pinball_q95)?,
+            fmt_csv_opt_f64(r.exceedance_q05)?,
+            fmt_csv_opt_f64(r.exceedance_q50)?,
+            fmt_csv_opt_f64(r.exceedance_q95)?,
             r.cadence_status,
-            fmt_csv_opt_f64(r.nw_mse_se),
-            fmt_csv_opt_f64(r.bs_mse_se),
-            fmt_csv_opt_f64(r.spearman),
+            r.cadence_kind,
+            fmt_csv_opt_usize(r.cadence_gap_count),
+            fmt_csv_opt_f64(r.nw_mse_se)?,
+            fmt_csv_opt_f64(r.nw_p05_se)?,
+            fmt_csv_opt_f64(r.nw_p50_se)?,
+            fmt_csv_opt_f64(r.nw_p95_se)?,
+            fmt_csv_opt_f64(r.bs_mse_se)?,
+            fmt_csv_opt_f64(r.bs_p05_se)?,
+            fmt_csv_opt_f64(r.bs_p50_se)?,
+            fmt_csv_opt_f64(r.bs_p95_se)?,
+            fmt_csv_opt_f64(r.ci_confidence_level)?,
+            fmt_csv_opt_f64(r.ci_lower)?,
+            fmt_csv_opt_f64(r.ci_upper)?,
+            fmt_csv_opt_f64(r.spearman)?,
             csv_escape(&r.note),
         ));
     }
 
+    // Complete 12-row JSON export.
     let mut root = BTreeMap::new();
     root.insert(
         String::from("report_sha256"),
@@ -722,125 +2203,565 @@ fn build_scorecard_artifacts(
         String::from("bootstrap_ci_alpha"),
         json_num_f64(scorecard.bootstrap_ci_alpha)?,
     );
+    root.insert(
+        String::from("bootstrap_ci_confidence_level"),
+        json_num_f64(confidence_level)?,
+    );
 
     let mut r_map = BTreeMap::new();
-    r_map.insert(
-        String::from("row1_spot_btc_close_usd"),
+
+    // Row 1
+    let mut r1_j = BTreeMap::new();
+    r1_j.insert(
+        String::from("legacy_calendar_status"),
+        legacy_calendar_status_to_json(&scorecard.row1_spot_btc.legacy_calendar_status),
+    );
+    r1_j.insert(
+        String::from("v2_spot_btc_close_usd"),
         series_eval_to_json(&scorecard.row1_spot_btc.v2_spot_btc_close_usd)?,
     );
-    r_map.insert(
-        String::from("row2_daily_active_hashrate_ehs"),
+    r_map.insert(String::from("row1_spot_btc"), WireJsonValue::Object(r1_j));
+
+    // Row 2
+    let mut r2_j = BTreeMap::new();
+    r2_j.insert(
+        String::from("legacy_calendar_status"),
+        legacy_calendar_status_to_json(
+            &scorecard
+                .row2_hashrate_and_difficulty
+                .legacy_calendar_status,
+        ),
+    );
+    r2_j.insert(
+        String::from("v2_daily_active_hashrate_ehs"),
         series_eval_to_json(
             &scorecard
                 .row2_hashrate_and_difficulty
                 .v2_daily_active_hashrate_ehs,
         )?,
     );
-    r_map.insert(
-        String::from("row2_daily_difficulty_close"),
+    r2_j.insert(
+        String::from("v2_daily_difficulty_close"),
         series_eval_to_json(
             &scorecard
                 .row2_hashrate_and_difficulty
                 .v2_daily_difficulty_close,
         )?,
     );
-    r_map.insert(
-        String::from("row2_epoch_retarget_difficulty"),
+    r2_j.insert(
+        String::from("v2_epoch_retarget_difficulty"),
         series_eval_to_json(
             &scorecard
                 .row2_hashrate_and_difficulty
                 .v2_epoch_retarget_difficulty,
         )?,
     );
-    r_map.insert(
-        String::from("row3_epoch_duration_seconds"),
-        series_eval_to_json(&scorecard.row3_epoch_duration.v2_epoch_duration_seconds)?,
+    let mut op_ehs = BTreeMap::new();
+    match &scorecard
+        .row2_hashrate_and_difficulty
+        .listed_miner_operational_ehs
+    {
+        QuarterlyCohortUnmappedDisclosureStatus::UnavailableInReleasedPrimaryDisclosures {
+            eligible_filings_checked,
+        } => {
+            op_ehs.insert(
+                String::from("status"),
+                json_str("unavailable_in_released_primary_disclosures"),
+            );
+            op_ehs.insert(
+                String::from("eligible_filings_checked"),
+                json_u64(*eligible_filings_checked as u64),
+            );
+        }
+        QuarterlyCohortUnmappedDisclosureStatus::DisclosedInQuarterlyFilingsUnmappedToAggregatedCohorts {
+            eligible_filings_checked,
+            disclosed_filings_count,
+        } => {
+            op_ehs.insert(
+                String::from("status"),
+                json_str("disclosed_unmapped_to_aggregated_cohorts"),
+            );
+            op_ehs.insert(
+                String::from("eligible_filings_checked"),
+                json_u64(*eligible_filings_checked as u64),
+            );
+            op_ehs.insert(
+                String::from("disclosed_filings_count"),
+                json_u64(*disclosed_filings_count as u64),
+            );
+        }
+    }
+    r2_j.insert(
+        String::from("listed_miner_operational_ehs"),
+        WireJsonValue::Object(op_ehs),
     );
     r_map.insert(
-        String::from("row4_inscription_fee_share"),
+        String::from("row2_hashrate_and_difficulty"),
+        WireJsonValue::Object(r2_j),
+    );
+
+    // Row 3
+    let mut r3_j = BTreeMap::new();
+    r3_j.insert(
+        String::from("legacy_calendar_status"),
+        legacy_calendar_status_to_json(&r3.legacy_calendar_status),
+    );
+    r3_j.insert(
+        String::from("first_post_cutoff_epoch_index"),
+        json_u64(u64::from(r3.first_post_cutoff_epoch_index)),
+    );
+    r3_j.insert(
+        String::from("last_completed_epoch_index"),
+        json_u64(u64::from(r3.last_completed_epoch_index)),
+    );
+    r3_j.insert(
+        String::from("uncompleted_tail_epoch_censored"),
+        json_bool(r3.uncompleted_tail_epoch_censored),
+    );
+    r3_j.insert(
+        String::from("simulated_extra_epochs_beyond_cutoff"),
+        json_u64(r3.simulated_extra_epochs_beyond_cutoff as u64),
+    );
+    r3_j.insert(
+        String::from("unreached_realized_epochs_within_cutoff"),
+        json_u64(r3.unreached_realized_epochs_within_cutoff as u64),
+    );
+    r3_j.insert(
+        String::from("min_completion_fraction_across_scored_epochs"),
+        json_num_f64(r3.min_completion_fraction_across_scored_epochs)?,
+    );
+    r3_j.insert(
+        String::from("v2_epoch_duration_seconds"),
+        series_eval_to_json(&r3.v2_epoch_duration_seconds)?,
+    );
+    r_map.insert(
+        String::from("row3_epoch_duration"),
+        WireJsonValue::Object(r3_j),
+    );
+
+    // Row 4
+    let mut r4_j = BTreeMap::new();
+    r4_j.insert(
+        String::from("legacy_calendar_status"),
+        legacy_calendar_status_to_json(&scorecard.row4_fee_and_feerate.legacy_calendar_status),
+    );
+    r4_j.insert(
+        String::from("v2_inscription_fee_share"),
         series_eval_to_json(&scorecard.row4_fee_and_feerate.v2_inscription_fee_share)?,
     );
-    r_map.insert(
-        String::from("row4_clearing_fee_sat_per_vb"),
+    r4_j.insert(
+        String::from("v2_clearing_fee_sat_per_vb"),
         series_eval_to_json(&scorecard.row4_fee_and_feerate.v2_clearing_fee_sat_per_vb)?,
     );
     r_map.insert(
-        String::from("row5_ai_equity_spread"),
-        series_eval_to_json(&scorecard.row5_ai_equity_spread.v2_equity_spread_log_return)?,
+        String::from("row4_fee_and_feerate"),
+        WireJsonValue::Object(r4_j),
+    );
+
+    // Row 5
+    let mut r5_j = BTreeMap::new();
+    r5_j.insert(
+        String::from("legacy_calendar_status"),
+        legacy_calendar_status_to_json(&r5.legacy_calendar_status),
+    );
+    r5_j.insert(
+        String::from("v2_equity_spread_log_return"),
+        series_eval_to_json(&r5.v2_equity_spread_log_return)?,
+    );
+    r5_j.insert(
+        String::from("v2_equity_spread_bootstrap_ci"),
+        forecast_bs_ci_to_json(&r5.v2_equity_spread_bootstrap_ci, confidence_level)?,
     );
     r_map.insert(
-        String::from("row6_etf_positive_part_redemption_btc"),
+        String::from("row5_ai_equity_spread"),
+        WireJsonValue::Object(r5_j),
+    );
+
+    // Row 6
+    let mut r6_j = BTreeMap::new();
+    r6_j.insert(
+        String::from("legacy_calendar_status"),
+        legacy_calendar_status_to_json(&scorecard.row6_spot_etf_redemption.legacy_calendar_status),
+    );
+    r6_j.insert(
+        String::from("v2_positive_part_redemption_btc"),
         series_eval_to_json(
             &scorecard
                 .row6_spot_etf_redemption
                 .v2_positive_part_redemption_btc,
         )?,
     );
-    r_map.insert(
-        String::from("row6_etf_signed_net_outflow_btc"),
+    r6_j.insert(
+        String::from("v2_signed_net_outflow_btc"),
         series_eval_to_json(&scorecard.row6_spot_etf_redemption.v2_signed_net_outflow_btc)?,
     );
     r_map.insert(
-        String::from("row7_cme_annualized_basis_pct"),
-        series_eval_to_json(
-            &scorecard
-                .row7_cme_basis_and_unwind
-                .v2_cme_annualized_basis_pct,
-        )?,
+        String::from("row6_spot_etf_redemption"),
+        WireJsonValue::Object(r6_j),
     );
 
+    // Row 7
+    let mut r7_j = BTreeMap::new();
+    r7_j.insert(
+        String::from("legacy_calendar_status"),
+        legacy_calendar_status_to_json(&r7.legacy_calendar_status),
+    );
+    r7_j.insert(
+        String::from("open_cme_sessions"),
+        json_u64(r7.open_cme_sessions as u64),
+    );
+    r7_j.insert(
+        String::from("unarchived_expiry_roll_sessions"),
+        json_u64(r7.unarchived_expiry_roll_sessions as u64),
+    );
+    r7_j.insert(
+        String::from("v2_cme_annualized_basis_pct"),
+        series_eval_to_json(&r7.v2_cme_annualized_basis_pct)?,
+    );
+    let mut daily_bu = BTreeMap::new();
+    match &r7.daily_basis_unwind_disclosure {
+        DisclosureScoringStatus::Scored(count) => {
+            daily_bu.insert(String::from("status"), json_str("scored"));
+            daily_bu.insert(String::from("count"), json_u64(*count as u64));
+        }
+        DisclosureScoringStatus::UnavailableInPrimaryDisclosures {
+            checked_records,
+            detail,
+        } => {
+            daily_bu.insert(
+                String::from("status"),
+                json_str("unavailable_in_primary_disclosures"),
+            );
+            daily_bu.insert(
+                String::from("checked_records"),
+                json_u64(*checked_records as u64),
+            );
+            daily_bu.insert(String::from("detail"), json_str(detail.clone()));
+        }
+    }
+    r7_j.insert(
+        String::from("daily_basis_unwind_disclosure"),
+        WireJsonValue::Object(daily_bu),
+    );
+    let mut cftc_j = BTreeMap::new();
+    cftc_j.insert(
+        String::from("interval_count"),
+        json_u64(cftc.interval_count as u64),
+    );
+    cftc_j.insert(
+        String::from("first_interval"),
+        match &cftc.first_interval {
+            Some((a, b)) => WireJsonValue::Array(vec![json_str(a.clone()), json_str(b.clone())]),
+            None => WireJsonValue::Null,
+        },
+    );
+    cftc_j.insert(
+        String::from("last_interval"),
+        match &cftc.last_interval {
+            Some((a, b)) => WireJsonValue::Array(vec![json_str(a.clone()), json_str(b.clone())]),
+            None => WireJsonValue::Null,
+        },
+    );
+    cftc_j.insert(
+        String::from("uniform_contiguous_cadence"),
+        json_bool(cftc.uniform_contiguous_cadence),
+    );
+    cftc_j.insert(
+        String::from("uniform_span_days"),
+        json_opt_i64(cftc.uniform_span_days),
+    );
+    for (k, tgt) in [
+        ("positive_part_unwind", &cftc.positive_part_unwind),
+        ("signed_net_outflow", &cftc.signed_net_outflow),
+    ] {
+        let mut tj = BTreeMap::new();
+        tj.insert(
+            String::from("point_rmse_btc"),
+            json_num_f64(tgt.point_rmse_btc)?,
+        );
+        tj.insert(
+            String::from("mean_signed_difference_btc"),
+            json_num_f64(tgt.mean_signed_difference_btc)?,
+        );
+        tj.insert(
+            String::from("spearman_rank_agreement"),
+            json_opt_f64(tgt.spearman_rank_agreement)?,
+        );
+        tj.insert(
+            String::from("newey_west_mse_se"),
+            json_opt_f64(tgt.newey_west_mse_se)?,
+        );
+        tj.insert(
+            String::from("stationary_bootstrap_mse_se"),
+            json_opt_f64(tgt.stationary_bootstrap_mse_se)?,
+        );
+        cftc_j.insert(String::from(k), WireJsonValue::Object(tj));
+    }
+    r7_j.insert(
+        String::from("cftc_interval_unwind"),
+        WireJsonValue::Object(cftc_j),
+    );
+    r_map.insert(
+        String::from("row7_cme_basis_and_unwind"),
+        WireJsonValue::Object(r7_j),
+    );
+
+    // Row 8
+    let mut r8_j = BTreeMap::new();
+    r8_j.insert(
+        String::from("legacy_calendar_status"),
+        legacy_calendar_status_to_json(&r8.legacy_calendar_status),
+    );
+    let mut mnav_arr = Vec::with_capacity(r8.daily_gross_mnav.len());
+    for ent in &r8.daily_gross_mnav {
+        let mut em = BTreeMap::new();
+        em.insert(String::from("entity_id"), json_str(ent.entity_id.clone()));
+        em.insert(
+            String::from("gross_mnav"),
+            series_eval_to_json(&ent.gross_mnav)?,
+        );
+        mnav_arr.push(WireJsonValue::Object(em));
+    }
+    r8_j.insert(
+        String::from("daily_gross_mnav"),
+        WireJsonValue::Array(mnav_arr),
+    );
+    let mut daily_sales_j = BTreeMap::new();
+    match &r8.daily_btc_sales_disclosure {
+        DailyDisclosureEvaluation::Scored {
+            evaluated_pairs,
+            scores,
+        } => {
+            daily_sales_j.insert(String::from("status"), json_str("scored"));
+            daily_sales_j.insert(
+                String::from("evaluated_pairs"),
+                json_u64(*evaluated_pairs as u64),
+            );
+            daily_sales_j.insert(String::from("scores"), scores_to_json(scores)?);
+        }
+        DailyDisclosureEvaluation::UnavailableInReleasedPrimaryDisclosures {
+            eligible_records_checked,
+        } => {
+            daily_sales_j.insert(
+                String::from("status"),
+                json_str("unavailable_in_released_primary_disclosures"),
+            );
+            daily_sales_j.insert(
+                String::from("eligible_records_checked"),
+                json_u64(*eligible_records_checked as u64),
+            );
+        }
+    }
+    r8_j.insert(
+        String::from("daily_btc_sales_disclosure"),
+        WireJsonValue::Object(daily_sales_j),
+    );
+    let mut f8k_j = BTreeMap::new();
+    match &r8.form_8k_sale_windows {
+        DisclosureScoringStatus::Scored(eval) => {
+            f8k_j.insert(String::from("status"), json_str("scored"));
+            f8k_j.insert(String::from("evaluation"), series_eval_to_json(eval)?);
+        }
+        DisclosureScoringStatus::UnavailableInPrimaryDisclosures {
+            checked_records,
+            detail,
+        } => {
+            f8k_j.insert(
+                String::from("status"),
+                json_str("unavailable_in_primary_disclosures"),
+            );
+            f8k_j.insert(
+                String::from("checked_records"),
+                json_u64(*checked_records as u64),
+            );
+            f8k_j.insert(String::from("detail"), json_str(detail.clone()));
+        }
+    }
+    r8_j.insert(
+        String::from("form_8k_sale_windows"),
+        WireJsonValue::Object(f8k_j),
+    );
+    r_map.insert(
+        String::from("row8_corporate_treasury"),
+        WireJsonValue::Object(r8_j),
+    );
+
+    // Row 9
+    let r9_full = &scorecard.row9_binned_difficulty_curve;
     let mut r9_obj = BTreeMap::new();
     r9_obj.insert(
+        String::from("realized_sample_count"),
+        json_u64(r9_full.realized_sample_count as u64),
+    );
+    r9_obj.insert(
+        String::from("realized_populated_bin_indices"),
+        WireJsonValue::Array(
+            r9_full
+                .realized_populated_bin_indices
+                .iter()
+                .map(|i| json_u64(*i as u64))
+                .collect(),
+        ),
+    );
+    r9_obj.insert(
+        String::from("legacy_v1_vs_realized"),
+        matched_curve_to_json(&r9_full.legacy_v1_vs_realized)?,
+    );
+    r9_obj.insert(
+        String::from("v2_hindcast_vs_realized"),
+        matched_curve_to_json(&r9_full.v2_hindcast_vs_realized)?,
+    );
+    let mut r9_3w = BTreeMap::new();
+    r9_3w.insert(
         String::from("joint_bin_count"),
         json_u64(r9.joint_bin_indices.len() as u64),
     );
-    r9_obj.insert(
+    r9_3w.insert(
         String::from("legacy_equal_bin_rmse"),
         json_num_f64(r9.legacy_equal_bin_rmse)?,
     );
-    r9_obj.insert(
+    r9_3w.insert(
         String::from("v2_equal_bin_rmse"),
         json_num_f64(r9.v2_equal_bin_rmse)?,
     );
-    r9_obj.insert(
+    r9_3w.insert(
         String::from("equal_bin_rmse_diff_v2_minus_legacy"),
         json_num_f64(r9.equal_bin_rmse_diff_v2_minus_legacy)?,
     );
-    r9_obj.insert(
+    r9_3w.insert(
         String::from("legacy_realized_weighted_rmse"),
         json_num_f64(r9.legacy_realized_weighted_rmse)?,
     );
-    r9_obj.insert(
+    r9_3w.insert(
         String::from("v2_realized_weighted_rmse"),
         json_num_f64(r9.v2_realized_weighted_rmse)?,
     );
-    r9_obj.insert(
+    r9_3w.insert(
+        String::from("realized_weighted_rmse_diff_v2_minus_legacy"),
+        json_num_f64(r9.realized_weighted_rmse_diff_v2_minus_legacy)?,
+    );
+    r9_3w.insert(
         String::from("legacy_spearman_rank_agreement"),
         json_opt_f64(r9.legacy_spearman_rank_agreement)?,
     );
-    r9_obj.insert(
+    r9_3w.insert(
         String::from("v2_spearman_rank_agreement"),
         json_opt_f64(r9.v2_spearman_rank_agreement)?,
     );
+    r9_obj.insert(
+        String::from("three_way_comparison"),
+        WireJsonValue::Object(r9_3w),
+    );
     r_map.insert(
-        String::from("row9_three_way_difficulty_ratio"),
+        String::from("row9_binned_difficulty_curve"),
         WireJsonValue::Object(r9_obj),
     );
 
-    let mut bip_arr = Vec::new();
-    for w in &scorecard.row11_pool_concentration_and_bip110.bip110_windows {
+    // Row 10
+    let mut r10_j = BTreeMap::new();
+    let mut mc_arr = Vec::with_capacity(r10.miner_curve_contrasts.len());
+    for mc in &r10.miner_curve_contrasts {
+        let mut mm = BTreeMap::new();
+        mm.insert(
+            String::from("miner"),
+            json_str(legacy_miner_ticker(mc.miner)),
+        );
+        mm.insert(
+            String::from("cohort_index"),
+            json_u64(mc.cohort_index as u64),
+        );
+        mm.insert(String::from("cohort_id"), json_str(mc.cohort_id.clone()));
+        mm.insert(
+            String::from("permanent_insolvency_vs_legacy"),
+            matched_curve_to_json(&mc.permanent_insolvency_vs_legacy)?,
+        );
+        mm.insert(
+            String::from("inactive_hashrate_fraction_vs_legacy"),
+            matched_curve_to_json(&mc.inactive_hashrate_fraction_vs_legacy)?,
+        );
+        mc_arr.push(WireJsonValue::Object(mm));
+    }
+    r10_j.insert(
+        String::from("miner_curve_contrasts"),
+        WireJsonValue::Array(mc_arr),
+    );
+    let mut pe_arr = Vec::with_capacity(r10.period_evaluations.len());
+    for pe in &r10.period_evaluations {
+        pe_arr.push(period_eval_to_json(pe)?);
+    }
+    r10_j.insert(
+        String::from("period_evaluations"),
+        WireJsonValue::Array(pe_arr),
+    );
+    r_map.insert(
+        String::from("row10_miner_capitulation"),
+        WireJsonValue::Object(r10_j),
+    );
+
+    // Row 11
+    let mut r11_j = BTreeMap::new();
+    r11_j.insert(
+        String::from("legacy_calendar_status"),
+        legacy_calendar_status_to_json(&r11.legacy_calendar_status),
+    );
+    r11_j.insert(
+        String::from("full_window_daily"),
+        concentration_window_to_json(&r11.full_window_daily, confidence_level)?,
+    );
+    r11_j.insert(
+        String::from("focus_window_daily"),
+        concentration_window_to_json(&r11.focus_window_daily, confidence_level)?,
+    );
+    r11_j.insert(
+        String::from("empirical_focus_perturbation_match"),
+        concentration_match_to_json(&r11.empirical_focus_perturbation_match)?,
+    );
+    r11_j.insert(
+        String::from("v2_initial_perturbation_match"),
+        concentration_match_to_json(&r11.v2_initial_perturbation_match)?,
+    );
+    let mut bip_arr = Vec::with_capacity(r11.bip110_windows.len());
+    for w in &r11.bip110_windows {
         let mut bm = BTreeMap::new();
         bm.insert(
             String::from("epoch_index"),
             json_u64(u64::from(w.epoch_index)),
         );
         bm.insert(
+            String::from("start_height"),
+            json_u64(u64::from(w.start_height)),
+        );
+        bm.insert(
+            String::from("end_height"),
+            json_u64(u64::from(w.end_height)),
+        );
+        bm.insert(
             String::from("completion_date_utc"),
             json_str(w.completion_date_utc.clone()),
         );
         bm.insert(
+            String::from("deployment_state"),
+            json_str(w.deployment_state.as_dataset_str()),
+        );
+        bm.insert(
+            String::from("chain_valid_under_bip110"),
+            json_bool(w.chain_valid_under_bip110),
+        );
+        bm.insert(
+            String::from("signaling_blocks"),
+            json_u64(u64::from(w.signaling_blocks)),
+        );
+        bm.insert(
+            String::from("period_blocks"),
+            json_u64(u64::from(w.period_blocks)),
+        );
+        bm.insert(
             String::from("signaling_share"),
             json_num_f64(w.signaling_share)?,
+        );
+        bm.insert(
+            String::from("clopper_pearson_confidence_level"),
+            json_num_f64(confidence_level)?,
         );
         bm.insert(
             String::from("clopper_pearson_lower"),
@@ -851,42 +2772,160 @@ fn build_scorecard_artifacts(
             json_num_f64(w.clopper_pearson_upper)?,
         );
         bm.insert(
+            String::from("legacy_v1_signaling_share"),
+            json_opt_f64(w.legacy_v1_signaling_share)?,
+        );
+        bm.insert(
             String::from("v2_window_signaling_share_mean"),
             json_num_f64(w.v2_window_signaling_share.point_mean)?,
         );
         bip_arr.push(WireJsonValue::Object(bm));
     }
-    r_map.insert(
-        String::from("row11_bip110_windows"),
+    r11_j.insert(
+        String::from("bip110_windows"),
         WireJsonValue::Array(bip_arr),
     );
-    r_map.insert(
-        String::from("row11_hhi_entity_lb_full_window"),
-        series_eval_to_json(
-            &scorecard
-                .row11_pool_concentration_and_bip110
-                .full_window_daily
-                .hhi_entity_lb,
-        )?,
+    r11_j.insert(
+        String::from("bip110_window_scores"),
+        scores_to_json(&r11.bip110_window_scores)?,
+    );
+    r11_j.insert(
+        String::from("focus_window_v2_signaling_bootstrap_se"),
+        json_num_f64(r11.focus_window_v2_signaling_bootstrap_se)?,
+    );
+    r11_j.insert(
+        String::from("full_window_v2_signaling_bootstrap_ci"),
+        ci_to_json(r11.full_window_v2_signaling_bootstrap_ci)?,
+    );
+    r11_j.insert(
+        String::from("focus_window_v2_signaling_bootstrap_ci"),
+        ci_to_json(r11.focus_window_v2_signaling_bootstrap_ci)?,
     );
     r_map.insert(
-        String::from("row12_v2_etf_vs_realized_positive"),
+        String::from("row11_pool_concentration_and_bip110"),
+        WireJsonValue::Object(r11_j),
+    );
+
+    // Row 12
+    let mut r12_j = BTreeMap::new();
+    r12_j.insert(
+        String::from("exit_cascade_window_days"),
+        json_u64(exit_cascade_window_days as u64),
+    );
+    r12_j.insert(
+        String::from("complete_window_count"),
+        json_u64(r12.complete_window_count as u64),
+    );
+    r12_j.insert(
+        String::from("omitted_trailing_remainder_days"),
+        json_u64(r12.omitted_trailing_remainder_days as u64),
+    );
+    r12_j.insert(
+        String::from("v2_combined_exit_vs_legacy"),
+        matched_exit_cascade_to_json(&r12.v2_combined_exit_vs_legacy)?,
+    );
+    r12_j.insert(
+        String::from("v2_etf_redemption_vs_legacy"),
+        matched_exit_cascade_to_json(&r12.v2_etf_redemption_vs_legacy)?,
+    );
+    r12_j.insert(
+        String::from("realized_positive_etf_vs_legacy"),
+        matched_exit_cascade_to_json(&r12.realized_positive_etf_vs_legacy)?,
+    );
+    r12_j.insert(
+        String::from("realized_signed_etf_vs_legacy"),
+        matched_exit_cascade_to_json(&r12.realized_signed_etf_vs_legacy)?,
+    );
+    let mut etf_emp = BTreeMap::new();
+    etf_emp.insert(
+        String::from("contrast_kind"),
+        json_str("etf_only_modeled_vs_realized_positive"),
+    );
+    etf_emp.insert(
+        String::from("scores"),
         scores_to_json(&r12.v2_etf_vs_realized_positive_scores)?,
     );
-    r_map.insert(
-        String::from("row12_v2_combined_vs_realized_positive"),
+    etf_emp.insert(
+        String::from("monthly_spearman"),
+        json_opt_f64(r12.v2_etf_vs_realized_positive_monthly_spearman)?,
+    );
+    etf_emp.insert(
+        String::from("cumulative_spearman"),
+        json_opt_f64(r12.v2_etf_vs_realized_positive_cumulative_spearman)?,
+    );
+    r12_j.insert(
+        String::from("v2_etf_only_vs_realized_positive"),
+        WireJsonValue::Object(etf_emp),
+    );
+    let mut comb_emp = BTreeMap::new();
+    comb_emp.insert(
+        String::from("contrast_kind"),
+        json_str("combined_etf_plus_basis_modeled_vs_realized_positive"),
+    );
+    comb_emp.insert(
+        String::from("scores"),
         scores_to_json(&r12.v2_combined_vs_realized_positive_scores)?,
+    );
+    comb_emp.insert(
+        String::from("monthly_spearman"),
+        json_opt_f64(r12.v2_combined_vs_realized_positive_monthly_spearman)?,
+    );
+    comb_emp.insert(
+        String::from("cumulative_spearman"),
+        json_opt_f64(r12.v2_combined_vs_realized_positive_cumulative_spearman)?,
+    );
+    r12_j.insert(
+        String::from("v2_combined_etf_and_basis_vs_realized_positive"),
+        WireJsonValue::Object(comb_emp),
+    );
+    r_map.insert(
+        String::from("row12_compliance_exit_cascade"),
+        WireJsonValue::Object(r12_j),
     );
 
     root.insert(String::from("rows"), WireJsonValue::Object(r_map));
     Ok((serialize_pretty_json(&WireJsonValue::Object(root))?, csv))
 }
 
+fn period_eval_to_json(pe: &Row10PeriodFilingEvaluation) -> Result<WireJsonValue, CliError> {
+    let mut pm = BTreeMap::new();
+    pm.insert(
+        String::from("period_end_date_utc"),
+        json_str(pe.period_end_date_utc.clone()),
+    );
+    pm.insert(String::from("mark_btc_usd"), json_num_f64(pe.mark_btc_usd)?);
+    pm.insert(
+        String::from("mark_bin_index"),
+        json_u64(pe.mark_bin_index as u64),
+    );
+    pm.insert(
+        String::from("legacy_v1_at_mark"),
+        mark_status_to_json(&pe.legacy_v1_at_mark)?,
+    );
+    pm.insert(
+        String::from("v2_insolvency_curve_at_mark"),
+        mark_status_to_json(&pe.v2_insolvency_curve_at_mark)?,
+    );
+    pm.insert(
+        String::from("v2_inactive_curve_at_mark"),
+        mark_status_to_json(&pe.v2_inactive_curve_at_mark)?,
+    );
+    pm.insert(
+        String::from("v2_date_matched_insolvency"),
+        filing_contrast_to_json(&pe.v2_date_matched_insolvency)?,
+    );
+    pm.insert(
+        String::from("v2_date_matched_inactive_fraction"),
+        filing_contrast_to_json(&pe.v2_date_matched_inactive_fraction)?,
+    );
+    Ok(WireJsonValue::Object(pm))
+}
+
 fn build_ablation_artifacts(
     ablation: &MatchedStreamAblationReport,
 ) -> Result<(String, String), CliError> {
     let mut csv = String::from(
-        "estimand,engine,all_disabled_mean,all_enabled_mean,total_coupling_effect_mean,loo_mean,loo_se,add_one_mean,add_one_se,shapley_mean,shapley_se,shapley_efficiency_residual\r\n",
+        "record_type,estimand,engine,engine_b,all_disabled_mean,all_enabled_mean,total_coupling_effect_mean,total_coupling_effect_se,non_additivity_gap_loo,non_additivity_gap_add_one,loo_mean,loo_se,add_one_mean,add_one_se,shapley_mean,shapley_se,shapley_efficiency_residual,pair_ablated_mean,joint_removal_effect_mean,joint_removal_effect_se,top_coalition_interaction_mean,top_coalition_interaction_se,shapley_interaction_mean,shapley_interaction_se,bottom_coalition_interaction_mean\r\n",
     );
     let mut analyses_json = Vec::with_capacity(ablation.analyses.len());
     for a in &ablation.analyses {
@@ -914,10 +2953,15 @@ fn build_ablation_artifacts(
             json_num_f64(a.non_additivity_gap_loo)?,
         );
         am.insert(
+            String::from("non_additivity_gap_add_one"),
+            json_opt_f64(a.non_additivity_gap_add_one)?,
+        );
+        am.insert(
             String::from("shapley_efficiency_residual"),
             json_opt_f64(a.shapley_efficiency_residual)?,
         );
-        let mut eng_arr = Vec::with_capacity(5);
+
+        let mut eng_arr = Vec::with_capacity(AblationEngineId::ALL.len());
         for eng in AblationEngineId::ALL {
             let loo = a.leave_one_out.iter().find(|x| x.engine == eng);
             let add_one = a
@@ -957,41 +3001,78 @@ fn build_ablation_artifacts(
             eng_arr.push(WireJsonValue::Object(em));
 
             csv.push_str(&format!(
-                "{},{},{},{},{},{},{},{},{},{},{},{}\r\n",
+                "main_effect,{},{},,{},{},{},{},{},{},{},{},{},{},{},{},{},,,,,,,,\r\n",
                 est_name,
                 engine_slug(eng),
-                fmt_csv_f64(a.all_disabled_mean),
-                fmt_csv_f64(a.all_enabled_mean),
-                fmt_csv_f64(a.total_coupling_effect_mean),
-                fmt_csv_opt_f64(loo.map(|x| x.marginal_contribution_mean)),
-                fmt_csv_opt_f64(loo.and_then(|x| x.marginal_contribution_se)),
-                fmt_csv_opt_f64(add_one.map(|x| x.marginal_contribution_mean)),
-                fmt_csv_opt_f64(add_one.and_then(|x| x.marginal_contribution_se)),
-                fmt_csv_opt_f64(sh.map(|x| x.shapley_mean)),
-                fmt_csv_opt_f64(sh.and_then(|x| x.shapley_se)),
-                fmt_csv_opt_f64(a.shapley_efficiency_residual),
+                fmt_csv_f64(a.all_disabled_mean)?,
+                fmt_csv_f64(a.all_enabled_mean)?,
+                fmt_csv_f64(a.total_coupling_effect_mean)?,
+                fmt_csv_opt_f64(a.total_coupling_effect_se)?,
+                fmt_csv_f64(a.non_additivity_gap_loo)?,
+                fmt_csv_opt_f64(a.non_additivity_gap_add_one)?,
+                fmt_csv_opt_f64(loo.map(|x| x.marginal_contribution_mean))?,
+                fmt_csv_opt_f64(loo.and_then(|x| x.marginal_contribution_se))?,
+                fmt_csv_opt_f64(add_one.map(|x| x.marginal_contribution_mean))?,
+                fmt_csv_opt_f64(add_one.and_then(|x| x.marginal_contribution_se))?,
+                fmt_csv_opt_f64(sh.map(|x| x.shapley_mean))?,
+                fmt_csv_opt_f64(sh.and_then(|x| x.shapley_se))?,
+                fmt_csv_opt_f64(a.shapley_efficiency_residual)?,
             ));
         }
         am.insert(String::from("engines"), WireJsonValue::Array(eng_arr));
 
-        let mut pairs_arr = Vec::with_capacity(a.pairwise_leave_two_out.len());
+        let mut pair_arr = Vec::with_capacity(a.pairwise_leave_two_out.len());
+        let mut sh_pair_arr = Vec::new();
         for p in &a.pairwise_leave_two_out {
-            let mut pm = BTreeMap::new();
-            pm.insert(String::from("engine_a"), json_str(engine_slug(p.engine_a)));
-            pm.insert(String::from("engine_b"), json_str(engine_slug(p.engine_b)));
-            pm.insert(
-                String::from("joint_removal_effect_mean"),
-                json_num_f64(p.joint_removal_effect_mean)?,
-            );
-            pm.insert(
-                String::from("top_coalition_interaction_mean"),
-                json_num_f64(p.top_coalition_interaction_mean)?,
-            );
-            pairs_arr.push(WireJsonValue::Object(pm));
+            let sh_int: Option<&ShapleyPairwiseInteraction> =
+                a.shapley_interactions.as_ref().and_then(|v| {
+                    v.iter()
+                        .find(|s| s.engine_a == p.engine_a && s.engine_b == p.engine_b)
+                });
+            pair_arr.push(pairwise_lto_to_json(p)?);
+            csv.push_str(&format!(
+                "pairwise_interaction,{},{},{},{},{},{},{},{},{},,,,,,,,{},{},{},{},{},{},{},{}\r\n",
+                est_name,
+                engine_slug(p.engine_a),
+                engine_slug(p.engine_b),
+                fmt_csv_f64(a.all_disabled_mean)?,
+                fmt_csv_f64(a.all_enabled_mean)?,
+                fmt_csv_f64(a.total_coupling_effect_mean)?,
+                fmt_csv_opt_f64(a.total_coupling_effect_se)?,
+                fmt_csv_f64(a.non_additivity_gap_loo)?,
+                fmt_csv_opt_f64(a.non_additivity_gap_add_one)?,
+                fmt_csv_f64(p.ablated_mean)?,
+                fmt_csv_f64(p.joint_removal_effect_mean)?,
+                fmt_csv_opt_f64(p.joint_removal_effect_se)?,
+                fmt_csv_f64(p.top_coalition_interaction_mean)?,
+                fmt_csv_opt_f64(p.top_coalition_interaction_se)?,
+                fmt_csv_opt_f64(sh_int.map(|s| s.interaction_mean))?,
+                fmt_csv_opt_f64(sh_int.and_then(|s| s.interaction_se))?,
+                fmt_csv_opt_f64(sh_int.map(|s| s.bottom_coalition_interaction_mean))?,
+            ));
+        }
+        if let Some(sh_ints) = &a.shapley_interactions {
+            for s in sh_ints {
+                sh_pair_arr.push(shapley_pair_to_json(s)?);
+            }
         }
         am.insert(
             String::from("pairwise_leave_two_out"),
-            WireJsonValue::Array(pairs_arr),
+            WireJsonValue::Array(pair_arr),
+        );
+        am.insert(
+            String::from("shapley_interactions"),
+            match &a.shapley_interactions {
+                Some(_) => WireJsonValue::Array(sh_pair_arr),
+                None => WireJsonValue::Null,
+            },
+        );
+        am.insert(
+            String::from("interaction_summary"),
+            build_interaction_summary(
+                &a.pairwise_leave_two_out,
+                a.shapley_interactions.as_deref(),
+            )?,
         );
         analyses_json.push(WireJsonValue::Object(am));
     }
@@ -1002,36 +3083,28 @@ fn build_ablation_artifacts(
         json_str(ablation.seal_sha256()),
     );
     root.insert(
-        String::from("scenario_id"),
-        json_str(ablation.scenario_id.clone()),
+        String::from("design_mode"),
+        json_str(design_mode_slug(ablation.design_mode)),
+    );
+    root.insert(
+        String::from("effective_config_sha256"),
+        json_str(ablation.effective_config_sha256.clone()),
+    );
+    root.insert(
+        String::from("effective_policy_sha256"),
+        json_str(ablation.effective_policy_sha256.clone()),
+    );
+    root.insert(
+        String::from("effective_boundary_policy_sha256"),
+        json_opt_str(ablation.effective_boundary_policy_sha256.as_deref()),
     );
     root.insert(
         String::from("paths_executed"),
         json_u64(u64::from(ablation.paths_executed)),
     );
     root.insert(
-        String::from("steps_per_path"),
-        json_u64(ablation.steps_per_path),
-    );
-    root.insert(
         String::from("coalitions_executed"),
         json_u64(ablation.coalitions_executed as u64),
-    );
-    root.insert(
-        String::from("verified_stage0_matched_steps"),
-        json_u64(ablation.verified_stage0_matched_steps),
-    );
-    root.insert(
-        String::from("max_btc_conservation_residual"),
-        json_num_f64(ablation.max_btc_conservation_residual)?,
-    );
-    root.insert(
-        String::from("max_otc_conservation_residual"),
-        json_num_f64(ablation.max_otc_conservation_residual)?,
-    );
-    root.insert(
-        String::from("max_usd_conservation_residual"),
-        json_num_f64(ablation.max_usd_conservation_residual)?,
     );
     root.insert(
         String::from("analyses"),
@@ -1040,55 +3113,272 @@ fn build_ablation_artifacts(
     Ok((serialize_pretty_json(&WireJsonValue::Object(root))?, csv))
 }
 
-fn classification_to_json(cls: &BinaryClassificationSummary) -> Result<WireJsonValue, CliError> {
+fn pairwise_lto_to_json(p: &PairwiseLeaveTwoOutEffect) -> Result<WireJsonValue, CliError> {
+    let mut pm = BTreeMap::new();
+    pm.insert(String::from("engine_a"), json_str(engine_slug(p.engine_a)));
+    pm.insert(String::from("engine_b"), json_str(engine_slug(p.engine_b)));
+    pm.insert(String::from("ablated_mean"), json_num_f64(p.ablated_mean)?);
+    pm.insert(
+        String::from("joint_removal_effect_mean"),
+        json_num_f64(p.joint_removal_effect_mean)?,
+    );
+    pm.insert(
+        String::from("joint_removal_effect_se"),
+        json_opt_f64(p.joint_removal_effect_se)?,
+    );
+    pm.insert(
+        String::from("top_coalition_interaction_mean"),
+        json_num_f64(p.top_coalition_interaction_mean)?,
+    );
+    pm.insert(
+        String::from("top_coalition_interaction_se"),
+        json_opt_f64(p.top_coalition_interaction_se)?,
+    );
+    Ok(WireJsonValue::Object(pm))
+}
+
+fn shapley_pair_to_json(s: &ShapleyPairwiseInteraction) -> Result<WireJsonValue, CliError> {
+    let mut sm = BTreeMap::new();
+    sm.insert(String::from("engine_a"), json_str(engine_slug(s.engine_a)));
+    sm.insert(String::from("engine_b"), json_str(engine_slug(s.engine_b)));
+    sm.insert(
+        String::from("interaction_mean"),
+        json_num_f64(s.interaction_mean)?,
+    );
+    sm.insert(
+        String::from("interaction_se"),
+        json_opt_f64(s.interaction_se)?,
+    );
+    sm.insert(
+        String::from("bottom_coalition_interaction_mean"),
+        json_num_f64(s.bottom_coalition_interaction_mean)?,
+    );
+    Ok(WireJsonValue::Object(sm))
+}
+
+fn build_interaction_summary(
+    lto: &[PairwiseLeaveTwoOutEffect],
+    sh_ints: Option<&[ShapleyPairwiseInteraction]>,
+) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    let pair_obj =
+        |a: AblationEngineId, b: AblationEngineId, val: f64| -> Result<WireJsonValue, CliError> {
+            let mut o = BTreeMap::new();
+            o.insert(String::from("engine_a"), json_str(engine_slug(a)));
+            o.insert(String::from("engine_b"), json_str(engine_slug(b)));
+            o.insert(String::from("value"), json_num_f64(val)?);
+            Ok(WireJsonValue::Object(o))
+        };
+    let top_lto = lto.iter().max_by(|x, y| {
+        x.top_coalition_interaction_mean
+            .total_cmp(&y.top_coalition_interaction_mean)
+    });
+    let bot_lto = lto.iter().min_by(|x, y| {
+        x.top_coalition_interaction_mean
+            .total_cmp(&y.top_coalition_interaction_mean)
+    });
+    m.insert(
+        String::from("max_top_coalition_interaction"),
+        match top_lto {
+            Some(p) => pair_obj(p.engine_a, p.engine_b, p.top_coalition_interaction_mean)?,
+            None => WireJsonValue::Null,
+        },
+    );
+    m.insert(
+        String::from("min_top_coalition_interaction"),
+        match bot_lto {
+            Some(p) => pair_obj(p.engine_a, p.engine_b, p.top_coalition_interaction_mean)?,
+            None => WireJsonValue::Null,
+        },
+    );
+    let top_sh = sh_ints.and_then(|v| {
+        v.iter()
+            .max_by(|x, y| x.interaction_mean.total_cmp(&y.interaction_mean))
+    });
+    let bot_sh = sh_ints.and_then(|v| {
+        v.iter()
+            .min_by(|x, y| x.interaction_mean.total_cmp(&y.interaction_mean))
+    });
+    m.insert(
+        String::from("max_shapley_interaction"),
+        match top_sh {
+            Some(s) => pair_obj(s.engine_a, s.engine_b, s.interaction_mean)?,
+            None => WireJsonValue::Null,
+        },
+    );
+    m.insert(
+        String::from("min_shapley_interaction"),
+        match bot_sh {
+            Some(s) => pair_obj(s.engine_a, s.engine_b, s.interaction_mean)?,
+            None => WireJsonValue::Null,
+        },
+    );
+    let bot_coal_max = sh_ints.and_then(|v| {
+        v.iter().max_by(|x, y| {
+            x.bottom_coalition_interaction_mean
+                .total_cmp(&y.bottom_coalition_interaction_mean)
+        })
+    });
+    let bot_coal_min = sh_ints.and_then(|v| {
+        v.iter().min_by(|x, y| {
+            x.bottom_coalition_interaction_mean
+                .total_cmp(&y.bottom_coalition_interaction_mean)
+        })
+    });
+    m.insert(
+        String::from("max_bottom_coalition_interaction"),
+        match bot_coal_max {
+            Some(s) => pair_obj(s.engine_a, s.engine_b, s.bottom_coalition_interaction_mean)?,
+            None => WireJsonValue::Null,
+        },
+    );
+    m.insert(
+        String::from("min_bottom_coalition_interaction"),
+        match bot_coal_min {
+            Some(s) => pair_obj(s.engine_a, s.engine_b, s.bottom_coalition_interaction_mean)?,
+            None => WireJsonValue::Null,
+        },
+    );
+    Ok(WireJsonValue::Object(m))
+}
+
+fn classification_to_json(c: &BinaryClassificationSummary) -> Result<WireJsonValue, CliError> {
     let mut m = BTreeMap::new();
     m.insert(
         String::from("sample_count"),
-        json_u64(cls.sample_count as u64),
+        json_u64(c.sample_count as u64),
     );
-    m.insert(String::from("tp"), json_u64(u64::from(cls.true_positives)));
-    m.insert(String::from("fp"), json_u64(u64::from(cls.false_positives)));
-    m.insert(String::from("fn"), json_u64(u64::from(cls.false_negatives)));
-    m.insert(String::from("tn"), json_u64(u64::from(cls.true_negatives)));
+    m.insert(
+        String::from("true_positives"),
+        json_u64(u64::from(c.true_positives)),
+    );
+    m.insert(
+        String::from("false_positives"),
+        json_u64(u64::from(c.false_positives)),
+    );
+    m.insert(
+        String::from("false_negatives"),
+        json_u64(u64::from(c.false_negatives)),
+    );
+    m.insert(
+        String::from("true_negatives"),
+        json_u64(u64::from(c.true_negatives)),
+    );
     m.insert(
         String::from("hit_rate_recall"),
-        json_opt_f64(cls.hit_rate_recall)?,
+        json_opt_f64(c.hit_rate_recall)?,
+    );
+    m.insert(
+        String::from("hit_rate_clopper_pearson_ci"),
+        match c.hit_rate_clopper_pearson_ci {
+            Some((lo, hi)) => WireJsonValue::Array(vec![json_num_f64(lo)?, json_num_f64(hi)?]),
+            None => WireJsonValue::Null,
+        },
     );
     m.insert(
         String::from("false_alarm_rate"),
-        json_opt_f64(cls.false_alarm_rate)?,
+        json_opt_f64(c.false_alarm_rate)?,
     );
     m.insert(
+        String::from("false_alarm_clopper_pearson_ci"),
+        match c.false_alarm_clopper_pearson_ci {
+            Some((lo, hi)) => WireJsonValue::Array(vec![json_num_f64(lo)?, json_num_f64(hi)?]),
+            None => WireJsonValue::Null,
+        },
+    );
+    m.insert(String::from("precision"), json_opt_f64(c.precision)?);
+    m.insert(
         String::from("hanssen_kuipers_skill_score"),
-        json_opt_f64(cls.hanssen_kuipers_skill_score)?,
+        json_opt_f64(c.hanssen_kuipers_skill_score)?,
     );
     Ok(WireJsonValue::Object(m))
 }
 
-fn comparison_to_json(cmp: &ContinuousSeriesComparison) -> Result<WireJsonValue, CliError> {
+fn forward_horizon_to_json(f: &UncensoredForwardHorizonSummary) -> Result<WireJsonValue, CliError> {
     let mut m = BTreeMap::new();
-    m.insert(String::from("pair_count"), json_u64(cmp.pair_count as u64));
-    m.insert(String::from("point_rmse"), json_opt_f64(cmp.point_rmse)?);
+    m.insert(
+        String::from("horizon_steps"),
+        json_u64(f.horizon_steps as u64),
+    );
+    m.insert(
+        String::from("total_observations"),
+        json_u64(f.total_observations as u64),
+    );
+    m.insert(
+        String::from("right_censored_tail_excluded"),
+        json_u64(f.right_censored_tail_excluded as u64),
+    );
+    m.insert(
+        String::from("classification"),
+        classification_to_json(&f.classification)?,
+    );
+    Ok(WireJsonValue::Object(m))
+}
+
+fn onset_lead_to_json(o: &EpisodeOnsetLeadSummary) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    m.insert(
+        String::from("lookback_steps"),
+        json_u64(o.lookback_steps as u64),
+    );
+    m.insert(
+        String::from("total_episode_onsets"),
+        json_u64(o.total_episode_onsets as u64),
+    );
+    m.insert(
+        String::from("verifiable_post_origin_onsets"),
+        json_u64(o.verifiable_post_origin_onsets as u64),
+    );
+    m.insert(
+        String::from("warned_onsets"),
+        json_u64(o.warned_onsets as u64),
+    );
+    m.insert(String::from("onset_recall"), json_opt_f64(o.onset_recall)?);
+    m.insert(
+        String::from("min_earliest_lead_steps"),
+        json_opt_u64(o.min_earliest_lead_steps.map(|v| v as u64)),
+    );
+    m.insert(
+        String::from("max_earliest_lead_steps"),
+        json_opt_u64(o.max_earliest_lead_steps.map(|v| v as u64)),
+    );
+    Ok(WireJsonValue::Object(m))
+}
+
+fn comparison_to_json(c: &ContinuousSeriesComparison) -> Result<WireJsonValue, CliError> {
+    let mut m = BTreeMap::new();
+    m.insert(String::from("pair_count"), json_u64(c.pair_count as u64));
+    m.insert(
+        String::from("quantile_scores"),
+        match &c.quantile_scores {
+            Some(s) => scores_to_json(s)?,
+            None => WireJsonValue::Null,
+        },
+    );
+    m.insert(String::from("point_rmse"), json_opt_f64(c.point_rmse)?);
     m.insert(
         String::from("mean_signed_error"),
-        json_opt_f64(cmp.mean_signed_error)?,
+        json_opt_f64(c.mean_signed_error)?,
     );
     m.insert(
         String::from("spearman_rank_agreement"),
-        json_opt_f64(cmp.spearman_rank_agreement)?,
+        json_opt_f64(c.spearman_rank_agreement)?,
     );
     m.insert(
         String::from("newey_west_mse_se"),
-        json_opt_f64(cmp.newey_west_mse_se)?,
+        json_opt_f64(c.newey_west_mse_se)?,
     );
     m.insert(
         String::from("stationary_bootstrap_mse_se"),
-        json_opt_f64(cmp.stationary_bootstrap_mse_se)?,
+        json_opt_f64(c.stationary_bootstrap_mse_se)?,
     );
     Ok(WireJsonValue::Object(m))
 }
 
-fn build_early_warning_artifacts(ew: &EarlyWarningReport) -> Result<(String, String), CliError> {
+fn build_early_warning_artifacts(
+    ew: &EarlyWarningReport,
+    primary_treasury_entity_id: Option<&str>,
+) -> Result<(String, String), CliError> {
     let p1 = &ew.pillar1_hashprice_compression;
     let p2 = &ew.pillar2_epoch_dilation_and_attack;
     let etf = &ew.pillar3_cascade_triggers.etf_channel;
@@ -1099,37 +3389,549 @@ fn build_early_warning_artifacts(ew: &EarlyWarningReport) -> Result<(String, Str
         .entities;
     let comp = &ew.composite;
 
+    let bound_entity = match primary_treasury_entity_id {
+        Some(id) => entities.iter().find(|e| e.entity_id == id),
+        None => entities.first(),
+    };
+
+    // Rectangular CSV combining daily series (with pillar3_active and explicit entity_id/issuer_cik)
+    // plus coincident, forward-horizon, onset-lead, comparison, and per-entity treasury recall rows.
     let mut csv = String::from(
-        "date_utc,p1_obs_hashprice_usd_ph_day,p1_sub_marginal_share,p1_warning,p2_phi,p2_attack_discount,p2_warning,p3_etf_flow_btc,p3_cme_basis_pct,p3_mnav,active_pillars,composite_warning,acute_btc_drop\r\n",
+        "record_type,date_or_label,entity_id,issuer_cik,p1_hashprice_usd_ph_day,p1_sub_marginal_share,p1_warning_active,p2_phi,p2_attack_barrier_discount,p2_dilation_warning_active,p3_active,etf_net_flow_btc,cme_basis_annual_pct,treasury_gross_mnav,composite_active_pillars,composite_warning_active,acute_btc_drop_event,sample_count,tp,fp,fn,tn,recall,ci_lower,ci_upper,false_alarm_rate,precision,hk_skill_score,horizon_steps,total_obs,censored_tail,point_rmse,mean_signed_error,spearman_rank,nw_mse_se,bs_mse_se\r\n",
     );
-    let mnav_entity = entities.first();
+    let push_row = |out: &mut String, cols: [&str; 36]| {
+        for (i, col) in cols.iter().enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            out.push_str(col);
+        }
+        out.push_str("\r\n");
+    };
+
+    let bound_id = bound_entity.map(|e| e.entity_id.as_str()).unwrap_or("");
+    let bound_cik = bound_entity.map(|e| e.issuer_cik.as_str()).unwrap_or("");
+
     for i in 0..p1.daily_records.len() {
         let r1 = &p1.daily_records[i];
         let r2 = &p2.daily_records[i];
         let re = &etf.daily_records[i];
         let rc = &cme.daily_records[i];
-        let rm = mnav_entity.and_then(|e| e.daily_records.get(i));
+        let rm = bound_entity.and_then(|e| e.daily_records.get(i));
         let rcomp = &comp.daily_records[i];
-        csv.push_str(&format!(
-            "{},{},{},{},{},{},{},{},{},{},{},{},{}\r\n",
-            r1.date_utc,
-            fmt_csv_f64(r1.observed_equilibrium_hashprice_usd_per_ph_day),
-            fmt_csv_f64(r1.observed_sub_marginal_fleet_share),
-            r1.warning_active,
-            fmt_csv_opt_f64(r2.active_to_equilibrium_phi),
-            fmt_csv_f64(r2.transient_attack_barrier_discount),
-            r2.dilation_warning_active,
-            fmt_csv_opt_f64(re.etf_net_flow_btc),
-            fmt_csv_opt_f64(rc.cme_annualized_basis_pct),
-            fmt_csv_opt_f64(rm.and_then(|x| x.gross_mnav_multiple)),
-            rcomp.active_pillar_count,
-            rcomp.composite_warning_active,
-            rcomp.acute_btc_drop_event,
-        ));
+        let s_hp = fmt_csv_f64(r1.observed_equilibrium_hashprice_usd_per_ph_day)?;
+        let s_sub = fmt_csv_f64(r1.observed_sub_marginal_fleet_share)?;
+        let s_phi = fmt_csv_opt_f64(r2.active_to_equilibrium_phi)?;
+        let s_disc = fmt_csv_f64(r2.transient_attack_barrier_discount)?;
+        let s_etf = fmt_csv_opt_f64(re.etf_net_flow_btc)?;
+        let s_cme = fmt_csv_opt_f64(rc.cme_annualized_basis_pct)?;
+        let s_mnav = fmt_csv_opt_f64(rm.and_then(|x| x.gross_mnav_multiple))?;
+        let s_act = rcomp.active_pillar_count.to_string();
+        push_row(
+            &mut csv,
+            [
+                "daily",
+                &r1.date_utc,
+                bound_id,
+                bound_cik,
+                &s_hp,
+                &s_sub,
+                if r1.warning_active { "true" } else { "false" },
+                &s_phi,
+                &s_disc,
+                if r2.dilation_warning_active {
+                    "true"
+                } else {
+                    "false"
+                },
+                if rcomp.pillar3_cascade_active {
+                    "true"
+                } else {
+                    "false"
+                },
+                &s_etf,
+                &s_cme,
+                &s_mnav,
+                &s_act,
+                if rcomp.composite_warning_active {
+                    "true"
+                } else {
+                    "false"
+                },
+                if rcomp.acute_btc_drop_event {
+                    "true"
+                } else {
+                    "false"
+                },
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+            ],
+        );
     }
 
+    let push_cls = |out: &mut String,
+                    rec_type: &str,
+                    label: &str,
+                    c: &BinaryClassificationSummary,
+                    h_steps: Option<usize>,
+                    t_obs: Option<usize>,
+                    c_tail: Option<usize>|
+     -> Result<(), CliError> {
+        let s_n = c.sample_count.to_string();
+        let s_tp = c.true_positives.to_string();
+        let s_fp = c.false_positives.to_string();
+        let s_fn = c.false_negatives.to_string();
+        let s_tn = c.true_negatives.to_string();
+        let s_rec = fmt_csv_opt_f64(c.hit_rate_recall)?;
+        let s_lo = fmt_csv_opt_f64(c.hit_rate_clopper_pearson_ci.map(|x| x.0))?;
+        let s_hi = fmt_csv_opt_f64(c.hit_rate_clopper_pearson_ci.map(|x| x.1))?;
+        let s_far = fmt_csv_opt_f64(c.false_alarm_rate)?;
+        let s_pre = fmt_csv_opt_f64(c.precision)?;
+        let s_hk = fmt_csv_opt_f64(c.hanssen_kuipers_skill_score)?;
+        let s_h = fmt_csv_opt_usize(h_steps);
+        let s_to = fmt_csv_opt_usize(t_obs);
+        let s_ct = fmt_csv_opt_usize(c_tail);
+        push_row(
+            out,
+            [
+                rec_type, label, "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", &s_n,
+                &s_tp, &s_fp, &s_fn, &s_tn, &s_rec, &s_lo, &s_hi, &s_far, &s_pre, &s_hk, &s_h,
+                &s_to, &s_ct, "", "", "", "", "",
+            ],
+        );
+        Ok(())
+    };
+    let push_cmp =
+        |out: &mut String, label: &str, c: &ContinuousSeriesComparison| -> Result<(), CliError> {
+            let s_n = c.pair_count.to_string();
+            let s_rmse = fmt_csv_opt_f64(c.point_rmse)?;
+            let s_mse = fmt_csv_opt_f64(c.mean_signed_error)?;
+            let s_sp = fmt_csv_opt_f64(c.spearman_rank_agreement)?;
+            let s_nw = fmt_csv_opt_f64(c.newey_west_mse_se)?;
+            let s_bs = fmt_csv_opt_f64(c.stationary_bootstrap_mse_se)?;
+            push_row(
+                out,
+                [
+                    "comparison",
+                    label,
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    &s_n,
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    &s_rmse,
+                    &s_mse,
+                    &s_sp,
+                    &s_nw,
+                    &s_bs,
+                ],
+            );
+            Ok(())
+        };
+    let push_lead =
+        |out: &mut String, label: &str, o: &EpisodeOnsetLeadSummary| -> Result<(), CliError> {
+            let s_n = o.verifiable_post_origin_onsets.to_string();
+            let s_tp = o.warned_onsets.to_string();
+            let s_tot = o.total_episode_onsets.to_string();
+            let s_lb = o.lookback_steps.to_string();
+            let s_rec = fmt_csv_opt_f64(o.onset_recall)?;
+            let s_min = fmt_csv_opt_usize(o.min_earliest_lead_steps);
+            let s_max = fmt_csv_opt_usize(o.max_earliest_lead_steps);
+            push_row(
+                out,
+                [
+                    "onset_lead",
+                    label,
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    &s_n,
+                    &s_tp,
+                    "",
+                    "",
+                    "",
+                    &s_rec,
+                    &s_min,
+                    &s_max,
+                    "",
+                    "",
+                    "",
+                    &s_lb,
+                    &s_tot,
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                ],
+            );
+            Ok(())
+        };
+
+    // Coincident & Predictive rows
+    push_cls(
+        &mut csv,
+        "coincident_classification",
+        "p1_hashprice_coincident",
+        &p1.coincident_classification,
+        None,
+        None,
+        None,
+    )?;
+    push_cls(
+        &mut csv,
+        "forward_horizon_predictive",
+        "p1_hashprice_forward",
+        &p1.forward_horizon_evaluation.classification,
+        Some(p1.forward_horizon_evaluation.horizon_steps),
+        Some(p1.forward_horizon_evaluation.total_observations),
+        Some(p1.forward_horizon_evaluation.right_censored_tail_excluded),
+    )?;
+    push_lead(&mut csv, "p1_retreat_onset_lead", &p1.episode_onset_lead)?;
+    push_cmp(
+        &mut csv,
+        "p1_hindcast_hashprice",
+        &p1.hindcast_hashprice_comparison,
+    )?;
+
+    push_cls(
+        &mut csv,
+        "epoch_warning_predictive",
+        "p2_epoch_dilation_warning",
+        &p2.epoch_dilation_warning_classification,
+        None,
+        None,
+        None,
+    )?;
+    push_cls(
+        &mut csv,
+        "epoch_warning_predictive",
+        "p2_downward_retarget_warning",
+        &p2.downward_retarget_warning_classification,
+        None,
+        None,
+        None,
+    )?;
+    push_cls(
+        &mut csv,
+        "forward_horizon_predictive",
+        "p2_daily_forward_retarget",
+        &p2.daily_forward_retarget_evaluation.classification,
+        Some(p2.daily_forward_retarget_evaluation.horizon_steps),
+        Some(p2.daily_forward_retarget_evaluation.total_observations),
+        Some(
+            p2.daily_forward_retarget_evaluation
+                .right_censored_tail_excluded,
+        ),
+    )?;
+    let s_p2_sp = fmt_csv_opt_f64(p2.hindcast_epoch_duration_spearman)?;
+    let s_p2_n = p2.completed_epoch_windows.len().to_string();
+    push_row(
+        &mut csv,
+        [
+            "comparison",
+            "p2_hindcast_epoch_duration_spearman",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            &s_p2_n,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            &s_p2_sp,
+            "",
+            "",
+        ],
+    );
+
+    push_cls(
+        &mut csv,
+        "coincident_classification",
+        "p3_etf_coincident_net_outflow",
+        &etf.coincident_net_outflow_classification,
+        None,
+        None,
+        None,
+    )?;
+    push_cls(
+        &mut csv,
+        "coincident_classification",
+        "p3_etf_coincident_acute_outflow",
+        &etf.coincident_acute_outflow_classification,
+        None,
+        None,
+        None,
+    )?;
+    push_cls(
+        &mut csv,
+        "forward_horizon_predictive",
+        "p3_etf_forward_session_acute_outflow",
+        &etf.forward_session_acute_outflow_evaluation.classification,
+        Some(etf.forward_session_acute_outflow_evaluation.horizon_steps),
+        Some(
+            etf.forward_session_acute_outflow_evaluation
+                .total_observations,
+        ),
+        Some(
+            etf.forward_session_acute_outflow_evaluation
+                .right_censored_tail_excluded,
+        ),
+    )?;
+    push_lead(
+        &mut csv,
+        "p3_etf_acute_outflow_onset_lead",
+        &etf.acute_outflow_onset_lead,
+    )?;
+    push_cmp(
+        &mut csv,
+        "p3_hindcast_etf_redemption",
+        &etf.hindcast_etf_redemption_comparison,
+    )?;
+
+    push_cls(
+        &mut csv,
+        "forward_horizon_predictive",
+        "p3_cme_pre_interval_contraction",
+        &cme.pre_interval_contraction_classification,
+        None,
+        None,
+        None,
+    )?;
+    push_cls(
+        &mut csv,
+        "nowcast_classification",
+        "p3_cme_in_interval_contraction",
+        &cme.in_interval_nowcast_contraction_classification,
+        None,
+        None,
+        None,
+    )?;
+    push_cls(
+        &mut csv,
+        "nowcast_classification",
+        "p3_cme_in_interval_acute_unwind",
+        &cme.in_interval_acute_unwind_classification,
+        None,
+        None,
+        None,
+    )?;
+    let s_cme_sp = fmt_csv_opt_f64(cme.shortfall_vs_unwind_spearman)?;
+    let s_cme_n = cme.cftc_intervals.len().to_string();
+    push_row(
+        &mut csv,
+        [
+            "comparison",
+            "p3_cme_shortfall_vs_cftc_unwind_spearman",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            &s_cme_n,
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            &s_cme_sp,
+            "",
+            "",
+        ],
+    );
+    push_cmp(
+        &mut csv,
+        "p3_hindcast_cme_basis",
+        &cme.hindcast_basis_comparison,
+    )?;
+
+    for ent in entities {
+        let s_n = ent.disclosed_windows_count.to_string();
+        let s_cov = ent.covenant_warned_windows_count.to_string();
+        let s_par = ent.parity_warned_windows_count.to_string();
+        let s_cov_vol = fmt_csv_opt_f64(ent.covenant_volume_weighted_recall)?;
+        let s_par_vol = fmt_csv_opt_f64(ent.parity_volume_weighted_recall)?;
+        let s_cov_win = fmt_csv_opt_f64(ent.covenant_window_recall)?;
+        push_row(
+            &mut csv,
+            [
+                "treasury_entity_summary",
+                "p3_treasury_covenant_and_parity_recall",
+                &ent.entity_id,
+                &ent.issuer_cik,
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                &s_n,
+                &s_cov,
+                &s_par,
+                "",
+                "",
+                &s_cov_vol,
+                &s_cov_win,
+                &s_par_vol,
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+            ],
+        );
+        push_cmp(
+            &mut csv,
+            &format!("p3_treasury_mnav_{}", ent.entity_id),
+            &ent.hindcast_gross_mnav_comparison,
+        )?;
+    }
+
+    push_cls(
+        &mut csv,
+        "coincident_classification",
+        "composite_coincident",
+        &comp.coincident_classification,
+        None,
+        None,
+        None,
+    )?;
+    push_cls(
+        &mut csv,
+        "forward_horizon_predictive",
+        "composite_forward_horizon",
+        &comp.forward_horizon_evaluation.classification,
+        Some(comp.forward_horizon_evaluation.horizon_steps),
+        Some(comp.forward_horizon_evaluation.total_observations),
+        Some(comp.forward_horizon_evaluation.right_censored_tail_excluded),
+    )?;
+    push_lead(
+        &mut csv,
+        "composite_acute_drop_onset_lead",
+        &comp.episode_onset_lead,
+    )?;
+
+    // Complete JSON export (coincident and predictive explicitly separated).
     let mut root = BTreeMap::new();
     root.insert(String::from("report_sha256"), json_str(ew.seal_sha256()));
+    root.insert(
+        String::from("effective_config_sha256"),
+        json_str(ew.effective_config_sha256.clone()),
+    );
+    root.insert(
+        String::from("effective_policy_sha256"),
+        json_str(ew.effective_policy_sha256.clone()),
+    );
     root.insert(
         String::from("start_date_utc"),
         json_str(ew.start_date_utc.clone()),
@@ -1161,8 +3963,24 @@ fn build_early_warning_artifacts(ew: &EarlyWarningReport) -> Result<(String, Str
         json_u64(p1.warning_days_count as u64),
     );
     p1_obj.insert(
+        String::from("retreat_event_days_count"),
+        json_u64(p1.retreat_event_days_count as u64),
+    );
+    p1_obj.insert(
+        String::from("late_after_day_close_count"),
+        json_u64(p1.late_after_day_close_count as u64),
+    );
+    p1_obj.insert(
         String::from("coincident_classification"),
         classification_to_json(&p1.coincident_classification)?,
+    );
+    p1_obj.insert(
+        String::from("predictive_forward_horizon_evaluation"),
+        forward_horizon_to_json(&p1.forward_horizon_evaluation)?,
+    );
+    p1_obj.insert(
+        String::from("predictive_episode_onset_lead"),
+        onset_lead_to_json(&p1.episode_onset_lead)?,
     );
     p1_obj.insert(
         String::from("hindcast_hashprice_comparison"),
@@ -1187,6 +4005,10 @@ fn build_early_warning_artifacts(ew: &EarlyWarningReport) -> Result<(String, Str
         json_u64(p2.downward_retarget_epochs_count as u64),
     );
     p2_obj.insert(
+        String::from("late_after_day_close_count"),
+        json_u64(p2.late_after_day_close_count as u64),
+    );
+    p2_obj.insert(
         String::from("max_transient_attack_barrier_discount"),
         json_num_f64(p2.max_transient_attack_barrier_discount)?,
     );
@@ -1195,8 +4017,65 @@ fn build_early_warning_artifacts(ew: &EarlyWarningReport) -> Result<(String, Str
         json_str(p2.max_transient_discount_date_utc.clone()),
     );
     p2_obj.insert(
+        String::from("predictive_epoch_dilation_warning_classification"),
+        classification_to_json(&p2.epoch_dilation_warning_classification)?,
+    );
+    p2_obj.insert(
+        String::from("predictive_downward_retarget_warning_classification"),
+        classification_to_json(&p2.downward_retarget_warning_classification)?,
+    );
+    p2_obj.insert(
+        String::from("predictive_daily_forward_retarget_evaluation"),
+        forward_horizon_to_json(&p2.daily_forward_retarget_evaluation)?,
+    );
+    p2_obj.insert(
         String::from("hindcast_epoch_duration_spearman"),
         json_opt_f64(p2.hindcast_epoch_duration_spearman)?,
+    );
+    let mut ep_arr = Vec::with_capacity(p2.completed_epoch_windows.len());
+    for ep in &p2.completed_epoch_windows {
+        let mut em = BTreeMap::new();
+        em.insert(
+            String::from("epoch_index"),
+            json_u64(u64::from(ep.epoch_index)),
+        );
+        em.insert(
+            String::from("end_block_header_utc"),
+            json_str(ep.end_block_header_utc.clone()),
+        );
+        em.insert(
+            String::from("realized_duration_seconds"),
+            json_i64(ep.realized_duration_seconds),
+        );
+        em.insert(
+            String::from("dilation_ratio"),
+            json_num_f64(ep.dilation_ratio)?,
+        );
+        em.insert(
+            String::from("is_dilated_epoch_event"),
+            json_bool(ep.is_dilated_epoch_event),
+        );
+        em.insert(
+            String::from("is_downward_retarget"),
+            json_bool(ep.is_downward_retarget),
+        );
+        em.insert(
+            String::from("eligible_pre_close_eval_days"),
+            json_u64(ep.eligible_pre_close_eval_days as u64),
+        );
+        em.insert(
+            String::from("preceded_by_daily_dilation_warning"),
+            json_bool(ep.preceded_by_daily_dilation_warning),
+        );
+        em.insert(
+            String::from("earliest_warning_lead_seconds"),
+            json_opt_i64(ep.earliest_warning_lead_seconds),
+        );
+        ep_arr.push(WireJsonValue::Object(em));
+    }
+    p2_obj.insert(
+        String::from("completed_epoch_windows"),
+        WireJsonValue::Array(ep_arr),
     );
     root.insert(
         String::from("pillar2_epoch_dilation_attack"),
@@ -1214,12 +4093,40 @@ fn build_early_warning_artifacts(ew: &EarlyWarningReport) -> Result<(String, Str
         json_u64(etf.closed_nyse_days as u64),
     );
     etf_obj.insert(
+        String::from("late_after_day_close_count"),
+        json_u64(etf.late_after_day_close_count as u64),
+    );
+    etf_obj.insert(
+        String::from("coincident_net_outflow_classification"),
+        classification_to_json(&etf.coincident_net_outflow_classification)?,
+    );
+    etf_obj.insert(
+        String::from("coincident_acute_outflow_classification"),
+        classification_to_json(&etf.coincident_acute_outflow_classification)?,
+    );
+    etf_obj.insert(
+        String::from("predictive_forward_session_acute_outflow_evaluation"),
+        forward_horizon_to_json(&etf.forward_session_acute_outflow_evaluation)?,
+    );
+    etf_obj.insert(
+        String::from("predictive_acute_outflow_onset_lead"),
+        onset_lead_to_json(&etf.acute_outflow_onset_lead)?,
+    );
+    etf_obj.insert(
         String::from("hindcast_etf_redemption_comparison"),
         comparison_to_json(&etf.hindcast_etf_redemption_comparison)?,
     );
     p3_obj.insert(String::from("etf_channel"), WireJsonValue::Object(etf_obj));
 
     let mut cme_obj = BTreeMap::new();
+    cme_obj.insert(
+        String::from("basis_hurdle_annual_pct"),
+        json_num_f64(cme.basis_hurdle_annual_pct)?,
+    );
+    cme_obj.insert(
+        String::from("daily_unwind_disclosure_available"),
+        json_bool(cme.daily_unwind_disclosure_available),
+    );
     cme_obj.insert(
         String::from("observed_cme_sessions"),
         json_u64(cme.observed_cme_sessions as u64),
@@ -1229,12 +4136,40 @@ fn build_early_warning_artifacts(ew: &EarlyWarningReport) -> Result<(String, Str
         json_u64(cme.unarchived_expiry_roll_sessions as u64),
     );
     cme_obj.insert(
+        String::from("closed_cme_days"),
+        json_u64(cme.closed_cme_days as u64),
+    );
+    cme_obj.insert(
         String::from("cftc_intervals_count"),
         json_u64(cme.cftc_intervals.len() as u64),
     );
     cme_obj.insert(
-        String::from("pre_interval_contraction_classification"),
+        String::from("excluded_unobserved_pre_intervals"),
+        json_u64(cme.excluded_unobserved_pre_intervals as u64),
+    );
+    cme_obj.insert(
+        String::from("excluded_unobserved_nowcast_intervals"),
+        json_u64(cme.excluded_unobserved_nowcast_intervals as u64),
+    );
+    cme_obj.insert(
+        String::from("predictive_pre_interval_contraction_classification"),
         classification_to_json(&cme.pre_interval_contraction_classification)?,
+    );
+    cme_obj.insert(
+        String::from("nowcast_in_interval_contraction_classification"),
+        classification_to_json(&cme.in_interval_nowcast_contraction_classification)?,
+    );
+    cme_obj.insert(
+        String::from("nowcast_in_interval_acute_unwind_classification"),
+        classification_to_json(&cme.in_interval_acute_unwind_classification)?,
+    );
+    cme_obj.insert(
+        String::from("shortfall_vs_unwind_spearman"),
+        json_opt_f64(cme.shortfall_vs_unwind_spearman)?,
+    );
+    cme_obj.insert(
+        String::from("hindcast_basis_comparison"),
+        comparison_to_json(&cme.hindcast_basis_comparison)?,
     );
     p3_obj.insert(
         String::from("cme_basis_channel"),
@@ -1247,6 +4182,22 @@ fn build_early_warning_artifacts(ew: &EarlyWarningReport) -> Result<(String, Str
         em.insert(String::from("entity_id"), json_str(ent.entity_id.clone()));
         em.insert(String::from("issuer_cik"), json_str(ent.issuer_cik.clone()));
         em.insert(
+            String::from("open_equity_sessions"),
+            json_u64(ent.open_equity_sessions as u64),
+        );
+        em.insert(
+            String::from("closed_equity_days"),
+            json_u64(ent.closed_equity_days as u64),
+        );
+        em.insert(
+            String::from("observed_gross_mnav_open_sessions"),
+            json_u64(ent.observed_gross_mnav_open_sessions as u64),
+        );
+        em.insert(
+            String::from("missing_open_session_gross_mnav_count"),
+            json_u64(ent.missing_open_session_gross_mnav_count as u64),
+        );
+        em.insert(
             String::from("disclosed_sale_windows_count"),
             json_u64(ent.disclosed_windows_count as u64),
         );
@@ -1255,17 +4206,87 @@ fn build_early_warning_artifacts(ew: &EarlyWarningReport) -> Result<(String, Str
             json_num_f64(ent.total_disclosed_btc_sold)?,
         );
         em.insert(
+            String::from("covenant_warned_windows_count"),
+            json_u64(ent.covenant_warned_windows_count as u64),
+        );
+        em.insert(
+            String::from("covenant_warned_btc_sold"),
+            json_num_f64(ent.covenant_warned_btc_sold)?,
+        );
+        em.insert(
+            String::from("covenant_window_recall"),
+            json_opt_f64(ent.covenant_window_recall)?,
+        );
+        em.insert(
+            String::from("covenant_volume_weighted_recall"),
+            json_opt_f64(ent.covenant_volume_weighted_recall)?,
+        );
+        em.insert(
+            String::from("parity_warned_windows_count"),
+            json_u64(ent.parity_warned_windows_count as u64),
+        );
+        em.insert(
+            String::from("parity_warned_btc_sold"),
+            json_num_f64(ent.parity_warned_btc_sold)?,
+        );
+        em.insert(
+            String::from("parity_volume_weighted_recall"),
+            json_opt_f64(ent.parity_volume_weighted_recall)?,
+        );
+        em.insert(
+            String::from("conjunctive_ltv_warned_windows_count"),
+            json_u64(ent.conjunctive_ltv_warned_windows_count as u64),
+        );
+        em.insert(
             String::from("min_observed_gross_mnav"),
             json_opt_f64(ent.min_observed_gross_mnav)?,
         );
         em.insert(
-            String::from("parity_window_warned_count"),
-            json_u64(ent.parity_warned_windows_count as u64),
+            String::from("max_observed_net_ltv"),
+            json_opt_f64(ent.max_observed_net_ltv)?,
         );
         em.insert(
-            String::from("covenant_window_warned_count"),
-            json_u64(ent.covenant_warned_windows_count as u64),
+            String::from("hindcast_gross_mnav_comparison"),
+            comparison_to_json(&ent.hindcast_gross_mnav_comparison)?,
         );
+        let mut sw_arr = Vec::with_capacity(ent.sale_windows.len());
+        for w in &ent.sale_windows {
+            let mut wm = BTreeMap::new();
+            wm.insert(
+                String::from("accession_number"),
+                json_str(w.accession_number.clone()),
+            );
+            wm.insert(
+                String::from("start_date_utc"),
+                json_str(w.start_date_utc.clone()),
+            );
+            wm.insert(
+                String::from("end_date_utc"),
+                json_str(w.end_date_utc.clone()),
+            );
+            wm.insert(
+                String::from("disclosed_btc_sold"),
+                json_num_f64(w.disclosed_btc_sold)?,
+            );
+            wm.insert(
+                String::from("preceded_by_covenant_mnav_breach"),
+                json_bool(w.preceded_by_covenant_mnav_breach),
+            );
+            wm.insert(
+                String::from("preceded_by_parity_mnav_warning"),
+                json_bool(w.preceded_by_parity_mnav_warning),
+            );
+            wm.insert(
+                String::from("preceded_by_conjunctive_mnav_and_ltv_breach"),
+                json_bool(w.preceded_by_conjunctive_mnav_and_ltv_breach),
+            );
+            wm.insert(
+                String::from("hindcast_window_btc_sold_mean"),
+                json_opt_f64(w.hindcast_window_btc_sold_mean)?,
+            );
+            sw_arr.push(WireJsonValue::Object(wm));
+        }
+        em.insert(String::from("sale_windows"), WireJsonValue::Array(sw_arr));
         ent_arr.push(WireJsonValue::Object(em));
     }
     p3_obj.insert(
@@ -1290,6 +4311,14 @@ fn build_early_warning_artifacts(ew: &EarlyWarningReport) -> Result<(String, Str
         String::from("coincident_classification"),
         classification_to_json(&comp.coincident_classification)?,
     );
+    comp_obj.insert(
+        String::from("predictive_forward_horizon_evaluation"),
+        forward_horizon_to_json(&comp.forward_horizon_evaluation)?,
+    );
+    comp_obj.insert(
+        String::from("predictive_episode_onset_lead"),
+        onset_lead_to_json(&comp.episode_onset_lead)?,
+    );
     root.insert(String::from("composite"), WireJsonValue::Object(comp_obj));
 
     Ok((serialize_pretty_json(&WireJsonValue::Object(root))?, csv))
@@ -1310,63 +4339,49 @@ fn build_daily_summary_and_points(
 
     for (i, d) in hindcast.daily.iter().enumerate() {
         let spot_obs = spot_by_date.get(&d.date_utc).copied();
-        let (diff_obs, fee_obs, hr_chain_obs) = chain_by_date
-            .get(&d.date_utc)
-            .copied()
-            .unwrap_or((f64::NAN, f64::NAN, None));
+        let chain_obs = chain_by_date.get(&d.date_utc).copied();
+        let diff_obs = chain_obs.map(|c| c.0);
+        let fee_obs = chain_obs.map(|c| c.1);
+        let hr_chain_obs = chain_obs.and_then(|c| c.2);
         let hr_obs = p2_recs
             .get(i)
+            .filter(|r| r.date_utc == d.date_utc)
             .and_then(|r| r.observed_active_hashrate_ehs)
             .or(hr_chain_obs);
-        let hp_obs = p1_recs
-            .get(i)
-            .map(|r| r.observed_equilibrium_hashprice_usd_per_ph_day)
-            .unwrap_or(0.0);
-        let hp_hc = p1_recs
-            .get(i)
-            .map(|r| r.hindcast_equilibrium_hashprice_usd_per_ph_day)
-            .unwrap_or(0.0);
-        let fee_blk_obs = p1_recs
-            .get(i)
-            .map(|r| r.realized_fee_per_block_btc)
-            .unwrap_or(0.0);
-        let fee_blk_hc = p1_recs
-            .get(i)
-            .map(|r| r.hindcast_fee_per_block_btc)
-            .unwrap_or(0.0);
+        let p1_match = p1_recs.get(i).filter(|r| r.date_utc == d.date_utc);
+        let hp_obs = p1_match.map(|r| r.observed_equilibrium_hashprice_usd_per_ph_day);
+        let hp_hc = p1_match.map(|r| r.hindcast_equilibrium_hashprice_usd_per_ph_day);
+        let fee_blk_obs = p1_match.map(|r| r.realized_fee_per_block_btc);
+        let fee_blk_hc = p1_match.map(|r| r.hindcast_fee_per_block_btc);
 
         csv.push_str(&format!(
             "{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}\r\n",
             d.date_utc,
-            fmt_csv_opt_f64(spot_obs),
-            fmt_csv_f64(d.spot_btc_close_usd.quantiles[0]),
-            fmt_csv_f64(d.spot_btc_close_usd.quantiles[1]),
-            fmt_csv_f64(d.spot_btc_close_usd.quantiles[2]),
-            fmt_csv_opt_f64(hr_obs),
-            fmt_csv_f64(d.active_hashrate_ehs.quantiles[0]),
-            fmt_csv_f64(d.active_hashrate_ehs.quantiles[1]),
-            fmt_csv_f64(d.active_hashrate_ehs.quantiles[2]),
-            fmt_csv_f64(diff_obs),
-            fmt_csv_f64(d.difficulty_close.quantiles[0]),
-            fmt_csv_f64(d.difficulty_close.quantiles[1]),
-            fmt_csv_f64(d.difficulty_close.quantiles[2]),
-            fmt_csv_f64(fee_obs),
-            fmt_csv_f64(d.total_fee_btc.quantiles[0]),
-            fmt_csv_f64(d.total_fee_btc.quantiles[1]),
-            fmt_csv_f64(d.total_fee_btc.quantiles[2]),
-            fmt_csv_f64(hp_obs),
-            fmt_csv_f64(hp_hc),
+            fmt_csv_opt_f64(spot_obs)?,
+            fmt_csv_f64(d.spot_btc_close_usd.quantiles[0])?,
+            fmt_csv_f64(d.spot_btc_close_usd.quantiles[1])?,
+            fmt_csv_f64(d.spot_btc_close_usd.quantiles[2])?,
+            fmt_csv_opt_f64(hr_obs)?,
+            fmt_csv_f64(d.active_hashrate_ehs.quantiles[0])?,
+            fmt_csv_f64(d.active_hashrate_ehs.quantiles[1])?,
+            fmt_csv_f64(d.active_hashrate_ehs.quantiles[2])?,
+            fmt_csv_opt_f64(diff_obs)?,
+            fmt_csv_f64(d.difficulty_close.quantiles[0])?,
+            fmt_csv_f64(d.difficulty_close.quantiles[1])?,
+            fmt_csv_f64(d.difficulty_close.quantiles[2])?,
+            fmt_csv_opt_f64(fee_obs)?,
+            fmt_csv_f64(d.total_fee_btc.quantiles[0])?,
+            fmt_csv_f64(d.total_fee_btc.quantiles[1])?,
+            fmt_csv_f64(d.total_fee_btc.quantiles[2])?,
+            fmt_csv_opt_f64(hp_obs)?,
+            fmt_csv_opt_f64(hp_hc)?,
         ));
 
         points.push(DailyTrajectoryPoint {
             date_utc: d.date_utc.clone(),
             realized_hashrate_ehs: hr_obs,
             hindcast_hashrate_q: d.active_hashrate_ehs.quantiles,
-            realized_difficulty_t: if diff_obs.is_finite() {
-                diff_obs / 1.0e12
-            } else {
-                d.difficulty_close.quantiles[1] / 1.0e12
-            },
+            realized_difficulty_t: diff_obs.filter(|v| v.is_finite()).map(|v| v / 1.0e12),
             hindcast_difficulty_q50_t: d.difficulty_close.quantiles[1] / 1.0e12,
             realized_hashprice: hp_obs,
             hindcast_hashprice: hp_hc,
@@ -1378,28 +4393,27 @@ fn build_daily_summary_and_points(
     Ok((csv, points))
 }
 
-/// Executes the complete Gate `M3.4` backtest pipeline, writes all SHA-256-sealed JSON, CSV, and
-/// SVG artifacts atomically into `request.output_dir`, and returns the pretty-printed
-/// `backtest-manifest.json` receipt.
+/// Executes the complete Gate `M3.4` backtest pipeline, stages all 11 artifacts plus
+/// `backtest-manifest.json` in an exclusive staging directory, publishes them atomically with
+/// `backtest-manifest.json` committed last, and returns the pretty-printed manifest receipt.
 ///
 /// # Guarantees
 ///
-/// - Verifies runtime policy, backtest policy, scenario schema, dataset manifest SHA-256 pins,
-///   scorecard canonical digest, ablation tamper seal, and early-warning report seal before
-///   writing any output artifact.
+/// - Verifies runtime policy, backtest policy (including `ex_ante_scenario_rel_path` even when
+///   overridden via `--scenario`), scenario schema, dataset manifest SHA-256 pins, scorecard
+///   canonical digest, ablation tamper seal, and early-warning report seal before writing any
+///   output artifact.
 /// - Emits bit-for-bit identical output artifacts across `--threads` settings for identical policy
 ///   and path counts.
-///
-/// # Caller requirements
-///
-/// - `request.repo_root` must contain valid policy, schema, scenario, and pinned empirical data.
-/// - `request.output_dir` must be writable (created if absent).
 ///
 /// # Errors
 ///
 /// Returns [`CliError`] if policy/scenario validation, simulation, seal verification, SVG
-/// rendering, or atomic file writing fails.
+/// rendering, or atomic staging/publication fails.
 pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String, CliError> {
+    // Reject invalid output directories or directory collisions at target filenames up front.
+    validate_output_targets_not_dirs(request.output_dir)?;
+
     let runtime_policy =
         CliRuntimePolicy::load_from_repo(request.repo_root, request.policy_rel_path)?;
     let bt_policy =
@@ -1556,9 +4570,15 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
         })
         .collect();
 
-    let (sc_json, sc_csv) = build_scorecard_artifacts(&scorecard)?;
+    let primary_treasury_entity_id = bt_policy
+        .scorecard
+        .treasury_entity_ciks
+        .first()
+        .map(|(id, _)| id.as_str());
+    let (sc_json, sc_csv) =
+        build_scorecard_artifacts(&scorecard, bt_policy.hindcast.exit_cascade_window_days)?;
     let (ab_json, ab_csv) = build_ablation_artifacts(&ablation)?;
-    let (ew_json, ew_csv) = build_early_warning_artifacts(&ew)?;
+    let (ew_json, ew_csv) = build_early_warning_artifacts(&ew, primary_treasury_entity_id)?;
     let (daily_csv, traj_points) =
         build_daily_summary_and_points(&hindcast, &ew, &spot_by_date, &chain_by_date)?;
 
@@ -1566,70 +4586,34 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
         render_fig1_hindcast_trajectories(&traj_points, &hindcast, &bt_policy.svg_render)?;
     let fig2_svg = render_fig2_table3_scorecard_comparison(&scorecard, &bt_policy.svg_render)?;
     let fig3_svg = render_fig3_engine_shapley_attribution(&ablation, &bt_policy.svg_render)?;
-    let fig4_svg = render_fig4_early_warning_timeline(&ew, &bt_policy.svg_render)?;
+    let fig4_svg = render_fig4_early_warning_timeline_for_entity(
+        &ew,
+        primary_treasury_entity_id,
+        &bt_policy.svg_render,
+    )?;
 
-    fs::create_dir_all(request.output_dir).map_err(|err| CliError::OutputIo {
-        destination: request.output_dir.display().to_string(),
-        detail: err.to_string(),
-    })?;
-
-    let artifacts = vec![
-        write_artifact_atomic(
-            request.output_dir,
-            "table3-scorecard.json",
-            sc_json.as_bytes(),
-        )?,
-        write_artifact_atomic(
-            request.output_dir,
-            "table3-scorecard.csv",
-            sc_csv.as_bytes(),
-        )?,
-        write_artifact_atomic(
-            request.output_dir,
-            "engine-ablation-shapley.json",
-            ab_json.as_bytes(),
-        )?,
-        write_artifact_atomic(
-            request.output_dir,
-            "engine-ablation-shapley.csv",
-            ab_csv.as_bytes(),
-        )?,
-        write_artifact_atomic(
-            request.output_dir,
-            "early-warning-indicators.json",
-            ew_json.as_bytes(),
-        )?,
-        write_artifact_atomic(
-            request.output_dir,
-            "early-warning-indicators.csv",
-            ew_csv.as_bytes(),
-        )?,
-        write_artifact_atomic(
-            request.output_dir,
-            "hindcast-daily-summary.csv",
-            daily_csv.as_bytes(),
-        )?,
-        write_artifact_atomic(
-            request.output_dir,
-            "fig1-hindcast-trajectories.svg",
-            fig1_svg.as_bytes(),
-        )?,
-        write_artifact_atomic(
-            request.output_dir,
-            "fig2-table3-scorecard-comparison.svg",
-            fig2_svg.as_bytes(),
-        )?,
-        write_artifact_atomic(
-            request.output_dir,
-            "fig3-engine-shapley-attribution.svg",
-            fig3_svg.as_bytes(),
-        )?,
-        write_artifact_atomic(
-            request.output_dir,
-            "fig4-early-warning-timeline.svg",
-            fig4_svg.as_bytes(),
-        )?,
+    let payloads: Vec<(&str, &[u8])> = vec![
+        ("table3-scorecard.json", sc_json.as_bytes()),
+        ("table3-scorecard.csv", sc_csv.as_bytes()),
+        ("engine-ablation-shapley.json", ab_json.as_bytes()),
+        ("engine-ablation-shapley.csv", ab_csv.as_bytes()),
+        ("early-warning-indicators.json", ew_json.as_bytes()),
+        ("early-warning-indicators.csv", ew_csv.as_bytes()),
+        ("hindcast-daily-summary.csv", daily_csv.as_bytes()),
+        ("fig1-hindcast-trajectories.svg", fig1_svg.as_bytes()),
+        ("fig2-table3-scorecard-comparison.svg", fig2_svg.as_bytes()),
+        ("fig3-engine-shapley-attribution.svg", fig3_svg.as_bytes()),
+        ("fig4-early-warning-timeline.svg", fig4_svg.as_bytes()),
     ];
+
+    let artifacts: Vec<EmittedArtifact> = payloads
+        .iter()
+        .map(|&(file, bytes)| EmittedArtifact {
+            file: String::from(file),
+            bytes: bytes.len() as u64,
+            sha256: sha256_hex(bytes),
+        })
+        .collect();
 
     let mut manifest = BTreeMap::new();
     manifest.insert(String::from("receipt_kind"), json_str("backtest_manifest"));
@@ -1652,7 +4636,7 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
     let prov = hindcast
         .provenance
         .clone()
-        .with_policy_sha256(runtime_policy.policy_sha256);
+        .with_policy_sha256(runtime_policy.policy_sha256.clone());
     manifest.insert(String::from("run_provenance"), prov.to_wire_json());
     manifest.insert(
         String::from("scenario_sha256"),
@@ -1670,6 +4654,95 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
         String::from("cftc_cot_manifest_sha256"),
         json_str(scorecard.cftc_cot_manifest_sha256.clone()),
     );
+    // Direct digest inventory (P3-1) at top level AND structured `digests` map.
+    manifest.insert(
+        String::from("legacy_provenance_sha256"),
+        json_str(scorecard.legacy_provenance_sha256.clone()),
+    );
+    manifest.insert(
+        String::from("effective_hindcast_config_sha256"),
+        json_str(scorecard.effective_config_sha256.clone()),
+    );
+    manifest.insert(
+        String::from("scorecard_policy_digest"),
+        json_str(scorecard.scorecard_policy_sha256.clone()),
+    );
+    manifest.insert(
+        String::from("ablation_config_sha256"),
+        json_str(ablation.effective_config_sha256.clone()),
+    );
+    manifest.insert(
+        String::from("ablation_boundary_sha256"),
+        json_opt_str(ablation.effective_boundary_policy_sha256.as_deref()),
+    );
+    manifest.insert(
+        String::from("early_warning_policy_digest"),
+        json_str(ew.effective_policy_sha256.clone()),
+    );
+
+    let mut digests = BTreeMap::new();
+    digests.insert(
+        String::from("backtest_policy_sha256"),
+        json_str(bt_policy.policy_sha256),
+    );
+    digests.insert(
+        String::from("runtime_policy_sha256"),
+        json_str(runtime_policy.policy_sha256),
+    );
+    digests.insert(
+        String::from("scenario_sha256"),
+        json_str(scorecard.config_sha256.clone()),
+    );
+    digests.insert(
+        String::from("calibration_manifest_sha256"),
+        json_str(scorecard.calibration_manifest_sha256.clone()),
+    );
+    digests.insert(
+        String::from("evaluation_manifest_sha256"),
+        json_str(scorecard.evaluation_manifest_sha256.clone()),
+    );
+    digests.insert(
+        String::from("cftc_cot_manifest_sha256"),
+        json_str(scorecard.cftc_cot_manifest_sha256.clone()),
+    );
+    digests.insert(
+        String::from("legacy_provenance_sha256"),
+        json_str(scorecard.legacy_provenance_sha256.clone()),
+    );
+    digests.insert(
+        String::from("effective_hindcast_config_sha256"),
+        json_str(scorecard.effective_config_sha256.clone()),
+    );
+    digests.insert(
+        String::from("effective_hindcast_policy_sha256"),
+        json_str(scorecard.effective_policy_sha256.clone()),
+    );
+    digests.insert(
+        String::from("scorecard_policy_digest"),
+        json_str(scorecard.scorecard_policy_sha256.clone()),
+    );
+    digests.insert(
+        String::from("ablation_config_sha256"),
+        json_str(ablation.effective_config_sha256.clone()),
+    );
+    digests.insert(
+        String::from("ablation_policy_sha256"),
+        json_str(ablation.effective_policy_sha256.clone()),
+    );
+    digests.insert(
+        String::from("ablation_boundary_sha256"),
+        json_opt_str(ablation.effective_boundary_policy_sha256.as_deref()),
+    );
+    digests.insert(
+        String::from("early_warning_config_sha256"),
+        json_str(ew.effective_config_sha256.clone()),
+    );
+    digests.insert(
+        String::from("early_warning_policy_digest"),
+        json_str(ew.effective_policy_sha256.clone()),
+    );
+    manifest.insert(String::from("digests"), WireJsonValue::Object(digests));
+
     let mut seals = BTreeMap::new();
     seals.insert(
         String::from("table3_scorecard_sha256"),
@@ -1768,10 +4841,6 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
     manifest.insert(String::from("artifacts"), WireJsonValue::Array(art_json));
 
     let manifest_text = serialize_pretty_json(&WireJsonValue::Object(manifest))?;
-    write_artifact_atomic(
-        request.output_dir,
-        "backtest-manifest.json",
-        manifest_text.as_bytes(),
-    )?;
+    publish_backtest_bundle_atomic(request.output_dir, &payloads, &manifest_text)?;
     Ok(manifest_text)
 }

@@ -6,8 +6,9 @@ use std::path::PathBuf;
 use std::process::Command;
 
 use powsec_cli::{
-    BacktestPolicy, CliRuntimePolicy, DEFAULT_BACKTEST_POLICY_REL_PATH, DEFAULT_POLICY_REL_PATH,
-    parse_cli_args, run_cli_with_writer,
+    BacktestPolicy, CliError, CliRuntimePolicy, DEFAULT_BACKTEST_POLICY_REL_PATH,
+    DEFAULT_POLICY_REL_PATH, backtest, backtest_svg, parse_cli_args,
+    reject_backtest_output_collision, run_cli_with_writer,
 };
 use powsec_core::sha256::sha256_hex;
 use powsec_core::wire_json::{parse_wire_json, parse_wire_json_bytes};
@@ -514,6 +515,11 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
         } else if file.ends_with(".csv") {
             let text = std::str::from_utf8(&b1)?;
             validate_csv_rectangle(text, file);
+            let lower = text.to_ascii_lowercase();
+            assert!(!lower.contains(",nan,"), "{file} contains nan token");
+            assert!(!lower.contains(",inf,"), "{file} contains inf token");
+            assert!(!lower.contains(",-inf,"), "{file} contains -inf token");
+            assert!(!text.contains(",-0,"), "{file} contains -0 token");
         } else if file.ends_with(".svg") {
             let svg = std::str::from_utf8(&b1)?;
             assert!(svg.starts_with("<svg "), "{file} must start with <svg");
@@ -528,6 +534,9 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
             assert!(!svg.contains("-inf"), "{file} contains -inf");
             assert!(!svg.contains("=inf"), "{file} contains =inf");
             assert!(!svg.contains(" inf "), "{file} contains inf token");
+            assert!(!svg.contains(">-0.000<"), "{file} contains -0.000 tick");
+            assert!(!svg.contains(">-0.00<"), "{file} contains -0.00 tick");
+            assert!(!svg.contains(">-0.0<"), "{file} contains -0.0 tick");
             let stripped = svg.replace("http://www.w3.org/2000/svg", "");
             assert!(
                 !stripped.contains("http://"),
@@ -562,6 +571,398 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
         );
     }
 
+    // P3-1: direct digest inventory in backtest-manifest.json.
+    for key in [
+        "legacy_provenance_sha256",
+        "effective_hindcast_config_sha256",
+        "scorecard_policy_digest",
+        "ablation_config_sha256",
+        "ablation_boundary_sha256",
+        "early_warning_policy_digest",
+    ] {
+        assert_eq!(
+            manifest_obj[key].as_str()?.len(),
+            64,
+            "missing top-level digest {key}"
+        );
+        assert_eq!(
+            manifest_obj["digests"].as_object()?[key].as_str()?.len(),
+            64,
+            "missing digests.{key}"
+        );
+    }
+
+    // P1-3 & P1-4: all 12 Table 3 rows and full inference/CI preserved in JSON and CSV.
+    let sc_wire = parse_wire_json_bytes(&fs::read(out_t1.join("table3-scorecard.json"))?, 32)?;
+    let sc_rows = sc_wire.as_object()?["rows"].as_object()?;
+    let required_sc_rows = [
+        "row1_spot_btc",
+        "row2_hashrate_and_difficulty",
+        "row3_epoch_duration",
+        "row4_fee_and_feerate",
+        "row5_ai_equity_spread",
+        "row6_spot_etf_redemption",
+        "row7_cme_basis_and_unwind",
+        "row8_corporate_treasury",
+        "row9_binned_difficulty_curve",
+        "row10_miner_capitulation",
+        "row11_pool_concentration_and_bip110",
+        "row12_compliance_exit_cascade",
+    ];
+    for key in required_sc_rows {
+        assert!(
+            sc_rows.contains_key(key),
+            "missing {key} in table3-scorecard.json"
+        );
+    }
+    let r1_inf =
+        sc_rows["row1_spot_btc"].as_object()?["v2_spot_btc_close_usd"].as_object()?["inference"]
+            .as_object()?;
+    assert_eq!(r1_inf["status"].as_str()?, "verified");
+    assert!(
+        r1_inf["newey_west_se"]
+            .as_object()?
+            .contains_key("pinball_q05")
+    );
+    assert!(
+        r1_inf["stationary_bootstrap_se"]
+            .as_object()?
+            .contains_key("pinball_q05")
+    );
+    let r5_ci = sc_rows["row5_ai_equity_spread"].as_object()?["v2_equity_spread_bootstrap_ci"]
+        .as_object()?;
+    assert!(r5_ci.contains_key("confidence_level"));
+    assert!(r5_ci.contains_key("rmse"));
+    let r7_cftc =
+        sc_rows["row7_cme_basis_and_unwind"].as_object()?["cftc_interval_unwind"].as_object()?;
+    assert!(r7_cftc.contains_key("positive_part_unwind"));
+    assert!(r7_cftc.contains_key("signed_net_outflow"));
+    let r8 = sc_rows["row8_corporate_treasury"].as_object()?;
+    assert!(r8.contains_key("daily_btc_sales_disclosure"));
+    assert!(r8.contains_key("form_8k_sale_windows"));
+    let r10 = sc_rows["row10_miner_capitulation"].as_object()?;
+    assert_eq!(r10["miner_curve_contrasts"].as_array()?.len(), 6);
+    assert!(!r10["period_evaluations"].as_array()?.is_empty());
+    let r11 = sc_rows["row11_pool_concentration_and_bip110"].as_object()?;
+    let r11_focus = r11["focus_window_daily"].as_object()?;
+    assert!(r11_focus.contains_key("hhi_entity_ub"));
+    assert!(r11_focus.contains_key("hhi_entity_lb_bootstrap_ci"));
+    assert!(r11.contains_key("empirical_focus_perturbation_match"));
+    assert!(r11.contains_key("v2_initial_perturbation_match"));
+    assert!(r11.contains_key("focus_window_v2_signaling_bootstrap_se"));
+    let r12 = sc_rows["row12_compliance_exit_cascade"].as_object()?;
+    for key in [
+        "v2_combined_exit_vs_legacy",
+        "v2_etf_redemption_vs_legacy",
+        "realized_positive_etf_vs_legacy",
+        "realized_signed_etf_vs_legacy",
+        "v2_etf_only_vs_realized_positive",
+        "v2_combined_etf_and_basis_vs_realized_positive",
+    ] {
+        assert!(r12.contains_key(key), "missing {key} in Row 12 JSON");
+    }
+
+    let sc_csv = fs::read_to_string(out_t1.join("table3-scorecard.csv"))?;
+    assert!(sc_csv.contains("nw_pinball_q05_se"));
+    assert!(sc_csv.contains("ci_confidence_level"));
+    for rid in 1..=12 {
+        assert!(
+            sc_csv.contains(&format!("\r\nR{rid},")),
+            "table3-scorecard.csv missing R{rid}"
+        );
+    }
+    assert!(sc_csv.contains("cftc_weekly_oi_signed_net_outflow_btc"));
+    assert!(sc_csv.contains("v2_combined_exit_vs_legacy_monthly"));
+    assert!(sc_csv.contains("miner_curve_WULF_permanent_insolvency_vs_legacy"));
+
+    // P2-3: full ablation interaction export in JSON and CSV.
+    let ab_wire =
+        parse_wire_json_bytes(&fs::read(out_t1.join("engine-ablation-shapley.json"))?, 32)?;
+    let ab_obj = ab_wire.as_object()?;
+    assert_eq!(ab_obj["design_mode"].as_str()?, "full_factorial_32");
+    let first_analysis = ab_obj["analyses"].as_array()?[0].as_object()?;
+    assert_eq!(
+        first_analysis["pairwise_leave_two_out"].as_array()?.len(),
+        10
+    );
+    assert_eq!(first_analysis["shapley_interactions"].as_array()?.len(), 10);
+    assert!(
+        first_analysis["interaction_summary"]
+            .as_object()?
+            .contains_key("max_shapley_interaction")
+    );
+    let ab_csv = fs::read_to_string(out_t1.join("engine-ablation-shapley.csv"))?;
+    assert!(ab_csv.contains("\r\nmain_effect,"));
+    assert!(ab_csv.contains("\r\npairwise_interaction,"));
+
+    // P2-4: predictive + coincident early-warning export in JSON and CSV.
+    let ew_wire =
+        parse_wire_json_bytes(&fs::read(out_t1.join("early-warning-indicators.json"))?, 32)?;
+    let ew_obj = ew_wire.as_object()?;
+    assert!(
+        ew_obj["pillar1_hashprice"]
+            .as_object()?
+            .contains_key("predictive_forward_horizon_evaluation")
+    );
+    assert!(
+        ew_obj["pillar1_hashprice"]
+            .as_object()?
+            .contains_key("predictive_episode_onset_lead")
+    );
+    let ew_p2 = ew_obj["pillar2_epoch_dilation_attack"].as_object()?;
+    assert!(ew_p2.contains_key("predictive_epoch_dilation_warning_classification"));
+    assert!(ew_p2.contains_key("predictive_downward_retarget_warning_classification"));
+    assert!(ew_p2.contains_key("predictive_daily_forward_retarget_evaluation"));
+    let ew_p3 = ew_obj["pillar3_cascade_triggers"].as_object()?;
+    assert!(
+        ew_p3["etf_channel"]
+            .as_object()?
+            .contains_key("predictive_forward_session_acute_outflow_evaluation")
+    );
+    assert!(
+        ew_p3["cme_basis_channel"]
+            .as_object()?
+            .contains_key("shortfall_vs_unwind_spearman")
+    );
+    let first_ent = ew_p3["corporate_treasuries"].as_array()?[0].as_object()?;
+    assert!(first_ent.contains_key("entity_id"));
+    assert!(first_ent.contains_key("issuer_cik"));
+    assert!(first_ent.contains_key("covenant_volume_weighted_recall"));
+    assert!(
+        ew_obj["composite"]
+            .as_object()?
+            .contains_key("predictive_forward_horizon_evaluation")
+    );
+    let ew_csv = fs::read_to_string(out_t1.join("early-warning-indicators.csv"))?;
+    assert!(ew_csv.contains("p3_active"));
+    assert!(ew_csv.contains("\r\nforward_horizon_predictive,"));
+    assert!(ew_csv.contains("\r\ntreasury_entity_summary,"));
+
+    // P3-2, P3-3, P2-9: SVG panel counts, legend, descriptions, and entity binding.
+    let fig1 = fs::read_to_string(out_t1.join("fig1-hindcast-trajectories.svg"))?;
+    for panel in ["Panel A:", "Panel B:", "Panel C:", "Panel D:"] {
+        assert!(fig1.contains(panel), "fig1 missing {panel}");
+    }
+    assert!(fig1.contains("v2.0 Fee/blk"));
+    let fig2 = fs::read_to_string(out_t1.join("fig2-table3-scorecard-comparison.svg"))?;
+    assert!(!fig2.contains("Row 11/12 structural matching"));
+    let fig4 = fs::read_to_string(out_t1.join("fig4-early-warning-timeline.svg"))?;
+    assert!(fig4.contains("mstr-strategy (CIK 0001050446)"));
+
+    let _ = fs::remove_dir_all(&base_tmp);
+    Ok(())
+}
+
+#[test]
+fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
+-> Result<(), Box<dyn std::error::Error>> {
+    let base_tmp = std::env::temp_dir().join(format!("powsec-cli-atomic-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&base_tmp);
+    fs::create_dir_all(&base_tmp)?;
+    let out_dir = base_tmp.join("out");
+    fs::create_dir_all(&out_dir)?;
+
+    // P1-5: reject --output aliasing ANY reserved file inside --output-dir (incl. ./ and .. aliases).
+    for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+        let direct = out_dir.join(reserved);
+        assert!(
+            matches!(
+                reject_backtest_output_collision(&out_dir, &direct),
+                Err(CliError::Usage { .. })
+            ),
+            "expected collision error for {reserved}"
+        );
+        let rel_alias = out_dir.join("sub").join("..").join(reserved);
+        assert!(
+            matches!(
+                reject_backtest_output_collision(&out_dir, &rel_alias),
+                Err(CliError::Usage { .. })
+            ),
+            "expected relative-alias collision error for {reserved}"
+        );
+    }
+    // Distinct path outside reserved filenames is permitted.
+    assert!(reject_backtest_output_collision(&out_dir, &out_dir.join("copy.json")).is_ok());
+
+    // P2-1: directory at second artifact blocks publication without mutating file #1 or prior manifest.
+    let gen1_payloads: Vec<(&str, &[u8])> = backtest::BACKTEST_ARTIFACT_FILES
+        .iter()
+        .map(|&f| (f, b"gen1" as &[u8]))
+        .collect();
+    backtest::publish_backtest_bundle_atomic(&out_dir, &gen1_payloads, "{\"gen\":1}\n")?;
+    assert_eq!(
+        fs::read_to_string(out_dir.join("backtest-manifest.json"))?,
+        "{\"gen\":1}\n"
+    );
+
+    let conflict_dir = base_tmp.join("conflict");
+    fs::create_dir_all(&conflict_dir)?;
+    fs::write(conflict_dir.join("table3-scorecard.json"), b"old1")?;
+    fs::write(
+        conflict_dir.join("backtest-manifest.json"),
+        b"{\"old\":true}\n",
+    )?;
+    fs::create_dir(conflict_dir.join("table3-scorecard.csv"))?;
+    let gen2_payloads: Vec<(&str, &[u8])> = backtest::BACKTEST_ARTIFACT_FILES
+        .iter()
+        .map(|&f| (f, b"gen2" as &[u8]))
+        .collect();
+    assert!(
+        backtest::publish_backtest_bundle_atomic(&conflict_dir, &gen2_payloads, "{\"gen\":2}\n")
+            .is_err()
+    );
+    assert_eq!(
+        fs::read(conflict_dir.join("table3-scorecard.json"))?,
+        b"old1"
+    );
+    assert_eq!(
+        fs::read_to_string(conflict_dir.join("backtest-manifest.json"))?,
+        "{\"old\":true}\n"
+    );
+
+    // Concurrent publication produces a complete generation with zero leftover staging dirs.
+    let conc_dir = base_tmp.join("concurrent");
+    std::thread::scope(|s| {
+        for g in 0..4_u8 {
+            let dir_ref = &conc_dir;
+            s.spawn(move || {
+                let body = format!("gen-{g}");
+                let manifest = format!("{{\"gen\":{g}}}\n");
+                let payloads: Vec<(&str, &[u8])> = backtest::BACKTEST_ARTIFACT_FILES
+                    .iter()
+                    .map(|&f| (f, body.as_bytes()))
+                    .collect();
+                backtest::publish_backtest_bundle_atomic(dir_ref, &payloads, &manifest)
+                    .expect("concurrent publish");
+            });
+        }
+    });
+    assert!(conc_dir.join("backtest-manifest.json").is_file());
+    for entry in fs::read_dir(&conc_dir)? {
+        let name = entry?.file_name().to_string_lossy().into_owned();
+        assert!(
+            !name.starts_with(".powsec-staging-"),
+            "leftover staging dir {name}"
+        );
+    }
+
+    let _ = fs::remove_dir_all(&base_tmp);
+    Ok(())
+}
+
+#[test]
+fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repo_root();
+    let policy = BacktestPolicy::load_from_repo(&root, DEFAULT_BACKTEST_POLICY_REL_PATH)?;
+
+    // P2-10: invalid color attribute injection string must be rejected at public API boundary.
+    let mut bad_color_policy = policy.svg_render.clone();
+    bad_color_policy.palette.background = String::from("#000000\" onload=\"alert(1)");
+    let pts = [backtest_svg::DailyTrajectoryPoint {
+        date_utc: String::from("2026-02-18"),
+        realized_hashrate_ehs: Some(800.0),
+        hindcast_hashrate_q: [750.0, 800.0, 850.0],
+        realized_difficulty_t: Some(100.0),
+        hindcast_difficulty_q50_t: 100.0,
+        realized_hashprice: Some(50.0),
+        hindcast_hashprice: Some(50.0),
+        realized_fee_per_block_btc: Some(0.1),
+        hindcast_fee_per_block_btc: Some(0.1),
+    }];
+    let runtime_policy = CliRuntimePolicy::load_from_repo(&root, DEFAULT_POLICY_REL_PATH)?;
+    let dataset_policy = runtime_policy.scenario_loader_policy().dataset_policy;
+    let scenario = powsec_core::scenario::load_verified_scenario_file(
+        &root,
+        &policy.ex_ante_scenario_rel_path,
+        &runtime_policy.scenario_loader_policy(),
+    )?;
+    let eval_manifest = powsec_core::dataset::verify_dataset_manifest_file(
+        &root,
+        &policy.evaluation_manifest_rel_path,
+        &dataset_policy,
+    )?;
+    let boundary = policy.experiment_boundary(
+        scenario.dataset_manifest.manifest_sha256.clone(),
+        eval_manifest.manifest_sha256,
+    );
+    let hc_pol = policy.hindcast_execution_policy(1, Some(1), boundary, Vec::new());
+    let sched = powsec_core::hindcast::load_verified_regime2_conditioning_schedule(
+        &root,
+        &policy.evaluation_manifest_rel_path,
+        &dataset_policy,
+        &policy.origin_cutoff_utc,
+        &policy.hindcast_end_date_utc,
+    )?;
+    let hc = powsec_core::hindcast::execute_regime2_hindcast(&scenario, &sched, &hc_pol)?;
+
+    let err = backtest_svg::render_fig1_hindcast_trajectories(&pts, &hc, &bad_color_policy);
+    assert!(
+        matches!(err, Err(CliError::InvalidRuntimePolicy { .. })),
+        "expected InvalidRuntimePolicy for injected color, got {err:?}"
+    );
+
+    // P2-7: invalid geometry (negative plot width) rejected at public API boundary.
+    let mut bad_geom_policy = policy.svg_render.clone();
+    bad_geom_policy.width_px = 320.0;
+    bad_geom_policy.margin_left_px = 200.0;
+    bad_geom_policy.margin_right_px = 200.0;
+    let geom_err = backtest_svg::render_fig1_hindcast_trajectories(&pts, &hc, &bad_geom_policy);
+    assert!(
+        matches!(geom_err, Err(CliError::InvalidRuntimePolicy { .. })),
+        "expected InvalidRuntimePolicy for negative plot width, got {geom_err:?}"
+    );
+    Ok(())
+}
+
+#[test]
+fn backtest_cli_always_validates_ex_ante_scenario_rel_path_even_with_override()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repo_root();
+    let base_tmp =
+        std::env::temp_dir().join(format!("powsec-cli-bad-exante-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&base_tmp);
+    let cfg_dir = base_tmp.join("configuration");
+    fs::create_dir_all(&cfg_dir)?;
+    let policy_text = fs::read_to_string(root.join(DEFAULT_BACKTEST_POLICY_REL_PATH))?;
+    let bad_policy = policy_text.replace(
+        "configuration/ex-ante-bitcoin-20260217.json",
+        "config/my bad scenario.json",
+    );
+    let bad_policy_path = cfg_dir.join("bad-backtest-policy.json");
+    fs::write(&bad_policy_path, bad_policy)?;
+    fs::copy(
+        root.join("configuration/backtest-policy.schema.json"),
+        cfg_dir.join("backtest-policy.schema.json"),
+    )?;
+    fs::copy(
+        root.join("configuration/cli-runtime-policy.json"),
+        cfg_dir.join("cli-runtime-policy.json"),
+    )?;
+    fs::copy(
+        root.join("configuration/cli-runtime-policy.schema.json"),
+        cfg_dir.join("cli-runtime-policy.schema.json"),
+    )?;
+
+    let mut out = Vec::new();
+    let res = run_cli_with_writer(
+        &[
+            String::from("backtest"),
+            String::from("--repo-root"),
+            base_tmp.to_str().ok_or("utf8")?.to_owned(),
+            String::from("--backtest-policy"),
+            String::from("configuration/bad-backtest-policy.json"),
+            String::from("--scenario"),
+            String::from("configuration/ex-ante-bitcoin-20260217.json"),
+            String::from("--output-dir"),
+            base_tmp.join("out").to_str().ok_or("utf8")?.to_owned(),
+        ],
+        &mut out,
+    );
+    assert!(
+        matches!(res, Err(CliError::InvalidBacktestPolicy { .. })),
+        "expected InvalidBacktestPolicy even when --scenario overrides ex_ante_scenario_rel_path, got {res:?}"
+    );
     let _ = fs::remove_dir_all(&base_tmp);
     Ok(())
 }

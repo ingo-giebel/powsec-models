@@ -332,7 +332,7 @@
       "properties": {
         "design_mode": {
           "type": "string",
-          "enum": ["full_factorial_32", "leave_one_and_two_out_17"]
+          "const": "full_factorial_32"
         },
         "continuous_daa_adjustment_rate_per_day": { "type": "number", "minimum": 0.0, "maximum": 100.0 },
         "continuous_daa_min_difficulty_factor": { "type": "number", "exclusiveMinimum": 0.0, "maximum": 1.0 },

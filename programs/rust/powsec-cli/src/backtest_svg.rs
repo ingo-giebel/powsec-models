@@ -3,8 +3,9 @@
 //!
 //! All canvas dimensions, margins, typography sizes, stroke widths, opacities, tick counts,
 //! coordinate decimal precisions, and Okabe-Ito colorblind-safe palette entries come exclusively
-//! from [`SvgRenderPolicy`]. Emitted SVGs contain zero timestamps, zero external URLs or font
-//! imports, finite formatted coordinates, and `<title>`/`<desc>` accessibility metadata.
+//! from [`SvgRenderPolicy`] and are validated at every public renderer entry point. Emitted SVGs
+//! contain zero generated timestamps, zero external URLs or font imports, finite normalized
+//! coordinates (never `-0.000`), and `<title>`/`<desc>` accessibility metadata.
 
 use core::fmt::Write as _;
 
@@ -12,9 +13,10 @@ use powsec_core::ablation::{AblationEngineId, AblationEstimand, MatchedStreamAbl
 use powsec_core::early_warning::EarlyWarningReport;
 use powsec_core::hindcast::Regime2HindcastReport;
 use powsec_core::scorecard::Table3ScorecardReport;
+use powsec_core::scoring::QUANTILE_LEVELS;
 
 use crate::CliError;
-use crate::backtest_policy::SvgRenderPolicy;
+use crate::backtest_policy::{SvgRenderPolicy, validate_svg_render_policy_invariants};
 
 /// Daily aligned series input used to render Figure 1 hindcast vs. realized trajectories.
 #[derive(Debug, Clone, PartialEq)]
@@ -25,18 +27,18 @@ pub struct DailyTrajectoryPoint {
     pub realized_hashrate_ehs: Option<f64>,
     /// Hindcast active network hashrate quantiles `[q05, q50, q95]` (`EH/s`).
     pub hindcast_hashrate_q: [f64; 3],
-    /// Realized closing difficulty (terahash scale `D / 1e12`).
-    pub realized_difficulty_t: f64,
+    /// Realized closing difficulty (terahash scale `D / 1e12`), if observed.
+    pub realized_difficulty_t: Option<f64>,
     /// Hindcast closing difficulty median (terahash scale `D / 1e12`).
     pub hindcast_difficulty_q50_t: f64,
-    /// Realized equilibrium hashprice (`USD/PH/day`).
-    pub realized_hashprice: f64,
-    /// Hindcast equilibrium hashprice (`USD/PH/day`).
-    pub hindcast_hashprice: f64,
-    /// Realized average fee per block (`BTC/block`).
-    pub realized_fee_per_block_btc: f64,
-    /// Hindcast mean fee per block (`BTC/block`).
-    pub hindcast_fee_per_block_btc: f64,
+    /// Realized equilibrium hashprice (`USD/PH/day`), if observed.
+    pub realized_hashprice: Option<f64>,
+    /// Hindcast equilibrium hashprice (`USD/PH/day`), if available.
+    pub hindcast_hashprice: Option<f64>,
+    /// Realized average fee per block (`BTC/block`), if observed.
+    pub realized_fee_per_block_btc: Option<f64>,
+    /// Hindcast mean fee per block (`BTC/block`), if available.
+    pub hindcast_fee_per_block_btc: Option<f64>,
 }
 
 fn xml_escape(raw: &str) -> String {
@@ -58,6 +60,16 @@ fn short_digest(hex: &str) -> &str {
     hex.get(..12).unwrap_or(hex)
 }
 
+fn normalize_zero_str(formatted: String) -> String {
+    if let Some(rest) = formatted.strip_prefix('-')
+        && !rest.is_empty()
+        && rest.bytes().all(|b| b == b'0' || b == b'.')
+    {
+        return String::from(rest);
+    }
+    formatted
+}
+
 fn fmt_coord(val: f64, decimals: usize) -> Result<String, CliError> {
     if !val.is_finite() {
         return Err(CliError::Backtest {
@@ -65,7 +77,7 @@ fn fmt_coord(val: f64, decimals: usize) -> Result<String, CliError> {
         });
     }
     let clean = if val == 0.0 { 0.0 } else { val };
-    Ok(format!("{clean:.decimals$}"))
+    Ok(normalize_zero_str(format!("{clean:.decimals$}")))
 }
 
 fn nice_bounds(values: &[f64]) -> (f64, f64) {
@@ -101,6 +113,38 @@ fn map_linear(val: f64, domain_lo: f64, domain_hi: f64, range_lo: f64, range_hi:
     range_lo + t * (range_hi - range_lo)
 }
 
+fn layout_legend_rows<'a>(
+    items: &[(&'a str, &'a str, bool)],
+    plot_w: f64,
+    legend_font_px: f64,
+) -> Vec<Vec<(&'a str, &'a str, bool, f64)>> {
+    let char_w = (legend_font_px * 0.56).max(4.0);
+    let mut rows: Vec<Vec<(&'a str, &'a str, bool, f64)>> = Vec::new();
+    let mut current: Vec<(&'a str, &'a str, bool, f64)> = Vec::new();
+    let mut used_w = 0.0_f64;
+    for &(color, label, is_dashed) in items {
+        let item_w = 34.0 + (label.len() as f64) * char_w;
+        if !current.is_empty() && used_w + item_w > plot_w {
+            rows.push(current);
+            current = Vec::new();
+            used_w = 0.0;
+        }
+        current.push((color, label, is_dashed, item_w));
+        used_w += item_w;
+    }
+    if !current.is_empty() {
+        rows.push(current);
+    }
+    rows
+}
+
+fn validate_policy_at_entry(policy: &SvgRenderPolicy) -> Result<(), CliError> {
+    validate_svg_render_policy_invariants(policy).map_err(|detail| CliError::InvalidRuntimePolicy {
+        path: String::from("svg_render"),
+        detail,
+    })
+}
+
 struct SvgCanvas<'a> {
     buf: String,
     policy: &'a SvgRenderPolicy,
@@ -122,16 +166,21 @@ impl<'a> SvgCanvas<'a> {
     fn new(
         policy: &'a SvgRenderPolicy,
         panels: usize,
+        legend_rows: usize,
         title: &str,
         desc: &str,
         subtitle: &str,
     ) -> Result<Self, CliError> {
+        validate_policy_at_entry(policy)?;
         let panels_f = panels as f64;
         let gaps_f = panels.saturating_sub(1) as f64;
+        let row_h = (policy.legend_font_px + 6.0).max(14.0);
+        let extra_legend_h = legend_rows.saturating_sub(1) as f64 * row_h;
         let total_h = policy.margin_top_px
             + panels_f * policy.panel_height_px
             + gaps_f * policy.panel_gap_px
-            + policy.margin_bottom_px;
+            + policy.margin_bottom_px
+            + extra_legend_h;
         let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
         let dec = policy.coordinate_decimals;
         let mut buf = String::with_capacity(32_768);
@@ -266,54 +315,43 @@ impl<'a> SvgCanvas<'a> {
             );
         }
 
-        let label_x = 18.0;
-        let label_y = y0 + 0.5 * h;
+        let label_x = (x0 - 54.0).max(14.0);
+        let label_y = y0 + h * 0.5;
         let _ = writeln!(
             self.buf,
-            "  <text transform=\"translate({} {}) rotate(-90)\" text-anchor=\"middle\" font-size=\"{}\" fill=\"{}\">{}</text>",
+            "  <text x=\"{}\" y=\"{}\" text-anchor=\"middle\" font-size=\"{}\" fill=\"{}\" transform=\"rotate(-90 {} {})\">{}</text>",
             fmt_coord(label_x, dec)?,
             fmt_coord(label_y, dec)?,
             fmt_coord(self.policy.axis_label_font_px, 1)?,
             self.policy.palette.text,
+            fmt_coord(label_x, dec)?,
+            fmt_coord(label_y, dec)?,
             xml_escape(spec.y_label),
         );
+
         Ok((x0, y0))
     }
 
-    fn draw_band(
+    fn draw_polygon(
         &mut self,
-        xs: &[f64],
-        lo: &[f64],
-        hi: &[f64],
+        points: &[(f64, f64)],
         fill: &str,
+        opacity: f64,
     ) -> Result<(), CliError> {
-        if xs.len() < 2 || xs.len() != lo.len() || xs.len() != hi.len() {
+        if points.len() < 3 {
             return Ok(());
         }
         let dec = self.policy.coordinate_decimals;
-        let mut pts = String::with_capacity(xs.len() * 32);
-        for i in 0..xs.len() {
-            let _ = write!(
-                pts,
-                "{},{} ",
-                fmt_coord(xs[i], dec)?,
-                fmt_coord(hi[i], dec)?
-            );
-        }
-        for i in (0..xs.len()).rev() {
-            let _ = write!(
-                pts,
-                "{},{} ",
-                fmt_coord(xs[i], dec)?,
-                fmt_coord(lo[i], dec)?
-            );
+        let mut pts = String::with_capacity(points.len() * 16);
+        for &(x, y) in points {
+            let _ = write!(pts, "{},{} ", fmt_coord(x, dec)?, fmt_coord(y, dec)?);
         }
         let _ = writeln!(
             self.buf,
             "  <polygon points=\"{}\" fill=\"{}\" fill-opacity=\"{}\" stroke=\"none\" />",
             pts.trim_end(),
             fill,
-            fmt_coord(self.policy.band_opacity, 2)?,
+            fmt_coord(opacity, 3)?,
         );
         Ok(())
     }
@@ -347,36 +385,107 @@ impl<'a> SvgCanvas<'a> {
         Ok(())
     }
 
-    fn draw_legend(&mut self, items: &[(&str, &str, bool)]) -> Result<(), CliError> {
+    /// Renders a series with `None` gaps as a gap-splitting SVG `<path>` (`M`/`L` segments),
+    /// emitting a small dot marker for any isolated single observation between gaps.
+    fn draw_segmented_series(
+        &mut self,
+        points: &[Option<(f64, f64)>],
+        stroke: &str,
+        stroke_width: f64,
+        dash: Option<&str>,
+    ) -> Result<(), CliError> {
         let dec = self.policy.coordinate_decimals;
-        let mut cx = self.policy.margin_left_px;
-        let cy = self.total_h - 14.0;
-        for &(color, label, is_dashed) in items {
-            let dash = if is_dashed {
-                " stroke-dasharray=\"4,2\""
-            } else {
-                ""
+        let mut path_d = String::new();
+        let mut isolated_dots: Vec<(f64, f64)> = Vec::new();
+        let mut current_seg: Vec<(f64, f64)> = Vec::new();
+
+        let flush_seg = |seg: &mut Vec<(f64, f64)>,
+                         d: &mut String,
+                         dots: &mut Vec<(f64, f64)>|
+         -> Result<(), CliError> {
+            if seg.len() >= 2 {
+                for (k, &(x, y)) in seg.iter().enumerate() {
+                    if !d.is_empty() {
+                        d.push(' ');
+                    }
+                    if k == 0 {
+                        let _ = write!(d, "M {} {}", fmt_coord(x, dec)?, fmt_coord(y, dec)?);
+                    } else {
+                        let _ = write!(d, "L {} {}", fmt_coord(x, dec)?, fmt_coord(y, dec)?);
+                    }
+                }
+            } else if seg.len() == 1 {
+                dots.push(seg[0]);
+            }
+            seg.clear();
+            Ok(())
+        };
+
+        for opt in points {
+            match *opt {
+                Some(pt) => current_seg.push(pt),
+                None => flush_seg(&mut current_seg, &mut path_d, &mut isolated_dots)?,
+            }
+        }
+        flush_seg(&mut current_seg, &mut path_d, &mut isolated_dots)?;
+
+        if !path_d.is_empty() {
+            let dash_attr = match dash {
+                Some(d) => format!(" stroke-dasharray=\"{d}\""),
+                None => String::new(),
             };
             let _ = writeln!(
                 self.buf,
-                "  <line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{dash} />",
-                fmt_coord(cx, dec)?,
-                fmt_coord(cy - 3.5, dec)?,
-                fmt_coord(cx + 16.0, dec)?,
-                fmt_coord(cy - 3.5, dec)?,
-                color,
-                fmt_coord(self.policy.primary_stroke_px, 2)?,
+                "  <path d=\"{path_d}\" fill=\"none\" stroke=\"{stroke}\" stroke-width=\"{}\"{dash_attr} stroke-linejoin=\"round\" stroke-linecap=\"round\" />",
+                fmt_coord(stroke_width, 2)?,
             );
+        }
+        for (x, y) in isolated_dots {
             let _ = writeln!(
                 self.buf,
-                "  <text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{}\">{}</text>",
-                fmt_coord(cx + 21.0, dec)?,
-                fmt_coord(cy, dec)?,
-                fmt_coord(self.policy.legend_font_px, 1)?,
-                self.policy.palette.text,
-                xml_escape(label),
+                "  <circle cx=\"{}\" cy=\"{}\" r=\"{}\" fill=\"{stroke}\" />",
+                fmt_coord(x, dec)?,
+                fmt_coord(y, dec)?,
+                fmt_coord((stroke_width * 1.1).max(1.8), 2)?,
             );
-            cx += 38.0 + (label.len() as f64) * 5.6;
+        }
+        Ok(())
+    }
+
+    fn draw_legend_rows(&mut self, rows: &[Vec<(&str, &str, bool, f64)>]) -> Result<(), CliError> {
+        let dec = self.policy.coordinate_decimals;
+        let row_h = (self.policy.legend_font_px + 6.0).max(14.0);
+        let base_y = self.total_h - 12.0 - (rows.len().saturating_sub(1) as f64) * row_h;
+        for (r_idx, row) in rows.iter().enumerate() {
+            let mut cx = self.policy.margin_left_px;
+            let cy = base_y + (r_idx as f64) * row_h;
+            for &(color, label, is_dashed, item_w) in row {
+                let dash = if is_dashed {
+                    " stroke-dasharray=\"4,2\""
+                } else {
+                    ""
+                };
+                let _ = writeln!(
+                    self.buf,
+                    "  <line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"{}\" stroke-width=\"{}\"{dash} />",
+                    fmt_coord(cx, dec)?,
+                    fmt_coord(cy - 3.5, dec)?,
+                    fmt_coord(cx + 16.0, dec)?,
+                    fmt_coord(cy - 3.5, dec)?,
+                    color,
+                    fmt_coord(self.policy.primary_stroke_px, 2)?,
+                );
+                let _ = writeln!(
+                    self.buf,
+                    "  <text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{}\">{}</text>",
+                    fmt_coord(cx + 21.0, dec)?,
+                    fmt_coord(cy, dec)?,
+                    fmt_coord(self.policy.legend_font_px, 1)?,
+                    self.policy.palette.text,
+                    xml_escape(label),
+                );
+                cx += item_w;
+            }
         }
         Ok(())
     }
@@ -405,18 +514,21 @@ fn build_date_ticks(dates: &[String], target_ticks: usize) -> Vec<(f64, String)>
     out
 }
 
-/// Renders Figure 1 (`fig1-hindcast-trajectories.svg`): 2-panel comparison of realized vs.
-/// Regime 2 conditioned hindcast `q05/q50/q95` network hashrate/difficulty and hashprice/fee-rate
-/// compression across the evaluation window.
+/// Renders Figure 1 (`fig1-hindcast-trajectories.svg`): 4-panel comparison of realized vs.
+/// Regime 2 conditioned hindcast trajectories with independent Y-axes and gap-splitting paths for
+/// missing observations: active network hashrate (Panel A), closing difficulty (Panel B),
+/// equilibrium hashprice (Panel C), and average fee revenue per block (Panel D).
 ///
 /// # Errors
 ///
-/// Returns [`CliError::Backtest`] if `points` is empty or contains non-finite SVG coordinates.
+/// Returns [`CliError::InvalidRuntimePolicy`] if `policy` violates color or geometry invariants,
+/// or [`CliError::Backtest`] if `points` is empty or contains non-finite SVG coordinates.
 pub fn render_fig1_hindcast_trajectories(
     points: &[DailyTrajectoryPoint],
     hindcast: &Regime2HindcastReport,
     policy: &SvgRenderPolicy,
 ) -> Result<String, CliError> {
+    validate_policy_at_entry(policy)?;
     if points.is_empty() {
         return Err(CliError::Backtest {
             detail: String::from("cannot render fig1 with zero daily trajectory points"),
@@ -431,16 +543,40 @@ pub fn render_fig1_hindcast_trajectories(
         dates[0],
         dates[dates.len() - 1],
     );
+    let legend_items = [
+        (policy.palette.realized.as_str(), "Realized HR/HP", false),
+        (policy.palette.v2_primary.as_str(), "v2.0 q50 / HP", false),
+        (
+            policy.palette.v2_secondary.as_str(),
+            "v2.0 q05-q95 band",
+            false,
+        ),
+        (policy.palette.warning.as_str(), "Realized Diff", true),
+        (policy.palette.accent_pink.as_str(), "v2.0 Diff q50", true),
+        (policy.palette.legacy_v1.as_str(), "Realized Fee/blk", true),
+        (policy.palette.positive.as_str(), "v2.0 Fee/blk", true),
+    ];
+    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px);
+
     let mut canvas = SvgCanvas::new(
         policy,
-        2,
-        "Figure 1: Realized vs. Hindcast Hashrate, Difficulty, and Hashprice",
-        "Two-panel comparison of realized Bitcoin network hashrate and difficulty (Panel A) and equilibrium hashprice and fee revenue per block (Panel B) against coupled v2.0 Regime 2 hindcast quantiles.",
+        4,
+        legend_rows.len(),
+        "Figure 1: Realized vs. Hindcast Hashrate, Difficulty, Hashprice, and Fee Revenue",
+        "Four-panel comparison on independent labeled Y-axes showing realized vs. coupled v2.0 Regime 2 hindcast active hashrate (Panel A), closing difficulty (Panel B), equilibrium hashprice (Panel C), and average fee revenue per block (Panel D), with gaps preserved across missing observations.",
         &subtitle,
     )?;
 
+    let h = policy.panel_height_px;
+    let w = canvas.plot_w;
+    let denom = points.len().saturating_sub(1).max(1) as f64;
+    let xs: Vec<f64> = (0..points.len())
+        .map(|i| policy.margin_left_px + (i as f64 / denom) * w)
+        .collect();
+
+    // Panel A: Active Network Hashrate (EH/s).
     let mut hr_vals = Vec::with_capacity(points.len() * 4);
-    let mut diff_vals = Vec::with_capacity(points.len() * 2);
     for p in points {
         hr_vals.push(p.hindcast_hashrate_q[0]);
         hr_vals.push(p.hindcast_hashrate_q[1]);
@@ -448,35 +584,31 @@ pub fn render_fig1_hindcast_trajectories(
         if let Some(r) = p.realized_hashrate_ehs {
             hr_vals.push(r);
         }
-        diff_vals.push(p.realized_difficulty_t);
-        diff_vals.push(p.hindcast_difficulty_q50_t);
     }
     let (hr_lo, hr_hi) = nice_bounds(&hr_vals);
-    let (diff_lo, diff_hi) = nice_bounds(&diff_vals);
-    let (x0, y0) = canvas.draw_panel_frame(&PanelSpec {
+    let (_, y0) = canvas.draw_panel_frame(&PanelSpec {
         panel_idx: 0,
-        panel_title: "Panel A: Active Network Hashrate (EH/s) & Closing Difficulty (overlay, dashed)",
+        panel_title: "Panel A: Active Network Hashrate (EH/s) — q05-q95 band, q50, and realized",
         y_label: "Hashrate (EH/s)",
         y_lo: hr_lo,
         y_hi: hr_hi,
         x_labels: &x_labels,
-        y_decimals: 0,
+        y_decimals: 1,
     })?;
-    let h = policy.panel_height_px;
-    let w = canvas.plot_w;
-    let denom = points.len().saturating_sub(1).max(1) as f64;
-    let xs: Vec<f64> = (0..points.len())
-        .map(|i| x0 + (i as f64 / denom) * w)
-        .collect();
-    let y_q05: Vec<f64> = points
-        .iter()
-        .map(|p| map_linear(p.hindcast_hashrate_q[0], hr_lo, hr_hi, y0 + h, y0))
-        .collect();
-    let y_q95: Vec<f64> = points
-        .iter()
-        .map(|p| map_linear(p.hindcast_hashrate_q[2], hr_lo, hr_hi, y0 + h, y0))
-        .collect();
-    canvas.draw_band(&xs, &y_q05, &y_q95, &policy.palette.v2_secondary)?;
+    let mut band_pts = Vec::with_capacity(points.len() * 2);
+    for (i, p) in points.iter().enumerate() {
+        band_pts.push((
+            xs[i],
+            map_linear(p.hindcast_hashrate_q[2], hr_lo, hr_hi, y0 + h, y0),
+        ));
+    }
+    for (i, p) in points.iter().enumerate().rev() {
+        band_pts.push((
+            xs[i],
+            map_linear(p.hindcast_hashrate_q[0], hr_lo, hr_hi, y0 + h, y0),
+        ));
+    }
+    canvas.draw_polygon(&band_pts, &policy.palette.v2_secondary, policy.band_opacity)?;
     let q50_pts: Vec<(f64, f64)> = points
         .iter()
         .enumerate()
@@ -493,172 +625,227 @@ pub fn render_fig1_hindcast_trajectories(
         policy.primary_stroke_px,
         None,
     )?;
-    let realized_hr_pts: Vec<(f64, f64)> = points
+    let realized_hr_pts: Vec<Option<(f64, f64)>> = points
         .iter()
         .enumerate()
-        .filter_map(|(i, p)| {
+        .map(|(i, p)| {
             p.realized_hashrate_ehs
                 .map(|r| (xs[i], map_linear(r, hr_lo, hr_hi, y0 + h, y0)))
         })
         .collect();
-    canvas.draw_polyline(
+    canvas.draw_segmented_series(
         &realized_hr_pts,
         &policy.palette.realized,
         policy.secondary_stroke_px,
         None,
     )?;
-    let real_diff_pts: Vec<(f64, f64)> = points
-        .iter()
-        .enumerate()
-        .map(|(i, p)| {
-            (
-                xs[i],
-                map_linear(p.realized_difficulty_t, diff_lo, diff_hi, y0 + h, y0),
-            )
-        })
-        .collect();
-    canvas.draw_polyline(
-        &real_diff_pts,
-        &policy.palette.warning,
-        policy.secondary_stroke_px,
-        Some("5,3"),
-    )?;
+
+    // Panel B: Closing Consensus Difficulty (T).
+    let mut diff_vals = Vec::with_capacity(points.len() * 2);
+    for p in points {
+        if let Some(d) = p.realized_difficulty_t {
+            diff_vals.push(d);
+        }
+        diff_vals.push(p.hindcast_difficulty_q50_t);
+    }
+    let (diff_lo, diff_hi) = nice_bounds(&diff_vals);
+    let (_, y1) = canvas.draw_panel_frame(&PanelSpec {
+        panel_idx: 1,
+        panel_title: "Panel B: Closing Consensus Difficulty (D / 1e12, T)",
+        y_label: "Difficulty (T)",
+        y_lo: diff_lo,
+        y_hi: diff_hi,
+        x_labels: &x_labels,
+        y_decimals: 1,
+    })?;
     let hc_diff_pts: Vec<(f64, f64)> = points
         .iter()
         .enumerate()
         .map(|(i, p)| {
             (
                 xs[i],
-                map_linear(p.hindcast_difficulty_q50_t, diff_lo, diff_hi, y0 + h, y0),
+                map_linear(p.hindcast_difficulty_q50_t, diff_lo, diff_hi, y1 + h, y1),
             )
         })
         .collect();
     canvas.draw_polyline(
         &hc_diff_pts,
         &policy.palette.accent_pink,
+        policy.primary_stroke_px,
+        Some("4,2"),
+    )?;
+    let real_diff_pts: Vec<Option<(f64, f64)>> = points
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            p.realized_difficulty_t
+                .map(|d| (xs[i], map_linear(d, diff_lo, diff_hi, y1 + h, y1)))
+        })
+        .collect();
+    canvas.draw_segmented_series(
+        &real_diff_pts,
+        &policy.palette.warning,
         policy.secondary_stroke_px,
-        Some("2,2"),
+        Some("5,3"),
     )?;
 
-    // Panel B: Equilibrium hashprice & fee per block overlay.
+    // Panel C: Equilibrium Hashprice (USD/PH/day).
     let mut hp_vals = Vec::with_capacity(points.len() * 2);
-    let mut fee_vals = Vec::with_capacity(points.len() * 2);
     for p in points {
-        hp_vals.push(p.realized_hashprice);
-        hp_vals.push(p.hindcast_hashprice);
-        fee_vals.push(p.realized_fee_per_block_btc);
-        fee_vals.push(p.hindcast_fee_per_block_btc);
+        if let Some(v) = p.realized_hashprice {
+            hp_vals.push(v);
+        }
+        if let Some(v) = p.hindcast_hashprice {
+            hp_vals.push(v);
+        }
     }
     let (hp_lo, hp_hi) = nice_bounds(&hp_vals);
-    let (fee_lo, fee_hi) = nice_bounds(&fee_vals);
-    let (_, y1) = canvas.draw_panel_frame(&PanelSpec {
-        panel_idx: 1,
-        panel_title: "Panel B: Equilibrium Hashprice (USD/PH/day) & Avg Fee/Block (BTC, rescaled dashed)",
+    let (_, y2) = canvas.draw_panel_frame(&PanelSpec {
+        panel_idx: 2,
+        panel_title: "Panel C: Equilibrium Hashprice (USD/PH/day)",
         y_label: "Hashprice ($/PH/d)",
         y_lo: hp_lo,
         y_hi: hp_hi,
         x_labels: &x_labels,
         y_decimals: 1,
     })?;
-    let real_hp: Vec<(f64, f64)> = points
+    let hc_hp: Vec<Option<(f64, f64)>> = points
         .iter()
         .enumerate()
         .map(|(i, p)| {
-            (
-                xs[i],
-                map_linear(p.realized_hashprice, hp_lo, hp_hi, y1 + h, y1),
-            )
+            p.hindcast_hashprice
+                .map(|v| (xs[i], map_linear(v, hp_lo, hp_hi, y2 + h, y2)))
         })
         .collect();
-    let hc_hp: Vec<(f64, f64)> = points
+    let real_hp: Vec<Option<(f64, f64)>> = points
         .iter()
         .enumerate()
         .map(|(i, p)| {
-            (
-                xs[i],
-                map_linear(p.hindcast_hashprice, hp_lo, hp_hi, y1 + h, y1),
-            )
+            p.realized_hashprice
+                .map(|v| (xs[i], map_linear(v, hp_lo, hp_hi, y2 + h, y2)))
         })
         .collect();
-    let real_fee: Vec<(f64, f64)> = points
-        .iter()
-        .enumerate()
-        .map(|(i, p)| {
-            (
-                xs[i],
-                map_linear(p.realized_fee_per_block_btc, fee_lo, fee_hi, y1 + h, y1),
-            )
-        })
-        .collect();
-    let hc_fee: Vec<(f64, f64)> = points
-        .iter()
-        .enumerate()
-        .map(|(i, p)| {
-            (
-                xs[i],
-                map_linear(p.hindcast_fee_per_block_btc, fee_lo, fee_hi, y1 + h, y1),
-            )
-        })
-        .collect();
-    canvas.draw_polyline(
+    canvas.draw_segmented_series(
         &hc_hp,
         &policy.palette.v2_primary,
         policy.primary_stroke_px,
         None,
     )?;
-    canvas.draw_polyline(
+    canvas.draw_segmented_series(
         &real_hp,
         &policy.palette.realized,
         policy.secondary_stroke_px,
         None,
     )?;
-    canvas.draw_polyline(
+
+    // Panel D: Average Fee Revenue per Block (BTC/block).
+    let mut fee_vals = Vec::with_capacity(points.len() * 2);
+    for p in points {
+        if let Some(v) = p.realized_fee_per_block_btc {
+            fee_vals.push(v);
+        }
+        if let Some(v) = p.hindcast_fee_per_block_btc {
+            fee_vals.push(v);
+        }
+    }
+    let (fee_lo, fee_hi) = nice_bounds(&fee_vals);
+    let (_, y3) = canvas.draw_panel_frame(&PanelSpec {
+        panel_idx: 3,
+        panel_title: "Panel D: Average Fee Revenue per Block (BTC/block)",
+        y_label: "Fee (BTC/block)",
+        y_lo: fee_lo,
+        y_hi: fee_hi,
+        x_labels: &x_labels,
+        y_decimals: 3,
+    })?;
+    let hc_fee: Vec<Option<(f64, f64)>> = points
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            p.hindcast_fee_per_block_btc
+                .map(|v| (xs[i], map_linear(v, fee_lo, fee_hi, y3 + h, y3)))
+        })
+        .collect();
+    let real_fee: Vec<Option<(f64, f64)>> = points
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            p.realized_fee_per_block_btc
+                .map(|v| (xs[i], map_linear(v, fee_lo, fee_hi, y3 + h, y3)))
+        })
+        .collect();
+    canvas.draw_segmented_series(
+        &hc_fee,
+        &policy.palette.positive,
+        policy.primary_stroke_px,
+        Some("2,2"),
+    )?;
+    canvas.draw_segmented_series(
         &real_fee,
         &policy.palette.legacy_v1,
         policy.secondary_stroke_px,
         Some("4,2"),
     )?;
-    canvas.draw_polyline(
-        &hc_fee,
-        &policy.palette.positive,
-        policy.secondary_stroke_px,
-        Some("2,2"),
-    )?;
 
-    canvas.draw_legend(&[
-        (&policy.palette.realized, "Realized HR/HP", false),
-        (&policy.palette.v2_primary, "v2.0 q50 / HP", false),
-        (&policy.palette.v2_secondary, "v2.0 q05-q95 band", false),
-        (&policy.palette.warning, "Realized Diff (scaled)", true),
-        (&policy.palette.accent_pink, "v2.0 Diff (scaled)", true),
-        (&policy.palette.legacy_v1, "Realized Fee/blk", true),
-    ])?;
-
+    canvas.draw_legend_rows(&legend_rows)?;
     Ok(canvas.finish())
 }
 
 /// Renders Figure 2 (`fig2-table3-scorecard-comparison.svg`): head-to-head `v1.2.0` vs. `v2.0.0`
-/// out-of-sample RMSE comparison (Panel A) and `v2.0.0` empirical `q50`/`q95` exceedance calibration
-/// across Table 3 daily, session, and epoch rows (Panel B).
+/// Row 9 out-of-sample difficulty-ratio RMSE comparison (Panel A) and `v2.0.0` empirical
+/// strict-exceedance calibration across Table 3 daily, session, and epoch rows against nominal
+/// targets derived from [`QUANTILE_LEVELS`] (Panel B).
 ///
 /// # Errors
 ///
-/// Returns [`CliError::Backtest`] if any emitted coordinate is non-finite.
+/// Returns [`CliError::InvalidRuntimePolicy`] if `policy` violates color or geometry invariants,
+/// or [`CliError::Backtest`] if any emitted coordinate is non-finite.
 pub fn render_fig2_table3_scorecard_comparison(
     scorecard: &Table3ScorecardReport,
     policy: &SvgRenderPolicy,
 ) -> Result<String, CliError> {
+    validate_policy_at_entry(policy)?;
     let dec = policy.coordinate_decimals;
     let subtitle = format!(
         "Table 3 head-to-head evaluation (as of {}, digest {}...)",
         scorecard.evaluation_as_of_utc,
         short_digest(&scorecard.scorecard_digest_sha256),
     );
+    let exc_targets: [f64; 3] = [
+        1.0 - QUANTILE_LEVELS[0],
+        1.0 - QUANTILE_LEVELS[1],
+        1.0 - QUANTILE_LEVELS[2],
+    ];
+    let q05_lbl = format!(
+        "q{:02} exc. (target {:.2})",
+        (QUANTILE_LEVELS[0] * 100.0).round() as u32,
+        exc_targets[0]
+    );
+    let q95_lbl = format!(
+        "q{:02} exc. (target {:.2})",
+        (QUANTILE_LEVELS[2] * 100.0).round() as u32,
+        exc_targets[2]
+    );
+    let legend_items = [
+        (policy.palette.legacy_v1.as_str(), "v1.2.0 baseline", false),
+        (policy.palette.v2_primary.as_str(), "v2.0 / q50 exc.", false),
+        (
+            policy.palette.v2_secondary.as_str(),
+            q05_lbl.as_str(),
+            false,
+        ),
+        (policy.palette.warning.as_str(), q95_lbl.as_str(), false),
+        (policy.palette.positive.as_str(), "Nominal targets", true),
+    ];
+    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px);
+
     let mut canvas = SvgCanvas::new(
         policy,
         2,
+        legend_rows.len(),
         "Figure 2: Table 3 v1.2.0 vs. v2.0.0 Out-of-Sample Error & Calibration",
-        "Panel A compares v1.2.0 static baseline against v2.0.0 coupled Regime 2 hindcast on Row 9 difficulty-ratio RMSE and Row 11/12 structural matching. Panel B shows v2.0.0 empirical exceedance rates against nominal quantile targets.",
+        "Panel A compares v1.2.0 static baseline against v2.0.0 coupled Regime 2 hindcast on Row 9 three-way difficulty-ratio RMSE (equal-bin and realized-weighted). Panel B shows v2.0.0 empirical strict-exceedance rates against nominal 1 - q quantile targets derived from powsec_core::scoring::QUANTILE_LEVELS.",
         &subtitle,
     )?;
 
@@ -728,25 +915,25 @@ pub fn render_fig2_table3_scorecard_comparison(
         );
         let _ = writeln!(
             canvas.buf,
-            "  <text x=\"{}\" y=\"{}\" text-anchor=\"middle\" font-size=\"{}\" fill=\"{}\">{:.4}</text>",
+            "  <text x=\"{}\" y=\"{}\" text-anchor=\"middle\" font-size=\"{}\" fill=\"{}\">{}</text>",
             fmt_coord(cx - bar_w * 0.5 - 4.0, dec)?,
             fmt_coord(y_v1 - 5.0, dec)?,
             fmt_coord(policy.annotation_font_px, 1)?,
             policy.palette.text,
-            v1,
+            fmt_coord(v1, 4)?,
         );
         let _ = writeln!(
             canvas.buf,
-            "  <text x=\"{}\" y=\"{}\" text-anchor=\"middle\" font-size=\"{}\" fill=\"{}\">{:.4}</text>",
+            "  <text x=\"{}\" y=\"{}\" text-anchor=\"middle\" font-size=\"{}\" fill=\"{}\">{}</text>",
             fmt_coord(cx + bar_w * 0.5 + 4.0, dec)?,
             fmt_coord(y_v2 - 5.0, dec)?,
             fmt_coord(policy.annotation_font_px, 1)?,
             policy.palette.text,
-            v2,
+            fmt_coord(v2, 4)?,
         );
     }
 
-    // Panel B: Empirical exceedance rate calibration across Table 3 rows for v2.0 (q05=0.95, q50=0.50, q95=0.05).
+    // Panel B: Empirical strict-exceedance calibration vs nominal targets from QUANTILE_LEVELS.
     let rows = [
         (
             "R1 Spot",
@@ -818,16 +1005,20 @@ pub fn render_fig2_table3_scorecard_comparison(
         .enumerate()
         .map(|(i, &(lbl, _))| (((i as f64) + 0.5) / (rows.len() as f64), String::from(lbl)))
         .collect();
+    let panel_b_title = format!(
+        "Panel B: v2.0 Empirical Exceedance P(realized > q) vs. Nominal Targets ({:.2}, {:.2}, {:.2})",
+        exc_targets[0], exc_targets[1], exc_targets[2]
+    );
     let (x1, y1) = canvas.draw_panel_frame(&PanelSpec {
         panel_idx: 1,
-        panel_title: "Panel B: v2.0 Empirical Exceedance P(realized > q) vs. Nominal Targets (0.95, 0.50, 0.05)",
+        panel_title: &panel_b_title,
         y_label: "Exceedance Rate",
         y_lo: 0.0,
         y_hi: 1.0,
         x_labels: &x_labels_b,
         y_decimals: 2,
     })?;
-    for target in [0.05, 0.50, 0.95] {
+    for target in exc_targets {
         let py = map_linear(target, 0.0, 1.0, y1 + h, y1);
         let _ = writeln!(
             canvas.buf,
@@ -862,32 +1053,24 @@ pub fn render_fig2_table3_scorecard_comparison(
         }
     }
 
-    canvas.draw_legend(&[
-        (&policy.palette.legacy_v1, "v1.2.0 baseline", false),
-        (&policy.palette.v2_primary, "v2.0 / q50 exc.", false),
-        (
-            &policy.palette.v2_secondary,
-            "q05 exc. (target 0.95)",
-            false,
-        ),
-        (&policy.palette.warning, "q95 exc. (target 0.05)", false),
-        (&policy.palette.positive, "Nominal targets", true),
-    ])?;
-
+    canvas.draw_legend_rows(&legend_rows)?;
     Ok(canvas.finish())
 }
 
 /// Renders Figure 3 (`fig3-engine-shapley-attribution.svg`): exact 5-player Shapley main effects
-/// vs. leave-one-out (`LOO`) marginal contributions across four headline security estimands.
+/// vs. leave-one-out (`LOO`) marginal contributions across two headline security estimands
+/// (`MinActiveHashrateFraction` and `PeakEntityHhiLb`).
 ///
 /// # Errors
 ///
-/// Returns [`CliError::Backtest`] if `ablation` lacks Shapley effects or contains non-finite
-/// coordinates.
+/// Returns [`CliError::InvalidRuntimePolicy`] if `policy` violates color or geometry invariants,
+/// or [`CliError::Backtest`] if `ablation` lacks Shapley effects, omits any of the 5 engines, or
+/// contains non-finite coordinates.
 pub fn render_fig3_engine_shapley_attribution(
     ablation: &MatchedStreamAblationReport,
     policy: &SvgRenderPolicy,
 ) -> Result<String, CliError> {
+    validate_policy_at_entry(policy)?;
     let dec = policy.coordinate_decimals;
     let subtitle = format!(
         "Matched-stream Regime 2 ablation (M={} paths/coalition, {} coalitions, seal {}...)",
@@ -905,11 +1088,32 @@ pub fn render_fig3_engine_shapley_attribution(
             "Panel B: Peak Entity HHI Lower Bound (phi_i vs LOO)",
         ),
     ];
+    let legend_items = [
+        (
+            policy.palette.v2_primary.as_str(),
+            "Exact Shapley phi_i",
+            false,
+        ),
+        (
+            policy.palette.legacy_v1.as_str(),
+            "Leave-one-out v(N)-v(N\\{i})",
+            false,
+        ),
+        (
+            policy.palette.axis.as_str(),
+            "Zero effect baseline tick",
+            false,
+        ),
+    ];
+    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px);
+
     let mut canvas = SvgCanvas::new(
         policy,
         2,
+        legend_rows.len(),
         "Figure 3: Engine 1-5 Exact Shapley Attribution vs. Leave-One-Out",
-        "Grouped bar chart comparing exact 5-player Shapley values and leave-one-out marginal contributions across Engines 1 through 5 for minimum active hashrate fraction and peak entity HHI lower bound.",
+        "Grouped bar chart comparing exact 5-player Shapley values and leave-one-out marginal contributions across Engines 1 through 5 for two headline security estimands: minimum active hashrate fraction and peak entity HHI lower bound.",
         &subtitle,
     )?;
 
@@ -944,13 +1148,28 @@ pub fn render_fig3_engine_shapley_attribution(
             });
         };
         let mut vals = vec![0.0];
+        let mut pairs = Vec::with_capacity(AblationEngineId::ALL.len());
         for eng in AblationEngineId::ALL {
-            if let Some(s) = shapley.iter().find(|x| x.engine == eng) {
-                vals.push(s.shapley_mean);
+            let Some(sh_entry) = shapley.iter().find(|x| x.engine == eng) else {
+                return Err(CliError::Backtest {
+                    detail: format!("missing Shapley effect for engine {eng:?} in {est:?}"),
+                });
+            };
+            let Some(loo_entry) = analysis.leave_one_out.iter().find(|x| x.engine == eng) else {
+                return Err(CliError::Backtest {
+                    detail: format!("missing leave-one-out effect for engine {eng:?} in {est:?}"),
+                });
+            };
+            let phi = sh_entry.shapley_mean;
+            let loo = loo_entry.marginal_contribution_mean;
+            if !phi.is_finite() || !loo.is_finite() {
+                return Err(CliError::Backtest {
+                    detail: format!("non-finite ablation effect for engine {eng:?} in {est:?}"),
+                });
             }
-            if let Some(l) = analysis.leave_one_out.iter().find(|x| x.engine == eng) {
-                vals.push(l.marginal_contribution_mean);
-            }
+            vals.push(phi);
+            vals.push(loo);
+            pairs.push((phi, loo));
         }
         let (lo, hi) = nice_bounds(&vals);
         let (px0, py0) = canvas.draw_panel_frame(&PanelSpec {
@@ -973,65 +1192,98 @@ pub fn render_fig3_engine_shapley_attribution(
             policy.palette.axis,
             fmt_coord(policy.secondary_stroke_px, 2)?,
         );
-        for (i, eng) in AblationEngineId::ALL.iter().copied().enumerate() {
+        for (i, &(phi, loo)) in pairs.iter().enumerate() {
             let cx = px0 + ((i as f64) + 0.5) * gw;
-            let phi = shapley
-                .iter()
-                .find(|x| x.engine == eng)
-                .map(|x| x.shapley_mean)
-                .unwrap_or(0.0);
-            let loo = analysis
-                .leave_one_out
-                .iter()
-                .find(|x| x.engine == eng)
-                .map(|x| x.marginal_contribution_mean)
-                .unwrap_or(0.0);
-            let y_phi = map_linear(phi, lo, hi, py0 + h, py0);
-            let y_loo = map_linear(loo, lo, hi, py0 + h, py0);
-            let _ = writeln!(
-                canvas.buf,
-                "  <rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\" />",
-                fmt_coord(cx - bw - 2.0, dec)?,
-                fmt_coord(y_phi.min(y_zero), dec)?,
-                fmt_coord(bw, dec)?,
-                fmt_coord((y_phi - y_zero).abs().max(0.5), dec)?,
-                policy.palette.v2_primary,
-            );
-            let _ = writeln!(
-                canvas.buf,
-                "  <rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{}\" />",
-                fmt_coord(cx + 2.0, dec)?,
-                fmt_coord(y_loo.min(y_zero), dec)?,
-                fmt_coord(bw, dec)?,
-                fmt_coord((y_loo - y_zero).abs().max(0.5), dec)?,
-                policy.palette.legacy_v1,
-            );
+            draw_proportional_bar(
+                &mut canvas.buf,
+                cx - bw - 2.0,
+                bw,
+                phi,
+                lo,
+                hi,
+                py0,
+                h,
+                y_zero,
+                &policy.palette.v2_primary,
+                dec,
+            )?;
+            draw_proportional_bar(
+                &mut canvas.buf,
+                cx + 2.0,
+                bw,
+                loo,
+                lo,
+                hi,
+                py0,
+                h,
+                y_zero,
+                &policy.palette.legacy_v1,
+                dec,
+            )?;
         }
     }
 
-    canvas.draw_legend(&[
-        (&policy.palette.v2_primary, "Exact Shapley phi_i", false),
-        (
-            &policy.palette.legacy_v1,
-            "Leave-one-out v(N)-v(N\\{i})",
-            false,
-        ),
-    ])?;
-
+    canvas.draw_legend_rows(&legend_rows)?;
     Ok(canvas.finish())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn draw_proportional_bar(
+    buf: &mut String,
+    x: f64,
+    bar_w: f64,
+    val: f64,
+    lo: f64,
+    hi: f64,
+    py0: f64,
+    h: f64,
+    y_zero: f64,
+    color: &str,
+    dec: usize,
+) -> Result<(), CliError> {
+    if val == 0.0 {
+        let _ = writeln!(
+            buf,
+            "  <line x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\" stroke=\"{color}\" stroke-width=\"1.2\" />",
+            fmt_coord(x + bar_w * 0.25, dec)?,
+            fmt_coord(y_zero, dec)?,
+            fmt_coord(x + bar_w * 0.75, dec)?,
+            fmt_coord(y_zero, dec)?,
+        );
+        return Ok(());
+    }
+    let y_val = map_linear(val, lo, hi, py0 + h, py0);
+    let height = (y_val - y_zero).abs();
+    let y_top = if val > 0.0 { y_val } else { y_zero };
+    if height > 0.0 {
+        let _ = writeln!(
+            buf,
+            "  <rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" fill=\"{color}\" />",
+            fmt_coord(x, dec)?,
+            fmt_coord(y_top, dec)?,
+            fmt_coord(bar_w, dec)?,
+            fmt_coord(height, dec)?,
+        );
+    }
+    Ok(())
 }
 
 /// Renders Figure 4 (`fig4-early-warning-timeline.svg`): 3-panel operational early-warning timeline
 /// covering Pillar 1 sub-marginal fleet share & hashprice compression, Pillar 2 transient 51%-attack
-/// barrier discount, and Pillar 3 Strategy `mNAV` vs. realized SEC Form `8-K` BTC sale windows.
+/// barrier discount, and Pillar 3 corporate treasury gross `mNAV` vs. realized SEC Form `8-K` BTC
+/// sale windows (bound to `target_entity_id` when supplied, otherwise the first configured entity).
 ///
 /// # Errors
 ///
-/// Returns [`CliError::Backtest`] if series are empty or contain non-finite coordinates.
-pub fn render_fig4_early_warning_timeline(
+/// Returns [`CliError::InvalidRuntimePolicy`] if `policy` violates color or geometry invariants,
+/// or [`CliError::Backtest`] if series are empty, the requested entity is missing, or coordinates
+/// are non-finite.
+pub fn render_fig4_early_warning_timeline_for_entity(
     ew: &EarlyWarningReport,
+    target_entity_id: Option<&str>,
     policy: &SvgRenderPolicy,
 ) -> Result<String, CliError> {
+    validate_policy_at_entry(policy)?;
     let dec = policy.coordinate_decimals;
     let p1 = &ew.pillar1_hashprice_compression;
     let p2 = &ew.pillar2_epoch_dilation_and_attack;
@@ -1040,6 +1292,20 @@ pub fn render_fig4_early_warning_timeline(
             detail: String::from("cannot render fig4 with empty early-warning records"),
         });
     }
+    let entities = &ew
+        .pillar3_cascade_triggers
+        .corporate_treasury_channel
+        .entities;
+    let entity = match target_entity_id {
+        Some(id) => Some(entities.iter().find(|e| e.entity_id == id).ok_or_else(|| {
+            CliError::Backtest {
+                detail: format!(
+                    "fig4 configured treasury_entity_id `{id}` not found in early-warning report"
+                ),
+            }
+        })?),
+        None => entities.first(),
+    };
     let dates: Vec<String> = p1
         .daily_records
         .iter()
@@ -1047,18 +1313,41 @@ pub fn render_fig4_early_warning_timeline(
         .collect();
     let x_labels = build_date_ticks(&dates, policy.x_ticks);
     let subtitle = format!(
-        "3-pillar early-warning timeline ({} to {}, peak discount {:.2}% on {}, seal {}...)",
+        "3-pillar early-warning timeline ({} to {}, peak discount {}% on {}, seal {}...)",
         ew.start_date_utc,
         ew.end_date_utc,
-        p2.max_transient_attack_barrier_discount * 100.0,
+        fmt_coord(p2.max_transient_attack_barrier_discount * 100.0, 2)?,
         p2.max_transient_discount_date_utc,
         short_digest(ew.seal_sha256()),
     );
+    let legend_items = [
+        (
+            policy.palette.v2_primary.as_str(),
+            "P1 Sub-marginal share",
+            false,
+        ),
+        (
+            policy.palette.legacy_v1.as_str(),
+            "P2 Attack barrier disc. %",
+            false,
+        ),
+        (policy.palette.positive.as_str(), "P3 Gross mNAV", false),
+        (policy.palette.accent_pink.as_str(), "Covenant mNAV", true),
+        (
+            policy.palette.warning.as_str(),
+            "Form 8-K sale window",
+            false,
+        ),
+    ];
+    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px);
+
     let mut canvas = SvgCanvas::new(
         policy,
         3,
+        legend_rows.len(),
         "Figure 4: Three-Pillar Operational Early-Warning Timeline",
-        "Stacked three-panel timeline showing Pillar 1 sub-marginal fleet share, Pillar 2 transient majority-attack barrier discount, and Pillar 3 corporate treasury gross mNAV against SEC Form 8-K sale windows.",
+        "Stacked three-panel timeline showing Pillar 1 sub-marginal fleet share, Pillar 2 transient majority-attack barrier discount, and Pillar 3 corporate treasury gross mNAV against SEC Form 8-K sale windows with gaps across unobserved sessions.",
         &subtitle,
     )?;
 
@@ -1079,18 +1368,20 @@ pub fn render_fig4_early_warning_timeline(
         x_labels: &x_labels,
         y_decimals: 2,
     })?;
-    let p1_pts: Vec<(f64, f64)> = p1
+    let p1_pts: Vec<Option<(f64, f64)>> = p1
         .daily_records
         .iter()
         .enumerate()
         .map(|(i, r)| {
-            (
-                xs[i],
-                map_linear(r.observed_sub_marginal_fleet_share, 0.0, 1.05, y0 + h, y0),
-            )
+            r.observed_sub_marginal_fleet_share.is_finite().then(|| {
+                (
+                    xs[i],
+                    map_linear(r.observed_sub_marginal_fleet_share, 0.0, 1.05, y0 + h, y0),
+                )
+            })
         })
         .collect();
-    canvas.draw_polyline(
+    canvas.draw_segmented_series(
         &p1_pts,
         &policy.palette.v2_primary,
         policy.primary_stroke_px,
@@ -1113,12 +1404,15 @@ pub fn render_fig4_early_warning_timeline(
         x_labels: &x_labels,
         y_decimals: 1,
     })?;
-    let p2_pts: Vec<(f64, f64)> = discounts
+    let p2_pts: Vec<Option<(f64, f64)>> = discounts
         .iter()
         .enumerate()
-        .map(|(i, &d)| (xs[i], map_linear(d, 0.0, max_disc.max(5.0), y1 + h, y1)))
+        .map(|(i, &d)| {
+            d.is_finite()
+                .then(|| (xs[i], map_linear(d, 0.0, max_disc.max(5.0), y1 + h, y1)))
+        })
         .collect();
-    canvas.draw_polyline(
+    canvas.draw_segmented_series(
         &p2_pts,
         &policy.palette.legacy_v1,
         policy.primary_stroke_px,
@@ -1126,24 +1420,28 @@ pub fn render_fig4_early_warning_timeline(
     )?;
 
     // Panel C: Pillar 3 corporate treasury gross mNAV + Form 8-K sale window shading.
-    let entity = ew
-        .pillar3_cascade_triggers
-        .corporate_treasury_channel
-        .entities
-        .first();
     let mut mnav_vals = vec![0.5, 1.0];
-    if let Some(ent) = entity {
-        mnav_vals.push(ent.covenant_mnav_threshold);
-        for rec in &ent.daily_records {
-            if let Some(m) = rec.gross_mnav_multiple {
-                mnav_vals.push(m);
+    let panel_c_title = match entity {
+        Some(ent) => {
+            mnav_vals.push(ent.covenant_mnav_threshold);
+            for rec in &ent.daily_records {
+                if let Some(m) = rec.gross_mnav_multiple {
+                    mnav_vals.push(m);
+                }
             }
+            format!(
+                "Panel C: Pillar 3 {} (CIK {}) Gross mNAV vs. SEC Form 8-K BTC Sale Windows (shaded)",
+                ent.entity_id, ent.issuer_cik
+            )
         }
-    }
+        None => String::from(
+            "Panel C: Pillar 3 Corporate Treasury Gross mNAV (no configured entity present)",
+        ),
+    };
     let (m_lo, m_hi) = nice_bounds(&mnav_vals);
     let (x2, y2) = canvas.draw_panel_frame(&PanelSpec {
         panel_idx: 2,
-        panel_title: "Panel C: Pillar 3 Strategy Gross mNAV vs. SEC Form 8-K BTC Sale Windows (shaded)",
+        panel_title: &panel_c_title,
         y_label: "Gross mNAV (x)",
         y_lo: m_lo,
         y_hi: m_hi,
@@ -1182,16 +1480,17 @@ pub fn render_fig4_early_warning_timeline(
             policy.palette.accent_pink,
             fmt_coord(policy.secondary_stroke_px, 2)?,
         );
-        let mnav_pts: Vec<(f64, f64)> = ent
+        let mnav_pts: Vec<Option<(f64, f64)>> = ent
             .daily_records
             .iter()
             .enumerate()
-            .filter_map(|(i, r)| {
+            .map(|(i, r)| {
                 r.gross_mnav_multiple
+                    .filter(|m| m.is_finite())
                     .map(|m| (xs[i], map_linear(m, m_lo, m_hi, y2 + h, y2)))
             })
             .collect();
-        canvas.draw_polyline(
+        canvas.draw_segmented_series(
             &mnav_pts,
             &policy.palette.positive,
             policy.primary_stroke_px,
@@ -1199,17 +1498,20 @@ pub fn render_fig4_early_warning_timeline(
         )?;
     }
 
-    canvas.draw_legend(&[
-        (&policy.palette.v2_primary, "P1 Sub-marginal share", false),
-        (
-            &policy.palette.legacy_v1,
-            "P2 Attack barrier disc. %",
-            false,
-        ),
-        (&policy.palette.positive, "P3 Gross mNAV", false),
-        (&policy.palette.accent_pink, "Covenant mNAV", true),
-        (&policy.palette.warning, "Form 8-K sale window", false),
-    ])?;
-
+    canvas.draw_legend_rows(&legend_rows)?;
     Ok(canvas.finish())
+}
+
+/// Renders Figure 4 (`fig4-early-warning-timeline.svg`) using the first configured corporate
+/// treasury entity in `ew` (labeled with its actual `entity_id` and `issuer_cik`).
+///
+/// # Errors
+///
+/// Returns [`CliError::InvalidRuntimePolicy`] if `policy` violates color or geometry invariants,
+/// or [`CliError::Backtest`] if series are empty or contain non-finite coordinates.
+pub fn render_fig4_early_warning_timeline(
+    ew: &EarlyWarningReport,
+    policy: &SvgRenderPolicy,
+) -> Result<String, CliError> {
+    render_fig4_early_warning_timeline_for_entity(ew, None, policy)
 }
