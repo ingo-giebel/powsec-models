@@ -1116,6 +1116,9 @@ mod tests {
             "legacy/./a.md",
             "legacy/../a.md",
             "legacy//a.md",
+            "legacy/ doc/a.md",
+            "legacy/doc /a.md",
+            "legacy/doc./a.md",
             "legacy/a.md/",
             "legacy/\\a.md",
             "legacy/a\r.md",
@@ -1255,8 +1258,6 @@ mod tests {
             "\"closed\"!",
             "bad\"quote",
             "\"x\" ",
-            "x\ry",
-            "x\r",
             "\"\"\"",
         ] {
             assert!(
@@ -1266,6 +1267,18 @@ mod tests {
                 ),
                 "{malformed:?}"
             );
+        }
+    }
+
+    #[test]
+    fn csv_bare_cr_after_crlf_identifies_the_logical_record() {
+        for malformed in ["x\ry", "x\r"] {
+            let input = format!("\"a\r\nb\",c\r\n{malformed}");
+            assert!(matches!(
+                csv_records("test", &input),
+                Err(LegacyV1Error::InvalidCsv { record: 2, detail, .. })
+                    if detail == "bare carriage return"
+            ));
         }
     }
 
@@ -1380,6 +1393,9 @@ mod tests {
             "2025-01-00",
             "2025-01-32",
             "2025-2-02",
+            // Valid numeric components, but only one separator is in the right column.
+            "025-002-17",
+            "2025-2-017",
             "2025/02/02",
             "2025-+1-01",
             "2025-01-0é",
@@ -1486,7 +1502,10 @@ mod tests {
         .unwrap();
         reconcile(&risk, &c, 0.0).unwrap();
         assert!(reconcile(&risk, &[], 0.0).is_err());
-        assert!(reconcile(&risk[..1], &c, 0.0).is_err());
+        assert!(matches!(
+            reconcile(&risk[..1], &c, 0.0),
+            Err(LegacyV1Error::CascadeMismatch(0, detail)) if detail.starts_with("opening inventory")
+        ));
         c[1].remaining_institutional_btc = 6.25;
         reconcile(&risk, &c, 0.25).unwrap();
         assert!(matches!(
@@ -1516,6 +1535,20 @@ mod tests {
         ));
         let both = parse_cascade(&format!("{CASCADE_HEADER}\n0,1,1,\" A , B \",10,0,0")).unwrap();
         reconcile(&risk, &both, 0.0).unwrap();
+    }
+
+    #[test]
+    fn opening_inventory_rejects_overflow_even_when_both_totals_are_infinite() {
+        let risk = parse_risk(&format!(
+            "{RISK_HEADER}\nFund,A,1e308,40,0,1,0,1,0,US\nOther,B,1e308,60,1,1,0,0,0,CA"
+        ))
+        .unwrap();
+        let cascade = parse_cascade(&format!("{CASCADE_HEADER}\n0,0,1,A,1e308,1e308,60")).unwrap();
+        // The difference is NaN, so the tolerance comparison alone cannot reject it.
+        assert!(matches!(
+            reconcile(&risk, &cascade, 0.0),
+            Err(LegacyV1Error::CascadeMismatch(0, detail)) if detail.starts_with("opening inventory")
+        ));
     }
 
     #[test]

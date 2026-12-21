@@ -163,6 +163,20 @@ fn legacy_v1_rejects_csv_tampering_coordinated_provenance_edits_and_symlinks() {
     // 1. Untampered scratch copy passes identically.
     assert!(load_verified_legacy_v1_baseline(&scratch, &policy).is_ok());
 
+    // Dropping one non-CSV row preserves every pinned CSV but leaves only 18 artifacts.
+    let prov_file = scratch.join(&policy.provenance_rel_path);
+    let orig_prov = fs::read_to_string(&prov_file).expect("read provenance");
+    let short = orig_prov
+        .lines()
+        .filter(|line| !line.starts_with("| legacy/python-v1/__init__.py |"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    fs::write(scratch.join("legacy/short.md"), short).expect("write shortened guide");
+    assert!(matches!(
+        verify_provenance_table1_files(&scratch, "legacy/short.md"),
+        Err(LegacyV1Error::InvalidTable1(detail)) if detail == "fewer than 19 archived artifacts"
+    ));
+
     // 2. Single-byte CSV edit fails raw-byte SHA-256 verification before CSV parsing.
     let stress_file = scratch.join(LEGACY_STRESS_TEST_CSV_PATH);
     let orig_stress = fs::read(&stress_file).expect("read stress csv");
@@ -190,8 +204,6 @@ fn legacy_v1_rejects_csv_tampering_coordinated_provenance_edits_and_symlinks() {
 
     // 3. Coordinated edit to BOTH `stress_test_data.csv` AND `legacy/PROVENANCE.md` still fails
     //    because `CSV_PINS` authenticates Table 1 against the immutable Zenodo `v1.2.0` digests.
-    let prov_file = scratch.join("legacy/PROVENANCE.md");
-    let orig_prov = fs::read_to_string(&prov_file).expect("read provenance");
     let rewritten_prov = orig_prov.replace(LEGACY_STRESS_TEST_CSV_SHA256, &tampered_sha);
     fs::write(&prov_file, rewritten_prov).expect("write rewritten provenance");
 
