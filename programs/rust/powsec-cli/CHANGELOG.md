@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261221-002
+
+```yaml
+id: "CHG-20261221-002"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Tightens `backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg` in `tests/cli_integration.rs` to assert exact 12-file output directory inventories (no stray files) and matching SHA-256 digests across `--threads 1` and `--threads 2` for every emitted `powsec-cli backtest` artifact.
 
 ## CHG-20261221-001
 

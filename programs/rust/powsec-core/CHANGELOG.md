@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.27.0"
+version: "0.28.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261221-007
+
+```yaml
+id: "CHG-20261221-007"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/tests/m34_backtest_properties.rs"
+breaking: false
+```
+
+Adds `tests/m34_backtest_properties.rs` (`ProptestConfig::with_cases(24)`, `unsafe_code = "forbid"`, configuration-driven parameters loaded from `configuration/ex-ante-bitcoin-20260217.json`, `configuration/baseline-bitcoin-2026.json`, and `configuration/backtest-policy.json`) covering `scoring::score_forecasts`, `inference` (`newey_west_mean_se`, `stationary_bootstrap_mean_se`) and `scoring::spearman_rank_agreement`, `stage0` (`evaluate_conditioned_jump_posterior`, `advance_stage0_conditioned_step`), `consensus` (`Uint256` compact `nBits` round-trips, `calculate_next_work_required`), `ablation` (`compute_exact_shapley_5`, short `FullFactorial32` Stage 0 matching), and `early_warning::compute_binary_classification` (`Clopper-Pearson` interval containment and Hanssen-Kuipers skill bounds).
 
 ## CHG-20261221-006
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261221-003
+
+```yaml
+id: "CHG-20261221-003"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "config"
+scope:
+  - "configuration/mutation-policy.json"
+breaking: false
+```
+
+Registers `m34_backtest_properties` in `test_targets` (sorted and deduplicated, validated against `mutation-policy.schema.json`) for scopes `lib`, `sha256`, `wire-json`, `rng`, `scenario`, `scenario-schema`, `stage0`, `consensus`, `scoring`, `inference`, `ablation`, and `early-warning`.
 
 ## CHG-20261221-002
 

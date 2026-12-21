@@ -2,17 +2,32 @@
 title: "PoW Security Models programs changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-05"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models programs changelog
 
 This changelog records intentional changes to the programs directory of PoW Security Models and their consequences.
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/tests/m34_backtest_properties.rs"
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Adds the Gate `M3.4` property-based invariant suite (`tests/m34_backtest_properties.rs`) covering forecast scoring, dependence-aware inference and Spearman rank agreement, conditioned Stage 0 jump posteriors and intra-step minima, consensus compact `nBits` round-trips and retarget clamping, exact 5-player Shapley ablation, and early-warning binary classification bounds, and tightens `powsec-cli backtest` cross-thread integration checks to verify exact 12-file artifact inventory and SHA-256 parity across worker counts.
 
 ## CHG-20261205-001
 

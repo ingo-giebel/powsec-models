@@ -501,10 +501,33 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
         "fig3-engine-shapley-attribution.svg",
         "fig4-early-warning-timeline.svg",
     ];
+    let expected_set: std::collections::BTreeSet<&str> = expected_files.into_iter().collect();
+    for (label, dir) in [("t1", &out_t1), ("t2", &out_t2)] {
+        let mut actual = std::collections::BTreeSet::new();
+        for entry in fs::read_dir(dir)? {
+            let entry = entry?;
+            let name = entry
+                .file_name()
+                .into_string()
+                .map_err(|_| format!("non-utf8 filename in {label} output dir"))?;
+            actual.insert(name);
+        }
+        let actual_refs: std::collections::BTreeSet<&str> =
+            actual.iter().map(String::as_str).collect();
+        assert_eq!(
+            actual_refs, expected_set,
+            "unexpected artifact inventory in {label} output dir"
+        );
+    }
     for file in expected_files {
         let b1 = fs::read(out_t1.join(file))?;
         let b2 = fs::read(out_t2.join(file))?;
         assert_eq!(b1, b2, "artifact {file} differed between --threads 1 and 2");
+        assert_eq!(
+            sha256_hex(&b1),
+            sha256_hex(&b2),
+            "artifact {file} sha256 differed between --threads 1 and 2"
+        );
         assert!(!b1.is_empty(), "artifact {file} is empty");
 
         if file.ends_with(".json") {

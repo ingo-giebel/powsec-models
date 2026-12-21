@@ -40,7 +40,8 @@
         "m32_scoring",
         "m32_table3_scorecard",
         "m33_ablation",
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 300,
       "include_workspace_cli_tests": true
@@ -70,7 +71,8 @@
         "m32_scoring",
         "m32_table3_scorecard",
         "m33_ablation",
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 300,
       "include_workspace_cli_tests": true
@@ -100,7 +102,8 @@
         "m32_scoring",
         "m32_table3_scorecard",
         "m33_ablation",
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 300,
       "include_workspace_cli_tests": true
@@ -130,7 +133,8 @@
         "m32_scoring",
         "m32_table3_scorecard",
         "m33_ablation",
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 300,
       "include_workspace_cli_tests": true
@@ -160,7 +164,8 @@
         "m32_scoring",
         "m32_table3_scorecard",
         "m33_ablation",
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 300,
       "include_workspace_cli_tests": true
@@ -190,7 +195,8 @@
         "m32_scoring",
         "m32_table3_scorecard",
         "m33_ablation",
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 300,
       "include_workspace_cli_tests": true
@@ -271,7 +277,8 @@
         "m32_regime2_hindcast",
         "m32_table3_scorecard",
         "m33_ablation",
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 300,
       "include_workspace_cli_tests": true
@@ -330,7 +337,8 @@
         "m32_consensus_replay",
         "m32_release_alignment",
         "m32_table3_scorecard",
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 180
     },
@@ -352,7 +360,8 @@
         "m32_scoring",
         "m32_table3_scorecard",
         "m33_ablation",
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 180
     },
@@ -369,7 +378,8 @@
         "m32_cadence",
         "m32_inference",
         "m32_table3_scorecard",
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 180
     },
@@ -522,7 +532,8 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m33_ablation"
+        "m33_ablation",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 300
     },
@@ -536,7 +547,8 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m33_early_warning"
+        "m33_early_warning",
+        "m34_backtest_properties"
       ],
       "timeout_seconds": 300
     },

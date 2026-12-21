@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.31.0"
+version: "0.32.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261221-008
+
+```yaml
+id: "CHG-20261221-008"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/tests/m34_backtest_properties.rs"
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Adds the Gate `M3.4` `proptest` invariant suite (`powsec-core/tests/m34_backtest_properties.rs`) exercising `scoring`, `inference`, `stage0`, `consensus`, `ablation`, and `early_warning` with scenario and policy values loaded from `configuration/`, and tightens `powsec-cli/tests/cli_integration.rs` to assert exact 12-file output directory inventory and SHA-256 parity across `--threads 1` and `--threads 2` for `powsec-cli backtest`.
 
 ## CHG-20261221-007
 
