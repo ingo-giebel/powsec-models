@@ -337,6 +337,27 @@ pub(crate) fn validate_raw_path_syntax(path: &Path, is_file_target: bool) -> Res
     Ok(())
 }
 
+/// Returns `true` when raw path bytes carry directory-only terminal syntax (`.` or `..`, or a
+/// trailing `/`, `/.`, or `/..`) that POSIX path resolution requires to name an existing directory.
+fn raw_path_implies_directory(path: &Path) -> bool {
+    let raw = path.as_os_str().as_encoded_bytes();
+    if raw.is_empty() {
+        return false;
+    }
+    let main_sep = std::path::MAIN_SEPARATOR as u8;
+    let is_sep = |b: u8| b == b'/' || b == main_sep;
+    if raw.last().copied().is_some_and(is_sep) {
+        return true;
+    }
+    raw == b"."
+        || raw == b".."
+        || (raw.len() >= 2 && raw[raw.len() - 1] == b'.' && is_sep(raw[raw.len() - 2]))
+        || (raw.len() >= 3
+            && raw[raw.len() - 1] == b'.'
+            && raw[raw.len() - 2] == b'.'
+            && is_sep(raw[raw.len() - 3]))
+}
+
 /// Verifies that `cur` exists and is a directory (following symlinks at intermediate traversal
 /// steps) before applying a subsequent `.`, `..`, or child path segment.
 fn ensure_traversable_dir(cur: &Path, full_path: &Path) -> Result<(), CliError> {
@@ -478,16 +499,29 @@ fn resolve_path_fs_order_core(
                                         destination: next.display().to_string(),
                                         detail: format!("failed reading symlink target: {err}"),
                                     })?;
+                                let target_implies_dir = raw_path_implies_directory(&target);
                                 let joined = if target.is_absolute() {
-                                    target
+                                    target.clone()
                                 } else {
-                                    existing.join(target)
+                                    existing.join(&target)
                                 };
                                 let (res_base, res_tail, res_sym) = resolve_path_fs_order_core(
                                     &joined,
                                     must_follow,
                                     hops_left - 1,
                                 )?;
+                                if target_implies_dir {
+                                    if !res_tail.is_empty() || res_sym {
+                                        return Err(CliError::Usage {
+                                            detail: format!(
+                                                "symlink `{}` target `{}` requires an existing directory",
+                                                next.display(),
+                                                target.display()
+                                            ),
+                                        });
+                                    }
+                                    ensure_traversable_dir(&res_base, path)?;
+                                }
                                 existing = res_base;
                                 trailing = res_tail;
                                 final_is_symlink = res_sym;
@@ -542,9 +576,26 @@ pub(crate) fn resolve_path_fs_order_split(
     resolve_path_fs_order_core(path, follow_final_symlink, MAX_PATH_SYMLINK_HOPS)
 }
 
-/// Validates and resolves a file target path (such as `--output`) in OS component order.
+/// Validates and resolves a file target path (such as `--output`) in OS component order,
+/// refusing terminal symlinks and existing directory targets.
 pub(crate) fn resolve_output_file_path(path: &Path) -> Result<PathBuf, CliError> {
-    let (base, tail, _) = resolve_path_fs_order_split(path, true, true)?;
+    let (base, tail, final_is_symlink) = resolve_path_fs_order_split(path, false, true)?;
+    if final_is_symlink {
+        return Err(CliError::Usage {
+            detail: format!(
+                "file output path `{}` must not be a symlink",
+                path.display()
+            ),
+        });
+    }
+    if tail.is_empty() && fs::metadata(&base).is_ok_and(|m| m.is_dir()) {
+        return Err(CliError::Usage {
+            detail: format!(
+                "file output path `{}` resolves to an existing directory",
+                path.display()
+            ),
+        });
+    }
     let mut out = base;
     for seg in tail {
         out.push(seg);

@@ -1464,7 +1464,8 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         assert_svg_layout_and_date_bounds(name, svg, &narrow_ok_policy, check_date_ticks, false)?;
     }
 
-    // Schema-minimum narrow margins (margin_left_px=10, margin_right_px=10, width_px=472, x_ticks=5):
+    // Narrow public-API margins (margin_left_px=10, margin_right_px=10, width_px=472, x_ticks=5;
+    // note JSON schema enforces >= 20/10 on CLI policy files, while public Rust API accepts >= 10/10):
     // date endpoints must anchor inward (`start`/`end`) and stay inside [0, 472] with >= 8 px gap.
     let mut min_margin_policy = policy.svg_render.clone();
     min_margin_policy.width_px = 472.0;
@@ -1485,6 +1486,26 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         ("fig4-min-margin", fig4_min.as_str(), true),
     ] {
         assert_svg_layout_and_date_bounds(name, svg, &min_margin_policy, check_date_ticks, true)?;
+    }
+
+    // Quantized integer coordinates (`coordinate_decimals = 0`, `tick_font_px = 11.7`,
+    // `width_px = 472`, `x_ticks = 5`, `margin_left_px = 20`, `margin_right_px = 28`):
+    // unrounded gap is ~8.084 px while serialized integer x reduces unthinned gap to 7.72 px;
+    // thinning must evaluate quantized coordinates so every serialized XML gap remains >= 8.0 px.
+    let mut quant0_policy = policy.svg_render.clone();
+    quant0_policy.width_px = 472.0;
+    quant0_policy.x_ticks = 5;
+    quant0_policy.margin_left_px = 20.0;
+    quant0_policy.margin_right_px = 28.0;
+    quant0_policy.tick_font_px = 11.7;
+    quant0_policy.coordinate_decimals = 0;
+    let fig1_q0 = backtest_svg::render_fig1_hindcast_trajectories(&fig1_pts, &hc, &quant0_policy)?;
+    let fig4_q0 = backtest_svg::render_fig4_early_warning_timeline(&ew, &quant0_policy)?;
+    for (name, svg) in [
+        ("fig1-quant0", fig1_q0.as_str()),
+        ("fig4-quant0", fig4_q0.as_str()),
+    ] {
+        assert_svg_layout_and_date_bounds(name, svg, &quant0_policy, true, true)?;
     }
 
     // Additional P2: misaligned Fig. 4 P1 vector returns InvalidRuntimePolicy without panicking.
@@ -1697,6 +1718,8 @@ fn backtest_cli_rejects_enotdir_terminal_syntax_and_unicode_aliases_before_execu
 
     let regular = base_tmp.join("regular");
     fs::write(&regular, b"regular-file")?;
+    let victim = base_tmp.join("victim");
+    fs::write(&victim, b"scratch sentinel")?;
     let copy_sentinel = base_tmp.join("copy.json");
     fs::write(&copy_sentinel, b"keep-sentinel")?;
     let dir_a = base_tmp.join("A");
@@ -1704,13 +1727,63 @@ fn backtest_cli_rejects_enotdir_terminal_syntax_and_unicode_aliases_before_execu
     fs::create_dir_all(&dir_a)?;
     fs::create_dir_all(&dir_b_child)?;
     #[cfg(unix)]
-    let via_link_out = {
+    let (
+        via_link_out,
+        terminal_victim_dot_link,
+        chained_victim_dot_link,
+        badslash_absent_link,
+        baddot_absent_link,
+        plain_victim_link,
+        inter_victim_dot_dir,
+    ) = {
         let link = dir_a.join("link");
         std::os::unix::fs::symlink(&dir_b_child, &link)?;
-        link.join("..").join("out")
+        let term = base_tmp.join("terminal_victim_dot");
+        std::os::unix::fs::symlink("victim/.", &term)?;
+        let chain = base_tmp.join("chain_victim_dot");
+        std::os::unix::fs::symlink("terminal_victim_dot", &chain)?;
+        let badslash = base_tmp.join("badslash_absent");
+        std::os::unix::fs::symlink("absent_copy.json/", &badslash)?;
+        let baddot = base_tmp.join("baddot_absent");
+        std::os::unix::fs::symlink("absent_copy.json/.", &baddot)?;
+        let plain_link = base_tmp.join("plain_victim_link");
+        std::os::unix::fs::symlink("victim", &plain_link)?;
+        (
+            link.join("..").join("out"),
+            Some(term),
+            Some(chain),
+            Some(badslash),
+            Some(baddot),
+            Some(plain_link),
+            Some(base_tmp.join("terminal_victim_dot").join("out")),
+        )
     };
     #[cfg(not(unix))]
-    let via_link_out = base_tmp.join("B").join("out");
+    let (
+        via_link_out,
+        terminal_victim_dot_link,
+        chained_victim_dot_link,
+        badslash_absent_link,
+        baddot_absent_link,
+        plain_victim_link,
+        inter_victim_dot_dir,
+    ): (
+        PathBuf,
+        Option<PathBuf>,
+        Option<PathBuf>,
+        Option<PathBuf>,
+        Option<PathBuf>,
+        Option<PathBuf>,
+        Option<PathBuf>,
+    ) = (
+        base_tmp.join("B").join("out"),
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    );
 
     let b_out = base_tmp.join("B").join("out");
     let out_plain = base_tmp.join("out");
@@ -1785,6 +1858,38 @@ fn backtest_cli_rejects_enotdir_terminal_syntax_and_unicode_aliases_before_execu
             Some(nfd_dir.to_str().ok_or("utf8")?.to_owned()),
         ),
     ];
+    let mut cases = cases;
+    for (label, link_opt) in [
+        ("terminal symlink -> victim/.", &terminal_victim_dot_link),
+        (
+            "chained symlink -> terminal -> victim/.",
+            &chained_victim_dot_link,
+        ),
+        (
+            "terminal symlink -> absent_copy.json/",
+            &badslash_absent_link,
+        ),
+        (
+            "terminal symlink -> absent_copy.json/.",
+            &baddot_absent_link,
+        ),
+        ("terminal symlink -> victim", &plain_victim_link),
+    ] {
+        if let Some(p) = link_opt {
+            cases.push((
+                label,
+                via_link_out.to_str().ok_or("utf8")?.to_owned(),
+                Some(p.to_str().ok_or("utf8")?.to_owned()),
+            ));
+        }
+    }
+    if let Some(p) = &inter_victim_dot_dir {
+        cases.push((
+            "intermediate symlink -> victim/. on --output-dir",
+            p.to_str().ok_or("utf8")?.to_owned(),
+            None,
+        ));
+    }
 
     // Intentionally missing scenario ensures every case fails at preflight BEFORE scenario loading.
     for (label, out_dir_s, out_file_opt) in cases {
@@ -1811,6 +1916,7 @@ fn backtest_cli_rejects_enotdir_terminal_syntax_and_unicode_aliases_before_execu
 
     assert_eq!(fs::read(&copy_sentinel)?, b"keep-sentinel");
     assert_eq!(fs::read(&regular)?, b"regular-file");
+    assert_eq!(fs::read(&victim)?, b"scratch sentinel");
     assert!(
         !b_out.exists(),
         "bundle dir B/out must not have been created"

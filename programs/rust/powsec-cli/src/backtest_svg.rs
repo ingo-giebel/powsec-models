@@ -18,7 +18,7 @@ use powsec_core::scoring::QUANTILE_LEVELS;
 
 use crate::CliError;
 use crate::backtest_policy::{
-    MIN_SVG_X_TICK_GAP_PX, SVG_CHAR_WIDTH_FACTOR, SvgRenderPolicy,
+    MIN_SVG_X_TICK_GAP_PX, SVG_CHAR_WIDTH_FACTOR, SvgRenderPolicy, quantize_svg_f64,
     validate_svg_render_policy_invariants,
 };
 
@@ -656,20 +656,55 @@ impl<'a> SvgCanvas<'a> {
     }
 }
 
-fn compute_date_tick_layout(tx: f64, label_w: f64, width_px: f64) -> (&'static str, f64, f64, f64) {
+fn compute_date_tick_layout(
+    tx: f64,
+    label_w: f64,
+    width_px: f64,
+    decimals: usize,
+) -> (&'static str, f64, f64, f64) {
     let half_w = label_w * 0.5;
     let min_x = SVG_VIEWPORT_EDGE_PAD_PX;
     let max_x = (width_px - SVG_VIEWPORT_EDGE_PAD_PX).max(min_x);
+    let step = match decimals {
+        0 => 1.0,
+        1 => 0.1,
+        2 => 0.01,
+        3 => 0.001,
+        4 => 0.000_1,
+        5 => 0.000_01,
+        _ => 0.000_001,
+    };
+
+    let layout_start = || {
+        let raw_left = tx.max(min_x).min((max_x - label_w).max(min_x));
+        let mut q_left = quantize_svg_f64(raw_left, decimals);
+        if q_left < min_x && q_left + step + label_w <= width_px {
+            q_left = quantize_svg_f64(q_left + step, decimals);
+        }
+        ("start", q_left, q_left, q_left + label_w)
+    };
+    let layout_end = || {
+        let raw_right = tx.min(max_x).max((min_x + label_w).min(max_x));
+        let mut q_right = quantize_svg_f64(raw_right, decimals);
+        if q_right > max_x && q_right - step - label_w >= 0.0 {
+            q_right = quantize_svg_f64(q_right - step, decimals);
+        }
+        ("end", q_right, q_right - label_w, q_right)
+    };
+
     if tx - half_w < min_x {
-        let anchor_x = tx.max(min_x);
-        let left_x = anchor_x.min((max_x - label_w).max(min_x));
-        ("start", left_x, left_x, left_x + label_w)
+        layout_start()
     } else if tx + half_w > max_x {
-        let anchor_x = tx.min(max_x);
-        let right_x = anchor_x.max((min_x + label_w).min(max_x));
-        ("end", right_x, right_x - label_w, right_x)
+        layout_end()
     } else {
-        ("middle", tx, tx - half_w, tx + half_w)
+        let q_mid = quantize_svg_f64(tx, decimals);
+        if q_mid - half_w < min_x {
+            layout_start()
+        } else if q_mid + half_w > max_x {
+            layout_end()
+        } else {
+            ("middle", q_mid, q_mid - half_w, q_mid + half_w)
+        }
     }
 }
 
@@ -678,14 +713,16 @@ fn build_date_ticks(dates: &[String], policy: &SvgRenderPolicy) -> Vec<XTickLabe
     if n == 0 {
         return Vec::new();
     }
+    let dec = policy.coordinate_decimals;
+    let q_tick_font = quantize_svg_f64(policy.tick_font_px, 1);
     let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
-    let char_w = (policy.tick_font_px * SVG_CHAR_WIDTH_FACTOR).max(4.0);
+    let char_w = (q_tick_font * SVG_CHAR_WIDTH_FACTOR).max(4.0);
     if n == 1 {
         let label = dates[0].clone();
         let label_w = (label.chars().count() as f64) * char_w;
         let tx = policy.margin_left_px + 0.5 * plot_w;
         let (anchor, text_x, left_x, right_x) =
-            compute_date_tick_layout(tx, label_w, policy.width_px);
+            compute_date_tick_layout(tx, label_w, policy.width_px, dec);
         return vec![XTickLabel {
             x_frac: 0.5,
             label,
@@ -705,7 +742,7 @@ fn build_date_ticks(dates: &[String], policy: &SvgRenderPolicy) -> Vec<XTickLabe
         let label = dates[idx].clone();
         let label_w = (label.chars().count() as f64) * char_w;
         let (anchor, text_x, left_x, right_x) =
-            compute_date_tick_layout(tx, label_w, policy.width_px);
+            compute_date_tick_layout(tx, label_w, policy.width_px, dec);
         let cur = XTickLabel {
             x_frac: frac,
             label,

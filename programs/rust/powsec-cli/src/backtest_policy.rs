@@ -1002,12 +1002,25 @@ pub(crate) const MIN_SVG_X_TICK_GAP_PX: f64 = 8.0;
 /// Character count of an ISO-8601 UTC date tick label (`YYYY-MM-DD`).
 pub(crate) const SVG_DATE_TICK_CHARS: f64 = 10.0;
 
+/// Quantizes a finite coordinate or font size to `decimals` fractional digits matching SVG
+/// decimal formatting (`{val:.decimals$}`).
+pub(crate) fn quantize_svg_f64(val: f64, decimals: usize) -> f64 {
+    if !val.is_finite() {
+        return val;
+    }
+    let clean = if val == 0.0 { 0.0 } else { val };
+    format!("{clean:.decimals$}")
+        .parse::<f64>()
+        .unwrap_or(clean)
+}
+
 /// Minimum usable plot width (px) required to fit `x_ticks` full `YYYY-MM-DD` labels at
-/// `tick_font_px` without horizontal overlap.
+/// serialized 1-decimal `tick_font_px` without horizontal overlap after coordinate quantization.
 pub(crate) fn required_svg_plot_width_for_ticks_px(policy: &SvgRenderPolicy) -> f64 {
-    let char_w = (policy.tick_font_px * SVG_CHAR_WIDTH_FACTOR).max(4.0);
+    let q_font = quantize_svg_f64(policy.tick_font_px, 1);
+    let char_w = (q_font * SVG_CHAR_WIDTH_FACTOR).max(4.0);
     let label_w = SVG_DATE_TICK_CHARS * char_w;
-    (policy.x_ticks as f64) * (label_w + MIN_SVG_X_TICK_GAP_PX)
+    (policy.x_ticks as f64) * (label_w + MIN_SVG_X_TICK_GAP_PX) + 2.0
 }
 
 /// Computes the minimum top margin (px) required so the rendered title, subtitle, and first

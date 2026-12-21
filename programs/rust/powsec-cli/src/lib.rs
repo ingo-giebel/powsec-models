@@ -2089,8 +2089,31 @@ pub fn reject_backtest_output_collision(
     output_dir: &Path,
     output_path: &Path,
 ) -> Result<(), CliError> {
-    let (dir_base, dir_tail, _) = backtest::resolve_path_fs_order_split(output_dir, true, false)?;
-    let (out_base, out_tail, _) = backtest::resolve_path_fs_order_split(output_path, true, true)?;
+    let (dir_base, dir_tail, dir_sym) =
+        backtest::resolve_path_fs_order_split(output_dir, false, false)?;
+    if dir_sym {
+        return Err(CliError::Usage {
+            detail: String::from("output directory path must not be a symlink"),
+        });
+    }
+    let (out_base, out_tail, out_sym) =
+        backtest::resolve_path_fs_order_split(output_path, false, true)?;
+    if out_sym {
+        return Err(CliError::Usage {
+            detail: format!(
+                "file output path `{}` must not be a symlink",
+                output_path.display()
+            ),
+        });
+    }
+    if out_tail.is_empty() && fs::metadata(&out_base).is_ok_and(|m| m.is_dir()) {
+        return Err(CliError::Usage {
+            detail: format!(
+                "file output path `{}` resolves to an existing directory",
+                output_path.display()
+            ),
+        });
+    }
     let mut resolved_dir = dir_base.clone();
     for seg in &dir_tail {
         resolved_dir.push(seg);
