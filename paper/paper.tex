@@ -474,12 +474,14 @@ contributions:
   \textbf{Strict point-in-time evaluation contract and verified
   early-warning tests:} Separates frozen \texttt{v1.2.0} static stress
   grids from dated calendar hindcasts across a 12-row scoring matrix
-  using quantile-consistent and mean-targeting loss functions (pinball
-  loss and RMSE) (Gneiting and Raftery 2007) alongside calibration,
-  rank, and classification diagnostics and cadence-verified
-  heteroskedasticity- and autocorrelation-consistent (HAC) or stationary
-  block-bootstrap standard errors, while evaluating three operational
-  early-warning pillars across late-2026 realizations.
+  using squared error (consistent for the conditional mean, reported on
+  the original unit scale via its sample root-mean-square, RMSE) and
+  pinball loss (consistent for the target quantile, strictly so when
+  unique) (Gneiting and Raftery 2007) alongside calibration, rank, and
+  classification diagnostics and cadence-verified heteroskedasticity-
+  and autocorrelation-consistent (HAC) or stationary block-bootstrap
+  standard errors, while evaluating three operational early-warning
+  pillars across late-2026 realizations.
 \end{enumerate}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -709,17 +711,19 @@ unsecured convertible debt triggers BTC disposals only upon cash or
 covenant shortfalls; (b) global variance-based sensitivity indices use
 Owen-scrambled Sobol nets and Shapley formulations (Sobol 2001; Owen
 1997, 2014; Burley 2020; Kucherenko et al. 2011; Jansen 1999); (c)
-out-of-sample evaluation separates proper/consistent loss functions
-(pinball loss for quantiles, squared error/RMSE for conditional means)
-(Gneiting and Raftery 2007; Fissler and Ziegel 2016) from calibration,
-rank, and classification diagnostics, and explicitly recognizes
-finite-sample backtest power limits over \textasciitilde{}\texttt{300}
-daily observations (Kupiec 1995; Christoffersen 1998; Acerbi and Szekely
-2014; Diebold and Mariano 1995; Giacomini and White 2006); and (d)
-numerical reproducibility enforces domain-separated \texttt{ChaCha20}
-keys, pure-Rust \texttt{libm} IEEE-754 operations, and fixed-order
-parallel reductions (Salmon et al. 2011; Bernstein 2008; Lewis and
-Shedler 1979; IEEE Computer Society 2019; Demmel and Nguyen 2014).
+out-of-sample evaluation separates consistent loss functions---squared
+error for the conditional mean (reported on the original unit scale as
+sample RMSE) and pinball loss for the target quantile (strictly
+consistent when the target quantile is unique) (Gneiting and Raftery
+2007; Fissler and Ziegel 2016)---from calibration, rank, and
+classification diagnostics, and explicitly recognizes finite-sample
+backtest power limits over \textasciitilde{}\texttt{300} daily
+observations (Kupiec 1995; Christoffersen 1998; Acerbi and Szekely 2014;
+Diebold and Mariano 1995; Giacomini and White 2006); and (d) numerical
+reproducibility enforces domain-separated \texttt{ChaCha20} keys,
+pure-Rust \texttt{libm} IEEE-754 operations, and fixed-order parallel
+reductions (Salmon et al. 2011; Bernstein 2008; Lewis and Shedler 1979;
+IEEE Computer Society 2019; Demmel and Nguyen 2014).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1381,22 +1385,27 @@ coupling under shared Stage 0 \texttt{ChaCha20} innovations.
 \subsection{Loss Functions, Diagnostics, and Dependence-Aware
 Inference}\label{sec-losses}
 
-Point forecasts are evaluated with the conditional-mean-consistent
-root-mean-square error
-(\(\operatorname{RMSE} = \sqrt{T^{-1}\sum_{t=1}^T (y_t - \hat{y}_t)^2}\)),
-and predictive quantiles at \(q \in \{0.05, 0.50, 0.95\}\) with the
-strictly consistent/proper asymmetric pinball loss
-\(L_q(y, \hat{y}_q) = (y - \hat{y}_q)(q - \mathbb{I}[y < \hat{y}_q])\)
-(Gneiting and Raftery 2007). These loss functions are complemented by
-calibration, rank, scenario-contrast, and classification
-diagnostics---empirical exceedance coverage (Kupiec 1995; Christoffersen
-1998), Spearman rank correlation, and confusion-matrix metrics---which
-are not themselves strictly proper scoring rules. Serial dependence in
-continuous and daily loss series is handled via Bartlett Newey--West HAC
-and seeded stationary circular block-bootstrap standard errors
-(\texttt{powsec\_core::inference}), gated by strict cadence validation
-(\texttt{powsec\_core::cadence}) across unbroken UTC calendar days
-(\texttt{292}), open NYSE sessions (\texttt{202}), and contiguous
+Point forecasts are evaluated with squared error (which is consistent
+for the conditional mean) and summarized on the original unit scale via
+the square root of its sample average,
+\(\operatorname{RMSE} = \sqrt{T^{-1}\sum_{t=1}^T (y_t - \hat{y}_t)^2}\)
+(note that taking the square root after averaging preserves sample MSE
+ordering, whereas expected finite-sample \(\sqrt{\operatorname{MSE}}\)
+is not generally minimized by the conditional mean). Predictive
+quantiles at \(q \in \{0.05, 0.50, 0.95\}\) are evaluated with
+asymmetric pinball loss
+\(L_q(y, \hat{y}_q) = (y - \hat{y}_q)(q - \mathbb{I}[y < \hat{y}_q])\),
+which is consistent for the target quantile and strictly so when the
+target quantile is unique (Gneiting and Raftery 2007). These loss
+functions are complemented by calibration, rank, scenario-contrast, and
+classification diagnostics---empirical exceedance coverage (Kupiec 1995;
+Christoffersen 1998), Spearman rank correlation, and confusion-matrix
+metrics---which are not themselves strictly proper scoring rules. Serial
+dependence in continuous and daily loss series is handled via Bartlett
+Newey--West HAC and seeded stationary circular block-bootstrap standard
+errors (\texttt{powsec\_core::inference}), gated by strict cadence
+validation (\texttt{powsec\_core::cadence}) across unbroken UTC calendar
+days (\texttt{292}), open NYSE sessions (\texttt{202}), and contiguous
 \texttt{2016}-block epochs (\texttt{21}) so missing sessions (such as
 the \texttt{9} unarchived CME expiry-roll dates) are never silently
 compressed.
@@ -1639,9 +1648,12 @@ of the \protect\texttt{q50} pinball loss (except \protect\texttt{R5},
 where the \protect\texttt{95\%} bootstrap CI is reported for RMSE).
 \protect\texttt{R2c}/\protect\texttt{R3} condition on paths reaching
 each epoch ordinal (minimum \protect\texttt{5/256}).
-\protect\texttt{*}Cumulative \protect\texttt{R12} Spearman is mechanical
-for monotone non-decreasing sums; see text for separate opening
-stocks.}\label{tbl-scorecard-results}\tabularnewline
+\protect\texttt{*}Both modeled \protect\texttt{v2.0.0} cumulative
+\protect\texttt{R12} rank correlations equal \protect\texttt{+1.00}
+mechanically because both modeled and realized monthly outflows are
+strictly positive (so cumulative totals strictly increase through ranks
+\protect\texttt{1..9}); see text for legacy plateaus and separate
+opening stocks.}\label{tbl-scorecard-results}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Row \& Target
@@ -1851,19 +1863,20 @@ post-cutoff Form \texttt{8-K} corporate BTC sale windows totaling
   \texttt{0.0330}, \texttt{0.1732}, and \texttt{0.6512}). Across
   \texttt{15} \texttt{BIP-110} epochs (\texttt{464-\/-478}),
   \texttt{v2.0} signaling share achieves RMSE \texttt{0.0103}.
-  Separately, for the August 1--31, 2026 daily rolling-window modeled
-  signaling-share mean (a distinct statistic, time unit, and
-  sample---not a confidence interval on the \texttt{15}-window RMSE),
-  \texttt{focus\_window\_v2\_signaling\_bootstrap\_ci} is
-  \texttt{{[}0.0129,\ 0.0130{]}} (exact
-  \texttt{{[}0.012927,\ 0.012979{]}}). Realized signaling peaked at
-  \texttt{51/2016\ =\ 2.53\%} in epoch \texttt{476}, followed by
-  \texttt{0/2016} in epoch \texttt{477} (\texttt{MUST\_SIGNAL}) and
-  \texttt{0/2016} in epoch \texttt{478} (\texttt{LOCKED\_IN}); note that
-  \texttt{MUST\_SIGNAL} and \texttt{LOCKED\_IN} are proposed
-  \texttt{BIP-110} schedule states rather than evidence of valid mainnet
-  activation (\texttt{chain\_valid\_under\_bip110\ =\ false} in both
-  epochs \texttt{477} and \texttt{478}).
+  Separately, the \texttt{95\%} stationary-bootstrap CI for the August
+  1--31, 2026 daily modeled rolling-window signaling-share mean (a
+  distinct statistic, time unit, and sample---not a confidence interval
+  on the \texttt{15}-window RMSE) is \texttt{{[}0.012927,\ 0.012979{]}}
+  (rounded to six decimals;
+  \texttt{focus\_window\_v2\_signaling\_bootstrap\_ci}). Realized
+  signaling peaked at \texttt{51/2016\ =\ 2.53\%} in epoch \texttt{476},
+  followed by \texttt{0/2016} in epoch \texttt{477}
+  (\texttt{MUST\_SIGNAL}) and \texttt{0/2016} in epoch \texttt{478}
+  (\texttt{LOCKED\_IN}); note that \texttt{MUST\_SIGNAL} and
+  \texttt{LOCKED\_IN} are proposed \texttt{BIP-110} schedule states
+  rather than evidence of valid mainnet activation
+  (\texttt{chain\_valid\_under\_bip110\ =\ false} in both epochs
+  \texttt{477} and \texttt{478}).
 \item
   \textbf{Row 12 (Compliance exit curve):} Across \texttt{9} complete
   \texttt{30}-day windows (\texttt{22} trailing remainder days omitted),
@@ -1887,9 +1900,16 @@ post-cutoff Form \texttt{8-K} corporate BTC sale windows totaling
   (\texttt{RMSE\ =\ 184,176.36\ BTC} per \texttt{30}-day window
   vs.~positive-part ETF-only realized flows, with no observed basis leg;
   monthly Spearman \textbf{\texttt{+0.2500}}, cumulative
-  \texttt{1.0000}). Cumulative Spearman values of \texttt{1.0000} (and
-  \texttt{0.9037} legacy) follow mechanically from comparing monotone
-  non-decreasing cumulative sums and do not indicate timing skill; level
+  \texttt{1.0000}). Both modeled \texttt{v2.0.0} cumulative Spearman
+  values equal \texttt{1.0000} mechanically because both modeled and
+  realized monthly outflows are strictly positive (so cumulative totals
+  strictly increase through ranks \texttt{1..9}). By contrast, legacy
+  \texttt{v1.2.0} cumulative sales contain zero-flow plateaus
+  (\texttt{{[}0,\ 0,\ 0,\ 0,\ 0,\ 20000,\ 20000,\ 70000,\ 70000{]}\ BTC}),
+  whose tied midranks against \texttt{1..9} yield \(\rho_s = +0.9037\);
+  neither cumulative correlation indicates timing skill, so direct
+  timing comparisons use the nine individual \texttt{30}-day window
+  flows (\texttt{+0.15} / \texttt{+0.25} vs.~\texttt{-0.2967}). Level
   differences also reflect the distinct opening stocks alongside
   unconditioned spot-price drawdowns.
 \end{itemize}
