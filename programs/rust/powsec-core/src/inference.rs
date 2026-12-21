@@ -27,6 +27,8 @@ pub enum InferenceError {
     TooFewReplications,
     /// The standard error overflows binary64 in the original loss units.
     StandardErrorOverflow,
+    /// A uniform draw exhausted the rejection sampler's safety limit.
+    RejectionLimitExceeded,
 }
 
 impl fmt::Display for InferenceError {
@@ -37,6 +39,9 @@ impl fmt::Display for InferenceError {
             Self::InvalidLag => f.write_str("HAC lag must be smaller than the sample size"),
             Self::InvalidBlockLength => f.write_str("mean block length must be at least one"),
             Self::TooFewReplications => f.write_str("bootstrap requires at least two replications"),
+            Self::RejectionLimitExceeded => {
+                f.write_str("bootstrap uniform draw exceeded the rejection limit")
+            }
             Self::StandardErrorOverflow => f.write_str("standard error overflows in loss units"),
         }
     }
@@ -122,7 +127,8 @@ pub fn newey_west_mean_se(losses: &[f64], max_lag: usize) -> Result<f64, Inferen
 /// # Errors
 ///
 /// Rejects samples shorter than two, nonfinite losses, zero mean block length, fewer than
-/// two replications, and unrepresentable results.
+/// two replications, and unrepresentable results. Fails closed if a uniform draw exhausts
+/// the rejection sampler rather than falling back to a biased index.
 pub fn stationary_bootstrap_mean_se(
     losses: &[f64],
     settings: StationaryBootstrap,
@@ -137,14 +143,15 @@ pub fn stationary_bootstrap_mean_se(
 
     let n = centered.len();
     let mut rng = ChaCha20Rng::from_seed(settings.seed);
+    let mut sample = |bound| uniform_below(|| rng.next_u64(), bound);
     let mut mean = 0.0;
     let mut m2 = 0.0;
     for rep in 0..settings.replications {
-        let mut index = uniform_below(&mut rng, n);
+        let mut index = sample(n)?;
         let mut total = centered[index];
         for _ in 1..n {
-            index = if uniform_below(&mut rng, settings.mean_block_length) == 0 {
-                uniform_below(&mut rng, n)
+            index = if sample(settings.mean_block_length)? == 0 {
+                sample(n)?
             } else {
                 (index + 1) % n
             };
@@ -183,16 +190,22 @@ fn centered_losses(losses: &[f64]) -> Result<(Vec<f64>, f64), InferenceError> {
     Ok((centered, scale))
 }
 
-fn uniform_below(rng: &mut ChaCha20Rng, bound: usize) -> usize {
+pub(crate) fn uniform_below(
+    mut next: impl FnMut() -> u64,
+    bound: usize,
+) -> Result<usize, InferenceError> {
     let bound = bound as u64;
     // Discard the incomplete residue cycle so the restart and index draws are unbiased.
     let threshold = bound.wrapping_neg() % bound;
-    loop {
-        let draw = rng.next_u64();
+    // Every nonzero bound rejects less than half the words. This liveness guard
+    // costs no extra draws and gives exhaustion probability below 2^-256 for IID words.
+    for _ in 0..256 {
+        let draw = next();
         if draw >= threshold {
-            return (draw % bound) as usize;
+            return Ok((draw % bound) as usize);
         }
     }
+    Err(InferenceError::RejectionLimitExceeded)
 }
 
 fn restore_units(normalized: f64, scale: f64) -> Result<f64, InferenceError> {
@@ -201,5 +214,23 @@ fn restore_units(normalized: f64, scale: f64) -> Result<f64, InferenceError> {
         Ok(result)
     } else {
         Err(InferenceError::StandardErrorOverflow)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn uniform_draw_rejects_only_the_incomplete_low_cycle_and_fails_closed() {
+        // 2^64 mod 10 = 6. The threshold itself is the first accepted word.
+        let mut words = [5, 6, 17].into_iter();
+        assert_eq!(uniform_below(|| words.next().unwrap_or(0), 10), Ok(6));
+        assert_eq!(words.next(), Some(17));
+        assert_eq!(uniform_below(|| 0, 4), Ok(0));
+        assert_eq!(
+            uniform_below(|| 0, 10),
+            Err(InferenceError::RejectionLimitExceeded)
+        );
     }
 }

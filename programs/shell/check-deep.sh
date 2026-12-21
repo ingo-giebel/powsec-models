@@ -1293,8 +1293,17 @@ import sys
     build_jobs,
     test_threads,
 ) = sys.argv[1:12]
-items = json.load(open(mutants_file, encoding="utf-8"))
-counts = collections.Counter(item.get("file", "<unknown>") for item in items)
+try:
+    with open(mutants_file, encoding="utf-8") as catalog:
+        # A file with no mutation sites can produce no stdout, not even [].
+        items = json.loads(catalog.read().strip() or "[]")
+except (OSError, ValueError) as exc:
+    sys.exit(f"invalid mutant catalog: {exc}")
+if not isinstance(items, list) or not all(
+    isinstance(item, dict) and isinstance(item.get("file"), str) for item in items
+):
+    sys.exit("mutant catalog must be a JSON array of objects with file paths")
+counts = collections.Counter(item["file"] for item in items)
 header = f"mode=plan qualification_mode={qmode}"
 if ref:
     header += f" changed_since={ref} base_sha={base_sha}"
@@ -1630,13 +1639,15 @@ import json
 import sys
 
 try:
-    items = json.load(open(sys.argv[1], encoding="utf-8"))
-except Exception as exc:
-    print(f"invalid expected-catalog.json: {exc}", file=sys.stderr)
-    sys.exit(1)
-if not isinstance(items, list):
-    print("expected-catalog.json must be a JSON array", file=sys.stderr)
-    sys.exit(1)
+    with open(sys.argv[1], encoding="utf-8") as catalog:
+        # Match --plan when cargo-mutants reports no mutation sites on stderr.
+        items = json.loads(catalog.read().strip() or "[]")
+except (OSError, ValueError) as exc:
+    sys.exit(f"invalid expected-catalog.json: {exc}")
+if not isinstance(items, list) or not all(
+    isinstance(item, dict) and isinstance(item.get("file"), str) for item in items
+):
+    sys.exit("expected-catalog.json must be a JSON array of objects with file paths")
 print(len(items))
 PY
 ) || fail_stage "mutants" "expected mutant catalog is invalid JSON"

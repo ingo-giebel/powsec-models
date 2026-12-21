@@ -190,3 +190,54 @@ fn spearman_marks_undefined_without_silently_discarding_nonfinite_pairs() {
         "nonfinite value at rank pair 1"
     );
 }
+
+#[test]
+fn scoring_diagnostics_identify_each_failure() {
+    use powsec_core::scoring::{PairLossError, RankError};
+    for (error, expected) in [
+        (ScoringError::Empty, "cannot score an empty forecast series"),
+        (
+            ScoringError::NonFinite(7),
+            "nonfinite observation or forecast at pair 7",
+        ),
+        (
+            ScoringError::CrossedQuantiles(7),
+            "crossed forecast quantiles at pair 7",
+        ),
+        (
+            ScoringError::ResidualOverflow(7),
+            "forecast residual overflows at pair 7",
+        ),
+    ] {
+        assert_eq!(error.to_string(), expected);
+    }
+    for (error, expected) in [
+        (
+            PairLossError::NonFinite,
+            "nonfinite observation or forecast",
+        ),
+        (
+            PairLossError::CrossedQuantiles,
+            "crossed forecast quantiles",
+        ),
+        (
+            PairLossError::ResidualOverflow,
+            "forecast residual overflows",
+        ),
+        (PairLossError::LossOverflow, "forecast loss overflows"),
+        (
+            PairLossError::ObservedMismatch,
+            "paired forecasts disagree on the observation",
+        ),
+        (
+            PairLossError::AvailabilityMismatch,
+            "paired forecasts disagree on availability",
+        ),
+    ] {
+        assert_eq!(error.to_string(), expected);
+    }
+    assert_eq!(
+        RankError { index: 7 }.to_string(),
+        "nonfinite value at rank pair 7"
+    );
+}

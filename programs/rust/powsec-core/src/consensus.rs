@@ -478,16 +478,14 @@ pub fn check_proof_of_work(
 pub fn difficulty_from_nbits(nbits: u32, pow_limit_nbits: u32) -> Result<f64, ConsensusError> {
     positive_target(pow_limit_nbits)?;
     positive_target(nbits)?;
-    let mut shift = nbits >> 24;
+    let shift = nbits >> 24;
     let reference = pow_limit_nbits >> 24;
     let mut difficulty = f64::from(pow_limit_nbits & MANTISSA) / f64::from(nbits & MANTISSA);
-    while shift < reference {
+    for _ in shift..reference {
         difficulty *= 256.0;
-        shift += 1;
     }
-    while shift > reference {
+    for _ in reference..shift {
         difficulty /= 256.0;
-        shift -= 1;
     }
     if !difficulty.is_finite() || difficulty <= 0.0 {
         return Err(ConsensusError::InvalidTarget(nbits));
@@ -1827,7 +1825,12 @@ mod tests {
             (ds_err, "DatasetVerificationPolicy"),
             (bad_json, "JSON"),
         ];
+        let mut messages = std::collections::BTreeSet::new();
         for (err, needle) in variants {
+            assert!(
+                messages.insert(err.to_string()),
+                "duplicate diagnostic for {err:?}"
+            );
             let rendered = err.to_string();
             assert!(
                 rendered.contains(needle),

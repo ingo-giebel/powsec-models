@@ -355,6 +355,18 @@ impl ProtocolScheduleConfig {
 mod tests {
     use super::{ConfigError, ProtocolScheduleConfig};
 
+    pub(super) fn assert_distinct_diagnostics(errors: &[impl std::error::Error]) {
+        let mut messages = std::collections::BTreeSet::new();
+        for error in errors {
+            let message = error.to_string();
+            assert!(!message.trim().is_empty(), "empty diagnostic for {error:?}");
+            assert!(
+                messages.insert(message),
+                "duplicate diagnostic for {error:?}"
+            );
+        }
+    }
+
     /// Test-only Bitcoin baseline schedule; production code has no `Default` constructor.
     fn sample_bitcoin_schedule() -> ProtocolScheduleConfig {
         ProtocolScheduleConfig {

@@ -1838,17 +1838,8 @@ fn fold_unicode_nfd_lower(s: &str) -> String {
             decompose_char_nfd(lc, &mut folded);
         }
     }
-    let mut i = 0;
-    while i < folded.len() {
-        if unicode_ccc(folded[i]) == 0 {
-            i += 1;
-            continue;
-        }
-        let start = i;
-        while i < folded.len() && unicode_ccc(folded[i]) > 0 {
-            i += 1;
-        }
-        folded[start..i].sort_by_key(|&c| unicode_ccc(c));
+    for marks in folded.split_mut(|&c| unicode_ccc(c) == 0) {
+        marks.sort_by_key(|&c| unicode_ccc(c));
     }
     folded.into_iter().collect()
 }
@@ -2427,6 +2418,13 @@ mod tests {
                 path: String::from("p.json"),
                 detail: String::from("bad policy"),
             },
+            CliError::InvalidBacktestPolicy {
+                path: "p.json".into(),
+                detail: "bad policy".into(),
+            },
+            CliError::Backtest {
+                detail: "bad policy".into(),
+            },
             CliError::from(ScenarioError::InvalidLoaderPolicy),
             CliError::from(RunnerError::ZeroPathsRequested),
             CliError::from(SobolError::ZeroInnerPaths),
@@ -2436,8 +2434,11 @@ mod tests {
                 detail: String::from("broken pipe"),
             },
         ];
+        let mut messages = std::collections::BTreeSet::new();
         for e in errs {
-            assert!(!e.to_string().is_empty());
+            let message = e.to_string();
+            assert!(!message.trim().is_empty());
+            assert!(messages.insert(message), "duplicate diagnostic for {e:?}");
         }
     }
 

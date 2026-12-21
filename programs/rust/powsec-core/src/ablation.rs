@@ -3563,6 +3563,62 @@ mod tests {
     use super::*;
 
     #[test]
+    fn error_diagnostics_distinguish_all_variants() {
+        use AblationError as E;
+        crate::tests::assert_distinct_diagnostics(&[
+            E::InvalidExecutionPolicy {
+                detail: "invalid".into(),
+            },
+            E::InvalidScenario {
+                detail: "invalid".into(),
+            },
+            E::TamperedVerifiedScenario {
+                detail: "invalid".into(),
+            },
+            E::ScenarioManifestDigestMismatch {
+                config_pinned_sha256: "a".into(),
+                loaded_manifest_sha256: "b".into(),
+            },
+            E::HindcastPreflight(HindcastError::ZeroPathsRequested),
+            E::ZeroPathsRequested,
+            E::ZeroStepsRequested,
+            E::McStepBudgetExceeded {
+                requested_step_evaluations: 2,
+                max_mc_step_evaluations: 1,
+            },
+            E::TotalStepBudgetExceeded {
+                requested_step_evaluations: 2,
+                max_total_step_evaluations: 1,
+            },
+            E::WorkMemoryBudgetExceeded {
+                detail: "invalid".into(),
+            },
+            E::ThreadPoolBuild {
+                detail: "invalid".into(),
+            },
+            E::Stage0PathwiseDivergence {
+                path_index: 1,
+                step_index: 2,
+                coalition_mask: 3,
+                field: "value",
+            },
+            E::PathSimulation {
+                path_index: 1,
+                step_index: Some(2),
+                coalition_mask: Some(3),
+                source: SimulationError::InvalidExogenousState { detail: "invalid" },
+            },
+            E::NonFiniteStatistic {
+                detail: "invalid".into(),
+            },
+            E::InvalidShapleyInput { detail: "invalid" },
+            E::TamperedReport {
+                detail: "invalid".into(),
+            },
+        ]);
+    }
+
+    #[test]
     fn mask_and_design_mode_contracts() {
         assert_eq!(EngineAblationMask::ALL_DISABLED.bits(), 0);
         assert_eq!(EngineAblationMask::ALL_ENABLED.bits(), 31);

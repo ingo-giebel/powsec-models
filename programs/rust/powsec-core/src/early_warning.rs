@@ -5369,6 +5369,52 @@ mod tests {
     }
 
     #[test]
+    fn error_diagnostics_distinguish_all_variants() {
+        use EarlyWarningError as E;
+        crate::tests::assert_distinct_diagnostics(&[
+            E::InvalidPolicy {
+                detail: "invalid".into(),
+            },
+            E::TamperedProvenance {
+                detail: "invalid".into(),
+            },
+            E::TamperedReport {
+                detail: "invalid".into(),
+            },
+            E::CausalBoundaryViolation {
+                detail: "invalid".into(),
+            },
+            E::WarmupParityMismatch {
+                date_utc: "2026-03-01".into(),
+                detail: "invalid".into(),
+            },
+            E::TreasuryEntityCikMismatch {
+                entity_id: "firm".into(),
+                policy_cik: "1".into(),
+                expected_cik: None,
+                detail: "invalid".into(),
+            },
+            E::MissingObservation {
+                context: "c".into(),
+                key: "k".into(),
+            },
+            E::NonFiniteMetric {
+                context: "c".into(),
+                detail: "invalid".into(),
+            },
+            E::Dataset(DatasetError::InvalidVerificationPolicy),
+            E::Consensus(ConsensusError::InvalidHex),
+            E::Cadence(crate::cadence::CadenceError::TooFewObservations),
+            E::Scoring(ScoringError::Empty),
+            E::Rank(RankError { index: 3 }),
+            E::Inference(InferenceError::InvalidLag),
+            E::Scorecard(ScorecardError::InvalidPolicy {
+                detail: "invalid".into(),
+            }),
+        ]);
+    }
+
+    #[test]
     fn policy_validation_rejects_invalid_fields() -> TestResult {
         sample_policy().validate()?;
 

@@ -51,6 +51,46 @@ fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
 }
 
+#[test]
+#[cfg(unix)]
+fn deep_plan_accepts_an_empty_lib_catalog() -> PropertyLoaderResult<()> {
+    use std::process::Command;
+
+    let root = repo_root();
+    // Release history is absent in mutation sandboxes and source archives.
+    if !root.join(".git").exists()
+        || !Command::new("git")
+            .current_dir(&root)
+            .args(["rev-parse", "--verify", "refs/tags/v2.0.0"])
+            .output()?
+            .status
+            .success()
+        || Command::new("cargo-mutants")
+            .arg("--version")
+            .output()
+            .is_err()
+    {
+        return Ok(());
+    }
+    let output = Command::new(root.join("programs/shell/check-deep.sh"))
+        .current_dir(&root)
+        .args(["--plan", "--scope", "lib"])
+        .output()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let plan = String::from_utf8(output.stdout)?;
+    for field in ["mode=plan", "scope=lib", "total_mutants=0"] {
+        assert!(
+            plan.split_whitespace().any(|token| token == field),
+            "{plan}"
+        );
+    }
+    Ok(())
+}
+
 fn load_runtime_scenario_loader_policy() -> PropertyLoaderResult<ScenarioLoaderPolicy> {
     let raw = fs::read(repo_root().join("configuration/cli-runtime-policy.json"))?;
     let wire = parse_wire_json_bytes(&raw, 32)?;

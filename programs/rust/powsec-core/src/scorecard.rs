@@ -935,7 +935,7 @@ impl ExtFloat {
 
     fn pow_down(mut self, mut exp: u32) -> Self {
         let mut acc = Self::ONE;
-        while exp > 0 {
+        for _ in exp.leading_zeros()..u32::BITS {
             if (exp & 1) == 1 {
                 acc = acc.mul_down(self);
             }
@@ -949,7 +949,7 @@ impl ExtFloat {
 
     fn pow_up(mut self, mut exp: u32) -> Self {
         let mut acc = Self::ONE;
-        while exp > 0 {
+        for _ in exp.leading_zeros()..u32::BITS {
             if (exp & 1) == 1 {
                 acc = acc.mul_up(self);
             }
@@ -1166,6 +1166,29 @@ fn binom_tail_upper_bound(k: u32, n: u32, p: f64, upper: bool) -> ExtFloat {
     binom_tail_bounds(k, n, p, upper).1
 }
 
+// A unit interval needs 1074 halvings to reach the smallest binary64 subnormal.
+// Allow the entire binary64 exponent span for rounding and fail closed on nonprogress.
+fn bisect_probability(
+    mut lo: f64,
+    mut hi: f64,
+    move_lo: impl Fn(f64) -> bool,
+) -> Result<(f64, f64), ScorecardError> {
+    for _ in f64::MIN_EXP..f64::MAX_EXP {
+        let mid = lo + 0.5 * (hi - lo);
+        if mid == lo || mid == hi {
+            return Ok((lo, hi));
+        }
+        if move_lo(mid) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Err(ScorecardError::BinomialDomain {
+        detail: String::from("probability bisection did not converge"),
+    })
+}
+
 /// Computes a rigorous, outward-rounded two-sided Clopper–Pearson `(1 - alpha)` binomial
 /// confidence interval using pure-Rust directed-rounding extended-exponent interval arithmetic
 /// (`unsafe_code = "forbid"`, zero `lgamma` rounding ambiguity, zero `alpha / 2` subnormal
@@ -1220,44 +1243,20 @@ pub fn clopper_pearson_binomial_ci(
         0.0
     } else {
         // First bisection: largest `cert_lo` where T_>=k^+(cert_lo) <= alpha/2 (cert_lo <= p*).
-        let mut lo_a = 0.0_f64;
-        let mut lo_b = 1.0_f64;
-        loop {
-            let mid = lo_a + 0.5 * (lo_b - lo_a);
-            if mid == lo_a || mid == lo_b {
-                break;
-            }
-            if binom_tail_bounds(successes, trials, mid, true)
+        let (cert_lo, _) = bisect_probability(0.0, 1.0, |mid| {
+            binom_tail_bounds(successes, trials, mid, true)
                 .1
                 .cmp_exact(half_alpha)
                 != Ordering::Greater
-            {
-                lo_a = mid;
-            } else {
-                lo_b = mid;
-            }
-        }
-        let cert_lo = lo_a;
+        })?;
 
         // Second bisection: smallest `cert_hi` where T_>=k^-(cert_hi) > alpha/2 (p* < cert_hi).
-        let mut hi_a = cert_lo;
-        let mut hi_b = 1.0_f64;
-        loop {
-            let mid = hi_a + 0.5 * (hi_b - hi_a);
-            if mid == hi_a || mid == hi_b {
-                break;
-            }
-            if binom_tail_bounds(successes, trials, mid, true)
+        let (_, cert_hi) = bisect_probability(cert_lo, 1.0, |mid| {
+            binom_tail_bounds(successes, trials, mid, true)
                 .0
                 .cmp_exact(half_alpha)
-                == Ordering::Greater
-            {
-                hi_b = mid;
-            } else {
-                hi_a = mid;
-            }
-        }
-        let cert_hi = hi_b;
+                != Ordering::Greater
+        })?;
         let certified_width = (cert_hi - cert_lo).next_up();
         if !certified_width.is_finite() || cert_hi < cert_lo || certified_width > abs_tol {
             return Err(ScorecardError::BinomialDomain {
@@ -1273,44 +1272,20 @@ pub fn clopper_pearson_binomial_ci(
         1.0
     } else {
         // First bisection: smallest `cert_hi` where T_<=k^+(cert_hi) <= alpha/2 (p* <= cert_hi).
-        let mut hi_a = 0.0_f64;
-        let mut hi_b = 1.0_f64;
-        loop {
-            let mid = hi_a + 0.5 * (hi_b - hi_a);
-            if mid == hi_a || mid == hi_b {
-                break;
-            }
-            if binom_tail_bounds(successes, trials, mid, false)
+        let (_, cert_hi) = bisect_probability(0.0, 1.0, |mid| {
+            binom_tail_bounds(successes, trials, mid, false)
                 .1
                 .cmp_exact(half_alpha)
-                != Ordering::Greater
-            {
-                hi_b = mid;
-            } else {
-                hi_a = mid;
-            }
-        }
-        let cert_hi = hi_b;
+                == Ordering::Greater
+        })?;
 
         // Second bisection: largest `cert_lo` where T_<=k^-(cert_lo) > alpha/2 (cert_lo < p*).
-        let mut lo_a = 0.0_f64;
-        let mut lo_b = cert_hi;
-        loop {
-            let mid = lo_a + 0.5 * (lo_b - lo_a);
-            if mid == lo_a || mid == lo_b {
-                break;
-            }
-            if binom_tail_bounds(successes, trials, mid, false)
+        let (cert_lo, _) = bisect_probability(0.0, cert_hi, |mid| {
+            binom_tail_bounds(successes, trials, mid, false)
                 .0
                 .cmp_exact(half_alpha)
                 == Ordering::Greater
-            {
-                lo_a = mid;
-            } else {
-                lo_b = mid;
-            }
-        }
-        let cert_lo = lo_a;
+        })?;
         let certified_width = (cert_hi - cert_lo).next_up();
         if !certified_width.is_finite() || cert_hi < cert_lo || certified_width > abs_tol {
             return Err(ScorecardError::BinomialDomain {
@@ -2316,14 +2291,18 @@ fn check_pre_cutoff_ticker_cohorts(
     Ok(())
 }
 
-fn uniform_below(rng: &mut ChaCha20Rng, bound: usize) -> usize {
-    let bound = bound as u64;
-    let threshold = bound.wrapping_neg() % bound;
-    loop {
-        let draw = rng.next_u64();
-        if draw >= threshold {
-            return (draw % bound) as usize;
-        }
+fn bootstrap_sampler(
+    seed: [u8; 32],
+    context: &str,
+) -> impl FnMut(usize) -> Result<usize, ScorecardError> + '_ {
+    let mut rng = ChaCha20Rng::from_seed(seed);
+    move |bound| {
+        crate::inference::uniform_below(|| rng.next_u64(), bound).map_err(|source| {
+            ScorecardError::Inference {
+                context: context.into(),
+                source,
+            }
+        })
     }
 }
 
@@ -2492,7 +2471,7 @@ fn stationary_bootstrap_forecast_cis(
     }
     drop(pb_losses);
 
-    let mut rng = ChaCha20Rng::from_seed(settings.seed);
+    let mut sample = bootstrap_sampler(settings.seed, context);
     let mut draw_indices = try_reserve_scorecard_vec(n, context, "draw_indices")?;
     let mut rmse_draws = try_reserve_scorecard_vec(reps, context, "rmse_draws")?;
     let mut pb_draws = [
@@ -2509,7 +2488,7 @@ fn stationary_bootstrap_forecast_cis(
 
     for _ in 0..reps {
         draw_indices.clear();
-        let mut index = uniform_below(&mut rng, n);
+        let mut index = sample(n)?;
         draw_indices.push(index);
         let mut draw_max_abs = point_errors[index].abs();
         let mut pb_sum = [
@@ -2520,8 +2499,8 @@ fn stationary_bootstrap_forecast_cis(
         let mut ex_sum = [ex_flags[0][index], ex_flags[1][index], ex_flags[2][index]];
 
         for _ in 1..n {
-            index = if uniform_below(&mut rng, settings.mean_block_length) == 0 {
-                uniform_below(&mut rng, n)
+            index = if sample(settings.mean_block_length)? == 0 {
+                sample(n)?
             } else {
                 (index + 1) % n
             };
@@ -2640,14 +2619,14 @@ fn stationary_bootstrap_mean_ci(
     }
     let sample_mean = (origin + centered_mean) * scale;
 
-    let mut rng = ChaCha20Rng::from_seed(settings.seed);
+    let mut sample = bootstrap_sampler(settings.seed, context);
     let mut draws = try_reserve_scorecard_vec(settings.replications, context, "mean_draws")?;
     for _ in 0..settings.replications {
-        let mut index = uniform_below(&mut rng, n);
+        let mut index = sample(n)?;
         let mut sum = centered[index];
         for _ in 1..n {
-            index = if uniform_below(&mut rng, settings.mean_block_length) == 0 {
-                uniform_below(&mut rng, n)
+            index = if sample(settings.mean_block_length)? == 0 {
+                sample(n)?
             } else {
                 (index + 1) % n
             };
@@ -7758,16 +7737,16 @@ mod tests {
             },
         ];
         let got = stationary_bootstrap_forecast_cis(&series, settings, 0.05, "oracle")?;
-        let mut rng = ChaCha20Rng::from_seed(settings.seed);
+        let mut sample = bootstrap_sampler(settings.seed, "oracle");
         let n = series.len();
         let mut oracle_rmse = Vec::with_capacity(settings.replications);
         for _ in 0..settings.replications {
             let mut resampled = Vec::with_capacity(n);
-            let mut idx = uniform_below(&mut rng, n);
+            let mut idx = sample(n)?;
             resampled.push(series[idx]);
             for _ in 1..n {
-                idx = if uniform_below(&mut rng, settings.mean_block_length) == 0 {
-                    uniform_below(&mut rng, n)
+                idx = if sample(settings.mean_block_length)? == 0 {
+                    sample(n)?
                 } else {
                     (idx + 1) % n
                 };
@@ -8250,9 +8229,7 @@ mod tests {
                 detail: String::from("d"),
             },
         ];
-        for err in &errs {
-            assert!(!format!("{err}").is_empty());
-        }
+        crate::tests::assert_distinct_diagnostics(&errs);
         assert!(std::error::Error::source(&errs[0]).is_none());
         assert!(std::error::Error::source(&errs[7]).is_none());
         assert!(std::error::Error::source(&errs[8]).is_none());

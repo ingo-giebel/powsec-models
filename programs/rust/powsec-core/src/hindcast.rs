@@ -1215,9 +1215,7 @@ fn exact_cmp_ge_shifted(words: &[u64; EXACT_SUM_WORDS], md: u64, s: i32) -> bool
     let bo = (su % 64) as u32;
     let d_lo = md << bo;
     let d_hi = if bo == 0 { 0 } else { md >> (64 - bo) };
-    let mut i = EXACT_SUM_WORDS;
-    while i > 0 {
-        i -= 1;
+    for i in (0..EXACT_SUM_WORDS).rev() {
         let rhs = if i == wi {
             d_lo
         } else if i == wi + 1 {
@@ -1332,12 +1330,11 @@ impl ExactWeightedSum68 {
                     carry = c1 || c2;
                 }
             }
-            let mut idx = word_idx + 3;
-            while carry && idx < EXACT_SUM_WORDS {
-                let (s, c) = self.words[idx].overflowing_add(1);
-                self.words[idx] = s;
-                carry = c;
-                idx += 1;
+            for word in self.words.iter_mut().skip(word_idx + limbs.len()) {
+                if !carry {
+                    break;
+                }
+                (*word, carry) = word.overflowing_add(1);
             }
         } else {
             let mut borrow = false;
@@ -1349,12 +1346,11 @@ impl ExactWeightedSum68 {
                     borrow = b1 || b2;
                 }
             }
-            let mut idx = word_idx + 3;
-            while borrow && idx < EXACT_SUM_WORDS {
-                let (d, b) = self.words[idx].overflowing_sub(1);
-                self.words[idx] = d;
-                borrow = b;
-                idx += 1;
+            for word in self.words.iter_mut().skip(word_idx + limbs.len()) {
+                if !borrow {
+                    break;
+                }
+                (*word, borrow) = word.overflowing_sub(1);
             }
         }
         Ok(())
@@ -4594,10 +4590,12 @@ mod tests {
             HindcastError::NonFiniteEnsembleSample {
                 context: String::from("y"),
             },
+            HindcastError::ExAnteCalibration(ScenarioError::InvalidLoaderPolicy),
+            HindcastError::Dataset(DatasetError::InvalidVerificationPolicy),
+            HindcastError::Cadence(CadenceError::TooFewObservations),
+            HindcastError::PriceBinGrid(LegacyMatchingError::NoMatchedPopulatedBins),
         ];
-        for err in &errs {
-            assert!(!err.to_string().is_empty());
-        }
+        crate::tests::assert_distinct_diagnostics(&errs);
         assert!(errs[10].source().is_some());
         assert!(errs[12].source().is_some());
         assert!(errs[5].source().is_none());

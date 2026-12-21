@@ -107,3 +107,66 @@ fn invalid_inputs_are_not_silently_removed_or_repaired() {
         Err(InferenceError::TooFewReplications)
     );
 }
+
+#[test]
+fn inference_diagnostics_identify_each_failure() {
+    use InferenceError::*;
+    for (error, expected) in [
+        (
+            TooFewObservations,
+            "inference requires at least two observations",
+        ),
+        (NonFinite(7), "nonfinite loss at observation 7"),
+        (InvalidLag, "HAC lag must be smaller than the sample size"),
+        (InvalidBlockLength, "mean block length must be at least one"),
+        (
+            TooFewReplications,
+            "bootstrap requires at least two replications",
+        ),
+        (
+            StandardErrorOverflow,
+            "standard error overflows in loss units",
+        ),
+        (
+            RejectionLimitExceeded,
+            "bootstrap uniform draw exceeded the rejection limit",
+        ),
+    ] {
+        assert_eq!(error.to_string(), expected);
+    }
+}
+
+#[test]
+fn two_and_five_bootstrap_means_match_two_pass_sample_sd() -> Result<(), InferenceError> {
+    use rand_chacha::{
+        ChaCha20Rng,
+        rand_core::{Rng, SeedableRng},
+    };
+    let losses = [10.0, 20.0, 30.0, 40.0];
+    // With unit blocks, every transition consumes a restart word and then an
+    // independent index. Four divides 2^64, so the low two bits suffice.
+    let mut rng = ChaCha20Rng::from_seed(bootstrap(1, 5).seed);
+    let means: [f64; 5] = std::array::from_fn(|_| {
+        let mut sum = losses[(rng.next_u64() & 3) as usize];
+        for _ in 1..4 {
+            let _restart = rng.next_u64();
+            sum += losses[(rng.next_u64() & 3) as usize];
+        }
+        sum / 4.0
+    });
+    assert_ne!(means[0], means[1]);
+    for b in [2, 5] {
+        let mean = means[..b].iter().sum::<f64>() / b as f64;
+        let ss = means[..b]
+            .iter()
+            .map(|m| (m - mean) * (m - mean))
+            .sum::<f64>();
+        let expected = libm::sqrt(ss / (b - 1) as f64);
+        let se = stationary_bootstrap_mean_se(&losses, bootstrap(1, b))?;
+        assert!(
+            (se - expected).abs() <= 1e-13,
+            "B={b}: {se} vs {expected}, means={means:?}"
+        );
+    }
+    Ok(())
+}

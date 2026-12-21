@@ -1020,6 +1020,39 @@ mod tests {
     }
 
     #[test]
+    fn error_diagnostics_distinguish_all_variants() {
+        use LegacyV1Error as E;
+        crate::tests::assert_distinct_diagnostics(&[
+            E::InvalidTolerance,
+            E::UnsafePath("p".into()),
+            E::Read("p".into(), std::io::Error::other("missing")),
+            E::InvalidUtf8("p".into()),
+            E::InvalidTable1("invalid".into()),
+            E::ProvenancePinMismatch {
+                path: "p".into(),
+                expected: "a".into(),
+                actual: None,
+            },
+            E::CsvSha256Mismatch {
+                path: "p".into(),
+                expected: "a".into(),
+                actual: "b".into(),
+            },
+            E::ArtifactSha256Mismatch {
+                path: "p".into(),
+                expected: "a".into(),
+                actual: "b".into(),
+            },
+            E::InvalidCsv {
+                path: "p".into(),
+                record: 3,
+                detail: "invalid".into(),
+            },
+            E::CascadeMismatch(3, "invalid".into()),
+        ]);
+    }
+
+    #[test]
     fn full_release_and_typed_bundle_agree() {
         let root = root();
         let files = verify_provenance_table1_files(&root, GUIDE).unwrap();

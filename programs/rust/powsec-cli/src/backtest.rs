@@ -306,10 +306,7 @@ pub(crate) fn validate_raw_path_syntax(path: &Path, is_file_target: bool) -> Res
     let check = if is_file_target {
         raw
     } else {
-        let mut end = raw.len();
-        while end > 0 && is_sep(raw[end - 1]) {
-            end -= 1;
-        }
+        let end = raw.iter().rposition(|&b| !is_sep(b)).map_or(0, |i| i + 1);
         &raw[..end]
     };
 

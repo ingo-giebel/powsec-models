@@ -3419,8 +3419,6 @@ mod tests {
                 detail: String::from("d"),
             },
         ];
-        for err in samples {
-            assert!(!err.to_string().is_empty());
-        }
+        crate::tests::assert_distinct_diagnostics(&samples);
     }
 }

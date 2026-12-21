@@ -3771,7 +3771,7 @@ mod tests {
 
         let _ = fs::remove_dir_all(&tmp);
 
-        for err in [
+        crate::tests::assert_distinct_diagnostics(&[
             DatasetError::InvalidVerificationPolicy,
             DatasetError::UnsafeRelativePath {
                 path: String::from("p"),
@@ -3820,9 +3820,7 @@ mod tests {
                 context: String::from("c"),
                 detail: String::from("d"),
             },
-        ] {
-            assert!(!err.to_string().is_empty());
-        }
+        ]);
     }
 
     #[test]

@@ -309,16 +309,25 @@ fn centered_ranks(values: impl Iterator<Item = f64>) -> Vec<f64> {
     // zeros are adjacent, and numerical equality assigns both to the same tie group.
     let center = (order.len() - 1) as f64 / 2.0;
     let mut start = 0;
-    while start < order.len() {
-        let mut end = start + 1;
-        while end < order.len() && order[end].1 == order[start].1 {
-            end += 1;
-        }
-        let midrank = start as f64 + (end - start - 1) as f64 / 2.0 - center;
-        for &(index, _) in &order[start..end] {
+    for tie in order.chunk_by(|a, b| a.1 == b.1) {
+        let midrank = start as f64 + (tie.len() - 1) as f64 / 2.0 - center;
+        for &(index, _) in tie {
             ranks[index] = midrank;
         }
-        start = end;
+        start += tie.len();
     }
     ranks
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn centered_midrank_for_a_tie_after_two_singletons() {
+        assert_eq!(
+            centered_ranks([1.0, 2.0, 3.0, 3.0, 4.0].into_iter()),
+            [-2.0, -1.0, 0.5, 0.5, 2.0]
+        );
+    }
 }
