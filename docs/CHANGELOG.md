@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.75.0"
+version: "0.76.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261221-009
+
+```yaml
+id: "CHG-20261221-009"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates `docs/PROJECT-STATUS.md` (`0.82.0`) to record delivery of the Gate `M3.4` property-based verification suite (`m34_backtest_properties.rs`, `458` passing workspace tests), concretely affected-suite routing in `configuration/mutation-policy.json`, and completion of the standalone `M4` `v2.1.0` follow-up manuscript (`28`-page `paper.pdf` with empirical backtest tables, Shapley attributions, early-warning classification metrics, and vector figures `paper/figures/fig1`–`fig4.{svg,pdf}`).
 
 ## CHG-20261221-008
 

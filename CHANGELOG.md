@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.62.0"
+version: "0.63.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261221-009
+
+```yaml
+id: "CHG-20261221-009"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration/mutation-policy.json"
+  - "docs/PROJECT-STATUS.md"
+  - "paper"
+  - "programs/rust"
+breaking: false
+```
+
+Delivers the Milestone `M3` Gate `M3.4` property-based invariant suite (`programs/rust/powsec-core/tests/m34_backtest_properties.rs`, cross-thread `powsec-cli backtest` 12-file SHA-256 inventory parity, `ScenarioConfig::canonical_effective_config_sha256` serialization unit coverage, `Sha256Stream::update` branch normalization, and concretely affected test-target routing in `configuration/mutation-policy.json`) together with the complete standalone Milestone `M4` `v2.1.0` follow-up research manuscript and vector figure suite in [paper](paper/README.md) (`paper.qmd`, `paper.tex`, `28`-page `paper.pdf`, [figures](paper/figures/README.md) `fig1`–`fig4.{svg,pdf}`, and `.zenodo.json` citing `v1.2.0` `DOI: 10.5281/zenodo.18675186` as the frozen ex-ante baseline).
 
 ## CHG-20261221-008
 
