@@ -2,17 +2,36 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-15"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-cli/README.md"
+  - "programs/rust/powsec-cli/src/lib.rs"
+  - "programs/rust/powsec-cli/src/backtest_policy.rs"
+  - "programs/rust/powsec-cli/src/backtest.rs"
+  - "programs/rust/powsec-cli/src/backtest_svg.rs"
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Implements Gate `M3.4` Track A2 `powsec-cli backtest` subcommand backed by zero-magic-number `configuration/backtest-policy.json` (`backtest-policy.schema.json` `0.1.0`), running Regime 2 conditioned hindcast, Table 3 12-row scorecard, matched-stream 32-coalition Engine 1–5 Shapley/LOO/pairwise ablation, and 3-pillar early-warning evaluation, verifying every report seal, and atomically emitting deterministic SHA-256-sealed JSON, RFC-4180 CSV, and Okabe-Ito vector SVG comparison artifacts plus `backtest-manifest.json` (`PSM-REQ-001`, `PSM-REQ-002`, `PSM-REQ-008`).
 
 ## CHG-20261215-003
 

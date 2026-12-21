@@ -1,0 +1,2183 @@
+//! Zero-magic-number policy loader and Draft 2020-12 schema validator for `powsec-cli backtest`
+//! (`PSM-REQ-002`, `PSM-REQ-008`).
+//!
+//! Validates `configuration/backtest-policy.json` (or an alternate repository-relative policy file)
+//! against `configuration/backtest-policy.schema.json` using pure-Rust `powsec_core::wire_json`
+//! before any empirical dataset loading, hindcast execution, scorecard evaluation, ablation run,
+//! early-warning validation, or vector SVG figure rendering proceeds.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::Path;
+
+use powsec_core::ablation::{
+    AblationDesignMode, AblationExecutionPolicy, ContinuousDaaProxyPolicy,
+    Regime2AblationBoundaryPolicy,
+};
+use powsec_core::consensus::{
+    Bip54TimewarpPolicy, Bip110DeploymentParams, ConsensusReplayVerificationPolicy,
+    PowConsensusParams,
+};
+use powsec_core::dataset::{DatasetVerificationPolicy, MinerTicker};
+use powsec_core::early_warning::EarlyWarningPolicy;
+use powsec_core::hindcast::{
+    HindcastExecutionPolicy, HindcastSaleWindowSpec, Regime2ExperimentBoundary,
+};
+use powsec_core::inference::StationaryBootstrap;
+use powsec_core::legacy_matching::{LegacyNamedMiner, PriceBinGridPolicy};
+use powsec_core::legacy_v1::LegacyV1VerificationPolicy;
+use powsec_core::orchestrator::ConservationTolerancePolicy;
+use powsec_core::scenario_schema::validate_safe_rel_json_path;
+use powsec_core::scorecard::Table3ScorecardPolicy;
+use powsec_core::sha256::sha256_hex;
+use powsec_core::wire_json::{WireJsonNumber, WireJsonValue, parse_wire_json_bytes};
+
+use crate::CliError;
+
+/// Structural AST nesting ceiling sufficient to parse `configuration/backtest-policy.schema.json`
+/// and matching policy instances.
+const BACKTEST_POLICY_AST_MAX_DEPTH: usize = 24;
+
+/// Canonical repository-relative path to the backtest policy Draft 2020-12 JSON Schema.
+pub const DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH: &str =
+    "configuration/backtest-policy.schema.json";
+
+/// Canonical repository-relative path to the default backtest execution and SVG rendering policy.
+pub const DEFAULT_BACKTEST_POLICY_REL_PATH: &str = "configuration/backtest-policy.json";
+
+/// Okabe-Ito colorblind-safe hexadecimal palette loaded from `svg_render.palette`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SvgPalette {
+    /// Canvas background color (`#RRGGBB`).
+    pub background: String,
+    /// Plot area panel surface fill (`#RRGGBB`).
+    pub surface: String,
+    /// Primary title and foreground text color (`#RRGGBB`).
+    pub text: String,
+    /// Subtitle, axis tick, and secondary annotation color (`#RRGGBB`).
+    pub muted_text: String,
+    /// Gridline stroke color (`#RRGGBB`).
+    pub grid: String,
+    /// Axis border and tick mark stroke color (`#RRGGBB`).
+    pub axis: String,
+    /// Realized empirical reference series color (`#RRGGBB`).
+    pub realized: String,
+    /// Primary `v2.0` coupled hindcast series color (`#RRGGBB`).
+    pub v2_primary: String,
+    /// Secondary `v2.0` quantile/companion series color (`#RRGGBB`).
+    pub v2_secondary: String,
+    /// Frozen `v1.2.0` baseline comparison color (`#RRGGBB`).
+    pub legacy_v1: String,
+    /// Warning/threshold highlight color (`#RRGGBB`).
+    pub warning: String,
+    /// Positive/solvent/calibration-target accent color (`#RRGGBB`).
+    pub positive: String,
+    /// Secondary categorical accent color (`#RRGGBB`).
+    pub accent_pink: String,
+    /// Light categorical accent color (`#RRGGBB`).
+    pub accent_yellow: String,
+}
+
+/// Deterministic vector SVG layout, typography, stroke, and palette parameters (`PSM-REQ-002`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SvgRenderPolicy {
+    /// Total SVG canvas width in user pixels.
+    pub width_px: f64,
+    /// Height of each plot panel in user pixels.
+    pub panel_height_px: f64,
+    /// Left plot margin in user pixels.
+    pub margin_left_px: f64,
+    /// Right plot margin in user pixels.
+    pub margin_right_px: f64,
+    /// Top canvas margin (title + subtitle + legend) in user pixels.
+    pub margin_top_px: f64,
+    /// Bottom canvas margin (x-axis tick labels + caption) in user pixels.
+    pub margin_bottom_px: f64,
+    /// Vertical gap between stacked panels in user pixels.
+    pub panel_gap_px: f64,
+    /// Target number of x-axis ticks per panel.
+    pub x_ticks: usize,
+    /// Target number of y-axis ticks per panel.
+    pub y_ticks: usize,
+    /// Title font size in pixels.
+    pub title_font_px: f64,
+    /// Subtitle font size in pixels.
+    pub subtitle_font_px: f64,
+    /// Axis label font size in pixels.
+    pub axis_label_font_px: f64,
+    /// Tick label font size in pixels.
+    pub tick_font_px: f64,
+    /// Legend item font size in pixels.
+    pub legend_font_px: f64,
+    /// In-plot annotation font size in pixels.
+    pub annotation_font_px: f64,
+    /// Primary data line stroke width in pixels.
+    pub primary_stroke_px: f64,
+    /// Secondary/reference line stroke width in pixels.
+    pub secondary_stroke_px: f64,
+    /// Gridline stroke width in pixels.
+    pub grid_stroke_px: f64,
+    /// Translucent opacity for `q05`–`q95` quantile bands.
+    pub band_opacity: f64,
+    /// Translucent opacity for highlighted stress/sale event windows.
+    pub highlight_opacity: f64,
+    /// Fixed decimal precision for SVG numeric coordinates.
+    pub coordinate_decimals: usize,
+    /// Colorblind-safe Okabe-Ito color palette.
+    pub palette: SvgPalette,
+}
+
+/// Hindcast execution parameters loaded from `backtest-policy.json`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct HindcastPolicyConfig {
+    /// Maximum substeps per 24-hour UTC day.
+    pub max_substeps_per_day: u32,
+    /// Maximum completed retarget epochs retained per path.
+    pub max_completed_epochs_per_path: usize,
+    /// Maximum retained `paths * schedule_days` path-day records.
+    pub max_retained_path_day_records: usize,
+    /// Maximum modeled workspace memory budget in bytes.
+    pub max_workspace_bytes: usize,
+    /// Step-level conservation tolerances.
+    pub conservation_tolerances: ConservationTolerancePolicy,
+    /// Cohort indices classified as AI/HPC pivot miners.
+    pub ai_pivot_cohort_indices: Vec<usize>,
+    /// Cohort indices classified as pure-play miners.
+    pub pure_play_cohort_indices: Vec<usize>,
+    /// BTC price-bin grid definition for Table 3 Rows 9–10.
+    pub price_bin_grid: PriceBinGridPolicy,
+    /// Exit-cascade window width in UTC calendar days for Table 3 Row 12.
+    pub exit_cascade_window_days: usize,
+}
+
+/// Consensus replay verification parameters loaded from `backtest-policy.json`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConsensusReplayConfig {
+    /// Bitcoin proof-of-work consensus parameters.
+    pub pow_params: PowConsensusParams,
+    /// BIP-110 deployment parameters.
+    pub bip110_params: Bip110DeploymentParams,
+    /// Relative tolerance for difficulty replay checks.
+    pub difficulty_rel_tol: f64,
+    /// Absolute tolerance for signaling threshold checks.
+    pub activation_threshold_abs_tol: f64,
+}
+
+impl ConsensusReplayConfig {
+    /// Builds a [`ConsensusReplayVerificationPolicy`] using `dataset_policy`.
+    #[must_use]
+    pub fn to_policy(
+        &self,
+        dataset_policy: DatasetVerificationPolicy,
+    ) -> ConsensusReplayVerificationPolicy {
+        ConsensusReplayVerificationPolicy {
+            dataset_policy,
+            pow_params: self.pow_params,
+            bip110_params: self.bip110_params,
+            difficulty_rel_tol: self.difficulty_rel_tol,
+            activation_threshold_abs_tol: self.activation_threshold_abs_tol,
+        }
+    }
+}
+
+/// Table 3 scorecard parameters loaded from `backtest-policy.json`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ScorecardPolicyConfig {
+    /// Conservation absolute tolerance for legacy `v1.2.0` cascade verification.
+    pub legacy_cascade_conservation_abs_tol: f64,
+    /// Newey-West Bartlett maximum lag for contiguous UTC daily series.
+    pub hac_max_lag_daily: usize,
+    /// Newey-West Bartlett maximum lag for active market-session series.
+    pub hac_max_lag_sessions: usize,
+    /// Newey-West Bartlett maximum lag for consecutive retarget epochs.
+    pub hac_max_lag_epochs: usize,
+    /// Newey-West Bartlett maximum lag for weekly CFTC intervals.
+    pub hac_max_lag_cftc_weeks: usize,
+    /// Stationary bootstrap parameters for daily series.
+    pub bootstrap_daily: StationaryBootstrap,
+    /// Stationary bootstrap parameters for active market-session series.
+    pub bootstrap_sessions: StationaryBootstrap,
+    /// Stationary bootstrap parameters for consecutive retarget epochs.
+    pub bootstrap_epochs: StationaryBootstrap,
+    /// Stationary bootstrap parameters for weekly CFTC intervals.
+    pub bootstrap_cftc_weeks: StationaryBootstrap,
+    /// Two-sided significance level for equal-tailed bootstrap percentile CIs.
+    pub bootstrap_ci_alpha: f64,
+    /// Upper bound on bootstrap replications before allocation.
+    pub max_bootstrap_replications: usize,
+    /// AI/HPC pivot miner ticker cohort.
+    pub ai_pivot_tickers: Vec<MinerTicker>,
+    /// Pure-play miner ticker cohort.
+    pub pure_play_tickers: Vec<MinerTicker>,
+    /// Mapping of configured corporate treasury `(entity_id, issuer_cik)` pairs.
+    pub treasury_entity_ciks: Vec<(String, String)>,
+    /// Mapping of legacy named miners to scenario cohort indices.
+    pub legacy_miner_cohort_indices: Vec<(LegacyNamedMiner, usize)>,
+    /// Strictly ascending quarterly filing period end dates for Row 10.
+    pub row10_filing_period_end_dates_utc: Vec<String>,
+    /// Inclusive UTC start date of Row 11 focus window.
+    pub row11_focus_window_start_utc: String,
+    /// Inclusive UTC end date of Row 11 focus window.
+    pub row11_focus_window_end_utc: String,
+    /// Two-sided significance level for exact Clopper-Pearson CIs.
+    pub binomial_ci_alpha: f64,
+    /// Target bisection width tolerance for exact Clopper-Pearson CIs.
+    pub binomial_ci_abs_tol: f64,
+    /// Maximum permitted binomial trial count.
+    pub max_binomial_window_blocks: u32,
+    /// Relative tolerance between scenario and origin difficulties.
+    pub baseline_difficulty_rel_tol: f64,
+}
+
+/// Matched-stream Engine 1–5 ablation parameters loaded from `backtest-policy.json`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AblationPolicyConfig {
+    /// Coalition experimental design mode.
+    pub design_mode: AblationDesignMode,
+    /// Continuous `v1` DAA proxy parameters used when Engine 1 is disabled.
+    pub continuous_daa_policy: ContinuousDaaProxyPolicy,
+    /// Step-level conservation tolerances enforced on every coalition step.
+    pub conservation_tolerances: ConservationTolerancePolicy,
+    /// Ceiling on total coalition-step evaluations.
+    pub max_total_step_evaluations: u64,
+    /// Ceiling on modeled live workspace memory in bytes.
+    pub max_workspace_bytes: usize,
+    /// Maximum allowed substeps per 24-hour UTC day.
+    pub max_substeps_per_day: u32,
+}
+
+/// Three-pillar operational early-warning parameters loaded from `backtest-policy.json`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct EarlyWarningPolicyConfig {
+    /// Approved index event-type identifiers representing index deletions.
+    pub approved_index_deletion_event_types: BTreeSet<String>,
+    /// Minimum sub-marginal fleet share activating Pillar 1 warnings.
+    pub min_sub_marginal_fleet_share_warning: f64,
+    /// Realized active-to-equilibrium ratio defining retreat stress.
+    pub hashrate_retreat_phi_threshold: f64,
+    /// Strictly forward UTC-day horizon for Pillar 1.
+    pub hashprice_forward_horizon_days: usize,
+    /// Intra-epoch daily active-to-equilibrium ratio activating Pillar 2 warnings.
+    pub daily_phi_dilation_warning_threshold: f64,
+    /// Strictly forward UTC-day horizon predicting downward retarget closures.
+    pub daily_dilation_forward_horizon_days: usize,
+    /// Completed-epoch duration dilation multiple defining an epoch dilation event.
+    pub epoch_dilation_event_threshold: f64,
+    /// Trailing negative BTC log-return magnitude activating ETF warnings.
+    pub etf_negative_momentum_warning_threshold: f64,
+    /// Daily net redemption magnitude defining an acute ETF outflow event (`BTC/day`).
+    pub etf_acute_outflow_event_btc: f64,
+    /// Strictly forward NYSE session horizon for ETF uncensored evaluation.
+    pub etf_forward_horizon_sessions: usize,
+    /// Observed CME session lookback count prior to CFTC report date.
+    pub cme_pre_interval_lookback_sessions: usize,
+    /// Tuesday-to-Tuesday OI contraction defining an acute unwind (`BTC`).
+    pub cme_acute_oi_unwind_btc: f64,
+    /// Gross `mNAV` parity compression warning threshold.
+    pub mnav_parity_warning_threshold: f64,
+    /// UTC-day lookback window strictly prior to Form `8-K` sale windows.
+    pub treasury_sale_pre_window_lookback_days: usize,
+    /// Minimum simultaneously active pillars activating composite warnings.
+    pub composite_min_active_pillars_warning: u8,
+    /// Daily BTC log-return drop magnitude defining an acute systemic drop event.
+    pub acute_btc_daily_drop_log_threshold: f64,
+    /// Strictly forward UTC-day horizon for composite uncensored evaluation.
+    pub composite_forward_horizon_days: usize,
+    /// Two-sided significance level for exact Clopper-Pearson CIs.
+    pub binomial_confidence_alpha: f64,
+    /// Target bisection width tolerance for exact Clopper-Pearson CIs.
+    pub binomial_ci_abs_tol: f64,
+    /// Maximum permitted trial count for exact Clopper-Pearson CIs.
+    pub binomial_max_trials: u32,
+    /// Maximum Bartlett lag for Newey-West MSE standard errors.
+    pub newey_west_max_lag: usize,
+    /// Stationary circular block-bootstrap parameters for MSE standard errors.
+    pub stationary_bootstrap: StationaryBootstrap,
+}
+
+/// Complete validated backtest execution and SVG rendering policy (`PSM-REQ-002`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct BacktestPolicy {
+    /// Policy identifier slug.
+    pub policy_id: String,
+    /// SHA-256 hex digest of the raw policy JSON file.
+    pub policy_sha256: String,
+    /// Repository-relative path to the ex-ante calibration scenario JSON.
+    pub ex_ante_scenario_rel_path: String,
+    /// Repository-relative path to the empirical evaluation dataset manifest JSON.
+    pub evaluation_manifest_rel_path: String,
+    /// Repository-relative path to the CFTC COT evaluation dataset manifest JSON.
+    pub cftc_cot_manifest_rel_path: String,
+    /// Repository-relative path to the frozen `v1.2.0` archival provenance Markdown file.
+    pub legacy_provenance_rel_path: String,
+    /// Inclusive RFC 3339 UTC calibration origin cutoff.
+    pub origin_cutoff_utc: String,
+    /// First evaluated UTC calendar date (`YYYY-MM-DD`).
+    pub hindcast_start_date_utc: String,
+    /// Final inclusive evaluated UTC calendar date (`YYYY-MM-DD`).
+    pub hindcast_end_date_utc: String,
+    /// Inclusive RFC 3339 UTC evaluation release cutoff.
+    pub evaluation_as_of_utc: String,
+    /// Default Monte Carlo path count for Regime 2 hindcast execution.
+    pub default_hindcast_paths: u32,
+    /// Default Monte Carlo path count per coalition for Regime 2 ablation.
+    pub default_ablation_paths: u32,
+    /// Hindcast execution parameters.
+    pub hindcast: HindcastPolicyConfig,
+    /// Consensus replay verification parameters.
+    pub consensus_replay: ConsensusReplayConfig,
+    /// Table 3 scorecard parameters.
+    pub scorecard: ScorecardPolicyConfig,
+    /// Matched-stream ablation parameters.
+    pub ablation: AblationPolicyConfig,
+    /// Three-pillar early-warning parameters.
+    pub early_warning: EarlyWarningPolicyConfig,
+    /// Deterministic vector SVG rendering parameters.
+    pub svg_render: SvgRenderPolicy,
+}
+
+impl BacktestPolicy {
+    /// Loads and strictly validates a backtest policy JSON document against
+    /// `configuration/backtest-policy.schema.json` inside `repo_root`.
+    ///
+    /// # Guarantees
+    ///
+    /// - Enforces closed-object (`additionalProperties: false`), required-key, type, enum/const,
+    ///   inclusive/exclusive numeric bounds, string syntax (including newline rejection), and
+    ///   cross-field consistency checks before returning.
+    /// - Records the raw-file lowercase SHA-256 hex digest in `policy_sha256`.
+    ///
+    /// # Caller requirements
+    ///
+    /// - `repo_root` must contain `configuration/backtest-policy.schema.json` and `policy_rel_path`.
+    /// - `policy_rel_path` must be a safe repository-relative `.json` path with no `..` segments.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`CliError::InvalidBacktestPolicy`] if path validation, file reading, JSON parsing,
+    /// or schema/invariant verification fails.
+    pub fn load_from_repo(repo_root: &Path, policy_rel_path: &str) -> Result<Self, CliError> {
+        validate_safe_rel_json_path(policy_rel_path).map_err(|err| {
+            CliError::InvalidBacktestPolicy {
+                path: String::from(policy_rel_path),
+                detail: err.to_string(),
+            }
+        })?;
+        let schema_path = repo_root.join(DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH);
+        let schema_bytes =
+            fs::read(&schema_path).map_err(|err| CliError::InvalidBacktestPolicy {
+                path: String::from(DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH),
+                detail: format!("failed reading backtest policy schema: {err}"),
+            })?;
+        let schema_wire = parse_wire_json_bytes(&schema_bytes, BACKTEST_POLICY_AST_MAX_DEPTH)
+            .map_err(|err| CliError::InvalidBacktestPolicy {
+                path: String::from(DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH),
+                detail: err.to_string(),
+            })?;
+
+        let policy_path = repo_root.join(policy_rel_path);
+        let policy_bytes =
+            fs::read(&policy_path).map_err(|err| CliError::InvalidBacktestPolicy {
+                path: String::from(policy_rel_path),
+                detail: format!("failed reading backtest policy: {err}"),
+            })?;
+        let digest = sha256_hex(&policy_bytes);
+        let policy_wire = parse_wire_json_bytes(&policy_bytes, BACKTEST_POLICY_AST_MAX_DEPTH)
+            .map_err(|err| CliError::InvalidBacktestPolicy {
+                path: String::from(policy_rel_path),
+                detail: err.to_string(),
+            })?;
+
+        validate_and_decode_backtest_policy(&schema_wire, &policy_wire, policy_rel_path, digest)
+    }
+
+    /// Builds the [`Regime2ExperimentBoundary`] pinning this policy's calibration and evaluation
+    /// manifests and date range.
+    #[must_use]
+    pub fn experiment_boundary(
+        &self,
+        calibration_manifest_sha256: String,
+        evaluation_manifest_sha256: String,
+    ) -> Regime2ExperimentBoundary {
+        Regime2ExperimentBoundary {
+            expected_calibration_manifest_sha256: calibration_manifest_sha256,
+            expected_evaluation_manifest_sha256: evaluation_manifest_sha256,
+            expected_origin_cutoff_utc: self.origin_cutoff_utc.clone(),
+            expected_start_date_utc: self.hindcast_start_date_utc.clone(),
+            expected_end_date_utc: self.hindcast_end_date_utc.clone(),
+        }
+    }
+
+    /// Builds a [`HindcastExecutionPolicy`] for the given thread count, optional path override,
+    /// experiment boundary, and dynamically loaded Form `8-K` sale windows.
+    #[must_use]
+    pub fn hindcast_execution_policy(
+        &self,
+        rayon_threads: usize,
+        override_paths: Option<u32>,
+        boundary: Regime2ExperimentBoundary,
+        corporate_sale_windows: Vec<HindcastSaleWindowSpec>,
+    ) -> HindcastExecutionPolicy {
+        let resolved_paths = override_paths.unwrap_or(self.default_hindcast_paths);
+        HindcastExecutionPolicy {
+            rayon_threads,
+            override_paths: Some(resolved_paths),
+            policy_sha256: Some(self.policy_sha256.clone()),
+            max_calibration_cutoff_utc: self.origin_cutoff_utc.clone(),
+            expected_experiment_boundary: Some(boundary),
+            max_substeps_per_day: self.hindcast.max_substeps_per_day,
+            max_completed_epochs_per_path: self.hindcast.max_completed_epochs_per_path,
+            max_retained_path_day_records: self.hindcast.max_retained_path_day_records,
+            max_workspace_bytes: self.hindcast.max_workspace_bytes,
+            conservation_policy: self.hindcast.conservation_tolerances,
+            ai_pivot_cohort_indices: self.hindcast.ai_pivot_cohort_indices.clone(),
+            pure_play_cohort_indices: self.hindcast.pure_play_cohort_indices.clone(),
+            corporate_sale_windows,
+            price_bin_grid_policy: self.hindcast.price_bin_grid,
+            exit_cascade_window_days: self.hindcast.exit_cascade_window_days,
+        }
+    }
+
+    /// Builds the [`Table3ScorecardPolicy`] governed by this backtest policy.
+    #[must_use]
+    pub fn table3_scorecard_policy(
+        &self,
+        dataset_policy: DatasetVerificationPolicy,
+    ) -> Table3ScorecardPolicy {
+        Table3ScorecardPolicy {
+            evaluation_manifest_rel_path: self.evaluation_manifest_rel_path.clone(),
+            cftc_cot_manifest_rel_path: self.cftc_cot_manifest_rel_path.clone(),
+            evaluation_as_of_utc: self.evaluation_as_of_utc.clone(),
+            consensus_replay_policy: self.consensus_replay.to_policy(dataset_policy),
+            legacy_policy: LegacyV1VerificationPolicy {
+                provenance_rel_path: self.legacy_provenance_rel_path.clone(),
+                cascade_conservation_abs_tol: self.scorecard.legacy_cascade_conservation_abs_tol,
+            },
+            hac_max_lag_daily: self.scorecard.hac_max_lag_daily,
+            hac_max_lag_sessions: self.scorecard.hac_max_lag_sessions,
+            hac_max_lag_epochs: self.scorecard.hac_max_lag_epochs,
+            hac_max_lag_cftc_weeks: self.scorecard.hac_max_lag_cftc_weeks,
+            bootstrap_daily: self.scorecard.bootstrap_daily,
+            bootstrap_sessions: self.scorecard.bootstrap_sessions,
+            bootstrap_epochs: self.scorecard.bootstrap_epochs,
+            bootstrap_cftc_weeks: self.scorecard.bootstrap_cftc_weeks,
+            bootstrap_ci_alpha: self.scorecard.bootstrap_ci_alpha,
+            max_bootstrap_replications: self.scorecard.max_bootstrap_replications,
+            ai_pivot_tickers: self.scorecard.ai_pivot_tickers.clone(),
+            pure_play_tickers: self.scorecard.pure_play_tickers.clone(),
+            treasury_entity_ciks: self.scorecard.treasury_entity_ciks.clone(),
+            legacy_miner_cohort_indices: self.scorecard.legacy_miner_cohort_indices.clone(),
+            row10_filing_period_end_dates_utc: self
+                .scorecard
+                .row10_filing_period_end_dates_utc
+                .clone(),
+            row11_focus_window_start_utc: self.scorecard.row11_focus_window_start_utc.clone(),
+            row11_focus_window_end_utc: self.scorecard.row11_focus_window_end_utc.clone(),
+            binomial_ci_alpha: self.scorecard.binomial_ci_alpha,
+            binomial_ci_abs_tol: self.scorecard.binomial_ci_abs_tol,
+            max_binomial_window_blocks: self.scorecard.max_binomial_window_blocks,
+            baseline_difficulty_rel_tol: self.scorecard.baseline_difficulty_rel_tol,
+        }
+    }
+
+    /// Builds an [`AblationExecutionPolicy`] for Regime 2 conditioned ablation.
+    #[must_use]
+    pub fn ablation_execution_policy(
+        &self,
+        rayon_threads: usize,
+        override_ablation_paths: Option<u32>,
+    ) -> AblationExecutionPolicy {
+        let resolved_paths = override_ablation_paths.unwrap_or(self.default_ablation_paths);
+        AblationExecutionPolicy {
+            design_mode: self.ablation.design_mode,
+            rayon_threads,
+            override_paths: Some(resolved_paths),
+            override_max_steps: None,
+            policy_sha256: Some(self.policy_sha256.clone()),
+            continuous_daa_policy: self.ablation.continuous_daa_policy,
+            conservation_policy: self.ablation.conservation_tolerances,
+            max_total_step_evaluations: self.ablation.max_total_step_evaluations,
+            max_workspace_bytes: self.ablation.max_workspace_bytes,
+        }
+    }
+
+    /// Builds the [`Regime2AblationBoundaryPolicy`] binding ablation execution to this boundary.
+    #[must_use]
+    pub fn ablation_boundary_policy(
+        &self,
+        boundary: Regime2ExperimentBoundary,
+    ) -> Regime2AblationBoundaryPolicy {
+        Regime2AblationBoundaryPolicy {
+            max_calibration_cutoff_utc: self.origin_cutoff_utc.clone(),
+            expected_experiment_boundary: Some(boundary),
+            max_substeps_per_day: self.ablation.max_substeps_per_day,
+        }
+    }
+
+    /// Builds the [`EarlyWarningPolicy`] governed by this backtest policy.
+    #[must_use]
+    pub fn early_warning_policy(
+        &self,
+        dataset_policy: DatasetVerificationPolicy,
+    ) -> EarlyWarningPolicy {
+        let cik_map: BTreeMap<String, String> = self
+            .scorecard
+            .treasury_entity_ciks
+            .iter()
+            .cloned()
+            .collect();
+        EarlyWarningPolicy {
+            evaluation_manifest_rel_path: self.evaluation_manifest_rel_path.clone(),
+            cftc_cot_manifest_rel_path: self.cftc_cot_manifest_rel_path.clone(),
+            evaluation_as_of_utc: self.evaluation_as_of_utc.clone(),
+            consensus_replay_policy: self.consensus_replay.to_policy(dataset_policy),
+            corporate_treasury_cik_by_entity_id: cik_map,
+            approved_index_deletion_event_types: self
+                .early_warning
+                .approved_index_deletion_event_types
+                .clone(),
+            min_sub_marginal_fleet_share_warning: self
+                .early_warning
+                .min_sub_marginal_fleet_share_warning,
+            hashrate_retreat_phi_threshold: self.early_warning.hashrate_retreat_phi_threshold,
+            hashprice_forward_horizon_days: self.early_warning.hashprice_forward_horizon_days,
+            daily_phi_dilation_warning_threshold: self
+                .early_warning
+                .daily_phi_dilation_warning_threshold,
+            daily_dilation_forward_horizon_days: self
+                .early_warning
+                .daily_dilation_forward_horizon_days,
+            epoch_dilation_event_threshold: self.early_warning.epoch_dilation_event_threshold,
+            etf_negative_momentum_warning_threshold: self
+                .early_warning
+                .etf_negative_momentum_warning_threshold,
+            etf_acute_outflow_event_btc: self.early_warning.etf_acute_outflow_event_btc,
+            etf_forward_horizon_sessions: self.early_warning.etf_forward_horizon_sessions,
+            cme_pre_interval_lookback_sessions: self
+                .early_warning
+                .cme_pre_interval_lookback_sessions,
+            cme_acute_oi_unwind_btc: self.early_warning.cme_acute_oi_unwind_btc,
+            mnav_parity_warning_threshold: self.early_warning.mnav_parity_warning_threshold,
+            treasury_sale_pre_window_lookback_days: self
+                .early_warning
+                .treasury_sale_pre_window_lookback_days,
+            composite_min_active_pillars_warning: self
+                .early_warning
+                .composite_min_active_pillars_warning,
+            acute_btc_daily_drop_log_threshold: self
+                .early_warning
+                .acute_btc_daily_drop_log_threshold,
+            composite_forward_horizon_days: self.early_warning.composite_forward_horizon_days,
+            binomial_confidence_alpha: self.early_warning.binomial_confidence_alpha,
+            binomial_ci_abs_tol: self.early_warning.binomial_ci_abs_tol,
+            binomial_max_trials: self.early_warning.binomial_max_trials,
+            newey_west_max_lag: self.early_warning.newey_west_max_lag,
+            stationary_bootstrap: self.early_warning.stationary_bootstrap,
+        }
+    }
+}
+
+type JsonMap = BTreeMap<String, WireJsonValue>;
+
+#[derive(Debug, Clone, Copy)]
+struct NumericBounds {
+    min_inc: Option<f64>,
+    min_exc: Option<f64>,
+    max_inc: Option<f64>,
+    max_exc: Option<f64>,
+}
+
+impl NumericBounds {
+    fn from_schema(prop: &JsonMap, path: &str) -> Result<Self, CliError> {
+        let get = |k: &str| -> Result<Option<f64>, CliError> {
+            match prop.get(k) {
+                None => Ok(None),
+                Some(v) => v.as_f64_finite().map(Some).map_err(|err| {
+                    policy_err(
+                        path,
+                        format!("schema bound `{k}` must be finite number: {err}"),
+                    )
+                }),
+            }
+        };
+        Ok(Self {
+            min_inc: get("minimum")?,
+            min_exc: get("exclusiveMinimum")?,
+            max_inc: get("maximum")?,
+            max_exc: get("exclusiveMaximum")?,
+        })
+    }
+
+    fn check(self, value: f64, label: &str, path: &str) -> Result<(), CliError> {
+        if !value.is_finite() {
+            return Err(policy_err(path, format!("`{label}` must be finite")));
+        }
+        if let Some(lo) = self.min_inc
+            && value < lo
+        {
+            return Err(policy_err(
+                path,
+                format!("`{label}` ({value}) is below minimum {lo}"),
+            ));
+        }
+        if let Some(lo) = self.min_exc
+            && value <= lo
+        {
+            return Err(policy_err(
+                path,
+                format!("`{label}` ({value}) must be strictly above {lo}"),
+            ));
+        }
+        if let Some(hi) = self.max_inc
+            && value > hi
+        {
+            return Err(policy_err(
+                path,
+                format!("`{label}` ({value}) exceeds maximum {hi}"),
+            ));
+        }
+        if let Some(hi) = self.max_exc
+            && value >= hi
+        {
+            return Err(policy_err(
+                path,
+                format!("`{label}` ({value}) must be strictly below {hi}"),
+            ));
+        }
+        Ok(())
+    }
+}
+
+fn policy_err(path: &str, detail: impl Into<String>) -> CliError {
+    CliError::InvalidBacktestPolicy {
+        path: String::from(path),
+        detail: detail.into(),
+    }
+}
+
+fn resolve_schema_node<'a>(
+    root_schema: &'a JsonMap,
+    node: &'a JsonMap,
+) -> Result<&'a JsonMap, CliError> {
+    if let Some(ref_val) = node.get("$ref") {
+        let ref_str = ref_val.as_str().map_err(|err| {
+            policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                format!("`$ref` must be string: {err}"),
+            )
+        })?;
+        let Some(def_name) = ref_str.strip_prefix("#/$defs/") else {
+            return Err(policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                format!("unsupported schema `$ref`: `{ref_str}`"),
+            ));
+        };
+        let defs = root_schema
+            .get("$defs")
+            .and_then(|v| v.as_object().ok())
+            .ok_or_else(|| {
+                policy_err(
+                    DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                    "schema missing `$defs` object",
+                )
+            })?;
+        defs.get(def_name)
+            .and_then(|v| v.as_object().ok())
+            .ok_or_else(|| {
+                policy_err(
+                    DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                    format!("schema `$defs` missing `{def_name}`"),
+                )
+            })
+    } else {
+        Ok(node)
+    }
+}
+
+fn check_closed_object<'a>(
+    root_schema: &'a JsonMap,
+    schema_obj: &'a JsonMap,
+    instance: &'a WireJsonValue,
+    path: &str,
+    label: &str,
+) -> Result<(&'a JsonMap, &'a JsonMap), CliError> {
+    let resolved = resolve_schema_node(root_schema, schema_obj)?;
+    let inst_map = instance
+        .as_object()
+        .map_err(|err| policy_err(path, format!("{label} must be an object: {err}")))?;
+    let props = resolved
+        .get("properties")
+        .and_then(|v| v.as_object().ok())
+        .ok_or_else(|| {
+            policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                format!("schema missing `properties` on {label}"),
+            )
+        })?;
+    let req = resolved
+        .get("required")
+        .and_then(|v| v.as_array().ok())
+        .ok_or_else(|| {
+            policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                format!("schema missing `required` on {label}"),
+            )
+        })?;
+    for req_item in req {
+        let key = req_item
+            .as_str()
+            .map_err(|err| policy_err(DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH, err.to_string()))?;
+        if !inst_map.contains_key(key) {
+            return Err(policy_err(
+                path,
+                format!("missing required property `{key}` in {label}"),
+            ));
+        }
+    }
+    for key in inst_map.keys() {
+        if !props.contains_key(key) {
+            return Err(policy_err(
+                path,
+                format!("unknown property `{key}` in {label} (additionalProperties is false)"),
+            ));
+        }
+    }
+    Ok((props, inst_map))
+}
+
+fn prop_map<'a>(
+    root_schema: &'a JsonMap,
+    props: &'a JsonMap,
+    key: &str,
+) -> Result<&'a JsonMap, CliError> {
+    let raw = props
+        .get(key)
+        .and_then(|v| v.as_object().ok())
+        .ok_or_else(|| {
+            policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                format!("schema property `{key}` missing"),
+            )
+        })?;
+    resolve_schema_node(root_schema, raw)
+}
+
+fn req_value<'a>(
+    obj: &'a JsonMap,
+    key: &str,
+    path: &str,
+    label: &str,
+) -> Result<&'a WireJsonValue, CliError> {
+    obj.get(key)
+        .ok_or_else(|| policy_err(path, format!("missing required key `{key}` in {label}")))
+}
+
+fn decode_f64(
+    root_schema: &JsonMap,
+    props: &JsonMap,
+    obj: &JsonMap,
+    key: &str,
+    path: &str,
+    label: &str,
+) -> Result<f64, CliError> {
+    let prop_schema = prop_map(root_schema, props, key)?;
+    let bounds = NumericBounds::from_schema(prop_schema, DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH)?;
+    let val = req_value(obj, key, path, label)?
+        .as_f64_finite()
+        .map_err(|err| {
+            policy_err(
+                path,
+                format!("`{label}.{key}` must be finite number: {err}"),
+            )
+        })?;
+    bounds.check(val, &format!("{label}.{key}"), path)?;
+    Ok(val)
+}
+
+fn decode_u64(
+    root_schema: &JsonMap,
+    props: &JsonMap,
+    obj: &JsonMap,
+    key: &str,
+    path: &str,
+    label: &str,
+) -> Result<u64, CliError> {
+    let prop_schema = prop_map(root_schema, props, key)?;
+    let bounds = NumericBounds::from_schema(prop_schema, DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH)?;
+    let raw = req_value(obj, key, path, label)?;
+    let val = match raw {
+        WireJsonValue::Number(WireJsonNumber::UnsignedInt(u)) => *u,
+        _ => {
+            return Err(policy_err(
+                path,
+                format!("`{label}.{key}` must be an exact non-negative integer"),
+            ));
+        }
+    };
+    bounds.check(val as f64, &format!("{label}.{key}"), path)?;
+    Ok(val)
+}
+
+fn decode_i64(
+    root_schema: &JsonMap,
+    props: &JsonMap,
+    obj: &JsonMap,
+    key: &str,
+    path: &str,
+    label: &str,
+) -> Result<i64, CliError> {
+    let u = decode_u64(root_schema, props, obj, key, path, label)?;
+    i64::try_from(u)
+        .map_err(|_| policy_err(path, format!("`{label}.{key}` ({u}) exceeds i64::MAX")))
+}
+
+fn decode_u32(
+    root_schema: &JsonMap,
+    props: &JsonMap,
+    obj: &JsonMap,
+    key: &str,
+    path: &str,
+    label: &str,
+) -> Result<u32, CliError> {
+    let u = decode_u64(root_schema, props, obj, key, path, label)?;
+    u32::try_from(u)
+        .map_err(|_| policy_err(path, format!("`{label}.{key}` ({u}) exceeds u32::MAX")))
+}
+
+fn decode_usize(
+    root_schema: &JsonMap,
+    props: &JsonMap,
+    obj: &JsonMap,
+    key: &str,
+    path: &str,
+    label: &str,
+) -> Result<usize, CliError> {
+    let u = decode_u64(root_schema, props, obj, key, path, label)?;
+    usize::try_from(u)
+        .map_err(|_| policy_err(path, format!("`{label}.{key}` ({u}) exceeds usize::MAX")))
+}
+
+fn decode_bool(obj: &JsonMap, key: &str, path: &str, label: &str) -> Result<bool, CliError> {
+    match req_value(obj, key, path, label)? {
+        WireJsonValue::Bool(b) => Ok(*b),
+        _ => Err(policy_err(path, format!("`{label}.{key}` must be boolean"))),
+    }
+}
+
+fn decode_clean_str(obj: &JsonMap, key: &str, path: &str, label: &str) -> Result<String, CliError> {
+    let s = req_value(obj, key, path, label)?
+        .as_str()
+        .map_err(|err| policy_err(path, format!("`{label}.{key}` must be string: {err}")))?;
+    if s.is_empty() || s.contains('\n') || s.contains('\r') || s.trim() != s {
+        return Err(policy_err(
+            path,
+            format!("`{label}.{key}` must be non-empty, trimmed, and free of newlines"),
+        ));
+    }
+    Ok(String::from(s))
+}
+
+fn is_valid_slug(s: &str) -> bool {
+    let bytes = s.as_bytes();
+    (3..=64).contains(&bytes.len())
+        && (bytes[0].is_ascii_lowercase() || bytes[0].is_ascii_digit())
+        && bytes
+            .iter()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || *b == b'-')
+}
+
+fn is_valid_utc_date(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 10
+        && b[4] == b'-'
+        && b[7] == b'-'
+        && b.iter()
+            .enumerate()
+            .all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit())
+}
+
+fn is_valid_utc_timestamp(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 20
+        && is_valid_utc_date(&s[0..10])
+        && b[10] == b'T'
+        && b[13] == b':'
+        && b[16] == b':'
+        && b[19] == b'Z'
+        && [11, 12, 14, 15, 17, 18]
+            .into_iter()
+            .all(|i| b[i].is_ascii_digit())
+}
+
+fn decode_hex_exact(
+    s: &str,
+    expected_len: usize,
+    label: &str,
+    path: &str,
+) -> Result<Vec<u8>, CliError> {
+    if s.len() != expected_len
+        || !s
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    {
+        return Err(policy_err(
+            path,
+            format!("`{label}` must be exactly {expected_len} lowercase hex characters"),
+        ));
+    }
+    let mut out = Vec::with_capacity(expected_len / 2);
+    for pair in s.as_bytes().as_chunks::<2>().0 {
+        let hi = hex_nibble(pair[0])
+            .ok_or_else(|| policy_err(path, format!("invalid hex in `{label}`")))?;
+        let lo = hex_nibble(pair[1])
+            .ok_or_else(|| policy_err(path, format!("invalid hex in `{label}`")))?;
+        out.push((hi << 4) | lo);
+    }
+    Ok(out)
+}
+
+fn hex_nibble(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        _ => None,
+    }
+}
+
+fn decode_hex_u32(s: &str, label: &str, path: &str) -> Result<u32, CliError> {
+    let bytes = decode_hex_exact(s, 8, label, path)?;
+    let arr: [u8; 4] = bytes
+        .try_into()
+        .map_err(|_| policy_err(path, format!("`{label}` must decode to 4 bytes")))?;
+    Ok(u32::from_be_bytes(arr))
+}
+
+fn decode_hex_color(obj: &JsonMap, key: &str, path: &str, label: &str) -> Result<String, CliError> {
+    let s = decode_clean_str(obj, key, path, label)?;
+    let b = s.as_bytes();
+    if b.len() != 7 || b[0] != b'#' || !b[1..].iter().all(u8::is_ascii_hexdigit) {
+        return Err(policy_err(
+            path,
+            format!("`{label}.{key}` must be a #RRGGBB hex color, found `{s}`"),
+        ));
+    }
+    Ok(s)
+}
+
+fn decode_conservation(
+    root_schema: &JsonMap,
+    schema_obj: &JsonMap,
+    val: &WireJsonValue,
+    path: &str,
+    label: &str,
+) -> Result<ConservationTolerancePolicy, CliError> {
+    let (props, map) = check_closed_object(root_schema, schema_obj, val, path, label)?;
+    Ok(ConservationTolerancePolicy {
+        btc_abs_tol: decode_f64(root_schema, props, map, "btc_abs_tol", path, label)?,
+        btc_rel_tol: decode_f64(root_schema, props, map, "btc_rel_tol", path, label)?,
+        usd_abs_tol: decode_f64(root_schema, props, map, "usd_abs_tol", path, label)?,
+        usd_rel_tol: decode_f64(root_schema, props, map, "usd_rel_tol", path, label)?,
+    })
+}
+
+fn decode_bootstrap(
+    root_schema: &JsonMap,
+    schema_obj: &JsonMap,
+    val: &WireJsonValue,
+    path: &str,
+    label: &str,
+) -> Result<StationaryBootstrap, CliError> {
+    let (props, map) = check_closed_object(root_schema, schema_obj, val, path, label)?;
+    let mean_block_length =
+        decode_usize(root_schema, props, map, "mean_block_length", path, label)?;
+    let replications = decode_usize(root_schema, props, map, "replications", path, label)?;
+    let seed_hex = decode_clean_str(map, "seed_hex", path, label)?;
+    let seed_bytes = decode_hex_exact(&seed_hex, 64, &format!("{label}.seed_hex"), path)?;
+    let seed: [u8; 32] = seed_bytes
+        .try_into()
+        .map_err(|_| policy_err(path, format!("`{label}.seed_hex` must decode to 32 bytes")))?;
+    Ok(StationaryBootstrap {
+        mean_block_length,
+        replications,
+        seed,
+    })
+}
+
+fn decode_rel_path_checked(
+    obj: &JsonMap,
+    key: &str,
+    suffix: &str,
+    path: &str,
+) -> Result<String, CliError> {
+    let s = decode_clean_str(obj, key, path, "root")?;
+    if !s.ends_with(suffix) || s.contains("..") || s.contains('\\') || s.starts_with('/') {
+        return Err(policy_err(
+            path,
+            format!("`{key}` must be a safe repository-relative `{suffix}` path"),
+        ));
+    }
+    if suffix == ".json" {
+        validate_safe_rel_json_path(&s)
+            .map_err(|err| policy_err(path, format!("invalid `{key}` path: {err}")))?;
+    }
+    Ok(s)
+}
+
+fn decode_unique_cohort_indices(
+    arr_val: &WireJsonValue,
+    label: &str,
+    path: &str,
+) -> Result<Vec<usize>, CliError> {
+    let items = arr_val
+        .as_array()
+        .map_err(|err| policy_err(path, format!("`{label}` must be an array: {err}")))?;
+    if items.is_empty() {
+        return Err(policy_err(path, format!("`{label}` must be non-empty")));
+    }
+    let mut seen = BTreeSet::new();
+    let mut out = Vec::with_capacity(items.len());
+    for item in items {
+        let WireJsonValue::Number(WireJsonNumber::UnsignedInt(u)) = item else {
+            return Err(policy_err(
+                path,
+                format!("`{label}` elements must be non-negative integers"),
+            ));
+        };
+        if *u > 1024 {
+            return Err(policy_err(
+                path,
+                format!("`{label}` element {u} exceeds maximum 1024"),
+            ));
+        }
+        let idx = usize::try_from(*u)
+            .map_err(|_| policy_err(path, format!("`{label}` element exceeds usize")))?;
+        if !seen.insert(idx) {
+            return Err(policy_err(
+                path,
+                format!("duplicate cohort index {idx} in `{label}`"),
+            ));
+        }
+        out.push(idx);
+    }
+    Ok(out)
+}
+
+fn validate_and_decode_backtest_policy(
+    schema_wire: &WireJsonValue,
+    policy_wire: &WireJsonValue,
+    path: &str,
+    policy_sha256: String,
+) -> Result<BacktestPolicy, CliError> {
+    let root_schema = schema_wire.as_object().map_err(|err| {
+        policy_err(
+            DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+            format!("schema root must be an object: {err}"),
+        )
+    })?;
+    let (props, obj) = check_closed_object(root_schema, root_schema, policy_wire, path, "root")?;
+
+    let schema_id = decode_clean_str(obj, "$schema", path, "root")?;
+    let allowed_schema_ids = prop_map(root_schema, props, "$schema")?
+        .get("enum")
+        .and_then(|v| v.as_array().ok())
+        .ok_or_else(|| {
+            policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                "schema `$schema.enum` missing",
+            )
+        })?;
+    let schema_id_ok = allowed_schema_ids
+        .iter()
+        .any(|v| v.as_str().ok() == Some(schema_id.as_str()));
+    if !schema_id_ok {
+        return Err(policy_err(
+            path,
+            format!("`$schema` value `{schema_id}` is not permitted"),
+        ));
+    }
+
+    let expected_ver = prop_map(root_schema, props, "schema_version")?
+        .get("const")
+        .and_then(|v| v.as_str().ok())
+        .ok_or_else(|| {
+            policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                "schema `schema_version.const` missing",
+            )
+        })?;
+    let schema_version = decode_clean_str(obj, "schema_version", path, "root")?;
+    if schema_version != expected_ver {
+        return Err(policy_err(
+            path,
+            format!("`schema_version` must be `{expected_ver}`, found `{schema_version}`"),
+        ));
+    }
+
+    let policy_id = decode_clean_str(obj, "policy_id", path, "root")?;
+    if !is_valid_slug(&policy_id) {
+        return Err(policy_err(
+            path,
+            format!("`policy_id` `{policy_id}` must match slug pattern"),
+        ));
+    }
+
+    let ex_ante_scenario_rel_path =
+        decode_rel_path_checked(obj, "ex_ante_scenario_rel_path", ".json", path)?;
+    let evaluation_manifest_rel_path =
+        decode_rel_path_checked(obj, "evaluation_manifest_rel_path", ".json", path)?;
+    let cftc_cot_manifest_rel_path =
+        decode_rel_path_checked(obj, "cftc_cot_manifest_rel_path", ".json", path)?;
+    let legacy_provenance_rel_path =
+        decode_rel_path_checked(obj, "legacy_provenance_rel_path", ".md", path)?;
+
+    let origin_cutoff_utc = decode_clean_str(obj, "origin_cutoff_utc", path, "root")?;
+    if !is_valid_utc_timestamp(&origin_cutoff_utc) {
+        return Err(policy_err(
+            path,
+            "`origin_cutoff_utc` must be YYYY-MM-DDTHH:MM:SSZ",
+        ));
+    }
+    let hindcast_start_date_utc = decode_clean_str(obj, "hindcast_start_date_utc", path, "root")?;
+    if !is_valid_utc_date(&hindcast_start_date_utc) {
+        return Err(policy_err(
+            path,
+            "`hindcast_start_date_utc` must be YYYY-MM-DD",
+        ));
+    }
+    let hindcast_end_date_utc = decode_clean_str(obj, "hindcast_end_date_utc", path, "root")?;
+    if !is_valid_utc_date(&hindcast_end_date_utc) {
+        return Err(policy_err(
+            path,
+            "`hindcast_end_date_utc` must be YYYY-MM-DD",
+        ));
+    }
+    if hindcast_start_date_utc > hindcast_end_date_utc {
+        return Err(policy_err(
+            path,
+            "`hindcast_start_date_utc` must not exceed `hindcast_end_date_utc`",
+        ));
+    }
+    let evaluation_as_of_utc = decode_clean_str(obj, "evaluation_as_of_utc", path, "root")?;
+    if !is_valid_utc_timestamp(&evaluation_as_of_utc) {
+        return Err(policy_err(
+            path,
+            "`evaluation_as_of_utc` must be YYYY-MM-DDTHH:MM:SSZ",
+        ));
+    }
+    if evaluation_as_of_utc <= origin_cutoff_utc {
+        return Err(policy_err(
+            path,
+            "`evaluation_as_of_utc` must be strictly after `origin_cutoff_utc`",
+        ));
+    }
+
+    let default_hindcast_paths = decode_u32(
+        root_schema,
+        props,
+        obj,
+        "default_hindcast_paths",
+        path,
+        "root",
+    )?;
+    let default_ablation_paths = decode_u32(
+        root_schema,
+        props,
+        obj,
+        "default_ablation_paths",
+        path,
+        "root",
+    )?;
+
+    let hindcast = decode_hindcast_config(
+        root_schema,
+        prop_map(root_schema, props, "hindcast")?,
+        req_value(obj, "hindcast", path, "root")?,
+        path,
+    )?;
+    let consensus_replay = decode_consensus_replay_config(
+        root_schema,
+        prop_map(root_schema, props, "consensus_replay")?,
+        req_value(obj, "consensus_replay", path, "root")?,
+        path,
+    )?;
+    let scorecard = decode_scorecard_config(
+        root_schema,
+        prop_map(root_schema, props, "scorecard")?,
+        req_value(obj, "scorecard", path, "root")?,
+        path,
+    )?;
+    let ablation = decode_ablation_config(
+        root_schema,
+        prop_map(root_schema, props, "ablation")?,
+        req_value(obj, "ablation", path, "root")?,
+        path,
+    )?;
+    let early_warning = decode_early_warning_config(
+        root_schema,
+        prop_map(root_schema, props, "early_warning")?,
+        req_value(obj, "early_warning", path, "root")?,
+        path,
+    )?;
+    let svg_render = decode_svg_render_config(
+        root_schema,
+        prop_map(root_schema, props, "svg_render")?,
+        req_value(obj, "svg_render", path, "root")?,
+        path,
+    )?;
+
+    Ok(BacktestPolicy {
+        policy_id,
+        policy_sha256,
+        ex_ante_scenario_rel_path,
+        evaluation_manifest_rel_path,
+        cftc_cot_manifest_rel_path,
+        legacy_provenance_rel_path,
+        origin_cutoff_utc,
+        hindcast_start_date_utc,
+        hindcast_end_date_utc,
+        evaluation_as_of_utc,
+        default_hindcast_paths,
+        default_ablation_paths,
+        hindcast,
+        consensus_replay,
+        scorecard,
+        ablation,
+        early_warning,
+        svg_render,
+    })
+}
+
+fn decode_hindcast_config(
+    root_schema: &JsonMap,
+    schema_obj: &JsonMap,
+    val: &WireJsonValue,
+    path: &str,
+) -> Result<HindcastPolicyConfig, CliError> {
+    let label = "hindcast";
+    let (props, obj) = check_closed_object(root_schema, schema_obj, val, path, label)?;
+    let ai_pivot_cohort_indices = decode_unique_cohort_indices(
+        req_value(obj, "ai_pivot_cohort_indices", path, label)?,
+        "hindcast.ai_pivot_cohort_indices",
+        path,
+    )?;
+    let pure_play_cohort_indices = decode_unique_cohort_indices(
+        req_value(obj, "pure_play_cohort_indices", path, label)?,
+        "hindcast.pure_play_cohort_indices",
+        path,
+    )?;
+    let ai_set: BTreeSet<usize> = ai_pivot_cohort_indices.iter().copied().collect();
+    if pure_play_cohort_indices.iter().any(|i| ai_set.contains(i)) {
+        return Err(policy_err(
+            path,
+            "`hindcast.ai_pivot_cohort_indices` and `pure_play_cohort_indices` must be disjoint",
+        ));
+    }
+    let (grid_props, grid_obj) = check_closed_object(
+        root_schema,
+        prop_map(root_schema, props, "price_bin_grid")?,
+        req_value(obj, "price_bin_grid", path, label)?,
+        path,
+        "hindcast.price_bin_grid",
+    )?;
+    Ok(HindcastPolicyConfig {
+        max_substeps_per_day: decode_u32(
+            root_schema,
+            props,
+            obj,
+            "max_substeps_per_day",
+            path,
+            label,
+        )?,
+        max_completed_epochs_per_path: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "max_completed_epochs_per_path",
+            path,
+            label,
+        )?,
+        max_retained_path_day_records: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "max_retained_path_day_records",
+            path,
+            label,
+        )?,
+        max_workspace_bytes: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "max_workspace_bytes",
+            path,
+            label,
+        )?,
+        conservation_tolerances: decode_conservation(
+            root_schema,
+            prop_map(root_schema, props, "conservation_tolerances")?,
+            req_value(obj, "conservation_tolerances", path, label)?,
+            path,
+            "hindcast.conservation_tolerances",
+        )?,
+        ai_pivot_cohort_indices,
+        pure_play_cohort_indices,
+        price_bin_grid: PriceBinGridPolicy {
+            lower_bound_usd: decode_f64(
+                root_schema,
+                grid_props,
+                grid_obj,
+                "lower_bound_usd",
+                path,
+                "hindcast.price_bin_grid",
+            )?,
+            bin_width_usd: decode_f64(
+                root_schema,
+                grid_props,
+                grid_obj,
+                "bin_width_usd",
+                path,
+                "hindcast.price_bin_grid",
+            )?,
+            bin_count: decode_usize(
+                root_schema,
+                grid_props,
+                grid_obj,
+                "bin_count",
+                path,
+                "hindcast.price_bin_grid",
+            )?,
+        },
+        exit_cascade_window_days: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "exit_cascade_window_days",
+            path,
+            label,
+        )?,
+    })
+}
+
+fn decode_consensus_replay_config(
+    root_schema: &JsonMap,
+    schema_obj: &JsonMap,
+    val: &WireJsonValue,
+    path: &str,
+) -> Result<ConsensusReplayConfig, CliError> {
+    let label = "consensus_replay";
+    let (props, obj) = check_closed_object(root_schema, schema_obj, val, path, label)?;
+    let pow_limit_nbits = decode_hex_u32(
+        &decode_clean_str(obj, "pow_limit_nbits_hex", path, label)?,
+        "consensus_replay.pow_limit_nbits_hex",
+        path,
+    )?;
+    let version_top_bits_mask = decode_hex_u32(
+        &decode_clean_str(obj, "bip110_version_top_bits_mask_hex", path, label)?,
+        "consensus_replay.bip110_version_top_bits_mask_hex",
+        path,
+    )?;
+    let version_top_bits_expected = decode_hex_u32(
+        &decode_clean_str(obj, "bip110_version_top_bits_expected_hex", path, label)?,
+        "consensus_replay.bip110_version_top_bits_expected_hex",
+        path,
+    )?;
+    let signal_bit = decode_u64(root_schema, props, obj, "bip110_signal_bit", path, label)?;
+    let signal_bit_u8 = u8::try_from(signal_bit)
+        .map_err(|_| policy_err(path, "`consensus_replay.bip110_signal_bit` exceeds u8"))?;
+    Ok(ConsensusReplayConfig {
+        pow_params: PowConsensusParams {
+            pow_limit_nbits,
+            target_timespan_seconds: decode_i64(
+                root_schema,
+                props,
+                obj,
+                "target_timespan_seconds",
+                path,
+                label,
+            )?,
+            retarget_interval_blocks: decode_u32(
+                root_schema,
+                props,
+                obj,
+                "retarget_interval_blocks",
+                path,
+                label,
+            )?,
+            min_timespan_divisor: decode_i64(
+                root_schema,
+                props,
+                obj,
+                "min_timespan_divisor",
+                path,
+                label,
+            )?,
+            max_timespan_multiplier: decode_i64(
+                root_schema,
+                props,
+                obj,
+                "max_timespan_multiplier",
+                path,
+                label,
+            )?,
+            no_retargeting: decode_bool(obj, "no_retargeting", path, label)?,
+            bip54_timewarp: Some(Bip54TimewarpPolicy {
+                max_period_start_backwarp_seconds: decode_i64(
+                    root_schema,
+                    props,
+                    obj,
+                    "bip54_max_period_start_backwarp_seconds",
+                    path,
+                    label,
+                )?,
+                enforce_period_end_monotonicity: decode_bool(
+                    obj,
+                    "bip54_enforce_period_end_monotonicity",
+                    path,
+                    label,
+                )?,
+            }),
+            bip94_boundary_grace_seconds: Some(decode_i64(
+                root_schema,
+                props,
+                obj,
+                "bip94_boundary_grace_seconds",
+                path,
+                label,
+            )?),
+        },
+        bip110_params: Bip110DeploymentParams {
+            period_blocks: decode_u32(
+                root_schema,
+                props,
+                obj,
+                "bip110_period_blocks",
+                path,
+                label,
+            )?,
+            started_start_height: decode_u32(
+                root_schema,
+                props,
+                obj,
+                "bip110_started_start_height",
+                path,
+                label,
+            )?,
+            lock_in_threshold_blocks: decode_u32(
+                root_schema,
+                props,
+                obj,
+                "bip110_lock_in_threshold_blocks",
+                path,
+                label,
+            )?,
+            max_activation_height: decode_u32(
+                root_schema,
+                props,
+                obj,
+                "bip110_max_activation_height",
+                path,
+                label,
+            )?,
+            active_duration_blocks: decode_u32(
+                root_schema,
+                props,
+                obj,
+                "bip110_active_duration_blocks",
+                path,
+                label,
+            )?,
+            version_top_bits_mask,
+            version_top_bits_expected,
+            signal_bit: signal_bit_u8,
+        },
+        difficulty_rel_tol: decode_f64(root_schema, props, obj, "difficulty_rel_tol", path, label)?,
+        activation_threshold_abs_tol: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "activation_threshold_abs_tol",
+            path,
+            label,
+        )?,
+    })
+}
+
+fn decode_miner_ticker_list(
+    arr_val: &WireJsonValue,
+    label: &str,
+    path: &str,
+) -> Result<Vec<MinerTicker>, CliError> {
+    let items = arr_val
+        .as_array()
+        .map_err(|err| policy_err(path, format!("`{label}` must be an array: {err}")))?;
+    if items.is_empty() {
+        return Err(policy_err(path, format!("`{label}` must be non-empty")));
+    }
+    let mut seen = BTreeSet::new();
+    let mut out = Vec::with_capacity(items.len());
+    for item in items {
+        let s = item
+            .as_str()
+            .map_err(|err| policy_err(path, format!("`{label}` element must be string: {err}")))?;
+        let ticker = MinerTicker::parse(s)
+            .ok_or_else(|| policy_err(path, format!("unknown miner ticker `{s}` in `{label}`")))?;
+        if !seen.insert(s) {
+            return Err(policy_err(
+                path,
+                format!("duplicate ticker `{s}` in `{label}`"),
+            ));
+        }
+        out.push(ticker);
+    }
+    Ok(out)
+}
+
+fn parse_legacy_miner(s: &str) -> Option<LegacyNamedMiner> {
+    match s {
+        "WULF" => Some(LegacyNamedMiner::Wulf),
+        "CIFR" => Some(LegacyNamedMiner::Cifr),
+        "CORZ" => Some(LegacyNamedMiner::Corz),
+        "MARA" => Some(LegacyNamedMiner::Mara),
+        "RIOT" => Some(LegacyNamedMiner::Riot),
+        "CLSK" => Some(LegacyNamedMiner::Clsk),
+        _ => None,
+    }
+}
+
+fn decode_scorecard_config(
+    root_schema: &JsonMap,
+    schema_obj: &JsonMap,
+    val: &WireJsonValue,
+    path: &str,
+) -> Result<ScorecardPolicyConfig, CliError> {
+    let label = "scorecard";
+    let (props, obj) = check_closed_object(root_schema, schema_obj, val, path, label)?;
+    let ai_pivot_tickers = decode_miner_ticker_list(
+        req_value(obj, "ai_pivot_tickers", path, label)?,
+        "scorecard.ai_pivot_tickers",
+        path,
+    )?;
+    let pure_play_tickers = decode_miner_ticker_list(
+        req_value(obj, "pure_play_tickers", path, label)?,
+        "scorecard.pure_play_tickers",
+        path,
+    )?;
+
+    let cik_schema = prop_map(root_schema, props, "treasury_entity_ciks")?
+        .get("items")
+        .and_then(|v| v.as_object().ok())
+        .ok_or_else(|| {
+            policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                "missing items on treasury_entity_ciks",
+            )
+        })?;
+    let cik_items = req_value(obj, "treasury_entity_ciks", path, label)?
+        .as_array()
+        .map_err(|err| {
+            policy_err(
+                path,
+                format!("`scorecard.treasury_entity_ciks` must be array: {err}"),
+            )
+        })?;
+    if cik_items.is_empty() {
+        return Err(policy_err(
+            path,
+            "`scorecard.treasury_entity_ciks` must be non-empty",
+        ));
+    }
+    let mut treasury_entity_ciks = Vec::with_capacity(cik_items.len());
+    for item in cik_items {
+        let (_, entry) = check_closed_object(
+            root_schema,
+            cik_schema,
+            item,
+            path,
+            "scorecard.treasury_entity_ciks[]",
+        )?;
+        let entity_id =
+            decode_clean_str(entry, "entity_id", path, "scorecard.treasury_entity_ciks[]")?;
+        if !is_valid_slug(&entity_id) {
+            return Err(policy_err(
+                path,
+                format!("invalid entity_id slug `{entity_id}`"),
+            ));
+        }
+        let issuer_cik = decode_clean_str(
+            entry,
+            "issuer_cik",
+            path,
+            "scorecard.treasury_entity_ciks[]",
+        )?;
+        if issuer_cik.len() != 10 || !issuer_cik.bytes().all(|b| b.is_ascii_digit()) {
+            return Err(policy_err(
+                path,
+                format!("invalid 10-digit SEC CIK `{issuer_cik}`"),
+            ));
+        }
+        treasury_entity_ciks.push((entity_id, issuer_cik));
+    }
+
+    let lm_schema = prop_map(root_schema, props, "legacy_miner_cohort_indices")?
+        .get("items")
+        .and_then(|v| v.as_object().ok())
+        .ok_or_else(|| {
+            policy_err(
+                DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+                "missing items on legacy_miner_cohort_indices",
+            )
+        })?;
+    let lm_items = req_value(obj, "legacy_miner_cohort_indices", path, label)?
+        .as_array()
+        .map_err(|err| {
+            policy_err(
+                path,
+                format!("`scorecard.legacy_miner_cohort_indices` must be array: {err}"),
+            )
+        })?;
+    if lm_items.len() != 6 {
+        return Err(policy_err(
+            path,
+            "`scorecard.legacy_miner_cohort_indices` must contain all 6 named miners",
+        ));
+    }
+    let mut legacy_miner_cohort_indices = Vec::with_capacity(6);
+    let mut seen_miners = BTreeSet::new();
+    for item in lm_items {
+        let (item_props, entry) = check_closed_object(
+            root_schema,
+            lm_schema,
+            item,
+            path,
+            "scorecard.legacy_miner_cohort_indices[]",
+        )?;
+        let miner_str = decode_clean_str(
+            entry,
+            "miner",
+            path,
+            "scorecard.legacy_miner_cohort_indices[]",
+        )?;
+        let miner = parse_legacy_miner(&miner_str)
+            .ok_or_else(|| policy_err(path, format!("unknown legacy miner `{miner_str}`")))?;
+        if !seen_miners.insert(miner_str) {
+            return Err(policy_err(
+                path,
+                "duplicate miner in `scorecard.legacy_miner_cohort_indices`",
+            ));
+        }
+        let cohort_index = decode_usize(
+            root_schema,
+            item_props,
+            entry,
+            "cohort_index",
+            path,
+            "scorecard.legacy_miner_cohort_indices[]",
+        )?;
+        legacy_miner_cohort_indices.push((miner, cohort_index));
+    }
+
+    let r10_items = req_value(obj, "row10_filing_period_end_dates_utc", path, label)?
+        .as_array()
+        .map_err(|err| {
+            policy_err(
+                path,
+                format!("`scorecard.row10_filing_period_end_dates_utc` must be array: {err}"),
+            )
+        })?;
+    if r10_items.is_empty() {
+        return Err(policy_err(
+            path,
+            "`scorecard.row10_filing_period_end_dates_utc` must be non-empty",
+        ));
+    }
+    let mut row10_filing_period_end_dates_utc = Vec::with_capacity(r10_items.len());
+    let mut seen_dates = BTreeSet::new();
+    for item in r10_items {
+        let s = item
+            .as_str()
+            .map_err(|err| policy_err(path, format!("row10 date must be string: {err}")))?;
+        if !is_valid_utc_date(s) || !seen_dates.insert(s) {
+            return Err(policy_err(
+                path,
+                format!("invalid or duplicate row10 date `{s}`"),
+            ));
+        }
+        row10_filing_period_end_dates_utc.push(String::from(s));
+    }
+
+    let row11_focus_window_start_utc =
+        decode_clean_str(obj, "row11_focus_window_start_utc", path, label)?;
+    let row11_focus_window_end_utc =
+        decode_clean_str(obj, "row11_focus_window_end_utc", path, label)?;
+    if !is_valid_utc_date(&row11_focus_window_start_utc)
+        || !is_valid_utc_date(&row11_focus_window_end_utc)
+        || row11_focus_window_start_utc > row11_focus_window_end_utc
+    {
+        return Err(policy_err(
+            path,
+            "invalid `scorecard.row11_focus_window_{start,end}_utc` dates",
+        ));
+    }
+
+    Ok(ScorecardPolicyConfig {
+        legacy_cascade_conservation_abs_tol: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "legacy_cascade_conservation_abs_tol",
+            path,
+            label,
+        )?,
+        hac_max_lag_daily: decode_usize(root_schema, props, obj, "hac_max_lag_daily", path, label)?,
+        hac_max_lag_sessions: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "hac_max_lag_sessions",
+            path,
+            label,
+        )?,
+        hac_max_lag_epochs: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "hac_max_lag_epochs",
+            path,
+            label,
+        )?,
+        hac_max_lag_cftc_weeks: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "hac_max_lag_cftc_weeks",
+            path,
+            label,
+        )?,
+        bootstrap_daily: decode_bootstrap(
+            root_schema,
+            prop_map(root_schema, props, "bootstrap_daily")?,
+            req_value(obj, "bootstrap_daily", path, label)?,
+            path,
+            "scorecard.bootstrap_daily",
+        )?,
+        bootstrap_sessions: decode_bootstrap(
+            root_schema,
+            prop_map(root_schema, props, "bootstrap_sessions")?,
+            req_value(obj, "bootstrap_sessions", path, label)?,
+            path,
+            "scorecard.bootstrap_sessions",
+        )?,
+        bootstrap_epochs: decode_bootstrap(
+            root_schema,
+            prop_map(root_schema, props, "bootstrap_epochs")?,
+            req_value(obj, "bootstrap_epochs", path, label)?,
+            path,
+            "scorecard.bootstrap_epochs",
+        )?,
+        bootstrap_cftc_weeks: decode_bootstrap(
+            root_schema,
+            prop_map(root_schema, props, "bootstrap_cftc_weeks")?,
+            req_value(obj, "bootstrap_cftc_weeks", path, label)?,
+            path,
+            "scorecard.bootstrap_cftc_weeks",
+        )?,
+        bootstrap_ci_alpha: decode_f64(root_schema, props, obj, "bootstrap_ci_alpha", path, label)?,
+        max_bootstrap_replications: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "max_bootstrap_replications",
+            path,
+            label,
+        )?,
+        ai_pivot_tickers,
+        pure_play_tickers,
+        treasury_entity_ciks,
+        legacy_miner_cohort_indices,
+        row10_filing_period_end_dates_utc,
+        row11_focus_window_start_utc,
+        row11_focus_window_end_utc,
+        binomial_ci_alpha: decode_f64(root_schema, props, obj, "binomial_ci_alpha", path, label)?,
+        binomial_ci_abs_tol: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "binomial_ci_abs_tol",
+            path,
+            label,
+        )?,
+        max_binomial_window_blocks: decode_u32(
+            root_schema,
+            props,
+            obj,
+            "max_binomial_window_blocks",
+            path,
+            label,
+        )?,
+        baseline_difficulty_rel_tol: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "baseline_difficulty_rel_tol",
+            path,
+            label,
+        )?,
+    })
+}
+
+fn decode_ablation_config(
+    root_schema: &JsonMap,
+    schema_obj: &JsonMap,
+    val: &WireJsonValue,
+    path: &str,
+) -> Result<AblationPolicyConfig, CliError> {
+    let label = "ablation";
+    let (props, obj) = check_closed_object(root_schema, schema_obj, val, path, label)?;
+    let design_mode = match decode_clean_str(obj, "design_mode", path, label)?.as_str() {
+        "full_factorial_32" => AblationDesignMode::FullFactorial32,
+        "leave_one_and_two_out_17" => AblationDesignMode::LeaveOneAndTwoOut17,
+        other => {
+            return Err(policy_err(
+                path,
+                format!("unsupported `ablation.design_mode`: `{other}`"),
+            ));
+        }
+    };
+    Ok(AblationPolicyConfig {
+        design_mode,
+        continuous_daa_policy: ContinuousDaaProxyPolicy {
+            adjustment_rate_per_day: decode_f64(
+                root_schema,
+                props,
+                obj,
+                "continuous_daa_adjustment_rate_per_day",
+                path,
+                label,
+            )?,
+            min_difficulty_factor: decode_f64(
+                root_schema,
+                props,
+                obj,
+                "continuous_daa_min_difficulty_factor",
+                path,
+                label,
+            )?,
+        },
+        conservation_tolerances: decode_conservation(
+            root_schema,
+            prop_map(root_schema, props, "conservation_tolerances")?,
+            req_value(obj, "conservation_tolerances", path, label)?,
+            path,
+            "ablation.conservation_tolerances",
+        )?,
+        max_total_step_evaluations: decode_u64(
+            root_schema,
+            props,
+            obj,
+            "max_total_step_evaluations",
+            path,
+            label,
+        )?,
+        max_workspace_bytes: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "max_workspace_bytes",
+            path,
+            label,
+        )?,
+        max_substeps_per_day: decode_u32(
+            root_schema,
+            props,
+            obj,
+            "max_substeps_per_day",
+            path,
+            label,
+        )?,
+    })
+}
+
+fn decode_early_warning_config(
+    root_schema: &JsonMap,
+    schema_obj: &JsonMap,
+    val: &WireJsonValue,
+    path: &str,
+) -> Result<EarlyWarningPolicyConfig, CliError> {
+    let label = "early_warning";
+    let (props, obj) = check_closed_object(root_schema, schema_obj, val, path, label)?;
+    let event_items = req_value(obj, "approved_index_deletion_event_types", path, label)?
+        .as_array()
+        .map_err(|err| {
+            policy_err(
+                path,
+                format!("`early_warning.approved_index_deletion_event_types` must be array: {err}"),
+            )
+        })?;
+    if event_items.is_empty() {
+        return Err(policy_err(
+            path,
+            "`early_warning.approved_index_deletion_event_types` must be non-empty",
+        ));
+    }
+    let mut approved_index_deletion_event_types = BTreeSet::new();
+    for item in event_items {
+        let s = item
+            .as_str()
+            .map_err(|err| policy_err(path, format!("event type must be string: {err}")))?;
+        if !is_valid_slug(s) || !approved_index_deletion_event_types.insert(String::from(s)) {
+            return Err(policy_err(
+                path,
+                format!("invalid or duplicate event type `{s}`"),
+            ));
+        }
+    }
+    let min_pillars_u64 = decode_u64(
+        root_schema,
+        props,
+        obj,
+        "composite_min_active_pillars_warning",
+        path,
+        label,
+    )?;
+    let composite_min_active_pillars_warning = u8::try_from(min_pillars_u64).map_err(|_| {
+        policy_err(
+            path,
+            "`early_warning.composite_min_active_pillars_warning` exceeds u8",
+        )
+    })?;
+    Ok(EarlyWarningPolicyConfig {
+        approved_index_deletion_event_types,
+        min_sub_marginal_fleet_share_warning: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "min_sub_marginal_fleet_share_warning",
+            path,
+            label,
+        )?,
+        hashrate_retreat_phi_threshold: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "hashrate_retreat_phi_threshold",
+            path,
+            label,
+        )?,
+        hashprice_forward_horizon_days: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "hashprice_forward_horizon_days",
+            path,
+            label,
+        )?,
+        daily_phi_dilation_warning_threshold: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "daily_phi_dilation_warning_threshold",
+            path,
+            label,
+        )?,
+        daily_dilation_forward_horizon_days: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "daily_dilation_forward_horizon_days",
+            path,
+            label,
+        )?,
+        epoch_dilation_event_threshold: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "epoch_dilation_event_threshold",
+            path,
+            label,
+        )?,
+        etf_negative_momentum_warning_threshold: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "etf_negative_momentum_warning_threshold",
+            path,
+            label,
+        )?,
+        etf_acute_outflow_event_btc: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "etf_acute_outflow_event_btc",
+            path,
+            label,
+        )?,
+        etf_forward_horizon_sessions: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "etf_forward_horizon_sessions",
+            path,
+            label,
+        )?,
+        cme_pre_interval_lookback_sessions: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "cme_pre_interval_lookback_sessions",
+            path,
+            label,
+        )?,
+        cme_acute_oi_unwind_btc: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "cme_acute_oi_unwind_btc",
+            path,
+            label,
+        )?,
+        mnav_parity_warning_threshold: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "mnav_parity_warning_threshold",
+            path,
+            label,
+        )?,
+        treasury_sale_pre_window_lookback_days: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "treasury_sale_pre_window_lookback_days",
+            path,
+            label,
+        )?,
+        composite_min_active_pillars_warning,
+        acute_btc_daily_drop_log_threshold: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "acute_btc_daily_drop_log_threshold",
+            path,
+            label,
+        )?,
+        composite_forward_horizon_days: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "composite_forward_horizon_days",
+            path,
+            label,
+        )?,
+        binomial_confidence_alpha: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "binomial_confidence_alpha",
+            path,
+            label,
+        )?,
+        binomial_ci_abs_tol: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "binomial_ci_abs_tol",
+            path,
+            label,
+        )?,
+        binomial_max_trials: decode_u32(
+            root_schema,
+            props,
+            obj,
+            "binomial_max_trials",
+            path,
+            label,
+        )?,
+        newey_west_max_lag: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "newey_west_max_lag",
+            path,
+            label,
+        )?,
+        stationary_bootstrap: decode_bootstrap(
+            root_schema,
+            prop_map(root_schema, props, "stationary_bootstrap")?,
+            req_value(obj, "stationary_bootstrap", path, label)?,
+            path,
+            "early_warning.stationary_bootstrap",
+        )?,
+    })
+}
+
+fn decode_svg_render_config(
+    root_schema: &JsonMap,
+    schema_obj: &JsonMap,
+    val: &WireJsonValue,
+    path: &str,
+) -> Result<SvgRenderPolicy, CliError> {
+    let label = "svg_render";
+    let (props, obj) = check_closed_object(root_schema, schema_obj, val, path, label)?;
+    let (_, pal) = check_closed_object(
+        root_schema,
+        prop_map(root_schema, props, "palette")?,
+        req_value(obj, "palette", path, label)?,
+        path,
+        "svg_render.palette",
+    )?;
+    let p_label = "svg_render.palette";
+    let palette = SvgPalette {
+        background: decode_hex_color(pal, "background", path, p_label)?,
+        surface: decode_hex_color(pal, "surface", path, p_label)?,
+        text: decode_hex_color(pal, "text", path, p_label)?,
+        muted_text: decode_hex_color(pal, "muted_text", path, p_label)?,
+        grid: decode_hex_color(pal, "grid", path, p_label)?,
+        axis: decode_hex_color(pal, "axis", path, p_label)?,
+        realized: decode_hex_color(pal, "realized", path, p_label)?,
+        v2_primary: decode_hex_color(pal, "v2_primary", path, p_label)?,
+        v2_secondary: decode_hex_color(pal, "v2_secondary", path, p_label)?,
+        legacy_v1: decode_hex_color(pal, "legacy_v1", path, p_label)?,
+        warning: decode_hex_color(pal, "warning", path, p_label)?,
+        positive: decode_hex_color(pal, "positive", path, p_label)?,
+        accent_pink: decode_hex_color(pal, "accent_pink", path, p_label)?,
+        accent_yellow: decode_hex_color(pal, "accent_yellow", path, p_label)?,
+    };
+    Ok(SvgRenderPolicy {
+        width_px: decode_f64(root_schema, props, obj, "width_px", path, label)?,
+        panel_height_px: decode_f64(root_schema, props, obj, "panel_height_px", path, label)?,
+        margin_left_px: decode_f64(root_schema, props, obj, "margin_left_px", path, label)?,
+        margin_right_px: decode_f64(root_schema, props, obj, "margin_right_px", path, label)?,
+        margin_top_px: decode_f64(root_schema, props, obj, "margin_top_px", path, label)?,
+        margin_bottom_px: decode_f64(root_schema, props, obj, "margin_bottom_px", path, label)?,
+        panel_gap_px: decode_f64(root_schema, props, obj, "panel_gap_px", path, label)?,
+        x_ticks: decode_usize(root_schema, props, obj, "x_ticks", path, label)?,
+        y_ticks: decode_usize(root_schema, props, obj, "y_ticks", path, label)?,
+        title_font_px: decode_f64(root_schema, props, obj, "title_font_px", path, label)?,
+        subtitle_font_px: decode_f64(root_schema, props, obj, "subtitle_font_px", path, label)?,
+        axis_label_font_px: decode_f64(root_schema, props, obj, "axis_label_font_px", path, label)?,
+        tick_font_px: decode_f64(root_schema, props, obj, "tick_font_px", path, label)?,
+        legend_font_px: decode_f64(root_schema, props, obj, "legend_font_px", path, label)?,
+        annotation_font_px: decode_f64(root_schema, props, obj, "annotation_font_px", path, label)?,
+        primary_stroke_px: decode_f64(root_schema, props, obj, "primary_stroke_px", path, label)?,
+        secondary_stroke_px: decode_f64(
+            root_schema,
+            props,
+            obj,
+            "secondary_stroke_px",
+            path,
+            label,
+        )?,
+        grid_stroke_px: decode_f64(root_schema, props, obj, "grid_stroke_px", path, label)?,
+        band_opacity: decode_f64(root_schema, props, obj, "band_opacity", path, label)?,
+        highlight_opacity: decode_f64(root_schema, props, obj, "highlight_opacity", path, label)?,
+        coordinate_decimals: decode_usize(
+            root_schema,
+            props,
+            obj,
+            "coordinate_decimals",
+            path,
+            label,
+        )?,
+        palette,
+    })
+}

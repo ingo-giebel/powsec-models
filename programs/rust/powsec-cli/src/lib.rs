@@ -1,9 +1,19 @@
 //! Command-line execution, metadata-driven runtime policy loading, and JSON receipt emission
-//! for PoW Security Models (`v2.0`, Gate `M2.4`, `PSM-REQ-001`, `PSM-REQ-002`, `PSM-REQ-008`).
+//! for PoW Security Models (`v2.0`, Gates `M2.4` and `M3.4`, `PSM-REQ-001`, `PSM-REQ-002`,
+//! `PSM-REQ-008`).
 //!
-//! All operational tolerances, JSON parser depth ceilings, thread-pool defaults, and RQMC Sobol
-//! confidence levels load from `configuration/cli-runtime-policy.json` and are verified against
-//! the Draft 2020-12 bounds declared in `configuration/cli-runtime-policy.schema.json`.
+//! All operational tolerances, JSON parser depth ceilings, thread-pool defaults, RQMC Sobol
+//! confidence levels, backtest execution thresholds, and vector SVG rendering settings load from
+//! `configuration/cli-runtime-policy.json` and `configuration/backtest-policy.json` and are
+//! verified against their Draft 2020-12 schemas.
+
+pub mod backtest;
+pub mod backtest_policy;
+pub mod backtest_svg;
+
+pub use backtest_policy::{
+    BacktestPolicy, DEFAULT_BACKTEST_POLICY_REL_PATH, DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
+};
 
 use core::fmt;
 use std::collections::{BTreeMap, BTreeSet};
@@ -49,6 +59,18 @@ pub enum CliError {
         /// Human-readable explanation of the failed policy rule.
         detail: String,
     },
+    /// Backtest policy file or its JSON Schema could not be read or failed validation.
+    InvalidBacktestPolicy {
+        /// Repository-relative path of the backtest policy or schema document.
+        path: String,
+        /// Human-readable explanation of the failed policy rule.
+        detail: String,
+    },
+    /// Backtest orchestration, seal verification, or SVG/CSV serialization failed.
+    Backtest {
+        /// Human-readable explanation of the backtest failure.
+        detail: String,
+    },
     /// Scenario configuration or pinned dataset manifest failed validation.
     Scenario(ScenarioError),
     /// Parallel Monte Carlo runner returned a runtime or budget error.
@@ -71,6 +93,10 @@ impl fmt::Display for CliError {
             Self::InvalidRuntimePolicy { path, detail } => {
                 write!(f, "Invalid CLI runtime policy `{path}`: {detail}")
             }
+            Self::InvalidBacktestPolicy { path, detail } => {
+                write!(f, "Invalid backtest policy `{path}`: {detail}")
+            }
+            Self::Backtest { detail } => write!(f, "Backtest execution error: {detail}"),
             Self::Scenario(err) => write!(f, "Scenario validation error: {err}"),
             Self::Runner(err) => write!(f, "Monte Carlo runner error: {err}"),
             Self::Sobol(err) => write!(f, "Sobol sensitivity error: {err}"),
@@ -633,6 +659,28 @@ pub enum CliCommand {
         /// Optional output file path for the JSON receipt (`None` writes stdout).
         output_path: Option<PathBuf>,
     },
+    /// Execute Gate `M3.4` Regime 2 hindcast, Table 3 scorecard, Engine 1–5 ablation, 3-pillar
+    /// early-warning validation, and deterministic vector SVG figure generation.
+    Backtest {
+        /// Repository root directory containing `configuration/` and `data/`.
+        repo_root: PathBuf,
+        /// Repository-relative path to the CLI runtime policy JSON file.
+        policy_rel_path: String,
+        /// Repository-relative path to the backtest policy JSON file.
+        backtest_policy_rel_path: String,
+        /// Optional scenario JSON path overriding `backtest-policy.json`.
+        scenario_rel_path: Option<String>,
+        /// Optional explicit `rayon` thread count override (`None` uses `policy.rayon_threads`).
+        threads: Option<usize>,
+        /// Optional hindcast trajectory count override (`None` uses `default_hindcast_paths`).
+        paths: Option<u32>,
+        /// Optional ablation trajectory count override (`None` uses `default_ablation_paths`).
+        ablation_paths: Option<u32>,
+        /// Required destination directory for deterministic JSON, CSV, and SVG artifacts.
+        output_dir: PathBuf,
+        /// Optional output file path for the master `backtest-manifest.json` receipt.
+        output_path: Option<PathBuf>,
+    },
 }
 
 /// Returns the deterministic human-readable CLI usage manual.
@@ -647,10 +695,11 @@ COMMANDS:\n\
   validate   Verify scenario schema, Sobol transforms, and SHA-256 dataset pins\n\
   simulate   Run parallel coupled six-stage Monte Carlo trajectories\n\
   sobol      Run bijective RQMC Owen-scrambled Sobol global sensitivity analysis\n\
+  backtest   Run Regime 2 hindcast, Table 3 scorecard, ablation, early warning, and SVGs\n\
   help       Print this usage message\n\
   version    Print version and target triple\n\n\
 SHARED OPTIONS:\n\
-  --scenario <REL_PATH>         Repository-relative scenario JSON path (required)\n\
+  --scenario <REL_PATH>         Repository-relative scenario JSON path (required for validate/simulate/sobol)\n\
   --repo-root <DIR>             Repository root directory (default: \".\")\n\
   --policy <REL_PATH>           Repository-relative CLI policy JSON (default: {DEFAULT_POLICY_REL_PATH})\n\
   --output <PATH>               Write JSON receipt to PATH instead of stdout\n\n\
@@ -665,7 +714,14 @@ SOBOL OPTIONS:\n\
   --samples <N>                 Override power-of-two Sobol sample count (>= 16)\n\
   --inner-paths <M>             Override common-random-number inner path count (>= 1)\n\
   --max-steps <STEPS>           Cap executed steps per inner trajectory\n\
-  --confidence-level <C>        Override two-sided Student-t confidence level in (0.5, 1.0)\n",
+  --confidence-level <C>        Override two-sided Student-t confidence level in (0.5, 1.0)\n\n\
+BACKTEST OPTIONS:\n\
+  --backtest-policy <REL_PATH>  Repository-relative backtest policy JSON (default: {DEFAULT_BACKTEST_POLICY_REL_PATH})\n\
+  --scenario <REL_PATH>         Optional ex-ante scenario path overriding backtest policy\n\
+  --threads <N>                 Override Rayon worker thread count (0 = automatic)\n\
+  --paths <M>                   Override Regime 2 hindcast path count\n\
+  --ablation-paths <M>          Override per-coalition ablation path count\n\
+  --output-dir <DIR>            Destination directory for JSON, CSV, and SVG artifacts (required)\n",
         ver = crate_version(),
         target = crate_target_triple(),
     )
@@ -717,9 +773,10 @@ pub fn parse_cli_args(args: &[String]) -> Result<CliCommand, CliError> {
         "validate" => parse_validate_flags(&args[1..]),
         "simulate" => parse_simulate_flags(&args[1..]),
         "sobol" => parse_sobol_flags(&args[1..]),
+        "backtest" => parse_backtest_flags(&args[1..]),
         other => Err(CliError::Usage {
             detail: format!(
-                "unknown subcommand `{other}`; expected `validate`, `simulate`, or `sobol`"
+                "unknown subcommand `{other}`; expected `validate`, `simulate`, `sobol`, or `backtest`"
             ),
         }),
     }
@@ -1016,6 +1073,104 @@ fn parse_sobol_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
     })
 }
 
+fn parse_backtest_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
+    let tokens = split_flag_tokens(raw_tokens);
+    let mut iter = tokens.iter();
+    let mut seen = BTreeSet::new();
+    let mut repo_root: Option<PathBuf> = None;
+    let mut policy_rel_path: Option<String> = None;
+    let mut backtest_policy_rel_path: Option<String> = None;
+    let mut scenario_rel_path: Option<String> = None;
+    let mut threads: Option<usize> = None;
+    let mut paths: Option<u32> = None;
+    let mut ablation_paths: Option<u32> = None;
+    let mut output_dir: Option<PathBuf> = None;
+    let mut output_path: Option<PathBuf> = None;
+
+    while let Some(tok) = iter.next().map(String::as_str) {
+        match tok {
+            "--help" | "-h" => return Ok(CliCommand::Help),
+            "--repo-root" => {
+                repo_root = Some(PathBuf::from(next_flag_value(
+                    &mut iter,
+                    "--repo-root",
+                    &mut seen,
+                )?));
+            }
+            "--policy" => {
+                policy_rel_path = Some(String::from(next_flag_value(
+                    &mut iter, "--policy", &mut seen,
+                )?));
+            }
+            "--backtest-policy" => {
+                backtest_policy_rel_path = Some(String::from(next_flag_value(
+                    &mut iter,
+                    "--backtest-policy",
+                    &mut seen,
+                )?));
+            }
+            "--scenario" => {
+                scenario_rel_path = Some(String::from(next_flag_value(
+                    &mut iter,
+                    "--scenario",
+                    &mut seen,
+                )?));
+            }
+            "--threads" => {
+                let raw = next_flag_value(&mut iter, "--threads", &mut seen)?;
+                threads = Some(raw.parse::<usize>().map_err(|_| CliError::Usage {
+                    detail: format!("`--threads` requires a non-negative integer, found `{raw}`"),
+                })?);
+            }
+            "--paths" => {
+                let raw = next_flag_value(&mut iter, "--paths", &mut seen)?;
+                paths = Some(raw.parse::<u32>().map_err(|_| CliError::Usage {
+                    detail: format!("`--paths` requires a u32 integer, found `{raw}`"),
+                })?);
+            }
+            "--ablation-paths" => {
+                let raw = next_flag_value(&mut iter, "--ablation-paths", &mut seen)?;
+                ablation_paths = Some(raw.parse::<u32>().map_err(|_| CliError::Usage {
+                    detail: format!("`--ablation-paths` requires a u32 integer, found `{raw}`"),
+                })?);
+            }
+            "--output-dir" => {
+                output_dir = Some(PathBuf::from(next_flag_value(
+                    &mut iter,
+                    "--output-dir",
+                    &mut seen,
+                )?));
+            }
+            "--output" => {
+                output_path = Some(PathBuf::from(next_flag_value(
+                    &mut iter, "--output", &mut seen,
+                )?));
+            }
+            other => {
+                return Err(CliError::Usage {
+                    detail: format!("unrecognized option `{other}` for `backtest`"),
+                });
+            }
+        }
+    }
+
+    let output_dir = output_dir.ok_or_else(|| CliError::Usage {
+        detail: String::from("`backtest` requires `--output-dir <DIR>`"),
+    })?;
+    Ok(CliCommand::Backtest {
+        repo_root: repo_root.unwrap_or_else(|| PathBuf::from(".")),
+        policy_rel_path: policy_rel_path.unwrap_or_else(|| String::from(DEFAULT_POLICY_REL_PATH)),
+        backtest_policy_rel_path: backtest_policy_rel_path
+            .unwrap_or_else(|| String::from(DEFAULT_BACKTEST_POLICY_REL_PATH)),
+        scenario_rel_path,
+        threads,
+        paths,
+        ablation_paths,
+        output_dir,
+        output_path,
+    })
+}
+
 /// Executes a parsed [`CliCommand`] and returns the rendered UTF-8 output payload (written to
 /// `--output` if configured, or returned for stdout emission when `output_path` is `None`).
 ///
@@ -1193,6 +1348,29 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
             let mut receipt = execute_sobol_sensitivity(&verified, &schema, &exec_policy)?;
             receipt.provenance = receipt.provenance.with_policy_sha256(policy.policy_sha256);
             let payload = receipt.to_pretty_json()?;
+            deliver_payload(payload, output_path.as_deref())
+        }
+        CliCommand::Backtest {
+            repo_root,
+            policy_rel_path,
+            backtest_policy_rel_path,
+            scenario_rel_path,
+            threads,
+            paths,
+            ablation_paths,
+            output_dir,
+            output_path,
+        } => {
+            let payload = backtest::execute_backtest_pipeline(&backtest::BacktestRequest {
+                repo_root,
+                policy_rel_path,
+                backtest_policy_rel_path,
+                scenario_override_rel_path: scenario_rel_path.as_deref(),
+                threads_override: *threads,
+                paths_override: *paths,
+                ablation_paths_override: *ablation_paths,
+                output_dir,
+            })?;
             deliver_payload(payload, output_path.as_deref())
         }
     }

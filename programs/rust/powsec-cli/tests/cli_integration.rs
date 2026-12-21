@@ -5,9 +5,12 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-use powsec_cli::{CliRuntimePolicy, DEFAULT_POLICY_REL_PATH, run_cli_with_writer};
+use powsec_cli::{
+    BacktestPolicy, CliRuntimePolicy, DEFAULT_BACKTEST_POLICY_REL_PATH, DEFAULT_POLICY_REL_PATH,
+    parse_cli_args, run_cli_with_writer,
+};
 use powsec_core::sha256::sha256_hex;
-use powsec_core::wire_json::parse_wire_json;
+use powsec_core::wire_json::{parse_wire_json, parse_wire_json_bytes};
 
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
@@ -337,4 +340,228 @@ fn cli_binary_subprocess_handles_output_file_and_exit_codes() {
     assert_eq!(bad_scenario.code(), Some(1));
 
     let _ = fs::remove_dir_all(&tmp_dir);
+}
+
+#[test]
+fn backtest_policy_validates_positive_and_rejects_negative_fixtures() {
+    let root = repo_root();
+    let default_bt = BacktestPolicy::load_from_repo(&root, DEFAULT_BACKTEST_POLICY_REL_PATH)
+        .expect("default backtest policy");
+    assert_eq!(default_bt.policy_id, "default-powsec-backtest-policy");
+    assert_eq!(default_bt.default_hindcast_paths, 256);
+    assert_eq!(default_bt.default_ablation_paths, 64);
+    assert_eq!(default_bt.scorecard.bootstrap_daily.replications, 1000);
+    assert_eq!(default_bt.policy_sha256.len(), 64);
+
+    let valid_fixture =
+        BacktestPolicy::load_from_repo(&root, "configuration/fixtures/valid-backtest-policy.json")
+            .expect("valid backtest policy fixture");
+    assert_eq!(valid_fixture.policy_id, "fast-ci-backtest-policy");
+
+    assert!(
+        BacktestPolicy::load_from_repo(
+            &root,
+            "configuration/fixtures/invalid-backtest-policy-unknown-property.json",
+        )
+        .is_err()
+    );
+    assert!(
+        BacktestPolicy::load_from_repo(
+            &root,
+            "configuration/fixtures/invalid-backtest-policy-bad-alpha.json",
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn backtest_cli_arg_parser_rejects_malformed_and_missing_flags() {
+    let mut help_buf = Vec::new();
+    run_cli_with_writer(&[String::from("--help")], &mut help_buf).expect("help");
+    let help = String::from_utf8(help_buf).expect("utf8");
+    assert!(help.contains("backtest"));
+    assert!(help.contains("--output-dir"));
+    assert!(help.contains("--ablation-paths"));
+
+    let bad_cases: &[&[&str]] = &[
+        // Missing required --output-dir
+        &["backtest"],
+        // Duplicate --output-dir
+        &["backtest", "--output-dir", "a", "--output-dir", "b"],
+        // Malformed integer flags
+        &["backtest", "--output-dir", "a", "--threads", "nope"],
+        &["backtest", "--output-dir", "a", "--paths", "-1"],
+        &["backtest", "--output-dir", "a", "--ablation-paths", "abc"],
+        // Unknown flag
+        &["backtest", "--output-dir", "a", "--unknown-flag", "1"],
+    ];
+    for case in bad_cases {
+        let args: Vec<String> = case.iter().map(|s| String::from(*s)).collect();
+        assert!(
+            parse_cli_args(&args).is_err(),
+            "expected usage error for {case:?}"
+        );
+    }
+}
+
+fn validate_csv_rectangle(text: &str, file_name: &str) {
+    let lines: Vec<&str> = text.lines().filter(|l| !l.is_empty()).collect();
+    assert!(
+        lines.len() >= 2,
+        "{file_name} must contain header + data rows"
+    );
+    let expected_cols = lines[0].split(',').count();
+    assert!(expected_cols >= 2, "{file_name} must have >= 2 columns");
+    for (idx, line) in lines.iter().enumerate() {
+        let mut cols = 1_usize;
+        let mut in_quotes = false;
+        for ch in line.chars() {
+            match ch {
+                '"' => in_quotes = !in_quotes,
+                ',' if !in_quotes => cols += 1,
+                _ => {}
+            }
+        }
+        assert_eq!(
+            cols, expected_cols,
+            "{file_name} row {idx} column count {cols} != header {expected_cols}"
+        );
+    }
+}
+
+#[test]
+fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repo_root();
+    let root_str = root.to_str().ok_or("non-utf8 repo root")?.to_owned();
+    let base_tmp =
+        std::env::temp_dir().join(format!("powsec-cli-backtest-det-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&base_tmp);
+    let out_t1 = base_tmp.join("t1");
+    let out_t2 = base_tmp.join("t2");
+
+    let mut manifest_t1 = Vec::new();
+    run_cli_with_writer(
+        &[
+            String::from("backtest"),
+            String::from("--repo-root"),
+            root_str.clone(),
+            String::from("--backtest-policy"),
+            String::from("configuration/fixtures/valid-backtest-policy.json"),
+            String::from("--threads"),
+            String::from("1"),
+            String::from("--paths"),
+            String::from("8"),
+            String::from("--ablation-paths"),
+            String::from("4"),
+            String::from("--output-dir"),
+            out_t1.to_str().ok_or("non-utf8 out_t1")?.to_owned(),
+        ],
+        &mut manifest_t1,
+    )?;
+
+    let mut manifest_t2 = Vec::new();
+    run_cli_with_writer(
+        &[
+            String::from("backtest"),
+            String::from("--repo-root"),
+            root_str,
+            String::from("--backtest-policy"),
+            String::from("configuration/fixtures/valid-backtest-policy.json"),
+            String::from("--threads"),
+            String::from("2"),
+            String::from("--paths"),
+            String::from("8"),
+            String::from("--ablation-paths"),
+            String::from("4"),
+            String::from("--output-dir"),
+            out_t2.to_str().ok_or("non-utf8 out_t2")?.to_owned(),
+        ],
+        &mut manifest_t2,
+    )?;
+
+    assert_eq!(
+        manifest_t1, manifest_t2,
+        "backtest-manifest.json must be bit-identical across --threads 1 and --threads 2"
+    );
+
+    let expected_files = [
+        "backtest-manifest.json",
+        "table3-scorecard.json",
+        "table3-scorecard.csv",
+        "engine-ablation-shapley.json",
+        "engine-ablation-shapley.csv",
+        "early-warning-indicators.json",
+        "early-warning-indicators.csv",
+        "hindcast-daily-summary.csv",
+        "fig1-hindcast-trajectories.svg",
+        "fig2-table3-scorecard-comparison.svg",
+        "fig3-engine-shapley-attribution.svg",
+        "fig4-early-warning-timeline.svg",
+    ];
+    for file in expected_files {
+        let b1 = fs::read(out_t1.join(file))?;
+        let b2 = fs::read(out_t2.join(file))?;
+        assert_eq!(b1, b2, "artifact {file} differed between --threads 1 and 2");
+        assert!(!b1.is_empty(), "artifact {file} is empty");
+
+        if file.ends_with(".json") {
+            let parsed = parse_wire_json_bytes(&b1, 32)?;
+            assert!(
+                parsed.as_object().is_ok(),
+                "{file} root must be JSON object"
+            );
+        } else if file.ends_with(".csv") {
+            let text = std::str::from_utf8(&b1)?;
+            validate_csv_rectangle(text, file);
+        } else if file.ends_with(".svg") {
+            let svg = std::str::from_utf8(&b1)?;
+            assert!(svg.starts_with("<svg "), "{file} must start with <svg");
+            assert!(
+                svg.trim_end().ends_with("</svg>"),
+                "{file} must end with </svg>"
+            );
+            assert!(svg.contains("<title "), "{file} missing <title>");
+            assert!(svg.contains("<desc "), "{file} missing <desc>");
+            assert!(!svg.contains("NaN"), "{file} contains NaN");
+            assert!(!svg.contains("Infinity"), "{file} contains Infinity");
+            assert!(!svg.contains("-inf"), "{file} contains -inf");
+            assert!(!svg.contains("=inf"), "{file} contains =inf");
+            assert!(!svg.contains(" inf "), "{file} contains inf token");
+            let stripped = svg.replace("http://www.w3.org/2000/svg", "");
+            assert!(
+                !stripped.contains("http://"),
+                "{file} contains external http URL"
+            );
+            assert!(
+                !stripped.contains("https://"),
+                "{file} contains external https URL"
+            );
+        }
+    }
+
+    let manifest_wire = parse_wire_json_bytes(&manifest_t1, 32)?;
+    let manifest_obj = manifest_wire.as_object()?;
+    let artifacts = manifest_obj["artifacts"].as_array()?;
+    assert_eq!(artifacts.len(), 11);
+    for art in artifacts {
+        let aobj = art.as_object()?;
+        let fname = aobj["file"].as_str()?;
+        let recorded_sha = aobj["sha256"].as_str()?;
+        let recorded_bytes = aobj["bytes"].as_u64_exact()?;
+        let raw = fs::read(out_t1.join(fname))?;
+        assert_eq!(
+            raw.len() as u64,
+            recorded_bytes,
+            "size mismatch for {fname}"
+        );
+        assert_eq!(
+            sha256_hex(&raw),
+            recorded_sha,
+            "sha256 mismatch for {fname}"
+        );
+    }
+
+    let _ = fs::remove_dir_all(&base_tmp);
+    Ok(())
 }

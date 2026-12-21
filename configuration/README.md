@@ -2,11 +2,11 @@
 title: "PoW Security Models scenario configuration"
 document_type: "readme"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-17"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -23,6 +23,8 @@ Table 1 maps each entry of this directory to its responsibility.
 | Entry | Responsibility |
 |---|---|
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
+| [backtest-policy.json](backtest-policy.json) | Documented default Gate `M3.4` backtest execution, ablation, early-warning, and vector SVG rendering policy validated against `backtest-policy.schema.json` |
+| [backtest-policy.schema.json](backtest-policy.schema.json) | Draft 2020-12 JSON Schema governing `powsec-cli backtest` operational, statistical, consensus-replay, and Okabe-Ito SVG parameters |
 | [baseline-bitcoin-2026.json](baseline-bitcoin-2026.json) | Documented late-2026 Bitcoin baseline scenario validated against `scenario.schema.json` |
 | [cli-runtime-policy.json](cli-runtime-policy.json) | Documented default CLI runtime execution policy validated against `cli-runtime-policy.schema.json` |
 | [cli-runtime-policy.schema.json](cli-runtime-policy.schema.json) | Draft 2020-12 JSON Schema governing `powsec-cli` loader, thread-pool, conservation, and Sobol confidence parameters |

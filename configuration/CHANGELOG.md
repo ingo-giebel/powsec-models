@@ -2,17 +2,34 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-17"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration/README.md"
+  - "configuration/backtest-policy.json"
+  - "configuration/backtest-policy.schema.json"
+  - "configuration/fixtures"
+breaking: false
+```
+
+Adds `backtest-policy.schema.json` (`0.1.0`), `backtest-policy.json`, and positive/negative `ENG-036` polarity fixtures in `configuration/fixtures/` (`valid-backtest-policy.json`, `invalid-backtest-policy-unknown-property.json`, `invalid-backtest-policy-bad-alpha.json`) governing `powsec-cli backtest` with zero hard-coded domain or plotting constants (`PSM-REQ-002`).
 
 ## CHG-20261217-001
 

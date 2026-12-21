@@ -2,17 +2,34 @@
 title: "PoW Security Models scenario schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-14"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models scenario schema fixtures changelog
 
 This changelog records intentional changes in `configuration/fixtures/` and their consequences.
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration/fixtures/README.md"
+  - "configuration/fixtures/invalid-backtest-policy-bad-alpha.json"
+  - "configuration/fixtures/invalid-backtest-policy-unknown-property.json"
+  - "configuration/fixtures/valid-backtest-policy.json"
+breaking: false
+```
+
+Added `valid-backtest-policy.json`, `invalid-backtest-policy-unknown-property.json`, and `invalid-backtest-policy-bad-alpha.json` bound to `urn:powsec-models:schema:backtest-policy:1` (`ENG-036`).
 
 ## CHG-20261214-001
 

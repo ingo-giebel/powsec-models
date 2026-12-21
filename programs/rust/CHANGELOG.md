@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.30.0"
+version: "0.31.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261221-007
+
+```yaml
+id: "CHG-20261221-007"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-cli"
+breaking: false
+```
+
+Adds Gate `M3.4` `powsec-cli backtest` subcommand with validated `backtest-policy.json` loading (`powsec_cli::backtest_policy`), Regime 2 hindcast + Table 3 scorecard + 32-coalition Engine 1–5 Shapley ablation + 3-pillar early-warning orchestration (`powsec_cli::backtest`), deterministic Okabe-Ito vector SVG figure emission (`powsec_cli::backtest_svg`), atomic SHA-256-sealed `backtest-manifest.json` receipts, and multi-thread bit-reproducibility integration tests.
 
 ## CHG-20261221-006
 

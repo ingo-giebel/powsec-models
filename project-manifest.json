@@ -117,6 +117,17 @@
       ]
     },
     {
+      "schema": "configuration/backtest-policy.schema.json",
+      "valid": [
+        "configuration/backtest-policy.json",
+        "configuration/fixtures/valid-backtest-policy.json"
+      ],
+      "invalid": [
+        "configuration/fixtures/invalid-backtest-policy-unknown-property.json",
+        "configuration/fixtures/invalid-backtest-policy-bad-alpha.json"
+      ]
+    },
+    {
       "schema": "data/dataset-manifest.schema.json",
       "valid": [
         "data/synthetic-baseline-manifest.json",

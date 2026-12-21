@@ -2,17 +2,17 @@
 title: "PoW Security Models scenario schema fixtures"
 document_type: "readme"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-14"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models scenario schema fixtures
 
-This directory holds positive and negative JSON fixture instances bound to [scenario.schema.json](../scenario.schema.json) (`schema_version: "0.5.0"`) and [cli-runtime-policy.schema.json](../cli-runtime-policy.schema.json) (`schema_version: "0.1.0"`) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036`. Every fixture uses a URN `$schema` identifier so `ENG-036` validates each fixture strictly according to its `valid` or `invalid` list membership (`4` valid instances including the top-level baseline and default CLI policy, and `11` negative fixtures).
+This directory holds positive and negative JSON fixture instances bound to [scenario.schema.json](../scenario.schema.json) (`schema_version: "0.5.0"`), [cli-runtime-policy.schema.json](../cli-runtime-policy.schema.json) (`schema_version: "0.1.0"`), and [backtest-policy.schema.json](../backtest-policy.schema.json) (`schema_version: "0.1.0"`) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036`. Every fixture uses a URN `$schema` identifier so `ENG-036` validates each fixture strictly according to its `valid` or `invalid` list membership (`6` valid instances including the top-level baseline, default CLI policy, and default backtest policy, and `13` negative fixtures).
 
 ## 1. Contents
 
@@ -23,10 +23,13 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 | Entry | Responsibility |
 |---|---|
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
+| [valid-backtest-policy.json](valid-backtest-policy.json) | Valid backtest policy fixture: fast CI defaults (`16` hindcast paths, `8` ablation paths, `128` bootstrap replications) |
 | [valid-calm-stationary-no-treasury.json](valid-calm-stationary-no-treasury.json) | Valid scenario fixture: fast MC + Sobol (`84` steps, `4` dims), active cohorts (`1.0`), `kappa_rev = 0.0`, pinned manifest, `corporate_treasuries: []` |
 | [valid-cli-runtime-policy.json](valid-cli-runtime-policy.json) | Valid CLI runtime policy fixture: bounded two-thread Rayon pool and strict conservation tolerances |
 | [invalid-all-cohorts-inactive.json](invalid-all-cohorts-inactive.json) | Invalid scenario fixture: violates `cohorts.contains` $H_0 > 0$ guard (`initial_active_fraction = 0.0` on all cohorts) |
 | [invalid-avoided-tariff-with-credit.json](invalid-avoided-tariff-with-credit.json) | Invalid scenario fixture: violates `allOf` conditional banning positive `curtailment_credit_usd_per_mwh` under `avoided_tariff_only` |
+| [invalid-backtest-policy-bad-alpha.json](invalid-backtest-policy-bad-alpha.json) | Invalid backtest policy fixture: violates `exclusiveMaximum: 1.0` on `scorecard.bootstrap_ci_alpha` (`1.0`) |
+| [invalid-backtest-policy-unknown-property.json](invalid-backtest-policy-unknown-property.json) | Invalid backtest policy fixture: violates `additionalProperties: false` via extra `unexpected_backtest_knob` property |
 | [invalid-cli-runtime-policy-bad-confidence.json](invalid-cli-runtime-policy-bad-confidence.json) | Invalid CLI policy fixture: violates `exclusiveMaximum: 1.0` on `sobol_confidence_level` (`1.0`) |
 | [invalid-cli-runtime-policy-unknown-property.json](invalid-cli-runtime-policy-unknown-property.json) | Invalid CLI policy fixture: violates `additionalProperties: false` via extra `unexpected_tuning_knob` property |
 | [invalid-epoch-blocks-u32-overflow.json](invalid-epoch-blocks-u32-overflow.json) | Invalid fixture: violates `u32::MAX` upper bound (`epoch_blocks = 4294967296`) |
