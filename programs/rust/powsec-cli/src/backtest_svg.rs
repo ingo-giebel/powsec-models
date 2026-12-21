@@ -17,7 +17,10 @@ use powsec_core::scorecard::Table3ScorecardReport;
 use powsec_core::scoring::QUANTILE_LEVELS;
 
 use crate::CliError;
-use crate::backtest_policy::{SvgRenderPolicy, validate_svg_render_policy_invariants};
+use crate::backtest_policy::{
+    MIN_SVG_X_TICK_GAP_PX, SVG_CHAR_WIDTH_FACTOR, SVG_DATE_TICK_CHARS, SvgRenderPolicy,
+    validate_svg_render_policy_invariants,
+};
 
 /// Daily aligned series input used to render Figure 1 hindcast vs. realized trajectories.
 #[derive(Debug, Clone, PartialEq)]
@@ -121,7 +124,7 @@ fn layout_legend_rows<'a>(
     plot_w: f64,
     legend_font_px: f64,
 ) -> Result<Vec<LegendRow<'a>>, CliError> {
-    let char_w = (legend_font_px * 0.56).max(4.0);
+    let char_w = (legend_font_px * SVG_CHAR_WIDTH_FACTOR).max(4.0);
     let mut rows: Vec<Vec<(&'a str, &'a str, bool, f64)>> = Vec::new();
     let mut current: Vec<(&'a str, &'a str, bool, f64)> = Vec::new();
     let mut used_w = 0.0_f64;
@@ -194,10 +197,72 @@ fn validate_policy_at_entry(policy: &SvgRenderPolicy) -> Result<(), CliError> {
     })
 }
 
+/// Wraps a header title or subtitle string on whitespace so every emitted line stays within
+/// `max_width_px` under the renderer's character-width heuristic. Tokens longer than a full line
+/// are hard-wrapped at `max_chars`.
+fn layout_wrapped_title_lines(text: &str, max_width_px: f64, font_px: f64) -> Vec<String> {
+    let char_w = (font_px * SVG_CHAR_WIDTH_FACTOR).max(4.0);
+    let max_chars = ((max_width_px / char_w).floor() as usize).max(1);
+    let mut lines: Vec<String> = Vec::new();
+    let mut current = String::new();
+    let mut current_len = 0_usize;
+
+    let push_hard_wrapped =
+        |word: &str, lines: &mut Vec<String>, current: &mut String, current_len: &mut usize| {
+            let mut chunk = String::new();
+            let mut chunk_len = 0_usize;
+            for ch in word.chars() {
+                if chunk_len == max_chars {
+                    lines.push(chunk);
+                    chunk = String::new();
+                    chunk_len = 0;
+                }
+                chunk.push(ch);
+                chunk_len += 1;
+            }
+            *current = chunk;
+            *current_len = chunk_len;
+        };
+
+    for word in text.split_whitespace() {
+        let word_len = word.chars().count();
+        if current_len == 0 {
+            if word_len <= max_chars {
+                current.push_str(word);
+                current_len = word_len;
+            } else {
+                push_hard_wrapped(word, &mut lines, &mut current, &mut current_len);
+            }
+        } else if current_len + 1 + word_len <= max_chars {
+            current.push(' ');
+            current.push_str(word);
+            current_len += 1 + word_len;
+        } else {
+            lines.push(current);
+            current = String::new();
+            current_len = 0;
+            if word_len <= max_chars {
+                current.push_str(word);
+                current_len = word_len;
+            } else {
+                push_hard_wrapped(word, &mut lines, &mut current, &mut current_len);
+            }
+        }
+    }
+    if !current.is_empty() {
+        lines.push(current);
+    }
+    if lines.is_empty() {
+        lines.push(String::new());
+    }
+    lines
+}
+
 struct SvgCanvas<'a> {
     buf: String,
     policy: &'a SvgRenderPolicy,
     plot_w: f64,
+    effective_margin_top: f64,
     total_h: f64,
 }
 
@@ -221,16 +286,29 @@ impl<'a> SvgCanvas<'a> {
         subtitle: &str,
     ) -> Result<Self, CliError> {
         validate_policy_at_entry(policy)?;
+        let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+        let title_lines = layout_wrapped_title_lines(title, plot_w, policy.title_font_px);
+        let subtitle_lines = layout_wrapped_title_lines(subtitle, plot_w, policy.subtitle_font_px);
+        let title_line_h = policy.title_font_px + 4.0;
+        let subtitle_line_h = policy.subtitle_font_px + 3.0;
+        let first_title_y = policy.title_font_px + 10.0;
+        let last_title_y =
+            first_title_y + (title_lines.len().saturating_sub(1) as f64) * title_line_h;
+        let first_subtitle_y = last_title_y + policy.subtitle_font_px + 6.0;
+        let last_subtitle_y =
+            first_subtitle_y + (subtitle_lines.len().saturating_sub(1) as f64) * subtitle_line_h;
+        let required_top = last_subtitle_y + 6.0 + policy.axis_label_font_px + 8.0;
+        let effective_margin_top = policy.margin_top_px.max(required_top);
+
         let panels_f = panels as f64;
         let gaps_f = panels.saturating_sub(1) as f64;
         let row_h = (policy.legend_font_px + 6.0).max(14.0);
         let extra_legend_h = legend_rows.saturating_sub(1) as f64 * row_h;
-        let total_h = policy.margin_top_px
+        let total_h = effective_margin_top
             + panels_f * policy.panel_height_px
             + gaps_f * policy.panel_gap_px
             + policy.margin_bottom_px
             + extra_legend_h;
-        let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
         let dec = policy.coordinate_decimals;
         let mut buf = String::with_capacity(32_768);
         let _ = writeln!(
@@ -254,34 +332,41 @@ impl<'a> SvgCanvas<'a> {
             fmt_coord(total_h, dec)?,
             policy.palette.background,
         );
-        let _ = writeln!(
-            buf,
-            "  <text x=\"{}\" y=\"{}\" font-size=\"{}\" font-weight=\"700\" fill=\"{}\">{}</text>",
-            fmt_coord(policy.margin_left_px, dec)?,
-            fmt_coord(policy.title_font_px + 10.0, dec)?,
-            fmt_coord(policy.title_font_px, 1)?,
-            policy.palette.text,
-            xml_escape(title),
-        );
-        let _ = writeln!(
-            buf,
-            "  <text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{}\">{}</text>",
-            fmt_coord(policy.margin_left_px, dec)?,
-            fmt_coord(policy.title_font_px + policy.subtitle_font_px + 16.0, dec)?,
-            fmt_coord(policy.subtitle_font_px, 1)?,
-            policy.palette.muted_text,
-            xml_escape(subtitle),
-        );
+        for (i, line) in title_lines.iter().enumerate() {
+            let y = first_title_y + (i as f64) * title_line_h;
+            let _ = writeln!(
+                buf,
+                "  <text x=\"{}\" y=\"{}\" font-size=\"{}\" font-weight=\"700\" fill=\"{}\">{}</text>",
+                fmt_coord(policy.margin_left_px, dec)?,
+                fmt_coord(y, dec)?,
+                fmt_coord(policy.title_font_px, 1)?,
+                policy.palette.text,
+                xml_escape(line),
+            );
+        }
+        for (j, line) in subtitle_lines.iter().enumerate() {
+            let y = first_subtitle_y + (j as f64) * subtitle_line_h;
+            let _ = writeln!(
+                buf,
+                "  <text x=\"{}\" y=\"{}\" font-size=\"{}\" fill=\"{}\">{}</text>",
+                fmt_coord(policy.margin_left_px, dec)?,
+                fmt_coord(y, dec)?,
+                fmt_coord(policy.subtitle_font_px, 1)?,
+                policy.palette.muted_text,
+                xml_escape(line),
+            );
+        }
         Ok(Self {
             buf,
             policy,
             plot_w,
+            effective_margin_top,
             total_h,
         })
     }
 
     fn panel_top(&self, idx: usize) -> f64 {
-        self.policy.margin_top_px
+        self.effective_margin_top
             + (idx as f64) * (self.policy.panel_height_px + self.policy.panel_gap_px)
     }
 
@@ -545,7 +630,12 @@ impl<'a> SvgCanvas<'a> {
     }
 }
 
-fn build_date_ticks(dates: &[String], target_ticks: usize) -> Vec<(f64, String)> {
+fn build_date_ticks(
+    dates: &[String],
+    target_ticks: usize,
+    plot_w: f64,
+    tick_font_px: f64,
+) -> Vec<(f64, String)> {
     let n = dates.len();
     if n == 0 {
         return Vec::new();
@@ -554,11 +644,28 @@ fn build_date_ticks(dates: &[String], target_ticks: usize) -> Vec<(f64, String)>
         return vec![(0.5, dates[0].clone())];
     }
     let count = target_ticks.max(2).min(n);
+    let label_w = SVG_DATE_TICK_CHARS * (tick_font_px * SVG_CHAR_WIDTH_FACTOR).max(4.0);
+    let min_center_dist = label_w + MIN_SVG_X_TICK_GAP_PX;
     let mut out = Vec::with_capacity(count);
     for i in 0..count {
-        let idx = (i * (n - 1)) / (count - 1);
+        let idx = ((i * (n - 1)) as f64 / (count - 1) as f64).round() as usize;
+        let idx = idx.min(n - 1);
         let frac = (idx as f64) / ((n - 1) as f64);
-        out.push((frac, dates[idx].clone()));
+        let px = frac * plot_w;
+        let is_last = i + 1 == count;
+        if let Some(&(prev_frac, _)) = out.last() {
+            let prev_px = prev_frac * plot_w;
+            if is_last {
+                if px - prev_px < min_center_dist && out.len() > 1 {
+                    out.pop();
+                }
+                out.push((frac, dates[idx].clone()));
+            } else if px - prev_px >= min_center_dist {
+                out.push((frac, dates[idx].clone()));
+            }
+        } else {
+            out.push((frac, dates[idx].clone()));
+        }
     }
     out
 }
@@ -584,7 +691,8 @@ pub fn render_fig1_hindcast_trajectories(
         });
     }
     let dates: Vec<String> = points.iter().map(|p| p.date_utc.clone()).collect();
-    let x_labels = build_date_ticks(&dates, policy.x_ticks);
+    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let x_labels = build_date_ticks(&dates, policy.x_ticks, plot_w, policy.tick_font_px);
     let subtitle = format!(
         "Regime 2 conditioned hindcast (M={} paths, {} UTC days, {} to {})",
         hindcast.paths_executed,
@@ -605,7 +713,6 @@ pub fn render_fig1_hindcast_trajectories(
         (policy.palette.legacy_v1.as_str(), "Realized Fee/blk", true),
         (policy.palette.positive.as_str(), "v2.0 Fee/blk", true),
     ];
-    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
     let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px)?;
 
     let mut canvas = SvgCanvas::new(
@@ -1373,7 +1480,8 @@ pub fn render_fig4_early_warning_timeline_for_entity(
             &format!("pillar3.treasury.{}.daily_records", ent.entity_id),
         )?;
     }
-    let x_labels = build_date_ticks(&dates, policy.x_ticks);
+    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let x_labels = build_date_ticks(&dates, policy.x_ticks, plot_w, policy.tick_font_px);
     let subtitle = format!(
         "3-pillar early-warning timeline ({} to {}, peak discount {}% on {}, seal {}...)",
         ew.start_date_utc,
@@ -1401,7 +1509,6 @@ pub fn render_fig4_early_warning_timeline_for_entity(
             false,
         ),
     ];
-    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
     let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px)?;
 
     let mut canvas = SvgCanvas::new(

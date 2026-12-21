@@ -993,6 +993,23 @@ pub(crate) const MIN_SVG_PLOT_WIDTH_PX: f64 = 360.0;
 /// Minimum usable SVG plot height per panel.
 pub(crate) const MIN_SVG_PLOT_HEIGHT_PX: f64 = 120.0;
 
+/// Estimated average character width factor (fraction of font size in px).
+pub(crate) const SVG_CHAR_WIDTH_FACTOR: f64 = 0.56;
+
+/// Minimum horizontal clearance (px) between adjacent formatted X-axis tick labels.
+pub(crate) const MIN_SVG_X_TICK_GAP_PX: f64 = 8.0;
+
+/// Character count of an ISO-8601 UTC date tick label (`YYYY-MM-DD`).
+pub(crate) const SVG_DATE_TICK_CHARS: f64 = 10.0;
+
+/// Minimum usable plot width (px) required to fit `x_ticks` full `YYYY-MM-DD` labels at
+/// `tick_font_px` without horizontal overlap.
+pub(crate) fn required_svg_plot_width_for_ticks_px(policy: &SvgRenderPolicy) -> f64 {
+    let char_w = (policy.tick_font_px * SVG_CHAR_WIDTH_FACTOR).max(4.0);
+    let label_w = SVG_DATE_TICK_CHARS * char_w;
+    (policy.x_ticks as f64) * (label_w + MIN_SVG_X_TICK_GAP_PX)
+}
+
 /// Computes the minimum top margin (px) required so the rendered title, subtitle, and first
 /// panel title never overlap vertically.
 pub(crate) fn required_svg_margin_top_px(policy: &SvgRenderPolicy) -> f64 {
@@ -1095,6 +1112,13 @@ pub(crate) fn validate_svg_render_policy_invariants(
     if !plot_w.is_finite() || plot_w < MIN_SVG_PLOT_WIDTH_PX {
         return Err(format!(
             "`svg_render` usable plot width ({plot_w:.2} px) must be >= {MIN_SVG_PLOT_WIDTH_PX:.1} px (width_px - margin_left_px - margin_right_px)"
+        ));
+    }
+    let req_tick_plot_w = required_svg_plot_width_for_ticks_px(policy);
+    if !req_tick_plot_w.is_finite() || plot_w < req_tick_plot_w {
+        return Err(format!(
+            "`svg_render` usable plot width ({plot_w:.2} px) must be >= {req_tick_plot_w:.2} px to fit {} full YYYY-MM-DD tick labels at {:.1} px without overlap",
+            policy.x_ticks, policy.tick_font_px
         ));
     }
     if policy.panel_height_px < MIN_SVG_PLOT_HEIGHT_PX {
@@ -2624,6 +2648,40 @@ mod tests {
         assert!(
             validate_and_decode_backtest_policy(&schema, &wire, "test.json", String::from("00"))
                 .is_err()
+        );
+
+        // P2-7: schema-valid narrow width with dense X-ticks (472px, 24 ticks) must be rejected.
+        let dense_ticks = base_policy
+            .replace("\"width_px\": 960.0", "\"width_px\": 472.0")
+            .replace("\"x_ticks\": 6", "\"x_ticks\": 24");
+        let dense_wire =
+            parse_wire_json_bytes(dense_ticks.as_bytes(), BACKTEST_POLICY_AST_MAX_DEPTH)
+                .expect("dense wire");
+        assert!(
+            validate_and_decode_backtest_policy(
+                &schema,
+                &dense_wire,
+                "test.json",
+                String::from("00")
+            )
+            .is_err(),
+            "expected width_px=472, x_ticks=24 to be rejected"
+        );
+        let narrow_ok = base_policy
+            .replace("\"width_px\": 960.0", "\"width_px\": 472.0")
+            .replace("\"x_ticks\": 6", "\"x_ticks\": 5");
+        let narrow_wire =
+            parse_wire_json_bytes(narrow_ok.as_bytes(), BACKTEST_POLICY_AST_MAX_DEPTH)
+                .expect("narrow wire");
+        assert!(
+            validate_and_decode_backtest_policy(
+                &schema,
+                &narrow_wire,
+                "test.json",
+                String::from("00")
+            )
+            .is_ok(),
+            "expected width_px=472, x_ticks=5 to be accepted"
         );
 
         // P2-5: cohort index ceiling comes dynamically from schema items.maximum, not hardcoded 1024.

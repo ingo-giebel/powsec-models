@@ -20,7 +20,7 @@ use core::sync::atomic::{AtomicU64, Ordering};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Write;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 
 static TEMP_FILE_SEQ: AtomicU64 = AtomicU64::new(0);
 
@@ -1364,9 +1364,18 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
             output_dir,
             output_path,
         } => {
-            if let Some(out) = output_path.as_deref() {
-                reject_backtest_output_collision(output_dir, out)?;
-            }
+            // Resolve and validate destination once in filesystem component order so preflight,
+            // collision checking, atomic publication, standalone `--output` copy, and post-write
+            // verification all operate on the exact same canonical paths.
+            let resolved_output_dir = backtest::validate_and_resolve_output_dir(output_dir)?;
+            let resolved_output_path = match output_path.as_deref() {
+                Some(out) => {
+                    let resolved_out = backtest::resolve_path_fs_order(out)?;
+                    reject_backtest_output_collision(&resolved_output_dir.target, &resolved_out)?;
+                    Some(resolved_out)
+                }
+                None => None,
+            };
             let payload = backtest::execute_backtest_pipeline(&backtest::BacktestRequest {
                 repo_root,
                 policy_rel_path,
@@ -1375,93 +1384,21 @@ pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliEr
                 threads_override: *threads,
                 paths_override: *paths,
                 ablation_paths_override: *ablation_paths,
-                output_dir,
+                output_dir: &resolved_output_dir.target,
             })?;
-            let result = deliver_payload(payload, output_path.as_deref())?;
-            if output_path.is_some() {
-                backtest::verify_published_bundle(output_dir)?;
+            let result = deliver_payload(payload, resolved_output_path.as_deref())?;
+            if resolved_output_path.is_some() {
+                backtest::verify_published_bundle(&resolved_output_dir.target)?;
             }
             Ok(result)
         }
     }
 }
 
-fn resolve_path_stepwise_with_hops(path: &Path, hops_left: u8) -> (PathBuf, Vec<String>) {
-    let abs = if path.is_absolute() {
-        path.to_path_buf()
-    } else {
-        std::env::current_dir()
-            .map(|cwd| cwd.join(path))
-            .unwrap_or_else(|_| path.to_path_buf())
-    };
-    let mut existing = PathBuf::new();
-    let mut trailing: Vec<String> = Vec::new();
-    for comp in abs.components() {
-        match comp {
-            Component::Prefix(p) => {
-                if trailing.is_empty() {
-                    existing.push(p.as_os_str());
-                }
-            }
-            Component::RootDir => {
-                if trailing.is_empty() {
-                    existing.push(Component::RootDir.as_os_str());
-                }
-            }
-            Component::CurDir => {}
-            Component::ParentDir => {
-                if let Some(_popped) = trailing.pop() {
-                    // Pop non-existent trailing component.
-                } else {
-                    if let Ok(canon) = fs::canonicalize(&existing) {
-                        existing = canon;
-                    }
-                    existing.pop();
-                }
-            }
-            Component::Normal(seg) => {
-                if trailing.is_empty() {
-                    let next = existing.join(seg);
-                    if let Ok(canon) = fs::canonicalize(&next) {
-                        existing = canon;
-                    } else if hops_left > 0
-                        && let Ok(meta) = fs::symlink_metadata(&next)
-                        && meta.file_type().is_symlink()
-                        && let Ok(target) = fs::read_link(&next)
-                    {
-                        let joined = if target.is_absolute() {
-                            target
-                        } else {
-                            existing.join(target)
-                        };
-                        let (res_base, res_tail) =
-                            resolve_path_stepwise_with_hops(&joined, hops_left - 1);
-                        existing = res_base;
-                        trailing = res_tail;
-                    } else {
-                        trailing.push(seg.to_string_lossy().into_owned());
-                    }
-                } else {
-                    trailing.push(seg.to_string_lossy().into_owned());
-                }
-            }
-        }
-    }
-    if trailing.is_empty()
-        && let Ok(canon) = fs::canonicalize(&existing)
-    {
-        existing = canon;
-    }
-    (existing, trailing)
-}
-
-fn path_components_vec(base: &Path, tail: &[String]) -> Vec<String> {
-    let mut parts: Vec<String> = base
-        .components()
+fn path_components_vec(path: &Path) -> Vec<String> {
+    path.components()
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
-        .collect();
-    parts.extend(tail.iter().cloned());
-    parts
+        .collect()
 }
 
 fn segment_names_alias(a: &str, b: &str) -> bool {
@@ -1497,17 +1434,17 @@ pub fn reject_backtest_output_collision(
     output_dir: &Path,
     output_path: &Path,
 ) -> Result<(), CliError> {
-    let (out_base, out_tail) = resolve_path_stepwise_with_hops(output_path, 16);
-    let (dir_base, dir_tail) = resolve_path_stepwise_with_hops(output_dir, 16);
-    let out_parts = path_components_vec(&out_base, &out_tail);
-    let dir_parts = path_components_vec(&dir_base, &dir_tail);
+    let resolved_out = backtest::resolve_path_fs_order(output_path)?;
+    let resolved_dir = backtest::resolve_path_fs_order(output_dir)?;
+    let out_parts = path_components_vec(&resolved_out);
+    let dir_parts = path_components_vec(&resolved_dir);
 
     for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
         let mut reserved_parts = dir_parts.clone();
         reserved_parts.push(String::from(*reserved));
-        let reserved_path = output_dir.join(reserved);
+        let reserved_path = resolved_dir.join(reserved);
         if paths_alias_case_insensitive(&out_parts, &reserved_parts)
-            || same_existing_file(output_path, &reserved_path)
+            || same_existing_file(&resolved_out, &reserved_path)
         {
             return Err(CliError::Usage {
                 detail: format!(

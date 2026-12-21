@@ -2,7 +2,7 @@
 //! End-to-end CLI binary and library integration tests for `powsec-cli` (Gate `M2.4`).
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use powsec_cli::{
@@ -438,6 +438,7 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
     let base_tmp =
         std::env::temp_dir().join(format!("powsec-cli-backtest-det-{}", std::process::id()));
     let _ = fs::remove_dir_all(&base_tmp);
+    fs::create_dir_all(&base_tmp)?;
     let out_t1 = base_tmp.join("t1");
     let out_t2 = base_tmp.join("t2");
 
@@ -698,7 +699,8 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
     let sc_csv = fs::read_to_string(out_t1.join("table3-scorecard.csv"))?;
     assert!(sc_csv.contains("nw_pinball_q05_se"));
     assert!(sc_csv.contains("bs_mean_se"));
-    assert!(sc_csv.contains("stationary_bootstrap_mean_se_and_ci"));
+    assert!(sc_csv.contains("stationary_bootstrap_mean_se"));
+    assert!(!sc_csv.contains("stationary_bootstrap_mean_se_and_ci"));
     assert!(sc_csv.contains("ci_confidence_level"));
     assert!(sc_csv.contains("spearman_net_debt_after_btc_mark"));
     assert!(sc_csv.contains("spearman_debt_to_cash_ratio"));
@@ -706,6 +708,19 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
     assert!(sc_csv.contains("matched_filing"));
     assert!(sc_csv.contains("matched_bin"));
     assert!(sc_csv.contains("realized_bin"));
+    // Verify R10 operational EH/s rank rows report 0 disclosed observations (not matched filing count).
+    let mut saw_r10_ehs_rank = false;
+    for line in sc_csv.lines().skip(1) {
+        let cols: Vec<&str> = line.split(',').collect();
+        if cols[0] == "R10" && cols[1].ends_with("_spearman_operational_ehs") {
+            saw_r10_ehs_rank = true;
+            assert_eq!(
+                cols[4], "0",
+                "expected 0 operational EH/s sample count for undisclosed 2026 filings, got line: {line}"
+            );
+        }
+    }
+    assert!(saw_r10_ehs_rank, "expected R10 operational EH/s rank rows");
     for rid in 1..=12 {
         assert!(
             sc_csv.contains(&format!("\r\nR{rid},")),
@@ -825,6 +840,8 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
     fs::create_dir_all(&base_tmp)?;
     let out_dir = base_tmp.join("out");
     fs::create_dir_all(&out_dir)?;
+    let existing_sub = out_dir.join("sub");
+    fs::create_dir_all(&existing_sub)?;
 
     // P1-5: reject --output aliasing ANY reserved file inside --output-dir (incl. ./ and .. aliases).
     for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
@@ -836,7 +853,7 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
             ),
             "expected collision error for {reserved}"
         );
-        let rel_alias = out_dir.join("sub").join("..").join(reserved);
+        let rel_alias = existing_sub.join("..").join(reserved);
         assert!(
             matches!(
                 reject_backtest_output_collision(&out_dir, &rel_alias),
@@ -853,6 +870,17 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
             "expected case-alias collision error for {reserved}"
         );
     }
+    fs::remove_dir(&existing_sub)?;
+
+    // `..` after a non-existent directory must be rejected as Usage.
+    assert!(matches!(
+        reject_backtest_output_collision(
+            &out_dir,
+            &out_dir.join("missing_dir").join("..").join("copy.json")
+        ),
+        Err(CliError::Usage { .. })
+    ));
+
     // First-run absent output directory + uppercase alias must also be rejected.
     let absent_dir = base_tmp.join("never-created-dir");
     assert!(
@@ -868,41 +896,174 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
     // Distinct path outside reserved filenames is permitted.
     assert!(reject_backtest_output_collision(&out_dir, &out_dir.join("copy.json")).is_ok());
 
-    // Symlink + .. traversal must resolve symlinks before popping parent components.
-    #[cfg(unix)]
-    {
-        let real_a = base_tmp.join("real_a");
-        let link_parent = base_tmp.join("link_parent");
-        let real_sibling = base_tmp.join("real_sibling");
-        fs::create_dir_all(&real_a)?;
-        fs::create_dir_all(&real_sibling)?;
-        let link_to_a = link_parent.join("to_a");
-        fs::create_dir_all(&link_parent)?;
-        std::os::unix::fs::symlink(&real_a, &link_to_a)?;
-        let traversed = link_to_a
-            .join("..")
-            .join("real_sibling")
-            .join("table3-scorecard.json");
-        assert!(
-            matches!(
-                reject_backtest_output_collision(&real_sibling, &traversed),
-                Err(CliError::Usage { .. })
-            ),
-            "expected symlink + .. traversal collision rejection"
-        );
-    }
-
-    // P2-1: directory at second artifact blocks publication without mutating file #1 or prior manifest.
     let gen1_payloads: Vec<(&str, &[u8])> = backtest::BACKTEST_ARTIFACT_FILES
         .iter()
         .map(|&f| (f, b"gen1" as &[u8]))
         .collect();
+    let gen2_payloads: Vec<(&str, &[u8])> = backtest::BACKTEST_ARTIFACT_FILES
+        .iter()
+        .map(|&f| (f, b"gen2" as &[u8]))
+        .collect();
+
+    // Symlink + .. traversal on BOTH --output and --output-dir sides must resolve symlinks
+    // before popping `..` (`A/link -> B/child` => `A/link/../out` targets `B/out`, never `A/out`).
+    #[cfg(unix)]
+    {
+        let dir_a = base_tmp.join("dir_a");
+        let dir_b = base_tmp.join("dir_b");
+        let dir_b_child = dir_b.join("child");
+        fs::create_dir_all(&dir_a)?;
+        fs::create_dir_all(&dir_b_child)?;
+        let link_to_b_child = dir_a.join("link");
+        std::os::unix::fs::symlink(&dir_b_child, &link_to_b_child)?;
+        let via_link_out = link_to_b_child.join("..").join("out");
+        let b_out = dir_b.join("out");
+        let a_out = dir_a.join("out");
+
+        // Collision check catches B/out/table3-scorecard.json (and case-folded variant).
+        assert!(
+            matches!(
+                reject_backtest_output_collision(
+                    &via_link_out,
+                    &b_out.join("table3-scorecard.json")
+                ),
+                Err(CliError::Usage { .. })
+            ),
+            "expected symlink + .. dir-side collision rejection on B/out"
+        );
+        assert!(
+            matches!(
+                reject_backtest_output_collision(
+                    &via_link_out,
+                    &b_out.join("TABLE3-SCORECARD.JSON")
+                ),
+                Err(CliError::Usage { .. })
+            ),
+            "expected case-folded dir-side collision rejection on B/out"
+        );
+        // A/out/table3-scorecard.json does NOT collide with A/link/../out (= B/out).
+        assert!(
+            reject_backtest_output_collision(&via_link_out, &a_out.join("table3-scorecard.json"))
+                .is_ok()
+        );
+
+        // Actual bundle publication via A/link/../out writes to B/out and leaves A/out absent.
+        let mut a_sentinel = dir_a.join("out");
+        fs::create_dir_all(&a_sentinel)?;
+        a_sentinel.push("untouched.txt");
+        fs::write(&a_sentinel, b"keep-a")?;
+        backtest::publish_backtest_bundle_atomic(&via_link_out, &gen1_payloads, "{\"gen\":1}\n")?;
+        assert!(b_out.join("backtest-manifest.json").is_file());
+        assert_eq!(fs::read(&a_sentinel)?, b"keep-a");
+        assert!(!a_out.join("backtest-manifest.json").exists());
+
+        // Symlink directly used as --output-dir (even targeting an empty dir or dangling) is refused.
+        let empty_target = base_tmp.join("empty_target");
+        fs::create_dir_all(&empty_target)?;
+        let link_to_empty = base_tmp.join("link_to_empty");
+        std::os::unix::fs::symlink(&empty_target, &link_to_empty)?;
+        assert!(matches!(
+            backtest::publish_backtest_bundle_atomic(
+                &link_to_empty,
+                &gen1_payloads,
+                "{\"gen\":1}\n"
+            ),
+            Err(CliError::OutputIo { .. })
+        ));
+        let dangling_link = base_tmp.join("dangling_link");
+        std::os::unix::fs::symlink(base_tmp.join("does_not_exist"), &dangling_link)?;
+        assert!(matches!(
+            backtest::publish_backtest_bundle_atomic(
+                &dangling_link,
+                &gen1_payloads,
+                "{\"gen\":1}\n"
+            ),
+            Err(CliError::OutputIo { .. })
+        ));
+    }
+
+    // P0/P2-1: Fresh non-existent path succeeds; existing EMPTY directory succeeds.
+    let fresh_dir = base_tmp.join("fresh_install");
+    backtest::publish_backtest_bundle_atomic(&fresh_dir, &gen1_payloads, "{\"gen\":1}\n")?;
+    assert_eq!(
+        fs::read_to_string(fresh_dir.join("backtest-manifest.json"))?,
+        "{\"gen\":1}\n"
+    );
+
     backtest::publish_backtest_bundle_atomic(&out_dir, &gen1_payloads, "{\"gen\":1}\n")?;
     assert_eq!(
         fs::read_to_string(out_dir.join("backtest-manifest.json"))?,
         "{\"gen\":1}\n"
     );
 
+    // Re-running into an already-published bundle directory MUST be refused and leave gen1 intact.
+    assert!(matches!(
+        backtest::publish_backtest_bundle_atomic(&out_dir, &gen2_payloads, "{\"gen\":2}\n"),
+        Err(CliError::OutputIo { .. })
+    ));
+    assert_eq!(
+        fs::read_to_string(out_dir.join("backtest-manifest.json"))?,
+        "{\"gen\":1}\n"
+    );
+    assert_eq!(fs::read(out_dir.join("table3-scorecard.json"))?, b"gen1");
+
+    // Existing file, `.`, dir with notes.txt, dir with subdir, and prior bundle + extra sentinel
+    // file/subdir are ALL refused and leave every file and subdirectory untouched.
+    let plain_file = base_tmp.join("regular_file");
+    fs::write(&plain_file, b"keep-file")?;
+    assert!(matches!(
+        backtest::publish_backtest_bundle_atomic(&plain_file, &gen2_payloads, "{\"gen\":2}\n"),
+        Err(CliError::OutputIo { .. })
+    ));
+    assert_eq!(fs::read(&plain_file)?, b"keep-file");
+
+    assert!(matches!(
+        backtest::publish_backtest_bundle_atomic(Path::new("."), &gen2_payloads, "{\"gen\":2}\n"),
+        Err(CliError::OutputIo { .. })
+    ));
+
+    let notes_dir = base_tmp.join("notes_dir");
+    fs::create_dir_all(&notes_dir)?;
+    fs::write(notes_dir.join("notes.txt"), b"important-notes")?;
+    assert!(matches!(
+        backtest::publish_backtest_bundle_atomic(&notes_dir, &gen2_payloads, "{\"gen\":2}\n"),
+        Err(CliError::OutputIo { .. })
+    ));
+    assert_eq!(fs::read(notes_dir.join("notes.txt"))?, b"important-notes");
+
+    let subdir_only = base_tmp.join("subdir_only");
+    fs::create_dir_all(subdir_only.join("nested"))?;
+    fs::write(subdir_only.join("nested").join("keep.txt"), b"nested-data")?;
+    assert!(matches!(
+        backtest::publish_backtest_bundle_atomic(&subdir_only, &gen2_payloads, "{\"gen\":2}\n"),
+        Err(CliError::OutputIo { .. })
+    ));
+    assert_eq!(
+        fs::read(subdir_only.join("nested").join("keep.txt"))?,
+        b"nested-data"
+    );
+
+    let mixed_dir = base_tmp.join("bundle_plus_extras");
+    fs::create_dir_all(&mixed_dir)?;
+    backtest::publish_backtest_bundle_atomic(&mixed_dir, &gen1_payloads, "{\"gen\":1}\n")?;
+    fs::write(mixed_dir.join("sentinel.txt"), b"sentinel")?;
+    fs::create_dir_all(mixed_dir.join("extra_sub"))?;
+    fs::write(mixed_dir.join("extra_sub").join("sub.txt"), b"sub")?;
+    assert!(matches!(
+        backtest::publish_backtest_bundle_atomic(&mixed_dir, &gen2_payloads, "{\"gen\":2}\n"),
+        Err(CliError::OutputIo { .. })
+    ));
+    assert_eq!(fs::read(mixed_dir.join("sentinel.txt"))?, b"sentinel");
+    assert_eq!(
+        fs::read(mixed_dir.join("extra_sub").join("sub.txt"))?,
+        b"sub"
+    );
+    assert_eq!(
+        fs::read_to_string(mixed_dir.join("backtest-manifest.json"))?,
+        "{\"gen\":1}\n"
+    );
+
+    // Non-empty directory with directory collision at artifact #2 leaves file #1 and manifest untouched.
     let conflict_dir = base_tmp.join("conflict");
     fs::create_dir_all(&conflict_dir)?;
     fs::write(conflict_dir.join("table3-scorecard.json"), b"old1")?;
@@ -911,10 +1072,6 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
         b"{\"old\":true}\n",
     )?;
     fs::create_dir(conflict_dir.join("table3-scorecard.csv"))?;
-    let gen2_payloads: Vec<(&str, &[u8])> = backtest::BACKTEST_ARTIFACT_FILES
-        .iter()
-        .map(|&f| (f, b"gen2" as &[u8]))
-        .collect();
     assert!(
         backtest::publish_backtest_bundle_atomic(&conflict_dir, &gen2_payloads, "{\"gen\":2}\n")
             .is_err()
@@ -928,14 +1085,41 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
         "{\"old\":true}\n"
     );
 
-    // Concurrent publication produces a single complete generation where every file matches
-    // the winning backtest-manifest.json SHA-256 digest and zero staging/backup dirs remain.
+    // Concurrent publishers racing on the same target serialize cleanly:
+    // exactly one succeeds with a full verified 12-file bundle; the others fail cleanly because
+    // destination is now non-empty; readers never observe a partial bundle.
     let conc_parent = base_tmp.join("conc_parent");
     fs::create_dir_all(&conc_parent)?;
     let conc_dir = conc_parent.join("concurrent");
+    let stop_reader = std::sync::atomic::AtomicBool::new(false);
+    let ok_count = std::sync::atomic::AtomicUsize::new(0);
+    let err_count = std::sync::atomic::AtomicUsize::new(0);
     std::thread::scope(|s| {
+        let reader_dir = &conc_dir;
+        let stop_ref = &stop_reader;
+        let reader_handle = s.spawn(move || {
+            let mut saw_complete = false;
+            while !stop_ref.load(std::sync::atomic::Ordering::Acquire) || !saw_complete {
+                if reader_dir.exists() {
+                    let count = fs::read_dir(reader_dir).map(|it| it.count()).unwrap_or(0);
+                    assert!(
+                        count == 0 || count == backtest::BACKTEST_ALL_ARTIFACT_FILES.len(),
+                        "reader observed partial bundle with {count} entries"
+                    );
+                    if count == backtest::BACKTEST_ALL_ARTIFACT_FILES.len() {
+                        backtest::verify_published_bundle(reader_dir)
+                            .expect("visible bundle must verify completely");
+                        saw_complete = true;
+                    }
+                }
+                std::thread::yield_now();
+            }
+        });
+
         for g in 0..4_u8 {
             let dir_ref = &conc_dir;
+            let ok_ref = &ok_count;
+            let err_ref = &err_count;
             s.spawn(move || {
                 let body = format!("gen-{g}");
                 let mut art_entries = Vec::with_capacity(backtest::BACKTEST_ARTIFACT_FILES.len());
@@ -955,11 +1139,22 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
                     "{{\"gen\":{g},\"artifacts\":[{}]}}\n",
                     art_entries.join(",")
                 );
-                backtest::publish_backtest_bundle_atomic(dir_ref, &payloads, &manifest)
-                    .expect("concurrent publish");
+                match backtest::publish_backtest_bundle_atomic(dir_ref, &payloads, &manifest) {
+                    Ok(()) => {
+                        ok_ref.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    }
+                    Err(CliError::OutputIo { .. }) => {
+                        err_ref.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    }
+                    Err(other) => panic!("unexpected concurrent publish error: {other:?}"),
+                }
             });
         }
+        stop_reader.store(true, std::sync::atomic::Ordering::Release);
+        reader_handle.join().expect("reader thread");
     });
+    assert_eq!(ok_count.load(std::sync::atomic::Ordering::Relaxed), 1);
+    assert_eq!(err_count.load(std::sync::atomic::Ordering::Relaxed), 3);
     assert!(conc_dir.join("backtest-manifest.json").is_file());
     backtest::verify_published_bundle(&conc_dir)?;
     for entry in fs::read_dir(&conc_parent)? {
@@ -978,7 +1173,8 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
 fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
 -> Result<(), Box<dyn std::error::Error>> {
     let root = repo_root();
-    let policy = BacktestPolicy::load_from_repo(&root, DEFAULT_BACKTEST_POLICY_REL_PATH)?;
+    let policy =
+        BacktestPolicy::load_from_repo(&root, "configuration/fixtures/valid-backtest-policy.json")?;
 
     // P2-10: invalid color attribute injection string must be rejected at public API boundary.
     let mut bad_color_policy = policy.svg_render.clone();
@@ -1010,7 +1206,35 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         scenario.dataset_manifest.manifest_sha256.clone(),
         eval_manifest.manifest_sha256,
     );
-    let hc_pol = policy.hindcast_execution_policy(1, Some(1), boundary, Vec::new());
+    let sales = powsec_core::dataset::load_verified_treasury_sale_windows(
+        &root,
+        &policy.evaluation_manifest_rel_path,
+        &dataset_policy,
+    )?;
+    let cik_to_entity: std::collections::BTreeMap<&str, &str> = policy
+        .scorecard
+        .treasury_entity_ciks
+        .iter()
+        .map(|(entity, cik)| (cik.as_str(), entity.as_str()))
+        .collect();
+    let sale_windows: Vec<powsec_core::hindcast::HindcastSaleWindowSpec> = sales
+        .iter()
+        .filter_map(|s| {
+            let entity = cik_to_entity.get(s.observation.key.issuer_cik.as_str())?;
+            if s.observation.key.start_date_utc.as_str() >= policy.hindcast_start_date_utc.as_str()
+                && s.observation.key.end_date_utc.as_str() <= policy.hindcast_end_date_utc.as_str()
+            {
+                Some(powsec_core::hindcast::HindcastSaleWindowSpec {
+                    entity_id: String::from(*entity),
+                    start_date_utc: s.observation.key.start_date_utc.clone(),
+                    end_date_utc: s.observation.key.end_date_utc.clone(),
+                })
+            } else {
+                None
+            }
+        })
+        .collect();
+    let hc_pol = policy.hindcast_execution_policy(1, Some(4), boundary.clone(), sale_windows);
     let sched = powsec_core::hindcast::load_verified_regime2_conditioning_schedule(
         &root,
         &policy.evaluation_manifest_rel_path,
@@ -1052,17 +1276,155 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
     );
     let mut huge_legend_policy = policy.svg_render.clone();
     huge_legend_policy.width_px = 480.0; // 480 - 78 - 34 = 368 >= 360
+    huge_legend_policy.x_ticks = 4; // ensure tick check passes so legend check is exercised
     huge_legend_policy.legend_font_px = 40.0; // single legend item wider than 368px
     let leg_err = backtest_svg::render_fig1_hindcast_trajectories(&pts, &hc, &huge_legend_policy);
     assert!(
-        matches!(leg_err, Err(CliError::InvalidRuntimePolicy { .. })),
+        matches!(leg_err, Err(CliError::InvalidRuntimePolicy { ref detail, .. }) if detail.contains("legend item")),
         "expected InvalidRuntimePolicy for oversized single legend item, got {leg_err:?}"
     );
-    // Additional P2: misaligned Fig. 4 P1 vector returns InvalidRuntimePolicy without panicking.
+    // P2-7 Delta-3: width_px=472, x_ticks=24 must be rejected by policy validation.
+    let mut dense_ticks_policy = policy.svg_render.clone();
+    dense_ticks_policy.width_px = 472.0; // plot_w = 360 px
+    dense_ticks_policy.x_ticks = 24;
+    let dense_err = backtest_svg::render_fig1_hindcast_trajectories(&pts, &hc, &dense_ticks_policy);
+    assert!(
+        matches!(dense_err, Err(CliError::InvalidRuntimePolicy { ref detail, .. }) if detail.contains("YYYY-MM-DD")),
+        "expected InvalidRuntimePolicy for width_px=472, x_ticks=24, got {dense_err:?}"
+    );
+    // Narrowest accepted geometry (width_px=472 => plot_w=360, max accepted x_ticks=5) across Figs 1-4.
+    let mut narrow_ok_policy = policy.svg_render.clone();
+    narrow_ok_policy.width_px = 472.0;
+    narrow_ok_policy.x_ticks = 5;
+    let fig1_pts: Vec<backtest_svg::DailyTrajectoryPoint> = (0..10_u32)
+        .map(|i| backtest_svg::DailyTrajectoryPoint {
+            date_utc: format!("2026-02-{:02}", 18 + i),
+            realized_hashrate_ehs: Some(800.0 + i as f64),
+            hindcast_hashrate_q: [750.0, 800.0, 850.0],
+            realized_difficulty_t: Some(100.0),
+            hindcast_difficulty_q50_t: 100.0,
+            realized_hashprice: Some(50.0),
+            hindcast_hashprice: Some(50.0),
+            realized_fee_per_block_btc: Some(0.1),
+            hindcast_fee_per_block_btc: Some(0.1),
+        })
+        .collect();
+    let fig1_narrow =
+        backtest_svg::render_fig1_hindcast_trajectories(&fig1_pts, &hc, &narrow_ok_policy)?;
+    let sc_pol = policy.table3_scorecard_policy(dataset_policy);
+    let scorecard =
+        powsec_core::scorecard::evaluate_table3_scorecard(&root, &scenario, &hc_pol, &hc, &sc_pol)?;
+    let fig2_narrow =
+        backtest_svg::render_fig2_table3_scorecard_comparison(&scorecard, &narrow_ok_policy)?;
+    let ab_pol = policy.ablation_execution_policy(1, Some(4));
+    let ab_boundary = policy.ablation_boundary_policy(boundary);
+    let ablation = powsec_core::ablation::execute_regime2_conditioned_ablation(
+        &scenario,
+        &sched,
+        &ab_boundary,
+        &ab_pol,
+    )?;
+    let fig3_narrow =
+        backtest_svg::render_fig3_engine_shapley_attribution(&ablation, &narrow_ok_policy)?;
     let ew_pol = policy.early_warning_policy(dataset_policy);
-    let mut ew_short = powsec_core::early_warning::evaluate_early_warning_indicators(
+    let ew = powsec_core::early_warning::evaluate_early_warning_indicators(
         &root, &scenario, &hc_pol, &hc, &ew_pol,
     )?;
+    let fig4_narrow = backtest_svg::render_fig4_early_warning_timeline(&ew, &narrow_ok_policy)?;
+
+    fn xml_attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
+        let needle = format!("{name}=\"");
+        let start = tag.find(&needle)? + needle.len();
+        let rest = &tag[start..];
+        let end = rest.find('"')?;
+        Some(&rest[..end])
+    }
+    fn xml_unescape(s: &str) -> String {
+        s.replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", "\"")
+            .replace("&apos;", "'")
+            .replace("&amp;", "&")
+    }
+    let plot_w = narrow_ok_policy.width_px
+        - narrow_ok_policy.margin_left_px
+        - narrow_ok_policy.margin_right_px;
+    for (name, svg, check_date_ticks) in [
+        ("fig1", fig1_narrow.as_str(), true),
+        ("fig2", fig2_narrow.as_str(), false),
+        ("fig3", fig3_narrow.as_str(), false),
+        ("fig4", fig4_narrow.as_str(), true),
+    ] {
+        let mut tick_xs: Vec<(f64, f64, f64)> = Vec::new(); // (y, x_center, width)
+        let mut header_bottom = 0.0_f64;
+        let mut panel_a_top: Option<f64> = None;
+        for line in svg.lines() {
+            let trimmed = line.trim();
+            if !trimmed.starts_with("<text ") {
+                continue;
+            }
+            let Some(close_open) = trimmed.find('>') else {
+                continue;
+            };
+            let Some(end_tag) = trimmed.rfind("</text>") else {
+                continue;
+            };
+            let attrs = &trimmed[..close_open];
+            let content = xml_unescape(&trimmed[close_open + 1..end_tag]);
+            let x: f64 = xml_attr(attrs, "x").unwrap().parse()?;
+            let y: f64 = xml_attr(attrs, "y").unwrap().parse()?;
+            let font_sz: f64 = xml_attr(attrs, "font-size").unwrap().parse()?;
+            let est_w = (content.chars().count() as f64) * (font_sz * 0.56).max(4.0);
+            if content.starts_with("Panel A:") {
+                panel_a_top = Some(y - font_sz);
+            } else if content.starts_with("Panel ") || attrs.contains("transform=") {
+                continue;
+            } else if (font_sz - narrow_ok_policy.title_font_px).abs() < 1e-6
+                || (font_sz - narrow_ok_policy.subtitle_font_px).abs() < 1e-6
+            {
+                assert!(
+                    est_w <= plot_w + 1e-6,
+                    "{name}: header line `{content}` width {est_w:.2} exceeds plot_w {plot_w:.2}"
+                );
+                header_bottom = header_bottom.max(y);
+            } else if check_date_ticks
+                && xml_attr(attrs, "text-anchor") == Some("middle")
+                && content.len() == 10
+                && content.as_bytes()[4] == b'-'
+            {
+                tick_xs.push((y, x, est_w));
+            }
+        }
+        if let Some(pa_top) = panel_a_top {
+            assert!(
+                pa_top > header_bottom,
+                "{name}: Panel A title top ({pa_top:.2}) overlaps wrapped header bottom ({header_bottom:.2})"
+            );
+        }
+        if check_date_ticks {
+            assert!(!tick_xs.is_empty(), "{name}: expected date ticks");
+            let first_y = tick_xs[0].0;
+            let mut row_ticks: Vec<(f64, f64)> = tick_xs
+                .into_iter()
+                .filter(|&(y, _, _)| (y - first_y).abs() < 1e-6)
+                .map(|(_, x, w)| (x, w))
+                .collect();
+            row_ticks.sort_by(|a, b| a.0.total_cmp(&b.0));
+            assert!(row_ticks.len() >= 2, "{name}: expected >= 2 x-ticks");
+            for pair in row_ticks.windows(2) {
+                let right_edge_prev = pair[0].0 + pair[0].1 * 0.5;
+                let left_edge_next = pair[1].0 - pair[1].1 * 0.5;
+                let gap = left_edge_next - right_edge_prev;
+                assert!(
+                    gap > 0.0,
+                    "{name}: adjacent x-tick labels overlap (gap={gap:.2} px)"
+                );
+            }
+        }
+    }
+
+    // Additional P2: misaligned Fig. 4 P1 vector returns InvalidRuntimePolicy without panicking.
+    let mut ew_short = ew;
     assert!(ew_short.pillar1_hashprice_compression.daily_records.len() >= 2);
     ew_short.pillar1_hashprice_compression.daily_records.pop();
     let align_err = backtest_svg::render_fig4_early_warning_timeline(&ew_short, &policy.svg_render);
@@ -1185,7 +1547,12 @@ fn backtest_separates_binomial_and_bootstrap_confidence_levels()
         }
         if cols[0] == "R11" && cols[1] == "focus_window_v2_signaling_bootstrap_se" {
             saw_sig_se = true;
-            assert_eq!(cols[3], "stationary_bootstrap_mean_se_and_ci");
+            assert_eq!(cols[3], "stationary_bootstrap_mean_se");
+            let obs_count: usize = cols[4].parse()?;
+            assert!(
+                obs_count > 0,
+                "R11 share SE row must report positive verified daily focus observation count"
+            );
             assert_eq!(cols[19], "", "R11 share SE must not be placed in bs_mse_se");
             assert!(
                 !cols[20].is_empty(),

@@ -5,8 +5,8 @@
 use core::sync::atomic::{AtomicU64, Ordering};
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::Write;
-use std::path::{Path, PathBuf};
+use std::io::{ErrorKind, Write};
+use std::path::{Component, Path, PathBuf};
 
 use powsec_core::ablation::{
     AblationDesignMode, AblationEngineId, AblationEstimand, MatchedStreamAblationReport,
@@ -271,76 +271,307 @@ fn fmt_csv_opt_usize(val: Option<usize>) -> String {
     val.map(|v| v.to_string()).unwrap_or_default()
 }
 
-fn validate_output_targets_not_dirs(output_dir: &Path) -> Result<(), CliError> {
-    if output_dir.exists() && !output_dir.is_dir() {
-        return Err(CliError::OutputIo {
-            destination: output_dir.display().to_string(),
-            detail: String::from("output directory path exists and is not a directory"),
+const MAX_PATH_SYMLINK_HOPS: u8 = 32;
+
+/// Canonical filesystem-order resolution of a path into `(resolved_existing_base, absent_tail,
+/// final_is_symlink)`.
+///
+/// Walks every component in OS filesystem order relative to `current_dir()`:
+/// - While the accumulated prefix exists on disk, symlinks are resolved via `read_link` before
+///   applying subsequent components (especially `..`), so `A/link/../out` with `link -> B/child`
+///   resolves to `<canon B>/out` rather than `<canon A>/out`.
+/// - Once any component does not exist on disk (`NotFound`), a subsequent `..`
+///   (`Component::ParentDir`) is rejected with [`CliError::Usage`] because `nonexistent/../x` is
+///   invalid to the OS kernel and lexically ambiguous.
+/// - When `follow_final_symlink` is `false`, a symlink in the terminal position is preserved and
+///   reported via `final_is_symlink = true` so callers can refuse symlink destinations directly.
+fn resolve_path_fs_order_core(
+    path: &Path,
+    follow_final_symlink: bool,
+    hops_left: u8,
+) -> Result<(PathBuf, Vec<String>, bool), CliError> {
+    if path.as_os_str().is_empty() {
+        return Err(CliError::Usage {
+            detail: String::from("path must not be empty"),
         });
     }
-    for file_name in BACKTEST_ALL_ARTIFACT_FILES {
-        let target = output_dir.join(file_name);
-        if target.is_dir() {
-            return Err(CliError::OutputIo {
-                destination: target.display().to_string(),
-                detail: format!("target artifact path `{file_name}` is a directory"),
-            });
-        }
-    }
-    Ok(())
-}
-
-fn resolve_publish_parent_and_name(
-    output_dir: &Path,
-) -> Result<(PathBuf, PathBuf, String), CliError> {
-    let abs = if output_dir.is_absolute() {
-        output_dir.to_path_buf()
+    let abs = if path.is_absolute() {
+        path.to_path_buf()
     } else {
         std::env::current_dir()
-            .map(|cwd| cwd.join(output_dir))
+            .map(|cwd| cwd.join(path))
             .map_err(|err| CliError::OutputIo {
-                destination: output_dir.display().to_string(),
+                destination: path.display().to_string(),
                 detail: format!("failed to resolve current directory: {err}"),
             })?
     };
-    let mut normalized = PathBuf::new();
-    for comp in abs.components() {
+
+    let comps: Vec<Component<'_>> = abs.components().collect();
+    let last_significant_idx = comps
+        .iter()
+        .rposition(|c| matches!(c, Component::Normal(_) | Component::ParentDir));
+
+    let mut existing = PathBuf::new();
+    let mut trailing: Vec<String> = Vec::new();
+    let mut final_is_symlink = false;
+
+    for (idx, comp) in comps.iter().enumerate() {
+        let has_more_significant = last_significant_idx.is_some_and(|last| idx < last);
         match comp {
-            std::path::Component::CurDir => {}
-            std::path::Component::ParentDir => {
-                normalized.pop();
+            Component::Prefix(p) => {
+                if trailing.is_empty() {
+                    existing.push(p.as_os_str());
+                }
             }
-            other => normalized.push(other.as_os_str()),
+            Component::RootDir => {
+                if trailing.is_empty() {
+                    existing.push(Component::RootDir.as_os_str());
+                }
+            }
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if !trailing.is_empty() {
+                    return Err(CliError::Usage {
+                        detail: format!(
+                            "path `{}` contains `..` after a non-existent path component",
+                            path.display()
+                        ),
+                    });
+                }
+                if existing.as_os_str().is_empty() {
+                    return Err(CliError::Usage {
+                        detail: format!("path `{}` has no valid parent component", path.display()),
+                    });
+                }
+                existing.pop();
+                if existing.as_os_str().is_empty() {
+                    existing.push(Component::RootDir.as_os_str());
+                }
+            }
+            Component::Normal(seg) => {
+                if trailing.is_empty() {
+                    let next = existing.join(seg);
+                    match fs::symlink_metadata(&next) {
+                        Ok(meta) if meta.file_type().is_symlink() => {
+                            let must_follow = follow_final_symlink || has_more_significant;
+                            if !must_follow {
+                                existing = next;
+                                final_is_symlink = true;
+                            } else {
+                                if hops_left == 0 {
+                                    return Err(CliError::Usage {
+                                        detail: format!(
+                                            "path `{}` exceeded symlink resolution limit ({MAX_PATH_SYMLINK_HOPS})",
+                                            path.display()
+                                        ),
+                                    });
+                                }
+                                let target =
+                                    fs::read_link(&next).map_err(|err| CliError::OutputIo {
+                                        destination: next.display().to_string(),
+                                        detail: format!("failed reading symlink target: {err}"),
+                                    })?;
+                                let joined = if target.is_absolute() {
+                                    target
+                                } else {
+                                    existing.join(target)
+                                };
+                                let (res_base, res_tail, res_sym) = resolve_path_fs_order_core(
+                                    &joined,
+                                    must_follow,
+                                    hops_left - 1,
+                                )?;
+                                existing = res_base;
+                                trailing = res_tail;
+                                final_is_symlink = res_sym;
+                            }
+                        }
+                        Ok(_) => {
+                            existing = fs::canonicalize(&next).unwrap_or(next);
+                        }
+                        Err(err) if err.kind() == ErrorKind::NotFound => {
+                            trailing.push(seg.to_string_lossy().into_owned());
+                        }
+                        Err(err) => {
+                            return Err(CliError::OutputIo {
+                                destination: next.display().to_string(),
+                                detail: format!("failed inspecting path component: {err}"),
+                            });
+                        }
+                    }
+                } else {
+                    trailing.push(seg.to_string_lossy().into_owned());
+                }
+            }
         }
     }
-    let Some(name_os) = normalized.file_name() else {
+
+    if trailing.is_empty()
+        && !final_is_symlink
+        && let Ok(canon) = fs::canonicalize(&existing)
+    {
+        existing = canon;
+    }
+    Ok((existing, trailing, final_is_symlink))
+}
+
+/// Resolves any filesystem path strictly in OS component order (following symlinks before `..`
+/// and rejecting `..` after any absent component). Used identically by collision checks and
+/// destination resolution.
+pub(crate) fn resolve_path_fs_order(path: &Path) -> Result<PathBuf, CliError> {
+    let (base, tail, _) = resolve_path_fs_order_core(path, true, MAX_PATH_SYMLINK_HOPS)?;
+    let mut out = base;
+    for seg in tail {
+        out.push(seg);
+    }
+    Ok(out)
+}
+
+/// Resolved, validated destination directory metadata for atomic single-install publication.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct ResolvedOutputDir {
+    pub parent: PathBuf,
+    pub target: PathBuf,
+    pub dir_name: String,
+}
+
+fn validate_resolved_target_installable(target: &Path) -> Result<(), CliError> {
+    let canon_cwd = std::env::current_dir()
+        .ok()
+        .and_then(|c| fs::canonicalize(c).ok());
+    if let Some(cwd) = canon_cwd
+        && target == cwd
+    {
+        return Err(CliError::OutputIo {
+            destination: target.display().to_string(),
+            detail: String::from("refusing to publish into the current working directory (`.`)"),
+        });
+    }
+    match fs::symlink_metadata(target) {
+        Err(err) if err.kind() == ErrorKind::NotFound => Ok(()),
+        Err(err) => Err(CliError::OutputIo {
+            destination: target.display().to_string(),
+            detail: format!("failed inspecting output directory: {err}"),
+        }),
+        Ok(meta) => {
+            if meta.file_type().is_symlink() {
+                return Err(CliError::OutputIo {
+                    destination: target.display().to_string(),
+                    detail: String::from("output directory path must not be a symlink"),
+                });
+            }
+            if !meta.file_type().is_dir() {
+                return Err(CliError::OutputIo {
+                    destination: target.display().to_string(),
+                    detail: String::from("output directory path exists and is not a directory"),
+                });
+            }
+            let mut entries = fs::read_dir(target).map_err(|err| CliError::OutputIo {
+                destination: target.display().to_string(),
+                detail: format!("failed reading output directory: {err}"),
+            })?;
+            if let Some(first) = entries.next() {
+                let detail = match first {
+                    Ok(ent) => format!(
+                        "refusing to publish into non-empty directory (found `{}`)",
+                        ent.file_name().to_string_lossy()
+                    ),
+                    Err(err) => format!("failed reading output directory entry: {err}"),
+                };
+                return Err(CliError::OutputIo {
+                    destination: target.display().to_string(),
+                    detail,
+                });
+            }
+            Ok(())
+        }
+    }
+}
+
+/// Validates and resolves `--output-dir` in filesystem component order without following a
+/// terminal symlink. Allows publishing ONLY when:
+/// - the parent is an existing real directory (not a symlink or missing directory), and
+/// - the target either does not exist yet OR is an existing empty real directory (not `.`,
+///   not a symlink, not a regular file, and containing zero entries).
+pub(crate) fn validate_and_resolve_output_dir(
+    output_dir: &Path,
+) -> Result<ResolvedOutputDir, CliError> {
+    if output_dir == Path::new(".")
+        || output_dir.components().next_back() == Some(Component::CurDir)
+    {
         return Err(CliError::OutputIo {
             destination: output_dir.display().to_string(),
-            detail: String::from("output directory path must have a terminal directory name"),
+            detail: String::from("refusing to publish into `.` or trailing `/.` directory path"),
         });
-    };
-    let name = name_os.to_string_lossy().into_owned();
-    let Some(parent_raw) = normalized.parent() else {
+    }
+    let (base, tail, final_is_symlink) =
+        resolve_path_fs_order_core(output_dir, false, MAX_PATH_SYMLINK_HOPS)?;
+    if final_is_symlink {
         return Err(CliError::OutputIo {
             destination: output_dir.display().to_string(),
-            detail: String::from("output directory path must have a parent directory"),
+            detail: String::from("output directory path must not be a symlink"),
         });
-    };
-    let parent = if parent_raw.as_os_str().is_empty() {
-        PathBuf::from(".")
+    }
+    if tail.len() > 1 {
+        return Err(CliError::OutputIo {
+            destination: output_dir.display().to_string(),
+            detail: format!(
+                "output directory parent `{}` does not exist",
+                base.join(&tail[0]).display()
+            ),
+        });
+    }
+    let target = if let Some(seg) = tail.first() {
+        base.join(seg)
     } else {
-        parent_raw.to_path_buf()
+        base
     };
-    fs::create_dir_all(&parent).map_err(|err| CliError::OutputIo {
-        destination: parent.display().to_string(),
+    let Some(name_os) = target.file_name() else {
+        return Err(CliError::Usage {
+            detail: format!(
+                "output directory path `{}` must have a terminal directory name",
+                output_dir.display()
+            ),
+        });
+    };
+    let dir_name = name_os.to_string_lossy().into_owned();
+    let Some(parent_raw) = target.parent() else {
+        return Err(CliError::Usage {
+            detail: format!(
+                "output directory path `{}` must have a parent directory",
+                output_dir.display()
+            ),
+        });
+    };
+    if parent_raw.as_os_str().is_empty() {
+        return Err(CliError::Usage {
+            detail: format!(
+                "output directory path `{}` must have a parent directory",
+                output_dir.display()
+            ),
+        });
+    }
+    let parent_meta = fs::symlink_metadata(parent_raw).map_err(|err| CliError::OutputIo {
+        destination: parent_raw.display().to_string(),
+        detail: format!("output directory parent is not accessible: {err}"),
+    })?;
+    if parent_meta.file_type().is_symlink() || !parent_meta.file_type().is_dir() {
+        return Err(CliError::OutputIo {
+            destination: parent_raw.display().to_string(),
+            detail: String::from("output directory parent must be an existing real directory"),
+        });
+    }
+    let parent = fs::canonicalize(parent_raw).map_err(|err| CliError::OutputIo {
+        destination: parent_raw.display().to_string(),
         detail: err.to_string(),
     })?;
-    let canon_parent = fs::canonicalize(&parent).map_err(|err| CliError::OutputIo {
-        destination: parent.display().to_string(),
-        detail: err.to_string(),
-    })?;
-    let target = canon_parent.join(name_os);
-    Ok((canon_parent, target, name))
+    let resolved_target = parent.join(name_os);
+    validate_resolved_target_installable(&resolved_target)?;
+    Ok(ResolvedOutputDir {
+        parent,
+        target: resolved_target,
+        dir_name,
+    })
 }
 
 fn write_and_sync_file(path: &Path, bytes: &[u8]) -> Result<(), CliError> {
@@ -378,20 +609,27 @@ fn sanitize_lock_label(name: &str) -> String {
 
 /// Atomically stages all 11 artifacts + `backtest-manifest.json` in an exclusive sibling staging
 /// directory, verifies every staged file's byte length and SHA-256 digest, serializes competing
-/// publishers with an advisory exclusive lock inside the parent directory, and publishes the
-/// complete directory with a single atomic `rename` (or locked backup-swap with rollback when
-/// `output_dir` already exists).
+/// publishers with an advisory exclusive lock inside the parent directory, and installs the
+/// complete directory with a single atomic `rename`.
+///
+/// Refuses to publish if `output_dir` resolves to a symlink, `.`, a non-directory, or any
+/// non-empty directory (both before staging and again under the publish lock right before
+/// `rename`). Never moves an existing destination aside and never recursively deletes a
+/// caller-owned directory.
 pub fn publish_backtest_bundle_atomic(
     output_dir: &Path,
     payloads: &[(&str, &[u8])],
     manifest_text: &str,
 ) -> Result<(), CliError> {
-    let (parent, target_dir, dir_name) = resolve_publish_parent_and_name(output_dir)?;
+    let resolved = validate_and_resolve_output_dir(output_dir)?;
 
     // Acquire exclusive OS advisory lock inside parent directory (kept on disk so all writers
     // contend on the same inode).
-    let lock_name = format!(".powsec-publish-{}.lock", sanitize_lock_label(&dir_name));
-    let lock_path = parent.join(lock_name);
+    let lock_name = format!(
+        ".powsec-publish-{}.lock",
+        sanitize_lock_label(&resolved.dir_name)
+    );
+    let lock_path = resolved.parent.join(lock_name);
     let lock_file = fs::OpenOptions::new()
         .create(true)
         .read(true)
@@ -408,9 +646,9 @@ pub fn publish_backtest_bundle_atomic(
     })?;
 
     let publish_res = (|| -> Result<(), CliError> {
-        validate_output_targets_not_dirs(&target_dir)?;
+        validate_resolved_target_installable(&resolved.target)?;
 
-        let staging = StagingGuard::create_exclusive(&parent)?;
+        let staging = StagingGuard::create_exclusive(&resolved.parent)?;
         for &(file_name, content) in payloads {
             let staged = staging.path().join(file_name);
             write_and_sync_file(&staged, content)?;
@@ -418,7 +656,7 @@ pub fn publish_backtest_bundle_atomic(
         let staged_manifest = staging.path().join(BACKTEST_MANIFEST_FILE);
         write_and_sync_file(&staged_manifest, manifest_text.as_bytes())?;
 
-        // Verify every staged file's size and SHA-256 prior to touching target_dir.
+        // Verify every staged file's size and SHA-256 prior to installing into target.
         for &(file_name, content) in payloads {
             let staged = staging.path().join(file_name);
             let disk_bytes = fs::read(&staged).map_err(|err| CliError::OutputIo {
@@ -445,47 +683,16 @@ pub fn publish_backtest_bundle_atomic(
             });
         }
 
-        if !target_dir.exists() {
-            // Single atomic directory install.
-            fs::rename(staging.path(), &target_dir).map_err(|err| CliError::OutputIo {
-                destination: target_dir.display().to_string(),
-                detail: format!("failed atomic directory install: {err}"),
-            })?;
-            staging.disarm();
-        } else {
-            // Atomic replacement via sibling backup swap with rollback on failure.
-            let pid = std::process::id();
-            let mut backup_path: Option<PathBuf> = None;
-            for _ in 0..1024 {
-                let seq = STAGING_DIR_SEQ.fetch_add(1, Ordering::Relaxed);
-                let cand = parent.join(format!(".powsec-backup-{pid}-{seq}"));
-                if !cand.exists() {
-                    backup_path = Some(cand);
-                    break;
-                }
-            }
-            let Some(backup) = backup_path else {
-                return Err(CliError::OutputIo {
-                    destination: parent.display().to_string(),
-                    detail: String::from("exhausted attempts allocating atomic backup directory"),
-                });
-            };
-            fs::rename(&target_dir, &backup).map_err(|err| CliError::OutputIo {
-                destination: target_dir.display().to_string(),
-                detail: format!("failed moving prior generation to backup: {err}"),
-            })?;
-            if let Err(err) = fs::rename(staging.path(), &target_dir) {
-                let _ = fs::rename(&backup, &target_dir);
-                return Err(CliError::OutputIo {
-                    destination: target_dir.display().to_string(),
-                    detail: format!(
-                        "failed swapping staged generation into place (rolled back): {err}"
-                    ),
-                });
-            }
-            staging.disarm();
-            let _ = fs::remove_dir_all(&backup);
-        }
+        // Re-check destination state right before the single atomic install syscall.
+        validate_resolved_target_installable(&resolved.target)?;
+
+        // Single atomic directory install: succeeds only if target does not exist or is an empty
+        // real directory; fails with ENOTEMPTY/EEXIST if populated concurrently.
+        fs::rename(staging.path(), &resolved.target).map_err(|err| CliError::OutputIo {
+            destination: resolved.target.display().to_string(),
+            detail: format!("failed atomic directory install: {err}"),
+        })?;
+        staging.disarm();
         Ok(())
     })();
 
@@ -1732,25 +1939,48 @@ fn push_r10_filing_csv_detail(
     r.spearman = c.spearman_vs_net_debt_ex_btc;
     rows.push(r);
 
-    for (rank_suffix, rank_val, rank_desc) in [
+    let net_debt_ex_btc_count = c
+        .rows
+        .iter()
+        .filter(|row| row.net_debt_ex_btc_usd.is_some())
+        .count();
+    let net_debt_after_btc_mark_count = if c.btc_mark_usd.is_some() {
+        c.rows
+            .iter()
+            .filter(|row| row.net_debt_after_btc_mark_usd.is_some())
+            .count()
+    } else {
+        0
+    };
+    let debt_to_cash_ratio_count = c
+        .rows
+        .iter()
+        .filter(|row| row.gross_debt_to_cash_ratio.is_some())
+        .count();
+
+    for (rank_suffix, rank_val, sample_count, rank_desc) in [
         (
             "spearman_net_debt_ex_btc",
             c.spearman_vs_net_debt_ex_btc,
+            net_debt_ex_btc_count,
             "Spearman vs net debt ex-BTC",
         ),
         (
             "spearman_net_debt_after_btc_mark",
             c.spearman_vs_net_debt_after_btc_mark,
+            net_debt_after_btc_mark_count,
             "Spearman vs net debt after BTC mark",
         ),
         (
             "spearman_debt_to_cash_ratio",
             c.spearman_vs_debt_to_cash_ratio,
+            debt_to_cash_ratio_count,
             "Spearman vs gross debt-to-cash ratio",
         ),
         (
             "spearman_operational_ehs",
             c.operational_ehs_spearman,
+            c.operational_ehs_disclosed_count,
             "Spearman vs disclosed operational EH/s",
         ),
     ] {
@@ -1759,7 +1989,7 @@ fn push_r10_filing_csv_detail(
             format!("{metric}_{rank_suffix}"),
             model_version,
             "rank_correlation",
-            c.rows.len(),
+            sample_count,
             format!("period={period_end} {rank_desc}"),
         );
         rr.spearman = rank_val;
@@ -1835,6 +2065,7 @@ fn build_scorecard_artifacts(
     scorecard: &Table3ScorecardReport,
     exit_cascade_window_days: usize,
     binomial_ci_alpha: f64,
+    focus_signaling_obs_count: usize,
 ) -> Result<(String, String), CliError> {
     let bootstrap_confidence_level = 1.0 - scorecard.bootstrap_ci_alpha;
     let binomial_confidence_level = 1.0 - binomial_ci_alpha;
@@ -2478,8 +2709,8 @@ fn build_scorecard_artifacts(
         "R11",
         "focus_window_v2_signaling_bootstrap_se",
         "v2.0.0",
-        "stationary_bootstrap_mean_se_and_ci",
-        0,
+        "stationary_bootstrap_mean_se",
+        focus_signaling_obs_count,
         "stationary block-bootstrap SE of focus-window v2.0 signaling share mean",
     );
     r_sig_se.bs_mean_se = Some(r11.focus_window_v2_signaling_bootstrap_se);
@@ -5001,8 +5232,8 @@ fn build_daily_summary_and_points(
 /// Returns [`CliError`] if policy/scenario validation, simulation, seal verification, SVG
 /// rendering, or atomic staging/publication fails.
 pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String, CliError> {
-    // Reject invalid output directories or directory collisions at target filenames up front.
-    validate_output_targets_not_dirs(request.output_dir)?;
+    // Validate and resolve destination in filesystem component order up front before running.
+    let resolved_output_dir = validate_and_resolve_output_dir(request.output_dir)?;
 
     let runtime_policy =
         CliRuntimePolicy::load_from_repo(request.repo_root, request.policy_rel_path)?;
@@ -5165,10 +5396,26 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
         .treasury_entity_ciks
         .first()
         .map(|(id, _)| id.as_str());
+    let focus_start = scorecard
+        .row11_pool_concentration_and_bip110
+        .focus_window_daily
+        .start_date_utc
+        .as_str();
+    let focus_end = scorecard
+        .row11_pool_concentration_and_bip110
+        .focus_window_daily
+        .end_date_utc
+        .as_str();
+    let focus_signaling_obs_count = hindcast
+        .daily
+        .iter()
+        .filter(|d| d.date_utc.as_str() >= focus_start && d.date_utc.as_str() <= focus_end)
+        .count();
     let (sc_json, sc_csv) = build_scorecard_artifacts(
         &scorecard,
         bt_policy.hindcast.exit_cascade_window_days,
         bt_policy.scorecard.binomial_ci_alpha,
+        focus_signaling_obs_count,
     )?;
     let (ab_json, ab_csv) = build_ablation_artifacts(&ablation)?;
     let (ew_json, ew_csv) = build_early_warning_artifacts(&ew, primary_treasury_entity_id)?;
@@ -5434,6 +5681,159 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
     manifest.insert(String::from("artifacts"), WireJsonValue::Array(art_json));
 
     let manifest_text = serialize_pretty_json(&WireJsonValue::Object(manifest))?;
-    publish_backtest_bundle_atomic(request.output_dir, &payloads, &manifest_text)?;
+    publish_backtest_bundle_atomic(&resolved_output_dir.target, &payloads, &manifest_text)?;
     Ok(manifest_text)
+}
+
+#[cfg(test)]
+mod tests {
+    use powsec_core::legacy_matching::MatchedMinerFilingContrastRow;
+
+    use super::*;
+
+    fn sample_r10_row(
+        miner: LegacyNamedMiner,
+        net_debt_ex_btc_usd: Option<f64>,
+        net_debt_after_btc_mark_usd: Option<f64>,
+        gross_debt_to_cash_ratio: Option<f64>,
+        active_hashrate_ehs: Option<f64>,
+    ) -> MatchedMinerFilingContrastRow {
+        MatchedMinerFilingContrastRow {
+            miner,
+            period_end_date_utc: String::from("2026-03-31"),
+            accession_number: String::from("0000000000-26-000001"),
+            released_at_ms: 1_772_323_200_000,
+            model_capitulation_prob: 0.25,
+            total_debt_usd: net_debt_ex_btc_usd.map(|v| v.max(0.0)),
+            cash_and_equivalents_usd: Some(100.0),
+            btc_treasury: Some(10.0),
+            net_debt_ex_btc_usd,
+            net_debt_after_btc_mark_usd,
+            gross_debt_to_cash_ratio,
+            active_hashrate_ehs,
+            is_ai_pivot_cohort: false,
+        }
+    }
+
+    #[test]
+    fn r10_rank_rows_report_exact_non_null_sample_counts() -> Result<(), CliError> {
+        let contrast = MatchedMinerFilingContrast {
+            period_end_date_utc: String::from("2026-03-31"),
+            evaluation_as_of_ms: 1_772_409_600_000,
+            btc_mark_usd: Some(90_000.0),
+            rows: vec![
+                sample_r10_row(
+                    LegacyNamedMiner::Wulf,
+                    Some(10.0),
+                    Some(5.0),
+                    Some(1.5),
+                    None,
+                ),
+                sample_r10_row(LegacyNamedMiner::Mara, Some(20.0), None, Some(2.0), None),
+                sample_r10_row(LegacyNamedMiner::Riot, None, None, None, None),
+            ],
+            unmatched_miners: Vec::new(),
+            spearman_vs_net_debt_ex_btc: Some(1.0),
+            spearman_vs_net_debt_after_btc_mark: None,
+            spearman_vs_debt_to_cash_ratio: Some(1.0),
+            operational_ehs_disclosed_count: 0,
+            operational_ehs_spearman: None,
+        };
+        let mut csv_rows = Vec::new();
+        push_r10_filing_csv_detail(
+            &mut csv_rows,
+            "period_end_2026_03_31",
+            "v2.0.0",
+            "2026-03-31",
+            "test",
+            &contrast,
+        )?;
+        let find_count = |suffix: &str| {
+            let target = format!("period_end_2026_03_31_{suffix}");
+            csv_rows
+                .iter()
+                .find(|r| r.metric == target)
+                .map(|r| r.sample_count)
+                .expect("expected rank row")
+        };
+        assert_eq!(find_count("spearman_net_debt_ex_btc"), 2);
+        assert_eq!(find_count("spearman_net_debt_after_btc_mark"), 1);
+        assert_eq!(find_count("spearman_debt_to_cash_ratio"), 2);
+        assert_eq!(find_count("spearman_operational_ehs"), 0);
+
+        let mut no_mark = contrast;
+        no_mark.btc_mark_usd = None;
+        let mut no_mark_rows = Vec::new();
+        push_r10_filing_csv_detail(
+            &mut no_mark_rows,
+            "period_end_2026_03_31",
+            "v2.0.0",
+            "2026-03-31",
+            "test",
+            &no_mark,
+        )?;
+        let mark_count = no_mark_rows
+            .iter()
+            .find(|r| r.metric == "period_end_2026_03_31_spearman_net_debt_after_btc_mark")
+            .map(|r| r.sample_count)
+            .expect("expected mark rank row");
+        assert_eq!(mark_count, 0);
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn fs_order_resolver_handles_symlink_dotdot_and_rejects_ambiguous_paths()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let base = std::env::temp_dir().join(format!("powsec-fs-resolve-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let dir_a = base.join("A");
+        let dir_b_child = base.join("B").join("child");
+        fs::create_dir_all(&dir_a)?;
+        fs::create_dir_all(&dir_b_child)?;
+        let link = dir_a.join("link");
+        std::os::unix::fs::symlink(&dir_b_child, &link)?;
+
+        let canon_b = fs::canonicalize(base.join("B"))?;
+        let via_link = link.join("..").join("out");
+        assert_eq!(resolve_path_fs_order(&via_link)?, canon_b.join("out"));
+
+        let resolved_dest = validate_and_resolve_output_dir(&via_link)?;
+        assert_eq!(resolved_dest.target, canon_b.join("out"));
+        assert_eq!(resolved_dest.parent, canon_b);
+
+        // `..` after a non-existent path component must be rejected with CliError::Usage.
+        let bad_nonexistent = base.join("nonexistent").join("..").join("out");
+        assert!(matches!(
+            resolve_path_fs_order(&bad_nonexistent),
+            Err(CliError::Usage { .. })
+        ));
+        assert!(matches!(
+            validate_and_resolve_output_dir(&bad_nonexistent),
+            Err(CliError::Usage { .. })
+        ));
+
+        // Dangling symlink followed by `..` must also be rejected.
+        let dangling = dir_a.join("dangling");
+        std::os::unix::fs::symlink(base.join("B").join("missing_child"), &dangling)?;
+        assert!(matches!(
+            validate_and_resolve_output_dir(&dangling.join("..").join("out")),
+            Err(CliError::Usage { .. })
+        ));
+
+        // Terminal symlink destination must be refused.
+        assert!(matches!(
+            validate_and_resolve_output_dir(&link),
+            Err(CliError::OutputIo { .. })
+        ));
+
+        // Explicit `.` must be refused.
+        assert!(matches!(
+            validate_and_resolve_output_dir(Path::new(".")),
+            Err(CliError::OutputIo { .. })
+        ));
+
+        let _ = fs::remove_dir_all(&base);
+        Ok(())
+    }
 }
