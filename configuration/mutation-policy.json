@@ -42,7 +42,8 @@
         "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "sha256",
@@ -71,7 +72,8 @@
         "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "wire-json",
@@ -100,7 +102,8 @@
         "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "rng",
@@ -129,7 +132,8 @@
         "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "scenario",
@@ -158,7 +162,8 @@
         "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "scenario-schema",
@@ -187,7 +192,8 @@
         "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "sobol",
@@ -202,7 +208,8 @@
       "test_targets": [
         "m24_property_suite"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "runner",
@@ -218,7 +225,8 @@
         "m31_legacy_and_calibration",
         "m33_ablation"
       ],
-      "timeout_seconds": 180
+      "timeout_seconds": 180,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "engines",
@@ -243,7 +251,8 @@
         "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "stage0",
@@ -264,7 +273,8 @@
         "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "orchestrator",
@@ -284,7 +294,8 @@
         "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "legacy-v1",
@@ -334,10 +345,13 @@
       "include_bin_tests": false,
       "test_targets": [
         "m32_cadence",
+        "m32_daily_series",
         "m32_legacy_matching",
+        "m32_regime2_hindcast",
         "m32_release_alignment",
         "m32_scoring",
         "m32_table3_scorecard",
+        "m33_ablation",
         "m33_early_warning"
       ],
       "timeout_seconds": 180
@@ -371,8 +385,11 @@
       "test_targets": [
         "m32_cadence",
         "m32_daily_series",
+        "m32_regime2_hindcast",
         "m32_release_alignment",
-        "m32_table3_scorecard"
+        "m32_table3_scorecard",
+        "m33_ablation",
+        "m33_early_warning"
       ],
       "timeout_seconds": 180
     },
@@ -388,9 +405,11 @@
       "test_targets": [
         "m32_cadence",
         "m32_daily_series",
+        "m32_inference",
         "m32_legacy_matching",
         "m32_regime2_hindcast",
         "m32_table3_scorecard",
+        "m33_ablation",
         "m33_early_warning"
       ],
       "timeout_seconds": 180
@@ -420,7 +439,8 @@
         "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "dataset-series",
@@ -433,11 +453,14 @@
       "include_bin_tests": false,
       "test_targets": [
         "m32_daily_series",
+        "m32_legacy_matching",
         "m32_regime2_hindcast",
         "m32_table3_scorecard",
+        "m33_ablation",
         "m33_early_warning"
       ],
-      "timeout_seconds": 300
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
     },
     {
       "scope_id": "legacy-matching",

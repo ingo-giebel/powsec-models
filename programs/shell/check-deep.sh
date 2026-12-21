@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Deep validation lane of PoW Security Models (SD-07, TST-028): runs check-full
-# (unless --skip-check-full is explicitly used in --scope mode) and executes
-# cargo-mutants inside an isolated copy with unset CARGO_TARGET_DIR,
-# parent-aligned .mutants-tmp, and isolated test TMPDIR.
+# (unless --skip-check-full is explicitly used in --scope mode with a matching
+# passed full-summary.json for the same HEAD) and executes cargo-mutants inside
+# an isolated copy with unset CARGO_TARGET_DIR, parent-aligned .mutants-tmp,
+# and isolated test TMPDIR.
 #
 # Modes:
 #   (no args)                      Default to --changed-since <previous_release_tag>
@@ -15,14 +16,16 @@
 #   --skip-check-full              Allowed only with --scope when check-full.sh already
 #                                  passed on the same committed HEAD
 #
-# A prior summary is removed before validation runs, and a failure leaves an
-# incomplete receipt instead of the result of an earlier run.
+# For every non-plan run, any prior summary/binding is invalidated immediately
+# before preflight begins, and any failure leaves an incomplete receipt instead
+# of the result of an earlier run.
 set -euo pipefail
 
 script_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 project_root=$(CDPATH='' cd -- "$script_dir/../.." && pwd)
 rust_root="$project_root/programs/rust"
-policy_path="$project_root/configuration/mutation-policy.json"
+policy_path="${MUTATION_POLICY_PATH:-$project_root/configuration/mutation-policy.json}"
+schema_path="$project_root/configuration/mutation-policy.schema.json"
 
 step() {
     printf '==> %s\n' "$1"
@@ -95,83 +98,416 @@ if [ "$skip_check_full" -eq 1 ] && [ "$mode_workspace" -eq 1 ]; then
     die "--skip-check-full cannot be combined with --workspace"
 fi
 
-if [ ! -f "$policy_path" ]; then
-    die "missing mutation policy: $policy_path"
-fi
-
 head_sha=$(git -C "$project_root" rev-parse --verify HEAD 2>/dev/null || printf 'unknown')
 head_tree_sha=$(git -C "$project_root" rev-parse --verify 'HEAD^{tree}' 2>/dev/null || printf 'unknown')
 dirty_output=$(git -C "$project_root" status --porcelain --untracked-files=normal 2>/dev/null || printf 'unknown')
 
-# Load and fail-closed validate configuration/mutation-policy.json against all
-# tracked Rust source files under programs/rust/*/src/.
-policy_info=$(python3 - "$project_root" "$policy_path" "$scope_id" <<'PY'
+summary_path="${PROJECT_SCAFFOLDER_MUTANTS_SUMMARY:-$project_root/scratch/mutants-summary.json}"
+binding_path="${PROJECT_SCAFFOLDER_MUTANTS_BINDING:-${summary_path%.json}.tree-binding.json}"
+full_summary_path="${PROJECT_SCAFFOLDER_FULL_SUMMARY:-$project_root/scratch/full-summary.json}"
+allow_dirty="${CHECK_DEEP_ALLOW_DIRTY:-0}"
+dirty=false
+mutation_started=0
+summary_written=0
+mutants_rc=0
+work_root=""
+plan_tmp=""
+stage="preflight"
+failure_detail=""
+declare -a filter_args=()
+
+fail_stage() {
+    stage="$1"
+    failure_detail="$2"
+    printf 'error: %s\n' "$2" >&2
+    exit 1
+}
+
+cleanup_deep() {
+    shell_rc=$?
+    if [ -n "${plan_tmp:-}" ]; then
+        rm -rf "$plan_tmp" || true
+    fi
+    if [ -n "${work_root:-}" ] && ! rm -rf "$work_root"; then
+        shell_rc=1
+        summary_written=0
+        stage="cleanup"
+        failure_detail="mutation workspace cleanup failed"
+    fi
+    if [ "${mutation_started:-0}" -eq 1 ] && [ "${summary_written:-0}" -eq 0 ] && [ -n "${summary_path:-}" ]; then
+        rm -f "$binding_path" "$summary_path.run.$$" || true
+        mkdir -p "$(dirname "$summary_path")" 2>/dev/null || true
+        tmp_incomplete="${summary_path}.tmp.$$"
+        python3 - "$tmp_incomplete" "$summary_path" "$head_sha" "$mutants_rc" "$shell_rc" "$stage" "$failure_detail" "${filter_args[@]+"${filter_args[@]}"}" <<'PY' || rm -f "$tmp_incomplete"
+import json
+import os
+import sys
+
+tmp_path, out_path, head_sha, mrc, src, stage, detail_override, *filters = sys.argv[1:]
+exit_code = int(mrc) if int(mrc) != 0 else (int(src) if int(src) != 0 else 1)
+if detail_override:
+    detail = detail_override
+elif stage == "dirty-worktree":
+    detail = "working tree has uncommitted or untracked changes; commit candidate first (or set CHECK_DEEP_ALLOW_DIRTY=1 for local pre-commit debugging)"
+elif stage == "tree-mismatch":
+    detail = "copied mutation inputs do not match the reviewed Git tree"
+elif stage == "check-full":
+    detail = f"check-full.sh failed with exit code {exit_code} before the mutation run"
+elif stage == "policy":
+    detail = "mutation policy validation failed before mutation execution"
+elif stage == "changed-since":
+    detail = "invalid --changed-since reference or ancestry check failed"
+elif stage == "skip-check-full":
+    detail = "--skip-check-full requires a passing full-summary.json matching HEAD"
+elif stage == "cleanup":
+    detail = "mutation workspace cleanup failed"
+else:
+    detail = "mutation run aborted before generating outcome summary"
+
+payload = {
+    "schema_version": 1,
+    "lane": "deep",
+    "status": "incomplete",
+    "reviewed_head": head_sha,
+    "mutants_exit": exit_code,
+    "baseline_passed": False,
+    "total_mutants": 0,
+    "caught": 0,
+    "unviable": 0,
+    "missed": 0,
+    "timeout": 0,
+    "tool_error": 1,
+    "filters": filters,
+    "error_detail": detail,
+    "outcomes": [],
+}
+with open(tmp_path, "w", encoding="utf-8") as fh:
+    json.dump(payload, fh, indent=2)
+    fh.write("\n")
+os.replace(tmp_path, out_path)
+PY
+    fi
+    exit "$shell_rc"
+}
+
+# For real runs (anything except --plan and --help/-h), arm cleanup_deep and
+# immediately delete prior summary/binding receipts BEFORE any fallible preflight.
+if [ "$mode_plan" -eq 0 ]; then
+    mutation_started=1
+    trap cleanup_deep EXIT
+    rm -f "$summary_path" "$binding_path"
+fi
+
+if [ ! -f "$policy_path" ]; then
+    fail_stage "policy" "missing mutation policy: $policy_path"
+fi
+if [ ! -f "$schema_path" ]; then
+    fail_stage "policy" "missing mutation policy schema: $schema_path"
+fi
+
+# Validate policy_path against EVERY constraint in mutation-policy.schema.json,
+# verify Git-tracked file/package/target membership, verify test-only exemptions,
+# and check complete coverage of tracked Rust files under programs/rust/*/src/.
+policy_info=""
+policy_err=""
+policy_err_file=$(mktemp "${TMPDIR:-/tmp}/powsec-policy-err.XXXXXX")
+if ! policy_info=$(python3 - "$project_root" "$policy_path" "$schema_path" "$scope_id" 2>"$policy_err_file" <<'PY'
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
 project_root = pathlib.Path(sys.argv[1])
 policy_path = pathlib.Path(sys.argv[2])
-requested_scope = sys.argv[3]
+schema_path = pathlib.Path(sys.argv[3])
+requested_scope = sys.argv[4]
+
+def fail(msg):
+    print(msg, file=sys.stderr)
+    sys.exit(1)
+
+try:
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+except Exception as exc:
+    fail(f"failed to parse mutation policy schema: {exc}")
 
 try:
     policy = json.loads(policy_path.read_text(encoding="utf-8"))
 except Exception as exc:
-    sys.exit(f"failed to parse mutation policy: {exc}")
+    fail(f"failed to parse mutation policy: {exc}")
 
-if not isinstance(policy, dict):
-    sys.exit("mutation policy root must be a JSON object")
+def json_equal(a, b):
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(json_equal(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(json_equal(x, y) for x, y in zip(a, b))
+    return a == b
 
-required_top = (
-    "previous_release_tag",
-    "default_test_tool",
-    "default_workers",
-    "default_build_jobs",
-    "default_test_threads",
-    "build_timeout_seconds",
-    "test_timeout_seconds",
-    "scaffolder_lane",
-    "test_only_source_files",
-    "scopes",
-)
-for key in required_top:
-    if key not in policy:
-        sys.exit(f"mutation policy missing required field: {key}")
+def validate_schema(instance, node, path="$"):
+    if not isinstance(node, dict):
+        return
+    if "const" in node and not json_equal(instance, node["const"]):
+        fail(f"schema violation at {path}: expected const {node['const']!r}, got {instance!r}")
+    if "enum" in node and not any(json_equal(instance, opt) for opt in node["enum"]):
+        fail(f"schema violation at {path}: value {instance!r} not in enum {node['enum']!r}")
+    if "type" in node:
+        t = node["type"]
+        ok = (
+            (t == "object" and isinstance(instance, dict))
+            or (t == "array" and isinstance(instance, list))
+            or (t == "string" and isinstance(instance, str))
+            or (t == "integer" and type(instance) is int)
+            or (t == "number" and type(instance) in (int, float))
+            or (t == "boolean" and type(instance) is bool)
+            or (t == "null" and instance is None)
+        )
+        if not ok:
+            fail(f"schema violation at {path}: expected type {t}, got {type(instance).__name__}")
+    if isinstance(instance, str) and "pattern" in node:
+        pat = node["pattern"]
+        # Use \Z semantics instead of Python's $ matching before trailing newline.
+        py_pat = pat
+        if py_pat.endswith("$"):
+            py_pat = py_pat[:-1] + r"\Z"
+        if not re.search(py_pat, instance):
+            fail(f"schema violation at {path}: string {instance!r} does not match pattern {pat!r}")
+    if "not" in node:
+        sub = node["not"]
+        if isinstance(sub, dict) and "pattern" in sub and isinstance(instance, str):
+            if re.search(sub["pattern"], instance):
+                fail(f"schema violation at {path}: string {instance!r} matched forbidden pattern {sub['pattern']!r}")
+        else:
+            # Generic not-keyword check.
+            try:
+                validate_schema(instance, sub, path)
+            except SystemExit:
+                pass
+            else:
+                fail(f"schema violation at {path}: value {instance!r} matched forbidden subschema")
+    if type(instance) in (int, float):
+        if "minimum" in node and instance < node["minimum"]:
+            fail(f"schema violation at {path}: {instance} < minimum {node['minimum']}")
+        if "maximum" in node and instance > node["maximum"]:
+            fail(f"schema violation at {path}: {instance} > maximum {node['maximum']}")
+    if isinstance(instance, list):
+        if "minItems" in node and len(instance) < node["minItems"]:
+            fail(f"schema violation at {path}: length {len(instance)} < minItems {node['minItems']}")
+        if node.get("uniqueItems") is True:
+            seen_items = set()
+            for idx, item in enumerate(instance):
+                key = json.dumps(item, sort_keys=True, separators=(",", ":"))
+                if key in seen_items:
+                    fail(f"schema violation at {path}[{idx}]: duplicate item {item!r}")
+                seen_items.add(key)
+        if "items" in node:
+            for idx, item in enumerate(instance):
+                validate_schema(item, node["items"], f"{path}[{idx}]")
+    if isinstance(instance, dict):
+        props = node.get("properties", {})
+        for req in node.get("required", []):
+            if req not in instance:
+                fail(f"schema violation at {path}: missing required property {req!r}")
+        if node.get("additionalProperties") is False:
+            unknown = sorted(set(instance.keys()) - set(props.keys()))
+            if unknown:
+                fail(f"schema violation at {path}: unexpected property(ies): {', '.join(unknown)}")
+        for k, v in instance.items():
+            if k in props:
+                validate_schema(v, props[k], f"{path}.{k}")
 
-if policy["scaffolder_lane"] != "deep":
-    sys.exit("mutation policy scaffolder_lane must be 'deep'")
+validate_schema(policy, schema, "$")
 
-test_only = set(policy["test_only_source_files"])
-scopes = policy["scopes"]
-if not isinstance(scopes, list) or not scopes:
-    sys.exit("mutation policy scopes must be a non-empty array")
+# Fetch all tracked repository files once.
+try:
+    raw_all_tracked = subprocess.check_output(
+        ["git", "-C", str(project_root), "ls-files", "-z"]
+    )
+except subprocess.CalledProcessError as exc:
+    fail(f"git ls-files failed: {exc}")
 
+tracked_files = {
+    entry.decode("utf-8")
+    for entry in raw_all_tracked.split(b"\0")
+    if entry
+}
+
+def strip_comments_keep_lines(text):
+    out = []
+    in_block = 0
+    for line in text.splitlines():
+        i = 0
+        buf = []
+        n = len(line)
+        in_str = False
+        while i < n:
+            if in_block > 0:
+                if line.startswith("/*", i):
+                    in_block += 1
+                    i += 2
+                elif line.startswith("*/", i):
+                    in_block -= 1
+                    i += 2
+                else:
+                    i += 1
+                continue
+            ch = line[i]
+            if in_str:
+                buf.append(ch)
+                if ch == "\\" and i + 1 < n:
+                    buf.append(line[i + 1])
+                    i += 2
+                    continue
+                if ch == '"':
+                    in_str = False
+                i += 1
+                continue
+            if line.startswith("//", i):
+                break
+            if line.startswith("/*", i):
+                in_block += 1
+                i += 2
+                continue
+            if ch == '"':
+                in_str = True
+            buf.append(ch)
+            i += 1
+        out.append("".join(buf))
+    return "\n".join(out)
+
+def has_non_test_pub_item(rs_text):
+    cleaned = strip_comments_keep_lines(rs_text)
+    lines = cleaned.splitlines()
+    pub_re = re.compile(r"^\s*pub(?:\s*\([^)]*\))?\s+(?:async\s+|const\s+|unsafe\s+)*(?:fn|struct|enum|const|static|type|trait|mod|use|extern)\b")
+    pending_cfg_test = False
+    brace_depth = 0
+    cfg_test_depth = None
+    for line in lines:
+        stripped = line.strip()
+        if re.match(r"^#!?\[\s*cfg\s*\(\s*test\s*\)\s*\]", stripped):
+            if stripped.startswith("#!["):
+                return False
+            pending_cfg_test = True
+            continue
+        if stripped.startswith("#[") and pending_cfg_test:
+            continue
+        if cfg_test_depth is None:
+            if pending_cfg_test:
+                if "{" in line:
+                    cfg_test_depth = brace_depth
+                    pending_cfg_test = False
+                elif ";" in line:
+                    pending_cfg_test = False
+                    brace_depth += line.count("{") - line.count("}")
+                    continue
+            elif pub_re.match(line):
+                return True
+        brace_depth += line.count("{") - line.count("}")
+        if cfg_test_depth is not None and brace_depth <= cfg_test_depth:
+            cfg_test_depth = None
+    return False
+
+def included_under_cfg_test(rel_path):
+    target_path = pathlib.PurePosixPath(rel_path)
+    parent = target_path.parent
+    basename = target_path.name
+    sibling_prefix = parent.as_posix() + "/"
+    include_pat = re.compile(rf'^#\[\s*path\s*=\s*"{re.escape(basename)}"\s*\]')
+    for candidate in sorted(tracked_files):
+        if candidate == rel_path or not candidate.startswith(sibling_prefix) or not candidate.endswith(".rs"):
+            continue
+        if "/" in candidate[len(sibling_prefix):]:
+            continue
+        full = project_root / candidate
+        if not full.is_file():
+            continue
+        lines = strip_comments_keep_lines(full.read_text(encoding="utf-8")).splitlines()
+        seen_cfg_test = False
+        seen_path = False
+        for line in lines:
+            s = line.strip()
+            if not s:
+                continue
+            if re.match(r"^#\[\s*cfg\s*\(\s*test\s*\)\s*\]", s):
+                seen_cfg_test = True
+                continue
+            if include_pat.match(s):
+                if seen_cfg_test:
+                    return True
+                seen_path = True
+                continue
+            if seen_path and re.match(r"^#\[\s*cfg\s*\(\s*test\s*\)\s*\]", s):
+                return True
+            if s.startswith("#["):
+                continue
+            seen_cfg_test = False
+            seen_path = False
+    return False
+
+# Validate test_only_source_files exist, are tracked, are genuinely test-only,
+# and have zero non-test public items.
+test_only_list = policy["test_only_source_files"]
+test_only = set(test_only_list)
+for rel_path in test_only_list:
+    if rel_path not in tracked_files:
+        fail(f"test_only_source_files entry is not a tracked Git file: {rel_path}")
+    full = project_root / rel_path
+    if not full.is_file():
+        fail(f"test_only_source_files entry does not exist as a regular file: {rel_path}")
+    rs_text = full.read_text(encoding="utf-8")
+    cleaned = strip_comments_keep_lines(rs_text)
+    self_cfg_test = bool(re.search(r"#!?\[\s*cfg\s*\(\s*test\s*\)\s*\]", cleaned))
+    if not self_cfg_test and not included_under_cfg_test(rel_path):
+        fail(f"test_only_source_files entry lacks #[cfg(test)] guard or parent #[cfg(test)] #[path=...] include: {rel_path}")
+    if has_non_test_pub_item(rs_text):
+        fail(f"test_only_source_files entry contains non-test pub item(s): {rel_path}")
+
+# Validate scopes for uniqueness, package/path membership, tracked targets, and
+# cross-crate constraints.
 seen_scopes = {}
 file_to_scope = {}
-for sc in scopes:
-    sid = sc.get("scope_id", "")
-    if not sid or sid in seen_scopes:
-        sys.exit(f"duplicate or empty scope_id in mutation policy: {sid!r}")
+for sc in policy["scopes"]:
+    sid = sc["scope_id"]
+    pkg = sc["package"]
+    if sid in seen_scopes:
+        fail(f"duplicate scope_id in mutation policy: {sid!r}")
     seen_scopes[sid] = sc
-    for path in sc.get("files", []):
-        if path in test_only:
-            sys.exit(f"file listed in both test_only_source_files and scope {sid}: {path}")
-        if path in file_to_scope:
-            sys.exit(f"file mapped to multiple scopes ({file_to_scope[path]}, {sid}): {path}")
-        file_to_scope[path] = sid
+    expected_prefix = f"programs/rust/{pkg}/src/"
+    for rel_path in sc["files"]:
+        if not rel_path.startswith(expected_prefix):
+            fail(f"scope {sid} (package {pkg}) lists file outside {expected_prefix}: {rel_path}")
+        if rel_path not in tracked_files:
+            fail(f"scope {sid} file is not a tracked Git file: {rel_path}")
+        full = project_root / rel_path
+        if not full.is_file():
+            fail(f"scope {sid} file does not exist as a regular file: {rel_path}")
+        if rel_path in test_only:
+            fail(f"file listed in both test_only_source_files and scope {sid}: {rel_path}")
+        if rel_path in file_to_scope:
+            fail(f"file mapped to multiple scopes ({file_to_scope[rel_path]}, {sid}): {rel_path}")
+        file_to_scope[rel_path] = sid
+    for tgt in sc["test_targets"]:
+        tgt_rel = f"programs/rust/{pkg}/tests/{tgt}.rs"
+        if tgt_rel not in tracked_files or not (project_root / tgt_rel).is_file():
+            fail(f"scope {sid} test_target {tgt!r} missing tracked file: {tgt_rel}")
+    if sc.get("include_workspace_cli_tests", False):
+        if pkg != "powsec-core":
+            fail(f"scope {sid} sets include_workspace_cli_tests=true but package is {pkg!r} (must be 'powsec-core')")
+        cli_tgt_rel = "programs/rust/powsec-cli/tests/cli_integration.rs"
+        if cli_tgt_rel not in tracked_files or not (project_root / cli_tgt_rel).is_file():
+            fail(f"scope {sid} sets include_workspace_cli_tests=true but missing tracked file: {cli_tgt_rel}")
 
-raw_tracked = subprocess.check_output(
-    ["git", "-C", str(project_root), "ls-files", "-z", "--", "programs/rust/*/src/*.rs", "programs/rust/*/src/**/*.rs"]
-)
+# Verify complete coverage of all tracked Rust source files under programs/rust/*/src/.
 tracked_rs = sorted(
-    entry.decode("utf-8")
-    for entry in set(raw_tracked.split(b"\0")) - {b""}
-    if "/src/" in entry.decode("utf-8") and entry.decode("utf-8").endswith(".rs")
+    p
+    for p in tracked_files
+    if re.match(r"^programs/rust/[^/]+/src/.+\.rs$", p)
 )
 unmapped = [p for p in tracked_rs if p not in test_only and p not in file_to_scope]
 if unmapped:
-    sys.exit(
+    fail(
         "unmapped tracked Rust source file(s) under programs/rust/*/src/: "
         + ", ".join(unmapped)
         + ". Add them to configuration/mutation-policy.json."
@@ -180,33 +516,41 @@ if unmapped:
 selected = None
 if requested_scope:
     if requested_scope not in seen_scopes:
-        sys.exit(f"unknown mutation scope: {requested_scope}")
+        fail(f"unknown mutation scope: {requested_scope}")
     selected = seen_scopes[requested_scope]
 
 print(json.dumps({
     "previous_release_tag": policy["previous_release_tag"],
     "default_test_tool": policy["default_test_tool"],
-    "default_workers": int(policy["default_workers"]),
-    "default_build_jobs": int(policy["default_build_jobs"]),
-    "default_test_threads": int(policy["default_test_threads"]),
-    "build_timeout_seconds": int(policy["build_timeout_seconds"]),
-    "test_timeout_seconds": int(policy["test_timeout_seconds"]),
+    "default_workers": policy["default_workers"],
+    "default_build_jobs": policy["default_build_jobs"],
+    "default_test_threads": policy["default_test_threads"],
+    "build_timeout_seconds": policy["build_timeout_seconds"],
+    "test_timeout_seconds": policy["test_timeout_seconds"],
     "test_only_source_files": sorted(test_only),
     "all_production_files": sorted(file_to_scope.keys()),
     "scope": selected,
 }))
 PY
-) || die "mutation policy validation failed"
+); then
+    policy_err=$(cat "$policy_err_file" 2>/dev/null || true)
+    rm -f "$policy_err_file"
+    fail_stage "policy" "${policy_err:-mutation policy validation failed}"
+fi
+rm -f "$policy_err_file"
 
-eval_policy_field() {
+# Parse validated policy JSON without process substitution so every Python error fails closed.
+read_policy_scalar() {
     python3 -c 'import json, sys; d = json.loads(sys.argv[1]); print(d[sys.argv[2]])' "$policy_info" "$1"
 }
 
-previous_release_tag=$(eval_policy_field previous_release_tag)
-default_test_tool=$(eval_policy_field default_test_tool)
-default_workers=$(eval_policy_field default_workers)
-build_timeout_seconds=$(eval_policy_field build_timeout_seconds)
-test_timeout_seconds=$(eval_policy_field test_timeout_seconds)
+previous_release_tag=$(read_policy_scalar previous_release_tag) || fail_stage "policy" "failed to read previous_release_tag"
+default_test_tool=$(read_policy_scalar default_test_tool) || fail_stage "policy" "failed to read default_test_tool"
+default_workers=$(read_policy_scalar default_workers) || fail_stage "policy" "failed to read default_workers"
+default_build_jobs=$(read_policy_scalar default_build_jobs) || fail_stage "policy" "failed to read default_build_jobs"
+default_test_threads=$(read_policy_scalar default_test_threads) || fail_stage "policy" "failed to read default_test_threads"
+build_timeout_seconds=$(read_policy_scalar build_timeout_seconds) || fail_stage "policy" "failed to read build_timeout_seconds"
+test_timeout_seconds=$(read_policy_scalar test_timeout_seconds) || fail_stage "policy" "failed to read test_timeout_seconds"
 
 qualification_mode="focused"
 if [ "$mode_workspace" -eq 1 ]; then
@@ -218,16 +562,16 @@ fi
 base_sha=""
 if [ "$mode_workspace" -eq 0 ]; then
     if [ "$head_sha" = "unknown" ]; then
-        die "cannot resolve HEAD commit SHA"
+        fail_stage "changed-since" "cannot resolve HEAD commit SHA"
     fi
     if ! base_sha=$(git -C "$project_root" rev-parse --verify "${changed_since_ref}^{commit}" 2>/dev/null); then
-        die "invalid --changed-since commit ref: $changed_since_ref"
+        fail_stage "changed-since" "invalid --changed-since commit ref: $changed_since_ref"
     fi
     if [ "$base_sha" = "$head_sha" ]; then
-        die "--changed-since ref resolves to HEAD ($head_sha); strict ancestor required"
+        fail_stage "changed-since" "--changed-since ref resolves to HEAD ($head_sha); strict ancestor required"
     fi
     if ! git -C "$project_root" merge-base --is-ancestor "$base_sha" "$head_sha"; then
-        die "--changed-since ref $changed_since_ref ($base_sha) is not a strict ancestor of HEAD ($head_sha)"
+        fail_stage "changed-since" "--changed-since ref $changed_since_ref ($base_sha) is not a strict ancestor of HEAD ($head_sha)"
     fi
 fi
 
@@ -236,28 +580,115 @@ scope_test_tool="$default_test_tool"
 scope_timeout="$test_timeout_seconds"
 scope_include_lib="false"
 scope_include_bin="false"
+scope_include_workspace_cli_tests="false"
 declare -a scope_files=()
 declare -a scope_rel_files=()
 declare -a scope_test_targets=()
 
 if [ -n "$scope_id" ]; then
+    scope_scalars=$(python3 - "$policy_info" <<'PY'
+import json
+import sys
+
+sc = json.loads(sys.argv[1])["scope"]
+print(sc["package"])
+print(sc["test_tool"])
+print(sc["timeout_seconds"])
+print("true" if sc["include_lib_tests"] else "false")
+print("true" if sc["include_bin_tests"] else "false")
+print("true" if sc.get("include_workspace_cli_tests", False) else "false")
+PY
+) || fail_stage "policy" "failed to extract scope metadata for $scope_id"
+    scope_scalar_lines=()
     while IFS= read -r line; do
-        scope_package="$line"
-    done < <(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["scope"]["package"])' "$policy_info")
-    scope_test_tool=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["scope"]["test_tool"])' "$policy_info")
-    scope_timeout=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["scope"]["timeout_seconds"])' "$policy_info")
-    scope_include_lib=$(python3 -c 'import json,sys; print("true" if json.loads(sys.argv[1])["scope"]["include_lib_tests"] else "false")' "$policy_info")
-    scope_include_bin=$(python3 -c 'import json,sys; print("true" if json.loads(sys.argv[1])["scope"]["include_bin_tests"] else "false")' "$policy_info")
+        scope_scalar_lines+=("$line")
+    done <<< "$scope_scalars"
+    if [ "${#scope_scalar_lines[@]}" -ne 6 ]; then
+        fail_stage "policy" "unexpected scope metadata line count for $scope_id"
+    fi
+    scope_package="${scope_scalar_lines[0]}"
+    scope_test_tool="${scope_scalar_lines[1]}"
+    scope_timeout="${scope_scalar_lines[2]}"
+    scope_include_lib="${scope_scalar_lines[3]}"
+    scope_include_bin="${scope_scalar_lines[4]}"
+    scope_include_workspace_cli_tests="${scope_scalar_lines[5]}"
+
+    scope_files_raw=$(python3 -c 'import json,sys; [print(x) for x in json.loads(sys.argv[1])["scope"]["files"]]' "$policy_info") || fail_stage "policy" "failed to extract scope files for $scope_id"
     while IFS= read -r f; do
         [ -n "$f" ] || continue
         scope_files+=("$f")
         scope_rel_files+=("${f#programs/rust/}")
-    done < <(python3 -c 'import json,sys; [print(x) for x in json.loads(sys.argv[1])["scope"]["files"]]' "$policy_info")
+    done <<< "$scope_files_raw"
+
+    scope_targets_raw=$(python3 -c 'import json,sys; [print(x) for x in json.loads(sys.argv[1])["scope"]["test_targets"]]' "$policy_info") || fail_stage "policy" "failed to extract scope test_targets for $scope_id"
     while IFS= read -r t; do
         [ -n "$t" ] || continue
         scope_test_targets+=("$t")
-    done < <(python3 -c 'import json,sys; [print(x) for x in json.loads(sys.argv[1])["scope"]["test_targets"]]' "$policy_info")
+    done <<< "$scope_targets_raw"
 fi
+
+effective_test_tool="$default_test_tool"
+if [ -n "$scope_id" ]; then
+    effective_test_tool="$scope_test_tool"
+fi
+effective_workers="${CARGO_MUTANTS_JOBS:-$default_workers}"
+effective_build_jobs="${CARGO_BUILD_JOBS:-$default_build_jobs}"
+effective_test_threads="${RUST_TEST_THREADS:-$default_test_threads}"
+effective_rayon_threads="${RAYON_NUM_THREADS:-$effective_test_threads}"
+
+validate_positive_int() {
+    case "$2" in
+        ''|*[!0-9]*|0)
+            fail_stage "policy" "$1 must be a positive integer, got '$2'"
+            ;;
+    esac
+}
+validate_positive_int "workers" "$effective_workers"
+validate_positive_int "build_jobs" "$effective_build_jobs"
+validate_positive_int "test_threads" "$effective_test_threads"
+validate_positive_int "rayon_num_threads" "$effective_rayon_threads"
+
+export CARGO_BUILD_JOBS="$effective_build_jobs"
+export RUST_TEST_THREADS="$effective_test_threads"
+export RAYON_NUM_THREADS="$effective_rayon_threads"
+
+declare -a all_rel_files=()
+if [ "$mode_workspace" -eq 0 ] && [ -z "$scope_id" ]; then
+    all_files_raw=$(python3 -c 'import json,sys; [print(x) for x in json.loads(sys.argv[1])["all_production_files"]]' "$policy_info") || fail_stage "policy" "failed to extract production file list"
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        all_rel_files+=("${f#programs/rust/}")
+    done <<< "$all_files_raw"
+fi
+
+# Helper: build nextest filterset expression for cross-crate powsec-core + powsec-cli runs.
+build_cross_crate_filterset() {
+    local expr=""
+    local parts=()
+    if [ "$scope_include_lib" = "true" ]; then
+        parts+=("kind(lib)")
+    fi
+    if [ "$scope_include_bin" = "true" ]; then
+        parts+=("kind(bin)")
+    fi
+    for tgt in "${scope_test_targets[@]+"${scope_test_targets[@]}"}"; do
+        parts+=("binary($tgt)")
+    done
+    if [ "${#parts[@]}" -gt 0 ]; then
+        local joined=""
+        for p in "${parts[@]}"; do
+            if [ -z "$joined" ]; then
+                joined="$p"
+            else
+                joined="$joined | $p"
+            fi
+        done
+        expr="package(powsec-core) & ($joined) | package(powsec-cli) & binary(cli_integration)"
+    else
+        expr="package(powsec-cli) & binary(cli_integration)"
+    fi
+    printf '%s' "$expr"
+}
 
 # Resolve Rust toolchain pin if present.
 if [ -f "$rust_root/rust-toolchain.toml" ]; then
@@ -289,51 +720,65 @@ if [ "$mode_plan" -eq 1 ]; then
         cargo mutants --list --json
         --manifest-path "$rust_root/Cargo.toml"
     )
-    if [ "$mode_workspace" -eq 0 ]; then
+    if [ "$mode_workspace" -eq 1 ]; then
+        list_args+=(--workspace)
+    else
         patch_file="$plan_tmp/diff.patch"
         if [ -n "$scope_id" ]; then
             git -C "$rust_root" diff --relative --no-ext-diff --no-textconv --no-renames \
-                --src-prefix=a/ --dst-prefix=b/ "$base_sha" HEAD -- "${scope_rel_files[@]}" > "$patch_file"
+                --src-prefix=a/ --dst-prefix=b/ "$base_sha" "$head_sha" -- "${scope_rel_files[@]}" > "$patch_file"
+            list_args+=(--package "$scope_package")
             for rf in "${scope_rel_files[@]}"; do
                 list_args+=(-f "$rf")
             done
         else
-            declare -a all_rel_files=()
-            while IFS= read -r f; do
-                [ -n "$f" ] || continue
-                all_rel_files+=("${f#programs/rust/}")
-            done < <(python3 -c 'import json,sys; [print(x) for x in json.loads(sys.argv[1])["all_production_files"]]' "$policy_info")
             git -C "$rust_root" diff --relative --no-ext-diff --no-textconv --no-renames \
-                --src-prefix=a/ --dst-prefix=b/ "$base_sha" HEAD -- "${all_rel_files[@]}" > "$patch_file"
+                --src-prefix=a/ --dst-prefix=b/ "$base_sha" "$head_sha" -- "${all_rel_files[@]}" > "$patch_file"
             for rf in "${all_rel_files[@]}"; do
                 list_args+=(-f "$rf")
             done
         fi
         if [ ! -s "$patch_file" ]; then
-            printf 'mode=plan qualification_mode=%s changed_since=%s base_sha=%s' "$qualification_mode" "$changed_since_ref" "$base_sha"
+            printf 'mode=plan qualification_mode=%s changed_since=%s base_sha=%s head_sha=%s' "$qualification_mode" "$changed_since_ref" "$base_sha" "$head_sha"
             if [ -n "$scope_id" ]; then
-                printf ' scope=%s' "$scope_id"
+                printf ' scope=%s test_tool=%s include_workspace_cli_tests=%s' "$scope_id" "$effective_test_tool" "$scope_include_workspace_cli_tests"
             fi
-            printf ' total_mutants=0 (empty diff)\n'
+            printf ' workers=%s build_jobs=%s test_threads=%s total_mutants=0 (empty diff)\n' "$effective_workers" "$effective_build_jobs" "$effective_test_threads"
             exit 0
         fi
         list_args+=(--in-diff "$patch_file")
     fi
 
-    "${list_args[@]}" > "$plan_tmp/mutants.json"
-    python3 - "$plan_tmp/mutants.json" "$qualification_mode" "$changed_since_ref" "$base_sha" "$scope_id" <<'PY'
+    "${list_args[@]}" -- --locked > "$plan_tmp/mutants.json"
+    python3 - "$plan_tmp/mutants.json" "$qualification_mode" "$changed_since_ref" "$base_sha" "$head_sha" "$scope_id" \
+        "$effective_test_tool" "$scope_include_workspace_cli_tests" "$effective_workers" "$effective_build_jobs" "$effective_test_threads" <<'PY'
 import collections
 import json
 import sys
 
-mutants_file, qmode, ref, base_sha, scope_id = sys.argv[1:6]
+(
+    mutants_file,
+    qmode,
+    ref,
+    base_sha,
+    head_sha,
+    scope_id,
+    test_tool,
+    include_cli,
+    workers,
+    build_jobs,
+    test_threads,
+) = sys.argv[1:12]
 items = json.load(open(mutants_file, encoding="utf-8"))
 counts = collections.Counter(item.get("file", "<unknown>") for item in items)
 header = f"mode=plan qualification_mode={qmode}"
 if ref:
     header += f" changed_since={ref} base_sha={base_sha}"
+header += f" head_sha={head_sha}"
 if scope_id:
     header += f" scope={scope_id}"
+header += f" test_tool={test_tool} include_workspace_cli_tests={include_cli}"
+header += f" workers={workers} build_jobs={build_jobs} test_threads={test_threads}"
 header += f" total_mutants={len(items)}"
 print(header)
 for path in sorted(counts):
@@ -342,17 +787,6 @@ PY
     exit 0
 fi
 
-summary_path="${PROJECT_SCAFFOLDER_MUTANTS_SUMMARY:-$project_root/scratch/mutants-summary.json}"
-binding_path="${PROJECT_SCAFFOLDER_MUTANTS_BINDING:-${summary_path%.json}.tree-binding.json}"
-allow_dirty="${CHECK_DEEP_ALLOW_DIRTY:-0}"
-dirty=false
-mutation_started=1
-summary_written=0
-mutants_rc=0
-work_root=""
-stage="check-full"
-
-declare -a filter_args=()
 if [ "$mode_workspace" -eq 0 ]; then
     filter_args+=(--changed-since "$base_sha")
     if [ -n "$scope_id" ]; then
@@ -360,78 +794,53 @@ if [ "$mode_workspace" -eq 0 ]; then
     fi
 fi
 
-cleanup_deep() {
-    shell_rc=$?
-    if [ -n "${work_root:-}" ] && ! rm -rf "$work_root"; then
-        shell_rc=1
-        summary_written=0
-        stage="cleanup"
-    fi
-    if [ "${mutation_started:-0}" -eq 1 ] && [ "${summary_written:-0}" -eq 0 ] && [ -n "${summary_path:-}" ]; then
-        rm -f "$binding_path" "$summary_path.run.$$" || true
-        mkdir -p "$(dirname "$summary_path")" 2>/dev/null || true
-        tmp_incomplete="${summary_path}.tmp.$$"
-        python3 - "$tmp_incomplete" "$summary_path" "$head_sha" "$mutants_rc" "$shell_rc" "$stage" "${filter_args[@]+"${filter_args[@]}"}" <<'PY' || rm -f "$tmp_incomplete"
-import json, os, sys
-tmp_path, out_path, head_sha, mrc, src, stage, *filters = sys.argv[1:]
-exit_code = int(mrc) if int(mrc) != 0 else (int(src) if int(src) != 0 else 1)
-if stage == "dirty-worktree":
-    detail = "working tree has uncommitted or untracked changes; commit candidate first (or set CHECK_DEEP_ALLOW_DIRTY=1 for local pre-commit debugging)"
-elif stage == "tree-mismatch":
-    detail = "copied mutation inputs do not match the reviewed Git tree"
-elif stage == "check-full":
-    detail = f"check-full.sh failed with exit code {exit_code} before the mutation run"
-elif stage == "cleanup":
-    detail = "mutation workspace cleanup failed"
-else:
-    detail = "mutation run aborted before generating outcome summary"
-payload = {
-    "schema_version": 1,
-    "lane": "deep",
-    "status": "incomplete",
-    "reviewed_head": head_sha,
-    "mutants_exit": exit_code,
-    "baseline_passed": False,
-    "total_mutants": 0,
-    "caught": 0,
-    "unviable": 0,
-    "missed": 0,
-    "timeout": 0,
-    "tool_error": 1,
-    "filters": filters,
-    "error_detail": detail,
-    "outcomes": [],
-}
-with open(tmp_path, "w", encoding="utf-8") as fh:
-    json.dump(payload, fh, indent=2)
-    fh.write("\n")
-os.replace(tmp_path, out_path)
-PY
-    fi
-    exit "$shell_rc"
-}
-trap cleanup_deep EXIT
-
-# Remove any prior stale summary before anything can fail, so a failed
-# validation lane never leaves the receipt of an earlier run behind.
-rm -f "$summary_path" "$binding_path"
-
 if [ "$head_sha" = unknown ] || [ "$head_tree_sha" = unknown ] || [ -n "$dirty_output" ]; then
     dirty=true
     if [ "$allow_dirty" != 1 ]; then
-        stage="dirty-worktree"
-        exit 1
+        fail_stage "dirty-worktree" "working tree has uncommitted or untracked changes; commit candidate first (or set CHECK_DEEP_ALLOW_DIRTY=1 for local pre-commit debugging)"
     fi
 fi
 
 if [ "$skip_check_full" -eq 0 ]; then
+    stage="check-full"
     "$script_dir/check-full.sh" < /dev/null
 else
-    step "skipping check-full.sh (--skip-check-full in --scope $scope_id)"
+    stage="skip-check-full"
+    if ! python3 - "$full_summary_path" "$head_sha" <<'PY'
+import json
+import os
+import sys
+
+summary_path, head_sha = sys.argv[1:3]
+if not os.path.isfile(summary_path):
+    print(f"error: --skip-check-full requires existing {summary_path}", file=sys.stderr)
+    sys.exit(1)
+try:
+    data = json.load(open(summary_path, encoding="utf-8"))
+except Exception as exc:
+    print(f"error: --skip-check-full could not parse {summary_path}: {exc}", file=sys.stderr)
+    sys.exit(1)
+if not isinstance(data, dict):
+    print(f"error: --skip-check-full summary must be a JSON object: {summary_path}", file=sys.stderr)
+    sys.exit(1)
+if data.get("lane") != "full" or data.get("status") != "passed":
+    print(f"error: --skip-check-full requires lane='full' and status='passed' in {summary_path}", file=sys.stderr)
+    sys.exit(1)
+if data.get("reviewed_head") != head_sha:
+    print(
+        f"error: --skip-check-full summary reviewed_head ({data.get('reviewed_head')!r}) does not match HEAD ({head_sha!r})",
+        file=sys.stderr,
+    )
+    sys.exit(1)
+PY
+    then
+        fail_stage "skip-check-full" "--skip-check-full requires a passed full-summary.json matching HEAD ($head_sha) at $full_summary_path"
+    fi
+    step "skipping check-full.sh (verified passed full receipt for HEAD $head_sha)"
 fi
 stage="mutants"
 
-step "cargo mutants ($qualification_mode${scope_id:+, scope=$scope_id})"
+step "cargo mutants ($qualification_mode${scope_id:+, scope=$scope_id}, test_tool=$effective_test_tool, workers=$effective_workers, build_jobs=$effective_build_jobs, test_threads=$effective_test_threads)"
 tmp_base="${TMPDIR:-/tmp}"
 if git -C "$tmp_base" rev-parse --is-inside-work-tree > /dev/null 2>&1; then
     tmp_base="/tmp"
@@ -478,16 +887,22 @@ tested_tree_sha=$(git -C "$work_root/project" rev-parse 'HEAD^{tree}')
 if [ "$tested_tree_sha" != "$head_tree_sha" ]; then
     dirty=true
     if [ "$allow_dirty" != 1 ]; then
-        stage="tree-mismatch"
-        exit 1
+        fail_stage "tree-mismatch" "copied mutation inputs do not match the reviewed Git tree"
     fi
+fi
+
+scope_targets_csv=""
+if [ "${#scope_test_targets[@]}" -gt 0 ]; then
+    scope_targets_csv=$(IFS=,; printf '%s' "${scope_test_targets[*]}")
 fi
 
 # Emit a clean passed receipt when diff-scoped or scoped runs select zero mutants.
 emit_zero_mutant_pass() {
     python3 - "$summary_path.run.$$" "$binding_path" "$head_sha" "$head_tree_sha" "$tested_tree_sha" \
         "$dirty" "$work_root" "$qualification_mode" "$scope_id" "$changed_since_ref" "$base_sha" \
-        "$scope_package" "$scope_test_tool" "$(IFS=,; printf '%s' "${scope_test_targets[*]+"${scope_test_targets[*]}"}")" \
+        "$scope_package" "$effective_test_tool" "$scope_targets_csv" \
+        "$scope_include_workspace_cli_tests" "$effective_workers" "$effective_build_jobs" \
+        "$effective_test_threads" "$effective_rayon_threads" \
         "${filter_args[@]+"${filter_args[@]}"}" <<'PY'
 import json
 import os
@@ -508,6 +923,11 @@ import sys
     pkg,
     test_tool,
     targets_csv,
+    include_cli,
+    workers,
+    build_jobs,
+    test_threads,
+    rayon_threads,
     *filters,
 ) = sys.argv[1:]
 
@@ -535,9 +955,18 @@ binding = {
     "changed_since_ref": ref or None,
     "changed_since_sha": base_sha or None,
     "skipped_zero_in_diff": True,
+    "baseline_executed": False,
     "package": pkg or None,
     "test_tool": test_tool or None,
     "test_targets": [t for t in targets_csv.split(",") if t],
+    "include_workspace_cli_tests": include_cli == "true",
+    "workers": int(workers),
+    "build_jobs": int(build_jobs),
+    "test_threads": int(test_threads),
+    "rayon_num_threads": int(rayon_threads),
+    "expected_mutant_count": 0,
+    "observed_mutant_count": 0,
+    "catalog_bijection_ok": True,
     "tracked_rust_and_config_sha256": digests,
     "span_outcomes": [],
 }
@@ -559,7 +988,7 @@ summary = {
 }
 write_atomic(binding, binding_path)
 write_atomic(summary, summary_path)
-print("cargo-mutants summary: skipped_zero_in_diff=true, total_mutants=0")
+print("cargo-mutants summary: skipped_zero_in_diff=true, baseline_executed=false, total_mutants=0")
 PY
     stage="cleanup"
     if rm -rf "$work_root"; then
@@ -568,13 +997,14 @@ PY
         summary_written=1
     else
         rm -f "$summary_path.run.$$"
-        exit 1
+        fail_stage "cleanup" "mutation workspace cleanup failed"
     fi
     step "check-deep passed (zero mutants in diff)"
     exit 0
 }
 
 patch_file=""
+expected_catalog_path="$work_root/expected-catalog.json"
 declare -a mutants_cmd_args=()
 declare -a mutants_test_args=(--locked)
 declare -a list_check_args=(
@@ -582,45 +1012,56 @@ declare -a list_check_args=(
     --manifest-path "$work_root/project/programs/rust/Cargo.toml"
 )
 
+if [ "$effective_test_tool" = "nextest" ]; then
+    mutants_test_args+=(--test-threads "$effective_test_threads")
+fi
+
 if [ "$mode_workspace" -eq 0 ]; then
     patch_file="$work_root/diff.patch"
     if [ -n "$scope_id" ]; then
         git -C "$rust_root" diff --relative --no-ext-diff --no-textconv --no-renames \
-            --src-prefix=a/ --dst-prefix=b/ "$base_sha" HEAD -- "${scope_rel_files[@]}" > "$patch_file"
+            --src-prefix=a/ --dst-prefix=b/ "$base_sha" "$head_sha" -- "${scope_rel_files[@]}" > "$patch_file"
         if [ ! -s "$patch_file" ]; then
             emit_zero_mutant_pass
         fi
+        list_check_args+=(--package "$scope_package")
+        mutants_cmd_args+=(--package "$scope_package")
         for rf in "${scope_rel_files[@]}"; do
             mutants_cmd_args+=(-f "$rf")
             list_check_args+=(-f "$rf")
         done
+        list_check_args+=(--in-diff "$patch_file")
         mutants_cmd_args+=(
             --test-workspace false
-            --package "$scope_package"
-            --test-tool "$scope_test_tool"
+            --test-tool "$effective_test_tool"
             --in-diff "$patch_file"
             --timeout "$scope_timeout"
             --build-timeout "$build_timeout_seconds"
-            -j "${CARGO_MUTANTS_JOBS:-$default_workers}"
+            --jobserver-tasks "$effective_build_jobs"
+            -j "$effective_workers"
         )
-        list_check_args+=(--in-diff "$patch_file")
-        if [ "$scope_include_lib" = "true" ]; then
-            mutants_test_args+=(--lib)
+        if [ "$scope_include_workspace_cli_tests" = "true" ]; then
+            mutants_cmd_args+=(--test-package powsec-core --test-package powsec-cli)
+            if [ "$effective_test_tool" = "nextest" ]; then
+                cli_filterset=$(build_cross_crate_filterset)
+                mutants_test_args+=(-E "$cli_filterset")
+            fi
+            # When test_tool=cargo with multiple --test-package entries, omit --test
+            # so cargo test runs tests in both powsec-core and powsec-cli cleanly.
+        else
+            if [ "$scope_include_lib" = "true" ]; then
+                mutants_test_args+=(--lib)
+            fi
+            if [ "$scope_include_bin" = "true" ]; then
+                mutants_test_args+=(--bins)
+            fi
+            for tgt in "${scope_test_targets[@]+"${scope_test_targets[@]}"}"; do
+                mutants_test_args+=(--test "$tgt")
+            done
         fi
-        if [ "$scope_include_bin" = "true" ]; then
-            mutants_test_args+=(--bins)
-        fi
-        for tgt in "${scope_test_targets[@]+"${scope_test_targets[@]}"}"; do
-            mutants_test_args+=(--test "$tgt")
-        done
     else
-        declare -a all_rel_files=()
-        while IFS= read -r f; do
-            [ -n "$f" ] || continue
-            all_rel_files+=("${f#programs/rust/}")
-        done < <(python3 -c 'import json,sys; [print(x) for x in json.loads(sys.argv[1])["all_production_files"]]' "$policy_info")
         git -C "$rust_root" diff --relative --no-ext-diff --no-textconv --no-renames \
-            --src-prefix=a/ --dst-prefix=b/ "$base_sha" HEAD -- "${all_rel_files[@]}" > "$patch_file"
+            --src-prefix=a/ --dst-prefix=b/ "$base_sha" "$head_sha" -- "${all_rel_files[@]}" > "$patch_file"
         if [ ! -s "$patch_file" ]; then
             emit_zero_mutant_pass
         fi
@@ -628,26 +1069,54 @@ if [ "$mode_workspace" -eq 0 ]; then
             mutants_cmd_args+=(-f "$rf")
             list_check_args+=(-f "$rf")
         done
+        list_check_args+=(--in-diff "$patch_file")
         mutants_cmd_args+=(
-            --test-tool "$default_test_tool"
+            --test-tool "$effective_test_tool"
             --in-diff "$patch_file"
             --timeout "$test_timeout_seconds"
             --build-timeout "$build_timeout_seconds"
-            -j "${CARGO_MUTANTS_JOBS:-$default_workers}"
+            --jobserver-tasks "$effective_build_jobs"
+            -j "$effective_workers"
         )
-        list_check_args+=(--in-diff "$patch_file")
-    fi
-
-    selected_count=$("${list_check_args[@]}" | python3 -c 'import json, sys; print(len(json.load(sys.stdin)))')
-    if [ "$selected_count" -eq 0 ]; then
-        emit_zero_mutant_pass
     fi
 else
+    list_check_args+=(--workspace)
     mutants_cmd_args+=(
+        --workspace
+        --test-tool "$effective_test_tool"
         --timeout "$test_timeout_seconds"
         --build-timeout "$build_timeout_seconds"
-        -j "${CARGO_MUTANTS_JOBS:-$default_workers}"
+        --jobserver-tasks "$effective_build_jobs"
+        -j "$effective_workers"
     )
+fi
+
+# Capture exact expected mutant catalog with the identical selectors before running.
+if ! env -u CARGO_TARGET_DIR "${list_check_args[@]}" -- --locked > "$expected_catalog_path"; then
+    fail_stage "mutants" "failed to capture expected mutant catalog via cargo mutants --list --json"
+fi
+
+selected_count=$(python3 - "$expected_catalog_path" <<'PY'
+import json
+import sys
+
+try:
+    items = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception as exc:
+    print(f"invalid expected-catalog.json: {exc}", file=sys.stderr)
+    sys.exit(1)
+if not isinstance(items, list):
+    print("expected-catalog.json must be a JSON array", file=sys.stderr)
+    sys.exit(1)
+print(len(items))
+PY
+) || fail_stage "mutants" "expected mutant catalog is invalid JSON"
+
+if [ "$selected_count" -eq 0 ]; then
+    if [ "$mode_workspace" -eq 1 ]; then
+        fail_stage "mutants" "expected mutant catalog is empty in --workspace mode"
+    fi
+    emit_zero_mutant_pass
 fi
 
 mkdir -p "$work_root/bin" "$work_root/test-tmp" "$work_root/project/.mutants-tmp"
@@ -667,7 +1136,14 @@ trap 'rm -rf "\$run_tmp" || exit 1' EXIT
 EOF
 chmod +x "$work_root/bin/cargo"
 
-TMPDIR="$work_root/project/.mutants-tmp" CARGO="$work_root/bin/cargo" PATH="$work_root/bin:$PATH" env -u CARGO_TARGET_DIR -u PROJECT_SCAFFOLDER_FAST_SUMMARY -u PROJECT_SCAFFOLDER_FULL_SUMMARY -u PROJECT_SCAFFOLDER_MUTANTS_SUMMARY cargo mutants \
+TMPDIR="$work_root/project/.mutants-tmp" \
+CARGO="$work_root/bin/cargo" \
+CARGO_BUILD_JOBS="$effective_build_jobs" \
+RUST_TEST_THREADS="$effective_test_threads" \
+RAYON_NUM_THREADS="$effective_rayon_threads" \
+PATH="$work_root/bin:$PATH" \
+env -u CARGO_TARGET_DIR -u PROJECT_SCAFFOLDER_FAST_SUMMARY -u PROJECT_SCAFFOLDER_FULL_SUMMARY -u PROJECT_SCAFFOLDER_MUTANTS_SUMMARY \
+    cargo mutants \
     --manifest-path "$work_root/project/programs/rust/Cargo.toml" \
     --copy-target true \
     --baseline=run \
@@ -675,11 +1151,14 @@ TMPDIR="$work_root/project/.mutants-tmp" CARGO="$work_root/bin/cargo" PATH="$wor
     "${mutants_cmd_args[@]}" -- "${mutants_test_args[@]}" < /dev/null || mutants_rc=$?
 
 analyze_rc=0
-python3 - "$work_root/out/mutants.out/outcomes.json" "$summary_path.run.$$" "$head_sha" "$mutants_rc" "$work_root" "$project_root" \
+python3 - "$work_root/out/mutants.out/outcomes.json" "$expected_catalog_path" "$summary_path.run.$$" "$head_sha" "$mutants_rc" "$work_root" "$project_root" \
     "$binding_path" "$head_tree_sha" "$tested_tree_sha" "$dirty" \
     "$qualification_mode" "$scope_id" "$changed_since_ref" "$base_sha" \
-    "$scope_package" "$scope_test_tool" "$(IFS=,; printf '%s' "${scope_test_targets[*]+"${scope_test_targets[*]}"}")" \
+    "$scope_package" "$effective_test_tool" "$scope_targets_csv" \
+    "$scope_include_workspace_cli_tests" "$effective_workers" "$effective_build_jobs" \
+    "$effective_test_threads" "$effective_rayon_threads" \
     "${filter_args[@]+"${filter_args[@]}"}" <<'PY' || analyze_rc=$?
+import collections
 import json
 import os
 import re
@@ -687,6 +1166,7 @@ import sys
 
 (
     outcomes_file,
+    expected_catalog_file,
     summary_path,
     head_sha,
     mutants_rc_raw,
@@ -703,6 +1183,11 @@ import sys
     pkg,
     test_tool,
     targets_csv,
+    include_cli,
+    workers,
+    build_jobs,
+    test_threads,
+    rayon_threads,
     *filters,
 ) = sys.argv[1:]
 mutants_rc = int(mutants_rc_raw)
@@ -727,14 +1212,13 @@ def write_atomic(payload, path=summary_path):
         fh.write("\n")
     os.replace(tmp_path, path)
 
-if not os.path.isfile(outcomes_file):
-    detail = f"cargo-mutants exited {mutants_rc} without writing outcomes.json"
+def write_incomplete(detail):
     write_atomic({
         "schema_version": 1,
         "lane": "deep",
         "status": "incomplete",
         "reviewed_head": head_sha,
-        "mutants_exit": mutants_rc,
+        "mutants_exit": mutants_rc if mutants_rc != 0 else 1,
         "baseline_passed": False,
         "total_mutants": 0,
         "caught": 0,
@@ -743,37 +1227,68 @@ if not os.path.isfile(outcomes_file):
         "timeout": 0,
         "tool_error": 1,
         "filters": [scrub(arg) for arg in filters],
-        "error_detail": detail,
+        "error_detail": scrub(detail),
         "outcomes": [],
     })
-    print(detail, file=sys.stderr)
+    print(scrub(detail), file=sys.stderr)
     sys.exit(1)
+
+def mutant_identity(mut):
+    if not isinstance(mut, dict):
+        return None
+    span = mut.get("span")
+    if not isinstance(span, dict):
+        return None
+    start = span.get("start")
+    end = span.get("end")
+    if not isinstance(start, dict) or not isinstance(end, dict):
+        return None
+    coords = (start.get("line"), start.get("column"), end.get("line"), end.get("column"))
+    if any(type(v) is not int or v < 1 for v in coords):
+        return None
+    fn_obj = mut.get("function")
+    fn_name = fn_obj.get("function_name", "") if isinstance(fn_obj, dict) else str(fn_obj or "")
+    return (
+        str(mut.get("package", "")),
+        str(mut.get("file", "")),
+        str(fn_name),
+        str(mut.get("replacement", "")),
+        coords[0],
+        coords[1],
+        coords[2],
+        coords[3],
+    )
+
+if not os.path.isfile(expected_catalog_file):
+    write_incomplete("missing expected-catalog.json before outcome analysis")
+
+try:
+    expected_catalog = json.loads(open(expected_catalog_file, encoding="utf-8").read())
+except Exception as exc:
+    write_incomplete(f"unreadable expected-catalog.json: {exc}")
+
+if not isinstance(expected_catalog, list):
+    write_incomplete("expected-catalog.json must be a JSON array")
+
+expected_counter = collections.Counter()
+for idx, exp in enumerate(expected_catalog):
+    ident = mutant_identity(exp)
+    if ident is None:
+        write_incomplete(f"expected-catalog.json item {idx} has missing or non-integer span")
+    expected_counter[ident] += 1
+
+if not os.path.isfile(outcomes_file):
+    write_incomplete(f"cargo-mutants exited {mutants_rc} without writing outcomes.json")
 
 try:
     data = json.loads(open(outcomes_file, encoding="utf-8").read())
 except Exception as exc:
-    detail = f"unreadable outcomes.json after cargo-mutants exit {mutants_rc}: {scrub(exc)}"
-    write_atomic({
-        "schema_version": 1,
-        "lane": "deep",
-        "status": "incomplete",
-        "reviewed_head": head_sha,
-        "mutants_exit": mutants_rc,
-        "baseline_passed": False,
-        "total_mutants": 0,
-        "caught": 0,
-        "unviable": 0,
-        "missed": 0,
-        "timeout": 0,
-        "tool_error": 1,
-        "filters": [scrub(arg) for arg in filters],
-        "error_detail": detail,
-        "outcomes": [],
-    })
-    print(detail, file=sys.stderr)
-    sys.exit(1)
+    write_incomplete(f"unreadable outcomes.json after cargo-mutants exit {mutants_rc}: {exc}")
 
-entries = data.get("outcomes", [])
+if not isinstance(data, dict) or not isinstance(data.get("outcomes"), list):
+    write_incomplete("outcomes.json missing outcomes array")
+
+entries = data["outcomes"]
 outcomes_dir = os.path.dirname(outcomes_file)
 
 def is_baseline(item):
@@ -781,7 +1296,7 @@ def is_baseline(item):
     return sc == "Baseline" or (isinstance(sc, str) and "Baseline" in sc)
 
 baselines = [item for item in entries if is_baseline(item)]
-baseline_passed = bool(baselines) and all(item.get("summary") == "Success" for item in baselines)
+baseline_passed = len(baselines) == 1 and baselines[0].get("summary") == "Success"
 
 mutants = [item for item in entries if not is_baseline(item)]
 caught = sum(1 for item in mutants if item.get("summary") == "CaughtMutant")
@@ -795,23 +1310,38 @@ tool_error = sum(
     and "Timeout" not in str(item.get("summary", ""))
 )
 
+observed_counter = collections.Counter()
+invalid_span_count = 0
+missing_caught_log_count = 0
 records = []
 span_outcomes = []
+
 for item in mutants:
     sc = item.get("scenario")
     mut = sc.get("Mutant", {}) if isinstance(sc, dict) else {}
-    span = mut.get("span") or {}
-    start = span.get("start") or {}
-    end = span.get("end") or {}
+    ident = mutant_identity(mut)
+    if ident is None:
+        invalid_span_count += 1
+        tool_error += 1
+    else:
+        observed_counter[ident] += 1
+
+    span = mut.get("span") if isinstance(mut.get("span"), dict) else {}
+    start = span.get("start") if isinstance(span.get("start"), dict) else {}
+    end = span.get("end") if isinstance(span.get("end"), dict) else {}
     fn_obj = mut.get("function")
     fn_name = fn_obj.get("function_name", "") if isinstance(fn_obj, dict) else str(fn_obj or "")
+
     failing_tests = set()
+    found_nonempty_log = False
     candidates = []
     if item.get("log_path"):
         candidates.append(item["log_path"])
-    for phase in item.get("phase_results") or []:
+    phase_results = item.get("phase_results") or []
+    for phase in phase_results:
         if isinstance(phase, dict) and phase.get("log_path"):
             candidates.append(phase["log_path"])
+
     for rel_log in candidates:
         for candidate_path in (
             os.path.join(outcomes_dir, str(rel_log)),
@@ -819,11 +1349,31 @@ for item in mutants:
         ):
             if os.path.isfile(candidate_path):
                 raw_log = open(candidate_path, encoding="utf-8", errors="replace").read()
+                if raw_log.strip():
+                    found_nonempty_log = True
                 clean_log = ansi_re.sub("", raw_log)
                 failing_tests.update(cargo_fail_re.findall(clean_log))
                 for binary_name, test_name in nextest_fail_re.findall(clean_log):
                     failing_tests.add(f"{binary_name}::{test_name}")
                 break
+
+    if item.get("summary") == "CaughtMutant":
+        if not found_nonempty_log:
+            missing_caught_log_count += 1
+            tool_error += 1
+        elif not failing_tests:
+            # Fallback attribution from failed phase_results so genuine catches
+            # caught by build/exit status never silently drop attribution.
+            for phase in phase_results:
+                if not isinstance(phase, dict):
+                    continue
+                p_status = str(phase.get("process_status", ""))
+                p_name = str(phase.get("phase", "") or "test")
+                if p_status and p_status != "Success":
+                    failing_tests.add(f"phase:{p_name}:{p_status}")
+            if not failing_tests:
+                failing_tests.add("phase:test:caught_without_named_test")
+
     record = {
         "package": scrub(mut.get("package", "")),
         "file": scrub(mut.get("file", "")),
@@ -842,20 +1392,34 @@ for item in mutants:
         "end_column": end.get("column"),
     })
 
+catalog_bijection_ok = (
+    invalid_span_count == 0
+    and len(mutants) == len(expected_catalog)
+    and expected_counter == observed_counter
+)
+if not catalog_bijection_ok:
+    missing_count = sum((expected_counter - observed_counter).values())
+    extra_count = sum((observed_counter - expected_counter).values())
+    tool_error += max(1, missing_count + extra_count)
+
 viable = len(mutants) - unviable
 all_unviable_only = len(mutants) > 0 and viable == 0 and missed == 0
 passed = (
     baseline_passed
+    and catalog_bijection_ok
+    and missing_caught_log_count == 0
     and missed == 0
     and timed_out == 0
     and tool_error == 0
     and mutants_rc == 0
     and (all_unviable_only or caught > 0)
 )
+status = "passed" if passed else ("incomplete" if (not catalog_bijection_ok or missing_caught_log_count > 0 or not baseline_passed and len(baselines) != 1) else "failed")
+
 payload = {
     "schema_version": 1,
     "lane": "deep",
-    "status": "passed" if passed else "failed",
+    "status": status,
     "reviewed_head": head_sha,
     "mutants_exit": mutants_rc,
     "baseline_passed": baseline_passed,
@@ -870,8 +1434,18 @@ payload = {
 }
 if not passed:
     reasons = []
-    if not baseline_passed:
-        reasons.append("unmutated baseline failed or was absent")
+    if len(baselines) != 1:
+        reasons.append(f"expected exactly 1 baseline outcome, got {len(baselines)}")
+    elif not baseline_passed:
+        reasons.append("unmutated baseline failed")
+    if not catalog_bijection_ok:
+        missing_count = sum((expected_counter - observed_counter).values())
+        extra_count = sum((observed_counter - expected_counter).values())
+        reasons.append(
+            f"outcomes do not match expected mutant catalog (expected={len(expected_catalog)}, observed={len(mutants)}, missing={missing_count}, extra={extra_count}, invalid_spans={invalid_span_count})"
+        )
+    if missing_caught_log_count > 0:
+        reasons.append(f"{missing_caught_log_count} CaughtMutant outcome(s) missing or empty log")
     if viable > 0 and caught == 0:
         reasons.append("no viable mutant was caught by tests")
     if len(mutants) == 0:
@@ -880,7 +1454,7 @@ if not passed:
         reasons.append(f"{missed} mutant(s) missed")
     if timed_out > 0:
         reasons.append(f"{timed_out} mutant(s) timed out")
-    if tool_error > 0:
+    if tool_error > 0 and catalog_bijection_ok and missing_caught_log_count == 0:
         reasons.append(f"{tool_error} mutant(s) ended with tool_error")
     if mutants_rc != 0 and not reasons:
         reasons.append(f"cargo-mutants exited with code {mutants_rc}")
@@ -899,16 +1473,25 @@ write_atomic({
     "changed_since_ref": ref or None,
     "changed_since_sha": base_sha or None,
     "skipped_zero_in_diff": False,
+    "baseline_executed": len(baselines) >= 1,
     "package": pkg or None,
     "test_tool": test_tool or None,
     "test_targets": [t for t in targets_csv.split(",") if t],
+    "include_workspace_cli_tests": include_cli == "true",
+    "workers": int(workers),
+    "build_jobs": int(build_jobs),
+    "test_threads": int(test_threads),
+    "rayon_num_threads": int(rayon_threads),
+    "expected_mutant_count": len(expected_catalog),
+    "observed_mutant_count": len(mutants),
+    "catalog_bijection_ok": catalog_bijection_ok,
     "tracked_rust_and_config_sha256": digests,
     "span_outcomes": span_outcomes,
 }, binding_path)
 write_atomic(payload)
 baseline_label = "passed" if baseline_passed else "failed"
 print(
-    f"cargo-mutants summary: baseline={baseline_label}, caught={caught}, missed={missed}, timeout={timed_out}, unviable={unviable}, tool_error={tool_error}"
+    f"cargo-mutants summary: status={status}, baseline={baseline_label}, expected={len(expected_catalog)}, observed={len(mutants)}, catalog_bijection_ok={str(catalog_bijection_ok).lower()}, caught={caught}, missed={missed}, timeout={timed_out}, unviable={unviable}, tool_error={tool_error}"
 )
 if not passed:
     print(payload.get("error_detail", "mutation gate failed"), file=sys.stderr)
@@ -923,7 +1506,7 @@ if [ -f "$summary_path.run.$$" ]; then
         summary_written=1
     else
         rm -f "$summary_path.run.$$"
-        exit 1
+        fail_stage "cleanup" "mutation workspace cleanup failed"
     fi
 fi
 if [ "$analyze_rc" -ne 0 ]; then

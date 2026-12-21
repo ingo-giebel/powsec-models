@@ -186,6 +186,10 @@
               }
             }
           },
+          "include_workspace_cli_tests": {
+            "description": "Whether to also run powsec-cli integration tests (--test-package powsec-cli, cli_integration) alongside powsec-core tests for cross-crate foundation scopes.",
+            "type": "boolean"
+          },
           "timeout_seconds": {
             "description": "Maximum wall-clock test timeout in seconds per mutant in this scope.",
             "type": "integer",
