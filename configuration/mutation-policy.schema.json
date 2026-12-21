@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:powsec-models:schema:mutation-policy:1",
+  "title": "PoW Security Models Mutation Testing Policy",
+  "description": "Change-scoped and affected-test cargo-mutants execution policy governing focused Gate M3.4 and full-workspace release mutation qualification (PSM-REQ-002).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "schema_version",
+    "policy_id",
+    "previous_release_tag",
+    "target_release_tag",
+    "default_test_tool",
+    "default_workers",
+    "default_build_jobs",
+    "default_test_threads",
+    "build_timeout_seconds",
+    "test_timeout_seconds",
+    "scaffolder_lane",
+    "test_only_source_files",
+    "scopes"
+  ],
+  "properties": {
+    "$schema": {
+      "description": "Canonical relative schema filename or URN identifier.",
+      "enum": [
+        "mutation-policy.schema.json",
+        "urn:powsec-models:schema:mutation-policy:1"
+      ]
+    },
+    "schema_version": {
+      "description": "Independent mutation testing policy contract version.",
+      "const": "0.1.0"
+    },
+    "policy_id": {
+      "description": "Unique mutation policy identifier slug.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "previous_release_tag": {
+      "description": "Default baseline Git release tag for change-scoped mutation diffs.",
+      "type": "string",
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(?:-[a-z0-9.-]+)?$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "target_release_tag": {
+      "description": "Target Git release tag qualified by this mutation policy.",
+      "type": "string",
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(?:-[a-z0-9.-]+)?$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "default_test_tool": {
+      "description": "Default test runner passed to cargo-mutants (--test-tool).",
+      "type": "string",
+      "enum": [
+        "nextest",
+        "cargo"
+      ]
+    },
+    "default_workers": {
+      "description": "Default parallel cargo-mutants worker count (-j).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "default_build_jobs": {
+      "description": "Default Cargo build parallelism per worker.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "default_test_threads": {
+      "description": "Default test execution thread count per worker.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "build_timeout_seconds": {
+      "description": "Maximum wall-clock build timeout in seconds per mutation worker.",
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 1800
+    },
+    "test_timeout_seconds": {
+      "description": "Default maximum wall-clock test timeout in seconds per mutant.",
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 1800
+    },
+    "scaffolder_lane": {
+      "description": "Validation lane identifier emitted in lane-evidence receipts.",
+      "const": "deep"
+    },
+    "test_only_source_files": {
+      "description": "Repository-relative Rust source paths under src/ containing only #[cfg(test)] code excluded from production mutation scope coverage.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^programs/rust/(powsec-core|powsec-cli)/src/[a-z0-9_/-]+\\.rs$",
+        "not": {
+          "pattern": "(\\.\\.|[\\r\\n\\\\])"
+        }
+      }
+    },
+    "scopes": {
+      "description": "Disjoint, complete mutation-testing scopes mapping every production Rust source file to its package and affected test targets.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scope_id",
+          "package",
+          "files",
+          "test_tool",
+          "include_lib_tests",
+          "include_bin_tests",
+          "test_targets",
+          "timeout_seconds"
+        ],
+        "properties": {
+          "scope_id": {
+            "description": "Unique mutation scope identifier slug.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,47}$",
+            "not": {
+              "pattern": "[\\r\\n]"
+            }
+          },
+          "package": {
+            "description": "Cargo workspace package owning the files in this scope.",
+            "type": "string",
+            "enum": [
+              "powsec-core",
+              "powsec-cli"
+            ]
+          },
+          "files": {
+            "description": "Repository-relative production Rust source files assigned to this scope.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^programs/rust/(powsec-core|powsec-cli)/src/[a-z0-9_/-]+\\.rs$",
+              "not": {
+                "pattern": "(\\.\\.|[\\r\\n\\\\])"
+              }
+            }
+          },
+          "test_tool": {
+            "description": "Test runner passed to cargo-mutants for this scope.",
+            "type": "string",
+            "enum": [
+              "nextest",
+              "cargo"
+            ]
+          },
+          "include_lib_tests": {
+            "description": "Whether to run unit tests in the package library target (--lib).",
+            "type": "boolean"
+          },
+          "include_bin_tests": {
+            "description": "Whether to run unit tests in package binary targets (--bins).",
+            "type": "boolean"
+          },
+          "test_targets": {
+            "description": "Integration test binary names under tests/ exercised by this scope (--test <name>).",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$",
+              "not": {
+                "pattern": "[\\r\\n]"
+              }
+            }
+          },
+          "timeout_seconds": {
+            "description": "Maximum wall-clock test timeout in seconds per mutant in this scope.",
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 1800
+          }
+        }
+      }
+    }
+  }
+}

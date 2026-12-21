@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.73.0"
+version: "0.74.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261221-007
+
+```yaml
+id: "CHG-20261221-007"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Advances Milestone `M4` `planned_start` to `2026-12-21` (parallel manuscript preparation alongside `M3` toward `v2.1.0`, keeping `M3` as the sole `Current`/`in-progress` milestone per `DOC-051`) and updates Gate `M3.4` in `docs/MILESTONES.md` (`0.10.0`) and `docs/PROJECT-STATUS.md` (`0.80.0`) to specify change-scoped and affected-test `cargo-mutants` qualification (`--changed-since v2.0.0` via `configuration/mutation-policy.json` atop the `3,693/3,693` `v2.0.0` baseline, reserving full `--workspace` sweeps for major releases).
 
 ## CHG-20261221-006
 

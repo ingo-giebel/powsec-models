@@ -1,0 +1,33 @@
+{
+  "$schema": "urn:powsec-models:schema:mutation-policy:1",
+  "schema_version": "0.1.0",
+  "policy_id": "fixture-valid-mutation-policy",
+  "previous_release_tag": "v2.0.0",
+  "target_release_tag": "v2.1.0",
+  "default_test_tool": "nextest",
+  "default_workers": 2,
+  "default_build_jobs": 2,
+  "default_test_threads": 2,
+  "build_timeout_seconds": 180,
+  "test_timeout_seconds": 120,
+  "scaffolder_lane": "deep",
+  "test_only_source_files": [
+    "programs/rust/powsec-core/src/scenario_tests.rs"
+  ],
+  "scopes": [
+    {
+      "scope_id": "alignment",
+      "package": "powsec-core",
+      "files": [
+        "programs/rust/powsec-core/src/alignment.rs"
+      ],
+      "test_tool": "nextest",
+      "include_lib_tests": true,
+      "include_bin_tests": false,
+      "test_targets": [
+        "m32_release_alignment"
+      ],
+      "timeout_seconds": 120
+    }
+  ]
+}
