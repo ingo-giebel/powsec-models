@@ -631,9 +631,10 @@ def verify_test_only_parent_guards(rel_path):
     raw_str_open_re = re.compile(r'(?:br|rb|cr|rc|r)(#*)"')
     std_str_open_re = re.compile(r'[bc]?"')
     byte_char_re = re.compile(r"b'(?:\\x[0-9a-fA-F]{2}|\\.|[^'\\\r\n])'")
-    lifetime_re = re.compile(r"'(?:r#)?[A-Za-z_][A-Za-z0-9_]*(?!')")
+    lifetime_re = re.compile(r"'(?:r#)?[^\W0-9]\w*(?!')")
     char_lit_re = re.compile(r"'(?:\\u\{[0-9a-fA-F_]+\}|\\x[0-9a-fA-F]{2}|\\.|[^'\\\r\n])'")
-    ident_re = re.compile(r"(?:r#)?[A-Za-z_][A-Za-z0-9_]*")
+    num_lit_re = re.compile(r"[0-9][0-9A-Za-z_]*")
+    ident_re = re.compile(r"(?:r#)?[^\W0-9]\w*")
 
     def tokenize_rust(src):
         tokens = []
@@ -713,10 +714,19 @@ def verify_test_only_parent_guards(rel_path):
                 tokens.append(("char", "", False))
                 i = m_ch.end()
                 continue
+            m_num = num_lit_re.match(src, i)
+            if m_num:
+                tokens.append(("num", m_num.group(0), False))
+                i = m_num.end()
+                continue
             m_id = ident_re.match(src, i)
             if m_id:
                 tokens.append(("ident", m_id.group(0), False))
                 i = m_id.end()
+                continue
+            if src.startswith("!=", i):
+                tokens.append(("punct", "!=", False))
+                i += 2
                 continue
             tokens.append(("punct", c, False))
             i += 1
