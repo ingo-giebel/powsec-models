@@ -210,6 +210,9 @@ if [ "$pre_help" -eq 1 ] && [ "$pre_non_help" -eq 0 ]; then
 fi
 
 pre_plan_conflict=0
+if [ "$pre_help" -eq 1 ] && [ "$pre_non_help" -eq 1 ]; then
+    pre_plan_conflict=1
+fi
 if [ "$pre_workspace" -eq 1 ] && { [ "$pre_changed_since" -eq 1 ] || [ -n "$pre_scope" ]; }; then
     pre_plan_conflict=1
 fi
@@ -573,16 +576,17 @@ def verify_test_only_parent_guards(rel_path):
     crate_src_prefix = f"programs/rust/{crate_match.group(1)}/src/"
 
     cfg_test_attr_re = re.compile(r"^#\[\s*cfg\s*\(\s*test\s*\)\s*\]$")
-    path_attr_re = re.compile(r'^#\[\s*path\s*=\s*(?:r#*"([^"]+)"#*|"(?:\\.|[^"\\])*")\s*\]$')
-    mod_decl_re = re.compile(r"^(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;")
+    mod_decl_re = re.compile(r"^(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;$")
+    mod_stem_token_re = re.compile(rf"\bmod\s+(?:r#)?{re.escape(stem)}\b")
+    path_kw_re = re.compile(r"#\[\s*(?:cfg_attr\b[^\]]*\b)?path\b")
     attr_token_re = re.compile(r"#\[[^\]]*\]")
-    include_pat = re.compile(rf"\binclude!\s*[\(\[\{{][^\)\]\}}]*{re.escape(basename)}", re.DOTALL)
+    include_pat = re.compile(rf"\binclude(?:_str|_bytes)?!\s*[\(\[\{{][^\)\]\}}]*{re.escape(basename)}", re.DOTALL)
 
     def extract_path_value(attr_text):
         m_raw = re.match(r'^#\[\s*path\s*=\s*r(#*)"(.*?)"\1\s*\]$', attr_text)
         if m_raw:
             return m_raw.group(2)
-        m_std = re.match(r'^#\[\s*path\s*=\s*"((?:\\.|[^"\\])*)"\s*\]$', attr_text)
+        m_std = re.match(r'^#\[\s*path\s*=\s*"([^"\\]*)"\s*\]$', attr_text)
         if m_std:
             return m_std.group(1)
         return None
@@ -609,6 +613,8 @@ def verify_test_only_parent_guards(rel_path):
             continue
 
         file_guarded = 0
+        path_guarded_count = 0
+        ident_guarded_count = 0
         pending_attrs = []
         for lineno, line in enumerate(cleaned.splitlines(), 1):
             s = line.strip()
@@ -630,29 +636,50 @@ def verify_test_only_parent_guards(rel_path):
                 continue
 
             has_cfg_test = any(cfg_test_attr_re.match(a) for a in pending_attrs)
-            any_path_attr = any(extract_path_value(a) is not None for a in pending_attrs)
-            targets_by_path = any(
-                path_targets_file(extract_path_value(a))
-                for a in pending_attrs
+            extracted_paths = [extract_path_value(a) for a in pending_attrs]
+            ambiguous_path_attr = any(
+                path_kw_re.match(a) and pv is None
+                for a, pv in zip(pending_attrs, extracted_paths)
+            )
+            any_path_attr = any(pv is not None for pv in extracted_paths) or ambiguous_path_attr
+            matching_path_attrs = sum(1 for pv in extracted_paths if path_targets_file(pv))
+            targets_by_path = matching_path_attrs > 0
+            unrecognized_attr_mention = any(
+                basename in a and not path_targets_file(pv)
+                for a, pv in zip(pending_attrs, extracted_paths)
             )
             mod_match = mod_decl_re.match(rest)
-            if mod_match:
+            if ambiguous_path_attr or unrecognized_attr_mention:
+                unguarded_refs.append(f"{candidate}:{lineno}")
+            elif mod_match:
                 mod_ident = mod_match.group(1)
-                if targets_by_path or (not any_path_attr and mod_ident == stem):
+                if targets_by_path and matching_path_attrs == 1 and sum(a.count(basename) for a in pending_attrs) == 1 and basename not in rest:
                     if has_cfg_test:
                         guarded_refs += 1
                         file_guarded += 1
+                        path_guarded_count += 1
+                        if mod_ident == stem:
+                            ident_guarded_count += 1
                     else:
                         unguarded_refs.append(f"{candidate}:{lineno}")
-            elif targets_by_path:
-                unguarded_refs.append(f"{candidate}:{lineno}")
-            elif basename in rest or any(basename in a and not path_targets_file(extract_path_value(a)) for a in pending_attrs):
+                elif not any_path_attr and mod_ident == stem and basename not in rest:
+                    if has_cfg_test:
+                        guarded_refs += 1
+                        file_guarded += 1
+                        ident_guarded_count += 1
+                    else:
+                        unguarded_refs.append(f"{candidate}:{lineno}")
+                elif targets_by_path or basename in rest:
+                    unguarded_refs.append(f"{candidate}:{lineno}")
+            elif targets_by_path or basename in rest:
                 unguarded_refs.append(f"{candidate}:{lineno}")
             pending_attrs = []
-        if any(basename in a for a in pending_attrs):
+        if any(basename in a or (path_kw_re.match(a) and extract_path_value(a) is None) for a in pending_attrs):
             unguarded_refs.append(f"{candidate}:eof")
-        if basename in cleaned and file_guarded == 0 and not unguarded_refs:
-            unguarded_refs.append(f"{candidate}:unrecognized_ref")
+        if cleaned.count(basename) != path_guarded_count:
+            unguarded_refs.append(f"{candidate}:basename_count_mismatch")
+        if len(mod_stem_token_re.findall(cleaned)) != ident_guarded_count:
+            unguarded_refs.append(f"{candidate}:mod_stem_count_mismatch")
 
     if include_refs:
         return False, f"test_only_source_files entry {rel_path} is referenced via include! in {', '.join(include_refs)}"
