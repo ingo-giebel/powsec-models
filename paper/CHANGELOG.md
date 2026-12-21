@@ -14,6 +14,20 @@ parent: "README.md"
 
 This changelog records intentional changes in `paper` and their consequences.
 
+## CHG-20261221-002
+
+```yaml
+id: "CHG-20261221-002"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Remediated all eight independent counter-read findings (`B-01`--`B-08`, `3 P1 + 3 P2 + 2 P3`): updated `.zenodo.json` and `paper.qmd` to Zenodo's canonical `continues` relation; aligned December 4, 2026 miner cohort returns and November/December BTC spot figures in `paper.qmd` §§1 and 8 directly to the pinned `2023–2026` evaluation snapshot; split the `ChaCha20`/`Sobol` key-derivation display equation across two `aligned` rows and guarded legacy `ptm`/`phv` font overrides in `arxiv.sty` under XeLaTeX/LuaLaTeX; restored the `1,443`-record `excluded-lower-priority-tail` row in PRISMA-2020 Table 1; restored missing `CONCEPT.md` and `hindcast.rs` boundary conditions across §3 (insolvent miner freeze and `(1 - \iota)` AI cashflow factor, named-entity max with `{0}`, positive corporate BTC guard, `Q_deriv = Q_narr + Q_margin`, closing log-price clamp with `\Delta \psi^{\text{temp}}`, `\Lambda_J = 0` deterministic branch, and `24`-hour open/closed session bridge distinction); restored Table 3 disclosure and legacy distinctions (`Row 7`, `Row 8`, `Row 11`, `Row 12`) in §4; separated the `2015`-gap convention (`1/2016 ≈ 0.0496%`) from compact `nBits` quantization in §6; and normalized three literal CSL typography strings in `references.bib` (`Easley`, `Fissler`, `Merton 1974`). Re-rendered `paper.tex` and `paper.pdf`.
+
 ## CHG-20261221-001
 
 ```yaml

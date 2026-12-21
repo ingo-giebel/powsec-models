@@ -2,9 +2,13 @@
 
 \ProcessOptions\relax
 
-% fonts
-\renewcommand{\rmdefault}{ptm}
-\renewcommand{\sfdefault}{phv}
+% fonts (legacy pdftex only; XeLaTeX/LuaLaTeX use OpenType Latin Modern)
+\ifx\XeTeXversion\undefined
+  \ifx\LuaTeXversion\undefined
+    \renewcommand{\rmdefault}{ptm}
+    \renewcommand{\sfdefault}{phv}
+  \fi
+\fi
 
 % set page geometry
 \usepackage[verbose=true,letterpaper]{geometry}

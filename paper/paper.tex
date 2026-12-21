@@ -334,11 +334,15 @@ that directly tested the modeling assumptions of the uncoupled baseline:
 \item
   \textbf{Miner margin compression and Difficulty Adjustment Algorithm
   (DAA) stabilization (\texttt{\$49k–\$68k} stress band):} Following the
-  November 2026 drawdown (\texttt{-22.2\%}) and early-December
-  cryptographic-narrative and derivatives liquidation shocks
-  (\texttt{\textasciitilde{}\$1.9B}), spot BTC tested
-  \texttt{\$48.2k–\$50.6k}. Network hashrate contracted orderly from
-  late-2025 highs (\texttt{\textasciitilde{}1,110–1,240\ EH/s}) toward
+  November 2026 drawdown (UTC close \texttt{\$77,423.98} on October 31
+  to \texttt{\$59,539.50} on November 30, \texttt{-23.10\%} monthly
+  close-to-close return) and early-December cryptographic-narrative and
+  derivatives liquidation shocks (\texttt{\textasciitilde{}\$1.9B}),
+  spot BTC fell to an intraday low of \texttt{\$40,810.66} and UTC close
+  of \texttt{\$43,023.47} on December 5, 2026 (after testing
+  \texttt{\$48.2k–\$50.6k} earlier in the episode). Network hashrate
+  contracted orderly from late-2025 highs
+  (\texttt{\textasciitilde{}1,110–1,240\ EH/s}) toward
   \texttt{\textasciitilde{}916–980\ EH/s} (with average block intervals
   near \texttt{10.7\ min}) without triggering an uncontrolled death
   spiral, while rising industrial power-cost pressure pushed marginal
@@ -363,12 +367,24 @@ that directly tested the modeling assumptions of the uncoupled baseline:
 \item
   \textbf{December 4, 2026 AI/HPC equity-beta selloff:} Whereas Giebel
   (2026) treated miner diversification into AI/HPC colocation purely as
-  a stabilizing revenue buffer, the December 4, 2026 AI-capex and
-  hyperscaler counterparty selloff coincided with steeper single-day
-  equity drawdowns among AI-pivot miners (\texttt{-7\%} to
-  \texttt{-13\%}) than pure-play Bitcoin miners, motivating explicit
-  correlated equity-factor and hyperscaler credit-beta exposure on miner
-  balance sheets.
+  a stabilizing revenue buffer, the December 4, 2026 dual BTC and
+  AI-tech selloff (\texttt{BTC} log-return \texttt{-14.92\%}; AI index
+  \texttt{-4.69\%}) drove sharp losses across all nine tracked listed
+  miners (individual simple returns spanning \texttt{-5.28\%} for
+  \texttt{CIFR} to \texttt{-14.50\%} for \texttt{WULF}). In the pinned
+  \texttt{2023–2026} evaluation snapshot
+  (\texttt{data/public-miners-filings-2023-2026.json}), equal-weight
+  mean daily log returns were \textbf{\texttt{-9.77\%}}
+  (\texttt{-9.25\%} simple) across the five pre-cutoff AI/HPC-pivot
+  miners (\texttt{CIFR}, \texttt{CORZ}, \texttt{HUT}, \texttt{IREN},
+  \texttt{WULF}) versus \textbf{\texttt{-11.71\%}} (\texttt{-11.04\%}
+  simple) across the four pure-play BTC miners (\texttt{BITF},
+  \texttt{CLSK}, \texttt{MARA}, \texttt{RIOT}). Thus, AI/HPC hosting
+  diversification cushioned rather than amplified single-day equity
+  drawdown relative to pure-play peers even during a dual selloff, while
+  positive AI-factor equity beta still transmitted correlated systemic
+  stress across all nine balance sheets---motivating explicit bivariate
+  BTC/AI factor and hyperscaler credit-beta modeling.
 \item
   \textbf{Institutional outflows, basis unwinds, and corporate-treasury
   \texttt{mNAV} dynamics:} November 2026 recorded \texttt{\$5.4–\$6.2B}
@@ -515,6 +531,9 @@ Unique deduplicated domain candidates screened & 2,628 & Full
 disposition recorded in screening provenance log \\
 Excluded out of scope (\texttt{excluded-out-of-scope}) & 24 & No
 mechanistic link to the five coupled engines \\
+Excluded lower-priority tail (\texttt{excluded-lower-priority-tail}) &
+1,443 & Discovery candidates not selected for the final register and not
+excluded by the separate scope audit \\
 Admitted domain prior-art records & 1,161 & Evaluated across Pillars
 \texttt{P01}--\texttt{P10} with CSL-JSON metadata \\
 Seeded engineering and formatting standards & 26 & Normative tooling
@@ -896,22 +915,27 @@ and AI factor return \(\Delta\ln F_t\):
 
 \[E_{i,t+\Delta t} = E_{i,t}\exp\!\bigl(\beta_{i,\text{BTC}}\Delta\ln P^{\text{step}}_t + \beta_{i,\text{AI}}\Delta\ln F_t\bigr), \qquad d^{\text{eq}}_{i,t+\Delta t} = \ln\frac{\max(E^{\max}_{i,t}, E_{i,t+\Delta t})}{E_{i,t+\Delta t}} \ge 0.\]
 
-Pre-financing USD cash accrues operating BTC sales
-(\(\theta^{\text{sell,op}}_i \Delta B^{\text{mine}}_{i,t} P^{\text{exo}}_t\)),
-\(\operatorname{CF}^{\text{energy}}_{i,t}\), AI/HPC lease cashflow
-subject to counterparty distress haircut
-\(R^{\text{AI}}_i\Delta t_{\text{day}}(1 - \chi_{i,t}\xi_i)\) with
-\(\chi_{i,t} = \mathbb{I}[F_{t+\Delta t} < \theta_{\text{cp},i}]\), and
-fixed operating plus debt-service outflows. When \(\iota_{i,t} = 0\) and
-\(C^{\text{pre}}_{i,t} < C^{\min}_i\), eligible cohorts draw revolver
-credit
+Pre-financing USD cash freezes at \(C_{i,t}\) once permanently insolvent
+(\(\iota_{i,t} = 1\)) and otherwise accrues operating net cashflows
+including AI/HPC lease revenue subject to counterparty distress haircut
+(\(\chi_{i,t} = \mathbb{I}[F_{t+\Delta t} < \theta_{\text{cp},i}]\)):
+
+\[C^{\text{pre}}_{i,t} = C_{i,t} + (1 - \iota_{i,t})\Bigl(\theta^{\text{sell,op}}_i \Delta B^{\text{mine}}_{i,t} P^{\text{exo}}_t + \operatorname{CF}^{\text{energy}}_{i,t} + R^{\text{AI}}_i\Delta t_{\text{day}}(1 - \chi_{i,t}\xi_i) - (\operatorname{Opex}^{\text{fix}}_i + D^{\text{serv}}_i)\Delta t_{\text{day}}\Bigr).\]
+
+Equivalently, AI/HPC lease cashflow enters strictly as
+\((1 - \iota_{i,t})R^{\text{AI}}_i\Delta t_{\text{day}}(1 - \chi_{i,t}\xi_i)\).
+Whenever \(\iota_{i,t} = 0\) and \(C^{\text{pre}}_{i,t} < C^{\min}_i\),
+eligible cohorts draw revolver credit
 \(\Delta L_{i,t} = \min(C^{\min}_i - C^{\text{pre}}_{i,t}, L^{\max}_i - L^{\text{miner}}_{i,t})\)
 whenever \(d^{\text{eq}}_{i,t+\Delta t} \le \delta_{\text{refi},i}\)
-(and \texttt{0} otherwise); any remaining shortfall triggers distressed
-treasury BTC sales
+(and \texttt{0} otherwise); any remaining shortfall
+\(\Delta C^{\text{short}}_{i,t} = (1 - \iota_{i,t})\max(0, C^{\min}_i - C^{\text{pre}}_{i,t} - \Delta L_{i,t})\)
+triggers distressed treasury BTC sales
 \(\Delta B^{\text{sell}}_{i,t} = \min\bigl(B_{i,t} + (1 - \theta^{\text{sell,op}}_i)\Delta B^{\text{mine}}_{i,t},\, \Delta C^{\text{short}}_{i,t}/P^{\text{exo}}_t\bigr)\).
-Stage 5 settles cash at \(P^{\text{exec}}_t\) and triggers absorbing
-insolvency
+Insolvent cohorts (\(\iota_{i,t} = 1\)) freeze with
+\(h^{\text{act}}_{i,t} = 0\), \(B_{i,t} = 0\), \(\Delta L_{i,t} = 0\),
+and \(\Delta B^{\text{sell}}_{i,t} = 0\). Stage 5 settles cash at
+\(P^{\text{exec}}_t\) and triggers absorbing insolvency
 \(\iota_{i,t+\Delta t} = \mathbb{I}[\iota_{i,t} = 1 \lor (C_{i,t+\Delta t} < 0 \land B_{i,t+\Delta t} = 0)]\),
 strictly separate from reversible curtailment.
 
@@ -931,7 +955,9 @@ Group 2023):
 \[e_{g,t} = \sum_{p:\,g(p)=g,\,\neg\text{res}(p)} s_{p,t}(1 - \theta^{\text{SV2}}_p) + \sum_{i:\,g(i)=g,\,\neg\text{disp}(i)} w^{\text{mine}}_{i,t}\sum_{p=1}^{P_{\text{pool}}} W_{i,p}\theta^{\text{SV2}}_p, \qquad \sum_{g=1}^G e_{g,t} + e_{\text{res},t} = 1.\]
 
 Engine 3 emits three exact entity HHI bounds in \texttt{{[}0,\ 1{]}}
-decimal units (with \(e_{\max,t} = \max_g e_{g,t}\)):
+decimal units (with
+\(e_{\max,t} = \max(\{0\} \cup \{e_{g,t}\}_{g=1}^G)\), handling
+all-residual markets without undefined maxima):
 
 \[\operatorname{HHI}^{\text{LB}}_{\text{entity},t} = \sum_{g=1}^G e_{g,t}^2, \qquad \operatorname{HHI}^{\text{UB,disj}}_{\text{entity},t} = \sum_{g=1}^G e_{g,t}^2 + e_{\text{res},t}^2, \qquad \operatorname{HHI}^{\text{UB}}_{\text{entity},t} = \sum_{g=1}^G e_{g,t}^2 + e_{\text{res},t}^2 + 2 e_{\max,t} e_{\text{res},t},\]
 
@@ -1011,14 +1037,18 @@ states, \(P^{\text{exo}}_t\), and \(m^{\text{exo}}_t\):
   \(b^{\text{fut}}_{t+\Delta t} = b^{\text{fut}}_{\text{eq}} + e^{-\kappa_{\text{basis}}\Delta t_{\text{day}}}(b^{\text{fut}}_t - b^{\text{fut}}_{\text{eq}}) + \beta_{\text{basis}}\Delta\ln P^{\text{step}}_t\).
 \item
   \textbf{Corporate BTC treasuries, \texttt{mNAV}, and
-  senior-secured-first debt waterfall:} Defining
+  senior-secured-first debt waterfall:} Positive holdings
+  \(B^{\text{corp}}_{m,t} > 0\) are required before forming
   \(\operatorname{mNAV}^{\text{gross}}_{m,t} = E^{\text{corp}}_{m,t}/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t)\)
-  and
-  \(\operatorname{LTV}^{\text{net}}_{m,t} = \max(0, L^{\text{conv}}_{m,t} + L^{\text{sec}}_{m,t} - C^{\text{corp}}_{m,t})/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t)\),
-  secondary index-exclusion outflows \(\Delta U^{\text{idx}}_{m,t}\)
-  depress \(E^{\text{corp}}_{m,t}\) with absorbing wipeout below
+  or
+  \(\operatorname{LTV}^{\text{net}}_{m,t} = \max(0, L^{\text{conv}}_{m,t} + L^{\text{sec}}_{m,t} - C^{\text{corp}}_{m,t})/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t)\)
+  or triggering distress sales (\(Q^{\text{corp}}_{m,t} = 0\)
+  identically whenever \(B^{\text{corp}}_{m,t} = 0\)). Secondary
+  index-exclusion outflows \(\Delta U^{\text{idx}}_{m,t}\) depress
+  \(E^{\text{corp}}_{m,t}\) with absorbing wipeout below
   \(\varepsilon_{\text{USD}}\) without draining corporate cash. Forced
-  BTC disposal triggers only under
+  BTC disposal triggers only when \(B^{\text{corp}}_{m,t} > 0\) and
+  either
   \((\operatorname{mNAV}^{\text{gross}}_{m,t} < \theta_{\text{mNAV},m} \land \operatorname{LTV}^{\text{net}}_{m,t} > \theta_{\text{LTV},m})\)
   or
   \(L^{\text{sec}}_{m,t}/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t) > \theta_{\text{sec,LTV},m}\),
@@ -1036,16 +1066,22 @@ states, \(P^{\text{exo}}_t\), and \(m^{\text{exo}}_t\):
   \(d^{\text{intra}}_t > \theta_{\text{dd}}\), open interest
   \(O^{\text{deriv}}_t\) liquidates
   \(Q^{\text{margin}}_t = O^{\text{deriv}}_t(1 - \exp(-(d^{\text{intra}}_t - \theta_{\text{dd}})/b_{\text{maint}}))\)
-  and replenishes exponentially toward \(O^{\text{deriv}}_0\).
+  and replenishes exponentially toward \(O^{\text{deriv}}_0\), giving
+  total derivatives/narrative volume
+  \(Q^{\text{deriv}}_t = Q^{\text{narr}}_t + Q^{\text{margin}}_t\).
 \end{enumerate}
 
-After OTC buffer replenishment
+Combining OTC-eligible volume
+\(Q^{\text{elig}}_t = Q^{\text{ETF,spot}}_t + Q^{\text{basis}}_t + \sum_{m=1}^{M_{\text{corp}}} Q^{\text{corp}}_{m,t} + Q^{\text{miner}}_t\)
+and raw sell volume
+\(Q^{\text{raw}}_t = Q^{\text{elig}}_t + Q^{\text{deriv}}_t\), OTC
+buffer replenishment
 \(I^{\text{pre}}_{\text{OTC},t} = \max(0, I_{\text{OTC},t} - \rho_{\text{OTC}}\Delta t_{\text{day}})\)
 and absorption
-\(Q^{\text{OTC}}_t = \min(\omega_{\text{OTC}} Q^{\text{elig}}_t, I_{\text{OTC},\max} - I^{\text{pre}}_{\text{OTC},t})\),
-lit sell volume
-\(Q^{\text{lit}}_t = Q^{\text{raw}}_t - Q^{\text{OTC}}_t\) faces
-volatility- and velocity-contracted effective liquidity
+\(Q^{\text{OTC}}_t = \min(\omega_{\text{OTC}} Q^{\text{elig}}_t, I_{\text{OTC},\max} - I^{\text{pre}}_{\text{OTC},t})\)
+leave lit sell volume
+\(Q^{\text{lit}}_t = Q^{\text{raw}}_t - Q^{\text{OTC}}_t\). Lit sales
+face volatility- and velocity-contracted effective liquidity
 \(V_{\text{eff}}(t) = V_0 \max\bigl(d_{\min}, \exp(-\alpha_{\text{vol}}\max(0, \sigma_{\text{real},t}/\sigma_P - 1) - \beta_{\text{vel}} q_{\text{vel},t})\bigr)\)
 with
 \(q_{\text{eff},t} = Q^{\text{lit}}_t P^{\text{exo}}_t / (V_{\text{eff}}(t)\Delta t_{\text{day}})\).
@@ -1056,8 +1092,12 @@ temporary impact evolve via
 
 where
 \(\phi_{\text{OU}}(\kappa, \Delta) = (1 - e^{-\kappa\Delta})/\kappa\)
-for \(\kappa > 0\) (\(\Delta\) for \(\kappa = 0\)). Blended settlement
-price
+for \(\kappa > 0\) (\(\Delta\) for \(\kappa = 0\)). Closing log-price
+clamps permanent impact plus the \textbf{change} in temporary impact:
+
+\[X_{t+\Delta t} = \operatorname{clamp}\!\bigl(\ln P^{\text{exo}}_t + \Delta\ln P^{\text{perm}}_t - (\psi^{\text{temp}}_{t+\Delta t} - \psi^{\text{temp}}_t),\, X_{\min},\, X_{\max}\bigr), \qquad P_{t+\Delta t} = \exp(X_{t+\Delta t}).\]
+
+Blended settlement price
 \(P^{\text{exec}}_t = \bigl(Q^{\text{OTC}}_t P^{\text{exo}}_t + (Q^{\text{elig}}_t - Q^{\text{OTC}}_t)\sqrt{P^{\text{exo}}_t P_{t+\Delta t}}\bigr)/Q^{\text{elig}}_t\)
 (falling back to \(P^{\text{exo}}_t\) at \(Q^{\text{elig}}_t = 0\))
 closes all balance sheets without leakage.
@@ -1116,7 +1156,10 @@ isolated 256-bit \texttt{ChaCha20} keys per
 \texttt{(path\ m,\ stage\ s,\ step\ n)} and replicate-indexed
 Owen-scramble seeds via domain-separated SHA-256:
 
-\[K_{m,s,n} = \operatorname{SHA-256}\!\bigl(\texttt{"powsec-v2-rng\textbackslash x00"} \,\|\, K_0 \,\|\, \operatorname{le64}(m) \,\|\, \operatorname{le32}(s) \,\|\, \operatorname{le64}(n)\bigr), \qquad K_{\text{sobol},r} = \operatorname{SHA-256}\!\bigl(\texttt{"powsec-v2-sobol\textbackslash x00"} \,\|\, K_0 \,\|\, \operatorname{le32}(r)\bigr).\]
+\[\begin{aligned}
+K_{m,s,n} &= \operatorname{SHA-256}\!\bigl(\texttt{"powsec-v2-rng\textbackslash x00"} \,\|\, K_0 \,\|\, \operatorname{le64}(m) \,\|\, \operatorname{le32}(s) \,\|\, \operatorname{le64}(n)\bigr), \\
+K_{\text{sobol},r} &= \operatorname{SHA-256}\!\bigl(\texttt{"powsec-v2-sobol\textbackslash x00"} \,\|\, K_0 \,\|\, \operatorname{le32}(r)\bigr).
+\end{aligned}\]
 
 Variable intra-step event counts (\(J_t\), \(K_t\),
 \(N^{\text{narr}}_t\)) therefore cannot desynchronize subsequent steps
@@ -1143,7 +1186,10 @@ In Regime 2 ex-post structural hindcasts, Stage 0 conditions
 \(\Lambda_J = \lambda_J\Delta t_{\text{yr}}\),
 \(m_{F,n} = a_F\Delta t_{\text{yr}} + n\beta_{J,\text{AI}}\mu_J\), and
 \(V_{F,n} = \sigma_F^2\Delta t_{\text{yr}} + n\beta_{J,\text{AI}}^2\sigma_J^2 > 0\),
-the exact unnormalized log-evidence for jump count \(n \ge 0\) is
+Stage 0 handles two branches: when \(\Lambda_J = 0\), \(J_t = 0\)
+identically (\(w_0 = 1\), \(w_{n \ge 1} = 0\)) with zero omitted mass;
+when \(\Lambda_J > 0\), the exact unnormalized log-evidence for jump
+count \(n \ge 0\) is
 
 \[\ell_n(y_t) = -\Lambda_J + n\ln\Lambda_J - \ln(n!) - \tfrac{1}{2}\ln(2\pi V_{F,n}) - \frac{(y_t - m_{F,n})^2}{2V_{F,n}}.\]
 
@@ -1171,13 +1217,22 @@ and split exchangeably across \(Y_1, \dots, Y_n\) via centered i.i.d.
 \(z^{\text{obs}}_{F,t} = (y_t - a_F\Delta t_{\text{yr}} - \beta_{J,\text{AI}}S_{Y,t})/(\sigma_F\sqrt{\Delta t_{\text{yr}}})\)
 and
 \(Z_{P,t} = \rho z^{\text{obs}}_{F,t} + \sqrt{1 - \rho^2}\epsilon_{1,t}\).
-Two normative regression checks verify the implementation: (a) under
-\texttt{baseline-bitcoin-2026.json} (\(\Delta t_h = 1\),
-\(y_t = -0.03\)), prior \(\mathbb{P}[J_t \ge 1] = 0.0004565\) updates to
-posterior \texttt{0.94816} (certified at \(N_t = 4\)); and (b) under an
-extreme hourly benchmark (\(\lambda_J = 4\), posterior mode \(n = 17\)),
-cap \(N_{J,\max} = 16\) deterministically aborts whereas
-\(N_{J,\max} = 64\) adapts to \(N_t = 19\) with omitted mass
+In execution (\texttt{powsec\_core::hindcast}), this unit-step kernel is
+distinct from the calendar cadence bridge: open US equity sessions
+condition \texttt{24}-hour UTC daily AI-index log-returns across
+sub-steps (\texttt{sample\_conditioned\_window\_substeps}), whereas
+closed US equity sessions (weekends and market holidays) hold
+\texttt{ai\_equity\_factor} constant while spot BTC evolves 24/7 under
+its unconditional Stage 0 Merton law
+(\texttt{advance\_coupled\_closed\_equity\_step}). Two normative
+\(\Delta t_h = 1\text{ h}\) unit-step regression benchmarks verify the
+posterior kernel itself: (a) under \texttt{baseline-bitcoin-2026.json}
+(\(\Delta t_h = 1\), \(y_t = -0.03\)), prior
+\(\mathbb{P}[J_t \ge 1] = 0.0004565\) updates to posterior
+\texttt{0.94816} (certified at \(N_t = 4\)); and (b) under an extreme
+hourly benchmark (\(\lambda_J = 4\), posterior mode \(n = 17\)), cap
+\(N_{J,\max} = 16\) deterministically aborts whereas \(N_{J,\max} = 64\)
+adapts to \(N_t = 19\) with omitted mass
 \(\le 1.40 \times 10^{-14} \le 10^{-12}\).
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -1327,19 +1382,25 @@ dates) are never silently compressed.
 \subsection{Twelve-Row Outcome-to-Artifact Scoring
 Contract}\label{sec-table3}
 
-Table~\ref{tbl-scoring} records the complete 12-row scoring contract
-mapping every empirical target to its immutable \texttt{v1.2.0} artifact
-(or explicit \texttt{N/A} where unmodeled), its \texttt{v2.0} output
-series, and its predeclared scoring rule.
+Table~\ref{tbl-scoring} specifies the formal predeclared 12-row
+evaluation design contract (\texttt{concept/CONCEPT.md} Table 3) mapping
+every empirical target to its immutable \texttt{v1.2.0} artifact (or
+explicit \texttt{N/A} where unmodeled), its \texttt{v2.0} output series,
+and its dependence-aware scoring rule. Full tabular execution of all 12
+rows via \texttt{powsec-cli\ backtest} is deferred to the subsequent
+release-packaging pass; Section~\ref{sec-results} reports only the
+verified Gate \texttt{M3.1}--\texttt{M3.3} empirical invariants
+currently established.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
-\caption{Twelve-row outcome-to-artifact scoring contract separating
-dated calendar hindcasts from static legacy stress
-grids.}\label{tbl-scoring}\tabularnewline
+\caption{Predeclared twelve-row outcome-to-artifact scoring contract
+separating dated calendar hindcasts from static legacy stress grids
+(\protect\texttt{concept/CONCEPT.md} Table
+3).}\label{tbl-scoring}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Regime and Empirical Target
@@ -1389,13 +1450,14 @@ exceedance, block-bootstrap \\
 pinball, exceedance, block-bootstrap \\
 \textbf{Calendar:} CME basis \& unwinds (\texttt{pct/yr},
 \texttt{BTC/day}) & \texttt{N/A} (not emitted) &
-\(b^{\text{fut}}_t, Q^{\text{basis}}_t\) & RMSE, pinball, Newey--West
-HAC \\
+\(b^{\text{fut}}_t, Q^{\text{basis}}_t\) & Observed session basis (RMSE,
+pinball, HAC); daily unwinds unavailable (\texttt{41} weekly CFTC COT
+intervals) \\
 \textbf{Calendar:} \texttt{MSTR}/MSCI \texttt{mNAV} \& \texttt{8-K}
 sales (\texttt{BTC}) & \texttt{N/A} (not emitted) &
 \(\operatorname{mNAV}^{\text{gross}}_{m,t}\), interval
-\(Q^{\text{corp}}\) & Open-session \texttt{mNAV}; interval \texttt{8-K}
-windows \\
+\(Q^{\text{corp}}\) & Open-session \texttt{mNAV} RMSE/pinball;
+release-gated Form \texttt{8-K} sale windows \\
 \textbf{Curve:} DAA ratio vs.~BTC price (\texttt{\$5k} bins) &
 \texttt{stress\_test\_data.csv} &
 \(E[D_{k_t}/D_0 \mid P_t \text{ bin}]\) & Binned curve RMSE \& Spearman
@@ -1403,15 +1465,18 @@ rank \\
 \textbf{Curve:} Miner capitulation proxy (\texttt{\$5k} bins) &
 \texttt{stress\_test\_data.csv} &
 \(P[\iota_{i,t}=1 \mid P_t \text{ bin}]\) & Directional \& Spearman rank
-contrast \\
+contrast (\texttt{EH/s} absent in XBRL) \\
 \textbf{Scenario:} Pool \texttt{NC}, \texttt{HHI}, \texttt{BIP-110}
-(\texttt{Aug\ 2026}) & \texttt{hashrate\_concentration\_data.csv} &
+(\texttt{Aug\ 2026}) & \texttt{hashrate\_concentration\_data.csv}
+(\texttt{hhi} \(\times 10^{-4}\); \texttt{BIP-110\ =\ N/A}) &
 \(NC_{51\%,t}, \operatorname{HHI}^{\text{LB/UB}}, S^{\text{sig}}_t\) &
-Rank agreement; binomial \& bootstrap CIs \\
+Row rank agreement; binomial \& bootstrap CIs \\
 \textbf{Scenario:} Compliance exit curve (\texttt{BTC/month}) &
-\texttt{institutional\_exit\_cascade.csv} & Cum.
-\(Q^{\text{ETF,spot}}_t + Q^{\text{basis}}_t\) & Directional contrast
-vs.~outflows \\
+\texttt{institutional\_exit\_cascade.csv}
+(\texttt{btc\_sold\_this\_month}),
+\texttt{institutional\_exit\_risk.csv} (\texttt{months\_to\_trigger}) &
+Cum. \(Q^{\text{ETF,spot}}_t + Q^{\text{basis}}_t\) & Directional
+contrast: ETF-only empirical vs.~combined modeled ETF+basis exits \\
 \end{longtable}
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -1573,12 +1638,14 @@ of this study:
   rather than imputed.
 \item
   \textbf{Consensus-engine abstraction boundaries:} Continuous-step
-  Engine 1 omits Bitcoin Core's 32-bit \texttt{nBits} compact
-  quantization (introducing \texttt{\textasciitilde{}0.05\%} interval
-  drift relative to exact \texttt{256}-bit replay), and Engine 3
-  abstracts fixed-epoch \texttt{BIP-9}/\texttt{BIP-110} state machines
-  as a rolling \(W_{\text{sig}}\)-block FIFO ring; historical replays
-  use \texttt{powsec\_core::consensus} directly.
+  Engine 1 uses \texttt{2016} target intervals without Bitcoin Core's
+  \texttt{2015}-timestamp-gap convention (a \texttt{1/2016\ ≈\ 0.0496\%}
+  one-gap offset) and separately omits 32-bit compact \texttt{nBits}
+  target mantissa quantization rounding relative to exact
+  \texttt{256}-bit replay. Engine 3 abstracts fixed-epoch
+  \texttt{BIP-9}/\texttt{BIP-110} state machines as a rolling
+  \(W_{\text{sig}}\)-block FIFO ring; historical replays use
+  \texttt{powsec\_core::consensus} directly.
 \item
   \textbf{Balance-sheet and derivatives abstractions:} Engine 5 omits a
   separate futures Variation Margin cash ledger and models corporate
@@ -1601,11 +1668,14 @@ stochastic framework grounded in \texttt{1,161} PRISMA-2020-evaluated
 domain sources and a dual-vintage SHA-256-pinned \texttt{2023–2026}
 empirical dataset. Early-warning and consensus-replay results confirm
 that endogenously modeling discrete \texttt{2016}-block retarget lags,
-miner breakeven compression, AI/HPC equity-beta exposure, ETF/basis
-separation, and corporate-treasury \texttt{mNAV}/LTV covenants captures
-key structural stress mechanisms observed across February--December
-2026---while also exposing where static pool-share and balance-sheet
-proxies overstate or misattribute acute risk.
+miner breakeven compression, bivariate BTC/AI equity-beta exposure
+(where AI/HPC hosting cushioned rather than amplified the December 4,
+2026 cross-sectional drawdown while still transmitting correlated
+systemic stress), ETF/basis separation, and corporate-treasury
+\texttt{mNAV}/LTV covenants captures key structural stress mechanisms
+observed across February--December 2026---while also exposing where
+static pool-share and balance-sheet proxies overstate or misattribute
+acute risk.
 
 \subsection{Reproducibility and Licensing}\label{sec-repro}
 
@@ -1617,13 +1687,15 @@ publicly under the MIT License at
 Archival publication of this standalone \texttt{v2.1.0} follow-up
 preprint mints a \textbf{new Zenodo record and DOI} distinct from
 Concept DOI \texttt{10.5281/zenodo.18673975}
-(\texttt{paper/.zenodo.json} records \texttt{isContinuationOf} \(\to\)
-\texttt{10.5281/zenodo.18675186} and \texttt{references} \(\to\)
-\texttt{10.5281/zenodo.18673975}). Every simulation receipt pins
-\texttt{config\_sha256}, \texttt{dataset\_manifest\_sha256},
-\texttt{policy\_sha256}, \texttt{seed\_hex}, \texttt{crate\_version},
-\texttt{schema\_version}, and \texttt{target\_triple} to guarantee
-bit-identical cross-thread replay.
+(\texttt{paper/.zenodo.json} records \texttt{continues} \(\to\)
+\texttt{10.5281/zenodo.18675186}, \texttt{references} \(\to\)
+\texttt{10.5281/zenodo.18673975}, and \texttt{isSupplementedBy} \(\to\)
+\texttt{https://github.com/IngoGiebel/powsec-models/tree/v2.1.0}). Every
+simulation receipt pins \texttt{config\_sha256},
+\texttt{dataset\_manifest\_sha256}, \texttt{policy\_sha256},
+\texttt{seed\_hex}, \texttt{crate\_version}, \texttt{schema\_version},
+and \texttt{target\_triple} to guarantee bit-identical cross-thread
+replay.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 
@@ -1820,8 +1892,8 @@ Logistics Quarterly}, ahead of print.
 \url{https://doi.org/10.1002/nav.3800260304}.
 
 \bibitem[\citeproctext]{ref-merton-1974-pricing-corporate-debt}
-Merton, Robert C. 1974. {``On the Pricing of Corporate Debt: The Risk
-Structure of Interest Rates.''} \emph{The Journal of Finance}, ahead of
+Merton, Robert C. 1974. {``ON THE PRICING OF CORPORATE DEBT: THE RISK
+STRUCTURE OF INTEREST RATES.''} \emph{The Journal of Finance}, ahead of
 print. \url{https://doi.org/10.1111/j.1540-6261.1974.tb03058.x}.
 
 \bibitem[\citeproctext]{ref-merton-1976-option-pricing-when}
