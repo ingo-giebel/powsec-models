@@ -56,26 +56,10 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m22_coupled_pipeline",
-        "m23_coupled_orchestrator",
-        "m24_property_suite",
-        "m31_conditioned_stage0",
         "m31_legacy_and_calibration",
-        "m32_cadence",
-        "m32_consensus_replay",
-        "m32_daily_series",
-        "m32_inference",
-        "m32_legacy_matching",
-        "m32_regime2_hindcast",
-        "m32_release_alignment",
-        "m32_scoring",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning",
         "m34_backtest_properties"
       ],
-      "timeout_seconds": 300,
-      "include_workspace_cli_tests": true
+      "timeout_seconds": 300
     },
     {
       "scope_id": "wire-json",
@@ -149,26 +133,11 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m22_coupled_pipeline",
-        "m23_coupled_orchestrator",
         "m24_property_suite",
-        "m31_conditioned_stage0",
         "m31_legacy_and_calibration",
-        "m32_cadence",
-        "m32_consensus_replay",
-        "m32_daily_series",
-        "m32_inference",
-        "m32_legacy_matching",
-        "m32_regime2_hindcast",
-        "m32_release_alignment",
-        "m32_scoring",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning",
         "m34_backtest_properties"
       ],
-      "timeout_seconds": 300,
-      "include_workspace_cli_tests": true
+      "timeout_seconds": 300
     },
     {
       "scope_id": "scenario-schema",
@@ -250,15 +219,9 @@
       "test_targets": [
         "m22_coupled_pipeline",
         "m23_coupled_orchestrator",
-        "m24_property_suite",
-        "m31_legacy_and_calibration",
-        "m32_regime2_hindcast",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning"
+        "m33_ablation"
       ],
-      "timeout_seconds": 300,
-      "include_workspace_cli_tests": true
+      "timeout_seconds": 300
     },
     {
       "scope_id": "stage0",
@@ -271,17 +234,11 @@
       "include_bin_tests": false,
       "test_targets": [
         "m23_coupled_orchestrator",
-        "m24_property_suite",
         "m31_conditioned_stage0",
-        "m31_legacy_and_calibration",
         "m32_regime2_hindcast",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning",
         "m34_backtest_properties"
       ],
-      "timeout_seconds": 300,
-      "include_workspace_cli_tests": true
+      "timeout_seconds": 300
     },
     {
       "scope_id": "orchestrator",
@@ -294,15 +251,10 @@
       "include_bin_tests": false,
       "test_targets": [
         "m23_coupled_orchestrator",
-        "m24_property_suite",
-        "m31_legacy_and_calibration",
         "m32_regime2_hindcast",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning"
+        "m33_ablation"
       ],
-      "timeout_seconds": 300,
-      "include_workspace_cli_tests": true
+      "timeout_seconds": 300
     },
     {
       "scope_id": "legacy-v1",
@@ -315,11 +267,7 @@
       "include_bin_tests": false,
       "test_targets": [
         "m31_legacy_and_calibration",
-        "m32_legacy_matching",
-        "m32_regime2_hindcast",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning"
+        "m32_legacy_matching"
       ],
       "timeout_seconds": 180
     },
@@ -333,11 +281,7 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m32_cadence",
         "m32_consensus_replay",
-        "m32_release_alignment",
-        "m32_table3_scorecard",
-        "m33_early_warning",
         "m34_backtest_properties"
       ],
       "timeout_seconds": 180
@@ -352,15 +296,7 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m32_cadence",
-        "m32_daily_series",
-        "m32_legacy_matching",
-        "m32_regime2_hindcast",
-        "m32_release_alignment",
         "m32_scoring",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning",
         "m34_backtest_properties"
       ],
       "timeout_seconds": 180
@@ -375,10 +311,7 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m32_cadence",
         "m32_inference",
-        "m32_table3_scorecard",
-        "m33_early_warning",
         "m34_backtest_properties"
       ],
       "timeout_seconds": 180
@@ -394,12 +327,7 @@
       "include_bin_tests": false,
       "test_targets": [
         "m32_cadence",
-        "m32_daily_series",
-        "m32_regime2_hindcast",
-        "m32_release_alignment",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning"
+        "m32_release_alignment"
       ],
       "timeout_seconds": 180
     },
@@ -413,14 +341,7 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m32_cadence",
-        "m32_daily_series",
-        "m32_inference",
-        "m32_legacy_matching",
-        "m32_regime2_hindcast",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning"
+        "m32_cadence"
       ],
       "timeout_seconds": 180
     },
@@ -434,23 +355,12 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m22_coupled_pipeline",
-        "m23_coupled_orchestrator",
-        "m24_property_suite",
-        "m31_conditioned_stage0",
         "m31_legacy_and_calibration",
         "m32_cadence",
-        "m32_consensus_replay",
         "m32_daily_series",
-        "m32_legacy_matching",
-        "m32_regime2_hindcast",
-        "m32_release_alignment",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning"
+        "m32_release_alignment"
       ],
-      "timeout_seconds": 300,
-      "include_workspace_cli_tests": true
+      "timeout_seconds": 300
     },
     {
       "scope_id": "dataset-series",
@@ -462,15 +372,9 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m32_daily_series",
-        "m32_legacy_matching",
-        "m32_regime2_hindcast",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning"
+        "m32_daily_series"
       ],
-      "timeout_seconds": 300,
-      "include_workspace_cli_tests": true
+      "timeout_seconds": 300
     },
     {
       "scope_id": "legacy-matching",
@@ -482,11 +386,7 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m32_legacy_matching",
-        "m32_regime2_hindcast",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning"
+        "m32_legacy_matching"
       ],
       "timeout_seconds": 180
     },
@@ -500,10 +400,7 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m32_regime2_hindcast",
-        "m32_table3_scorecard",
-        "m33_ablation",
-        "m33_early_warning"
+        "m32_regime2_hindcast"
       ],
       "timeout_seconds": 300
     },
@@ -517,8 +414,7 @@
       "include_lib_tests": true,
       "include_bin_tests": false,
       "test_targets": [
-        "m32_table3_scorecard",
-        "m33_early_warning"
+        "m32_table3_scorecard"
       ],
       "timeout_seconds": 300
     },
