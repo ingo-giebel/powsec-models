@@ -578,15 +578,102 @@ def verify_test_only_parent_guards(rel_path):
     cfg_test_attr_re = re.compile(r"^#\[\s*cfg\s*\(\s*test\s*\)\s*\]$")
     mod_decl_re = re.compile(r"^(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;$")
     mod_stem_token_re = re.compile(rf"\bmod\s+(?:r#)?{re.escape(stem)}\b")
-    path_kw_re = re.compile(r"#\[\s*(?:cfg_attr\b[^\]]*\b)?path\b")
+    path_ident_re = re.compile(r"\bpath\b")
     attr_token_re = re.compile(r"#\[[^\]]*\]")
-    include_pat = re.compile(rf"\binclude(?:_str|_bytes)?!\s*[\(\[\{{][^\)\]\}}]*{re.escape(basename)}", re.DOTALL)
+    include_head_re = re.compile(r"\binclude(?:_str|_bytes)?!\s*([\(\[\{])")
+    rust_str_token_re = re.compile(r'r(#*)"(.*?)"\1|"((?:\\.|[^"\\])*)"', re.DOTALL)
 
-    def extract_path_value(attr_text):
-        m_raw = re.match(r'^#\[\s*path\s*=\s*r(#*)"(.*?)"\1\s*\]$', attr_text)
+    def decode_rust_escaped_str(raw_body):
+        out = []
+        i = 0
+        n = len(raw_body)
+        while i < n:
+            ch = raw_body[i]
+            if ch != "\\":
+                out.append(ch)
+                i += 1
+                continue
+            i += 1
+            if i >= n:
+                return None
+            esc = raw_body[i]
+            if esc in ('"', "\\", "'"):
+                out.append(esc)
+                i += 1
+            elif esc == "n":
+                out.append("\n")
+                i += 1
+            elif esc == "r":
+                out.append("\r")
+                i += 1
+            elif esc == "t":
+                out.append("\t")
+                i += 1
+            elif esc == "0":
+                out.append("\0")
+                i += 1
+            elif esc == "x" and i + 2 < n:
+                try:
+                    out.append(chr(int(raw_body[i + 1 : i + 3], 16)))
+                except ValueError:
+                    return None
+                i += 3
+            elif esc == "u" and i + 1 < n and raw_body[i + 1] == "{":
+                close_brace = raw_body.find("}", i + 2)
+                if close_brace == -1:
+                    return None
+                hex_digits = raw_body[i + 2 : close_brace].replace("_", "")
+                try:
+                    out.append(chr(int(hex_digits, 16)))
+                except ValueError:
+                    return None
+                i = close_brace + 1
+            elif esc in ("\n", "\r"):
+                i += 1
+                while i < n and raw_body[i] in (" ", "\t", "\n", "\r"):
+                    i += 1
+            else:
+                return None
+        return "".join(out)
+
+    def parse_plain_literal(expr_text):
+        t = expr_text.strip()
+        if t.endswith(","):
+            t = t[:-1].strip()
+        m_raw = re.match(r'^r(#*)"([^"\r\n]*?)"\1$', t)
         if m_raw:
             return m_raw.group(2)
-        m_std = re.match(r'^#\[\s*path\s*=\s*"([^"\\]*)"\s*\]$', attr_text)
+        m_std = re.match(r'^"([^"\\\r\n]*)"$', t)
+        if m_std:
+            return m_std.group(1)
+        return None
+
+    def scan_balanced_group(src, open_idx):
+        pairs = {"(": ")", "[": "]", "{": "}"}
+        closer = pairs[src[open_idx]]
+        depth = 1
+        i = open_idx + 1
+        n = len(src)
+        while i < n and depth > 0:
+            m_str = rust_str_token_re.match(src, i)
+            if m_str:
+                i = m_str.end()
+                continue
+            c = src[i]
+            if c == src[open_idx]:
+                depth += 1
+            elif c == closer:
+                depth -= 1
+                if depth == 0:
+                    return src[open_idx + 1 : i], i + 1
+            i += 1
+        return None, n
+
+    def extract_path_value(attr_text):
+        m_raw = re.match(r'^#\[\s*path\s*=\s*r(#*)"([^"\r\n]*?)"\1\s*\]$', attr_text)
+        if m_raw:
+            return m_raw.group(2)
+        m_std = re.match(r'^#\[\s*path\s*=\s*"([^"\\\r\n]*)"\s*\]$', attr_text)
         if m_std:
             return m_std.group(1)
         return None
@@ -608,9 +695,59 @@ def verify_test_only_parent_guards(rel_path):
         if not full.is_file():
             continue
         cleaned = strip_comments_keep_lines(full.read_text(encoding="utf-8"))
-        if include_pat.search(cleaned):
-            include_refs.append(candidate)
+        file_has_bad_include = False
+        for m_inc in include_head_re.finditer(cleaned):
+            inc_body, _ = scan_balanced_group(cleaned, m_inc.end() - 1)
+            if inc_body is None:
+                include_refs.append(candidate)
+                file_has_bad_include = True
+                break
+            lit_val = parse_plain_literal(inc_body)
+            if lit_val is None or path_targets_file(lit_val) or basename in lit_val:
+                include_refs.append(candidate)
+                file_has_bad_include = True
+                break
+        if file_has_bad_include:
             continue
+
+        # Multi-line attribute scan: every #[...] attribute mentioning `path`
+        # anywhere in `cleaned` must be a single-line plain unescaped #[path = "..."].
+        attr_scan_pos = 0
+        while True:
+            hash_idx = cleaned.find("#", attr_scan_pos)
+            if hash_idx == -1:
+                break
+            # Skip if inside a string literal by advancing via rust_str_token_re from attr_scan_pos.
+            m_skip = rust_str_token_re.search(cleaned, attr_scan_pos)
+            if m_skip and m_skip.start() < hash_idx:
+                attr_scan_pos = m_skip.end()
+                continue
+            after_hash = hash_idx + 1
+            if after_hash < len(cleaned) and cleaned[after_hash] == "!":
+                after_hash += 1
+            while after_hash < len(cleaned) and cleaned[after_hash].isspace():
+                after_hash += 1
+            if after_hash < len(cleaned) and cleaned[after_hash] == "[":
+                attr_inner, end_pos = scan_balanced_group(cleaned, after_hash)
+                if attr_inner is None:
+                    unguarded_refs.append(f"{candidate}:unclosed_attr")
+                    break
+                full_attr_span = cleaned[hash_idx:end_pos]
+                attr_without_strs = rust_str_token_re.sub('""', attr_inner)
+                if path_ident_re.search(attr_without_strs) and extract_path_value(full_attr_span) is None:
+                    unguarded_refs.append(f"{candidate}:ambiguous_path_attr")
+                attr_scan_pos = end_pos
+            else:
+                attr_scan_pos = hash_idx + 1
+
+        decoded_basename_hits = 0
+        for m_lit in rust_str_token_re.finditer(cleaned):
+            if m_lit.group(2) is not None:
+                decoded = m_lit.group(2)
+            else:
+                decoded = decode_rust_escaped_str(m_lit.group(3))
+            if decoded is None or basename in decoded or path_targets_file(decoded):
+                decoded_basename_hits += 1
 
         file_guarded = 0
         path_guarded_count = 0
@@ -638,7 +775,7 @@ def verify_test_only_parent_guards(rel_path):
             has_cfg_test = any(cfg_test_attr_re.match(a) for a in pending_attrs)
             extracted_paths = [extract_path_value(a) for a in pending_attrs]
             ambiguous_path_attr = any(
-                path_kw_re.match(a) and pv is None
+                path_ident_re.search(rust_str_token_re.sub('""', a)) and pv is None
                 for a, pv in zip(pending_attrs, extracted_paths)
             )
             any_path_attr = any(pv is not None for pv in extracted_paths) or ambiguous_path_attr
@@ -674,9 +811,9 @@ def verify_test_only_parent_guards(rel_path):
             elif targets_by_path or basename in rest:
                 unguarded_refs.append(f"{candidate}:{lineno}")
             pending_attrs = []
-        if any(basename in a or (path_kw_re.match(a) and extract_path_value(a) is None) for a in pending_attrs):
+        if any(basename in a or (path_ident_re.search(rust_str_token_re.sub('""', a)) and extract_path_value(a) is None) for a in pending_attrs):
             unguarded_refs.append(f"{candidate}:eof")
-        if cleaned.count(basename) != path_guarded_count:
+        if cleaned.count(basename) != path_guarded_count or decoded_basename_hits != path_guarded_count:
             unguarded_refs.append(f"{candidate}:basename_count_mismatch")
         if len(mod_stem_token_re.findall(cleaned)) != ident_guarded_count:
             unguarded_refs.append(f"{candidate}:mod_stem_count_mismatch")
@@ -1452,7 +1589,7 @@ import sys
 mutants_rc = int(mutants_rc_raw)
 ansi_re = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 cargo_fail_re = re.compile(r"^test ([^\s]+) \.\.\. FAILED\b")
-nextest_fail_re = re.compile(r"^[ \t]*FAIL \[[^\]\r\n]*\][ \t]+(?:\([0-9]+/[0-9]+\)[ \t]+)?([^\s()]+)[ \t]+([^\s]+)[ \t]*$")
+nextest_fail_re = re.compile(r"^[ \t]*FAIL \[[^\]\r\n]*\][ \t]+(?:\([ \t]*[0-9]+[ \t]*/[ \t]*[0-9]+[ \t]*\)[ \t]+)?([^\s()]+)[ \t]+([^\s]+)[ \t]*$")
 
 def scrub(value):
     text = str(value or "")
