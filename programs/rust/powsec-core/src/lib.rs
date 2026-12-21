@@ -10,6 +10,7 @@ pub mod alignment;
 pub mod cadence;
 pub mod consensus;
 pub mod dataset;
+pub mod dataset_series;
 pub mod engine1;
 pub mod engine2;
 pub mod engine3;

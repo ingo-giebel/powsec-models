@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.67.0"
+version: "0.68.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-20"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records delivery of the manifest-verified Table 1, 2, 3, 4, and 6 daily evaluation series loaders (`powsec_core::dataset_series`) and the Table 4 `"stratum-v2-jd"` schema enum alignment fix, advancing the next-step queue to legacy curve/scenario mapping and 12-row Table 3 integration.
 
 ## CHG-20261220-003
 

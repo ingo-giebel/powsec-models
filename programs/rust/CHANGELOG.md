@@ -2,17 +2,31 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-20"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds `powsec_core::dataset_series` with manifest-verified loaders and `ReleasedObservation` projections for Table 1 daily chain stats, Table 2 daily BTC spot and AI/HPC index bars, Table 3 calibrated betas and daily miner equity returns, Table 4 daily pool concentration snapshots and template capability evidence, and Table 6 corporate treasury index events and daily mNAV observations, and aligns Table 4 protocol validation with `"stratum-v2-jd"`.
 
 ## CHG-20261220-002
 

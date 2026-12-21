@@ -10,6 +10,7 @@ use std::fs;
 use std::path::Path;
 
 use crate::alignment::ReleasedObservation;
+pub use crate::dataset_series::*;
 use crate::sha256::sha256_hex;
 use crate::wire_json::{WireJsonError, WireJsonValue, parse_wire_json_bytes};
 
@@ -394,7 +395,7 @@ fn parse_uint_ascii(bytes: &[u8]) -> Option<u32> {
     Some(acc)
 }
 
-fn validate_iso_date_utc(date_str: &str, context: &str) -> Result<(), DatasetError> {
+pub(crate) fn validate_iso_date_utc(date_str: &str, context: &str) -> Result<(), DatasetError> {
     let b = date_str.as_bytes();
     if b.len() != 10 || b.get(4) != Some(&b'-') || b.get(7) != Some(&b'-') {
         return Err(DatasetError::InvalidCausalTimestamp {
@@ -472,11 +473,91 @@ pub(crate) fn utc_unix_seconds(ts: &str) -> Option<i64> {
     Some(days * 86400 + number(11..13)? * 3600 + number(14..16)? * 60 + number(17..19)?)
 }
 
-fn validate_no_newlines(value: &str, context: &str, field: &str) -> Result<(), DatasetError> {
+pub(crate) fn validate_no_newlines(
+    value: &str,
+    context: &str,
+    field: &str,
+) -> Result<(), DatasetError> {
     if value.is_empty() || value.contains('\r') || value.contains('\n') {
         return Err(DatasetError::SchemaStructure {
             context: String::from(context),
             detail: format!("field `{field}` must be non-empty and free of CR/LF characters"),
+        });
+    }
+    Ok(())
+}
+
+pub(crate) fn validate_slug_id(
+    value: &str,
+    context: &str,
+    field: &str,
+) -> Result<(), DatasetError> {
+    let bytes = value.as_bytes();
+    let valid_first = bytes
+        .first()
+        .is_some_and(|b| b.is_ascii_lowercase() || b.is_ascii_digit());
+    let valid_rest = bytes
+        .iter()
+        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || *b == b'-');
+    if !(3..=64).contains(&bytes.len()) || !valid_first || !valid_rest {
+        return Err(DatasetError::SchemaStructure {
+            context: String::from(context),
+            detail: format!(
+                "field `{field}` value `{value}` must match ^[a-z0-9][a-z0-9-]{{2,63}}$"
+            ),
+        });
+    }
+    Ok(())
+}
+
+pub(crate) fn validate_min_chars_no_newlines(
+    value: &str,
+    min_chars: usize,
+    context: &str,
+    field: &str,
+) -> Result<(), DatasetError> {
+    if value.contains(['\r', '\n']) || value.chars().count() < min_chars {
+        return Err(DatasetError::SchemaStructure {
+            context: String::from(context),
+            detail: format!(
+                "field `{field}` must have at least {min_chars} characters and be free of CR/LF characters"
+            ),
+        });
+    }
+    Ok(())
+}
+
+pub(crate) fn validate_uppercase_ticker_1_to_6(
+    value: &str,
+    context: &str,
+    field: &str,
+) -> Result<(), DatasetError> {
+    if !(1..=6).contains(&value.len()) || !value.bytes().all(|b| b.is_ascii_uppercase()) {
+        return Err(DatasetError::SchemaStructure {
+            context: String::from(context),
+            detail: format!("field `{field}` value `{value}` must match ^[A-Z]{{1,6}}$"),
+        });
+    }
+    Ok(())
+}
+
+pub(crate) fn validate_https_uri(
+    value: &str,
+    context: &str,
+    field: &str,
+) -> Result<(), DatasetError> {
+    let has_nonempty_suffix = value
+        .strip_prefix("https://")
+        .is_some_and(|s| !s.is_empty());
+    if !has_nonempty_suffix
+        || value.contains(['\r', '\n'])
+        || value.chars().any(|c| c.is_whitespace() || c == '\u{feff}')
+    {
+        return Err(DatasetError::SchemaStructure {
+            context: String::from(context),
+            detail: format!(
+                "field `{field}` value `{value}` must start with https://, have a non-empty suffix, and contain no whitespace"
+            ),
         });
     }
     Ok(())
@@ -498,7 +579,7 @@ fn validate_lower_hex64(value: &str, context: &str, field: &str) -> Result<(), D
     Ok(())
 }
 
-fn map_wire<T>(res: Result<T, WireJsonError>, context: &str) -> Result<T, DatasetError> {
+pub(crate) fn map_wire<T>(res: Result<T, WireJsonError>, context: &str) -> Result<T, DatasetError> {
     match res {
         Ok(val) => Ok(val),
         Err(source) => Err(DatasetError::WireJson {
@@ -508,14 +589,14 @@ fn map_wire<T>(res: Result<T, WireJsonError>, context: &str) -> Result<T, Datase
     }
 }
 
-fn as_obj<'a>(
+pub(crate) fn as_obj<'a>(
     val: &'a WireJsonValue,
     context: &str,
 ) -> Result<&'a BTreeMap<String, WireJsonValue>, DatasetError> {
     map_wire(val.as_object(), context)
 }
 
-fn require_field<'a>(
+pub(crate) fn require_field<'a>(
     obj: &'a BTreeMap<String, WireJsonValue>,
     field: &str,
     context: &str,
@@ -529,7 +610,7 @@ fn require_field<'a>(
     }
 }
 
-fn req_str<'a>(
+pub(crate) fn req_str<'a>(
     obj: &'a BTreeMap<String, WireJsonValue>,
     field: &str,
     context: &str,
@@ -537,7 +618,7 @@ fn req_str<'a>(
     map_wire(require_field(obj, field, context)?.as_str(), context)
 }
 
-fn req_u32(
+pub(crate) fn req_u32(
     obj: &BTreeMap<String, WireJsonValue>,
     field: &str,
     context: &str,
@@ -553,7 +634,7 @@ fn req_u64(
     map_wire(require_field(obj, field, context)?.as_u64_exact(), context)
 }
 
-fn req_bool(
+pub(crate) fn req_bool(
     obj: &BTreeMap<String, WireJsonValue>,
     field: &str,
     context: &str,
@@ -561,7 +642,7 @@ fn req_bool(
     map_wire(require_field(obj, field, context)?.as_bool(), context)
 }
 
-fn req_f64(
+pub(crate) fn req_f64(
     obj: &BTreeMap<String, WireJsonValue>,
     field: &str,
     context: &str,
@@ -569,7 +650,7 @@ fn req_f64(
     map_wire(require_field(obj, field, context)?.as_f64_finite(), context)
 }
 
-fn req_arr<'a>(
+pub(crate) fn req_arr<'a>(
     obj: &'a BTreeMap<String, WireJsonValue>,
     field: &str,
     context: &str,
@@ -577,7 +658,7 @@ fn req_arr<'a>(
     map_wire(require_field(obj, field, context)?.as_array(), context)
 }
 
-fn check_closed_keys(
+pub(crate) fn check_closed_keys(
     obj: &BTreeMap<String, WireJsonValue>,
     allowed: &[&str],
     context: &str,
@@ -622,7 +703,7 @@ pub fn verify_dataset_table_value(
     }
 
     let table_id = req_str(obj, "table_id", context)?;
-    validate_no_newlines(table_id, context, "table_id")?;
+    validate_slug_id(table_id, context, "table_id")?;
 
     let table_cutoff = req_str(obj, "cutoff_utc", context)?;
     validate_rfc3339_utc(table_cutoff, context)?;
@@ -646,7 +727,7 @@ pub fn verify_dataset_table_value(
     Ok((kind, String::from(actual_ver)))
 }
 
-fn verify_table4_cross_record_invariants(
+pub(crate) fn verify_table4_cross_record_invariants(
     obj: &BTreeMap<String, WireJsonValue>,
     context: &str,
     table_cutoff: &str,
@@ -667,10 +748,25 @@ fn verify_table4_cross_record_invariants(
         context,
     )?;
 
+    let null_policy = req_str(obj, "null_policy", context)?;
+    validate_min_chars_no_newlines(null_policy, 3, context, "null_policy")?;
+    let table_cutoff_secs =
+        utc_unix_seconds(table_cutoff).ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+            context: String::from(context),
+            detail: format!("table cutoff_utc `{table_cutoff}` is invalid or uses leap second"),
+        })?;
+    let cutoff_ms = table_cutoff_secs.checked_mul(1000).ok_or_else(|| {
+        DatasetError::InvalidCausalTimestamp {
+            context: String::from(context),
+            detail: format!("table cutoff_utc `{table_cutoff}` overflows millisecond range"),
+        }
+    })?;
+
     // 1. Validate `template_capability_evidence`: unique (pool_id, protocol), https:// URI,
-    //    `source_published_utc <= table_cutoff`, and `eligible_from_date_utc >= pub_date`.
+    //    `source_published_utc <= table_cutoff`, and strict next-UTC-day `eligible_from_date_utc > pub_day`.
     let evidence_arr = req_arr(obj, "template_capability_evidence", context)?;
-    let mut eligible_dates: BTreeMap<(String, String), String> = BTreeMap::new();
+    let mut eligible_dates: BTreeMap<(String, TemplateCapabilityProtocol), (String, i64)> =
+        BTreeMap::new();
     for (idx, item) in evidence_arr.iter().enumerate() {
         let ev_ctx = format!("{context}:template_capability_evidence[{idx}]");
         let ev = as_obj(item, &ev_ctx)?;
@@ -686,17 +782,27 @@ fn verify_table4_cross_record_invariants(
             &ev_ctx,
         )?;
         let pool_id = req_str(ev, "pool_id", &ev_ctx)?;
-        validate_no_newlines(pool_id, &ev_ctx, "pool_id")?;
-        let protocol = req_str(ev, "protocol", &ev_ctx)?;
-        if !matches!(protocol, "datum" | "stratum_v2_jd") {
-            return Err(DatasetError::SchemaStructure {
-                context: ev_ctx,
-                detail: format!("unsupported capability protocol `{protocol}`"),
-            });
-        }
+        validate_slug_id(pool_id, &ev_ctx, "pool_id")?;
+        let protocol =
+            TemplateCapabilityProtocol::from_wire_str(req_str(ev, "protocol", &ev_ctx)?, &ev_ctx)?;
         let published_utc = req_str(ev, "source_published_utc", &ev_ctx)?;
-        validate_rfc3339_utc(published_utc, &ev_ctx)?;
-        if published_utc > table_cutoff {
+        let published_secs =
+            utc_unix_seconds(published_utc).ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+                context: ev_ctx.clone(),
+                detail: format!(
+                    "capability evidence source_published_utc `{published_utc}` is invalid or uses leap second"
+                ),
+            })?;
+        let source_published_ms =
+            published_secs
+                .checked_mul(1000)
+                .ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+                    context: ev_ctx.clone(),
+                    detail: format!(
+                        "capability evidence source_published_utc `{published_utc}` overflows millisecond range"
+                    ),
+                })?;
+        if source_published_ms > cutoff_ms {
             return Err(DatasetError::CrossRecordInvariant {
                 context: ev_ctx,
                 detail: format!(
@@ -705,25 +811,20 @@ fn verify_table4_cross_record_invariants(
             });
         }
         let eligible_from = req_str(ev, "eligible_from_date_utc", &ev_ctx)?;
-        validate_iso_date_utc(eligible_from, &ev_ctx)?;
+        let eligible_day = iso_date_epoch_days(eligible_from, &ev_ctx)?;
         let pub_day = published_utc.get(0..10).unwrap_or("");
-        if eligible_from < pub_day {
+        let pub_epoch_day = iso_date_epoch_days(pub_day, &ev_ctx)?;
+        if eligible_day != pub_epoch_day + 1 {
             return Err(DatasetError::CrossRecordInvariant {
                 context: ev_ctx,
                 detail: format!(
-                    "eligible_from_date_utc `{eligible_from}` precedes source_published_utc day `{pub_day}`"
+                    "eligible_from_date_utc `{eligible_from}` must equal the first complete UTC day after source_published_utc day `{pub_day}`"
                 ),
             });
         }
         let source_uri = req_str(ev, "source_uri", &ev_ctx)?;
-        validate_no_newlines(source_uri, &ev_ctx, "source_uri")?;
-        if !source_uri.starts_with("https://") {
-            return Err(DatasetError::SchemaStructure {
-                context: ev_ctx,
-                detail: format!("source_uri `{source_uri}` must use https://"),
-            });
-        }
-        let key = (String::from(pool_id), String::from(protocol));
+        validate_https_uri(source_uri, &ev_ctx, "source_uri")?;
+        let key = (String::from(pool_id), protocol);
         if eligible_dates.contains_key(&key) {
             return Err(DatasetError::CrossRecordInvariant {
                 context: ev_ctx,
@@ -732,12 +833,14 @@ fn verify_table4_cross_record_invariants(
                 ),
             });
         }
-        eligible_dates.insert(key, String::from(eligible_from));
+        eligible_dates.insert(key, (String::from(eligible_from), source_published_ms));
     }
 
     // 2. Validate `daily_pool_snapshots`: closed keys (rejecting retired filtering flags),
-    //    date/cutoff bounds, block sum conservation, and dated capability eligibility joins.
+    //    same-day monotonic clock bounds, block sum & 6-decimal share conservation,
+    //    exact integer named-entity strict-majority / NC_51, and dated capability joins.
     let days_arr = req_arr(obj, "daily_pool_snapshots", context)?;
+    let mut prev_snapshot_as_of_ms: Option<i64> = None;
     for (day_idx, day_val) in days_arr.iter().enumerate() {
         let day_ctx = format!("{context}:daily_pool_snapshots[{day_idx}]");
         let day = as_obj(day_val, &day_ctx)?;
@@ -761,8 +864,23 @@ fn verify_table4_cross_record_invariants(
         let date_utc = req_str(day, "date_utc", &day_ctx)?;
         validate_iso_date_utc(date_utc, &day_ctx)?;
         let as_of_utc = req_str(day, "as_of_utc", &day_ctx)?;
-        validate_rfc3339_utc(as_of_utc, &day_ctx)?;
-        if as_of_utc > table_cutoff {
+        let as_of_secs =
+            utc_unix_seconds(as_of_utc).ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+                context: day_ctx.clone(),
+                detail: format!(
+                    "daily snapshot as_of_utc `{as_of_utc}` is invalid or uses leap second"
+                ),
+            })?;
+        let snapshot_as_of_ms =
+            as_of_secs
+                .checked_mul(1000)
+                .ok_or_else(|| DatasetError::InvalidCausalTimestamp {
+                    context: day_ctx.clone(),
+                    detail: format!(
+                        "daily snapshot as_of_utc `{as_of_utc}` overflows millisecond range"
+                    ),
+                })?;
+        if snapshot_as_of_ms > cutoff_ms {
             return Err(DatasetError::InvalidCausalTimestamp {
                 context: day_ctx,
                 detail: format!(
@@ -770,9 +888,41 @@ fn verify_table4_cross_record_invariants(
                 ),
             });
         }
+        if as_of_utc.get(0..10) != Some(date_utc) {
+            return Err(DatasetError::InvalidCausalTimestamp {
+                context: day_ctx,
+                detail: format!(
+                    "daily snapshot as_of_utc `{as_of_utc}` must fall on date_utc `{date_utc}`"
+                ),
+            });
+        }
+        if let Some(prev_ms) = prev_snapshot_as_of_ms
+            && snapshot_as_of_ms < prev_ms
+        {
+            return Err(DatasetError::InvalidCausalTimestamp {
+                context: day_ctx,
+                detail: format!(
+                    "daily snapshot as_of_utc `{as_of_utc}` decreases relative to previous snapshot"
+                ),
+            });
+        }
+        prev_snapshot_as_of_ms = Some(snapshot_as_of_ms);
+
         let total_blocks = req_u32(day, "total_blocks", &day_ctx)?;
+        if total_blocks == 0 {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: day_ctx,
+                detail: String::from("daily snapshot requires total_blocks >= 1"),
+            });
+        }
+        let tot = u64::from(total_blocks);
         let pools_arr = req_arr(day, "pools", &day_ctx)?;
         let mut block_sum = 0_u64;
+        let mut ppm_sum = 0_u64;
+        let mut base_ppm_sum = 0_u64;
+        let mut max_blocks_mined = 0_u32;
+        let mut shares_ppm: Vec<(u32, u64, u64)> = Vec::with_capacity(pools_arr.len());
+        let mut named_entity_blocks: BTreeMap<String, u64> = BTreeMap::new();
         for (p_idx, p_val) in pools_arr.iter().enumerate() {
             let p_ctx = format!("{day_ctx}:pools[{p_idx}]");
             let pool = as_obj(p_val, &p_ctx)?;
@@ -789,24 +939,67 @@ fn verify_table4_cross_record_invariants(
                 &p_ctx,
             )?;
             let pool_id = req_str(pool, "pool_id", &p_ctx)?;
-            validate_no_newlines(pool_id, &p_ctx, "pool_id")?;
+            validate_slug_id(pool_id, &p_ctx, "pool_id")?;
+            let beneficial_entity_id = req_str(pool, "beneficial_entity_id", &p_ctx)?;
+            validate_slug_id(beneficial_entity_id, &p_ctx, "beneficial_entity_id")?;
             let is_residual = req_bool(pool, "is_residual_bucket", &p_ctx)?;
             let blocks_mined = req_u32(pool, "blocks_mined", &p_ctx)?;
             block_sum = block_sum.saturating_add(u64::from(blocks_mined));
+            if blocks_mined > max_blocks_mined {
+                max_blocks_mined = blocks_mined;
+            }
+            if !is_residual {
+                let entry = named_entity_blocks
+                    .entry(String::from(beneficial_entity_id))
+                    .or_insert(0);
+                *entry = entry.saturating_add(u64::from(blocks_mined));
+            }
+
+            let share = req_f64(pool, "pool_block_share", &p_ctx)?;
+            if !share.is_finite() || !(0.0..=1.0).contains(&share) {
+                return Err(DatasetError::SchemaStructure {
+                    context: p_ctx,
+                    detail: format!("pool_block_share `{share}` must be finite and in [0.0, 1.0]"),
+                });
+            }
+            let ppm_f = libm::rint(share * 1_000_000.0);
+            #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+            let ppm = ppm_f as u64;
+            #[allow(clippy::cast_precision_loss)]
+            let reconstructed = (ppm as f64) / 1_000_000.0;
+            if reconstructed.to_bits() != share.to_bits() {
+                return Err(DatasetError::CrossRecordInvariant {
+                    context: p_ctx,
+                    detail: format!(
+                        "pool_block_share `{share}` is not an exact 6-decimal IEEE-754 value"
+                    ),
+                });
+            }
+            let num = u64::from(blocks_mined) * 1_000_000_u64;
+            let mut base_ppm = num / tot;
+            let rem = num % tot;
+            if rem * 2 > tot || (rem * 2 == tot && (base_ppm & 1) == 1) {
+                base_ppm += 1;
+            }
+            ppm_sum = ppm_sum.saturating_add(ppm);
+            base_ppm_sum = base_ppm_sum.saturating_add(base_ppm);
+            shares_ppm.push((blocks_mined, ppm, base_ppm));
 
             let proto_val = require_field(pool, "template_protocol", &p_ctx)?;
             if !proto_val.is_null() {
-                let proto = map_wire(proto_val.as_str(), &p_ctx)?;
-                if is_residual || !matches!(proto, "datum" | "stratum_v2_jd") {
+                let proto_raw = map_wire(proto_val.as_str(), &p_ctx)?;
+                if is_residual {
                     return Err(DatasetError::SchemaStructure {
                         context: p_ctx,
                         detail: format!(
-                            "invalid template_protocol `{proto}` (residual={is_residual})"
+                            "invalid template_protocol `{proto_raw}` (residual={is_residual})"
                         ),
                     });
                 }
-                let lookup_key = (String::from(pool_id), String::from(proto));
-                let Some(eligible_from) = eligible_dates.get(&lookup_key) else {
+                let proto = TemplateCapabilityProtocol::from_wire_str(proto_raw, &p_ctx)?;
+                let lookup_key = (String::from(pool_id), proto);
+                let Some((eligible_from, source_published_ms)) = eligible_dates.get(&lookup_key)
+                else {
                     return Err(DatasetError::CrossRecordInvariant {
                         context: p_ctx,
                         detail: format!(
@@ -822,15 +1015,95 @@ fn verify_table4_cross_record_invariants(
                         ),
                     });
                 }
+                if *source_published_ms > snapshot_as_of_ms {
+                    return Err(DatasetError::CrossRecordInvariant {
+                        context: p_ctx,
+                        detail: format!(
+                            "pool `{pool_id}` cites `{proto}` before capability evidence publication time"
+                        ),
+                    });
+                }
             }
         }
-        if block_sum != u64::from(total_blocks) {
+        if block_sum != tot {
             return Err(DatasetError::CrossRecordInvariant {
                 context: day_ctx,
                 detail: format!(
                     "sum of pools[].blocks_mined ({block_sum}) differs from total_blocks ({total_blocks})"
                 ),
             });
+        }
+        if ppm_sum != 1_000_000 {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: day_ctx,
+                detail: format!(
+                    "sum of 6-decimal pool_block_share ppm ({ppm_sum}) differs from 1_000_000"
+                ),
+            });
+        }
+        let remainder_delta = 1_000_000_i128 - i128::from(base_ppm_sum);
+        let mut adjusted_count = 0_usize;
+        for (blocks_mined, ppm, base_ppm) in shares_ppm {
+            if ppm != base_ppm {
+                adjusted_count += 1;
+                let diff = i128::from(ppm) - i128::from(base_ppm);
+                if adjusted_count > 1 || blocks_mined != max_blocks_mined || diff != remainder_delta
+                {
+                    return Err(DatasetError::CrossRecordInvariant {
+                        context: day_ctx,
+                        detail: format!(
+                            "pool_block_share rounding adjustment violates largest-pool remainder rule (diff={diff}, expected={remainder_delta}, blocks={blocks_mined}, max={max_blocks_mined})"
+                        ),
+                    });
+                }
+            }
+        }
+        if remainder_delta != 0 && adjusted_count != 1 {
+            return Err(DatasetError::CrossRecordInvariant {
+                context: day_ctx,
+                detail: format!(
+                    "expected exactly one largest-pool rounding adjustment of {remainder_delta} ppm"
+                ),
+            });
+        }
+
+        let no_entity_majority = req_bool(day, "no_entity_majority", &day_ctx)?;
+        let nc51_raw = require_field(day, "entity_nakamoto_coefficient_51", &day_ctx)?;
+        let nc51 = if nc51_raw.is_null() {
+            None
+        } else {
+            Some(map_wire(nc51_raw.as_u32_exact(), &day_ctx)?)
+        };
+        let mut entity_totals: Vec<u64> = named_entity_blocks.into_values().collect();
+        entity_totals.sort_unstable_by(|a, b| b.cmp(a));
+        let named_sum: u64 = entity_totals.iter().sum();
+        if named_sum * 2 <= tot {
+            if !no_entity_majority || nc51.is_some() {
+                return Err(DatasetError::CrossRecordInvariant {
+                    context: day_ctx,
+                    detail: format!(
+                        "named entity blocks ({named_sum}) <= 50% of total_blocks ({tot}) requires no_entity_majority=true and null entity_nakamoto_coefficient_51"
+                    ),
+                });
+            }
+        } else {
+            let mut running = 0_u64;
+            let mut expected_k: Option<u32> = None;
+            for (idx, ent_blocks) in entity_totals.iter().enumerate() {
+                running = running.saturating_add(*ent_blocks);
+                if running * 2 > tot {
+                    expected_k = u32::try_from(idx + 1).ok();
+                    break;
+                }
+            }
+            if no_entity_majority || nc51 != expected_k {
+                return Err(DatasetError::CrossRecordInvariant {
+                    context: day_ctx,
+                    detail: format!(
+                        "expected no_entity_majority=false and entity_nakamoto_coefficient_51={expected_k:?} for named block distribution against total_blocks={tot}"
+                    ),
+                });
+            }
         }
     }
 
@@ -858,6 +1131,8 @@ fn verify_table4_cross_record_invariants(
             ],
             &w_ctx,
         )?;
+        let window_id = req_str(win, "window_id", &w_ctx)?;
+        validate_slug_id(window_id, &w_ctx, "window_id")?;
         let start_height = req_u32(win, "start_height", &w_ctx)?;
         let end_height = req_u32(win, "end_height", &w_ctx)?;
         if end_height < start_height {
@@ -1197,7 +1472,7 @@ fn is_valid_sec_accession(accession: &str) -> bool {
         })
 }
 
-fn load_verified_empirical_table_value(
+pub(crate) fn load_verified_empirical_table_value(
     repo_root: &Path,
     manifest_rel_path: &str,
     policy: &DatasetVerificationPolicy,
@@ -1608,7 +1883,7 @@ const MINER_FILING_ALLOWED_KEYS: [&str; 24] = [
 
 const SEC_EDGAR_ARCHIVES_PREFIX: &str = "https://www.sec.gov/Archives/edgar/data/";
 
-fn opt_f64(
+pub(crate) fn opt_f64(
     obj: &BTreeMap<String, WireJsonValue>,
     field: &str,
     context: &str,
@@ -1621,7 +1896,7 @@ fn opt_f64(
     Ok(Some(if val == 0.0 { 0.0 } else { val }))
 }
 
-fn opt_nonneg_f64(
+pub(crate) fn opt_nonneg_f64(
     obj: &BTreeMap<String, WireJsonValue>,
     field: &str,
     context: &str,
@@ -1862,9 +2137,9 @@ const CME_MICRO_133742_TENTHS_BTC: u64 = 1;
 /// Exact conversion denominator from integer tenths of BTC to binary64 BTC (`10.0`).
 const TENTHS_PER_BTC: f64 = 10.0;
 /// Milliseconds per UTC second (`1000`).
-const MILLIS_PER_SECOND: i64 = 1000;
+pub(crate) const MILLIS_PER_SECOND: i64 = 1000;
 /// Seconds per UTC civil day (`86,400`).
-const SECONDS_PER_DAY: i64 = 86_400;
+pub(crate) const SECONDS_PER_DAY: i64 = 86_400;
 
 /// Target observation-date identity for a CFTC Commitments of Traders futures-only open-interest
 /// level (`CONCEPT.md` §4.2, Table 3).
@@ -2007,7 +2282,7 @@ fn parse_utc_millis_exact_3dp(ts: &str, context: &str, field: &str) -> Result<i6
     Ok(secs * MILLIS_PER_SECOND + i64::from(millis))
 }
 
-fn iso_date_epoch_days(date_str: &str, context: &str) -> Result<i64, DatasetError> {
+pub(crate) fn iso_date_epoch_days(date_str: &str, context: &str) -> Result<i64, DatasetError> {
     validate_iso_date_utc(date_str, context)?;
     let ts = format!("{date_str}T00:00:00Z");
     let secs = utc_unix_seconds(&ts).ok_or_else(|| DatasetError::InvalidCausalTimestamp {
@@ -3075,7 +3350,7 @@ mod tests {
 
         // Unknown table schema rejected.
         let unk = parse_wire_json(
-            r#"{"$schema":"unknown.json","schema_version":"0.1.0","table_id":"t","cutoff_utc":"2026-02-17T23:59:59Z"}"#,
+            r#"{"$schema":"unknown.json","schema_version":"0.1.0","table_id":"tbl-test","cutoff_utc":"2026-02-17T23:59:59Z"}"#,
             8,
         )
         .unwrap();
@@ -3134,12 +3409,42 @@ mod tests {
         // 2. Stratum V2 JD row without capability evidence.
         let m2 = fixture_text.replacen(
             r#""template_protocol": null"#,
-            r#""template_protocol": "stratum_v2_jd""#,
+            r#""template_protocol": "stratum-v2-jd""#,
             1,
         );
         assert!(matches!(
             verify_dataset_table_value(&parse_wire_json(&m2, 32).unwrap(), "m2", None, &policy),
             Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+
+        // 2b. Underscored legacy spelling is rejected as SchemaStructure.
+        let m2_legacy = fixture_text.replacen(
+            r#""template_protocol": null"#,
+            r#""template_protocol": "stratum_v2_jd""#,
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&m2_legacy, 32).unwrap(),
+                "m2_legacy",
+                None,
+                &policy
+            ),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+        let m2_ev_legacy = fixture_text.replacen(
+            r#""protocol": "datum""#,
+            r#""protocol": "stratum_v2_jd""#,
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&m2_ev_legacy, 32).unwrap(),
+                "m2_ev_legacy",
+                None,
+                &policy
+            ),
+            Err(DatasetError::SchemaStructure { .. })
         ));
 
         // 3. Duplicate (pool_id, protocol) evidence with different URI.
@@ -3184,15 +3489,54 @@ mod tests {
             Err(DatasetError::CrossRecordInvariant { .. })
         ));
 
-        // 6. Pool row citing DATUM before eligible_from_date_utc.
-        let m6 = fixture_text.replacen(
+        // 6. Pool row citing DATUM before eligible_from_date_utc, plus two-days-late evidence date.
+        let m6_two_days_late = fixture_text.replacen(
             r#""eligible_from_date_utc": "2024-10-19""#,
-            r#""eligible_from_date_utc": "2026-10-01""#,
+            r#""eligible_from_date_utc": "2024-10-20""#,
             1,
         );
         assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&m6_two_days_late, 32).unwrap(),
+                "m6_two_days_late",
+                None,
+                &policy
+            ),
+            Err(DatasetError::CrossRecordInvariant { detail, .. })
+                if detail.contains("first complete UTC day")
+        ));
+
+        let m6 = fixture_text
+            .replacen(
+                r#""source_published_utc": "2024-10-18T21:49:08Z""#,
+                r#""source_published_utc": "2026-09-30T21:49:08Z""#,
+                1,
+            )
+            .replacen(
+                r#""eligible_from_date_utc": "2024-10-19""#,
+                r#""eligible_from_date_utc": "2026-10-01""#,
+                1,
+            );
+        assert!(matches!(
             verify_dataset_table_value(&parse_wire_json(&m6, 32).unwrap(), "m6", None, &policy),
-            Err(DatasetError::CrossRecordInvariant { .. })
+            Err(DatasetError::CrossRecordInvariant { detail, .. })
+                if detail.contains("before eligible_from_date_utc")
+        ));
+
+        // 6b. Unicode non-breaking space in Table 4 source_uri is rejected as SchemaStructure.
+        let m6_nbsp_uri = fixture_text.replacen(
+            "https://github.com/OCEAN-xyz/datum_gateway/releases/tag/v0.2beta",
+            "https://github.com/OCEAN-xyz/datum_gateway/releases/tag/v0.2\\u00a0beta",
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&m6_nbsp_uri, 32).unwrap(),
+                "m6_nbsp_uri",
+                None,
+                &policy
+            ),
+            Err(DatasetError::SchemaStructure { .. })
         ));
 
         // 7. BIP-110 signaling_share inconsistent with signaling_blocks / window_blocks.
@@ -3317,7 +3661,7 @@ mod tests {
         let table_bytes = br#"{
   "$schema": "urn:powsec-models:schema:btc-spot-and-ai-index-daily:1",
   "schema_version": "0.1.0",
-  "table_id": "t2",
+  "table_id": "tbl-t2",
   "cutoff_utc": "2026-02-17T23:59:59Z"
 }"#;
         fs::write(tmp.join("data/t2.json"), table_bytes).unwrap();
@@ -3601,9 +3945,9 @@ mod tests {
         let policy = test_policy();
 
         // Exact equalities:
-        // - evidence #1: eligible_from_date_utc == pub_day AND daily snapshot date_utc == eligible_from
-        // - evidence #2: source_published_utc == table_cutoff AND eligible_from_date_utc == pub_day
-        // - snapshot as_of_utc == table_cutoff
+        // - evidence #1: eligible_from_date_utc == pub_day + 1 AND daily snapshot date_utc == eligible_from
+        // - evidence #2: source_published_utc == 2026-12-05T23:59:59Z AND eligible_from_date_utc == 2026-12-06
+        // - snapshot as_of_utc on date_utc == 2026-09-15T23:59:59Z
         // - window #0: end_height == start_height, MUST_SIGNAL with signaling_blocks == window_blocks
         //   and chain_valid == true, window as_of_utc == table_cutoff
         // - window #1: |expected_share - signaling_share| == signaling_share_abs_tol (exact binary 0.25)
@@ -3617,14 +3961,14 @@ mod tests {
     {
       "pool_id": "ocean-pool",
       "protocol": "datum",
-      "source_published_utc": "2026-09-15T00:00:00Z",
+      "source_published_utc": "2026-09-14T23:59:59Z",
       "eligible_from_date_utc": "2026-09-15",
       "source_uri": "https://example.com/datum"
     },
     {
       "pool_id": "braiins-pool",
-      "protocol": "stratum_v2_jd",
-      "source_published_utc": "2026-12-06T23:59:59Z",
+      "protocol": "stratum-v2-jd",
+      "source_published_utc": "2026-12-05T23:59:59Z",
       "eligible_from_date_utc": "2026-12-06",
       "source_uri": "https://example.com/sv2"
     }
@@ -3632,7 +3976,7 @@ mod tests {
   "daily_pool_snapshots": [
     {
       "date_utc": "2026-09-15",
-      "as_of_utc": "2026-12-06T23:59:59Z",
+      "as_of_utc": "2026-09-15T23:59:59Z",
       "block_height_start": 914500,
       "block_height_end": 914501,
       "total_blocks": 2,
@@ -3655,7 +3999,7 @@ mod tests {
   ],
   "bip110_signaling_windows": [
     {
-      "window_id": "w0",
+      "window_id": "win-0",
       "start_height": 959616,
       "end_height": 959616,
       "deployment_state": "MUST_SIGNAL",
@@ -3667,7 +4011,7 @@ mod tests {
       "as_of_utc": "2026-12-06T23:59:59Z"
     },
     {
-      "window_id": "w1",
+      "window_id": "win-1",
       "start_height": 959617,
       "end_height": 959618,
       "deployment_state": "STARTED",
@@ -3696,6 +4040,45 @@ mod tests {
                 String::from("0.4.0")
             ))
         );
+
+        // Same-day eligible_from_date_utc == pub_day must be rejected (strict next-UTC-day rule).
+        let same_day_eligible = boundary_valid.replacen(
+            r#""source_published_utc": "2026-09-14T23:59:59Z""#,
+            r#""source_published_utc": "2026-09-15T00:00:00Z""#,
+            1,
+        );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&same_day_eligible, 32).unwrap(),
+                "same-day-ev",
+                Some("2026-12-06T23:59:59Z"),
+                &tol_policy
+            ),
+            Err(DatasetError::CrossRecordInvariant { detail, .. })
+                if detail.contains("first complete UTC day")
+        ));
+
+        // Next-day eligible_from_date_utc when source was published after snapshot_as_of_utc must also fail.
+        let ev_after_snap = fixture_text
+            .replacen(
+                r#""source_published_utc": "2024-10-18T21:49:08Z""#,
+                r#""source_published_utc": "2026-09-15T23:59:59Z""#,
+                1,
+            )
+            .replacen(
+                r#""eligible_from_date_utc": "2024-10-19""#,
+                r#""eligible_from_date_utc": "2026-09-16""#,
+                1,
+            );
+        assert!(matches!(
+            verify_dataset_table_value(
+                &parse_wire_json(&ev_after_snap, 32).unwrap(),
+                "ev-after-snap",
+                None,
+                &policy
+            ),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
 
         // Evidence published strictly after table cutoff with matching eligible_from_date_utc.
         let ev_after_cutoff = fixture_text
@@ -3908,7 +4291,7 @@ mod tests {
         let table_bytes = br#"{
   "$schema": "urn:powsec-models:schema:btc-spot-and-ai-index-daily:1",
   "schema_version": "0.1.0",
-  "table_id": "t2",
+  "table_id": "tbl-t2",
   "cutoff_utc": "2026-02-17T00:00:00Z"
 }"#;
         fs::write(tmp.join("data/t2.json"), table_bytes).unwrap();

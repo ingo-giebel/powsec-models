@@ -2,17 +2,32 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.54.0"
+version: "0.55.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-20"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds manifest-verified daily evaluation series loaders for Tables 1, 2, 3, 4, and 6 (`powsec_core::dataset_series`) with direct `ReleasedObservation` projections, aligns Table 4 `template_protocol` validation with the schema's hyphenated `"stratum-v2-jd"` enum value, and verifies exact row counts and schema/clock invariants across both frozen manifests (`2026-02-17` and `2026-12-06`), with 100% 9-ticker US equity session-calendar parity across Tables 2, 3, 5, and 6 verified over the `292`-day `2026-02-18`–`2026-12-06` out-of-sample evaluation window (preserving the `265` historical pre-relisting `CORZ` closed rows from `2023-01-03` through `2024-01-23`).
 
 ## CHG-20261220-002
 

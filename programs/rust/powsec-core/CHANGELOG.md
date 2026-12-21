@@ -2,17 +2,34 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.21.0"
+version: "0.22.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-20"
+last_updated: "2026-12-21"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261221-001
+
+```yaml
+id: "CHG-20261221-001"
+date: "2026-12-21"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src/dataset.rs"
+  - "programs/rust/powsec-core/src/dataset_series.rs"
+  - "programs/rust/powsec-core/src/lib.rs"
+  - "programs/rust/powsec-core/tests/m32_daily_series.rs"
+breaking: false
+```
+
+Adds `powsec_core::dataset_series` (re-exported from `powsec_core::dataset`) with manifest-verified daily evaluation series loaders and `ReleasedObservation` projections for Tables 1, 2, 3, 4, and 6, and routes Table 4 `template_protocol` checks through `TemplateCapabilityProtocol::from_wire_str` (`"datum"` / `"stratum-v2-jd"`) so underscored `"stratum_v2_jd"` is rejected with `DatasetError::SchemaStructure`. Exact row counts and schema/clock invariants are verified across both frozen manifests (`1,144` ex-ante vs `1,436` evaluation daily rows, `6` evaluation vs `3` ex-ante index events, and `0` non-null `disclosed_btc_sales_btc_per_day` rows), while 100% 9-ticker US equity session-calendar parity (`202` open US equity sessions vs `90` closed days across Tables 2, 3, 5, and 6) is verified over the `292`-day `2026-02-18`–`2026-12-06` out-of-sample evaluation window (preserving the `265` historical pre-relisting `CORZ` closed rows from `2023-01-03` through `2024-01-23`).
 
 ## CHG-20261220-003
 
