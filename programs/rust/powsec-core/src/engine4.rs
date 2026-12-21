@@ -771,6 +771,28 @@ mod tests {
     }
 
     #[test]
+    fn ablated_arrivals_retain_soft_fork_admission_without_fee_elasticity()
+    -> Result<(), SimulationError> {
+        let mut cfg = sample_fee_config();
+        cfg.base_inscription_arrival_tx_per_sec = 2.5;
+        let mut state = Engine4State::from_config(&cfg, false)?;
+        let out = advance_engine4_step_with_ablation(
+            &cfg,
+            &mut state,
+            0,
+            true,
+            0.25,
+            0.0,
+            2.0,
+            &mut fee_rng(0),
+            false,
+        )?;
+        // 75% of 2.5 tx/s, independent of the positive clearing fee.
+        assert_eq!(out.effective_inscription_arrival_rate_tx_per_sec, 1.875);
+        Ok(())
+    }
+
+    #[test]
     fn draws_elastic_arrivals_in_order_and_purges_only_opening_weight()
     -> Result<(), SimulationError> {
         let mut cfg = sample_fee_config();

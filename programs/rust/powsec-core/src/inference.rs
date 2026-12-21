@@ -199,7 +199,8 @@ pub(crate) fn uniform_below(
     let threshold = bound.wrapping_neg() % bound;
     // Every nonzero bound rejects less than half the words. This liveness guard
     // costs no extra draws and gives exhaustion probability below 2^-256 for IID words.
-    for _ in 0..256 {
+    const MAX_DRAW_ATTEMPTS: u32 = 4 * u64::BITS;
+    for _ in 0..MAX_DRAW_ATTEMPTS {
         let draw = next();
         if draw >= threshold {
             return Ok((draw % bound) as usize);
@@ -228,9 +229,15 @@ mod tests {
         assert_eq!(uniform_below(|| words.next().unwrap_or(0), 10), Ok(6));
         assert_eq!(words.next(), Some(17));
         assert_eq!(uniform_below(|| 0, 4), Ok(0));
-        assert_eq!(
-            uniform_below(|| 0, 10),
-            Err(InferenceError::RejectionLimitExceeded)
+        let mut rejected = 0;
+        let exhausted = uniform_below(
+            || {
+                rejected += 1;
+                0
+            },
+            10,
         );
+        assert_eq!(exhausted, Err(InferenceError::RejectionLimitExceeded));
+        assert_eq!(rejected, 256);
     }
 }

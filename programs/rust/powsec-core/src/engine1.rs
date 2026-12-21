@@ -539,14 +539,13 @@ pub(crate) fn advance_engine1_continuous_daa_proxy_step(
                     })?;
             working.intra_epoch_blocks = 0;
             working.epoch_elapsed_seconds = 0.0;
-            if retargets.len() == retargets.capacity() {
-                retargets
-                    .try_reserve(1)
-                    .map_err(|_| SimulationError::NonFiniteArithmetic {
-                        stage: StageId::Stage1Engine1Daa,
-                        detail: "failed to reserve continuous DAA retarget buffer",
-                    })?;
-            }
+            // try_reserve already skips allocation when there is spare capacity.
+            retargets
+                .try_reserve(1)
+                .map_err(|_| SimulationError::NonFiniteArithmetic {
+                    stage: StageId::Stage1Engine1Daa,
+                    detail: "failed to reserve continuous DAA retarget buffer",
+                })?;
             retargets.push(event);
         }
     }
@@ -557,13 +556,7 @@ pub(crate) fn advance_engine1_continuous_daa_proxy_step(
     let alpha_daa = -libm::expm1(-adjustment_rate_per_day * dt_days);
     let d_floor =
         (min_difficulty_factor * config.initial_difficulty).max(config.minimum_difficulty_floor);
-    let d_next = (opening_difficulty + alpha_daa * (d_target - opening_difficulty)).max(d_floor);
-    if !d_target.is_finite() || !alpha_daa.is_finite() || !d_next.is_finite() {
-        return Err(SimulationError::NonFiniteArithmetic {
-            stage: StageId::Stage1Engine1Daa,
-            detail: "continuous DAA proxy update overflowed finite f64",
-        });
-    }
+    let d_next = continuous_daa_difficulty(opening_difficulty, d_target, alpha_daa, d_floor)?;
     working.difficulty = d_next;
     working.equilibrium_hashrate_ehs =
         derive_equilibrium_hashrate_ehs(d_next, config.target_block_seconds)?;
@@ -580,6 +573,23 @@ pub(crate) fn advance_engine1_continuous_daa_proxy_step(
         security,
         rng_words_consumed: rng.words_consumed(),
     })
+}
+
+fn continuous_daa_difficulty(
+    opening_difficulty: f64,
+    d_target: f64,
+    alpha_daa: f64,
+    d_floor: f64,
+) -> Result<f64, SimulationError> {
+    let d_next = (opening_difficulty + alpha_daa * (d_target - opening_difficulty)).max(d_floor);
+    // max can mask a NaN intermediate by returning the finite floor.
+    if !d_target.is_finite() || !alpha_daa.is_finite() || !d_next.is_finite() {
+        return Err(SimulationError::NonFiniteArithmetic {
+            stage: StageId::Stage1Engine1Daa,
+            detail: "continuous DAA proxy update overflowed finite f64",
+        });
+    }
+    Ok(d_next)
 }
 
 fn validate_hashrates(active: f64, idle: f64) -> Result<(), SimulationError> {
@@ -1230,6 +1240,121 @@ mod tests {
             state5.security_metrics(&cfg5, f64::MIN_POSITIVE, 0.0),
             Err(SimulationError::NonFiniteArithmetic { .. })
         ));
+    }
+
+    #[test]
+    fn continuous_daa_proxy_validates_each_input_before_a_chain_halt() {
+        let cfg = sample_daa_config();
+        let opening = Engine1State::from_config(&cfg).unwrap();
+        let run = |seconds, fleet, rate, floor| {
+            let mut state = opening;
+            let mut rng = StepStageRng::new(&[2; 32], 0, RngStageId::Stage1Engine1Daa, 0, 2);
+            let result = advance_engine1_continuous_daa_proxy_step(
+                &cfg, &mut state, 0.0, 0.0, fleet, rate, floor, seconds, 1, &mut rng,
+            );
+            assert_eq!(rng.words_consumed(), 0);
+            if result.is_err() {
+                assert_eq!(state, opening);
+            }
+            result
+        };
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0] {
+            assert!(matches!(
+                run(bad, 1.0, 0.25, 0.5),
+                Err(SimulationError::InvalidStepDurationSeconds { step_seconds })
+                    if step_seconds.to_bits() == bad.to_bits()
+            ));
+            assert!(matches!(
+                run(1.0, bad, 0.25, 0.5),
+                Err(SimulationError::InvalidActiveHashrate { hashrate_ehs })
+                    if hashrate_ehs.to_bits() == bad.to_bits()
+            ));
+        }
+        for rate in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
+            assert!(matches!(
+                run(1.0, 1.0, rate, 0.5),
+                Err(SimulationError::InvalidDifficultyState { .. })
+            ));
+        }
+        for floor in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            -1.0,
+            0.0,
+            1.0_f64.next_up(),
+        ] {
+            assert!(matches!(
+                run(1.0, 1.0, 0.25, floor),
+                Err(SimulationError::InvalidDifficultyState { .. })
+            ));
+        }
+        assert!(run(1.0, 1.0, 0.0, 1.0).unwrap().security.chain_halted);
+    }
+
+    #[test]
+    fn continuous_daa_proxy_counts_an_arrival_at_step_end_without_an_overshoot_draw() {
+        let mut cfg = sample_daa_config();
+        cfg.initial_intra_epoch_blocks = cfg.epoch_blocks - 1;
+        cfg.initial_epoch_elapsed_seconds = 1.0;
+        let mut state = Engine1State::from_config(&cfg).unwrap();
+        let eq = state.equilibrium_hashrate_ehs;
+        let mut rng = StepStageRng::new(&[2; 32], 0, RngStageId::Stage1Engine1Daa, 0, 2);
+        let step = rng
+            .clone()
+            .sample_exponential(1.0 / cfg.target_block_seconds)
+            .unwrap();
+        let out = advance_engine1_continuous_daa_proxy_step(
+            &cfg, &mut state, eq, 0.0, eq, 0.0, 1.0, step, 1, &mut rng,
+        )
+        .unwrap();
+        assert_eq!(out.blocks_mined, 1);
+        assert_eq!(out.rng_words_consumed, 2);
+        assert_eq!(out.retargets.len(), 1);
+        assert_eq!(out.retargets[0].realized_epoch_seconds, 1.0 + step);
+        assert_eq!(state.epoch_index, 1);
+        assert_eq!(state.epoch_elapsed_seconds, 0.0);
+        assert_eq!(state.difficulty, cfg.initial_difficulty);
+    }
+
+    #[test]
+    fn continuous_daa_proxy_rejects_underflow_and_overflow_before_sampling() {
+        let cfg = sample_daa_config();
+        let mut state = Engine1State::from_config(&cfg).unwrap();
+        let eq = state.equilibrium_hashrate_ehs;
+        for (active, equilibrium) in [(f64::from_bits(1), eq), (eq, f64::MIN_POSITIVE)] {
+            state.equilibrium_hashrate_ehs = equilibrium;
+            let opening = state;
+            let mut rng = StepStageRng::new(&[2; 32], 0, RngStageId::Stage1Engine1Daa, 0, 2);
+            assert!(matches!(
+                advance_engine1_continuous_daa_proxy_step(
+                    &cfg, &mut state, active, 0.0, eq, 0.25, 0.5, 1.0, 1, &mut rng,
+                ),
+                Err(SimulationError::NonFiniteArithmetic {
+                    stage: StageId::Stage1Engine1Daa,
+                    detail: "block arrival intensity lambda_blk is not finite and strictly positive",
+                })
+            ));
+            assert_eq!(rng.words_consumed(), 0);
+            assert_eq!(state, opening);
+        }
+    }
+
+    #[test]
+    fn continuous_daa_proxy_rejects_nonfinite_target_weight_and_result_independently() {
+        for (target, alpha, floor) in [
+            (f64::INFINITY, 0.0, 1.0),
+            (2.0, f64::NAN, 1.0),
+            (2.0, 0.5, f64::INFINITY),
+        ] {
+            assert!(matches!(
+                continuous_daa_difficulty(1.0, target, alpha, floor),
+                Err(SimulationError::NonFiniteArithmetic {
+                    stage: StageId::Stage1Engine1Daa,
+                    ..
+                })
+            ));
+        }
     }
 
     #[test]

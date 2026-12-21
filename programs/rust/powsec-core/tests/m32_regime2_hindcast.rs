@@ -22,7 +22,7 @@ use powsec_core::orchestrator::{
     advance_coupled_conditioned_step, advance_coupled_precomputed_stage0_step,
     advance_coupled_precomputed_stage0_step_with_window_open,
 };
-use powsec_core::rng::{RngStageId, SimulationError, StepStageRng};
+use powsec_core::rng::{RngStageId, SimulationError, StageId, StepStageRng};
 use powsec_core::scenario::{
     ExogenousFactorsConfig, ScenarioError, ScenarioLoaderPolicy, VerifiedScenario,
     load_verified_scenario_file, log_poisson_upper_tail,
@@ -1115,8 +1115,19 @@ fn k1_precomputed_coupled_step_is_bit_identical_and_rejects_mismatched_replay_bi
     ));
     assert_eq!(s_check, s_orig);
 
-    // Wrong step_hours.
+    // Reject an invalid duration before testing the shock's replay binding.
     let mut cfg_dt = cfg.clone();
+    for hours in [0.0, -1.0, 24.0_f64.next_up(), f64::INFINITY, f64::NAN] {
+        cfg_dt.simulation.final_step_hours = hours;
+        assert!(matches!(
+            advance_coupled_precomputed_stage0_step(&cfg_dt, &mut s_check, 0, 0, shock, &tol),
+            Err(SimulationError::InvalidStepDurationHours { step_hours })
+                if step_hours.to_bits() == hours.to_bits()
+        ));
+        assert_eq!(s_check, s_orig);
+    }
+
+    // Valid duration, but wrong step_hours.
     cfg_dt.simulation.time_step_hours = 12.0;
     cfg_dt.simulation.final_step_hours = 12.0;
     assert!(matches!(
@@ -1148,14 +1159,27 @@ fn k1_precomputed_coupled_step_is_bit_identical_and_rejects_mismatched_replay_bi
     let mut s_e5 = CoupledPathState::from_scenario(&cfg_e5)?;
     assert!(advance_coupled_precomputed_stage0_step(&cfg_e5, &mut s_e5, 0, 0, shock, &tol).is_ok());
 
-    // Exceeded max_step_rng_words ceiling.
+    // One word short rejects the shock itself. At equality Stage 0 must succeed;
+    // the same small per-stage budget is insufficient for a full day of blocks.
     let mut cfg_words = cfg.clone();
-    cfg_words.simulation.max_step_rng_words = 1;
+    let words = u32::try_from(shock.rng_words_consumed())?;
+    cfg_words.simulation.max_step_rng_words = words - 1;
     assert!(matches!(
         advance_coupled_precomputed_stage0_step(&cfg_words, &mut s_check, 0, 0, shock, &tol),
-        Err(SimulationError::StepRngWordBudgetExceeded { .. })
+        Err(SimulationError::StepRngWordBudgetExceeded {
+            stage: StageId::Stage0Exogenous,
+            ..
+        })
     ));
     assert_eq!(s_check, s_orig);
+    cfg_words.simulation.max_step_rng_words = words;
+    assert!(matches!(
+        advance_coupled_precomputed_stage0_step(&cfg_words, &mut s_check, 0, 0, shock, &tol),
+        Err(SimulationError::StepRngWordBudgetExceeded {
+            stage: StageId::Stage1Engine1Daa,
+            ..
+        })
+    ));
 
     // Window-open wrapper matches terminal factor bitwise.
     let mut s_win = CoupledPathState::from_scenario(&cfg)?;
