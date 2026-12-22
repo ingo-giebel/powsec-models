@@ -2627,4 +2627,194 @@ mod tests {
 
         let _ = fs::remove_dir_all(&base);
     }
+
+    #[test]
+    fn backtest_parser_retains_all_overrides_and_rejects_repeated_or_empty_options() {
+        let flags = [
+            "--repo-root",
+            "--policy",
+            "--backtest-policy",
+            "--scenario",
+            "--threads",
+            "--paths",
+            "--ablation-paths",
+            "--output-dir",
+            "--output",
+        ];
+        let values = [
+            "repo",
+            "runtime.json",
+            "bt.json",
+            "scenario.json",
+            "0",
+            "4294967295",
+            "17",
+            "out",
+            "copy.json",
+        ];
+        let mut args = vec_s(&["backtest"]);
+        args.extend(flags.iter().zip(values).map(|(k, v)| format!("{k}={v}")));
+        let CliCommand::Backtest {
+            repo_root,
+            policy_rel_path,
+            backtest_policy_rel_path,
+            scenario_rel_path,
+            threads,
+            paths,
+            ablation_paths,
+            output_dir,
+            output_path,
+        } = parse_cli_args(&args).unwrap()
+        else {
+            panic!("backtest command");
+        };
+        assert_eq!(repo_root, Path::new("repo"));
+        assert_eq!(policy_rel_path, "runtime.json");
+        assert_eq!(backtest_policy_rel_path, "bt.json");
+        assert_eq!(scenario_rel_path.as_deref(), Some("scenario.json"));
+        assert_eq!(
+            (threads, paths, ablation_paths),
+            (Some(0), Some(u32::MAX), Some(17))
+        );
+        assert_eq!(output_dir, Path::new("out"));
+        assert_eq!(output_path.as_deref(), Some(Path::new("copy.json")));
+        for flag in flags {
+            for (tokens, reason) in [
+                (vec_s(&["backtest", flag]), "requires a value"),
+                (vec_s(&["backtest", flag, ""]), "cannot be empty"),
+                ([args.clone(), vec_s(&[flag, "1"])].concat(), "duplicate"),
+            ] {
+                let err = parse_cli_args(&tokens).unwrap_err();
+                assert!(
+                    matches!(err,CliError::Usage{detail} if detail.contains(flag) && detail.contains(reason))
+                );
+            }
+        }
+        for flag in ["--paths", "--ablation-paths"] {
+            assert!(
+                parse_cli_args(&vec_s(&[
+                    "backtest",
+                    "--output-dir=out",
+                    flag,
+                    "4294967296"
+                ]))
+                .unwrap_err()
+                .to_string()
+                .contains("u32")
+            );
+        }
+        assert!(
+            matches!(parse_cli_args(&vec_s(&["backtest","--output-dir=out"])),Ok(CliCommand::Backtest {repo_root,policy_rel_path,backtest_policy_rel_path,scenario_rel_path:None,threads:None,paths:None,ablation_paths:None,output_path:None,..}) if repo_root == Path::new(".") && policy_rel_path==DEFAULT_POLICY_REL_PATH && backtest_policy_rel_path==DEFAULT_BACKTEST_POLICY_REL_PATH)
+        );
+    }
+
+    #[test]
+    fn stdout_errors_propagate_from_both_write_and_flush() {
+        struct Sink(bool);
+        impl Write for Sink {
+            fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+                if self.0 {
+                    Ok(buf.len())
+                } else {
+                    Err(std::io::Error::other("write failed"))
+                }
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Err(std::io::Error::other("flush failed"))
+            }
+        }
+        for (ok, reason) in [(false, "write failed"), (true, "flush failed")] {
+            let err = run_cli_with_writer(&vec_s(&["backtest", "-h"]), Sink(ok)).unwrap_err();
+            assert_eq!(
+                err.to_string(),
+                format!("Failed writing output to `stdout`: {reason}")
+            );
+        }
+    }
+
+    #[test]
+    fn unicode_decomposition_preserves_starter_boundaries_and_hangul_extremes() {
+        assert_eq!(unicode_ccc('\u{300}'), 230);
+        assert_eq!(unicode_ccc('\u{36f}'), 230);
+        assert_eq!(unicode_ccc('A'), 0);
+        assert_eq!(
+            fold_unicode_nfd_lower("A\u{301}\u{327}B\u{300}"),
+            "a\u{327}\u{301}b\u{300}"
+        );
+        assert_eq!(
+            fold_unicode_nfd_lower("\u{ac00}\u{d7a3}"),
+            "\u{1100}\u{1161}\u{1112}\u{1175}\u{11c2}"
+        );
+        assert_eq!(fold_unicode_nfd_lower("Ǻ"), "a\u{30a}\u{301}");
+        assert!(!paths_alias_case_insensitive(
+            &vec_s(&["x"]),
+            &vec_s(&["X", "y"])
+        ));
+        assert!(!paths_alias_case_insensitive(
+            &vec_s(&["x"]),
+            &vec_s(&["y"])
+        ));
+        assert!(paths_alias_case_insensitive(
+            &vec_s(&["x", "À"]),
+            &vec_s(&["X", "a\u{300}"])
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn installed_bundle_inode_guard_rejects_live_aliases_and_allows_separate_copies()
+    -> std::io::Result<()> {
+        use std::os::unix::fs::symlink;
+        let root = std::env::temp_dir().join(format!("powsec-inodes-{}", std::process::id()));
+        fs::create_dir(&root)?;
+        let dir = root.join("bundle");
+        let copy = root.join("copy.json");
+        let check = |file: &Path| verify_output_file_disjoint_from_installed_bundle(&dir, file);
+        assert!(matches!(check(&copy), Err(CliError::OutputIo { .. })));
+        assert_eq!(
+            probe_absent_segments_alias_on_fs(&root, "a", "a", None),
+            Some("<output-dir>")
+        );
+        assert_eq!(
+            probe_absent_segments_alias_on_fs(&root, "a", "a", Some("BACKTEST-MANIFEST.JSON")),
+            Some("backtest-manifest.json")
+        );
+        assert_eq!(
+            probe_absent_segments_alias_on_fs(&root, "a", "a", Some("copy.json")),
+            None
+        );
+        assert_eq!(fs::read_dir(&root)?.count(), 0);
+        fs::create_dir(&dir)?;
+        let reserved = dir.join("backtest-manifest.json");
+        let hard = root.join("hard.json");
+        let link = root.join("link.json");
+        fs::write(&reserved, b"original")?;
+        fs::hard_link(&reserved, &hard)?;
+        symlink(&reserved, &link)?;
+        fs::write(&copy, b"original")?;
+        for dest in [
+            &dir,
+            &reserved,
+            &hard,
+            &link,
+            &dir.join("TABLE3-SCORECARD.CSV"),
+        ] {
+            assert!(
+                matches!(check(dest), Err(CliError::Usage { .. })),
+                "{dest:?}"
+            );
+            assert!(reject_backtest_output_collision(&dir, dest).is_err());
+        }
+        assert!(same_existing_symlink_or_target(&reserved, &link));
+        assert!(!same_existing_symlink_or_target(&reserved, &copy));
+        for dest in [
+            &copy,
+            &dir.join("copy.json"),
+            &root.join("table3-scorecard.csv"),
+        ] {
+            check(dest).unwrap();
+            reject_backtest_output_collision(&dir, dest).unwrap();
+        }
+        fs::remove_dir_all(root)
+    }
 }

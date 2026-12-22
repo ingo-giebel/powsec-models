@@ -2724,4 +2724,374 @@ mod tests {
             .is_err()
         );
     }
+
+    fn wire(text: &str) -> WireJsonValue {
+        parse_wire_json_bytes(text.as_bytes(), BACKTEST_POLICY_AST_MAX_DEPTH).expect("test JSON")
+    }
+
+    #[test]
+    fn schema_references_closed_objects_and_bounds_fail_at_the_right_layer() {
+        let root = wire(r##"{"$defs":{"node":{"properties":{"id":{}},"required":["id"]}}}"##);
+        let schema = root.as_object().unwrap();
+        let node = wire(r##"{"$ref":"#/$defs/node"}"##);
+        let reference = node.as_object().unwrap();
+        for (text, reason) in [
+            (r#"{"$ref":null}"#, "must be string"),
+            (r#"{"$ref":"other.json"}"#, "unsupported"),
+            (r##"{"$ref":"#/$defs/missing"}"##, "missing `missing`"),
+            ("{}", "missing `properties`"),
+            (r#"{"properties":{}}"#, "missing `required`"),
+            (r#"{"properties":{},"required":[42]}"#, "string"),
+        ] {
+            let bad = wire(text);
+            let err =
+                check_closed_object(schema, bad.as_object().unwrap(), &wire("{}"), "p", "entry")
+                    .unwrap_err();
+            assert!(err.to_string().contains(reason), "{err}");
+            assert!(
+                matches!(err, CliError::InvalidBacktestPolicy { path, .. } if path == DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH)
+            );
+        }
+        assert!(
+            resolve_schema_node(&JsonMap::new(), reference)
+                .unwrap_err()
+                .to_string()
+                .contains("missing `$defs`")
+        );
+        for (text, reason) in [
+            ("null", "must be an object"),
+            ("{}", "missing required property `id`"),
+            (r#"{"id":1,"x":2}"#, "unknown property `x`"),
+        ] {
+            let err =
+                check_closed_object(schema, reference, &wire(text), "p", "entry").unwrap_err();
+            assert!(
+                matches!(err, CliError::InvalidBacktestPolicy { path, detail } if path == "p" && detail.contains(reason))
+            );
+        }
+        let value = wire(r#"{"id":17}"#);
+        let (props, obj) = check_closed_object(schema, reference, &value, "p", "entry").unwrap();
+        assert_eq!(
+            decode_u32(schema, props, obj, "id", "p", "entry").unwrap(),
+            17
+        );
+        assert!(prop_map(schema, props, "x").is_err());
+        assert!(req_value(obj, "x", "p", "entry").is_err());
+        assert!(decode_unique_cohort_indices(schema, props, obj, "id", "entry", "p").is_err());
+        let large = wire(r#"{"id":18446744073709551615}"#);
+        let obj = large.as_object().unwrap();
+        assert!(
+            decode_u32(schema, props, obj, "id", "p", "entry")
+                .unwrap_err()
+                .to_string()
+                .contains("u32::MAX")
+        );
+        assert!(
+            decode_i64(schema, props, obj, "id", "p", "entry")
+                .unwrap_err()
+                .to_string()
+                .contains("i64::MAX")
+        );
+    }
+
+    #[test]
+    fn numeric_schema_limits_distinguish_equality_from_adjacent_floats() {
+        for (key, lower, inclusive) in [
+            ("minimum", true, true),
+            ("maximum", false, true),
+            ("exclusiveMinimum", true, false),
+            ("exclusiveMaximum", false, false),
+        ] {
+            let schema = wire(&format!(r#"{{"{key}":2}}"#));
+            let bounds = NumericBounds::from_schema(schema.as_object().unwrap(), "schema").unwrap();
+            for (v, ok) in [
+                (2.0_f64.next_down(), !lower),
+                (2.0, inclusive),
+                (2.0_f64.next_up(), lower),
+                (f64::NAN, false),
+                (f64::INFINITY, false),
+            ] {
+                assert_eq!(bounds.check(v, "x", "policy").is_ok(), ok, "{key}: {v}");
+            }
+            let invalid = wire(&format!(r#"{{"{key}":"2"}}"#));
+            assert!(NumericBounds::from_schema(invalid.as_object().unwrap(), "schema").is_err());
+        }
+    }
+
+    #[test]
+    fn date_and_clock_grammar_respects_centuries_and_field_boundaries() {
+        for year in [
+            1, 4, 100, 400, 1000, 1600, 1900, 1996, 2000, 2024, 2100, 2400, 9999,
+        ] {
+            let leap = matches!(year, 4 | 400 | 1600 | 1996 | 2000 | 2024 | 2400);
+            for (i, last) in [
+                31,
+                if leap { 29 } else { 28 },
+                31,
+                30,
+                31,
+                30,
+                31,
+                31,
+                30,
+                31,
+                30,
+                31,
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                for day in [0, 1, last, last + 1] {
+                    let date = format!("{year:04}-{:02}-{day:02}", i + 1);
+                    assert_eq!(
+                        is_valid_utc_date(&date),
+                        (1..=last).contains(&day),
+                        "{date}"
+                    );
+                }
+            }
+        }
+        for date in [
+            "0000-01-01",
+            "2026-00-01",
+            "2026-13-01",
+            "2026/01-01",
+            "2026-01/01",
+            "202x-01-01",
+            "2026-01-1",
+        ] {
+            assert!(!is_valid_utc_date(date), "{date}");
+        }
+        for time in ["00:00:00Z", "23:59:59Z", "12:34:56Z"] {
+            assert!(is_valid_utc_timestamp(&format!("2024-02-29T{time}")));
+        }
+        for suffix in [
+            "T24:00:00Z",
+            "T00:60:00Z",
+            "T00:00:60Z",
+            " 00:00:00Z",
+            "T00.00:00Z",
+            "T00:00.00Z",
+            "T00:00:00z",
+            "T00:0x:00Z",
+            "T00:00:00",
+        ] {
+            assert!(
+                !is_valid_utc_timestamp(&format!("2024-02-29{suffix}")),
+                "{suffix}"
+            );
+        }
+        assert!(!is_valid_utc_timestamp("2023-02-29T00:00:00Z"));
+    }
+
+    #[test]
+    fn slugs_paths_and_hex_decoders_preserve_exact_grammar_and_byte_order() {
+        for slug in ["ab1", "1-z", &"a".repeat(64)] {
+            assert!(is_valid_slug(slug));
+        }
+        for slug in ["", "aa", "-aa", "aA1", "a_a", &"a".repeat(65)] {
+            assert!(!is_valid_slug(slug));
+        }
+        for stem in [
+            "/ab", "abc/", "a//b", "a/./b", "a..b", "a\\b", "a\nb", "a\rb", "aλb", "_bc", "a$b",
+            "aBc",
+        ] {
+            assert!(
+                !is_valid_rel_path_grammar(&format!("{stem}.json"), ".json", false),
+                "{stem}"
+            );
+        }
+        assert!(is_valid_rel_path_grammar("1_a/b.c-d.json", ".json", false));
+        assert!(is_valid_rel_path_grammar("ABC.md", ".md", true));
+        assert_eq!(decode_hex_u32("09af1e80", "x", "p").unwrap(), 0x09af1e80);
+        for s in ["0123456", "012345678", "0123456F", "0123456g"] {
+            assert!(decode_hex_u32(s, "x", "p").is_err());
+        }
+        assert_eq!(hex_nibble(b'A'), None);
+        assert!(is_valid_hex_color("#aBc123"));
+        for color in ["", "#12345", "#1234567", "!123456", "#fg1234"] {
+            assert!(!is_valid_hex_color(color));
+        }
+    }
+
+    #[test]
+    fn policy_semantics_reject_single_field_corruption_and_accept_equal_date_windows() {
+        let (schema, text) = load_default_schema_and_policy();
+        let base = wire(&text);
+        let decode = |key: &str, replacement: &str| {
+            let mut policy = base.clone();
+            let mut slot = &mut policy;
+            for part in key.split('.') {
+                slot = match slot {
+                    WireJsonValue::Object(map) => map.get_mut(part).expect("existing key"),
+                    WireJsonValue::Array(items) => &mut items[part.parse::<usize>().unwrap()],
+                    _ => panic!("invalid field path: {key}"),
+                };
+            }
+            *slot = wire(replacement);
+            validate_and_decode_backtest_policy(
+                &schema,
+                &policy,
+                "test.json",
+                String::from("digest"),
+            )
+        };
+        for (key, bad, reason) in [
+            ("$schema", r#""unknown""#, "not permitted"),
+            ("schema_version", r#""0""#, "must be `0.1.0`"),
+            ("policy_id", "null", "must be string"),
+            ("policy_id", r#""""#, "non-empty"),
+            ("policy_id", r#""abc ""#, "trimmed"),
+            ("policy_id", r#""a\nb""#, "newlines"),
+            ("policy_id", r#""a\rb""#, "newlines"),
+            ("policy_id", r#""Bad""#, "slug"),
+            ("origin_cutoff_utc", r#""2026-02-17""#, "YYYY"),
+            ("hindcast_start_date_utc", r#""2026-02-29""#, "YYYY"),
+            ("hindcast_end_date_utc", r#""2026-02-29""#, "YYYY"),
+            (
+                "hindcast_end_date_utc",
+                r#""2026-02-17""#,
+                "must not exceed",
+            ),
+            ("evaluation_as_of_utc", r#""2026-12-06""#, "YYYY"),
+            (
+                "evaluation_as_of_utc",
+                r#""2026-02-17T23:59:59Z""#,
+                "strictly after",
+            ),
+            (
+                "evaluation_as_of_utc",
+                r#""2026-02-17T23:59:58Z""#,
+                "strictly after",
+            ),
+            ("default_hindcast_paths", "2.0", "exact non-negative"),
+            (
+                "hindcast.ai_pivot_cohort_indices",
+                "false",
+                "must be an array",
+            ),
+            ("hindcast.ai_pivot_cohort_indices", "[]", "non-empty"),
+            ("hindcast.ai_pivot_cohort_indices", "[-1]", "non-negative"),
+            (
+                "hindcast.ai_pivot_cohort_indices",
+                "[1,1]",
+                "duplicate cohort",
+            ),
+            ("hindcast.ai_pivot_cohort_indices", "[1,2]", "disjoint"),
+            ("consensus_replay.no_retargeting", "0", "boolean"),
+            ("scorecard.ai_pivot_tickers", "null", "array"),
+            ("scorecard.ai_pivot_tickers", "[]", "non-empty"),
+            ("scorecard.ai_pivot_tickers", "[1]", "string"),
+            ("scorecard.ai_pivot_tickers", r#"["XYZ"]"#, "unknown miner"),
+            (
+                "scorecard.ai_pivot_tickers",
+                r#"["HUT","HUT"]"#,
+                "duplicate ticker",
+            ),
+            ("scorecard.treasury_entity_ciks", "null", "array"),
+            ("scorecard.treasury_entity_ciks", "[]", "non-empty"),
+            (
+                "scorecard.treasury_entity_ciks.0.entity_id",
+                r#""a""#,
+                "invalid entity",
+            ),
+            (
+                "scorecard.treasury_entity_ciks.0.issuer_cik",
+                r#""000000000""#,
+                "10-digit",
+            ),
+            (
+                "scorecard.treasury_entity_ciks.0.issuer_cik",
+                r#""000000000a""#,
+                "10-digit",
+            ),
+            ("scorecard.legacy_miner_cohort_indices", "null", "array"),
+            ("scorecard.legacy_miner_cohort_indices", "[]", "all 6"),
+            (
+                "scorecard.legacy_miner_cohort_indices.0.miner",
+                r#""XYZ""#,
+                "unknown legacy",
+            ),
+            (
+                "scorecard.legacy_miner_cohort_indices.0.miner",
+                r#""CIFR""#,
+                "duplicate",
+            ),
+            (
+                "scorecard.row10_filing_period_end_dates_utc",
+                "null",
+                "array",
+            ),
+            (
+                "scorecard.row10_filing_period_end_dates_utc",
+                "[]",
+                "non-empty",
+            ),
+            (
+                "scorecard.row10_filing_period_end_dates_utc",
+                "[0]",
+                "string",
+            ),
+            (
+                "scorecard.row10_filing_period_end_dates_utc.0",
+                r#""2026-04-31""#,
+                "invalid or duplicate",
+            ),
+            (
+                "scorecard.row10_filing_period_end_dates_utc.0",
+                r#""2026-06-30""#,
+                "invalid or duplicate",
+            ),
+            (
+                "scorecard.row11_focus_window_start_utc",
+                r#""2026-08-00""#,
+                "invalid",
+            ),
+            (
+                "scorecard.row11_focus_window_end_utc",
+                r#""2026-08-32""#,
+                "invalid",
+            ),
+            (
+                "scorecard.row11_focus_window_end_utc",
+                r#""2026-07-31""#,
+                "invalid",
+            ),
+            (
+                "early_warning.approved_index_deletion_event_types",
+                "null",
+                "array",
+            ),
+            (
+                "early_warning.approved_index_deletion_event_types",
+                "[]",
+                "non-empty",
+            ),
+            (
+                "early_warning.approved_index_deletion_event_types",
+                "[5]",
+                "string",
+            ),
+            (
+                "early_warning.approved_index_deletion_event_types",
+                r#"["x"]"#,
+                "invalid or duplicate",
+            ),
+            (
+                "early_warning.approved_index_deletion_event_types",
+                r#"["abc","abc"]"#,
+                "invalid or duplicate",
+            ),
+            ("svg_render.width_px", "false", "finite number"),
+            ("svg_render.palette.text", r##""#12345x""##, "#RRGGBB"),
+        ] {
+            let err = decode(key, bad).unwrap_err();
+            assert!(err.to_string().contains(reason), "{key}={bad}: {err}");
+            assert!(
+                matches!(err,CliError::InvalidBacktestPolicy { path,.. } if path == "test.json")
+            );
+        }
+        assert!(decode("hindcast_end_date_utc", r#""2026-02-18""#).is_ok());
+        assert!(decode("scorecard.row11_focus_window_end_utc", r#""2026-08-01""#).is_ok());
+    }
 }

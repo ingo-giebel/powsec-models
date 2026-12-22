@@ -6074,4 +6074,252 @@ mod tests {
         let _ = fs::remove_dir_all(&base);
         Ok(())
     }
+
+    #[test]
+    fn csv_and_json_preserve_missing_values_signed_numbers_and_quoting() {
+        for (raw, expected) in [
+            ("", ""),
+            ("λ plain", "λ plain"),
+            ("a,b", "\"a,b\""),
+            ("x\"y", "\"x\"\"y\""),
+            ("a\rb", "\"a\rb\""),
+            ("a\nb", "\"a\nb\""),
+        ] {
+            assert_eq!(csv_escape(raw), expected);
+        }
+        assert_eq!(fmt_csv_opt_usize(None), "");
+        assert_eq!(fmt_csv_opt_usize(Some(0)), "0");
+        assert_eq!(fmt_csv_opt_f64(None).unwrap(), "");
+        assert_eq!(fmt_csv_opt_f64_or_empty(Some(-0.0)).unwrap(), "0");
+        assert_eq!(fmt_csv_opt_f64_or_empty(None).unwrap(), "none");
+        for v in [-12.25, 1.0_f64.next_up(), f64::MIN_POSITIVE] {
+            assert_eq!(
+                fmt_csv_opt_f64(Some(v))
+                    .unwrap()
+                    .parse::<f64>()
+                    .unwrap()
+                    .to_bits(),
+                v.to_bits()
+            );
+            assert_eq!(
+                json_opt_f64(Some(v))
+                    .unwrap()
+                    .as_f64_finite()
+                    .unwrap()
+                    .to_bits(),
+                v.to_bits()
+            );
+        }
+        for invalid in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            assert!(
+                fmt_csv_f64(invalid)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("to CSV")
+            );
+            assert!(
+                json_opt_f64(Some(invalid))
+                    .unwrap_err()
+                    .to_string()
+                    .contains("to JSON")
+            );
+        }
+        assert_eq!(
+            json_num_f64(-0.0)
+                .unwrap()
+                .as_f64_finite()
+                .unwrap()
+                .to_bits(),
+            0
+        );
+        for missing in [
+            json_opt_f64(None).unwrap(),
+            json_opt_i64(None),
+            json_opt_u64(None),
+            json_opt_str(None),
+        ] {
+            assert_eq!(missing, WireJsonValue::Null);
+        }
+        assert_eq!(json_opt_str(Some("")), WireJsonValue::String(String::new()));
+        assert_eq!(
+            json_opt_i64(Some(i64::MIN)),
+            WireJsonValue::Number(WireJsonNumber::SignedInt(i64::MIN))
+        );
+        assert_eq!(
+            json_i64(0),
+            WireJsonValue::Number(WireJsonNumber::UnsignedInt(0))
+        );
+        assert_eq!(
+            json_opt_u64(Some(u64::MAX)),
+            WireJsonValue::Number(WireJsonNumber::UnsignedInt(u64::MAX))
+        );
+        assert_eq!(
+            serialize_pretty_json(&json_bool(true)).unwrap().trim(),
+            "true"
+        );
+        assert_eq!(
+            bt_err("broken").to_string(),
+            "Backtest execution error: broken"
+        );
+    }
+
+    #[test]
+    fn calendar_conversion_handles_pre_epoch_leap_eras_and_fractional_seconds() {
+        for (ms, expected) in [
+            (-62_167_219_200_000, "0000-01-01T00:00:00Z"),
+            (-62_162_035_200_000, "0000-03-01T00:00:00Z"),
+            (-2_203_891_200_000, "1900-03-01T00:00:00Z"),
+            (-1, "1969-12-31T23:59:59.999Z"),
+            (0, "1970-01-01T00:00:00Z"),
+            (951_782_400_001, "2000-02-29T00:00:00.001Z"),
+            (951_827_696_789, "2000-02-29T12:34:56.789Z"),
+            (4_107_542_400_000, "2100-03-01T00:00:00Z"),
+        ] {
+            assert_eq!(format_unix_ms_rfc3339_utc(ms), expected);
+        }
+    }
+
+    #[test]
+    fn design_and_cadence_serialization_distinguishes_all_axes() {
+        assert_eq!(
+            design_mode_slug(AblationDesignMode::LeaveOneAndTwoOut17),
+            "leave_one_and_two_out_17"
+        );
+        assert_eq!(
+            design_mode_slug(AblationDesignMode::FullFactorial32),
+            "full_factorial_32"
+        );
+        let status = LegacyCalendarStatus::NotApplicable {
+            reason: "no reference",
+        };
+        let legacy = legacy_calendar_status_to_json(&status);
+        assert_eq!(
+            legacy.as_object().unwrap()["reason"].as_str().unwrap(),
+            "no reference"
+        );
+        assert_eq!(legacy_calendar_reason(&status), "no reference");
+        let axes = [
+            (
+                CadenceKind::OrdinalStep {
+                    start_step: 7,
+                    end_step: 19,
+                },
+                r#"{"kind":"ordinal_step","start_step":7,"end_step":19}"#,
+            ),
+            (
+                CadenceKind::UtcCalendarDay {
+                    start_date_utc: "a".into(),
+                    end_date_utc: "b".into(),
+                },
+                r#"{"kind":"utc_calendar_day","start_date_utc":"a","end_date_utc":"b"}"#,
+            ),
+            (
+                CadenceKind::ActiveMarketSession {
+                    start_date_utc: "a".into(),
+                    end_date_utc: "b".into(),
+                    calendar_days: 7,
+                    inactive_days: 2,
+                },
+                r#"{"kind":"active_market_session","start_date_utc":"a","end_date_utc":"b","calendar_days":7,"inactive_days":2}"#,
+            ),
+        ];
+        for (axis, expected) in axes {
+            assert_eq!(
+                cadence_kind_to_json(&axis),
+                parse_wire_json_bytes(expected.as_bytes(), 3).unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn terminal_path_checks_do_not_confuse_suffixes_with_directory_components() {
+        for raw in [
+            ".", "..", "/.", "/..", "a/.", "a/..", "a/.///", "a/../", "/",
+        ] {
+            let path = Path::new(raw);
+            assert!(raw_path_implies_directory(path), "{raw}");
+            for file in [true, false] {
+                assert!(validate_raw_path_syntax(path, file).is_err(), "{raw}");
+            }
+        }
+        assert!(!raw_path_implies_directory(Path::new("")));
+        for raw in [
+            "a", "ab", "a.", "a..", "a/.b", "a/..b", "a/b.", "a/...", "a/./b",
+        ] {
+            let path = Path::new(raw);
+            assert!(!raw_path_implies_directory(path), "{raw}");
+            for file in [true, false] {
+                validate_raw_path_syntax(path, file).unwrap();
+            }
+        }
+        assert!(validate_raw_path_syntax(Path::new("a///"), false).is_ok());
+        assert!(validate_raw_path_syntax(Path::new("a///"), true).is_err());
+        assert_eq!(sanitize_lock_label(""), "output");
+        assert_eq!(sanitize_lock_label("ab-9._ λ/"), "ab-9.____");
+    }
+
+    #[test]
+    fn bundle_verifier_rejects_malformed_entries_and_same_size_tampering()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let dir = std::env::temp_dir().join(format!("powsec-verify-{}", std::process::id()));
+        fs::create_dir(&dir)?;
+        let manifest = dir.join(BACKTEST_MANIFEST_FILE);
+        assert!(matches!(
+            verify_published_bundle(&dir),
+            Err(CliError::OutputIo { .. })
+        ));
+        let reject = |body: &str, reason: &str| {
+            fs::write(&manifest, body).unwrap();
+            let err = verify_published_bundle(&dir).unwrap_err();
+            assert!(err.to_string().contains(reason), "{err}");
+        };
+        for (body, reason) in [
+            ("{", "failed parsing"),
+            ("[]", "root must"),
+            ("{}", "missing `artifacts`"),
+            (r#"{"artifacts":[]}"#, "count mismatch"),
+        ] {
+            reject(body, reason);
+        }
+        let wrap = |entries: Vec<&str>| format!(r#"{{"artifacts":[{}]}}"#, entries.join(","));
+        for (entry, reason) in [
+            ("false", "entry must"),
+            ("{}", "missing `file`"),
+            (r#"{"file":"x","bytes":1.0}"#, "missing `bytes`"),
+            (r#"{"file":"x","bytes":1}"#, "missing `sha256`"),
+            (
+                r#"{"file":"x","bytes":1,"sha256":"00"}"#,
+                "failed reading published artifact",
+            ),
+        ] {
+            reject(&wrap(vec![entry; BACKTEST_ARTIFACT_FILES.len()]), reason);
+        }
+        let entries: Vec<_> = BACKTEST_ARTIFACT_FILES
+            .iter()
+            .map(|name| {
+                fs::write(dir.join(name), b"x").unwrap();
+                format!(
+                    r#"{{"file":"{name}","bytes":1,"sha256":"{}"}}"#,
+                    sha256_hex(b"x")
+                )
+            })
+            .collect();
+        let valid = wrap(entries.iter().map(String::as_str).collect());
+        fs::write(&manifest, &valid)?;
+        verify_published_bundle(&dir)?;
+        let last = dir.join(BACKTEST_ARTIFACT_FILES.last().unwrap());
+        fs::write(&last, b"xx")?;
+        reject(&valid, "size mismatch");
+        fs::write(&last, b"z")?;
+        reject(&valid, "SHA-256 mismatch");
+        assert!(write_and_sync_file(&dir, b"x").is_err());
+        assert!(StagingGuard::create_exclusive(&last).is_err());
+        let stage = StagingGuard::create_exclusive(&dir)?;
+        let path = stage.path().to_owned();
+        assert!(path.is_dir());
+        drop(stage);
+        assert!(!path.exists());
+        fs::remove_dir_all(dir)?;
+        Ok(())
+    }
 }

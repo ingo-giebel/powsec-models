@@ -462,7 +462,8 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
         &mut manifest_t1,
     )?;
 
-    let mut manifest_t2 = Vec::new();
+    let copy_path = base_tmp.join("manifest-copy.json");
+    let mut stdout_t2 = Vec::new();
     run_cli_with_writer(
         &[
             String::from("backtest"),
@@ -478,9 +479,17 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
             String::from("4"),
             String::from("--output-dir"),
             out_t2.to_str().ok_or("non-utf8 out_t2")?.to_owned(),
+            String::from("--output"),
+            copy_path.to_str().ok_or("non-utf8 copy")?.to_owned(),
         ],
-        &mut manifest_t2,
+        &mut stdout_t2,
     )?;
+    assert!(stdout_t2.is_empty());
+    let manifest_t2 = fs::read(&copy_path)?;
+    assert_eq!(
+        manifest_t2,
+        fs::read(out_t2.join("backtest-manifest.json"))?
+    );
 
     assert_eq!(
         manifest_t1, manifest_t2,
@@ -1114,15 +1123,14 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
     let conc_parent = base_tmp.join("conc_parent");
     fs::create_dir_all(&conc_parent)?;
     let conc_dir = conc_parent.join("concurrent");
-    let stop_reader = std::sync::atomic::AtomicBool::new(false);
     let ok_count = std::sync::atomic::AtomicUsize::new(0);
     let err_count = std::sync::atomic::AtomicUsize::new(0);
     std::thread::scope(|s| {
         let reader_dir = &conc_dir;
-        let stop_ref = &stop_reader;
         let reader_handle = s.spawn(move || {
-            let mut saw_complete = false;
-            while !stop_ref.load(std::sync::atomic::Ordering::Acquire) || !saw_complete {
+            // Bound concurrent sampling even if every publisher fails. The final state is
+            // independently verified after all publisher threads have joined.
+            for _ in 0..4096 {
                 if reader_dir.exists() {
                     let count = fs::read_dir(reader_dir).map(|it| it.count()).unwrap_or(0);
                     assert!(
@@ -1132,7 +1140,7 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
                     if count == backtest::BACKTEST_ALL_ARTIFACT_FILES.len() {
                         backtest::verify_published_bundle(reader_dir)
                             .expect("visible bundle must verify completely");
-                        saw_complete = true;
+                        break;
                     }
                 }
                 std::thread::yield_now();
@@ -1173,7 +1181,6 @@ fn backtest_rejects_output_collisions_and_preserves_bundle_atomically()
                 }
             });
         }
-        stop_reader.store(true, std::sync::atomic::Ordering::Release);
         reader_handle.join().expect("reader thread");
     });
     assert_eq!(ok_count.load(std::sync::atomic::Ordering::Relaxed), 1);
@@ -1266,6 +1273,18 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         &policy.hindcast_end_date_utc,
     )?;
     let hc = powsec_core::hindcast::execute_regime2_hindcast(&scenario, &sched, &hc_pol)?;
+
+    let render = |points: &[backtest_svg::DailyTrajectoryPoint]| {
+        backtest_svg::render_fig1_hindcast_trajectories(points, &hc, &policy.svg_render)
+    };
+    assert!(matches!(render(&[]), Err(CliError::Backtest { .. })));
+    let single = render(&pts)?;
+    assert!(single.contains("1 UTC days, 2026-02-18 to 2026-02-18"));
+    assert!(!single.contains("<polygon"));
+    assert!(single.contains("<circle"));
+    let mut invalid = pts.clone();
+    invalid[0].realized_hashrate_ehs = Some(f64::INFINITY);
+    assert!(matches!(render(&invalid), Err(CliError::Backtest { .. })));
 
     let err = backtest_svg::render_fig1_hindcast_trajectories(&pts, &hc, &bad_color_policy);
     assert!(
@@ -1531,6 +1550,23 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         assert_svg_layout_and_date_bounds(name, svg, &quant0_policy, true, true)?;
     }
 
+    let missing = backtest_svg::render_fig4_early_warning_timeline_for_entity(
+        &ew,
+        Some("missing-entity"),
+        &policy.svg_render,
+    )
+    .unwrap_err();
+    assert!(missing.to_string().contains("`missing-entity` not found"));
+    let mut empty = ew.clone();
+    empty
+        .pillar2_epoch_dilation_and_attack
+        .daily_records
+        .clear();
+    assert!(matches!(
+        backtest_svg::render_fig4_early_warning_timeline(&empty, &policy.svg_render),
+        Err(CliError::Backtest { .. })
+    ));
+
     // Additional P2: misaligned Fig. 4 P1 vector returns InvalidRuntimePolicy without panicking.
     let mut ew_short = ew;
     assert!(ew_short.pillar1_hashprice_compression.daily_records.len() >= 2);
@@ -1540,6 +1576,11 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         matches!(align_err, Err(CliError::InvalidRuntimePolicy { .. })),
         "expected InvalidRuntimePolicy for shortened Fig. 4 P1 series, got {align_err:?}"
     );
+    ew_short.pillar1_hashprice_compression.daily_records.clear();
+    assert!(matches!(
+        backtest_svg::render_fig4_early_warning_timeline(&ew_short, &policy.svg_render),
+        Err(CliError::Backtest { .. })
+    ));
     Ok(())
 }
 
@@ -1967,4 +2008,53 @@ fn backtest_cli_rejects_enotdir_terminal_syntax_and_unicode_aliases_before_execu
 
     let _ = fs::remove_dir_all(&base_tmp);
     Ok(())
+}
+
+#[test]
+fn backtest_process_distinguishes_help_usage_and_policy_errors() -> std::io::Result<()> {
+    let root = repo_root();
+    let dir = std::env::temp_dir().join(format!("powsec-exit-{}", std::process::id()));
+    fs::create_dir(&dir)?;
+    let output = dir.join("out");
+    let run = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_powsec-cli"))
+            .current_dir(&root)
+            .arg("backtest")
+            .arg("--output-dir")
+            .arg(&output)
+            .args(args)
+            .output()
+    };
+    let help = run(&["--help"])?;
+    assert_eq!(help.status.code(), Some(0));
+    assert!(help.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&help.stdout).contains("--backtest-policy"));
+    for (args, code, reason) in [
+        (["--paths", "4294967296"], 2, "requires a u32"),
+        (["--output-dir", "other"], 2, "duplicate option"),
+        (["--threads", "-1"], 2, "non-negative integer"),
+        (
+            ["--backtest-policy", "../bad.json"],
+            1,
+            "Invalid backtest policy",
+        ),
+        (
+            ["--backtest-policy", "configuration/not-present.json"],
+            1,
+            "failed reading backtest policy",
+        ),
+        (
+            ["--policy", "configuration/not-present.json"],
+            1,
+            "Invalid CLI runtime policy",
+        ),
+    ] {
+        let result = run(&args)?;
+        assert_eq!(result.status.code(), Some(code), "{args:?}");
+        assert!(result.stdout.is_empty());
+        let err = String::from_utf8_lossy(&result.stderr);
+        assert!(err.contains(reason), "{err}");
+        assert!(!output.exists());
+    }
+    fs::remove_dir_all(dir)
 }

@@ -1820,3 +1820,388 @@ pub fn render_fig4_early_warning_timeline(
 ) -> Result<String, CliError> {
     render_fig4_early_warning_timeline_for_entity(ew, None, policy)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{BacktestPolicy, DEFAULT_BACKTEST_POLICY_REL_PATH};
+
+    fn policy() -> SvgRenderPolicy {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        BacktestPolicy::load_from_repo(&root, DEFAULT_BACKTEST_POLICY_REL_PATH)
+            .unwrap()
+            .svg_render
+    }
+
+    #[test]
+    fn svg_numbers_bounds_and_linear_mapping_are_stable_at_degenerate_spans() {
+        assert_eq!(xml_escape("λ<&>\"'"), "λ&lt;&amp;&gt;&quot;&#39;");
+        assert_eq!(short_digest("0123456789abcdef"), "0123456789ab");
+        assert_eq!(short_digest("abc"), "abc");
+        assert_eq!(normalize_zero_str("-".into()), "-");
+        for (v, d, s) in [
+            (-0.0, 0, "0"),
+            (-0.004, 2, "0.00"),
+            (-0.006, 2, "-0.01"),
+            (13.75, 1, "13.8"),
+        ] {
+            assert_eq!(fmt_coord(v, d).unwrap(), s);
+            assert_eq!(quantize_svg_f64(v, d), s.parse::<f64>().unwrap());
+        }
+        assert_eq!(quantize_svg_f64(-0.0, 2).to_bits(), 0);
+        for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(matches!(fmt_coord(v, 1), Err(CliError::Backtest { .. })));
+            assert_eq!(quantize_svg_f64(v, 1).to_bits(), v.to_bits());
+            assert_eq!(nice_bounds(&[v]), (0.0, 1.0));
+            assert_eq!(map_linear(3.0, 1.0, v, 4.0, 14.0), 9.0);
+        }
+        assert_eq!(nice_bounds(&[]), (0.0, 1.0));
+        assert_eq!(nice_bounds(&[f64::NAN, 80.0, -20.0, 13.0]), (-26.0, 86.0));
+        assert_eq!(nice_bounds(&[-20.0]), (-22.0, -18.0));
+        let eps = f64::EPSILON;
+        assert_eq!(nice_bounds(&[0.0, eps]), (-0.1, eps + 0.1));
+        assert_eq!(map_linear(1.0, 0.0, eps, 5.0, 15.0), 10.0);
+        assert_eq!(map_linear(eps, 0.0, 2.0 * eps, 5.0, 15.0), 10.0);
+        assert_eq!(map_linear(7.0, 9.0, 1.0, 20.0, 4.0), 16.0);
+    }
+
+    #[test]
+    fn geometry_checks_accept_thresholds_and_reject_single_violations() {
+        let p = SvgRenderPolicy {
+            width_px: 360.0,
+            margin_left_px: 0.0,
+            margin_right_px: 0.0,
+            margin_bottom_px: 0.0,
+            margin_top_px: 67.0,
+            panel_height_px: 120.0,
+            panel_gap_px: 33.0,
+            x_ticks: 2,
+            y_ticks: 2,
+            coordinate_decimals: 6,
+            band_opacity: 1.0,
+            highlight_opacity: 1.0,
+            ..policy()
+        };
+        validate_policy_at_entry(&p).unwrap();
+        for (invalid, reason) in [
+            (
+                SvgRenderPolicy {
+                    margin_left_px: -0.1,
+                    ..p.clone()
+                },
+                "non-negative",
+            ),
+            (
+                SvgRenderPolicy {
+                    margin_right_px: -0.1,
+                    ..p.clone()
+                },
+                "non-negative",
+            ),
+            (
+                SvgRenderPolicy {
+                    margin_top_px: -0.1,
+                    ..p.clone()
+                },
+                "non-negative",
+            ),
+            (
+                SvgRenderPolicy {
+                    margin_bottom_px: -0.1,
+                    ..p.clone()
+                },
+                "non-negative",
+            ),
+            (
+                SvgRenderPolicy {
+                    panel_gap_px: -0.1,
+                    ..p.clone()
+                },
+                "non-negative",
+            ),
+            (
+                SvgRenderPolicy {
+                    tick_font_px: f64::NAN,
+                    ..p.clone()
+                },
+                "finite",
+            ),
+            (
+                SvgRenderPolicy {
+                    grid_stroke_px: 0.0,
+                    ..p.clone()
+                },
+                "positive",
+            ),
+            (
+                SvgRenderPolicy {
+                    band_opacity: 0.0,
+                    ..p.clone()
+                },
+                "opacities",
+            ),
+            (
+                SvgRenderPolicy {
+                    band_opacity: 1.01,
+                    ..p.clone()
+                },
+                "opacities",
+            ),
+            (
+                SvgRenderPolicy {
+                    highlight_opacity: 0.0,
+                    ..p.clone()
+                },
+                "opacities",
+            ),
+            (
+                SvgRenderPolicy {
+                    highlight_opacity: 1.01,
+                    ..p.clone()
+                },
+                "opacities",
+            ),
+            (
+                SvgRenderPolicy {
+                    x_ticks: 1,
+                    ..p.clone()
+                },
+                "ticks",
+            ),
+            (
+                SvgRenderPolicy {
+                    y_ticks: 1,
+                    ..p.clone()
+                },
+                "ticks",
+            ),
+            (
+                SvgRenderPolicy {
+                    coordinate_decimals: 7,
+                    ..p.clone()
+                },
+                "decimals",
+            ),
+            (
+                SvgRenderPolicy {
+                    margin_top_px: 66.99,
+                    ..p.clone()
+                },
+                "margin_top",
+            ),
+            (
+                SvgRenderPolicy {
+                    panel_gap_px: 32.99,
+                    ..p.clone()
+                },
+                "panel_gap",
+            ),
+            (
+                SvgRenderPolicy {
+                    width_px: 359.99,
+                    ..p.clone()
+                },
+                "plot width",
+            ),
+            (
+                SvgRenderPolicy {
+                    panel_height_px: 119.99,
+                    ..p.clone()
+                },
+                "panel_height",
+            ),
+            (
+                SvgRenderPolicy {
+                    margin_bottom_px: f64::MAX,
+                    ..p.clone()
+                },
+                "canvas height",
+            ),
+        ] {
+            let err = validate_policy_at_entry(&invalid).unwrap_err();
+            assert!(err.to_string().contains(reason), "{err}");
+        }
+        let mut ticks = SvgRenderPolicy {
+            x_ticks: 6,
+            tick_font_px: 10.04,
+            panel_gap_px: 34.0,
+            width_px: 386.0,
+            ..p
+        };
+        validate_policy_at_entry(&ticks).unwrap();
+        ticks.width_px = 385.99;
+        assert!(
+            validate_policy_at_entry(&ticks)
+                .unwrap_err()
+                .to_string()
+                .contains("tick labels")
+        );
+    }
+
+    #[test]
+    fn wrapping_legend_fit_and_record_alignment_handle_exact_limits() {
+        assert_eq!(layout_wrapped_title_lines(" \n ", 20.0, 4.0), [""]);
+        assert_eq!(
+            layout_wrapped_title_lines("αβγδεζ xy a bcdefg", 20.0, 4.0),
+            ["αβγδε", "ζ xy", "a", "bcdef", "g"]
+        );
+        assert_eq!(
+            layout_wrapped_title_lines("ab cd e", 20.0, 4.0),
+            ["ab cd", "e"]
+        );
+        assert_eq!(layout_wrapped_title_lines("xy", 0.0, 5.0), ["x", "y"]);
+        let items = [("blue", "X", false), ("red", "Y", true)];
+        assert!(layout_legend_rows(&[], 1.0, 4.0).unwrap().is_empty());
+        assert_eq!(
+            layout_legend_rows(&items, 76.0, 4.0).unwrap(),
+            [vec![("blue", "X", false, 38.0), ("red", "Y", true, 38.0)]]
+        );
+        assert_eq!(layout_legend_rows(&items, 38.0, 4.0).unwrap().len(), 2);
+        assert!(layout_legend_rows(&items, 37.99, 4.0).is_err());
+        assert!(layout_legend_rows(&items, 76.0, f64::INFINITY).is_err());
+        let expected = ["a", "b"];
+        validate_aligned_series_dates(&expected, expected.into_iter(), "X").unwrap();
+        for (actual, reason) in [
+            (&["a"][..], "length (1)"),
+            (&["a", "b", "c"], "more records"),
+            (&["a", "c"], "mismatch at index 1"),
+        ] {
+            let err =
+                validate_aligned_series_dates(&expected, actual.iter().copied(), "X").unwrap_err();
+            assert!(err.to_string().contains(reason), "{err}");
+        }
+    }
+
+    #[test]
+    fn date_ticks_anchor_after_quantization_and_preserve_endpoints() {
+        for (x, expected) in [
+            (0.0, ("start", 2.0, 2.0, 12.0)),
+            (7.0, ("middle", 7.0, 2.0, 12.0)),
+            (93.0, ("middle", 93.0, 88.0, 98.0)),
+            (99.0, ("end", 98.0, 88.0, 98.0)),
+        ] {
+            assert_eq!(compute_date_tick_layout(x, 10.0, 100.0, 2), expected);
+        }
+        assert_eq!(compute_date_tick_layout(7.25, 10.5, 100.0, 0).0, "start");
+        assert_eq!(compute_date_tick_layout(92.75, 10.5, 100.0, 0).0, "end");
+        for decimals in 0..=6 {
+            let step = 10_f64.powi(-(decimals as i32));
+            let (_, x, left, right) =
+                compute_date_tick_layout(100.0, 10.0, 100.0 - step * 0.25, decimals);
+            assert_eq!(x, 98.0 - step);
+            assert_eq!((left, right), (x - 10.0, x));
+        }
+        let mut p = policy();
+        assert!(build_date_ticks(&[], &p).is_empty());
+        let dates = ["a", "b", "c", "d", "e", "f"].map(str::to_owned);
+        let one = build_date_ticks(&dates[..1], &p);
+        assert_eq!((one[0].x_frac, one[0].text_x), (0.5, Some(502.0)));
+        p.x_ticks = 3;
+        let ticks = build_date_ticks(&dates, &p);
+        assert_eq!(
+            ticks
+                .iter()
+                .map(|t| (t.label.as_str(), t.x_frac))
+                .collect::<Vec<_>>(),
+            [("a", 0.0), ("d", 0.6), ("f", 1.0)]
+        );
+        // Force tick thinning with synthetic label widths and exactly eight pixels of clearance.
+        p.tick_font_px = 4.0;
+        p.width_px = 136.0;
+        let ticks = build_date_ticks(&dates[..3], &p);
+        assert_eq!(ticks.len(), 3);
+        p.width_px = 135.0;
+        let ticks = build_date_ticks(&dates[..3], &p);
+        assert_eq!(
+            ticks.iter().map(|t| t.label.as_str()).collect::<Vec<_>>(),
+            ["a", "c"]
+        );
+        p.width_px = 136.0;
+        let ticks = build_date_ticks(&["a".into(), "b".into(), "long".into()], &p);
+        assert_eq!(
+            ticks.iter().map(|t| t.label.as_str()).collect::<Vec<_>>(),
+            ["a", "long"]
+        );
+    }
+
+    #[test]
+    fn canvas_emits_exact_frame_legend_and_gap_separated_paths() {
+        let p = policy();
+        let mut svg = SvgCanvas::new(&p, 2, 2, "A&B", "<d>", "'s'").unwrap();
+        assert_eq!(
+            (svg.plot_w, svg.panel_top(1), svg.total_h),
+            (848.0, 368.0, 682.0)
+        );
+        let frame = PanelSpec {
+            panel_idx: 1,
+            panel_title: "<P>",
+            y_label: "a&b",
+            y_lo: -3.0,
+            y_hi: 7.0,
+            x_labels: &[XTickLabel::centered(0.25, "<x>".into())],
+            y_decimals: 1,
+        };
+        assert_eq!(svg.draw_panel_frame(&frame).unwrap(), (78.0, 368.0));
+        let rows = layout_legend_rows(
+            &[("blue", "X", false), ("red", "Y", true), ("red", "Z", true)],
+            76.0,
+            4.0,
+        )
+        .unwrap();
+        svg.draw_legend_rows(&rows).unwrap();
+        let pts = [(1.0, 2.0), (3.0, 4.0), (5.0, 6.0)];
+        let before = svg.buf.len();
+        svg.draw_polygon(&pts[..2], "red", 0.5).unwrap();
+        svg.draw_polyline(&pts[..1], "red", 1.0, None).unwrap();
+        svg.draw_segmented_series(&[None], "red", 2.0, None)
+            .unwrap();
+        assert_eq!(svg.buf.len(), before);
+        svg.draw_polygon(&pts, "red", 0.5).unwrap();
+        svg.draw_polyline(&pts[..2], "blue", 1.0, Some("2,2"))
+            .unwrap();
+        let [a, b, c] = pts.map(Some);
+        svg.draw_segmented_series(&[a, b, None, c, None, None, b, a], "red", 2.0, None)
+            .unwrap();
+        let out = svg.finish();
+        for snippet in [
+            "viewBox=\"0 0 960.00 682.00\"",
+            "A&amp;B",
+            "&lt;d&gt;",
+            "&#39;s&#39;",
+            "&lt;P&gt;",
+            "&lt;x&gt;",
+            "rotate(-90 24.00 493.00)\">a&amp;b",
+            "x1=\"78.00\" y1=\"555.50\" x2=\"926.00\"",
+            ">-0.5</text>",
+            "x=\"290.00\" y=\"634.00\"",
+            "x=\"137.00\" y=\"654.00\"",
+            "x=\"99.00\" y=\"670.00\"",
+            "<polygon points=\"1.00,2.00 3.00,4.00 5.00,6.00\"",
+            "<polyline points=\"1.00,2.00 3.00,4.00\"",
+            "M 1.00 2.00 L 3.00 4.00 M 3.00 4.00 L 1.00 2.00",
+            "<circle cx=\"5.00\" cy=\"6.00\" r=\"2.20\"",
+        ] {
+            assert!(out.contains(snippet), "missing {snippet}");
+        }
+        assert!(out.ends_with("</svg>\n"));
+    }
+
+    #[test]
+    fn proportional_bars_use_baseline_for_negative_and_zero_values() {
+        let mut buf = String::new();
+        for v in [2.0, -1.0, 0.0] {
+            draw_proportional_bar(
+                &mut buf, 3.0, 8.0, v, -4.0, 4.0, 10.0, 80.0, 50.0, "blue", 0,
+            )
+            .unwrap();
+        }
+        assert_eq!(
+            buf,
+            concat!(
+                "  <rect x=\"3\" y=\"30\" width=\"8\" height=\"20\" fill=\"blue\" />\n",
+                "  <rect x=\"3\" y=\"50\" width=\"8\" height=\"10\" fill=\"blue\" />\n",
+                "  <line x1=\"5\" y1=\"50\" x2=\"9\" y2=\"50\" stroke=\"blue\" stroke-width=\"1.2\" />\n"
+            )
+        );
+    }
+}
