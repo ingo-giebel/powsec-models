@@ -3160,4 +3160,128 @@ mod tests {
         assert_eq!(fs::read_dir(root)?.count(), 0);
         Ok(())
     }
+
+    #[test]
+    fn cli_diagnostics_preserve_variant_label_destination_and_detail() {
+        let scenario = ScenarioError::InvalidLoaderPolicy;
+        let runner = RunnerError::ZeroPathsRequested;
+        let sobol = SobolError::InvalidExecutionPolicy {
+            detail: "bad level",
+        };
+        let messages = [
+            (
+                format!("Scenario validation error: {scenario}"),
+                CliError::Scenario(scenario),
+            ),
+            (
+                format!("Monte Carlo runner error: {runner}"),
+                CliError::Runner(runner),
+            ),
+            (
+                format!("Sobol sensitivity error: {sobol}"),
+                CliError::Sobol(sobol),
+            ),
+            (
+                "CLI usage error: usage".into(),
+                CliError::Usage {
+                    detail: "usage".into(),
+                },
+            ),
+            (
+                "Invalid CLI runtime policy `p`: runtime".into(),
+                CliError::InvalidRuntimePolicy {
+                    path: "p".into(),
+                    detail: "runtime".into(),
+                },
+            ),
+            (
+                "Invalid backtest policy `b`: invalid".into(),
+                CliError::InvalidBacktestPolicy {
+                    path: "b".into(),
+                    detail: "invalid".into(),
+                },
+            ),
+            (
+                "Backtest execution error: failed".into(),
+                CliError::Backtest {
+                    detail: "failed".into(),
+                },
+            ),
+            (
+                "Failed writing output to `d`: io".into(),
+                CliError::OutputIo {
+                    destination: "d".into(),
+                    detail: "io".into(),
+                },
+            ),
+        ];
+        for (expected, err) in messages {
+            assert_eq!(err.to_string(), expected);
+        }
+    }
+
+    #[test]
+    fn duplicate_flags_do_not_consume_the_next_argument() -> Result<(), CliError> {
+        let args = vec_s(&["value", "", "next"]);
+        let mut iter = args.iter();
+        let mut seen = BTreeSet::new();
+        assert_eq!(next_flag_value(&mut iter, "--a", &mut seen)?, "value");
+        for (flag, reason) in [
+            ("--a", "duplicate option `--a`"),
+            ("--b", "option `--b` value cannot be empty"),
+        ] {
+            assert!(
+                matches!(next_flag_value(&mut iter,flag,&mut seen),Err(CliError::Usage{detail}) if detail==reason)
+            );
+        }
+        assert_eq!(next_flag_value(&mut iter, "--c", &mut seen)?, "next");
+        assert!(
+            matches!(next_flag_value(&mut iter,"--d",&mut seen),Err(CliError::Usage{detail}) if detail=="option `--d` requires a value")
+        );
+        let mut runtime = CliRuntimePolicy::load_from_repo(&repo_root(), DEFAULT_POLICY_REL_PATH)?;
+        runtime.scenario_schema_rel_path = "custom.json".into();
+        runtime.max_json_depth = 13;
+        runtime.signaling_share_abs_tol = 0.00025;
+        let loader = runtime.scenario_loader_policy();
+        assert_eq!(loader.schema_rel_path, "custom.json");
+        assert_eq!(loader.dataset_policy.max_json_depth, 13);
+        assert_eq!(loader.dataset_policy.signaling_share_abs_tol, 0.00025);
+        Ok(())
+    }
+
+    #[test]
+    fn decomposition_appends_exact_jamo_and_latin_combining_marks() {
+        let mut out = vec!['/'];
+        for c in ['\u{ac00}', '\u{ac01}', '\u{ae4c}', 'é', 'Ω'] {
+            decompose_char_nfd(c, &mut out);
+        }
+        assert_eq!(
+            out.iter().collect::<String>(),
+            "/\u{1100}\u{1161}\u{1100}\u{1161}\u{11a8}\u{1101}\u{1161}e\u{301}Ω"
+        );
+    }
+
+    #[test]
+    fn inode_comparison_and_probe_drop_handle_nonempty_directories()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let guard =
+            AliasProbeGuard::create_exclusive(&std::env::temp_dir()).ok_or("probe directory")?;
+        let root = guard.path().to_owned();
+        let a = root.join("a");
+        let b = root.join("b");
+        fs::write(&a, b"same")?;
+        assert!(same_existing_inode(&a, &a));
+        assert!(!same_existing_inode(&a, &b));
+        fs::write(&b, b"same")?;
+        assert!(!same_existing_inode(&a, &b));
+        #[cfg(unix)]
+        {
+            let link = root.join("alias");
+            fs::hard_link(&a, &link)?;
+            assert!(same_existing_inode(&link, &a));
+        }
+        drop(guard);
+        assert!(!root.try_exists()?);
+        Ok(())
+    }
 }

@@ -2455,4 +2455,125 @@ mod tests {
         );
         Ok(())
     }
+
+    #[test]
+    fn nice_bounds_map_linear_legend_wrap_and_bar_signs() {
+        assert_eq!(nice_bounds(&[f64::NAN, f64::INFINITY]), (0.0, 1.0));
+        assert_eq!(nice_bounds(&[0.5, 0.5]), (0.4, 0.6)); // lo.abs() < 1.0 uses 1.0 * 0.1
+        assert_eq!(nice_bounds(&[10.0, 10.0]), (9.0, 11.0)); // lo.abs() > 1.0 uses 10.0 * 0.1
+        assert_eq!(map_linear(5.0, 2.0, 2.0, 10.0, 30.0), 20.0);
+
+        assert_eq!(
+            nice_bounds(&[0.0, f64::EPSILON]),
+            (-0.1, f64::EPSILON + 0.1)
+        );
+        assert_eq!(map_linear(0.0, f64::EPSILON, 0.0, 30.0, -10.0), 10.0);
+        let items = [("red", "A", false), ("blue", "BC", true)];
+        let exact = layout_legend_rows(&items, 80.0, 1.0).unwrap();
+        assert_eq!(
+            exact,
+            vec![vec![("red", "A", false, 38.0), ("blue", "BC", true, 42.0)]]
+        );
+        assert_eq!(
+            layout_legend_rows(&items, 80.0_f64.next_down(), 1.0)
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(layout_legend_rows(&items, 42.0, 1.0).unwrap().len(), 2);
+        assert!(layout_legend_rows(&items, 42.0_f64.next_down(), 1.0).is_err());
+        let rows = layout_legend_rows(
+            &[("#000000", "AA", false), ("#111111", "BB", true)],
+            60.0,
+            10.0,
+        )
+        .unwrap();
+        assert_eq!(rows.len(), 2);
+        assert!(layout_legend_rows(&[("#000000", "TOOLONG", false)], 40.0, 10.0).is_err());
+
+        let mut buf = String::new();
+        draw_proportional_bar(
+            &mut buf, 10.0, 8.0, 0.0, -5.0, 5.0, 0.0, 100.0, 50.0, "#000000", 1,
+        )
+        .unwrap();
+        assert!(buf.contains("<line "), "zero bar must emit line: {buf}");
+        let mut pos = String::new();
+        draw_proportional_bar(
+            &mut pos, 10.0, 8.0, 2.5, -5.0, 5.0, 0.0, 100.0, 50.0, "#111111", 1,
+        )
+        .unwrap();
+        assert!(
+            pos.contains("y=\"25.0\""),
+            "positive bar top must be y_val: {pos}"
+        );
+        let mut neg = String::new();
+        draw_proportional_bar(
+            &mut neg, 10.0, 8.0, -2.5, -5.0, 5.0, 0.0, 100.0, 50.0, "#222222", 1,
+        )
+        .unwrap();
+        assert!(
+            neg.contains("y=\"50.0\""),
+            "negative bar top must be y_zero: {neg}"
+        );
+    }
+
+    #[test]
+    fn date_ticks_nudge_rounded_right_edges_by_one_serialized_unit() {
+        for (dec, step) in [1.0, 0.1, 0.01, 0.001, 0.0001, 0.00001, 0.000001]
+            .into_iter()
+            .enumerate()
+        {
+            let width = 102.0 - step * 0.25;
+            assert_eq!(
+                compute_date_tick_layout(50.0, 40.0, width, dec),
+                ("middle", 50.0, 30.0, 70.0)
+            );
+            assert_eq!(
+                compute_date_tick_layout(-1.0, 40.0, width, dec),
+                ("start", 2.0, 2.0, 42.0)
+            );
+            let (anchor, x, left, right) = compute_date_tick_layout(width, 40.0, width, dec);
+            assert_eq!(anchor, "end");
+            assert_eq!(right, 100.0 - step);
+            assert_eq!(x, right);
+            assert_eq!(left, right - 40.0);
+        }
+        assert_eq!(
+            compute_date_tick_layout(102.0, 40.0, 102.0, 0),
+            ("end", 100.0, 60.0, 100.0)
+        );
+    }
+
+    #[test]
+    fn gaps_restart_paths_without_joining_isolated_points() -> Result<(), CliError> {
+        let p = policy();
+        for dash in [None, Some("4,2")] {
+            let mut svg = SvgCanvas::new(&p, 1, 0, "t", "d", "s")?;
+            svg.draw_segmented_series(
+                &[
+                    Some((1., 2.)),
+                    Some((3., 4.)),
+                    None,
+                    Some((5., 6.)),
+                    None,
+                    None,
+                    Some((7., 8.)),
+                    Some((9., 10.)),
+                ],
+                "red",
+                2.0,
+                dash,
+            )?;
+            let text = svg.finish();
+            let path = text
+                .lines()
+                .find(|line| line.contains("<path d="))
+                .expect("segmented path");
+            assert_eq!(path.matches("M ").count(), 2);
+            assert_eq!(path.matches("L ").count(), 2);
+            assert_eq!(path.contains("stroke-dasharray=\"4,2\""), dash.is_some());
+            assert_eq!(text.matches("<circle ").count(), 1);
+        }
+        Ok(())
+    }
 }

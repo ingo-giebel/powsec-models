@@ -6961,4 +6961,412 @@ mod tests {
         );
         Ok(())
     }
+
+    #[test]
+    fn legacy_tickers_and_cadence_slugs_are_stable() {
+        assert_eq!(legacy_miner_ticker(LegacyNamedMiner::Wulf), "WULF");
+        assert_eq!(legacy_miner_ticker(LegacyNamedMiner::Cifr), "CIFR");
+        assert_eq!(legacy_miner_ticker(LegacyNamedMiner::Corz), "CORZ");
+        assert_eq!(legacy_miner_ticker(LegacyNamedMiner::Mara), "MARA");
+        assert_eq!(legacy_miner_ticker(LegacyNamedMiner::Riot), "RIOT");
+        assert_eq!(legacy_miner_ticker(LegacyNamedMiner::Clsk), "CLSK");
+
+        let axes = [
+            (
+                CadenceKind::OrdinalStep {
+                    start_step: 1,
+                    end_step: 3,
+                },
+                "ordinal_step",
+            ),
+            (
+                CadenceKind::UtcCalendarDay {
+                    start_date_utc: "a".into(),
+                    end_date_utc: "b".into(),
+                },
+                "utc_calendar_day",
+            ),
+            (
+                CadenceKind::ActiveMarketSession {
+                    start_date_utc: "a".into(),
+                    end_date_utc: "b".into(),
+                    calendar_days: 7,
+                    inactive_days: 2,
+                },
+                "active_market_session",
+            ),
+        ];
+        for (axis, slug) in axes {
+            assert_eq!(cadence_kind_slug(&axis), slug);
+        }
+    }
+
+    #[test]
+    fn forward_and_onset_json_keep_missing_rates_distinct_from_zero() -> Result<(), CliError> {
+        let mut cls = BinaryClassificationSummary {
+            sample_count: 4,
+            true_positives: 1,
+            false_positives: 1,
+            false_negatives: 1,
+            true_negatives: 1,
+            hit_rate_recall: Some(0.5),
+            hit_rate_clopper_pearson_ci: Some((0.01, 0.99)),
+            false_alarm_rate: None,
+            false_alarm_clopper_pearson_ci: None,
+            precision: Some(0.5),
+            hanssen_kuipers_skill_score: Some(0.0),
+        };
+        let j = classification_to_json(&cls)?;
+        let m = j.as_object().unwrap();
+        assert_eq!(
+            m["hit_rate_clopper_pearson_ci"],
+            WireJsonValue::Array(vec![json_num_f64(0.01)?, json_num_f64(0.99)?])
+        );
+        assert_eq!(m["false_alarm_clopper_pearson_ci"], WireJsonValue::Null);
+        assert_eq!(m["hanssen_kuipers_skill_score"], json_num_f64(0.0)?);
+        cls.hit_rate_clopper_pearson_ci = None;
+        cls.false_alarm_clopper_pearson_ci = Some((0.2, 0.8));
+        let f = UncensoredForwardHorizonSummary {
+            horizon_steps: 2,
+            total_observations: 6,
+            right_censored_tail_excluded: 2,
+            classification: cls,
+        };
+        let j = forward_horizon_to_json(&f)?;
+        let m = j.as_object().unwrap();
+        assert_eq!(m["total_observations"], json_u64(6));
+        assert_eq!(m["right_censored_tail_excluded"], json_u64(2));
+        let nested = m["classification"].as_object().unwrap();
+        assert_eq!(nested["hit_rate_clopper_pearson_ci"], WireJsonValue::Null);
+        assert_eq!(
+            nested["false_alarm_clopper_pearson_ci"],
+            WireJsonValue::Array(vec![json_num_f64(0.2)?, json_num_f64(0.8)?])
+        );
+        for (lead, expected) in [(Some(2), json_u64(2)), (None, WireJsonValue::Null)] {
+            let onset = EpisodeOnsetLeadSummary {
+                lookback_steps: 7,
+                total_episode_onsets: 2,
+                verifiable_post_origin_onsets: 1,
+                warned_onsets: usize::from(lead.is_some()),
+                onset_recall: Some(if lead.is_some() { 1.0 } else { 0.0 }),
+                min_earliest_lead_steps: lead,
+                max_earliest_lead_steps: lead,
+            };
+            let j = onset_lead_to_json(&onset)?;
+            let m = j.as_object().unwrap();
+            assert_eq!(m["min_earliest_lead_steps"], expected);
+            assert_eq!(m["max_earliest_lead_steps"], expected);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn comparison_json_preserves_quantiles_and_signed_statistics() -> Result<(), CliError> {
+        let mut c = ContinuousSeriesComparison {
+            pair_count: 0,
+            quantile_scores: None,
+            point_rmse: None,
+            mean_signed_error: None,
+            spearman_rank_agreement: None,
+            newey_west_mse_se: None,
+            stationary_bootstrap_mse_se: None,
+        };
+        let j = comparison_to_json(&c)?;
+        for (key, value) in j.as_object().unwrap() {
+            if key != "pair_count" {
+                assert_eq!(*value, WireJsonValue::Null, "{key}");
+            }
+        }
+        let scores = ForecastScores {
+            count: 3,
+            rmse: 2.0,
+            mean_pinball: [1., 2., 3.],
+            exceedance: [1., 0.5, 0.],
+        };
+        let expected = scores_to_json(&scores)?;
+        c.pair_count = 3;
+        c.quantile_scores = Some(scores);
+        c.point_rmse = Some(2.0);
+        c.mean_signed_error = Some(-1.5);
+        c.spearman_rank_agreement = Some(-0.5);
+        c.newey_west_mse_se = Some(0.125);
+        c.stationary_bootstrap_mse_se = Some(0.375);
+        let j = comparison_to_json(&c)?;
+        let m = j.as_object().unwrap();
+        assert_eq!(m["quantile_scores"], expected);
+        for (k, v) in [
+            ("point_rmse", 2.0),
+            ("mean_signed_error", -1.5),
+            ("spearman_rank_agreement", -0.5),
+            ("newey_west_mse_se", 0.125),
+            ("stationary_bootstrap_mse_se", 0.375),
+        ] {
+            assert_eq!(m[k], json_num_f64(v)?);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn concentration_csv_and_json_keep_optional_intervals_on_their_own_metrics()
+    -> Result<(), CliError> {
+        let e = evaluation(CadenceInferenceReport::IrregularDisclosureIntervals {
+            interval_count: 3,
+            detail: "irregular".into(),
+        });
+        let mut w = ConcentrationWindowScores {
+            start_date_utc: "2026-03-01".into(),
+            end_date_utc: "2026-03-03".into(),
+            hhi_entity_lb: e.clone(),
+            hhi_entity_lb_bootstrap_ci: None,
+            hhi_entity_ub: e.clone(),
+            hhi_entity_ub_bootstrap_ci: None,
+            nakamoto_coefficient_51: e,
+            nakamoto_coefficient_51_bootstrap_ci: None,
+        };
+        let interval = |lower| BootstrapConfidenceInterval {
+            lower,
+            upper: lower + 0.125,
+        };
+        let ci = |base| ConcentrationBootstrapConfidenceIntervals {
+            rmse: interval(base),
+            mean_pinball: [base + 1., base + 2., base + 3.].map(interval),
+        };
+        for include in [false, true] {
+            if include {
+                w.hhi_entity_lb_bootstrap_ci = Some(ci(1.));
+                w.hhi_entity_ub_bootstrap_ci = Some(ci(5.));
+                w.nakamoto_coefficient_51_bootstrap_ci = Some(ci(9.));
+            }
+            let j = concentration_window_to_json(&w, 0.9)?;
+            let m = j.as_object().unwrap();
+            let mut rows = Vec::new();
+            push_concentration_window_csv_rows(&mut rows, "daily", &w, 0.9);
+            assert_eq!(rows.len(), if include { 15 } else { 3 });
+            for (idx, (key, slug, base)) in [
+                ("hhi_entity_lb", "hhi_entity_lb", 1.),
+                ("hhi_entity_ub", "hhi_entity_ub", 5.),
+                ("nakamoto_coefficient_51", "nakamoto_51", 9.),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                let offset = if include { idx * 5 } else { idx };
+                assert_eq!(rows[offset].metric, format!("daily_{slug}"));
+                assert_eq!(rows[offset].row_id, "R11");
+                let expected = if include {
+                    concentration_bs_ci_to_json(&ci(base), 0.9)?
+                } else {
+                    WireJsonValue::Null
+                };
+                assert_eq!(m[&format!("{key}_bootstrap_ci")], expected);
+                if include {
+                    for (i, label) in ["rmse", "pinball_q05", "pinball_q50", "pinball_q95"]
+                        .into_iter()
+                        .enumerate()
+                    {
+                        let row = &rows[offset + 1 + i];
+                        assert_eq!(row.metric, format!("daily_{slug}_{label}_ci"));
+                        assert_eq!(row.ci_lower, Some(base + i as f64));
+                        assert_eq!(row.ci_upper, Some(base + i as f64 + 0.125));
+                        assert_eq!(row.ci_confidence_level, Some(0.9));
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn concentration_status_and_exit_cascade_json_preserve_missing_ranks() -> Result<(), CliError> {
+        use powsec_core::legacy_matching::MatchedExitCascadeMonthRow;
+        let unranked = ConcentrationPerturbationEvaluation::UnrankableNoNamedMajority {
+            scenario: "split".into(),
+            named_total_share: 0.5,
+        };
+        let j = concentration_match_to_json(&unranked)?;
+        assert_eq!(
+            j.as_object().unwrap()["status"],
+            json_str("unrankable_no_named_majority")
+        );
+        let matched = ConcentrationPerturbationEvaluation::Matched(MatchedConcentrationScenarios {
+            rows: vec![],
+            nakamoto_coeff_spearman: None,
+            hhi_lower_bound_spearman: Some(-1.0),
+            hhi_upper_bound_spearman: None,
+            hhi_lower_bound_rmse: 0.1,
+            hhi_upper_bound_rmse: 0.2,
+        });
+        let j = concentration_match_to_json(&matched)?;
+        let m = j.as_object().unwrap()["matched"].as_object().unwrap();
+        assert_eq!(m["nakamoto_coeff_spearman"], WireJsonValue::Null);
+        assert_eq!(m["hhi_lower_bound_spearman"], json_num_f64(-1.)?);
+        let cascade = MatchedInstitutionalExitCascade {
+            opening_institutional_btc: 100.,
+            terminal_month: 1,
+            terminal_legacy_cumulative_btc_sold: 12.,
+            terminal_legacy_triggered_holder_count: 1,
+            terminal_candidate_cumulative_outflow_btc: 9.,
+            terminal_cumulative_signed_difference_btc: -3.,
+            monthly_outflow_spearman: None,
+            cumulative_outflow_spearman: Some(0.5),
+            rows: vec![MatchedExitCascadeMonthRow {
+                month: 1,
+                legacy_pollution_rate: 0.1,
+                legacy_btc_price_usd: 50000.,
+                legacy_exits_this_month: vec!["fund".into()],
+                legacy_btc_sold_this_month: 12.,
+                legacy_cumulative_btc_sold: 12.,
+                legacy_triggered_holder_count: 1,
+                legacy_remaining_institutional_btc: 88.,
+                candidate_outflow_btc: 9.,
+                candidate_cumulative_outflow_btc: 9.,
+                monthly_signed_difference_btc: -3.,
+                cumulative_signed_difference_btc: -3.,
+            }],
+        };
+        let j = matched_exit_cascade_to_json(&cascade)?;
+        let m = j.as_object().unwrap();
+        assert_eq!(m["monthly_outflow_spearman"], WireJsonValue::Null);
+        assert_eq!(m["cumulative_outflow_spearman"], json_num_f64(0.5)?);
+        let row = m["rows"].as_array().unwrap()[0].as_object().unwrap();
+        assert_eq!(
+            row["legacy_exits_this_month"],
+            WireJsonValue::Array(vec![json_str("fund")])
+        );
+        assert_eq!(row["monthly_signed_difference_btc"], json_num_f64(-3.)?);
+        Ok(())
+    }
+
+    #[test]
+    fn filing_csv_distinguishes_empty_bins_from_disclosed_zeroes() -> Result<(), CliError> {
+        let mut rows = Vec::new();
+        let period = "2026-03-31";
+        let missing = PriceBinAtMarkStatus::UnpopulatedMarkBin {
+            bin_index: 2,
+            mark_btc_usd: 30000.,
+        };
+        push_r10_filing_csv_row(&mut rows, "empty", "legacy", period, 1., 9, &missing)?;
+        assert_eq!(rows.len(), 1);
+        let r = &rows[0];
+        assert_eq!(r.note, "period=2026-03-31 mark=30000 bin=2");
+        assert_eq!(r.status, "unpopulated_mark_bin");
+        assert_eq!(r.sample_count, 0);
+        assert_eq!(r.cadence_status, "not_applicable");
+        assert_eq!([r.rmse, r.spearman, r.ci_lower, r.ci_upper], [None; 4]);
+        let evaluated = PriceBinAtMarkStatus::Evaluated(MatchedMinerFilingContrast {
+            period_end_date_utc: period.into(),
+            evaluation_as_of_ms: 1772409600000,
+            btc_mark_usd: None,
+            rows: vec![sample_r10_row(
+                LegacyNamedMiner::Mara,
+                Some(0.),
+                None,
+                None,
+                Some(0.),
+            )],
+            unmatched_miners: vec![LegacyNamedMiner::Riot],
+            spearman_vs_net_debt_ex_btc: None,
+            spearman_vs_net_debt_after_btc_mark: None,
+            spearman_vs_debt_to_cash_ratio: None,
+            operational_ehs_disclosed_count: 1,
+            operational_ehs_spearman: None,
+        });
+        push_r10_filing_csv_row(
+            &mut rows,
+            "filled",
+            "candidate",
+            period,
+            31000.,
+            3,
+            &evaluated,
+        )?;
+        assert_eq!(rows[1].status, "evaluated");
+        assert_eq!(rows[1].sample_count, 1);
+        assert_eq!(
+            rows[1].note,
+            "period=2026-03-31 mark=31000 bin=3 unmatched=1 ehs_disclosed=1"
+        );
+        assert_eq!(rows[2].sample_count, 1);
+        assert_eq!(rows[3].sample_count, 0);
+        Ok(())
+    }
+
+    #[test]
+    fn daily_summary_uses_matching_pillars_and_falls_back_to_chain_hashrate()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .canonicalize()?;
+        let loader = CliRuntimePolicy::load_from_repo(&root, crate::DEFAULT_POLICY_REL_PATH)?
+            .scenario_loader_policy();
+        let policy =
+            BacktestPolicy::load_from_repo(&root, crate::DEFAULT_BACKTEST_POLICY_REL_PATH)?;
+        let scenario =
+            load_verified_scenario_file(&root, &policy.ex_ante_scenario_rel_path, &loader)?;
+        let schedule = load_verified_regime2_conditioning_schedule(
+            &root,
+            &policy.evaluation_manifest_rel_path,
+            &loader.dataset_policy,
+            &policy.origin_cutoff_utc,
+            &policy.hindcast_end_date_utc,
+        )?;
+        let boundary = policy.experiment_boundary(
+            scenario.dataset_manifest.manifest_sha256.clone(),
+            schedule.evaluation_manifest_sha256().into(),
+        );
+        let execution = policy.hindcast_execution_policy(1, Some(1), boundary, Vec::new());
+        let mut hc = execute_regime2_hindcast(&scenario, &schedule, &execution)?;
+        let mut ew = evaluate_early_warning_indicators(
+            &root,
+            &scenario,
+            &execution,
+            &hc,
+            &policy.early_warning_policy(loader.dataset_policy),
+        )?;
+        hc.daily.truncate(3);
+        let p2 = &mut ew.pillar2_epoch_dilation_and_attack.daily_records;
+        p2.truncate(2);
+        p2[0].observed_active_hashrate_ehs = Some(101.);
+        p2[1].observed_active_hashrate_ehs = Some(202.);
+        p2[1].date_utc.clear();
+        let p1 = &mut ew.pillar1_hashprice_compression.daily_records;
+        p1.truncate(2);
+        p1[0].observed_equilibrium_hashprice_usd_per_ph_day = 15.;
+        p1[0].hindcast_equilibrium_hashprice_usd_per_ph_day = 16.;
+        p1[1].date_utc.clear();
+        let d0 = hc.daily[0].date_utc.clone();
+        let spot = BTreeMap::from([(d0.clone(), 45000.)]);
+        let chain = BTreeMap::from([
+            (d0, (2e12, 0., Some(99.))),
+            (hc.daily[1].date_utc.clone(), (3e12, 5., Some(88.))),
+        ]);
+        let (csv, points) = build_daily_summary_and_points(&hc, &ew, &spot, &chain)?;
+        assert_eq!(points[0].realized_hashrate_ehs, Some(101.));
+        assert_eq!(points[1].realized_hashrate_ehs, Some(88.));
+        assert_eq!(points[2].realized_hashrate_ehs, None);
+        assert_eq!(points[0].realized_difficulty_t, Some(2.));
+        assert_eq!(points[1].realized_hashprice, None);
+        let rows: Vec<Vec<_>> = csv
+            .lines()
+            .skip(1)
+            .map(|s| s.split(',').collect())
+            .collect();
+        assert_eq!(rows.len(), 3);
+        assert_eq!(
+            [
+                rows[0][1],
+                rows[0][5],
+                rows[0][13],
+                rows[0][17],
+                rows[0][18]
+            ],
+            ["45000", "101", "0", "15", "16"]
+        );
+        assert_eq!(
+            [rows[1][1], rows[1][5], rows[1][17], rows[1][18]],
+            ["", "88", "", ""]
+        );
+        assert_eq!([rows[2][5], rows[2][9], rows[2][13]], [""; 3]);
+        Ok(())
+    }
 }

@@ -3670,4 +3670,92 @@ mod tests {
             "0000000001"
         );
     }
+
+    #[test]
+    fn utc_date_timestamp_hex_and_svg_helper_boundaries() {
+        for ok in ["2000-02-29", "2024-02-29", "2026-01-31", "2026-04-30"] {
+            assert!(is_valid_utc_date_bytes(ok.as_bytes()), "{ok}");
+        }
+        for bad in [
+            "0000-01-01",
+            "1900-02-29",
+            "2023-02-29",
+            "2026-00-10",
+            "2026-13-10",
+            "2026-01-00",
+            "2026-04-31",
+            "2026-01-32",
+            "2026/01/01",
+            "2026-01-1",
+        ] {
+            assert!(!is_valid_utc_date_bytes(bad.as_bytes()), "{bad}");
+        }
+        assert!(is_valid_utc_timestamp("2026-12-22T23:59:59Z"));
+        for bad in [
+            "2026-12-22T24:00:00Z",
+            "2026-12-22T23:60:00Z",
+            "2026-12-22T23:59:60Z",
+            "2026-12-22 23:59:59Z",
+            "2026-12-22T23:59:59+00:00",
+            "2026-12-22T23:59:59é",
+        ] {
+            assert!(!is_valid_utc_timestamp(bad), "{bad}");
+        }
+        assert_eq!(
+            decode_hex_exact("0a1f", 4, "h", "p").unwrap(),
+            vec![0x0a, 0x1f]
+        );
+        for bad in ["0A1f", "0a1", "0a1g"] {
+            assert!(decode_hex_exact(bad, 4, "h", "p").is_err(), "{bad}");
+        }
+        assert!(quantize_svg_f64(-0.0, 2).is_sign_positive());
+        assert!(quantize_svg_f64(f64::NAN, 2).is_nan());
+        assert_eq!(quantize_svg_f64(1.375, 2), 1.38);
+        assert_eq!(quantize_svg_f64(1.125, 2), 1.12);
+        assert_eq!(quantize_svg_f64(f64::NEG_INFINITY, 2), f64::NEG_INFINITY);
+        assert_eq!(parse_legacy_miner("WULF"), Some(LegacyNamedMiner::Wulf));
+        assert_eq!(parse_legacy_miner("CIFR"), Some(LegacyNamedMiner::Cifr));
+        assert_eq!(parse_legacy_miner("CORZ"), Some(LegacyNamedMiner::Corz));
+        assert_eq!(parse_legacy_miner("MARA"), Some(LegacyNamedMiner::Mara));
+        assert_eq!(parse_legacy_miner("RIOT"), Some(LegacyNamedMiner::Riot));
+        assert_eq!(parse_legacy_miner("CLSK"), Some(LegacyNamedMiner::Clsk));
+        assert_eq!(parse_legacy_miner("UNKNOWN"), None);
+    }
+
+    #[test]
+    fn svg_width_and_margin_top_helpers_pin_floor_and_clearance() -> Result<(), CliError> {
+        let (schema, text) = load_default_schema_and_policy();
+        let original = validate_and_decode_backtest_policy(
+            &schema,
+            &wire(&text),
+            "test.json",
+            "digest".into(),
+        )?
+        .svg_render;
+        let mut p = SvgRenderPolicy {
+            tick_font_px: 2.0, // forces max(4.0) char_w floor
+            x_ticks: 3,
+            title_font_px: 18.0,
+            subtitle_font_px: 12.0,
+            axis_label_font_px: 10.0,
+            ..original
+        };
+        let min_w = required_svg_plot_width_for_ticks_px(&p);
+        let expected_label_w = SVG_DATE_TICK_CHARS * 4.0;
+        assert_eq!(
+            min_w,
+            3.0 * (expected_label_w + MIN_SVG_X_TICK_GAP_PX) + 2.0
+        );
+        p.tick_font_px = 10.04;
+        assert_eq!(
+            required_svg_plot_width_for_ticks_px(&p),
+            3.0 * (10.0 * (10.0 * 0.56) + MIN_SVG_X_TICK_GAP_PX) + 2.0
+        );
+        p.title_font_px = 20.0;
+        assert_eq!(
+            required_svg_margin_top_px(&p),
+            20.0 + 12.0 + 16.0 + 6.0 + 10.0 + 8.0
+        );
+        Ok(())
+    }
 }

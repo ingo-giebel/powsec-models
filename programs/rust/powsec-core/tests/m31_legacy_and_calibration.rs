@@ -203,7 +203,7 @@ fn legacy_v1_rejects_csv_tampering_coordinated_provenance_edits_and_symlinks() {
     ));
 
     // 3. Coordinated edit to BOTH `stress_test_data.csv` AND `legacy/PROVENANCE.md` still fails
-    //    because `CSV_PINS` authenticates Table 1 against the immutable Zenodo `v1.2.0` digests.
+    //    because `CSV_PINS` authenticates Table 1 against the immutable Git tag `v1.2.0` (`dc836b1`) / Zenodo preprint `v1.1.0` (`DOI: 10.5281/zenodo.18675186`) CSV digests.
     let rewritten_prov = orig_prov.replace(LEGACY_STRESS_TEST_CSV_SHA256, &tampered_sha);
     fs::write(&prov_file, rewritten_prov).expect("write rewritten provenance");
 

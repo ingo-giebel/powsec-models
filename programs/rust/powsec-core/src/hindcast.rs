@@ -5884,4 +5884,299 @@ mod tests {
         }
         Ok(())
     }
+
+    #[test]
+    fn schedule_getters_and_provenance_match_verified_fields() -> Result<(), Box<dyn Error>> {
+        let (_verified, schedule, _policy) = verified_fixture()?;
+        assert!(!schedule.is_empty());
+        assert_eq!(schedule.len(), schedule.slots().len());
+        assert_eq!(
+            schedule.open_equity_sessions() + schedule.closed_equity_days(),
+            schedule.len()
+        );
+        let prov = schedule.provenance();
+        assert_eq!(prov.origin_cutoff_utc, schedule.origin_cutoff_utc());
+        assert_eq!(
+            prov.evaluation_manifest_path,
+            schedule.evaluation_manifest_path()
+        );
+        assert_eq!(
+            prov.evaluation_manifest_sha256,
+            schedule.evaluation_manifest_sha256()
+        );
+        assert_eq!(
+            prov.evaluation_table2_path,
+            schedule.evaluation_table2_path()
+        );
+        assert_eq!(
+            prov.evaluation_table2_sha256,
+            schedule.evaluation_table2_sha256()
+        );
+        assert_eq!(prov.start_date_utc, schedule.start_date_utc());
+        assert_eq!(prov.end_date_utc, schedule.end_date_utc());
+        assert_eq!(prov.open_equity_sessions, schedule.open_equity_sessions());
+        assert_eq!(prov.closed_equity_days, schedule.closed_equity_days());
+        assert_eq!(prov.schedule_sha256, schedule.schedule_sha256());
+        assert_eq!(prov.schedule_days, schedule.len());
+        assert_eq!(
+            prov.evaluation_manifest_path,
+            "data/empirical-m3-eval-20261206-manifest.json"
+        );
+        assert_eq!(
+            prov.evaluation_table2_path,
+            "data/btc-spot-and-ai-index-daily-2023-2026.json"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn corporate_sale_windows_validate_every_branch_and_single_day_tie()
+    -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, mut policy) = verified_fixture()?;
+        let scenario = &verified.config;
+        let entity_id = scenario.engine5_liquidity_cascade.corporate_treasuries[0]
+            .entity_id
+            .clone();
+        let d0 = schedule.slots()[0].date_utc.clone();
+        let d1 = schedule.slots()[1].date_utc.clone();
+        let spec = |ent: &str, s: &str, e: &str| HindcastSaleWindowSpec {
+            entity_id: ent.into(),
+            start_date_utc: s.into(),
+            end_date_utc: e.into(),
+        };
+
+        // Single-day inclusive boundary (start_day == end_day) must pass.
+        policy.corporate_sale_windows = vec![spec(&entity_id, &d0, &d0)];
+        let ok = resolve_corporate_sale_windows(scenario, schedule.slots(), &policy)?;
+        assert_eq!(ok.len(), 1);
+        assert_eq!(ok[0].start_day_idx, 0);
+        assert_eq!(ok[0].end_day_idx, 0);
+        assert_eq!(ok[0].treasury_index, 0);
+
+        let cases = [
+            (
+                vec![spec("no-such-treasury", &d0, &d0)],
+                "unknown corporate treasury",
+            ),
+            (
+                vec![spec(&entity_id, "2026-02-30", &d1)],
+                "invalid start_date_utc",
+            ),
+            (
+                vec![spec(&entity_id, &d0, "2026-13-01")],
+                "invalid end_date_utc",
+            ),
+            (vec![spec(&entity_id, &d1, &d0)], "> end_date_utc"),
+            (
+                vec![spec(&entity_id, "2020-01-01", &d0)],
+                "start_date_utc `2020-01-01` is outside",
+            ),
+            (
+                vec![spec(&entity_id, &d0, "2099-01-01")],
+                "end_date_utc `2099-01-01` is outside",
+            ),
+            (
+                vec![spec(&entity_id, &d0, &d1), spec(&entity_id, &d0, &d1)],
+                "duplicate corporate sale window",
+            ),
+        ];
+        for (windows, needle) in cases {
+            policy.corporate_sale_windows = windows;
+            let err = resolve_corporate_sale_windows(scenario, schedule.slots(), &policy)
+                .err()
+                .ok_or(needle)?;
+            assert!(
+                matches!(&err, HindcastError::InvalidExecutionPolicy { detail } if detail.contains(needle)),
+                "expected `{needle}`, got {err}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn synthetic_conditioned_hindcast_smoke_binds_provenance_and_schedule()
+    -> Result<(), Box<dyn Error>> {
+        let (mut verified, schedule, mut policy) = verified_fixture()?;
+        verified.config.simulation.total_steps = 6 * 24;
+        verified.config.simulation.horizon_days = 6.0;
+        policy.override_paths = Some(1);
+        let schedule = &schedule.slots()[..6];
+        policy.max_workspace_bytes =
+            estimate_hindcast_workspace_bytes(&verified.config, schedule.len(), 24, 1, &policy)?;
+        let report = execute_synthetic_conditioned_hindcast(&verified.config, schedule, &policy)?;
+        assert_eq!(report.paths_executed, 1);
+        assert_eq!(report.scenario_id, verified.config.scenario_id);
+        assert_eq!(report.provenance.scenario_id, verified.config.scenario_id);
+        assert_eq!(
+            report.provenance.effective_policy_sha256,
+            policy.effective_policy_sha256()
+        );
+        assert_eq!(
+            report.provenance.synthetic_schedule_sha256,
+            compute_synthetic_schedule_sha256(schedule)
+        );
+        assert_eq!(report.provenance.override_paths_configured, Some(1));
+        assert_eq!(report.daily.len(), schedule.len());
+        assert_eq!(
+            report.total_steps_per_path,
+            (schedule.len() as u64) * u64::from(report.steps_per_day)
+        );
+        for (day, slot) in report.daily.iter().zip(schedule) {
+            assert_eq!(day.date_utc, slot.date_utc);
+            assert_eq!(day.ai_market_open, slot.ai_market_open);
+            assert!(day.total_fee_btc.point_mean > 0.0);
+            assert_eq!(
+                day.inscription_fee_share.ok_or("missing share")?.point_mean,
+                day.inscription_fee_btc.point_mean / day.total_fee_btc.point_mean
+            );
+            assert!(day.governance.hhi_entity_lb.is_some());
+            let firm = &day.corporate_treasuries[0];
+            assert!(firm.gross_mnav.point_mean > 0.0);
+            assert_eq!(firm.wiped_out_fraction, 0.0);
+        }
+        let mut alt = schedule.to_vec();
+        alt[0].observed_ai_log_return = Some(alt[0].observed_ai_log_return.ok_or("open")? + 0.01);
+        assert_ne!(
+            report.provenance.synthetic_schedule_sha256,
+            compute_synthetic_schedule_sha256(&alt)
+        );
+        alt[0] = schedule[0].clone();
+        alt[3].observed_ai_log_return = Some(0.0);
+        assert_ne!(
+            report.provenance.synthetic_schedule_sha256,
+            compute_synthetic_schedule_sha256(&alt)
+        );
+        policy.max_workspace_bytes -= 1;
+        assert!(matches!(
+            execute_synthetic_conditioned_hindcast(&verified.config, schedule, &policy),
+            Err(HindcastError::WorkMemoryBudgetExceeded { .. })
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn schedule_rejects_bad_dates_gaps_and_inconsistent_session_data() -> Result<(), HindcastError>
+    {
+        let slot = |date: &str, open, observation| DailyAiConditioningSlot {
+            date_utc: date.into(),
+            ai_market_open: open,
+            observed_ai_log_return: observation,
+        };
+        let first = slot("2026-02-20", true, Some(0.0));
+        validate_conditioning_schedule(std::slice::from_ref(&first))?;
+        assert!(
+            matches!(validate_conditioning_schedule(&[]),Err(HindcastError::InvalidConditioningSchedule{detail}) if detail.contains("empty"))
+        );
+        for (open, value, reason) in [
+            (true, Some(f64::NAN), "non-finite"),
+            (true, Some(f64::INFINITY), "non-finite"),
+            (true, None, "missing"),
+            (false, Some(0.0), "must not carry"),
+        ] {
+            assert!(
+                matches!(validate_conditioning_schedule(&[first.clone(),slot("2026-02-21",open,value)]), Err(HindcastError::InvalidConditioningSchedule{detail}) if detail.contains(reason) && detail.contains("slot 1"))
+            );
+        }
+        let error =
+            validate_conditioning_schedule(&[first.clone(), slot("2026-02-30", false, None)])
+                .unwrap_err();
+        assert!(matches!(
+            error
+                .source()
+                .and_then(|e| e.downcast_ref::<CadenceError>()),
+            Some(CadenceError::InvalidUtcDate { index: 1 })
+        ));
+        assert!(matches!(
+            validate_conditioning_schedule(&[first, slot("2026-02-22", false, None)]),
+            Err(HindcastError::Cadence(_))
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn epoch_capacity_stops_at_first_unretainable_retarget() -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, mut policy) = verified_fixture()?;
+        let slots = &schedule.slots()[..32];
+        let path = run_single_hindcast_path(&verified.config, slots, 24, &policy, 0)
+            .map_err(|e| e.source)?;
+        assert!(path.completed_epochs.len() >= 2);
+        let mut previous = None;
+        for limit in [0, 1] {
+            policy.max_completed_epochs_per_path = limit;
+            let failure = run_single_hindcast_path(&verified.config, slots, 24, &policy, 0)
+                .err()
+                .ok_or("expected epoch cap")?;
+            assert!(matches!(
+                failure.source,
+                SimulationError::InvalidExogenousState {
+                    detail: "completed epochs exceeded preflight capacity bound"
+                }
+            ));
+            assert!(failure.step_index > previous);
+            previous = failure.step_index;
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn synthetic_zero_fee_capacity_and_collateral_keep_distinct_denominators()
+    -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, mut policy) = verified_fixture()?;
+        let mut cfg = verified.config;
+        cfg.simulation.horizon_days = 1.0;
+        cfg.simulation.total_steps = 1;
+        cfg.simulation.time_step_hours = 24.0;
+        cfg.simulation.final_step_hours = 24.0;
+        policy.override_paths = Some(1);
+        let fees = &mut cfg.engine4_fee_thermostat;
+        fees.initial_monetary_backlog_wu = 0.0;
+        fees.initial_inscription_backlog_wu = 0.0;
+        fees.base_monetary_arrival_tx_per_sec = 0.0;
+        fees.base_inscription_arrival_tx_per_sec = 0.0;
+        let installed = cfg.engine2_miners.cohorts[0].installed_hashrate_ehs;
+        cfg.engine2_miners.cohorts[0].installed_hashrate_ehs = 0.0;
+        let firm = &mut cfg.engine5_liquidity_cascade.corporate_treasuries[0];
+        firm.btc_holdings = 10.0;
+        firm.secured_debt_usd = 10_000_000.0;
+        firm.convertible_debt_usd = 0.0;
+        firm.initial_corporate_cash_usd = 0.0;
+        firm.secured_ltv_liquidation_threshold = 0.5;
+        firm.forced_sale_rate_per_day = 1000.0;
+        let day = &schedule.slots()[3];
+        policy.corporate_sale_windows.push(HindcastSaleWindowSpec {
+            entity_id: firm.entity_id.clone(),
+            start_date_utc: day.date_utc.clone(),
+            end_date_utc: day.date_utc.clone(),
+        });
+        assert!(matches!(
+            execute_synthetic_conditioned_hindcast(&cfg, std::slice::from_ref(day), &policy),
+            Err(HindcastError::PathSimulation {
+                step_index: None,
+                source: SimulationError::InvalidMinerState { .. },
+                ..
+            })
+        ));
+        cfg.engine2_miners.cohorts[0].installed_hashrate_ehs = installed;
+        let r = execute_synthetic_conditioned_hindcast(&cfg, std::slice::from_ref(day), &policy)?;
+        let d = &r.daily[0];
+        assert_eq!(d.total_fee_btc.point_mean, 0.0);
+        assert!(d.inscription_fee_share.is_none());
+        assert_eq!(r.corporate_sale_windows[0].btc_sold.point_mean, 10.0);
+        let t = &d.corporate_treasuries[0];
+        assert_eq!(
+            [
+                t.gross_mnav.point_mean,
+                t.net_ltv.point_mean,
+                t.secured_ltv.point_mean
+            ],
+            [0.0; 3]
+        );
+        let curve = &r.binned_cohort_capitulation[0].inactive_hashrate_fraction_curve;
+        assert_eq!(curve.in_grid_count, 1);
+        assert_eq!(
+            curve.bins.iter().find_map(|b| b.conditional_mean),
+            Some(1.0 - d.cohorts[0].active_hashrate_ehs.point_mean / installed)
+        );
+        Ok(())
+    }
 }

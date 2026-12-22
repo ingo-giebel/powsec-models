@@ -8925,4 +8925,376 @@ mod tests {
         ));
         Ok(())
     }
+
+    #[test]
+    fn cme_exact_equality_boundaries_for_hurdle_release_and_cftc_unwind() -> TestResult {
+        use CmeObservationStatus::Observed;
+        let mut policy = sample_policy();
+        policy.cme_pre_interval_lookback_sessions = 1;
+        policy.cme_acute_oi_unwind_btc = 100.0;
+        let origin_str = "2026-02-17T23:59:59Z";
+        let d0 = "2026-02-18";
+        let d1 = "2026-02-19";
+        let origin = parse_rfc3339_utc_ms(origin_str)?;
+        let d0_end = utc_day_end_ms(d0, "d0")?;
+        let d1_end = utc_day_end_ms(d1, "d1")?;
+
+        let cal = [
+            // Exact origin release boundary must be accepted; d0 excluded by date_utc < start_date_utc.
+            sample_flow("2026-02-17", origin_str, Observed, Some(4.0))?,
+            // Invalid values must never be read on the wrong side of the calibration boundary.
+            sample_flow(d0, origin_str, Observed, Some(f64::NAN))?,
+            sample_flow(
+                "2026-02-16",
+                "2026-02-18T00:00:00Z",
+                Observed,
+                Some(f64::NAN),
+            )?,
+        ];
+        let mut f0 = sample_flow(d0, origin_str, Observed, Some(4.0))?;
+        f0.released_at_ms = d0_end; // exact close boundary -> available_at_day_close == true
+        let mut f1 = sample_flow(d1, origin_str, Observed, Some(3.99))?;
+        f1.released_at_ms = d1_end;
+        let eval = [
+            f0,
+            f1,
+            sample_flow("2026-02-20", origin_str, Observed, Some(f64::NAN))?,
+        ];
+
+        let mut cftc_exact_tie = sample_cftc_release("2026-02-17", d0, origin_str, -100.0)?;
+        cftc_exact_tie.released_at_ms = d1_end; // exact evaluation_as_of_ms -> included
+        let mut cftc_late = sample_cftc_release(d0, d1, origin_str, -500.0)?;
+        cftc_late.released_at_ms = d1_end + 1; // 1 ms past as_of -> excluded
+        let mut cftc_zero = sample_cftc_release("2026-02-17", d1, origin_str, 0.0)?;
+        cftc_zero.released_at_ms = d1_end;
+
+        let inputs = [(d0, 4.0, [4.0; 3]), (d1, 4.0, [4.0; 3])];
+        let r = evaluate_cme_basis_from_records(
+            4.0,
+            &inputs,
+            &cal,
+            &eval,
+            &[cftc_exact_tie, cftc_late, cftc_zero],
+            &policy,
+            origin,
+            d1_end,
+            d0,
+            d1,
+        )?;
+        // Exact hurdle tie (4.0 == 4.0) must NOT breach; 3.99 < 4.0 must breach.
+        assert_eq!(
+            r.daily_records[0].hurdle_breach_active_at_day_close,
+            Some(false)
+        );
+        assert_eq!(
+            r.daily_records[1].hurdle_breach_active_at_day_close,
+            Some(true)
+        );
+        // Late CFTC release excluded; exact-tie -100.0 is acute unwind, 0.0 is neither contraction nor acute.
+        assert_eq!(r.cftc_intervals.len(), 2);
+        assert_eq!(r.cftc_intervals[0].oi_unwind_btc, 100.0);
+        assert!(r.cftc_intervals[0].net_oi_contraction);
+        assert!(r.cftc_intervals[0].acute_oi_unwind);
+        assert!(!r.cftc_intervals[1].net_oi_contraction);
+        assert!(!r.cftc_intervals[1].acute_oi_unwind);
+        let first = &r.cftc_intervals[0];
+        assert_eq!(first.pre_interval_hurdle_breach, Some(false));
+        assert_eq!(first.in_interval_observed_sessions, 1);
+        assert_eq!(first.in_interval_pre_release_hurdle_breach, Some(false));
+        assert_eq!(first.in_interval_max_hurdle_shortfall_pct, Some(0.0));
+        // The second session is released simultaneously with the report, not before it.
+        assert_eq!(r.cftc_intervals[1].in_interval_observed_sessions, 1);
+        assert_eq!(r.cftc_intervals[1].in_interval_min_basis_pct, Some(4.0));
+
+        // The pre-interval cutoff is exclusive midnight, one millisecond after day close.
+        let mut next = sample_cftc_release(d0, d1, origin_str, -99.0)?;
+        next.released_at_ms = d1_end;
+        let mut delayed = eval.clone();
+        delayed[0].released_at_ms += 1;
+        let r = evaluate_cme_basis_from_records(
+            4.0,
+            &inputs,
+            &[],
+            &delayed,
+            &[next],
+            &policy,
+            origin,
+            d1_end,
+            d0,
+            d1,
+        )?;
+        assert_eq!(r.daily_records[0].hurdle_breach_active_at_day_close, None);
+        let interval = &r.cftc_intervals[0];
+        assert_eq!(interval.pre_interval_observed_sessions, 0);
+        assert_eq!(interval.in_interval_observed_sessions, 0);
+        assert_eq!(interval.in_interval_pre_release_hurdle_breach, None);
+        assert!(!interval.acute_oi_unwind);
+        Ok(())
+    }
+
+    #[test]
+    fn treasury_exact_ties_conjunctive_single_true_and_zero_sales_recall() -> TestResult {
+        let mut policy = sample_policy();
+        policy.mnav_parity_warning_threshold = 1.0;
+        policy.treasury_sale_pre_window_lookback_days = 2;
+        let d0 = "2026-02-17";
+        let d1 = "2026-02-18";
+        let d2 = "2026-02-19";
+        let cutoff = utc_day_end_ms(d0, "origin")?;
+        let as_of = utc_day_end_ms(d2, "end")?;
+        let mk_row = |date: &str,
+                      m: f64,
+                      l: f64|
+         -> Result<CorporateTreasuryDailyMnavRecord, EarlyWarningError> {
+            Ok(CorporateTreasuryDailyMnavRecord {
+                key: crate::dataset_series::CorporateTreasuryDailyKey {
+                    entity_id: "firm".into(),
+                    date_utc: date.into(),
+                },
+                released_at_ms: utc_day_end_ms(date, "close")?,
+                equity_market_open: true,
+                equity_close_usd: Some(10.0),
+                diluted_market_cap_usd: Some(1000.0),
+                gross_mnav_multiple: Some(m),
+                net_ltv_ratio: Some(l),
+                disclosed_btc_sales_btc_per_day: None,
+            })
+        };
+        // d1: exact covenant tie (m == 0.70) & exact LTV tie (l == 0.65) -> both false.
+        // d2: m < 0.70 ONLY (l == 0.65 exact tie) -> covenant true, ltv false, conjunctive FALSE.
+        let mut rows = [
+            mk_row(d0, 1.0, 0.50)?,
+            mk_row(d1, 0.70, 0.65)?,
+            mk_row(d2, 0.69, 0.65)?,
+        ];
+        let inputs = [(d1, 1.0, [1.0; 3]), (d2, 1.0, [1.0; 3])];
+        let mut zero_sale = TreasurySaleDisclosure {
+            accession_number: "zero-sale".into(),
+            observation: crate::alignment::ReleasedObservation {
+                key: crate::dataset::TreasurySaleWindowKey {
+                    issuer_cik: "0000000001".into(),
+                    start_date_utc: d1.into(),
+                    end_date_utc: d2.into(),
+                },
+                released_at_ms: as_of,
+                value: Some(0.0),
+            },
+        };
+        // Sale released at exact origin_cutoff_ms must be excluded.
+        let mut at_origin = zero_sale.clone();
+        at_origin.accession_number = "at-origin".into();
+        at_origin.observation.released_at_ms = cutoff;
+        at_origin.observation.value = Some(99.0);
+
+        let event = TreasuryIndexEvent {
+            entity_id: "firm".into(),
+            index_provider: "MSCI".into(),
+            event_type: "msci-global-standard-index-deletion".into(),
+            announcement_ms: rows[1].released_at_ms,
+            effective_ms: Some(rows[1].released_at_ms + 1),
+            released_at_ms: rows[1].released_at_ms,
+            primary_source_uri: "https://example.org/notice".into(),
+            threshold_rule: "rule".into(),
+            assumed_passive_outflow_usd: None,
+        };
+        let evaluate = |rows: &[CorporateTreasuryDailyMnavRecord],
+                        sales: &[TreasurySaleDisclosure]| {
+            evaluate_treasury_entity_from_records(
+                "firm",
+                "0000000001".into(),
+                0.70,
+                0.65,
+                0.85,
+                &inputs,
+                rows,
+                &[&event],
+                sales,
+                &BTreeMap::new(),
+                &policy,
+                cutoff,
+                as_of,
+                d1,
+                d2,
+            )
+        };
+        let mut late = zero_sale.clone();
+        late.observation.released_at_ms += 1;
+        let mut early_start = zero_sale.clone();
+        early_start.observation.key.start_date_utc = d0.into();
+        let mut late_end = zero_sale.clone();
+        late_end.observation.key.end_date_utc = "2026-02-20".into();
+        let r = evaluate(
+            &rows,
+            &[zero_sale.clone(), at_origin, late, early_start, late_end],
+        )?;
+        assert_eq!(r.disclosed_windows_count, 1);
+        assert_eq!(r.covenant_window_recall, Some(0.0));
+        assert!(r.daily_records[0].pending_approved_deletion);
+        assert!(!r.daily_records[0].effective_approved_deletion);
+        assert_eq!(
+            r.daily_records[0].covenant_mnav_breach_at_day_close,
+            Some(false)
+        );
+        assert_eq!(r.daily_records[0].covenant_mnav_breach, Some(false));
+        assert_eq!(r.daily_records[0].parity_mnav_warning, Some(true));
+        assert_eq!(r.daily_records[0].net_ltv_liquidation_breach, Some(false));
+        assert_eq!(
+            r.daily_records[0].conjunctive_engine5_mnav_and_ltv_breach,
+            Some(false)
+        );
+        assert_eq!(r.daily_records[1].covenant_mnav_breach, Some(true));
+        assert_eq!(r.daily_records[1].net_ltv_liquidation_breach, Some(false));
+        assert_eq!(
+            r.daily_records[1].conjunctive_engine5_mnav_and_ltv_breach,
+            Some(false)
+        );
+        assert_eq!(r.total_disclosed_btc_sold, 0.0);
+        assert_eq!(r.covenant_volume_weighted_recall, None);
+        assert_eq!(r.parity_volume_weighted_recall, None);
+        rows[1].gross_mnav_multiple = Some(1.0);
+        rows[1].net_ltv_ratio = Some(0.66);
+        rows[1].released_at_ms += 1;
+        let r = evaluate(&rows, &[])?;
+        assert_eq!(r.covenant_window_recall, None);
+        let day = &r.daily_records[0];
+        assert!(day.effective_approved_deletion && !day.pending_approved_deletion);
+        assert_eq!(day.parity_mnav_warning, Some(false));
+        assert_eq!(day.net_ltv_liquidation_breach, Some(true));
+        assert_eq!(day.conjunctive_engine5_mnav_and_ltv_breach, Some(false));
+        assert_eq!(day.covenant_mnav_breach_at_day_close, None);
+        zero_sale.observation.key.start_date_utc = d2.into();
+        rows[1].gross_mnav_multiple = Some(0.5);
+        let r = evaluate(&rows, std::slice::from_ref(&zero_sale))?;
+        assert!(!r.sale_windows[0].preceded_by_covenant_mnav_breach);
+        rows[1].released_at_ms -= 1;
+        let r = evaluate(&rows, &[zero_sale])?;
+        assert!(r.sale_windows[0].preceded_by_conjunctive_mnav_and_ltv_breach);
+        Ok(())
+    }
+
+    #[test]
+    fn composite_rejects_missing_rows_and_single_active_pillar_below_threshold() -> TestResult {
+        let f = warning_fixture()?;
+        let mut policy = sample_policy();
+        policy.composite_min_active_pillars_warning = 2;
+        let mut p1 = f.report.pillar1_hashprice_compression.clone();
+        let mut p2 = f.report.pillar2_epoch_dilation_and_attack.clone();
+        let mut p3 = f.report.pillar3_cascade_triggers.clone();
+        p1.daily_records.truncate(1);
+        let d = p1.daily_records[0].date_utc.clone();
+        let spot = spot_row(&d, 100.0)?;
+        let map = BTreeMap::from([(spot.date_utc.as_str(), &spot)]);
+        p1.daily_records[0].available_at_day_close = true;
+        p1.daily_records[0].warning_active = true;
+        p2.daily_records[0].dilation_warning_active = false;
+        p3.etf_channel.daily_records[0].momentum_warning_active = false;
+        p3.cme_basis_channel.daily_records[0].hurdle_breach_active_at_day_close = Some(false);
+        p3.corporate_treasury_channel.entities[0].daily_records[0]
+            .covenant_mnav_breach_at_day_close = Some(false);
+        let r = evaluate_composite(&policy, &map, &p1, &p2, &p3)?;
+        assert_eq!(r.daily_records[0].active_pillar_count, 1);
+        assert!(!r.daily_records[0].composite_warning_active);
+
+        for entity in &mut p3.corporate_treasury_channel.entities {
+            entity.daily_records.clear();
+        }
+        p2.daily_records[0].available_at_day_close = true;
+        p2.daily_records[0].dilation_warning_active = true;
+        let r = evaluate_composite(&policy, &map, &p1, &p2, &p3)?;
+        assert_eq!(r.daily_records[0].active_pillar_count, 2);
+        assert!(r.daily_records[0].composite_warning_active);
+        let check = |result, expected: &str| {
+            assert!(
+                matches!(result,Err(EarlyWarningError::MissingObservation{context,..}) if context==expected)
+            )
+        };
+        check(
+            evaluate_composite(&policy, &BTreeMap::new(), &p1, &p2, &p3),
+            "composite.spot",
+        );
+        p3.cme_basis_channel.daily_records.clear();
+        check(
+            evaluate_composite(&policy, &map, &p1, &p2, &p3),
+            "composite.cme",
+        );
+        p3.etf_channel.daily_records.clear();
+        check(
+            evaluate_composite(&policy, &map, &p1, &p2, &p3),
+            "composite.etf",
+        );
+        p2.daily_records.clear();
+        check(
+            evaluate_composite(&policy, &map, &p1, &p2, &p3),
+            "composite.p2",
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn etf_threshold_ties_keep_forecast_errors_separate_from_warning_availability() -> TestResult {
+        let mut policy = sample_policy();
+        policy.etf_negative_momentum_warning_threshold = libm::log(2.0);
+        policy.etf_acute_outflow_event_btc = 100.0;
+        let date = "2026-02-18";
+        let day = parse_utc_civil_day(date).ok_or("date")?;
+        let mut spot = spot_row(date, 100.0)?;
+        let mut flow = sample_flow(
+            date,
+            "2026-02-18T23:59:59Z",
+            CmeObservationStatus::Observed,
+            Some(4.0),
+        )?;
+        flow.released_at_ms = utc_day_end_ms(date, "close")?;
+        for (lag, amount, delay, warning, hazard, net, acute, loss) in [
+            (200.0, -100.0, 0, true, true, true, true, 75.0),
+            (200.0, -100.0, 1, false, false, true, true, 75.0),
+            (150.0, -1.0, 0, false, true, true, false, 24.0),
+            (100.0, 0.0, 0, false, false, false, false, 25.0),
+            (50.0, 100.0, 0, false, false, false, false, 25.0),
+        ] {
+            spot.released_at_ms = flow.released_at_ms + delay;
+            flow.etf_net_flow_btc = Some(amount);
+            let r = evaluate_etf_cascade_from_records(
+                1,
+                1,
+                &BTreeMap::from([(day - 1, lag), (day, 100.0)]),
+                &[(date, 25.0, [25.0; 3])],
+                &BTreeMap::from([(date, &spot)]),
+                &BTreeMap::from([(date, &flow)]),
+                &policy,
+            )?;
+            let row = &r.daily_records[0];
+            assert_eq!(row.momentum_warning_active, warning);
+            assert_eq!(row.zero_threshold_hazard_active, hazard);
+            assert_eq!(row.net_outflow_event, Some(net));
+            assert_eq!(row.acute_outflow_event, Some(acute));
+            assert_eq!(r.hindcast_etf_redemption_comparison.point_rmse, Some(loss));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn evaluation_accepts_simultaneous_final_chain_spot_and_flow_releases() -> TestResult {
+        let f = warning_fixture()?;
+        let mut policy = sample_policy();
+        policy.evaluation_as_of_utc = "2026-12-06T23:59:59Z".into();
+        let report = evaluate_early_warning_indicators(
+            &f.root,
+            &f.scenario,
+            &f.execution,
+            &f.hindcast,
+            &policy,
+        )?;
+        assert_eq!(
+            report
+                .pillar3_cascade_triggers
+                .etf_channel
+                .daily_records
+                .last()
+                .ok_or("final flow")?
+                .date_utc,
+            "2026-12-06"
+        );
+        Ok(())
+    }
 }
