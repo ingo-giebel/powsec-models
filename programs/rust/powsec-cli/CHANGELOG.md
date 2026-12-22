@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261222-006
+
+```yaml
+id: "CHG-20261222-006"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/src/backtest.rs"
+  - "programs/rust/powsec-cli/src/backtest_policy.rs"
+  - "programs/rust/powsec-cli/src/backtest_svg.rs"
+  - "programs/rust/powsec-cli/src/lib.rs"
+breaking: false
+```
+
+Expands `powsec-cli` unit-test coverage across atomic bundle publication and verification failure modes, CSV/JSON serialization helpers, `BacktestPolicy` validation thresholds, CLI argument parsing boundaries, and deterministic vector SVG coordinate and range calculations.
 
 ## CHG-20261222-005
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.70.0"
+version: "0.71.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261222-008
+
+```yaml
+id: "CHG-20261222-008"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Extracts and unit-tests Table 3 scorecard release-window, provenance-pin, evaluation-clock, curve-support, and row-summary helpers across all `71` remaining `powsec-core::scorecard` mutation boundaries, adds `50` unit tests across `early_warning`, `hindcast`, `backtest`, `backtest_policy`, `backtest_svg`, and `powsec-cli` (`710` passing Rust test executions [`663` unit/integration tests + `47` doctests], `96.69%` line coverage across `67,049` lines), and updates [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.89.0`).
 
 ## CHG-20261222-007
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.39.0"
+version: "0.40.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261222-008
+
+```yaml
+id: "CHG-20261222-008"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Completes `powsec-core::scorecard` release-window, provenance, curve-support, and row-calculation boundary unit coverage across all `71` catalogued full-scan surviving mutants, and expands `early_warning`, `hindcast`, and `powsec-cli` unit suites (`710` passing Rust test executions, `96.69%` line coverage across `67,049` lines).
 
 ## CHG-20261222-007
 

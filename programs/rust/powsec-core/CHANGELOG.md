@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.35.0"
+version: "0.36.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261222-008
+
+```yaml
+id: "CHG-20261222-008"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/early_warning.rs"
+  - "programs/rust/powsec-core/src/hindcast.rs"
+  - "programs/rust/powsec-core/src/scorecard.rs"
+breaking: false
+```
+
+Extracts and unit-tests `powsec-core::scorecard` release-window, provenance-pin, evaluation-clock, curve-support, and row-calculation boundaries across all `71` catalogued full-scan surviving mutants, and expands `early_warning` and `hindcast` unit-test suites across report seals, substep indexing, and replay digests while preserving bit-identical `powsec-cli backtest` outputs.
 
 ## CHG-20261222-007
 

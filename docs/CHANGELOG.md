@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.83.0"
+version: "0.84.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261222-008
+
+```yaml
+id: "CHG-20261222-008"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.89.0`) with the latest Gate `M3.4` test, line-coverage, and change-scoped `cargo-mutants` qualification totals (`710` passing Rust test executions, `96.69%` line coverage across `67,049` lines, and `91.88%` function coverage across `3,264` functions).
 
 ## CHG-20261222-007
 
