@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.36.0"
+version: "0.37.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261222-005
+
+```yaml
+id: "CHG-20261222-005"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Hardens consensus replay boundary and manifest-pin verification in `powsec-core::consensus` and expands `scorecard`, `hindcast`, `early_warning`, and `powsec-cli` integration boundary suites (`611` passing Rust test executions, `95.85%` line coverage across `63,849` lines; `ablation` `364/364` full `--changed-since v2.0.0` receipt and `consensus` `28/28` delta verified at `0` missed).
 
 ## CHG-20261222-004
 

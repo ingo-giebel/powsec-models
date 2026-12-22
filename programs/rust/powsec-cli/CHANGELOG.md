@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261222-003
+
+```yaml
+id: "CHG-20261222-003"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Expands `cli_integration` boundary tests across CLI flag syntax, single-field `backtest-policy.json` schema limits, confidence-interval parameter independence, bundle size-versus-digest pin verification, and SVG palette/geometry validation.
 
 ## CHG-20261222-002
 

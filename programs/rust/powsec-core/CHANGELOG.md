@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.32.0"
+version: "0.33.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261222-005
+
+```yaml
+id: "CHG-20261222-005"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/consensus.rs"
+  - "programs/rust/powsec-core/tests/m32_regime2_hindcast.rs"
+  - "programs/rust/powsec-core/tests/m32_table3_scorecard.rs"
+  - "programs/rust/powsec-core/tests/m33_early_warning.rs"
+breaking: false
+```
+
+Simplifies equivalent nibble/limb combination, redundant `positive_target` mantissa checks, unreachable compact-target `f64` range guards, and `f64::max` accumulators in `powsec-core::consensus`, and adds unit and integration boundary tests across consensus replay, Regime 2 hindcast, Table 3 scorecard, and early-warning evaluation while preserving bit-identical `powsec-cli backtest` outputs.
 
 ## CHG-20261222-004
 
