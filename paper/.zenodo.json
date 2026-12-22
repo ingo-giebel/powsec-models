@@ -32,7 +32,7 @@
     "out-of-sample backtest",
     "reproducible simulation"
   ],
-  "description": "<p>This standalone follow-up research paper evaluates the frozen February 17, 2026 ex-ante baseline study (<em>Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model</em>, Version 1.2.0, DOI: <a href=\"https://doi.org/10.5281/zenodo.18675186\">10.5281/zenodo.18675186</a>; Concept DOI: <a href=\"https://doi.org/10.5281/zenodo.18673975\">10.5281/zenodo.18673975</a>) against realized Bitcoin consensus, miner balance-sheet, mempool fee-market, pool-governance, Spot ETP, CME basis, and corporate-treasury market dynamics through December 6, 2026. Built atop a PRISMA-2020 systematic synthesis of 2,635 candidate records (2,628 deduplicated works; 1,161 admitted domain sources across ten research pillars) and a SHA-256-pinned point-in-time dataset separating the February 17, 2026 ex-ante cutoff from the December 6, 2026 evaluation cutoff (292 UTC calendar days; 202 open US equity sessions; 21 completed and 1 open 2016-block retarget epochs), we formalize and implement a coupled five-engine stochastic simulation framework in safe Rust (<code>powsec-core</code> and <code>powsec-cli</code>) with eleven step-level BTC, OTC, and USD conservation laws, an adaptive conjugate Poisson-Gaussian conditional jump-posterior bridge for ex-post structural hindcasts, domain-separated <code>ChaCha20</code> PRNG partitioning, and 64-dimension Owen-scrambled Sobol sensitivity analysis. Across 256 Regime 2 conditioned hindcast paths and 2,048 full-factorial five-engine ablation paths (32 coalitions &times; 64 paths), the coupled framework reduces Row 9 binned difficulty-ratio equal-bin RMSE by 5.65&times; relative to the static v1.2.0 baseline (0.3656 to 0.0647; realized-weighted RMSE 0.2768 to 0.0755), tracks AI-pivot vs. pure-play miner equity spreads at RMSE 0.0280 (95% stationary bootstrap CI [0.0241, 0.0317]), achieves 100% strictly pre-close warning recall across 4/4 dilated epochs and 9/9 downward retargets, and flags 4/5 post-cutoff corporate Form 8-K BTC sale windows (6,916.0/6,948.0 BTC = 99.54% volume recall) while exposing unconditioned spot-price drift and static-grid limitations.</p>",
+  "description": "<p>This standalone follow-up research paper evaluates the frozen February 17, 2026 ex-ante baseline study (<em>Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model</em>, Zenodo preprint v1.1.0, DOI: <a href=\"https://doi.org/10.5281/zenodo.18675186\">10.5281/zenodo.18675186</a>; preprint Concept DOI: <a href=\"https://doi.org/10.5281/zenodo.18675185\">10.5281/zenodo.18675185</a>; frozen repository baseline <code>v1.2.0</code>, software DOI: <a href=\"https://doi.org/10.5281/zenodo.18673975\">10.5281/zenodo.18673975</a>) against realized Bitcoin consensus, miner balance-sheet, mempool fee-market, pool-governance, Spot ETP, CME basis, and corporate-treasury market dynamics through December 6, 2026. Built atop a PRISMA-2020 systematic synthesis of 2,635 candidate records (2,628 deduplicated works screened; 1,161 admitted domain sources across ten research pillars) and a SHA-256-pinned point-in-time dataset separating the February 17, 2026 ex-ante cutoff from the December 6, 2026 evaluation cutoff (292 UTC calendar days; 202 open US equity sessions; 21 completed and 1 open 2016-block retarget epochs), we formalize and implement a coupled five-engine stochastic simulation framework in safe Rust (<code>powsec-core</code> and <code>powsec-cli</code>) checking eleven step-level BTC, OTC, and USD stock, flow, and settlement identities, an adaptive conjugate Poisson-Gaussian conditional jump-posterior bridge for ex-post structural hindcasts, domain-separated <code>ChaCha20</code> PRNG partitioning, and 64-dimension Owen-scrambled Sobol sensitivity analysis. Across 256 Regime 2 conditioned hindcast paths and 2,048 full-factorial five-engine ablation paths (32 coalitions &times; 64 paths), the coupled framework reduces Row 9 binned difficulty-ratio equal-bin RMSE by 5.65&times; relative to the static v1.2.0 baseline (0.3656 to 0.0647; realized-weighted RMSE 0.2768 to 0.0755), tracks AI-pivot vs. pure-play miner equity spreads at RMSE 0.0280 (95% stationary bootstrap CI [0.0241, 0.0317]), achieves 100% strictly pre-close warning recall across 4/4 dilated epochs and 9/9 downward retargets (10 and 5 false alarms, respectively), and flags 4/5 post-cutoff corporate Form 8-K BTC sale windows (6,916.0/6,948.0 BTC = 99.54% volume recall) while exposing BTC price paths not anchored to realized BTC, fee-rate proxy error, and static-grid comparability boundaries.</p>",
   "related_identifiers": [
     {
       "identifier": "10.5281/zenodo.18675186",
@@ -41,10 +41,16 @@
       "resource_type": "publication-preprint"
     },
     {
-      "identifier": "10.5281/zenodo.18673975",
+      "identifier": "10.5281/zenodo.18675185",
       "relation": "references",
       "scheme": "doi",
       "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.18673975",
+      "relation": "references",
+      "scheme": "doi",
+      "resource_type": "software"
     },
     {
       "identifier": "https://github.com/IngoGiebel/powsec-models/tree/v2.1.0",

@@ -248,27 +248,28 @@ over February 18--December 6, 2026 (\texttt{292} UTC calendar days;
 \texttt{202} open US equity sessions; \texttt{21} completed and
 \texttt{1} open \texttt{2016}-block difficulty retarget epochs),
 treating the February 17, 2026 study \emph{Quantitative Risk Assessment
-of Bitcoin's Proof-of-Work Security Model} (Version \texttt{1.2.0}, DOI:
-\texttt{10.5281/zenodo.18675186}; Concept DOI:
-\texttt{10.5281/zenodo.18673975}) as a frozen ex-ante baseline. Informed
-by a PRISMA-2020 systematic synthesis of \texttt{2,635} candidate
-records (\texttt{2,628} deduplicated works; \texttt{1,161} admitted
-domain sources spanning ten research pillars), we replace the four
-uncoupled Python sub-models of the baseline with a coupled five-engine
-stochastic simulation framework implemented in safe Rust
-(\texttt{powsec-core} and \texttt{powsec-cli}). The architecture unifies
-(i) discrete \texttt{2016}-block Poisson arrival splitting and exact
-\texttt{256}-bit consensus header replay, (ii) bivariate miner
-balance-sheet economics with AI/HPC colocation cashflow haircuts and
-restart hysteresis, (iii) entity-consolidated pool concentration,
-Stratum V2 Job Declaration separation, and \texttt{BIP-110} signaling
-dynamics, (iv) 4-MWU fluid-weight priority fee clearing with elastic
-eviction, and (v) state-dependent liquidity contraction across Spot
-Bitcoin ETP redemptions, CME cash-and-carry basis unwinds,
-corporate-treasury \texttt{mNAV}/debt-waterfall disposals, and
-derivatives margin liquidations. Eleven step-level BTC, OTC, and USD
-conservation laws verify closed balance-sheet accounting at every step.
-For ex-post structural hindcasts, Stage 0 implements a log-space
+of Bitcoin's Proof-of-Work Security Model} (Zenodo preprint
+\texttt{v1.1.0}, DOI: \texttt{10.5281/zenodo.18675186}; preprint Concept
+DOI: \texttt{10.5281/zenodo.18675185}; frozen repository baseline
+\texttt{v1.2.0}) as a frozen ex-ante baseline. Informed by a PRISMA-2020
+systematic synthesis of \texttt{2,635} candidate records (\texttt{2,628}
+deduplicated works screened; \texttt{1,161} admitted domain sources
+spanning ten research pillars), we replace the four uncoupled Python
+sub-models of the baseline with a coupled five-engine stochastic
+simulation framework implemented in safe Rust (\texttt{powsec-core} and
+\texttt{powsec-cli}). The architecture unifies (i) discrete
+\texttt{2016}-block Poisson arrival splitting and exact \texttt{256}-bit
+consensus header replay, (ii) bivariate miner balance-sheet economics
+with AI/HPC colocation cashflow haircuts and restart hysteresis, (iii)
+entity-consolidated pool concentration, Stratum V2 Job Declaration
+separation, and \texttt{BIP-110} signaling dynamics, (iv) 4-MWU
+fluid-weight priority fee clearing with elastic eviction, and (v)
+state-dependent liquidity contraction across Spot Bitcoin ETP
+redemptions, CME cash-and-carry basis unwinds, corporate-treasury
+\texttt{mNAV}/debt-waterfall disposals, and derivatives margin
+liquidations. Eleven step-level BTC, OTC, and USD conservation laws
+check the specified stock, flow, and settlement identities at every
+step. For ex-post structural hindcasts, Stage 0 implements a log-space
 tolerance-certified adaptive conjugate Poisson-Gaussian conditional
 jump-posterior bridge driven by observed AI/HPC equity returns. All
 stochastic trajectories are partitioned by cryptographic
@@ -284,12 +285,13 @@ framework reduces Row 9 binned difficulty-ratio equal-bin RMSE by
 equity spreads at RMSE \texttt{0.0280} (\texttt{95\%} stationary
 bootstrap CI \texttt{{[}0.0241,\ 0.0317{]}}), achieves \texttt{100\%}
 strictly pre-close warning recall across \texttt{4/4} dilated epochs and
-\texttt{9/9} downward retargets, and precedes \texttt{4/5} post-cutoff
-corporate Form \texttt{8-K} BTC sale windows
-(\texttt{6,916.0/6,948.0\ BTC} = \texttt{99.54\%} volume recall), while
-transparently isolating unconditioned spot-price drift (\texttt{R1} RMSE
-\texttt{\$39,896.57}), fee-spike variance (\texttt{R4}), and static-grid
-versus calendar comparability boundaries.
+\texttt{9/9} downward retargets (\texttt{10} and \texttt{5} false
+alarms, respectively), and precedes \texttt{4/5} post-cutoff corporate
+Form \texttt{8-K} BTC sale windows (\texttt{6,916.0/6,948.0\ BTC} =
+\texttt{99.54\%} volume recall), while transparently isolating BTC price
+paths not anchored to realized BTC (\texttt{R1} RMSE
+\texttt{\$39,896.57}), fee-rate proxy error (\texttt{R4}), and
+static-grid versus calendar comparability boundaries.
 \end{abstract}
 {\bfseries \emph Keywords}
 \def\sep{\textbullet\ }
@@ -309,10 +311,12 @@ simulation
 \textbf{Publication Status:} Standalone follow-up preprint (new Zenodo
 record planned; manuscript metadata in \texttt{paper/.zenodo.json})\\
 \textbf{Frozen Ex-Ante Baseline:} Giebel (2026), \emph{Quantitative Risk
-Assessment of Bitcoin's Proof-of-Work Security Model}, Version
-\texttt{1.2.0} (\texttt{2026-02-17}), Version DOI
+Assessment of Bitcoin's Proof-of-Work Security Model}
+(\texttt{2026-02-17}), Zenodo preprint \texttt{v1.1.0}, DOI
 \href{https://doi.org/10.5281/zenodo.18675186}{10.5281/zenodo.18675186}
-(Concept DOI
+(preprint Concept DOI
+\href{https://doi.org/10.5281/zenodo.18675185}{10.5281/zenodo.18675185};
+frozen repository baseline \texttt{v1.2.0}, software DOI
 \href{https://doi.org/10.5281/zenodo.18673975}{10.5281/zenodo.18673975})
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
@@ -325,14 +329,17 @@ linking cryptographic block production, industrial energy markets,
 mining-pool governance, transaction-fee auctions, and institutional
 capital structures. In February 2026, Giebel (2026) published
 \emph{Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security
-Model} (Version \texttt{1.2.0}, DOI \texttt{10.5281/zenodo.18675186}),
-examining four risk vectors---miner capitulation, blockchain content
-pollution, hashrate concentration, and institutional exit
-cascades---through four standalone Python simulation modules and static
-parameter stress grids.
+Model} (Zenodo preprint \texttt{v1.1.0}, DOI
+\texttt{10.5281/zenodo.18675186}; preprint Concept DOI
+\texttt{10.5281/zenodo.18675185}; frozen repository baseline
+\texttt{v1.2.0}), examining four risk vectors---miner capitulation,
+blockchain content pollution, hashrate concentration, and institutional
+exit cascades---through four standalone Python simulation modules and
+static parameter stress grids.
 
 This paper is a \textbf{new standalone follow-up study}, not a version
-update under the February 2026 Concept DOI
+update under the February 2026 preprint Concept DOI
+(\texttt{10.5281/zenodo.18675185}) or software record
 (\texttt{10.5281/zenodo.18673975}). Throughout the abstract,
 methodology, empirical dataset freeze, and comparative backtest
 contract, the February 17, 2026 publication (Giebel 2026) is preserved
@@ -344,38 +351,35 @@ that directly tested the modeling assumptions of the uncoupled baseline:
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Miner margin compression and Difficulty Adjustment Algorithm
-  (DAA) stabilization (\texttt{\$49k–\$68k} stress band):} Following the
+  \textbf{Miner margin compression and DAA adjustment:} Following the
   November 2026 drawdown (UTC close \texttt{\$77,423.98} on October 31
   to \texttt{\$59,539.50} on November 30, \texttt{-23.10\%} monthly
-  close-to-close return) and early-December cryptographic-narrative and
-  derivatives liquidation shocks (\texttt{\textasciitilde{}\$1.9B}),
-  spot BTC fell to an intraday low of \texttt{\$40,810.66} and UTC close
-  of \texttt{\$43,023.47} on December 5, 2026 (after testing
-  \texttt{\$48.2k–\$50.6k} earlier in the episode). Network hashrate
-  contracted orderly from late-2025 highs
-  (\texttt{\textasciitilde{}1,110–1,240\ EH/s}) toward
-  \texttt{\textasciitilde{}916–980\ EH/s} (with average block intervals
-  near \texttt{10.7\ min}) without triggering an uncontrolled death
-  spiral, while rising industrial power-cost pressure pushed marginal
-  fleets toward breakeven.
+  close-to-close return) and early-December selloffs, spot BTC fell to
+  an intraday low of \texttt{\$40,810.66} and UTC close of
+  \texttt{\$43,023.47} on December 5, 2026. Estimated active hashrate
+  was \texttt{915.98\ EH/s} on November 30 and \texttt{973.68\ EH/s} on
+  December 3 (\texttt{135} blocks on December 3 imply \texttt{10.67}
+  minutes per block over that UTC day) without triggering an
+  uncontrolled death spiral, while rising industrial power-cost pressure
+  pushed marginal fleets toward breakeven.
 \item
   \textbf{Pool concentration and \texttt{BIP-110} signaling dynamics:}
-  Static pool-share snapshots oscillate between Nakamoto Coefficient
-  \texttt{3} (when the top two pools sit at or below \texttt{50\%}
-  combined share) and \texttt{2} (when Foundry USA and AntPool exceed
-  \texttt{50\%} nominally, e.g., \texttt{31\%\ +\ 24\%\ =\ 55\%}). Under
-  the proposed modified-\texttt{BIP-9} temporary soft fork
-  \texttt{BIP-110} (\texttt{NO\_TIMEOUT}, \texttt{1109/2016\ =\ 55.01\%}
-  lock-in threshold across \texttt{STARTED} epochs \texttt{460–476},
-  mandatory bit-4 validity across heights \texttt{961,632–963,647} in
-  epoch \texttt{477}) (Ohm 2025), optional signaling peaked at
-  \texttt{51/2016\ =\ 2.53\%} in epoch \texttt{476} and recorded
-  \texttt{0/2016} during the mandatory window, demonstrating the
-  empirical divergence between template control, wire protocol identity
-  (\texttt{DATUM} vs.~Stratum V2 Job Declaration (Stratum V2 Reference
-  Implementation Working Group 2023)), and header version-bit signaling
-  incentives.
+  On the \texttt{292} evaluation days, the nominal pool Nakamoto
+  coefficient---defined as the smallest number of pools strictly
+  exceeding half of daily blocks using integer block counts---was
+  \texttt{2} on \texttt{60} days, \texttt{3} on \texttt{229} days, and
+  \texttt{4} on \texttt{3} days (differing from entity-adjusted template
+  control). Under the proposed modified-\texttt{BIP-9} temporary soft
+  fork \texttt{BIP-110} (\texttt{NO\_TIMEOUT},
+  \texttt{1109/2016\ =\ 55.01\%} lock-in threshold across
+  \texttt{STARTED} epochs \texttt{460–476}, mandatory bit-4 validity
+  across heights \texttt{961,632–963,647} in epoch \texttt{477}) (Ohm
+  2025), optional signaling peaked at \texttt{51/2016\ =\ 2.53\%} in
+  epoch \texttt{476} and recorded \texttt{0/2016} during the mandatory
+  window, demonstrating the empirical divergence between template
+  control, wire protocol identity (\texttt{DATUM} vs.~Stratum V2 Job
+  Declaration (Stratum V2 Reference Implementation Working Group 2023)),
+  and header version-bit signaling incentives.
 \item
   \textbf{December 4, 2026 AI/HPC equity-beta selloff:} Whereas Giebel
   (2026) treated miner diversification into AI/HPC colocation purely as
@@ -400,13 +404,14 @@ that directly tested the modeling assumptions of the uncoupled baseline:
   equity-market exposure and hyperscaler credit-beta risk.
 \item
   \textbf{Institutional outflows, basis unwinds, and corporate-treasury
-  \texttt{mNAV} dynamics:} November 2026 recorded \texttt{\$5.4–\$6.2B}
-  in monthly US Spot BTC ETF net outflows alongside macro de-risking,
-  CME cash-and-carry basis unwinds, and passive equity-index exclusion
-  mechanics affecting leveraged corporate BTC treasuries (Strategy /
-  \texttt{MSTR} removal from MSCI indices effective November 30, 2026,
-  holding \texttt{\textasciitilde{}852k\ BTC} below its
-  \texttt{\textasciitilde{}\$75.4k} average cost basis).
+  \texttt{mNAV} dynamics:} November 2026 recorded
+  \texttt{\$6.2036\ billion} in net monthly US Spot BTC ETF outflows
+  (\texttt{-6,203,600,000\ USD} across open November sessions) alongside
+  macro de-risking, CME cash-and-carry basis unwinds, and passive
+  equity-index exclusion mechanics affecting leveraged corporate BTC
+  treasuries (Strategy / \texttt{MSTR} removal from MSCI indices
+  effective November 30, 2026, with \texttt{852,500\ BTC} disclosed on
+  November 30 at a \texttt{\$75,424/BTC} average cost basis).
 \end{enumerate}
 
 These observed co-movements serve as motivating structural hypotheses
@@ -442,7 +447,7 @@ contributions:
   \textbf{PRISMA-2020 systematic prior-art synthesis:} Documents a
   reproducible multi-registry search and screening funnel
   (\texttt{2,635} candidates \(\to\) \texttt{2,628} unique works \(\to\)
-  \texttt{1,161} admitted domain records across ten orthogonal pillars
+  \texttt{1,161} admitted domain records across ten distinct pillars
   \texttt{P01}--\texttt{P10}), identifying four structural literature
   silos that isolate consensus, mining finance, fee auctions, and market
   microstructure (Page et al. 2021).
@@ -451,8 +456,8 @@ contributions:
   Replaces four uncoupled Python scripts with a single-writer six-stage
   coupled stochastic pipeline (\texttt{powsec-core} and
   \texttt{powsec-cli}, \texttt{unsafe\_code\ =\ "forbid"}, zero
-  hard-coded domain tuning constants) governed by \texttt{171}
-  JSON-Schema-validated parameters and verified by \textbf{eleven
+  hard-coded domain tuning constants) governed by \texttt{171} distinct
+  JSON-Schema-validated property names and verified by \textbf{eleven
   step-level BTC, OTC, and USD conservation laws}.
 \item
   \textbf{Tolerance-certified conditioned jump-posterior bridge:}
@@ -488,18 +493,17 @@ contributions:
 
 \section{PRISMA-2020 Systematic Prior-Art Synthesis}\label{sec-prisma}
 
-To anchor every equation, protocol boundary, and statistical test in
-primary literature rather than informal heuristics, we conducted a
-systematic prior-art review following the PRISMA-2020 reporting standard
-(Page et al. 2021). On December 7, 2026, programmatic queries spanned
-five primary registries: Crossref DOI metadata, DataCite archival
-proceedings, OpenAlex scholarly indexing, the arXiv Atom archive
-(\texttt{cs.CR}, \texttt{q-fin.CP}, \texttt{q-fin.TR},
-\texttt{q-fin.RM}, \texttt{econ.EM}, \texttt{stat.CO}), and canonical
-regulatory and protocol repositories (\texttt{sec.gov},
-\texttt{bis.org}, \texttt{bitcoin.org}, \texttt{bitcoin/bips},
-\texttt{bitcoin/bitcoin}, \texttt{stratum-mining/sv2-spec},
-\texttt{ieee.org}, and IETF RFCs).
+To inform the model and its evaluation through primary literature rather
+than informal heuristics, we conducted a systematic prior-art review
+following the PRISMA-2020 reporting standard (Page et al. 2021). On
+December 7, 2026, programmatic queries spanned five primary registries:
+Crossref DOI metadata, DataCite archival proceedings, OpenAlex scholarly
+indexing, the arXiv Atom archive (\texttt{cs.CR}, \texttt{q-fin.CP},
+\texttt{q-fin.TR}, \texttt{q-fin.RM}, \texttt{econ.EM},
+\texttt{stat.CO}), and canonical regulatory and protocol repositories
+(\texttt{sec.gov}, \texttt{bis.org}, \texttt{bitcoin.org},
+\texttt{bitcoin/bips}, \texttt{bitcoin/bitcoin},
+\texttt{stratum-mining/sv2-spec}, \texttt{ieee.org}, and IETF RFCs).
 
 \subsection{Screening Funnel and Multi-Criteria
 Appraisal}\label{sec-prisma-funnel}
@@ -561,7 +565,7 @@ Staged primary full-text and spec artifacts & 624 & \texttt{588} PDFs,
 \end{longtable}
 
 Every admitted domain record receives a composite \texttt{0–100} score
-summing four orthogonal \texttt{0–25} dimensions: \emph{methodological
+summing four distinct \texttt{0–25} dimensions: \emph{methodological
 rigor}, \emph{coupled-model relevance}, \emph{citation and domain
 authority} (age-normalized OpenAlex velocity for scholarly works,
 deployment/normative authority for protocol standards and regulatory
@@ -583,7 +587,7 @@ filter from rank and flag columns alone is therefore not claimed.
 (\texttt{P01}--\texttt{P10})}{Domain-Pillar Mapping (P01--P10)}}\label{sec-pillars}
 
 Table~\ref{tbl-pillars} maps the \texttt{1,161} admitted domain records
-across the ten orthogonal research pillars governing the coupled engine,
+across the ten distinct research pillars governing the coupled engine,
 sensitivity suite, and backtest harness.
 
 \begin{longtable}[]{@{}
@@ -660,8 +664,9 @@ White (2006); Kupiec (1995); Christoffersen (1998) \\
 \subsection{Four Structural Literature Silos and Methodological
 Guardrails}\label{sec-silos}
 
-Synthesizing all \texttt{2,628} deduplicated works exposes four
-persistent silos that motivate our coupled architecture:
+Screening \texttt{2,628} deduplicated works and synthesizing the
+\texttt{1,161} admitted records exposes four persistent silos that
+motivate our coupled architecture:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -875,8 +880,9 @@ thereafter. The step minimum is
 \[m^{\text{exo}}_t = \min\!\left(0,\, \min_{1 \le r \le J_t+1} m_r,\, x^{\text{diff}}_{J_t} + S^{\text{jump}}_{J_t}\right) \le \min\bigl(0, \Delta\ln P^{\text{exo}}_t\bigr),\]
 
 passing relative intra-step drawdown
-\(d^{\text{intra}}_t = 1 - \exp(m^{\text{exo}}_t) \in [0, 1)\) to Stage
-5 while preserving jump-order asymmetry (\texttt{(-0.20,\ +0.20)}
+\(d^{\text{intra}}_t = 1 - \exp(m^{\text{exo}}_t) \in [0, 1)\) (which in
+binary64 floating-point arithmetic can round to \texttt{1}) to Stage 5
+while preserving jump-order asymmetry (\texttt{(-0.20,\ +0.20)}
 vs.~\texttt{(+0.20,\ -0.20)}).
 
 \subsection{\texorpdfstring{Engine 1: Discrete \texttt{2016}-Block
@@ -902,7 +908,11 @@ cleanly with \(K_t = 0\), \(T_z(0) = +\infty\), and zero PRNG draws when
 
 \[D_{k+1} = \max\!\left(D_{\min},\, D_k \cdot \operatorname{clamp}\!\left(\frac{N_{\text{epoch}}\tau_0}{\tau_{\text{realized},k}},\, c_{\min},\, c_{\max}\right)\right).\]
 
-For attacker margin \(\epsilon > 0\) and
+For a zero realized duration (\(\tau_{\text{realized},k} = 0\),
+e.g.~when uniform draws equal \texttt{1}), Stage 1 applies the upper
+retarget multiplier \(c_{\max}\); when \(H_t = 0\), the intra-epoch
+elapsed clock still advances and the expected-work formula below applies
+strictly to \(H_t > 0\). For attacker margin \(\epsilon > 0\) and
 \(\phi_t = H_t / H^{\text{eq}}_{k_t}\), Engine 1 distinguishes (i) the
 instantaneous physical majority-attack throughput barrier
 \(H^{\text{min}}_{\text{att}}(t) = (1 + \epsilon)H_t\) (\texttt{EH/s})
@@ -1036,9 +1046,9 @@ purge scales queued inscriptions by
 \(\pi^{\text{purged}}_{t+\Delta t} = 1\). Clearing against effective
 block budget \(W_{\text{eff}} = W_{\max} - W_{\text{res}}\) (\texttt{4}
 MWU minus header/coinbase reserve) and pre-activation filtering share
-\(\Phi^{\text{filter}}_t\) serves monetary volume first, then
-inscriptions, evicting inscription tails first above mempool cap
-\(M_{\max}\):
+\(\Phi^{\text{filter}}_t\) (set to zero once the soft fork is active)
+serves monetary volume first, then inscriptions, evicting inscription
+tails first above mempool cap \(M_{\max}\):
 
 \[S_{\text{mon},t} = \min\bigl(\tilde{Q}_{\text{mon},t},\, K_t W_{\text{eff}}\bigr), \qquad S_{\text{ins},t} = \min\!\bigl(\tilde{Q}_{\text{ins},t},\, (1 - \Phi^{\text{filter}}_t)(K_t W_{\text{eff}} - S_{\text{mon},t})\bigr).\]
 
@@ -1056,8 +1066,9 @@ and updates per-block fee EMAs
 \subsection{Engine 5: Closed Stock-and-Flow Cascades, OU Impact, and
 Settlement}\label{sec-engine5}
 
-Engine 5 aggregates four closed BTC sell channels using only opening
-states, \(P^{\text{exo}}_t\), and \(m^{\text{exo}}_t\):
+Engine 5 aggregates four closed BTC sell channels using opening states,
+current Stage 3 miner sale orders, Stage 5 narrative draws,
+\(P^{\text{exo}}_t\), and \(m^{\text{exo}}_t\):
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -1091,7 +1102,9 @@ states, \(P^{\text{exo}}_t\), and \(m^{\text{exo}}_t\):
   \((\operatorname{mNAV}^{\text{gross}}_{m,t} < \theta_{\text{mNAV},m} \land \operatorname{LTV}^{\text{net}}_{m,t} > \theta_{\text{LTV},m})\)
   or
   \(L^{\text{sec}}_{m,t}/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t) > \theta_{\text{sec,LTV},m}\),
-  settling executed proceeds
+  releasing
+  \(Q^{\text{corp}}_{m,t} = B^{\text{corp}}_{m,t}(1 - \exp(-\lambda_{\text{sale},m}\Delta t_{\text{day}}))\)
+  (\texttt{0} otherwise) and settling executed proceeds
   \(R^{\text{corp}}_{m,t} = Q^{\text{corp}}_{m,t} P^{\text{exec}}_t\)
   strictly senior-secured first
   (\(\Delta L^{\text{sec}} \to \Delta L^{\text{conv}} \to \Delta C^{\text{corp}}\)).
@@ -1120,7 +1133,9 @@ and absorption
 \(Q^{\text{OTC}}_t = \min(\omega_{\text{OTC}} Q^{\text{elig}}_t, I_{\text{OTC},\max} - I^{\text{pre}}_{\text{OTC},t})\)
 leave lit sell volume
 \(Q^{\text{lit}}_t = Q^{\text{raw}}_t - Q^{\text{OTC}}_t\). Lit sales
-face volatility- and velocity-contracted effective liquidity
+face baseline sell-velocity ratio
+\(q_{\text{vel},t} = Q^{\text{lit}}_t P^{\text{exo}}_t / (V_0\Delta t_{\text{day}})\)
+and volatility- and velocity-contracted effective liquidity
 \(V_{\text{eff}}(t) = V_0 \max\bigl(d_{\min}, \exp(-\alpha_{\text{vol}}\max(0, \sigma_{\text{real},t}/\sigma_P - 1) - \beta_{\text{vel}} q_{\text{vel},t})\bigr)\)
 with
 \(q_{\text{eff},t} = Q^{\text{lit}}_t P^{\text{exo}}_t / (V_{\text{eff}}(t)\Delta t_{\text{day}})\).
@@ -1437,7 +1452,17 @@ validation (\texttt{powsec\_core::cadence}) across unbroken UTC calendar
 days (\texttt{292}), open NYSE sessions (\texttt{202}), and contiguous
 \texttt{2016}-block epochs (\texttt{21}) so missing sessions (such as
 the \texttt{9} unarchived CME expiry-roll dates) are never silently
-compressed.
+compressed. For dated calendar rows, the point forecast is the
+cross-path ensemble mean; with sample-centered losses
+\(x_1, \dots, x_n\) and truncation lag \(L\), the Bartlett variance of
+the sample mean is
+\(n^{-2}\bigl[\sum_{t=1}^n x_t^2 + 2\sum_{k=1}^L \bigl(1 - \tfrac{k}{L+1}\bigr)\sum_{t=k+1}^n x_t x_{t-k}\bigr]\),
+while each stationary bootstrap resample draws a uniform start index and
+advances circularly (restarting uniformly with probability \(1/b\)) to
+report the sample standard deviation across \texttt{1,000} replicate
+means under configured \texttt{(L,\ b)} pairs of \texttt{(14,\ 14)} for
+UTC days, \texttt{(10,\ 10)} for equity sessions, \texttt{(4,\ 3)} for
+epochs, and \texttt{(4,\ 4)} for weekly COT intervals.
 
 \subsection{Twelve-Row Outcome-to-Artifact Scoring
 Contract}\label{sec-table3}
@@ -1497,9 +1522,9 @@ block-bootstrap \\
 \textbf{Calendar:} Realized \texttt{2016}-block epoch duration
 (\texttt{s}) & \texttt{N/A} (not emitted) & \(\tau_{\text{realized},k}\)
 & Pinball, exceedance, block-bootstrap \\
-\textbf{Calendar:} Inscription fee share \& feerate (\texttt{sat/vB}) &
-\texttt{N/A} (pre-\texttt{2026-02} grid) &
-\(R_{\text{fee,ins},t}/R_{\text{fee},t}, f_t\) & RMSE, pinball,
+\textbf{Calendar:} Inscription fee share \& daily median vs.~simulated
+close feerate (\texttt{sat/vB}) & \texttt{N/A} (pre-\texttt{2026-02}
+grid) & \(R_{\text{fee,ins},t}/R_{\text{fee},t}, f_t\) & RMSE, pinball,
 Newey--West HAC \\
 \textbf{Calendar:} AI-pivot vs.~pure-play equity spread & \texttt{N/A}
 (not emitted) & \(\Delta\ln E_{i,t}\) spread & RMSE, pinball,
@@ -1735,7 +1760,7 @@ completion (\texttt{\textgreater{}=5/256}); \texttt{broken\_cadence} \\
 \texttt{183,507.18} (\texttt{2.12} d) & \texttt{22,440.09};
 \texttt{(0.947,0.474,0.000)} & Cond. (\texttt{\textgreater{}=5/256});
 \(\rho_s=+0.4439\) (\texttt{n=19}); no HAC \\
-\textbf{R4a} Fee rate (\texttt{sat/vB}) & \texttt{292} d &
+\textbf{R4a} Med. vs.~close fee (\texttt{sat/vB}) & \texttt{292} d &
 \texttt{11,188.20} & \texttt{4,946.59}; \texttt{(0.877,0.144,0.000)} &
 NW \texttt{913.57}, BS \texttt{1,120.32}; \texttt{v1.2.0}: N/A \\
 \textbf{R4b} Ins. fee share & \texttt{292} d & \texttt{0.2578} &
@@ -1783,28 +1808,29 @@ pos; \texttt{v1.2.0}: \texttt{70.0k} (\texttt{3} exits) \\
 
 \textbf{Diagnostic interpretation of calendar rows
 (\texttt{R1}--\texttt{R8}).} Conditioning solely on realized AI/HPC
-equity returns in Stage 0 preserves structural realism in miner relative
+equity returns in Stage 0 yields the reported errors in miner relative
 returns (\texttt{R5} spread \texttt{RMSE\ =\ 0.0280}, \texttt{95\%}
-stationary bootstrap CI \texttt{{[}0.0241,\ 0.0317{]}}, centered median
+stationary bootstrap CI \texttt{{[}0.0241,\ 0.0317{]}}, median
 exceedance \texttt{0.460}) and corporate \texttt{mNAV} tracking
 (\texttt{R8a} \texttt{RMSE\ =\ 0.1252}, \texttt{q50} pinball
-\texttt{0.0518}), while exposing two expected regime-drift mechanisms:
-(i) \textbf{unconditioned BTC drift} (\texttt{R1}
-\texttt{RMSE\ =\ \$39,896.57}, \texttt{q50} exceedance \texttt{0.979},
-meaning realized BTC outperformed the high-volatility downward-skewed
-coupled price paths), which propagates directly into lower simulated
-active hashrate (\texttt{R2a} \texttt{q50} exceedance \texttt{0.832})
-and higher cumulative ETF redemptions (\texttt{R6}, \texttt{R12}); and
-(ii) \textbf{mempool fee-spike variance} (\texttt{R4a} clearing-fee
+\texttt{0.0518}), while exposing two expected level- and proxy-error
+mechanisms: (i) \textbf{BTC level error conditional on AI returns but
+not on observed BTC} (\texttt{R1} \texttt{RMSE\ =\ \$39,896.57},
+\texttt{q50} exceedance \texttt{0.979}, meaning realized BTC
+outperformed the high-volatility downward-skewed coupled price paths),
+which coincides with lower simulated active hashrate (\texttt{R2a}
+\texttt{q50} exceedance \texttt{0.832}) and higher cumulative ETF
+redemptions (\texttt{R6}, \texttt{R12}); and (ii) \textbf{fee-rate proxy
+and level error} (\texttt{R4a} compares observed daily median feerate
+with simulated end-of-day clearing fee:
 \texttt{RMSE\ =\ 11,188.20\ sat/vB}, \texttt{q50} pinball
-\texttt{4,946.59}, \texttt{R4b} inscription-share
-\texttt{RMSE\ =\ 0.2578}), reflecting the gap between continuous-step
-fluid-weight fee clearing under low simulated hashrate and realized
-post-halving fee regimes. On consensus retarget rows (\texttt{R2c},
-\texttt{R3}), epoch-ordinal summaries condition strictly on the subset
-of launched paths reaching each ordinal (minimum completion fraction
-\texttt{5/256\ =\ 0.01953125} across scored epochs), introducing
-faster-completing-path selection in late epochs;
+\texttt{4,946.59}; this proxy mismatch and model error are not
+separately identified, while \texttt{R4b} inscription-share
+\texttt{RMSE} is \texttt{0.2578}). On consensus retarget rows
+(\texttt{R2c}, \texttt{R3}), epoch-ordinal summaries condition strictly
+on the subset of launched paths reaching each ordinal (minimum
+completion fraction \texttt{5/256\ =\ 0.01953125} across scored epochs),
+introducing faster-completing-path selection in late epochs;
 \texttt{R2c}/\texttt{R3} exceedances must therefore not be interpreted
 as unconditional predictive coverage. Of the \texttt{21} realized
 completed post-cutoff epochs (\texttt{464-\/-484}), ordinals through
@@ -1845,30 +1871,33 @@ post-cutoff Form \texttt{8-K} corporate BTC sale windows totaling
   absolute bin error drops from \texttt{0.5555} to \texttt{0.1051}.
   Spearman rank agreement improves from \texttt{-0.7424}
   (\texttt{v1.2.0}) to \texttt{-0.3988} (\texttt{v2.0}), remaining
-  modestly negative because realized difficulty adjusts with a lagged
-  \texttt{2016}-block memory across path-dependent drawdowns rather than
-  following a memoryless price function.
+  modestly negative, consistent with---though not proof of---lagged
+  \texttt{2016}-block adjustment of realized difficulty across
+  path-dependent drawdowns rather than a memoryless price function.
 \item
   \textbf{Row 10 (Miner capitulation contrast):} Six SEC-matched public
   miners (\texttt{WULF}, \texttt{CIFR}, \texttt{CORZ} in
   \texttt{tier2-ai-hpc-pivot-colocation}; \texttt{MARA}, \texttt{RIOT},
   \texttt{CLSK} in \texttt{tier1-hydro-ppa-pureplay}) are evaluated
   across \texttt{16} \texttt{\$5k} price bins
-  (\texttt{{[}\$20k,\ \$100k{]}}) at three quarterly fiscal period-end
-  dates (\texttt{period\_end\_date\_utc}: \texttt{2026-03-31},
-  \texttt{2026-06-30}, \texttt{2026-09-30}, eligible by SEC EDGAR
-  acceptance prior to \texttt{2026-12-06T23:59:59Z}---e.g.,
-  \texttt{WULF}'s March 31 observation was accepted
-  \texttt{2026-05-08T20:04:09Z}). Across those matched firm-periods,
-  \texttt{0/18} observations (\texttt{0/6} per period end) disclose
-  standardized operational \texttt{EH/s} in SEC XBRL (distinct from Row
-  2's broader \texttt{0/27} across all eligible filings). Unlike
-  \texttt{v1.2.0}'s undifferentiated static offline probability curves,
-  \texttt{v2.0} strictly separates \textbf{reversible energy
-  curtailment} (\texttt{inactive\_hashrate\_fraction}, reaching
-  \texttt{1.000} at \texttt{\$20k-\/-\$25k} and dropping to
-  \texttt{0.000} by \texttt{\$60k-\/-\$65k}; Spearman \texttt{+0.9331}
-  with legacy ordering across all \texttt{6} miners; equal-bin RMSE
+  (\texttt{{[}\$20k,\ \$100k{]}}) alongside three quarterly fiscal
+  period-end disclosure checks (\texttt{period\_end\_date\_utc}:
+  \texttt{2026-03-31}, \texttt{2026-06-30}, \texttt{2026-09-30},
+  eligible by SEC EDGAR acceptance prior to
+  \texttt{2026-12-06T23:59:59Z}---e.g., \texttt{WULF}'s March 31
+  observation was accepted \texttt{2026-05-08T20:04:09Z}). Across those
+  \texttt{18} quarterly firm-period checks, \texttt{0/18} observations
+  (\texttt{0/6} per period end) disclose standardized operational
+  \texttt{EH/s} in SEC XBRL (distinct from Row 2's broader \texttt{0/27}
+  across all eligible filings). Separately, on the \texttt{16}-bin
+  model-to-legacy curve contrast, unlike \texttt{v1.2.0}'s
+  undifferentiated static offline probability curves, \texttt{v2.0}
+  strictly separates \textbf{reversible energy curtailment}
+  (\texttt{inactive\_hashrate\_fraction}, starting at \texttt{0.99964}
+  {[}\texttt{1.000} rounded{]} at \texttt{\$20k-\/-\$25k} across both
+  cohorts without total shutdown and dropping to \texttt{0.000} by
+  \texttt{\$60k-\/-\$65k}; Spearman \texttt{+0.9331} with legacy
+  ordering across all \texttt{6} miners; equal-bin RMSE
   \texttt{0.2629}--\texttt{0.3968}) from \textbf{absorbing balance-sheet
   insolvency} (\texttt{permanent\_insolvency\ =\ 0.000} across all
   matched hindcast bins; Spearman \texttt{null} on constant zero vector;
@@ -1944,8 +1973,8 @@ post-cutoff Form \texttt{8-K} corporate BTC sale windows totaling
   neither cumulative correlation indicates timing skill, so direct
   timing comparisons use the nine individual \texttt{30}-day window
   flows (\texttt{+0.15} / \texttt{+0.25} vs.~\texttt{-0.2967}). Level
-  differences also reflect the distinct opening stocks alongside
-  unconditioned spot-price drawdowns.
+  differences also reflect the distinct opening stocks alongside BTC
+  price paths not anchored to realized BTC.
 \end{itemize}
 
 \subsection{Full-Factorial Five-Engine Shapley
@@ -1959,15 +1988,25 @@ pathwise identity of Stage 0 exogenous innovations, bit-for-bit
 delegation of \texttt{ALL\_ENABLED} (\texttt{0b11111}) to the standalone
 runner, all eleven conservation laws on every coalition mask, and
 zero-heap-allocation \texttt{4,352}-bit fixed-point dyadic Shapley and
-Grabisch--Roubens interaction accumulation rounded once to IEEE-754
-binary64 (\texttt{RoundTiesToEven}). Both the \texttt{256}-path Regime 2
-hindcast (\texttt{table3-scorecard.json}) and the \texttt{64}-path
-ablation (\texttt{engine-ablation-shapley.json}) share the same
-effective Regime 2 conditioned configuration (\texttt{04df1ecd5bf3…});
-under \texttt{ALL\_ENABLED} (\texttt{0b11111}), the \texttt{64}-path
-ablation reports a mean pathwise maximum closing log drawdown of
-\texttt{2.2723} (\texttt{max\_log\_price\_drawdown}) and a mean terminal
-permanently insolvent fraction of \texttt{0.4023}
+Grabisch--Roubens interaction accumulation where each pathwise weighted
+sum is rounded once to IEEE-754 binary64 (\texttt{RoundTiesToEven}). For
+each matched path and nonempty subset \(A \subseteq N\) of size
+\texttt{1} or \texttt{2} (\(|N| = 5\)), \texttt{powsec\_core::ablation}
+sums the mixed discrete difference \(\Delta_A v(S)\) over
+\(S \subseteq N \setminus A\) with exact factorial weights
+\(|S|!(5 - |A| - |S|)!/ (6 - |A|)!\) (yielding singleton Shapley values
+\(\phi_i\) for \(|A| = 1\) and pairwise Grabisch--Roubens interaction
+indices \(\mathcal{I}_{ij}\) for \(|A| = 2\)) before averaging across
+paths; \(\Delta_{\text{tot}} \pm \text{SE}\) summarizes the matched
+pathwise total differences \(v(N) - v(\varnothing)\) rather than
+independent-run errors. Both the \texttt{256}-path Regime 2 hindcast
+(\texttt{table3-scorecard.json}) and the \texttt{64}-path ablation
+(\texttt{engine-ablation-shapley.json}) share the same effective Regime
+2 conditioned configuration (\texttt{04df1ecd5bf3…}); under
+\texttt{ALL\_ENABLED} (\texttt{0b11111}), the \texttt{64}-path ablation
+reports a mean pathwise maximum closing log drawdown of \texttt{2.2723}
+(\texttt{max\_log\_price\_drawdown}) and a mean terminal permanently
+insolvent fraction of \texttt{0.4023}
 (\texttt{permanently\_insolvent\_cohort\_fraction}) across \textbf{all
 \texttt{4} modeled miner cohorts} (\texttt{tier1-hydro-ppa-pureplay},
 \texttt{tier2-ai-hpc-pivot-colocation}, \texttt{tier3-mid-grid-fleet},
@@ -2017,8 +2056,8 @@ Grabisch--Roubens pairwise interaction
 (\(\arg\max_{i<j}|\mathcal{I}_{ij}|\), retaining sign), and unnormalized
 dyadic efficiency residuals in native units
 (\protect\texttt{powsec-cli\ backtest}, \protect\texttt{64}
-paths/coalition). Estimand keys map verbatim to
-\protect\texttt{engine-ablation-shapley.json}:
+paths/coalition). Table abbreviations correspond, in order, to these
+keys in \protect\texttt{engine-ablation-shapley.json}:
 \protect\texttt{hashrate\_survival\_exceedance} (probability that
 minimum active fleet hashrate falls \textbf{below} \protect\texttt{50\%}
 of initial active hashrate),
@@ -2156,14 +2195,19 @@ Classification Skill
 Figure~\ref{fig-ews} traces all three operational early-warning pillars
 across the \texttt{292}-day evaluation horizon
 (\texttt{2026-02-18}--\texttt{2026-12-06}), while Table~\ref{tbl-ews}
-reports the exact confusion-matrix recall, false-alarm rate,
-Hanssen--Kuipers skill score (\texttt{HK\ =\ Recall\ -\ FAR}), nominal
-i.i.d. binomial \texttt{95\%} Clopper--Pearson confidence intervals (not
-serial-dependence-adjusted time-series coverage intervals, especially
-across overlapping \texttt{5}-, \texttt{7}-, and \texttt{14}-step
-forward windows), and pre-event lead ranges from
-\texttt{early-warning-indicators.json} under strict day-end UTC release
-gating (\texttt{0} late after-day-close leaks across all pillars).
+reports the exact confusion-matrix recall (\texttt{TP/(TP+FN)}),
+false-alarm rate (\texttt{FAR\ =\ FP/(FP+TN)}, i.e., false-positive rate
+rather than false-discovery fraction), Hanssen--Kuipers skill score
+(\texttt{HK\ =\ Recall\ -\ FAR}), nominal i.i.d. binomial \texttt{95\%}
+Clopper--Pearson confidence intervals (inverting equal-tailed
+\texttt{0.025} binomial tails for \(k/n\), with lower endpoint
+\texttt{0} when \(k=0\) and upper endpoint \texttt{1} when \(k=n\); not
+serial-dependence-adjusted time-series coverage intervals across
+overlapping \texttt{5}-, \texttt{7}-, and \texttt{14}-step forward
+windows), and pre-event lead ranges from
+\texttt{early-warning-indicators.json} (with zero late observations
+reported for P1, P2, and the P3 ETF channel, while the remaining P3
+tests enforce their respective release gates).
 
 \begin{figure}[H]
 
@@ -2180,7 +2224,8 @@ Pillar 1 sub-marginal installed fleet share (Panel A, reaching
 barrier discount (Panel B, peaking at \texttt{25.00\%} on June 3, 2026),
 and Pillar 3 \texttt{mstr-strategy} (\texttt{CIK\ 0001050446}) gross
 \texttt{mNAV} against shaded SEC Form \texttt{8-K} BTC sale windows and
-the \texttt{0.70} covenant threshold (Panel C).}
+the model's \texttt{0.70} screening level (Panel C, legend: Covenant
+mNAV; not an issuer debt covenant).}
 
 \end{figure}%
 
@@ -2300,7 +2345,10 @@ screens and event thresholds. The ex-ante scenario supplies the momentum
 window and basis hurdle. A warning uses only data available by the
 stated cutoff. A coincident test compares it with a same-day event; a
 forward test asks whether the event occurs at least once in the next
-complete window, excluding the warning day.
+complete window, excluding the warning day. Episode-onset recall looks
+back over the stated horizon before each verifiable event onset and,
+unlike forward origin tests, need not have a full future window
+remaining after the warning.
 
 \begin{itemize}
 \tightlist
@@ -2316,7 +2364,12 @@ complete window, excluding the warning day.
   or a halt. The realized threshold is
   \texttt{duration\_ratio\ \textgreater{}=\ 1.04} (minimum qualifying
   ratio \texttt{1.0528} in epoch \texttt{474}; epoch \texttt{483}
-  reached \texttt{1.1012x}). The reported
+  reached \texttt{1.1012x}). The epoch-level tests ask whether any daily
+  warning was released strictly between the previous and current epoch
+  closes, measuring pre-event lead from the earliest such warning,
+  whereas the separate \texttt{14}-day daily test targets a downward
+  retarget within the next \texttt{14} UTC days rather than
+  \texttt{duration\_ratio\ \textgreater{}=\ 1.04}. The reported
   \texttt{hindcast\_epoch\_duration\_spearman} of \(+0.4439\) compares
   \texttt{19} matched completed epochs (\texttt{R3}), not the
   \texttt{278} daily \texttt{14}-day classifications.
@@ -2340,11 +2393,13 @@ complete window, excluding the warning day.
   rank correlation \(\rho_s = +0.5320\) spans \texttt{41} weekly
   intervals; it is not binary classification agreement.
 \item
-  \textbf{P3c (treasury):} The empirical conjunctive screen tests
+  \textbf{P3c (treasury):} Parity means
+  \texttt{gross\ mNAV\ \textless{}\ 1.00}, and both \texttt{mNAV}-only
+  and conjunctive screens use the same \texttt{7}-day pre-window clock
+  over eligible open sessions. The empirical conjunctive screen tests
   \texttt{gross\ mNAV\ \textless{}\ 0.70\ AND\ net\ LTV\ \textgreater{}\ 0.65}
-  (strict \texttt{\textgreater{}}) over the \texttt{7} prior calendar
-  days using eligible open sessions; \texttt{0/5} records zero
-  pre-window conjunctive warnings---not a measured count of collateral
+  (strict \texttt{\textgreater{}}); \texttt{0/5} records zero pre-window
+  conjunctive warnings---not a measured count of collateral
   liquidations---and differs from actual issuer debt covenants (Engine 5
   also models a separate secured-LTV branch at \texttt{0.75}).
 \item
@@ -2423,14 +2478,16 @@ of this study:
 Artifacts}\label{sec-conclusions}
 
 This standalone follow-up study reframes Bitcoin PoW security risk
-modeling from four isolated Python scripts (Giebel 2026, frozen ex-ante
-baseline DOI \texttt{10.5281/zenodo.18675186}) into a coupled,
-conservation-verified, cryptographically reproducible five-engine
-stochastic framework grounded in \texttt{1,161} PRISMA-2020-evaluated
-domain sources and a dual-vintage SHA-256-pinned \texttt{2023–2026}
-empirical dataset. Launching \texttt{256} Regime 2 conditioned hindcast
-paths and \texttt{2,048} full-factorial Shapley ablation trajectories
-(sharing effective configuration \texttt{04df1ecd5bf3…}), the coupled
+modeling from four isolated Python scripts {[}Giebel (2026), Zenodo
+preprint \texttt{v1.1.0}, DOI \texttt{10.5281/zenodo.18675186}; preprint
+Concept DOI \texttt{10.5281/zenodo.18675185}; frozen repository baseline
+\texttt{v1.2.0}{]} into a coupled, conservation-verified,
+cryptographically reproducible five-engine stochastic framework grounded
+in \texttt{1,161} PRISMA-2020-evaluated domain sources and a
+dual-vintage SHA-256-pinned \texttt{2023–2026} empirical dataset.
+Launching \texttt{256} Regime 2 conditioned hindcast paths and
+\texttt{2,048} full-factorial Shapley ablation trajectories (sharing
+effective configuration \texttt{04df1ecd5bf3…}), the coupled
 architecture reduces Row 9 binned difficulty-ratio equal-bin RMSE by
 \texttt{5.65x} (\texttt{0.3656} to \texttt{0.0647}; realized-weighted
 \texttt{3.67x}, \texttt{0.2768} to \texttt{0.0755}), reproduces AI-pivot
@@ -2447,30 +2504,35 @@ systemic drawdown and fee-revenue risk within this calibrated scenario.
 Operational early-warning evaluation confirms \texttt{100\%} pre-close
 recall across \texttt{4/4} dilated epochs
 (\texttt{duration\_ratio\ \textgreater{}=\ 1.04}) and \texttt{9/9}
-downward retargets (\texttt{7.91}--\texttt{13.30} days lead),
-\texttt{99.54\%} volume-weighted recall on corporate Form \texttt{8-K}
-BTC sale windows (\texttt{mNAV\ \textless{}\ 0.70}), and \texttt{0/5}
-pre-window conjunctive covenant warnings
+downward retargets (\texttt{10} and \texttt{5} false alarms,
+respectively; \texttt{7.91}--\texttt{13.30} days lead), \texttt{99.54\%}
+volume-weighted recall on corporate Form \texttt{8-K} BTC sale windows
+(\texttt{mNAV\ \textless{}\ 0.70}), and \texttt{0/5} pre-window
+conjunctive model-screen warnings
 (\texttt{gross\ mNAV\ \textless{}\ 0.70\ AND\ net\ LTV\ \textgreater{}\ 0.65};
 \texttt{max\ net\_ltv\ =\ 0.172443\ \textless{}\ 0.65}, distinct from
 actual collateral liquidations), while openly reporting high false-alarm
-rates in single-pillar triggers, unconditioned BTC price drift
-(\texttt{R1} \texttt{RMSE\ =\ \$39,896.57}), fee-spike variance
-(\texttt{R4}), and epoch-completion selection
+rates in single-pillar triggers, BTC price paths not anchored to
+realized BTC (\texttt{R1} \texttt{RMSE\ =\ \$39,896.57}), fee-rate proxy
+error (\texttt{R4}), and epoch-completion selection
 (\texttt{\textgreater{}=5/256} paths).
 
 \subsection{Reproducibility and Licensing}\label{sec-repro}
 
-All source code (\texttt{powsec-core}, \texttt{powsec-cli}), Draft
-2020-12 JSON schemas, configuration scenarios, SHA-256-pinned empirical
-snapshots, and manuscript sources (\texttt{paper/}) are released
-publicly under the MIT License at
-\href{https://github.com/IngoGiebel/powsec-models}{github.com/IngoGiebel/powsec-models}.
-The planned deposit of this standalone \texttt{v2.1.0} follow-up
-preprint will request a \textbf{new Zenodo record and DOI} distinct from
-Concept DOI \texttt{10.5281/zenodo.18673975}
-(\texttt{paper/.zenodo.json} records \texttt{continues} \(\to\)
-\texttt{10.5281/zenodo.18675186}, \texttt{references} \(\to\)
+Project-authored source code (\texttt{powsec-core},
+\texttt{powsec-cli}), Draft 2020-12 JSON schemas, configuration
+scenarios, empirical curation manifests, and manuscript sources
+(\texttt{paper/}) in
+\href{https://github.com/IngoGiebel/powsec-models}{github.com/IngoGiebel/powsec-models}
+are released under the MIT License; third-party components (such as LPPL
+LaTeX style packages) and primary regulatory or market source data
+remain subject to their respective licenses and terms. The planned
+deposit of this standalone \texttt{v2.1.0} follow-up preprint will
+request a \textbf{new Zenodo record and DOI} distinct from preprint
+Concept DOI \texttt{10.5281/zenodo.18675185} and software record
+\texttt{10.5281/zenodo.18673975} (\texttt{paper/.zenodo.json} records
+\texttt{continues} \(\to\) \texttt{10.5281/zenodo.18675186},
+\texttt{references} \(\to\) \texttt{10.5281/zenodo.18675185} and
 \texttt{10.5281/zenodo.18673975}, and \texttt{isSupplementedBy} \(\to\)
 \texttt{https://github.com/IngoGiebel/powsec-models/tree/v2.1.0}). The
 backtest manifest records \texttt{config\_sha256},
@@ -2486,12 +2548,12 @@ and \texttt{target\_triple} for replay.
 \begin{CSLReferences}{1}{1}
 \bibitem[\citeproctext]{ref-acerbi-2014-backtesting-expected-shortfall}
 Acerbi, Carlo, and Balazs Szekely. 2014. {``Backtesting Expected
-Shortfall.''} \emph{Risk Magazine}.
-\url{https://openalex.org/W2292483766}.
+Shortfall.''} \emph{Risk} 27 (11): 76--81.
+\url{https://www.msci.com/resources/research/articles/2014/Research_Insight_Backtesting_Expected_Shortfall_December_2014.pdf}.
 
 \bibitem[\citeproctext]{ref-almgren-2001-optimal-execution-portfolio}
 Almgren, Robert F., and Neil A. Chriss. 2001. {``Optimal Execution of
-Portfolio Transactions.''} \emph{The Journal of Risk}, ahead of print.
+Portfolio Transactions.''} \emph{The Journal of Risk} 3 (2): 5--39.
 \url{https://doi.org/10.21314/jor.2001.041}.
 
 \bibitem[\citeproctext]{ref-bernstein-2008-chacha-variant-salsa20}
@@ -2501,26 +2563,25 @@ Workshop Record of SASC 2008: The State of the Art of Stream Ciphers.
 
 \bibitem[\citeproctext]{ref-beskos-2012-epsilon-strong-simulation}
 Beskos, Alexandros, Stefano Peluchetti, and Gareth O. Roberts. 2012.
-{``Epsilon-Strong Simulation of the {Brownian} Path.''}
-\emph{Bernoulli}, ahead of print.
-\url{https://doi.org/10.3150/11-bej383}.
+{``Epsilon-Strong Simulation of the {Brownian} Path.''} \emph{Bernoulli}
+18 (4): 1223--48. \url{https://doi.org/10.3150/11-bej383}.
 
 \bibitem[\citeproctext]{ref-bitcoin-core-pow-cpp-consensus-daa}
 Bitcoin Core Developers. 2024a. \emph{{Bitcoin} Core Consensus
-Difficulty Adjustment Implementation (Src/Pow.cpp)}. Bitcoin Core
+Difficulty Adjustment Implementation ({src/pow.cpp})}. Bitcoin Core
 Reference Implementation (v28.0).
 \url{https://raw.githubusercontent.com/bitcoin/bitcoin/v28.0/src/pow.cpp}.
 
 \bibitem[\citeproctext]{ref-bitcoin-core-2024-v28-full-rbf-package-relay}
 Bitcoin Core Developers. 2024b. \emph{{Bitcoin} Core Version 28.0
-Release Notes: Default Full-{RBF}, {TRUC} (BIP-431), Pay-to-Anchor, and
-Opportunistic 1p1c Package Relay}. Bitcoin Core Repository
-(doc/release-notes/release-notes-28.0.md).
+Release Notes: Default Full-{RBF}, {TRUC} ({BIP} 431), Pay-to-Anchor,
+and Opportunistic {1p1c} Package Relay}. Bitcoin Core Repository
+({doc/release-notes/release-notes-28.0.md}).
 \url{https://github.com/bitcoin/bitcoin/blob/master/doc/release-notes/release-notes-28.0.md}.
 
 \bibitem[\citeproctext]{ref-burley-2020-practical-hash-owen-scrambling}
 Burley, Brent. 2020. {``Practical Hash-Based {Owen} Scrambling.''}
-\emph{Journal of Computer Graphics Techniques (JCGT)}.
+\emph{Journal of Computer Graphics Techniques (JCGT)} 9 (4): 1--20.
 \url{https://jcgt.org/published/0009/04/01/paper.pdf}.
 
 \bibitem[\citeproctext]{ref-capponi-2022-evolution-blockchain-lit}
@@ -2531,96 +2592,98 @@ Blockchain: From Lit to Dark}. arXiv Preprint (2202.05779).
 \bibitem[\citeproctext]{ref-capponi-2021-proof-work-cryptocurrencies}
 Capponi, Agostino, Sveinn Olafsson, and Humoud Al‐Sabah. 2023.
 {``{Proof-of-Work} Cryptocurrencies: Does Mining Technology Undermine
-Decentralization?''} \emph{Management Science}, ahead of print.
+Decentralization?''} \emph{Management Science} 69 (11): 6455--81.
 \url{https://doi.org/10.1287/mnsc.2023.4840}.
 
 \bibitem[\citeproctext]{ref-christoffersen-1998-evaluating-interval}
 Christoffersen, Peter. 1998. {``Evaluating Interval Forecasts.''}
-\emph{International Economic Review}, ahead of print.
+\emph{International Economic Review} 39 (4): 841--62.
 \url{https://doi.org/10.2307/2527341}.
 
 \bibitem[\citeproctext]{ref-cong-2020-decentralized-mining-centralized}
 Cong, Lin William, Zhiguo He, and Jiasun Li. 2020. {``Decentralized
-Mining in Centralized Pools.''} \emph{Review of Financial Studies},
-ahead of print. \url{https://doi.org/10.1093/rfs/hhaa040}.
+Mining in Centralized Pools.''} \emph{Review of Financial Studies} 34
+(3): 1191--235. \url{https://doi.org/10.1093/rfs/hhaa040}.
 
 \bibitem[\citeproctext]{ref-demmel-2014-parallel-reproducible-summation}
 Demmel, James Weldon, and Hong Diep Nguyen. 2014. {``Parallel
-Reproducible Summation.''} \emph{IEEE Transactions on Computers}, ahead
-of print. \url{https://doi.org/10.1109/tc.2014.2345391}.
+Reproducible Summation.''} \emph{IEEE Transactions on Computers} 64 (7):
+2060--70. \url{https://doi.org/10.1109/tc.2014.2345391}.
 
 \bibitem[\citeproctext]{ref-diebold-1995-comparing-predictive-accuracy}
 Diebold, Francis X., and Roberto S. Mariano. 1995. {``Comparing
 Predictive Accuracy.''} \emph{Journal of Business and Economic
-Statistics}, ahead of print.
+Statistics} 13 (3): 253--63.
 \url{https://doi.org/10.1080/07350015.1995.10524599}.
 
 \bibitem[\citeproctext]{ref-donier-2015-million-metaorder-market-impact}
 Donier, Jonathan, and Julius Bonart. 2015. {``A Million Metaorder
 Analysis of Market Impact on the {Bitcoin}.''} \emph{Market
-Microstructure and Liquidity}, ahead of print.
+Microstructure and Liquidity} 1 (2): 1550008.
 \url{https://doi.org/10.1142/s2382626615500082}.
 
 \bibitem[\citeproctext]{ref-duffie-2000-transform-analysis-asset}
 Duffie, Darrell, Jun Pan, and Kenneth J. Singleton. 2000. {``Transform
 Analysis and Asset Pricing for Affine Jump-Diffusions.''}
-\emph{Econometrica}, ahead of print.
+\emph{Econometrica} 68 (6): 1343--76.
 \url{https://doi.org/10.1111/1468-0262.00164}.
 
 \bibitem[\citeproctext]{ref-easley-2019-mining-markets-evolution}
 Easley, David A., Maureen O'Hara, and Soumya Basu. 2019. {``From Mining
-to Markets: The Evolution of Bitcoin Transaction Fees.''} \emph{Journal
-of Financial Economics}, ahead of print.
+to Markets: The Evolution of {Bitcoin} Transaction Fees.''}
+\emph{Journal of Financial Economics} 134 (1): 91--109.
 \url{https://doi.org/10.1016/j.jfineco.2019.03.004}.
 
 \bibitem[\citeproctext]{ref-eyal-2018-majority-not-enough}
 Eyal, Ittay, and Emin Gün Sirer. 2018. {``Majority Is Not Enough:
-Bitcoin Mining Is Vulnerable.''} \emph{Communications of the ACM}, ahead
-of print. \url{https://doi.org/10.1145/3212998}.
+{Bitcoin} Mining Is Vulnerable.''} \emph{Communications of the ACM} 61
+(7): 95--102. \url{https://doi.org/10.1145/3212998}.
 
 \bibitem[\citeproctext]{ref-fissler-2016-higher-order-elicitability}
 Fissler, Tobias, and Johanna F. Ziegel. 2016. {``Higher Order
 Elicitability and {Osband}'s Principle.''} \emph{The Annals of
-Statistics}, ahead of print. \url{https://doi.org/10.1214/16-aos1439}.
+Statistics} 44 (4): 1680--707. \url{https://doi.org/10.1214/16-aos1439}.
 
 \bibitem[\citeproctext]{ref-garay-2017-bitcoin-backbone-protocol}
 Garay, Juan A., Aggelos Kiayias, and Nikos Leonardos. 2017. {``The
 {Bitcoin} Backbone Protocol with Chains of Variable Difficulty.''}
-\emph{Lecture Notes in Computer Science}, ahead of print.
-\url{https://doi.org/10.1007/978-3-319-63688-7_10}.
+\emph{Advances in Cryptology -- {CRYPTO} 2017 ({LNCS}, Vol. 10402)},
+291--323. \url{https://doi.org/10.1007/978-3-319-63688-7_10}.
 
 \bibitem[\citeproctext]{ref-gatheral-2010-dynamic-arbitrage-market}
 Gatheral, Jim. 2010. {``No-Dynamic-Arbitrage and Market Impact.''}
-\emph{Quantitative Finance}, ahead of print.
+\emph{Quantitative Finance} 10 (7): 749--59.
 \url{https://doi.org/10.1080/14697680903373692}.
 
 \bibitem[\citeproctext]{ref-gencer-2018-decentralization-bitcoin}
 Gencer, Adem Efe, Soumya Basu, Ittay Eyal, Robbert van Renesse, and Emin
 Gün Sirer. 2018. {``Decentralization in {Bitcoin} and {Ethereum}
-Networks.''} \emph{Lecture Notes in Computer Science}, ahead of print.
+Networks.''} \emph{Financial Cryptography and Data Security ({FC} 2018,
+{LNCS}, Vol. 10957)}, 439--57.
 \url{https://doi.org/10.1007/978-3-662-58387-6_24}.
 
 \bibitem[\citeproctext]{ref-giacomini-2006-tests-conditional-predictive}
 Giacomini, Raffaella, and Halbert White. 2006. {``Tests of Conditional
-Predictive Ability.''} \emph{Econometrica}, ahead of print.
+Predictive Ability.''} \emph{Econometrica} 74 (6): 1545--78.
 \url{https://doi.org/10.1111/j.1468-0262.2006.00718.x}.
 
 \bibitem[\citeproctext]{ref-giebel2026v1}
 Giebel, Ingo. 2026. \emph{{Quantitative Risk Assessment of Bitcoin's
-Proof-of-Work Security Model}}. Preprint, Version 1.2.0. Zenodo (CERN
+Proof-of-Work Security Model}}. Preprint, Version 1.1.0. Zenodo (CERN
 European Organization for Nuclear Research).
 \url{https://doi.org/10.5281/zenodo.18675186}.
 
 \bibitem[\citeproctext]{ref-gneiting-2007-strictly-proper-scoring}
 Gneiting, Tilmann, and Adrian E. Raftery. 2007. {``Strictly Proper
 Scoring Rules, Prediction, and Estimation.''} \emph{Journal of the
-American Statistical Association}, ahead of print.
+American Statistical Association} 102 (477): 359--78.
 \url{https://doi.org/10.1198/016214506000001437}.
 
 \bibitem[\citeproctext]{ref-heilman-2015-eclipse-attacks-bitcoin-p2p}
 Heilman, Ethan, Alison Kendler, Aviv Zohar, and Sharon Goldberg. 2015.
-{``Eclipse Attacks on {Bitcoin}'s Peer-to-Peer Network.''} \emph{24th
-USENIX Security Symposium (USENIX Security 15)}.
+{``Eclipse Attacks on {Bitcoin}'s Peer-to-Peer Network.''}
+\emph{Proceedings of the 24th {USENIX} Security Symposium ({USENIX}
+Security 15)}, 129--44.
 \url{https://www.usenix.org/conference/usenixsecurity15/technical-sessions/presentation/heilman}.
 
 \bibitem[\citeproctext]{ref-helou-2023-physical-economic-viability}
@@ -2632,8 +2695,8 @@ Regulation: A Real-World Texas Case Study}. arXiv Preprint (2303.09081).
 \bibitem[\citeproctext]{ref-huberman-2021-monopoly-without-monopolist}
 Huberman, Gur, Jacob D. Leshno, and Ciamac C. Moallemi. 2021.
 {``Monopoly Without a Monopolist: An Economic Analysis of the {Bitcoin}
-Payment System.''} \emph{The Review of Economic Studies}, ahead of
-print. \url{https://doi.org/10.1093/restud/rdab014}.
+Payment System.''} \emph{The Review of Economic Studies} 88 (6):
+3011--40. \url{https://doi.org/10.1093/restud/rdab014}.
 
 \bibitem[\citeproctext]{ref-ieee-2019-std-754-floating-point}
 IEEE Computer Society. 2019. \emph{{IEEE} Standard for Floating-Point
@@ -2642,50 +2705,50 @@ Arithmetic ({IEEE} {Std 754-2019})}. IEEE Std 754-2019.
 
 \bibitem[\citeproctext]{ref-jansen-1999-analysis-variance-designs}
 Jansen, Michiel J. W. 1999. {``Analysis of Variance Designs for Model
-Output.''} \emph{Computer Physics Communications}, ahead of print.
+Output.''} \emph{Computer Physics Communications} 117 (1--2): 35--43.
 \url{https://doi.org/10.1016/s0010-4655(98)00154-4}.
 
 \bibitem[\citeproctext]{ref-kraft-2015-difficulty-control-blockchain}
 Kraft, Daniel. 2015. {``Difficulty Control for Blockchain-Based
-Consensus Systems.''} \emph{Peer-to-Peer Networking and Applications},
-ahead of print. \url{https://doi.org/10.1007/s12083-015-0347-x}.
+Consensus Systems.''} \emph{Peer-to-Peer Networking and Applications} 9
+(2): 397--413. \url{https://doi.org/10.1007/s12083-015-0347-x}.
 
 \bibitem[\citeproctext]{ref-kucherenko-2012-estimation-global-sensitivity}
 Kucherenko, Sergei S., Stefano Tarantola, and Paola Annoni. 2011.
 {``Estimation of Global Sensitivity Indices for Models with Dependent
-Variables.''} \emph{Computer Physics Communications}, ahead of print.
+Variables.''} \emph{Computer Physics Communications} 183 (4): 937--46.
 \url{https://doi.org/10.1016/j.cpc.2011.12.020}.
 
 \bibitem[\citeproctext]{ref-kupiec-1995-techniques-verifying-accuracy}
 Kupiec, Paul Henry. 1995. {``Techniques for Verifying the Accuracy of
-Risk Measurement Models.''} \emph{The Journal of Derivatives}, ahead of
-print. \url{https://doi.org/10.3905/jod.1995.407942}.
+Risk Measurement Models.''} \emph{The Journal of Derivatives} 3 (2):
+73--84. \url{https://doi.org/10.3905/jod.1995.407942}.
 
 \bibitem[\citeproctext]{ref-kyle-1985-continuous-auctions-insider}
 Kyle, Albert S. 1985. {``Continuous Auctions and Insider Trading.''}
-\emph{Econometrica}, ahead of print.
+\emph{Econometrica} 53 (6): 1315--35.
 \url{https://doi.org/10.2307/1913210}.
 
 \bibitem[\citeproctext]{ref-lewis-1979-simulation-nonhomogeneous-poisson}
 Lewis, Peter, and Gerald S. Shedler. 1979. {``Simulation of
-Nonhomogeneous Poisson Processes by Thinning.''} \emph{Naval Research
-Logistics Quarterly}, ahead of print.
+Nonhomogeneous {Poisson} Processes by Thinning.''} \emph{Naval Research
+Logistics Quarterly} 26 (3): 403--13.
 \url{https://doi.org/10.1002/nav.3800260304}.
 
 \bibitem[\citeproctext]{ref-merton-1974-pricing-corporate-debt}
-Merton, Robert C. 1974. {``ON THE PRICING OF CORPORATE DEBT: THE RISK
-STRUCTURE OF INTEREST RATES.''} \emph{The Journal of Finance}, ahead of
-print. \url{https://doi.org/10.1111/j.1540-6261.1974.tb03058.x}.
+Merton, Robert C. 1974. {``On the Pricing of Corporate Debt: The Risk
+Structure of Interest Rates.''} \emph{The Journal of Finance} 29 (2):
+449--70. \url{https://doi.org/10.1111/j.1540-6261.1974.tb03058.x}.
 
 \bibitem[\citeproctext]{ref-merton-1976-option-pricing-when}
 Merton, Robert C. 1976. {``Option Pricing When Underlying Stock Returns
-Are Discontinuous.''} \emph{Journal of Financial Economics}, ahead of
-print. \url{https://doi.org/10.1016/0304-405x(76)90022-2}.
+Are Discontinuous.''} \emph{Journal of Financial Economics} 3 (1--2):
+125--44. \url{https://doi.org/10.1016/0304-405x(76)90022-2}.
 
 \bibitem[\citeproctext]{ref-metwally-2002-brownian-bridge-fast}
 Metwally, Steve A. K., and Amir F. Atiya. 2002. {``Using {Brownian}
 Bridge for Fast Simulation of Jump-Diffusion Processes and Barrier
-Options.''} \emph{The Journal of Derivatives}, ahead of print.
+Options.''} \emph{The Journal of Derivatives} 10 (1): 43--54.
 \url{https://doi.org/10.3905/jod.2002.319189}.
 
 \bibitem[\citeproctext]{ref-nakamoto-2008-bitcoin-whitepaper}
@@ -2695,8 +2758,8 @@ System}. Bitcoin.org Cryptography Mailing List Specification.
 
 \bibitem[\citeproctext]{ref-obizhaeva-2012-optimal-trading-strategy}
 Obizhaeva, Anna A., and Jiang Wang. 2012. {``Optimal Trading Strategy
-and Supply/Demand Dynamics.''} \emph{Journal of Financial Markets},
-ahead of print. \url{https://doi.org/10.1016/j.finmar.2012.09.001}.
+and Supply/Demand Dynamics.''} \emph{Journal of Financial Markets} 16
+(1): 1--32. \url{https://doi.org/10.1016/j.finmar.2012.09.001}.
 
 \bibitem[\citeproctext]{ref-bip-0110-reduced-data-softfork}
 Ohm, Dathon. 2025. \emph{{BIP 110}: Reduced Data Temporary Softfork}.
@@ -2705,24 +2768,24 @@ Bitcoin Improvement Proposals Repository (Status: Closed 2026-08-10).
 
 \bibitem[\citeproctext]{ref-owen-1997-monte-carlo-variance}
 Owen, Art B. 1997. {``{Monte Carlo} Variance of Scrambled Net
-Quadrature.''} \emph{SIAM Journal on Numerical Analysis}, ahead of
-print. \url{https://doi.org/10.1137/s0036142994277468}.
+Quadrature.''} \emph{SIAM Journal on Numerical Analysis} 34 (5):
+1884--910. \url{https://doi.org/10.1137/s0036142994277468}.
 
 \bibitem[\citeproctext]{ref-owen-2014-sobol-indices-shapley}
 Owen, Art B. 2014. {``{Sobol}' Indices and Shapley Value.''}
-\emph{SIAM/ASA Journal on Uncertainty Quantification}, ahead of print.
+\emph{SIAM/ASA Journal on Uncertainty Quantification} 2 (1): 245--51.
 \url{https://doi.org/10.1137/130936233}.
 
 \bibitem[\citeproctext]{ref-page-2021-prisma-2020-statement}
 Page, Matthew James, Joanne E. McKenzie, Patrick M. Bossuyt, et al.
 2021. {``The {PRISMA 2020} Statement: An Updated Guideline for Reporting
-Systematic Reviews.''} \emph{BMJ}, ahead of print.
+Systematic Reviews.''} \emph{BMJ} 372: n71.
 \url{https://doi.org/10.1136/bmj.n71}.
 
 \bibitem[\citeproctext]{ref-pass-2017-analysis-blockchain-protocol}
 Pass, Rafael, Lior Seeman, and Abhi A. Shelat. 2017. {``Analysis of the
-Blockchain Protocol in Asynchronous Networks.''} \emph{Lecture Notes in
-Computer Science}, ahead of print.
+Blockchain Protocol in Asynchronous Networks.''} \emph{Advances in
+Cryptology -- {EUROCRYPT} 2017 ({LNCS}, Vol. 10211)}, 643--73.
 \url{https://doi.org/10.1007/978-3-319-56614-6_22}.
 
 \bibitem[\citeproctext]{ref-bip-0054-consensus-cleanup}
@@ -2732,37 +2795,37 @@ Cleanup}. Bitcoin Improvement Proposals Repository (Status: Complete).
 
 \bibitem[\citeproctext]{ref-prat-2021-equilibrium-model-market}
 Prat, Julien, and Benjamin Walter. 2021. {``An Equilibrium Model of the
-Market for {Bitcoin} Mining.''} \emph{Journal of Political Economy},
-ahead of print. \url{https://doi.org/10.1086/714445}.
+Market for {Bitcoin} Mining.''} \emph{Journal of Political Economy} 129
+(8): 2415--52. \url{https://doi.org/10.1086/714445}.
 
 \bibitem[\citeproctext]{ref-rodarmor-2024-ordinals-runes-protocol-spec}
 Rodarmor, Casey. 2024. \emph{{Ordinals} Inscription Theory and {Runes}
-Fungible-Token Protocol Specification (Block 840,000)}. Ordinals/ord
-Reference Documentation (overview.md \& runes.md).
+Fungible-Token Protocol Specification (Block 840,000)}. Ordinals/{ord}
+Reference Documentation ({overview.md} and {runes.md}).
 \url{https://github.com/ordinals/ord/blob/master/docs/src/runes.md}.
 
 \bibitem[\citeproctext]{ref-salmon-2011-parallel-random-numbers}
 Salmon, John K., Mark A. Moraes, Ron O. Dror, and David Elliot Shaw.
 2011. {``Parallel Random Numbers: As Easy as 1, 2, 3.''}
-\emph{International Conference for High Performance Computing,
-Networking, Storage and Analysis (SC)}, ahead of print.
+\emph{Proceedings of 2011 International Conference for High Performance
+Computing, Networking, Storage and Analysis ({SC} '11)}, 1--12.
 \url{https://doi.org/10.1145/2063384.2063405}.
 
 \bibitem[\citeproctext]{ref-sapirshtein-2015-optimal-selfish-mining}
 Sapirshtein, Ayelet, Yonatan Sompolinsky, and Aviv Zohar. 2017.
 {``Optimal Selfish Mining Strategies in {Bitcoin}.''} \emph{Financial
-Cryptography and Data Security (FC 2016)}.
+Cryptography and Data Security ({FC} 2016, {LNCS}, Vol. 9603)}, 515--32.
 \url{https://doi.org/10.1007/978-3-662-54970-4_30}.
 
 \bibitem[\citeproctext]{ref-schmeling-2026-crypto-carry}
 Schmeling, Maik, Andreas Schrimpf, and Karamfil Todorov. 2026. {``Crypto
-Carry.''} \emph{Management Science}, ahead of print.
+Carry.''} \emph{Management Science} 72 (12): 11042--59.
 \url{https://doi.org/10.1287/mnsc.2024.05069}.
 
 \bibitem[\citeproctext]{ref-sobol-2001-global-sensitivity-indices}
 Sobol, Ilya M. 2001. {``Global Sensitivity Indices for Nonlinear
 Mathematical Models and Their {Monte Carlo} Estimates.''}
-\emph{Mathematics and Computers in Simulation}, ahead of print.
+\emph{Mathematics and Computers in Simulation} 55 (1--3): 271--80.
 \url{https://doi.org/10.1016/s0378-4754(00)00270-6}.
 
 \bibitem[\citeproctext]{ref-stratum-v2-job-declaration-spec}
@@ -2781,7 +2844,7 @@ No. 34-99306)}. U.S. Securities and Exchange Commission Release No.
 
 \bibitem[\citeproctext]{ref-ussec-2025-release-34-103571-inkind-etp}
 U.S. Securities and Exchange Commission. 2025. \emph{Order Approving
-Proposed Rule Changes to Permit in-Kind Creations and Redemptions for
+Proposed Rule Changes to Permit {In-Kind} Creations and Redemptions for
 Crypto Exchange-Traded Products (Release No. 34-103571)}. U.S.
 Securities and Exchange Commission Release No. 34-103571 (July 29,
 2025).
@@ -2790,7 +2853,7 @@ Securities and Exchange Commission Release No. 34-103571 (July 29,
 \bibitem[\citeproctext]{ref-yaish-2023-correct-cryptocurrency-asic-pricing}
 Yaish, Aviv, and Aviv Zohar. 2023. {``Correct Cryptocurrency {ASIC}
 Pricing: Are Miners Overpaying?''} \emph{5th Conference on Advances in
-Financial Technologies (LIPIcs Vol. 282)}.
+Financial Technologies ({AFT} 2023, {LIPIcs}, Vol. 282)}, 2:1--25.
 \url{https://doi.org/10.4230/lipics.aft.2023.2}.
 
 \end{CSLReferences}

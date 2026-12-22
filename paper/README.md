@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models follow-up study manuscript
 
-This content area holds the standalone `v2.1.0` follow-up research paper package created in milestone `M4`: *Out-of-Sample Empirical Evaluation and Coupled Stochastic Risk Modeling of Bitcoin's Proof-of-Work Security (2023–2026)*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it treats the frozen February 17, 2026 preprint (`v1.2.0`, Version DOI `10.5281/zenodo.18675186`, Concept DOI `10.5281/zenodo.18673975`, archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) as the ex-ante baseline.
+This content area holds the standalone `v2.1.0` follow-up research paper package created in milestone `M4`: *Out-of-Sample Empirical Evaluation and Coupled Stochastic Risk Modeling of Bitcoin's Proof-of-Work Security (2023–2026)*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it treats the frozen February 17, 2026 study (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) as the ex-ante baseline.
 
 ## 1. Contents
 
@@ -52,3 +52,5 @@ Compile the manuscript from inside `paper/` with Quarto and XeLaTeX:
 ```sh
 PATH="/Library/TeX/texbin:$PATH" quarto render paper.qmd
 ```
+
+For arXiv submission, select the XeLaTeX engine with top-level `paper.tex`, and include `arxiv.sty`, `orcidlink.sty`, and the four vector files `figures/fig*.pdf` with their directory structure preserved (requiring a standard TeX Live installation providing TikZ, `unicode-math`, and Latin Modern fonts).

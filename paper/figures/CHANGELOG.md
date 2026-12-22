@@ -2,17 +2,31 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261222-001
+
+```yaml
+id: "CHG-20261222-001"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/figures/README.md"
+breaking: false
+```
+
+Clarifies in `paper/figures/README.md` (`0.2.0`) that the pinned SHA-256 digests authenticate the canonical `powsec-cli backtest` `.svg` vector files (whereas rendered `.pdf` bytes depend on PDF creation metadata, font resolution, and `librsvg`/Cairo versions) and provides a directly runnable shell loop for regenerating `fig1`--`fig4.pdf`.
 
 ## CHG-20261221-001
 

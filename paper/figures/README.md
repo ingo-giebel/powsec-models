@@ -2,11 +2,11 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -34,10 +34,10 @@ Table 1 maps each entry of this directory to its responsibility.
 
 ## 2. Provenance and Conversion
 
-Each `.pdf` file is rendered deterministically from its sibling `.svg` using `rsvg-convert`:
+Each `.pdf` file is rendered from its sibling `.svg` using `rsvg-convert`; the SHA-256 digests below authenticate the canonical `.svg` files only, because PDF creation metadata, host font resolution, and `librsvg`/Cairo versions can affect rendered `.pdf` byte streams:
 
 ```sh
-rsvg-convert -f pdf -o <name>.pdf <name>.svg
+for src in fig*.svg; do rsvg-convert -f pdf -o "${src%.svg}.pdf" "$src"; done
 ```
 
 Canonical SVG SHA-256 digests (`powsec-cli backtest` seed `2026021700000000000000000000000000000000000000000000000000000001`):

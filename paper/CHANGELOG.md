@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261222-005
+
+```yaml
+id: "CHG-20261222-005"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Completes primary-source bibliographic metadata (`volume`, `number`, `pages`, `booktitle`, `publisher`, and LaTeX case protection across all `55` entries in `references.bib`, eliminating citeproc `ahead of print` placeholders), distinguishes the February 17, 2026 Zenodo preprint (`v1.1.0`, DOI `10.5281/zenodo.18675186`, preprint Concept DOI `10.5281/zenodo.18675185`) from the frozen repository baseline (`v1.2.0`, software DOI `10.5281/zenodo.18673975`) across `paper.qmd`, `.zenodo.json`, `README.md`, and `references.bib`, refines mathematical boundary, inference, Shapley, early-warning, and licensing descriptions in `paper.qmd`, documents XeLaTeX arXiv packaging in `README.md` (`0.5.0`) and SVG-only digest scope in `figures/README.md` (`0.2.0`), and regenerates `paper.tex` and `paper.pdf`.
 
 ## CHG-20261222-004
 

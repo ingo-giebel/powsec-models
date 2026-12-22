@@ -2,17 +2,31 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.0"
+version: "0.20.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-17"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261222-001
+
+```yaml
+id: "CHG-20261222-001"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "concept/CONCEPT.md"
+breaking: false
+```
+
+Aligns motivating empirical figures in `CONCEPT.md` (`0.6.6`) §1 with the frozen `2026-12-06` evaluation snapshots (`-23.10%` November UTC close-to-close return, `915.98 EH/s` and `973.68 EH/s` active hashrate on November 30 and December 3, `135` blocks / `10.67` min per block on December 3, nominal raw-pool Nakamoto coefficient counts `2/3/4` across `60/229/3` evaluation days, December 4 AI-pivot vs. pure-play mean daily log returns `-9.77%` vs. `-11.71%`, `$6.2036 billion` November net Spot ETF outflows, and `852,500 BTC` November 30 Strategy holdings at `$75,424/BTC`) and clarifies the $\tau_{\text{realized},k} \ge 0$ upper-clamp retarget convention in §2.2.
 
 ## CHG-20261217-001
 
