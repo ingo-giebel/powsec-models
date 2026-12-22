@@ -63,7 +63,10 @@ fn rescaled_rmse_from_pairs(
                 let scaled = diff / max_abs;
                 weighted_sq += weight * (scaled * scaled);
             }
-            if !total_weight.is_finite() || total_weight <= 0.0 || !weighted_sq.is_finite() {
+            // The nonempty sum of positive weights is positive. Since |scaled| <= 1,
+            // every weighted square (and hence every partial sum) is bounded by its
+            // weight (respectively the running total), even with rounding.
+            if !total_weight.is_finite() {
                 return Err(String::from("RMSE weighted sum overflow"));
             }
             max_abs * libm::sqrt(weighted_sq / total_weight)
@@ -1025,11 +1028,8 @@ pub fn compare_binned_conditional_curves(
     let mut skipped_both_empty_bins = 0_usize;
 
     for (cand, refb) in candidate.bins.iter().zip(reference.bins.iter()) {
-        if cand.bin_index != refb.bin_index
-            || cand.lower_usd != refb.lower_usd
-            || cand.upper_usd != refb.upper_usd
-            || cand.upper_inclusive != refb.upper_inclusive
-        {
+        // Validation fixes the index and upper inclusivity by position and length.
+        if cand.lower_usd != refb.lower_usd || cand.upper_usd != refb.upper_usd {
             return Err(LegacyMatchingError::IncompatibleBinGrids {
                 detail: format!("bin definition mismatch at index {}", cand.bin_index),
             });
@@ -1268,7 +1268,9 @@ pub fn match_legacy_miners_to_released_filings(
                 let btc_val = btc * mark;
                 let liquidity = cash + btc_val;
                 let net_after = debt - liquidity;
-                if !btc_val.is_finite() || !liquidity.is_finite() || !net_after.is_finite() {
+                // With finite cash and debt, overflow in either intermediate
+                // propagates through the addition and subtraction to net_after.
+                if !net_after.is_finite() {
                     return Err(LegacyMatchingError::NonFiniteBalanceSheetMetric {
                         miner,
                         metric: "net_debt_after_btc_mark_usd",
@@ -1814,9 +1816,9 @@ pub fn match_institutional_exit_cascade_months(
             }
             expected_sold += risk.btc_holdings;
         }
-        if !expected_sold.is_finite()
-            || (expected_sold - row.btc_sold_this_month).abs() > cascade_conservation_abs_tol
-        {
+        // Positive finite holdings can only overflow to +infinity, which still
+        // exceeds the finite tolerance after subtracting the finite ledger sale.
+        if (expected_sold - row.btc_sold_this_month).abs() > cascade_conservation_abs_tol {
             return Err(LegacyMatchingError::CascadeRiskReconciliation {
                 month: row.month,
                 detail: format!(
@@ -2091,6 +2093,43 @@ mod tests {
     }
 
     #[test]
+    fn compensated_mean_retains_residuals_in_both_orders_and_scales() {
+        for large in [1.0, f64::MAX] {
+            let tiny = large * (f64::EPSILON / 16.0);
+            for (values, expected) in [
+                ([large, tiny, tiny, -large], tiny / 2.0),
+                ([-tiny, large, -tiny, -large], -tiny / 2.0),
+            ] {
+                // Both small terms disappear in naive summation. The second order
+                // loses one before the large addend and one after it.
+                assert_eq!(values.iter().sum::<f64>(), 0.0);
+                assert_eq!(compensated_mean(&values).to_bits(), expected.to_bits());
+            }
+        }
+        // Rescaling is necessary for the first input but would underflow both
+        // small terms of the second, whose unscaled intermediate sums are safe.
+        assert_eq!(compensated_mean(&[f64::MAX; 2]), f64::MAX);
+        assert_eq!(compensated_mean(&[1e100, 1e-300, -1e100, 1e-300]), 5e-301);
+    }
+
+    #[test]
+    fn invalid_width_is_rejected_before_edge_construction() {
+        for bin_width_usd in [0.0, f64::INFINITY] {
+            let policy = PriceBinGridPolicy {
+                lower_bound_usd: 0.0,
+                bin_width_usd,
+                bin_count: 1,
+            };
+            assert_eq!(
+                PriceBinGrid::from_policy(policy),
+                Err(LegacyMatchingError::InvalidBinGridPolicy {
+                    detail: String::from("bin_width_usd must be finite and > 0.0"),
+                })
+            );
+        }
+    }
+
+    #[test]
     fn grid_policy_validation_and_ulp_boundaries() -> Result<(), LegacyMatchingError> {
         let grid = std_grid()?;
         assert_eq!(grid.policy().bin_count, 16);
@@ -2141,16 +2180,6 @@ mod tests {
             PriceBinGridPolicy {
                 lower_bound_usd: f64::NAN,
                 bin_width_usd: 1.0,
-                bin_count: 1,
-            },
-            PriceBinGridPolicy {
-                lower_bound_usd: 0.0,
-                bin_width_usd: 0.0,
-                bin_count: 1,
-            },
-            PriceBinGridPolicy {
-                lower_bound_usd: 0.0,
-                bin_width_usd: f64::INFINITY,
                 bin_count: 1,
             },
             PriceBinGridPolicy {
@@ -2366,6 +2395,40 @@ mod tests {
     }
 
     #[test]
+    fn curve_bounds_are_validated_independently_of_grid_equality() -> Result<(), LegacyMatchingError>
+    {
+        let grid = PriceBinGrid::from_policy(PriceBinGridPolicy {
+            lower_bound_usd: 0.0,
+            bin_width_usd: 10.0,
+            bin_count: 1,
+        })?;
+        let reference = bin_conditional_means(&grid, &[])?;
+        let mut candidate = reference.clone();
+        for (lower, upper) in [
+            (f64::NAN, 10.0),
+            (0.0, f64::NAN),
+            (-1.0, 10.0),
+            (10.0, 10.0),
+        ] {
+            candidate.bins[0].lower_usd = lower;
+            candidate.bins[0].upper_usd = upper;
+            assert!(matches!(validate_binned_curve(&candidate, "candidate"),
+                Err(LegacyMatchingError::IncompatibleBinGrids { detail }) if detail.contains("invalid bounds")));
+        }
+        for (lower, upper) in [(1.0, 10.0), (0.0, 11.0)] {
+            candidate.bins[0].lower_usd = lower;
+            candidate.bins[0].upper_usd = upper;
+            assert_eq!(
+                compare_binned_conditional_curves(&candidate, &reference),
+                Err(LegacyMatchingError::IncompatibleBinGrids {
+                    detail: String::from("bin definition mismatch at index 0")
+                })
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
     fn compare_curves_skips_unvisited_bins_and_checks_compatibility()
     -> Result<(), LegacyMatchingError> {
         let grid = PriceBinGrid::from_policy(PriceBinGridPolicy {
@@ -2415,6 +2478,8 @@ mod tests {
         assert_eq!(cmp.matched_bin_count, 2);
         assert_eq!(cmp.skipped_candidate_only_bins, 1);
         assert_eq!(cmp.skipped_reference_only_bins, 0);
+        let reversed = compare_binned_conditional_curves(&refc, &cand)?;
+        assert_eq!(reversed.skipped_reference_only_bins, 1);
         assert_eq!(cmp.skipped_both_empty_bins, 1);
         assert!((cmp.mean_signed_difference - 2.0).abs() < 1.0e-12);
         assert!((cmp.max_abs_difference - 3.0).abs() < 1.0e-12);
@@ -2709,25 +2774,31 @@ mod tests {
             ),
             Err(LegacyMatchingError::NonFiniteBalanceSheetMetric { .. })
         ));
-        let overflow_mark = vec![sample_filing(
-            MinerTicker::Wulf,
-            100,
-            Some(100.0),
-            Some(100.0),
-            Some(1.0e200),
-            None,
-            true,
-        )];
-        assert!(matches!(
-            match_legacy_miners_to_released_filings(
-                &[(LegacyNamedMiner::Wulf, 0.5)],
-                &overflow_mark,
-                "2026-09-30",
-                200,
-                Some(1.0e200)
-            ),
-            Err(LegacyMatchingError::NonFiniteBalanceSheetMetric { .. })
-        ));
+        // Overflow first in BTC valuation, then only in cash plus marked BTC.
+        for (cash, mark) in [(0.0, 2.0), (f64::MAX, 1.0)] {
+            let filing = sample_filing(
+                MinerTicker::Wulf,
+                100,
+                Some(100.0),
+                Some(cash),
+                Some(f64::MAX),
+                None,
+                true,
+            );
+            assert_eq!(
+                match_legacy_miners_to_released_filings(
+                    &[(LegacyNamedMiner::Wulf, 0.5)],
+                    &[filing],
+                    "2026-09-30",
+                    200,
+                    Some(mark)
+                ),
+                Err(LegacyMatchingError::NonFiniteBalanceSheetMetric {
+                    miner: LegacyNamedMiner::Wulf,
+                    metric: "net_debt_after_btc_mark_usd",
+                })
+            );
+        }
         let overflow_ratio = vec![sample_filing(
             MinerTicker::Wulf,
             100,
@@ -2829,6 +2900,60 @@ mod tests {
             boundary.rows[1].active_hashrate_ehs.map(f64::to_bits),
             Some(0.0_f64.to_bits())
         );
+        Ok(())
+    }
+
+    #[test]
+    fn concentration_endpoints_and_signed_hhi_gaps() -> Result<(), LegacyMatchingError> {
+        let legacy = [LegacyHashrateConcentrationRow {
+            scenario: String::from("Single"),
+            top_entity_share: 1.0,
+            nakamoto_coeff: 1,
+            hhi_points: 10_000.0,
+            cr_score: 100.0,
+        }];
+        let candidate = [ConcentrationScenarioCandidate {
+            scenario: String::from("Single"),
+            nakamoto_coeff_51: 1.0,
+            hhi_entity_lower_bound: 0.25,
+            hhi_entity_upper_bound: 1.0,
+            bip110_signaling_share: None,
+        }];
+        let result = match_hashrate_concentration_scenarios(&legacy, &candidate)?;
+        assert_eq!(result.rows[0].hhi_lower_signed_difference, -0.75);
+        assert_eq!(result.rows[0].hhi_upper_signed_difference, 0.0);
+
+        for (share, points, score) in [
+            (f64::NAN, 10_000.0, 100.0),
+            (0.0, 10_000.0, 100.0),
+            (1.0_f64.next_up(), 10_000.0, 100.0),
+            (1.0, 10_001.0, 100.0),
+            (1.0, 10_000.0, 101.0),
+        ] {
+            let mut bad = legacy.clone();
+            bad[0].top_entity_share = share;
+            bad[0].hhi_points = points;
+            bad[0].cr_score = score;
+            assert!(matches!(
+                match_hashrate_concentration_scenarios(&bad, &candidate),
+                Err(LegacyMatchingError::InvalidLegacyConcentrationRow { row_index: 0, .. })
+            ));
+        }
+        for (lower, upper) in [
+            (f64::NAN, 1.0),
+            (0.25, f64::NAN),
+            (-0.25, 1.0),
+            (0.25, 1.0_f64.next_up()),
+            (0.25, 0.0),
+        ] {
+            let mut bad = candidate.clone();
+            bad[0].hhi_entity_lower_bound = lower;
+            bad[0].hhi_entity_upper_bound = upper;
+            assert!(matches!(
+                match_hashrate_concentration_scenarios(&legacy, &bad),
+                Err(LegacyMatchingError::InvalidConcentrationCandidate { .. })
+            ));
+        }
         Ok(())
     }
 
@@ -2983,6 +3108,154 @@ mod tests {
     }
 
     #[test]
+    fn cascade_validates_risk_and_pollution_endpoints() -> Result<(), LegacyMatchingError> {
+        let (mut cascade, mut risk) = sample_cascade_and_risk();
+        let candidates = [ExitCascadeMonthCandidate {
+            month: 0,
+            outflow_btc: 0.0,
+        }];
+        risk[0].pollution_threshold = 1.0;
+        risk[0].price_impact_pct = 0.0;
+        cascade[0].pollution_rate = 1.0;
+        match_institutional_exit_cascade_months(&cascade, &risk, &candidates, 0.0)?;
+        for (threshold, impact) in [(1.0_f64.next_up(), 0.0), (1.0, -0.5)] {
+            let mut bad = risk.clone();
+            bad[0].pollution_threshold = threshold;
+            bad[0].price_impact_pct = impact;
+            assert!(matches!(
+                match_institutional_exit_cascade_months(&cascade, &bad, &candidates, 0.0),
+                Err(LegacyMatchingError::InvalidLegacyRiskRow { row_index: 0, .. })
+            ));
+        }
+        for rate in [1.0_f64.next_up(), f64::NAN] {
+            cascade[0].pollution_rate = rate;
+            assert!(matches!(
+                match_institutional_exit_cascade_months(&cascade, &risk, &candidates, 0.0),
+                Err(LegacyMatchingError::InvalidLegacyCascadeRow { row_index: 0, .. })
+            ));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn cascade_reconciliation_accepts_exact_tolerance_only_up_to_the_boundary()
+    -> Result<(), LegacyMatchingError> {
+        let (cascade, risk) = sample_cascade_and_risk();
+        let candidates = [ExitCascadeMonthCandidate {
+            month: 0,
+            outflow_btc: 0.0,
+        }];
+        let check = |rows: &[LegacyInstitutionalExitCascadeRow]| {
+            match_institutional_exit_cascade_months(rows, &risk, &candidates, 0.25)
+        };
+        let mut opening = cascade.clone();
+        opening[0].remaining_institutional_btc = 300.25;
+        check(&opening)?;
+        for remaining in [300.25_f64.next_up(), f64::NAN] {
+            opening[0].remaining_institutional_btc = remaining;
+            assert!(
+                matches!(check(&opening), Err(LegacyMatchingError::CascadeRiskReconciliation { month: 0, detail })
+                if detail.starts_with("opening inventory"))
+            );
+        }
+
+        // Offset the sale in both closing balances so only the exit sum differs.
+        let mut sold = cascade.clone();
+        sold[1].btc_sold_this_month = 100.25;
+        sold[1].remaining_institutional_btc = 199.75;
+        sold[2].remaining_institutional_btc = 199.75;
+        check(&sold)?;
+        sold[1].btc_sold_this_month = 100.25_f64.next_up();
+        assert!(
+            matches!(check(&sold), Err(LegacyMatchingError::CascadeRiskReconciliation { month: 1, detail })
+            if detail.starts_with("exiting holders"))
+        );
+
+        let mut closing = cascade;
+        closing[2].remaining_institutional_btc = 200.25;
+        check(&closing)?;
+        closing[2].remaining_institutional_btc = 200.25_f64.next_up();
+        assert!(
+            matches!(check(&closing), Err(LegacyMatchingError::CascadeRiskReconciliation { month: 2, detail })
+            if detail.starts_with("remaining balance"))
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn cascade_detects_independent_candidate_total_and_difference_overflows() {
+        let (mut cascade, mut risk) = sample_cascade_and_risk();
+        risk.truncate(1);
+        risk[0].btc_holdings = f64::MAX;
+        cascade[0].remaining_institutional_btc = f64::MAX;
+        cascade[1].btc_sold_this_month = f64::MAX;
+        cascade[1].remaining_institutional_btc = 0.0;
+        let difference_error = "monthly or cumulative difference overflows at month 1";
+        for (first, second, detail) in [
+            (
+                f64::MAX,
+                f64::MAX,
+                "cumulative BTC total overflows at month 1",
+            ),
+            // Monthly difference alone overflows: candidate cumulative total is zero.
+            (f64::MAX, -f64::MAX, difference_error),
+            // Cumulative difference alone overflows: monthly difference is -MAX.
+            (-f64::MAX, 0.0, difference_error),
+        ] {
+            let candidates = [
+                ExitCascadeMonthCandidate {
+                    month: 0,
+                    outflow_btc: first,
+                },
+                ExitCascadeMonthCandidate {
+                    month: 1,
+                    outflow_btc: second,
+                },
+            ];
+            assert_eq!(
+                match_institutional_exit_cascade_months(&cascade[..2], &risk, &candidates, 0.0),
+                Err(LegacyMatchingError::ArithmeticOverflow {
+                    detail: String::from(detail)
+                })
+            );
+        }
+    }
+
+    #[test]
+    fn cascade_detects_legacy_overflow_when_sale_order_differs_from_inventory_order() {
+        let (mut cascade, mut risk) = sample_cascade_and_risk();
+        let mut third = risk[1].clone();
+        third.ticker = String::from("FNDC");
+        risk.push(third);
+        // Each quarter-ULP is absorbed when added to MAX separately. Together,
+        // the two early sales reach the overflow midpoint on the final sale.
+        let small = 2.0_f64.powi(969);
+        let mut candidates = Vec::new();
+        for (month, holder, amount, remaining) in [
+            (0, 1, small, f64::MAX),
+            (1, 2, small, f64::MAX),
+            (2, 0, f64::MAX, 0.0),
+        ] {
+            risk[holder].months_to_trigger = f64::from(month);
+            risk[holder].btc_holdings = amount;
+            let row = &mut cascade[month as usize];
+            row.exits_this_month = vec![risk[holder].ticker.clone()];
+            row.btc_sold_this_month = amount;
+            row.remaining_institutional_btc = remaining;
+            candidates.push(ExitCascadeMonthCandidate {
+                month,
+                outflow_btc: 0.0,
+            });
+        }
+        assert_eq!(
+            match_institutional_exit_cascade_months(&cascade, &risk, &candidates, 0.0),
+            Err(LegacyMatchingError::ArithmeticOverflow {
+                detail: String::from("cumulative BTC total overflows at month 2")
+            })
+        );
+    }
+
+    #[test]
     fn exit_cascade_matching_reconciles_inventory_prefix_and_inflows()
     -> Result<(), LegacyMatchingError> {
         let (cascade, risk) = sample_cascade_and_risk();
@@ -3008,6 +3281,8 @@ mod tests {
         assert_eq!(matched.terminal_candidate_cumulative_outflow_btc, 50.0);
         assert_eq!(matched.terminal_cumulative_signed_difference_btc, -50.0);
         assert_eq!(matched.rows[2].candidate_outflow_btc, -50.0);
+        assert_eq!(matched.rows[1].monthly_signed_difference_btc, -20.0);
+        assert_eq!(matched.rows[2].cumulative_signed_difference_btc, -50.0);
 
         // Error checks.
         assert_eq!(
@@ -3321,9 +3596,16 @@ mod tests {
         assert!(rescaled_rmse_from_pairs(std::iter::empty(), None).is_err());
         assert!(rescaled_rmse_from_pairs([f64::NAN].into_iter(), None).is_err());
         assert!(rescaled_rmse_from_pairs([1.0].into_iter(), Some(&[])).is_err());
-        assert!(rescaled_rmse_from_pairs([1.0].into_iter(), Some(&[0.0])).is_err());
-        assert!(
-            rescaled_rmse_from_pairs([1.0, 2.0].into_iter(), Some(&[1.0e308, 1.0e308])).is_err()
+        for weight in [0.0, f64::NAN] {
+            assert_eq!(
+                rescaled_rmse_from_pairs([1.0].into_iter(), Some(&[weight])),
+                Err(String::from("RMSE weights must be finite and positive"))
+            );
+        }
+        // Only the weight total overflows: the second squared residual is zero.
+        assert_eq!(
+            rescaled_rmse_from_pairs([1.0, 0.0].into_iter(), Some(&[f64::MAX; 2])),
+            Err(String::from("RMSE weighted sum overflow"))
         );
     }
 
