@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.69.0"
+version: "0.70.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261222-007
+
+```yaml
+id: "CHG-20261222-007"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Hardens Table 3 scorecard extended-float interval bounds, Clopper–Pearson endpoint tolerances, stationary block-bootstrap mean confidence intervals, entity-share perturbation scaling, CFTC squared-residual HAC inference, and canonical report-digest helpers in `powsec-core::scorecard`, adds `21` unit tests across `hindcast`, `early_warning`, `backtest_policy`, and `backtest` (`653` passing Rust test executions [`606` unit/integration tests + `47` doctests], `96.18%` line coverage across `65,145` lines), and updates [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.88.0`).
 
 ## CHG-20261222-006
 

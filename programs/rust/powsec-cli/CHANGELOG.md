@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261222-005
+
+```yaml
+id: "CHG-20261222-005"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/src/backtest.rs"
+  - "programs/rust/powsec-cli/src/backtest_policy.rs"
+breaking: false
+```
+
+Adds unit-test verification across `BacktestPolicy` domain boundary rejections, staging cleanup versus disarm guards, and JSON serialization of optional score, confidence-interval, filing-contrast, and mark-status payloads.
 
 ## CHG-20261222-004
 

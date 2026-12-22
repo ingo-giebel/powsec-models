@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.34.0"
+version: "0.35.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261222-007
+
+```yaml
+id: "CHG-20261222-007"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/early_warning.rs"
+  - "programs/rust/powsec-core/src/hindcast.rs"
+  - "programs/rust/powsec-core/src/scorecard.rs"
+breaking: false
+```
+
+Simplifies equivalent extended-float, Clopper–Pearson width, percentile-rank, entity-perturbation, and rescaled-loss guards in `powsec-core::scorecard`, and expands `scorecard`, `hindcast`, and `early_warning` unit-test suites across precision helpers, provenance metadata, policy thresholds, and canonical digest leaves while preserving bit-identical `powsec-cli backtest` outputs.
 
 ## CHG-20261222-006
 
