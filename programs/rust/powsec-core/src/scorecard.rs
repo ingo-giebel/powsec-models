@@ -8244,4 +8244,754 @@ mod tests {
         assert!(std::error::Error::source(&errs[17]).is_some());
         assert!(std::error::Error::source(&errs[18]).is_some());
     }
+    #[test]
+    fn preflight_checks_daily_identity_support_and_row12_offsets_independently()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let (verified, schedule, mut policy) = crate::hindcast::verified_fixture()?;
+        policy
+            .corporate_sale_windows
+            .push(crate::hindcast::HindcastSaleWindowSpec {
+                entity_id: verified
+                    .config
+                    .engine5_liquidity_cascade
+                    .corporate_treasuries[0]
+                    .entity_id
+                    .clone(),
+                start_date_utc: schedule.start_date_utc().into(),
+                end_date_utc: schedule.start_date_utc().into(),
+            });
+        let report = crate::hindcast::execute_regime2_hindcast(&verified, &schedule, &policy)?;
+        let preflight =
+            |r: &Regime2HindcastReport| preflight_hindcast_structure(&verified, &schedule, r);
+        preflight(&report)?;
+        let reject = |change: fn(&mut Regime2HindcastReport), reason: &str| {
+            let mut r = report.clone();
+            change(&mut r);
+            let result = preflight(&r);
+            assert!(
+                matches!(&result,Err(ScorecardError::TamperedProvenance{detail}) if detail.contains(reason)),
+                "{reason}: {result:?}"
+            );
+        };
+        reject(|r| r.paths_executed = 0, "paths_executed");
+        reject(|r| r.daily.truncate(1), "daily length");
+        reject(|r| r.daily[1].date_utc.clear(), "daily[1] date");
+        reject(|r| r.daily[0].ai_market_open ^= true, "ai_market_open");
+        reject(
+            |r| r.daily[0].open_session_equity_spread_log_return = None,
+            "presence",
+        );
+        reject(
+            |r| r.daily[1].spot_btc_close_usd.sample_count = 1,
+            "spot_btc_close_usd",
+        );
+        reject(|r| r.daily[0].cohorts.clear(), "cohorts len");
+        reject(|r| r.daily[0].cohorts[1].cohort_id.clear(), "cohorts[1] id");
+        reject(
+            |r| r.daily[0].corporate_treasuries.clear(),
+            "corporate_treasuries len",
+        );
+        reject(
+            |r| r.daily[0].corporate_treasuries[0].entity_id.clear(),
+            "corporate_treasuries[0] id",
+        );
+        reject(
+            |r| r.corporate_sale_windows[0].btc_sold.sample_count = 0,
+            "corporate_sale_windows[0].btc_sold",
+        );
+        reject(
+            |r| r.exit_cascade_months[1].combined_exit_btc.sample_count = 0,
+            "combined_exit_btc",
+        );
+        reject(
+            |r| r.binned_cohort_capitulation.clear(),
+            "binned_cohort_capitulation len",
+        );
+        reject(
+            |r| r.binned_cohort_capitulation[1].cohort_id.clear(),
+            "binned_cohort_capitulation[1] id",
+        );
+        reject(
+            |r| {
+                r.binned_cohort_capitulation[1]
+                    .inactive_hashrate_fraction_curve
+                    .bins[0]
+                    .upper_inclusive ^= true
+            },
+            "inactive_hashrate_fraction_curve.bins[0]",
+        );
+        reject(
+            |r| r.binned_difficulty_ratio.in_grid_count += 1,
+            "bin sample_count sum",
+        );
+        reject(
+            |r| r.binned_difficulty_ratio.above_grid_count = usize::MAX,
+            "total sample count overflow",
+        );
+        reject(
+            |r| {
+                r.binned_difficulty_ratio.bins[0].sample_count = usize::MAX;
+                r.binned_difficulty_ratio.bins[1].sample_count = 1;
+            },
+            "sum overflow",
+        );
+        let days = policy.exit_cascade_window_days;
+        verify_row12_windows(&report, days)?;
+        assert!(matches!(
+            verify_row12_windows(&report, 0),
+            Err(ScorecardError::InvalidPolicy { .. })
+        ));
+        let reject_window = |change: fn(&mut Regime2HindcastReport), why: &str| {
+            let mut r = report.clone();
+            change(&mut r);
+            assert!(
+                matches!(verify_row12_windows(&r,days),Err(ScorecardError::TamperedProvenance{detail}) if detail.contains(why)),
+                "{why}"
+            );
+        };
+        reject_window(|r| r.exit_cascade_months.clear(), "len");
+        reject_window(|r| r.exit_cascade_trailing_remainder_days = 0, "remainder");
+        reject_window(|r| r.exit_cascade_months[1].month_index = 0, "month_index");
+        reject_window(
+            |r| r.exit_cascade_months[1].start_date_utc.clear(),
+            "start_date",
+        );
+        reject_window(
+            |r| r.exit_cascade_months[1].end_date_utc.clear(),
+            "end_date",
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn epoch_counts_can_plateau_or_decrease_but_never_recover() -> Result<(), ScorecardError> {
+        let summary = |n| EnsembleSummary {
+            sample_count: n,
+            point_mean: 2.0,
+            quantiles: [1.0, 2.0, 3.0],
+        };
+        let epoch = |ordinal, n| crate::hindcast::EpochHindcastSummary {
+            epoch_ordinal: ordinal,
+            completion_fraction: n as f64 / 4.0,
+            realized_epoch_seconds: summary(n),
+            new_difficulty: summary(n),
+        };
+        check_completed_epochs_support(&[epoch(1, 4), epoch(2, 4), epoch(3, 1)], 4)?;
+        for invalid in [epoch(1, 2), epoch(2, 0), epoch(2, 5), epoch(2, 3)] {
+            assert!(matches!(
+                check_completed_epochs_support(&[epoch(1, 2), invalid], 4),
+                Err(ScorecardError::TamperedProvenance { .. })
+            ));
+        }
+        check_conditional_ensemble_support(None, 4, "optional")?;
+        for n in 0..=5 {
+            assert_eq!(
+                check_conditional_ensemble_support(Some(&summary(n)), 4, "optional").is_ok(),
+                (1..=4).contains(&n)
+            );
+            assert_eq!(
+                check_full_ensemble_support(&summary(n), 4, "full").is_ok(),
+                n == 4
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn extended_probability_operators_round_outward_and_preserve_zero() {
+        let z = ExtFloat::ZERO;
+        let x = ExtFloat::from_f64(6.0);
+        let y = ExtFloat::from_f64(0.5);
+        assert_eq!(ExtFloat::from_scaled(-1.0, 2), z);
+        assert_eq!(ExtFloat::half_of(-1.0), z);
+        assert_eq!(
+            ExtFloat::half_of(f64::from_bits(1)),
+            ExtFloat {
+                mant: 0.5,
+                exp2: -1074
+            }
+        );
+        assert_eq!(z.cmp_exact(z), Ordering::Equal);
+        assert_eq!(z.cmp_exact(x), Ordering::Less);
+        assert_eq!(x.cmp_exact(z), Ordering::Greater);
+        assert_eq!(y.cmp_exact(x), Ordering::Less);
+        for (a, b) in [(x, z), (z, x)] {
+            assert_eq!(a.add_down(b), x);
+            assert_eq!(a.add_up(b), x);
+            assert_eq!(a.mul_down(b), z);
+            assert_eq!(a.mul_up(b), z);
+        }
+        assert_eq!(z.div_down(x), z);
+        assert_eq!(z.div_up(x), z);
+        for (lo, hi, exact) in [
+            (x.mul_down(y), x.mul_up(y), 3.0_f64),
+            (x.div_down(y), x.div_up(y), 12.0),
+            (x.add_down(y), x.add_up(y), 6.5),
+            (y.add_down(x), y.add_up(x), 6.5),
+        ] {
+            assert_eq!(lo, ExtFloat::from_f64(exact.next_down()));
+            assert_eq!(hi, ExtFloat::from_f64(exact.next_up()));
+        }
+        let unit = ExtFloat::ONE;
+        let edge = ExtFloat::from_scaled(1.0, -54);
+        let small = ExtFloat::from_scaled(1.0, -55);
+        assert_eq!(unit.add_down(edge), ExtFloat::from_f64(1.0_f64.next_down()));
+        assert_eq!(small.add_down(unit), unit);
+        assert_eq!(unit.add_up(small), ExtFloat::from_f64(1.0_f64.next_up()));
+        assert_eq!(y.pow_down(0), unit);
+        assert_eq!(y.pow_up(0), unit);
+        let half = complement_interval(0.5);
+        assert_eq!((half.lo, half.hi), (y, y));
+        let below = complement_interval(0.5_f64.next_down());
+        assert_eq!(below.lo, ExtFloat::from_f64(0.5_f64.next_down()));
+        assert_eq!(below.hi, ExtFloat::from_f64(0.5_f64.next_up()));
+    }
+
+    #[test]
+    fn binomial_inclusive_tails_match_exact_small_distributions() -> Result<(), ScorecardError> {
+        // Four independent trials: integer probability masses with denominator 4^4.
+        for (p, mass) in [
+            (0.0, [256, 0, 0, 0, 0]),
+            (0.25, [81, 108, 54, 12, 1]),
+            (0.5, [16, 64, 96, 64, 16]),
+            (0.75, [1, 12, 54, 108, 81]),
+            (1.0, [0, 0, 0, 0, 256]),
+        ] {
+            for k in 0..=4 {
+                for upper in [false, true] {
+                    let terms = if upper { &mass[k..] } else { &mass[..=k] };
+                    let exact = f64::from(terms.iter().sum::<i32>()) / 256.0;
+                    let (lo, hi) = binom_tail_bounds(k as u32, 4, p, upper);
+                    let as_f64 = |x: ExtFloat| libm::ldexp(x.mant, x.exp2 as i32);
+                    assert!(as_f64(lo) <= exact && exact <= as_f64(hi));
+                    assert!(as_f64(hi) - as_f64(lo) < 1.0e-13);
+                    if exact == 0.0 || exact == 1.0 {
+                        assert_eq!(lo, hi);
+                    }
+                }
+            }
+        }
+        assert_eq!(
+            bisect_probability(0.0, 1.0, |p| p <= 0.25)?,
+            (0.25, 0.25_f64.next_up())
+        );
+        assert_eq!(
+            bisect_probability(0.0, 1.0, |_| false)?,
+            (0.0, f64::from_bits(1))
+        );
+        let tol = MAX_BINOMIAL_CI_ABS_TOL;
+        let (lo, hi) = clopper_pearson_binomial_ci(1, 2, 0.5, tol, 2)?;
+        let exact = libm::sqrt(0.75);
+        assert!(lo <= 1.0 - exact && hi >= exact);
+        assert!(1.0 - exact - lo < 1.0e-14 && hi - exact < 1.0e-14);
+        assert!(clopper_pearson_binomial_ci(1, 2, 0.5, tol.next_up(), 2).is_err());
+        for (k, side) in [(0, "upper"), (2, "lower")] {
+            assert!(
+                matches!(clopper_pearson_binomial_ci(k,2,0.5,f64::from_bits(1),2),Err(ScorecardError::BinomialDomain{detail}) if detail.contains(side))
+            );
+        }
+        Ok(())
+    }
+    #[test]
+    fn bootstrap_percentile_indices_ties_and_replication_floor() -> Result<(), ScorecardError> {
+        let ci = |draws, alpha| equal_tailed_percentile_ci(draws, alpha, "draws");
+        let draws = vec![7.0, 2.0, 5.0, 1.0, 4.0, 3.0, 6.0, 8.0];
+        assert_eq!(
+            ci(draws.clone(), 0.5)?,
+            BootstrapConfidenceInterval {
+                lower: 2.0,
+                upper: 7.0
+            }
+        );
+        assert_eq!(
+            ci(draws.clone(), 0.25)?,
+            BootstrapConfidenceInterval {
+                lower: 1.0,
+                upper: 8.0
+            }
+        );
+        for alpha in [0.0, 0.25_f64.next_down(), 1.0, f64::NAN] {
+            assert!(matches!(
+                ci(draws.clone(), alpha),
+                Err(ScorecardError::InvalidPolicy { .. })
+            ));
+        }
+        assert!(matches!(
+            ci(vec![1.0], 0.5),
+            Err(ScorecardError::Inference {
+                source: InferenceError::TooFewReplications,
+                ..
+            })
+        ));
+        assert!(matches!(
+            ci(vec![1.0, 2.0, f64::NAN, 4.0], 0.5),
+            Err(ScorecardError::Inference {
+                source: InferenceError::NonFinite(2),
+                ..
+            })
+        ));
+        let settings = StationaryBootstrap {
+            seed: [3; 32],
+            mean_block_length: 1,
+            replications: 4,
+        };
+        let tied = ForecastPair {
+            point: -1.0,
+            observed: 2.0,
+            quantiles: [1.0, 2.0, 3.0],
+        };
+        let result = stationary_bootstrap_forecast_cis(&[tied; 2], settings, 0.5, "tie")?;
+        let constant = |x| BootstrapConfidenceInterval { lower: x, upper: x };
+        assert_eq!(result.rmse, constant(3.0));
+        assert_eq!(
+            result.exceedance,
+            [constant(1.0), constant(0.0), constant(0.0)]
+        );
+        assert_eq!(
+            result.mean_pinball,
+            [constant(0.05), constant(0.0), constant(1.0 - 0.95)]
+        );
+        for value in [-1.0e200, -1.0e-200, 0.0, 4.5] {
+            assert_eq!(
+                stationary_bootstrap_mean_ci(&[value; 2], settings, 0.5, "constant")?,
+                constant(value)
+            );
+        }
+        assert_eq!(
+            binary_power_scale(&[0.0, f64::from_bits(1)]),
+            f64::MIN_POSITIVE
+        );
+        assert_eq!(binary_power_scale(&[2.0, -7.0]), 4.0);
+        assert!(
+            matches!(try_reserve_scorecard_vec::<f64>(usize::MAX,"mean","draws"),Err(ScorecardError::InvalidPolicy{detail}) if detail.contains("mean: allocation failed for draws"))
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn bootstrap_rejects_bad_inputs_before_resampling() {
+        let pair = ForecastPair {
+            point: 1.0,
+            observed: 2.0,
+            quantiles: [0.0, 1.0, 2.0],
+        };
+        let settings = StationaryBootstrap {
+            seed: [7; 32],
+            mean_block_length: 1,
+            replications: 4,
+        };
+        for (n, block, reps, source) in [
+            (1, 1, 4, InferenceError::TooFewObservations),
+            (2, 0, 4, InferenceError::InvalidBlockLength),
+            (2, 1, 1, InferenceError::TooFewReplications),
+        ] {
+            let bs = StationaryBootstrap {
+                mean_block_length: block,
+                replications: reps,
+                ..settings
+            };
+            for err in [
+                stationary_bootstrap_forecast_cis(&[pair; 2][..n], bs, 0.5, "test").err(),
+                stationary_bootstrap_mean_ci(&[0.0; 2][..n], bs, 0.5, "test").err(),
+            ] {
+                assert!(
+                    matches!(err,Some(ScorecardError::Inference{source:actual,context}) if actual==source && context=="test")
+                );
+            }
+        }
+        let huge = StationaryBootstrap {
+            replications: usize::MAX,
+            ..settings
+        };
+        assert!(
+            matches!(stationary_bootstrap_forecast_cis(&[pair;2],huge,0.5,"layout"),Err(ScorecardError::InvalidPolicy{detail}) if detail.contains("byte layout"))
+        );
+        assert!(
+            matches!(stationary_bootstrap_mean_ci(&[1.0;2],huge,0.5,"layout"),Err(ScorecardError::InvalidPolicy{detail}) if detail.contains("byte layout"))
+        );
+        assert!(matches!(
+            stationary_bootstrap_mean_ci(&[1.0, f64::INFINITY], settings, 0.5, "mean"),
+            Err(ScorecardError::Inference {
+                source: InferenceError::NonFinite(1),
+                ..
+            })
+        ));
+        let check = |p| stationary_bootstrap_forecast_cis(&[pair, p], settings, 0.5, "forecast");
+        for invalid in [
+            ForecastPair {
+                point: f64::NAN,
+                ..pair
+            },
+            ForecastPair {
+                observed: f64::INFINITY,
+                ..pair
+            },
+            ForecastPair {
+                quantiles: [1.0, f64::NAN, 2.0],
+                ..pair
+            },
+        ] {
+            assert!(matches!(
+                check(invalid),
+                Err(ScorecardError::PairLoss {
+                    source: PairLossError::NonFinite,
+                    ..
+                })
+            ));
+        }
+        assert!(matches!(
+            check(ForecastPair {
+                point: f64::MAX,
+                observed: -f64::MAX,
+                ..pair
+            }),
+            Err(ScorecardError::Scoring {
+                source: ScoringError::ResidualOverflow(1),
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn three_way_comparison_counts_only_joint_bins_and_weights_realized_counts()
+    -> Result<(), ScorecardError> {
+        let curve = |values: [Option<f64>; 5], counts: [usize; 5]| BinnedConditionalCurve {
+            bins: values
+                .into_iter()
+                .enumerate()
+                .map(|(i, m)| crate::legacy_matching::PriceBinSummary {
+                    bin_index: i,
+                    lower_usd: i as f64,
+                    upper_usd: (i + 1) as f64,
+                    upper_inclusive: i == 4,
+                    sample_count: counts[i],
+                    conditional_mean: m,
+                })
+                .collect(),
+            in_grid_count: counts.iter().sum(),
+            below_grid_count: 0,
+            above_grid_count: 0,
+        };
+        let legacy = curve(
+            [None, Some(4.0), Some(8.0), Some(5.0), Some(2.0)],
+            [0, 2, 2, 2, 2],
+        );
+        let model = curve(
+            [Some(8.0), Some(1.0), None, Some(5.0), Some(4.0)],
+            [2, 2, 0, 2, 2],
+        );
+        let mut observed = curve(
+            [Some(8.0), Some(1.0), Some(8.0), None, Some(4.0)],
+            [1, 1, 1, 0, 3],
+        );
+        let result = compute_three_way_comparison(&legacy, &model, &observed)?;
+        assert_eq!(result.joint_bin_indices, vec![1, 4]);
+        assert_eq!(result.legacy_spearman_rank_agreement, Some(-1.0));
+        assert_eq!(result.v2_spearman_rank_agreement, Some(1.0));
+        assert_eq!(result.v2_equal_bin_rmse, 0.0);
+        assert_eq!(result.v2_realized_weighted_rmse, 0.0);
+        assert!((result.legacy_equal_bin_rmse - libm::sqrt(6.5)).abs() < 1.0e-14);
+        assert!((result.legacy_realized_weighted_rmse - libm::sqrt(5.25)).abs() < 1.0e-14);
+        assert_eq!(
+            result.equal_bin_rmse_diff_v2_minus_legacy,
+            -result.legacy_equal_bin_rmse
+        );
+        assert_eq!(
+            result.realized_weighted_rmse_diff_v2_minus_legacy,
+            -result.legacy_realized_weighted_rmse
+        );
+        observed.bins[1].conditional_mean = None;
+        let one = compute_three_way_comparison(&legacy, &model, &observed)?;
+        assert_eq!(one.joint_bin_indices, vec![4]);
+        assert_eq!(one.v2_spearman_rank_agreement, None);
+        observed.bins[4].conditional_mean = None;
+        assert!(matches!(
+            compute_three_way_comparison(&legacy, &model, &observed),
+            Err(ScorecardError::LegacyMatching(
+                LegacyMatchingError::NoMatchedPopulatedBins
+            ))
+        ));
+        assert_eq!(rescaled_rmse_and_msd(&[(3.0, 3.0)], "row")?, (0.0, 0.0));
+        let (rmse, bias) = rescaled_rmse_and_msd(&[(1.0, 4.0), (3.0, 2.0)], "row")?;
+        assert!((rmse - libm::sqrt(5.0)).abs() < 1.0e-14);
+        assert_eq!(bias, -1.0);
+        assert!(rescaled_rmse_and_msd(&[], "row").is_err());
+        assert!(matches!(
+            rescaled_rmse_and_msd(&[(f64::MAX, -f64::MAX)], "row"),
+            Err(ScorecardError::PairLoss {
+                source: PairLossError::ResidualOverflow,
+                ..
+            })
+        ));
+        assert!(matches!(
+            rescaled_rmse_and_msd(&[(0.0, f64::NAN)], "row"),
+            Err(ScorecardError::PairLoss {
+                source: PairLossError::NonFinite,
+                ..
+            })
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn missing_active_slots_break_cadence_but_closures_do_not() -> Result<(), ScorecardError> {
+        let dates = ["2026-03-01", "2026-03-02", "2026-03-03"];
+        let bs = StationaryBootstrap {
+            seed: [7; 32],
+            mean_block_length: 1,
+            replications: 16,
+        };
+        let pair = |observed| {
+            Some(ForecastPair {
+                observed,
+                point: 0.0,
+                quantiles: [0.0, 1.0, 2.0],
+            })
+        };
+        let slots = [pair(1.0), None, pair(3.0)];
+        let open = [true; 3];
+        for out in [
+            evaluate_daily_series(&dates, &slots, 0, bs, "daily")?,
+            evaluate_session_series(&dates, &open, &slots, 0, bs, "open")?,
+            evaluate_ordinal_series(&[7, 8, 9], &slots, 0, bs, "ordinal")?,
+        ] {
+            assert_eq!(out.evaluated_pairs, 2);
+            assert_eq!(out.scores.rmse, libm::sqrt(5.0));
+            assert!(matches!(
+                out.inference,
+                CadenceInferenceReport::BrokenCadence {
+                    missing_active_slots: 1,
+                    ..
+                }
+            ));
+        }
+        let sessions =
+            evaluate_session_series(&dates, &[true, false, true], &slots, 0, bs, "sessions")?;
+        let ordinal = evaluate_ordinal_series(&[7, 8], &[slots[0], slots[2]], 0, bs, "steps")?;
+        for report in [sessions, ordinal] {
+            assert!(
+                matches!(report.inference,CadenceInferenceReport::Verified{step_count:2,newey_west_se,stationary_bootstrap_se,..} if newey_west_se.squared_error>0.0 && stationary_bootstrap_se.squared_error>0.0)
+            );
+        }
+        for err in [
+            evaluate_daily_series(&dates, &[None; 3], 0, bs, "empty"),
+            evaluate_session_series(&dates, &[false; 3], &slots, 0, bs, "empty"),
+            evaluate_ordinal_series(&[1], &[None], 0, bs, "empty"),
+        ] {
+            assert!(matches!(err,Err(ScorecardError::Scoring{context,..}) if context=="empty"));
+        }
+        assert!(
+            matches!(evaluate_ordinal_series(&[1,2],&[slots[0],slots[2]],2,bs,"lag"),Err(ScorecardError::Inference{context,..}) if context=="lag")
+        );
+        Ok(())
+    }
+    #[test]
+    fn cutoff_includes_same_time_filing_but_excludes_same_time_completed_epoch()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .canonicalize()?;
+        let policy = sample_policy();
+        let manifest = &policy.evaluation_manifest_rel_path;
+        let replay = &policy.consensus_replay_policy;
+        let filings = load_verified_public_miner_filings(&root, manifest, &replay.dataset_policy)?;
+        let mut current = filings[0].clone();
+        let ticker = current.ticker;
+        current.is_ai_pivot_cohort = true;
+        let cutoff = current.released_at_ms;
+        let mut later = current.clone();
+        later.released_at_ms += 1;
+        later.is_ai_pivot_cohort = false;
+        let mut earlier = later.clone();
+        earlier.released_at_ms -= 2;
+        check_pre_cutoff_ticker_cohorts(
+            &[earlier, current.clone(), later.clone()],
+            cutoff,
+            &[ticker],
+            true,
+        )?;
+        assert!(
+            matches!(check_pre_cutoff_ticker_cohorts(&[later],cutoff,&[ticker],false),Err(ScorecardError::PreCutoffTickerCohortMismatch{detail,..}) if detail.contains("no pre-cutoff"))
+        );
+        let mut conflict = current.clone();
+        conflict.is_ai_pivot_cohort = false;
+        assert!(
+            matches!(check_pre_cutoff_ticker_cohorts(&[current.clone(),conflict],cutoff,&[ticker],true),Err(ScorecardError::PreCutoffTickerCohortMismatch{detail,..}) if detail.contains("conflicting"))
+        );
+        let mut after = current.clone();
+        after.accession_number.push('1');
+        after.is_ai_pivot_cohort = false;
+        check_pre_cutoff_ticker_cohorts(&[current, after], cutoff, &[ticker], false)?;
+
+        let records = replay_and_verify_manifest_consensus(&root, manifest, replay)?.epochs;
+        let first = records
+            .iter()
+            .position(|e| e.is_complete_epoch)
+            .ok_or("no complete epoch")?;
+        let cal = &records[first];
+        let ms = parse_rfc3339_utc_ms(&cal.as_of_utc)?;
+        let eval = &records[first..=first + 1];
+        let complete = core::slice::from_ref(cal);
+        assert_eq!(
+            check_epoch_boundary(complete, eval, ms, 0)?,
+            cal.epoch_index + 1
+        );
+        for (candidates, blocks) in [(complete, 0), (eval, 1)] {
+            assert!(matches!(
+                check_epoch_boundary(complete, candidates, ms, blocks),
+                Err(ScorecardError::EpochBoundaryMismatch { .. })
+            ));
+        }
+        assert!(check_epoch_boundary(complete, eval, ms - 1, 0).is_err());
+        let mut partial = cal.clone();
+        partial.is_complete_epoch = false;
+        partial.observed_blocks = 1;
+        assert_eq!(
+            check_epoch_boundary(&[partial], eval, ms - 1, 1)?,
+            cal.epoch_index
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn cftc_intervals_use_open_left_closed_right_days_and_release_times()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let (verified, schedule, run) = crate::hindcast::verified_fixture()?;
+        let mut report = crate::hindcast::execute_regime2_hindcast(&verified, &schedule, &run)?;
+        report.daily.truncate(6);
+        let mut policy = sample_policy();
+        policy.hac_max_lag_cftc_weeks = 0;
+        let origin = parse_utc_civil_day("2026-02-17").ok_or("invalid origin")?;
+        let mut day_map = BTreeMap::new();
+        for (i, d) in report.daily.iter_mut().enumerate() {
+            d.basis_unwind_btc.point_mean = (i + 1) as f64;
+            day_map.insert(origin + 1 + i as i64, i);
+        }
+        let release = |prev: &str, end: &str, ms, change| CftcCotReportRelease {
+            report_date_utc: end.into(),
+            previous_report_date_utc: Some(prev.into()),
+            released_at_ms: ms,
+            report_change_btc: Some(change),
+            scheduled_released_at_ms: ms,
+            standard_133741_created_at_ms: ms,
+            standard_133741_updated_at_ms: ms,
+            standard_133741_open_interest_contracts: 0,
+            micro_133742_created_at_ms: ms,
+            micro_133742_updated_at_ms: ms,
+            micro_133742_open_interest_contracts: 0,
+            futures_open_interest_tenths_btc: 0,
+            futures_open_interest_btc: 0.0,
+        };
+        let evaluate = |rels: &[CftcCotReportRelease], map: &BTreeMap<i64, usize>| {
+            evaluate_cftc_interval_contrast(
+                rels,
+                &report,
+                map,
+                EvaluationWindowBounds {
+                    origin_day: origin,
+                    end_day: origin + 4,
+                    origin_cutoff_ms: 10,
+                    evaluation_as_of_ms: 20,
+                },
+                &policy,
+            )
+        };
+        let a = release("2026-02-17", "2026-02-19", 11, -3.0);
+        let b = release("2026-02-19", "2026-02-21", 20, 1.0);
+        let mut excluded = vec![
+            release("2026-02-16", "2026-02-18", 11, 1.0),
+            release("2026-02-20", "2026-02-22", 20, 1.0),
+            release("bad", "bad", 10, 1.0),
+            release("bad", "bad", 21, 1.0),
+        ];
+        assert!(matches!(
+            evaluate(&excluded, &day_map),
+            Err(ScorecardError::MissingActiveObservation { .. })
+        ));
+        excluded.extend([a.clone(), b.clone()]);
+        let result = evaluate(&excluded, &day_map)?;
+        assert_eq!(result.interval_count, 2);
+        assert_eq!(result.uniform_span_days, Some(2));
+        assert!(result.uniform_contiguous_cadence);
+        // Daily sums are 1+2 and 3+4. Signed outflows are 3 and -1.
+        assert_eq!(result.signed_net_outflow.mean_signed_difference_btc, 4.0);
+        assert_eq!(result.positive_part_unwind.mean_signed_difference_btc, 3.5);
+        assert!(result.signed_net_outflow.newey_west_mse_se.is_some());
+        for second in [
+            release("2026-02-19", "2026-02-20", 20, 1.0),
+            release("2026-02-18", "2026-02-20", 20, 1.0),
+        ] {
+            let irregular = evaluate(&[a.clone(), second], &day_map)?;
+            assert!(!irregular.uniform_contiguous_cadence);
+            assert_eq!(irregular.uniform_span_days, None);
+            assert_eq!(irregular.positive_part_unwind.newey_west_mse_se, None);
+            assert_eq!(
+                irregular.signed_net_outflow.stationary_bootstrap_mse_se,
+                None
+            );
+        }
+        for bad in [
+            release("bad", "2026-02-19", 11, 1.0),
+            release("2026-02-17", "bad", 11, 1.0),
+        ] {
+            assert!(matches!(
+                evaluate(&[bad], &day_map),
+                Err(ScorecardError::InvalidPolicy { .. })
+            ));
+        }
+        day_map.remove(&(origin + 1));
+        assert!(matches!(
+            evaluate(&excluded, &day_map),
+            Err(ScorecardError::MissingActiveObservation { .. })
+        ));
+        day_map.insert(origin + 1, 6);
+        assert!(matches!(
+            evaluate(&excluded, &day_map),
+            Err(ScorecardError::TamperedProvenance { .. })
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn scorecard_policy_accepts_exact_caps_but_not_invalid_dates_or_probabilities()
+    -> Result<(), ScorecardError> {
+        let mut base = sample_policy();
+        base.binomial_ci_abs_tol = MAX_BINOMIAL_CI_ABS_TOL;
+        base.baseline_difficulty_rel_tol = MAX_BASELINE_DIFFICULTY_REL_TOL;
+        base.row11_focus_window_end_utc = base.row11_focus_window_start_utc.clone();
+        base.max_bootstrap_replications = 64;
+        base.validate()?;
+        for bad in [0.0, 1.0, f64::INFINITY, f64::NAN] {
+            let mut p = base.clone();
+            p.bootstrap_ci_alpha = bad;
+            assert!(p.validate().is_err());
+            p = base.clone();
+            p.binomial_ci_alpha = bad;
+            assert!(p.validate().is_err());
+        }
+        let reject = |change: fn(&mut Table3ScorecardPolicy)| {
+            let mut p = base.clone();
+            change(&mut p);
+            assert!(p.validate().is_err());
+        };
+        reject(|p| p.max_bootstrap_replications = 1);
+        reject(|p| p.max_bootstrap_replications = 63);
+        reject(|p| p.binomial_ci_abs_tol = MAX_BINOMIAL_CI_ABS_TOL.next_up());
+        reject(|p| p.baseline_difficulty_rel_tol = MAX_BASELINE_DIFFICULTY_REL_TOL.next_up());
+        reject(|p| p.row11_focus_window_start_utc.clear());
+        reject(|p| p.row11_focus_window_end_utc.clear());
+        reject(|p| p.row11_focus_window_end_utc = "2026-07-31".into());
+        reject(|p| p.row10_filing_period_end_dates_utc[0] = "2026-02-29".into());
+        reject(|p| {
+            p.row10_filing_period_end_dates_utc[0] = p.row10_filing_period_end_dates_utc[1].clone()
+        });
+        reject(|p| p.evaluation_as_of_utc.clear());
+        reject(|p| p.consensus_replay_policy.difficulty_rel_tol = -1.0);
+        for scenario in [7.0, 9.0] {
+            check_baseline_difficulty(scenario, 8.0, 0.125)?;
+            assert!(check_baseline_difficulty(scenario, 8.0, 0.125_f64.next_down()).is_err());
+        }
+        assert_eq!(parse_rfc3339_utc_ms("1970-01-01T00:00:01Z")?, 1_000);
+        Ok(())
+    }
 }

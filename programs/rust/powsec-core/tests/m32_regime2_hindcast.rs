@@ -557,6 +557,7 @@ fn live_ex_ante_regime2_hindcast_is_thread_count_bit_identical_and_carries_prove
     assert_eq!(schedule.open_equity_sessions(), 202);
     assert_eq!(schedule.closed_equity_days(), 90);
     assert_eq!(schedule.evaluation_manifest_path(), EVAL_MANIFEST_PATH);
+    assert_eq!(schedule.evaluation_table2_path(), EVAL_TABLE2_PATH);
     assert_eq!(schedule.evaluation_manifest_sha256().len(), 64);
     assert_eq!(schedule.evaluation_table2_sha256().len(), 64);
     assert_eq!(schedule.schedule_sha256().len(), 64);
@@ -863,6 +864,28 @@ fn ex_ante_manifest_digest_and_schedule_binding_guards_reject_tampering() -> Tes
         execute_regime2_hindcast(&verified, &schedule, &p_bad_cal_sha),
         Err(HindcastError::ExperimentBoundaryMismatch { .. })
     ));
+    for case in 0..5 {
+        let mut bad = canonical_experiment_boundary(&verified, &schedule);
+        match case {
+            0 => bad.expected_calibration_manifest_sha256.clear(),
+            1 => bad.expected_evaluation_manifest_sha256 = "F".repeat(64),
+            2 => {
+                bad.expected_evaluation_manifest_sha256 =
+                    bad.expected_calibration_manifest_sha256.clone()
+            }
+            3 => bad.expected_origin_cutoff_utc = "2026-02-17T00:00:00Z".into(),
+            _ => bad.expected_start_date_utc = "2026-02-17".into(),
+        }
+        let mut p = p_bound.clone();
+        p.expected_experiment_boundary = Some(bad);
+        assert!(
+            matches!(
+                execute_regime2_hindcast(&verified, &schedule, &p),
+                Err(HindcastError::InvalidExecutionPolicy { .. })
+            ),
+            "boundary case {case}"
+        );
+    }
     let mut p_bad_eval_sha = p_bound;
     if let Some(ref mut b) = p_bad_eval_sha.expected_experiment_boundary {
         b.expected_evaluation_manifest_sha256 = String::from("b").repeat(64);

@@ -4418,6 +4418,9 @@ pub fn execute_synthetic_conditioned_hindcast(
 }
 
 #[cfg(test)]
+pub(crate) use tests::verified_fixture;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use std::error::Error;
@@ -4602,9 +4605,14 @@ mod tests {
         Ok(())
     }
 
-    #[test]
-    fn streaming_seal_fits_tight_workspace_budget_for_large_grid()
-    -> Result<(), Box<dyn std::error::Error>> {
+    pub(crate) fn verified_fixture() -> Result<
+        (
+            VerifiedScenario,
+            VerifiedConditioningSchedule,
+            HindcastExecutionPolicy,
+        ),
+        Box<dyn Error>,
+    > {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../../..")
             .canonicalize()?;
@@ -4628,8 +4636,7 @@ mod tests {
             "2026-02-17T23:59:59Z",
             "2026-12-06",
         )?;
-        let bin_count = 16_384_usize;
-        let mut policy = HindcastExecutionPolicy {
+        let policy = HindcastExecutionPolicy {
             rayon_threads: 1,
             override_paths: Some(2),
             policy_sha256: None,
@@ -4650,11 +4657,21 @@ mod tests {
             corporate_sale_windows: Vec::new(),
             price_bin_grid_policy: PriceBinGridPolicy {
                 lower_bound_usd: 20_000.0,
-                bin_width_usd: 5.0,
-                bin_count,
+                bin_width_usd: 5_000.0,
+                bin_count: 16,
             },
             exit_cascade_window_days: 30,
         };
+        Ok((verified, schedule, policy))
+    }
+
+    #[test]
+    fn streaming_seal_fits_tight_workspace_budget_for_large_grid()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let (verified, schedule, mut policy) = verified_fixture()?;
+        let bin_count = 16_384_usize;
+        policy.price_bin_grid_policy.bin_count = bin_count;
+        policy.price_bin_grid_policy.bin_width_usd = 5.0;
         let steps_per_day = validate_step_grid_alignment(
             &verified.config,
             schedule.len(),
@@ -4687,6 +4704,410 @@ mod tests {
             report.binned_cohort_capitulation.len(),
             verified.config.engine2_miners.cohorts.len()
         );
+        Ok(())
+    }
+
+    #[test]
+    fn daily_schedule_bounds_are_inclusive_and_missing_days_are_not_compressed()
+    -> Result<(), HindcastError> {
+        let record = |date: &str, y: Option<f64>| BtcSpotAndAiIndexRecord {
+            date_utc: date.into(),
+            btc_observation_ms: 0,
+            ai_observation_ms: y.map(|_| 0),
+            released_at_ms: 0,
+            btc_open_usd: 1.0,
+            btc_high_usd: 1.0,
+            btc_low_usd: 1.0,
+            btc_close_usd: 1.0,
+            btc_log_return: None,
+            btc_spot_adv_usd: 1.0,
+            btc_trading_halt_flag: false,
+            ai_market_open: y.is_some(),
+            ai_index_close: y.map(|_| 1.0),
+            ai_index_log_return: y,
+            ai_constituent_count: y.map(|_| 1),
+        };
+        let a = "2024-02-28";
+        let b = "2024-02-29";
+        let c = "2024-03-01";
+        let observations = [
+            record(a, None),
+            record(b, Some(-0.25)),
+            record(c, Some(0.5)),
+        ];
+        let build = |lo, hi| build_daily_ai_conditioning_schedule(&observations, lo, hi);
+        let mut slots = build(a, c)?;
+        assert_eq!(slots.len(), 3);
+        assert_eq!(slots[1].observed_ai_log_return, Some(-0.25));
+        assert_eq!(build(b, b)?, slots[1..2]);
+        assert_eq!(build(a, b)?, slots[..2]);
+        assert_eq!(build(b, c)?, slots[1..]);
+        for (lo, hi, detail) in [
+            ("bad", b, "invalid start"),
+            (a, "bad", "invalid end"),
+            (c, a, "exceeds"),
+            ("2024-02-27", a, "bounds"),
+            (c, "2024-03-02", "bounds"),
+            ("2024-03-02", "2024-03-02", "no Table 2"),
+        ] {
+            assert!(
+                matches!(build(lo, hi), Err(HindcastError::InvalidConditioningSchedule {detail: msg}) if msg.contains(detail))
+            );
+        }
+        assert!(matches!(
+            build_daily_ai_conditioning_schedule(&[record("invalid", None)], a, c),
+            Err(HindcastError::Cadence(CadenceError::InvalidUtcDate {
+                index: 0
+            }))
+        ));
+        assert!(validate_conditioning_schedule(&[]).is_err());
+        slots.remove(1);
+        assert!(
+            matches!(validate_conditioning_schedule(&slots),Err(err @ HindcastError::Cadence(_)) if err.source().is_some())
+        );
+        slots[1].date_utc = "2023-02-29".into();
+        assert!(matches!(
+            validate_conditioning_schedule(&slots),
+            Err(HindcastError::Cadence(CadenceError::InvalidUtcDate {
+                index: 1
+            }))
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn exact_products_cover_sign_subnormal_rounding_and_word_boundaries() -> Result<(), &'static str>
+    {
+        let tiny = f64::from_bits(1);
+        for (a, b, d, want) in [
+            (tiny, tiny, tiny, tiny),
+            (tiny, tiny, 1.0, 0.0),
+            (tiny, 1.0, 2.0, 0.0),
+            (tiny, 3.0, 2.0, 2.0 * tiny),
+            (tiny, 5.0, 2.0, 2.0 * tiny),
+            (-3.0, 5.0, -2.0, 7.5),
+            (3.0, 5.0, -2.0, -7.5),
+            (tiny, -1.0, 1.0, -tiny),
+            (f64::MAX, f64::MAX, f64::MAX, f64::MAX),
+        ] {
+            assert_eq!(
+                exact_weighted_quotient(&[(a, b)], d)?.to_bits(),
+                want.to_bits()
+            );
+        }
+        let half_ulp = f64::EPSILON / 2.0;
+        assert_eq!(
+            exact_weighted_quotient(&[(1.0, 1.0), (1.0, half_ulp), (tiny, tiny)], 1.0)?,
+            1.0_f64.next_up()
+        );
+        assert_eq!(
+            exact_weighted_quotient(&[(1.0, 1.0_f64.next_down()), (0.5, half_ulp)], 1.0)?,
+            1.0
+        );
+        assert_eq!(
+            exact_weighted_quotient(&[(1.0, f64::MIN_POSITIVE.next_down()), (0.5, tiny)], 1.0)?,
+            f64::MIN_POSITIVE
+        );
+        for d in [0.0, -0.0, f64::INFINITY, f64::NAN] {
+            assert_eq!(
+                exact_weighted_quotient(&[], d),
+                Err("non-finite or zero denominator")
+            );
+        }
+        for pair in [(f64::MAX, 2.0), (1.0, f64::INFINITY), (f64::NAN, 1.0)] {
+            assert!(exact_weighted_quotient(&[pair], 1.0).is_err());
+        }
+        assert!(
+            exact_weighted_quotient(&[(f64::MAX, 1.0), (libm::scalbn(1.0, 970), 1.0)], 1.0)
+                .is_err()
+        );
+        let mut words = [0; EXACT_SUM_WORDS];
+        words[..3].copy_from_slice(&[3, 5, 7]);
+        assert!(exact_cmp_ge_shifted(&words, 6, -1));
+        assert!(!exact_cmp_ge_shifted(&words, 7, -1));
+        assert_eq!(exact_extract_u128_shr(&words, 64), (7_u128 << 64) | 5);
+        assert_eq!(exact_extract_u128_shr(&words, 63), (7_u128 << 65) | 10);
+        assert_eq!(exact_get_bit(&words, 66), 1);
+        assert_eq!(exact_get_bit(&words, 65), 0);
+        words[0] = 0;
+        assert!(!exact_any_bit_below(&words, 64));
+        assert!(exact_any_bit_below(&words, 65));
+        assert!(exact_any_bit_below(&words, 128));
+        Ok(())
+    }
+
+    #[test]
+    fn banded_quotient_cancellation_and_impossible_reservations_fail_safely()
+    -> Result<(), &'static str> {
+        let tiny = f64::from_bits(1);
+        assert_eq!(eval_expansion_quotient(&mut Vec::new(), 1.0, 1), 0.0);
+        for e in [
+            LOW_PROMOTE_MIN_EXP - 1,
+            LOW_PROMOTE_MIN_EXP,
+            LOW_PROMOTE_MIN_EXP + 1,
+            0,
+            960,
+        ] {
+            let x = libm::scalbn(1.0, e);
+            assert_eq!(exact_banded_mean(&[x, tiny, -x, 7.0 * tiny])?, 2.0 * tiny);
+            assert_eq!(exact_banded_mean(&[x, tiny])?, x / 2.0);
+        }
+        assert_eq!(
+            finish_banded_quotient(vec![], vec![f64::MAX], vec![], 0.5),
+            Err("non-finite quotient")
+        );
+        assert!(
+            matches!(try_reserve_vec::<f64>(usize::MAX,"samples"),Err(HindcastError::WorkMemoryBudgetExceeded{detail}) if detail.contains("samples"))
+        );
+        assert!(matches!(
+            try_reserve_vec_path::<f64>(usize::MAX, 7, "path"),
+            Err(PathFailure {
+                path_index: 7,
+                step_index: None,
+                source: SimulationError::InvalidExogenousState { detail: "path" }
+            })
+        ));
+        Ok(())
+    }
+    #[test]
+    fn producer_binding_rechecks_grid_and_inclusive_window_keys() -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, mut policy) = verified_fixture()?;
+        let date = |idx: usize| schedule.slots()[idx].date_utc.clone();
+        let window = HindcastSaleWindowSpec {
+            entity_id: verified
+                .config
+                .engine5_liquidity_cascade
+                .corporate_treasuries[0]
+                .entity_id
+                .clone(),
+            start_date_utc: date(0),
+            end_date_utc: date(2),
+        };
+        policy.corporate_sale_windows.push(window.clone());
+        let report = execute_regime2_hindcast(&verified, &schedule, &policy)?;
+        let check = |p: &HindcastExecutionPolicy, r: &Regime2HindcastReport| {
+            verify_regime2_producer_binding(&verified, &schedule, p, r)
+        };
+        check(&policy, &report)?;
+        for field in 0..3 {
+            let mut r = report.clone();
+            match field {
+                0 => r.time_step_hours = r.time_step_hours.next_up(),
+                1 => r.steps_per_day += 1,
+                _ => r.total_steps_per_path += 1,
+            }
+            assert!(matches!(
+                check(&policy, &r),
+                Err(HindcastError::TamperedVerifiedScenario { .. })
+            ));
+            // Isolate semantic checks from integrity verification.
+            r.seal_sha256 = compute_hindcast_report_seal(&r);
+            assert!(matches!(
+                check(&policy, &r),
+                Err(HindcastError::StepGridMismatch { .. })
+            ));
+        }
+        let mut r = report.clone();
+        r.corporate_sale_windows[0].entity_id.clear();
+        r.seal_sha256 = compute_hindcast_report_seal(&r);
+        assert!(
+            matches!(check(&policy,&r),Err(HindcastError::InvalidExecutionPolicy{detail}) if detail.contains("[0]"))
+        );
+        for windows in [
+            vec![],
+            vec![HindcastSaleWindowSpec {
+                start_date_utc: date(1),
+                ..window.clone()
+            }],
+            vec![HindcastSaleWindowSpec {
+                end_date_utc: date(1),
+                ..window.clone()
+            }],
+        ] {
+            let mut changed = policy.clone();
+            changed.corporate_sale_windows = windows;
+            assert!(
+                matches!(check(&changed,&report),Err(HindcastError::InvalidExecutionPolicy{detail}) if detail.starts_with("report.corporate_sale_windows"))
+            );
+        }
+        let resolve = |windows| {
+            let mut changed = policy.clone();
+            changed.corporate_sale_windows = windows;
+            resolve_corporate_sale_windows(&verified.config, schedule.slots(), &changed)
+        };
+        let last = date(schedule.len() - 1);
+        let single = HindcastSaleWindowSpec {
+            start_date_utc: last.clone(),
+            end_date_utc: last,
+            ..window.clone()
+        };
+        let valid = resolve(vec![window.clone(), single])?;
+        assert_eq!((valid[0].start_day_idx, valid[0].end_day_idx), (0, 2));
+        assert_eq!(
+            (valid[1].start_day_idx, valid[1].end_day_idx),
+            (schedule.len() - 1, schedule.len() - 1)
+        );
+        for (start, end, reason) in [
+            ("bad", &date(2)[..], "invalid start"),
+            (&date(0), "bad", "invalid end"),
+            (&date(2), &date(1), " > "),
+            ("2026-02-17", &date(1), "outside schedule"),
+            (&date(1), "2026-12-07", "outside schedule"),
+        ] {
+            let w = HindcastSaleWindowSpec {
+                start_date_utc: start.into(),
+                end_date_utc: end.into(),
+                ..window.clone()
+            };
+            assert!(
+                matches!(resolve(vec![w]),Err(HindcastError::InvalidExecutionPolicy{detail}) if detail.contains(reason))
+            );
+        }
+        assert!(
+            matches!(resolve(vec![window.clone(),window.clone()]),Err(HindcastError::InvalidExecutionPolicy{detail}) if detail.contains("duplicate"))
+        );
+        assert!(
+            matches!(resolve(vec![HindcastSaleWindowSpec{entity_id:String::new(),..window}]),Err(HindcastError::InvalidExecutionPolicy{detail}) if detail.contains("unknown"))
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn cohort_partition_policy_and_grid_validate_each_independent_limit()
+    -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, policy) = verified_fixture()?;
+        let mut scenario = verified.config;
+        let n = scenario.engine2_miners.cohorts.len();
+        let check = |p: &HindcastExecutionPolicy| validate_policy_scalars(&scenario, p);
+        check(&policy)?;
+        for (idx, reason) in [
+            "max_substeps",
+            "max_completed",
+            "max_retained",
+            "max_workspace",
+            "exit_cascade",
+            "cannot be empty",
+            "duplicate",
+            "out of bounds",
+            "disjoint",
+            "policy_sha256",
+            "policy_sha256",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let mut p = policy.clone();
+            match idx {
+                0 => p.max_substeps_per_day = 0,
+                1 => p.max_completed_epochs_per_path = 0,
+                2 => p.max_retained_path_day_records = 0,
+                3 => p.max_workspace_bytes = 0,
+                4 => p.exit_cascade_window_days = 0,
+                5 => p.ai_pivot_cohort_indices.clear(),
+                6 => p.pure_play_cohort_indices.push(0),
+                7 => p.ai_pivot_cohort_indices = vec![n],
+                8 => p.pure_play_cohort_indices.push(1),
+                9 => p.policy_sha256 = Some("A".repeat(64)),
+                _ => p.policy_sha256 = Some("f".repeat(63)),
+            }
+            assert!(
+                matches!(check(&p),Err(HindcastError::InvalidExecutionPolicy{detail}) if detail.contains(reason)),
+                "{reason}"
+            );
+        }
+        let mut p = policy.clone();
+        p.price_bin_grid_policy.bin_count = 0;
+        assert!(
+            matches!(check(&p),Err(e @ HindcastError::PriceBinGrid(_)) if e.source().is_some())
+        );
+        let days = schedule.len();
+        assert_eq!(validate_step_grid_alignment(&scenario, days, 24)?, 24);
+        assert!(matches!(
+            validate_step_grid_alignment(&scenario, days, 23),
+            Err(HindcastError::WorkMemoryBudgetExceeded { .. })
+        ));
+        for d in [0, days - 1, days + 1] {
+            assert!(matches!(
+                validate_step_grid_alignment(&scenario, d, 24),
+                Err(HindcastError::StepGridMismatch { .. })
+            ));
+        }
+        scenario.simulation.total_steps = 0;
+        assert!(validate_step_grid_alignment(&scenario, days, 24).is_err());
+        scenario.simulation.total_steps = days as u64;
+        scenario.simulation.time_step_hours = 24.0;
+        scenario.simulation.final_step_hours = 24.0;
+        assert_eq!(validate_step_grid_alignment(&scenario, days, 1)?, 1);
+        for (dt, last, horizon) in [
+            (24.0, 23.0, days as f64),
+            (23.0, 23.0, days as f64),
+            (24.0, 24.0, (days + 1) as f64),
+        ] {
+            scenario.simulation.time_step_hours = dt;
+            scenario.simulation.final_step_hours = last;
+            scenario.simulation.horizon_days = horizon;
+            assert!(validate_step_grid_alignment(&scenario, days, 1).is_err());
+        }
+        scenario.exogenous_factors.jump_intensity_per_year = -1.0;
+        let closed = DailyAiConditioningSlot {
+            date_utc: schedule.start_date_utc().into(),
+            ai_market_open: false,
+            observed_ai_log_return: None,
+        };
+        preflight_window_prior_jump_tail(&scenario, &[closed])?;
+        assert!(
+            matches!(preflight_window_prior_jump_tail(&scenario,schedule.slots()),Err(e @ HindcastError::WindowPriorJumpTailExceedsTolerance{..}) if e.source().is_some())
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn workspace_guards_history_rounding_and_exact_byte_limit() -> Result<(), Box<dyn Error>> {
+        let (verified, _, mut policy) = verified_fixture()?;
+        let mut cfg = verified.config;
+        let estimate = |c: &ScenarioConfig, p: &HindcastExecutionPolicy| {
+            estimate_hindcast_workspace_bytes(c, 1, 24, 2, p)
+        };
+        let bytes = estimate(&cfg, &policy)?;
+        policy.max_workspace_bytes = bytes;
+        preflight_workspace_bytes(&cfg, 1, 24, 2, &policy)?;
+        policy.max_workspace_bytes -= 1;
+        assert!(
+            matches!(preflight_workspace_bytes(&cfg,1,24,2,&policy),Err(HindcastError::WorkMemoryBudgetExceeded{detail}) if detail.contains(&bytes.to_string()))
+        );
+        for (days, paths) in [(usize::MAX, 1), (2, usize::MAX)] {
+            assert!(
+                matches!(estimate_hindcast_workspace_bytes(&cfg,days,24,paths,&policy),Err(HindcastError::WorkMemoryBudgetExceeded{detail}) if detail.contains("overflow"))
+            );
+        }
+        policy.price_bin_grid_policy.bin_count = usize::MAX;
+        assert!(
+            matches!(estimate(&cfg,&policy),Err(HindcastError::WorkMemoryBudgetExceeded{detail}) if detail.contains("bin_edges"))
+        );
+        policy.price_bin_grid_policy.bin_count = 1;
+        policy.max_completed_epochs_per_path = 1;
+        cfg.simulation.time_step_hours = 24.0;
+        let history = |cfg: &mut ScenarioConfig, m, v| {
+            cfg.engine5_liquidity_cascade.etf_momentum_window_days = m;
+            cfg.engine5_liquidity_cascade.realized_vol_window_days = v;
+            estimate(cfg, &policy)
+        };
+        let base = history(&mut cfg, 0.0, 0.0)?;
+        assert_eq!(history(&mut cfg, 0.5, 1.0)?, base);
+        assert_eq!(history(&mut cfg, 1.0, 1.5)?, base + 2 * size_of::<f64>());
+        let limit = (isize::MAX as usize / size_of::<f64>()) as f64;
+        for invalid in [-1.0, f64::INFINITY, f64::NAN, limit, f64::MAX] {
+            for (m, v) in [(invalid, 1.0), (1.0, invalid)] {
+                assert!(matches!(
+                    history(&mut cfg, m, v),
+                    Err(HindcastError::WorkMemoryBudgetExceeded { .. })
+                ));
+            }
+        }
+        for dt in [0.0, -1.0, f64::INFINITY] {
+            cfg.simulation.time_step_hours = dt;
+            assert!(history(&mut cfg, 1.0, 1.0).is_err());
+        }
         Ok(())
     }
 }
