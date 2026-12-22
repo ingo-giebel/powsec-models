@@ -13,6 +13,7 @@
 //!
 //! There are no production `Default` implementations or hard-coded tuning literals (`PSM-REQ-002`).
 
+use core::cmp::Ordering;
 use core::fmt;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -76,7 +77,7 @@ pub(crate) fn is_lower_sha256_hex(s: &str) -> bool {
 fn format_utc_civil_day(days_since_epoch: i64) -> String {
     // Howard Hinnant's civil_from_days (exact Gregorian inverse of parse_utc_civil_day).
     let z = days_since_epoch + 719_468;
-    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let era = z.div_euclid(146_097);
     let doe = (z - era * 146_097) as u64;
     let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
     let y = (yoe as i64) + era * 400;
@@ -610,14 +611,7 @@ fn compute_schedule_sha256(
     evaluation_table2_sha256: &str,
     slots: &[DailyAiConditioningSlot],
 ) -> String {
-    let mut preimage = Vec::with_capacity(
-        SCHEDULE_DIGEST_DOMAIN.len()
-            + origin_cutoff_utc.len()
-            + evaluation_manifest_sha256.len()
-            + evaluation_table2_sha256.len()
-            + 16
-            + slots.len() * 24,
-    );
+    let mut preimage = Vec::new();
     preimage.extend_from_slice(SCHEDULE_DIGEST_DOMAIN);
     preimage.extend_from_slice(origin_cutoff_utc.as_bytes());
     preimage.push(0);
@@ -756,28 +750,26 @@ pub fn load_verified_regime2_conditioning_schedule(
             ),
         });
     }
-    if eval_manifest.cutoff_utc.len() < 10 {
+    let Some(cutoff_date) = eval_manifest.cutoff_utc.get(..10) else {
         return Err(HindcastError::InvalidConditioningSchedule {
             detail: format!(
                 "malformed evaluation manifest cutoff `{}`",
                 eval_manifest.cutoff_utc
             ),
         });
-    }
-    let eval_cutoff_day =
-        parse_utc_civil_day(&eval_manifest.cutoff_utc[..10]).ok_or_else(|| {
-            HindcastError::InvalidConditioningSchedule {
-                detail: format!(
-                    "malformed evaluation manifest cutoff date `{}`",
-                    eval_manifest.cutoff_utc
-                ),
-            }
-        })?;
+    };
+    let eval_cutoff_day = parse_utc_civil_day(cutoff_date).ok_or_else(|| {
+        HindcastError::InvalidConditioningSchedule {
+            detail: format!(
+                "malformed evaluation manifest cutoff date `{}`",
+                eval_manifest.cutoff_utc
+            ),
+        }
+    })?;
     if end_day > eval_cutoff_day {
         return Err(HindcastError::InvalidConditioningSchedule {
             detail: format!(
-                "end_date_utc `{end_date_utc}` exceeds evaluation manifest cutoff date `{}`",
-                &eval_manifest.cutoff_utc[..10]
+                "end_date_utc `{end_date_utc}` exceeds evaluation manifest cutoff date `{cutoff_date}`"
             ),
         });
     }
@@ -1051,22 +1043,20 @@ pub(crate) fn two_prod_fma(a: f64, b: f64) -> (f64, f64) {
 
 fn eval_expansion_quotient(e: &mut Vec<f64>, denom: f64, scale_exp: i32) -> f64 {
     compress_expansion(e);
-    let Some(&top) = e.last() else {
+    let Some((&top, prefix)) = e.split_last() else {
         return 0.0;
     };
     let q0 = top / denom;
     let r0 = libm::fma(-q0, denom, top);
-    let mut rem_exp = Vec::with_capacity(e.len() + 1);
-    rem_exp.extend_from_slice(&e[..e.len() - 1]);
+    let mut rem_exp = prefix.to_vec();
     grow_expansion(&mut rem_exp, r0);
     compress_expansion(&mut rem_exp);
-    let Some(&r_top) = rem_exp.last() else {
+    let Some((&r_top, rem_prefix)) = rem_exp.split_last() else {
         return libm::scalbn(q0, scale_exp);
     };
     let dq1 = r_top / denom;
     let r1 = libm::fma(-dq1, denom, r_top);
-    let mut rem2 = Vec::with_capacity(rem_exp.len() + 1);
-    rem2.extend_from_slice(&rem_exp[..rem_exp.len() - 1]);
+    let mut rem2 = rem_prefix.to_vec();
     grow_expansion(&mut rem2, r1);
     compress_expansion(&mut rem2);
     let (mut r2_sum, mut r2_err) = (0.0_f64, 0.0_f64);
@@ -1096,10 +1086,9 @@ fn finish_banded_quotient(
         let he = libm::ilogb(h);
         if he > HIGH_PROMOTE_MAX_EXP {
             grow_expansion(&mut high_kept, h);
-        } else if he + BAND_SHIFT >= -1022 {
-            grow_expansion(&mut mid, libm::scalbn(h, BAND_SHIFT));
         } else {
-            grow_expansion(&mut low, libm::scalbn(h, 2 * BAND_SHIFT));
+            // Even the smallest subnormal becomes normal after shifting up 600 bits.
+            grow_expansion(&mut mid, libm::scalbn(h, BAND_SHIFT));
         }
     }
     high = high_kept;
@@ -1123,26 +1112,17 @@ fn finish_banded_quotient(
         for m in mid {
             grow_expansion(&mut high, libm::scalbn(m, -BAND_SHIFT));
         }
-        for l in low {
-            let scaled = libm::scalbn(l, -2 * BAND_SHIFT);
-            if scaled != 0.0 {
-                grow_expansion(&mut high, scaled);
-            }
-        }
+        // Remaining low terms would all round to zero at the high band's scale.
         eval_expansion_quotient(&mut high, denom, BAND_SHIFT)
-    } else if !mid.is_empty() {
-        let top_mid = mid.last().copied().unwrap_or(0.0);
-        if top_mid != 0.0 && libm::ilogb(top_mid) <= LOW_PROMOTE_MIN_EXP {
+    } else if let Some(&top_mid) = mid.last() {
+        if libm::ilogb(top_mid) <= LOW_PROMOTE_MIN_EXP {
             for m in mid {
                 grow_expansion(&mut low, libm::scalbn(m, BAND_SHIFT));
             }
             eval_expansion_quotient(&mut low, denom, -BAND_SHIFT)
         } else {
             for l in low {
-                let scaled = libm::scalbn(l, -BAND_SHIFT);
-                if scaled != 0.0 {
-                    grow_expansion(&mut mid, scaled);
-                }
+                grow_expansion(&mut mid, libm::scalbn(l, -BAND_SHIFT));
             }
             eval_expansion_quotient(&mut mid, denom, 0)
         }
@@ -1207,10 +1187,9 @@ fn exact_word(words: &[u64; EXACT_SUM_WORDS], idx: usize) -> u64 {
 }
 
 fn exact_cmp_ge_shifted(words: &[u64; EXACT_SUM_WORDS], md: u64, s: i32) -> bool {
-    if s < 0 {
+    let Ok(su) = usize::try_from(s) else {
         return ((words[0] as u128) << ((-s) as u32)) >= (md as u128);
-    }
-    let su = s as usize;
+    };
     let wi = su / 64;
     let bo = (su % 64) as u32;
     let d_lo = md << bo;
@@ -1224,8 +1203,10 @@ fn exact_cmp_ge_shifted(words: &[u64; EXACT_SUM_WORDS], md: u64, s: i32) -> bool
             0
         };
         let lhs = words[i];
-        if lhs != rhs {
-            return lhs > rhs;
+        match lhs.cmp(&rhs) {
+            Ordering::Less => return false,
+            Ordering::Greater => return true,
+            Ordering::Equal => continue,
         }
     }
     true
@@ -1260,13 +1241,8 @@ fn exact_any_bit_below(words: &[u64; EXACT_SUM_WORDS], bit_idx: usize) -> bool {
             return true;
         }
     }
-    if wi < EXACT_SUM_WORDS && bo > 0 {
-        let mask = (1_u64 << bo) - 1;
-        if (words[wi] & mask) != 0 {
-            return true;
-        }
-    }
-    false
+    let mask = (1_u64 << bo) - 1;
+    (exact_word(words, wi) & mask) != 0
 }
 
 /// Zero-heap-allocation `4,352`-bit (`[u64; 68]`, base `2^-2148`) signed two's-complement exact
@@ -1364,10 +1340,6 @@ impl ExactWeightedSum68 {
             return Err("non-finite or zero denominator");
         }
         let (neg_d, md, ed) = decompose_finite_f64(denom)?;
-        if self.words.iter().all(|&w| w == 0) {
-            return Ok(0.0);
-        }
-
         let neg_s = (self.words[EXACT_SUM_WORDS - 1] >> 63) != 0;
         if neg_s {
             let mut carry = true;
@@ -1434,10 +1406,10 @@ impl ExactWeightedSum68 {
         if q_rnd == 0 {
             return Ok(0.0);
         }
-        let mut bits = if u_exp == -1_074 && q_rnd < (1_u64 << 52) {
+        // In units of 2^-1074 the rounded magnitude is its own encoding through 2^53,
+        // including the smallest normal binade and its carry into the next binade.
+        let mut bits = if u_exp == -1_074 {
             q_rnd
-        } else if u_exp == -1_074 && q_rnd == (1_u64 << 52) {
-            1_u64 << 52
         } else if q_rnd == (1_u64 << 53) {
             if e == 1_023 {
                 return Err("quotient overflowed finite f64");
@@ -1590,7 +1562,7 @@ impl EnsembleSummary {
                     context: String::from(context),
                 }
             })?;
-            if !q.is_finite() || q < lo_val || q > hi_val {
+            if !(lo_val..=hi_val).contains(&q) {
                 return Err(HindcastError::NonFiniteEnsembleSample {
                     context: String::from(context),
                 });
@@ -1598,10 +1570,12 @@ impl EnsembleSummary {
             Ok(normalize_zero(q))
         };
 
-        let q0 = eval_q(QUANTILE_NUMERATORS[0])?;
-        let q1 = eval_q(QUANTILE_NUMERATORS[1])?;
-        let q2 = eval_q(QUANTILE_NUMERATORS[2])?;
-        if q0 > q1 || q1 > q2 {
+        let quantiles = [
+            eval_q(QUANTILE_NUMERATORS[0])?,
+            eval_q(QUANTILE_NUMERATORS[1])?,
+            eval_q(QUANTILE_NUMERATORS[2])?,
+        ];
+        if !quantiles.is_sorted() {
             return Err(HindcastError::NonFiniteEnsembleSample {
                 context: String::from(context),
             });
@@ -1610,7 +1584,7 @@ impl EnsembleSummary {
         Ok(Self {
             sample_count: sorted.len(),
             point_mean,
-            quantiles: [q0, q1, q2],
+            quantiles,
         })
     }
 
@@ -2866,10 +2840,7 @@ pub(crate) fn validate_step_grid_alignment(
     let steps_per_day = k_u64 as u32;
     let kf = f64::from(steps_per_day);
     let expected_dt = HOURS_PER_DAY / kf;
-    if !dt.is_finite()
-        || !final_dt.is_finite()
-        || !horizon_days.is_finite()
-        || horizon_days != (schedule_days as f64)
+    if horizon_days != (schedule_days as f64)
         || dt != expected_dt
         || dt * kf != HOURS_PER_DAY
         || final_dt != dt
@@ -3138,36 +3109,16 @@ fn run_single_hindcast_path(
         let day_equity = &cohort_equity_index[cohort_base..cohort_base + cohort_count];
 
         let spread_opt = if slot.ai_market_open {
-            let group_mean = |indices: &[usize]| -> Result<f64, PathFailure> {
+            // Engine 2 admits only positive finite closes. The previous open starts at
+            // one and only advances to such closes; safe_log_ratio handles extreme ratios.
+            let group_mean = |indices: &[usize]| {
                 let mut sum = 0.0_f64;
                 for &idx in indices {
-                    let cur = day_equity[idx];
-                    let prev = prev_open_equity[idx];
-                    if !(cur.is_finite() && cur > 0.0 && prev.is_finite() && prev > 0.0) {
-                        return Err(PathFailure {
-                            path_index,
-                            step_index: Some(day_start_step + k_u64 - 1),
-                            source: SimulationError::InvalidMinerState {
-                                detail: "non-positive or non-finite miner equity index ratio on open session",
-                            },
-                        });
-                    }
-                    let ret = safe_log_ratio(cur, prev);
-                    if !ret.is_finite() {
-                        return Err(PathFailure {
-                            path_index,
-                            step_index: Some(day_start_step + k_u64 - 1),
-                            source: SimulationError::NonFiniteArithmetic {
-                                stage: crate::rng::StageId::Stage3Engine2Miners,
-                                detail: "miner equity log return non-finite",
-                            },
-                        });
-                    }
-                    sum += ret;
+                    sum += safe_log_ratio(day_equity[idx], prev_open_equity[idx]);
                 }
-                Ok(sum / (indices.len() as f64))
+                sum / (indices.len() as f64)
             };
-            let spread = group_mean(ai_pivot)? - group_mean(pure_play)?;
+            let spread = group_mean(ai_pivot) - group_mean(pure_play);
             prev_open_equity.copy_from_slice(day_equity);
             Some(normalize_zero(spread))
         } else {
@@ -3299,6 +3250,10 @@ fn summarize_optional(
     }
 }
 
+fn path_fraction(count: usize, paths: usize) -> f64 {
+    count as f64 / paths as f64
+}
+
 fn execute_conditioned_hindcast_core(
     scenario: &ScenarioConfig,
     schedule: &[DailyAiConditioningSlot],
@@ -3410,7 +3365,6 @@ fn execute_conditioned_hindcast_core(
         }
     }
 
-    let paths_f64 = paths_usize as f64;
     let cohort_count = scenario.engine2_miners.cohorts.len();
     let treasury_count = scenario
         .engine5_liquidity_cascade
@@ -3555,7 +3509,7 @@ fn execute_conditioned_hindcast_core(
                 cohort_id: cfg.cohort_id.clone(),
                 active_hashrate_ehs: active_s,
                 equity_index: equity_s,
-                permanently_insolvent_fraction: (insolv_count as f64) / paths_f64,
+                permanently_insolvent_fraction: path_fraction(insolv_count, paths_usize),
             });
         }
 
@@ -3615,7 +3569,7 @@ fn execute_conditioned_hindcast_core(
                 gross_mnav: mnav_s,
                 net_ltv: net_ltv_s,
                 secured_ltv: sec_ltv_s,
-                wiped_out_fraction: (wiped_count as f64) / paths_f64,
+                wiped_out_fraction: path_fraction(wiped_count, paths_usize),
             });
         }
 
@@ -3692,13 +3646,13 @@ fn execute_conditioned_hindcast_core(
             corporate_treasuries,
             governance: DailyGovernanceHindcastSummary {
                 nakamoto_coefficient_51,
-                no_entity_majority_fraction: (no_maj_count as f64) / paths_f64,
+                no_entity_majority_fraction: path_fraction(no_maj_count, paths_usize),
                 hhi_entity_lb,
                 hhi_entity_ub_disjoint,
                 hhi_entity_ub,
                 max_named_entity_share,
                 window_signaling_share,
-                soft_fork_active_fraction: (sf_count as f64) / paths_f64,
+                soft_fork_active_fraction: path_fraction(sf_count, paths_usize),
             },
         });
     }
@@ -3723,7 +3677,7 @@ fn execute_conditioned_hindcast_core(
         let ordinal = (k as u64) + 1;
         completed_epochs.push(EpochHindcastSummary {
             epoch_ordinal: ordinal,
-            completion_fraction: (buf.len() as f64) / paths_f64,
+            completion_fraction: path_fraction(buf.len(), paths_usize),
             realized_epoch_seconds: EnsembleSummary::from_samples(
                 &buf,
                 &format!("epoch[{ordinal}]:realized_epoch_seconds"),
@@ -3799,11 +3753,9 @@ fn execute_conditioned_hindcast_core(
                         0.0
                     },
                 });
-                let inactive_frac = if installed > 0.0 {
-                    (1.0 - p.cohort_active_ehs[flat_idx] / installed).clamp(0.0, 1.0)
-                } else {
-                    0.0
-                };
+                // Engine 2 validates positive installed capacity before any path runs.
+                let inactive_frac =
+                    (1.0 - p.cohort_active_ehs[flat_idx] / installed).clamp(0.0, 1.0);
                 inactive_samples.push(PriceOutcomeSample {
                     btc_price_usd,
                     outcome: inactive_frac,
@@ -3920,8 +3872,7 @@ pub(crate) fn verify_scenario_replay_metadata(
 }
 
 fn compute_synthetic_schedule_sha256(slots: &[DailyAiConditioningSlot]) -> String {
-    let mut preimage =
-        Vec::with_capacity(SYNTHETIC_SCHEDULE_DIGEST_DOMAIN.len() + 8 + slots.len() * 24);
+    let mut preimage = Vec::new();
     preimage.extend_from_slice(SYNTHETIC_SCHEDULE_DIGEST_DOMAIN);
     preimage.extend_from_slice(&(slots.len() as u64).to_le_bytes());
     for slot in slots {
@@ -4563,7 +4514,13 @@ mod tests {
 
     #[test]
     fn civil_day_roundtrip_and_eod_cutoff_and_error_display() -> Result<(), HindcastError> {
-        for date in ["2024-02-28", "2024-02-29", "2026-02-17", "2026-12-31"] {
+        for date in [
+            "2000-02-29",
+            "2024-02-28",
+            "2024-02-29",
+            "2026-02-17",
+            "2026-12-31",
+        ] {
             let d = parse_utc_civil_day(date).ok_or_else(|| {
                 HindcastError::InvalidConditioningSchedule {
                     detail: format!("invalid date fixture {date}"),
@@ -4825,6 +4782,29 @@ mod tests {
     }
 
     #[test]
+    fn subnormal_divisors_round_unshifted_quotients_to_even() -> Result<(), &'static str> {
+        let t = f64::from_bits(1);
+        // A divisor in units of t keeps the exact product on the unshifted (k = 0) path.
+        for (a, b, want) in [
+            (3.0, 4.0, 1),
+            (3.0, 2.0, 2),
+            (5.0, 2.0, 2),
+            (4.0, 3.0, 1),
+            (5.0, 3.0, 2),
+        ] {
+            let result = exact_weighted_quotient(&[(t, a * t)], b * t)?;
+            assert_eq!(result.to_bits(), want, "{a}/{b} units");
+        }
+        // A tie at the top of the smallest normal binade carries into the next one.
+        let next = 2.0 * f64::MIN_POSITIVE;
+        assert_eq!(
+            exact_weighted_quotient(&[(1.0, next.next_down()), (0.5, t)], 1.0)?,
+            next
+        );
+        Ok(())
+    }
+
+    #[test]
     fn exact_products_cover_sign_subnormal_rounding_and_word_boundaries() -> Result<(), &'static str>
     {
         let tiny = f64::from_bits(1);
@@ -4890,6 +4870,11 @@ mod tests {
     -> Result<(), &'static str> {
         let tiny = f64::from_bits(1);
         assert_eq!(eval_expansion_quotient(&mut Vec::new(), 1.0, 1), 0.0);
+        let x = libm::scalbn(1.0, 998);
+        assert_eq!(
+            eval_expansion_quotient(&mut vec![4.0 * x], 3.0 * x, 0),
+            4.0 / 3.0
+        );
         for e in [
             LOW_PROMOTE_MIN_EXP - 1,
             LOW_PROMOTE_MIN_EXP,
@@ -5111,6 +5096,65 @@ mod tests {
     }
 
     #[test]
+    fn worker_peak_charges_retained_days_substeps_jumps_and_cohorts() -> Result<(), Box<dyn Error>>
+    {
+        let (verified, _, mut policy) = verified_fixture()?;
+        let mut cfg = verified.config;
+        policy.price_bin_grid_policy.bin_count = 1;
+        policy.max_completed_epochs_per_path = 1;
+        // Large worker histories keep phase A dominant even on the two-day grid.
+        cfg.engine5_liquidity_cascade.etf_momentum_window_days = 365.0;
+        cfg.engine5_liquidity_cascade.realized_vol_window_days = 365.0;
+        let estimate = |cfg: &ScenarioConfig, days, k| {
+            estimate_hindcast_workspace_bytes(cfg, days, k, 1, &policy)
+        };
+        let base = estimate(&cfg, 1, 24)?;
+        // Date lookup, fixed record, four cohorts, one treasury.
+        assert_eq!(estimate(&cfg, 2, 24)? - base, 24 + 194 + 4 * 17 + 33);
+        assert_eq!(
+            estimate(&cfg, 1, 25)? - base,
+            size_of::<StepStageRng>()
+                + size_of::<Vec<f64>>()
+                + 32
+                + size_of::<ConditionedSubstepShock>()
+        );
+        cfg.exogenous_factors.max_posterior_jump_count += 1;
+        let extra_jump = estimate(&cfg, 1, 24)?;
+        assert_eq!(extra_jump - base, 64);
+        let cohorts = &mut cfg.engine2_miners.cohorts;
+        cohorts.push(cohorts[0].clone());
+        assert_eq!(estimate(&cfg, 1, 24)? - extra_jump, 17 + 160 + 16);
+        Ok(())
+    }
+
+    #[test]
+    fn reduction_peak_charges_complete_exit_windows_and_path_buffers() -> Result<(), Box<dyn Error>>
+    {
+        let (verified, _, mut policy) = verified_fixture()?;
+        // A large grid makes phase C dominant without running any paths.
+        policy.price_bin_grid_policy.bin_count = 16_384;
+        let estimate = |p: &HindcastExecutionPolicy, paths| {
+            estimate_hindcast_workspace_bytes(&verified.config, 5, 24, paths, p)
+        };
+        policy.exit_cascade_window_days = 6;
+        let base = estimate(&policy, 1)?;
+        // Each day retains 295 bytes plus two price samples and binner growth slack.
+        assert_eq!(
+            estimate(&policy, 2)? - base,
+            size_of::<PathHindcastData>()
+                + 5 * (295 + 2 * size_of::<PriceOutcomeSample>() + 16)
+                + 16 * policy.max_completed_epochs_per_path
+                + 32
+        );
+        policy.exit_cascade_window_days = 2;
+        assert_eq!(
+            estimate(&policy, 1)? - base,
+            2 * (size_of::<HindcastExitCascadeMonthSummary>() + 32)
+        );
+        Ok(())
+    }
+
+    #[test]
     fn workspace_guards_history_rounding_and_exact_byte_limit() -> Result<(), Box<dyn Error>> {
         let (verified, _, mut policy) = verified_fixture()?;
         let mut cfg = verified.config;
@@ -5145,17 +5189,28 @@ mod tests {
         assert_eq!(history(&mut cfg, 0.5, 1.0)?, base);
         assert_eq!(history(&mut cfg, 1.0, 1.5)?, base + 2 * size_of::<f64>());
         let limit = (isize::MAX as usize / size_of::<f64>()) as f64;
-        for invalid in [-1.0, f64::INFINITY, f64::NAN, limit, f64::MAX] {
+        let invalid_input = "invalid time step or Engine 5 history lookback window";
+        let oversized = "Engine 5 history window exceeds addressable storage";
+        for (invalid, expected) in [
+            (-1.0, invalid_input),
+            (f64::INFINITY, invalid_input),
+            (f64::NAN, invalid_input),
+            (limit, oversized),
+            (f64::MAX, oversized),
+        ] {
             for (m, v) in [(invalid, 1.0), (1.0, invalid)] {
                 assert!(matches!(
                     history(&mut cfg, m, v),
-                    Err(HindcastError::WorkMemoryBudgetExceeded { .. })
+                    Err(HindcastError::WorkMemoryBudgetExceeded { detail }) if detail == expected
                 ));
             }
         }
         for dt in [0.0, -1.0, f64::INFINITY] {
             cfg.simulation.time_step_hours = dt;
-            assert!(history(&mut cfg, 1.0, 1.0).is_err());
+            assert!(matches!(
+                history(&mut cfg, 1.0, 1.0),
+                Err(HindcastError::WorkMemoryBudgetExceeded { detail }) if detail == invalid_input
+            ));
         }
         Ok(())
     }
@@ -5735,6 +5790,7 @@ mod tests {
     #[test]
     fn sticky_bit_excludes_the_current_bit_and_zero_extends_past_last_word() {
         let end = EXACT_SUM_WORDS * 64;
+        assert!(!exact_any_bit_below(&[0; EXACT_SUM_WORDS], end + 1));
         for i in [0, 1, 62, 63, 64, 65, 127, 128, end - 2, end - 1] {
             let mut words = [0; EXACT_SUM_WORDS];
             words[i / 64] = 1 << (i % 64);
@@ -5829,6 +5885,17 @@ mod tests {
                 path.spot_btc_close_usd[day],
                 state.engine5.spot_btc_price_usd
             );
+            if day == 0 {
+                let t = &state.engine5.corporate_treasuries[0];
+                assert!(t.btc_holdings > 0.0 && t.corporate_equity_usd > 0.0);
+                assert!(t.convertible_debt_usd > 0.0 && t.secured_debt_usd > 0.0);
+                let gross = t.btc_holdings * state.engine5.spot_btc_price_usd;
+                let net = t.convertible_debt_usd + t.secured_debt_usd - t.corporate_cash_usd;
+                assert!(t.corporate_cash_usd > 0.0 && net > 0.0);
+                assert_eq!(path.corp_gross_mnav[0], t.corporate_equity_usd / gross);
+                assert_eq!(path.corp_net_ltv[0], net / gross);
+                assert_eq!(path.corp_secured_ltv[0], t.secured_debt_usd / gross);
+            }
         }
         Ok(())
     }
@@ -5889,6 +5956,9 @@ mod tests {
     fn schedule_getters_and_provenance_match_verified_fields() -> Result<(), Box<dyn Error>> {
         let (_verified, schedule, _policy) = verified_fixture()?;
         assert!(!schedule.is_empty());
+        let mut empty = schedule.clone();
+        empty.slots.clear();
+        assert!(empty.is_empty());
         assert_eq!(schedule.len(), schedule.slots().len());
         assert_eq!(
             schedule.open_equity_sessions() + schedule.closed_equity_days(),
@@ -6094,6 +6164,31 @@ mod tests {
     }
 
     #[test]
+    fn path_fractions_use_all_executed_paths() {
+        assert_eq!(path_fraction(0, 4), 0.0);
+        assert_eq!(path_fraction(1, 4), 0.25);
+        assert_eq!(path_fraction(4, 4), 1.0);
+    }
+
+    #[test]
+    fn epoch_completion_counts_duration_and_difficulty_samples() -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, mut policy) = verified_fixture()?;
+        let mut cfg = verified.config;
+        cfg.simulation.horizon_days = 2.0;
+        cfg.simulation.total_steps = 48;
+        policy.override_paths = Some(16);
+        let report = execute_synthetic_conditioned_hindcast(&cfg, &schedule.slots()[..2], &policy)?;
+        assert_eq!(report.paths_executed, 16);
+        assert!(!report.completed_epochs.is_empty());
+        for epoch in report.completed_epochs {
+            let count = epoch.realized_epoch_seconds.sample_count;
+            assert_eq!(count, epoch.new_difficulty.sample_count);
+            assert_eq!(epoch.completion_fraction, count as f64 / 16.0);
+        }
+        Ok(())
+    }
+
+    #[test]
     fn epoch_capacity_stops_at_first_unretainable_retarget() -> Result<(), Box<dyn Error>> {
         let (verified, schedule, mut policy) = verified_fixture()?;
         let slots = &schedule.slots()[..32];
@@ -6159,6 +6254,16 @@ mod tests {
         cfg.engine2_miners.cohorts[0].installed_hashrate_ehs = installed;
         let r = execute_synthetic_conditioned_hindcast(&cfg, std::slice::from_ref(day), &policy)?;
         let d = &r.daily[0];
+        let mut means = r
+            .binned_difficulty_ratio
+            .bins
+            .iter()
+            .filter_map(|b| b.conditional_mean);
+        assert_eq!(
+            means.next(),
+            Some(d.difficulty_close.point_mean / cfg.engine1_daa.initial_difficulty)
+        );
+        assert_eq!(means.next(), None);
         assert_eq!(d.total_fee_btc.point_mean, 0.0);
         assert!(d.inscription_fee_share.is_none());
         assert_eq!(r.corporate_sale_windows[0].btc_sold.point_mean, 10.0);
