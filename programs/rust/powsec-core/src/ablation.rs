@@ -265,12 +265,14 @@ impl AblationDesignMode {
                 let mut present = [false; FULL_COALITION_COUNT];
                 present[EngineAblationMask::ALL_DISABLED.bits() as usize] = true;
                 present[EngineAblationMask::ALL_ENABLED.bits() as usize] = true;
-                for i in 0..ENGINE_COUNT {
-                    let e_i = AblationEngineId::ALL[i];
+                for (&e_i, rest) in
+                    std::iter::successors(AblationEngineId::ALL.split_first(), |(_, tail)| {
+                        tail.split_first()
+                    })
+                {
                     let loo = EngineAblationMask::ALL_ENABLED.without(e_i);
                     present[loo.bits() as usize] = true;
-                    for j in (i + 1)..ENGINE_COUNT {
-                        let e_j = AblationEngineId::ALL[j];
+                    for &e_j in rest {
                         let l2o = loo.without(e_j);
                         present[l2o.bits() as usize] = true;
                     }
@@ -1083,16 +1085,16 @@ pub fn compute_exact_shapley_5(
     const INTERACTION_WEIGHTS: [f64; 4] = [6.0, 2.0, 2.0, 6.0];
 
     let mut phi = [0.0_f64; ENGINE_COUNT];
-    for (i, phi_slot) in phi.iter_mut().enumerate() {
-        let bit_i = 1_usize << i;
+    for (engine, phi_slot) in AblationEngineId::ALL.into_iter().zip(&mut phi) {
         let mut acc = ExactWeightedSum68::new();
-        for (mask, &v_without) in coalition_values.iter().enumerate() {
-            if (mask & bit_i) != 0 {
+        for (bits, &v_without) in coalition_values.iter().enumerate() {
+            let mask = EngineAblationMask { bits: bits as u8 };
+            if mask.contains(engine) {
                 continue;
             }
-            let s_card = mask.count_ones() as usize;
+            let s_card = mask.enabled_count() as usize;
             let w = SHAPLEY_WEIGHTS[s_card];
-            acc.add_product(w, coalition_values[mask | bit_i])
+            acc.add_product(w, coalition_values[mask.with(engine).bits() as usize])
                 .map_err(|detail| AblationError::NonFiniteStatistic {
                     detail: format!("Shapley main effect failed: {detail}"),
                 })?;
@@ -1117,25 +1119,28 @@ pub fn compute_exact_shapley_5(
     let mut inter = [[0.0_f64; ENGINE_COUNT]; ENGINE_COUNT];
     for a in 0..ENGINE_COUNT {
         for b in (a + 1)..ENGINE_COUNT {
-            let bit_a = 1_usize << a;
-            let bit_b = 1_usize << b;
-            let both = bit_a | bit_b;
+            let engine_a = AblationEngineId::ALL[a];
+            let engine_b = AblationEngineId::ALL[b];
             let mut acc = ExactWeightedSum68::new();
-            for (mask, &v_0) in coalition_values.iter().enumerate() {
-                if (mask & both) != 0 {
+            for (bits, &v_0) in coalition_values.iter().enumerate() {
+                let mask = EngineAblationMask { bits: bits as u8 };
+                if mask.contains(engine_a) || mask.contains(engine_b) {
                     continue;
                 }
-                let t_card = mask.count_ones() as usize;
+                let t_card = mask.enabled_count() as usize;
                 let w = INTERACTION_WEIGHTS[t_card];
-                acc.add_product(w, coalition_values[mask | both])
+                acc.add_product(
+                    w,
+                    coalition_values[mask.with(engine_a).with(engine_b).bits() as usize],
+                )
+                .map_err(|detail| AblationError::NonFiniteStatistic {
+                    detail: format!("Shapley interaction index failed: {detail}"),
+                })?;
+                acc.add_product(-w, coalition_values[mask.with(engine_a).bits() as usize])
                     .map_err(|detail| AblationError::NonFiniteStatistic {
                         detail: format!("Shapley interaction index failed: {detail}"),
                     })?;
-                acc.add_product(-w, coalition_values[mask | bit_a])
-                    .map_err(|detail| AblationError::NonFiniteStatistic {
-                        detail: format!("Shapley interaction index failed: {detail}"),
-                    })?;
-                acc.add_product(-w, coalition_values[mask | bit_b])
+                acc.add_product(-w, coalition_values[mask.with(engine_b).bits() as usize])
                     .map_err(|detail| AblationError::NonFiniteStatistic {
                         detail: format!("Shapley interaction index failed: {detail}"),
                     })?;
@@ -1705,11 +1710,9 @@ fn estimate_ablation_workspace_bytes(
     let e5_lag_f = libm::floor(HOURS_PER_DAY * e5.etf_momentum_window_days / dt_hours);
     let e5_vol_f = libm::ceil(HOURS_PER_DAY * e5.realized_vol_window_days / dt_hours).max(1.0);
     let max_f64_elems = (isize::MAX as usize / core::mem::size_of::<f64>()) as f64;
-    if !e5_lag_f.is_finite()
-        || !e5_vol_f.is_finite()
-        || e5_lag_f >= max_f64_elems
-        || e5_vol_f >= max_f64_elems
-    {
+    // Finite nonnegative windows and a positive finite divisor rule out NaN;
+    // positive overflow is also caught by the storage limit.
+    if e5_lag_f >= max_f64_elems || e5_vol_f >= max_f64_elems {
         return Err(AblationError::WorkMemoryBudgetExceeded {
             detail: String::from("Engine 5 history window exceeds addressable storage"),
         });
@@ -2116,6 +2119,21 @@ impl Stage0Fingerprint {
         }
     }
 
+    fn check_or_set_reference(
+        self,
+        reference: &mut Option<Self>,
+        path_index: u64,
+        step_index: u64,
+        coalition_mask: u8,
+    ) -> Result<(), AblationError> {
+        if let Some(expected) = reference {
+            expected.check_match(&self, path_index, step_index, coalition_mask)
+        } else {
+            *reference = Some(self);
+            Ok(())
+        }
+    }
+
     fn check_match(
         &self,
         other: &Self,
@@ -2193,6 +2211,13 @@ struct CoalitionPathTracker {
     initial_active_ehs: f64,
 }
 
+fn active_pool_shares(routing: &Engine3RoutingState) -> Option<&[f64]> {
+    routing
+        .pool_shares
+        .as_deref()
+        .filter(|_| routing.active_fleet_hashrate_ehs > 0.0)
+}
+
 impl CoalitionPathTracker {
     fn init(
         scenario: &ScenarioConfig,
@@ -2234,9 +2259,7 @@ impl CoalitionPathTracker {
         };
 
         let mut peak_entity_hhi_lb = 0.0_f64;
-        if state.engine3_routing.active_fleet_hashrate_ehs > 0.0
-            && let Some(pool_shares) = state.engine3_routing.pool_shares.as_deref()
-        {
+        if let Some(pool_shares) = active_pool_shares(&state.engine3_routing) {
             let conc = evaluate_entity_concentration(
                 &scenario.engine2_miners,
                 &scenario.engine3_pool_governance,
@@ -2296,10 +2319,7 @@ impl CoalitionPathTracker {
             .max(report.conservation.otc_buffer_residual);
         self.max_usd_res = self.max_usd_res.max(report.conservation.max_usd_residual());
 
-        let h_t = self.state.engine3_routing.active_fleet_hashrate_ehs;
-        if h_t > 0.0
-            && let Some(pool_shares) = self.state.engine3_routing.pool_shares.as_deref()
-        {
+        if let Some(pool_shares) = active_pool_shares(&self.state.engine3_routing) {
             let dynamic_cohorts;
             let cohorts_for_hhi: &[f64] = if self
                 .mask
@@ -2621,7 +2641,7 @@ fn run_forward_path_coalitions(
 
     for step_index in 0..steps_per_path {
         let mut ref_fp: Option<Stage0Fingerprint> = None;
-        for (c_idx, tracker) in trackers.iter_mut().enumerate() {
+        for tracker in &mut trackers {
             let report = if tracker.mask == EngineAblationMask::ALL_ENABLED {
                 advance_coupled_step(
                     scenario,
@@ -2656,17 +2676,68 @@ fn run_forward_path_coalitions(
                 source,
             })?;
 
-            let fp = Stage0Fingerprint::from_output(&report.stage0);
-            if c_idx == 0 {
-                ref_fp = Some(fp);
-            } else if let Some(ref expected) = ref_fp {
-                expected.check_match(&fp, path_index, step_index, tracker.mask.bits())?;
-            }
+            Stage0Fingerprint::from_output(&report.stage0).check_or_set_reference(
+                &mut ref_fp,
+                path_index,
+                step_index,
+                tracker.mask.bits(),
+            )?;
             tracker.record_step_report(scenario, &report, path_index, step_index)?;
         }
     }
 
     finalize_path_trackers(scenario, &trackers)
+}
+
+fn conditioned_window_error(
+    source: SimulationError,
+    path_index: u64,
+    day_start_step: u64,
+) -> AblationError {
+    let exact_step = match &source {
+        SimulationError::StepRngWordBudgetExceeded { step_index, .. } => *step_index,
+        SimulationError::PosteriorJumpTruncationExceeded { step_index, .. } => *step_index,
+        _ => day_start_step,
+    };
+    AblationError::PathSimulation {
+        path_index,
+        step_index: Some(exact_step),
+        coalition_mask: None,
+        source,
+    }
+}
+
+fn validate_conditioned_shock(
+    shock: &ConditionedSubstepShock,
+    scenario: &ScenarioConfig,
+    path_index: u64,
+    step_index: u64,
+    dt_h: f64,
+) -> Result<(), SimulationError> {
+    let max_rng_words = scenario.simulation.max_step_rng_words;
+    if !(dt_h > 0.0 && dt_h <= HOURS_PER_DAY) {
+        return Err(SimulationError::InvalidStepDurationHours { step_hours: dt_h });
+    }
+    if shock.master_seed() != scenario.simulation.master_seed
+        || !shock.matches_exogenous_config(&scenario.exogenous_factors)
+        || shock.path_index() != path_index
+        || shock.step_index() != step_index
+        || shock.step_hours() != dt_h
+    {
+        return Err(SimulationError::InvalidExogenousState {
+            detail: "precomputed shock identity mismatch in ablation runner",
+        });
+    }
+    if shock.rng_words_consumed() > u128::from(max_rng_words) {
+        return Err(SimulationError::StepRngWordBudgetExceeded {
+            path_index,
+            stage: StageId::Stage0Exogenous,
+            step_index,
+            words_consumed: shock.rng_words_consumed(),
+            max_step_rng_words: max_rng_words,
+        });
+    }
+    Ok(())
 }
 
 fn run_regime2_path_coalitions(
@@ -2716,26 +2787,12 @@ fn run_regime2_path_coalitions(
                     max_step_rng_words: max_rng_words,
                 },
             )
-            .map_err(|source| {
-                let exact_step = match &source {
-                    SimulationError::StepRngWordBudgetExceeded { step_index, .. } => *step_index,
-                    SimulationError::PosteriorJumpTruncationExceeded { step_index, .. } => {
-                        *step_index
-                    }
-                    _ => day_start_step,
-                };
-                AblationError::PathSimulation {
-                    path_index,
-                    step_index: Some(exact_step),
-                    coalition_mask: None,
-                    source,
-                }
-            })?;
+            .map_err(|source| conditioned_window_error(source, path_index, day_start_step))?;
 
             for (h, shock) in shocks.iter().enumerate().take(k_usize) {
                 let step_index = day_start_step + (h as u64);
                 let mut ref_fp: Option<Stage0Fingerprint> = None;
-                for (c_idx, tracker) in trackers.iter_mut().enumerate() {
+                for tracker in &mut trackers {
                     let report = if tracker.mask == EngineAblationMask::ALL_ENABLED {
                         advance_coupled_precomputed_stage0_step_with_window_open(
                             scenario,
@@ -2753,31 +2810,10 @@ fn run_regime2_path_coalitions(
                             path_index,
                             step_index,
                             policy,
-                            |cfg, s0, open_btc, prev_exo, dt_h| {
-                                if !(dt_h > 0.0 && dt_h <= HOURS_PER_DAY) {
-                                    return Err(SimulationError::InvalidStepDurationHours {
-                                        step_hours: dt_h,
-                                    });
-                                }
-                                if shock.master_seed() != master_seed
-                                    || !shock.matches_exogenous_config(cfg)
-                                    || shock.path_index() != path_index
-                                    || shock.step_index() != step_index
-                                    || shock.step_hours() != dt_h
-                                {
-                                    return Err(SimulationError::InvalidExogenousState {
-                                        detail: "precomputed shock identity mismatch in ablation runner",
-                                    });
-                                }
-                                if shock.rng_words_consumed() > u128::from(max_rng_words) {
-                                    return Err(SimulationError::StepRngWordBudgetExceeded {
-                                        path_index,
-                                        stage: StageId::Stage0Exogenous,
-                                        step_index,
-                                        words_consumed: shock.rng_words_consumed(),
-                                        max_step_rng_words: max_rng_words,
-                                    });
-                                }
+                            |_, s0, open_btc, prev_exo, dt_h| {
+                                validate_conditioned_shock(
+                                    shock, scenario, path_index, step_index, dt_h,
+                                )?;
                                 shock.apply_to_marks_with_window_open(
                                     s0,
                                     open_btc,
@@ -2794,12 +2830,12 @@ fn run_regime2_path_coalitions(
                         source,
                     })?;
 
-                    let fp = Stage0Fingerprint::from_output(&report.stage0);
-                    if c_idx == 0 {
-                        ref_fp = Some(fp);
-                    } else if let Some(ref expected) = ref_fp {
-                        expected.check_match(&fp, path_index, step_index, tracker.mask.bits())?;
-                    }
+                    Stage0Fingerprint::from_output(&report.stage0).check_or_set_reference(
+                        &mut ref_fp,
+                        path_index,
+                        step_index,
+                        tracker.mask.bits(),
+                    )?;
                     tracker.record_step_report(scenario, &report, path_index, step_index)?;
                 }
             }
@@ -2807,7 +2843,7 @@ fn run_regime2_path_coalitions(
             for h in 0..k_usize {
                 let step_index = day_start_step + (h as u64);
                 let mut ref_fp: Option<Stage0Fingerprint> = None;
-                for (c_idx, tracker) in trackers.iter_mut().enumerate() {
+                for tracker in &mut trackers {
                     let report = if tracker.mask == EngineAblationMask::ALL_ENABLED {
                         advance_coupled_closed_equity_step(
                             scenario,
@@ -2849,12 +2885,12 @@ fn run_regime2_path_coalitions(
                         source,
                     })?;
 
-                    let fp = Stage0Fingerprint::from_output(&report.stage0);
-                    if c_idx == 0 {
-                        ref_fp = Some(fp);
-                    } else if let Some(ref expected) = ref_fp {
-                        expected.check_match(&fp, path_index, step_index, tracker.mask.bits())?;
-                    }
+                    Stage0Fingerprint::from_output(&report.stage0).check_or_set_reference(
+                        &mut ref_fp,
+                        path_index,
+                        step_index,
+                        tracker.mask.bits(),
+                    )?;
                     tracker.record_step_report(scenario, &report, path_index, step_index)?;
                 }
             }
@@ -2997,6 +3033,19 @@ fn exact_gap_from_total_and_terms(
     Ok(normalize_zero(raw))
 }
 
+fn standard_error_shift(max_abs_x: f64) -> i32 {
+    if (1.0e-150..=1.0e150).contains(&max_abs_x) {
+        0
+    } else {
+        -libm::ilogb(max_abs_x)
+    }
+}
+
+fn deviation_magnitude(x: f64, mean: f64) -> f64 {
+    let (hi, lo) = two_sum(x, -mean);
+    libm::fabs(hi) + libm::fabs(lo)
+}
+
 fn rescaled_sample_standard_error(
     samples: &[f64],
     mean: f64,
@@ -3020,11 +3069,7 @@ fn rescaled_sample_standard_error(
     }
 
     // Prescale uniformly by an exact power of two whenever magnitudes approach overflow/underflow.
-    let shift = if max_abs_x > 1.0e150 || max_abs_x < 1.0e-150 {
-        -libm::ilogb(max_abs_x)
-    } else {
-        0_i32
-    };
+    let shift = standard_error_shift(max_abs_x);
     let eff_mean = if shift == 0 {
         mean
     } else {
@@ -3044,8 +3089,7 @@ fn rescaled_sample_standard_error(
         } else {
             libm::scalbn(x, shift)
         };
-        let (u, v) = two_sum(sx, -eff_mean);
-        let dev = libm::fabs(u) + libm::fabs(v);
+        let dev = deviation_magnitude(sx, eff_mean);
         if !dev.is_finite() {
             return Err(AblationError::NonFiniteStatistic {
                 detail: format!("deviation overflowed for {context}"),
@@ -3953,7 +3997,10 @@ mod tests {
             intra_step_relative_drawdown_bits: 9.0_f64.to_bits(),
             rng_words_consumed: 10,
         };
-        assert!(base.check_match(&base, 0, 0, 1).is_ok());
+        let mut reference = None;
+        assert!(base.check_or_set_reference(&mut reference, 3, 7, 0).is_ok());
+        assert_eq!(reference, Some(base));
+        assert!(base.check_or_set_reference(&mut reference, 3, 7, 1).is_ok());
 
         let cases: [(&str, Stage0Fingerprint); 10] = [
             (
@@ -4029,8 +4076,8 @@ mod tests {
         ];
 
         for (expected_field, mutated) in cases {
-            let err = base
-                .check_match(&mutated, 3, 7, 17)
+            let err = mutated
+                .check_or_set_reference(&mut reference, 3, 7, 17)
                 .err()
                 .map(|e| e.to_string());
             let msg = err.unwrap_or_default();
@@ -4776,14 +4823,12 @@ mod tests {
         Ok(())
     }
 
-    #[test]
-    fn workspace_estimator_accounts_for_all_three_phases_independently()
-    -> Result<(), Box<dyn std::error::Error>> {
+    fn baseline() -> Result<VerifiedScenario, Box<dyn std::error::Error>> {
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("..")
             .join("..")
             .join("..");
-        let verified = crate::scenario::load_verified_scenario_file(
+        Ok(crate::scenario::load_verified_scenario_file(
             &root,
             "configuration/baseline-bitcoin-2026.json",
             &crate::scenario::ScenarioLoaderPolicy {
@@ -4793,8 +4838,11 @@ mod tests {
                     signaling_share_abs_tol: 1.0e-6,
                 },
             },
-        )?;
-        let base_policy = AblationExecutionPolicy {
+        )?)
+    }
+
+    fn test_policy() -> AblationExecutionPolicy {
+        AblationExecutionPolicy {
             design_mode: AblationDesignMode::LeaveOneAndTwoOut17,
             rayon_threads: 1,
             override_paths: Some(1),
@@ -4812,8 +4860,410 @@ mod tests {
             },
             max_total_step_evaluations: 1_000_000,
             max_workspace_bytes: usize::MAX,
-        };
+        }
+    }
 
+    #[test]
+    fn estimand_slugs_and_policy_encoding_are_canonical() {
+        assert_eq!(
+            AblationEstimand::ALL.map(AblationEstimand::canonical_slug),
+            [
+                "hashrate_survival_exceedance",
+                "min_active_hashrate_fraction",
+                "peak_epoch_duration_seconds",
+                "max_log_price_drawdown",
+                "terminal_log_btc_price",
+                "total_fee_revenue_btc",
+                "permanently_insolvent_cohort_fraction",
+                "corporate_equity_wipeout_rate",
+                "peak_entity_hhi_lb",
+            ]
+        );
+        let mut policy = test_policy();
+        policy.policy_sha256 = Some("ab".repeat(32));
+        policy.override_paths = Some(0x1234);
+        policy.override_max_steps = Some(0x1234_5678_9abc);
+        policy.max_workspace_bytes = 1 << 26;
+        let mut bytes = b"powsec:m3:ablation-effective-policy:v1\0".to_vec();
+        bytes.extend([1, 1]); // leave-one-and-two-out, paths present
+        bytes.extend(0x1234_u32.to_le_bytes());
+        bytes.push(1);
+        bytes.extend(0x1234_5678_9abc_u64.to_le_bytes());
+        bytes.push(1);
+        bytes.extend(64_u64.to_le_bytes());
+        bytes.extend("ab".repeat(32).as_bytes());
+        for value in [0.25_f64, 0.25, 1e-9, 1e-12, 1e-4, 1e-12] {
+            bytes.extend(value.to_le_bytes());
+        }
+        bytes.extend(1_000_000_u64.to_le_bytes());
+        bytes.extend((1_u64 << 26).to_le_bytes());
+        let expected = crate::sha256::sha256_hex(&bytes);
+        assert_eq!(policy.effective_policy_sha256(), expected);
+        policy.rayon_threads = 0;
+        assert_eq!(policy.effective_policy_sha256(), expected);
+
+        let mut stream = Sha256Stream::new();
+        stream_opt_u32(&mut stream, None);
+        stream_opt_u64(&mut stream, None);
+        stream_opt_str(&mut stream, None);
+        stream_opt_f64(&mut stream, None);
+        stream_opt_f64(&mut stream, Some(-0.0));
+        stream_opt_f64(&mut stream, Some(-2.5));
+        let mut bytes = vec![0, 0, 0, 0, 1];
+        bytes.extend(0.0_f64.to_le_bytes());
+        bytes.push(1);
+        bytes.extend((-2.5_f64).to_le_bytes());
+        assert_eq!(stream.finalize_hex(), crate::sha256::sha256_hex(&bytes));
+    }
+
+    #[test]
+    fn history_windows_reject_invalid_inputs_before_allocation()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut cfg = baseline()?.config;
+        let max_elems = (isize::MAX as usize / size_of::<f64>()) as f64;
+        for (dt, momentum, vol, detail) in [
+            (
+                0.0,
+                1.0,
+                1.0,
+                "invalid time step or Engine 5 lookback window",
+            ),
+            (
+                24.0,
+                max_elems,
+                1.0,
+                "Engine 5 history window exceeds addressable storage",
+            ),
+            (
+                24.0,
+                1.0,
+                max_elems,
+                "Engine 5 history window exceeds addressable storage",
+            ),
+        ] {
+            cfg.simulation.time_step_hours = dt;
+            cfg.engine5_liquidity_cascade.etf_momentum_window_days = momentum;
+            cfg.engine5_liquidity_cascade.realized_vol_window_days = vol;
+            assert!(matches!(
+                estimate_ablation_workspace_bytes(&cfg, 1, 17, None, &test_policy()),
+                Err(AblationError::WorkMemoryBudgetExceeded { detail: actual }) if actual == detail
+            ));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn phase_a_workspace_deltas_isolate_ring_jump_and_snapshot_costs()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut cfg = baseline()?.config;
+        cfg.simulation.time_step_hours = 2.0;
+        cfg.engine5_liquidity_cascade.etf_momentum_window_days = 0.0;
+        cfg.engine5_liquidity_cascade.realized_vol_window_days = 0.0;
+        let estimate = |cfg: &ScenarioConfig, masks, k| {
+            estimate_ablation_workspace_bytes(cfg, 1, masks, k, &test_policy())
+        };
+        let base = estimate(&cfg, 17, None)?;
+        // 48 samples + ring slack: capacity 64 instead of 4 for each history.
+        for (momentum, vol) in [(4.0, 0.0), (0.0, 4.0)] {
+            let mut other = cfg.clone();
+            other.engine5_liquidity_cascade.etf_momentum_window_days = momentum;
+            other.engine5_liquidity_cascade.realized_vol_window_days = vol;
+            assert_eq!(estimate(&other, 17, None)?, base + 17 * (64 - 4) * 8);
+        }
+        let mut other = cfg.clone();
+        other.simulation.max_step_rng_words += 8;
+        assert_eq!(estimate(&other, 17, None)?, base + 32);
+        other.simulation.max_step_rng_words = 8;
+        let substep_bytes = size_of::<ConditionedSubstepShock>() + size_of::<StepStageRng>() + 64;
+        assert_eq!(
+            estimate(&other, 17, Some(12))?,
+            estimate(&other, 17, Some(11))? + substep_bytes
+        );
+
+        // Cancel per-mask tracker storage, leaving only single-step transient costs.
+        let transient_delta = |other: &ScenarioConfig| -> Result<usize, AblationError> {
+            let delta_one = estimate(other, 1, None)? - estimate(&cfg, 1, None)?;
+            let delta_two = estimate(other, 2, None)? - estimate(&cfg, 2, None)?;
+            Ok(2 * delta_one - delta_two)
+        };
+        let mut extra = cfg.clone();
+        extra
+            .engine2_miners
+            .cohorts
+            .push(cfg.engine2_miners.cohorts[0].clone());
+        // Active rate, concentration map, snapshot (three f64s + flag), two output vectors.
+        assert_eq!(
+            transient_delta(&extra)?,
+            8 + 64
+                + 25
+                + size_of::<Engine2CohortStepOutput>()
+                + size_of::<MinerSettlementCohortOutput>()
+        );
+        let mut extra = cfg.clone();
+        extra
+            .engine5_liquidity_cascade
+            .corporate_treasuries
+            .push(cfg.engine5_liquidity_cascade.corporate_treasuries[0].clone());
+        assert_eq!(
+            transient_delta(&extra)?,
+            32 + size_of::<CorporateTreasuryStepOutput>()
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn ambient_and_dedicated_pools_match_their_workspace_charge()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let cfg = baseline()?.config;
+        let ambient = rayon::ThreadPoolBuilder::new().num_threads(2).build()?;
+        ambient.install(|| -> Result<(), AblationError> {
+            let estimate = |threads| {
+                estimate_ablation_workspace_bytes(
+                    &cfg,
+                    3,
+                    17,
+                    None,
+                    &AblationExecutionPolicy {
+                        rayon_threads: threads,
+                        ..test_policy()
+                    },
+                )
+            };
+            assert_eq!(estimate(0)?, estimate(2)?);
+            assert!(estimate(0)? > estimate(1)?);
+            for (requested, expected) in [(0, 2), (1, 1)] {
+                let paths = run_paths_parallel(3, requested, |_| {
+                    assert_eq!(rayon::current_num_threads(), expected);
+                    Ok(PathAblationResult {
+                        coalition_estimands: vec![],
+                        coalition_max_btc_res: vec![],
+                        coalition_max_otc_res: vec![],
+                        coalition_max_usd_res: vec![],
+                    })
+                })?;
+                assert_eq!(paths.len(), 3);
+            }
+            Ok(())
+        })?;
+        Ok(())
+    }
+
+    #[test]
+    fn standard_error_scale_boundaries_and_signed_residuals() -> Result<(), AblationError> {
+        let lo = 1e-150_f64;
+        let hi = 1e150_f64;
+        for x in [lo, lo.next_up(), hi.next_down(), hi] {
+            assert_eq!(standard_error_shift(x), 0);
+        }
+        for x in [lo.next_down(), hi.next_up()] {
+            assert_eq!(standard_error_shift(x), -libm::ilogb(x));
+        }
+        let half_ulp = f64::EPSILON / 2.0;
+        for sign in [1.0, -1.0] {
+            assert_eq!(deviation_magnitude(sign * 4.0, sign * 3.0), 1.0);
+            // Rounded high part is exactly +/-1; subtracting the low part gives 1.next_down().
+            assert_eq!(two_sum(sign, sign * half_ulp), (sign, sign * half_ulp));
+            assert_eq!(deviation_magnitude(sign, -sign * half_ulp), 1.0);
+            let big = 1e16;
+            let samples = [big, sign, -big];
+            let (mean, se) = mean_and_se(&samples, "signed residual")?;
+            assert_eq!(mean, sign / 3.0);
+            let expected = big / libm::sqrt(3.0);
+            assert!((se.unwrap_or_default() - expected).abs() <= 2.0);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn tracker_uses_live_shares_and_fractional_wipeouts() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let mut cfg = baseline()?.config;
+        cfg.simulation.total_steps = 2;
+        cfg.simulation.final_step_hours = 0.25;
+        let policy = test_policy();
+        let mut tracker = CoalitionPathTracker::init(&cfg, EngineAblationMask::ALL_DISABLED, 0)?;
+        let initial_hhi = tracker.peak_entity_hhi_lb;
+        assert!(initial_hhi > 0.0);
+        let mut closing_report = None;
+        for (index, hours, elapsed) in [(0, 1.0, 3600.0), (1, 0.25, 4500.0)] {
+            let report = advance_ablated_step(
+                &cfg,
+                &mut tracker,
+                0,
+                index,
+                &policy,
+                |law, state, open, previous, dt| {
+                    let mut rng = StepStageRng::new(
+                        &cfg.simulation.master_seed,
+                        0,
+                        RngStageId::Stage0Exogenous,
+                        index,
+                        cfg.simulation.max_step_rng_words,
+                    );
+                    advance_stage0_step(law, state, open, previous, dt, &mut rng)
+                },
+            )?;
+            assert_eq!(report.step_hours, hours);
+            assert!((tracker.state.engine1.epoch_elapsed_seconds - elapsed).abs() < 1e-8);
+            closing_report = Some(report);
+        }
+        let report = closing_report.ok_or("missing closing report")?;
+        // A halt must not contribute stale pool shares to the peak.
+        tracker.peak_entity_hhi_lb = 0.0;
+        assert!(tracker.state.engine3_routing.pool_shares.is_some());
+        tracker.state.engine3_routing.active_fleet_hashrate_ehs = 0.0;
+        tracker.record_step_report(&cfg, &report, 0, 1)?;
+        assert_eq!(tracker.peak_entity_hhi_lb, 0.0);
+        tracker.state.engine3_routing.active_fleet_hashrate_ehs = tracker.initial_active_ehs;
+        tracker.record_step_report(&cfg, &report, 0, 1)?;
+        assert_eq!(tracker.peak_entity_hhi_lb, initial_hhi);
+        let mut treasury = tracker.state.engine5.corporate_treasuries[0];
+        treasury.corporate_equity_usd = 1.0;
+        tracker.state.engine5.corporate_treasuries = vec![treasury; 3];
+        tracker.state.engine5.corporate_treasuries[0].corporate_equity_usd = 0.0;
+        assert_eq!(
+            tracker.finalize_estimands(&cfg)[AblationEstimand::CorporateEquityWipeoutRate.index()],
+            1.0 / 3.0
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn conditioned_errors_keep_exact_step_or_fall_back_to_day_start() {
+        for (source, expected) in [
+            (
+                SimulationError::StepRngWordBudgetExceeded {
+                    path_index: 3,
+                    stage: StageId::Stage0Exogenous,
+                    step_index: 29,
+                    words_consumed: 5,
+                    max_step_rng_words: 4,
+                },
+                29,
+            ),
+            (
+                SimulationError::PosteriorJumpTruncationExceeded {
+                    path_index: 3,
+                    step_index: 30,
+                    max_posterior_jump_count: 1,
+                },
+                30,
+            ),
+            (
+                SimulationError::InvalidStepDurationHours { step_hours: 0.0 },
+                24,
+            ),
+        ] {
+            assert!(
+                matches!(conditioned_window_error(source.clone(),3,24),AblationError::PathSimulation{
+                path_index:3,step_index:Some(actual),coalition_mask:None,source:cause
+            } if actual==expected && cause==source)
+            );
+        }
+    }
+
+    #[test]
+    fn conditioned_shock_replay_checks_each_identity_and_budget()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut cfg = baseline()?.config;
+        let (shocks, _) = sample_conditioned_window_substeps(
+            &cfg.exogenous_factors,
+            &cfg.simulation.master_seed,
+            3,
+            7,
+            1,
+            24.0,
+            0.01,
+            ConditionedWindowSamplingPolicy {
+                max_substeps_in_window: 1,
+                max_step_rng_words: cfg.simulation.max_step_rng_words,
+            },
+        )?;
+        let shock = &shocks[0];
+        let check = |scenario: &ScenarioConfig, path, step, hours| {
+            validate_conditioned_shock(shock, scenario, path, step, hours)
+        };
+        check(&cfg, 3, 7, 24.0)?;
+        for hours in [0.0, -1.0, 24.0_f64.next_up(), f64::NAN] {
+            assert!(matches!(
+                check(&cfg, 3, 7, hours),
+                Err(SimulationError::InvalidStepDurationHours { .. })
+            ));
+        }
+        let mut seed = cfg.clone();
+        seed.simulation.master_seed[0] ^= 1;
+        let mut law = cfg.clone();
+        law.exogenous_factors.btc_vol_annual *= 0.5;
+        for result in [
+            check(&seed, 3, 7, 24.0),
+            check(&law, 3, 7, 24.0),
+            check(&cfg, 4, 7, 24.0),
+            check(&cfg, 3, 8, 24.0),
+            check(&cfg, 3, 7, 23.0),
+        ] {
+            assert!(matches!(
+                result,
+                Err(SimulationError::InvalidExogenousState {
+                    detail: "precomputed shock identity mismatch in ablation runner"
+                })
+            ));
+        }
+        let words = u32::try_from(shock.rng_words_consumed())?;
+        assert!(words > 0);
+        cfg.simulation.max_step_rng_words = words;
+        check(&cfg, 3, 7, 24.0)?;
+        cfg.simulation.max_step_rng_words = words - 1;
+        assert_eq!(
+            check(&cfg, 3, 7, 24.0),
+            Err(SimulationError::StepRngWordBudgetExceeded {
+                path_index: 3,
+                stage: StageId::Stage0Exogenous,
+                step_index: 7,
+                words_consumed: u128::from(words),
+                max_step_rng_words: words - 1
+            })
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn regime2_dispatch_keeps_ablations_distinct_on_open_and_closed_days()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let cfg = baseline()?.config;
+        let policy = test_policy();
+        let masks = [
+            EngineAblationMask::ALL_DISABLED,
+            EngineAblationMask::ALL_ENABLED,
+            EngineAblationMask::ALL_ENABLED.without(AblationEngineId::Engine4ElasticFeeEviction),
+        ];
+        for open in [true, false] {
+            let day = DailyAiConditioningSlot {
+                date_utc: if open { "2026-02-20" } else { "2026-02-21" }.into(),
+                ai_market_open: open,
+                observed_ai_log_return: open.then_some(0.01),
+            };
+            let result = run_regime2_path_coalitions(&cfg, &[day], 24, &masks, 0, &policy, 24)?;
+            // Routing with a frozen fleet must retain the initial HHI; dynamic fees and
+            // endogenous prices need not agree even though Stage 0 is shared.
+            let idx = AblationEstimand::PeakEntityHhiLb.index();
+            assert_eq!(
+                result.coalition_estimands[0][idx],
+                CoalitionPathTracker::init(&cfg, masks[0], 0)?.peak_entity_hhi_lb
+            );
+            let fees = AblationEstimand::TotalFeeRevenueBtc.index();
+            assert_ne!(
+                result.coalition_estimands[1][fees],
+                result.coalition_estimands[2][fees]
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn workspace_estimator_accounts_for_all_three_phases_independently()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let verified = baseline()?;
+        let base_policy = test_policy();
         let mut cfg = verified.config.clone();
         cfg.simulation.max_mc_step_evaluations = 15;
         let mut budget = base_policy.clone();

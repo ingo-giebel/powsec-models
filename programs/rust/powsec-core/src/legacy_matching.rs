@@ -107,7 +107,7 @@ fn compensated_mean(values: &[f64]) -> f64 {
         return 0.0;
     }
     let len_f64 = values.len() as f64;
-    let unscaled_limit = f64::MAX / ((values.len().max(2) as f64) * 2.0);
+    let unscaled_limit = f64::MAX.midpoint(0.0) / len_f64;
     let mut sum = 0.0_f64;
     let mut comp = 0.0_f64;
     if max_abs <= unscaled_limit {
@@ -2108,6 +2108,8 @@ mod tests {
         }
         // Rescaling is necessary for the first input but would underflow both
         // small terms of the second, whose unscaled intermediate sums are safe.
+        let limit = f64::MAX / 8.0;
+        assert_eq!(compensated_mean(&[limit, 1e-300, -limit, 1e-300]), 5e-301);
         assert_eq!(compensated_mean(&[f64::MAX; 2]), f64::MAX);
         assert_eq!(compensated_mean(&[1e100, 1e-300, -1e100, 1e-300]), 5e-301);
     }
