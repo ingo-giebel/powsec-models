@@ -765,7 +765,7 @@ pub(crate) fn verify_table4_cross_record_invariants(
     // 1. Validate `template_capability_evidence`: unique (pool_id, protocol), https:// URI,
     //    `source_published_utc <= table_cutoff`, and strict next-UTC-day `eligible_from_date_utc > pub_day`.
     let evidence_arr = req_arr(obj, "template_capability_evidence", context)?;
-    let mut eligible_dates: BTreeMap<(String, TemplateCapabilityProtocol), (String, i64)> =
+    let mut eligible_dates: BTreeMap<(String, TemplateCapabilityProtocol), String> =
         BTreeMap::new();
     for (idx, item) in evidence_arr.iter().enumerate() {
         let ev_ctx = format!("{context}:template_capability_evidence[{idx}]");
@@ -833,7 +833,7 @@ pub(crate) fn verify_table4_cross_record_invariants(
                 ),
             });
         }
-        eligible_dates.insert(key, (String::from(eligible_from), source_published_ms));
+        eligible_dates.insert(key, String::from(eligible_from));
     }
 
     // 2. Validate `daily_pool_snapshots`: closed keys (rejecting retired filtering flags),
@@ -945,9 +945,7 @@ pub(crate) fn verify_table4_cross_record_invariants(
             let is_residual = req_bool(pool, "is_residual_bucket", &p_ctx)?;
             let blocks_mined = req_u32(pool, "blocks_mined", &p_ctx)?;
             block_sum = block_sum.saturating_add(u64::from(blocks_mined));
-            if blocks_mined > max_blocks_mined {
-                max_blocks_mined = blocks_mined;
-            }
+            max_blocks_mined = max_blocks_mined.max(blocks_mined);
             if !is_residual {
                 let entry = named_entity_blocks
                     .entry(String::from(beneficial_entity_id))
@@ -956,7 +954,7 @@ pub(crate) fn verify_table4_cross_record_invariants(
             }
 
             let share = req_f64(pool, "pool_block_share", &p_ctx)?;
-            if !share.is_finite() || !(0.0..=1.0).contains(&share) {
+            if !(0.0..=1.0).contains(&share) {
                 return Err(DatasetError::SchemaStructure {
                     context: p_ctx,
                     detail: format!("pool_block_share `{share}` must be finite and in [0.0, 1.0]"),
@@ -998,8 +996,7 @@ pub(crate) fn verify_table4_cross_record_invariants(
                 }
                 let proto = TemplateCapabilityProtocol::from_wire_str(proto_raw, &p_ctx)?;
                 let lookup_key = (String::from(pool_id), proto);
-                let Some((eligible_from, source_published_ms)) = eligible_dates.get(&lookup_key)
-                else {
+                let Some(eligible_from) = eligible_dates.get(&lookup_key) else {
                     return Err(DatasetError::CrossRecordInvariant {
                         context: p_ctx,
                         detail: format!(
@@ -1007,19 +1004,12 @@ pub(crate) fn verify_table4_cross_record_invariants(
                         ),
                     });
                 };
+                // as_of_utc falls on date_utc >= eligible_from, at least one UTC day after publication day.
                 if date_utc < eligible_from.as_str() {
                     return Err(DatasetError::CrossRecordInvariant {
                         context: p_ctx,
                         detail: format!(
                             "pool `{pool_id}` cites `{proto}` on `{date_utc}` before eligible_from_date_utc `{eligible_from}`"
-                        ),
-                    });
-                }
-                if *source_published_ms > snapshot_as_of_ms {
-                    return Err(DatasetError::CrossRecordInvariant {
-                        context: p_ctx,
-                        detail: format!(
-                            "pool `{pool_id}` cites `{proto}` before capability evidence publication time"
                         ),
                     });
                 }
@@ -1047,8 +1037,7 @@ pub(crate) fn verify_table4_cross_record_invariants(
             if ppm != base_ppm {
                 adjusted_count += 1;
                 let diff = i128::from(ppm) - i128::from(base_ppm);
-                if adjusted_count > 1 || blocks_mined != max_blocks_mined || diff != remainder_delta
-                {
+                if blocks_mined != max_blocks_mined || diff != remainder_delta {
                     return Err(DatasetError::CrossRecordInvariant {
                         context: day_ctx,
                         detail: format!(
@@ -2151,6 +2140,7 @@ fn parse_public_miner_filings(
 const CME_STANDARD_133741_TENTHS_BTC: u64 = 50;
 /// CME Micro Bitcoin contract (`133742`) unit size in tenths of BTC (`0.1 BTC = 1 tenth`).
 const CME_MICRO_133742_TENTHS_BTC: u64 = 1;
+const _: () = assert!(CME_MICRO_133742_TENTHS_BTC == 1);
 /// Exact conversion denominator from integer tenths of BTC to binary64 BTC (`10.0`).
 const TENTHS_PER_BTC: f64 = 10.0;
 /// Milliseconds per UTC second (`1000`).
@@ -2458,9 +2448,7 @@ fn parse_cftc_cot_releases(
             req_u64(rep, "futures_open_interest_tenths_btc", &rep_ctx)?;
         let expected_tenths = standard_133741_open_interest_contracts
             .checked_mul(CME_STANDARD_133741_TENTHS_BTC)
-            .and_then(|v| {
-                v.checked_add(micro_133742_open_interest_contracts * CME_MICRO_133742_TENTHS_BTC)
-            })
+            .and_then(|v| v.checked_add(micro_133742_open_interest_contracts))
             .ok_or_else(|| DatasetError::CrossRecordInvariant {
                 context: rep_ctx.clone(),
                 detail: String::from("CFTC open-interest tenths-of-BTC overflow"),
@@ -3331,6 +3319,44 @@ mod tests {
             "e69209205fb08936b69c3c2da3850a463da539d9f7c4970ef9308b425d8d8c6f"
         );
         assert_eq!(eval.sources.len(), 6);
+    }
+
+    fn assert_invalid_table_sources(mode: DatasetMode, count: usize) {
+        let root = repo_root();
+        let policy = test_policy();
+        let mut manifest =
+            verify_dataset_manifest_file(&root, "data/synthetic-baseline-manifest.json", &policy)
+                .unwrap();
+        let kind = DatasetTableKind::MiningPoolsAndBip110;
+        let path = "data/fixtures/valid-mining-pools-and-bip110.json";
+        let bytes = fs::read(root.join(path)).unwrap();
+        manifest.dataset_mode = mode;
+        manifest.sources = (0..count)
+            .map(|i| super::VerifiedDatasetSource {
+                source_id: format!("pools-{i}"),
+                path: path.into(),
+                table_kind: kind,
+                schema_version: "0.4.0".into(),
+                byte_length: bytes.len() as u64,
+                sha256: sha256_hex(&bytes),
+            })
+            .collect();
+        assert!(matches!(
+            super::load_verified_empirical_table_from_manifest(
+                &root, &manifest, &policy, kind, "Table 4"
+            ),
+            Err(DatasetError::InvalidManifestSources { .. })
+        ));
+    }
+
+    #[test]
+    fn empirical_loader_rejects_synthetic_manifest_with_one_match() {
+        assert_invalid_table_sources(DatasetMode::Synthetic, 1);
+    }
+
+    #[test]
+    fn empirical_loader_rejects_two_matching_sources() {
+        assert_invalid_table_sources(DatasetMode::Empirical, 2);
     }
 
     #[test]
@@ -4398,6 +4424,30 @@ mod tests {
     }
 
     #[test]
+    fn cftc_release_at_cutoff_is_inclusive() {
+        let mut table = fixture("cftc-cot-releases");
+        for field in ["micro_133742_updated_utc", "effective_released_utc"] {
+            table = replace_row_field(&table, "reports", 1, field, r#""2026-02-17T23:59:59.000Z""#);
+        }
+        assert!(super::parse_cftc_cot_releases(&table, "test").is_ok());
+    }
+
+    #[test]
+    fn cftc_correct_change_does_not_excuse_wrong_previous_report_date() {
+        let table = replace_row_field(
+            &fixture("cftc-cot-releases"),
+            "reports",
+            1,
+            "previous_report_date_utc",
+            r#""2025-12-09""#,
+        );
+        assert!(matches!(
+            super::parse_cftc_cot_releases(&table, "test"),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
+    }
+
+    #[test]
     fn parses_cftc_cot_releases_and_rejects_timestamp_contract_and_chain_mutations() {
         let root = repo_root();
         let policy = test_policy();
@@ -4939,6 +4989,18 @@ mod tests {
         let half = [(1, "0.5", false, "one"), (1, "0.5", true, "two")];
         assert!(check(&half, None).is_ok());
         assert!(check(&half, Some(1)).is_err());
+        for share in ["-0.000001", "1.000001"] {
+            assert!(matches!(
+                check(&[(1, share, false, "one")], Some(1)),
+                Err(DatasetError::SchemaStructure { .. })
+            ));
+        }
+        // Opposite adjustments conserve the total but neither half needs rounding.
+        let shifted = [(1, "0.500001", false, "one"), (1, "0.499999", true, "two")];
+        assert!(matches!(
+            check(&shifted, None),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
         let split = [
             (1, "0.25", false, "one"),
             (2, "0.5", false, "two"),
@@ -4985,6 +5047,42 @@ mod tests {
                 Err(DatasetError::CrossRecordInvariant { .. })
             ));
         }
+    }
+
+    #[test]
+    fn table4_accepts_publication_at_cutoff_before_first_eligible_day() {
+        let mut table = fixture("mining-pools-and-bip110");
+        for (field, value) in [
+            ("source_published_utc", r#""2026-12-06T23:59:59Z""#),
+            ("eligible_from_date_utc", r#""2026-12-07""#),
+        ] {
+            table = replace_row_field(&table, "template_capability_evidence", 0, field, value);
+        }
+        let mut obj = table.as_object().unwrap().clone();
+        obj.insert("daily_pool_snapshots".into(), WireJsonValue::Array(vec![]));
+        let cutoff = obj["cutoff_utc"].as_str().unwrap();
+        assert_eq!(
+            super::verify_table4_cross_record_invariants(&obj, "test", cutoff, &test_policy()),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn table4_accepts_snapshot_at_cutoff() {
+        let table = fixture("mining-pools-and-bip110");
+        let mut obj = table.as_object().unwrap().clone();
+        let last = obj["daily_pool_snapshots"]
+            .as_array()
+            .unwrap()
+            .last()
+            .unwrap();
+        let timestamp = last.as_object().unwrap()["as_of_utc"].clone();
+        obj.insert("cutoff_utc".into(), timestamp);
+        let cutoff = obj["cutoff_utc"].as_str().unwrap();
+        assert_eq!(
+            super::verify_table4_cross_record_invariants(&obj, "test", cutoff, &test_policy()),
+            Ok(())
+        );
     }
 
     #[test]
