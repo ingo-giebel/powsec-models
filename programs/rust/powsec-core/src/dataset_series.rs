@@ -920,7 +920,7 @@ pub(crate) fn parse_btc_spot_and_ai_index_daily(
         let ai_constituent_count = opt_u32(row, "ai_constituent_count", &row_ctx)?;
 
         if ai_market_open {
-            let (Some(ai_str), Some(ai_ms)) = (ai_obs_str, ai_observation_ms) else {
+            let Some(ai_str) = ai_obs_str else {
                 return Err(DatasetError::CrossRecordInvariant {
                     context: row_ctx,
                     detail: String::from("open AI session requires non-null ai_observation_utc"),
@@ -936,7 +936,8 @@ pub(crate) fn parse_btc_spot_and_ai_index_daily(
             }
             let expected_hms = expected_ny_equity_close_utc_hms(date_utc)?;
             let ai_hms = ai_str.get(11..).unwrap_or("");
-            if ai_hms != expected_hms || ai_ms > released_at_ms {
+            // The same-date NY close is always before the required 23:59:59Z BTC release.
+            if ai_hms != expected_hms {
                 return Err(DatasetError::InvalidCausalTimestamp {
                     context: row_ctx,
                     detail: format!(
@@ -2018,6 +2019,42 @@ mod tests {
         parse_wire_json(&text, 32).unwrap()
     }
 
+    fn set_row_field(table: &mut WireJsonValue, key: &str, idx: usize, field: &str, json: &str) {
+        let WireJsonValue::Object(root) = table else {
+            panic!("expected a table object");
+        };
+        let WireJsonValue::Array(rows) = root.get_mut(key).unwrap() else {
+            panic!("expected an array at {key}");
+        };
+        let WireJsonValue::Object(row) = &mut rows[idx] else {
+            panic!("expected an object at {key}[{idx}]");
+        };
+        *row.get_mut(field).unwrap() = parse_wire_json(json, 32).unwrap();
+    }
+
+    #[test]
+    fn utc_day_and_nullable_timestamp_preserve_exact_milliseconds() {
+        assert_eq!(utc_day_start_ms("1970-01-03", "day").unwrap(), 172_800_000);
+        let table = parse_wire_json(
+            r#"{"none":null,"time":"1970-01-03T01:02:03Z","bad":"not a timestamp"}"#,
+            32,
+        )
+        .unwrap();
+        let obj = as_obj(&table, "time").unwrap();
+        let read = |key| opt_rfc3339_ms(obj, key, "time");
+        assert_eq!(read("none").unwrap(), None);
+        assert_eq!(read("time").unwrap(), Some(176_523_000));
+        assert!(matches!(
+            read("bad"),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        // Nullable fields must still be present on the wire.
+        assert!(matches!(
+            read("missing"),
+            Err(DatasetError::SchemaStructure { .. })
+        ));
+    }
+
     #[test]
     fn template_capability_protocol_wire_roundtrip_and_rejects_underscore() {
         assert_eq!(
@@ -2037,6 +2074,28 @@ mod tests {
             TemplateCapabilityProtocol::from_wire_str("stratum_v2_jd", "t"),
             Err(DatasetError::SchemaStructure { .. })
         ));
+    }
+
+    #[test]
+    fn table1_partial_day_requires_both_cutoff_date_and_instant() {
+        let mut table = mutate_fixture("valid-btc-consensus-epochs.json", |s| {
+            *s = s.replace("2026-02-17T23:59:59Z", "2024-04-24T12:00:00Z");
+        });
+        let key = "daily_chain_stats";
+        set_row_field(&mut table, key, 0, "difficulty_close", "1.0");
+        set_row_field(&mut table, key, 0, "as_of_utc", r#""2024-04-24T12:00:00Z""#);
+        let rows = parse_daily_chain_stats(&table, "t1").unwrap();
+        assert_eq!(rows[0].difficulty_close, 1.0);
+
+        let mut wrong_day = table.clone();
+        set_row_field(&mut wrong_day, key, 0, "date_utc", r#""2024-04-23""#);
+        set_row_field(&mut table, key, 0, "as_of_utc", r#""2024-04-24T11:59:59Z""#);
+        for invalid in [wrong_day, table] {
+            assert!(matches!(
+                parse_daily_chain_stats(&invalid, "t1"),
+                Err(DatasetError::InvalidCausalTimestamp { .. })
+            ));
+        }
     }
 
     #[test]
@@ -2158,14 +2217,24 @@ mod tests {
         assert!(zrows[0].inscription_fee_btc.is_sign_positive());
         assert_eq!(zrows[0].inscription_fee_share, None);
 
-        // Zero-block day with non-null hashrate
-        let zero_block_bad = mutate_fixture("valid-btc-consensus-epochs.json", |s| {
-            *s = s.replace(r#""blocks_mined": 146"#, r#""blocks_mined": 0"#);
-        });
-        assert!(matches!(
-            parse_daily_chain_stats(&zero_block_bad, "t1"),
-            Err(DatasetError::CrossRecordInvariant { .. })
-        ));
+        for field in [
+            "estimated_active_hashrate_ehs",
+            "median_feerate_sat_per_vb",
+            "total_fee_btc",
+        ] {
+            let mut bad = zero_block_ok.clone();
+            let key = "daily_chain_stats";
+            set_row_field(&mut bad, key, 0, field, "1.0");
+            if field == "total_fee_btc" {
+                // A positive fee otherwise requires a share, even with no inscriptions.
+                set_row_field(&mut bad, key, 0, "inscription_fee_share", "0.0");
+            }
+            assert!(matches!(
+                parse_daily_chain_stats(&bad, "t1"),
+                Err(DatasetError::CrossRecordInvariant { detail, .. })
+                    if detail.starts_with("zero-block day")
+            ));
+        }
 
         // Positive-block day missing hashrate / non-positive hashrate / missing feerate
         let pos_null_hr = mutate_fixture("valid-btc-consensus-epochs.json", |s| {
@@ -2308,6 +2377,29 @@ mod tests {
     }
 
     #[test]
+    fn table2_open_and_close_must_each_lie_within_inclusive_bar() {
+        let valid = load_fixture("valid-btc-spot-and-ai-index-daily.json");
+        let key = "daily_observations";
+        for field in ["btc_open_usd", "btc_close_usd"] {
+            // The first bar spans 95410.25 through 97840.00.
+            for outside in ["95410.24", "97840.01"] {
+                let mut bad = valid.clone();
+                set_row_field(&mut bad, key, 0, field, outside);
+                assert!(matches!(
+                    parse_btc_spot_and_ai_index_daily(&bad, "t2"),
+                    Err(DatasetError::CrossRecordInvariant { detail, .. })
+                        if detail.starts_with("BTC OHLC")
+                ));
+            }
+            for edge in ["95410.25", "97840.0"] {
+                let mut bar = valid.clone();
+                set_row_field(&mut bar, key, 0, field, edge);
+                parse_btc_spot_and_ai_index_daily(&bar, "t2").unwrap();
+            }
+        }
+    }
+
+    #[test]
     fn table2_parses_fixture_and_rejects_invalid_variants() {
         let valid = load_fixture("valid-btc-spot-and-ai-index-daily.json");
         let parsed = parse_btc_spot_and_ai_index_daily(&valid, "t2").unwrap();
@@ -2429,11 +2521,16 @@ mod tests {
             Err(DatasetError::SchemaStructure { .. })
         ));
 
-        let bad_ohlc = mutate_fixture("valid-btc-spot-and-ai-index-daily.json", |s| {
-            *s = s.replace(r#""btc_low_usd": 95410.25"#, r#""btc_low_usd": 99000.0"#);
-        });
+        let mut closed_count = valid.clone();
+        set_row_field(
+            &mut closed_count,
+            "daily_observations",
+            1,
+            "ai_constituent_count",
+            "4",
+        );
         assert!(matches!(
-            parse_btc_spot_and_ai_index_daily(&bad_ohlc, "t2"),
+            parse_btc_spot_and_ai_index_daily(&closed_count, "t2"),
             Err(DatasetError::CrossRecordInvariant { .. })
         ));
 
@@ -2719,6 +2816,51 @@ mod tests {
             parse_public_miner_equity_series(&open_zero_close, "t3"),
             Err(DatasetError::SchemaStructure { .. })
         ));
+    }
+
+    #[test]
+    fn table4_extractor_checks_inclusive_height_span_and_majority_count() {
+        // Exercise the extractor directly: full table verification rejects some inputs earlier.
+        let single = parse_wire_json(
+            r#"{
+                "template_capability_evidence": [],
+                "daily_pool_snapshots": [{
+                    "date_utc": "2026-09-15", "as_of_utc": "2026-09-15T23:59:59Z",
+                    "block_height_start": 10, "block_height_end": 10, "total_blocks": 1,
+                    "pools": [{
+                        "pool_id": "pool-a", "beneficial_entity_id": "entity-a",
+                        "is_residual_bucket": false, "blocks_mined": 1,
+                        "pool_block_share": 1.0, "template_protocol": null
+                    }],
+                    "hhi_entity_lower_bound": 1.0, "hhi_entity_upper_bound_disjoint": 1.0,
+                    "hhi_entity_upper_bound": 1.0, "entity_nakamoto_coefficient_51": 1,
+                    "no_entity_majority": false
+                }]
+            }"#,
+            32,
+        )
+        .unwrap();
+        let extract = |table: &WireJsonValue| {
+            extract_verified_daily_pool_snapshots(as_obj(table, "t4")?, "t4")
+        };
+        let parsed = extract(&single).unwrap();
+        assert_eq!(parsed.daily_pool_snapshots[0].total_blocks, 1);
+        for (field, value, reason) in [
+            ("total_blocks", "0", "daily snapshot requires"),
+            ("block_height_end", "9", "daily snapshot requires"),
+            (
+                "entity_nakamoto_coefficient_51",
+                "0",
+                "no_entity_majority == false",
+            ),
+        ] {
+            let mut bad = single.clone();
+            set_row_field(&mut bad, "daily_pool_snapshots", 0, field, value);
+            assert!(matches!(
+                extract(&bad),
+                Err(DatasetError::CrossRecordInvariant { detail, .. }) if detail.starts_with(reason)
+            ));
+        }
     }
 
     #[test]
@@ -3060,6 +3202,15 @@ mod tests {
 
     #[test]
     fn ny_equity_close_calendar_handles_us_dst_and_early_closes() {
+        // In 2025 November starts on Saturday, one day before the first Sunday.
+        assert_eq!(
+            expected_ny_equity_close_utc_hms("2025-11-01").unwrap(),
+            "20:00:00Z"
+        );
+        assert_eq!(
+            expected_ny_equity_close_utc_hms("2025-11-02").unwrap(),
+            "21:00:00Z"
+        );
         assert_eq!(
             expected_ny_equity_close_utc_hms("2026-02-13").unwrap(),
             "21:00:00Z"
@@ -3152,6 +3303,32 @@ mod tests {
         ));
     }
 
+    fn norm_t6(s: &mut String) {
+        *s = s.replace(
+            r#""as_of_utc": "2026-02-14T21:00:00Z""#,
+            r#""as_of_utc": "2026-02-14T23:59:59Z""#,
+        );
+    }
+
+    #[test]
+    fn table6_index_event_cutoff_is_inclusive() {
+        // Hold announcement and release equal and vary only the cutoff by one second.
+        let with_cutoff = |cutoff: &str| {
+            mutate_fixture("valid-corporate-treasuries-mnav.json", |s| {
+                norm_t6(s);
+                *s = s.replace("2026-12-06T23:59:59Z", cutoff);
+            })
+        };
+        let at_release = with_cutoff("2026-11-11T22:23:00Z");
+        parse_corporate_treasury_daily_mnav(&at_release, "t6").unwrap();
+        let before_release = with_cutoff("2026-11-11T22:22:59Z");
+        assert!(matches!(
+            parse_corporate_treasury_daily_mnav(&before_release, "t6"),
+            Err(DatasetError::InvalidCausalTimestamp { detail, .. })
+                if detail.starts_with("index event")
+        ));
+    }
+
     #[test]
     fn table6_parses_fixture_and_rejects_invalid_variants() {
         // Raw fixture stamps closed day 2026-02-14 at 21:00:00Z; verify raw rejection while
@@ -3162,16 +3339,22 @@ mod tests {
             Err(DatasetError::InvalidCausalTimestamp { .. })
         ));
 
-        let norm_t6 = |s: &mut String| {
-            *s = s.replace(
-                r#""as_of_utc": "2026-02-14T21:00:00Z""#,
-                r#""as_of_utc": "2026-02-14T23:59:59Z""#,
-            );
-        };
         let valid = mutate_fixture("valid-corporate-treasuries-mnav.json", norm_t6);
         let parsed = parse_corporate_treasury_daily_mnav(&valid, "t6").unwrap();
         assert_eq!(parsed.index_events.len(), 1);
         assert_eq!(parsed.daily_mnav.len(), 2);
+        let mut closed_cap = valid.clone();
+        set_row_field(
+            &mut closed_cap,
+            "daily_mnav",
+            1,
+            "diluted_market_cap_usd",
+            "1.0",
+        );
+        assert!(matches!(
+            parse_corporate_treasury_daily_mnav(&closed_cap, "t6"),
+            Err(DatasetError::CrossRecordInvariant { .. })
+        ));
         assert_eq!(
             parsed.daily_mnav[0].released_gross_mnav_observation().value,
             Some(1.9631)
