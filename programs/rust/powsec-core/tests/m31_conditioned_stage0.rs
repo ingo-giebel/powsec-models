@@ -224,6 +224,44 @@ fn bayesian_tower_property_recovers_unconditional_marginal_moments_and_covarianc
     );
 }
 
+#[test]
+fn extreme_substep_ai_shock_exceeding_truncation_cap_aborts_with_typed_error() {
+    let cfg = ExogenousFactorsConfig {
+        btc_drift_annual: 0.0,
+        btc_vol_annual: 0.15,
+        ai_equity_drift_annual: 0.0,
+        ai_equity_vol_annual: 0.15,
+        correlation_btc_ai_equity: 0.0,
+        jump_intensity_per_year: 17.744_015_884_809_766,
+        jump_mean_log_btc: 0.0,
+        jump_std_log_btc: 0.0,
+        ai_cojump_beta: 0.0,
+        max_posterior_jump_count: 128,
+        posterior_jump_tail_mass_tol: 1.0e-12,
+        unconditional_poisson_log_tail: -100.0,
+    };
+    let mut rng = StepStageRng::new(&[0x7E; 32], 0, RngStageId::Stage0Exogenous, 0, 8192);
+    let mut state = Stage0State::new();
+    let err = advance_stage0_conditioned_step_with_posterior(
+        &cfg,
+        &mut state,
+        85_000.0,
+        84_000.0,
+        0.25,
+        -0.149_501_861_318_940_58,
+        &mut rng,
+    )
+    .expect_err("186-sigma 15-minute diffusive shock must exceed N_max=128 posterior tail budget");
+    assert_eq!(
+        err,
+        SimulationError::PosteriorJumpTruncationExceeded {
+            path_index: 0,
+            step_index: 0,
+            max_posterior_jump_count: 128,
+        }
+    );
+}
+
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(64))]
 
@@ -239,10 +277,15 @@ proptest! {
         sigma_j in 0.0_f64..0.15,
         beta_ai in -2.0_f64..2.0,
         step_hours in 0.25_f64..=24.0,
-        obs_ai_ret in -0.15_f64..0.15,
+        obs_ai_z in -12.0_f64..12.0,
         path_idx in 0_u64..1000,
         step_idx in 0_u64..1000,
     ) {
+        let step_years = step_hours / 8_760.0;
+        let kappa_j_ai = libm::expm1(beta_ai * mu_j + 0.5 * (beta_ai * sigma_j).powi(2));
+        let m_f0 = (ai_drift - 0.5 * ai_vol * ai_vol - lambda_j * kappa_j_ai) * step_years;
+        let obs_ai_ret = m_f0 + obs_ai_z * ai_vol * libm::sqrt(step_years);
+
         let cfg = ExogenousFactorsConfig {
             btc_drift_annual: btc_drift,
             btc_vol_annual: btc_vol,

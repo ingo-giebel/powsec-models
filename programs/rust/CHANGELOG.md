@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.33.0"
+version: "0.34.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261222-002
+
+```yaml
+id: "CHG-20261222-002"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Covers daily-series UTC day, nullable timestamp, DST/EST NY close, OHLC, single-height pool snapshot, inclusive corporate index-event cutoff, and substep-scaled Stage 0 posterior-truncation boundaries and simplifies a redundant same-date close comparison in `powsec-core::dataset_series` (`481` passing Rust test executions, `93.31%` line coverage across `59,261` lines; `342/342` `dataset-series` `--changed-since v2.0.0` mutants passed with `0` missed and `0` timeouts).
 
 ## CHG-20261222-001
 

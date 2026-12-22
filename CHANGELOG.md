@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.64.0"
+version: "0.65.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261222-002
+
+```yaml
+id: "CHG-20261222-002"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds daily empirical series boundary, DST/EST session-close, nullable causal-timestamp, and substep-scaled Stage 0 posterior-truncation tests and simplifies an algebraically redundant same-date close-vs.-midnight release comparison in `powsec-core::dataset_series` (`481` passing Rust test executions, `93.31%` line coverage across `59,261` lines; `16/25` `--changed-since v2.0.0` mutation scopes verified with `0` missed and `0` timeouts across `inference`, `scoring`, `orchestrator`, `engines`, `legacy-v1`, `dataset-series`, `alignment`, `cadence`, `sha256`, `scenario`, and `6` zero-mutant foundation scopes), and updates [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.84.0`).
 
 ## CHG-20261222-001
 

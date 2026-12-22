@@ -2,7 +2,7 @@
 title: "PoW Security Models programs changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models programs changelog
 
 This changelog records intentional changes to the programs directory of PoW Security Models and their consequences.
+
+## CHG-20261222-002
+
+```yaml
+id: "CHG-20261222-002"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds targeted daily-series boundary, DST/EST equity-close, and nullable RFC-3339 timestamp tests and removes an algebraically unreachable duplicate same-date NY-close vs. `23:59:59Z` comparison in `powsec-core::dataset_series` (`342/342` `dataset-series` `--changed-since v2.0.0` mutants verified with `0` missed and `0` timeouts).
 
 ## CHG-20261222-001
 

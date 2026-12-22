@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.29.0"
+version: "0.30.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261222-002
+
+```yaml
+id: "CHG-20261222-002"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/dataset_series.rs"
+  - "programs/rust/powsec-core/tests/m31_conditioned_stage0.rs"
+breaking: false
+```
+
+Adds boundary and single-condition validation tests across UTC day-start arithmetic, nullable RFC-3339 timestamps, US DST/EST equity-close schedules, Table 1 partial-day and zero-block invariants, Table 2 OHLC and closed-session invariants, Table 4 single-height and majority-NC guards, Table 6 inclusive index-event cutoffs, and substep-scaled Stage 0 `PosteriorJumpTruncationExceeded` boundaries, and removes an algebraically unreachable same-date NY-close vs. `23:59:59Z` comparison in `dataset_series.rs` (`98.32%` line coverage; `342/342` `--changed-since v2.0.0` mutants verified with `0` missed and `0` timeouts).
 
 ## CHG-20261222-001
 
