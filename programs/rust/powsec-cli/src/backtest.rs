@@ -6180,6 +6180,77 @@ mod tests {
     }
 
     #[test]
+    fn ablation_axes_have_stable_ordered_slugs() {
+        assert_eq!(
+            AblationEngineId::ALL.map(engine_slug),
+            [
+                "e1_discrete_daa",
+                "e2_ai_equity_beta",
+                "e3_cohort_pool_routing",
+                "e4_elastic_fee_eviction",
+                "e5_depth_and_corporate_gate",
+            ]
+        );
+        assert_eq!(
+            AblationEstimand::ALL.map(estimand_slug),
+            [
+                "hashrate_survival_exceedance",
+                "min_active_hashrate_fraction",
+                "peak_epoch_duration_seconds",
+                "max_log_price_drawdown",
+                "terminal_log_btc_price",
+                "total_fee_revenue_btc",
+                "permanently_insolvent_cohort_fraction",
+                "corporate_equity_wipeout_rate",
+                "peak_entity_hhi_lb",
+            ]
+        );
+    }
+
+    #[test]
+    fn csv_confidence_rows_match_json_endpoints_and_keep_legacy_fields_blank() {
+        let ci = BootstrapConfidenceInterval {
+            lower: -0.75,
+            upper: 0.125,
+        };
+        let mut rows = Vec::new();
+        let status = LegacyCalendarStatus::NotApplicable { reason: "no data" };
+        push_legacy_na_row(&mut rows, "R5", &status);
+        push_ci_row(&mut rows, "R5", "mean", 0.95, ci, "interval");
+        assert_eq!(rows.len(), 2);
+        let legacy = &rows[0];
+        assert_eq!(legacy.note, "no data");
+        assert_eq!(legacy.status, "not_applicable");
+        assert_eq!(legacy.ci_confidence_level, None);
+        assert_eq!((legacy.ci_lower, legacy.ci_upper), (None, None));
+        let row = &rows[1];
+        assert_eq!(row.status, "bootstrap_ci");
+        assert_eq!(row.ci_confidence_level, Some(0.95));
+        let json = ci_to_json(ci).unwrap();
+        let obj = json.as_object().unwrap();
+        for (key, value, text) in [
+            ("lower", row.ci_lower, "-0.75"),
+            ("upper", row.ci_upper, "0.125"),
+        ] {
+            assert_eq!(fmt_csv_opt_f64(value).unwrap(), text);
+            assert_eq!(obj[key], json_opt_f64(value).unwrap());
+        }
+        assert!(
+            ci_to_json(BootstrapConfidenceInterval {
+                upper: f64::NAN,
+                ..ci
+            })
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn lock_labels_preserve_safe_ascii_and_replace_each_unsafe_character() {
+        assert_eq!(sanitize_lock_label(""), "output");
+        assert_eq!(sanitize_lock_label("A0-z_9.λ /"), "A0-z_9.___");
+    }
+
+    #[test]
     fn design_and_cadence_serialization_distinguishes_all_axes() {
         assert_eq!(
             design_mode_slug(AblationDesignMode::LeaveOneAndTwoOut17),

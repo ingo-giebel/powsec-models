@@ -3069,6 +3069,42 @@ mod tests {
     }
 
     #[test]
+    fn posterior_skips_zero_bins_at_adjacent_uniform_draws() -> Result<(), SimulationError> {
+        let post = ConditionedJumpPosterior {
+            certified_max_jumps: 5,
+            probabilities: vec![0.0, 0.125, 0.0, 0.5, 0.0, 0.375],
+            prior_jump_ge_1_prob: 1.0,
+            posterior_jump_ge_1_prob: 1.0,
+            retained_log_evidence: 0.0,
+            tail_bound_log_evidence: -40.0,
+            omitted_tail_mass_upper_bound: 0.0,
+        };
+        assert_eq!(post.mode_jump_count(), 3);
+        assert!(post.invert_cdf(0.0_f64.next_down()).is_err());
+        assert_eq!(post.invert_cdf(-0.0)?, 1);
+        for (u, before, after) in [(0.125_f64, 1, 3), (0.625, 3, 5)] {
+            assert_eq!(post.invert_cdf(u.next_down())?, before);
+            assert_eq!(post.invert_cdf(u)?, after);
+            assert_eq!(post.invert_cdf(u.next_up())?, after);
+        }
+        assert_eq!(post.invert_cdf(1.0_f64.next_down())?, 5);
+        assert!(post.invert_cdf(1.0).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn expansion_third_component_resolves_both_sides_of_halfway() {
+        let half = f64::EPSILON / 2.0;
+        let tiny = libm::scalbn(1.0, -108);
+        for sign in [-1.0, 1.0] {
+            for (tail, rounded) in [(-tiny, 1.0), (0.0, 1.0), (tiny, 1.0_f64.next_up())] {
+                let mut terms = vec![sign * tail, sign * half, sign];
+                assert_eq!(round_compressed_expansion(&mut terms), sign * rounded);
+            }
+        }
+    }
+
+    #[test]
     fn posterior_mode_and_invert_cdf_handle_ties_boundaries_and_trailing_zeros()
     -> Result<(), SimulationError> {
         let tie_post = ConditionedJumpPosterior {

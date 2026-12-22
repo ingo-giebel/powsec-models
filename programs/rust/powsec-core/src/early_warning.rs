@@ -5736,6 +5736,60 @@ mod tests {
     }
 
     #[test]
+    fn isolated_warning_hits_only_strictly_future_events_through_the_horizon() -> TestResult {
+        let warnings = [true, false, false, false];
+        for day in 0..4 {
+            let mut events = [false; 4];
+            events[day] = true;
+            let c = compute_uncensored_forward_horizon(&warnings, &events, 2, 0.05, 1e-9, 2)?;
+            assert_eq!(c.right_censored_tail_excluded, 2);
+            let c = c.classification;
+            let hit = day == 1 || day == 2;
+            let missed = day == 2 || day == 3;
+            assert_eq!(c.sample_count, 2);
+            assert_eq!(c.true_positives, u32::from(hit));
+            assert_eq!(c.false_positives, u32::from(!hit));
+            assert_eq!(c.false_negatives, u32::from(missed));
+            assert_eq!(c.true_negatives, u32::from(!missed));
+            let lead = compute_episode_onset_lead(&warnings, &events, 2)?;
+            assert_eq!(lead.total_episode_onsets, 1);
+            assert_eq!(lead.verifiable_post_origin_onsets, usize::from(day != 0));
+            assert_eq!(lead.warned_onsets, usize::from(hit));
+            assert_eq!(lead.min_earliest_lead_steps, hit.then_some(day));
+            assert_eq!(lead.max_earliest_lead_steps, hit.then_some(day));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn episode_seal_encodes_offset_leads_and_missing_values_in_order() -> TestResult {
+        let mut h = Sha256Stream::new();
+        let events = [true, false, false, true, true, false, true];
+        let warnings = [false, true, true, true, false, true, false];
+        let lead = compute_episode_onset_lead(&warnings, &events, 3)?;
+        assert_eq!(lead.min_earliest_lead_steps, Some(2));
+        assert_eq!(lead.max_earliest_lead_steps, Some(3));
+        hash_episode_lead(&mut h, &lead);
+        hash_episode_lead(&mut h, &compute_episode_onset_lead(&[], &[], 1)?);
+        let mut expected = Vec::new();
+        for value in [3_u64, 3, 2, 2] {
+            expected.extend(value.to_le_bytes());
+        }
+        for payload in [
+            1.0_f64.to_le_bytes(),
+            2_u64.to_le_bytes(),
+            3_u64.to_le_bytes(),
+        ] {
+            expected.push(1);
+            expected.extend(payload);
+        }
+        expected.extend(1_u64.to_le_bytes());
+        expected.extend([0; 3 * 8 + 3]);
+        assert_eq!(h.finalize_bytes(), crate::sha256::sha256_bytes(&expected));
+        Ok(())
+    }
+
+    #[test]
     fn forward_and_episode_windows_are_directional() -> TestResult {
         for (warnings, events, horizon) in
             [(&[true][..], &[false, false][..], 1), (&[true], &[true], 0)]

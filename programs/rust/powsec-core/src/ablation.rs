@@ -5049,6 +5049,64 @@ mod tests {
     }
 
     #[test]
+    fn optional_seal_fields_use_presence_tags_and_canonical_payload_bytes() {
+        let mut h = Sha256Stream::new();
+        stream_opt_u32(&mut h, None);
+        stream_opt_u32(&mut h, Some(0x1234));
+        stream_opt_u64(&mut h, None);
+        stream_opt_u64(&mut h, Some(1 << 40));
+        stream_opt_f64(&mut h, None);
+        stream_opt_f64(&mut h, Some(-0.0));
+        stream_opt_str(&mut h, None);
+        stream_opt_str(&mut h, Some("λ"));
+        stream_opt_experiment_boundary(&mut h, None);
+        let mut bytes = Vec::new();
+        for field in [
+            &0x1234_u32.to_le_bytes()[..],
+            &(1_u64 << 40).to_le_bytes(),
+            &0.0_f64.to_le_bytes(),
+            &2_u64.to_le_bytes(),
+        ] {
+            bytes.extend([0, 1]);
+            bytes.extend_from_slice(field);
+        }
+        bytes.extend_from_slice("λ".as_bytes());
+        bytes.push(0);
+        assert_eq!(h.finalize_bytes(), crate::sha256::sha256_bytes(&bytes));
+    }
+
+    #[test]
+    fn deviation_magnitude_handles_cancellation_signed_ties_and_overflow() {
+        assert_eq!(deviation_magnitude(-3.5, -3.5).to_bits(), 0);
+        for sign in [-1.0, 1.0] {
+            assert_eq!(deviation_magnitude(sign * 7.5, sign * 2.0), 5.5);
+            // Half an ulp above 2 rounds back to 2; subtracting it steps below 2.
+            let residual = sign * f64::EPSILON;
+            assert_eq!(two_sum(sign * 2.0, residual), (sign * 2.0, residual));
+            assert_eq!(deviation_magnitude(sign * 2.0, -residual), 2.0);
+        }
+        // For finite sums the absolute residual rounds away. On overflow the
+        // residual is NaN, distinguishable from the infinite high part alone.
+        assert!(deviation_magnitude(f64::MAX, -f64::MAX).is_nan());
+    }
+
+    #[test]
+    fn deviation_rescaling_recovers_two_sample_error_when_squares_underflow()
+    -> Result<(), AblationError> {
+        let x = 2.0e-149;
+        let y = x * (1.0 + f64::exp2(-45.0));
+        assert_eq!(standard_error_shift(y), 0);
+        let expected = (y - x) / 2.0;
+        assert!(expected > 0.0);
+        assert_eq!(expected * expected, 0.0);
+        let se = rescaled_sample_standard_error(&[x, y], (x + y) / 2.0, "tiny spread")?
+            .unwrap_or_default();
+        assert!(se.is_finite() && se > 0.0);
+        assert!((se / expected - 1.0).abs() < 1e-11);
+        Ok(())
+    }
+
+    #[test]
     fn standard_error_scale_boundaries_and_signed_residuals() -> Result<(), AblationError> {
         let lo = 1e-150_f64;
         let hi = 1e150_f64;

@@ -4426,6 +4426,55 @@ mod tests {
     use std::error::Error;
 
     #[test]
+    fn type7_weights_cross_both_exponent_bands_without_losing_scale() {
+        for exponent in [-513, -512, -511, 511, 512, 513] {
+            let x = libm::scalbn(1.0, exponent);
+            // Endpoints differ by 20 units, so each twentieth advances by one unit.
+            for weight in [0.0, 1.0, 9.0, 10.0, 11.0, 19.0, 20.0] {
+                assert_eq!(
+                    exact_banded_type7_quantile(-x, 19.0 * x, 20.0 - weight, weight),
+                    Ok((weight - 1.0) * x)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn optional_ensembles_preserve_missing_empty_and_nonfinite_distinctions()
+    -> Result<(), HindcastError> {
+        assert_eq!(summarize_optional(&[], "empty")?, None);
+        assert!(summarize_optional(&[f64::NAN], "bad").is_err());
+        let summary = summarize_optional(&[3.0, -1.0], "two")?;
+        assert_eq!(
+            summary,
+            Some(EnsembleSummary {
+                sample_count: 2,
+                point_mean: 1.0,
+                quantiles: [-0.8, 1.0, 2.8],
+            })
+        );
+        let mut h = Sha256Stream::new();
+        seal_push_opt_ensemble(&mut h, &None);
+        seal_push_opt_ensemble(&mut h, &summary);
+        let mut bytes = vec![0, 1];
+        bytes.extend(2_u64.to_le_bytes());
+        for value in [1.0_f64, -0.8, 1.0, 2.8] {
+            bytes.extend(value.to_le_bytes());
+        }
+        assert_eq!(h.finalize_bytes(), crate::sha256::sha256_bytes(&bytes));
+        Ok(())
+    }
+
+    #[test]
+    fn replay_seed_hex_keeps_leading_zeroes_and_high_nibbles() {
+        let bytes = core::array::from_fn(|i| (i as u8).wrapping_mul(17));
+        assert_eq!(
+            encode_lower_hex_32(&bytes),
+            "00112233445566778899aabbccddeeff102132435465768798a9bacbdcedfe0f"
+        );
+    }
+
+    #[test]
     fn ensemble_summary_handles_full_range_cancellations_quantiles_and_errors()
     -> Result<(), HindcastError> {
         let m = f64::MAX;

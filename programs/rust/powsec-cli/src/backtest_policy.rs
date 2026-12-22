@@ -2795,6 +2795,46 @@ mod tests {
     }
 
     #[test]
+    fn integer_decoders_reject_lossy_coercions_and_overflow_after_schema_checks() {
+        let schema = wire(r#"{"n":{}}"#);
+        let props = schema.as_object().unwrap();
+        for limit in [u64::from(u32::MAX), i64::MAX as u64] {
+            for n in [limit - 1, limit, limit + 1] {
+                let obj = wire(&format!(r#"{{"n":{n}}}"#));
+                let obj = obj.as_object().unwrap();
+                assert_eq!(decode_u64(props, props, obj, "n", "p", "x").unwrap(), n);
+                assert_eq!(
+                    decode_u32(props, props, obj, "n", "p", "x").ok(),
+                    u32::try_from(n).ok()
+                );
+                assert_eq!(
+                    decode_i64(props, props, obj, "n", "p", "x").ok(),
+                    i64::try_from(n).ok()
+                );
+            }
+        }
+        for value in ["-1", "1.0", "1.5", "true", "null", r#""2""#] {
+            let obj = wire(&format!(r#"{{"n":{value}}}"#));
+            assert!(decode_u64(props, props, obj.as_object().unwrap(), "n", "p", "x").is_err());
+        }
+    }
+
+    #[test]
+    fn cohort_indices_keep_input_order_and_enforce_both_item_bounds() {
+        let schema = wire(r#"{"ids":{"items":{"minimum":2,"maximum":4}}}"#);
+        let props = schema.as_object().unwrap();
+        let decode = |values: &str| {
+            let obj = wire(&format!(r#"{{"ids":{values}}}"#));
+            decode_unique_cohort_indices(props, props, obj.as_object().unwrap(), "ids", "x", "p")
+        };
+        assert_eq!(decode("[4,2,3]").unwrap(), [4, 2, 3]);
+        assert_eq!(decode("[3]").unwrap(), [3]);
+        for invalid in ["[]", "[1]", "[5]", "[2,3,2]", "[-1]", "[3.5]", "2"] {
+            assert!(decode(invalid).is_err(), "{invalid}");
+        }
+    }
+
+    #[test]
     fn numeric_schema_limits_distinguish_equality_from_adjacent_floats() {
         for (key, lower, inclusive) in [
             ("minimum", true, true),

@@ -2073,6 +2073,43 @@ mod tests {
     }
 
     #[test]
+    fn tick_anchors_and_span_padding_switch_only_past_inclusive_limits() {
+        for (edge, before, after) in [(7.0_f64, "start", "middle"), (93.0, "middle", "end")] {
+            let anchor = |x| compute_date_tick_layout(x, 10.0, 100.0, 2).0;
+            assert_eq!(anchor(edge.next_down()), before);
+            assert_eq!(anchor(edge), "middle");
+            assert_eq!(anchor(edge.next_up()), after);
+        }
+        let eps = f64::EPSILON;
+        for span in [eps.next_down(), eps] {
+            assert_eq!(map_linear(0.0, span, 0.0, 2.0, 8.0), 5.0);
+            assert_eq!(nice_bounds(&[-span, 0.0]), (-span - 0.1, 0.1));
+        }
+        let span = eps.next_up();
+        assert_eq!(map_linear(0.0, span, 0.0, 2.0, 8.0), 8.0);
+        assert_eq!(
+            nice_bounds(&[-span, 0.0]),
+            (-span - span * 0.06, span * 0.06)
+        );
+    }
+
+    #[test]
+    fn coordinate_rounding_strips_only_rounded_negative_zero() {
+        let tie = -0.125_f64;
+        for (v, expected) in [
+            (tie.next_down(), "-0.13"),
+            (tie, "-0.12"),
+            (tie.next_up(), "-0.12"),
+        ] {
+            assert_eq!(fmt_coord(v, 2).unwrap(), expected);
+        }
+        assert_eq!(fmt_coord(-0.5, 0).unwrap(), "0");
+        assert_eq!(fmt_coord((-0.5_f64).next_down(), 0).unwrap(), "-1");
+        assert_eq!(short_digest("0123456789aλb"), "0123456789aλb");
+        assert_eq!(xml_escape("&lt;&&"), "&amp;lt;&amp;&amp;");
+    }
+
+    #[test]
     fn date_ticks_anchor_after_quantization_and_preserve_endpoints() {
         for (x, expected) in [
             (0.0, ("start", 2.0, 2.0, 12.0)),

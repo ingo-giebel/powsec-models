@@ -8493,6 +8493,66 @@ mod tests {
         Ok(())
     }
     #[test]
+    fn binary_power_scale_floors_subnormals_and_tracks_largest_absolute_exponent() {
+        for value in [0.0, f64::from_bits(1), f64::MIN_POSITIVE.next_down()] {
+            assert_eq!(binary_power_scale(&[-value]), f64::MIN_POSITIVE);
+        }
+        for power in [f64::MIN_POSITIVE, 0.125, 8.0, libm::scalbn(1.0, 1023)] {
+            for value in [power, power.next_up()] {
+                assert_eq!(binary_power_scale(&[power / 4.0, -value, 0.0]), power);
+            }
+            let prev = (power / 2.0).max(f64::MIN_POSITIVE);
+            assert_eq!(binary_power_scale(&[power.next_down()]), prev);
+        }
+    }
+
+    #[test]
+    fn scaled_row_losses_distinguish_signed_errors_weights_and_overflow()
+    -> Result<(), ScorecardError> {
+        for scale in [1.0, libm::scalbn(1.0, -800), libm::scalbn(1.0, 800)] {
+            let pairs = [(scale, 5.0 * scale), (3.0 * scale, scale)];
+            let (rmse, signed) = rescaled_rmse_and_msd(&pairs, "rows")?;
+            assert_eq!(rmse, libm::sqrt(10.0) * scale);
+            assert_eq!(signed, -scale);
+            assert_eq!(
+                weighted_rescaled_rmse(&[-4.0 * scale, 2.0 * scale], &[1.0, 3.0]),
+                libm::sqrt(7.0) * scale
+            );
+        }
+        assert_eq!(weighted_rescaled_rmse(&[-0.0], &[2.0]).to_bits(), 0);
+        assert!(rescaled_rmse_and_msd(&[], "empty").is_err());
+        for (pair, expected) in [
+            ((f64::MAX, -f64::MAX), PairLossError::ResidualOverflow),
+            ((f64::NAN, 1.0), PairLossError::NonFinite),
+            ((1.0, f64::INFINITY), PairLossError::NonFinite),
+        ] {
+            assert!(matches!(
+                rescaled_rmse_and_msd(&[pair], "invalid"),
+                Err(ScorecardError::PairLoss { source, .. }) if source == expected
+            ));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn percentile_ci_changes_at_integer_tail_ranks() -> Result<(), ScorecardError> {
+        // Nine draws put the two ranks exactly at 2 and 6 for alpha = 1/2.
+        let draws = vec![6.0, 5.0, 7.0, -0.0, 4.0, 2.0, 1.0, 8.0, 3.0];
+        for (alpha, lower, upper) in [
+            (0.5_f64.next_down(), 1.0, 6.0),
+            (0.5, 2.0, 6.0),
+            (0.5_f64.next_up(), 2.0, 6.0),
+            (0.5 - f64::EPSILON, 1.0, 7.0),
+        ] {
+            assert_eq!(
+                equal_tailed_percentile_ci(draws.clone(), alpha, "ranks")?,
+                BootstrapConfidenceInterval { lower, upper }
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
     fn bootstrap_percentile_indices_ties_and_replication_floor() -> Result<(), ScorecardError> {
         let ci = |draws, alpha| equal_tailed_percentile_ci(draws, alpha, "draws");
         let draws = vec![7.0, 2.0, 5.0, 1.0, 4.0, 3.0, 6.0, 8.0];
