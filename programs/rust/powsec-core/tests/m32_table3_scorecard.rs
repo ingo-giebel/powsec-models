@@ -426,6 +426,21 @@ fn empirical_table3_scorecard_is_bit_reproducible_across_threads_and_matches_fro
             .evaluated_pairs,
         202
     );
+    let r6_pos_rmse = r1
+        .row6_spot_etf_redemption
+        .v2_positive_part_redemption_btc
+        .scores
+        .rmse;
+    let r6_signed_rmse = r1
+        .row6_spot_etf_redemption
+        .v2_signed_net_outflow_btc
+        .scores
+        .rmse;
+    assert!(
+        (r6_pos_rmse - 9_623.690_587_095_325).abs() < 1e-9
+            && (r6_signed_rmse - 10_429.473_922_850_453).abs() < 1e-9,
+        "unexpected Row 6 RMSEs: pos={r6_pos_rmse}, signed={r6_signed_rmse}"
+    );
 
     // Row 7: 193 observed CME sessions + 9 unarchived expiry rolls => BrokenCadence; 41 CFTC weeks
     assert_eq!(r1.row7_cme_basis_and_unwind.open_cme_sessions, 202);

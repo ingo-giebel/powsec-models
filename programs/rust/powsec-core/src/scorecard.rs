@@ -6033,11 +6033,13 @@ pub fn evaluate_table3_scorecard(
                 (
                     ForecastPair {
                         observed: r.positive,
-                        ..p
+                        point: p.point,
+                        quantiles: p.quantiles,
                     },
                     ForecastPair {
                         observed: r.signed,
-                        ..p
+                        point: p.point,
+                        quantiles: p.quantiles,
                     },
                 )
             })

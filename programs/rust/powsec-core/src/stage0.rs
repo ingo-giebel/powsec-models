@@ -3894,6 +3894,10 @@ mod tests {
             Err(SimulationError::InvalidStepDurationHours { .. })
         ));
         assert!(matches!(
+            sample_conditioned_window_substeps(&cfg, &seed, 0, u64::MAX, 2, 0.0, 0.0, sp24),
+            Err(SimulationError::InvalidStepDurationHours { step_hours }) if step_hours == 0.0
+        ));
+        assert!(matches!(
             sample_conditioned_window_substeps(&cfg, &seed, 0, u64::MAX, 2, 1.0, 0.0, sp24),
             Err(SimulationError::InvalidExogenousState { .. })
         ));
