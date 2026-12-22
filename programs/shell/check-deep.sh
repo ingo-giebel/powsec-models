@@ -1663,7 +1663,9 @@ mkdir -p "$work_root/bin" "$work_root/test-tmp" "$work_root/project/.mutants-tmp
 real_cargo=$(command -v cargo)
 scoped_nextest_accel=0
 scoped_build_args_str=""
-scoped_fast_filter=""
+scoped_unit_filter=""
+scoped_integ_filter=""
+scoped_rest_filter=""
 if [ "$mode_workspace" -eq 0 ] && [ -n "$scope_id" ] && [ "$scope_include_workspace_cli_tests" != "true" ] && [ "$effective_test_tool" = "nextest" ]; then
     scoped_nextest_accel=1
     declare -a scoped_build_args=(--locked)
@@ -1677,23 +1679,39 @@ if [ "$mode_workspace" -eq 0 ] && [ -n "$scope_id" ] && [ "$scope_include_worksp
         scoped_build_args+=(--test "$tgt")
     done
     scoped_build_args_str=$(printf '%q ' "${scoped_build_args[@]}")
-    declare -a fast_terms=("kind(test)" "kind(bin)")
-    for rf in "${scope_rel_files[@]}"; do
-        stem="${rf##*/}"
-        stem="${stem%.rs}"
-        if [ "$stem" = "lib" ]; then
-            fast_terms+=("test(/^tests::/)")
-        elif [ "$stem" != "main" ]; then
-            fast_terms+=("test(/^${stem}::/)")
-        fi
-    done
-    for term in "${fast_terms[@]}"; do
-        if [ -z "$scoped_fast_filter" ]; then
-            scoped_fast_filter="$term"
+    declare -a unit_terms=()
+    if [ "$scope_include_lib" = "true" ]; then
+        for rf in "${scope_rel_files[@]}"; do
+            stem="${rf##*/}"
+            stem="${stem%.rs}"
+            if [ "$stem" = "lib" ]; then
+                unit_terms+=("test(/^tests::/)")
+            elif [ "$stem" != "main" ]; then
+                unit_terms+=("test(/^${stem}::/)")
+            fi
+        done
+    fi
+    unit_disj=""
+    for term in "${unit_terms[@]+"${unit_terms[@]}"}"; do
+        if [ -z "$unit_disj" ]; then
+            unit_disj="$term"
         else
-            scoped_fast_filter="$scoped_fast_filter | $term"
+            unit_disj="$unit_disj | $term"
         fi
     done
+    if [ -n "$unit_disj" ]; then
+        scoped_unit_filter="kind(lib) & ($unit_disj)"
+    fi
+    if [ "$scope_include_bin" = "true" ] || [ "${#scope_test_targets[@]}" -gt 0 ]; then
+        scoped_integ_filter="kind(test) | kind(bin)"
+    fi
+    if [ -n "$scoped_unit_filter" ] && [ -n "$scoped_integ_filter" ]; then
+        scoped_rest_filter="not (($scoped_unit_filter) | ($scoped_integ_filter))"
+    elif [ -n "$scoped_unit_filter" ]; then
+        scoped_rest_filter="not ($scoped_unit_filter)"
+    elif [ -n "$scoped_integ_filter" ]; then
+        scoped_rest_filter="not ($scoped_integ_filter)"
+    fi
 fi
 cat > "$work_root/bin/cargo" <<EOF
 #!/usr/bin/env bash
@@ -1720,13 +1738,22 @@ if [ "$scoped_nextest_accel" -eq 1 ] && [ "\${1:-}" = "nextest" ] && [ "\${2:-}"
         eval "extra_build_args=($scoped_build_args_str)"
         "$real_cargo" "\$@" "\${extra_build_args[@]}"
         exit \$?
-    elif [ "\$has_filter_expr" -eq 0 ] && [ -n "$scoped_fast_filter" ]; then
-        "$real_cargo" "\$@" --no-tests=pass -E "$scoped_fast_filter"
-        fast_rc=\$?
-        if [ "\$fast_rc" -ne 0 ]; then
-            exit "\$fast_rc"
+    elif [ "\$has_filter_expr" -eq 0 ] && [ -n "$scoped_rest_filter" ]; then
+        if [ -n "$scoped_unit_filter" ]; then
+            "$real_cargo" "\$@" --no-tests=pass -E "$scoped_unit_filter"
+            unit_rc=\$?
+            if [ "\$unit_rc" -ne 0 ]; then
+                exit "\$unit_rc"
+            fi
         fi
-        "$real_cargo" "\$@" --no-tests=pass -E "not ($scoped_fast_filter)"
+        if [ -n "$scoped_integ_filter" ]; then
+            "$real_cargo" "\$@" --no-tests=pass -E "$scoped_integ_filter"
+            integ_rc=\$?
+            if [ "\$integ_rc" -ne 0 ]; then
+                exit "\$integ_rc"
+            fi
+        fi
+        "$real_cargo" "\$@" --no-tests=pass -E "$scoped_rest_filter"
         exit \$?
     fi
 fi
