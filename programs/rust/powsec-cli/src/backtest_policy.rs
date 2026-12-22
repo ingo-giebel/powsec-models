@@ -3524,4 +3524,150 @@ mod tests {
         }
         Ok(())
     }
+
+    #[test]
+    fn svg_palette_checks_each_channel_independently() {
+        let (schema, body) = load_default_schema_and_policy();
+        let base = wire(&body);
+        for name in [
+            "background",
+            "surface",
+            "text",
+            "muted_text",
+            "grid",
+            "axis",
+            "realized",
+            "v2_primary",
+            "v2_secondary",
+            "legacy_v1",
+            "warning",
+            "positive",
+            "accent_pink",
+            "accent_yellow",
+        ] {
+            let key = format!("svg_render.palette.{name}");
+            let err = decode_with_field(
+                &schema,
+                &base,
+                &key,
+                WireJsonValue::String("#abcdef0".into()),
+            )
+            .unwrap_err();
+            assert!(err.to_string().contains(&key), "{err}");
+        }
+    }
+
+    #[test]
+    fn svg_strictly_positive_fields_reject_signed_zero_and_accept_small_positive_values()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let p = BacktestPolicy::load_from_repo(&root, DEFAULT_BACKTEST_POLICY_REL_PATH)?.svg_render;
+        macro_rules! check { ($($field:ident),+) => { $( {
+            let mut changed=p.clone();
+            changed.$field=-0.;
+            assert!(validate_svg_render_policy_invariants(&changed).unwrap_err().contains(stringify!($field)));
+            changed.$field=f64::MIN_POSITIVE;
+            validate_svg_render_policy_invariants(&changed)?;
+            changed.$field=f64::NEG_INFINITY;
+            assert!(validate_svg_render_policy_invariants(&changed).unwrap_err().contains("finite"));
+        } )+ }; }
+        check!(
+            title_font_px,
+            subtitle_font_px,
+            axis_label_font_px,
+            tick_font_px,
+            legend_font_px,
+            annotation_font_px,
+            primary_stroke_px,
+            secondary_stroke_px,
+            grid_stroke_px
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn svg_gaps_and_overflow_fail_at_the_first_invalid_dimension()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut p =
+            BacktestPolicy::load_from_repo(&root, DEFAULT_BACKTEST_POLICY_REL_PATH)?.svg_render;
+        p.band_opacity = 0_f64.next_up();
+        p.highlight_opacity = 0_f64.next_up();
+        validate_svg_render_policy_invariants(&p)?;
+        for (bad, reason) in [
+            (
+                SvgRenderPolicy {
+                    margin_top_px: -f64::MIN_POSITIVE,
+                    ..p.clone()
+                },
+                "non-negative",
+            ),
+            (
+                SvgRenderPolicy {
+                    panel_gap_px: -f64::MIN_POSITIVE,
+                    ..p.clone()
+                },
+                "non-negative",
+            ),
+            (
+                SvgRenderPolicy {
+                    title_font_px: f64::MAX,
+                    subtitle_font_px: f64::MAX,
+                    margin_top_px: f64::MAX,
+                    ..p.clone()
+                },
+                "margin_top_px",
+            ),
+            (
+                SvgRenderPolicy {
+                    panel_height_px: f64::MAX,
+                    margin_bottom_px: f64::MAX,
+                    ..p.clone()
+                },
+                "canvas height",
+            ),
+            (
+                SvgRenderPolicy {
+                    width_px: f64::MAX,
+                    tick_font_px: f64::MAX,
+                    panel_gap_px: f64::MAX,
+                    ..p.clone()
+                },
+                "tick labels",
+            ),
+        ] {
+            assert!(
+                validate_svg_render_policy_invariants(&bad)
+                    .unwrap_err()
+                    .contains(reason)
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn issuer_cik_is_ten_ascii_digits_with_leading_zeroes_retained() {
+        let (schema, body) = load_default_schema_and_policy();
+        let base = wire(&body);
+        let decode = |s: &str| {
+            decode_with_field(
+                &schema,
+                &base,
+                "scorecard.treasury_entity_ciks.0.issuer_cik",
+                WireJsonValue::String(s.into()),
+            )
+        };
+        for invalid in ["000000001", "00000000001", "000000000x", "00000000é"] {
+            assert!(
+                decode(invalid)
+                    .unwrap_err()
+                    .to_string()
+                    .contains("10-digit SEC CIK")
+            );
+        }
+        assert_eq!(
+            decode("0000000001").unwrap().scorecard.treasury_entity_ciks[0].1,
+            "0000000001"
+        );
+    }
 }

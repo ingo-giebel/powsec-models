@@ -6679,4 +6679,286 @@ mod tests {
         assert_eq!(fs::read(out.join(BACKTEST_MANIFEST_FILE))?, b"{}\n");
         Ok(())
     }
+
+    fn evaluation(inference: CadenceInferenceReport) -> CalendarSeriesEvaluation {
+        CalendarSeriesEvaluation {
+            evaluated_pairs: 3,
+            scores: ForecastScores {
+                count: 3,
+                rmse: 1.5,
+                mean_pinball: [1., 2., 3.],
+                exceedance: [1., 0.5, 0.],
+            },
+            inference,
+        }
+    }
+
+    #[test]
+    fn verified_inference_keeps_loss_and_estimator_columns_separate() -> Result<(), CliError> {
+        use powsec_core::scorecard::MeanLossStandardErrors;
+        let errors = |[squared_error, pinball_05, pinball_50, pinball_95]: [f64; 4]| {
+            MeanLossStandardErrors {
+                squared_error,
+                pinball_05,
+                pinball_50,
+                pinball_95,
+            }
+        };
+        let mut eval = evaluation(CadenceInferenceReport::Verified {
+            cadence: CadenceKind::OrdinalStep {
+                start_step: 7,
+                end_step: 9,
+            },
+            step_count: 3,
+            newey_west_se: errors([1., 2., 3., 4.]),
+            stationary_bootstrap_se: errors([5., 6., 7., 8.]),
+        });
+        let mut rows = Vec::new();
+        push_eval_row(&mut rows, "R1", "metric", &eval, "note");
+        let r = &rows[0];
+        assert_eq!(
+            (
+                r.cadence_status,
+                r.cadence_kind,
+                r.cadence_gap_count,
+                r.note.as_str()
+            ),
+            ("verified", "ordinal_step", Some(0), "note")
+        );
+        assert_eq!(
+            [
+                r.nw_mse_se,
+                r.nw_p05_se,
+                r.nw_p50_se,
+                r.nw_p95_se,
+                r.bs_mse_se,
+                r.bs_p05_se,
+                r.bs_p50_se,
+                r.bs_p95_se
+            ],
+            [1., 2., 3., 4., 5., 6., 7., 8.].map(Some)
+        );
+        let json = series_eval_to_json(&eval)?;
+        let root = json.as_object().unwrap();
+        assert_eq!(root["evaluated_pairs"], json_u64(3));
+        let inf = root["inference"].as_object().unwrap();
+        assert_eq!(inf["step_count"], json_u64(3));
+        assert_eq!(inf["missing_active_slots"], json_u64(0));
+        for (key, values) in [
+            ("newey_west_se", [1., 2., 3., 4.]),
+            ("stationary_bootstrap_se", [5., 6., 7., 8.]),
+        ] {
+            let fields = inf[key].as_object().unwrap();
+            for (name, value) in ["squared_error", "pinball_q05", "pinball_q50", "pinball_q95"]
+                .into_iter()
+                .zip(values)
+            {
+                assert_eq!(fields[name], json_num_f64(value)?);
+            }
+        }
+        if let CadenceInferenceReport::Verified {
+            stationary_bootstrap_se,
+            ..
+        } = &mut eval.inference
+        {
+            stationary_bootstrap_se.pinball_95 = f64::INFINITY;
+        }
+        assert!(series_eval_to_json(&eval).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn broken_and_irregular_rows_distinguish_missing_slots_from_interval_counts()
+    -> Result<(), CliError> {
+        let broken = evaluation(CadenceInferenceReport::BrokenCadence {
+            error: powsec_core::cadence::CadenceError::CalendarDayGap {
+                index: 2,
+                missing_days: 4,
+            },
+            missing_active_slots: 4,
+            detail: "gap, \"daily\"".into(),
+        });
+        let irregular = evaluation(CadenceInferenceReport::IrregularDisclosureIntervals {
+            interval_count: 3,
+            detail: "no\ncadence".into(),
+        });
+        let mut rows = Vec::new();
+        for (eval, status, key, count) in [
+            (&broken, "broken_cadence", "missing_active_slots", 4),
+            (&irregular, "irregular_intervals", "interval_count", 3),
+        ] {
+            push_eval_row(&mut rows, "R2", "loss", eval, "source");
+            let json = series_eval_to_json(eval)?;
+            let inf = json.as_object().unwrap()["inference"].as_object().unwrap();
+            assert_eq!(inf["status"], json_str(status));
+            assert_eq!(inf[key], json_u64(count));
+            assert_eq!(inf["newey_west_se"], WireJsonValue::Null);
+            assert_eq!(inf["stationary_bootstrap_se"], WireJsonValue::Null);
+            assert_eq!(inf.contains_key("error"), key == "missing_active_slots");
+        }
+        assert_eq!(rows.len(), 2);
+        assert_eq!(
+            (rows[0].cadence_gap_count, rows[1].cadence_gap_count),
+            (Some(4), None)
+        );
+        assert_eq!(
+            csv_escape(&rows[0].note),
+            r#""source; CalendarDayGap { index: 2, missing_days: 4 }: gap, ""daily""""#
+        );
+        assert_eq!(csv_escape(&rows[1].note), "\"source; no\ncadence\"");
+        Ok(())
+    }
+
+    #[test]
+    fn curve_json_preserves_empty_bins_skips_and_signed_endpoint_differences()
+    -> Result<(), Box<dyn std::error::Error>> {
+        use powsec_core::legacy_matching::{
+            PriceBinGrid, PriceBinGridPolicy, PriceOutcomeSample, bin_conditional_means,
+            compare_binned_conditional_curves,
+        };
+        let grid = PriceBinGrid::from_policy(PriceBinGridPolicy {
+            lower_bound_usd: 10.,
+            bin_width_usd: 5.,
+            bin_count: 6,
+        })?;
+        let curve = |pairs: &[(f64, f64)]| {
+            bin_conditional_means(
+                &grid,
+                &pairs
+                    .iter()
+                    .map(|&(btc_price_usd, outcome)| PriceOutcomeSample {
+                        btc_price_usd,
+                        outcome,
+                    })
+                    .collect::<Vec<_>>(),
+            )
+        };
+        let mut candidate = curve(&[
+            (9., 1.),
+            (10., 4.),
+            (15., 3.),
+            (35., 1.),
+            (40., 3.),
+            (41., 8.),
+            (42., 8.),
+        ])?;
+        let reference = curve(&[(10., 2.), (20., 1.), (25., 1.), (40., 5.)])?;
+        let json = binned_curve_to_json(&candidate)?;
+        let m = json.as_object()?;
+        assert_eq!(
+            [
+                &m["in_grid_count"],
+                &m["below_grid_count"],
+                &m["above_grid_count"]
+            ],
+            [&json_u64(4), &json_u64(1), &json_u64(2)]
+        );
+        let bins = m["bins"].as_array()?;
+        assert_eq!(bins.len(), 6);
+        assert_eq!(
+            bins[4].as_object()?["conditional_mean"],
+            WireJsonValue::Null
+        );
+        assert_eq!(bins[4].as_object()?["upper_inclusive"], json_bool(false));
+        let last = bins[5].as_object()?;
+        assert_eq!(last["upper_inclusive"], json_bool(true));
+        assert_eq!(last["sample_count"], json_u64(2));
+        assert_eq!(last["conditional_mean"], json_num_f64(2.)?);
+        let mut comparison = compare_binned_conditional_curves(&candidate, &reference)?;
+        let json = matched_curve_to_json(&comparison)?;
+        let m = json.as_object()?;
+        for (key, n) in [
+            ("matched_bin_count", 2),
+            ("skipped_candidate_only_bins", 1),
+            ("skipped_reference_only_bins", 2),
+            ("skipped_both_empty_bins", 1),
+        ] {
+            assert_eq!(m[key], json_u64(n));
+        }
+        assert_eq!(m["mean_signed_difference"], json_num_f64(-0.5)?);
+        let last = m["matched_bins"].as_array()?[1].as_object()?;
+        assert_eq!(last["bin_index"], json_u64(5));
+        assert_eq!(last["signed_difference"], json_num_f64(-3.)?);
+        assert_eq!(last["candidate_count"], json_u64(2));
+        assert_eq!(last["reference_count"], json_u64(1));
+        candidate.bins[5].conditional_mean = Some(f64::NAN);
+        assert!(binned_curve_to_json(&candidate).is_err());
+        comparison.matched_bins[1].signed_difference = f64::INFINITY;
+        assert!(matched_curve_to_json(&comparison).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn manifest_collision_rolls_back_before_install_into_empty_directory()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
+        let out = temp.path().join("bundle");
+        fs::create_dir(&out)?;
+        let payloads = [
+            ("first", b"hello".as_slice()),
+            (BACKTEST_MANIFEST_FILE, b"duplicate"),
+        ];
+        assert!(
+            matches!(publish_backtest_bundle_atomic(&out,&payloads,"{}"),Err(CliError::OutputIo { destination,.. }) if destination.ends_with(BACKTEST_MANIFEST_FILE))
+        );
+        assert_eq!(fs::read_dir(&out)?.count(), 0);
+        assert_eq!(fs::read_dir(temp.path())?.count(), 2);
+        publish_backtest_bundle_atomic(&out, &payloads[..1], "{}")?;
+        assert_eq!(fs::read(out.join("first"))?, b"hello");
+        assert_eq!(fs::read(out.join(BACKTEST_MANIFEST_FILE))?, b"{}");
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn published_artifact_link_to_changed_or_missing_content_fails_verification()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
+        let out = temp.path().join("bundle");
+        let entries = BACKTEST_ARTIFACT_FILES
+            .iter()
+            .map(|file| {
+                format!(
+                    r#"{{"file":"{file}","bytes":3,"sha256":"{}"}}"#,
+                    sha256_hex(b"abc")
+                )
+            })
+            .collect::<Vec<_>>();
+        let payloads = BACKTEST_ARTIFACT_FILES
+            .iter()
+            .map(|&file| (file, b"abc".as_slice()))
+            .collect::<Vec<_>>();
+        publish_backtest_bundle_atomic(
+            &out,
+            &payloads,
+            &format!(r#"{{"artifacts":[{}]}}"#, entries.join(",")),
+        )?;
+        verify_published_bundle(&out)?;
+        let artifact = out.join(BACKTEST_ARTIFACT_FILES.last().unwrap());
+        fs::remove_file(&artifact)?;
+        let replacement = temp.path().join("replacement");
+        std::os::unix::fs::symlink(&replacement, &artifact)?;
+        assert!(
+            matches!(verify_published_bundle(&out), Err(CliError::OutputIo {destination,..}) if Path::new(&destination)==artifact)
+        );
+        fs::write(&replacement, b"ab")?;
+        assert!(
+            verify_published_bundle(&out)
+                .unwrap_err()
+                .to_string()
+                .contains("expected 3 bytes, found 2")
+        );
+        fs::write(&replacement, b"xyz")?;
+        assert!(
+            verify_published_bundle(&out)
+                .unwrap_err()
+                .to_string()
+                .contains(&format!(
+                    "expected {}, found {}",
+                    sha256_hex(b"abc"),
+                    sha256_hex(b"xyz")
+                ))
+        );
+        Ok(())
+    }
 }

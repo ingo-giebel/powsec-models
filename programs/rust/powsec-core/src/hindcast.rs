@@ -5573,4 +5573,315 @@ mod tests {
         assert!(!schedule.is_empty());
         Ok(())
     }
+
+    #[test]
+    fn schedule_digests_bind_each_slot_and_separate_provenance_fields() {
+        let slots = [
+            DailyAiConditioningSlot {
+                date_utc: "2026-02-20".into(),
+                ai_market_open: true,
+                observed_ai_log_return: Some(0.),
+            },
+            DailyAiConditioningSlot {
+                date_utc: "2026-02-21".into(),
+                ai_market_open: false,
+                observed_ai_log_return: None,
+            },
+        ];
+        let empirical =
+            |days: &[DailyAiConditioningSlot]| compute_schedule_sha256("a", "bc", "d", days);
+        let base = empirical(&slots);
+        let synthetic = compute_synthetic_schedule_sha256(&slots);
+        assert_ne!(base, synthetic);
+        for (origin, manifest, table) in [
+            ("x", "bc", "d"),
+            ("a", "x", "d"),
+            ("a", "bc", "x"),
+            ("ab", "c", "d"),
+            ("a", "b", "cd"),
+        ] {
+            assert_ne!(
+                compute_schedule_sha256(origin, manifest, table, &slots),
+                base
+            );
+        }
+        let check = |changed: &[DailyAiConditioningSlot]| {
+            assert_ne!(empirical(changed), base);
+            assert_ne!(compute_synthetic_schedule_sha256(changed), synthetic);
+        };
+        check(&slots[..1]);
+        for i in 0..slots.len() {
+            let mut days = slots.clone();
+            days[i].date_utc.push('x');
+            check(&days);
+            let mut days = slots.clone();
+            days[i].ai_market_open = !days[i].ai_market_open;
+            check(&days);
+            let mut days = slots.clone();
+            days[i].observed_ai_log_return = if i == 0 { None } else { Some(0.) };
+            check(&days);
+        }
+        let mut days = slots;
+        days[0].observed_ai_log_return = Some(-0.);
+        check(&days);
+        days.swap(0, 1);
+        days[1].observed_ai_log_return = Some(0.);
+        check(&days);
+    }
+
+    #[test]
+    fn effective_policy_digest_binds_each_execution_input_but_not_worker_count()
+    -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, mut policy) = verified_fixture()?;
+        policy.policy_sha256 = Some("a".repeat(64));
+        policy.expected_experiment_boundary = Some(Regime2ExperimentBoundary {
+            expected_calibration_manifest_sha256: verified.dataset_manifest.manifest_sha256,
+            expected_evaluation_manifest_sha256: schedule.evaluation_manifest_sha256,
+            expected_origin_cutoff_utc: schedule.origin_cutoff_utc,
+            expected_start_date_utc: schedule.start_date_utc,
+            expected_end_date_utc: schedule.end_date_utc,
+        });
+        policy.corporate_sale_windows.push(HindcastSaleWindowSpec {
+            entity_id: "issuer".into(),
+            start_date_utc: "2026-02-19".into(),
+            end_date_utc: "2026-02-23".into(),
+        });
+        let baseline = policy.effective_policy_sha256();
+        policy.rayon_threads = 9;
+        assert_eq!(baseline, policy.effective_policy_sha256());
+        macro_rules! changes {
+            ($p:ident, $($edit:expr),+ $(,)?) => { $( {
+                let mut $p=policy.clone();
+                $edit;
+                assert_ne!(baseline,$p.effective_policy_sha256(),"{}",stringify!($edit));
+            } )+ };
+        }
+        changes!(
+            p,
+            p.override_paths = None,
+            p.override_paths = Some(3),
+            p.policy_sha256 = None,
+            p.policy_sha256 = Some("b".repeat(64)),
+            p.max_calibration_cutoff_utc.clear(),
+            p.expected_experiment_boundary = None,
+            p.expected_experiment_boundary
+                .as_mut()
+                .unwrap()
+                .expected_calibration_manifest_sha256
+                .clear(),
+            p.expected_experiment_boundary
+                .as_mut()
+                .unwrap()
+                .expected_evaluation_manifest_sha256
+                .clear(),
+            p.expected_experiment_boundary
+                .as_mut()
+                .unwrap()
+                .expected_origin_cutoff_utc
+                .clear(),
+            p.expected_experiment_boundary
+                .as_mut()
+                .unwrap()
+                .expected_start_date_utc
+                .clear(),
+            p.expected_experiment_boundary
+                .as_mut()
+                .unwrap()
+                .expected_end_date_utc
+                .clear(),
+            p.max_substeps_per_day += 1,
+            p.max_completed_epochs_per_path += 1,
+            p.max_retained_path_day_records += 1,
+            p.max_workspace_bytes -= 1,
+            p.conservation_policy.btc_abs_tol = 0.,
+            p.conservation_policy.btc_rel_tol = 0.,
+            p.conservation_policy.usd_abs_tol = 0.,
+            p.conservation_policy.usd_rel_tol = 0.,
+            p.ai_pivot_cohort_indices[0] = 0,
+            p.pure_play_cohort_indices.swap(0, 2),
+            p.corporate_sale_windows.clear(),
+            p.corporate_sale_windows[0].entity_id.clear(),
+            p.corporate_sale_windows[0].start_date_utc.clear(),
+            p.corporate_sale_windows[0].end_date_utc.clear(),
+            p.price_bin_grid_policy.lower_bound_usd += 1.,
+            p.price_bin_grid_policy.bin_width_usd += 1.,
+            p.price_bin_grid_policy.bin_count += 1,
+            p.exit_cascade_window_days += 1,
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn shifted_comparisons_and_extraction_cross_two_word_boundaries() {
+        let mut words = [0; EXACT_SUM_WORDS];
+        // 13 * 2^126 spans words one and two, with one low bit and two high bits.
+        words[1] = 1 << 62;
+        words[2] = 3;
+        for (md, want) in [(12, true), (13, true), (14, false), (17, false)] {
+            assert_eq!(exact_cmp_ge_shifted(&words, md, 126), want);
+        }
+        words[1] -= 1;
+        assert!(!exact_cmp_ge_shifted(&words, 13, 126));
+        words[1] += 2;
+        assert!(exact_cmp_ge_shifted(&words, 13, 126));
+        words[3] = 0x1234;
+        assert_eq!(
+            exact_extract_u128_shr(&words, 126),
+            (0x1234_u128 << 66) | 13
+        );
+        assert_eq!(exact_extract_u128_shr(&words, 128), (0x1234_u128 << 64) | 3);
+    }
+
+    #[test]
+    fn sticky_bit_excludes_the_current_bit_and_zero_extends_past_last_word() {
+        let end = EXACT_SUM_WORDS * 64;
+        for i in [0, 1, 62, 63, 64, 65, 127, 128, end - 2, end - 1] {
+            let mut words = [0; EXACT_SUM_WORDS];
+            words[i / 64] = 1 << (i % 64);
+            assert_eq!(exact_get_bit(&words, i), 1);
+            assert_eq!(exact_get_bit(&words, i + 1), 0);
+            assert!(!exact_any_bit_below(&words, i));
+            assert!(exact_any_bit_below(&words, i + 1));
+            assert_eq!(exact_extract_u128_shr(&words, i), 1);
+            assert_eq!(exact_extract_u128_shr(&words, end), 0);
+        }
+    }
+
+    #[test]
+    fn conservation_tolerances_allow_zero_and_reject_each_invalid_field()
+    -> Result<(), Box<dyn Error>> {
+        let (verified, _, mut policy) = verified_fixture()?;
+        let zero = ConservationTolerancePolicy {
+            btc_abs_tol: 0.,
+            btc_rel_tol: 0.,
+            usd_abs_tol: 0.,
+            usd_rel_tol: 0.,
+        };
+        policy.conservation_policy = zero;
+        validate_policy_scalars(&verified.config, &policy)?;
+        for bad in [-f64::MIN_POSITIVE, f64::INFINITY, f64::NAN] {
+            for tol in [
+                ConservationTolerancePolicy {
+                    btc_abs_tol: bad,
+                    ..zero
+                },
+                ConservationTolerancePolicy {
+                    btc_rel_tol: bad,
+                    ..zero
+                },
+                ConservationTolerancePolicy {
+                    usd_abs_tol: bad,
+                    ..zero
+                },
+                ConservationTolerancePolicy {
+                    usd_rel_tol: bad,
+                    ..zero
+                },
+            ] {
+                policy.conservation_policy = tol;
+                assert!(
+                    matches!(validate_policy_scalars(&verified.config,&policy),Err(HindcastError::InvalidExecutionPolicy { detail }) if detail.contains("conservation tolerance"))
+                );
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn closed_weekend_daily_totals_match_individual_hourly_steps() -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, policy) = verified_fixture()?;
+        let config = &verified.config;
+        let weekend = &schedule.slots()[3..5];
+        assert!(weekend.iter().all(|slot| !slot.ai_market_open));
+        let path =
+            run_single_hindcast_path(config, weekend, 24, &policy, 1).map_err(|e| e.source)?;
+        let mut state = CoupledPathState::from_scenario(config)?;
+        let initial = state.stage0.ai_equity_factor;
+        assert_eq!(path.ai_equity_factor, [initial; 2]);
+        assert_eq!(path.open_session_equity_spread, [None; 2]);
+        for (day, steps) in [(0, 0..24), (1, 24..48)] {
+            let mut blocks = 0_u64;
+            let mut fees = 0.;
+            let mut inscriptions = 0.;
+            let mut redemptions = 0.;
+            let mut basis = 0.;
+            for step in steps {
+                let r = advance_coupled_closed_equity_step(
+                    config,
+                    &mut state,
+                    1,
+                    step,
+                    &policy.conservation_policy,
+                )?;
+                blocks += u64::from(r.stage1_engine1.blocks_mined);
+                fees += r.stage2_engine4.total_fee_revenue_btc;
+                inscriptions += r.stage2_engine4.inscription_fee_revenue_btc;
+                redemptions += r.stage5_engine5.q_etf_spot_btc;
+                basis += r.stage5_engine5.q_basis_btc;
+            }
+            assert!(blocks > 1 && fees > 0.);
+            assert_eq!(path.blocks_mined[day], blocks);
+            assert_eq!(path.total_fee_btc[day], fees);
+            assert_eq!(path.inscription_fee_btc[day], inscriptions);
+            assert_eq!(path.etf_redemption_btc[day], redemptions);
+            assert_eq!(path.basis_unwind_btc[day], basis);
+            assert_eq!(
+                path.spot_btc_close_usd[day],
+                state.engine5.spot_btc_price_usd
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn monday_spread_uses_previous_open_close_and_all_pure_play_cohorts()
+    -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, policy) = verified_fixture()?;
+        let config = &verified.config;
+        let days = &schedule.slots()[2..6];
+        let path = run_single_hindcast_path(config, days, 24, &policy, 0).map_err(|e| e.source)?;
+        assert!(path.open_session_equity_spread[0].is_some());
+        assert_eq!(&path.open_session_equity_spread[1..3], &[None, None]);
+        assert_eq!(path.ai_equity_factor[..3], [path.ai_equity_factor[0]; 3]);
+        let mut closes = path
+            .cohort_equity_index
+            .chunks_exact(config.engine2_miners.cohorts.len());
+        let friday = closes.next().unwrap();
+        let monday = closes.nth(2).unwrap();
+        let ret = |i: usize| safe_log_ratio(monday[i], friday[i]);
+        let expected = ret(1) - (ret(0) + ret(2) + ret(3)) / 3.;
+        assert_ne!(expected, 0.);
+        assert_eq!(path.open_session_equity_spread[3], Some(expected));
+        Ok(())
+    }
+
+    #[test]
+    fn path_failures_identify_first_substep_after_closed_days() -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, policy) = verified_fixture()?;
+        let mut config = verified.config;
+        let mut days = schedule.slots()[3..6].to_vec();
+        days[2].observed_ai_log_return = None;
+        assert!(matches!(
+            run_single_hindcast_path(&config, &days, 24, &policy, 1),
+            Err(PathFailure {
+                path_index: 1,
+                step_index: Some(48),
+                source: SimulationError::InvalidExogenousState {
+                    detail: "open equity session missing observed_ai_log_return"
+                }
+            })
+        ));
+        config.simulation.max_step_rng_words = 0;
+        for start in [0, 3] {
+            assert!(matches!(
+                run_single_hindcast_path(&config, &schedule.slots()[start..=start], 24, &policy, 1),
+                Err(PathFailure {
+                    path_index: 1,
+                    step_index: Some(0),
+                    source: SimulationError::StepRngWordBudgetExceeded { step_index: 0, .. }
+                })
+            ));
+        }
+        Ok(())
+    }
 }

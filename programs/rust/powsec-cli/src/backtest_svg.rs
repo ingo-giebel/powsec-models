@@ -2312,4 +2312,147 @@ mod tests {
         }
         Ok(())
     }
+
+    #[test]
+    fn wrapped_headers_and_three_legend_rows_expand_canvas_by_exact_line_heights()
+    -> Result<(), CliError> {
+        let mut p = policy();
+        p.width_px = 472.;
+        p.x_ticks = 2;
+        p.legend_font_px = 6.;
+        // 360 px allows 42 title or 58 subtitle characters per line.
+        let mut svg = SvgCanvas::new(&p, 3, 3, &"T".repeat(85), "description", &"s".repeat(117))?;
+        assert_eq!(
+            (svg.panel_top(0), svg.panel_top(2), svg.total_h),
+            (133., 729., 1055.)
+        );
+        svg.draw_legend_rows(&[
+            vec![("red", "A&B", false, 40.)],
+            vec![("green", "C", true, 40.)],
+            vec![("blue", "D", false, 40.)],
+        ])?;
+        let text = svg.finish();
+        let baselines = text
+            .lines()
+            .filter(|l| l.contains("<text "))
+            .map(|l| l.split(" y=\"").nth(1).unwrap().split('"').next().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            baselines,
+            [
+                "25.00", "44.00", "63.00", "80.00", "94.00", "108.00", "1015.00", "1029.00",
+                "1043.00"
+            ]
+        );
+        assert!(text.contains(r#"x1="78.00" y1="1025.50" x2="94.00" y2="1025.50" stroke="green" stroke-width="2.00" stroke-dasharray="4,2""#));
+        assert!(text.contains(">A&amp;B</text>"));
+        Ok(())
+    }
+
+    #[test]
+    fn frame_clamps_axis_title_and_offsets_tick_text_without_moving_its_mark()
+    -> Result<(), CliError> {
+        let mut p = policy();
+        p.margin_left_px = 20.;
+        p.margin_right_px = 40.;
+        p.y_ticks = 3;
+        let mut svg = SvgCanvas::new(&p, 1, 1, "t", "d", "s")?;
+        let mut tick = XTickLabel::centered(0.75, "λ <&>".into());
+        tick.text_x = Some(680.25);
+        tick.anchor = "end";
+        svg.draw_panel_frame(&PanelSpec {
+            panel_idx: 0,
+            panel_title: "Panel",
+            y_label: "Units",
+            y_lo: -0.125,
+            y_hi: 0.625,
+            x_labels: &[tick],
+            y_decimals: 3,
+        })?;
+        let text = svg.finish();
+        for (y, value) in [
+            ("323.50", "-0.125"),
+            ("198.50", "0.250"),
+            ("73.50", "0.625"),
+        ] {
+            assert!(
+                text.lines()
+                    .any(|line| line.contains(&format!(r#"x="12.00" y="{y}""#))
+                        && line.ends_with(&format!(">{value}</text>")))
+            );
+        }
+        for expected in [
+            r#"x="20.00" y="62.00""#,
+            r#"x1="695.00" y1="320.00" x2="695.00" y2="325.00""#,
+            r#"x="680.25" y="336.00" text-anchor="end""#,
+            ">λ &lt;&amp;&gt;</text>",
+            "rotate(-90 14.00 195.00)",
+        ] {
+            assert!(text.contains(expected), "{expected}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn segmented_series_flushes_terminal_singletons_and_uses_minimum_dot_radius()
+    -> Result<(), CliError> {
+        let p = policy();
+        let mut svg = SvgCanvas::new(&p, 1, 0, "t", "d", "s")?;
+        svg.draw_segmented_series(
+            &[
+                None,
+                Some((1., 2.)),
+                None,
+                Some((3., 4.)),
+                Some((5., 6.)),
+                Some((7., 8.)),
+                None,
+                Some((9., 10.)),
+            ],
+            "red",
+            0.25,
+            Some("1,2"),
+        )?;
+        let text = svg.finish();
+        assert!(text.contains(r#"d="M 3.00 4.00 L 5.00 6.00 L 7.00 8.00" fill="none" stroke="red" stroke-width="0.25" stroke-dasharray="1,2""#));
+        assert_eq!(text.matches("<circle ").count(), 2);
+        for (x, y) in [(1, 2), (9, 10)] {
+            assert!(text.contains(&format!(r#"cx="{x}.00" cy="{y}.00" r="1.80""#)));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn nonfinite_points_fail_in_bands_lines_and_isolated_dots() -> Result<(), CliError> {
+        let p = policy();
+        let mut svg = SvgCanvas::new(&p, 1, 0, "t", "d", "s")?;
+        let before = svg.buf.len();
+        let a = (1., 2.);
+        for bad in [(f64::NAN, 0.), (0., f64::INFINITY)] {
+            assert!(svg.draw_polygon(&[a, a, bad], "red", 1.).is_err());
+            assert!(svg.draw_polyline(&[a, bad], "red", 1., None).is_err());
+            for pts in [
+                [Some(a), Some(bad)],
+                [None, Some(bad)],
+                [Some(bad), Some(a)],
+            ] {
+                assert!(svg.draw_segmented_series(&pts, "red", 1., None).is_err());
+            }
+        }
+        assert_eq!(svg.buf.len(), before);
+        Ok(())
+    }
+
+    #[test]
+    fn zero_height_bars_are_omitted_but_signed_zero_draws_a_baseline() -> Result<(), CliError> {
+        let mut text = String::new();
+        for val in [f64::MIN_POSITIVE, -f64::MIN_POSITIVE, -0.] {
+            draw_proportional_bar(&mut text, 12., 20., val, -1., 3., 5., 100., 80., "red", 1)?;
+        }
+        assert_eq!(
+            text.trim(),
+            r#"<line x1="17.0" y1="80.0" x2="27.0" y2="80.0" stroke="red" stroke-width="1.2" />"#
+        );
+        Ok(())
+    }
 }

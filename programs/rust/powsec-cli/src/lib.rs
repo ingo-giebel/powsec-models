@@ -3042,4 +3042,122 @@ mod tests {
         fs::remove_dir_all(root)?;
         Ok(())
     }
+
+    #[test]
+    fn minimal_backtest_preserves_defaults_and_distinguishes_zero_from_absent_overrides()
+    -> Result<(), CliError> {
+        for raw in ["--threads=0", "--paths=0", "--ablation-paths=0"] {
+            let cmd = parse_cli_args(&vec_s(&["backtest", "--output-dir=out=1", raw]))?;
+            let CliCommand::Backtest {
+                repo_root,
+                policy_rel_path,
+                backtest_policy_rel_path,
+                scenario_rel_path,
+                threads,
+                paths,
+                ablation_paths,
+                output_dir,
+                output_path,
+            } = cmd
+            else {
+                panic!("expected backtest")
+            };
+            assert_eq!(repo_root, Path::new("."));
+            assert_eq!(policy_rel_path, DEFAULT_POLICY_REL_PATH);
+            assert_eq!(backtest_policy_rel_path, DEFAULT_BACKTEST_POLICY_REL_PATH);
+            assert_eq!(output_dir, Path::new("out=1"));
+            assert!(scenario_rel_path.is_none() && output_path.is_none());
+            assert_eq!(threads, (raw == "--threads=0").then_some(0));
+            assert_eq!(paths, (raw == "--paths=0").then_some(0));
+            assert_eq!(ablation_paths, (raw == "--ablation-paths=0").then_some(0));
+        }
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn absent_segment_probe_cleans_up_directory_and_reserved_leaf_checks() -> std::io::Result<()> {
+        let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
+        let parent = temp.path();
+        let reserved = backtest::BACKTEST_ALL_ARTIFACT_FILES.last().unwrap();
+        assert_eq!(
+            probe_absent_segments_alias_on_fs(parent, "dir", "dir", None),
+            Some("<output-dir>")
+        );
+        assert_eq!(
+            probe_absent_segments_alias_on_fs(
+                parent,
+                "dir",
+                "dir",
+                Some(&reserved.to_ascii_uppercase())
+            ),
+            Some(*reserved)
+        );
+        assert_eq!(
+            probe_absent_segments_alias_on_fs(parent, "dir", "other", Some(reserved)),
+            None
+        );
+        assert_eq!(
+            probe_absent_segments_alias_on_fs(parent, "dir", "dir", Some("separate.json")),
+            None
+        );
+        assert_eq!(fs::read_dir(parent)?.count(), 0);
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn preflight_detects_hardlinked_artifacts_and_rejects_each_terminal_link()
+    -> Result<(), Box<dyn std::error::Error>> {
+        use std::os::unix::fs::symlink;
+        let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
+        let root = temp.path();
+        let bundle = root.join("bundle");
+        fs::create_dir(&bundle)?;
+        let reserved = backtest::BACKTEST_ALL_ARTIFACT_FILES.last().unwrap();
+        let artifact = bundle.join(reserved);
+        fs::write(&artifact, "data")?;
+        let hard = root.join("hard");
+        fs::hard_link(&artifact, &hard)?;
+        let file_link = root.join("file-link");
+        let dir_link = root.join("dir-link");
+        symlink(&artifact, &file_link)?;
+        symlink(&bundle, &dir_link)?;
+        let copy = root.join("copy");
+        fs::copy(&artifact, &copy)?;
+        reject_backtest_output_collision(&bundle, &copy)?;
+        for (dir, out, reason) in [
+            (&bundle, &hard, *reserved),
+            (&bundle, &file_link, "file output path"),
+            (&dir_link, &copy, "output directory path"),
+            (&bundle, &bundle, "existing directory"),
+        ] {
+            assert!(
+                matches!(reject_backtest_output_collision(dir,out),Err(CliError::Usage{detail}) if detail.contains(reason)),
+                "{reason}"
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn collision_preflight_compares_all_absent_components_not_only_the_leaf()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
+        let root = temp.path();
+        let bundle = root.join("New/Résult");
+        let alias = root.join("NEW/re\u{301}sult");
+        assert!(
+            matches!(reject_backtest_output_collision(&bundle,&alias),Err(CliError::Usage{detail}) if detail.contains("collides with `--output-dir`"))
+        );
+        for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+            assert!(
+                matches!(reject_backtest_output_collision(&bundle,&alias.join(reserved.to_ascii_uppercase())),Err(CliError::Usage{detail}) if detail.contains(reserved))
+            );
+            reject_backtest_output_collision(&bundle, &root.join("Other/Résult").join(reserved))?;
+            reject_backtest_output_collision(&bundle, &bundle.join("deeper").join(reserved))?;
+        }
+        assert_eq!(fs::read_dir(root)?.count(), 0);
+        Ok(())
+    }
 }
