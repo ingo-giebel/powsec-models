@@ -1661,6 +1661,40 @@ fi
 
 mkdir -p "$work_root/bin" "$work_root/test-tmp" "$work_root/project/.mutants-tmp"
 real_cargo=$(command -v cargo)
+scoped_nextest_accel=0
+scoped_build_args_str=""
+scoped_fast_filter=""
+if [ "$mode_workspace" -eq 0 ] && [ -n "$scope_id" ] && [ "$scope_include_workspace_cli_tests" != "true" ] && [ "$effective_test_tool" = "nextest" ]; then
+    scoped_nextest_accel=1
+    declare -a scoped_build_args=(--locked)
+    if [ "$scope_include_lib" = "true" ]; then
+        scoped_build_args+=(--lib)
+    fi
+    if [ "$scope_include_bin" = "true" ]; then
+        scoped_build_args+=(--bins)
+    fi
+    for tgt in "${scope_test_targets[@]+"${scope_test_targets[@]}"}"; do
+        scoped_build_args+=(--test "$tgt")
+    done
+    scoped_build_args_str=$(printf '%q ' "${scoped_build_args[@]}")
+    declare -a fast_terms=("kind(test)" "kind(bin)")
+    for rf in "${scope_rel_files[@]}"; do
+        stem="${rf##*/}"
+        stem="${stem%.rs}"
+        if [ "$stem" = "lib" ]; then
+            fast_terms+=("test(/^tests::/)")
+        elif [ "$stem" != "main" ]; then
+            fast_terms+=("test(/^${stem}::/)")
+        fi
+    done
+    for term in "${fast_terms[@]}"; do
+        if [ -z "$scoped_fast_filter" ]; then
+            scoped_fast_filter="$term"
+        else
+            scoped_fast_filter="$scoped_fast_filter | $term"
+        fi
+    done
+fi
 cat > "$work_root/bin/cargo" <<EOF
 #!/usr/bin/env bash
 if [ "\${1:-}" = "mutants" ] && command -v cargo-mutants >/dev/null 2>&1; then
@@ -1672,6 +1706,30 @@ export CARGO="$real_cargo"
 run_tmp=\$(mktemp -d "$work_root/test-tmp/run.XXXXXX") || exit 1
 export TMPDIR="\$run_tmp"
 trap 'rm -rf "\$run_tmp" || exit 1' EXIT
+if [ "$scoped_nextest_accel" -eq 1 ] && [ "\${1:-}" = "nextest" ] && [ "\${2:-}" = "run" ]; then
+    has_no_run=0
+    has_filter_expr=0
+    for arg in "\$@"; do
+        if [ "\$arg" = "--no-run" ]; then
+            has_no_run=1
+        elif [ "\$arg" = "-E" ] || [ "\$arg" = "--filter-expr" ]; then
+            has_filter_expr=1
+        fi
+    done
+    if [ "\$has_no_run" -eq 1 ]; then
+        eval "extra_build_args=($scoped_build_args_str)"
+        "$real_cargo" "\$@" "\${extra_build_args[@]}"
+        exit \$?
+    elif [ "\$has_filter_expr" -eq 0 ] && [ -n "$scoped_fast_filter" ]; then
+        "$real_cargo" "\$@" --no-tests=pass -E "$scoped_fast_filter"
+        fast_rc=\$?
+        if [ "\$fast_rc" -ne 0 ]; then
+            exit "\$fast_rc"
+        fi
+        "$real_cargo" "\$@" --no-tests=pass -E "not ($scoped_fast_filter)"
+        exit \$?
+    fi
+fi
 "$real_cargo" "\$@"
 EOF
 chmod +x "$work_root/bin/cargo"
