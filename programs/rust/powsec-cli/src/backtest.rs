@@ -272,6 +272,11 @@ fn is_sep(byte: u8) -> bool {
     std::path::is_separator(char::from(byte))
 }
 
+fn ends_with_dot_segment(bytes: &[u8]) -> bool {
+    matches!(bytes, b"." | b"..")
+        || matches!(bytes, [.., sep, b'.'] | [.., sep, b'.', b'.'] if is_sep(*sep))
+}
+
 /// Canonical filesystem-order resolution of a path into `(resolved_existing_base, absent_tail,
 /// final_is_symlink)`.
 ///
@@ -312,14 +317,7 @@ pub(crate) fn validate_raw_path_syntax(path: &Path, is_file_target: bool) -> Res
         });
     }
 
-    let is_dot_terminal = check == b"."
-        || check == b".."
-        || (check.len() >= 2 && check[check.len() - 1] == b'.' && is_sep(check[check.len() - 2]))
-        || (check.len() >= 3
-            && check[check.len() - 1] == b'.'
-            && check[check.len() - 2] == b'.'
-            && is_sep(check[check.len() - 3]));
-    if is_dot_terminal {
+    if ends_with_dot_segment(check) {
         return Err(CliError::Usage {
             detail: format!(
                 "path `{}` must not be `.` or `..` or end with `/.` or `/..`",
@@ -340,13 +338,7 @@ fn raw_path_implies_directory(path: &Path) -> bool {
     if raw.last().copied().is_some_and(is_sep) {
         return true;
     }
-    raw == b"."
-        || raw == b".."
-        || (raw.len() >= 2 && raw[raw.len() - 1] == b'.' && is_sep(raw[raw.len() - 2]))
-        || (raw.len() >= 3
-            && raw[raw.len() - 1] == b'.'
-            && raw[raw.len() - 2] == b'.'
-            && is_sep(raw[raw.len() - 3]))
+    ends_with_dot_segment(raw)
 }
 
 /// Verifies that `cur` exists and is a directory (following symlinks at intermediate traversal
@@ -439,11 +431,7 @@ fn resolve_path_fs_order_core(
                     existing.push(Component::RootDir.as_os_str());
                 }
             }
-            Component::CurDir => {
-                if trailing.is_empty() && !existing.as_os_str().is_empty() {
-                    ensure_traversable_dir(&existing, path)?;
-                }
-            }
+            Component::CurDir => {}
             Component::ParentDir => {
                 if !trailing.is_empty() {
                     return Err(CliError::Usage {
@@ -466,9 +454,7 @@ fn resolve_path_fs_order_core(
             }
             Component::Normal(seg) => {
                 if trailing.is_empty() {
-                    if !existing.as_os_str().is_empty() {
-                        ensure_traversable_dir(&existing, path)?;
-                    }
+                    ensure_traversable_dir(&existing, path)?;
                     let next = existing.join(seg);
                     match fs::symlink_metadata(&next) {
                         Ok(meta) if meta.file_type().is_symlink() => {
@@ -523,15 +509,6 @@ fn resolve_path_fs_order_core(
                         }
                         Err(err) if err.kind() == ErrorKind::NotFound => {
                             trailing.push(seg.to_string_lossy().into_owned());
-                        }
-                        Err(err) if err.kind() == ErrorKind::NotADirectory => {
-                            return Err(CliError::Usage {
-                                detail: format!(
-                                    "path `{}` traverses non-directory component `{}`",
-                                    path.display(),
-                                    existing.display()
-                                ),
-                            });
                         }
                         Err(err) => {
                             return Err(CliError::OutputIo {
@@ -728,7 +705,7 @@ pub(crate) fn validate_and_resolve_output_dir(
         destination: parent_raw.display().to_string(),
         detail: format!("output directory parent is not accessible: {err}"),
     })?;
-    if parent_meta.file_type().is_symlink() || !parent_meta.file_type().is_dir() {
+    if !parent_meta.file_type().is_dir() {
         return Err(CliError::OutputIo {
             destination: parent_raw.display().to_string(),
             detail: String::from("output directory parent must be an existing real directory"),
@@ -6741,6 +6718,25 @@ mod tests {
             assert!(
                 matches!(validate_and_resolve_output_dir(&link),Err(CliError::OutputIo{detail,..}) if detail.ends_with("must not be a symlink"))
             );
+        }
+        assert!(raw_path_implies_directory(Path::new("ab/..")));
+        assert!(raw_path_implies_directory(Path::new("ab/.")));
+        assert!(!raw_path_implies_directory(Path::new("ab..")));
+        assert!(validate_raw_path_syntax(Path::new("ab/.."), false).is_err());
+        assert!(validate_raw_path_syntax(Path::new("ab/."), true).is_err());
+
+        use std::os::unix::fs::PermissionsExt;
+        let locked = temp.path().join("locked_dir");
+        fs::create_dir(&locked)?;
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o000))?;
+        let perm_blocked = fs::metadata(locked.join("probe"))
+            .is_err_and(|e| e.kind() == ErrorKind::PermissionDenied);
+        let trav_res = ensure_traversable_dir(&locked.join("sub"), &locked.join("sub/leaf"));
+        let res_core = resolve_path_fs_order_core(&locked.join("child"), false, 4);
+        fs::set_permissions(&locked, fs::Permissions::from_mode(0o700))?;
+        if perm_blocked {
+            assert!(matches!(trav_res, Err(CliError::OutputIo { .. })));
+            assert!(matches!(res_core, Err(CliError::OutputIo { .. })));
         }
         Ok(())
     }

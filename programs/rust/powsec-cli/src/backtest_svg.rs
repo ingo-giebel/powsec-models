@@ -267,6 +267,10 @@ struct PanelSpec<'a> {
     y_decimals: usize,
 }
 
+fn usable_plot_width_px(policy: &SvgRenderPolicy) -> f64 {
+    policy.width_px - policy.margin_left_px - policy.margin_right_px
+}
+
 impl<'a> SvgCanvas<'a> {
     fn new(
         policy: &'a SvgRenderPolicy,
@@ -277,7 +281,7 @@ impl<'a> SvgCanvas<'a> {
         subtitle: &str,
     ) -> Result<Self, CliError> {
         validate_policy_at_entry(policy)?;
-        let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+        let plot_w = usable_plot_width_px(policy);
         let title_lines = layout_wrapped_title_lines(title, plot_w, policy.title_font_px);
         let subtitle_lines = layout_wrapped_title_lines(subtitle, plot_w, policy.subtitle_font_px);
         let title_line_h = policy.title_font_px + 4.0;
@@ -679,7 +683,7 @@ fn build_date_ticks(dates: &[String], policy: &SvgRenderPolicy) -> Vec<XTickLabe
     }
     let dec = policy.coordinate_decimals;
     let q_tick_font = quantize_svg_f64(policy.tick_font_px, 1);
-    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let plot_w = usable_plot_width_px(policy);
     let char_w = (q_tick_font * SVG_CHAR_WIDTH_FACTOR).max(4.0);
     if n == 1 {
         let label = dates[0].clone();
@@ -700,7 +704,6 @@ fn build_date_ticks(dates: &[String], policy: &SvgRenderPolicy) -> Vec<XTickLabe
     let mut out: Vec<XTickLabel> = Vec::with_capacity(count);
     for i in 0..count {
         let idx = ((i * (n - 1)) as f64 / (count - 1) as f64).round() as usize;
-        let idx = idx.min(n - 1);
         let frac = (idx as f64) / ((n - 1) as f64);
         let tx = policy.margin_left_px + frac * plot_w;
         let label = dates[idx].clone();
@@ -759,7 +762,7 @@ pub fn render_fig1_hindcast_trajectories(
         });
     }
     let dates: Vec<String> = points.iter().map(|p| p.date_utc.clone()).collect();
-    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let plot_w = usable_plot_width_px(policy);
     let x_labels = build_date_ticks(&dates, policy);
     let subtitle = format!(
         "Regime 2 conditioned hindcast (M={} paths, {} UTC days, {} to {})",
@@ -1061,7 +1064,7 @@ pub fn render_fig2_table3_scorecard_comparison(
         (policy.palette.warning.as_str(), q95_lbl.as_str(), false),
         (policy.palette.positive.as_str(), "Nominal targets", true),
     ];
-    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let plot_w = usable_plot_width_px(policy);
     let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px)?;
 
     let mut canvas = SvgCanvas::new(
@@ -1331,7 +1334,7 @@ pub fn render_fig3_engine_shapley_attribution(
             false,
         ),
     ];
-    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let plot_w = usable_plot_width_px(policy);
     let legend_rows = layout_legend_rows(&legend_items, plot_w, policy.legend_font_px)?;
 
     let mut canvas = SvgCanvas::new(
@@ -1550,7 +1553,7 @@ pub fn render_fig4_early_warning_timeline_for_entity(
             &format!("pillar3.treasury.{}.daily_records", ent.entity_id),
         )?;
     }
-    let plot_w = policy.width_px - policy.margin_left_px - policy.margin_right_px;
+    let plot_w = usable_plot_width_px(policy);
     let x_labels = build_date_ticks(&dates, policy);
     let subtitle = format!(
         "3-pillar early-warning timeline ({} to {}, peak discount {}% on {}, seal {}...)",
@@ -2549,5 +2552,48 @@ mod tests {
             assert_eq!(text.matches("<circle ").count(), 1);
         }
         Ok(())
+    }
+
+    #[test]
+    fn date_tick_clamping_single_date_bounds_and_first_tick_preservation() {
+        // Wide label near left edge clamps raw_left down to max_x - label_w (98.0 - 90.0 = 8.0).
+        assert_eq!(
+            compute_date_tick_layout(12.0, 90.0, 100.0, 2),
+            ("start", 8.0, 8.0, 98.0)
+        );
+        // Wide label near right edge clamps raw_right up to min_x + label_w (2.0 + 90.0 = 92.0).
+        assert_eq!(
+            compute_date_tick_layout(88.0, 90.0, 100.0, 2),
+            ("end", 92.0, 2.0, 92.0)
+        );
+
+        let mut p = policy();
+        p.width_px = 500.0;
+        p.margin_left_px = 50.0;
+        p.margin_right_px = 50.0;
+        p.tick_font_px = 10.0;
+        let single = build_date_ticks(&[String::from("2026-02-18")], &p);
+        assert_eq!(single.len(), 1);
+        let expected_w = 10.0 * (10.0 * SVG_CHAR_WIDTH_FACTOR);
+        assert_eq!(single[0].left_x, 250.0 - 0.5 * expected_w);
+        assert_eq!(single[0].right_x, 250.0 + 0.5 * expected_w);
+
+        // Narrow plot where last tick overlaps first tick: out[0] must never be popped (`len() > 1`).
+        let mut narrow = p;
+        narrow.width_px = 120.0;
+        narrow.margin_left_px = 20.0;
+        narrow.margin_right_px = 20.0;
+        narrow.x_ticks = 3;
+        let pair = build_date_ticks(
+            &[
+                String::from("2026-02-18"),
+                String::from("2026-07-01"),
+                String::from("2026-12-06"),
+            ],
+            &narrow,
+        );
+        assert_eq!(pair.len(), 2);
+        assert_eq!(pair[0].label, "2026-02-18");
+        assert_eq!(pair[1].label, "2026-12-06");
     }
 }

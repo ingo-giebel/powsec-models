@@ -938,9 +938,15 @@ fn is_valid_utc_timestamp(s: &str) -> bool {
     {
         return false;
     }
-    let hour = (b[11] - b'0') * 10 + (b[12] - b'0');
-    let minute = (b[14] - b'0') * 10 + (b[15] - b'0');
-    let second = (b[17] - b'0') * 10 + (b[18] - b'0');
+    let Ok(hour) = s[11..13].parse::<u8>() else {
+        return false;
+    };
+    let Ok(minute) = s[14..16].parse::<u8>() else {
+        return false;
+    };
+    let Ok(second) = s[17..19].parse::<u8>() else {
+        return false;
+    };
     hour <= 23 && minute <= 59 && second <= 59
 }
 
@@ -966,7 +972,7 @@ fn decode_hex_exact(
             .ok_or_else(|| policy_err(path, format!("invalid hex in `{label}`")))?;
         let lo = hex_nibble(pair[1])
             .ok_or_else(|| policy_err(path, format!("invalid hex in `{label}`")))?;
-        out.push((hi << 4) | lo);
+        out.push(hi * 16 + lo);
     }
     Ok(out)
 }
@@ -3687,7 +3693,13 @@ mod tests {
 
     #[test]
     fn utc_date_timestamp_hex_and_svg_helper_boundaries() {
-        for ok in ["2000-02-29", "2024-02-29", "2026-01-31", "2026-04-30"] {
+        for ok in [
+            "0001-01-01",
+            "2000-02-29",
+            "2024-02-29",
+            "2026-01-31",
+            "2026-04-30",
+        ] {
             assert!(is_valid_utc_date_bytes(ok.as_bytes()), "{ok}");
         }
         for bad in [
@@ -3770,6 +3782,19 @@ mod tests {
             required_svg_margin_top_px(&p),
             20.0 + 12.0 + 16.0 + 6.0 + 10.0 + 8.0
         );
+        p.margin_top_px = 100.0;
+        p.x_ticks = 2;
+        p.tick_font_px = 2.0;
+        p.margin_left_px = 50.0;
+        p.margin_right_px = 40.0;
+        p.width_px = MIN_SVG_PLOT_WIDTH_PX + 50.0 + 40.0 - 0.5;
+        assert!(
+            validate_svg_render_policy_invariants(&p)
+                .unwrap_err()
+                .contains("usable plot width")
+        );
+        p.width_px = MIN_SVG_PLOT_WIDTH_PX + 50.0 + 40.0;
+        validate_svg_render_policy_invariants(&p).expect("exact minimum plot width must pass");
         Ok(())
     }
 }
