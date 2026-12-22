@@ -38,21 +38,23 @@ use crate::consensus::{
 use crate::dataset::{
     CftcCotReportRelease, DatasetError, DatasetMode, DatasetTableKind, EtfAndCmeFlowRecord,
     MinerFilingDisclosure, MinerFilingMeasure, MinerTicker, TreasurySaleDisclosure,
-    load_verified_cftc_cot_releases, load_verified_empirical_table_value,
+    VerifiedDatasetManifest, load_verified_cftc_cot_releases, load_verified_empirical_table_value,
     load_verified_etf_and_cme_flows, load_verified_public_miner_filings,
     load_verified_treasury_sale_windows, verify_dataset_manifest_file,
     verify_table5_cftc_settlement_join,
 };
 use crate::dataset_series::{
-    CorporateTreasuryDailyMnavRecord, load_verified_btc_spot_and_ai_index_daily,
-    load_verified_corporate_treasury_daily_mnav, load_verified_daily_chain_stats,
-    load_verified_daily_pool_snapshots, load_verified_public_miner_equity_series,
+    CorporateTreasuryDailyMnavRecord, DailyPoolSnapshotRecord,
+    load_verified_btc_spot_and_ai_index_daily, load_verified_corporate_treasury_daily_mnav,
+    load_verified_daily_chain_stats, load_verified_daily_pool_snapshots,
+    load_verified_public_miner_equity_series,
 };
 use crate::engine3::evaluate_entity_concentration;
 use crate::hindcast::{
     EnsembleSummary, HindcastConditioningProvenance, HindcastExecutionPolicy,
-    Regime2HindcastReport, VerifiedConditioningSchedule, WindowCorporateSaleSummary,
-    load_verified_regime2_conditioning_schedule, verify_regime2_producer_binding,
+    Regime2ExperimentBoundary, Regime2HindcastReport, VerifiedConditioningSchedule,
+    WindowCorporateSaleSummary, load_verified_regime2_conditioning_schedule,
+    verify_regime2_producer_binding,
 };
 use crate::inference::{
     InferenceError, StationaryBootstrap, newey_west_cadence_mean_se,
@@ -4651,6 +4653,11 @@ fn verify_row12_windows(
     Ok(())
 }
 
+// Disclosures, completed epochs and signaling windows use the same (origin, as-of] clock.
+fn outside_release_window(released_ms: i64, origin_ms: i64, as_of_ms: i64) -> bool {
+    released_ms <= origin_ms || released_ms > as_of_ms
+}
+
 fn evaluate_listed_miner_operational_ehs_status(
     filings: &[MinerFilingDisclosure],
     origin_day: i64,
@@ -4660,7 +4667,7 @@ fn evaluate_listed_miner_operational_ehs_status(
     let mut eligible_filings_checked = 0_usize;
     let mut disclosed_filings_count = 0_usize;
     for f in filings {
-        if f.released_at_ms <= origin_cutoff_ms || f.released_at_ms > evaluation_as_of_ms {
+        if outside_release_window(f.released_at_ms, origin_cutoff_ms, evaluation_as_of_ms) {
             continue;
         }
         let period_end_day =
@@ -4784,9 +4791,11 @@ fn evaluate_form_8k_sale_windows(
 
     let mut covered_obs: Vec<ReleasedObservation<(String, String, String)>> = Vec::new();
     for w in eval_t6_sales {
-        if w.observation.released_at_ms <= origin_cutoff_ms
-            || w.observation.released_at_ms > evaluation_as_of_ms
-        {
+        if outside_release_window(
+            w.observation.released_at_ms,
+            origin_cutoff_ms,
+            evaluation_as_of_ms,
+        ) {
             continue;
         }
         let Some(&entity_id) = entity_by_cik.get(w.observation.key.issuer_cik.as_str()) else {
@@ -4942,6 +4951,278 @@ fn check_provenance_parity(
     Ok(())
 }
 
+fn check_calibration_pin(
+    cal_manifest: &VerifiedDatasetManifest,
+    scenario_pin: &str,
+    verified: &VerifiedDatasetManifest,
+) -> Result<(), ScorecardError> {
+    if cal_manifest.manifest_sha256 != scenario_pin
+        || cal_manifest.manifest_sha256 != verified.manifest_sha256
+        || cal_manifest.cutoff_utc != verified.cutoff_utc
+    {
+        return Err(ScorecardError::TamperedProvenance {
+            detail: String::from(
+                "reloaded calibration manifest disagrees with scenario pin or verified manifest",
+            ),
+        });
+    }
+    Ok(())
+}
+
+fn check_experiment_boundary(
+    boundary: &Regime2ExperimentBoundary,
+    cal_manifest: &VerifiedDatasetManifest,
+    eval_manifest: &VerifiedDatasetManifest,
+    start_date_utc: &str,
+    end_date_utc: &str,
+) -> Result<(), ScorecardError> {
+    if boundary.expected_calibration_manifest_sha256 != cal_manifest.manifest_sha256
+        || boundary.expected_evaluation_manifest_sha256 != eval_manifest.manifest_sha256
+        || boundary.expected_origin_cutoff_utc != cal_manifest.cutoff_utc
+        || boundary.expected_start_date_utc != start_date_utc
+        || boundary.expected_end_date_utc != end_date_utc
+    {
+        return Err(ScorecardError::TamperedProvenance {
+            detail: String::from(
+                "expected_experiment_boundary disagrees with verified calibration/evaluation manifests or schedule",
+            ),
+        });
+    }
+    Ok(())
+}
+
+fn check_evaluation_clock(
+    origin_cutoff_utc: &str,
+    evaluation_as_of_utc: &str,
+    eval_cutoff_utc: &str,
+    cftc_cutoff_utc: &str,
+) -> Result<(i64, i64), ScorecardError> {
+    let origin_cutoff_ms = parse_rfc3339_utc_ms(origin_cutoff_utc)?;
+    let evaluation_as_of_ms = parse_rfc3339_utc_ms(evaluation_as_of_utc)?;
+    let eval_manifest_cutoff_ms = parse_rfc3339_utc_ms(eval_cutoff_utc)?;
+    let cftc_manifest_cutoff_ms = parse_rfc3339_utc_ms(cftc_cutoff_utc)?;
+    if origin_cutoff_ms >= evaluation_as_of_ms {
+        return Err(ScorecardError::CausalBoundaryViolation {
+            detail: format!(
+                "origin_cutoff_utc `{origin_cutoff_utc}` must precede evaluation_as_of_utc `{evaluation_as_of_utc}`"
+            ),
+        });
+    }
+    if evaluation_as_of_ms > eval_manifest_cutoff_ms {
+        return Err(ScorecardError::CausalBoundaryViolation {
+            detail: format!(
+                "evaluation_as_of_utc `{evaluation_as_of_utc}` exceeds evaluation manifest cutoff `{eval_cutoff_utc}`"
+            ),
+        });
+    }
+    if evaluation_as_of_ms > cftc_manifest_cutoff_ms {
+        return Err(ScorecardError::CausalBoundaryViolation {
+            detail: format!(
+                "evaluation_as_of_utc `{evaluation_as_of_utc}` exceeds CFTC manifest cutoff `{cftc_cutoff_utc}`"
+            ),
+        });
+    }
+    Ok((origin_cutoff_ms, evaluation_as_of_ms))
+}
+
+fn check_scorecard_dates(
+    start_date_utc: &str,
+    end_date_utc: &str,
+    origin_cutoff_utc: &str,
+    policy: &Table3ScorecardPolicy,
+) -> Result<(i64, i64, i64), ScorecardError> {
+    let start_day =
+        parse_utc_civil_day(start_date_utc).ok_or_else(|| ScorecardError::InvalidPolicy {
+            detail: format!("invalid hindcast start_date_utc `{start_date_utc}`"),
+        })?;
+    let end_day =
+        parse_utc_civil_day(end_date_utc).ok_or_else(|| ScorecardError::InvalidPolicy {
+            detail: format!("invalid hindcast end_date_utc `{end_date_utc}`"),
+        })?;
+    let origin_day = parse_utc_civil_day(&origin_cutoff_utc[..10]).ok_or_else(|| {
+        ScorecardError::InvalidPolicy {
+            detail: format!("invalid origin_cutoff_utc date `{origin_cutoff_utc}`"),
+        }
+    })?;
+
+    for pdate in &policy.row10_filing_period_end_dates_utc {
+        let pd = parse_utc_civil_day(pdate).ok_or_else(|| ScorecardError::InvalidPolicy {
+            detail: format!("invalid Row 10 period date `{pdate}`"),
+        })?;
+        if pd < start_day || pd > end_day {
+            return Err(ScorecardError::InvalidPolicy {
+                detail: format!(
+                    "Row 10 period end date `{pdate}` outside [{start_date_utc}, {end_date_utc}]"
+                ),
+            });
+        }
+    }
+    let focus_start_day =
+        parse_utc_civil_day(&policy.row11_focus_window_start_utc).ok_or_else(|| {
+            ScorecardError::InvalidPolicy {
+                detail: String::from("invalid focus window start date"),
+            }
+        })?;
+    let focus_end_day =
+        parse_utc_civil_day(&policy.row11_focus_window_end_utc).ok_or_else(|| {
+            ScorecardError::InvalidPolicy {
+                detail: String::from("invalid focus window end date"),
+            }
+        })?;
+    if focus_start_day < start_day || focus_end_day > end_day {
+        return Err(ScorecardError::InvalidPolicy {
+            detail: format!(
+                "Row 11 focus window [{}, {}] outside [{start_date_utc}, {end_date_utc}]",
+                policy.row11_focus_window_start_utc, policy.row11_focus_window_end_utc
+            ),
+        });
+    }
+    Ok((start_day, end_day, origin_day))
+}
+
+fn epoch_ordinal(epoch_index: u32, first_post_cutoff_epoch_index: u32) -> u64 {
+    u64::from(epoch_index - first_post_cutoff_epoch_index + 1)
+}
+
+fn check_retarget_difficulty(
+    epoch_index: u32,
+    next_diff: f64,
+    next_epoch_index: u32,
+    recorded: f64,
+    tolerance: f64,
+) -> Result<(), ScorecardError> {
+    let diff_rel = (next_diff - recorded).abs() / recorded;
+    if diff_rel > tolerance {
+        return Err(ScorecardError::EpochBoundaryMismatch {
+            detail: format!(
+                "epoch {epoch_index} retarget difficulty {next_diff} != next epoch {next_epoch_index} difficulty {recorded} (rel_err={diff_rel})"
+            ),
+        });
+    }
+    Ok(())
+}
+
+fn realized_equity_spread(
+    ai_returns: &[Vec<Option<f64>>],
+    pure_returns: &[Vec<Option<f64>>],
+    idx: usize,
+) -> f64 {
+    let ai_sum: f64 = ai_returns.iter().filter_map(|v| v[idx]).sum();
+    let pure_sum: f64 = pure_returns.iter().filter_map(|v| v[idx]).sum();
+    (ai_sum / ai_returns.len() as f64) - (pure_sum / pure_returns.len() as f64)
+}
+
+fn inactive_hashrate_fraction(active: f64, installed: f64) -> f64 {
+    if installed > 0.0 {
+        (1.0 - active / installed).clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
+fn focus_window_block_counts(
+    snapshots: &[DailyPoolSnapshotRecord],
+    policy: &Table3ScorecardPolicy,
+    evaluation_as_of_ms: i64,
+) -> Result<(BTreeMap<String, f64>, f64), ScorecardError> {
+    let mut emp_named_blocks: BTreeMap<String, u64> = BTreeMap::new();
+    let mut emp_residual_blocks = 0_u64;
+    let mut emp_total_blocks = 0_u64;
+    for snap in snapshots {
+        if snap.date_utc.as_str() < policy.row11_focus_window_start_utc.as_str()
+            || snap.date_utc.as_str() > policy.row11_focus_window_end_utc.as_str()
+            || snap.released_at_ms > evaluation_as_of_ms
+        {
+            continue;
+        }
+        for pool in &snap.pools {
+            let b = u64::from(pool.blocks_mined);
+            emp_total_blocks += b;
+            if pool.is_residual_bucket {
+                emp_residual_blocks += b;
+            } else {
+                *emp_named_blocks
+                    .entry(pool.beneficial_entity_id.clone())
+                    .or_insert(0) += b;
+            }
+        }
+    }
+    if emp_total_blocks == 0 {
+        return Err(ScorecardError::MissingActiveObservation {
+            context: String::from("row11_focus_window_blocks"),
+            key: format!(
+                "{}..={}",
+                policy.row11_focus_window_start_utc, policy.row11_focus_window_end_utc
+            ),
+        });
+    }
+    // Pass raw integer block counts directly into the concentration perturbation reducer so
+    // zero-shift normalization occurs exactly once (matching engine3::evaluate_entity_concentration).
+    let emp_named_counts: BTreeMap<String, f64> = emp_named_blocks
+        .into_iter()
+        .map(|(k, v)| (k, v as f64))
+        .collect();
+    let emp_residual_count = emp_residual_blocks as f64;
+    Ok((emp_named_counts, emp_residual_count))
+}
+
+// Rows 6 and 12 measure redemptions with the opposite sign from reported net flows.
+#[derive(Default)]
+struct EtfRedemptions {
+    positive: f64,
+    signed: f64,
+}
+
+impl EtfRedemptions {
+    fn from_flow(flow: f64) -> Self {
+        let signed = -flow;
+        Self {
+            positive: signed.max(0.0),
+            signed,
+        }
+    }
+
+    fn add_day(
+        &mut self,
+        row: &EtfAndCmeFlowRecord,
+        evaluation_as_of_ms: i64,
+    ) -> Result<(), ScorecardError> {
+        if row.released_at_ms > evaluation_as_of_ms {
+            return Err(ScorecardError::MissingActiveObservation {
+                context: String::from("row12_table5_unreleased"),
+                key: row.date_utc.clone(),
+            });
+        }
+        if row.nyse_market_open {
+            let flow =
+                row.etf_net_flow_btc
+                    .ok_or_else(|| ScorecardError::MissingActiveObservation {
+                        context: String::from("row12_etf_net_flow_btc"),
+                        key: row.date_utc.clone(),
+                    })?;
+            let daily = Self::from_flow(flow);
+            self.positive += daily.positive;
+            self.signed += daily.signed;
+        }
+        Ok(())
+    }
+}
+
+#[derive(Default)]
+struct CumulativeExits {
+    v2_etf: f64,
+    v2_combined: f64,
+    realized_positive: f64,
+}
+
+impl CumulativeExits {
+    fn add_month(&mut self, v2_etf: f64, v2_combined: f64, realized_positive: f64) {
+        self.v2_etf += v2_etf;
+        self.v2_combined += v2_combined;
+        self.realized_positive += realized_positive;
+    }
+}
+
 /// Evaluates all twelve rows of `CONCEPT.md` §§4.1–4.2 Table 3 against verified empirical
 /// evaluation datasets, consensus replay state, CFTC COT releases, and the frozen `v1.2.0` archive.
 ///
@@ -4993,16 +5274,11 @@ pub fn evaluate_table3_scorecard(
             detail: String::from("calibration manifest must have dataset_mode=empirical"),
         });
     }
-    if cal_manifest.manifest_sha256 != verified_scenario.config.simulation.dataset_manifest_sha256
-        || cal_manifest.manifest_sha256 != verified_scenario.dataset_manifest.manifest_sha256
-        || cal_manifest.cutoff_utc != verified_scenario.dataset_manifest.cutoff_utc
-    {
-        return Err(ScorecardError::TamperedProvenance {
-            detail: String::from(
-                "reloaded calibration manifest disagrees with scenario pin or verified manifest",
-            ),
-        });
-    }
+    check_calibration_pin(
+        &cal_manifest,
+        &verified_scenario.config.simulation.dataset_manifest_sha256,
+        &verified_scenario.dataset_manifest,
+    )?;
 
     let rebuilt_schedule = load_verified_regime2_conditioning_schedule(
         repo_root,
@@ -5022,18 +5298,14 @@ pub fn evaluate_table3_scorecard(
             ),
         });
     }
-    if let Some(ref boundary) = hindcast_policy.expected_experiment_boundary
-        && (boundary.expected_calibration_manifest_sha256 != cal_manifest.manifest_sha256
-            || boundary.expected_evaluation_manifest_sha256 != eval_manifest.manifest_sha256
-            || boundary.expected_origin_cutoff_utc != cal_manifest.cutoff_utc
-            || boundary.expected_start_date_utc != rebuilt_prov.start_date_utc
-            || boundary.expected_end_date_utc != rebuilt_prov.end_date_utc)
-    {
-        return Err(ScorecardError::TamperedProvenance {
-            detail: String::from(
-                "expected_experiment_boundary disagrees with verified calibration/evaluation manifests or schedule",
-            ),
-        });
+    if let Some(boundary) = &hindcast_policy.expected_experiment_boundary {
+        check_experiment_boundary(
+            boundary,
+            &cal_manifest,
+            &eval_manifest,
+            &rebuilt_prov.start_date_utc,
+            &rebuilt_prov.end_date_utc,
+        )?;
     }
     verify_regime2_producer_binding(
         verified_scenario,
@@ -5044,94 +5316,23 @@ pub fn evaluate_table3_scorecard(
     .map_err(|err| ScorecardError::TamperedProvenance {
         detail: format!("producer binding verification failed: {err}"),
     })?;
+    // Provenance equality binds schedule_days to the rebuilt slot count. Preflight
+    // requires an exact, nonempty daily series against those same slots.
     preflight_hindcast_structure(verified_scenario, &rebuilt_schedule, hindcast)?;
     verify_row12_windows(hindcast, hindcast_policy.exit_cascade_window_days)?;
 
     let origin_cutoff_utc = &rebuilt_prov.origin_cutoff_utc;
-    let origin_cutoff_ms = parse_rfc3339_utc_ms(origin_cutoff_utc)?;
-    let evaluation_as_of_ms = parse_rfc3339_utc_ms(&policy.evaluation_as_of_utc)?;
-    let eval_manifest_cutoff_ms = parse_rfc3339_utc_ms(&eval_manifest.cutoff_utc)?;
-    let cftc_manifest_cutoff_ms = parse_rfc3339_utc_ms(&cftc_manifest.cutoff_utc)?;
-    if origin_cutoff_ms >= evaluation_as_of_ms {
-        return Err(ScorecardError::CausalBoundaryViolation {
-            detail: format!(
-                "origin_cutoff_utc `{origin_cutoff_utc}` must precede evaluation_as_of_utc `{}`",
-                policy.evaluation_as_of_utc
-            ),
-        });
-    }
-    if evaluation_as_of_ms > eval_manifest_cutoff_ms {
-        return Err(ScorecardError::CausalBoundaryViolation {
-            detail: format!(
-                "evaluation_as_of_utc `{}` exceeds evaluation manifest cutoff `{}`",
-                policy.evaluation_as_of_utc, eval_manifest.cutoff_utc
-            ),
-        });
-    }
-    if evaluation_as_of_ms > cftc_manifest_cutoff_ms {
-        return Err(ScorecardError::CausalBoundaryViolation {
-            detail: format!(
-                "evaluation_as_of_utc `{}` exceeds CFTC manifest cutoff `{}`",
-                policy.evaluation_as_of_utc, cftc_manifest.cutoff_utc
-            ),
-        });
-    }
-    if hindcast.daily.len() != hindcast.conditioning_provenance.schedule_days
-        || hindcast.daily.is_empty()
-    {
-        return Err(ScorecardError::TamperedProvenance {
-            detail: String::from("hindcast.daily length disagrees with conditioning_provenance"),
-        });
-    }
+    let (origin_cutoff_ms, evaluation_as_of_ms) = check_evaluation_clock(
+        origin_cutoff_utc,
+        &policy.evaluation_as_of_utc,
+        &eval_manifest.cutoff_utc,
+        &cftc_manifest.cutoff_utc,
+    )?;
 
     let start_date_utc = hindcast.conditioning_provenance.start_date_utc.as_str();
     let end_date_utc = hindcast.conditioning_provenance.end_date_utc.as_str();
-    let start_day =
-        parse_utc_civil_day(start_date_utc).ok_or_else(|| ScorecardError::InvalidPolicy {
-            detail: format!("invalid hindcast start_date_utc `{start_date_utc}`"),
-        })?;
-    let end_day =
-        parse_utc_civil_day(end_date_utc).ok_or_else(|| ScorecardError::InvalidPolicy {
-            detail: format!("invalid hindcast end_date_utc `{end_date_utc}`"),
-        })?;
-    let origin_day = parse_utc_civil_day(&origin_cutoff_utc[..10]).ok_or_else(|| {
-        ScorecardError::InvalidPolicy {
-            detail: format!("invalid origin_cutoff_utc date `{origin_cutoff_utc}`"),
-        }
-    })?;
-
-    for pdate in &policy.row10_filing_period_end_dates_utc {
-        let pd = parse_utc_civil_day(pdate).ok_or_else(|| ScorecardError::InvalidPolicy {
-            detail: format!("invalid Row 10 period date `{pdate}`"),
-        })?;
-        if pd < start_day || pd > end_day {
-            return Err(ScorecardError::InvalidPolicy {
-                detail: format!(
-                    "Row 10 period end date `{pdate}` outside [{start_date_utc}, {end_date_utc}]"
-                ),
-            });
-        }
-    }
-    let focus_start_day =
-        parse_utc_civil_day(&policy.row11_focus_window_start_utc).ok_or_else(|| {
-            ScorecardError::InvalidPolicy {
-                detail: String::from("invalid focus window start date"),
-            }
-        })?;
-    let focus_end_day =
-        parse_utc_civil_day(&policy.row11_focus_window_end_utc).ok_or_else(|| {
-            ScorecardError::InvalidPolicy {
-                detail: String::from("invalid focus window end date"),
-            }
-        })?;
-    if focus_start_day < start_day || focus_end_day > end_day {
-        return Err(ScorecardError::InvalidPolicy {
-            detail: format!(
-                "Row 11 focus window [{}, {}] outside [{start_date_utc}, {end_date_utc}]",
-                policy.row11_focus_window_start_utc, policy.row11_focus_window_end_utc
-            ),
-        });
-    }
+    let (start_day, end_day, origin_day) =
+        check_scorecard_dates(start_date_utc, end_date_utc, origin_cutoff_utc, policy)?;
 
     let cohort_count = verified_scenario.config.engine2_miners.cohorts.len();
     for &(miner, idx) in &policy.legacy_miner_cohort_indices {
@@ -5392,7 +5593,7 @@ pub fn evaluate_table3_scorecard(
             continue;
         }
         let as_of_ms = parse_rfc3339_utc_ms(&e.as_of_utc)?;
-        if as_of_ms <= origin_cutoff_ms || as_of_ms > evaluation_as_of_ms {
+        if outside_release_window(as_of_ms, origin_cutoff_ms, evaluation_as_of_ms) {
             continue;
         }
         if e.is_complete_epoch {
@@ -5416,7 +5617,7 @@ pub fn evaluate_table3_scorecard(
     let mut min_completion_fraction = f64::INFINITY;
 
     for e in &post_cutoff_completed_epochs {
-        let ordinal = u64::from(e.epoch_index - first_post_cutoff_epoch_index + 1);
+        let ordinal = epoch_ordinal(e.epoch_index, first_post_cutoff_epoch_index);
         let as_of_ms = parse_rfc3339_utc_ms(&e.as_of_utc)?;
         let first_t = parse_rfc3339_utc_seconds(&e.start_block_header_utc)
             .map_err(ScorecardError::Consensus)?;
@@ -5443,15 +5644,13 @@ pub fn evaluate_table3_scorecard(
                     ),
                 });
             }
-            let diff_rel = (next_diff - next_ep.difficulty).abs() / next_ep.difficulty;
-            if diff_rel > policy.consensus_replay_policy.difficulty_rel_tol {
-                return Err(ScorecardError::EpochBoundaryMismatch {
-                    detail: format!(
-                        "epoch {} retarget difficulty {next_diff} != next epoch {} difficulty {} (rel_err={diff_rel})",
-                        e.epoch_index, next_ep.epoch_index, next_ep.difficulty
-                    ),
-                });
-            }
+            check_retarget_difficulty(
+                e.epoch_index,
+                next_diff,
+                next_ep.epoch_index,
+                next_ep.difficulty,
+                policy.consensus_replay_policy.difficulty_rel_tol,
+            )?;
         }
         epoch_step_indices.push(u64::from(e.epoch_index));
         r2_epoch_obs.push(ReleasedObservation {
@@ -5752,10 +5951,7 @@ pub fn evaluate_table3_scorecard(
             r5_aligned.push(None);
             continue;
         }
-        let ai_sum: f64 = ai_returns.iter().filter_map(|v| v[idx]).sum();
-        let pure_sum: f64 = pure_returns.iter().filter_map(|v| v[idx]).sum();
-        let realized_spread =
-            (ai_sum / ai_returns.len() as f64) - (pure_sum / pure_returns.len() as f64);
+        let realized_spread = realized_equity_spread(&ai_returns, &pure_returns, idx);
         let fc = d.open_session_equity_spread_log_return.ok_or_else(|| {
             ScorecardError::MissingActiveObservation {
                 context: String::from("row5_hindcast_equity_spread"),
@@ -5831,16 +6027,23 @@ pub fn evaluate_table3_scorecard(
             });
         }
         r6_nyse_open.push(t5_row.nyse_market_open);
-        r6_pos_aligned.push(slot.map(|p| ForecastPair {
-            observed: (-p.observed).max(0.0),
-            point: p.point,
-            quantiles: p.quantiles,
-        }));
-        r6_signed_aligned.push(slot.map(|p| ForecastPair {
-            observed: -p.observed,
-            point: p.point,
-            quantiles: p.quantiles,
-        }));
+        let (positive, signed) = slot
+            .map(|p| {
+                let r = EtfRedemptions::from_flow(p.observed);
+                (
+                    ForecastPair {
+                        observed: r.positive,
+                        ..p
+                    },
+                    ForecastPair {
+                        observed: r.signed,
+                        ..p
+                    },
+                )
+            })
+            .unzip();
+        r6_pos_aligned.push(positive);
+        r6_signed_aligned.push(signed);
     }
     let row6_spot_etf_redemption = Row6SpotEtfRedemptionScore {
         legacy_calendar_status: LegacyCalendarStatus::not_applicable(),
@@ -6241,11 +6444,8 @@ pub fn evaluate_table3_scorecard(
                     detail: format!("missing scenario cohort index {cohort_index}"),
                 })?
                 .installed_hashrate_ehs;
-            let inactive_frac = if installed > 0.0 {
-                (1.0 - daily_cohort.active_hashrate_ehs.point_mean / installed).clamp(0.0, 1.0)
-            } else {
-                0.0
-            };
+            let inactive_frac =
+                inactive_hashrate_fraction(daily_cohort.active_hashrate_ehs.point_mean, installed);
             v2_dm_ins_scores.push((miner, daily_cohort.permanently_insolvent_fraction));
             v2_dm_inact_scores.push((miner, inactive_frac));
         }
@@ -6543,44 +6743,8 @@ pub fn evaluate_table3_scorecard(
     };
 
     // Empirical focus-window aggregate entity block-count distribution
-    let mut emp_named_blocks: BTreeMap<String, u64> = BTreeMap::new();
-    let mut emp_residual_blocks = 0_u64;
-    let mut emp_total_blocks = 0_u64;
-    for snap in &eval_t4.daily_pool_snapshots {
-        if snap.date_utc.as_str() < policy.row11_focus_window_start_utc.as_str()
-            || snap.date_utc.as_str() > policy.row11_focus_window_end_utc.as_str()
-            || snap.released_at_ms > evaluation_as_of_ms
-        {
-            continue;
-        }
-        for pool in &snap.pools {
-            let b = u64::from(pool.blocks_mined);
-            emp_total_blocks += b;
-            if pool.is_residual_bucket {
-                emp_residual_blocks += b;
-            } else {
-                *emp_named_blocks
-                    .entry(pool.beneficial_entity_id.clone())
-                    .or_insert(0) += b;
-            }
-        }
-    }
-    if emp_total_blocks == 0 {
-        return Err(ScorecardError::MissingActiveObservation {
-            context: String::from("row11_focus_window_blocks"),
-            key: format!(
-                "{}..={}",
-                policy.row11_focus_window_start_utc, policy.row11_focus_window_end_utc
-            ),
-        });
-    }
-    // Pass raw integer block counts directly into the concentration perturbation reducer so
-    // zero-shift normalization occurs exactly once (matching engine3::evaluate_entity_concentration).
-    let emp_named_counts: BTreeMap<String, f64> = emp_named_blocks
-        .into_iter()
-        .map(|(k, v)| (k, v as f64))
-        .collect();
-    let emp_residual_count = emp_residual_blocks as f64;
+    let (emp_named_counts, emp_residual_count) =
+        focus_window_block_counts(&eval_t4.daily_pool_snapshots, policy, evaluation_as_of_ms)?;
 
     // Initial v2.0 scenario entity attribution
     let e2 = &verified_scenario.config.engine2_miners;
@@ -6628,7 +6792,7 @@ pub fn evaluate_table3_scorecard(
                 ),
             })?;
         let as_of_ms = parse_rfc3339_utc_ms(&epoch.as_of_utc)?;
-        if as_of_ms <= origin_cutoff_ms || as_of_ms > evaluation_as_of_ms {
+        if outside_release_window(as_of_ms, origin_cutoff_ms, evaluation_as_of_ms) {
             continue;
         }
         let completion_date_utc = &epoch.as_of_utc[..10];
@@ -6753,9 +6917,7 @@ pub fn evaluate_table3_scorecard(
     let mut etf_cum_rank_pairs = Vec::with_capacity(complete_window_count);
     let mut comb_monthly_rank_pairs = Vec::with_capacity(complete_window_count);
     let mut comb_cum_rank_pairs = Vec::with_capacity(complete_window_count);
-    let mut cum_v2_etf = 0.0_f64;
-    let mut cum_v2_comb = 0.0_f64;
-    let mut cum_real_pos = 0.0_f64;
+    let mut cumulative = CumulativeExits::default();
 
     for w in &hindcast.exit_cascade_months {
         let ws_day = parse_utc_civil_day(&w.start_date_utc).ok_or_else(|| {
@@ -6767,8 +6929,7 @@ pub fn evaluate_table3_scorecard(
             parse_utc_civil_day(&w.end_date_utc).ok_or_else(|| ScorecardError::InvalidPolicy {
                 detail: format!("invalid Row 12 window end date `{}`", w.end_date_utc),
             })?;
-        let mut real_pos_sum = 0.0_f64;
-        let mut real_signed_sum = 0.0_f64;
+        let mut realized = EtfRedemptions::default();
         for d in ws_day..=we_day {
             let idx = *day_index_by_civil_day.get(&d).ok_or_else(|| {
                 ScorecardError::MissingActiveObservation {
@@ -6790,23 +6951,12 @@ pub fn evaluate_table3_scorecard(
                     key: String::from(date_str),
                 }
             })?;
-            if t5_row.released_at_ms > evaluation_as_of_ms {
-                return Err(ScorecardError::MissingActiveObservation {
-                    context: String::from("row12_table5_unreleased"),
-                    key: String::from(date_str),
-                });
-            }
-            if t5_row.nyse_market_open {
-                let flow = t5_row.etf_net_flow_btc.ok_or_else(|| {
-                    ScorecardError::MissingActiveObservation {
-                        context: String::from("row12_etf_net_flow_btc"),
-                        key: String::from(date_str),
-                    }
-                })?;
-                real_pos_sum += (-flow).max(0.0);
-                real_signed_sum += -flow;
-            }
+            realized.add_day(t5_row, evaluation_as_of_ms)?;
         }
+        let EtfRedemptions {
+            positive: real_pos_sum,
+            signed: real_signed_sum,
+        } = realized;
         let month = u32::try_from(w.month_index).map_err(|_| ScorecardError::InvalidPolicy {
             detail: format!("Row 12 month_index {} overflows u32", w.month_index),
         })?;
@@ -6836,13 +6986,15 @@ pub fn evaluate_table3_scorecard(
             point: w.combined_exit_btc.point_mean,
             quantiles: w.combined_exit_btc.quantiles,
         });
-        cum_v2_etf += w.etf_redemption_btc.point_mean;
-        cum_v2_comb += w.combined_exit_btc.point_mean;
-        cum_real_pos += real_pos_sum;
+        cumulative.add_month(
+            w.etf_redemption_btc.point_mean,
+            w.combined_exit_btc.point_mean,
+            real_pos_sum,
+        );
         etf_monthly_rank_pairs.push((w.etf_redemption_btc.point_mean, real_pos_sum));
-        etf_cum_rank_pairs.push((cum_v2_etf, cum_real_pos));
+        etf_cum_rank_pairs.push((cumulative.v2_etf, cumulative.realized_positive));
         comb_monthly_rank_pairs.push((w.combined_exit_btc.point_mean, real_pos_sum));
-        comb_cum_rank_pairs.push((cum_v2_comb, cum_real_pos));
+        comb_cum_rank_pairs.push((cumulative.v2_combined, cumulative.realized_positive));
     }
 
     let tol = policy.legacy_policy.cascade_conservation_abs_tol;
@@ -7077,6 +7229,248 @@ mod tests {
             max_binomial_window_blocks: 4096,
             baseline_difficulty_rel_tol: 1.0e-12,
         }
+    }
+
+    #[test]
+    fn calibration_and_experiment_pins_fail_independently() -> Result<(), ScorecardError> {
+        let cal = VerifiedDatasetManifest {
+            manifest_id: "calibration".into(),
+            manifest_version: "0.1.0".into(),
+            dataset_mode: DatasetMode::Empirical,
+            cutoff_utc: "2026-02-17T23:59:59Z".into(),
+            manifest_sha256: "a".repeat(64),
+            sources: Vec::new(),
+        };
+        let eval = VerifiedDatasetManifest {
+            manifest_id: "evaluation".into(),
+            cutoff_utc: "2026-12-06T23:59:59Z".into(),
+            manifest_sha256: "b".repeat(64),
+            ..cal.clone()
+        };
+        let pin = &cal.manifest_sha256;
+        check_calibration_pin(&cal, pin, &cal)?;
+        let wrong_digest = VerifiedDatasetManifest {
+            manifest_sha256: eval.manifest_sha256.clone(),
+            ..cal.clone()
+        };
+        let wrong_cutoff = VerifiedDatasetManifest {
+            cutoff_utc: eval.cutoff_utc.clone(),
+            ..cal.clone()
+        };
+        for (scenario_pin, verified) in [
+            (&eval.manifest_sha256, &cal),
+            (pin, &wrong_digest),
+            (pin, &wrong_cutoff),
+        ] {
+            assert!(matches!(
+                check_calibration_pin(&cal, scenario_pin, verified),
+                Err(ScorecardError::TamperedProvenance { .. })
+            ));
+        }
+
+        let start = "2026-02-18";
+        let end = "2026-12-06";
+        let expected = Regime2ExperimentBoundary {
+            expected_calibration_manifest_sha256: pin.clone(),
+            expected_evaluation_manifest_sha256: eval.manifest_sha256.clone(),
+            expected_origin_cutoff_utc: cal.cutoff_utc.clone(),
+            expected_start_date_utc: start.into(),
+            expected_end_date_utc: end.into(),
+        };
+        check_experiment_boundary(&expected, &cal, &eval, start, end)?;
+        for (calibration, evaluation, first, last) in [
+            (&wrong_digest, &eval, start, end),
+            (&cal, &cal, start, end),
+            (&wrong_cutoff, &eval, start, end),
+            (&cal, &eval, "2026-02-19", end),
+            (&cal, &eval, start, "2026-12-05"),
+        ] {
+            assert!(matches!(
+                check_experiment_boundary(&expected, calibration, evaluation, first, last),
+                Err(ScorecardError::TamperedProvenance { .. })
+            ));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn evaluation_clock_is_open_at_origin_and_closed_at_both_manifest_cutoffs()
+    -> Result<(), ScorecardError> {
+        let origin = "2026-02-17T23:59:59Z";
+        let as_of = "2026-12-05T23:59:59Z";
+        let later = "2026-12-06T23:59:59Z";
+        let bounds = (parse_rfc3339_utc_ms(origin)?, parse_rfc3339_utc_ms(as_of)?);
+        for cutoff in [as_of, later] {
+            assert_eq!(
+                check_evaluation_clock(origin, as_of, cutoff, cutoff)?,
+                bounds
+            );
+        }
+        for (eval, manifest, cftc, reason) in [
+            (origin, later, later, "must precede"),
+            (later, as_of, later, "evaluation manifest"),
+            (later, later, as_of, "CFTC manifest"),
+        ] {
+            assert!(
+                matches!(check_evaluation_clock(origin, eval, manifest, cftc),
+                Err(ScorecardError::CausalBoundaryViolation { detail }) if detail.contains(reason))
+            );
+        }
+        for (release, outside) in [(9, true), (10, true), (11, false), (20, false), (21, true)] {
+            assert_eq!(outside_release_window(release, 10, 20), outside);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn filing_dates_and_focus_window_include_both_schedule_endpoints() -> Result<(), ScorecardError>
+    {
+        let mut policy = sample_policy();
+        let start = "2026-08-01";
+        let end = "2026-08-31";
+        policy.row10_filing_period_end_dates_utc = vec![start.into(), end.into()];
+        policy.row11_focus_window_start_utc = start.into();
+        policy.row11_focus_window_end_utc = end.into();
+        let check = |p: &Table3ScorecardPolicy| {
+            check_scorecard_dates(start, end, "2026-07-31T23:59:59Z", p)
+        };
+        let (first, last, origin) = check(&policy)?;
+        assert_eq!((first - origin, last - first), (1, 30));
+        for date in ["2026-07-31", "2026-09-01"] {
+            let mut bad = policy.clone();
+            bad.row10_filing_period_end_dates_utc = vec![date.into()];
+            assert!(
+                matches!(check(&bad), Err(ScorecardError::InvalidPolicy { detail }) if detail.contains("Row 10"))
+            );
+        }
+        for (first, last) in [("2026-07-31", end), (start, "2026-09-01")] {
+            let mut bad = policy.clone();
+            bad.row11_focus_window_start_utc = first.into();
+            bad.row11_focus_window_end_utc = last.into();
+            assert!(
+                matches!(check(&bad), Err(ScorecardError::InvalidPolicy { detail }) if detail.contains("Row 11"))
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn completed_epoch_ordinals_and_retarget_tolerance_are_exact() -> Result<(), ScorecardError> {
+        assert_eq!(epoch_ordinal(464, 464), 1);
+        assert_eq!(epoch_ordinal(467, 464), 4);
+        for predicted in [7.0, 9.0] {
+            check_retarget_difficulty(464, predicted, 465, 8.0, 0.125)?;
+            assert!(
+                matches!(check_retarget_difficulty(464, predicted, 465, 8.0, 0.125_f64.next_down()),
+                Err(ScorecardError::EpochBoundaryMismatch { detail }) if detail.contains("rel_err=0.125"))
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn spread_uses_separate_cohort_means_and_inactivity_uses_installed_capacity() {
+        let ai = [vec![Some(0.25)], vec![Some(0.5)]];
+        let pure = [vec![Some(0.5)], vec![Some(0.125)], vec![Some(-0.25)]];
+        assert_eq!(realized_equity_spread(&ai, &pure, 0), 0.25);
+        assert_eq!(realized_equity_spread(&pure, &ai, 0), -0.25);
+        assert_eq!(inactive_hashrate_fraction(3.0, 8.0), 0.625);
+        assert_eq!(inactive_hashrate_fraction(0.0, 0.0), 0.0);
+        assert_eq!(inactive_hashrate_fraction(0.0, 8.0), 1.0);
+        assert_eq!(inactive_hashrate_fraction(9.0, 8.0), 0.0);
+    }
+
+    #[test]
+    fn focus_blocks_include_released_endpoints_and_sum_residuals() -> Result<(), ScorecardError> {
+        let policy = sample_policy();
+        let pool = |id: &str, residual, blocks| crate::dataset_series::PoolShareRecord {
+            pool_id: id.into(),
+            beneficial_entity_id: id.into(),
+            is_residual_bucket: residual,
+            blocks_mined: blocks,
+            pool_block_share: f64::from(blocks) / 8.0,
+            template_protocol: None,
+        };
+        let snap = |date: &str, released_at_ms, height| DailyPoolSnapshotRecord {
+            date_utc: date.into(),
+            released_at_ms,
+            block_height_start: height,
+            block_height_end: height + 7,
+            total_blocks: 8,
+            pools: vec![pool("named", false, 6), pool("unknown", true, 2)],
+            hhi_entity_lower_bound: 0.5625,
+            hhi_entity_upper_bound_disjoint: 0.625,
+            hhi_entity_upper_bound: 1.0,
+            entity_nakamoto_coefficient_51: Some(1),
+            no_entity_majority: false,
+        };
+        let snapshots = [
+            snap("2026-07-31", 10, 0),
+            snap("2026-08-01", 20, 8),
+            snap("2026-08-31", 30, 16),
+            snap("2026-09-01", 40, 24),
+        ];
+        for (as_of, days) in [(20, 1.0), (29, 1.0), (30, 2.0), (41, 2.0)] {
+            let (named, residual) = focus_window_block_counts(&snapshots, &policy, as_of)?;
+            assert_eq!(named, BTreeMap::from([("named".into(), days * 6.0)]));
+            assert_eq!(residual, days * 2.0);
+        }
+        assert!(
+            matches!(focus_window_block_counts(&snapshots, &policy, 19), Err(ScorecardError::MissingActiveObservation {context, ..}) if context == "row11_focus_window_blocks")
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn etf_outflows_keep_signed_and_positive_totals_separate() -> Result<(), ScorecardError> {
+        let day = |flow| EtfAndCmeFlowRecord {
+            date_utc: "2026-08-03".into(),
+            released_at_ms: 20,
+            nyse_market_open: true,
+            estimated_etf_total_aum_btc: None,
+            etf_net_flow_btc: flow,
+            etf_net_flow_usd: None,
+            cme_market_open: false,
+            cme_observation_status: crate::dataset::CmeObservationStatus::NoSettlementSession,
+            cme_spot_ref_usd: None,
+            cme_front_month_futures_usd: None,
+            cme_front_month_days_to_expiry: None,
+            cme_annualized_basis_pct: None,
+            cme_settlement_visible_cftc_oi_btc: None,
+            cme_settlement_oi_step_change_btc: None,
+        };
+        let mut realized = EtfRedemptions::default();
+        assert!(
+            matches!(realized.add_day(&day(Some(-8.0)), 19), Err(ScorecardError::MissingActiveObservation {context, ..}) if context == "row12_table5_unreleased")
+        );
+        assert!(
+            matches!(realized.add_day(&day(None), 20), Err(ScorecardError::MissingActiveObservation {context, ..}) if context == "row12_etf_net_flow_btc")
+        );
+        realized.add_day(
+            &EtfAndCmeFlowRecord {
+                nyse_market_open: false,
+                ..day(None)
+            },
+            20,
+        )?;
+        for (flow, positive, signed) in [(-8.0, 8.0, 8.0), (3.0, 0.0, -3.0), (-2.0, 2.0, 2.0)] {
+            let r = EtfRedemptions::from_flow(flow);
+            assert_eq!((r.positive, r.signed), (positive, signed));
+            realized.add_day(&day(Some(flow)), 20)?;
+        }
+        assert_eq!((realized.positive, realized.signed), (10.0, 7.0));
+        let mut cumulative = CumulativeExits::default();
+        cumulative.add_month(3.0, 7.0, realized.positive);
+        cumulative.add_month(2.0, 4.0, 6.0);
+        assert_eq!(
+            (
+                cumulative.v2_etf,
+                cumulative.v2_combined,
+                cumulative.realized_positive
+            ),
+            (5.0, 11.0, 16.0)
+        );
+        Ok(())
     }
 
     #[test]
@@ -7795,6 +8189,30 @@ mod tests {
         assert!(check_curve_support(&ref_curve, 12, "ref").is_ok());
         assert!(check_curve_support(&ref_curve, 13, "ref").is_err());
 
+        assert!(check_shared_curve_support(&ref_curve, &ref_curve, "cohort").is_ok());
+        // Vary only one field at a time: support agreement includes exact bin edges.
+        for change in [
+            |c: &mut BinnedConditionalCurve| c.below_grid_count += 1,
+            |c: &mut BinnedConditionalCurve| c.above_grid_count += 1,
+            |c: &mut BinnedConditionalCurve| c.in_grid_count += 1,
+            |c: &mut BinnedConditionalCurve| c.bins.truncate(1),
+            |c: &mut BinnedConditionalCurve| c.bins[0].bin_index += 1,
+            |c: &mut BinnedConditionalCurve| c.bins[0].lower_usd += 1.0,
+            |c: &mut BinnedConditionalCurve| c.bins[0].upper_usd += 1.0,
+            |c: &mut BinnedConditionalCurve| c.bins[0].upper_inclusive = true,
+            |c: &mut BinnedConditionalCurve| c.bins[0].sample_count += 1,
+        ] {
+            let mut curve = ref_curve.clone();
+            change(&mut curve);
+            assert!(
+                matches!(
+                    check_shared_curve_support(&curve, &ref_curve, "cohort"),
+                    Err(ScorecardError::TamperedProvenance { .. })
+                ),
+                "{curve:?}"
+            );
+        }
+
         // Same total (12), different bin distribution -> must fail shared support check.
         let bad_cohort = mk_curve(5, 5, 1, 1);
         assert!(check_curve_support(&bad_cohort, 12, "cohort").is_ok());
@@ -7879,6 +8297,45 @@ mod tests {
         let end_day = parse_utc_civil_day("2026-03-31").ok_or("invalid date")?;
         let origin_ms = 1_000_i64;
         let eval_ms = 5_000_i64;
+
+        // A missing forecast matters only for a released, in-window sale.
+        let without_forecast = |start, end, release| {
+            let sale = mk_disc(
+                "0001000001-26-000001",
+                "0001000001",
+                start,
+                end,
+                release,
+                5.0,
+            );
+            evaluate_form_8k_sale_windows(
+                &[],
+                &[sale],
+                &entity_by_cik,
+                start_day,
+                end_day,
+                origin_ms,
+                eval_ms,
+            )
+        };
+        for (start, end, release) in [
+            ("2026-03-01", "2026-03-31", origin_ms),
+            ("2026-03-01", "2026-03-31", eval_ms + 1),
+            ("2026-02-27", "2026-02-28", eval_ms),
+            ("2026-04-01", "2026-04-02", eval_ms),
+        ] {
+            assert!(matches!(
+                without_forecast(start, end, release)?,
+                DisclosureScoringStatus::UnavailableInPrimaryDisclosures {
+                    checked_records: 0,
+                    ..
+                }
+            ));
+        }
+        assert!(matches!(
+            without_forecast("2026-03-01", "2026-03-31", eval_ms),
+            Err(ScorecardError::MissingSaleWindowForecast { .. })
+        ));
 
         // Duplicate forecast key fails closed
         let dup_fc = vec![
@@ -8083,7 +8540,7 @@ mod tests {
         let filings = vec![
             mk_filing("2025-12-31", 2_000, Some(50.0)), // pre-origin period -> ignored
             mk_filing("2026-03-31", 6_000, Some(55.0)), // late release -> ignored
-            mk_filing("2026-03-31", 3_000, Some(52.0)), // eligible & disclosed!
+            mk_filing("2026-03-31", 5_000, Some(52.0)), // eligible at the as-of instant
         ];
         assert_eq!(
             evaluate_listed_miner_operational_ehs_status(&filings, origin_day, 1_000, 5_000)?,
@@ -8586,6 +9043,20 @@ mod tests {
         assert_eq!(
             result.mean_pinball,
             [constant(0.05), constant(0.0), constant(1.0 - 0.95)]
+        );
+        // With this seed the circular blocks span all three values. Each rotation
+        // sums to one, and centering must recover the correctly rounded third.
+        assert_eq!(
+            stationary_bootstrap_mean_ci(
+                &[1.0, 1.0, -1.0],
+                StationaryBootstrap {
+                    mean_block_length: 1_000_000,
+                    ..settings
+                },
+                0.5,
+                "rotations"
+            )?,
+            constant(1.0 / 3.0)
         );
         for value in [-1.0e200, -1.0e-200, 0.0, 4.5] {
             assert_eq!(
