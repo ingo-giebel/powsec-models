@@ -4774,30 +4774,28 @@ pub(crate) fn evaluate_treasury_entity_from_records(
         let mut par_warn = false;
         let mut conj_warn = false;
 
-        if lower_day < upper_day {
-            for (&d_idx, &(rec, _)) in rec_by_day_idx.range(lower_day..upper_day) {
-                if rec.released_at_ms >= w_start_ms {
-                    continue;
+        for (&d_idx, &(rec, _)) in rec_by_day_idx.range(lower_day..upper_day) {
+            if rec.released_at_ms >= w_start_ms {
+                continue;
+            }
+            if let Some(l) = rec.net_ltv_ratio {
+                pre_max_ltv = Some(pre_max_ltv.map_or(l, |cur| cur.max(l)));
+            }
+            if let Some(m) = rec.gross_mnav_multiple {
+                eligible_sessions += 1;
+                pre_min_mnav = Some(pre_min_mnav.map_or(m, |cur| cur.min(m)));
+                if m < covenant_mnav_threshold {
+                    let lead = u32::try_from(w_start_day - d_idx).unwrap_or(u32::MAX);
+                    cov_lead = Some(cov_lead.map_or(lead, |cur| cur.max(lead)));
                 }
-                if let Some(l) = rec.net_ltv_ratio {
-                    pre_max_ltv = Some(pre_max_ltv.map_or(l, |cur| cur.max(l)));
+                if m < policy.mnav_parity_warning_threshold {
+                    par_warn = true;
                 }
-                if let Some(m) = rec.gross_mnav_multiple {
-                    eligible_sessions += 1;
-                    pre_min_mnav = Some(pre_min_mnav.map_or(m, |cur| cur.min(m)));
-                    if m < covenant_mnav_threshold {
-                        let lead = u32::try_from(w_start_day - d_idx).unwrap_or(u32::MAX);
-                        cov_lead = Some(cov_lead.map_or(lead, |cur| cur.max(lead)));
-                    }
-                    if m < policy.mnav_parity_warning_threshold {
-                        par_warn = true;
-                    }
-                    if let Some(l) = rec.net_ltv_ratio
-                        && m < covenant_mnav_threshold
-                        && l > liquidation_ltv_threshold
-                    {
-                        conj_warn = true;
-                    }
+                if let Some(l) = rec.net_ltv_ratio
+                    && m < covenant_mnav_threshold
+                    && l > liquidation_ltv_threshold
+                {
+                    conj_warn = true;
                 }
             }
         }
@@ -8990,6 +8988,11 @@ mod tests {
             r.daily_records[1].hurdle_breach_active_at_day_close,
             Some(true)
         );
+        assert_eq!(r.daily_records[0].hurdle_shortfall_annual_pct, Some(0.0));
+        assert_eq!(
+            r.daily_records[1].hurdle_shortfall_annual_pct,
+            Some(4.0 - 3.99)
+        );
         // Late CFTC release excluded; exact-tie -100.0 is acute unwind, 0.0 is neither contraction nor acute.
         assert_eq!(r.cftc_intervals.len(), 2);
         assert_eq!(r.cftc_intervals[0].oi_unwind_btc, 100.0);
@@ -9167,8 +9170,36 @@ mod tests {
         let r = evaluate(&rows, std::slice::from_ref(&zero_sale))?;
         assert!(!r.sale_windows[0].preceded_by_covenant_mnav_breach);
         rows[1].released_at_ms -= 1;
-        let r = evaluate(&rows, &[zero_sale])?;
+        let r = evaluate(&rows, std::slice::from_ref(&zero_sale))?;
         assert!(r.sale_windows[0].preceded_by_conjunctive_mnav_and_ltv_breach);
+
+        // Exact LTV threshold tie (0.65 == 0.65) in pre-sale-window lookback must NOT trigger conjunctive warning.
+        rows[1].net_ltv_ratio = Some(0.65);
+        let r = evaluate(&rows, std::slice::from_ref(&zero_sale))?;
+        assert!(r.sale_windows[0].preceded_by_covenant_mnav_breach);
+        assert!(!r.sale_windows[0].preceded_by_conjunctive_mnav_and_ltv_breach);
+
+        // Pre-cutoff loader must admit strictly `< start_date_utc`, never `== start_date_utc`.
+        rows[1].released_at_ms = cutoff;
+        let r = evaluate_treasury_entity_from_records(
+            "firm",
+            "0000000001".into(),
+            0.70,
+            0.65,
+            0.85,
+            &[(d2, 1.0, [1.0; 3])],
+            &rows[1..],
+            &[&event],
+            &[zero_sale],
+            &BTreeMap::new(),
+            &policy,
+            cutoff,
+            as_of,
+            d1,
+            d2,
+        )?;
+        assert_eq!(r.sale_windows[0].eligible_pre_window_open_sessions, 0);
+        assert!(!r.sale_windows[0].preceded_by_covenant_mnav_breach);
         Ok(())
     }
 
