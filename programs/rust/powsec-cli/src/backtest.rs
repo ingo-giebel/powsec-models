@@ -252,12 +252,7 @@ fn fmt_csv_f64(val: f64) -> Result<String, CliError> {
         )));
     }
     let clean = if val == 0.0 { 0.0 } else { val };
-    let s = format!("{clean}");
-    if s == "-0" || s == "-0.0" {
-        Ok(String::from("0"))
-    } else {
-        Ok(s)
-    }
+    Ok(format!("{clean}"))
 }
 
 fn fmt_csv_opt_f64(val: Option<f64>) -> Result<String, CliError> {
@@ -272,6 +267,10 @@ fn fmt_csv_opt_usize(val: Option<usize>) -> String {
 }
 
 const MAX_PATH_SYMLINK_HOPS: u8 = 32;
+
+fn is_sep(byte: u8) -> bool {
+    std::path::is_separator(char::from(byte))
+}
 
 /// Canonical filesystem-order resolution of a path into `(resolved_existing_base, absent_tail,
 /// final_is_symlink)`.
@@ -291,9 +290,6 @@ pub(crate) fn validate_raw_path_syntax(path: &Path, is_file_target: bool) -> Res
             detail: String::from("path must not be empty"),
         });
     }
-    let main_sep = std::path::MAIN_SEPARATOR as u8;
-    let is_sep = |b: u8| b == b'/' || b == main_sep;
-
     if is_file_target && raw.last().copied().is_some_and(is_sep) {
         return Err(CliError::Usage {
             detail: format!(
@@ -341,8 +337,6 @@ fn raw_path_implies_directory(path: &Path) -> bool {
     if raw.is_empty() {
         return false;
     }
-    let main_sep = std::path::MAIN_SEPARATOR as u8;
-    let is_sep = |b: u8| b == b'/' || b == main_sep;
     if raw.last().copied().is_some_and(is_sep) {
         return true;
     }
@@ -786,6 +780,10 @@ fn sanitize_lock_label(name: &str) -> String {
     }
 }
 
+fn staged_bytes_match(actual: &[u8], expected: &[u8]) -> bool {
+    actual.len() == expected.len() && sha256_hex(actual) == sha256_hex(expected)
+}
+
 /// Atomically stages all 11 artifacts + `backtest-manifest.json` in an exclusive sibling staging
 /// directory, verifies every staged file's byte length and SHA-256 digest, serializes competing
 /// publishers with an advisory exclusive lock inside the parent directory, and installs the
@@ -842,7 +840,7 @@ pub fn publish_backtest_bundle_atomic(
                 destination: staged.display().to_string(),
                 detail: format!("failed verifying staged artifact: {err}"),
             })?;
-            if disk_bytes.len() != content.len() || sha256_hex(&disk_bytes) != sha256_hex(content) {
+            if !staged_bytes_match(&disk_bytes, content) {
                 return Err(CliError::OutputIo {
                     destination: staged.display().to_string(),
                     detail: format!("staged artifact `{file_name}` failed integrity verification"),
@@ -853,9 +851,7 @@ pub fn publish_backtest_bundle_atomic(
             destination: staged_manifest.display().to_string(),
             detail: format!("failed verifying staged manifest: {err}"),
         })?;
-        if m_bytes.len() != manifest_text.len()
-            || sha256_hex(&m_bytes) != sha256_hex(manifest_text.as_bytes())
-        {
+        if !staged_bytes_match(&m_bytes, manifest_text.as_bytes()) {
             return Err(CliError::OutputIo {
                 destination: staged_manifest.display().to_string(),
                 detail: String::from("staged manifest failed integrity verification"),
@@ -1343,7 +1339,7 @@ fn format_unix_ms_rfc3339_utc(ms: i64) -> String {
 
     // Howard Hinnant's civil_from_days algorithm (exact Gregorian calendar conversion).
     let z = days + 719_468;
-    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let era = z.div_euclid(146_097);
     let doe = (z - era * 146_097) as u64;
     let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
     let y = (yoe as i64) + era * 400;
@@ -5393,6 +5389,10 @@ fn build_daily_summary_and_points(
     Ok((csv, points))
 }
 
+fn sale_window_in_horizon(start: &str, end: &str, horizon_start: &str, horizon_end: &str) -> bool {
+    start >= horizon_start && end <= horizon_end
+}
+
 /// Executes the complete Gate `M3.4` backtest pipeline, stages all 11 artifacts plus
 /// `backtest-manifest.json` in an exclusive staging directory, publishes them atomically with
 /// `backtest-manifest.json` committed last, and returns the pretty-printed manifest receipt.
@@ -5452,11 +5452,12 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
         .iter()
         .filter_map(|s| {
             let entity = cik_to_entity.get(s.observation.key.issuer_cik.as_str())?;
-            if s.observation.key.start_date_utc.as_str()
-                >= bt_policy.hindcast_start_date_utc.as_str()
-                && s.observation.key.end_date_utc.as_str()
-                    <= bt_policy.hindcast_end_date_utc.as_str()
-            {
+            if sale_window_in_horizon(
+                &s.observation.key.start_date_utc,
+                &s.observation.key.end_date_utc,
+                &bt_policy.hindcast_start_date_utc,
+                &bt_policy.hindcast_end_date_utc,
+            ) {
                 Some(HindcastSaleWindowSpec {
                     entity_id: String::from(*entity),
                     start_date_utc: s.observation.key.start_date_utc.clone(),
@@ -6336,6 +6337,13 @@ mod tests {
         assert!(validate_raw_path_syntax(Path::new("a///"), true).is_err());
         assert_eq!(sanitize_lock_label(""), "output");
         assert_eq!(sanitize_lock_label("ab-9._ λ/"), "ab-9.____");
+    }
+
+    #[test]
+    fn staged_bytes_must_match_size_and_digest() {
+        assert!(staged_bytes_match(b"abc", b"abc"));
+        assert!(!staged_bytes_match(b"abc", b"abx"));
+        assert!(!staged_bytes_match(b"abc", b"ab"));
     }
 
     #[test]
@@ -7382,6 +7390,14 @@ mod tests {
     }
 
     #[test]
+    fn sale_windows_must_fit_entirely_inside_the_inclusive_horizon() {
+        let fits = |start, end| sale_window_in_horizon(start, end, "2026-02-18", "2026-02-20");
+        assert!(fits("2026-02-18", "2026-02-20"));
+        assert!(!fits("2026-02-17", "2026-02-19"));
+        assert!(!fits("2026-02-19", "2026-02-21"));
+    }
+
+    #[test]
     fn daily_summary_uses_matching_pillars_and_falls_back_to_chain_hashrate()
     -> Result<(), Box<dyn std::error::Error>> {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -7414,6 +7430,7 @@ mod tests {
             &policy.early_warning_policy(loader.dataset_policy),
         )?;
         hc.daily.truncate(3);
+        hc.daily[0].difficulty_close.quantiles[1] = 3e12;
         let p2 = &mut ew.pillar2_epoch_dilation_and_attack.daily_records;
         p2.truncate(2);
         p2[0].observed_active_hashrate_ehs = Some(101.);
@@ -7435,6 +7452,7 @@ mod tests {
         assert_eq!(points[1].realized_hashrate_ehs, Some(88.));
         assert_eq!(points[2].realized_hashrate_ehs, None);
         assert_eq!(points[0].realized_difficulty_t, Some(2.));
+        assert_eq!(points[0].hindcast_difficulty_q50_t, 3.0);
         assert_eq!(points[1].realized_hashprice, None);
         let rows: Vec<Vec<_>> = csv
             .lines()

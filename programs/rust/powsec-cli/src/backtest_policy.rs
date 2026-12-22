@@ -1228,10 +1228,7 @@ fn decode_bootstrap(
 }
 
 fn is_valid_rel_path_grammar(s: &str, suffix: &str, allow_uppercase: bool) -> bool {
-    if !s.is_ascii() {
-        return false;
-    }
-    if s.contains("..") || s.contains('\\') || s.contains('\r') || s.contains('\n') {
+    if s.contains("..") {
         return false;
     }
     let Some(stem) = s.strip_suffix(suffix) else {
@@ -1250,15 +1247,7 @@ fn is_valid_rel_path_grammar(s: &str, suffix: &str, allow_uppercase: bool) -> bo
     if !valid_first(b[0]) || !b[1..].iter().all(|&c| valid_rest(c)) {
         return false;
     }
-    if stem.ends_with('/') || stem.contains("//") {
-        return false;
-    }
-    for seg in stem.split('/') {
-        if seg.is_empty() || seg == "." || seg == ".." {
-            return false;
-        }
-    }
-    true
+    stem.split('/').all(|seg| !seg.is_empty() && seg != ".")
 }
 
 fn decode_rel_path_checked(
@@ -2567,6 +2556,8 @@ mod tests {
         assert!(!is_valid_utc_timestamp("2026-02-18T24:00:00Z"));
         assert!(!is_valid_utc_timestamp("2026-02-18T12:60:00Z"));
         assert!(!is_valid_utc_timestamp("2026-02-18T12:00:60Z"));
+        assert!(!is_valid_utc_timestamp("2026-02-18T12:61:00Z"));
+        assert!(!is_valid_utc_timestamp("2026-02-18T12:00:61Z"));
 
         // Verify full policy decoder rejects multibyte UTF-8 timestamps cleanly (no panic).
         let (schema, base_policy) = load_default_schema_and_policy();
@@ -3367,6 +3358,8 @@ mod tests {
         );
         reject!(margin_top_px, p.margin_top_px.next_down(), "margin_top_px");
         reject!(panel_gap_px, p.panel_gap_px.next_down(), "panel_gap_px");
+        reject!(margin_top_px, 0.0, "svg_render.margin_top_px");
+        reject!(panel_gap_px, 0.0, "svg_render.panel_gap_px");
         reject!(margin_left_px, -1.0, "non-negative");
         reject!(margin_right_px, -1.0, "non-negative");
         reject!(margin_bottom_px, -1.0, "non-negative");

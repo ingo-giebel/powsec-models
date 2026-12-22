@@ -740,6 +740,14 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
     assert!(sc_csv.contains("matched_filing"));
     assert!(sc_csv.contains("matched_bin"));
     assert!(sc_csv.contains("realized_bin"));
+    let epoch_row = sc_csv
+        .lines()
+        .find(|line| line.starts_with("R3,epoch_duration_seconds,"))
+        .ok_or("missing R3 epoch duration row")?;
+    assert!(
+        epoch_row.contains("completed epochs 464..=484; open tail 485 censored"),
+        "{epoch_row}"
+    );
     // Verify R10 operational EH/s rank rows report 0 disclosed observations (not matched filing count).
     let mut saw_r10_ehs_rank = false;
     for line in sc_csv.lines().skip(1) {
@@ -782,6 +790,59 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
     let ab_csv = fs::read_to_string(out_t1.join("engine-ablation-shapley.csv"))?;
     assert!(ab_csv.contains("\r\nmain_effect,"));
     assert!(ab_csv.contains("\r\npairwise_interaction,"));
+
+    // Peak duration separates E2 from E1 on all three means, and every pair is distinct.
+    let mut effects = std::collections::BTreeMap::new();
+    let mut interactions = std::collections::BTreeMap::new();
+    for analysis in ab_obj["analyses"].as_array()? {
+        let a = analysis.as_object()?;
+        if a["estimand"].as_str()? != "peak_epoch_duration_seconds" {
+            continue;
+        }
+        for engine in a["engines"].as_array()? {
+            let e = engine.as_object()?;
+            effects.insert(
+                e["engine"].as_str()?,
+                [
+                    e["loo_mean"].as_f64_finite()?,
+                    e["add_one_mean"].as_f64_finite()?,
+                    e["shapley_mean"].as_f64_finite()?,
+                ],
+            );
+        }
+        for pair in a["shapley_interactions"].as_array()? {
+            let p = pair.as_object()?;
+            interactions.insert(
+                (p["engine_a"].as_str()?, p["engine_b"].as_str()?),
+                p["interaction_mean"].as_f64_finite()?,
+            );
+        }
+    }
+    assert_eq!((effects.len(), interactions.len()), (5, 10));
+    // The main-effect lookup is shared by both serializers, so check E2 independently.
+    let [loo, add_one, shapley] = effects["e2_ai_equity_beta"];
+    assert_eq!([loo, add_one], [0.0, 0.0]);
+    assert!((9.0..10.0).contains(&shapley));
+    for line in ab_csv.lines().skip(1) {
+        let cols: Vec<_> = line.split(',').collect();
+        if cols[1] != "peak_epoch_duration_seconds" {
+            continue;
+        }
+        match cols[0] {
+            "main_effect" => assert_eq!(
+                effects.remove(cols[2]),
+                Some([cols[10].parse()?, cols[12].parse()?, cols[14].parse()?]),
+                "{line}"
+            ),
+            "pairwise_interaction" => assert_eq!(
+                interactions.remove(&(cols[2], cols[3])),
+                Some(cols[22].parse()?),
+                "{line}"
+            ),
+            _ => panic!("unexpected ablation row: {line}"),
+        }
+    }
+    assert!(effects.is_empty() && interactions.is_empty());
 
     // P2-4: predictive + coincident early-warning export in JSON and CSV.
     let ew_wire =
@@ -835,10 +896,13 @@ fn backtest_emits_bit_identical_artifacts_across_threads_and_valid_json_csv_svg(
     }
     assert!(ew_csv.contains("\r\nforward_horizon_predictive,"));
     assert!(ew_csv.contains("\r\ntreasury_entity_summary,"));
+    assert!(ew_csv.contains("\r\ndaily,"));
     for line in ew_csv.lines().skip(1) {
         let cols: Vec<&str> = line.split(',').collect();
         assert_eq!(cols.len(), 41, "expected 41 EW CSV cols in {line}");
-        if cols[0] == "onset_lead" {
+        if cols[0] == "daily" {
+            assert_eq!((cols[2], cols[3]), ("mstr-strategy", "0001050446"));
+        } else if cols[0] == "onset_lead" {
             assert_eq!(cols[23], "", "onset_lead must not populate ci_lower");
             assert_eq!(cols[24], "", "onset_lead must not populate ci_upper");
         } else if cols[0] == "treasury_entity_summary" {
@@ -1296,6 +1360,16 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         "1578.00,279.00 828.00,279.00 78.00,279.00\" ",
         "fill=\"#56B4E9\" fill-opacity=\"0.375\" stroke=\"none\""
     )));
+    // Both traces run through each panel's midpoint. C and D allow gaps in both series.
+    for (y, paths) in [(179, 1), (436, 1), (693, 2), (950, 2)] {
+        if paths == 1 {
+            assert!(svg.contains(&format!(
+                r#"<polyline points="78.00,{y}.00 828.00,{y}.00 1578.00,{y}.00""#
+            )));
+        }
+        let trace = format!(r#"<path d="M 78.00 {y}.00 L 828.00 {y}.00 L 1578.00 {y}.00""#);
+        assert_eq!(svg.matches(&trace).count(), paths, "{trace}");
+    }
     let reject = |change: fn(&mut powsec_cli::backtest_policy::SvgRenderPolicy), reason: &str| {
         let mut bad = exact.clone();
         change(&mut bad);
@@ -1401,6 +1475,18 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         powsec_core::scorecard::evaluate_table3_scorecard(&root, &scenario, &hc_pol, &hc, &sc_pol)?;
     let fig2_narrow =
         backtest_svg::render_fig2_table3_scorecard_comparison(&scorecard, &narrow_ok_policy)?;
+    assert!(fig2_narrow.contains("Nominal Targets (0.95, 0.50, 0.05)"));
+    assert!(fig2_narrow.contains("q05 exc. (target 0.95)"));
+    assert!(fig2_narrow.contains("q95 exc. (target 0.05)"));
+    let mut bars = fig2_narrow
+        .lines()
+        .filter(|line| line.contains("<rect ") && !line.contains("stroke="))
+        .skip(1); // canvas background
+    for x in ["120.80", "172.00"] {
+        let bar = bars.next().ok_or("missing RMSE bar")?;
+        assert_eq!(xml_attr(bar, "x"), Some(x));
+        assert_eq!(xml_attr(bar, "width"), Some("43.20"));
+    }
     let ab_pol = policy.ablation_execution_policy(1, Some(4));
     let ab_boundary = policy.ablation_boundary_policy(boundary);
     let ablation = powsec_core::ablation::execute_regime2_conditioned_ablation(
@@ -1411,11 +1497,75 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
     )?;
     let fig3_narrow =
         backtest_svg::render_fig3_engine_shapley_attribution(&ablation, &narrow_ok_policy)?;
+    {
+        use powsec_core::ablation::{AblationEngineId, AblationEstimand};
+
+        let reject = |report, reason: &str| {
+            let err =
+                backtest_svg::render_fig3_engine_shapley_attribution(report, &narrow_ok_policy)
+                    .unwrap_err();
+            assert!(matches!(err, CliError::Backtest { ref detail } if detail.contains(reason)));
+        };
+        let panel = ablation
+            .analyses
+            .iter()
+            .position(|a| a.estimand == AblationEstimand::MinActiveHashrateFraction)
+            .ok_or("missing panel A")?;
+        let e1 = AblationEngineId::Engine1DiscreteDaa;
+        let mut missing = ablation.clone();
+        missing.analyses.remove(panel);
+        reject(&missing, "missing ablation analysis");
+
+        let mut missing = ablation.clone();
+        missing.analyses[panel]
+            .shapley_effects
+            .as_mut()
+            .ok_or("missing Shapley effects")?
+            .retain(|e| e.engine != e1);
+        reject(&missing, "missing Shapley effect");
+
+        let mut missing = ablation.clone();
+        missing.analyses[panel]
+            .leave_one_out
+            .retain(|e| e.engine != e1);
+        reject(&missing, "missing leave-one-out effect");
+
+        let mut invalid = ablation.clone();
+        invalid.analyses[panel]
+            .shapley_effects
+            .as_mut()
+            .ok_or("missing Shapley effects")?
+            .iter_mut()
+            .find(|e| e.engine == e1)
+            .ok_or("missing E1")?
+            .shapley_mean = f64::NAN;
+        reject(&invalid, "non-finite ablation effect");
+    }
     let ew_pol = policy.early_warning_policy(dataset_policy);
     let ew = powsec_core::early_warning::evaluate_early_warning_indicators(
         &root, &scenario, &hc_pol, &hc, &ew_pol,
     )?;
     let fig4_narrow = backtest_svg::render_fig4_early_warning_timeline(&ew, &narrow_ok_policy)?;
+    let mut single_day = ew.clone();
+    let first = &single_day.pillar1_hashprice_compression.daily_records[0].date_utc;
+    let windows = &mut single_day
+        .pillar3_cascade_triggers
+        .corporate_treasury_channel
+        .entities[0]
+        .sale_windows;
+    windows.truncate(1);
+    windows[0].start_date_utc.clone_from(first);
+    windows[0].end_date_utc.clone_from(first);
+    let shaded = backtest_svg::render_fig4_early_warning_timeline(&single_day, &narrow_ok_policy)?;
+    let mut highlights = shaded
+        .lines()
+        .filter(|line| line.contains("<rect ") && line.contains("fill-opacity="));
+    let rect = highlights
+        .next()
+        .ok_or("missing single-day sale highlight")?;
+    assert_eq!(xml_attr(rect, "x"), Some("78.00"));
+    assert_eq!(xml_attr(rect, "width"), Some("3.00"));
+    assert!(highlights.next().is_none());
 
     fn xml_attr<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
         let needle = format!("{name}=\"");
@@ -1741,10 +1891,7 @@ fn backtest_separates_binomial_and_bootstrap_confidence_levels()
             saw_sig_se = true;
             assert_eq!(cols[3], "stationary_bootstrap_mean_se");
             let obs_count: usize = cols[4].parse()?;
-            assert!(
-                obs_count > 0,
-                "R11 share SE row must report positive verified daily focus observation count"
-            );
+            assert_eq!(obs_count, 31, "August 1–31 must include both endpoints");
             assert_eq!(cols[19], "", "R11 share SE must not be placed in bs_mse_se");
             assert!(
                 !cols[20].is_empty(),
@@ -2050,6 +2197,21 @@ fn backtest_cli_rejects_enotdir_terminal_syntax_and_unicode_aliases_before_execu
     }
 
     let _ = fs::remove_dir_all(&base_tmp);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn cli_rejects_non_utf8_arguments_as_usage_errors() -> std::io::Result<()> {
+    use std::ffi::OsString;
+    use std::os::unix::ffi::OsStringExt;
+
+    let output = Command::new(env!("CARGO_BIN_EXE_powsec-cli"))
+        .arg(OsString::from_vec(vec![0xff]))
+        .output()?;
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("non-UTF-8"));
     Ok(())
 }
 

@@ -85,21 +85,11 @@ fn fmt_coord(val: f64, decimals: usize) -> Result<String, CliError> {
 }
 
 fn nice_bounds(values: &[f64]) -> (f64, f64) {
-    let mut lo = f64::INFINITY;
-    let mut hi = f64::NEG_INFINITY;
-    for &v in values {
-        if v.is_finite() {
-            if v < lo {
-                lo = v;
-            }
-            if v > hi {
-                hi = v;
-            }
-        }
-    }
-    if !lo.is_finite() || !hi.is_finite() {
+    let mut finite = values.iter().copied().filter(|v| v.is_finite());
+    let Some(first) = finite.next() else {
         return (0.0, 1.0);
-    }
+    };
+    let (lo, hi) = finite.fold((first, first), |(lo, hi), v| (lo.min(v), hi.max(v)));
     if (hi - lo).abs() <= f64::EPSILON {
         let pad = lo.abs().max(1.0) * 0.1;
         return (lo - pad, hi + pad);
@@ -207,46 +197,23 @@ fn layout_wrapped_title_lines(text: &str, max_width_px: f64, font_px: f64) -> Ve
     let mut current = String::new();
     let mut current_len = 0_usize;
 
-    let push_hard_wrapped =
-        |word: &str, lines: &mut Vec<String>, current: &mut String, current_len: &mut usize| {
-            let mut chunk = String::new();
-            let mut chunk_len = 0_usize;
-            for ch in word.chars() {
-                if chunk_len == max_chars {
-                    lines.push(chunk);
-                    chunk = String::new();
-                    chunk_len = 0;
-                }
-                chunk.push(ch);
-                chunk_len += 1;
-            }
-            *current = chunk;
-            *current_len = chunk_len;
-        };
-
     for word in text.split_whitespace() {
-        let word_len = word.chars().count();
-        if current_len == 0 {
-            if word_len <= max_chars {
-                current.push_str(word);
-                current_len = word_len;
+        if !current.is_empty() {
+            if current_len + 1 + word.chars().count() <= max_chars {
+                current.push(' ');
+                current_len += 1;
             } else {
-                push_hard_wrapped(word, &mut lines, &mut current, &mut current_len);
+                lines.push(std::mem::take(&mut current));
+                current_len = 0;
             }
-        } else if current_len + 1 + word_len <= max_chars {
-            current.push(' ');
-            current.push_str(word);
-            current_len += 1 + word_len;
-        } else {
-            lines.push(current);
-            current = String::new();
-            current_len = 0;
-            if word_len <= max_chars {
-                current.push_str(word);
-                current_len = word_len;
-            } else {
-                push_hard_wrapped(word, &mut lines, &mut current, &mut current_len);
+        }
+        for ch in word.chars() {
+            if current_len == max_chars {
+                lines.push(std::mem::take(&mut current));
+                current_len = 0;
             }
+            current.push(ch);
+            current_len += 1;
         }
     }
     if !current.is_empty() {
@@ -677,10 +644,7 @@ fn compute_date_tick_layout(
 
     let layout_start = || {
         let raw_left = tx.max(min_x).min((max_x - label_w).max(min_x));
-        let mut q_left = quantize_svg_f64(raw_left, decimals);
-        if q_left < min_x && q_left + step + label_w <= width_px {
-            q_left = quantize_svg_f64(q_left + step, decimals);
-        }
+        let q_left = quantize_svg_f64(raw_left, decimals);
         ("start", q_left, q_left, q_left + label_w)
     };
     let layout_end = || {
@@ -1516,7 +1480,7 @@ fn draw_proportional_bar(
     }
     let y_val = map_linear(val, lo, hi, py0 + h, py0);
     let height = (y_val - y_zero).abs();
-    let y_top = if val > 0.0 { y_val } else { y_zero };
+    let y_top = y_val.min(y_zero);
     if height > 0.0 {
         let _ = writeln!(
             buf,
