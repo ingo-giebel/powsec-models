@@ -2241,4 +2241,75 @@ mod tests {
             )
         );
     }
+
+    #[test]
+    fn date_alignment_reports_the_first_divergent_slot_even_on_empty_axes() -> Result<(), CliError>
+    {
+        let dates = ["2024-02-29", "2024-03-01"];
+        validate_aligned_series_dates(&[], std::iter::empty(), "ETF")?;
+        validate_aligned_series_dates(&dates, dates.into_iter(), "ETF")?;
+        for (axis, actual, reason) in [
+            (
+                &dates[..0],
+                &dates[..1],
+                "ETF has more records than Pillar 1 date axis (0 records)",
+            ),
+            (
+                &dates[..],
+                &dates[..0],
+                "ETF length (0) does not match Pillar 1 date axis (2)",
+            ),
+            (
+                &dates[..],
+                &dates[1..],
+                "ETF date mismatch at index 0: expected `2024-02-29`, found `2024-03-01`",
+            ),
+        ] {
+            assert!(
+                matches!(validate_aligned_series_dates(axis,actual.iter().copied(),"ETF"),Err(CliError::InvalidRuntimePolicy{path,detail}) if path=="fig4.date_alignment" && detail==reason)
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn title_layout_counts_unicode_scalars_before_xml_escaping() {
+        let text = "λ\t<&\u{2003}ab🚀cdé f";
+        assert_eq!(
+            layout_wrapped_title_lines(text, 16., 1.),
+            ["λ <&", "ab🚀c", "dé f"]
+        );
+        assert_eq!(
+            layout_wrapped_title_lines(text, 16_f64.next_down(), 1.),
+            ["λ", "<&", "ab🚀", "cdé", "f"]
+        );
+        assert_eq!(
+            layout_wrapped_title_lines("abcd efghijkl m", 16., 1.),
+            ["abcd", "efgh", "ijkl", "m"]
+        );
+        assert_eq!(layout_wrapped_title_lines("é🚀", -1., 1.), ["é", "🚀"]);
+        assert_eq!(xml_escape("λ <&amp;>\"'"), "λ &lt;&amp;amp;&gt;&quot;&#39;");
+        assert_eq!(short_digest("0123456789a🚀"), "0123456789a🚀");
+    }
+
+    #[test]
+    fn reversed_axes_and_half_steps_respect_rounding_and_degenerate_spans() -> Result<(), CliError>
+    {
+        for sign in [-1., 1.] {
+            assert_eq!(map_linear(0., 0., sign * f64::EPSILON, 8., -2.), 3.);
+            let span = sign * f64::EPSILON.next_up();
+            assert_eq!(map_linear(0., 0., span, 8., -2.), 8.);
+            assert_eq!(map_linear(span, 0., span, 8., -2.), -2.);
+        }
+        assert_eq!(fmt_coord(-0.5, 0)?, "0");
+        assert_eq!(fmt_coord((-0.5_f64).next_down(), 0)?, "-1");
+        assert_eq!(fmt_coord(-0.125, 2)?, "-0.12");
+        assert_eq!(fmt_coord((-0.125_f64).next_down(), 2)?, "-0.13");
+        for value in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            assert!(
+                matches!(fmt_coord(value,3),Err(CliError::Backtest{detail}) if detail.contains("non-finite SVG coordinate"))
+            );
+        }
+        Ok(())
+    }
 }

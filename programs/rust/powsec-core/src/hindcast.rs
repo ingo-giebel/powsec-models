@@ -5430,4 +5430,147 @@ mod tests {
         }
         Ok(())
     }
+
+    #[test]
+    fn streaming_seal_preserves_tags_widths_and_ensemble_order() -> Result<(), HindcastError> {
+        let mut h = Sha256Stream::new();
+        seal_push_opt_str(&mut h, &None);
+        seal_push_opt_u32(&mut h, None);
+        seal_push_opt_f64(&mut h, None);
+        seal_push_opt_ensemble(&mut h, &None);
+        seal_push_opt_str(&mut h, &Some("ab".into()));
+        seal_push_opt_u32(&mut h, Some(0x0403_0201));
+        seal_push_opt_f64(&mut h, Some(-0.0));
+        let sample = EnsembleSummary::from_samples(&[1., 3., 5., 7., 9.], "spread")?;
+        seal_push_opt_ensemble(&mut h, &Some(sample));
+        let mut bytes = vec![0, 0, 0, 0, 1];
+        bytes.extend(2_u64.to_le_bytes());
+        bytes.extend(b"ab");
+        bytes.extend([1, 1, 2, 3, 4, 1]);
+        bytes.extend([0; 8]);
+        bytes.push(1);
+        bytes.extend(5_u64.to_le_bytes());
+        bytes.extend(5_f64.to_le_bytes());
+        for q in sample.quantiles {
+            bytes.extend(q.to_le_bytes());
+        }
+        assert_eq!(h.finalize_bytes(), crate::sha256::sha256_bytes(&bytes));
+        Ok(())
+    }
+
+    #[test]
+    fn report_seal_binds_observation_flags_bins_and_both_provenance_records()
+    -> Result<(), Box<dyn Error>> {
+        let (scenario, schedule, policy) = verified_fixture()?;
+        let report = execute_regime2_hindcast(&scenario, &schedule, &policy)?;
+        report.verify_untampered()?;
+        let mut other = report.clone();
+        other.rayon_threads_configured += 1;
+        other.verify_untampered()?;
+        macro_rules! altered {
+            ($r:ident => $($edit:expr),+ $(,)?) => {$( {
+                let mut $r = report.clone();
+                $edit;
+                assert!($r.verify_untampered().is_err(),stringify!($edit));
+            } )+};
+        }
+        altered!(r =>
+            r.provenance.policy_sha256 = Some(String::new()),
+            r.provenance.target_triple.push('x'),
+            r.override_paths_configured = None,
+            r.conditioning_provenance.evaluation_table2_sha256.clear(),
+            r.conditioning_provenance.schedule_sha256.clear(),
+            r.conditioning_provenance.closed_equity_days += 1,
+            r.daily[0].ai_market_open ^= true,
+            r.daily[0].spot_btc_close_usd.quantiles[2] += 1.,
+            r.daily[0].inscription_fee_share = None,
+            r.daily[0].cohorts[0].active_hashrate_ehs.sample_count += 1,
+            r.completed_epochs[0].epoch_ordinal += 1,
+            r.binned_difficulty_ratio.bins[0].upper_inclusive ^= true,
+            r.binned_difficulty_ratio.bins[0].conditional_mean = Some(-1.),
+            r.binned_cohort_capitulation[0].permanent_insolvency_curve.in_grid_count += 1,
+            r.exit_cascade_months[0].combined_exit_btc.point_mean += 1.,
+            r.max_usd_conservation_residual += 1.
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn retained_records_and_step_budgets_admit_equality_and_reject_one_less()
+    -> Result<(), Box<dyn Error>> {
+        let (verified, mut schedule, mut policy) = verified_fixture()?;
+        let mut config = verified.config.clone();
+        let steps = config.simulation.total_steps * 2;
+        config.simulation.max_mc_step_evaluations = steps;
+        policy.max_retained_path_day_records = 2 * schedule.len();
+        execute_conditioned_hindcast_core(&config, schedule.slots(), &policy)?;
+        policy.max_retained_path_day_records -= 1;
+        assert!(
+            matches!(execute_conditioned_hindcast_core(&config,schedule.slots(),&policy),Err(HindcastError::WorkMemoryBudgetExceeded{detail}) if detail.contains("retained path-day"))
+        );
+        config.simulation.max_mc_step_evaluations -= 1;
+        assert!(
+            matches!(execute_conditioned_hindcast_core(&config,schedule.slots(),&policy),Err(HindcastError::McStepBudgetExceeded{requested_step_evaluations,max_mc_step_evaluations}) if requested_step_evaluations==steps && max_mc_step_evaluations==steps-1)
+        );
+        policy.conservation_policy.btc_abs_tol = f64::NAN;
+        let cause = policy
+            .conservation_policy
+            .validate()
+            .err()
+            .ok_or("expected invalid tolerance")?;
+        assert!(
+            matches!(validate_policy_scalars(&config,&policy),Err(HindcastError::InvalidExecutionPolicy{detail}) if detail==cause.to_string())
+        );
+        schedule
+            .evaluation_manifest_sha256
+            .clone_from(&verified.dataset_manifest.manifest_sha256);
+        assert!(
+            matches!(execute_regime2_hindcast(&verified,&schedule,&policy),Err(HindcastError::InvalidConditioningSchedule{detail}) if detail.contains("must differ"))
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn conditioning_loader_checks_vintage_and_one_day_endpoints() -> Result<(), Box<dyn Error>> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .canonicalize()?;
+        let dp = DatasetVerificationPolicy {
+            max_json_depth: 32,
+            signaling_share_abs_tol: 1e-6,
+        };
+        let load = |manifest, origin, end| {
+            load_verified_regime2_conditioning_schedule(&root, manifest, &dp, origin, end)
+        };
+        let eval = "data/empirical-m3-eval-20261206-manifest.json";
+        let origin = "2026-02-17T23:59:59Z";
+        for (manifest, cutoff, end, reason) in [
+            (eval, origin, "2026-02-17", "exceeds end_date_utc"),
+            (eval, origin, "2026-12-07", "exceeds evaluation manifest"),
+            (eval, "2026-12-06T23:59:59Z", "2026-12-07", "strictly after"),
+            (
+                "data/synthetic-baseline-manifest.json",
+                origin,
+                "2026-02-18",
+                "dataset_mode=empirical",
+            ),
+        ] {
+            assert!(
+                matches!(load(manifest,cutoff,end),Err(HindcastError::InvalidConditioningSchedule{detail}) if detail.contains(reason)),
+                "{reason}"
+            );
+        }
+        let schedule = load(eval, origin, "2026-02-18")?;
+        assert_eq!(schedule.len(), 1);
+        assert_eq!(schedule.start_date_utc(), schedule.end_date_utc());
+        assert_eq!(
+            (
+                schedule.open_equity_sessions(),
+                schedule.closed_equity_days()
+            ),
+            (1, 0)
+        );
+        assert!(!schedule.is_empty());
+        Ok(())
+    }
 }

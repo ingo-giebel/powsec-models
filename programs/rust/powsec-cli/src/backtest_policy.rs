@@ -3388,4 +3388,140 @@ mod tests {
         reject!(width_px, p.width_px.next_down(), "without overlap");
         Ok(())
     }
+
+    fn altered_schema(
+        schema: &WireJsonValue,
+        key: &str,
+        replacement: WireJsonValue,
+    ) -> WireJsonValue {
+        let mut changed = schema.clone();
+        let mut slot = &mut changed;
+        for part in key.split('.') {
+            let WireJsonValue::Object(map) = slot else {
+                panic!("invalid schema path {key}")
+            };
+            slot = map.get_mut(part).expect("existing schema key");
+        }
+        *slot = replacement;
+        changed
+    }
+
+    #[test]
+    fn broken_backtest_definitions_name_the_schema_not_the_instance() {
+        let (schema, text) = load_default_schema_and_policy();
+        let policy = wire(&text);
+        for (field, reason) in [
+            ("", "schema root must be an object"),
+            ("properties.$schema.enum", "$schema.enum"),
+            ("properties.schema_version.const", "schema_version.const"),
+            (
+                "properties.scorecard.properties.treasury_entity_ciks.items",
+                "missing items on treasury_entity_ciks",
+            ),
+            (
+                "properties.scorecard.properties.legacy_miner_cohort_indices.items",
+                "missing items on legacy_miner_cohort_indices",
+            ),
+            (
+                "properties.ablation.properties.design_mode.const",
+                "ablation.design_mode.const",
+            ),
+        ] {
+            let bad = if field.is_empty() {
+                WireJsonValue::Null
+            } else {
+                altered_schema(&schema, field, WireJsonValue::Null)
+            };
+            let err =
+                validate_and_decode_backtest_policy(&bad, &policy, "test.json", String::new())
+                    .unwrap_err();
+            assert!(
+                matches!(&err,CliError::InvalidBacktestPolicy{path,detail} if path==DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH && detail.contains(reason)),
+                "{field}: {err}"
+            );
+        }
+    }
+
+    #[test]
+    fn widened_schema_cannot_bypass_narrow_policy_integer_conversions() {
+        let (schema, text) = load_default_schema_and_policy();
+        let base = wire(&text);
+        for (section, field) in [
+            ("consensus_replay", "bip110_signal_bit"),
+            ("early_warning", "composite_min_active_pillars_warning"),
+        ] {
+            let schema = altered_schema(
+                &schema,
+                &format!("properties.{section}.properties.{field}.maximum"),
+                wire("256"),
+            );
+            let key = format!("{section}.{field}");
+            let err = decode_with_field(&schema, &base, &key, wire("256")).unwrap_err();
+            assert!(
+                matches!(&err,CliError::InvalidBacktestPolicy{path,detail} if path=="test.json" && detail==&format!("`{key}` exceeds u8")),
+                "{err}"
+            );
+            assert!(decode_with_field(&schema, &base, &key, wire("255")).is_ok());
+        }
+    }
+
+    #[test]
+    fn scorecard_bootstrap_decoders_reject_bad_seeds_at_each_cadence() {
+        let (schema, text) = load_default_schema_and_policy();
+        let policy = wire(&text);
+        for cadence in ["daily", "sessions", "epochs", "cftc_weeks"] {
+            let key = format!("scorecard.bootstrap_{cadence}.seed_hex");
+            let err = decode_with_field(
+                &schema,
+                &policy,
+                &key,
+                WireJsonValue::String("f".repeat(63)),
+            )
+            .unwrap_err();
+            assert!(
+                matches!(&err,CliError::InvalidBacktestPolicy{path,detail} if path=="test.json" && detail.contains("seed_hex") && detail.contains("64")),
+                "{key}: {err}"
+            );
+        }
+    }
+
+    #[test]
+    fn policy_conversions_preserve_explicit_overrides_and_experiment_boundary()
+    -> Result<(), CliError> {
+        let (schema, text) = load_default_schema_and_policy();
+        let policy =
+            validate_and_decode_backtest_policy(&schema, &wire(&text), "p", "digest".into())?;
+        let boundary = policy.experiment_boundary("calibration".into(), "evaluation".into());
+        assert_eq!(boundary.expected_calibration_manifest_sha256, "calibration");
+        assert_eq!(boundary.expected_evaluation_manifest_sha256, "evaluation");
+        assert_eq!(
+            boundary.expected_start_date_utc,
+            policy.hindcast_start_date_utc
+        );
+        assert_eq!(boundary.expected_end_date_utc, policy.hindcast_end_date_utc);
+        assert_eq!(
+            boundary.expected_origin_cutoff_utc,
+            policy.origin_cutoff_utc
+        );
+        for paths in [None, Some(0), Some(1)] {
+            let hindcast = policy.hindcast_execution_policy(3, paths, boundary.clone(), vec![]);
+            let ablation = policy.ablation_execution_policy(5, paths);
+            assert_eq!(
+                hindcast.override_paths,
+                paths.or(Some(policy.default_hindcast_paths))
+            );
+            assert_eq!(
+                ablation.override_paths,
+                paths.or(Some(policy.default_ablation_paths))
+            );
+            assert_eq!(
+                hindcast.expected_experiment_boundary.as_ref(),
+                Some(&boundary)
+            );
+            assert_eq!((hindcast.rayon_threads, ablation.rayon_threads), (3, 5));
+            assert_eq!(hindcast.policy_sha256.as_deref(), Some("digest"));
+            assert_eq!(ablation.policy_sha256.as_deref(), Some("digest"));
+        }
+        Ok(())
+    }
 }

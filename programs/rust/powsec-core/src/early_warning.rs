@@ -7809,4 +7809,257 @@ mod tests {
         }
         Ok(())
     }
+
+    #[test]
+    fn optional_seal_fields_have_independent_tags_and_little_endian_payloads() {
+        let mut h = Sha256Stream::new();
+        hash_opt_str(&mut h, &None);
+        hash_opt_bool(&mut h, None);
+        hash_opt_u32(&mut h, None);
+        hash_opt_i64(&mut h, None);
+        hash_opt_usize(&mut h, None);
+        hash_opt_f64(&mut h, None);
+        hash_opt_f64_pair(&mut h, None);
+        hash_opt_str(&mut h, &Some("µ".into()));
+        hash_opt_bool(&mut h, Some(false));
+        hash_opt_bool(&mut h, Some(true));
+        hash_opt_u32(&mut h, Some(0x0403_0201));
+        hash_opt_i64(&mut h, Some(-2));
+        hash_opt_usize(&mut h, Some(257));
+        hash_opt_f64(&mut h, Some(-0.0));
+        hash_opt_f64_pair(&mut h, Some((-1.5, 2.25)));
+        let mut bytes = vec![0; 7];
+        bytes.push(1);
+        bytes.extend(2_u64.to_le_bytes());
+        bytes.extend("µ".as_bytes());
+        bytes.extend([1, 0, 1, 1, 1, 1, 2, 3, 4]);
+        for value in [
+            (-2_i64).to_le_bytes(),
+            257_u64.to_le_bytes(),
+            [0; 8],
+            (-1.5_f64).to_le_bytes(),
+        ] {
+            bytes.push(1);
+            bytes.extend(value);
+        }
+        bytes.extend(2.25_f64.to_le_bytes());
+        assert_eq!(h.finalize_bytes(), crate::sha256::sha256_bytes(&bytes));
+    }
+
+    #[test]
+    fn utc_parsing_keeps_context_and_calendar_horizons_saturate_only_at_the_lower_limit()
+    -> TestResult {
+        for bad in ["2026-02-29", "2000-13-01", "1970-01-01Z", ""] {
+            for result in [utc_day_start_ms(bad, "slot"), utc_day_end_ms(bad, "slot")] {
+                assert!(
+                    matches!(result, Err(EarlyWarningError::InvalidPolicy{detail}) if detail == format!("slot: invalid UTC date `{bad}`"))
+                );
+            }
+            assert!(matches!(
+                parse_rfc3339_utc_ms(&format!("{bad}T00:00:00Z")),
+                Err(EarlyWarningError::Consensus(_))
+            ));
+        }
+        assert_eq!(parse_rfc3339_utc_ms("1969-12-31T23:59:59Z")?, -1000);
+        assert_eq!(utc_day_end_ms("9999-12-31", "slot")?, 253_402_300_799_999);
+        assert!(
+            matches!(validate_positive_i64_horizon("days",0), Err(EarlyWarningError::InvalidPolicy{detail}) if detail=="days must be >= 1")
+        );
+        validate_positive_i64_horizon("days", 1)?;
+        assert_eq!(
+            treasury_pre_window_bounds(i64::MIN + 1, 2)?,
+            (i64::MIN, i64::MIN + 1)
+        );
+        if let Ok(limit) = usize::try_from(i64::MAX) {
+            validate_positive_i64_horizon("days", limit)?;
+            assert!(
+                matches!(validate_positive_i64_horizon("days",limit+1), Err(EarlyWarningError::InvalidPolicy{detail}) if detail.contains("days=") && detail.contains("signed i64"))
+            );
+            assert!(matches!(
+                treasury_pre_window_bounds(0, limit + 1),
+                Err(EarlyWarningError::InvalidPolicy { .. })
+            ));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn class_caps_are_independent_and_equal_rates_have_positive_zero_skill() -> TestResult {
+        let classify = |pairs: &[(bool, bool)]| compute_binary_classification(pairs, 0.05, 1e-9, 2);
+        let tied = classify(&[(true, true), (false, true), (true, false), (false, false)])?;
+        assert_eq!(
+            (tied.hit_rate_recall, tied.false_alarm_rate, tied.precision),
+            (Some(0.5), Some(0.5), Some(0.5))
+        );
+        assert_eq!(tied.hanssen_kuipers_skill_score.map(f64::to_bits), Some(0));
+        for event in [true, false] {
+            let single = classify(&[(false, event); 2])?;
+            assert_eq!(single.hit_rate_recall, event.then_some(0.0));
+            assert_eq!(single.false_alarm_rate, (!event).then_some(0.0));
+            assert_eq!(single.precision, None);
+            assert_eq!(single.hanssen_kuipers_skill_score, None);
+            assert!(matches!(
+                classify(&[(true, event); 3]),
+                Err(EarlyWarningError::Scorecard(_))
+            ));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn empirical_report_binds_provenance_and_optional_observations_independently() -> TestResult {
+        let (scenario, schedule, execution) = crate::hindcast::verified_fixture()?;
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../..")
+            .canonicalize()?;
+        let policy = sample_policy();
+        let hindcast = crate::hindcast::execute_regime2_hindcast(&scenario, &schedule, &execution)?;
+        let report =
+            evaluate_early_warning_indicators(&root, &scenario, &execution, &hindcast, &policy)?;
+        report.verify_seal()?;
+        let check = |edit: fn(&mut EarlyWarningReport), field: &str| {
+            let mut changed = report.clone();
+            edit(&mut changed);
+            assert_ne!(
+                changed.canonical_report_digest(),
+                report.seal_sha256(),
+                "{field}"
+            );
+        };
+        macro_rules! strings {
+            ($($field:ident),+) => {$(check(|r| r.provenance.$field.push('!'),stringify!($field));)+};
+        }
+        strings!(
+            scenario_id,
+            config_sha256,
+            schema_sha256,
+            schema_version,
+            dataset_manifest_path,
+            dataset_manifest_sha256,
+            seed_hex,
+            crate_version,
+            target_triple
+        );
+        fn toggle<T: Default>(field: &mut Option<T>) {
+            *field = field.is_none().then(T::default);
+        }
+        macro_rules! options {
+            ($r:ident => $base:expr, $($field:ident),+ $(,)?) => {$(check(|$r| toggle(&mut ($base).$field),stringify!($field));)+};
+        }
+        check(|r| toggle(&mut r.provenance.policy_sha256), "policy_sha256");
+        options!(r => r.pillar1_hashprice_compression.daily_records[0],
+            observed_realized_hashprice_usd_per_ph_day, observed_active_to_equilibrium_phi);
+        options!(r => r.pillar1_hashprice_compression.hindcast_hashprice_comparison,
+            point_rmse, mean_signed_error, spearman_rank_agreement, newey_west_mse_se, stationary_bootstrap_mse_se);
+        check(
+            |r| {
+                r.pillar1_hashprice_compression
+                    .hindcast_hashprice_comparison
+                    .quantile_scores = Some(ForecastScores {
+                    count: 1,
+                    rmse: 1.0,
+                    mean_pinball: [0.5; 3],
+                    exceedance: [0.0; 3],
+                })
+            },
+            "quantiles",
+        );
+        options!(r => r.pillar2_epoch_dilation_and_attack.daily_records[0],
+            observed_active_hashrate_ehs, active_to_equilibrium_phi, throughput_dilation_factor,
+            realized_block_interval_dilation, expected_confirmation_latency_seconds);
+        options!(r => r.pillar2_epoch_dilation_and_attack.completed_epoch_windows[0],
+            intra_epoch_min_phi, earliest_warning_lead_seconds, hindcast_realized_epoch_seconds_mean);
+        check(
+            |r| {
+                toggle(
+                    &mut r
+                        .pillar2_epoch_dilation_and_attack
+                        .hindcast_epoch_duration_spearman,
+                )
+            },
+            "duration",
+        );
+        options!(r => r.pillar3_cascade_triggers.etf_channel.daily_records[0],
+            etf_net_flow_btc, net_outflow_event, acute_outflow_event);
+        options!(r => r.pillar3_cascade_triggers.cme_basis_channel.daily_records[0],
+            cme_annualized_basis_pct, hurdle_breach_active, hurdle_breach_active_at_day_close, hurdle_shortfall_annual_pct);
+        options!(r => r.pillar3_cascade_triggers.cme_basis_channel.cftc_intervals[0],
+            pre_interval_hurdle_breach, in_interval_pre_release_hurdle_breach, in_interval_min_basis_pct, in_interval_max_hurdle_shortfall_pct);
+        check(
+            |r| {
+                toggle(
+                    &mut r
+                        .pillar3_cascade_triggers
+                        .cme_basis_channel
+                        .shortfall_vs_unwind_spearman,
+                )
+            },
+            "unwind",
+        );
+        options!(r => r.pillar3_cascade_triggers.corporate_treasury_channel.entities[0].daily_records[0],
+            gross_mnav_multiple, net_ltv_ratio, covenant_mnav_breach, covenant_mnav_breach_at_day_close, parity_mnav_warning,
+            net_ltv_liquidation_breach, conjunctive_engine5_mnav_and_ltv_breach, max_known_assumed_passive_outflow_usd);
+        options!(r => r.pillar3_cascade_triggers.corporate_treasury_channel.entities[0].sale_windows[0],
+            pre_window_min_gross_mnav, pre_window_max_net_ltv, covenant_breach_earliest_lead_days, hindcast_window_btc_sold_mean);
+        options!(r => r.pillar3_cascade_triggers.corporate_treasury_channel.entities[0],
+            covenant_window_recall, covenant_volume_weighted_recall, parity_volume_weighted_recall, min_observed_gross_mnav,
+            min_observed_gross_mnav_date_utc, max_observed_net_ltv, max_observed_net_ltv_date_utc);
+        options!(r => r.composite.daily_records[0], btc_log_return);
+        options!(r => r.composite.forward_horizon_evaluation.classification,
+            hit_rate_recall, hit_rate_clopper_pearson_ci, false_alarm_rate, false_alarm_clopper_pearson_ci, precision, hanssen_kuipers_skill_score);
+        options!(r => r.composite.episode_onset_lead, onset_recall, min_earliest_lead_steps, max_earliest_lead_steps);
+        let p1 = &report.pillar1_hashprice_compression;
+        for missing in ["p2", "etf", "cme", "spot"] {
+            let mut p2 = report.pillar2_epoch_dilation_and_attack.clone();
+            let mut p3 = report.pillar3_cascade_triggers.clone();
+            match missing {
+                "p2" => p2.daily_records.clear(),
+                "etf" => p3.etf_channel.daily_records.clear(),
+                "cme" => p3.cme_basis_channel.daily_records.clear(),
+                _ => {}
+            }
+            assert!(
+                matches!(evaluate_composite(&policy,&BTreeMap::new(), p1,&p2,&p3),Err(EarlyWarningError::MissingObservation{context,..}) if context==format!("composite.{missing}"))
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn policy_seal_binds_replay_options_and_accepts_minimum_trial_counts() -> TestResult {
+        let mut policy = sample_policy();
+        policy.binomial_max_trials = 1;
+        policy.stationary_bootstrap.mean_block_length = 1;
+        policy.stationary_bootstrap.replications = 2;
+        policy.validate()?;
+        let expected = policy.effective_policy_sha256();
+        for field in [
+            "depth",
+            "share",
+            "signal",
+            "retarget",
+            "bip54",
+            "bip94",
+            "difficulty",
+        ] {
+            let mut changed = policy.clone();
+            let replay = &mut changed.consensus_replay_policy;
+            match field {
+                "depth" => replay.dataset_policy.max_json_depth += 1,
+                "share" => replay.dataset_policy.signaling_share_abs_tol *= 2.,
+                "signal" => replay.bip110_params.signal_bit += 1,
+                "retarget" => replay.pow_params.no_retargeting ^= true,
+                "bip54" => replay.pow_params.bip54_timewarp = None,
+                "bip94" => replay.pow_params.bip94_boundary_grace_seconds = None,
+                _ => replay.difficulty_rel_tol *= 2.,
+            }
+            assert_ne!(changed.effective_policy_sha256(), expected, "{field}");
+        }
+        policy.stationary_bootstrap.replications = 1;
+        assert_eq!(
+            policy.validate().unwrap_err().to_string(),
+            "invalid early-warning policy: stationary_bootstrap.replications must be >= 2"
+        );
+        Ok(())
+    }
 }

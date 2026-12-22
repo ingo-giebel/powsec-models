@@ -6578,4 +6578,105 @@ mod tests {
         fs::remove_dir_all(root)?;
         Ok(())
     }
+
+    #[test]
+    fn output_target_checks_distinguish_missing_parents_files_and_occupied_directories()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
+        let root = fs::canonicalize(temp.path())?;
+        let file = root.join("payload");
+        write_and_sync_file(&file, b"original")?;
+        assert!(write_and_sync_file(&file, b"changed").is_err());
+        assert_eq!(fs::read(&file)?, b"original");
+        let child = file.join("child");
+        let missing = root.join("absent");
+        for (component, reason) in [
+            (&missing, "non-existent"),
+            (&file, "non-directory"),
+            (&child, "non-directory"),
+        ] {
+            assert!(
+                matches!(ensure_traversable_dir(component,&child),Err(CliError::Usage{detail}) if detail.contains(reason) && detail.contains(&component.display().to_string()))
+            );
+        }
+        for (path, reason) in [
+            (
+                fs::canonicalize(std::env::current_dir()?)?,
+                "current working directory",
+            ),
+            (root.clone(), "non-empty directory"),
+            (file, "not a directory"),
+            (child, "failed inspecting"),
+        ] {
+            assert!(
+                matches!(validate_resolved_target_installable(&path),Err(CliError::OutputIo{destination,detail}) if destination==path.display().to_string() && detail.contains(reason)),
+                "{reason}"
+            );
+        }
+        assert!(
+            matches!(resolve_path_fs_order_core(Path::new(""),false,0),Err(CliError::Usage{detail}) if detail=="path must not be empty")
+        );
+        assert!(
+            matches!(validate_and_resolve_output_dir(&missing.join("out")),Err(CliError::OutputIo{detail,..}) if detail.contains("does not exist"))
+        );
+        let resolved = validate_and_resolve_output_dir(&missing)?;
+        assert_eq!(resolved.parent, root);
+        assert_eq!(resolved.target, missing);
+        assert_eq!(resolved.dir_name, "absent");
+        fs::create_dir(&missing)?;
+        assert_eq!(validate_and_resolve_output_dir(&missing)?.target, missing);
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn installability_rejects_live_and_dangling_links_before_following_them()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
+        let target = temp.path().join("real");
+        let link = temp.path().join("alias");
+        std::os::unix::fs::symlink(&target, &link)?;
+        for exists in [false, true] {
+            if exists {
+                fs::create_dir(&target)?;
+            }
+            assert!(
+                matches!(validate_resolved_target_installable(&link),Err(CliError::OutputIo{detail,..}) if detail.ends_with("must not be a symlink"))
+            );
+            assert!(
+                matches!(validate_and_resolve_output_dir(&link),Err(CliError::OutputIo{detail,..}) if detail.ends_with("must not be a symlink"))
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn publishing_cleans_failed_staging_and_never_replaces_an_installed_bundle()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
+        let root = temp.path();
+        let lock = root.join(".powsec-publish-results.lock");
+        let out = root.join("results");
+        fs::create_dir(&lock)?;
+        let publish = |files: &[(&str, &[u8])]| publish_backtest_bundle_atomic(&out, files, "{}\n");
+        assert!(
+            matches!(publish(&[]),Err(CliError::OutputIo{detail,..}) if detail.contains("opening publish lock"))
+        );
+        fs::remove_dir(&lock)?;
+        assert!(matches!(
+            publish(&[("a", b"one"), ("a", b"two")]),
+            Err(CliError::OutputIo { .. })
+        ));
+        assert!(!out.try_exists()?);
+        assert!(lock.is_file());
+        assert_eq!(fs::read_dir(root)?.count(), 1);
+        publish(&[("a", b"one"), ("b", b"two")])?;
+        assert!(
+            matches!(publish(&[("a",b"changed")]),Err(CliError::OutputIo{detail,..}) if detail.contains("non-empty"))
+        );
+        assert_eq!(fs::read(out.join("a"))?, b"one");
+        assert_eq!(fs::read(out.join("b"))?, b"two");
+        assert_eq!(fs::read(out.join(BACKTEST_MANIFEST_FILE))?, b"{}\n");
+        Ok(())
+    }
 }

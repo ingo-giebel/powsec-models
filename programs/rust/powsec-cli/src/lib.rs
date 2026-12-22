@@ -2817,4 +2817,229 @@ mod tests {
         }
         fs::remove_dir_all(root)
     }
+
+    #[test]
+    fn error_conversions_preserve_typed_sources_and_display_context() {
+        let scenario = ScenarioError::InvalidLoaderPolicy;
+        let message = format!("Scenario validation error: {scenario}");
+        let err = CliError::from(scenario);
+        assert!(matches!(
+            err,
+            CliError::Scenario(ScenarioError::InvalidLoaderPolicy)
+        ));
+        assert_eq!(err.to_string(), message);
+        let runner = RunnerError::ZeroPathsRequested;
+        let message = format!("Monte Carlo runner error: {runner}");
+        let err = CliError::from(runner);
+        assert!(matches!(
+            err,
+            CliError::Runner(RunnerError::ZeroPathsRequested)
+        ));
+        assert_eq!(err.to_string(), message);
+        let sobol = SobolError::InvalidExecutionPolicy {
+            detail: "bad level",
+        };
+        let message = format!("Sobol sensitivity error: {sobol}");
+        let err = CliError::from(sobol);
+        assert!(matches!(
+            err,
+            CliError::Sobol(SobolError::InvalidExecutionPolicy {
+                detail: "bad level"
+            })
+        ));
+        assert_eq!(err.to_string(), message);
+        let wire = parse_wire_json_bytes(b"[", 4).unwrap_err();
+        let message = wire.to_string();
+        assert!(
+            matches!(CliError::from(wire),CliError::Runner(RunnerError::JsonEncode(source)) if source.to_string()==message)
+        );
+        assert_eq!(
+            CliError::Backtest {
+                detail: "bad clock".into()
+            }
+            .to_string(),
+            "Backtest execution error: bad clock"
+        );
+        assert_eq!(
+            CliError::InvalidBacktestPolicy {
+                path: "p".into(),
+                detail: "missing".into()
+            }
+            .to_string(),
+            "Invalid backtest policy `p`: missing"
+        );
+    }
+
+    #[test]
+    fn flag_splitting_preserves_embedded_equals_and_numeric_widths() -> Result<(), CliError> {
+        assert_eq!(
+            split_flag_tokens(&vec_s(&["--a=b=c", "d=e", "--f=", "-g=h"])),
+            ["--a", "b=c", "d=e", "--f", "", "-g=h"]
+        );
+        let args = vec_s(&[
+            "backtest",
+            "--output-dir=a=b",
+            "--threads=0",
+            "--paths=4294967295",
+            "--ablation-paths=0",
+        ]);
+        assert!(
+            matches!(parse_cli_args(&args)?,CliCommand::Backtest{output_dir,threads:Some(0),paths:Some(u32::MAX),ablation_paths:Some(0),..} if output_dir==Path::new("a=b"))
+        );
+        for (flag, value) in [
+            ("--paths", "4294967296"),
+            ("--ablation-paths", "4294967296"),
+            ("--threads", "-1"),
+        ] {
+            assert!(
+                matches!(parse_cli_args(&vec_s(&["backtest",flag,value])),Err(CliError::Usage{detail}) if detail.contains(flag)&&detail.contains(value))
+            );
+        }
+        for alias in ["help", "-h", "--help", "version", "-V", "--version"] {
+            parse_cli_args(&vec_s(&[alias]))?;
+            assert!(
+                matches!(parse_cli_args(&vec_s(&[alias,"x"])),Err(CliError::Usage{detail}) if detail.ends_with("accepts no extra arguments"))
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn runtime_schema_distinguishes_invalid_definitions_from_invalid_instances()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let parse = |text: &str| parse_wire_json_bytes(text.as_bytes(), 16);
+        for (schema, instance, source, reason) in [
+            ("{}", "{}", DEFAULT_POLICY_SCHEMA_REL_PATH, "properties"),
+            (
+                r#"{"properties":{}}"#,
+                "{}",
+                DEFAULT_POLICY_SCHEMA_REL_PATH,
+                "required",
+            ),
+            (
+                r#"{"properties":{},"required":[false]}"#,
+                "{}",
+                DEFAULT_POLICY_SCHEMA_REL_PATH,
+                "string",
+            ),
+            (
+                r#"{"properties":{},"required":["n"]}"#,
+                "{}",
+                "p",
+                "missing required property `n`",
+            ),
+            (
+                r#"{"properties":{},"required":[]}"#,
+                r#"{"n":0}"#,
+                "p",
+                "unknown property `n`",
+            ),
+            ("{}", "[]", "p", "root must be a JSON object"),
+        ] {
+            let err =
+                validate_and_decode_policy(&parse(schema)?, &parse(instance)?, "p", String::new())
+                    .unwrap_err();
+            assert!(
+                matches!(&err,CliError::InvalidRuntimePolicy{path,detail} if path==source && detail.contains(reason)),
+                "{err}"
+            );
+        }
+        let empty = BTreeMap::new();
+        let props = parse(r#"{"n":{}}"#)?;
+        let invalid = parse(r#"{"n":"3"}"#)?;
+        for (defs, obj, source, reason) in [
+            (
+                &empty,
+                &empty,
+                DEFAULT_POLICY_SCHEMA_REL_PATH,
+                "missing schema definition",
+            ),
+            (props.as_object()?, &empty, "p", "missing `n`"),
+            (props.as_object()?, invalid.as_object()?, "p", "must be"),
+        ] {
+            for err in [
+                extract_bounded_u32(defs, obj, "n", "p").unwrap_err(),
+                extract_bounded_f64(defs, obj, "n", "p").unwrap_err(),
+            ] {
+                assert!(
+                    matches!(&err,CliError::InvalidRuntimePolicy{path,detail} if path==source && detail.contains(reason)),
+                    "{err}"
+                );
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn runtime_numeric_and_slug_bounds_check_both_sides_of_each_endpoint()
+    -> Result<(), Box<dyn std::error::Error>> {
+        for (key, inclusive, lower) in [
+            ("minimum", true, true),
+            ("maximum", true, false),
+            ("exclusiveMinimum", false, true),
+            ("exclusiveMaximum", false, false),
+        ] {
+            let prop = parse_wire_json_bytes(format!("{{\"{key}\":1}}").as_bytes(), 8)?;
+            let bounds = SchemaNumericBounds::from_prop(prop.as_object()?, "schema")?;
+            for (value, ok) in [
+                (1_f64.next_down(), !lower),
+                (1., inclusive),
+                (1_f64.next_up(), lower),
+                (f64::NAN, false),
+                (f64::INFINITY, false),
+                (f64::NEG_INFINITY, false),
+            ] {
+                assert_eq!(bounds.check(value, "n", "p").is_ok(), ok, "{key} {value}");
+            }
+            let bad = BTreeMap::from([(key.into(), WireJsonValue::Null)]);
+            assert!(
+                matches!(SchemaNumericBounds::from_prop(&bad,"schema"),Err(CliError::InvalidRuntimePolicy{path,detail}) if path=="schema" && detail.contains(key))
+            );
+        }
+        assert!(validate_slug_id(None, "id", "p").is_err());
+        for (slug, ok) in [
+            ("aa", false),
+            ("1-a", true),
+            ("-aa", false),
+            ("a_b", false),
+            (&"a".repeat(64), true),
+            (&"a".repeat(65), false),
+        ] {
+            let value = WireJsonValue::String(slug.into());
+            assert_eq!(validate_slug_id(Some(&value), "id", "p").is_ok(), ok);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn runtime_loader_attributes_schema_and_policy_failures_and_output_errors()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let root =
+            std::env::temp_dir().join(format!("powsec-runtime-check-{}", std::process::id()));
+        fs::create_dir(&root)?;
+        let schema = root.join(DEFAULT_POLICY_SCHEMA_REL_PATH);
+        fs::create_dir_all(schema.parent().ok_or("schema parent")?)?;
+        for bad in [None, Some(b"{".as_slice())] {
+            if let Some(bytes) = bad {
+                fs::write(&schema, bytes)?;
+            }
+            assert!(
+                matches!(CliRuntimePolicy::load_from_repo(&root,"policy.json"),Err(CliError::InvalidRuntimePolicy{path,..}) if path==DEFAULT_POLICY_SCHEMA_REL_PATH)
+            );
+        }
+        fs::copy(repo_root().join(DEFAULT_POLICY_SCHEMA_REL_PATH), &schema)?;
+        let file = root.join("policy.json");
+        fs::write(&file, b"[")?;
+        assert!(
+            matches!(CliRuntimePolicy::load_from_repo(&root,"policy.json"),Err(CliError::InvalidRuntimePolicy{path,..}) if path=="policy.json")
+        );
+        for dest in [&root, &file.join("result")] {
+            assert!(
+                matches!(deliver_payload("new".into(),Some(dest)),Err(CliError::OutputIo{destination,..}) if destination==dest.display().to_string())
+            );
+        }
+        assert_eq!(fs::read(&file)?, b"[");
+        fs::remove_dir_all(root)?;
+        Ok(())
+    }
 }
