@@ -3619,6 +3619,173 @@ mod tests {
     }
 
     #[test]
+    fn exhaustive_mask_membership_and_engine_order() -> Result<(), AblationError> {
+        let reduced = AblationDesignMode::LeaveOneAndTwoOut17;
+        assert_eq!(reduced.coalition_count(), 17);
+        assert_eq!(AblationDesignMode::FullFactorial32.coalition_count(), 32);
+        let selected = reduced.masks();
+        for bits in 0..=u8::MAX {
+            let parsed = EngineAblationMask::from_bits(bits);
+            assert_eq!(parsed.is_some(), bits < 32);
+            if let Some(mask) = parsed {
+                assert_eq!(mask.bits(), bits);
+                assert_eq!(mask.enabled_count(), bits.count_ones());
+                assert_eq!(
+                    selected.contains(&mask),
+                    bits == 0 || bits.count_ones() >= 3
+                );
+                for (idx, engine) in AblationEngineId::ALL.into_iter().enumerate() {
+                    let bit = [1, 2, 4, 8, 16][idx];
+                    assert_eq!(engine.index(), idx);
+                    assert_eq!(engine.short_slug(), format!("e{}", idx + 1));
+                    assert_eq!(engine.bit(), bit);
+                    assert_eq!(mask.contains(engine), bits & bit != 0);
+                    assert_eq!(mask.with(engine).bits(), bits | bit);
+                    assert_eq!(mask.without(engine).bits(), bits & !bit);
+                }
+            }
+        }
+        let proxy = ContinuousDaaProxyPolicy {
+            adjustment_rate_per_day: 0.0,
+            min_difficulty_factor: 1.0,
+        };
+        proxy.validate()?;
+        for bad in [f64::NAN, f64::INFINITY, -f64::MIN_POSITIVE] {
+            assert!(
+                ContinuousDaaProxyPolicy {
+                    adjustment_rate_per_day: bad,
+                    ..proxy
+                }
+                .validate()
+                .is_err()
+            );
+        }
+        for bad in [f64::NAN, 0.0, -0.5, 1.0 + f64::EPSILON] {
+            assert!(
+                ContinuousDaaProxyPolicy {
+                    min_difficulty_factor: bad,
+                    ..proxy
+                }
+                .validate()
+                .is_err()
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn path_errors_preserve_optional_location_and_cause() {
+        use std::error::Error;
+        assert!(AblationError::ZeroStepsRequested.source().is_none());
+        assert!(
+            AblationError::HindcastPreflight(HindcastError::ZeroPathsRequested)
+                .source()
+                .is_some_and(|e| e.is::<HindcastError>())
+        );
+        for step_index in [None, Some(7)] {
+            for coalition_mask in [None, Some(11)] {
+                let err = AblationError::PathSimulation {
+                    path_index: 5,
+                    step_index,
+                    coalition_mask,
+                    source: SimulationError::InvalidExogenousState {
+                        detail: "bad input",
+                    },
+                };
+                assert!(err.source().is_some_and(|e| e.is::<SimulationError>()));
+                let msg = err.to_string();
+                assert!(msg.starts_with("Ablation path 5 failed"));
+                assert_eq!(msg.contains("at step 7"), step_index.is_some());
+                assert_eq!(msg.contains("(mask 11)"), coalition_mask.is_some());
+            }
+        }
+    }
+
+    #[test]
+    fn checked_workspace_arithmetic_and_growth_boundaries() -> Result<(), AblationError> {
+        use core::mem::size_of;
+        assert_eq!(checked_add_bytes(7, 5, "sum")?, 12);
+        assert_eq!(checked_mul_bytes(7, 5, "product")?, 35);
+        for (len, cap) in [(0, 0), (1, 2), (3, 4), (4, 8), (7, 8), (8, 16)] {
+            assert_eq!(vec_deque_ring_bytes::<u32>(len, "ring")?, 4 * cap);
+        }
+        for (blocks, cap) in [(0, 4), (39, 4), (40, 8), (79, 8), (80, 16)] {
+            assert_eq!(
+                stage1_retarget_bytes(blocks, 10)?,
+                cap * size_of::<EpochRetargetEvent>()
+            );
+        }
+        for result in [
+            checked_add_bytes(usize::MAX, 1, "sum"),
+            checked_mul_bytes(usize::MAX, 2, "product"),
+            checked_next_pow2(usize::MAX, "cap"),
+            vec_deque_ring_bytes::<u8>(usize::MAX, "ring"),
+            stage1_retarget_bytes(usize::MAX - 1, 1),
+            try_reserve_vec::<f64>(usize::MAX, "samples").map(|v| v.capacity()),
+        ] {
+            assert!(matches!(
+                result,
+                Err(AblationError::WorkMemoryBudgetExceeded { .. })
+            ));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn invalid_statistics_and_interaction_overflow_fail_closed() -> Result<(), AblationError> {
+        use AblationError::NonFiniteStatistic;
+        assert!(matches!(
+            mean_and_se(&[], "empty"),
+            Err(NonFiniteStatistic { .. })
+        ));
+        for bad in [f64::NAN, f64::NEG_INFINITY, f64::INFINITY] {
+            assert!(matches!(
+                mean_and_se(&[3.0, bad], "bad"),
+                Err(NonFiniteStatistic { .. })
+            ));
+            assert!(matches!(
+                rescaled_sample_standard_error(&[bad, 0.0], 0.0, "bad"),
+                Err(NonFiniteStatistic { .. })
+            ));
+            let mut table = [0.0; 32];
+            table[31] = bad;
+            assert!(matches!(
+                compute_exact_shapley_5(&table),
+                Err(AblationError::InvalidShapleyInput { .. })
+            ));
+        }
+        for result in [
+            exact_two_term_diff(f64::NAN, 1.0, "diff"),
+            exact_four_term_mixed_diff(f64::MAX, -f64::MAX, 1.0, 0.0, "mixed"),
+            exact_gap_from_total_and_terms(f64::NAN, &[], "total"),
+            exact_gap_from_total_and_terms(3.0, &[1.0, f64::INFINITY], "term"),
+            exact_gap_from_total_and_terms(f64::MAX, &[-f64::MAX], "overflow"),
+        ] {
+            assert!(matches!(result, Err(NonFiniteStatistic { .. })));
+        }
+        // Equal signs for both or neither of the first two players cancel main effects.
+        let game = std::array::from_fn(|m| {
+            if matches!(m % 4, 0 | 3) {
+                f64::MAX
+            } else {
+                -f64::MAX
+            }
+        });
+        assert!(
+            matches!(compute_exact_shapley_5(&game), Err(NonFiniteStatistic { detail }) if detail.contains("interaction"))
+        );
+        assert_eq!(
+            exact_gap_from_total_and_terms(17.0, &[8.0, -3.0, 5.0], "gap")?,
+            7.0
+        );
+        assert_eq!(
+            exact_four_term_mixed_diff(17.0, 8.0, 3.0, 5.0, "mix")?,
+            11.0
+        );
+        Ok(())
+    }
+
+    #[test]
     fn mask_and_design_mode_contracts() {
         assert_eq!(EngineAblationMask::ALL_DISABLED.bits(), 0);
         assert_eq!(EngineAblationMask::ALL_ENABLED.bits(), 31);
@@ -4491,6 +4658,11 @@ mod tests {
             )
         };
 
+        assert!(matches!(
+            run_step(&mut tracker, cfg.simulation.total_steps),
+            Err(SimulationError::InvalidStepDurationHours { .. })
+        ));
+
         // 1. Initial positive H = 12.0.
         assert_eq!(
             tracker.state.engine2_settlement.total_active_hashrate_ehs(),
@@ -4641,6 +4813,60 @@ mod tests {
             max_total_step_evaluations: 1_000_000,
             max_workspace_bytes: usize::MAX,
         };
+
+        let mut cfg = verified.config.clone();
+        cfg.simulation.max_mc_step_evaluations = 15;
+        let mut budget = base_policy.clone();
+        budget.max_total_step_evaluations = 255;
+        check_step_budgets(&cfg, 3, 5, 17, &budget)?;
+        for (steps, expected) in [(6, 18), (u64::MAX, u64::MAX)] {
+            assert!(matches!(check_step_budgets(&cfg, 3, steps, 17, &budget),
+                Err(AblationError::McStepBudgetExceeded { requested_step_evaluations, max_mc_step_evaluations: 15 }) if requested_step_evaluations == expected));
+        }
+        cfg.simulation.max_mc_step_evaluations = u64::MAX;
+        for (steps, expected) in [(16, 272), (u64::MAX, u64::MAX)] {
+            assert!(matches!(check_step_budgets(&cfg, 1, steps, 17, &budget),
+                Err(AblationError::TotalStepBudgetExceeded { requested_step_evaluations, max_total_step_evaluations: 255 }) if requested_step_evaluations == expected));
+        }
+        for (dt, momentum, volatility) in [
+            (0.0, 1.0, 1.0),
+            (f64::INFINITY, 1.0, 1.0),
+            (1.0, -1.0, 1.0),
+            (1.0, 1.0, -1.0),
+            (1.0, f64::NAN, 1.0),
+            (1.0, 1.0, f64::NAN),
+            (1.0, f64::MAX, 1.0),
+            (1.0, 1.0, f64::MAX),
+            (1.0, 1e20, 1.0),
+            (1.0, 1.0, 1e20),
+        ] {
+            cfg.simulation.time_step_hours = dt;
+            cfg.engine5_liquidity_cascade.etf_momentum_window_days = momentum;
+            cfg.engine5_liquidity_cascade.realized_vol_window_days = volatility;
+            assert!(matches!(
+                estimate_ablation_workspace_bytes(&cfg, 1, 17, None, &base_policy),
+                Err(AblationError::WorkMemoryBudgetExceeded { .. })
+            ));
+        }
+        let mut cfg = verified.config.clone();
+        cfg.simulation.sobol_critical_hashrate_fraction = 0.5;
+        let mut tracker = CoalitionPathTracker::init(&cfg, EngineAblationMask::ALL_DISABLED, 2)?;
+        tracker.initial_active_ehs = 16.0;
+        tracker.state.engine5.corporate_treasuries.clear();
+        tracker.state.engine2_settlement.cohorts[0].permanently_insolvent = true;
+        for (minimum, indicator) in [(7.0, 1.0), (8.0, 0.0), (9.0, 0.0)] {
+            tracker.min_active_ehs = minimum;
+            let values = tracker.finalize_estimands(&cfg);
+            assert_eq!(values[0], indicator);
+            assert_eq!(values[1], minimum / 16.0);
+            assert_eq!(values[6], 1.0 / cfg.engine2_miners.cohorts.len() as f64);
+            assert_eq!(values[7], 0.0);
+        }
+        tracker.total_fee_revenue_btc = f64::NAN;
+        assert!(matches!(
+            finalize_path_trackers(&cfg, &[tracker]),
+            Err(AblationError::NonFiniteStatistic { .. })
+        ));
 
         // (a) Combined large-W / many-path arithmetic lower bound (no 50k-path execution).
         // Baseline dimensions except W = (1 << 23) - 1, initial_signaled_blocks_in_window = 0,

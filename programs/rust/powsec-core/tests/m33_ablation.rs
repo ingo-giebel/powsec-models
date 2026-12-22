@@ -809,6 +809,78 @@ fn negative_tamper_budget_and_policy_guards_fail_closed() -> TestResult {
         HINDCAST_END_DATE,
     )?;
 
+    let mut policy =
+        base_ablation_policy(AblationDesignMode::LeaveOneAndTwoOut17, 0, Some(1), None);
+    policy.max_total_step_evaluations = 17;
+    assert!(
+        matches!(execute_matched_stream_ablation(&verified, &policy),
+        Err(AblationError::TotalStepBudgetExceeded {requested_step_evaluations, ..}) if requested_step_evaluations == 17 * verified.config.simulation.total_steps)
+    );
+    let mut boundary = Regime2AblationBoundaryPolicy {
+        max_calibration_cutoff_utc: CUTOFF_UTC.into(),
+        expected_experiment_boundary: None,
+        max_substeps_per_day: 0,
+    };
+    assert!(
+        matches!(execute_regime2_conditioned_ablation(&verified, &schedule, &boundary, &policy),
+        Err(AblationError::InvalidExecutionPolicy { detail }) if detail.contains("max_substeps"))
+    );
+    boundary.max_substeps_per_day = 1;
+    assert!(matches!(
+        execute_regime2_conditioned_ablation(&verified, &schedule, &boundary, &policy),
+        Err(AblationError::HindcastPreflight(_))
+    ));
+    boundary.max_substeps_per_day = 24;
+    assert!(matches!(
+        execute_regime2_conditioned_ablation(&verified, &schedule, &boundary, &policy),
+        Err(AblationError::TotalStepBudgetExceeded { .. })
+    ));
+    policy.override_max_steps = Some(1);
+    policy.policy_sha256 = Some("ab".repeat(32));
+    let one = execute_matched_stream_ablation(&verified, &policy)?;
+    assert_eq!(one.verified_stage0_matched_steps, 1);
+    assert_eq!(
+        one.effective_policy_sha256,
+        policy.effective_policy_sha256()
+    );
+    assert_eq!(one.canonical_report_digest(), one.seal_sha256());
+    assert!(matches!(
+        execute_matched_stream_ablation(
+            &verified,
+            &AblationExecutionPolicy {
+                override_paths: Some(0),
+                ..policy.clone()
+            }
+        ),
+        Err(AblationError::ZeroPathsRequested)
+    ));
+    let mut bad_tol = policy.clone();
+    bad_tol.conservation_policy.usd_rel_tol = -1.0;
+    for invalid in [
+        bad_tol,
+        AblationExecutionPolicy {
+            policy_sha256: Some("A".repeat(64)),
+            ..policy.clone()
+        },
+        AblationExecutionPolicy {
+            policy_sha256: Some("0".repeat(63)),
+            ..policy.clone()
+        },
+        AblationExecutionPolicy {
+            max_workspace_bytes: 0,
+            ..policy.clone()
+        },
+        AblationExecutionPolicy {
+            max_total_step_evaluations: 0,
+            ..policy
+        },
+    ] {
+        assert!(matches!(
+            execute_matched_stream_ablation(&verified, &invalid),
+            Err(AblationError::InvalidExecutionPolicy { .. })
+        ));
+    }
+
     // 1. Report tamper detection (top-level and nested leaf mutations).
     let ok_policy =
         base_ablation_policy(AblationDesignMode::LeaveOneAndTwoOut17, 1, Some(1), Some(4));
@@ -916,7 +988,7 @@ impl TempDirGuard {
         counter: &AtomicU64,
     ) -> std::io::Result<Self> {
         let pid = std::process::id();
-        loop {
+        for _ in 0..128 {
             let seq = counter.fetch_add(1, Ordering::Relaxed);
             let candidate = parent.join(format!("{prefix}-{pid}-{seq}"));
             match std::fs::create_dir(&candidate) {
@@ -925,6 +997,7 @@ impl TempDirGuard {
                 Err(err) => return Err(err),
             }
         }
+        Err(std::io::ErrorKind::AlreadyExists.into())
     }
 }
 

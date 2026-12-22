@@ -5371,7 +5371,7 @@ mod tests {
     #[test]
     fn error_diagnostics_distinguish_all_variants() {
         use EarlyWarningError as E;
-        crate::tests::assert_distinct_diagnostics(&[
+        let errors = [
             E::InvalidPolicy {
                 detail: "invalid".into(),
             },
@@ -5411,7 +5411,11 @@ mod tests {
             E::Scorecard(ScorecardError::InvalidPolicy {
                 detail: "invalid".into(),
             }),
-        ]);
+        ];
+        crate::tests::assert_distinct_diagnostics(&errors);
+        for (i, error) in errors.iter().enumerate() {
+            assert_eq!(std::error::Error::source(error).is_some(), i >= 8);
+        }
     }
 
     #[test]
@@ -5609,6 +5613,307 @@ mod tests {
             Err(EarlyWarningError::InvalidPolicy { .. })
         ));
 
+        Ok(())
+    }
+
+    #[test]
+    fn policy_endpoint_and_identity_contracts() -> TestResult {
+        let mut policy = sample_policy();
+        policy.min_sub_marginal_fleet_share_warning = 1.0;
+        policy.etf_negative_momentum_warning_threshold = 0.0;
+        policy.binomial_ci_abs_tol = MAX_BINOMIAL_CI_ABS_TOL;
+        policy.composite_min_active_pillars_warning = 3;
+        policy.validate()?;
+        let digest = policy.effective_policy_sha256();
+        policy.consensus_replay_policy.pow_params.bip54_timewarp = None;
+        policy.validate()?;
+        assert_ne!(digest, policy.effective_policy_sha256());
+        for key in ["", " firm", "firm "] {
+            let mut bad = policy.clone();
+            bad.corporate_treasury_cik_by_entity_id
+                .insert(key.into(), "0000000001".into());
+            assert!(
+                matches!(bad.validate(), Err(EarlyWarningError::InvalidPolicy { detail }) if detail.contains("keys"))
+            );
+        }
+        policy
+            .consensus_replay_policy
+            .pow_params
+            .retarget_interval_blocks = 0;
+        assert!(matches!(
+            policy.validate(),
+            Err(EarlyWarningError::Consensus(_))
+        ));
+        for bad in ["ABCDEFGHIJ", "000000000", "00000000000", "000000000x"] {
+            assert!(!is_valid_sec_cik(bad));
+        }
+        for bad in ["", " label", "label ", "x\ty", "café"] {
+            assert!(!is_valid_event_type_label(bad));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn gregorian_centuries_and_millisecond_edges() -> TestResult {
+        for date in [
+            "1600-02-29",
+            "1900-02-28",
+            "1900-03-01",
+            "1969-12-31",
+            "2000-02-29",
+            "2000-03-01",
+            "2100-03-01",
+            "2400-02-29",
+        ] {
+            let day = parse_utc_civil_day(date).ok_or("bad day")?;
+            assert_eq!(format_utc_civil_day(day), date);
+            let start = utc_day_start_ms(date, "start")?;
+            assert_eq!(utc_day_end_ms(date, "end")?, start + 86_399_999);
+        }
+        assert_eq!(utc_day_end_ms("1969-12-31", "epoch")?, -1);
+        assert_eq!(parse_rfc3339_utc_ms("1970-01-02T00:00:03Z")?, 86_403_000);
+        for bad in ["", "1900-02-29", "2026-04-31"] {
+            assert!(utc_day_start_ms(bad, "start").is_err());
+            assert!(utc_day_end_ms(bad, "end").is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn asymmetric_classification_denominators_and_undefined_classes() -> TestResult {
+        let pairs = [
+            (true, true),
+            (false, true),
+            (true, false),
+            (true, false),
+            (false, false),
+            (false, false),
+            (false, false),
+        ];
+        let c = compute_binary_classification(&pairs, 0.05, 1e-9, 5)?;
+        assert_eq!(
+            (
+                c.true_positives,
+                c.false_positives,
+                c.false_negatives,
+                c.true_negatives
+            ),
+            (1, 2, 1, 3)
+        );
+        assert_eq!(c.hit_rate_recall, Some(0.5));
+        assert_eq!(c.false_alarm_rate, Some(0.4));
+        assert_eq!(c.precision, Some(1.0 / 3.0));
+        assert_eq!(c.hanssen_kuipers_skill_score, Some(0.5 - 0.4));
+        assert_eq!(
+            c.hit_rate_clopper_pearson_ci,
+            Some(clopper_pearson_binomial_ci(1, 2, 0.05, 1e-9, 5)?)
+        );
+        assert_eq!(
+            c.false_alarm_clopper_pearson_ci,
+            Some(clopper_pearson_binomial_ci(2, 5, 0.05, 1e-9, 5)?)
+        );
+        for event in [true, false] {
+            let one = [(false, event); 2];
+            let summary = compute_binary_classification(&one, 0.05, 1e-9, 2)?;
+            assert_eq!(summary.precision, None);
+            assert_eq!(summary.hanssen_kuipers_skill_score, None);
+            assert_eq!(summary.hit_rate_recall, event.then_some(0.0));
+            assert_eq!(summary.false_alarm_rate, (!event).then_some(0.0));
+            assert!(matches!(
+                compute_binary_classification(&one, 0.05, 1e-9, 1),
+                Err(EarlyWarningError::Scorecard(_))
+            ));
+        }
+        for invalid in [Some((f64::NAN, 0.0)), Some((0.0, f64::INFINITY))] {
+            let mut bad = c;
+            bad.false_alarm_clopper_pearson_ci = invalid;
+            assert!(matches!(
+                verify_classification_floats_finite(&bad, "test"),
+                Err(EarlyWarningError::NonFiniteMetric { .. })
+            ));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn forward_and_episode_windows_are_directional() -> TestResult {
+        for (warnings, events, horizon) in
+            [(&[true][..], &[false, false][..], 1), (&[true], &[true], 0)]
+        {
+            assert!(
+                compute_uncensored_forward_horizon(warnings, events, horizon, 0.05, 1e-9, 10)
+                    .is_err()
+            );
+            assert!(compute_episode_onset_lead(warnings, events, horizon).is_err());
+        }
+        let warnings = [
+            true, true, false, false, false, true, false, false, false, true,
+        ];
+        let events = [
+            false, false, true, true, false, false, true, false, false, true,
+        ];
+        let leads = compute_episode_onset_lead(&warnings, &events, 2)?;
+        assert_eq!(leads.total_episode_onsets, 3);
+        assert_eq!(leads.warned_onsets, 2);
+        assert_eq!(leads.onset_recall, Some(2.0 / 3.0));
+        assert_eq!(leads.min_earliest_lead_steps, Some(1));
+        assert_eq!(leads.max_earliest_lead_steps, Some(2));
+        let c = compute_uncensored_forward_horizon(&warnings, &events, 2, 0.05, 1e-9, 10)?
+            .classification;
+        assert_eq!(
+            (
+                c.true_positives,
+                c.false_positives,
+                c.false_negatives,
+                c.true_negatives
+            ),
+            (3, 0, 3, 2)
+        );
+        assert_eq!(
+            compute_episode_onset_lead(&[true], &[true], 1)?.onset_recall,
+            None
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn nonzero_signed_errors_cadence_and_missing_pairs() -> TestResult {
+        let bootstrap = sample_policy().stationary_bootstrap;
+        let points = [(7.0, 4.0), (1.0, 5.0)];
+        let dates = ["2026-03-10", "2026-03-11"];
+        let comparison = build_daily_point_comparison(&dates, &points, 2, bootstrap, "daily")?;
+        assert_eq!(comparison.point_rmse, Some(libm::sqrt(12.5)));
+        assert_eq!(comparison.mean_signed_error, Some(-0.5));
+        assert_eq!(comparison.spearman_rank_agreement, Some(-1.0));
+        assert_eq!(comparison.newey_west_mse_se, None);
+        assert!(
+            comparison
+                .stationary_bootstrap_mse_se
+                .is_some_and(|se| se > 0.0)
+        );
+        let single = build_daily_point_comparison(&dates[..1], &points[..1], 0, bootstrap, "one")?;
+        assert_eq!(single.mean_signed_error, Some(3.0));
+        assert_eq!(single.stationary_bootstrap_mse_se, None);
+        assert!(matches!(
+            compute_point_comparison_stats(&[], "none"),
+            Err(EarlyWarningError::MissingObservation { .. })
+        ));
+        for pair in [(f64::NAN, 1.0), (1.0, f64::INFINITY), (f64::MAX, -f64::MAX)] {
+            assert!(matches!(
+                compute_point_comparison_stats(&[pair], "bad"),
+                Err(EarlyWarningError::NonFiniteMetric { .. })
+            ));
+        }
+        assert!(matches!(
+            build_daily_point_comparison(&[dates[0], dates[0]], &points, 1, bootstrap, "duplicate"),
+            Err(EarlyWarningError::Cadence(_))
+        ));
+        let pair = ForecastPair {
+            observed: 1.0,
+            point: 3.0,
+            quantiles: [1.0, 2.0, 3.0],
+        };
+        let slots = [(dates[0], true, Some(pair)), (dates[1], true, Some(pair))];
+        let cmp = build_session_quantile_comparison(&slots, 1, bootstrap, "session")?;
+        assert_eq!(cmp.newey_west_mse_se, Some(0.0));
+        let invalid = ForecastPair {
+            point: f64::NAN,
+            ..pair
+        };
+        assert!(matches!(
+            build_session_quantile_comparison(
+                &[(dates[0], true, Some(invalid))],
+                1,
+                bootstrap,
+                "bad"
+            ),
+            Err(EarlyWarningError::NonFiniteMetric { .. })
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn cohort_ladder_prices_distinct_curtailment_contracts() -> TestResult {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut scenario = crate::scenario::load_verified_scenario_file(
+            &root,
+            "configuration/baseline-bitcoin-2026.json",
+            &crate::scenario::ScenarioLoaderPolicy {
+                schema_rel_path: "configuration/scenario.schema.json".into(),
+                dataset_policy: sample_policy().consensus_replay_policy.dataset_policy,
+            },
+        )?;
+        let cohorts = &mut scenario.config.engine2_miners.cohorts;
+        cohorts.truncate(3);
+        for (c, mode) in cohorts.iter_mut().zip([
+            CurtailmentPayoffMode::AvoidedTariffOnly,
+            CurtailmentPayoffMode::AdditiveCredit,
+            CurtailmentPayoffMode::StrikeReplacement,
+        ]) {
+            c.installed_hashrate_ehs = 2.0;
+            c.curtailment_payoff_mode = mode;
+            c.power_tariff_usd_per_mwh = 40.0;
+            c.curtailment_credit_usd_per_mwh = 10.0;
+            c.restart_hysteresis_usd_per_mwh = 5.0;
+            c.efficiency_j_per_th = 25.0;
+            c.fixed_opex_usd_per_day = 4000.0;
+            c.debt_service_usd_per_day = 3000.0;
+            c.ai_hpc_revenue_usd_per_day = 1000.0;
+        }
+        cohorts[2].ai_hpc_revenue_usd_per_day = 8000.0;
+        let (profiles, total, minimum) = build_cohort_ladder(&scenario)?;
+        assert_eq!((profiles.len(), total, minimum), (3, 6.0, 6.0));
+        for (profile, (marginal, all_in)) in
+            profiles
+                .iter()
+                .zip([(24.0, 27.0), (30.0, 33.0), (6.0, 6.0)])
+        {
+            assert_eq!(profile.installed_fleet_share, 1.0 / 3.0);
+            assert_eq!(profile.marginal_cutoff_usd_per_ph_day, marginal);
+            assert_eq!(profile.restart_usd_per_ph_day, marginal + 3.0);
+            assert_eq!(profile.all_in_cash_breakeven_usd_per_ph_day, all_in);
+        }
+        scenario.config.engine2_miners.cohorts[0].power_tariff_usd_per_mwh = 0.0;
+        assert!(matches!(
+            build_cohort_ladder(&scenario),
+            Err(EarlyWarningError::NonFiniteMetric { .. })
+        ));
+        scenario.config.engine2_miners.cohorts.clear();
+        assert!(matches!(
+            build_cohort_ladder(&scenario),
+            Err(EarlyWarningError::NonFiniteMetric { .. })
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn pillar2_attack_dimensions_and_zero_activity() -> TestResult {
+        let metrics = |active, blocks| {
+            compute_pillar2_daily_attack_metrics(16.0, active, blocks, 144.0, 0.25, 6, 600.0)
+        };
+        let m = metrics(Some(4.0), 72)?;
+        assert_eq!(m.phi, Some(0.25));
+        assert_eq!(m.throughput_dilation, Some(4.0));
+        assert_eq!(m.confirm_latency, Some(14_400.0));
+        assert_eq!(m.block_interval_dilation, Some(2.0));
+        assert_eq!(m.min_majority_attack_hashrate_ehs, 5.0);
+        assert_eq!(m.pre_retarget_equilibrium_attack_hashrate_ehs, 20.0);
+        assert_eq!(m.transient_attack_barrier_discount, 0.75);
+        assert_eq!(m.single_regime_expected_attack_hashes, 7.2e22);
+        for active in [Some(0.0), None] {
+            let m = metrics(active, 0)?;
+            assert_eq!(m.phi, active);
+            assert_eq!(m.throughput_dilation, None);
+            assert_eq!(m.confirm_latency, None);
+            assert_eq!(m.block_interval_dilation, None);
+            assert_eq!(m.min_majority_attack_hashrate_ehs, 0.0);
+            assert_eq!(m.transient_attack_barrier_discount, 1.0);
+        }
+        assert_eq!(
+            metrics(Some(20.0), 1)?.transient_attack_barrier_discount,
+            0.0
+        );
+        assert!(metrics(Some(f64::INFINITY), 1).is_err());
         Ok(())
     }
 
@@ -5847,6 +6152,195 @@ mod tests {
             previous_report_date_utc: Some(String::from(prev_date)),
             report_change_btc: Some(delta_btc),
         })
+    }
+
+    #[test]
+    fn cme_hurdle_and_cftc_release_boundaries() -> TestResult {
+        let policy = sample_policy();
+        let date = "2026-03-24";
+        let prev = "2026-03-17";
+        let cutoff = "2026-03-17T23:59:59Z";
+        let release = "2026-03-27T18:00:00Z";
+        let origin = parse_rfc3339_utc_ms(cutoff)?;
+        let as_of = parse_rfc3339_utc_ms(release)?;
+        let observed = CmeObservationStatus::Observed;
+        let cal = [sample_flow(prev, cutoff, observed, Some(4.0))?];
+        let mut row = sample_flow(date, release, observed, Some(4.0))?;
+        row.released_at_ms = utc_day_end_ms(date, "close")?;
+        let cftc = sample_cftc_release(prev, date, release, -policy.cme_acute_oi_unwind_btc)?;
+        let evaluate = |flows: &[EtfAndCmeFlowRecord], reports: &[CftcCotReportRelease]| {
+            evaluate_cme_basis_from_records(
+                4.0,
+                &[(date, 5.0, [5.0; 3])],
+                &cal,
+                flows,
+                reports,
+                &policy,
+                origin,
+                as_of,
+                date,
+                date,
+            )
+        };
+        let result = evaluate(std::slice::from_ref(&row), std::slice::from_ref(&cftc))?;
+        assert_eq!(
+            result.daily_records[0].hurdle_breach_active_at_day_close,
+            Some(false)
+        );
+        let iv = &result.cftc_intervals[0];
+        assert_eq!(iv.pre_interval_hurdle_breach, Some(false));
+        assert_eq!(iv.in_interval_pre_release_hurdle_breach, Some(false));
+        assert_eq!(iv.in_interval_max_hurdle_shortfall_pct, Some(0.0));
+        assert!(iv.net_oi_contraction && iv.acute_oi_unwind);
+        assert_eq!(iv.oi_unwind_btc, 2500.0);
+        row.cme_annualized_basis_pct = Some(2.5);
+        row.released_at_ms = as_of;
+        let at_release = evaluate(std::slice::from_ref(&row), std::slice::from_ref(&cftc))?;
+        assert_eq!(
+            at_release.cftc_intervals[0].in_interval_observed_sessions,
+            0
+        );
+        row.released_at_ms -= 1;
+        let mut flat = cftc.clone();
+        flat.report_change_btc = Some(0.0);
+        let mut future = cftc;
+        future.released_at_ms += 1;
+        let before = evaluate(std::slice::from_ref(&row), &[flat, future])?;
+        assert_eq!(before.cftc_intervals.len(), 1);
+        let iv = &before.cftc_intervals[0];
+        assert_eq!(iv.in_interval_min_basis_pct, Some(2.5));
+        assert_eq!(iv.in_interval_max_hurdle_shortfall_pct, Some(1.5));
+        assert_eq!(iv.in_interval_pre_release_hurdle_breach, Some(true));
+        assert!(!iv.net_oi_contraction && !iv.acute_oi_unwind);
+        row.cme_annualized_basis_pct = None;
+        for flows in [&[row][..], &[]] {
+            assert!(matches!(
+                evaluate(flows, &[]),
+                Err(EarlyWarningError::MissingObservation { .. })
+            ));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn treasury_strict_lookback_and_volume_weighting() -> TestResult {
+        let mut policy = sample_policy();
+        policy.treasury_sale_pre_window_lookback_days = 2;
+        let dates = [
+            "2026-03-09",
+            "2026-03-10",
+            "2026-03-11",
+            "2026-03-12",
+            "2026-03-13",
+        ];
+        let eval = dates.map(|date| (date, 1.0, [1.0; 3]));
+        let origin = utc_day_start_ms(dates[0], "origin")? - 1;
+        let as_of = utc_day_end_ms(dates[4], "as_of")?;
+        let mut rows = Vec::new();
+        for (date, (mnav, ltv)) in
+            dates
+                .into_iter()
+                .zip([(0.6, 0.8), (0.5, 0.65), (0.7, 0.7), (1.0, 0.65), (0.5, 0.9)])
+        {
+            rows.push(CorporateTreasuryDailyMnavRecord {
+                key: crate::dataset_series::CorporateTreasuryDailyKey {
+                    entity_id: "firm".into(),
+                    date_utc: date.into(),
+                },
+                released_at_ms: utc_day_end_ms(date, "day")?,
+                equity_market_open: true,
+                equity_close_usd: Some(10.0),
+                diluted_market_cap_usd: Some(1000.0),
+                gross_mnav_multiple: Some(mnav),
+                net_ltv_ratio: Some(ltv),
+                disclosed_btc_sales_btc_per_day: Some(0.0),
+            });
+        }
+        // The last pre-window row is not observable until the window opens.
+        rows[3].released_at_ms += 1;
+        let sale = |date: &str, value, released_at_ms| TreasurySaleDisclosure {
+            accession_number: date.into(),
+            observation: crate::alignment::ReleasedObservation {
+                key: crate::dataset::TreasurySaleWindowKey {
+                    issuer_cik: "0000000001".into(),
+                    start_date_utc: date.into(),
+                    end_date_utc: date.into(),
+                },
+                released_at_ms,
+                value,
+            },
+        };
+        let evaluate = |sales: &[TreasurySaleDisclosure]| {
+            evaluate_treasury_entity_from_records(
+                "firm",
+                "0000000001".into(),
+                0.7,
+                0.65,
+                0.85,
+                &eval,
+                &rows,
+                &[],
+                sales,
+                &BTreeMap::new(),
+                &policy,
+                origin,
+                as_of,
+                dates[0],
+                dates[4],
+            )
+        };
+        let mut other = sale(dates[2], None, as_of);
+        other.observation.key.issuer_cik = "0000000002".into();
+        let result = evaluate(&[
+            sale(dates[2], Some(3.0), as_of),
+            sale(dates[4], Some(1.0), as_of),
+            other,
+            sale(dates[1], None, origin),
+            sale(dates[3], None, as_of + 1),
+            sale("2026-03-08", None, as_of),
+            sale("2026-03-14", None, as_of),
+        ])?;
+        assert_eq!(result.disclosed_windows_count, 2);
+        assert_eq!(result.daily_sale_disclosures_present_count, 5);
+        assert_eq!(result.late_after_day_close_count, 1);
+        assert_eq!(
+            result.daily_records[3].covenant_mnav_breach_at_day_close,
+            None
+        );
+        assert_eq!(result.daily_records[3].parity_mnav_warning, Some(false));
+        assert_eq!(
+            result.daily_records[1].net_ltv_liquidation_breach,
+            Some(false)
+        );
+        assert_eq!(result.daily_records[2].covenant_mnav_breach, Some(false));
+        assert_eq!(
+            result.daily_records[0].conjunctive_engine5_mnav_and_ltv_breach,
+            Some(true)
+        );
+        for day in &result.daily_records[1..=3] {
+            assert_eq!(day.conjunctive_engine5_mnav_and_ltv_breach, Some(false));
+        }
+        assert_eq!(
+            result.min_observed_gross_mnav_date_utc.as_deref(),
+            Some(dates[1])
+        );
+        let first = &result.sale_windows[0];
+        assert_eq!(first.covenant_breach_earliest_lead_days, Some(2));
+        assert_eq!(first.pre_window_min_gross_mnav, Some(0.5));
+        assert_eq!(first.pre_window_max_net_ltv, Some(0.8));
+        assert!(first.preceded_by_conjunctive_mnav_and_ltv_breach);
+        let last = &result.sale_windows[1];
+        assert_eq!(last.eligible_pre_window_open_sessions, 1);
+        assert!(!last.preceded_by_conjunctive_mnav_and_ltv_breach);
+        assert_eq!(result.covenant_window_recall, Some(0.5));
+        assert_eq!(result.covenant_volume_weighted_recall, Some(0.75));
+        assert_eq!(result.parity_volume_weighted_recall, Some(1.0));
+        assert_eq!(result.conjunctive_ltv_warned_windows_count, 1);
+        assert!(matches!(
+            evaluate(&[sale(dates[2], None, as_of)]),
+            Err(EarlyWarningError::MissingObservation { .. })
+        ));
+        Ok(())
     }
 
     #[test]
@@ -6089,6 +6583,39 @@ mod tests {
         assert!(!comp.daily_records[0].pillar3_cascade_active);
         assert_eq!(comp.daily_records[0].active_pillar_count, 1);
         assert!(!comp.daily_records[0].composite_warning_active);
+        let mut p1 = p1;
+        let mut p2 = p2;
+        let mut p3 = p3;
+        p1.daily_records[0].warning_active = true;
+        let spot = BtcSpotAndAiIndexRecord {
+            btc_log_return: Some(-policy.acute_btc_daily_drop_log_threshold),
+            ..spot_mar24
+        };
+        let spot_map = BTreeMap::from([("2026-03-24", &spot)]);
+        let at_threshold = evaluate_composite(&policy, &spot_map, &p1, &p2, &p3)?;
+        assert_eq!(at_threshold.multi_pillar_warning_days, 1);
+        assert_eq!(at_threshold.acute_btc_drop_days, 1);
+        assert_eq!(at_threshold.coincident_classification.true_positives, 1);
+        p1.daily_records[0].available_at_day_close = false;
+        p2.daily_records[0].available_at_day_close = false;
+        for (available, open, active) in [(true, true, 1), (false, true, 0), (true, false, 0)] {
+            let etf = &mut p3.etf_channel.daily_records[0];
+            etf.momentum_warning_active = true;
+            etf.available_at_day_close = available;
+            etf.nyse_market_open = open;
+            let result = evaluate_composite(&policy, &spot_map, &p1, &p2, &p3)?;
+            assert_eq!(result.daily_records[0].active_pillar_count, active);
+        }
+        p3.corporate_treasury_channel.entities[0].daily_records[0]
+            .covenant_mnav_breach_at_day_close = Some(true);
+        assert!(
+            evaluate_composite(&policy, &spot_map, &p1, &p2, &p3)?.daily_records[0]
+                .pillar3_cascade_active
+        );
+        assert!(matches!(
+            evaluate_composite(&policy, &BTreeMap::new(), &p1, &p2, &p3),
+            Err(EarlyWarningError::MissingObservation { .. })
+        ));
         Ok(())
     }
 
@@ -6488,6 +7015,45 @@ mod tests {
         assert_eq!(ent2.daily_records[0].known_index_events_count, 2);
         assert!(ent2.daily_records[0].pending_approved_deletion);
         assert!(!ent2.daily_records[0].effective_approved_deletion);
+        let now = mnav[0].released_at_ms;
+        let effective = TreasuryIndexEvent {
+            released_at_ms: now,
+            effective_ms: Some(now),
+            assumed_passive_outflow_usd: Some(40.0),
+            ..approved.clone()
+        };
+        let pending = TreasuryIndexEvent {
+            announcement_ms: now,
+            released_at_ms: now,
+            assumed_passive_outflow_usd: Some(30.0),
+            ..approved.clone()
+        };
+        let future = TreasuryIndexEvent {
+            released_at_ms: now + 1,
+            assumed_passive_outflow_usd: Some(50.0),
+            ..approved
+        };
+        let result = evaluate_treasury_entity_from_records(
+            "mstr-strategy",
+            "0001050446".into(),
+            0.7,
+            0.65,
+            0.85,
+            &eval_meta,
+            &mnav,
+            &[&effective, &pending, &future],
+            &[],
+            &hc_sale,
+            &policy,
+            origin_ms,
+            as_of_ms,
+            "2026-11-12",
+            "2026-11-12",
+        )?;
+        let record = &result.daily_records[0];
+        assert_eq!(record.known_index_events_count, 2);
+        assert!(record.pending_approved_deletion && record.effective_approved_deletion);
+        assert_eq!(record.max_known_assumed_passive_outflow_usd, Some(40.0));
         Ok(())
     }
 
@@ -6684,6 +7250,49 @@ mod tests {
             &policy,
         )?;
 
+        let mut exact = policy.clone();
+        exact.etf_negative_momentum_warning_threshold = -libm::log(0.9);
+        exact.etf_acute_outflow_event_btc = 3500.0;
+        let edge = evaluate_etf_cascade_from_records(
+            1,
+            1,
+            &price_by_day,
+            &eval_daily_inputs,
+            &spot_map,
+            &flows_ontime,
+            &exact,
+        )?;
+        assert!(edge.daily_records[0].momentum_warning_active);
+        assert_eq!(
+            edge.daily_records[0].trailing_btc_log_return,
+            libm::log(0.9)
+        );
+        assert_eq!(edge.daily_records[1].acute_outflow_event, Some(true));
+        assert!(!edge.daily_records[1].zero_threshold_hazard_active);
+        assert_eq!(edge.daily_records[2].net_outflow_event, Some(false));
+        let mut missing = f_d1_ontime.clone();
+        missing.etf_net_flow_btc = None;
+        let mut no_value = flows_ontime.clone();
+        no_value.insert("2026-03-10", &missing);
+        for (prices, spots, flows) in [
+            (&price_by_day, &spot_map, &no_value),
+            (&BTreeMap::new(), &spot_map, &flows_ontime),
+            (&price_by_day, &BTreeMap::new(), &flows_ontime),
+            (&price_by_day, &spot_map, &BTreeMap::new()),
+        ] {
+            assert!(matches!(
+                evaluate_etf_cascade_from_records(
+                    1,
+                    1,
+                    prices,
+                    &eval_daily_inputs,
+                    spots,
+                    flows,
+                    &exact
+                ),
+                Err(EarlyWarningError::MissingObservation { .. })
+            ));
+        }
         assert_eq!(ontime.late_after_day_close_count, 0);
         assert!(ontime.daily_records[0].available_at_day_close);
         assert!(ontime.daily_records[0].momentum_warning_active);

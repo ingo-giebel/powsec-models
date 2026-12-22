@@ -22,7 +22,7 @@ impl TempDirGuard {
         counter: &AtomicU64,
     ) -> std::io::Result<Self> {
         let pid = std::process::id();
-        loop {
+        for _ in 0..128 {
             let seq = counter.fetch_add(1, Ordering::Relaxed);
             let candidate = parent.join(format!("{prefix}-{pid}-{seq}"));
             match std::fs::create_dir(&candidate) {
@@ -31,6 +31,7 @@ impl TempDirGuard {
                 Err(err) => return Err(err),
             }
         }
+        Err(std::io::ErrorKind::AlreadyExists.into())
     }
 }
 
@@ -286,6 +287,59 @@ fn full_292_day_empirical_early_warning_evaluation() -> TestResult {
     // Pillar 2: all 21 completed post-cutoff epochs (464..=484) replayed; epoch 485 is still open
     // at 2026-12-06T23:46:05Z (22 post-cutoff epochs total). Epochs 472 & 483 dilated & warned pre-close.
     let p2 = &report1.pillar2_epoch_dilation_and_attack;
+    assert_eq!(report1.canonical_report_digest(), report1.seal_sha256());
+    assert_eq!(p1.daily_records.len(), p2.daily_records.len());
+    for (compression, attack) in p1.daily_records.iter().zip(&p2.daily_records) {
+        assert_eq!(compression.date_utc, attack.date_utc);
+        let phi = attack
+            .observed_active_hashrate_ehs
+            .map(|h| h / compression.equilibrium_hashrate_ehs);
+        assert_eq!(compression.observed_active_to_equilibrium_phi, phi);
+        assert_eq!(attack.active_to_equilibrium_phi, phi);
+        assert_eq!(
+            compression.retreat_stress_event,
+            phi.is_none_or(|p| p <= policy.hashrate_retreat_phi_threshold)
+        );
+        assert_eq!(
+            attack.dilation_warning_active,
+            phi.is_none_or(|p| p <= policy.daily_phi_dilation_warning_threshold)
+        );
+        let hp = compression.observed_equilibrium_hashprice_usd_per_ph_day;
+        let share: f64 = ladder
+            .iter()
+            .filter(|c| c.marginal_cutoff_usd_per_ph_day > hp)
+            .map(|c| c.installed_fleet_share)
+            .sum();
+        assert!((share - compression.observed_sub_marginal_fleet_share).abs() < 1e-12);
+        assert_eq!(
+            compression.warning_active,
+            compression.observed_sub_marginal_fleet_share
+                >= policy.min_sub_marginal_fleet_share_warning
+        );
+        assert_eq!(
+            compression.lowest_cutoff_headroom_ratio,
+            hp / ladder[0].marginal_cutoff_usd_per_ph_day
+        );
+    }
+    for (idx, epoch) in p2.completed_epoch_windows.iter().enumerate() {
+        assert_eq!(epoch.post_cutoff_ordinal, idx + 1);
+        assert_eq!(
+            epoch.dilation_ratio,
+            epoch.realized_duration_seconds as f64 / p2.nominal_epoch_seconds
+        );
+        assert_eq!(
+            epoch.difficulty_retarget_ratio,
+            epoch.next_difficulty / epoch.difficulty
+        );
+        assert_eq!(
+            epoch.is_downward_retarget,
+            epoch.difficulty_retarget_ratio < 1.0
+        );
+        assert_eq!(
+            epoch.is_dilated_epoch_event,
+            epoch.dilation_ratio >= policy.epoch_dilation_event_threshold
+        );
+    }
     assert_eq!(p2.late_after_day_close_count, 0);
     assert_eq!(p2.completed_epoch_windows.len(), 21);
     for (idx, approx_dilation) in [(472_u32, 1.1127_f64), (483_u32, 1.1012_f64)] {
