@@ -2959,22 +2959,7 @@ mod tests {
         let (schema, text) = load_default_schema_and_policy();
         let base = wire(&text);
         let decode = |key: &str, replacement: &str| {
-            let mut policy = base.clone();
-            let mut slot = &mut policy;
-            for part in key.split('.') {
-                slot = match slot {
-                    WireJsonValue::Object(map) => map.get_mut(part).expect("existing key"),
-                    WireJsonValue::Array(items) => &mut items[part.parse::<usize>().unwrap()],
-                    _ => panic!("invalid field path: {key}"),
-                };
-            }
-            *slot = wire(replacement);
-            validate_and_decode_backtest_policy(
-                &schema,
-                &policy,
-                "test.json",
-                String::from("digest"),
-            )
+            decode_with_field(&schema, &base, key, wire(replacement))
         };
         for (key, bad, reason) in [
             ("$schema", r#""unknown""#, "not permitted"),
@@ -3133,5 +3118,274 @@ mod tests {
         }
         assert!(decode("hindcast_end_date_utc", r#""2026-02-18""#).is_ok());
         assert!(decode("scorecard.row11_focus_window_end_utc", r#""2026-08-01""#).is_ok());
+    }
+
+    fn decode_with_field(
+        schema: &WireJsonValue,
+        base: &WireJsonValue,
+        key: &str,
+        replacement: WireJsonValue,
+    ) -> Result<BacktestPolicy, CliError> {
+        let mut policy = base.clone();
+        let mut slot = &mut policy;
+        for part in key.split('.') {
+            slot = match slot {
+                WireJsonValue::Object(map) => map.get_mut(part).expect("existing key"),
+                WireJsonValue::Array(items) => &mut items[part.parse::<usize>().unwrap()],
+                _ => panic!("invalid field path: {key}"),
+            };
+        }
+        *slot = replacement;
+        validate_and_decode_backtest_policy(schema, &policy, "test.json", String::from("digest"))
+    }
+
+    #[test]
+    fn loader_attributes_read_and_parse_errors_to_the_correct_input()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let root = std::env::temp_dir().join(format!("powsec-policy-test-{}", std::process::id()));
+        fs::create_dir(&root)?;
+        fs::create_dir(root.join("configuration"))?;
+        let schema = DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH;
+        let policy = DEFAULT_BACKTEST_POLICY_REL_PATH;
+        let load = |name| BacktestPolicy::load_from_repo(&root, name);
+        let reject = |name, expected, reason: &str| {
+            let err = load(name).unwrap_err();
+            assert!(
+                matches!(&err, CliError::InvalidBacktestPolicy {path, detail} if path == expected && !detail.is_empty() && detail.contains(reason)),
+                "{err}"
+            );
+        };
+        reject("../policy.json", "../policy.json", "");
+        reject(policy, schema, "failed reading backtest policy schema");
+        fs::write(root.join(schema), b"{")?;
+        reject(policy, schema, "");
+        let repo = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        fs::copy(repo.join(schema), root.join(schema))?;
+        reject(policy, policy, "failed reading backtest policy:");
+        for invalid in ["[", "NaN", r#"{"key":1,"key":2}"#] {
+            fs::write(root.join(policy), invalid)?;
+            reject(policy, policy, "");
+        }
+        let (_, text) = load_default_schema_and_policy();
+        for body in [text.clone(), format!("{text}\n")] {
+            fs::write(root.join(policy), &body)?;
+            assert_eq!(load(policy)?.policy_sha256, sha256_hex(body.as_bytes()));
+        }
+        fs::remove_dir_all(root)?;
+        Ok(())
+    }
+
+    #[test]
+    fn policy_integer_limits_apply_to_nested_and_top_level_fields() {
+        let (schema, text) = load_default_schema_and_policy();
+        let base = wire(&text);
+        for (field, lo, hi) in [
+            ("default_hindcast_paths", 1, 100000),
+            ("default_ablation_paths", 1, 100000),
+            ("hindcast.max_substeps_per_day", 1, 1440),
+            ("hindcast.price_bin_grid.bin_count", 1, 1024),
+            ("consensus_replay.bip110_signal_bit", 0, 28),
+            ("scorecard.bootstrap_daily.replications", 2, 100000),
+            (
+                "scorecard.legacy_miner_cohort_indices.0.cohort_index",
+                0,
+                1024,
+            ),
+            ("ablation.max_substeps_per_day", 1, 1440),
+            ("early_warning.binomial_max_trials", 1, 1000000),
+            ("early_warning.composite_min_active_pillars_warning", 1, 3),
+            ("early_warning.hashprice_forward_horizon_days", 1, 365),
+            ("svg_render.y_ticks", 2, 20),
+            ("svg_render.coordinate_decimals", 0, 6),
+        ] {
+            for n in [lo - 1, lo, hi, hi + 1] {
+                let result = decode_with_field(&schema, &base, field, wire(&n.to_string()));
+                assert_eq!(
+                    result.is_ok(),
+                    (lo..=hi).contains(&n),
+                    "{field}={n}: {:?}",
+                    result.err()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn policy_fraction_bounds_reject_nonfinite_and_adjacent_outside_values() {
+        let (schema, text) = load_default_schema_and_policy();
+        let base = wire(&text);
+        let tiny = f64::from_bits(1);
+        let below_one = 1.0_f64.next_down();
+        for (field, min, max) in [
+            ("scorecard.bootstrap_ci_alpha", tiny, below_one),
+            ("scorecard.binomial_ci_alpha", tiny, below_one),
+            ("early_warning.binomial_confidence_alpha", tiny, below_one),
+            ("scorecard.binomial_ci_abs_tol", tiny, 1e-6),
+            ("early_warning.binomial_ci_abs_tol", tiny, 1e-6),
+            ("hindcast.conservation_tolerances.btc_abs_tol", 0.0, 1e-3),
+            ("ablation.conservation_tolerances.usd_abs_tol", 0.0, 1.0),
+            ("hindcast.price_bin_grid.bin_width_usd", tiny, 1000000.0),
+            ("hindcast.price_bin_grid.lower_bound_usd", 0.0, 10000000.0),
+            ("consensus_replay.difficulty_rel_tol", tiny, 1e-6),
+            ("svg_render.panel_height_px", 120.0, 2048.0),
+        ] {
+            for value in [
+                min.next_down(),
+                min,
+                max,
+                max.next_up(),
+                -1.0,
+                f64::NAN,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+            ] {
+                let replacement = WireJsonValue::Number(WireJsonNumber::Float {
+                    value,
+                    has_fraction_or_exponent: true,
+                });
+                let result = decode_with_field(&schema, &base, field, replacement);
+                assert_eq!(
+                    result.is_ok(),
+                    (min..=max).contains(&value),
+                    "{field}={value}: {:?}",
+                    result.err()
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn policy_rejects_bad_nested_keys_empty_strings_and_duplicate_lists() {
+        let (schema, text) = load_default_schema_and_policy();
+        let base = wire(&text);
+        for (field, replacement, reason) in [
+            (
+                "scorecard.treasury_entity_ciks.0.issuer_cik",
+                r#""""#,
+                "non-empty",
+            ),
+            (
+                "scorecard.treasury_entity_ciks.0.entity_id",
+                r#"" issuer""#,
+                "trimmed",
+            ),
+            (
+                "scorecard.legacy_miner_cohort_indices.0.miner",
+                r#""""#,
+                "non-empty",
+            ),
+            (
+                "scorecard.pure_play_tickers",
+                r#"["RIOT","RIOT"]"#,
+                "duplicate ticker",
+            ),
+            ("scorecard.pure_play_tickers", r#"[""]"#, "unknown miner"),
+            (
+                "hindcast.pure_play_cohort_indices",
+                "[0,2,0]",
+                "duplicate cohort",
+            ),
+            (
+                "scorecard.row10_filing_period_end_dates_utc",
+                r#"[""]"#,
+                "invalid or duplicate",
+            ),
+            (
+                "early_warning.approved_index_deletion_event_types",
+                r#"[""]"#,
+                "invalid or duplicate",
+            ),
+            (
+                "consensus_replay.pow_limit_nbits_hex",
+                r#""1D00ffff""#,
+                "8 lowercase hex",
+            ),
+            (
+                "consensus_replay.bip110_version_top_bits_mask_hex",
+                r#""0abcdef""#,
+                "8 lowercase hex",
+            ),
+            ("svg_render.palette.text", r##""#1234567""##, "#RRGGBB"),
+        ] {
+            let err = decode_with_field(&schema, &base, field, wire(replacement)).unwrap_err();
+            assert!(err.to_string().contains(reason), "{field}: {err}");
+        }
+        for seed in [
+            "a".repeat(63),
+            "f".repeat(65),
+            "F".repeat(64),
+            format!("{}g", "0".repeat(63)),
+        ] {
+            let err = decode_with_field(
+                &schema,
+                &base,
+                "scorecard.bootstrap_daily.seed_hex",
+                WireJsonValue::String(seed),
+            )
+            .unwrap_err();
+            assert!(err.to_string().contains("64 lowercase hex"));
+        }
+    }
+
+    #[test]
+    fn svg_direct_validation_checks_usable_geometry_and_opacity_at_equality()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let (schema, text) = load_default_schema_and_policy();
+        let mut p = validate_and_decode_backtest_policy(
+            &schema,
+            &wire(&text),
+            "test.json",
+            "digest".into(),
+        )?
+        .svg_render;
+        p.margin_left_px = 0.0;
+        p.margin_right_px = 0.0;
+        p.margin_bottom_px = 0.0;
+        p.x_ticks = 2;
+        p.y_ticks = 2;
+        p.coordinate_decimals = 6;
+        p.width_px = 360.0;
+        p.panel_height_px = 120.0;
+        p.margin_top_px = p.title_font_px + p.subtitle_font_px + p.axis_label_font_px + 30.0;
+        p.panel_gap_px = p.axis_label_font_px + p.tick_font_px + 12.0;
+        p.band_opacity = 1.0;
+        p.highlight_opacity = 1.0;
+        validate_svg_render_policy_invariants(&p)?;
+        macro_rules! reject {
+            ($field:ident, $bad:expr, $reason:expr) => {{
+                let mut changed = p.clone();
+                changed.$field = $bad;
+                let reason = validate_svg_render_policy_invariants(&changed).unwrap_err();
+                assert!(reason.contains($reason), "{}: {reason}", stringify!($field));
+            }};
+        }
+        reject!(width_px, p.width_px.next_down(), "usable plot width");
+        reject!(
+            panel_height_px,
+            p.panel_height_px.next_down(),
+            "panel_height_px"
+        );
+        reject!(margin_top_px, p.margin_top_px.next_down(), "margin_top_px");
+        reject!(panel_gap_px, p.panel_gap_px.next_down(), "panel_gap_px");
+        reject!(margin_left_px, -1.0, "non-negative");
+        reject!(margin_right_px, -1.0, "non-negative");
+        reject!(margin_bottom_px, -1.0, "non-negative");
+        reject!(x_ticks, 1, "ticks");
+        reject!(y_ticks, 1, "ticks");
+        reject!(coordinate_decimals, 7, "decimals");
+        reject!(tick_font_px, 0.0, "strictly positive");
+        reject!(grid_stroke_px, -0.0, "strictly positive");
+        reject!(width_px, f64::NAN, "finite");
+        reject!(panel_height_px, f64::INFINITY, "finite");
+        for bad in [0.0, 1.0_f64.next_up()] {
+            reject!(band_opacity, bad, "opacities");
+            reject!(highlight_opacity, bad, "opacities");
+        }
+        p.tick_font_px = 5.0;
+        p.x_ticks = 10;
+        p.width_px = 482.0; // 10 dates, 4px minimum character width, 8px gap and 2px padding.
+        validate_svg_render_policy_invariants(&p)?;
+        reject!(width_px, p.width_px.next_down(), "without overlap");
+        Ok(())
     }
 }

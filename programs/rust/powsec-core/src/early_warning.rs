@@ -7492,4 +7492,321 @@ mod tests {
         verify_series_comparison_floats_finite(&exact_cmp, "test.exact_fit")?;
         Ok(())
     }
+
+    #[test]
+    fn error_messages_identify_both_ciks_and_wrapped_causes() -> TestResult {
+        use EarlyWarningError as E;
+        let mismatch = E::TreasuryEntityCikMismatch {
+            entity_id: "firm".into(),
+            policy_cik: "0000000001".into(),
+            expected_cik: Some("0000000002".into()),
+            detail: "wrong issuer".into(),
+        };
+        assert_eq!(
+            mismatch.to_string(),
+            r#"treasury entity/CIK mismatch for `firm` (policy_cik=`0000000001`, expected_cik=Some("0000000002")): wrong issuer"#
+        );
+        for (error, domain) in [
+            (
+                E::Dataset(DatasetError::InvalidVerificationPolicy),
+                "dataset",
+            ),
+            (E::Consensus(ConsensusError::InvalidHex), "consensus"),
+            (
+                E::Cadence(crate::cadence::CadenceError::TooFewObservations),
+                "cadence",
+            ),
+            (E::Scoring(ScoringError::Empty), "scoring"),
+            (E::Rank(RankError { index: 7 }), "rank"),
+            (E::Inference(InferenceError::InvalidLag), "inference"),
+            (
+                E::Scorecard(ScorecardError::InvalidPolicy {
+                    detail: "bad alpha".into(),
+                }),
+                "scorecard",
+            ),
+        ] {
+            let cause = std::error::Error::source(&error).ok_or("missing cause")?;
+            assert_eq!(error.to_string(), format!("{domain} error: {cause}"));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn warning_policy_accepts_only_the_declared_float_intervals() -> TestResult {
+        let tiny = f64::from_bits(1);
+        let below_one = 1.0_f64.next_down();
+        macro_rules! interval {
+            ($field:ident, $min:expr, $max:expr) => {{
+                let mut p = sample_policy();
+                let (min, max): (f64,f64) = ($min, $max);
+                for valid in [min, max] {
+                    p.$field = valid;
+                    p.validate()?;
+                }
+                for bad in [min.next_down(), max.next_up(), -tiny, f64::NAN, f64::NEG_INFINITY, f64::INFINITY] {
+                    p.$field = bad;
+                    assert!(matches!(p.validate(), Err(EarlyWarningError::InvalidPolicy { detail }) if detail.starts_with(stringify!($field))), "{}: {bad}", stringify!($field));
+                }
+            }};
+        }
+        interval!(min_sub_marginal_fleet_share_warning, tiny, 1.0);
+        interval!(hashrate_retreat_phi_threshold, tiny, below_one);
+        interval!(daily_phi_dilation_warning_threshold, tiny, below_one);
+        interval!(epoch_dilation_event_threshold, 1.0_f64.next_up(), f64::MAX);
+        interval!(etf_negative_momentum_warning_threshold, 0.0, f64::MAX);
+        interval!(etf_acute_outflow_event_btc, tiny, f64::MAX);
+        interval!(cme_acute_oi_unwind_btc, tiny, f64::MAX);
+        interval!(mnav_parity_warning_threshold, tiny, f64::MAX);
+        interval!(acute_btc_daily_drop_log_threshold, tiny, f64::MAX);
+        interval!(binomial_confidence_alpha, tiny, below_one);
+        interval!(binomial_ci_abs_tol, tiny, MAX_BINOMIAL_CI_ABS_TOL);
+        Ok(())
+    }
+
+    #[test]
+    fn single_trial_exact_intervals_distinguish_zero_hits_from_absent_classes() -> TestResult {
+        let classify = |pairs: &[(bool, bool)]| compute_binary_classification(pairs, 0.25, 1e-9, 1);
+        let empty = classify(&[])?;
+        assert_eq!(empty.sample_count, 0);
+        assert_eq!(empty.hit_rate_clopper_pearson_ci, None);
+        assert_eq!(empty.false_alarm_clopper_pearson_ci, None);
+        assert_eq!(empty.precision, None);
+        assert!(matches!(
+            clopper_pearson_binomial_ci(0, 0, 0.25, 1e-9, 1),
+            Err(ScorecardError::BinomialDomain { .. })
+        ));
+        for warning in [false, true] {
+            let positive = classify(&[(warning, true)])?;
+            let negative = classify(&[(warning, false)])?;
+            assert_eq!(positive.false_alarm_clopper_pearson_ci, None);
+            assert_eq!(negative.hit_rate_clopper_pearson_ci, None);
+            assert_eq!(positive.precision, warning.then_some(1.0));
+            assert_eq!(negative.precision, warning.then_some(0.0));
+            let (lo, hi) = positive
+                .hit_rate_clopper_pearson_ci
+                .ok_or("absent interval")?;
+            assert_eq!(negative.false_alarm_clopper_pearson_ci, Some((lo, hi)));
+            // With n = 1 the nontrivial bound is alpha/2 or 1 - alpha/2.
+            if warning {
+                assert_eq!(hi, 1.0);
+                assert!((0.125 - 1e-9..=0.125).contains(&lo));
+            } else {
+                assert_eq!(lo, 0.0);
+                assert!((0.875..=0.875 + 1e-9).contains(&hi));
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn all_censored_and_origin_only_episodes_have_no_verifiable_rate() -> TestResult {
+        for n in 0..=2 {
+            let data = vec![true; n];
+            let horizon = compute_uncensored_forward_horizon(&data, &data, 2, 0.05, 1e-9, 1)?;
+            assert_eq!(horizon.total_observations, n);
+            assert_eq!(horizon.right_censored_tail_excluded, n);
+            assert_eq!(horizon.classification.sample_count, 0);
+            let onset = compute_episode_onset_lead(&data, &data, 1)?;
+            assert_eq!(onset.total_episode_onsets, usize::from(n > 0));
+            assert_eq!(onset.verifiable_post_origin_onsets, 0);
+            assert_eq!(onset.onset_recall, None);
+            assert_eq!(onset.min_earliest_lead_steps, None);
+            assert_eq!(onset.max_earliest_lead_steps, None);
+        }
+        let warnings = [true, false, true];
+        let events = [false, false, true];
+        for (steps, expected) in [(1, 0), (2, 1), (3, 1)] {
+            let onset = compute_episode_onset_lead(&warnings, &events, steps)?;
+            assert_eq!(onset.warned_onsets, expected);
+            assert_eq!(onset.onset_recall, Some(expected as f64));
+            assert_eq!(onset.min_earliest_lead_steps, (expected == 1).then_some(2));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn report_checks_every_optional_rate_and_quantile_component() -> TestResult {
+        let c = compute_binary_classification(&[(true, true), (false, false)], 0.05, 1e-9, 1)?;
+        verify_classification_floats_finite(&c, "rates")?;
+        macro_rules! reject_metric {
+            ($base:expr, $check:ident, $field:ident, $bad:expr) => {{
+                let mut changed = $base;
+                changed.$field = Some($bad);
+                assert!(matches!($check(&changed, "test"), Err(EarlyWarningError::NonFiniteMetric {context, detail}) if context == "test" && detail.starts_with(stringify!($field))));
+            }};
+        }
+        reject_metric!(
+            c,
+            verify_classification_floats_finite,
+            hit_rate_recall,
+            f64::NAN
+        );
+        reject_metric!(
+            c,
+            verify_classification_floats_finite,
+            false_alarm_rate,
+            f64::INFINITY
+        );
+        reject_metric!(
+            c,
+            verify_classification_floats_finite,
+            precision,
+            f64::NEG_INFINITY
+        );
+        reject_metric!(
+            c,
+            verify_classification_floats_finite,
+            hanssen_kuipers_skill_score,
+            f64::NAN
+        );
+        for pair in [(f64::NAN, 1.0), (0.0, f64::INFINITY)] {
+            reject_metric!(
+                c,
+                verify_classification_floats_finite,
+                hit_rate_clopper_pearson_ci,
+                pair
+            );
+            reject_metric!(
+                c,
+                verify_classification_floats_finite,
+                false_alarm_clopper_pearson_ci,
+                pair
+            );
+        }
+        let mut s = build_daily_point_comparison(
+            &["2026-03-10"],
+            &[(1.0, 1.0)],
+            0,
+            sample_policy().stationary_bootstrap,
+            "daily",
+        )?;
+        verify_series_comparison_floats_finite(&s, "daily")?;
+        reject_metric!(
+            s,
+            verify_series_comparison_floats_finite,
+            point_rmse,
+            f64::NAN
+        );
+        reject_metric!(
+            s,
+            verify_series_comparison_floats_finite,
+            mean_signed_error,
+            f64::INFINITY
+        );
+        reject_metric!(
+            s,
+            verify_series_comparison_floats_finite,
+            spearman_rank_agreement,
+            f64::NAN
+        );
+        reject_metric!(
+            s,
+            verify_series_comparison_floats_finite,
+            newey_west_mse_se,
+            f64::NAN
+        );
+        reject_metric!(
+            s,
+            verify_series_comparison_floats_finite,
+            stationary_bootstrap_mse_se,
+            f64::NAN
+        );
+        let scores = ForecastScores {
+            count: 1,
+            rmse: 0.0,
+            mean_pinball: [0.0; 3],
+            exceedance: [0.0; 3],
+        };
+        reject_metric!(
+            s,
+            verify_series_comparison_floats_finite,
+            quantile_scores,
+            ForecastScores {
+                rmse: f64::NAN,
+                ..scores
+            }
+        );
+        for i in 0..3 {
+            for field in ["mean_pinball", "exceedance"] {
+                let mut bad = scores;
+                if field == "mean_pinball" {
+                    bad.mean_pinball[i] = f64::NAN;
+                } else {
+                    bad.exceedance[i] = f64::INFINITY;
+                }
+                s.quantile_scores = Some(bad);
+                assert!(
+                    matches!(verify_series_comparison_floats_finite(&s, "daily"), Err(EarlyWarningError::NonFiniteMetric {detail,..}) if detail.starts_with(&format!("quantile_scores.{field}[{i}]")))
+                );
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn etf_day_close_and_threshold_ties_are_inclusive_except_zero_hazard() -> TestResult {
+        let date = "2026-03-10";
+        let day = parse_utc_civil_day(date).ok_or("invalid date")?;
+        let close = utc_day_end_ms(date, "test")?;
+        let spot = BtcSpotAndAiIndexRecord {
+            date_utc: date.into(),
+            btc_observation_ms: close,
+            ai_observation_ms: None,
+            released_at_ms: close,
+            btc_open_usd: 100.0,
+            btc_high_usd: 100.0,
+            btc_low_usd: 100.0,
+            btc_close_usd: 100.0,
+            btc_log_return: Some(0.0),
+            btc_spot_adv_usd: 1e9,
+            btc_trading_halt_flag: false,
+            ai_market_open: false,
+            ai_index_close: None,
+            ai_index_log_return: None,
+            ai_constituent_count: None,
+        };
+        let mut policy = sample_policy();
+        policy.etf_negative_momentum_warning_threshold = 0.0;
+        policy.etf_acute_outflow_event_btc = 100.0;
+        let mut flow = sample_flow(
+            date,
+            "2026-03-10T22:00:00Z",
+            CmeObservationStatus::Observed,
+            Some(4.0),
+        )?;
+        for (lag, threshold, amount, delay, warning, acute) in [
+            (100.0, 0.0, -0.0, 0, true, false),
+            (200.0, libm::log(2.0), -100.0, 0, true, true),
+            (
+                200.0,
+                libm::log(2.0).next_up(),
+                -100.0_f64.next_down(),
+                0,
+                false,
+                false,
+            ),
+            (200.0, 0.0, -100.0, 1, false, true),
+        ] {
+            policy.etf_negative_momentum_warning_threshold = threshold;
+            flow.etf_net_flow_btc = Some(amount);
+            flow.released_at_ms = close + delay;
+            let eval = evaluate_etf_cascade_from_records(
+                1,
+                1,
+                &BTreeMap::from([(day - 1, lag), (day, 100.0)]),
+                &[(date, 0.0, [0.0; 3])],
+                &BTreeMap::from([(date, &spot)]),
+                &BTreeMap::from([(date, &flow)]),
+                &policy,
+            )?;
+            let row = &eval.daily_records[0];
+            assert_eq!(row.available_at_day_close, delay == 0);
+            assert_eq!(row.momentum_warning_active, warning);
+            assert_eq!(row.zero_threshold_hazard_active, lag > 100.0 && delay == 0);
+            assert_eq!(row.net_outflow_event, Some(amount < 0.0));
+            assert_eq!(row.acute_outflow_event, Some(acute));
+        }
+        Ok(())
+    }
 }

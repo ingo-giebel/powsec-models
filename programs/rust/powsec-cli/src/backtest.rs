@@ -6393,4 +6393,189 @@ mod tests {
         fs::remove_dir_all(dir)?;
         Ok(())
     }
+
+    #[test]
+    fn scores_and_intervals_keep_each_quantile_in_its_own_column() -> Result<(), CliError> {
+        let scores = ForecastScores {
+            count: 8,
+            rmse: 4.0,
+            mean_pinball: [1.0, 2.0, 3.0],
+            exceedance: [0.875, 0.5, 0.0],
+        };
+        let interval = |lower| BootstrapConfidenceInterval {
+            lower,
+            upper: lower + 0.125,
+        };
+        let forecast = ForecastBootstrapConfidenceIntervals {
+            rmse: interval(scores.rmse),
+            mean_pinball: scores.mean_pinball.map(interval),
+            exceedance: scores.exceedance.map(interval),
+        };
+        let concentration = ConcentrationBootstrapConfidenceIntervals {
+            rmse: forecast.rmse,
+            mean_pinball: forecast.mean_pinball,
+        };
+        let score_json = scores_to_json(&scores)?;
+        let full_json = forecast_bs_ci_to_json(&forecast, 0.95)?;
+        let reduced_json = concentration_bs_ci_to_json(&concentration, 0.9)?;
+        let score = score_json.as_object().unwrap();
+        let full = full_json.as_object().unwrap();
+        let reduced = reduced_json.as_object().unwrap();
+        assert_eq!((score.len(), full.len(), reduced.len()), (8, 8, 5));
+        assert_eq!(score["count"], json_u64(8));
+        assert_eq!(full["confidence_level"], json_num_f64(0.95)?);
+        assert_eq!(reduced["confidence_level"], json_num_f64(0.9)?);
+        for (key, value) in [
+            ("rmse", 4.0),
+            ("mean_pinball_q05", 1.0),
+            ("mean_pinball_q50", 2.0),
+            ("mean_pinball_q95", 3.0),
+            ("exceedance_q05", 0.875),
+            ("exceedance_q50", 0.5),
+            ("exceedance_q95", 0.0),
+        ] {
+            assert_eq!(score[key], json_num_f64(value)?);
+            let bounds = full[key].as_object().unwrap();
+            assert_eq!(bounds["lower"], json_num_f64(value)?);
+            assert_eq!(bounds["upper"], json_num_f64(value + 0.125)?);
+            if key.starts_with("exceedance") {
+                assert!(!reduced.contains_key(key));
+            } else {
+                assert_eq!(reduced[key], full[key]);
+            }
+        }
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(forecast_bs_ci_to_json(&forecast, bad).is_err());
+            assert!(concentration_bs_ci_to_json(&concentration, bad).is_err());
+            assert!(
+                scores_to_json(&ForecastScores {
+                    rmse: bad,
+                    ..scores
+                })
+                .is_err()
+            );
+            for i in 0..3 {
+                let mut s = scores;
+                s.mean_pinball[i] = bad;
+                assert!(scores_to_json(&s).is_err());
+                let mut s = scores;
+                s.exceedance[i] = bad;
+                assert!(scores_to_json(&s).is_err());
+                let mut f = forecast;
+                f.exceedance[i].lower = bad;
+                assert!(forecast_bs_ci_to_json(&f, 0.95).is_err());
+                let mut c = concentration;
+                c.mean_pinball[i].upper = bad;
+                assert!(concentration_bs_ci_to_json(&c, 0.95).is_err());
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn filing_and_mark_status_preserve_disclosed_zeroes_and_absent_values() -> Result<(), CliError>
+    {
+        use LegacyNamedMiner::{Mara, Riot, Wulf};
+        let mut contrast = MatchedMinerFilingContrast {
+            period_end_date_utc: "2026-03-31".into(),
+            evaluation_as_of_ms: 0,
+            btc_mark_usd: None,
+            rows: vec![
+                sample_r10_row(Mara, None, Some(0.0), None, Some(0.0)),
+                sample_r10_row(Riot, Some(0.0), None, Some(0.0), None),
+            ],
+            unmatched_miners: vec![Wulf],
+            spearman_vs_net_debt_ex_btc: Some(0.0),
+            spearman_vs_net_debt_after_btc_mark: None,
+            spearman_vs_debt_to_cash_ratio: Some(-0.5),
+            operational_ehs_disclosed_count: 1,
+            operational_ehs_spearman: None,
+        };
+        let json = filing_contrast_to_json(&contrast)?;
+        let root = json.as_object().unwrap();
+        let zero = json_num_f64(0.0)?;
+        assert_eq!(root["btc_mark_usd"], WireJsonValue::Null);
+        assert_eq!(root["matched_rows_count"], json_u64(2));
+        assert_eq!(root["operational_ehs_disclosed_count"], json_u64(1));
+        assert_eq!(root["operational_ehs_spearman"], WireJsonValue::Null);
+        assert_eq!(root["spearman_vs_net_debt_ex_btc"], zero);
+        assert_eq!(
+            root["spearman_vs_net_debt_after_btc_mark"],
+            WireJsonValue::Null
+        );
+        assert_eq!(root["spearman_vs_debt_to_cash_ratio"], json_num_f64(-0.5)?);
+        assert_eq!(
+            root["unmatched_miners"],
+            WireJsonValue::Array(vec![json_str("WULF")])
+        );
+        let rows = root["rows"].as_array().unwrap();
+        let first = rows[0].as_object().unwrap();
+        let second = rows[1].as_object().unwrap();
+        assert_eq!(first["ticker"], json_str("MARA"));
+        assert_eq!(second["miner"], json_str("RIOT"));
+        for key in ["net_debt_after_btc_mark_usd", "active_hashrate_ehs"] {
+            assert_eq!(first[key], zero);
+            assert_eq!(second[key], WireJsonValue::Null);
+        }
+        for key in [
+            "net_debt_ex_btc_usd",
+            "total_debt_usd",
+            "gross_debt_to_cash_ratio",
+        ] {
+            assert_eq!(first[key], WireJsonValue::Null);
+            assert_eq!(second[key], zero);
+        }
+        let evaluated = mark_status_to_json(&PriceBinAtMarkStatus::Evaluated(contrast.clone()))?;
+        let obj = evaluated.as_object().unwrap();
+        assert_eq!(obj.len(), 2);
+        assert_eq!(obj["status"], json_str("evaluated"));
+        assert_eq!(obj["contrast"], json);
+        contrast.btc_mark_usd = Some(0.0);
+        assert_eq!(
+            filing_contrast_to_json(&contrast)?.as_object().unwrap()["btc_mark_usd"],
+            zero
+        );
+        contrast.rows[1].active_hashrate_ehs = Some(f64::NAN);
+        assert!(mark_status_to_json(&PriceBinAtMarkStatus::Evaluated(contrast)).is_err());
+        let missing = |mark_btc_usd| {
+            mark_status_to_json(&PriceBinAtMarkStatus::UnpopulatedMarkBin {
+                bin_index: 0,
+                mark_btc_usd,
+            })
+        };
+        let json = missing(0.0)?;
+        let obj = json.as_object().unwrap();
+        assert_eq!(obj.len(), 3);
+        assert_eq!(obj["status"], json_str("unpopulated_mark_bin"));
+        assert_eq!(obj["bin_index"], json_u64(0));
+        assert_eq!(obj["mark_btc_usd"], zero);
+        assert!(missing(f64::INFINITY).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn staging_guard_only_removes_its_own_armed_directory() -> Result<(), Box<dyn std::error::Error>>
+    {
+        let root = std::env::temp_dir().join(format!("powsec-guard-{}", std::process::id()));
+        fs::create_dir(&root)?;
+        assert!(
+            matches!(StagingGuard::create_exclusive(&root.join("absent")), Err(CliError::OutputIo { detail, .. }) if detail.contains("exclusive staging directory"))
+        );
+        let keep = StagingGuard::create_exclusive(&root)?;
+        let kept = keep.path().to_owned();
+        fs::write(kept.join("payload"), b"kept")?;
+        let discarded = {
+            let guard = StagingGuard::create_exclusive(&root)?;
+            assert_ne!(guard.path(), kept);
+            assert_eq!(guard.path().parent(), Some(root.as_path()));
+            fs::create_dir(guard.path().join("nested"))?;
+            fs::write(guard.path().join("nested/payload"), b"discarded")?;
+            guard.path().to_owned()
+        };
+        assert!(!discarded.try_exists()?);
+        keep.disarm();
+        assert_eq!(fs::read(kept.join("payload"))?, b"kept");
+        fs::remove_dir_all(root)?;
+        Ok(())
+    }
 }

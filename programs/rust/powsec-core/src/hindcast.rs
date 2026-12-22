@@ -5159,4 +5159,275 @@ mod tests {
         }
         Ok(())
     }
+
+    #[test]
+    fn sha256_requires_exactly_64_lowercase_hex_bytes() {
+        assert!(is_lower_sha256_hex(&"0123456789abcdef".repeat(4)));
+        for n in [63, 65] {
+            assert!(!is_lower_sha256_hex(&"0".repeat(n)));
+        }
+        for c in ['A', '/', ':', '`', 'g'] {
+            assert!(!is_lower_sha256_hex(&format!("{}{c}", "f".repeat(63))));
+        }
+    }
+
+    #[test]
+    fn product_tail_survives_cancellation_and_breaks_a_half_ulp_tie() -> Result<(), &'static str> {
+        assert_eq!(two_prod_fma(-1.5, 4.0), (-6.0, 0.0));
+        let eps = f64::EPSILON;
+        let x = 1.0 + eps;
+        let (rounded, residual) = two_prod_fma(x, x);
+        assert_eq!((rounded, residual), (1.0 + 2.0 * eps, eps * eps));
+        assert_eq!(two_prod_fma(-x, x), (-rounded, -residual));
+        let mut terms = vec![(x, x), (-1.0, rounded)];
+        assert_eq!(exact_weighted_quotient(&terms, -2.0)?, -residual / 2.0);
+        terms.extend([(1.0, 1.0), (0.5, eps)]);
+        assert_eq!(exact_weighted_quotient(&terms, 1.0)?, x);
+        terms.reverse();
+        assert_eq!(exact_weighted_quotient(&terms, 1.0)?, x);
+        Ok(())
+    }
+
+    #[test]
+    fn weighted_sum_rejects_bad_operands_before_zero_and_enforces_term_limit()
+    -> Result<(), &'static str> {
+        let mut sum = ExactWeightedSum68::new();
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            for pair in [(bad, 0.0), (-0.0, bad)] {
+                assert_eq!(
+                    sum.add_product(pair.0, pair.1),
+                    Err("non-finite weighted term operand")
+                );
+                assert_eq!(
+                    exact_weighted_quotient(&[(1.0, 2.0), pair], 1.0),
+                    Err("non-finite weighted term operand")
+                );
+            }
+        }
+        for d in [0.0, -0.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert_eq!(
+                exact_weighted_quotient(&[(2.0, 3.0)], d),
+                Err("non-finite or zero denominator")
+            );
+        }
+        assert_eq!(exact_weighted_quotient(&[], -1.0)?.to_bits(), 0);
+        assert_eq!(
+            exact_weighted_quotient(&[(2.0, -3.0), (3.0, 2.0)], -1.0)?.to_bits(),
+            0
+        );
+        sum.add_product(0.0, 1.0)?;
+        sum.add_product(1.0, -0.0)?;
+        assert_eq!(sum.term_count, 0);
+        sum.term_count = EXACT_SUM_MAX_TERMS - 1;
+        sum.add_product(-3.0, 4.0)?;
+        assert_eq!(sum.term_count, EXACT_SUM_MAX_TERMS);
+        assert_eq!(
+            sum.add_product(1.0, 1.0),
+            Err("exact weighted sum term limit exceeded")
+        );
+        assert_eq!(sum.finish_quotient(-3.0)?, 4.0);
+        Ok(())
+    }
+
+    #[test]
+    fn replay_metadata_and_loader_seal_reject_independent_changes() -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, policy) = verified_fixture()?;
+        verified.verify_untampered()?;
+        assert_eq!(
+            verify_scenario_replay_metadata(&verified.config)?,
+            verified.config.simulation.seed_hex
+        );
+        let mut changed = verified.clone();
+        changed.config.scenario_id.push('x');
+        assert!(changed.verify_untampered().is_err());
+        assert!(matches!(
+            execute_regime2_hindcast(&changed, &schedule, &policy),
+            Err(HindcastError::TamperedVerifiedScenario { .. })
+        ));
+        let mut changed = verified.clone();
+        changed.config.simulation.dataset_manifest_sha256 = "a".repeat(64);
+        assert!(matches!(
+            execute_regime2_hindcast(&changed, &schedule, &policy),
+            Err(HindcastError::ScenarioManifestDigestMismatch { .. })
+        ));
+        for field in [
+            "seed_hex",
+            "dataset_manifest_path",
+            "dataset_manifest_sha256",
+        ] {
+            let mut cfg = verified.config.clone();
+            match field {
+                "seed_hex" => cfg.simulation.master_seed[31] ^= 1,
+                "dataset_manifest_path" => cfg.simulation.dataset_manifest_path = " \t".into(),
+                _ => cfg.simulation.dataset_manifest_sha256 = "A".repeat(64),
+            }
+            assert!(
+                matches!(verify_scenario_replay_metadata(&cfg), Err(HindcastError::InconsistentScenarioMetadata { detail }) if detail.contains(field))
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn experiment_binding_separates_malformed_declarations_from_vintage_mismatches()
+    -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, mut policy) = verified_fixture()?;
+        let boundary = Regime2ExperimentBoundary {
+            expected_calibration_manifest_sha256: verified.dataset_manifest.manifest_sha256.clone(),
+            expected_evaluation_manifest_sha256: schedule.evaluation_manifest_sha256.clone(),
+            expected_origin_cutoff_utc: schedule.origin_cutoff_utc.clone(),
+            expected_start_date_utc: schedule.start_date_utc.clone(),
+            expected_end_date_utc: schedule.end_date_utc.clone(),
+        };
+        let cutoff = &boundary.expected_origin_cutoff_utc;
+        let check = verify_declared_experiment_boundary;
+        check(&verified, &schedule, &boundary, cutoff)?;
+        for (field, reason) in [
+            "expected_calibration_manifest_sha256",
+            "expected_evaluation_manifest_sha256",
+            "must differ",
+            "must end",
+            "origin_day + 1",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let mut b = boundary.clone();
+            match field {
+                0 => b.expected_calibration_manifest_sha256.clear(),
+                1 => b.expected_evaluation_manifest_sha256.clear(),
+                2 => b
+                    .expected_evaluation_manifest_sha256
+                    .clone_from(&b.expected_calibration_manifest_sha256),
+                3 => b.expected_origin_cutoff_utc = "2026-02-17T23:59:58Z".into(),
+                _ => b.expected_start_date_utc = "2026-02-17".into(),
+            }
+            assert!(
+                matches!(check(&verified, &schedule, &b, cutoff), Err(HindcastError::InvalidExecutionPolicy { detail }) if detail.contains(reason))
+            );
+        }
+        for (field, reason) in [
+            "policy.max_calibration_cutoff_utc",
+            "calibration manifest SHA-256",
+            "calibration manifest cutoff",
+            "evaluation manifest SHA-256",
+            "schedule window",
+            "schedule window",
+        ]
+        .iter()
+        .enumerate()
+        {
+            let mut v = verified.clone();
+            let mut s = schedule.clone();
+            let mut c = cutoff.clone();
+            match field {
+                0 => c.clear(),
+                1 => v.dataset_manifest.manifest_sha256 = "f".repeat(64),
+                2 => v.dataset_manifest.cutoff_utc.clear(),
+                3 => s.evaluation_manifest_sha256 = "0".repeat(64),
+                4 => s.start_date_utc = "2026-02-19".into(),
+                _ => s.end_date_utc = "2026-12-05".into(),
+            }
+            assert!(
+                matches!(check(&v, &s, &boundary, &c), Err(HindcastError::ExperimentBoundaryMismatch { detail }) if detail.contains(reason))
+            );
+        }
+        policy.expected_experiment_boundary = Some(boundary.clone());
+        let mut report = execute_regime2_hindcast(&verified, &schedule, &policy)?;
+        report.verify_untampered()?;
+        verify_regime2_producer_binding(&verified, &schedule, &policy, &report)?;
+        policy.expected_experiment_boundary = Some(Regime2ExperimentBoundary {
+            expected_end_date_utc: "2026-12-05".into(),
+            ..boundary
+        });
+        assert!(matches!(
+            verify_regime2_producer_binding(&verified, &schedule, &policy, &report),
+            Err(HindcastError::ExperimentBoundaryMismatch { .. })
+        ));
+        report.scenario_id.push('x');
+        assert!(report.verify_untampered().is_err());
+        assert!(matches!(
+            verify_regime2_producer_binding(&verified, &schedule, &policy, &report),
+            Err(HindcastError::TamperedVerifiedScenario { .. })
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn exact_grid_and_one_day_poisson_tail_accept_equality_only_at_the_limit()
+    -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, _) = verified_fixture()?;
+        let mut cfg = verified.config;
+        let days = schedule.len();
+        assert_eq!(validate_step_grid_alignment(&cfg, days, 24)?, 24);
+        assert!(matches!(
+            validate_step_grid_alignment(&cfg, days, 23),
+            Err(HindcastError::WorkMemoryBudgetExceeded { .. })
+        ));
+        // 47 equal binary64 substeps do not multiply back to exactly 24 hours.
+        for (k, dt, last, horizon) in [
+            (47, 24.0 / 47.0, 24.0 / 47.0, days as f64),
+            (24, f64::NAN, 1.0, days as f64),
+            (24, 1.0, f64::INFINITY, days as f64),
+            (24, 1.0, 1.0, f64::NAN),
+            (24, 1.0, 1.0_f64.next_down(), days as f64),
+        ] {
+            cfg.simulation.total_steps = days as u64 * k;
+            cfg.simulation.time_step_hours = dt;
+            cfg.simulation.final_step_hours = last;
+            cfg.simulation.horizon_days = horizon;
+            assert!(matches!(
+                validate_step_grid_alignment(&cfg, days, 47),
+                Err(HindcastError::StepGridMismatch { .. })
+            ));
+        }
+        // At one expected jump per day P(N > 0) = 1 - exp(-1).
+        cfg.exogenous_factors.jump_intensity_per_year = 365.0;
+        cfg.exogenous_factors.max_posterior_jump_count = 0;
+        let prob = -libm::expm1(-1.0);
+        cfg.exogenous_factors.posterior_jump_tail_mass_tol = prob;
+        preflight_window_prior_jump_tail(&cfg, schedule.slots())?;
+        for tol in [prob.next_down(), 0.0, -1.0, f64::NAN, f64::INFINITY] {
+            cfg.exogenous_factors.posterior_jump_tail_mass_tol = tol;
+            preflight_window_prior_jump_tail(&cfg, &[])?;
+            assert!(
+                matches!(preflight_window_prior_jump_tail(&cfg, schedule.slots()), Err(HindcastError::WindowPriorJumpTailExceedsTolerance {window_hours: 24.0, source: ScenarioError::PoissonTailTruncationExceeded { log_tail_mass, max_posterior_jump_count: 0, .. }}) if log_tail_mass == libm::log(prob))
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn hindcast_diagnostics_keep_nested_causes_and_path_locations() -> Result<(), Box<dyn Error>> {
+        for (error, prefix) in [
+            (
+                HindcastError::ExAnteCalibration(ScenarioError::InvalidLoaderPolicy),
+                "ex-ante calibration verification failed",
+            ),
+            (
+                HindcastError::Dataset(DatasetError::InvalidVerificationPolicy),
+                "evaluation dataset verification failed",
+            ),
+            (
+                HindcastError::PathSimulation {
+                    path_index: 17,
+                    step_index: Some(0),
+                    source: SimulationError::InvalidExogenousState { detail: "bad" },
+                },
+                "hindcast path 17 failed at step 0",
+            ),
+            (
+                HindcastError::PathSimulation {
+                    path_index: 17,
+                    step_index: None,
+                    source: SimulationError::InvalidExogenousState { detail: "bad" },
+                },
+                "hindcast path 17 failed before step 0",
+            ),
+        ] {
+            let source = error.source().ok_or("missing cause")?;
+            assert_eq!(error.to_string(), format!("{prefix}: {source}"));
+        }
+        Ok(())
+    }
 }
