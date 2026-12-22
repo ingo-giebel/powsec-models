@@ -1278,6 +1278,49 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
         backtest_svg::render_fig1_hindcast_trajectories(points, &hc, &policy.svg_render)
     };
     assert!(matches!(render(&[]), Err(CliError::Backtest { .. })));
+    // A wide, single-row legend keeps the four-panel geometry independent of wrapping.
+    let mut exact = policy.svg_render.clone();
+    exact.width_px = 1612.0;
+    exact.panel_height_px = 224.0;
+    exact.margin_top_px = 67.0;
+    exact.panel_gap_px = 33.0;
+    exact.band_opacity = 0.375;
+    let mut three = vec![pts[0].clone(); 3];
+    three[1].date_utc = "2026-02-19".into();
+    three[2].date_utc = "2026-02-20".into();
+    let svg = backtest_svg::render_fig1_hindcast_trajectories(&three, &hc, &exact)?;
+    // 67 + 4*224 + 3*33 + 48; the padded range [744,856] maps 850 and 750 to y=79,279.
+    assert!(svg.contains(r#"viewBox="0 0 1612.00 1110.00" width="1612.00" height="1110.00""#));
+    assert!(svg.contains(concat!(
+        "<polygon points=\"78.00,79.00 828.00,79.00 1578.00,79.00 ",
+        "1578.00,279.00 828.00,279.00 78.00,279.00\" ",
+        "fill=\"#56B4E9\" fill-opacity=\"0.375\" stroke=\"none\""
+    )));
+    let reject = |change: fn(&mut powsec_cli::backtest_policy::SvgRenderPolicy), reason: &str| {
+        let mut bad = exact.clone();
+        change(&mut bad);
+        assert!(
+            matches!(backtest_svg::render_fig1_hindcast_trajectories(&three, &hc, &bad),
+            Err(CliError::InvalidRuntimePolicy { detail, .. }) if detail.contains(reason))
+        );
+    };
+    reject(|s| s.margin_top_px = 67.0_f64.next_down(), "margin_top_px");
+    reject(|s| s.panel_gap_px = 33.0_f64.next_down(), "panel_gap_px");
+    reject(
+        |s| s.panel_height_px = 120.0_f64.next_down(),
+        "panel_height_px",
+    );
+    reject(|s| s.band_opacity = 1.0_f64.next_up(), "opacities");
+    reject(|s| s.highlight_opacity = 1.0_f64.next_up(), "opacities");
+    reject(|s| s.band_opacity = 0.0, "opacities");
+    reject(|s| s.highlight_opacity = 0.0, "opacities");
+    reject(|s| s.x_ticks = 1, "ticks");
+    reject(|s| s.y_ticks = 1, "ticks");
+    reject(|s| s.coordinate_decimals = 7, "coordinate_decimals");
+    reject(|s| s.primary_stroke_px = 0.0, "primary_stroke_px");
+    reject(|s| s.margin_left_px = -0.5, "non-negative");
+    reject(|s| s.margin_right_px = -0.5, "non-negative");
+    reject(|s| s.margin_bottom_px = -0.5, "non-negative");
     let single = render(&pts)?;
     assert!(single.contains("1 UTC days, 2026-02-18 to 2026-02-18"));
     assert!(!single.contains("<polygon"));
@@ -2057,4 +2100,203 @@ fn backtest_process_distinguishes_help_usage_and_policy_errors() -> std::io::Res
         assert!(!output.exists());
     }
     fs::remove_dir_all(dir)
+}
+
+#[test]
+fn backtest_split_flags_preserve_equals_and_distinct_numeric_limits() -> Result<(), CliError> {
+    let input = [
+        "backtest",
+        "--output-dir=bundle=one",
+        "--output",
+        "receipt=two.json",
+        "--threads=0",
+        "--paths=4294967295",
+        "--ablation-paths=37",
+    ]
+    .map(String::from);
+    assert!(
+        matches!(parse_cli_args(&input)?, powsec_cli::CliCommand::Backtest {
+        threads: Some(0), paths: Some(u32::MAX), ablation_paths: Some(37),
+        output_dir, output_path: Some(path), ..
+    } if output_dir == Path::new("bundle=one") && path == Path::new("receipt=two.json"))
+    );
+    for flag in ["--paths", "--ablation-paths"] {
+        let args = [
+            "backtest".into(),
+            "--output-dir=b".into(),
+            format!("{flag}=4294967296"),
+        ];
+        assert!(
+            matches!(parse_cli_args(&args), Err(CliError::Usage { detail }) if detail.contains(flag) && detail.contains("u32"))
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn backtest_each_flag_rejects_empty_missing_and_mixed_syntax_duplicates() {
+    for flag in [
+        "--repo-root",
+        "--policy",
+        "--backtest-policy",
+        "--scenario",
+        "--threads",
+        "--paths",
+        "--ablation-paths",
+        "--output-dir",
+        "--output",
+    ] {
+        let mut args = vec![String::from("backtest")];
+        if flag != "--output-dir" {
+            args.push("--output-dir=bundle".into());
+        }
+        args.push(flag.into());
+        let reject = |args: &[String], reason: &str| {
+            assert!(
+                matches!(parse_cli_args(args), Err(CliError::Usage { detail }) if detail.contains(flag) && detail.contains(reason)),
+                "{args:?}"
+            );
+        };
+        reject(&args, "requires a value");
+        args.push(String::new());
+        reject(&args, "cannot be empty");
+        args.pop();
+        args.extend(["7".into(), format!("{flag}=11")]);
+        reject(&args, "duplicate");
+    }
+}
+
+struct BacktestScratch(PathBuf);
+
+impl BacktestScratch {
+    fn new(label: &str) -> std::io::Result<Self> {
+        let path = std::env::temp_dir().join(format!("powsec-{label}-{}", std::process::id()));
+        fs::create_dir(&path)?;
+        Ok(Self(path))
+    }
+}
+
+impl Drop for BacktestScratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn backtest_schema_bounds_reject_single_field_violations_at_load_time()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = BacktestScratch::new("policy-bounds")?;
+    let schema = "configuration/backtest-policy.schema.json";
+    fs::create_dir(tmp.0.join("configuration"))?;
+    fs::copy(repo_root().join(schema), tmp.0.join(schema))?;
+    let template =
+        fs::read_to_string(repo_root().join("configuration/fixtures/valid-backtest-policy.json"))?;
+    let check = |key: &str,
+                 value: &str,
+                 reason: Option<&str>|
+     -> Result<(), Box<dyn std::error::Error>> {
+        let prefix = format!("\"{key}\": ");
+        let (head, rest) = template.split_once(&prefix).ok_or("missing field")?;
+        let tail = &rest[rest.find([',', '\n']).ok_or("missing separator")?..];
+        let text = format!("{head}{prefix}{value}{tail}");
+        fs::write(tmp.0.join("policy.json"), text)?;
+        let result = BacktestPolicy::load_from_repo(&tmp.0, "policy.json");
+        if let Some(reason) = reason {
+            assert!(
+                matches!(result, Err(CliError::InvalidBacktestPolicy { ref detail, .. }) if detail.contains(key) && detail.contains(reason)),
+                "{key}={value}: {result:?}"
+            );
+        } else {
+            result?;
+        }
+        Ok(())
+    };
+    for (field, min, max) in [
+        ("default_hindcast_paths", 1, 100_000),
+        ("default_ablation_paths", 1, 100_000),
+        ("exit_cascade_window_days", 1, 366),
+        ("composite_min_active_pillars_warning", 1, 3),
+        ("binomial_max_trials", 1, 1_000_000),
+        ("y_ticks", 2, 20),
+    ] {
+        check(field, &min.to_string(), None)?;
+        check(field, &max.to_string(), None)?;
+        check(field, &(min - 1).to_string(), Some("below minimum"))?;
+        check(field, &(max + 1).to_string(), Some("exceeds maximum"))?;
+    }
+    for key in [
+        "hashrate_retreat_phi_threshold",
+        "daily_phi_dilation_warning_threshold",
+        "binomial_confidence_alpha",
+    ] {
+        check(key, "0.0", Some("strictly above"))?;
+        check(key, "1.0", Some("strictly below"))?;
+        check(key, "0.9999999999999999", None)?;
+    }
+    for key in [
+        "band_opacity",
+        "highlight_opacity",
+        "min_sub_marginal_fleet_share_warning",
+    ] {
+        check(key, "0.0", Some("strictly above"))?;
+        check(key, "1.0", None)?;
+        check(key, "1.0000000000000002", Some("exceeds maximum"))?;
+    }
+    check(
+        "evaluation_as_of_utc",
+        "\"2026-02-17T23:59:59Z\"",
+        Some("strictly after"),
+    )?;
+    check("evaluation_as_of_utc", "\"2026-02-18T00:00:00Z\"", None)?;
+    check("hindcast_end_date_utc", "\"2026-02-18\"", None)?;
+    check(
+        "hindcast_end_date_utc",
+        "\"2026-02-17\"",
+        Some("must not exceed"),
+    )?;
+    Ok(())
+}
+
+#[test]
+fn bundle_verification_distinguishes_wrong_size_from_equal_size_substitution()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = BacktestScratch::new("bundle-check")?;
+    let mut entries = Vec::new();
+    for &file in backtest::BACKTEST_ARTIFACT_FILES {
+        fs::write(tmp.0.join(file), b"abcde")?;
+        entries.push(format!(
+            r#"{{"file":"{file}","bytes":5,"sha256":"{}"}}"#,
+            sha256_hex(b"abcde")
+        ));
+    }
+    let manifest = tmp.0.join(backtest::BACKTEST_MANIFEST_FILE);
+    let save = |rows: &[String]| {
+        fs::write(
+            &manifest,
+            format!(r#"{{"artifacts":[{}]}}"#, rows.join(",")),
+        )
+    };
+    save(&entries)?;
+    backtest::verify_published_bundle(&tmp.0)?;
+    let last = tmp.0.join(
+        backtest::BACKTEST_ARTIFACT_FILES
+            .last()
+            .ok_or("empty inventory")?,
+    );
+    for (contents, reason) in [("abcd", "size"), ("abcdef", "size"), ("abcdf", "SHA-256")] {
+        fs::write(&last, contents)?;
+        assert!(
+            matches!(backtest::verify_published_bundle(&tmp.0), Err(CliError::Backtest { detail }) if detail.contains(reason))
+        );
+    }
+    fs::write(last, b"abcde")?;
+    let n = entries.len();
+    entries.push(entries[0].clone());
+    for count in [n - 1, n + 1] {
+        save(&entries[..count])?;
+        assert!(
+            matches!(backtest::verify_published_bundle(&tmp.0), Err(CliError::Backtest { detail }) if detail.contains("count mismatch"))
+        );
+    }
+    Ok(())
 }

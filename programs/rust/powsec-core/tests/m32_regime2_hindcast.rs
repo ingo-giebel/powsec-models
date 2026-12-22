@@ -2020,3 +2020,163 @@ fn friday_inclusive_weekend_resets_monday_equity_spread_from_friday_close() -> T
     );
     Ok(())
 }
+
+#[test]
+fn ensemble_type7_asymmetric_weights_integer_ranks_and_signed_cancellation() -> TestResult {
+    // Six observations give fractional zero-based ranks 0.25, 2.5 and 4.75.
+    let mixed = EnsembleSummary::from_samples(&[17.0, -31.0, 9.0, 57.0, -7.0, -3.0], "mixed")?;
+    assert_eq!(mixed.sample_count, 6);
+    assert_eq!(mixed.point_mean, 7.0);
+    assert_eq!(mixed.quantiles, [-25.0, 3.0, 47.0]);
+    let squares: Vec<_> = (0..=20).rev().map(|n| f64::from(n * n)).collect();
+    let ranks = EnsembleSummary::from_samples(&squares, "squares")?;
+    assert_eq!(ranks.quantiles, [1.0, 100.0, 361.0]);
+    for tiny in [f64::from_bits(5), -f64::from_bits(5)] {
+        let values = [f64::MAX, tiny, -f64::MAX, -0.0, 0.0];
+        let summary = EnsembleSummary::from_samples(&values, "residual")?;
+        assert_eq!(summary.point_mean.to_bits(), (tiny / 5.0).to_bits());
+        assert_eq!(summary.quantiles[1].to_bits(), 0);
+    }
+    Ok(())
+}
+
+fn short_hindcast_grid() -> Result<
+    (
+        powsec_core::scenario::ScenarioConfig,
+        Vec<DailyAiConditioningSlot>,
+    ),
+    Box<dyn std::error::Error>,
+> {
+    let mut cfg = load_ex_ante_scenario()?.config;
+    cfg.simulation.horizon_days = 5.0;
+    cfg.simulation.time_step_hours = 6.0;
+    cfg.simulation.final_step_hours = 6.0;
+    cfg.simulation.total_steps = 20;
+    let schedule = [Some(0.013), Some(-0.027), None, None, Some(0.004)]
+        .into_iter()
+        .enumerate()
+        .map(|(i, observed_ai_log_return)| DailyAiConditioningSlot {
+            date_utc: format!("2026-02-{}", 19 + i),
+            ai_market_open: observed_ai_log_return.is_some(),
+            observed_ai_log_return,
+        })
+        .collect();
+    Ok((cfg, schedule))
+}
+
+#[test]
+fn synthetic_grid_accepts_exact_step_and_retention_budgets_and_rejects_one_less() -> TestResult {
+    let (mut cfg, schedule) = short_hindcast_grid()?;
+    let mut p = default_test_policy(1, Some(3), Vec::new());
+    p.max_retained_path_day_records = 15;
+    p.max_substeps_per_day = 4;
+    cfg.simulation.max_mc_step_evaluations = 60;
+    let report = execute_synthetic_conditioned_hindcast(&cfg, &schedule, &p)?;
+    assert_eq!(report.steps_per_day, 4);
+    assert_eq!(report.total_steps_per_path, 20);
+    assert_eq!(report.paths_executed, 3);
+    assert_eq!(report.daily.len(), 5);
+    for (records, steps, label) in [(14, 4, "retained path-day"), (15, 3, "steps_per_day")] {
+        let mut bad = p.clone();
+        bad.max_retained_path_day_records = records;
+        bad.max_substeps_per_day = steps;
+        assert!(
+            matches!(execute_synthetic_conditioned_hindcast(&cfg, &schedule, &bad),
+            Err(HindcastError::WorkMemoryBudgetExceeded { detail }) if detail.contains(label))
+        );
+    }
+    cfg.simulation.max_mc_step_evaluations = 59;
+    assert!(matches!(
+        execute_synthetic_conditioned_hindcast(&cfg, &schedule, &p),
+        Err(HindcastError::McStepBudgetExceeded {
+            requested_step_evaluations: 60,
+            max_mc_step_evaluations: 59,
+        })
+    ));
+    Ok(())
+}
+
+#[test]
+fn synthetic_grid_rejects_one_ulp_drift_in_each_duration() -> TestResult {
+    let (mut cfg, schedule) = short_hindcast_grid()?;
+    let p = default_test_policy(1, Some(1), Vec::new());
+    for (dt, last, days) in [
+        (6.0_f64.next_down(), 6.0, 5.0),
+        (6.0, 6.0_f64.next_up(), 5.0),
+        (6.0, 6.0, 5.0_f64.next_down()),
+        (6.0, 6.0, 5.0_f64.next_up()),
+    ] {
+        cfg.simulation.time_step_hours = dt;
+        cfg.simulation.final_step_hours = last;
+        cfg.simulation.horizon_days = days;
+        assert!(matches!(
+            execute_synthetic_conditioned_hindcast(&cfg, &schedule, &p),
+            Err(HindcastError::StepGridMismatch { .. })
+        ));
+    }
+    Ok(())
+}
+
+fn february_sale(start: u8, end: u8) -> HindcastSaleWindowSpec {
+    HindcastSaleWindowSpec {
+        entity_id: "mstr-strategy".into(),
+        start_date_utc: format!("2026-02-{start}"),
+        end_date_utc: format!("2026-02-{end}"),
+    }
+}
+
+#[test]
+fn sale_windows_include_both_endpoints_but_exit_windows_drop_partial_tails() -> TestResult {
+    let (mut cfg, schedule) = short_hindcast_grid()?;
+    let treasury = &mut cfg.engine5_liquidity_cascade.corporate_treasuries[0];
+    // Keep secured LTV above the trigger throughout the window, independent of cash proceeds.
+    treasury.btc_holdings = 100.0;
+    treasury.secured_debt_usd = 10_000_000.0;
+    treasury.secured_ltv_liquidation_threshold = 0.5;
+    treasury.forced_sale_rate_per_day = 0.05;
+    let windows = vec![
+        february_sale(19, 19),
+        february_sale(23, 23),
+        february_sale(19, 23),
+    ];
+    let mut p = default_test_policy(1, Some(1), windows);
+    p.exit_cascade_window_days = 3;
+    let report = execute_synthetic_conditioned_hindcast(&cfg, &schedule, &p)?;
+    let sales: Vec<_> = report
+        .daily
+        .iter()
+        .map(|d| d.corporate_treasuries[0].btc_sold.point_mean)
+        .collect();
+    assert!(sales.iter().all(|&s| s > 0.0));
+    let totals = &report.corporate_sale_windows;
+    assert_eq!(totals[0].btc_sold.point_mean, sales[0]);
+    assert_eq!(totals[1].btc_sold.point_mean, sales[4]);
+    assert_eq!(totals[2].btc_sold.point_mean, sales.iter().sum::<f64>());
+    assert_eq!(report.exit_cascade_trailing_remainder_days, 2);
+    assert_eq!(report.exit_cascade_months.len(), 1);
+    let first = &report.exit_cascade_months[0];
+    assert_eq!(first.start_date_utc, "2026-02-19");
+    assert_eq!(first.end_date_utc, "2026-02-21");
+    Ok(())
+}
+
+#[test]
+fn sale_window_preflight_checks_each_bound_order_and_duplicate_identity() -> TestResult {
+    let (cfg, schedule) = short_hindcast_grid()?;
+    for (start, end, reason) in [
+        (18, 23, "start_date_utc"),
+        (19, 24, "end_date_utc"),
+        (21, 20, " > "),
+        (19, 23, "duplicate"),
+        (29, 23, "invalid start"),
+        (19, 29, "invalid end"),
+    ] {
+        let windows = vec![february_sale(19, 23), february_sale(start, end)];
+        let p = default_test_policy(1, Some(1), windows);
+        assert!(
+            matches!(execute_synthetic_conditioned_hindcast(&cfg, &schedule, &p),
+            Err(HindcastError::InvalidExecutionPolicy { detail }) if detail.contains(reason))
+        );
+    }
+    Ok(())
+}

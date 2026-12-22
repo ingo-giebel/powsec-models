@@ -1249,3 +1249,135 @@ fn producer_seal_rejects_mutated_outputs_and_digest_covers_all_normative_leaves(
 
     Ok(())
 }
+
+#[test]
+fn bootstrap_percentile_floor_is_inclusive_and_specific_to_daily_and_session_cadences() -> TestResult
+{
+    let mut policy = scorecard_policy();
+    policy.bootstrap_ci_alpha = 0.125;
+    policy.max_bootstrap_replications = 16;
+    policy.bootstrap_daily.replications = 16;
+    policy.bootstrap_sessions.replications = 16;
+    policy.bootstrap_epochs.replications = 2;
+    policy.bootstrap_cftc_weeks.replications = 2;
+    policy.validate()?;
+    for (label, count) in [
+        ("bootstrap_daily", 15),
+        ("bootstrap_sessions", 15),
+        ("bootstrap_epochs", 1),
+        ("bootstrap_cftc_weeks", 1),
+    ] {
+        for invalid in [count, 17] {
+            let mut p = policy.clone();
+            let cadence = match label {
+                "bootstrap_daily" => &mut p.bootstrap_daily,
+                "bootstrap_sessions" => &mut p.bootstrap_sessions,
+                "bootstrap_epochs" => &mut p.bootstrap_epochs,
+                _ => &mut p.bootstrap_cftc_weeks,
+            };
+            cadence.replications = invalid;
+            assert!(
+                matches!(p.validate(), Err(ScorecardError::InvalidPolicy { detail })
+                if detail.starts_with(label) && detail.contains("replications"))
+            );
+        }
+    }
+    policy.bootstrap_ci_alpha = 0.125_f64.next_down();
+    assert!(policy.validate().is_err());
+    Ok(())
+}
+
+#[test]
+fn issuer_bindings_reject_either_duplicate_and_require_exact_ascii_ciks() -> TestResult {
+    for (entity, cik, reason) in [
+        ("", "0000000007", "trimmed"),
+        (" other", "0000000007", "trimmed"),
+        ("other", "000000007", "10 ASCII"),
+        ("other", "00000000007", "10 ASCII"),
+        ("other", "00000000a7", "10 ASCII"),
+        ("mstr-strategy", "0000000007", "duplicate treasury entity"),
+        ("other", "0001050446", "duplicate treasury issuer"),
+    ] {
+        let mut p = scorecard_policy();
+        p.treasury_entity_ciks.push((entity.into(), cik.into()));
+        assert!(
+            matches!(p.validate(), Err(ScorecardError::InvalidPolicy { detail })
+            if detail.contains(reason))
+        );
+    }
+    let mut p = scorecard_policy();
+    p.treasury_entity_ciks
+        .push(("other".into(), "0000000007".into()));
+    p.validate()?;
+    Ok(())
+}
+
+#[test]
+fn scorecard_manifest_and_ticker_guards_reject_one_invalid_field_at_a_time() {
+    let reject = |change: fn(&mut Table3ScorecardPolicy), label: &str| {
+        let mut p = scorecard_policy();
+        change(&mut p);
+        assert!(
+            matches!(p.validate(), Err(ScorecardError::InvalidPolicy { detail })
+            if detail.contains(label))
+        );
+    };
+    reject(
+        |p| p.evaluation_manifest_rel_path.clear(),
+        "evaluation_manifest",
+    );
+    reject(
+        |p| p.evaluation_manifest_rel_path.push(' '),
+        "evaluation_manifest",
+    );
+    reject(
+        |p| p.cftc_cot_manifest_rel_path.clear(),
+        "cftc_cot_manifest",
+    );
+    reject(
+        |p| p.cftc_cot_manifest_rel_path.push(' '),
+        "cftc_cot_manifest",
+    );
+    reject(|p| p.ai_pivot_tickers.push(MinerTicker::Cifr), "duplicate");
+    reject(|p| p.pure_play_tickers.push(MinerTicker::Mara), "duplicate");
+    reject(|p| p.pure_play_tickers.push(MinerTicker::Cifr), "both");
+}
+
+#[test]
+fn binomial_exact_interior_and_extreme_tails_are_enclosed_at_the_trial_cap() -> TestResult {
+    // At p=1/4, P(X>=2) for four trials is (54+12+1)/256; reflect for the upper tail.
+    let tol = 1.0e-10;
+    let (lo, hi) = clopper_pearson_binomial_ci(2, 4, 134.0 / 256.0, tol, 4)?;
+    assert!((0.25 - tol..=0.25).contains(&lo));
+    assert!((0.75..=0.75 + tol).contains(&hi));
+    let (lo, hi) = clopper_pearson_binomial_ci(5, 5, 1.0 / 16.0, tol, 5)?;
+    assert!((0.5 - tol..=0.5).contains(&lo));
+    assert_eq!(hi, 1.0);
+    let (lo, hi) = clopper_pearson_binomial_ci(0, 5, 1.0 / 16.0, tol, 5)?;
+    assert_eq!(lo, 0.0);
+    assert!((0.5..=0.5 + tol).contains(&hi));
+    Ok(())
+}
+
+#[test]
+fn binomial_single_domain_violations_identify_the_offending_parameter() -> TestResult {
+    let tol = 1.0e-6_f64;
+    clopper_pearson_binomial_ci(3, 7, 0.1, tol, 7)?;
+    for (k, n, alpha, width, cap, reason) in [
+        (0, 0, 0.1, tol, 7, "trials"),
+        (3, 8, 0.1, tol, 7, "trials"),
+        (8, 7, 0.1, tol, 7, "successes"),
+        (3, 7, 0.0, tol, 7, "alpha"),
+        (3, 7, 1.0, tol, 7, "alpha"),
+        (3, 7, f64::NAN, tol, 7, "alpha"),
+        (3, 7, 0.1, 0.0, 7, "abs_tol"),
+        (3, 7, 0.1, tol.next_up(), 7, "abs_tol"),
+        (3, 7, 0.1, f64::NAN, 7, "abs_tol"),
+    ] {
+        assert!(
+            matches!(clopper_pearson_binomial_ci(k, n, alpha, width, cap),
+            Err(ScorecardError::BinomialDomain { detail }) if detail.starts_with(reason))
+        );
+    }
+    Ok(())
+}

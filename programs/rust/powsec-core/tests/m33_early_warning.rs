@@ -851,3 +851,241 @@ fn exclusive_temp_dir_guard_preserves_preexisting_collision_sentinel() -> TestRe
     assert_eq!(std::fs::read(&sentinel)?, b"preserve-me");
     Ok(())
 }
+
+#[test]
+fn empirical_warning_thresholds_distinguish_contact_from_crossing() -> TestResult {
+    let root = repo_root()?;
+    let (scenario, hc_policy, hc) = load_base_fixture(&root, 1)?;
+    let evaluate = |p: &EarlyWarningPolicy| {
+        evaluate_early_warning_indicators(&root, &scenario, &hc_policy, &hc, p)
+    };
+    let mut p = early_warning_policy();
+    let baseline = evaluate(&p)?;
+    let compression = &baseline.pillar1_hashprice_compression.daily_records;
+    let phi = compression
+        .iter()
+        .position(|r| {
+            r.observed_active_to_equilibrium_phi
+                .is_some_and(|x| x > 0.0 && x < 1.0)
+        })
+        .ok_or("no retreat")?;
+    let share = compression
+        .iter()
+        .position(|r| {
+            r.observed_sub_marginal_fleet_share > 0.0 && r.observed_sub_marginal_fleet_share < 1.0
+        })
+        .ok_or("no partial compression")?;
+    let epochs = &baseline
+        .pillar2_epoch_dilation_and_attack
+        .completed_epoch_windows;
+    let epoch = epochs
+        .iter()
+        .position(|e| e.dilation_ratio > 1.0)
+        .ok_or("no dilation")?;
+    let triggers = &baseline.pillar3_cascade_triggers;
+    let etf = &triggers.etf_channel.daily_records;
+    let momentum = etf
+        .iter()
+        .position(|d| d.negative_momentum_signal > 0.0)
+        .ok_or("no momentum")?;
+    let outflow = etf
+        .iter()
+        .position(|d| d.etf_net_flow_btc.is_some_and(|x| x < 0.0))
+        .ok_or("no outflow")?;
+    let intervals = &triggers.cme_basis_channel.cftc_intervals;
+    let unwind = intervals
+        .iter()
+        .position(|i| i.oi_unwind_btc > 0.0)
+        .ok_or("no unwind")?;
+    let treasury = &triggers.corporate_treasury_channel.entities[0];
+    let mnav = treasury.sale_windows[0]
+        .pre_window_min_gross_mnav
+        .ok_or("no mNAV")?;
+    let session = treasury
+        .daily_records
+        .iter()
+        .position(|d| d.gross_mnav_multiple == Some(mnav))
+        .ok_or("no matching mNAV")?;
+    let days = &baseline.composite.daily_records;
+    let drop = days
+        .iter()
+        .position(|d| d.btc_log_return.is_some_and(|x| x < 0.0))
+        .ok_or("no drop")?;
+
+    // Move the configured threshold, never the sealed inputs, by one representable value.
+    for offset in [-1, 0, 1] {
+        let threshold = |x: f64| match offset {
+            -1 => x.next_down(),
+            0 => x,
+            _ => x.next_up(),
+        };
+        p.min_sub_marginal_fleet_share_warning =
+            threshold(compression[share].observed_sub_marginal_fleet_share);
+        p.hashrate_retreat_phi_threshold = threshold(
+            compression[phi]
+                .observed_active_to_equilibrium_phi
+                .ok_or("phi")?,
+        );
+        p.daily_phi_dilation_warning_threshold = p.hashrate_retreat_phi_threshold;
+        p.epoch_dilation_event_threshold = threshold(epochs[epoch].dilation_ratio);
+        p.etf_negative_momentum_warning_threshold =
+            threshold(etf[momentum].negative_momentum_signal);
+        p.etf_acute_outflow_event_btc = threshold(-etf[outflow].etf_net_flow_btc.ok_or("flow")?);
+        p.cme_acute_oi_unwind_btc = threshold(intervals[unwind].oi_unwind_btc);
+        p.mnav_parity_warning_threshold = threshold(mnav);
+        p.acute_btc_daily_drop_log_threshold =
+            threshold(-days[drop].btc_log_return.ok_or("return")?);
+        let report = evaluate(&p)?;
+        let p1 = &report.pillar1_hashprice_compression.daily_records;
+        let p2 = &report.pillar2_epoch_dilation_and_attack;
+        let p3 = &report.pillar3_cascade_triggers;
+        assert_eq!(p1[share].warning_active, offset <= 0);
+        assert_eq!(p1[phi].retreat_stress_event, offset >= 0);
+        assert_eq!(p2.daily_records[phi].dilation_warning_active, offset >= 0);
+        assert_eq!(
+            p2.completed_epoch_windows[epoch].is_dilated_epoch_event,
+            offset <= 0
+        );
+        assert_eq!(
+            p3.etf_channel.daily_records[momentum].momentum_warning_active,
+            offset <= 0
+        );
+        assert_eq!(
+            p3.etf_channel.daily_records[outflow].acute_outflow_event,
+            Some(offset <= 0)
+        );
+        assert_eq!(
+            p3.cme_basis_channel.cftc_intervals[unwind].acute_oi_unwind,
+            offset <= 0
+        );
+        let company = &p3.corporate_treasury_channel.entities[0];
+        assert_eq!(
+            company.daily_records[session].parity_mnav_warning,
+            Some(offset > 0)
+        );
+        assert_eq!(
+            company.sale_windows[0].preceded_by_parity_mnav_warning,
+            offset > 0
+        );
+        assert_eq!(
+            report.composite.daily_records[drop].acute_btc_drop_event,
+            offset <= 0
+        );
+        for d in &report.composite.daily_records {
+            let count = u8::from(d.pillar1_hashprice_active)
+                + u8::from(d.pillar2_dilation_active)
+                + u8::from(d.pillar3_cascade_active);
+            assert_eq!(d.active_pillar_count, count);
+            assert_eq!(d.composite_warning_active, count >= 2);
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn warning_policy_distinguishes_open_and_closed_unit_endpoints() -> TestResult {
+    let mut base = early_warning_policy();
+    base.min_sub_marginal_fleet_share_warning = 1.0;
+    base.hashrate_retreat_phi_threshold = 1.0_f64.next_down();
+    base.daily_phi_dilation_warning_threshold = 0.0_f64.next_up();
+    base.epoch_dilation_event_threshold = 1.0_f64.next_up();
+    base.etf_negative_momentum_warning_threshold = 0.0;
+    base.stationary_bootstrap.mean_block_length = 1;
+    base.stationary_bootstrap.replications = 2;
+    base.binomial_max_trials = 1;
+    base.validate()?;
+    let reject = |change: fn(&mut EarlyWarningPolicy)| {
+        let mut p = base.clone();
+        change(&mut p);
+        assert!(matches!(
+            p.validate(),
+            Err(EarlyWarningError::InvalidPolicy { .. })
+        ));
+    };
+    reject(|p| p.min_sub_marginal_fleet_share_warning = 1.0_f64.next_up());
+    reject(|p| p.min_sub_marginal_fleet_share_warning = 0.0);
+    reject(|p| p.hashrate_retreat_phi_threshold = 1.0);
+    reject(|p| p.hashrate_retreat_phi_threshold = 0.0);
+    reject(|p| p.daily_phi_dilation_warning_threshold = 1.0);
+    reject(|p| p.daily_phi_dilation_warning_threshold = 0.0);
+    reject(|p| p.epoch_dilation_event_threshold = 1.0);
+    reject(|p| p.etf_negative_momentum_warning_threshold = 0.0_f64.next_down());
+    reject(|p| p.stationary_bootstrap.mean_block_length = 0);
+    reject(|p| p.stationary_bootstrap.replications = 1);
+    reject(|p| p.binomial_max_trials = 0);
+    Ok(())
+}
+
+#[test]
+fn classification_trial_cap_is_per_class_and_skill_can_be_negative() -> TestResult {
+    use powsec_core::early_warning::compute_binary_classification;
+    let mut pairs = vec![(true, true); 3];
+    pairs.extend([(false, true); 5]);
+    pairs.extend([(true, false); 7]);
+    pairs.extend([(false, false); 4]);
+    let result = compute_binary_classification(&pairs, 0.125, 1.0e-9, 11)?;
+    assert_eq!(result.sample_count, 19);
+    assert_eq!(result.hit_rate_recall, Some(3.0 / 8.0));
+    assert_eq!(result.precision, Some(3.0 / 10.0));
+    assert_eq!(result.false_alarm_rate, Some(7.0 / 11.0));
+    assert_eq!(
+        result.hanssen_kuipers_skill_score,
+        Some(3.0 / 8.0 - 7.0 / 11.0)
+    );
+    assert!(matches!(
+        compute_binary_classification(&pairs, 0.125, 1.0e-9, 10),
+        Err(EarlyWarningError::Scorecard(_))
+    ));
+    Ok(())
+}
+
+#[test]
+fn forward_horizon_excludes_today_and_censored_origins_at_exact_length() -> TestResult {
+    use powsec_core::early_warning::compute_uncensored_forward_horizon;
+    let run = |events: &[bool], h| {
+        compute_uncensored_forward_horizon(&[true; 5], events, h, 0.05, 1.0e-9, 5)
+    };
+    let events = [true, false, false, false, true];
+    for h in [5, 6] {
+        let empty = run(&events, h)?;
+        assert_eq!(empty.right_censored_tail_excluded, 5);
+        assert_eq!(empty.classification.sample_count, 0);
+        assert_eq!(empty.classification.precision, None);
+    }
+    let last = run(&events, 4)?;
+    assert_eq!(last.classification.true_positives, 1);
+    assert_eq!(last.classification.sample_count, 1);
+    let shorter = run(&events, 3)?;
+    assert_eq!(shorter.classification.false_positives, 1);
+    assert_eq!(shorter.classification.true_positives, 1);
+    assert!(run(&events, 0).is_err());
+    assert!(run(&events[..4], 3).is_err());
+    Ok(())
+}
+
+#[test]
+fn onset_lead_uses_earliest_inclusive_lookback_but_not_same_day() -> TestResult {
+    use powsec_core::early_warning::compute_episode_onset_lead;
+    let mut warnings = [false; 16];
+    let mut events = [false; 16];
+    for i in [1, 3, 8, 10, 15] {
+        warnings[i] = true;
+    }
+    for i in [0, 1, 5, 6, 10, 15] {
+        events[i] = true;
+    }
+    let summary = compute_episode_onset_lead(&warnings, &events, 4)?;
+    assert_eq!(summary.total_episode_onsets, 4);
+    assert_eq!(summary.verifiable_post_origin_onsets, 3);
+    assert_eq!(summary.warned_onsets, 2);
+    assert_eq!(summary.onset_recall, Some(2.0 / 3.0));
+    assert_eq!(summary.min_earliest_lead_steps, Some(2));
+    assert_eq!(summary.max_earliest_lead_steps, Some(4));
+    let shorter = compute_episode_onset_lead(&warnings, &events, 3)?;
+    assert_eq!(shorter.max_earliest_lead_steps, Some(2));
+    assert_eq!(
+        compute_episode_onset_lead(&warnings, &events, 5)?.warned_onsets,
+        3
+    );
+    Ok(())
+}

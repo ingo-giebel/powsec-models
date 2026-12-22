@@ -132,7 +132,7 @@ fn decode_hex<const N: usize>(s: &str) -> Result<[u8; N], ConsensusError> {
     }
     let mut bytes = [0; N];
     for (byte, pair) in bytes.iter_mut().zip(s.as_bytes().as_chunks::<2>().0) {
-        *byte = (digit(pair[0])? << 4) | digit(pair[1])?;
+        *byte = digit(pair[0])? * 16 + digit(pair[1])?;
     }
     Ok(bytes)
 }
@@ -246,7 +246,7 @@ impl Uint256 {
         let mut remainder = 0_u128;
         let divisor = u128::from(rhs);
         for (dst, src) in out.limbs.iter_mut().zip(self.limbs).rev() {
-            let numerator = (remainder << 64) | u128::from(src);
+            let numerator = (remainder << 64) + u128::from(src);
             *dst = (numerator / divisor) as u64;
             remainder = numerator % divisor;
         }
@@ -346,11 +346,7 @@ pub struct PowConsensusParams {
 
 fn positive_target(nbits: u32) -> Result<Uint256, ConsensusError> {
     let decoded = Uint256::from_compact(nbits);
-    if decoded.is_negative
-        || decoded.is_overflow
-        || decoded.target.is_zero()
-        || nbits & MANTISSA == 0
-    {
+    if decoded.is_negative || decoded.is_overflow || decoded.target.is_zero() {
         return Err(ConsensusError::InvalidTarget(nbits));
     }
     Ok(decoded.target)
@@ -474,7 +470,7 @@ pub fn check_proof_of_work(
 
 /// Computes Bitcoin Core's binary64 `GetDifficulty` relative to the given compact reference.
 /// # Errors
-/// Rejects nonpositive or overflowing encodings and nonfinite or nonpositive results.
+/// Rejects nonpositive or overflowing compact target encodings.
 pub fn difficulty_from_nbits(nbits: u32, pow_limit_nbits: u32) -> Result<f64, ConsensusError> {
     positive_target(pow_limit_nbits)?;
     positive_target(nbits)?;
@@ -486,9 +482,6 @@ pub fn difficulty_from_nbits(nbits: u32, pow_limit_nbits: u32) -> Result<f64, Co
     }
     for _ in reference..shift {
         difficulty /= 256.0;
-    }
-    if !difficulty.is_finite() || difficulty <= 0.0 {
-        return Err(ConsensusError::InvalidTarget(nbits));
     }
     Ok(difficulty)
 }
@@ -1031,8 +1024,8 @@ fn verify_transition(
     let mut unrounded = a.difficulty;
     if !params.no_retargeting {
         unrounded *= params.target_timespan_seconds as f64 / (end - start).clamp(min, max) as f64;
-        if expected == params.pow_limit_nbits && unrounded < 1.0 {
-            unrounded = 1.0;
+        if expected == params.pow_limit_nbits {
+            unrounded = unrounded.max(1.0);
         }
     }
     Ok(libm::fabs(b.difficulty - unrounded) / b.difficulty)
@@ -1107,9 +1100,8 @@ fn verify_epochs(
             }
             summary.verified_pow_hashes += 1;
             let quantization = verify_transition(a, &row, params)?;
-            if quantization > summary.max_nbits_quantization_rel_err {
-                summary.max_nbits_quantization_rel_err = quantization;
-            }
+            summary.max_nbits_quantization_rel_err =
+                summary.max_nbits_quantization_rel_err.max(quantization);
             summary.verified_retarget_transitions += 1;
         }
         let expected = difficulty_from_nbits(row.nbits, params.pow_limit_nbits)?;
@@ -1117,9 +1109,7 @@ fn verify_epochs(
         if error > policy.difficulty_rel_tol {
             return Err(ConsensusError::Mismatch(h, "difficulty"));
         }
-        if error > summary.max_difficulty_rel_err {
-            summary.max_difficulty_rel_err = error;
-        }
+        summary.max_difficulty_rel_err = summary.max_difficulty_rel_err.max(error);
         summary.completed_epochs += usize::from(row.is_complete_epoch);
         summary.epochs.push(row);
     }
@@ -2150,6 +2140,114 @@ mod tests {
             verify_transition(&a, &b, &pow()),
             Err(ConsensusError::Mismatch(8, "retarget"))
         ));
+
+        let mut slow_a = a.clone();
+        slow_a.nbits = pow().pow_limit_nbits;
+        slow_a.difficulty = 1.0;
+        slow_a.start_block_header_utc = "2026-01-01T00:00:00Z".into();
+        slow_a.end_block_header_utc = "2026-03-01T00:00:00Z".into();
+        slow_a.as_of_utc = "2026-03-01T00:00:00Z".into();
+        let mut slow_b = slow_a.clone();
+        slow_b.start_height = 8;
+        slow_b.epoch_index = 2;
+        slow_b.prev_epoch_end_block_hash = slow_a.end_block_hash.clone();
+        slow_b.prev_epoch_end_header_utc = slow_a.end_block_header_utc.clone();
+        assert_eq!(
+            verify_transition(&slow_a, &slow_b, &replay_policy().pow_params)?,
+            0.0
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn consensus_boundary_and_pin_guards_are_independent() -> TestResult {
+        assert!((difficulty_from_nbits(0x0101_0000, 0x207f_ffff)? > 1.0));
+        assert!((difficulty_from_nbits(0x207f_ffff, 0x0101_0000)? > 0.0));
+
+        let start_eq_as_of = EPOCH
+            .replace(
+                "start_block_header_utc\":\"2026-01-01T00:00:03Z",
+                "start_block_header_utc\":\"2026-01-01T00:00:04Z",
+            )
+            .replace(
+                "pow_cpp_timespan_seconds\":-1",
+                "pow_cpp_timespan_seconds\":-2",
+            );
+        assert_eq!(replay_rows(&start_eq_as_of)?.completed_epochs, 1);
+
+        let table_json = format!(
+            r#"{{"$schema":"test","schema_version":"test","cutoff_utc":"2026-01-01T00:00:04Z",
+            "null_policy":"none","methodology_note":"test","daily_chain_stats":[],"epochs":[{EPOCH}],"description":"test"}}"#
+        );
+        let parsed = parse_wire_json_bytes(table_json.as_bytes(), 16)?;
+        let mut later_summary = replay_rows(EPOCH)?;
+        later_summary.cutoff_utc = "2026-01-01T00:00:05Z".into();
+        later_summary.epochs.clear();
+        verify_epochs(&parsed, &replay_policy(), &mut later_summary)?;
+        assert_eq!(later_summary.total_epochs, 1);
+
+        let mut earlier_summary = replay_rows(EPOCH)?;
+        earlier_summary.cutoff_utc = "2026-01-01T00:00:03Z".into();
+        earlier_summary.epochs.clear();
+        assert!(matches!(
+            verify_epochs(&parsed, &replay_policy(), &mut earlier_summary),
+            Err(ConsensusError::InvalidTable("epochs or cutoff"))
+        ));
+
+        let tmp = std::env::temp_dir().join(format!(
+            "powsec-consensus-pin-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)?
+                .as_nanos()
+        ));
+        fs::create_dir_all(tmp.join("data"))?;
+        let payload = br#"{"ok":true}"#;
+        fs::write(tmp.join("data/t.json"), payload)?;
+        let digest = sha256_hex(payload);
+        let make_manifest = |byte_length: u64, sha256: String| VerifiedDatasetManifest {
+            manifest_id: "test".into(),
+            manifest_version: "0.1.0".into(),
+            dataset_mode: DatasetMode::Empirical,
+            cutoff_utc: "2026-01-01T00:00:04Z".into(),
+            manifest_sha256: "0".repeat(64),
+            sources: vec![crate::dataset::VerifiedDatasetSource {
+                source_id: "s1".into(),
+                path: "data/t.json".into(),
+                table_kind: DatasetTableKind::BtcConsensusEpochs,
+                schema_version: "0.1.0".into(),
+                byte_length,
+                sha256,
+            }],
+        };
+        assert!(
+            read_table(
+                &tmp,
+                &make_manifest(payload.len() as u64, digest.clone()),
+                DatasetTableKind::BtcConsensusEpochs,
+                16
+            )
+            .is_ok()
+        );
+        assert!(matches!(
+            read_table(
+                &tmp,
+                &make_manifest(payload.len() as u64 + 1, digest),
+                DatasetTableKind::BtcConsensusEpochs,
+                16
+            ),
+            Err(ConsensusError::PinMismatch(_))
+        ));
+        assert!(matches!(
+            read_table(
+                &tmp,
+                &make_manifest(payload.len() as u64, "0".repeat(64)),
+                DatasetTableKind::BtcConsensusEpochs,
+                16
+            ),
+            Err(ConsensusError::PinMismatch(_))
+        ));
+        let _ = fs::remove_dir_all(&tmp);
         Ok(())
     }
 
