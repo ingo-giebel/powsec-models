@@ -1851,7 +1851,7 @@ fn path_components_vec(path: &Path) -> Vec<String> {
 }
 
 fn segment_names_alias(a: &str, b: &str) -> bool {
-    a == b || a.eq_ignore_ascii_case(b) || fold_unicode_nfd_lower(a) == fold_unicode_nfd_lower(b)
+    fold_unicode_nfd_lower(a) == fold_unicode_nfd_lower(b)
 }
 
 fn paths_alias_case_insensitive(a: &[String], b: &[String]) -> bool {
@@ -1861,33 +1861,42 @@ fn paths_alias_case_insensitive(a: &[String], b: &[String]) -> bool {
             .all(|(x, y)| segment_names_alias(x, y))
 }
 
-#[cfg(unix)]
+fn metadata_inode_key(meta: &fs::Metadata) -> Option<(u64, u64)> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        Some((meta.dev(), meta.ino()))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = meta;
+        None
+    }
+}
+
 fn same_existing_inode(a: &Path, b: &Path) -> bool {
-    use std::os::unix::fs::MetadataExt;
-    match (fs::metadata(a), fs::metadata(b)) {
-        (Ok(ma), Ok(mb)) => ma.dev() == mb.dev() && ma.ino() == mb.ino(),
+    match (
+        fs::metadata(a).ok().and_then(|m| metadata_inode_key(&m)),
+        fs::metadata(b).ok().and_then(|m| metadata_inode_key(&m)),
+    ) {
+        (Some(ka), Some(kb)) => ka == kb,
         _ => false,
     }
 }
 
-#[cfg(not(unix))]
-fn same_existing_inode(a: &Path, b: &Path) -> bool {
-    a == b
-}
-
-#[cfg(unix)]
 fn same_existing_symlink_or_target(a: &Path, b: &Path) -> bool {
-    use std::os::unix::fs::MetadataExt;
-    let sym_match = match (fs::symlink_metadata(a), fs::symlink_metadata(b)) {
-        (Ok(ma), Ok(mb)) => ma.dev() == mb.dev() && ma.ino() == mb.ino(),
+    let sym_match = match (
+        fs::symlink_metadata(a)
+            .ok()
+            .and_then(|m| metadata_inode_key(&m)),
+        fs::symlink_metadata(b)
+            .ok()
+            .and_then(|m| metadata_inode_key(&m)),
+    ) {
+        (Some(ka), Some(kb)) => ka == kb,
         _ => false,
     };
     sym_match || same_existing_inode(a, b)
-}
-
-#[cfg(not(unix))]
-fn same_existing_symlink_or_target(a: &Path, b: &Path) -> bool {
-    a == b
 }
 
 /// Ephemeral exclusive probe directory removed unconditionally on drop.
@@ -1936,8 +1945,7 @@ fn probe_absent_segments_alias_on_fs(
     let dir_entry = probe.path().join(seg_dir);
     fs::create_dir(&dir_entry).ok()?;
     let out_entry = probe.path().join(seg_out);
-    let dir_aliases =
-        fs::symlink_metadata(&out_entry).is_ok() && same_existing_inode(&dir_entry, &out_entry);
+    let dir_aliases = same_existing_inode(&dir_entry, &out_entry);
     if !dir_aliases {
         return None;
     }
@@ -1958,7 +1966,7 @@ fn probe_absent_segments_alias_on_fs(
     {
         for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
             let cand = dir_entry.join(reserved);
-            if fs::symlink_metadata(&cand).is_ok() && same_existing_inode(&leaf_path, &cand) {
+            if same_existing_inode(&leaf_path, &cand) {
                 return Some(*reserved);
             }
         }
@@ -1973,99 +1981,83 @@ fn verify_output_file_disjoint_from_installed_bundle(
     bundle_dir: &Path,
     output_dest: &Path,
 ) -> Result<(), CliError> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        let bundle_meta = fs::metadata(bundle_dir).map_err(|err| CliError::OutputIo {
-            destination: bundle_dir.display().to_string(),
-            detail: format!("failed inspecting installed bundle directory: {err}"),
-        })?;
-        let bundle_id = (bundle_meta.dev(), bundle_meta.ino());
-        let mut reserved_ids: Vec<(&'static str, (u64, u64))> =
-            Vec::with_capacity(backtest::BACKTEST_ALL_ARTIFACT_FILES.len());
-        for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
-            let p = bundle_dir.join(reserved);
-            if let Ok(m) = fs::symlink_metadata(&p) {
-                reserved_ids.push((*reserved, (m.dev(), m.ino())));
-            }
-        }
-        // Check existing destination inode (both symlink itself and resolved target).
-        for m in [fs::symlink_metadata(output_dest), fs::metadata(output_dest)]
-            .into_iter()
-            .flatten()
+    let bundle_meta = fs::metadata(bundle_dir).map_err(|err| CliError::OutputIo {
+        destination: bundle_dir.display().to_string(),
+        detail: format!("failed inspecting installed bundle directory: {err}"),
+    })?;
+    let Some(bundle_id) = metadata_inode_key(&bundle_meta) else {
+        return Ok(());
+    };
+    let mut reserved_ids: Vec<(&'static str, (u64, u64))> =
+        Vec::with_capacity(backtest::BACKTEST_ALL_ARTIFACT_FILES.len());
+    for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+        let p = bundle_dir.join(reserved);
+        if let Some(id) = fs::symlink_metadata(&p)
+            .ok()
+            .and_then(|m| metadata_inode_key(&m))
         {
-            let id = (m.dev(), m.ino());
-            if id == bundle_id {
-                return Err(CliError::Usage {
-                    detail: format!(
-                        "`--output` (`{}`) aliases installed `--output-dir` (`{}`)",
-                        output_dest.display(),
-                        bundle_dir.display(),
-                    ),
-                });
-            }
-            if let Some((reserved, _)) = reserved_ids.iter().find(|&&(_, rid)| rid == id) {
-                return Err(CliError::Usage {
-                    detail: format!(
-                        "`--output` (`{}`) aliases installed reserved artifact `{reserved}` inside `{}`",
-                        output_dest.display(),
-                        bundle_dir.display(),
-                    ),
-                });
-            }
-        }
-        // Check whether `--output`'s parent directory is the installed bundle directory (same
-        // `(dev, ino)`), catching NFC/NFD/case/volume-equivalent leaf aliases before write.
-        if let Some(parent) = output_dest.parent().filter(|p| !p.as_os_str().is_empty())
-            && let Ok(pm) = fs::metadata(parent)
-            && (pm.dev(), pm.ino()) == bundle_id
-            && let Some(leaf) = output_dest.file_name()
-        {
-            let leaf_str = leaf.to_string_lossy();
-            for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
-                if segment_names_alias(&leaf_str, reserved) {
-                    return Err(CliError::Usage {
-                        detail: format!(
-                            "`--output` (`{}`) aliases reserved artifact `{reserved}` inside installed bundle `{}`",
-                            output_dest.display(),
-                            bundle_dir.display(),
-                        ),
-                    });
-                }
-            }
-            let via_bundle = bundle_dir.join(leaf);
-            if let Ok(lm) = fs::symlink_metadata(&via_bundle) {
-                let lid = (lm.dev(), lm.ino());
-                if let Some((reserved, _)) = reserved_ids.iter().find(|&&(_, rid)| rid == lid) {
-                    return Err(CliError::Usage {
-                        detail: format!(
-                            "`--output` (`{}`) aliases installed reserved artifact `{reserved}` inside `{}`",
-                            output_dest.display(),
-                            bundle_dir.display(),
-                        ),
-                    });
-                }
-            }
+            reserved_ids.push((*reserved, id));
         }
     }
-    #[cfg(not(unix))]
+    // Check existing destination inode (both symlink itself and resolved target).
+    for id in [fs::symlink_metadata(output_dest), fs::metadata(output_dest)]
+        .into_iter()
+        .flatten()
+        .filter_map(|m| metadata_inode_key(&m))
     {
-        if let Some(parent) = output_dest.parent().filter(|p| !p.as_os_str().is_empty())
-            && parent == bundle_dir
-            && let Some(leaf) = output_dest.file_name()
-        {
-            let leaf_str = leaf.to_string_lossy();
-            for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
-                if segment_names_alias(&leaf_str, reserved) {
-                    return Err(CliError::Usage {
-                        detail: format!(
-                            "`--output` (`{}`) aliases reserved artifact `{reserved}` inside installed bundle `{}`",
-                            output_dest.display(),
-                            bundle_dir.display(),
-                        ),
-                    });
-                }
+        if id == bundle_id {
+            return Err(CliError::Usage {
+                detail: format!(
+                    "`--output` (`{}`) aliases installed `--output-dir` (`{}`)",
+                    output_dest.display(),
+                    bundle_dir.display(),
+                ),
+            });
+        }
+        if let Some((reserved, _)) = reserved_ids.iter().find(|&&(_, rid)| rid == id) {
+            return Err(CliError::Usage {
+                detail: format!(
+                    "`--output` (`{}`) aliases installed reserved artifact `{reserved}` inside `{}`",
+                    output_dest.display(),
+                    bundle_dir.display(),
+                ),
+            });
+        }
+    }
+    // Check whether `--output`'s parent directory is the installed bundle directory (same
+    // `(dev, ino)`), catching NFC/NFD/case/volume-equivalent leaf aliases before write.
+    if let Some(parent) = output_dest.parent().filter(|p| !p.as_os_str().is_empty())
+        && fs::metadata(parent)
+            .ok()
+            .and_then(|pm| metadata_inode_key(&pm))
+            == Some(bundle_id)
+        && let Some(leaf) = output_dest.file_name()
+    {
+        let leaf_str = leaf.to_string_lossy();
+        for reserved in backtest::BACKTEST_ALL_ARTIFACT_FILES {
+            if segment_names_alias(&leaf_str, reserved) {
+                return Err(CliError::Usage {
+                    detail: format!(
+                        "`--output` (`{}`) aliases reserved artifact `{reserved}` inside installed bundle `{}`",
+                        output_dest.display(),
+                        bundle_dir.display(),
+                    ),
+                });
             }
+        }
+        let via_bundle = bundle_dir.join(leaf);
+        if let Some(lid) = fs::symlink_metadata(&via_bundle)
+            .ok()
+            .and_then(|lm| metadata_inode_key(&lm))
+            && let Some((reserved, _)) = reserved_ids.iter().find(|&&(_, rid)| rid == lid)
+        {
+            return Err(CliError::Usage {
+                detail: format!(
+                    "`--output` (`{}`) aliases installed reserved artifact `{reserved}` inside `{}`",
+                    output_dest.display(),
+                    bundle_dir.display(),
+                ),
+            });
         }
     }
     Ok(())
