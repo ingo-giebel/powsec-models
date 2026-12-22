@@ -781,10 +781,9 @@ const LN2_LO: f64 = f64::from_bits(0x3dea_39ef_3579_3c76);
 
 fn exogenous_law_sha256(config: &ExogenousFactorsConfig) -> [u8; 32] {
     let mut buf = [0_u8; 128];
-    let mut pos = 0_usize;
     let domain = b"powsec:stage0:exog-law:v1\0";
     buf[..domain.len()].copy_from_slice(domain);
-    pos += domain.len();
+    let mut pos = domain.len();
     for v in [
         config.btc_drift_annual,
         config.btc_vol_annual,
@@ -821,7 +820,7 @@ pub(crate) fn round_compressed_expansion(e: &mut Vec<f64>) -> f64 {
         if libm::fabs(second) >= libm::scalbn(1.0, -1021)
             && (second.to_bits() & 0x000f_ffff_ffff_ffff) == 0
         {
-            second = if third > 0.0 {
+            second = if third.is_sign_positive() {
                 second.next_up()
             } else {
                 second.next_down()
@@ -829,6 +828,37 @@ pub(crate) fn round_compressed_expansion(e: &mut Vec<f64>) -> f64 {
         }
     }
     top + second
+}
+
+fn sample_substep_bucket_with<F>(
+    substeps_in_window: u32,
+    mut next_u32: F,
+) -> Result<usize, SimulationError>
+where
+    F: FnMut() -> Result<u32, SimulationError>,
+{
+    let bound = u64::from(substeps_in_window);
+    let zone = (1_u64 << 32) - ((1_u64 << 32) % bound);
+    loop {
+        let w = u64::from(next_u32()?);
+        if w < zone {
+            return Ok((w % bound) as usize);
+        }
+    }
+}
+
+fn compensated_mean(
+    values: &[f64],
+    denom: f64,
+    detail: &'static str,
+) -> Result<f64, SimulationError> {
+    let (mut sum, mut err_acc) = (0.0_f64, 0.0_f64);
+    for &v in values {
+        let (s, err) = two_sum(sum, v);
+        sum = s;
+        err_acc += err;
+    }
+    finite((sum + err_acc) / denom, detail)
 }
 
 fn try_reserve_vec<T>(cap: usize, detail: &'static str) -> Result<Vec<T>, SimulationError> {
@@ -843,7 +873,7 @@ fn scale_level_by_log_return(
     detail: &'static str,
 ) -> Result<f64, SimulationError> {
     let exp_factor = libm::exp(log_return);
-    if opening >= f64::MIN_POSITIVE && exp_factor.is_finite() && exp_factor >= f64::MIN_POSITIVE {
+    if exp_factor.is_finite() && exp_factor >= f64::MIN_POSITIVE {
         let direct = opening * exp_factor;
         if direct.is_finite() && direct >= f64::MIN_POSITIVE {
             return Ok(direct);
@@ -867,11 +897,9 @@ fn scale_level_by_log_return(
 }
 
 pub(crate) fn safe_log_ratio(cur: f64, prev: f64) -> f64 {
-    if cur >= f64::MIN_POSITIVE && prev >= f64::MIN_POSITIVE {
-        let ratio = cur / prev;
-        if ratio.is_finite() && ratio >= f64::MIN_POSITIVE {
-            return libm::log(ratio);
-        }
+    let ratio = cur / prev;
+    if ratio.is_finite() && ratio >= f64::MIN_POSITIVE {
+        return libm::log(ratio);
     }
     let k_cur = libm::ilogb(cur);
     let m_cur = libm::scalbn(cur, -k_cur);
@@ -967,9 +995,7 @@ fn advance_stage0_unconditional_core(
     )?;
     let intra_step_relative_drawdown = (-libm::expm1(intra_step_log_minimum)).clamp(0.0, 1.0);
     let rng_words_consumed = rng.words_consumed() - start_words;
-    if !hold_ai_equity {
-        state.ai_equity_factor = closing_ai_equity_factor;
-    }
+    state.ai_equity_factor = closing_ai_equity_factor;
     Ok(Stage0StepOutput {
         opening_btc_price_usd,
         exo_btc_log_return,
@@ -1675,7 +1701,7 @@ pub fn sample_conditioned_window_substeps(
         return Err(SimulationError::InvalidStepDurationHours { step_hours });
     }
     let window_hours = f64::from(substeps_in_window) * step_hours;
-    if !window_hours.is_finite() || !(window_hours > 0.0 && window_hours <= HOURS_PER_DAY) {
+    if window_hours > HOURS_PER_DAY {
         return Err(SimulationError::InvalidStepDurationHours {
             step_hours: window_hours,
         });
@@ -1744,20 +1770,13 @@ pub fn sample_conditioned_window_substeps(
         &mut rngs[0],
     )?;
 
-    let bound = u64::from(substeps_in_window);
-    let zone = (1_u64 << 32) - ((1_u64 << 32) % bound);
     let mut substep_marks: Vec<Vec<f64>> =
         try_reserve_vec(k, "failed to allocate conditioned substep jump buckets")?;
     for _ in 0..k {
         substep_marks.push(Vec::new());
     }
     for mark in marks {
-        let bucket = loop {
-            let w = u64::from(rngs[0].next_u32()?);
-            if w < zone {
-                break (w % bound) as usize;
-            }
-        };
+        let bucket = sample_substep_bucket_with(substeps_in_window, || rngs[0].next_u32())?;
         substep_marks[bucket].push(mark);
     }
 
@@ -1773,21 +1792,8 @@ pub fn sample_conditioned_window_substeps(
     }
 
     // Knuth two_sum compensated Gaussian bridge means.
-    let (mut sum_e1, mut err_e1) = (0.0_f64, 0.0_f64);
-    for &e in &eps1 {
-        let (s, err) = two_sum(sum_e1, e);
-        sum_e1 = s;
-        err_e1 += err;
-    }
-    let mean_eps1 = finite((sum_e1 + err_e1) / kf, "window mean eps1")?;
-
-    let (mut sum_e2, mut err_e2) = (0.0_f64, 0.0_f64);
-    for &e in &eps2 {
-        let (s, err) = two_sum(sum_e2, e);
-        sum_e2 = s;
-        err_e2 += err;
-    }
-    let mean_eps2 = finite((sum_e2 + err_e2) / kf, "window mean eps2")?;
+    let mean_eps1 = compensated_mean(&eps1, kf, "window mean eps1")?;
+    let mean_eps2 = compensated_mean(&eps2, kf, "window mean eps2")?;
 
     let sigma_f = config.ai_equity_vol_annual;
     let sigma_p = config.btc_vol_annual;
@@ -4438,6 +4444,10 @@ mod tests {
             ))
         );
         assert_eq!(
+            sample(0, 2, 0.0),
+            Err(SimulationError::InvalidStepDurationHours { step_hours: 0.0 })
+        );
+        assert_eq!(
             sample(0, 2, 12.0_f64.next_up()),
             Err(SimulationError::InvalidStepDurationHours {
                 step_hours: 24.0_f64.next_up()
@@ -4486,6 +4496,80 @@ mod tests {
             round_compressed_expansion(&mut vec![half, 1.0_f64.next_up()]),
             1.0 + 2.0 * f64::EPSILON
         );
+        let near_half = f64::from_bits(half.to_bits() - 1);
+        assert_eq!(
+            round_compressed_expansion(&mut vec![tiny, near_half, 1.0_f64.next_up()]),
+            1.0_f64.next_up()
+        );
+        assert_eq!(
+            compensated_mean(&[1.0, half, half, -1.0], 4.0, "comp mean"),
+            Ok(f64::EPSILON / 4.0)
+        );
+    }
+
+    #[test]
+    fn stage0_domain_hash_rng_word_delta_state_commit_and_bucket_rejection_hold()
+    -> Result<(), SimulationError> {
+        let cfg = config();
+        let mut expected = Vec::from(&b"powsec:stage0:exog-law:v1\0"[..]);
+        for v in [
+            cfg.btc_drift_annual,
+            cfg.btc_vol_annual,
+            cfg.ai_equity_drift_annual,
+            cfg.ai_equity_vol_annual,
+            cfg.correlation_btc_ai_equity,
+            cfg.jump_intensity_per_year,
+            cfg.jump_mean_log_btc,
+            cfg.jump_std_log_btc,
+            cfg.ai_cojump_beta,
+            cfg.posterior_jump_tail_mass_tol,
+        ] {
+            expected.extend_from_slice(&v.to_bits().to_le_bytes());
+        }
+        expected.extend_from_slice(&cfg.max_posterior_jump_count.to_le_bytes());
+        assert_eq!(
+            exogenous_law_sha256(&cfg),
+            crate::sha256::sha256_bytes(&expected)
+        );
+
+        let mut state = Stage0State::new();
+        let mut rng = StepStageRng::new(&[3; 32], 0, RngStageId::Stage0Exogenous, 0, 256);
+        let step_out = advance_stage0_step(&cfg, &mut state, 95_000.0, 94_500.0, 1.0, &mut rng)?;
+        assert_eq!(state.ai_equity_factor, step_out.closing_ai_equity_factor);
+        assert_ne!(state.ai_equity_factor, 1.0);
+
+        let (posterior, moments) =
+            evaluate_conditioned_posterior_and_moments(&cfg, 1.0, -0.04, 0, 5)?;
+        let mut cond_rng = StepStageRng::new(&[7; 32], 0, RngStageId::Stage0Exogenous, 5, 256);
+        let _ = cond_rng.next_u32()?;
+        let _ = cond_rng.next_u32()?;
+        let pre = cond_rng.words_consumed();
+        assert_eq!(pre, 2);
+        let shock = sample_single_conditioned_shock(
+            &cfg,
+            [7; 32],
+            1.0,
+            &posterior,
+            moments,
+            -0.04,
+            &mut cond_rng,
+        )?;
+        assert_eq!(shock.rng_words_consumed(), cond_rng.words_consumed() - pre);
+
+        let mut draws = [u32::MAX, 2_u32].into_iter();
+        let bucket = sample_substep_bucket_with(3, || {
+            draws
+                .next()
+                .ok_or_else(|| invalid("exhausted synthetic bucket draws"))
+        })?;
+        assert_eq!(bucket, 2);
+        let mut edge = [u32::MAX - 1].into_iter();
+        let edge_bucket = sample_substep_bucket_with(3, || {
+            edge.next()
+                .ok_or_else(|| invalid("exhausted synthetic edge draw"))
+        })?;
+        assert_eq!(edge_bucket, 2);
+        Ok(())
     }
 
     #[test]
