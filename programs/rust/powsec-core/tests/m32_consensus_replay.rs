@@ -265,6 +265,13 @@ fn stale_source_pin_and_unsafe_manifest_fail_closed() -> TestResult {
         "data/../manifest.json",
         "/data/manifest.json",
         "data//manifest.json",
+        "data/./manifest.json",
+        "data/a\\b.json",
+        "data/a\nb.json",
+        "data/a\rb.json",
+        "data/manifest.txt",
+        "data/manifest",
+        "manifest.json",
     ] {
         assert!(matches!(
             replay_and_verify_manifest_consensus(&f.0, path, &policy()),

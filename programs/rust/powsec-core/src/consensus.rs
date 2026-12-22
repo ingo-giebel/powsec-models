@@ -1881,6 +1881,336 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn smallest_period_and_forced_first_window_are_inclusive() -> TestResult {
+        let params = PowConsensusParams {
+            retarget_interval_blocks: 2,
+            target_timespan_seconds: 1,
+            min_timespan_divisor: 1,
+            max_timespan_multiplier: 1,
+            bip94_boundary_grace_seconds: Some(0),
+            ..pow()
+        };
+        assert_eq!(params.bounds(), (1, 1));
+        assert_eq!(
+            calculate_next_work_required(0x1c123456, 1, 10, &params)?,
+            0x1c123456
+        );
+        assert!(permitted_difficulty_transition(
+            2, 0x1c123456, 0x1c123456, &params
+        )?);
+        let d = Bip110DeploymentParams {
+            max_activation_height: 12,
+            active_duration_blocks: 4,
+            signal_bit: 31,
+            version_top_bits_mask: 0x6000_0000,
+            ..deployment()
+        };
+        assert!(block_version_signals_bip110(0xa000_0000_u32 as i32, &d)?);
+        let wins = evaluate_bip110_windows(&observations(&[0, 4, 0, 1, 2])[1..], &d)?;
+        assert_eq!(
+            wins.iter()
+                .map(|w| w.deployment_state.as_dataset_str())
+                .collect::<Vec<_>>(),
+            ["MUST_SIGNAL", "LOCKED_IN", "ACTIVE", "EXPIRED"]
+        );
+        assert!(
+            wins.iter()
+                .all(|w| w.chain_valid_under_bip110 && w.activation_threshold_share.is_none())
+        );
+        assert_eq!(wins[2].signaling_share, 0.25);
+        Ok(())
+    }
+
+    const EPOCH: &str = r#"{
+        "epoch_index":1,"start_height":4,"end_height":7,"observed_blocks":4,"is_complete_epoch":true,
+        "prev_epoch_end_block_hash":"0000000000000000000000000000000000000000000000000000000000000001",
+        "start_block_hash":"0000000000000000000000000000000000000000000000000000000000000002",
+        "end_block_hash":"0000000000000000000000000000000000000000000000000000000000000003",
+        "prev_epoch_end_header_utc":"2026-01-01T00:00:04Z","start_block_header_utc":"2026-01-01T00:00:03Z",
+        "end_block_header_utc":"2026-01-01T00:00:02Z","as_of_utc":"2026-01-01T00:00:04Z",
+        "realized_duration_seconds":-2,"pow_cpp_timespan_seconds":-1,"nbits":"1d00ffff","difficulty":1.125,
+        "implied_equilibrium_hashrate_ehs":1,"estimated_active_hashrate_ehs":1,"block_subsidy_btc":0,
+        "total_fee_btc":2,"inscription_fee_btc":2,"inscription_fee_share":1,"median_feerate_sat_per_vb":0
+    }"#;
+
+    fn replay_policy() -> ConsensusReplayVerificationPolicy {
+        ConsensusReplayVerificationPolicy {
+            dataset_policy: DatasetVerificationPolicy {
+                max_json_depth: 16,
+                signaling_share_abs_tol: 0.125,
+            },
+            pow_params: PowConsensusParams {
+                retarget_interval_blocks: 4,
+                bip54_timewarp: Some(Bip54TimewarpPolicy {
+                    max_period_start_backwarp_seconds: 0,
+                    enforce_period_end_monotonicity: true,
+                }),
+                bip94_boundary_grace_seconds: Some(0),
+                ..pow()
+            },
+            bip110_params: deployment(),
+            difficulty_rel_tol: 0.125,
+            activation_threshold_abs_tol: 0.125,
+        }
+    }
+
+    fn replay_rows(rows: &str) -> Result<ConsensusReplaySummary, ConsensusError> {
+        let table = format!(
+            r#"{{"$schema":"test","schema_version":"test","cutoff_utc":"2026-01-01T00:00:04Z",
+            "null_policy":"none","methodology_note":"test","daily_chain_stats":[],"epochs":[{rows}],"description":"test"}}"#
+        );
+        let mut summary = ConsensusReplaySummary {
+            manifest_id: String::new(),
+            manifest_sha256: String::new(),
+            cutoff_utc: "2026-01-01T00:00:04Z".into(),
+            total_epochs: 0,
+            completed_epochs: 0,
+            verified_retarget_transitions: 0,
+            verified_pow_hashes: 0,
+            bip54_period_start_violations: 0,
+            bip54_period_end_violations: 0,
+            bip94_boundary_grace_violations: 0,
+            max_difficulty_rel_err: 0.0,
+            max_nbits_quantization_rel_err: 0.0,
+            verified_bip110_windows: 0,
+            terminal_bip110_state: None,
+            terminal_mainnet_valid_under_bip110: None,
+            epochs: vec![],
+            evaluated_bip110_windows: vec![],
+        };
+        verify_epochs(
+            &parse_wire_json_bytes(table.as_bytes(), 16)?,
+            &replay_policy(),
+            &mut summary,
+        )?;
+        Ok(summary)
+    }
+
+    #[test]
+    fn epoch_numeric_and_temporal_guards_are_independent() -> TestResult {
+        let s = replay_rows(EPOCH)?;
+        assert_eq!((s.completed_epochs, s.verified_pow_hashes), (1, 2));
+        assert_eq!(s.max_difficulty_rel_err, 0.125);
+        assert_eq!(
+            (
+                s.bip54_period_start_violations,
+                s.bip54_period_end_violations,
+                s.bip94_boundary_grace_violations
+            ),
+            (1, 1, 1)
+        );
+        assert!(matches!(
+            replay_rows(""),
+            Err(ConsensusError::InvalidTable("epochs or cutoff"))
+        ));
+        for (old, new) in [
+            ("difficulty\":1.125", "difficulty\":0.999"),
+            (
+                "implied_equilibrium_hashrate_ehs\":1",
+                "implied_equilibrium_hashrate_ehs\":0",
+            ),
+            (
+                "estimated_active_hashrate_ehs\":1",
+                "estimated_active_hashrate_ehs\":0",
+            ),
+            ("block_subsidy_btc\":0", "block_subsidy_btc\":-1"),
+            ("inscription_fee_btc\":2", "inscription_fee_btc\":3"),
+            ("inscription_fee_btc\":2", "inscription_fee_btc\":-1"),
+            ("inscription_fee_share\":1", "inscription_fee_share\":1.01"),
+            ("inscription_fee_share\":1", "inscription_fee_share\":null"),
+            (
+                "median_feerate_sat_per_vb\":0",
+                "median_feerate_sat_per_vb\":-1",
+            ),
+        ] {
+            assert!(
+                matches!(
+                    replay_rows(&EPOCH.replace(old, new)),
+                    Err(ConsensusError::Mismatch(4, "epoch numeric fields"))
+                ),
+                "{old}"
+            );
+        }
+        for (old, new) in [
+            ("epoch_index\":1", "epoch_index\":2"),
+            ("end_height\":7", "end_height\":6"),
+            ("observed_blocks\":4", "observed_blocks\":0"),
+            ("is_complete_epoch\":true", "is_complete_epoch\":false"),
+        ] {
+            assert!(
+                matches!(
+                    replay_rows(&EPOCH.replace(old, new)),
+                    Err(ConsensusError::Mismatch(4, "epoch heights or completeness"))
+                ),
+                "{old}"
+            );
+        }
+        let partial = EPOCH
+            .replace("height\":7", "height\":6")
+            .replace("blocks\":4", "blocks\":3")
+            .replace("true", "false")
+            .replace("seconds\":-1", "seconds\":null");
+        let last = replay_rows(&partial)?;
+        assert_eq!(
+            (last.completed_epochs, last.bip54_period_end_violations),
+            (0, 0)
+        );
+        assert!(matches!(
+            replay_rows(&format!("{partial},{EPOCH}")),
+            Err(ConsensusError::Mismatch(4, "epoch heights or completeness"))
+        ));
+        for invalid in [
+            EPOCH.replace("seconds\":-2", "seconds\":2"),
+            EPOCH.replace("seconds\":-1", "seconds\":1"),
+            EPOCH.replace(
+                "as_of_utc\":\"2026-01-01T00:00:04",
+                "as_of_utc\":\"2026-01-01T00:00:03",
+            ),
+            EPOCH.replace(
+                "as_of_utc\":\"2026-01-01T00:00:04",
+                "as_of_utc\":\"2026-01-01T00:00:05",
+            ),
+            EPOCH
+                .replace("03Z", "05Z")
+                .replace("seconds\":-1", "seconds\":-3"),
+            EPOCH
+                .replace("02Z", "05Z")
+                .replace("seconds\":-2", "seconds\":1")
+                .replace("seconds\":-1", "seconds\":2"),
+        ] {
+            assert!(
+                matches!(
+                    replay_rows(&invalid),
+                    Err(ConsensusError::Mismatch(4, "timestamps or durations"))
+                ),
+                "{invalid}"
+            );
+        }
+        assert!(matches!(
+            replay_rows(&EPOCH.replace("1.125", "1.126")),
+            Err(ConsensusError::Mismatch(4, "difficulty"))
+        ));
+        assert!(matches!(
+            replay_rows(&EPOCH.replace("00000000", "ffffffff")),
+            Err(ConsensusError::Mismatch(4, "boundary proof of work"))
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn predecessor_links_and_relative_error_use_the_observed_successor() -> TestResult {
+        let a = replay_rows(EPOCH)?.epochs.remove(0);
+        let mut b = a.clone();
+        b.start_height = 8;
+        b.epoch_index = 2;
+        b.prev_epoch_end_block_hash = a.end_block_hash.clone();
+        b.prev_epoch_end_header_utc = a.end_block_header_utc.clone();
+        b.nbits = calculate_next_work_required(a.nbits, 3, 2, &pow())?;
+        b.difficulty = 4.0;
+        assert_eq!(
+            verify_transition(&a, &b, &replay_policy().pow_params)?,
+            0.125
+        );
+        for bad in [
+            ConsensusEpochRecord {
+                epoch_index: 3,
+                ..b.clone()
+            },
+            ConsensusEpochRecord {
+                prev_epoch_end_block_hash: String::new(),
+                ..b.clone()
+            },
+            ConsensusEpochRecord {
+                prev_epoch_end_header_utc: String::new(),
+                ..b.clone()
+            },
+            ConsensusEpochRecord {
+                as_of_utc: String::new(),
+                ..b.clone()
+            },
+        ] {
+            assert!(matches!(
+                verify_transition(&a, &bad, &pow()),
+                Err(ConsensusError::Mismatch(8, "predecessor link"))
+            ));
+        }
+        assert!(matches!(
+            verify_transition(
+                &ConsensusEpochRecord {
+                    is_complete_epoch: false,
+                    ..a.clone()
+                },
+                &b,
+                &pow()
+            ),
+            Err(ConsensusError::Mismatch(8, "predecessor link"))
+        ));
+        assert!(matches!(
+            verify_transition(&a, &b, &pow()),
+            Err(ConsensusError::Mismatch(8, "retarget"))
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn window_threshold_share_and_epoch_alignment_have_separate_guards() -> TestResult {
+        let window = r#"{"bip110_signaling_windows":[{"start_height":4,"end_height":7,"signaling_blocks":2,
+            "signaling_share":0.375,"activation_threshold":0.875,"window_blocks":4,"deployment_state":"STARTED",
+            "mainnet_chain_valid_under_bip110":true,"as_of_utc":"2026-01-01T00:00:04Z"}]}"#;
+        let check = |json: &str, epochs: &[ConsensusEpochRecord]| {
+            verify_windows(
+                &parse_wire_json_bytes(json.as_bytes(), 16)?,
+                &replay_policy(),
+                epochs,
+            )
+        };
+        let epochs = replay_rows(EPOCH)?.epochs;
+        let win = check(window, &epochs)?[0];
+        assert_eq!(
+            (win.signaling_share, win.activation_threshold_share),
+            (0.5, Some(0.75))
+        );
+        for (old, new) in [
+            ("0.375", "0.374"),
+            ("0.375", "0.626"),
+            ("0.875", "0.876"),
+            ("0.875", "0.624"),
+            ("0.875", "null"),
+            ("window_blocks\":4", "window_blocks\":5"),
+            ("STARTED", "DEFINED"),
+            ("true", "false"),
+        ] {
+            assert!(
+                matches!(
+                    check(&window.replace(old, new), &epochs),
+                    Err(ConsensusError::Mismatch(4, "BIP-110 window"))
+                ),
+                "{old} -> {new}"
+            );
+        }
+        for bad in [
+            ConsensusEpochRecord {
+                is_complete_epoch: false,
+                ..epochs[0].clone()
+            },
+            ConsensusEpochRecord {
+                end_height: 6,
+                ..epochs[0].clone()
+            },
+            ConsensusEpochRecord {
+                as_of_utc: String::new(),
+                ..epochs[0].clone()
+            },
+        ] {
+            assert!(matches!(
+                check(window, &[bad]),
+                Err(ConsensusError::Mismatch(4, "Table 1 / Table 4 alignment"))
+            ));
+        }
+        Ok(())
+    }
+
     proptest! {
         #[test]
         fn bytes_hex_order_and_shifts(a in any::<[u8;32]>(),b in any::<[u8;32]>(),shift in 0usize..=300) {

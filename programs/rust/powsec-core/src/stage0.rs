@@ -4188,4 +4188,290 @@ mod tests {
         );
         Ok(())
     }
+    #[test]
+    fn multi_jump_window_replays_each_substep() -> Result<(), SimulationError> {
+        let cfg = ExogenousFactorsConfig {
+            jump_intensity_per_year: 1460.0,
+            correlation_btc_ai_equity: -0.58,
+            ..baseline_m3_config()
+        };
+        let policy = ConditionedWindowSamplingPolicy {
+            max_substeps_in_window: 3,
+            max_step_rng_words: 1024,
+        };
+        let (shocks, posterior) =
+            sample_conditioned_window_substeps(&cfg, &[37; 32], 11, 49, 3, 8.0, -0.23, policy)?;
+        // A fixed schedule with two nonempty jump buckets and a diffusion-only terminal step.
+        assert_eq!(
+            (posterior.certified_max_jumps, posterior.mode_jump_count()),
+            (26, 6)
+        );
+        assert!((posterior.retained_log_evidence + 0.117_306_877_277_151_72).abs() < 1e-14);
+        assert!((posterior.tail_bound_log_evidence + 28.344_593_052_599_826).abs() < 1e-13);
+        assert!((posterior.omitted_tail_mass_upper_bound - 5.508_652_476_296_18e-13).abs() < 1e-25);
+        let expected = [
+            (
+                2,
+                48,
+                -0.252_893_807_471_161_2,
+                0.099_063_562_105_356_19,
+                -0.103_734_123_126_143_08,
+                -0.154_598_073_041_310_87,
+            ),
+            (
+                2,
+                22,
+                -0.386_002_161_617_014_06,
+                0.133_764_323_382_810_44,
+                -0.220_050_625_797_621_86,
+                -0.341_330_610_034_641_66,
+            ),
+            (
+                0,
+                6,
+                0.0,
+                0.123_104_136_515_034_35,
+                0.093_784_748_923_764_93,
+                -0.000_263_321_597_586_845,
+            ),
+        ];
+        assert_eq!(shocks.len(), expected.len());
+        let mut state = Stage0State {
+            ai_equity_factor: 2.0,
+        };
+        for (h, (sh, (n, words, jump, diffusion, ai, low))) in
+            shocks.iter().zip(expected).enumerate()
+        {
+            assert!(sh.matches_exogenous_config(&cfg));
+            assert!(!sh.matches_exogenous_config(&ExogenousFactorsConfig {
+                max_posterior_jump_count: 63,
+                ..cfg
+            }));
+            assert_eq!(sh.master_seed(), [37; 32]);
+            assert_eq!(
+                (sh.path_index(), sh.step_index(), sh.step_hours()),
+                (11, 49 + h as u64, 8.0)
+            );
+            assert_eq!((sh.jump_count(), sh.rng_words_consumed()), (n, words));
+            assert_eq!(sh.is_window_terminal(), h == 2);
+            assert_eq!(sh.observed_window_ai_log_return(), -0.23);
+            assert_eq!(sh.cumulative_btc_log_jump(), jump);
+            assert_eq!(sh.diffusive_btc_log_increment(), diffusion);
+            assert_eq!(sh.exo_btc_log_return(), jump + diffusion);
+            assert_eq!(sh.ai_equity_log_return(), ai);
+            assert_eq!(sh.intra_step_log_minimum(), low);
+            assert_eq!(sh.intra_step_relative_drawdown(), -libm::expm1(low));
+            let opening = state.ai_equity_factor;
+            let out = sh.apply_to_marks_with_window_open(&mut state, 100.0, 80.0, Some(2.0))?;
+            assert_eq!(
+                out.non_overlapping_exo_btc_log_return,
+                libm::log((100.0 * libm::exp(jump + diffusion)) / 80.0)
+            );
+            assert_eq!(
+                state.ai_equity_factor,
+                if h == 2 {
+                    2.0 * libm::exp(-0.23)
+                } else {
+                    opening * libm::exp(ai)
+                }
+            );
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn conditioned_application_rejects_each_nonfinite_field_without_committing()
+    -> Result<(), SimulationError> {
+        let policy = ConditionedWindowSamplingPolicy {
+            max_substeps_in_window: 1,
+            max_step_rng_words: 64,
+        };
+        let (sample, _) = sample_conditioned_window_substeps(
+            &config(),
+            &[31; 32],
+            5,
+            u64::MAX,
+            1,
+            24.0,
+            -0.02,
+            policy,
+        )?;
+        let shock = ConditionedSubstepShock {
+            diffusive_btc_log_increment: 0.125,
+            cumulative_btc_log_jump: -0.25,
+            jump_count: 1,
+            exo_btc_log_return: -0.125,
+            intra_step_log_minimum: -0.125,
+            intra_step_relative_drawdown: -libm::expm1(-0.125),
+            ..sample[0]
+        };
+        let mut state = Stage0State {
+            ai_equity_factor: 1.75,
+        };
+        for bad in [
+            ConditionedSubstepShock {
+                exo_btc_log_return: f64::NAN,
+                ..shock
+            },
+            ConditionedSubstepShock {
+                ai_equity_log_return: f64::INFINITY,
+                ..shock
+            },
+            ConditionedSubstepShock {
+                cumulative_btc_log_jump: f64::NAN,
+                ..shock
+            },
+            ConditionedSubstepShock {
+                diffusive_btc_log_increment: f64::NAN,
+                ..shock
+            },
+            ConditionedSubstepShock {
+                intra_step_log_minimum: f64::NEG_INFINITY,
+                ..shock
+            },
+            ConditionedSubstepShock {
+                intra_step_relative_drawdown: f64::NAN,
+                ..shock
+            },
+            ConditionedSubstepShock {
+                observed_window_ai_log_return: f64::NAN,
+                ..shock
+            },
+            ConditionedSubstepShock {
+                step_hours: 0.0,
+                ..shock
+            },
+            ConditionedSubstepShock {
+                step_hours: f64::NAN,
+                ..shock
+            },
+            ConditionedSubstepShock {
+                step_hours: 24.0_f64.next_up(),
+                ..shock
+            },
+        ] {
+            assert_eq!(
+                bad.apply_to_marks(&mut state, 100.0, 99.0),
+                Err(invalid("conditioned substep shock fields must be finite"))
+            );
+        }
+        for (open, prev) in [
+            (0.0, 1.0),
+            (1.0, 0.0),
+            (f64::INFINITY, 1.0),
+            (1.0, f64::INFINITY),
+        ] {
+            assert_eq!(
+                shock.apply_to_marks(&mut state, open, prev),
+                Err(invalid("BTC marks must be finite and positive"))
+            );
+        }
+        for win in [0.0, f64::NAN, f64::INFINITY] {
+            assert_eq!(
+                shock.apply_to_marks_with_window_open(&mut state, 1.0, 1.0, Some(win)),
+                Err(invalid(
+                    "window_opening_ai_equity_factor must be finite and positive"
+                ))
+            );
+        }
+        assert_eq!(state.ai_equity_factor, 1.75);
+        let out = shock.apply_to_marks(&mut state, 100.0, 99.0)?;
+        assert_eq!(out.intra_step_log_minimum, out.exo_btc_log_return);
+        assert_eq!(out.closing_ai_equity_factor, 1.75 * libm::exp(-0.02));
+        Ok(())
+    }
+
+    #[test]
+    fn substep_limit_and_duration_failures_precede_sampling() -> Result<(), SimulationError> {
+        let policy = ConditionedWindowSamplingPolicy {
+            max_substeps_in_window: 2,
+            max_step_rng_words: 64,
+        };
+        let sample = |start, k, hours| {
+            sample_conditioned_window_substeps(&config(), &[9; 32], 7, start, k, hours, 0.0, policy)
+        };
+        let (shocks, _) = sample(u64::MAX - 1, 2, 12.0)?;
+        assert_eq!(
+            (shocks[0].step_index(), shocks[1].step_index()),
+            (u64::MAX - 1, u64::MAX)
+        );
+        assert_eq!(
+            sample(0, 3, 1.0),
+            Err(invalid(
+                "substeps_in_window exceeds max_substeps_in_window policy ceiling"
+            ))
+        );
+        assert_eq!(
+            sample(0, 2, 12.0_f64.next_up()),
+            Err(SimulationError::InvalidStepDurationHours {
+                step_hours: 24.0_f64.next_up()
+            })
+        );
+        assert_eq!(
+            sample(0, 2, 25.0),
+            Err(SimulationError::InvalidStepDurationHours { step_hours: 25.0 })
+        );
+        assert_eq!(
+            sample(u64::MAX, 2, 1.0),
+            Err(invalid("window step indices overflow u64"))
+        );
+        assert_eq!(
+            try_reserve_vec::<f64>(usize::MAX, "capacity overflow"),
+            Err(invalid("capacity overflow"))
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn expansion_preserves_signed_residuals_and_cancels_exactly() {
+        let half = libm::scalbn(1.0, -53);
+        let tiny = libm::scalbn(1.0, -108);
+        assert_eq!(two_sum(1.0, half), (1.0, half));
+        assert_eq!(two_sum(-half, -1.0), (-1.0, -half));
+        let mut terms = Vec::new();
+        for term in [-1.0, -half, -tiny, 0.0] {
+            grow_expansion(&mut terms, term);
+        }
+        assert_eq!(terms, [-tiny, -half, -1.0]);
+        assert_eq!(
+            round_compressed_expansion(&mut terms),
+            (-1.0_f64).next_down()
+        );
+        assert_eq!(terms, [-tiny, -half, -1.0]);
+        grow_expansion(&mut terms, 1.0);
+        grow_expansion(&mut terms, half);
+        assert_eq!(round_compressed_expansion(&mut terms), -tiny);
+        grow_expansion(&mut terms, tiny);
+        assert_eq!(round_compressed_expansion(&mut terms).to_bits(), 0);
+        assert!(terms.is_empty());
+        assert_eq!(round_compressed_expansion(&mut vec![-0.0]).to_bits(), 0);
+        assert_eq!(round_compressed_expansion(&mut vec![half, 1.0]), 1.0);
+        assert_eq!(
+            round_compressed_expansion(&mut vec![half, 1.0_f64.next_up()]),
+            1.0 + 2.0 * f64::EPSILON
+        );
+    }
+
+    #[test]
+    fn positive_subnormal_marks_have_finite_ratios_and_scaling_limits()
+    -> Result<(), SimulationError> {
+        let min = f64::from_bits(1);
+        let scale = |x, r| scale_level_by_log_return(x, r, "scale");
+        assert_eq!(scale(min, 0.0)?, min);
+        assert_eq!(scale(min, core::f64::consts::LN_2)?.to_bits(), 2);
+        assert_eq!(scale(f64::MIN_POSITIVE, 0.0)?, f64::MIN_POSITIVE);
+        assert_eq!(safe_log_ratio(2.0 * min, min), core::f64::consts::LN_2);
+        assert_eq!(safe_log_ratio(min, 2.0 * min), -core::f64::consts::LN_2);
+        assert_eq!(safe_log_ratio(f64::MAX, min), 1_454.222_784_814_765_2);
+        for (opening, ret) in [
+            (f64::MAX, 1.0),
+            (min, -1.0),
+            (1.0, 1501.0),
+            (1.0, -1501.0),
+            (1.0, f64::NAN),
+        ] {
+            assert_eq!(scale(opening, ret), Err(arithmetic("scale")));
+        }
+        Ok(())
+    }
 }

@@ -4743,4 +4743,424 @@ mod tests {
             Err(DatasetError::CrossRecordInvariant { .. })
         ));
     }
+
+    #[test]
+    fn canonical_labels_and_exact_wire_boundaries() {
+        use super::{
+            MinerSecFormType, MinerTicker, validate_https_uri, validate_min_chars_no_newlines,
+            validate_slug_id, validate_uppercase_ticker_1_to_6,
+        };
+        for name in [
+            "btc-consensus-epochs",
+            "btc-spot-and-ai-index-daily",
+            "public-miners-filings",
+            "mining-pools-and-bip110",
+            "etf-and-cme-flows",
+            "corporate-treasuries-mnav",
+            "cftc-cot-releases",
+        ] {
+            let kind = DatasetTableKind::from_schema_id(&format!("{name}.schema.json")).unwrap();
+            assert_eq!(kind.canonical_name(), name);
+            assert_eq!(
+                DatasetTableKind::from_schema_id(&format!("urn:powsec-models:schema:{name}:1")),
+                Ok(kind)
+            );
+        }
+        for ticker in [
+            "MARA", "CLSK", "RIOT", "CORZ", "IREN", "CIFR", "WULF", "BITF", "HUT",
+        ] {
+            assert_eq!(MinerTicker::parse(ticker).unwrap().to_string(), ticker);
+        }
+        for form in ["10-Q", "10-K", "20-F", "40-F", "6-K", "8-K"] {
+            assert_eq!(MinerSecFormType::parse(form).unwrap().to_string(), form);
+        }
+        for slug in ["abc", "1-a", &"a".repeat(64)] {
+            assert!(validate_slug_id(slug, "test", "id").is_ok());
+        }
+        for slug in ["aa", "-aa", "aA1", &"1".repeat(65)] {
+            assert!(validate_slug_id(slug, "test", "id").is_err());
+        }
+        for value in ["A", "ABCDEF"] {
+            assert!(validate_uppercase_ticker_1_to_6(value, "test", "ticker").is_ok());
+        }
+        for value in ["", "ABCDEFZ", "ABC1", "a"] {
+            assert!(validate_uppercase_ticker_1_to_6(value, "test", "ticker").is_err());
+        }
+        assert!(validate_min_chars_no_newlines("éàü", 3, "test", "note").is_ok());
+        for value in ["éà", "abc\n", "abc\r"] {
+            assert!(validate_min_chars_no_newlines(value, 3, "test", "note").is_err());
+        }
+        assert!(validate_https_uri("https://x", "test", "url").is_ok());
+        for value in [
+            "https://",
+            "http://example.org",
+            "https://x y",
+            "https://x\u{feff}",
+            "https://x\n",
+        ] {
+            assert!(validate_https_uri(value, "test", "url").is_err());
+        }
+    }
+
+    #[test]
+    fn epoch_seconds_and_portal_milliseconds_keep_signed_offsets() {
+        use super::{iso_date_epoch_days, parse_utc_millis_exact_3dp, utc_unix_seconds};
+        assert_eq!(utc_unix_seconds("2000-02-29T12:34:56Z"), Some(951_827_696));
+        assert_eq!(
+            utc_unix_seconds("1900-03-01T00:00:00Z"),
+            Some(-2_203_891_200)
+        );
+        assert_eq!(iso_date_epoch_days("1969-12-31", "test"), Ok(-1));
+        assert_eq!(iso_date_epoch_days("1970-01-01", "test"), Ok(0));
+        let millis = |s| parse_utc_millis_exact_3dp(s, "test", "time");
+        assert_eq!(millis("1969-12-31T23:59:59.999Z"), Ok(-1));
+        assert_eq!(millis("1970-01-01T00:00:01.001Z"), Ok(1001));
+        for ts in [
+            "1970-01-01T00:00:00.01Z",
+            "1970-01-01T00:00:00,001Z",
+            "1970-01-01T00:00:00.001X",
+            "1970-01-01T00:00:00.0x1Z",
+            "1970-01-01T00:00:60.000Z",
+            "1970-02-29T00:00:00.000Z",
+        ] {
+            assert!(
+                matches!(millis(ts), Err(DatasetError::InvalidCausalTimestamp { .. })),
+                "{ts}"
+            );
+        }
+    }
+
+    fn fixture(name: &str) -> WireJsonValue {
+        let text = fs::read_to_string(repo_root().join(format!("data/fixtures/valid-{name}.json")))
+            .unwrap();
+        parse_wire_json(&text, 32).unwrap()
+    }
+
+    fn replace_row_field(
+        table: &WireJsonValue,
+        rows: &str,
+        index: usize,
+        key: &str,
+        json: &str,
+    ) -> WireJsonValue {
+        let mut obj = table.as_object().unwrap().clone();
+        let mut values = obj[rows].as_array().unwrap().to_vec();
+        let mut row = values[index].as_object().unwrap().clone();
+        let new = parse_wire_json(json, 8).unwrap();
+        let old = row.insert(key.into(), new.clone()).unwrap();
+        assert_ne!(old, new, "unchanged field {key}");
+        values[index] = WireJsonValue::Object(row);
+        obj.insert(rows.into(), WireJsonValue::Array(values));
+        WireJsonValue::Object(obj)
+    }
+
+    #[test]
+    fn sec_acceptance_cutoff_and_disclosed_capacity_allow_equality() {
+        let table = fixture("public-miners-filings");
+        let mut edited = table.clone();
+        for (key, value) in [
+            ("period_end_date_utc", r#""2026-02-17""#),
+            ("as_of_utc", r#""2026-02-17T23:59:59Z""#),
+            ("active_hashrate_ehs", "31.5"),
+            ("revolver_drawn_usd", "100000000"),
+            ("ai_hpc_gross_margin_fraction", "1"),
+            ("btc_treasury", "-0.0"),
+        ] {
+            edited = replace_row_field(&edited, "filings", 0, key, value);
+        }
+        let rows = super::parse_public_miner_filings(&edited, "test").unwrap();
+        assert_eq!(rows[0].active_hashrate_ehs, Some(31.5));
+        assert_eq!(rows[0].revolver_drawn_usd, Some(100_000_000.0));
+        assert_eq!(rows[0].ai_hpc_gross_margin_fraction, Some(1.0));
+        assert_eq!(rows[0].btc_treasury.map(f64::to_bits), Some(0));
+        for (key, value) in [
+            ("cik", r#""000116741X""#),
+            ("accession_number", r#""0001167419-25_000048""#),
+            (
+                "primary_source_uri",
+                r#""https://www.sec.gov/Archives/edgar/data/""#,
+            ),
+            ("fleet_efficiency_j_per_th", "0"),
+            ("ai_hpc_gross_margin_fraction", "1.001"),
+        ] {
+            assert!(
+                matches!(
+                    super::parse_public_miner_filings(
+                        &replace_row_field(&table, "filings", 0, key, value),
+                        "test"
+                    ),
+                    Err(DatasetError::SchemaStructure { .. })
+                ),
+                "{key}"
+            );
+        }
+        let sale = parse_wire_json(r#"{"cutoff_utc":"1970-01-01T00:00:01Z","filings":[{"disclosed_sale_windows":[]},
+        {"form_type":"8-K","accession_number":"1234567890-70-000001","cik":"1234567890","as_of_utc":"1970-01-01T00:00:01Z",
+        "disclosed_sale_windows":[{"window_start_date_utc":"1970-01-01","window_end_date_utc":"1970-01-01","btc_sold":1.25}]}]}"#,16).unwrap();
+        let sales = super::parse_treasury_sale_windows(&sale, "test").unwrap();
+        assert_eq!(sales.len(), 1);
+        assert_eq!(sales[0].observation.released_at_ms, 1000);
+        assert_eq!(sales[0].observation.value, Some(1.25));
+    }
+
+    #[test]
+    fn pool_rounding_and_named_majority_are_integer_exact() {
+        // Construct a single small day with independent entity and residual assignments.
+        let table = fixture("mining-pools-and-bip110");
+        let check = |pools: &[(u32, &str, bool, &str)], k: Option<u32>| {
+            let mut obj = table.as_object().unwrap().clone();
+            let mut day = obj["daily_pool_snapshots"].as_array().unwrap()[0]
+                .as_object()
+                .unwrap()
+                .clone();
+            let total: u32 = pools.iter().map(|p| p.0).sum();
+            let rows=pools.iter().enumerate().map(|(i,(blocks,share,residual,entity))|parse_wire_json(&format!(r#"{{"pool_id":"pool-{i}","beneficial_entity_id":"{entity}","is_residual_bucket":{residual},"blocks_mined":{blocks},"pool_block_share":{share},"template_protocol":null}}"#),8).unwrap()).collect();
+            day.insert("pools".into(), WireJsonValue::Array(rows));
+            day.insert(
+                "total_blocks".into(),
+                parse_wire_json(&total.to_string(), 8).unwrap(),
+            );
+            day.insert(
+                "no_entity_majority".into(),
+                WireJsonValue::Bool(k.is_none()),
+            );
+            day.insert(
+                "entity_nakamoto_coefficient_51".into(),
+                k.map_or(WireJsonValue::Null, |n| {
+                    parse_wire_json(&n.to_string(), 8).unwrap()
+                }),
+            );
+            obj.insert(
+                "daily_pool_snapshots".into(),
+                WireJsonValue::Array(vec![WireJsonValue::Object(day)]),
+            );
+            verify_dataset_table_value(&WireJsonValue::Object(obj), "test", None, &test_policy())
+        };
+        let half = [(1, "0.5", false, "one"), (1, "0.5", true, "two")];
+        assert!(check(&half, None).is_ok());
+        assert!(check(&half, Some(1)).is_err());
+        let split = [
+            (1, "0.25", false, "one"),
+            (2, "0.5", false, "two"),
+            (1, "0.25", false, "one"),
+        ];
+        assert!(check(&split, Some(2)).is_ok());
+        assert!(check(&split, Some(1)).is_err());
+        let combined = [
+            split[0],
+            (2, "0.5", false, "one"),
+            (1, "0.25", false, "two"),
+        ];
+        assert!(check(&combined, Some(1)).is_ok());
+        // Half-ppm ties round down for even 7812 and up for odd 23437.
+        let ties = [
+            (1, "0.007812", false, "one"),
+            (3, "0.023438", false, "two"),
+            (124, "0.96875", false, "big"),
+        ];
+        assert!(check(&ties, Some(1)).is_ok());
+        let thirds = [
+            (1, "0.333333", false, "one"),
+            (1, "0.333333", false, "two"),
+            (1, "0.333334", false, "big"),
+        ];
+        assert!(check(&thirds, Some(2)).is_ok());
+        let sixths = [
+            (1, "0.166667", false, "one"),
+            (1, "0.166667", false, "two"),
+            (4, "0.666666", false, "big"),
+        ];
+        assert!(check(&sixths, Some(1)).is_ok());
+        for invalid in [
+            [
+                (1, "0.166666", false, "one"),
+                sixths[1],
+                (4, "0.666667", false, "big"),
+            ],
+            [(1, "0.1666661", false, "one"), sixths[1], sixths[2]],
+            [sixths[0], sixths[1], (4, "0.666667", false, "big")],
+        ] {
+            assert!(matches!(
+                check(&invalid, Some(1)),
+                Err(DatasetError::CrossRecordInvariant { .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn table4_publication_and_snapshot_clocks_are_independent() {
+        let source = fixture("mining-pools-and-bip110");
+        let check =
+            |table: &WireJsonValue| verify_dataset_table_value(table, "test", None, &test_policy());
+        let edit = |index, key, value| {
+            replace_row_field(&source, "daily_pool_snapshots", index, key, value)
+        };
+        for invalid in [
+            edit(0, "as_of_utc", r#""2026-09-15T23:54:60Z""#),
+            edit(0, "as_of_utc", r#""2026-09-16T00:00:00Z""#),
+            edit(1, "as_of_utc", r#""2026-12-07T00:00:00Z""#),
+            replace_row_field(
+                &source,
+                "template_capability_evidence",
+                0,
+                "source_published_utc",
+                r#""2024-10-18T21:49:60Z""#,
+            ),
+        ] {
+            assert!(matches!(
+                check(&invalid),
+                Err(DatasetError::InvalidCausalTimestamp { .. })
+            ));
+        }
+        let same_day = edit(1, "date_utc", r#""2026-09-15""#);
+        let second =
+            |time| replace_row_field(&same_day, "daily_pool_snapshots", 1, "as_of_utc", time);
+        assert!(check(&second(r#""2026-09-15T23:54:18Z""#)).is_ok());
+        assert!(matches!(
+            check(&second(r#""2026-09-15T23:54:17Z""#)),
+            Err(DatasetError::InvalidCausalTimestamp { .. })
+        ));
+        for (key, val) in [
+            ("total_blocks", "0"),
+            ("no_entity_majority", "true"),
+            ("entity_nakamoto_coefficient_51", "1"),
+        ] {
+            assert!(matches!(
+                check(&edit(0, key, val)),
+                Err(DatasetError::CrossRecordInvariant { .. })
+            ));
+        }
+        for (key, val) in [
+            ("no_entity_majority", "false"),
+            ("entity_nakamoto_coefficient_51", "1"),
+        ] {
+            assert!(matches!(
+                check(&edit(1, key, val)),
+                Err(DatasetError::CrossRecordInvariant { .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn each_exchange_field_is_required_or_excluded_by_its_own_session_state() {
+        let table = fixture("etf-and-cme-flows");
+        let edit = |index, key, value| replace_row_field(&table, "daily_flows", index, key, value);
+        let parse = |table: &WireJsonValue| super::parse_etf_and_cme_flows(table, "test");
+        for (index, field, value) in [
+            (0, "etf_net_flow_btc", "null"),
+            (0, "etf_net_flow_usd", "null"),
+            (3, "estimated_etf_total_aum_btc", "0"),
+            (3, "etf_net_flow_btc", "0"),
+            (3, "etf_net_flow_usd", "0"),
+            (0, "cme_market_open", "false"),
+            (1, "cme_market_open", "false"),
+            (3, "cme_market_open", "true"),
+            (0, "cme_front_month_futures_usd", "0"),
+            (0, "cme_front_month_futures_usd", "null"),
+            (0, "cme_annualized_basis_pct", "null"),
+            (1, "cme_front_month_futures_usd", "1"),
+            (1, "cme_annualized_basis_pct", "0"),
+            (3, "cme_front_month_futures_usd", "1"),
+            (3, "cme_annualized_basis_pct", "0"),
+            (3, "cme_oi_change_btc_per_day", "0"),
+        ] {
+            assert!(
+                matches!(
+                    parse(&edit(index, field, value)),
+                    Err(DatasetError::SchemaStructure { .. })
+                ),
+                "{index}:{field}"
+            );
+        }
+        for field in [
+            "cme_spot_ref_usd",
+            "cme_front_month_days_to_expiry",
+            "cme_open_interest_btc",
+        ] {
+            for (index, value) in [(0, "null"), (1, "null"), (3, "1")] {
+                assert!(
+                    matches!(
+                        parse(&edit(index, field, value)),
+                        Err(DatasetError::SchemaStructure { .. })
+                    ),
+                    "{index}:{field}"
+                );
+            }
+        }
+        for (index, time) in [
+            (0, r#""2024-01-11T00:00:00Z""#),
+            (3, r#""2026-02-17T23:59:59Z""#),
+        ] {
+            assert_eq!(parse(&edit(index, "as_of_utc", time)).unwrap().len(), 4);
+        }
+        for time in [
+            r#""2024-01-10T23:59:59Z""#,
+            r#""2026-02-18T00:00:00Z""#,
+            r#""2024-01-11T00:00:60Z""#,
+        ] {
+            assert!(matches!(
+                parse(&edit(0, "as_of_utc", time)),
+                Err(DatasetError::InvalidCausalTimestamp { .. })
+            ));
+        }
+    }
+
+    #[test]
+    fn report_visibility_prefers_latest_revision_and_signed_settlement_steps() {
+        use super::verify_table5_cftc_settlement_join as join;
+        let table = fixture("cftc-cot-releases");
+        let parse = |v: &WireJsonValue| super::parse_cftc_cot_releases(v, "test");
+        for (idx, key, time) in [
+            (0, "scheduled_release_utc", r#""2025-12-16T00:00:00Z""#),
+            (0, "scheduled_release_utc", r#""2025-12-23T20:30:60Z""#),
+            (
+                1,
+                "micro_133742_updated_utc",
+                r#""2025-12-31T20:30:46.626Z""#,
+            ),
+            (
+                1,
+                "standard_133741_updated_utc",
+                r#""2025-12-31T20:30:46.626Z""#,
+            ),
+        ] {
+            assert!(
+                parse(&replace_row_field(&table, "reports", idx, key, time)).is_err(),
+                "{key}"
+            );
+        }
+        let reports = parse(&table).unwrap();
+        let obs = reports[1].released_open_interest_observation();
+        assert_eq!(obs.key.report_date_utc, "2025-12-23");
+        assert_eq!(obs.released_at_ms, 1_767_213_046_627);
+        assert_eq!(obs.value, Some(113_023.0));
+        let mut flows =
+            super::parse_etf_and_cme_flows(&fixture("etf-and-cme-flows"), "test").unwrap();
+        for (flow, report) in flows.iter_mut().zip(&reports) {
+            flow.released_at_ms = report.released_at_ms;
+            flow.cme_settlement_visible_cftc_oi_btc = Some(report.futures_open_interest_btc);
+            flow.cme_settlement_oi_step_change_btc = report.report_change_btc;
+        }
+        flows[2].cme_settlement_visible_cftc_oi_btc = obs.value;
+        flows[2].cme_settlement_oi_step_change_btc = Some(0.0);
+        let mut stale = reports[1].clone();
+        stale.released_at_ms -= 1;
+        stale.futures_open_interest_tenths_btc += 1;
+        let versions = [reports[1].clone(), stale, reports[0].clone()];
+        assert_eq!(join(&flows, &versions), Ok(()));
+        for (idx, change) in [
+            (0, Some(0.0)),
+            (1, None),
+            (1, Some(12876.4)),
+            (2, Some(-0.0)),
+        ] {
+            let mut bad = flows.clone();
+            bad[idx].cme_settlement_oi_step_change_btc = change;
+            assert!(join(&bad, &versions).is_err());
+        }
+        flows[1].released_at_ms -= 1;
+        assert!(join(&flows, &versions).is_err());
+        flows[0].cme_settlement_visible_cftc_oi_btc = None;
+        assert!(join(&flows[..1], &versions).is_err());
+    }
 }
