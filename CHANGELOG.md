@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.71.0"
+version: "0.72.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261222-009
+
+```yaml
+id: "CHG-20261222-009"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "paper"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Extracts and unit-tests `powsec-core::early_warning` provenance-pin, daily-span, Pillar 1/2 mining-metric, and Pillar 3 ETF/CME/treasury cascade boundaries across all `102` catalogued surviving mutants (`723` passing Rust test executions [`676` unit/integration tests + `47` doctests], `96.79%` line coverage across `67,778` lines), synchronizes verification totals and regenerates `paper.tex` and `paper.pdf` in [paper](paper/README.md), and updates [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.90.0`).
 
 ## CHG-20261222-008
 

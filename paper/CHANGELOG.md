@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261222-004
+
+```yaml
+id: "CHG-20261222-004"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Synchronizes workspace verification totals in `paper.qmd` with `M3` revision `0bec416` (`676` unit and integration tests plus `47` doctests = `723` test executions, `96.79%` line coverage across `67,778` lines, and `91.98%` function coverage across `3,303` functions) and regenerates `paper.tex` and `paper.pdf`.
 
 ## CHG-20261222-003
 

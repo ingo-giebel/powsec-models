@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.40.0"
+version: "0.41.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261222-009
+
+```yaml
+id: "CHG-20261222-009"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Extracts and unit-tests `powsec-core::early_warning` calibration-pin, daily-span, Pillar 1/2 mining-metric, and Pillar 3 ETF/CME/treasury cascade boundaries across all `102` catalogued surviving mutants (`early_warning.rs` at `96.76%` line coverage; workspace `723` passing Rust test executions and `96.79%` line coverage across `67,778` lines).
 
 ## CHG-20261222-008
 

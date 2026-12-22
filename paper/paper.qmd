@@ -367,7 +367,7 @@ The coupled forward engine (`powsec-core` and `powsec-cli` `2.0.0`) passes uncap
 
 - **Forward Monte Carlo (`simulate`):** `43.2M` executed steps (`10,000` trajectories) observing `724/10,000` (`7.24%`) absorbing corporate-equity wipeouts.
 - **Global RQMC Sobol (`sobol`):** `283.1M` executed steps across `8/8` valid Owen-scrambled replicates observing `6,184/65,536` (`9.436%`) corporate-equity wipeouts.
-- **Verification suite:** `229/229` baseline `M2` workspace tests passing at `97.51%` line coverage (`19,822` lines; `94.74%` function coverage), with `3,693/3,693` unique column-span-bound mutation tests resolved (`3,542` caught, `151` unviable, `0` missed, `0` timeouts). At `M3` revision `48e3783`, `509` unit and integration tests plus `47` doctests passed (`556` test executions, excluding coverage reruns). Line coverage was `95.73%` across `62,990` lines and function coverage was `90.05%` across `3,026` functions.
+- **Verification suite:** `229/229` baseline `M2` workspace tests passing at `97.51%` line coverage (`19,822` lines; `94.74%` function coverage), with `3,693/3,693` unique column-span-bound mutation tests resolved (`3,542` caught, `151` unviable, `0` missed, `0` timeouts). At `M3` revision `0bec416`, `676` unit and integration tests plus `47` doctests passed (`723` test executions, excluding coverage reruns). Line coverage was `96.79%` across `67,778` lines and function coverage was `91.98%` across `3,303` functions.
 
 ### Head-to-Head Out-of-Sample Scorecard (`R1`--`R12`) {#sec-scorecard-results}
 

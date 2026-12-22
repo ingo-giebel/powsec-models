@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.36.0"
+version: "0.37.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261222-009
+
+```yaml
+id: "CHG-20261222-009"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/early_warning.rs"
+breaking: false
+```
+
+Extracts and unit-tests `powsec-core::early_warning` calibration-pin, daily-span, civil-day formatting, point-error comparison, report float-finiteness, Pillar 1/2 hashprice and epoch-dilation boundaries, and Pillar 3 ETF/CME/corporate-treasury cascade boundaries across all `102` catalogued surviving mutants (`early_warning.rs` at `96.76%` line coverage) while preserving bit-identical `powsec-cli backtest` outputs.
 
 ## CHG-20261222-008
 
