@@ -2,7 +2,7 @@
 title: "PoW Security Models v2.0 architectural and mathematical concept"
 document_type: "concept"
 status: "current"
-version: "0.6.6"
+version: "0.6.7"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "README.md"
 ---
 # PoW Security Models v2.0 architectural and mathematical concept
 
-This specification defines the coupled multi-vector architecture and closed state equations of PoW Security Models `v2.0`, superseding the standalone Python modules of `v1.2.0` (`DOI: 10.5281/zenodo.18675186`) in light of empirical market realizations between February and December 2026 and technical peer review. [SCENARIO-CONTRACT](SCENARIO-CONTRACT.md) and [scenario.schema.json](../configuration/scenario.schema.json) define the machine-validated configuration contract governing every parameter named below.
+This specification defines the coupled multi-vector architecture and closed state equations of PoW Security Models `v2.0`, superseding the standalone Python modules preserved at frozen repository tag `v1.2.0` (`dc836b1`; software `v1.1.0`, `DOI: 10.5281/zenodo.18673975`; accompanying Zenodo preprint `v1.1.0`, `DOI: 10.5281/zenodo.18675186`, preprint Concept `DOI: 10.5281/zenodo.18675185`) in light of empirical market realizations between February and December 2026 and technical peer review. [SCENARIO-CONTRACT](SCENARIO-CONTRACT.md) and [scenario.schema.json](../configuration/scenario.schema.json) define the machine-validated configuration contract governing every parameter named below.
 
 ## 1. Empirical motivation: February 2026 baseline vs. late-2026 stress episodes
 
@@ -382,7 +382,7 @@ Table 3 partitions dated calendar hindcasts (`2026-02-18`–`2026-12-06`) from c
 | **Calendar:** Spot BTC close (`USD/BTC`, daily, CoinMetrics/exchange) | `N/A (static grid / undated)` | Hindcast $P_t$ (`q = 0.05, 0.50, 0.95`) | RMSE, pinball, exceedance, block-bootstrap SEs |
 | **Calendar:** Active hashrate & `D_k` (`EH/s`, `dimless`, daily/epoch, chain) | `N/A (static grid / undated)` | Hindcast $H_t$, $D_{k_t}$, $h^{\text{act}}_{i,t}$ | RMSE, pinball, Newey-West HAC & block-bootstrap |
 | **Calendar:** Realized 2016-block epoch duration (`s`, per epoch, headers) | `N/A (not emitted by v1.2.0)` | Hindcast $\tau_{\text{realized},k}$ | Pinball (`0.05, 0.50, 0.95`), exceedance, block-bootstrap |
-| **Calendar:** Inscription fee share & feerate (`dimless`, `sat/vB`, daily, chain) | `N/A (not emitted)` (`content_pollution` pre-`2026-02` grid) | Hindcast $R_{\text{fee,ins},t}/R_{\text{fee},t}$, $f_t$ | RMSE, pinball, Newey-West HAC SEs |
+| **Calendar:** Inscription fee share & observed daily median vs. simulated closing feerate (`dimless`, `sat/vB`, daily, chain) | `N/A (not emitted)` (`content_pollution` pre-`2026-02` grid) | Hindcast $R_{\text{fee,ins},t}/R_{\text{fee},t}$, $f_t$ | RMSE, pinball, Newey-West HAC SEs |
 | **Calendar:** AI-pivot vs. pure-play equity log-return spread (`dimless`, daily) | `N/A (not emitted by v1.2.0)` | Hindcast $\Delta \ln E_{i,t}$ spread | RMSE, pinball, exceedance, block-bootstrap CIs |
 | **Calendar:** US Spot BTC ETF net redemptions (`BTC/day`, daily, Farside/issuers) | `N/A (undated monthly only)` | Hindcast $Q^{\text{ETF,spot}}_t$ | RMSE, pinball, exceedance, block-bootstrap SEs |
 | **Calendar:** CME futures basis & unwinds (`pct/yr`, `BTC/day`, daily, CME) | `N/A (not emitted by v1.2.0)` | Hindcast $b^{\text{fut}}_t$, $Q^{\text{basis}}_t$ | RMSE, pinball, Newey-West HAC SEs |

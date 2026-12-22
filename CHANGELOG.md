@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.72.0"
+version: "0.73.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261222-010
+
+```yaml
+id: "CHG-20261222-010"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "concept/CONCEPT.md"
+  - "docs/PROJECT-STATUS.md"
+  - "legacy/README.md"
+  - "legacy/paper-v1/README.md"
+  - "paper"
+breaking: false
+```
+
+Unifies baseline version and DOI provenance (`Zenodo preprint v1.1.0`, `DOI: 10.5281/zenodo.18675186`, preprint Concept `DOI: 10.5281/zenodo.18675185`; `software v1.1.0`, `DOI: 10.5281/zenodo.18673975`; frozen repository tag `v1.2.0`, `dc836b1`) and frozen `2026-12-06` empirical summary figures across [README](README.md) (`0.8.0`), [VISION.html](VISION.html), [CONCEPT](concept/CONCEPT.md) (`0.6.7`), [legacy](legacy/README.md) (`0.3.0`, documenting byte-frozen [PROVENANCE](legacy/PROVENANCE.md) `0.2.0`), [paper-v1](legacy/paper-v1/README.md) (`0.2.0`), [paper](paper/README.md), and [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.92.0`).
 
 ## CHG-20261222-009
 

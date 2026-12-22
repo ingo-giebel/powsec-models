@@ -368,20 +368,20 @@
         <div class="kpi-lbl">Post-2024 block subsidy (~98–99% of miner revenue at ~8 sat/vB quiet fees)</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val">$126.2k → $40.9k</div>
-        <div class="kpi-lbl">Oct 2025 cycle peak to Dec 2026 intraday stress trough (~$46.5k Dec 6)</div>
+        <div class="kpi-val">$126.3k → $40.8k</div>
+        <div class="kpi-lbl">Oct 2025 high to Dec 5, 2026 low; Dec 6 close $46.4k</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val">~940 EH/s</div>
-        <div class="kpi-lbl">Orderly late-2026 fleet retreat from ~1,180 EH/s peak (~10.7 min blocks)</div>
+        <div class="kpi-val">973.68 EH/s</div>
+        <div class="kpi-lbl">Dec 3 estimate; 135 blocks imply 10.67 min/block that UTC day</div>
       </div>
       <div class="kpi">
-        <div class="kpi-val">NC = 2–3</div>
-        <div class="kpi-lbl">Top-pool block-template concentration vs. 2.53% BIP-110 signaling stall</div>
+        <div class="kpi-val">NC = 2–4</div>
+        <div class="kpi-lbl">Daily integer-block pool majority (60/229/3 d) vs. 2.53% BIP-110 stall</div>
       </div>
       <div class="kpi">
         <div class="kpi-val">5 Engines · 0 Magic</div>
-        <div class="kpi-lbl">100% safe Rust workspace bound to 171 validated JSON Schema parameters</div>
+        <div class="kpi-lbl">100% safe Rust workspace bound to 171 distinct JSON Schema property names</div>
       </div>
       <div class="kpi">
         <div class="kpi-val">M3 Active</div>
@@ -425,13 +425,13 @@
     <section class="panel" id="why-it-matters">
       <h2>1. Why Rebuild Now? Four Real-World Surprises Between February and December 2026</h2>
       <p>
-        On February 17, 2026, <a href="legacy/README.md"><code>powsec-models v1.2.0</code></a> (Zenodo preprint <code>DOI: 10.5281/zenodo.18675186</code>) published four standalone Python risk models: miner capitulation with continuous difficulty smoothing, Ordinals/inscription saturation with fee dampening, pool concentration, and compliance-driven institutional ETF exits under static Almgren-Chriss market impact. Over the next ten months, live market stress tested every single assumption out of sample:
+        The February 17, 2026 Zenodo preprint <code>v1.1.0</code> (<code>DOI: 10.5281/zenodo.18675186</code>), preserved at Git tag <a href="legacy/README.md"><code>v1.2.0</code></a>, presented four standalone Python risk models: miner capitulation with continuous difficulty smoothing, Ordinals/inscription saturation with fee dampening, pool concentration, and compliance-driven institutional ETF exits under static Almgren-Chriss market impact. Over the next ten months, live market stress tested every single assumption out of sample:
       </p>
       <div class="episode-grid">
         <div class="card">
           <span class="badge badge-ok">Episode 1 · DAA &amp; PPA Cushion</span>
           <h3>Orderly Retreat, Dilated Epochs</h3>
-          <p>Spot BTC fell from <code>$83.6k</code> (Sep close) through <code>$59.5k</code> (Nov close) to a <code>$40.9k</code> early-December wick (~<code>$22.75/PH/day</code> hashprice). Active hashrate stepped down from ~<code>1,180 EH/s</code> to ~<code>940 EH/s</code> without a runaway death spiral thanks to industrial PPA curtailment—yet discrete 2016-block epochs stretched block intervals (~<code>10.7 min</code>), widening pre-retarget reorganization windows.</p>
+          <p>BTC closed at <code>$59,539.50</code> on Nov 30 and reached <code>$40,810.66</code> intraday on Dec 5, when hashprice was <code>$19.097/PH/day</code>. Estimated active hashrate was <code>915.98 EH/s</code> Nov 30 and <code>973.68 EH/s</code> Dec 3 (<code>135</code> blocks imply <code>10.67 min/block</code> that UTC day)—stretching discrete 2016-block epochs and widening pre-retarget reorganization windows without a runaway death spiral.</p>
         </div>
         <div class="card">
           <span class="badge badge-danger">Episode 2 · AI/HPC Pivot Paradox</span>
@@ -440,13 +440,13 @@
         </div>
         <div class="card">
           <span class="badge badge-warn">Episode 3 · Pool Power vs. Signaling</span>
-          <h3>NC = 2–3 vs. 2.53% BIP-110 Stall</h3>
-          <p>Foundry USA and AntPool routinely command <code>50–55%</code> of block templates (<code>Nakamoto Coefficient = 2–3</code>). Yet in August 2026, the proposed anti-inscription soft fork <code>BIP-110</code> stalled at just <code>2.53%</code> block-version signaling despite <code>&gt;128M</code> cumulative inscriptions—proving that template centralization and economic signaling incentives require separate models.</p>
+          <h3>NC = 2–4 vs. 2.53% BIP-110 Stall</h3>
+          <p>By daily integer blocks, the minimum number of pools strictly exceeding half was <code>2</code> on <code>60</code> days, <code>3</code> on <code>229</code> days, and <code>4</code> on <code>3</code> days (Feb 18–Dec 6); template control is a separate measure. Yet in August 2026, the proposed anti-inscription soft fork <code>BIP-110</code> stalled at just <code>2.53%</code> block-version signaling despite <code>&gt;128M</code> cumulative inscriptions—illustrating that template centralization and economic signaling incentives require separate models.</p>
         </div>
         <div class="card">
           <span class="badge badge-accent">Episode 4 · Liquidity Evaporation</span>
           <h3>ETF Basis &amp; Corporate Treasuries</h3>
-          <p>November 2026 saw <code>$5.4–$6.2B</code> in US Spot ETF outflows, CME basis unwinds, and passive index-exclusion pressure on leveraged BTC treasuries (<code>MSTR</code> holding ~<code>852k BTC</code> below its ~<code>$75.4k</code> cost basis). Rather than constant daily liquidity, order-book depth evaporated nonlinearly as volatility spiked.</p>
+          <p>November 2026 US spot ETF net outflows were <code>$6.2036 billion</code>. On Nov 30 Strategy disclosed <code>852,500 BTC</code> at an average cost of <code>$75,424/BTC</code>, alongside CME basis unwinds and passive MSCI index-exclusion pressure. Rather than constant daily liquidity, order-book depth evaporated nonlinearly as volatility spiked.</p>
         </div>
       </div>
     </section>
@@ -490,7 +490,7 @@
       </p>
       <figure id="fig-btc-regime">
         <svg xmlns="http://www.w3.org/2000/svg" class="chart-svg" viewBox="0 0 920 420" role="img" aria-label="Bitcoin monthly spot price trajectory and high-low volatility band from April 2024 through December 2026 overlaid with corporate treasury cost basis and miner breakeven bands">
-  <desc>Monthly BTC-USD spot close and intraday high-low range from April 2024 ($60.6k halving) to October 2025 ($126.2k intraday peak), February 2026 ($67.0k v1.2.0 baseline), and early December 2026 ($40.9k low, $46.5k Dec 6), compared against $75.4k leveraged corporate treasury cost basis and $38k-$62k miner breakeven tiers.</desc>
+  <desc>Monthly BTC-USD spot close and intraday high-low range from April 2024 ($60.6k halving) to October 2025 ($126.3k intraday high), February 2026 ($67.0k month-end close; Feb 17 close $67,466.70), and early December 2026 ($40.8k low, $46.4k Dec 6 close), compared against Strategy's $75,424/BTC cost basis (852,500 BTC) and $38k-$62k miner breakeven tiers.</desc>
   <rect x="74.0" y="301.7" width="814.0" height="29.1" class="svg-band-ok" opacity="0.20"></rect>
   <line x1="74.0" y1="324.9" x2="888.0" y2="324.9" class="svg-grid"></line>
   <text x="64.0" y="328.9" text-anchor="end" class="svg-axis-label">$40k</text>
@@ -527,7 +527,7 @@
   <polygon points="74.0,229.9 99.4,232.1 124.9,232.2 150.3,237.8 175.8,250.6 201.2,248.0 226.6,227.4 252.1,151.6 277.5,126.6 302.9,124.1 328.4,142.6 353.8,165.0 379.2,162.9 404.7,115.8 430.1,119.9 455.6,83.5 481.0,79.5 506.4,98.6 531.9,74.5 557.3,118.2 582.8,166.3 608.2,156.8 633.6,210.7 659.1,220.4 684.5,210.2 709.9,200.6 735.4,226.2 760.8,246.8 786.2,204.8 811.7,187.3 837.1,188.0 862.6,205.6 888.0,262.7 888.0,322.4 862.6,280.9 837.1,219.8 811.7,223.4 786.2,260.4 760.8,273.4 735.4,272.4 709.9,230.7 684.5,250.2 659.1,252.4 633.6,266.6 608.2,220.9 582.8,197.5 557.3,206.8 531.9,140.1 506.4,129.5 481.0,129.0 455.6,135.6 430.1,155.6 404.7,169.8 379.2,224.9 353.8,218.5 328.4,213.8 302.9,181.8 277.5,175.8 252.1,247.1 226.6,270.0 201.2,288.3 175.8,298.4 150.3,285.1 124.9,270.9 99.4,276.8 74.0,269.4" class="svg-area-primary" opacity="0.18"></polygon>
   <polyline points="74.0,265.0 99.4,245.1 124.9,259.0 150.3,253.4 175.8,269.8 201.2,257.2 226.6,237.1 252.1,160.9 277.5,169.7 302.9,143.6 328.4,196.0 353.8,201.3 379.2,167.4 404.7,137.1 430.1,129.9 455.6,104.8 481.0,126.7 506.4,109.8 531.9,122.8 557.3,178.5 582.8,186.9 608.2,212.7 633.6,246.5 659.1,242.9 684.5,219.5 709.9,227.4 735.4,271.0 760.8,258.7 786.2,212.9 811.7,198.4 837.1,216.2 862.6,268.2 888.0,306.1" fill="none" class="svg-line-primary" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"></polyline>
   <rect x="82.0" y="203.1" width="322" height="16" rx="3" class="svg-label-bg"></rect>
-  <text x="87.0" y="215.1" class="svg-note-warn">Corporate Treasury Avg Cost Basis (~$75.4k · ~852k BTC)</text>
+  <text x="87.0" y="215.1" class="svg-note-warn">Strategy · $75,424/BTC · 852,500 BTC</text>
   <rect x="82.0" y="265.0" width="318" height="16" rx="3" class="svg-label-bg"></rect>
   <text x="87.0" y="277.0" class="svg-note-danger">Tier-3 Grid-Exposed Fleet All-In Stress (~$62k)</text>
   <text x="86.0" y="323.8" class="svg-band-label-ok">Tier-1/2 Hydro &amp; PPA Cash Breakeven Floor ($38k–$48k · 15.5–21 J/TH)</text>
@@ -540,12 +540,12 @@
   <circle cx="531.9" cy="74.5" r="4.5" class="svg-dot-accent"></circle>
   <rect x="307.9" y="47.4" width="212.0" height="31" rx="4" class="svg-label-bg"></rect>
   <text x="515.9" y="60.4" text-anchor="end" class="svg-callout-title">Oct 2025 Cycle Peak</text>
-  <text x="515.9" y="74.4" text-anchor="end" class="svg-callout-sub">$126.2k high · ~1,180 EH/s peak</text>
+  <text x="515.9" y="74.4" text-anchor="end" class="svg-callout-sub">$126.3k intraday high (Oct 6)</text>
   <line x1="633.6" y1="246.5" x2="608.2" y2="318.8" class="svg-leader" stroke-dasharray="2,2"></line>
   <circle cx="633.6" cy="246.5" r="4.5" class="svg-dot-accent"></circle>
   <rect x="502.2" y="298.8" width="212.0" height="31" rx="4" class="svg-label-bg"></rect>
-  <text x="608.2" y="311.8" text-anchor="middle" class="svg-callout-title">Feb 17, 2026: v1.2.0 Preprint</text>
-  <text x="608.2" y="325.8" text-anchor="middle" class="svg-callout-sub">4 isolated Python models ($67.0k)</text>
+  <text x="608.2" y="311.8" text-anchor="middle" class="svg-callout-title">Feb 17: preprint v1.1.0</text>
+  <text x="608.2" y="325.8" text-anchor="middle" class="svg-callout-sub">Feb 17 $67.5k · Feb end $67.0k</text>
   <line x1="786.2" y1="212.9" x2="750.8" y2="131.4" class="svg-leader" stroke-dasharray="2,2"></line>
   <circle cx="786.2" cy="212.9" r="4.5" class="svg-dot-accent"></circle>
   <rect x="644.8" y="111.4" width="212.0" height="31" rx="4" class="svg-label-bg"></rect>
@@ -555,7 +555,7 @@
   <circle cx="888.0" cy="322.4" r="4.5" class="svg-dot-accent"></circle>
   <rect x="670.0" y="73.6" width="212.0" height="31" rx="4" class="svg-label-bg"></rect>
   <text x="878.0" y="86.6" text-anchor="end" class="svg-callout-title">Nov–Dec 2026 Crucible</text>
-  <text x="878.0" y="100.6" text-anchor="end" class="svg-callout-sub">-$5.4..6.2B ETF · $40.9k low / $46.5k</text>
+  <text x="878.0" y="100.6" text-anchor="end" class="svg-callout-sub">−$6.2036B Nov ETF · $40.8k low / $46.4k close</text>
   <rect x="84" y="10" width="14" height="10" class="svg-area-primary" opacity="0.35"></rect>
   <text x="104" y="19" class="svg-legend">Monthly Intraday High–Low Range</text>
   <line x1="316" y1="15" x2="338" y2="15" class="svg-line-primary" stroke-width="2.8"></line>
@@ -563,7 +563,7 @@
   <text x="888" y="406" text-anchor="end" class="svg-caption-inline">Source: Verified BTC-USD monthly OHLC series (Apr 2024 – Dec 6, 2026); structural cohort bands from baseline-bitcoin-2026.json.</text>
 </svg>
         <figcaption>
-          <strong>Figure 1 — Bitcoin Post-Halving Spot Trajectory &amp; Structural Stress Thresholds (Apr 2024 – Dec 6, 2026).</strong> Solid curve shows monthly closing price; shaded envelope spans monthly intraday highs and lows. Notice how the February 2026 <code>v1.2.0</code> publication sat mid-drawdown at <code>$67.0k</code> before the autumn rally (<code>$87.4k</code> high) and the sharp November–December breakdown to a <code>$40.9k</code> intraday wick.
+          <strong>Figure 1 — Bitcoin Post-Halving Spot Trajectory &amp; Structural Stress Thresholds (Apr 2024 – Dec 6, 2026).</strong> Solid curve shows monthly closing price; shaded envelope spans monthly intraday highs and lows. Notice how the February 17 Zenodo preprint <code>v1.1.0</code> (Git baseline <code>v1.2.0</code>, Feb 17 close <code>$67,466.70</code>; Feb month-end close plotted at <code>$66,967.85</code> / <code>$67.0k</code>) sat mid-drawdown before the autumn rally (<code>$87.4k</code> high) and the sharp November–December breakdown to a <code>$40.8k</code> (<code>$40,810.66</code>) intraday low and <code>$46.4k</code> (<code>$46,390.51</code>) Dec 6 close.
         </figcaption>
       </figure>
 

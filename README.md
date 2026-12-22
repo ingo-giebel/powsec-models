@@ -2,7 +2,7 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -20,7 +20,7 @@ PoW Security Models (`powsec-models`) is an open-source quantitative risk and Mo
 
 The DOI above identifies the February study. The repository distinguishes three stages:
 
-- **Frozen `v1.2.0` baseline ([legacy](legacy/README.md)):** Preserves the standalone Python simulation scripts, CSV/PDF outputs, and Quarto/LaTeX manuscript of the February 17, 2026 study *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (`DOI: 10.5281/zenodo.18675186`, concept `DOI: 10.5281/zenodo.18673975`).
+- **Frozen `v1.2.0` baseline ([legacy](legacy/README.md)):** Preserves the standalone Python simulation scripts, CSV/PDF outputs, and Quarto/LaTeX manuscript at frozen Git tag `v1.2.0` (`dc836b1`), accompanying the February 17, 2026 study *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (Zenodo preprint `v1.1.0`, `DOI: 10.5281/zenodo.18675186`, preprint Concept `DOI: 10.5281/zenodo.18675185`; software `v1.1.0`, `DOI: 10.5281/zenodo.18673975`).
 - **Released `v2.0.0` Rust architecture ([rust](programs/rust/README.md), [concept](concept/README.md)):** Rebuilds the framework in safe Rust as five coupled engines—discrete 2016-block Poisson difficulty epochs with vulnerability-window dilation, bivariate miner balance-sheet and AI/HPC equity-beta stress, entity-adjusted pool concentration and signaling governance (`BIP-110`), self-regulating congested fee auctions, and state-dependent panic-liquidity cascades across Spot ETFs, CME basis unwinds, and corporate BTC treasuries (`MSTR`/index mechanics)—with bijective RQMC Owen-scrambled Sobol global sensitivity analysis (`powsec-core` and `powsec-cli` `2.0.0`).
 - **In progress toward `v2.1.0`:** `M3` adds [powsec-cli backtest](programs/rust/powsec-cli/README.md) to compare the frozen baseline and coupled hindcasts with February–December 2026 observations. The [backtest policy](configuration/backtest-policy.json) defines the scoring, ablation, and warning tests. The [mutation policy](configuration/mutation-policy.json) defines change-scoped qualification against `v2.0.0`. In parallel, the `M4` [standalone paper](paper/README.md) and figures are ready for review, not yet accepted or published.
 

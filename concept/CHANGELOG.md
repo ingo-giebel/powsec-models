@@ -2,7 +2,7 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.20.0"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261222-002
+
+```yaml
+id: "CHG-20261222-002"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "concept/CONCEPT.md"
+breaking: false
+```
+
+Separates frozen repository tag `v1.2.0` (`dc836b1`), software `v1.1.0` (`DOI: 10.5281/zenodo.18673975`), and Zenodo preprint `v1.1.0` (`DOI: 10.5281/zenodo.18675186`, preprint Concept `DOI: 10.5281/zenodo.18675185`) in `CONCEPT.md` (`0.6.7`) and labels Table 3 Row 4 feerate comparison as observed daily median vs. simulated closing feerate.
 
 ## CHG-20261222-001
 

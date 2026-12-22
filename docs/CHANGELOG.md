@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.85.0"
+version: "0.86.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261222-010
+
+```yaml
+id: "CHG-20261222-010"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.92.0`) to separate frozen repository tag `v1.2.0` (`dc836b1`), software `v1.1.0` (`DOI: 10.5281/zenodo.18673975`), and Zenodo preprint `v1.1.0` (`DOI: 10.5281/zenodo.18675186`, preprint Concept `DOI: 10.5281/zenodo.18675185`), record Pillar 2 epoch false-alarm counts (`10` and `5`), and synchronize `CONCEPT.md` `0.6.7`.
 
 ## CHG-20261222-009
 

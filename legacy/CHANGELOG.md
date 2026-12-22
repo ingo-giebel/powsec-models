@@ -2,17 +2,32 @@
 title: "PoW Security Models legacy changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-06"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models legacy changelog
 
 This changelog records intentional changes in `legacy` and their consequences.
+
+## CHG-20261222-001
+
+```yaml
+id: "CHG-20261222-001"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "legacy/README.md"
+  - "legacy/paper-v1/README.md"
+breaking: false
+```
+
+Distinguishes frozen repository tag `v1.2.0` (`dc836b1`), Zenodo preprint `v1.1.0` (`DOI: 10.5281/zenodo.18675186`, preprint Concept `DOI: 10.5281/zenodo.18675185`), and software `v1.1.0` (`DOI: 10.5281/zenodo.18673975`, software Concept `DOI: 10.5281/zenodo.18673974`) in `README.md` (`0.3.0`) and `paper-v1/README.md` (`0.2.0`) while leaving SHA-256-sealed `PROVENANCE.md` (`0.2.0`) and all archived `v1.2.0` simulation and manuscript files byte-unchanged.
 
 ## CHG-20261206-003
 

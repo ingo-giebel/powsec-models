@@ -31,7 +31,7 @@ bibliography: references.bib
 
 **Repository:** [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models) (target release `v2.1.0`, MIT License)\
 **Publication Status:** Standalone follow-up preprint (new Zenodo record planned; manuscript metadata in `paper/.zenodo.json`)\
-**Frozen Ex-Ante Baseline:** @giebel2026v1, *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (`2026-02-17`), Zenodo preprint `v1.1.0`, DOI [10.5281/zenodo.18675186](https://doi.org/10.5281/zenodo.18675186) (preprint Concept DOI [10.5281/zenodo.18675185](https://doi.org/10.5281/zenodo.18675185); frozen repository baseline `v1.2.0`, software DOI [10.5281/zenodo.18673975](https://doi.org/10.5281/zenodo.18673975))
+**Frozen Ex-Ante Baseline:** @giebel2026v1, *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (`2026-02-17`), Zenodo preprint `v1.1.0`, DOI [10.5281/zenodo.18675186](https://doi.org/10.5281/zenodo.18675186) (preprint Concept DOI [10.5281/zenodo.18675185](https://doi.org/10.5281/zenodo.18675185); software `v1.1.0`, DOI [10.5281/zenodo.18673975](https://doi.org/10.5281/zenodo.18673975); frozen repository baseline `v1.2.0`)
 
 ---
 
