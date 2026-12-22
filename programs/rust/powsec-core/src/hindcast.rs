@@ -1059,15 +1059,10 @@ fn eval_expansion_quotient(e: &mut Vec<f64>, denom: f64, scale_exp: i32) -> f64 
     let mut rem2 = rem_prefix.to_vec();
     grow_expansion(&mut rem2, r1);
     compress_expansion(&mut rem2);
-    let (mut r2_sum, mut r2_err) = (0.0_f64, 0.0_f64);
-    for &v in rem2.iter().rev() {
-        let (s, err) = two_sum(r2_sum, v);
-        r2_sum = s;
-        r2_err += err;
-    }
-    let r2_total = r2_sum + r2_err;
+    let r2_top = rem2.last().copied().unwrap_or(0.0);
+
     let (q_hi, q_lo) = two_sum(q0, dq1);
-    let q = q_hi + (q_lo + (r2_total / denom));
+    let q = q_hi + (q_lo + (r2_top / denom));
     libm::scalbn(q, scale_exp)
 }
 
@@ -1178,7 +1173,7 @@ fn decompose_finite_f64(x: f64) -> Result<(bool, u64, i32), &'static str> {
     if raw_exp == 0 {
         Ok((neg, frac, -1_074))
     } else {
-        Ok((neg, (1_u64 << 52) | frac, raw_exp - 1_075))
+        Ok((neg, (1_u64 << 52) + frac, raw_exp - 1_075))
     }
 }
 
@@ -1215,14 +1210,11 @@ fn exact_cmp_ge_shifted(words: &[u64; EXACT_SUM_WORDS], md: u64, s: i32) -> bool
 fn exact_extract_u128_shr(words: &[u64; EXACT_SUM_WORDS], r: usize) -> u128 {
     let wi = r / 64;
     let bo = (r % 64) as u32;
+    let lo128 = u128::from(exact_word(words, wi)) + (u128::from(exact_word(words, wi + 1)) << 64);
     if bo == 0 {
-        let w0 = exact_word(words, wi);
-        let w1 = exact_word(words, wi + 1);
-        (w0 as u128) | ((w1 as u128) << 64)
+        lo128
     } else {
-        let w0 = (exact_word(words, wi) >> bo) | (exact_word(words, wi + 1) << (64 - bo));
-        let w1 = (exact_word(words, wi + 1) >> bo) | (exact_word(words, wi + 2) << (64 - bo));
-        (w0 as u128) | ((w1 as u128) << 64)
+        (lo128 >> bo) + (u128::from(exact_word(words, wi + 2)) << (128 - bo))
     }
 }
 
@@ -1340,7 +1332,7 @@ impl ExactWeightedSum68 {
             return Err("non-finite or zero denominator");
         }
         let (neg_d, md, ed) = decompose_finite_f64(denom)?;
-        let neg_s = (self.words[EXACT_SUM_WORDS - 1] >> 63) != 0;
+        let neg_s = (self.words[EXACT_SUM_WORDS - 1] as i64).is_negative();
         if neg_s {
             let mut carry = true;
             for w in &mut self.words {
@@ -1376,7 +1368,7 @@ impl ExactWeightedSum68 {
         let k = cap_e - u_exp;
         let md128 = md as u128;
         let (q, round_up) = if k == 0 {
-            let num = (self.words[0] as u128) | ((self.words[1] as u128) << 64);
+            let num = u128::from(self.words[0]) + (u128::from(self.words[1]) << 64);
             let q = (num / md128) as u64;
             let rem = (num % md128) as u64;
             let two_rem = rem.wrapping_mul(2);
@@ -1416,7 +1408,7 @@ impl ExactWeightedSum68 {
             }
             ((e + 1 + 1_023) as u64) << 52
         } else {
-            (((e + 1_023) as u64) << 52) | (q_rnd & ((1_u64 << 52) - 1))
+            (((e + 1_023) as u64) << 52) + (q_rnd - (1_u64 << 52))
         };
         if res_neg {
             bits |= 1_u64 << 63;
@@ -1449,7 +1441,7 @@ fn exact_banded_type7_quantile(
     let mut low = Vec::new();
 
     for (w, value) in [(w_lo, lo_val), (w_hi, hi_val)] {
-        if value == 0.0 || w == 0.0 {
+        if value == 0.0 {
             continue;
         }
         let exp = libm::ilogb(value);
@@ -2324,8 +2316,9 @@ fn validate_policy_scalars(
         ));
     }
     PriceBinGrid::from_policy(PriceBinGridPolicy {
+        lower_bound_usd: policy.price_bin_grid_policy.lower_bound_usd,
+        bin_width_usd: policy.price_bin_grid_policy.bin_width_usd,
         bin_count: 1,
-        ..policy.price_bin_grid_policy
     })
     .map_err(HindcastError::PriceBinGrid)?;
 
@@ -2526,7 +2519,7 @@ fn estimate_hindcast_workspace_bytes(
         + size_of::<u64>()
         + 5 * size_of::<Option<f64>>()
         + size_of::<Option<u32>>()
-        + 2 * size_of::<bool>();
+        + size_of::<[bool; 2]>();
     let fixed_path_day_bytes = mul(
         retained_records,
         per_path_day_fixed_elem,
@@ -2600,11 +2593,7 @@ fn estimate_hindcast_workspace_bytes(
     let e5_lag_f = libm::floor(HOURS_PER_DAY * e5.etf_momentum_window_days / dt_hours);
     let e5_vol_f = libm::ceil(HOURS_PER_DAY * e5.realized_vol_window_days / dt_hours).max(1.0);
     let max_f64_elems = (isize::MAX as usize / size_of::<f64>()) as f64;
-    if !e5_lag_f.is_finite()
-        || !e5_vol_f.is_finite()
-        || e5_lag_f >= max_f64_elems
-        || e5_vol_f >= max_f64_elems
-    {
+    if !(e5_lag_f < max_f64_elems && e5_vol_f < max_f64_elems) {
         return Err(HindcastError::WorkMemoryBudgetExceeded {
             detail: String::from("Engine 5 history window exceeds addressable storage"),
         });
@@ -2885,6 +2874,87 @@ pub(crate) fn preflight_window_prior_jump_tail(
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
+fn compute_corporate_day_ratios(
+    btc_holdings: f64,
+    convertible_debt_usd: f64,
+    secured_debt_usd: f64,
+    corporate_cash_usd: f64,
+    corporate_equity_usd: f64,
+    closing_spot: f64,
+    path_index: u64,
+    day_start_step: u64,
+    k_u64: u64,
+) -> Result<(f64, f64, f64), PathFailure> {
+    if btc_holdings == 0.0 {
+        return Ok((0.0, 0.0, 0.0));
+    }
+    let gross_btc_usd = btc_holdings * closing_spot;
+    if !gross_btc_usd.is_finite() || gross_btc_usd <= 0.0 {
+        return Err(PathFailure {
+            path_index,
+            step_index: Some(day_start_step + k_u64 - 1),
+            source: SimulationError::NonFiniteArithmetic {
+                stage: crate::rng::StageId::Stage5Engine5Cascade,
+                detail: "corporate gross BTC value non-finite or non-positive",
+            },
+        });
+    }
+    let net_debt = (convertible_debt_usd + secured_debt_usd - corporate_cash_usd).max(0.0);
+    Ok((
+        corporate_equity_usd / gross_btc_usd,
+        net_debt / gross_btc_usd,
+        secured_debt_usd / gross_btc_usd,
+    ))
+}
+
+type DayClosingConcentration = (
+    Option<u32>,
+    bool,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+    Option<f64>,
+);
+
+fn evaluate_day_closing_concentration(
+    scenario: &ScenarioConfig,
+    closing_active_total: f64,
+    cohort_active: &[f64],
+    pool_shares: Option<&[f64]>,
+    path_index: u64,
+    day_start_step: u64,
+    k_u64: u64,
+) -> Result<DayClosingConcentration, PathFailure> {
+    Ok(
+        if closing_active_total > 0.0
+            && let Some(pool_shares) = pool_shares
+        {
+            let metrics = evaluate_entity_concentration(
+                &scenario.engine2_miners,
+                &scenario.engine3_pool_governance,
+                cohort_active,
+                pool_shares,
+            )
+            .map_err(|source| PathFailure {
+                path_index,
+                step_index: Some(day_start_step + k_u64 - 1),
+                source,
+            })?;
+            (
+                metrics.nakamoto_coefficient_51,
+                metrics.no_entity_majority,
+                Some(metrics.hhi_entity_lb),
+                Some(metrics.hhi_entity_ub_disjoint),
+                Some(metrics.hhi_entity_ub),
+                Some(metrics.max_named_entity_share),
+            )
+        } else {
+            (None, true, None, None, None, None)
+        },
+    )
+}
+
 fn run_single_hindcast_path(
     scenario: &ScenarioConfig,
     schedule: &[DailyAiConditioningSlot],
@@ -3049,9 +3119,7 @@ fn run_single_hindcast_path(
             .map_err(|source| {
                 let exact_step = match &source {
                     SimulationError::StepRngWordBudgetExceeded { step_index, .. } => *step_index,
-                    SimulationError::PosteriorJumpTruncationExceeded { step_index, .. } => {
-                        *step_index
-                    }
+                    // Posterior truncation is evaluated at the window start.
                     _ => day_start_step,
                 };
                 PathFailure {
@@ -3127,57 +3195,35 @@ fn run_single_hindcast_path(
 
         for (j, t) in state.engine5.corporate_treasuries.iter().enumerate() {
             corp_btc_sold.push(daily_corp_btc_sold[j]);
-            if t.btc_holdings == 0.0 {
-                corp_gross_mnav.push(0.0);
-                corp_net_ltv.push(0.0);
-                corp_secured_ltv.push(0.0);
-            } else {
-                let gross_btc_usd = t.btc_holdings * closing_spot;
-                if !gross_btc_usd.is_finite() || gross_btc_usd <= 0.0 {
-                    return Err(PathFailure {
-                        path_index,
-                        step_index: Some(day_start_step + k_u64 - 1),
-                        source: SimulationError::NonFiniteArithmetic {
-                            stage: crate::rng::StageId::Stage5Engine5Cascade,
-                            detail: "corporate gross BTC value non-finite or non-positive",
-                        },
-                    });
-                }
-                let net_debt =
-                    (t.convertible_debt_usd + t.secured_debt_usd - t.corporate_cash_usd).max(0.0);
-                corp_gross_mnav.push(t.corporate_equity_usd / gross_btc_usd);
-                corp_net_ltv.push(net_debt / gross_btc_usd);
-                corp_secured_ltv.push(t.secured_debt_usd / gross_btc_usd);
-            }
+            let (gross_mnav, net_ltv, secured_ltv) = compute_corporate_day_ratios(
+                t.btc_holdings,
+                t.convertible_debt_usd,
+                t.secured_debt_usd,
+                t.corporate_cash_usd,
+                t.corporate_equity_usd,
+                closing_spot,
+                path_index,
+                day_start_step,
+                k_u64,
+            )?;
+            corp_gross_mnav.push(gross_mnav);
+            corp_net_ltv.push(net_ltv);
+            corp_secured_ltv.push(secured_ltv);
+
             corp_wiped_out.push(t.corporate_equity_usd == 0.0);
         }
 
         let closing_active_total = state.engine2_settlement.total_active_hashrate_ehs();
-        let (nak_51, no_maj, hhi_lb, hhi_ub_disj, hhi_ub, max_share) = if closing_active_total > 0.0
-            && let Some(pool_shares) = state.engine3_routing.pool_shares.as_deref()
-        {
-            let metrics = evaluate_entity_concentration(
-                &scenario.engine2_miners,
-                &scenario.engine3_pool_governance,
+        let (nak_51, no_maj, hhi_lb, hhi_ub_disj, hhi_ub, max_share) =
+            evaluate_day_closing_concentration(
+                scenario,
+                closing_active_total,
                 &day_cohort_active_scratch,
-                pool_shares,
-            )
-            .map_err(|source| PathFailure {
+                state.engine3_routing.pool_shares.as_deref(),
                 path_index,
-                step_index: Some(day_start_step + k_u64 - 1),
-                source,
-            })?;
-            (
-                metrics.nakamoto_coefficient_51,
-                metrics.no_entity_majority,
-                Some(metrics.hhi_entity_lb),
-                Some(metrics.hhi_entity_ub_disjoint),
-                Some(metrics.hhi_entity_ub),
-                Some(metrics.max_named_entity_share),
-            )
-        } else {
-            (None, true, None, None, None, None)
-        };
+                day_start_step,
+                k_u64,
+            )?;
 
         spot_btc_close_usd.push(closing_spot);
         active_hashrate_ehs.push(closing_active_total);
@@ -3254,6 +3300,32 @@ fn path_fraction(count: usize, paths: usize) -> f64 {
     count as f64 / paths as f64
 }
 
+fn run_hindcast_paths_parallel<T: Send, F: Fn(usize) -> T + Sync>(
+    paths_usize: usize,
+    rayon_threads: usize,
+    f: F,
+) -> Result<Vec<Option<T>>, HindcastError> {
+    let mut slots = try_reserve_vec(paths_usize, "worker result slots")?;
+    slots.resize_with(paths_usize, || None);
+    let mut execute = || {
+        slots.par_iter_mut().enumerate().for_each(|(m, slot)| {
+            *slot = Some(f(m));
+        });
+    };
+    if rayon_threads == 0 {
+        execute();
+    } else {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(rayon_threads)
+            .build()
+            .map_err(|err| HindcastError::ThreadPoolBuild {
+                detail: err.to_string(),
+            })?;
+        pool.install(execute);
+    }
+    Ok(slots)
+}
+
 fn execute_conditioned_hindcast_core(
     scenario: &ScenarioConfig,
     schedule: &[DailyAiConditioningSlot],
@@ -3310,35 +3382,9 @@ fn execute_conditioned_hindcast_core(
     let price_grid = PriceBinGrid::from_policy(policy.price_bin_grid_policy)
         .map_err(HindcastError::PriceBinGrid)?;
 
-    let mut slots: Vec<Option<Result<PathHindcastData, PathFailure>>> =
-        try_reserve_vec(paths_usize, "worker result slots")?;
-    for _ in 0..paths_usize {
-        slots.push(None);
-    }
-
-    let run_parallel = |slots: &mut [Option<Result<PathHindcastData, PathFailure>>]| {
-        slots.par_iter_mut().enumerate().for_each(|(m, slot)| {
-            *slot = Some(run_single_hindcast_path(
-                scenario,
-                schedule,
-                steps_per_day,
-                policy,
-                m as u64,
-            ));
-        });
-    };
-
-    if policy.rayon_threads == 0 {
-        run_parallel(&mut slots);
-    } else {
-        let pool = rayon::ThreadPoolBuilder::new()
-            .num_threads(policy.rayon_threads)
-            .build()
-            .map_err(|err| HindcastError::ThreadPoolBuild {
-                detail: err.to_string(),
-            })?;
-        pool.install(|| run_parallel(&mut slots));
-    }
+    let slots = run_hindcast_paths_parallel(paths_usize, policy.rayon_threads, |m| {
+        run_single_hindcast_path(scenario, schedule, steps_per_day, policy, m as u64)
+    })?;
 
     let mut path_data = try_reserve_vec(paths_usize, "collected path data")?;
     let mut max_btc_res = 0.0_f64;
@@ -4377,6 +4423,186 @@ mod tests {
     use std::error::Error;
 
     #[test]
+    fn band_promotion_preserves_cancellation_and_extreme_quotients() {
+        use libm::scalbn;
+        assert_eq!(
+            finish_banded_quotient(vec![], vec![scalbn(1.5, 422)], vec![], 0.25),
+            Ok(scalbn(1.5, 424))
+        );
+        assert_eq!(
+            finish_banded_quotient(
+                vec![scalbn(1.0, 420)],
+                vec![-scalbn(1.0, 1020)],
+                vec![1.0],
+                1.0
+            ),
+            Ok(scalbn(1.0, -600))
+        );
+        assert_eq!(
+            finish_banded_quotient(vec![], vec![], vec![scalbn(1.0, -500)], scalbn(1.0, -100)),
+            Ok(scalbn(1.0, -1000))
+        );
+        assert_eq!(
+            exact_banded_mean(&[scalbn(1.0, 450), scalbn(3.0, 450)]),
+            Ok(scalbn(1.0, 451))
+        );
+    }
+
+    #[test]
+    fn expansion_last_residual_scales_before_breaking_a_tie() {
+        for denom in [1.0, 2.0] {
+            // At 2^-106 the correction itself ties and rounds back to 2^-53.
+            // One full ULP of the correction survives the inner addition.
+            for (exp, expected) in [(-106, 1.0), (-105, 1.0 + f64::EPSILON)] {
+                let mut expansion = vec![libm::scalbn(denom, exp), libm::scalbn(denom, -53), denom];
+                assert_eq!(eval_expansion_quotient(&mut expansion, denom, 0), expected);
+            }
+        }
+        // Division by three leaves a nonzero second remainder opposing q_lo.
+        let mut expansion = vec![libm::scalbn(5.0, -106), libm::scalbn(3.0, -53), 3.0];
+        assert_eq!(
+            eval_expansion_quotient(&mut expansion, 3.0, 0),
+            1.0 + f64::EPSILON
+        );
+    }
+
+    #[test]
+    fn exact_quotient_resolves_halfway_and_sticky_bits() -> Result<(), &'static str> {
+        let ulp = f64::EPSILON;
+        let half = ulp / 2.0;
+        for (base, first, tail, expected) in [
+            (1.0, half, 0.0, 1.0),
+            (1.0 + ulp, half, 0.0, 1.0 + 2.0 * ulp),
+            (1.0, half, ulp / 4.0, 1.0 + ulp),
+            (1.0, half, libm::scalbn(1.0, -106), 1.0 + ulp),
+            (1.0, half, libm::scalbn(1.0, -200), 1.0 + ulp),
+            (1.0 + ulp, ulp / 4.0, ulp / 8.0, 1.0 + ulp),
+        ] {
+            assert_eq!(
+                exact_weighted_quotient(&[(1.0, base), (1.0, first), (1.0, tail)], 1.0)?,
+                expected
+            );
+        }
+
+        let tiny = f64::from_bits(1);
+        let min = f64::MIN_POSITIVE;
+        // k = 0 with nonzero numerator bits in both low words.
+        assert_eq!(
+            exact_weighted_quotient(
+                &[
+                    (libm::scalbn(1.0, -1000), libm::scalbn(1.5, -1044)),
+                    (tiny, tiny)
+                ],
+                min
+            )?,
+            1.5 * min
+        );
+        // Odd divisors put the half-ULP bit exactly at r - 1. Vary the two
+        // adjacent high bits independently of the parity of the quotient.
+        for md in [3, 5] {
+            let denom = f64::from_bits(md);
+            for r in [1, 2] {
+                let base = libm::scalbn(min, r);
+                let next = f64::from_bits(base.to_bits() + 1);
+                let half_ulp = libm::scalbn(tiny, r - 1);
+                for (value, expected) in [(base, base), (next, f64::from_bits(base.to_bits() + 2))]
+                {
+                    assert_eq!(
+                        exact_weighted_quotient(&[(denom, value), (denom, half_ulp)], denom)?,
+                        expected
+                    );
+                }
+                if r == 2 {
+                    assert_eq!(
+                        exact_weighted_quotient(
+                            &[(denom, base), (denom, half_ulp), (tiny, tiny)],
+                            denom
+                        )?,
+                        next
+                    );
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn exact_extraction_keeps_distinct_words_at_aligned_and_split_offsets() {
+        let mut words = [0; EXACT_SUM_WORDS];
+        words[1] = 0x1234_5678_9abc_def0;
+        words[2] = 0xfedc_ba98_7654_3210;
+        words[3] = 0x3_4567;
+        assert_eq!(
+            exact_extract_u128_shr(&words, 64),
+            0xfedc_ba98_7654_3210_1234_5678_9abc_def0
+        );
+        assert_eq!(
+            exact_extract_u128_shr(&words, 64 + 17),
+            0xa2b3_ff6e_5d4c_3b2a_1908_091a_2b3c_4d5e
+        );
+    }
+
+    #[test]
+    fn closing_ratios_distinguish_zero_holdings_from_invalid_collateral() {
+        let ratios =
+            |btc, spot| compute_corporate_day_ratios(btc, 13.0, 3.0, 6.0, 40.0, spot, 7, 4, 2);
+        assert_eq!(ratios(0.0, 1.0).ok(), Some((0.0, 0.0, 0.0)));
+        assert_eq!(ratios(4.0, 2.0).ok(), Some((5.0, 1.25, 0.375)));
+        for magnitude in [1e300, 1e-300] {
+            assert!(matches!(
+                ratios(magnitude, magnitude),
+                Err(PathFailure {
+                    path_index: 7,
+                    step_index: Some(5),
+                    source: SimulationError::NonFiniteArithmetic { .. }
+                })
+            ));
+        }
+    }
+
+    #[test]
+    fn closing_concentration_skips_halts_and_locates_invalid_shares() -> Result<(), Box<dyn Error>>
+    {
+        let (verified, _, _) = verified_fixture()?;
+        let close = |total, shares: &[f64]| {
+            evaluate_day_closing_concentration(
+                &verified.config,
+                total,
+                &[25.0; 4],
+                Some(shares),
+                7,
+                4,
+                2,
+            )
+        };
+        assert_eq!(
+            close(0.0, &[0.5, 0.5]).ok(),
+            Some((None, true, None, None, None, None))
+        );
+        assert!(matches!(
+            close(100.0, &[]),
+            Err(PathFailure {
+                path_index: 7,
+                step_index: Some(5),
+                ..
+            })
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn parallel_paths_use_ambient_or_requested_pool() -> Result<(), Box<dyn Error>> {
+        let ambient = rayon::ThreadPoolBuilder::new().num_threads(2).build()?;
+        for (threads, expected) in [(0, 2), (1, 1)] {
+            let slots = ambient.install(|| {
+                run_hindcast_paths_parallel(2, threads, |_| rayon::current_num_threads())
+            })?;
+            assert_eq!(slots, vec![Some(expected); 2]);
+        }
+        Ok(())
+    }
+
+    #[test]
     fn type7_weights_cross_both_exponent_bands_without_losing_scale() {
         for exponent in [-513, -512, -511, 511, 512, 513] {
             let x = libm::scalbn(1.0, exponent);
@@ -4520,6 +4746,9 @@ mod tests {
             "2024-02-29",
             "2026-02-17",
             "2026-12-31",
+            "2100-03-01",
+            "2100-12-31",
+            "2399-12-31",
         ] {
             let d = parse_utc_civil_day(date).ok_or_else(|| {
                 HindcastError::InvalidConditioningSchedule {
@@ -5054,6 +5283,10 @@ mod tests {
         assert!(
             matches!(check(&p),Err(e @ HindcastError::PriceBinGrid(_)) if e.source().is_some())
         );
+        p.price_bin_grid_policy.bin_count = usize::MAX;
+        check(&p)?;
+        p.price_bin_grid_policy.bin_width_usd = -1.0;
+        assert!(matches!(check(&p), Err(HindcastError::PriceBinGrid(_))));
         let days = schedule.len();
         assert_eq!(validate_step_grid_alignment(&scenario, days, 24)?, 24);
         assert!(matches!(
@@ -6209,6 +6442,92 @@ mod tests {
             ));
             assert!(failure.step_index > previous);
             previous = failure.step_index;
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn two_day_hindcast_keeps_cohort_treasury_and_basis_windows_aligned()
+    -> Result<(), Box<dyn Error>> {
+        let (verified, schedule, mut policy) = verified_fixture()?;
+        let mut cfg = verified.config;
+        let days = &schedule.slots()[..2];
+        cfg.simulation.horizon_days = 2.0;
+        cfg.simulation.total_steps = 2;
+        cfg.simulation.time_step_hours = 24.0;
+        cfg.simulation.final_step_hours = 24.0;
+        policy.override_paths = Some(2);
+        policy.pure_play_cohort_indices = vec![0];
+        policy.exit_cascade_window_days = 1;
+        policy.price_bin_grid_policy = PriceBinGridPolicy {
+            lower_bound_usd: 0.0,
+            bin_width_usd: 1_000_000.0,
+            bin_count: 1,
+        };
+
+        // Keep both fleets inside the dispatch hysteresis band. Only the first
+        // exhausts its cash on day two, changing both its active and solvent flags.
+        let cohorts = &mut cfg.engine2_miners.cohorts;
+        cohorts.truncate(2);
+        for (c, installed) in cohorts.iter_mut().zip([200.0, 80.0]) {
+            c.installed_hashrate_ehs = installed;
+            c.initial_active_fraction = 0.5;
+            c.curtailment_credit_usd_per_mwh = 1.0;
+            c.restart_hysteresis_usd_per_mwh = 1_000.0;
+        }
+        let first = &mut cohorts[0];
+        first.initial_cash_usd = 150_000_000.0;
+        first.fixed_opex_usd_per_day = 100_000_000.0;
+        first.initial_btc_treasury = 0.0;
+        first.operating_btc_liquidation_fraction = 1.0;
+        first.max_revolver_debt_usd = 0.0;
+
+        let cascade = &mut cfg.engine5_liquidity_cascade;
+        cascade.initial_futures_basis_annual_pct = 1.0;
+        cascade.equilibrium_futures_basis_annual_pct = 1.0;
+        cascade.basis_return_sensitivity_pct = 0.0;
+        cascade.basis_hurdle_annual_pct = 2.0;
+        cascade.basis_unwind_btc_per_annual_pct = 10.0;
+        let mut second = cascade.corporate_treasuries[0].clone();
+        second.entity_id = String::from("second-treasury");
+        second.btc_holdings = 10.0;
+        second.secured_debt_usd = 10_000_000.0;
+        second.secured_ltv_liquidation_threshold = 0.5;
+        second.forced_sale_rate_per_day = libm::log(2.0);
+        policy.corporate_sale_windows.push(HindcastSaleWindowSpec {
+            entity_id: second.entity_id.clone(),
+            start_date_utc: days[1].date_utc.clone(),
+            end_date_utc: days[1].date_utc.clone(),
+        });
+        cascade.corporate_treasuries.push(second);
+
+        let r = execute_synthetic_conditioned_hindcast(&cfg, days, &policy)?;
+        assert_eq!(r.paths_executed, 2);
+        assert_eq!(r.daily.len(), 2);
+        assert_eq!(r.exit_cascade_months.len(), 2);
+        for (d, (day, window)) in r.daily.iter().zip(&r.exit_cascade_months).enumerate() {
+            assert_eq!(
+                day.cohorts[0].active_hashrate_ehs.point_mean,
+                [100.0, 0.0][d]
+            );
+            assert_eq!(day.cohorts[1].active_hashrate_ehs.point_mean, 40.0);
+            assert_eq!(
+                day.corporate_treasuries[1].btc_sold.point_mean,
+                [5.0, 2.5][d]
+            );
+            assert_eq!(day.basis_unwind_btc.point_mean, 10.0);
+            assert_eq!(window.basis_unwind_btc.point_mean, 10.0);
+            assert_eq!(
+                window.combined_exit_btc.point_mean,
+                window.etf_redemption_btc.point_mean + window.basis_unwind_btc.point_mean
+            );
+        }
+        assert_eq!(r.corporate_sale_windows[0].btc_sold.point_mean, 2.5);
+        for (curve, inactive) in r.binned_cohort_capitulation.iter().zip([0.75, 0.5]) {
+            assert_eq!(
+                curve.inactive_hashrate_fraction_curve.bins[0].conditional_mean,
+                Some(inactive)
+            );
         }
         Ok(())
     }
