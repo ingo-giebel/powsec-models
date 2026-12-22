@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.37.0"
+version: "0.38.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261222-006
+
+```yaml
+id: "CHG-20261222-006"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Hardens Stage 0 domain hashing, state commits, unbiased substep bucket rejection bounds, and compensated Gaussian bridge means in `powsec-core::stage0` (`49/49` delta verified at `0` missed) and expands `scorecard`, `hindcast`, `early_warning`, and `powsec-cli` policy, provenance, and preflight integration suites (`631` passing Rust test executions, `96.04%` line coverage across `63,926` lines).
 
 ## CHG-20261222-005
 

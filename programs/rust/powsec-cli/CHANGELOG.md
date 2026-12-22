@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261222-004
+
+```yaml
+id: "CHG-20261222-004"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+breaking: false
+```
+
+Expands `cli_integration` verification across `BacktestPolicy` execution projections, loader file attribution, relative-path suffix/segment grammar, and output destination preflight guards.
 
 ## CHG-20261222-003
 

@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.33.0"
+version: "0.34.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261222-006
+
+```yaml
+id: "CHG-20261222-006"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/stage0.rs"
+  - "programs/rust/powsec-core/tests/m32_regime2_hindcast.rs"
+  - "programs/rust/powsec-core/tests/m32_table3_scorecard.rs"
+  - "programs/rust/powsec-core/tests/m33_early_warning.rs"
+breaking: false
+```
+
+Simplifies equivalent subnormal scaling/ratio guards and window duration bounds in `powsec-core::stage0`, extracts unit-tested substep bucket rejection and compensated bridge mean helpers, and expands `stage0`, `hindcast`, `scorecard`, and `early_warning` boundary and error-source integration suites while preserving bit-identical `powsec-cli backtest` outputs.
 
 ## CHG-20261222-005
 

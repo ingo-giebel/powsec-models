@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.68.0"
+version: "0.69.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261222-006
+
+```yaml
+id: "CHG-20261222-006"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Hardens Stage 0 domain hashing, state commits, unbiased substep bucket rejection sampling, and Knuth compensated Gaussian bridge means in `powsec-core::stage0` (`746`-mutant scan remediated and `49/49` delta verified at `0` missed), adds `19` integration boundary tests across `scorecard`, `hindcast`, `early_warning`, and `powsec-cli` (`631` passing Rust test executions [`584` unit/integration tests + `47` doctests], `96.04%` line coverage across `63,926` lines; `21/25` `--changed-since v2.0.0` mutation scopes scanned and verified/delta-verified at `0` missed), and updates [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.87.0`).
 
 ## CHG-20261222-005
 
