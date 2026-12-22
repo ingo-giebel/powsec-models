@@ -860,9 +860,6 @@ impl ExtFloat {
     }
 
     fn mul_down(self, other: Self) -> Self {
-        if self.is_zero() || other.is_zero() {
-            return Self::ZERO;
-        }
         let lo = (self.mant * other.mant).next_down().max(0.0);
         Self::from_scaled(lo, self.exp2 + other.exp2)
     }
@@ -925,7 +922,7 @@ impl ExtFloat {
             (other, self)
         };
         let diff = hi.exp2.saturating_sub(lo.exp2);
-        if diff > 54 {
+        if diff > 53 {
             return Self::from_scaled(hi.mant.next_up(), hi.exp2);
         }
         let lo_scaled = libm::ldexp(lo.mant, -(diff as i32));
@@ -940,9 +937,7 @@ impl ExtFloat {
                 acc = acc.mul_down(self);
             }
             exp >>= 1;
-            if exp > 0 {
-                self = self.mul_down(self);
-            }
+            self = self.mul_down(self);
         }
         acc
     }
@@ -954,9 +949,7 @@ impl ExtFloat {
                 acc = acc.mul_up(self);
             }
             exp >>= 1;
-            if exp > 0 {
-                self = self.mul_up(self);
-            }
+            self = self.mul_up(self);
         }
         acc
     }
@@ -980,6 +973,10 @@ fn complement_interval(p: f64) -> ExtInterval {
             hi: ExtFloat::from_f64(q.next_up()),
         }
     }
+}
+
+fn binom_mode_pivot(n: u32, p: f64) -> u32 {
+    (((f64::from(n) + 1.0) * p).floor() as u32).min(n)
 }
 
 /// Computes certified outward-rounded bounds `(lo, hi)` enclosing the exact binomial tail
@@ -1011,11 +1008,11 @@ fn binom_tail_bounds(k: u32, n: u32, p: f64, upper: bool) -> (ExtFloat, ExtFloat
     if upper && k == n {
         return (pf.pow_down(n), pf.pow_up(n));
     }
-    if !upper && k == 0 {
+    if k == 0 {
         return (q.lo.pow_down(n), q.hi.pow_up(n));
     }
 
-    let mode = (((f64::from(n) + 1.0) * p).floor() as u32).min(n);
+    let mode = binom_mode_pivot(n, p);
     let mut s_lt_lo = ExtFloat::ZERO;
     let mut s_lt_hi = ExtFloat::ZERO;
     let mut s_ge_lo = ExtFloat::ZERO;
@@ -1258,7 +1255,7 @@ pub fn clopper_pearson_binomial_ci(
                 != Ordering::Greater
         })?;
         let certified_width = (cert_hi - cert_lo).next_up();
-        if !certified_width.is_finite() || cert_hi < cert_lo || certified_width > abs_tol {
+        if certified_width > abs_tol {
             return Err(ScorecardError::BinomialDomain {
                 detail: format!(
                     "requested abs_tol ({abs_tol}) unachievable for certified lower endpoint enclosure [{cert_lo}, {cert_hi}] (width upper bound {certified_width})"
@@ -1287,7 +1284,7 @@ pub fn clopper_pearson_binomial_ci(
                 == Ordering::Greater
         })?;
         let certified_width = (cert_hi - cert_lo).next_up();
-        if !certified_width.is_finite() || cert_hi < cert_lo || certified_width > abs_tol {
+        if certified_width > abs_tol {
             return Err(ScorecardError::BinomialDomain {
                 detail: format!(
                     "requested abs_tol ({abs_tol}) unachievable for certified upper endpoint enclosure [{cert_lo}, {cert_hi}] (width upper bound {certified_width})"
@@ -2343,8 +2340,8 @@ fn equal_tailed_percentile_ci(
     let max_idx = (n - 1) as f64;
     let p_lo = alpha / 2.0;
     let p_hi = 1.0 - p_lo;
-    let lo_idx = ((p_lo * max_idx).floor() as usize).min(n - 1);
-    let hi_idx = ((p_hi * max_idx).ceil() as usize).min(n - 1);
+    let lo_idx = (p_lo * max_idx).floor() as usize;
+    let hi_idx = (p_hi * max_idx).ceil() as usize;
     let lower = normalize_zero(draws[lo_idx]);
     let upper = normalize_zero(draws[hi_idx]);
     Ok(BootstrapConfidenceInterval { lower, upper })
@@ -2680,6 +2677,15 @@ fn compute_perturbed_distribution(
             shifted_top_share: f64::NAN,
         });
     }
+    for (k, &v) in named_shares {
+        if !v.is_finite() || v < 0.0 {
+            return Err(ScorecardError::InvalidPolicy {
+                detail: format!(
+                    "invalid named entity share ({v}) for `{k}` in scenario `{scenario}`"
+                ),
+            });
+        }
+    }
     let mass_before: f64 = named_shares.values().copied().sum::<f64>() + residual_share;
     if !mass_before.is_finite() || mass_before <= 0.0 {
         return Err(ScorecardError::InvalidPolicy {
@@ -2693,13 +2699,6 @@ fn compute_perturbed_distribution(
     let normalize_input =
         matches!(input_kind, ShareInputKind::UnnormalizedCounts) && mass_before != 1.0;
     for (k, &v) in named_shares {
-        if !v.is_finite() || v < 0.0 {
-            return Err(ScorecardError::InvalidPolicy {
-                detail: format!(
-                    "invalid named entity share ({v}) for `{k}` in scenario `{scenario}`"
-                ),
-            });
-        }
         let nv = if normalize_input { v / mass_before } else { v };
         norm_named.push((k.as_str(), nv));
     }
@@ -2736,7 +2735,7 @@ fn compute_perturbed_distribution(
             .sum::<f64>()
             + norm_residual;
         let rem_before = (1.0 - e_max).max(0.0);
-        if !other_total.is_finite() || other_total <= 0.0 || rem_before <= 0.0 {
+        if other_total <= 0.0 || rem_before <= 0.0 {
             return Err(ScorecardError::ConcentrationPerturbationOutOfBounds {
                 scenario: String::from(scenario),
                 shifted_top_share: shifted_top,
@@ -2759,13 +2758,6 @@ fn compute_perturbed_distribution(
 
         let mass_after: f64 =
             perturbed_named.iter().map(|(_, s)| *s).sum::<f64>() + perturbed_residual;
-        if !mass_after.is_finite() || mass_after <= 0.0 {
-            return Err(ScorecardError::InvalidPolicy {
-                detail: format!(
-                    "post-perturbation entity share mass must be positive and finite for `{scenario}`"
-                ),
-            });
-        }
         if mass_after != 1.0 {
             for (_, s) in &mut perturbed_named {
                 *s /= mass_after;
@@ -2914,12 +2906,6 @@ fn rescaled_rmse_and_msd(
     let n_f = pairs.len() as f64;
     let mean_signed = normalize_zero(max_abs * (sum_scaled_diff / n_f));
     let rmse = normalize_zero(max_abs * libm::sqrt(sum_sq / n_f));
-    if !mean_signed.is_finite() || !rmse.is_finite() {
-        return Err(ScorecardError::PairLoss {
-            context: String::from(context),
-            source: PairLossError::LossOverflow,
-        });
-    }
     Ok((rmse, mean_signed))
 }
 
@@ -3027,16 +3013,6 @@ fn evaluate_cftc_target(
         let mut slots = Vec::with_capacity(pairs.len());
         for (i, &(forecast, realized)) in pairs.iter().enumerate() {
             let d = forecast - realized;
-            if !d.is_finite() {
-                return Err(ScorecardError::PairLoss {
-                    context: String::from(context),
-                    source: if forecast.is_finite() && realized.is_finite() {
-                        PairLossError::ResidualOverflow
-                    } else {
-                        PairLossError::NonFinite
-                    },
-                });
-            }
             let d_sq = d * d;
             if !d_sq.is_finite() {
                 return Err(ScorecardError::PairLoss {
@@ -8881,7 +8857,16 @@ mod tests {
         let mut after = current.clone();
         after.accession_number.push('1');
         after.is_ai_pivot_cohort = false;
-        check_pre_cutoff_ticker_cohorts(&[current, after], cutoff, &[ticker], false)?;
+        check_pre_cutoff_ticker_cohorts(
+            &[current.clone(), after.clone()],
+            cutoff,
+            &[ticker],
+            false,
+        )?;
+        // Older filing visited after newer filing with opposite flag must not trigger conflict,
+        // and duplicate identical filing with matching flag must also succeed.
+        check_pre_cutoff_ticker_cohorts(&[after.clone(), current], cutoff, &[ticker], false)?;
+        check_pre_cutoff_ticker_cohorts(&[after.clone(), after], cutoff, &[ticker], false)?;
 
         let records = replay_and_verify_manifest_consensus(&root, manifest, replay)?.epochs;
         let first = records
@@ -9052,6 +9037,499 @@ mod tests {
             assert!(check_baseline_difficulty(scenario, 8.0, 0.125_f64.next_down()).is_err());
         }
         assert_eq!(parse_rfc3339_utc_ms("1970-01-01T00:00:01Z")?, 1_000);
+        Ok(())
+    }
+
+    #[test]
+    fn scorecard_mutation_boundaries_and_hash_helpers_are_exact()
+    -> Result<(), Box<dyn std::error::Error>> {
+        // 1. Table3ScorecardPolicy::validate max_bootstrap_replications < 2 vs == 2 detail checks.
+        let mut p1 = sample_policy();
+        p1.max_bootstrap_replications = 1;
+        match p1.validate() {
+            Err(ScorecardError::InvalidPolicy { detail }) => {
+                assert!(detail.contains("max_bootstrap_replications must be >= 2"));
+            }
+            other => return Err(format!("expected >= 2 error, got {other:?}").into()),
+        }
+        let mut p2 = sample_policy();
+        p2.bootstrap_ci_alpha = 0.8;
+        p2.bootstrap_daily.replications = 3;
+        p2.bootstrap_sessions.replications = 3;
+        p2.bootstrap_epochs.replications = 2;
+        p2.bootstrap_cftc_weeks.replications = 2;
+        p2.max_bootstrap_replications = 2;
+        match p2.validate() {
+            Err(ScorecardError::InvalidPolicy { detail }) => {
+                assert!(detail.contains("exceeds max_bootstrap_replications"));
+            }
+            other => return Err(format!("expected exceeds max error, got {other:?}").into()),
+        }
+
+        // 2. ExtFloat::add_up boundary at diff == 53 vs diff == 54 vs huge diff > i32::MAX.
+        let hi = ExtFloat {
+            mant: 0.75,
+            exp2: 100,
+        };
+        let lo_53 = ExtFloat {
+            mant: 0.75,
+            exp2: 47,
+        }; // diff == 53 -> +2 ULP
+        let lo_54 = ExtFloat {
+            mant: 0.75,
+            exp2: 46,
+        }; // diff == 54 -> +1 ULP
+        let lo_huge = ExtFloat {
+            mant: 0.75,
+            exp2: 100 - (i64::from(i32::MAX) + 77),
+        };
+        let sum_53 = hi.add_up(lo_53);
+        let sum_54 = hi.add_up(lo_54);
+        let sum_huge = hi.add_up(lo_huge);
+        assert_eq!(sum_54, ExtFloat::from_scaled(hi.mant.next_up(), hi.exp2));
+        assert_eq!(sum_huge, sum_54);
+        assert_eq!(
+            sum_53,
+            ExtFloat::from_scaled(hi.mant.next_up().next_up(), hi.exp2)
+        );
+        assert_eq!(ExtFloat::ZERO.mul_down(hi), ExtFloat::ZERO);
+        assert_eq!(hi.mul_down(ExtFloat::ZERO), ExtFloat::ZERO);
+
+        // 3. binom_mode_pivot and binom_tail_bounds k == 0 lower tail & mode tightness.
+        assert_eq!(binom_mode_pivot(10, 0.5), 5);
+        assert_eq!(binom_mode_pivot(9, 0.3), 3);
+        assert_eq!(binom_mode_pivot(10, 1.0), 10);
+        assert_eq!(binom_mode_pivot(7, 0.0), 0);
+        let q03 = complement_interval(0.3);
+        assert_eq!(
+            binom_tail_bounds(0, 10, 0.3, false),
+            (q03.lo.pow_down(10), q03.hi.pow_up(10))
+        );
+
+        // 4. clopper_pearson_binomial_ci exact certified_width boundary (lo at k=n and hi at k=0).
+        let half_alpha = ExtFloat::half_of(0.05);
+        let (lo_c0, _) = bisect_probability(0.0, 1.0, |mid| {
+            binom_tail_bounds(4, 4, mid, true).1.cmp_exact(half_alpha) != Ordering::Greater
+        })?;
+        let (_, lo_c1) = bisect_probability(lo_c0, 1.0, |mid| {
+            binom_tail_bounds(4, 4, mid, true).0.cmp_exact(half_alpha) != Ordering::Greater
+        })?;
+        let lo_width = (lo_c1 - lo_c0).next_up();
+        let (_, hi_c1) = bisect_probability(0.0, 1.0, |mid| {
+            binom_tail_bounds(0, 4, mid, false).1.cmp_exact(half_alpha) == Ordering::Greater
+        })?;
+        let (hi_c0, _) = bisect_probability(0.0, hi_c1, |mid| {
+            binom_tail_bounds(0, 4, mid, false).0.cmp_exact(half_alpha) == Ordering::Greater
+        })?;
+        let hi_width = (hi_c1 - hi_c0).next_up();
+        assert!(clopper_pearson_binomial_ci(4, 4, 0.05, lo_width, 4).is_ok());
+        assert!(matches!(
+            clopper_pearson_binomial_ci(4, 4, 0.05, lo_width.next_down(), 4),
+            Err(ScorecardError::BinomialDomain { .. })
+        ));
+        assert!(clopper_pearson_binomial_ci(0, 4, 0.05, hi_width, 4).is_ok());
+        assert!(matches!(
+            clopper_pearson_binomial_ci(0, 4, 0.05, hi_width.next_down(), 4),
+            Err(ScorecardError::BinomialDomain { .. })
+        ));
+
+        // 5. equal_tailed_percentile_ci, stationary_bootstrap_forecast_cis, and stationary_bootstrap_mean_ci.
+        assert!(matches!(
+            equal_tailed_percentile_ci(vec![1.0], 0.5, "len1"),
+            Err(ScorecardError::Inference {
+                source: InferenceError::TooFewReplications,
+                ..
+            })
+        ));
+        assert!(matches!(
+            equal_tailed_percentile_ci(vec![1.0, 2.0], 0.5, "len2"),
+            Err(ScorecardError::InvalidPolicy { .. })
+        ));
+        let pair_a = ForecastPair {
+            observed: 10.0,
+            point: 11.0,
+            quantiles: [9.0, 11.0, 13.0],
+        };
+        let pair_b = ForecastPair {
+            observed: 20.0,
+            point: 18.0,
+            quantiles: [16.0, 18.0, 22.0],
+        };
+        let bs_1 = StationaryBootstrap {
+            mean_block_length: 2,
+            replications: 1,
+            seed: [7_u8; 32],
+        };
+        let bs_2 = StationaryBootstrap {
+            mean_block_length: 2,
+            replications: 2,
+            seed: [7_u8; 32],
+        };
+        assert!(matches!(
+            stationary_bootstrap_forecast_cis(&[pair_a, pair_b], bs_1, 0.5, "f_r1"),
+            Err(ScorecardError::Inference {
+                source: InferenceError::TooFewReplications,
+                ..
+            })
+        ));
+        assert!(matches!(
+            stationary_bootstrap_forecast_cis(&[pair_a, pair_b], bs_2, 0.5, "f_r2"),
+            Err(ScorecardError::InvalidPolicy { .. })
+        ));
+        assert!(matches!(
+            stationary_bootstrap_mean_ci(&[10.0, 20.0], bs_1, 0.5, "m_r1"),
+            Err(ScorecardError::Inference {
+                source: InferenceError::TooFewReplications,
+                ..
+            })
+        ));
+        assert!(matches!(
+            stationary_bootstrap_mean_ci(&[10.0, 20.0], bs_2, 0.5, "m_r2"),
+            Err(ScorecardError::InvalidPolicy { .. })
+        ));
+        let series_vals = [10.0_f64, 20.0, 35.0, 75.0];
+        let bs_64 = StationaryBootstrap {
+            mean_block_length: 2,
+            replications: 64,
+            seed: [9_u8; 32],
+        };
+        let got_mean_ci = stationary_bootstrap_mean_ci(&series_vals, bs_64, 0.25, "nonconst")?;
+        let mut oracle_sampler = bootstrap_sampler(bs_64.seed, "nonconst");
+        let mut oracle_means = Vec::with_capacity(bs_64.replications);
+        for _ in 0..bs_64.replications {
+            let mut idx = oracle_sampler(series_vals.len())?;
+            let mut acc = series_vals[idx];
+            for _ in 1..series_vals.len() {
+                idx = if oracle_sampler(bs_64.mean_block_length)? == 0 {
+                    oracle_sampler(series_vals.len())?
+                } else {
+                    (idx + 1) % series_vals.len()
+                };
+                acc += series_vals[idx];
+            }
+            oracle_means.push(acc / (series_vals.len() as f64));
+        }
+        let expected_mean_ci = equal_tailed_percentile_ci(oracle_means, 0.25, "nonconst")?;
+        assert!((got_mean_ci.lower - expected_mean_ci.lower).abs() <= 1.0e-12);
+        assert!((got_mean_ci.upper - expected_mean_ci.upper).abs() <= 1.0e-12);
+        assert!(got_mean_ci.lower < got_mean_ci.upper);
+
+        // 6. compute_perturbed_distribution validation and AlreadyNormalizedEngineOutput scaling.
+        let mut shares = BTreeMap::from([(String::from("a"), 0.6), (String::from("b"), 0.4)]);
+        for bad_res in [-0.1, f64::INFINITY] {
+            match compute_perturbed_distribution(
+                &shares,
+                bad_res,
+                ShareInputKind::UnnormalizedCounts,
+                "s",
+                0.0,
+            ) {
+                Err(ScorecardError::InvalidPolicy { detail }) => {
+                    assert!(detail.contains("invalid residual_share"));
+                }
+                Err(other) => {
+                    return Err(format!("expected invalid residual_share, got {other:?}").into());
+                }
+                Ok(_) => return Err("expected invalid residual_share error, got Ok".into()),
+            }
+        }
+        for bad_val in [-0.1, f64::INFINITY, f64::NAN] {
+            let bad_map = BTreeMap::from([(String::from("a"), bad_val)]);
+            match compute_perturbed_distribution(
+                &bad_map,
+                0.1,
+                ShareInputKind::UnnormalizedCounts,
+                "s",
+                0.0,
+            ) {
+                Err(ScorecardError::InvalidPolicy { detail }) => {
+                    assert!(detail.contains("invalid named entity share"));
+                }
+                Err(other) => {
+                    return Err(format!("expected invalid named share, got {other:?}").into());
+                }
+                Ok(_) => return Err("expected invalid named share error, got Ok".into()),
+            }
+        }
+        for (zero_or_overflow, res) in [
+            (BTreeMap::from([(String::from("a"), 0.0)]), 0.0),
+            (
+                BTreeMap::from([(String::from("a"), f64::MAX), (String::from("b"), f64::MAX)]),
+                0.0,
+            ),
+        ] {
+            match compute_perturbed_distribution(
+                &zero_or_overflow,
+                res,
+                ShareInputKind::UnnormalizedCounts,
+                "s",
+                0.0,
+            ) {
+                Err(ScorecardError::InvalidPolicy { detail }) => {
+                    assert!(detail.contains("entity share mass must be positive and finite"));
+                }
+                Err(other) => {
+                    return Err(format!("expected entity share mass err, got {other:?}").into());
+                }
+                Ok(_) => return Err("expected entity share mass err, got Ok".into()),
+            }
+        }
+        shares.insert(String::from("zero"), 0.0);
+        assert!(
+            compute_perturbed_distribution(
+                &shares,
+                0.0,
+                ShareInputKind::UnnormalizedCounts,
+                "with_zero",
+                0.05,
+            )
+            .is_ok()
+        );
+
+        let only_top = BTreeMap::from([(String::from("top"), 0.8), (String::from("z"), 0.0)]);
+        assert!(matches!(
+            compute_perturbed_distribution(
+                &only_top,
+                0.0,
+                ShareInputKind::AlreadyNormalizedEngineOutput,
+                "no_other",
+                0.1,
+            ),
+            Err(ScorecardError::ConcentrationPerturbationOutOfBounds { .. })
+        ));
+        let top_one = BTreeMap::from([(String::from("top"), 1.0), (String::from("o"), 0.2)]);
+        assert!(matches!(
+            compute_perturbed_distribution(
+                &top_one,
+                0.0,
+                ShareInputKind::AlreadyNormalizedEngineOutput,
+                "rem_zero",
+                -0.1,
+            ),
+            Err(ScorecardError::ConcentrationPerturbationOutOfBounds { .. })
+        ));
+        let top_with_res = BTreeMap::from([(String::from("top"), 0.8)]);
+        assert!(
+            compute_perturbed_distribution(
+                &top_with_res,
+                0.2,
+                ShareInputKind::AlreadyNormalizedEngineOutput,
+                "res_only_other",
+                0.1,
+            )
+            .is_ok()
+        );
+        let unnorm_engine = BTreeMap::from([(String::from("a"), 0.5), (String::from("b"), 0.5)]);
+        match compute_perturbed_distribution(
+            &unnorm_engine,
+            0.5,
+            ShareInputKind::AlreadyNormalizedEngineOutput,
+            "renorm_after",
+            0.25,
+        )? {
+            PerturbationOutcome::Matched(cand) => {
+                // Before post-normalization: a=0.75, b=0.25, res=0.25 (mass_after=1.25).
+                // Normalized: a=0.60, b=0.20, res=0.20 -> hhi_lb = 0.36 + 0.04 = 0.40.
+                assert!((cand.hhi_entity_lower_bound - 0.40).abs() <= 1.0e-12);
+                assert!((cand.hhi_entity_upper_bound - 0.68).abs() <= 1.0e-12);
+            }
+            PerturbationOutcome::Unrankable { .. } => {
+                return Err("expected Matched for renorm_after".into());
+            }
+        }
+
+        // 7. evaluate_cftc_target non-zero forecast & realized squared residuals + overflow.
+        let cftc_pairs = [(10.0, 9.0), (20.0, 17.0), (30.0, 25.0), (40.0, 38.0)];
+        let cftc_score = evaluate_cftc_target(&cftc_pairs, true, 1, bs_64, "cftc_nonzero")?;
+        let cftc_slots: Vec<OrdinalStepSlot> = [1.0, 9.0, 25.0, 4.0]
+            .into_iter()
+            .enumerate()
+            .map(|(i, loss)| OrdinalStepSlot {
+                step_index: i as u64,
+                loss: Some(loss),
+            })
+            .collect();
+        let verified_cftc = verify_ordinal_step_cadence(&cftc_slots)?;
+        let expected_nw = newey_west_cadence_mean_se(&verified_cftc, 1)?;
+        assert_eq!(
+            cftc_score.newey_west_mse_se,
+            Some(normalize_zero(expected_nw))
+        );
+        assert!(matches!(
+            evaluate_cftc_target(&[(1.0e200, 0.0), (0.0, 0.0)], true, 1, bs_64, "cftc_ovf"),
+            Err(ScorecardError::PairLoss {
+                source: PairLossError::LossOverflow,
+                ..
+            })
+        ));
+
+        // 8. Direct hash_* and hash_*_digest non-emptiness and distinctness checks.
+        let empty_hex = Sha256Stream::new().finalize_hex();
+        let digest_of = |f: &dyn Fn(&mut Sha256Stream)| {
+            let mut h = Sha256Stream::new();
+            f(&mut h);
+            h.finalize_hex()
+        };
+        let d_u32_a = digest_of(&|h| hash_u32(h, 7));
+        let d_u32_b = digest_of(&|h| hash_u32(h, 8));
+        assert_ne!(d_u32_a, empty_hex);
+        assert_ne!(d_u32_a, d_u32_b);
+
+        let d_bool_t = digest_of(&|h| hash_bool(h, true));
+        let d_bool_f = digest_of(&|h| hash_bool(h, false));
+        assert_ne!(d_bool_t, empty_hex);
+        assert_ne!(d_bool_t, d_bool_f);
+
+        let scores_sample = ForecastScores {
+            count: 3,
+            rmse: 1.5,
+            mean_pinball: [0.1, 0.5, 0.2],
+            exceedance: [0.05, 0.50, 0.95],
+        };
+        assert_ne!(
+            digest_of(&|h| hash_scores_digest(h, &scores_sample)),
+            empty_hex
+        );
+        assert_ne!(digest_of(&|h| hash_bs_digest(h, bs_64)), empty_hex);
+        let ci_sample = BootstrapConfidenceInterval {
+            lower: 0.2,
+            upper: 0.8,
+        };
+        assert_ne!(digest_of(&|h| hash_ci_digest(h, ci_sample)), empty_hex);
+        let conc_ci_some = Some(ConcentrationBootstrapConfidenceIntervals {
+            rmse: ci_sample,
+            mean_pinball: [ci_sample, ci_sample, ci_sample],
+        });
+        let d_conc_none = digest_of(&|h| hash_conc_ci_digest(h, &None));
+        let d_conc_some = digest_of(&|h| hash_conc_ci_digest(h, &conc_ci_some));
+        assert_ne!(d_conc_none, empty_hex);
+        assert_ne!(d_conc_some, d_conc_none);
+
+        assert_ne!(
+            digest_of(&|h| hash_legacy_calendar_status(
+                h,
+                &LegacyCalendarStatus::NotApplicable { reason: "r" }
+            )),
+            empty_hex
+        );
+        assert_ne!(digest_of(&|h| hash_opt_str(h, &None)), empty_hex);
+        assert_ne!(
+            digest_of(&|h| hash_opt_str(h, &Some(String::from("x")))),
+            digest_of(&|h| hash_opt_str(h, &None))
+        );
+        let ck_day = CadenceKind::UtcCalendarDay {
+            start_date_utc: String::from("2026-02-18"),
+            end_date_utc: String::from("2026-02-19"),
+        };
+        assert_ne!(
+            digest_of(&|h| hash_cadence_kind_digest(h, &ck_day)),
+            empty_hex
+        );
+        assert_ne!(
+            digest_of(&|h| hash_cadence_error_digest(h, CadenceError::TooFewObservations)),
+            empty_hex
+        );
+        let inf_broken = CadenceInferenceReport::BrokenCadence {
+            error: CadenceError::TooFewObservations,
+            missing_active_slots: 1,
+            detail: String::from("gap"),
+        };
+        assert_ne!(
+            digest_of(&|h| hash_inference_digest(h, &inf_broken)),
+            empty_hex
+        );
+        let cal_eval = CalendarSeriesEvaluation {
+            evaluated_pairs: 3,
+            scores: scores_sample,
+            inference: inf_broken,
+        };
+        assert_ne!(
+            digest_of(&|h| hash_cal_eval_digest(h, &cal_eval)),
+            empty_hex
+        );
+        let ens_sample = EnsembleSummary {
+            sample_count: 4,
+            point_mean: 1.0,
+            quantiles: [0.5, 1.0, 1.5],
+        };
+        assert_ne!(
+            digest_of(&|h| hash_ensemble_digest(h, ens_sample)),
+            empty_hex
+        );
+        let curve_sample = BinnedConditionalCurve {
+            in_grid_count: 1,
+            below_grid_count: 0,
+            above_grid_count: 0,
+            bins: Vec::new(),
+        };
+        assert_ne!(
+            digest_of(&|h| hash_binned_curve_digest(h, &curve_sample)),
+            empty_hex
+        );
+        let matched_curve_sample = MatchedBinnedCurveComparison {
+            matched_bin_count: 0,
+            skipped_candidate_only_bins: 0,
+            skipped_reference_only_bins: 0,
+            skipped_both_empty_bins: 0,
+            equal_bin_rmse: 0.0,
+            reference_weighted_rmse: 0.0,
+            mean_signed_difference: 0.0,
+            max_abs_difference: 0.0,
+            spearman_rank_agreement: None,
+            matched_bins: Vec::new(),
+        };
+        assert_ne!(
+            digest_of(&|h| hash_matched_curve_digest(h, &matched_curve_sample)),
+            empty_hex
+        );
+        let filing_contrast_sample = MatchedMinerFilingContrast {
+            period_end_date_utc: String::from("2026-09-30"),
+            evaluation_as_of_ms: 1,
+            btc_mark_usd: Some(80_000.0),
+            rows: Vec::new(),
+            unmatched_miners: Vec::new(),
+            spearman_vs_net_debt_ex_btc: None,
+            spearman_vs_net_debt_after_btc_mark: None,
+            spearman_vs_debt_to_cash_ratio: None,
+            operational_ehs_disclosed_count: 0,
+            operational_ehs_spearman: None,
+        };
+        assert_ne!(
+            digest_of(&|h| hash_filing_contrast_digest(h, &filing_contrast_sample)),
+            empty_hex
+        );
+        assert_ne!(
+            digest_of(&|h| hash_price_bin_status_digest(
+                h,
+                &PriceBinAtMarkStatus::Evaluated(filing_contrast_sample.clone())
+            )),
+            empty_hex
+        );
+        assert_ne!(
+            digest_of(&|h| hash_perturbation_digest(
+                h,
+                &ConcentrationPerturbationEvaluation::UnrankableNoNamedMajority {
+                    scenario: String::from("s"),
+                    named_total_share: 0.4,
+                }
+            )),
+            empty_hex
+        );
+        let cascade_sample = MatchedInstitutionalExitCascade {
+            rows: Vec::new(),
+            opening_institutional_btc: 100.0,
+            terminal_month: 8,
+            terminal_legacy_cumulative_btc_sold: 10.0,
+            terminal_legacy_triggered_holder_count: 1,
+            terminal_candidate_cumulative_outflow_btc: 12.0,
+            terminal_cumulative_signed_difference_btc: 2.0,
+            monthly_outflow_spearman: None,
+            cumulative_outflow_spearman: None,
+        };
+        assert_ne!(
+            digest_of(&|h| hash_exit_cascade_digest(h, &cascade_sample)),
+            empty_hex
+        );
         Ok(())
     }
 }
