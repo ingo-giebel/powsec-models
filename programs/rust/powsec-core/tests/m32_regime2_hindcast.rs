@@ -558,9 +558,19 @@ fn live_ex_ante_regime2_hindcast_is_thread_count_bit_identical_and_carries_prove
     assert_eq!(schedule.closed_equity_days(), 90);
     assert_eq!(schedule.evaluation_manifest_path(), EVAL_MANIFEST_PATH);
     assert_eq!(schedule.evaluation_table2_path(), EVAL_TABLE2_PATH);
-    assert_eq!(schedule.evaluation_manifest_sha256().len(), 64);
-    assert_eq!(schedule.evaluation_table2_sha256().len(), 64);
-    assert_eq!(schedule.schedule_sha256().len(), 64);
+    // Independent pins from the manifest, Table 2 bytes, and ordered daily observations.
+    assert_eq!(
+        schedule.evaluation_manifest_sha256(),
+        "e69209205fb08936b69c3c2da3850a463da539d9f7c4970ef9308b425d8d8c6f"
+    );
+    assert_eq!(
+        schedule.evaluation_table2_sha256(),
+        "c1ac347ed16f38aeac7edcd13f44b3924fb89affdc69354b15653089d804f968"
+    );
+    assert_eq!(
+        schedule.schedule_sha256(),
+        "46b10c66520d99bffaf6b5f079ffe8920ae1590e0f44d48807b79f77ac12d22a"
+    );
     assert_eq!(windows.len(), 5);
 
     // Distinct evaluation window slice produces a distinct schedule replay digest.
@@ -886,6 +896,22 @@ fn ex_ante_manifest_digest_and_schedule_binding_guards_reject_tampering() -> Tes
             "boundary case {case}"
         );
     }
+    // A later permitted calibration cutoff does not change the declared experiment origin.
+    let mut later = p_bound.clone();
+    later.max_calibration_cutoff_utc = "2026-02-18T23:59:59Z".into();
+    assert!(
+        matches!(execute_regime2_hindcast(&verified,&schedule,&later),Err(HindcastError::ExperimentBoundaryMismatch{detail}) if detail.contains("policy.max_calibration_cutoff_utc"))
+    );
+    let boundary = later
+        .expected_experiment_boundary
+        .as_mut()
+        .ok_or("missing boundary")?;
+    boundary.expected_origin_cutoff_utc = later.max_calibration_cutoff_utc.clone();
+    boundary.expected_start_date_utc = "2026-02-19".into();
+    assert!(
+        matches!(execute_regime2_hindcast(&verified,&schedule,&later),Err(HindcastError::ExperimentBoundaryMismatch{detail}) if detail.contains("calibration manifest cutoff"))
+    );
+
     let mut p_bad_eval_sha = p_bound;
     if let Some(ref mut b) = p_bad_eval_sha.expected_experiment_boundary {
         b.expected_evaluation_manifest_sha256 = String::from("b").repeat(64);
@@ -2072,6 +2098,10 @@ fn synthetic_grid_accepts_exact_step_and_retention_budgets_and_rejects_one_less(
     p.max_substeps_per_day = 4;
     cfg.simulation.max_mc_step_evaluations = 60;
     let report = execute_synthetic_conditioned_hindcast(&cfg, &schedule, &p)?;
+    assert_eq!(
+        report.provenance.synthetic_schedule_sha256,
+        "e7f6905fe583242593c0075312ff311ebbe98ecde612712116fee304f388a928"
+    );
     assert_eq!(report.steps_per_day, 4);
     assert_eq!(report.total_steps_per_path, 20);
     assert_eq!(report.paths_executed, 3);
@@ -2178,5 +2208,150 @@ fn sale_window_preflight_checks_each_bound_order_and_duplicate_identity() -> Tes
             Err(HindcastError::InvalidExecutionPolicy { detail }) if detail.contains(reason))
         );
     }
+    Ok(())
+}
+
+#[test]
+fn hindcast_errors_preserve_typed_causes_and_failed_step_identity() -> TestResult {
+    use powsec_core::dataset::DatasetError;
+    use powsec_core::legacy_matching::LegacyMatchingError;
+    use std::error::Error;
+    fn check<T: Error + 'static>(error: HindcastError, label: &str) -> TestResult {
+        let source = error.source().ok_or("missing error source")?;
+        assert!(source.is::<T>());
+        assert_eq!(error.to_string(), format!("{label}: {source}"));
+        Ok(())
+    }
+    check::<ScenarioError>(
+        HindcastError::ExAnteCalibration(ScenarioError::InvalidLoaderPolicy),
+        "ex-ante calibration verification failed",
+    )?;
+    check::<DatasetError>(
+        HindcastError::Dataset(DatasetError::InvalidVerificationPolicy),
+        "evaluation dataset verification failed",
+    )?;
+    check::<CadenceError>(
+        HindcastError::Cadence(CadenceError::InvalidUtcDate { index: 3 }),
+        "daily conditioning cadence error",
+    )?;
+    check::<LegacyMatchingError>(
+        HindcastError::PriceBinGrid(LegacyMatchingError::NoMatchedPopulatedBins),
+        "price-bin grid error",
+    )?;
+    check::<ScenarioError>(
+        HindcastError::WindowPriorJumpTailExceedsTolerance {
+            window_hours: 24.0,
+            source: ScenarioError::InvalidLoaderPolicy,
+        },
+        "prior jump tail over 24h window exceeded tolerance",
+    )?;
+    for (step_index, label) in [
+        (Some(9), "hindcast path 4 failed at step 9"),
+        (None, "hindcast path 4 failed before step 0"),
+    ] {
+        check::<SimulationError>(
+            HindcastError::PathSimulation {
+                path_index: 4,
+                step_index,
+                source: SimulationError::StepBlockBudgetExceeded {
+                    path_index: 4,
+                    step_index: 9,
+                    max_blocks_per_step: 32,
+                },
+            },
+            label,
+        )?;
+    }
+    assert!(HindcastError::ZeroPathsRequested.source().is_none());
+    Ok(())
+}
+
+#[test]
+fn schedule_loader_rejects_impossible_dates_before_opening_the_manifest() {
+    let load = |origin, end| {
+        load_verified_regime2_conditioning_schedule(
+            &repo_root(),
+            "absent.json",
+            &dataset_policy(),
+            origin,
+            end,
+        )
+    };
+    for (origin, end, reason) in [
+        (CUTOFF_UTC, "2026-02-29", "invalid end_date_utc"),
+        (
+            "2100-02-29T23:59:59Z",
+            "2100-03-01",
+            "expected_origin_cutoff_utc",
+        ),
+        (
+            "2024-02-29T23:59:59Z",
+            "2024-02-29",
+            "derived start_date_utc `2024-03-01`",
+        ),
+        (
+            "2026-12-31T23:59:59Z",
+            "2026-12-31",
+            "derived start_date_utc `2027-01-01`",
+        ),
+    ] {
+        assert!(
+            matches!(load(origin,end),Err(HindcastError::InvalidConditioningSchedule{detail}) if detail.contains(reason)),
+            "{origin} / {end}"
+        );
+    }
+    assert!(matches!(
+        load("2000-02-29T23:59:59Z", "2000-03-01"),
+        Err(HindcastError::Dataset(_))
+    ));
+}
+
+#[test]
+fn synthetic_schedule_identifies_each_bad_slot_before_running_paths() -> TestResult {
+    let (cfg, schedule) = short_hindcast_grid()?;
+    let p = default_test_policy(1, Some(1), Vec::new());
+    for (i, value, reason) in [
+        (1, None, "is missing"),
+        (1, Some(f64::NAN), "non-finite"),
+        (2, Some(0.0), "must not carry"),
+    ] {
+        let mut bad = schedule.clone();
+        bad[i].observed_ai_log_return = value;
+        assert!(
+            matches!(execute_synthetic_conditioned_hindcast(&cfg,&bad,&p),Err(HindcastError::InvalidConditioningSchedule{detail}) if detail.contains(reason) && detail.contains(&format!("slot {i}")) && detail.contains(&bad[i].date_utc))
+        );
+    }
+    for (date, expected) in [
+        ("2026-02-29", CadenceError::InvalidUtcDate { index: 4 }),
+        (
+            "2026-02-22",
+            CadenceError::NonIncreasingUtcDate { index: 4 },
+        ),
+        (
+            "2026-02-25",
+            CadenceError::CalendarDayGap {
+                index: 4,
+                missing_days: 2,
+            },
+        ),
+    ] {
+        let mut bad = schedule.clone();
+        bad[4].date_utc = date.into();
+        assert!(
+            matches!(execute_synthetic_conditioned_hindcast(&cfg,&bad,&p),Err(HindcastError::Cadence(error)) if error==expected)
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn keyed_forecast_projects_mean_and_all_three_quantiles_without_rounding() -> TestResult {
+    let summary = EnsembleSummary::from_samples(&[8.0, 4.0, 32.0, 16.0, 2.0], "price")?;
+    let forecast = summary.to_keyed_forecast("close");
+    assert_eq!(forecast.key, "close");
+    assert_eq!(forecast.point, 12.4);
+    assert_eq!(forecast.quantiles, summary.quantiles);
+    assert_eq!(forecast.quantiles[1], 8.0);
+    assert!(forecast.quantiles[0] < 4.0 && forecast.quantiles[2] > 16.0);
     Ok(())
 }

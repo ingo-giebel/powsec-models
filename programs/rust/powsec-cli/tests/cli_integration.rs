@@ -2300,3 +2300,278 @@ fn bundle_verification_distinguishes_wrong_size_from_equal_size_substitution()
     }
     Ok(())
 }
+
+#[test]
+fn backtest_execution_policies_keep_distinct_defaults_overrides_and_boundaries()
+-> Result<(), Box<dyn std::error::Error>> {
+    use powsec_core::hindcast::HindcastSaleWindowSpec;
+    let root = repo_root();
+    let p = BacktestPolicy::load_from_repo(&root, DEFAULT_BACKTEST_POLICY_REL_PATH)?;
+    let digest = sha256_hex(&fs::read(root.join(DEFAULT_BACKTEST_POLICY_REL_PATH))?);
+    assert_eq!(p.policy_sha256, digest);
+    let boundary = p.experiment_boundary("1".repeat(64), "2".repeat(64));
+    assert_eq!(
+        boundary.expected_calibration_manifest_sha256,
+        "1".repeat(64)
+    );
+    assert_eq!(boundary.expected_evaluation_manifest_sha256, "2".repeat(64));
+    assert_eq!(boundary.expected_origin_cutoff_utc, "2026-02-17T23:59:59Z");
+    assert_eq!(boundary.expected_start_date_utc, "2026-02-18");
+    assert_eq!(boundary.expected_end_date_utc, "2026-12-06");
+    let windows = vec![HindcastSaleWindowSpec {
+        entity_id: "mstr-strategy".into(),
+        start_date_utc: "2026-06-29".into(),
+        end_date_utc: "2026-06-30".into(),
+    }];
+    let h = p.hindcast_execution_policy(3, None, boundary.clone(), windows.clone());
+    assert_eq!(h.override_paths, Some(256));
+    assert_eq!(h.rayon_threads, 3);
+    assert_eq!(h.policy_sha256.as_deref(), Some(digest.as_str()));
+    assert_eq!(h.expected_experiment_boundary.as_ref(), Some(&boundary));
+    assert_eq!(h.corporate_sale_windows, windows);
+    assert_eq!(h.ai_pivot_cohort_indices, [1]);
+    assert_eq!(h.pure_play_cohort_indices, [0, 2, 3]);
+    assert_eq!(h.max_substeps_per_day, 24);
+    assert_eq!(h.max_completed_epochs_per_path, 128);
+    assert_eq!(h.max_retained_path_day_records, 200_000);
+    assert_eq!(h.max_workspace_bytes, 268_435_456);
+    assert_eq!(h.price_bin_grid_policy.lower_bound_usd, 20_000.0);
+    assert_eq!(h.exit_cascade_window_days, 30);
+    assert_eq!(
+        p.hindcast_execution_policy(2, Some(7), boundary.clone(), vec![])
+            .override_paths,
+        Some(7)
+    );
+    let a = p.ablation_execution_policy(5, None);
+    assert_eq!(a.rayon_threads, 5);
+    assert_eq!(a.override_paths, Some(64));
+    assert_eq!(a.override_max_steps, None);
+    assert_eq!(a.policy_sha256.as_deref(), Some(digest.as_str()));
+    assert_eq!(a.max_total_step_evaluations, 50_000_000);
+    assert_eq!(a.max_workspace_bytes, 536_870_912);
+    assert_eq!(a.continuous_daa_policy.adjustment_rate_per_day, 0.25);
+    assert_eq!(
+        p.ablation_execution_policy(2, Some(9)).override_paths,
+        Some(9)
+    );
+    let ab = p.ablation_boundary_policy(boundary.clone());
+    assert_eq!(ab.max_calibration_cutoff_utc, "2026-02-17T23:59:59Z");
+    assert_eq!(ab.max_substeps_per_day, 24);
+    assert_eq!(ab.expected_experiment_boundary, Some(boundary));
+    Ok(())
+}
+
+#[test]
+fn backtest_scoring_and_warning_projections_share_inputs_but_not_inference_settings()
+-> Result<(), Box<dyn std::error::Error>> {
+    let p = BacktestPolicy::load_from_repo(&repo_root(), DEFAULT_BACKTEST_POLICY_REL_PATH)?;
+    let dp = powsec_core::dataset::DatasetVerificationPolicy {
+        max_json_depth: 47,
+        signaling_share_abs_tol: 1e-7,
+    };
+    let s = p.table3_scorecard_policy(dp);
+    let w = p.early_warning_policy(dp);
+    s.validate()?;
+    w.validate()?;
+    let replay = p.consensus_replay.to_policy(dp);
+    assert_eq!(replay.dataset_policy, dp);
+    assert_eq!(replay.pow_params.pow_limit_nbits, 0x1d00_ffff);
+    assert_eq!(replay.pow_params.target_timespan_seconds, 1_209_600);
+    assert_eq!(replay.bip110_params.version_top_bits_mask, 0xe000_0000);
+    assert_eq!(replay.bip110_params.version_top_bits_expected, 0x2000_0000);
+    assert_eq!(replay.bip110_params.signal_bit, 4);
+    assert_eq!(s.consensus_replay_policy, replay);
+    assert_eq!(w.consensus_replay_policy, replay);
+    assert_eq!(s.evaluation_as_of_utc, "2026-12-06T23:59:59Z");
+    assert_eq!(w.evaluation_as_of_utc, s.evaluation_as_of_utc);
+    assert_eq!(w.cftc_cot_manifest_rel_path, s.cftc_cot_manifest_rel_path);
+    assert_eq!(
+        w.evaluation_manifest_rel_path,
+        s.evaluation_manifest_rel_path
+    );
+    assert_eq!(s.legacy_policy.provenance_rel_path, "legacy/PROVENANCE.md");
+    assert_eq!(
+        s.treasury_entity_ciks,
+        [("mstr-strategy".to_owned(), "0001050446".to_owned())]
+    );
+    assert_eq!(
+        w.corporate_treasury_cik_by_entity_id,
+        s.treasury_entity_ciks.into_iter().collect()
+    );
+    assert_eq!(s.hac_max_lag_daily, 14);
+    assert_eq!(s.hac_max_lag_sessions, 10);
+    assert_eq!(s.bootstrap_epochs.mean_block_length, 3);
+    assert_eq!(s.bootstrap_cftc_weeks.mean_block_length, 4);
+    assert_eq!(s.bootstrap_daily.replications, 1000);
+    assert_eq!(s.binomial_ci_abs_tol, 1e-12);
+    assert_eq!(w.binomial_ci_abs_tol, 1e-9);
+    assert_eq!(w.newey_west_max_lag, 7);
+    assert_eq!(w.stationary_bootstrap.mean_block_length, 7);
+    assert_eq!(w.daily_dilation_forward_horizon_days, 14);
+    assert_eq!(w.etf_acute_outflow_event_btc, 3000.0);
+    assert_eq!(w.cme_acute_oi_unwind_btc, 2500.0);
+    assert_eq!(w.composite_min_active_pillars_warning, 2);
+    Ok(())
+}
+
+#[test]
+fn backtest_policy_loader_attributes_missing_and_malformed_inputs_to_the_right_file()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = BacktestScratch::new("policy-wire")?;
+    let schema = "configuration/backtest-policy.schema.json";
+    let policy = "policy.json";
+    let reject = |path: &str, reason: &str| {
+        let result = BacktestPolicy::load_from_repo(&tmp.0, policy);
+        assert!(
+            matches!(&result,Err(CliError::InvalidBacktestPolicy{path:p,detail}) if p==path && !detail.is_empty() && detail.contains(reason)),
+            "{result:?}"
+        );
+    };
+    reject(schema, "failed reading backtest policy schema");
+    fs::create_dir(tmp.0.join("configuration"))?;
+    fs::write(tmp.0.join(schema), b"{")?;
+    reject(schema, "");
+    let schema_text = fs::read_to_string(repo_root().join(schema))?;
+    fs::write(tmp.0.join(schema), &schema_text)?;
+    reject(policy, "failed reading backtest policy:");
+    fs::write(tmp.0.join(policy), br#"{"policy_id":1,"policy_id":2}"#)?;
+    reject(policy, "Duplicate JSON object member name `policy_id`");
+    // Even a matching schema constant cannot enable an unsupported ablation design.
+    let template = fs::read_to_string(repo_root().join(DEFAULT_BACKTEST_POLICY_REL_PATH))?;
+    fs::write(
+        tmp.0.join(schema),
+        schema_text.replace("full_factorial_32", "reduced"),
+    )?;
+    fs::write(
+        tmp.0.join(policy),
+        template.replace("full_factorial_32", "reduced"),
+    )?;
+    reject(policy, "unsupported `ablation.design_mode`");
+    Ok(())
+}
+
+#[test]
+fn backtest_policy_path_grammar_checks_each_suffix_stem_and_segment()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = BacktestScratch::new("policy-paths")?;
+    let schema = "configuration/backtest-policy.schema.json";
+    fs::create_dir(tmp.0.join("configuration"))?;
+    fs::copy(repo_root().join(schema), tmp.0.join(schema))?;
+    let template = fs::read_to_string(repo_root().join(DEFAULT_BACKTEST_POLICY_REL_PATH))?;
+    let load = |path: &str| -> Result<BacktestPolicy, Box<dyn std::error::Error>> {
+        let text = template.replace("configuration/ex-ante-bitcoin-20260217.json", path);
+        fs::write(tmp.0.join("policy.json"), text)?;
+        Ok(BacktestPolicy::load_from_repo(&tmp.0, "policy.json")?)
+    };
+    for path in [
+        "abc.json",
+        "0-x.json",
+        "a/b_c-d.2.json",
+        &format!("{}.json", "a".repeat(128)),
+    ] {
+        assert_eq!(load(path)?.ex_ante_scenario_rel_path, path);
+    }
+    for path in [
+        "ab.json",
+        "abc.JSON",
+        "abc.md",
+        "Abc.json",
+        "abc/Def.json",
+        "abc/.json",
+        "abc//def.json",
+        "abc/./def.json",
+        "abc/../def.json",
+        "abc..def.json",
+        "abc+def.json",
+        "abc/é.json",
+        &format!("{}.json", "a".repeat(129)),
+    ] {
+        let result = load(path);
+        assert!(
+            matches!(result,Err(ref err) if err.to_string().contains("ex_ante_scenario_rel_path")),
+            "{path}: {result:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn backtest_cli_reports_destination_errors_before_reading_any_policy()
+-> Result<(), Box<dyn std::error::Error>> {
+    let tmp = BacktestScratch::new("output-preflight")?;
+    let run = |dir: &Path, file: Option<&Path>| {
+        let mut args = vec![
+            "backtest".into(),
+            format!("--repo-root={}", tmp.0.display()),
+            format!("--output-dir={}", dir.display()),
+        ];
+        if let Some(path) = file {
+            args.push(format!("--output={}", path.display()));
+        }
+        let mut stdout = Vec::new();
+        let result = run_cli_with_writer(&args, &mut stdout);
+        assert!(stdout.is_empty());
+        result
+    };
+    let bundle = tmp.0.join("bundle");
+    let regular = tmp.0.join("regular");
+    fs::write(&regular, "untouched")?;
+    for (path, reason) in [
+        (tmp.0.join("missing/child"), "does not exist"),
+        (regular.clone(), "exists and is not a directory"),
+        (tmp.0.clone(), "non-empty directory"),
+        (std::env::current_dir()?, "current working directory"),
+    ] {
+        let result = run(&path, None);
+        assert!(
+            matches!(&result,Err(CliError::OutputIo{detail,..}) if detail.contains(reason)),
+            "{result:?}"
+        );
+    }
+    assert!(
+        matches!(run(&bundle,Some(&tmp.0)),Err(CliError::Usage{detail}) if detail.contains("resolves to an existing directory"))
+    );
+    assert!(
+        matches!(run(&tmp.0.join("missing/../bundle"),None),Err(CliError::Usage{detail}) if detail.contains("non-existent path component"))
+    );
+    assert!(
+        matches!(reject_backtest_output_collision(Path::new(""),&regular),Err(CliError::Usage{detail}) if detail=="path must not be empty")
+    );
+    assert!(matches!(
+        reject_backtest_output_collision(
+            Path::new("bundle"),
+            Path::new("./bundle/table3-scorecard.json")
+        ),
+        Err(CliError::Usage { .. })
+    ));
+    assert!(!bundle.exists());
+    assert_eq!(fs::read_to_string(regular)?, "untouched");
+    assert_eq!(fs::read_dir(&tmp.0)?.count(), 1);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn backtest_output_rejects_cyclic_links_and_missing_directory_targets()
+-> Result<(), Box<dyn std::error::Error>> {
+    use std::os::unix::fs::symlink;
+    let tmp = BacktestScratch::new("link-preflight")?;
+    symlink("second", tmp.0.join("first"))?;
+    symlink("first", tmp.0.join("second"))?;
+    symlink("missing/.", tmp.0.join("dangling"))?;
+    for (name, reason) in [
+        ("first", "exceeded symlink resolution limit (32)"),
+        ("dangling", "requires an existing directory"),
+    ] {
+        let result = reject_backtest_output_collision(
+            &tmp.0.join("bundle"),
+            &tmp.0.join(name).join("receipt.json"),
+        );
+        assert!(
+            matches!(&result,Err(CliError::Usage{detail}) if detail.contains(reason)),
+            "{result:?}"
+        );
+    }
+    assert!(!tmp.0.join("missing").exists());
+    Ok(())
+}

@@ -239,6 +239,10 @@ fn empirical_table3_scorecard_is_bit_reproducible_across_threads_and_matches_fro
     let r1 = evaluate_table3_scorecard(&root, &v1, &hp1, &h1, &sp)?;
     let r2 = evaluate_table3_scorecard(&root, &v2, &hp2, &h2, &sp)?;
 
+    assert_eq!(
+        r1.scorecard_policy_sha256,
+        sp.effective_scorecard_policy_sha256()
+    );
     assert_eq!(r1.scorecard_digest_sha256.len(), 64);
     assert_eq!(r1.scorecard_digest_sha256, r2.scorecard_digest_sha256);
     assert_eq!(r1, r2);
@@ -778,6 +782,19 @@ fn tampered_provenance_and_missing_sale_window_fail_closed() -> TestResult {
     let (v, hp, h) = load_base_fixture(&root, 1)?;
     let sp = scorecard_policy();
 
+    let mut wrong_manifest = sp.clone();
+    wrong_manifest.evaluation_manifest_rel_path = CFTC_MANIFEST_PATH.into();
+    assert!(
+        matches!(evaluate_table3_scorecard(&root, &v, &hp, &h, &wrong_manifest),
+        Err(ScorecardError::TamperedProvenance {detail}) if detail.contains("evaluation_manifest_rel_path"))
+    );
+    let mut wrong_pin = h.clone();
+    wrong_pin.conditioning_provenance.evaluation_manifest_sha256 = "f".repeat(64);
+    assert!(
+        matches!(evaluate_table3_scorecard(&root, &v, &hp, &wrong_pin, &sp),
+        Err(ScorecardError::TamperedProvenance {detail}) if detail.contains("evaluation_manifest_sha256"))
+    );
+
     // 1. Tampered effective_config_sha256
     let mut h_bad = h.clone();
     h_bad.effective_config_sha256 = "0".repeat(64);
@@ -1132,6 +1149,46 @@ fn producer_seal_rejects_mutated_outputs_and_digest_covers_all_normative_leaves(
     let d0 = base_rep.scorecard_digest_sha256.clone();
     assert_eq!(canonical_report_digest(&base_rep), d0);
 
+    // Keep every cadence failure distinguishable even with identical human-readable detail.
+    use powsec_core::cadence::CadenceError as C;
+    let mut broken = base_rep.clone();
+    let mut seen = std::collections::BTreeSet::from([d0.clone()]);
+    for error in [
+        C::TooFewObservations,
+        C::InvalidUtcDate { index: 3 },
+        C::NonIncreasingUtcDate { index: 3 },
+        C::CalendarDayGap {
+            index: 3,
+            missing_days: 1,
+        },
+        C::CalendarDayGap {
+            index: 3,
+            missing_days: 2,
+        },
+        C::NonIncreasingStep { index: 3 },
+        C::StepGap {
+            index: 3,
+            missing_steps: 1,
+        },
+        C::StepGap {
+            index: 3,
+            missing_steps: 2,
+        },
+        C::UnexpectedClosedSessionObservation { index: 3 },
+        C::MissingGridObservation { index: 3 },
+        C::MissingActiveSessionObservation { index: 3 },
+        C::NonFiniteLoss { index: 3 },
+        C::NonFiniteLoss { index: 4 },
+    ] {
+        broken.row1_spot_btc.v2_spot_btc_close_usd.inference =
+            CadenceInferenceReport::BrokenCadence {
+                error,
+                missing_active_slots: 1,
+                detail: "cadence failure".into(),
+            };
+        assert!(seen.insert(canonical_report_digest(&broken)), "{error:?}");
+    }
+
     let mut m = base_rep.clone();
     m.row5_ai_equity_spread
         .v2_equity_spread_bootstrap_ci
@@ -1380,4 +1437,278 @@ fn binomial_single_domain_violations_identify_the_offending_parameter() -> TestR
         );
     }
     Ok(())
+}
+
+#[test]
+fn scorecard_row_diagnostics_keep_context_without_inventing_sources() {
+    use ScorecardError as E;
+    use std::error::Error;
+    let cases = [
+        (
+            E::InvalidPolicy {
+                detail: "limit".into(),
+            },
+            "invalid scorecard policy: limit",
+        ),
+        (
+            E::TamperedProvenance {
+                detail: "seed".into(),
+            },
+            "tampered provenance: seed",
+        ),
+        (
+            E::CausalBoundaryViolation {
+                detail: "late".into(),
+            },
+            "causal boundary violation: late",
+        ),
+        (
+            E::PreCutoffTickerCohortMismatch {
+                ticker: MinerTicker::Mara,
+                detail: "pivot".into(),
+            },
+            "pre-cutoff ticker cohort mismatch for MARA: pivot",
+        ),
+        (
+            E::BaselineDifficultyMismatch {
+                scenario_initial_difficulty: 9.0,
+                dataset_origin_difficulty: 8.0,
+                rel_diff: 0.125,
+                max_rel_tol: 0.1,
+            },
+            "baseline difficulty mismatch: scenario=9 vs dataset=8 (rel_diff=0.125 > 0.1)",
+        ),
+        (
+            E::EpochBoundaryMismatch {
+                detail: "height".into(),
+            },
+            "epoch boundary mismatch: height",
+        ),
+        (
+            E::MissingSaleWindowForecast {
+                entity_id: "firm".into(),
+                start_date_utc: "2026-03-01".into(),
+                end_date_utc: "2026-03-05".into(),
+            },
+            "missing corporate sale window forecast for firm [2026-03-01, 2026-03-05]",
+        ),
+        (
+            E::TreasuryEntityCikMismatch {
+                entity_id: "firm".into(),
+                policy_cik: "0000000001".into(),
+                expected_cik: Some("0000000002".into()),
+                detail: "wrong issuer".into(),
+            },
+            "treasury entity/CIK mismatch for `firm` (policy_cik=`0000000001`, expected_cik=Some(\"0000000002\")): wrong issuer",
+        ),
+        (
+            E::MissingActiveObservation {
+                context: "row 5".into(),
+                key: "session".into(),
+            },
+            "missing active observation in row 5 for `session`",
+        ),
+        (
+            E::ConcentrationPerturbationOutOfBounds {
+                scenario: "shift".into(),
+                shifted_top_share: 1.25,
+            },
+            "concentration perturbation out of bounds for `shift`: shifted_top_share=1.25",
+        ),
+        (
+            E::BinomialDomain {
+                detail: "trials".into(),
+            },
+            "binomial CI domain error: trials",
+        ),
+    ];
+    for (error, message) in cases {
+        assert_eq!(error.to_string(), message);
+        assert!(error.source().is_none());
+    }
+}
+
+#[test]
+fn scorecard_wrappers_preserve_typed_sources_and_row_labels() {
+    use ScorecardError as E;
+    use powsec_core::{
+        alignment::AlignmentError,
+        cadence::CadenceError,
+        consensus::ConsensusError,
+        dataset::DatasetError,
+        inference::InferenceError,
+        legacy_matching::LegacyMatchingError,
+        legacy_v1::LegacyV1Error,
+        scoring::{PairLossError, RankError, ScoringError},
+    };
+    use std::error::Error;
+    fn check<T: Error + 'static>(inner: T, wrap: impl FnOnce(T) -> ScorecardError, label: &str) {
+        let message = inner.to_string();
+        let error = wrap(inner);
+        assert_eq!(error.to_string(), format!("{label}: {message}"));
+        assert!(
+            error
+                .source()
+                .is_some_and(|s| s.is::<T>() && s.to_string() == message)
+        );
+    }
+    check(
+        DatasetError::InvalidVerificationPolicy,
+        E::Dataset,
+        "dataset error",
+    );
+    check(ConsensusError::InvalidHex, E::Consensus, "consensus error");
+    check(
+        LegacyV1Error::InvalidTolerance,
+        E::LegacyV1,
+        "legacy v1 error",
+    );
+    check(
+        LegacyMatchingError::NoMatchedPopulatedBins,
+        E::LegacyMatching,
+        "legacy matching error",
+    );
+    check(
+        AlignmentError::DuplicateForecast(3),
+        |source| E::Alignment {
+            context: "spot".into(),
+            source,
+        },
+        "alignment error in spot",
+    );
+    check(
+        ScoringError::NonFinite(4),
+        |source| E::Scoring {
+            context: "fees".into(),
+            source,
+        },
+        "scoring error in fees",
+    );
+    check(
+        PairLossError::ObservedMismatch,
+        |source| E::PairLoss {
+            context: "basis".into(),
+            source,
+        },
+        "pair loss error in basis",
+    );
+    check(
+        CadenceError::MissingGridObservation { index: 5 },
+        |source| E::Cadence {
+            context: "sessions".into(),
+            source,
+        },
+        "cadence error in sessions",
+    );
+    check(
+        InferenceError::InvalidLag,
+        |source| E::Inference {
+            context: "epochs".into(),
+            source,
+        },
+        "inference error in epochs",
+    );
+    check(
+        RankError { index: 6 },
+        |source| E::Rank {
+            context: "bins".into(),
+            source,
+        },
+        "rank error in bins",
+    );
+}
+
+#[test]
+fn scorecard_policy_rejects_incomplete_legacy_bindings_and_invalid_limits() -> TestResult {
+    let base = scorecard_policy();
+    base.validate()?;
+    let reject = |field: &str, change: fn(&mut Table3ScorecardPolicy)| {
+        let mut p = base.clone();
+        change(&mut p);
+        let result = p.validate();
+        assert!(
+            matches!(&result, Err(ScorecardError::InvalidPolicy{detail}) if detail.contains(field)),
+            "{field}: {result:?}"
+        );
+    };
+    reject("legacy_miner_cohort_indices", |p| {
+        p.legacy_miner_cohort_indices.pop();
+    });
+    reject("duplicate LegacyNamedMiner", |p| {
+        p.legacy_miner_cohort_indices[5].0 = LegacyNamedMiner::Mara
+    });
+    reject("row10_filing_period_end_dates_utc", |p| {
+        p.row10_filing_period_end_dates_utc.clear()
+    });
+    reject("strictly ascending", |p| {
+        p.row10_filing_period_end_dates_utc.swap(1, 2)
+    });
+    reject("max_binomial_window_blocks", |p| {
+        p.max_binomial_window_blocks = 0
+    });
+    reject("binomial_ci_abs_tol", |p| p.binomial_ci_abs_tol = 0.0);
+    reject("binomial_ci_abs_tol", |p| p.binomial_ci_abs_tol = f64::NAN);
+    reject("baseline_difficulty_rel_tol", |p| {
+        p.baseline_difficulty_rel_tol = -0.0
+    });
+    reject("baseline_difficulty_rel_tol", |p| {
+        p.baseline_difficulty_rel_tol = f64::NAN
+    });
+    reject("max_bootstrap_replications", |p| {
+        p.max_bootstrap_replications = usize::MAX
+    });
+    reject("bootstrap_epochs.mean_block_length", |p| {
+        p.bootstrap_epochs.mean_block_length = 0
+    });
+    reject("bootstrap_cftc_weeks.replications", |p| {
+        p.bootstrap_cftc_weeks.replications = 1
+    });
+    let mut minimal = base;
+    minimal.max_binomial_window_blocks = 1;
+    minimal.bootstrap_ci_alpha = 0.5;
+    minimal.max_bootstrap_replications = 4;
+    minimal.bootstrap_daily.replications = 4;
+    minimal.bootstrap_sessions.replications = 4;
+    minimal.bootstrap_epochs.replications = 2;
+    minimal.bootstrap_cftc_weeks.replications = 2;
+    minimal.validate()?;
+    minimal.legacy_policy.cascade_conservation_abs_tol = f64::NAN;
+    assert!(matches!(
+        minimal.validate(),
+        Err(ScorecardError::LegacyV1(
+            powsec_core::legacy_v1::LegacyV1Error::InvalidTolerance
+        ))
+    ));
+    Ok(())
+}
+
+#[test]
+fn scorecard_policy_digest_distinguishes_cadence_seed_lag_and_issuer_identity() {
+    let base = scorecard_policy();
+    let digest = base.effective_scorecard_policy_sha256();
+    assert_eq!(digest.len(), 64);
+    let mut digests = std::collections::BTreeSet::from([digest]);
+    let mut distinct = |change: fn(&mut Table3ScorecardPolicy)| {
+        let mut p = base.clone();
+        change(&mut p);
+        assert!(digests.insert(p.effective_scorecard_policy_sha256()));
+    };
+    distinct(|p| p.bootstrap_daily.seed[31] ^= 1);
+    distinct(|p| p.bootstrap_sessions.mean_block_length += 1);
+    distinct(|p| p.bootstrap_epochs.replications += 1);
+    distinct(|p| p.bootstrap_cftc_weeks.seed[0] ^= 1);
+    distinct(|p| p.hac_max_lag_daily += 1);
+    distinct(|p| p.hac_max_lag_sessions += 1);
+    distinct(|p| p.hac_max_lag_epochs += 1);
+    distinct(|p| p.hac_max_lag_cftc_weeks += 1);
+    distinct(|p| p.treasury_entity_ciks[0].1 = "0001050447".into());
+    distinct(|p| p.legacy_miner_cohort_indices[0].1 = 0);
+    distinct(|p| p.row10_filing_period_end_dates_utc[0] = "2026-03-30".into());
+    distinct(|p| p.consensus_replay_policy.pow_params.bip54_timewarp = None);
+    distinct(|p| {
+        p.consensus_replay_policy
+            .pow_params
+            .bip94_boundary_grace_seconds = None
+    });
+    distinct(|p| p.binomial_ci_abs_tol = p.binomial_ci_abs_tol.next_up());
 }

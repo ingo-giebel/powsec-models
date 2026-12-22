@@ -239,6 +239,15 @@ fn full_292_day_empirical_early_warning_evaluation() -> TestResult {
     let report2 = evaluate_early_warning_indicators(&root, &scenario2, &hc_policy2, &hc2, &policy)?;
     report1.verify_seal()?;
     report2.verify_seal()?;
+    assert_eq!(report1.seal_sha256().len(), 64);
+    assert_eq!(
+        report1.effective_policy_sha256,
+        policy.effective_policy_sha256()
+    );
+    assert_eq!(
+        report1.hindcast_effective_policy_sha256,
+        hc_policy1.effective_policy_sha256()
+    );
     assert_eq!(report1.seal_sha256(), report2.seal_sha256());
     assert_eq!(report1.start_date_utc, HINDCAST_START_DATE);
     assert_eq!(report1.end_date_utc, HINDCAST_END_DATE);
@@ -705,6 +714,42 @@ fn negative_provenance_causal_and_cik_checks() -> TestResult {
         Err(EarlyWarningError::TreasuryEntityCikMismatch { .. })
     ));
 
+    let reject_header = |label: &str, change: fn(&mut Regime2HindcastReport)| {
+        let mut bad = hc.clone();
+        change(&mut bad);
+        let result =
+            evaluate_early_warning_indicators(&root, &scenario, &hc_policy, &bad, &base_policy);
+        assert!(
+            matches!(result,Err(EarlyWarningError::TamperedProvenance{detail}) if detail.contains(label)),
+            "{label}"
+        );
+    };
+    reject_header("RunProvenance", |h| h.provenance.seed_hex = "f".repeat(64));
+    reject_header("paths_executed", |h| h.paths_executed += 1);
+    reject_header("effective_policy_sha256", |h| {
+        h.effective_policy_sha256 = "f".repeat(64)
+    });
+    reject_header("evaluation_manifest_sha256", |h| {
+        h.conditioning_provenance.evaluation_manifest_sha256 = "f".repeat(64)
+    });
+    reject_header("rebuilt conditioning schedule", |h| {
+        h.conditioning_provenance.schedule_sha256 = "f".repeat(64)
+    });
+    reject_header("failed to rebuild", |h| {
+        h.conditioning_provenance.end_date_utc = "2026-02-29".into()
+    });
+    let mut shifted = hc_policy.clone();
+    shifted
+        .expected_experiment_boundary
+        .as_mut()
+        .ok_or("missing fixture boundary")?
+        .expected_start_date_utc = "2026-02-19".into();
+    let mut rebound = hc.clone();
+    rebound.effective_policy_sha256 = shifted.effective_policy_sha256();
+    assert!(
+        matches!(evaluate_early_warning_indicators(&root,&scenario,&shifted,&rebound,&base_policy),Err(EarlyWarningError::TamperedProvenance{detail}) if detail.contains("expected_experiment_boundary"))
+    );
+
     // 6. Tampered hindcast scenario_id.
     let mut bad_hc = hc.clone();
     bad_hc.scenario_id = String::from("tampered-scenario-id");
@@ -1087,5 +1132,254 @@ fn onset_lead_uses_earliest_inclusive_lookback_but_not_same_day() -> TestResult 
         compute_episode_onset_lead(&warnings, &events, 5)?.warned_onsets,
         3
     );
+    Ok(())
+}
+
+#[test]
+fn warning_diagnostics_include_timestamp_identity_and_metric_context() {
+    use EarlyWarningError as E;
+    use std::error::Error;
+    for (error, message) in [
+        (
+            E::InvalidPolicy {
+                detail: "lag".into(),
+            },
+            "invalid early-warning policy: lag",
+        ),
+        (
+            E::TamperedProvenance {
+                detail: "seed".into(),
+            },
+            "tampered provenance: seed",
+        ),
+        (
+            E::TamperedReport {
+                detail: "seal".into(),
+            },
+            "tampered early-warning report: seal",
+        ),
+        (
+            E::CausalBoundaryViolation {
+                detail: "late".into(),
+            },
+            "causal boundary violation: late",
+        ),
+        (
+            E::WarmupParityMismatch {
+                date_utc: "2026-02-16".into(),
+                detail: "price".into(),
+            },
+            "warm-up parity mismatch on `2026-02-16`: price",
+        ),
+        (
+            E::TreasuryEntityCikMismatch {
+                entity_id: "firm".into(),
+                policy_cik: "0000000001".into(),
+                expected_cik: None,
+                detail: "unknown".into(),
+            },
+            "treasury entity/CIK mismatch for `firm` (policy_cik=`0000000001`, expected_cik=None): unknown",
+        ),
+        (
+            E::MissingObservation {
+                context: "basis".into(),
+                key: "session".into(),
+            },
+            "missing observation in basis for `session`",
+        ),
+        (
+            E::NonFiniteMetric {
+                context: "ETF".into(),
+                detail: "precision".into(),
+            },
+            "non-finite metric in ETF: precision",
+        ),
+    ] {
+        assert_eq!(error.to_string(), message);
+        assert!(error.source().is_none());
+    }
+}
+
+#[test]
+fn warning_wrappers_propagate_typed_errors_including_binomial_domain() {
+    use EarlyWarningError as E;
+    use powsec_core::{
+        cadence::CadenceError,
+        consensus::ConsensusError,
+        dataset::DatasetError,
+        inference::InferenceError,
+        scorecard::ScorecardError,
+        scoring::{RankError, ScoringError},
+    };
+    use std::error::Error;
+    fn check<T: Error + 'static>(inner: T, wrap: impl FnOnce(T) -> EarlyWarningError, label: &str) {
+        let message = inner.to_string();
+        let error = wrap(inner);
+        assert_eq!(error.to_string(), format!("{label} error: {message}"));
+        assert!(
+            error
+                .source()
+                .is_some_and(|s| s.is::<T>() && s.to_string() == message)
+        );
+    }
+    check(
+        DatasetError::InvalidVerificationPolicy,
+        E::Dataset,
+        "dataset",
+    );
+    check(ConsensusError::InvalidTimestamp, E::Consensus, "consensus");
+    check(
+        CadenceError::MissingActiveSessionObservation { index: 4 },
+        E::Cadence,
+        "cadence",
+    );
+    check(ScoringError::CrossedQuantiles(2), E::Scoring, "scoring");
+    check(RankError { index: 5 }, E::Rank, "rank");
+    check(InferenceError::InvalidLag, E::Inference, "inference");
+    check(
+        ScorecardError::BinomialDomain {
+            detail: "trial cap".into(),
+        },
+        E::Scorecard,
+        "scorecard",
+    );
+}
+
+#[test]
+fn warning_policy_rejects_nonfinite_thresholds_and_noncanonical_labels() -> TestResult {
+    let base = early_warning_policy();
+    base.validate()?;
+    for label in [
+        "",
+        " leading",
+        "trailing ",
+        "inside\tcontrol",
+        "del\u{7f}",
+        "non\u{2011}ascii",
+    ] {
+        let mut p = base.clone();
+        p.approved_index_deletion_event_types.insert(label.into());
+        assert!(
+            matches!(p.validate(),Err(EarlyWarningError::InvalidPolicy{detail}) if detail.contains("approved_index_deletion_event_types")),
+            "{label:?}"
+        );
+    }
+    let reject = |field: &str, change: fn(&mut EarlyWarningPolicy)| {
+        let mut p = base.clone();
+        change(&mut p);
+        let result = p.validate();
+        assert!(
+            matches!(&result,Err(EarlyWarningError::InvalidPolicy{detail}) if detail.contains(field)),
+            "{field}: {result:?}"
+        );
+    };
+    reject("min_sub_marginal_fleet_share_warning", |p| {
+        p.min_sub_marginal_fleet_share_warning = f64::NAN
+    });
+    reject("hashrate_retreat_phi_threshold", |p| {
+        p.hashrate_retreat_phi_threshold = f64::NAN
+    });
+    reject("daily_phi_dilation_warning_threshold", |p| {
+        p.daily_phi_dilation_warning_threshold = f64::NAN
+    });
+    reject("epoch_dilation_event_threshold", |p| {
+        p.epoch_dilation_event_threshold = f64::INFINITY
+    });
+    reject("etf_negative_momentum_warning_threshold", |p| {
+        p.etf_negative_momentum_warning_threshold = f64::INFINITY
+    });
+    reject("etf_acute_outflow_event_btc", |p| {
+        p.etf_acute_outflow_event_btc = f64::INFINITY
+    });
+    reject("cme_acute_oi_unwind_btc", |p| {
+        p.cme_acute_oi_unwind_btc = f64::INFINITY
+    });
+    reject("mnav_parity_warning_threshold", |p| {
+        p.mnav_parity_warning_threshold = f64::INFINITY
+    });
+    reject("acute_btc_daily_drop_log_threshold", |p| {
+        p.acute_btc_daily_drop_log_threshold = f64::INFINITY
+    });
+    reject("binomial_confidence_alpha", |p| {
+        p.binomial_confidence_alpha = f64::NAN
+    });
+    reject("binomial_ci_abs_tol", |p| p.binomial_ci_abs_tol = f64::NAN);
+    reject("binomial_ci_abs_tol", |p| {
+        p.binomial_ci_abs_tol = 1.0e-6_f64.next_up()
+    });
+    reject("composite_min_active_pillars_warning", |p| {
+        p.composite_min_active_pillars_warning = 0
+    });
+    reject("composite_min_active_pillars_warning", |p| {
+        p.composite_min_active_pillars_warning = 4
+    });
+    Ok(())
+}
+
+#[test]
+fn warning_policy_digest_normalizes_zero_but_binds_thresholds_and_horizons() {
+    let mut base = early_warning_policy();
+    base.etf_negative_momentum_warning_threshold = -0.0;
+    let digest = base.effective_policy_sha256();
+    assert_eq!(digest.len(), 64);
+    base.etf_negative_momentum_warning_threshold = 0.0;
+    assert_eq!(digest, base.effective_policy_sha256());
+    let mut seen = BTreeSet::from([digest]);
+    let mut distinct = |change: fn(&mut EarlyWarningPolicy)| {
+        let mut p = base.clone();
+        change(&mut p);
+        assert!(seen.insert(p.effective_policy_sha256()));
+    };
+    distinct(|p| p.etf_negative_momentum_warning_threshold = f64::MIN_POSITIVE);
+    distinct(|p| p.hashprice_forward_horizon_days += 1);
+    distinct(|p| p.daily_dilation_forward_horizon_days += 1);
+    distinct(|p| p.etf_forward_horizon_sessions += 1);
+    distinct(|p| p.cme_pre_interval_lookback_sessions += 1);
+    distinct(|p| p.treasury_sale_pre_window_lookback_days += 1);
+    distinct(|p| p.composite_forward_horizon_days += 1);
+    distinct(|p| p.composite_min_active_pillars_warning = 3);
+    distinct(|p| p.stationary_bootstrap.seed[31] ^= 1);
+    distinct(|p| p.newey_west_max_lag += 1);
+    distinct(|p| p.approved_index_deletion_event_types.clear());
+    distinct(|p| p.corporate_treasury_cik_by_entity_id.clear());
+    distinct(|p| p.consensus_replay_policy.pow_params.bip54_timewarp = None);
+    distinct(|p| {
+        p.consensus_replay_policy
+            .pow_params
+            .bip94_boundary_grace_seconds = None
+    });
+}
+
+#[test]
+fn forward_classification_propagates_each_class_limit_and_exact_undefined_rates() -> TestResult {
+    use powsec_core::early_warning::compute_uncensored_forward_horizon;
+    use powsec_core::scorecard::ScorecardError;
+    for event in [true, false] {
+        let events = [!event, event, event, event];
+        let run = |cap| {
+            compute_uncensored_forward_horizon(
+                &[true, false, true, false],
+                &events,
+                1,
+                0.05,
+                1e-9,
+                cap,
+            )
+        };
+        assert!(matches!(
+            run(2),
+            Err(EarlyWarningError::Scorecard(
+                ScorecardError::BinomialDomain { .. }
+            ))
+        ));
+        let c = run(3)?.classification;
+        assert_eq!(c.sample_count, 3);
+        assert_eq!(c.precision, Some(if event { 1.0 } else { 0.0 }));
+        assert_eq!(c.hit_rate_recall, event.then_some(2.0 / 3.0));
+        assert_eq!(c.false_alarm_rate, (!event).then_some(2.0 / 3.0));
+        assert_eq!(c.hit_rate_clopper_pearson_ci.is_some(), event);
+        assert_eq!(c.false_alarm_clopper_pearson_ci.is_some(), !event);
+        assert_eq!(c.hanssen_kuipers_skill_score, None);
+    }
     Ok(())
 }
