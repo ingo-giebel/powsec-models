@@ -3586,6 +3586,27 @@ mod tests {
     }
 
     #[test]
+    fn svg_canvas_must_retain_panel_height_after_margin_rounding()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let mut p =
+            BacktestPolicy::load_from_repo(&root, DEFAULT_BACKTEST_POLICY_REL_PATH)?.svg_render;
+        // At this magnitude the distance to the next representable height is 256 px.
+        p.margin_top_px = 2_f64.powi(60);
+        p.margin_bottom_px = 0.0;
+        p.panel_height_px = 128.0;
+        assert_eq!(p.margin_top_px + p.panel_height_px, p.margin_top_px);
+        assert!(
+            validate_svg_render_policy_invariants(&p)
+                .unwrap_err()
+                .contains("canvas height")
+        );
+        p.panel_height_px = p.panel_height_px.next_up();
+        validate_svg_render_policy_invariants(&p)?;
+        Ok(())
+    }
+
+    #[test]
     fn svg_gaps_and_overflow_fail_at_the_first_invalid_dimension()
     -> Result<(), Box<dyn std::error::Error>> {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");

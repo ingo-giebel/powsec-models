@@ -2518,6 +2518,16 @@ mod tests {
     }
 
     #[test]
+    fn right_tick_adjustment_can_touch_but_not_cross_the_left_edge() {
+        // Rounding 99.75 up to 100 puts the right edge beyond the viewport pad.
+        // Moving it back one unit is allowed only if the entire label still fits.
+        let layout = |label_w| compute_date_tick_layout(101.75, label_w, 101.75, 0);
+        assert_eq!(layout(99.0), ("end", 99.0, 0.0, 99.0));
+        let wider = 99.0_f64.next_up();
+        assert_eq!(layout(wider), ("end", 100.0, 100.0 - wider, 100.0));
+    }
+
+    #[test]
     fn date_ticks_nudge_rounded_right_edges_by_one_serialized_unit() {
         for (dec, step) in [1.0, 0.1, 0.01, 0.001, 0.0001, 0.00001, 0.000001]
             .into_iter()

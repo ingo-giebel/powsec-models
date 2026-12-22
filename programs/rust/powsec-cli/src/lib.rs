@@ -2285,6 +2285,12 @@ mod tests {
 
     use super::*;
 
+    // Keep TEMP_FILE_SEQ stable between seeding a collision and checking the retry.
+    fn lock_temp_names() -> std::sync::MutexGuard<'static, ()> {
+        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     fn repo_root() -> PathBuf {
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
     }
@@ -2444,6 +2450,7 @@ mod tests {
 
     #[test]
     fn runtime_policy_loader_rejects_malformed_and_out_of_range_policies() {
+        let _names = lock_temp_names();
         let root = repo_root();
         // Path traversal rejected.
         assert!(CliRuntimePolicy::load_from_repo(&root, "../bad.json").is_err());
@@ -2512,6 +2519,7 @@ mod tests {
 
     #[test]
     fn deliver_payload_preserves_preexisting_temp_file() {
+        let _names = lock_temp_names();
         let unique_dir =
             std::env::temp_dir().join(format!("powsec-cli-tmp-sentinel-{}", std::process::id()));
         let _ = fs::remove_dir_all(&unique_dir);
@@ -2526,6 +2534,7 @@ mod tests {
         fs::write(&sentinel_path, sentinel_bytes).expect("write sentinel");
 
         deliver_payload(String::from("{\"fresh\":true}\n"), Some(&dest)).expect("deliver");
+        assert_eq!(TEMP_FILE_SEQ.load(Ordering::Relaxed), next_seq + 2);
 
         assert_eq!(
             fs::read_to_string(&dest).expect("read dest"),
@@ -2539,7 +2548,41 @@ mod tests {
     }
 
     #[test]
+    fn bare_output_name_reports_the_first_invalid_temporary_path() {
+        let _names = lock_temp_names();
+        // A NUL fails before any file can be created, even in a writable working directory.
+        let name = "bad\0name";
+        let seq = TEMP_FILE_SEQ.load(Ordering::Relaxed);
+        let candidate = Path::new(".").join(format!(".{name}.tmp.{}.{seq}", std::process::id()));
+        let error = deliver_payload("payload".into(), Some(Path::new(name))).unwrap_err();
+        assert!(matches!(error, CliError::OutputIo { destination, .. }
+            if destination == candidate.display().to_string()));
+        assert_eq!(TEMP_FILE_SEQ.load(Ordering::Relaxed), seq + 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn failed_payload_rename_preserves_the_original_and_removes_the_temporary_file()
+    -> std::io::Result<()> {
+        let _names = lock_temp_names();
+        let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
+        let original = temp.path().join("report");
+        fs::write(&original, b"keep")?;
+        // A trailing slash requires a directory at rename time, not a regular file.
+        let dest = temp.path().join("report/");
+        let seq = TEMP_FILE_SEQ.load(Ordering::Relaxed);
+        let error = deliver_payload("new".into(), Some(&dest)).unwrap_err();
+        assert!(matches!(error, CliError::OutputIo { destination, .. }
+            if destination == dest.display().to_string()));
+        assert_eq!(TEMP_FILE_SEQ.load(Ordering::Relaxed), seq + 1);
+        assert_eq!(fs::read(original)?, b"keep");
+        assert_eq!(fs::read_dir(temp.path())?.count(), 1);
+        Ok(())
+    }
+
+    #[test]
     fn unicode_nfd_folder_and_alias_guards_catch_nfc_nfd_and_case_variants() {
+        let _names = lock_temp_names();
         let nfc_cafe = String::from("café");
         let nfc_cafe_upper = String::from("CAFÉ");
         let nfd_cafe = String::from("cafe\u{0301}");
@@ -2554,6 +2597,9 @@ mod tests {
             fold_unicode_nfd_lower(&nfd_cafe)
         );
         assert!(segment_names_alias(&nfc_cafe, &nfd_cafe_upper));
+        assert!(segment_names_alias("Report.CSV", "report.csv"));
+        assert!(segment_names_alias("ÉTÉ.CSV", "ÉtÉ.csv"));
+        assert!(!segment_names_alias("Report.CSV", "reports.csv"));
         assert!(segment_names_alias("\u{010c}esky", "c\u{030c}esky"));
         assert!(segment_names_alias("\u{0218}tefan", "s\u{0326}tefan"));
         assert!(segment_names_alias(
@@ -2764,6 +2810,7 @@ mod tests {
     #[test]
     fn installed_bundle_inode_guard_rejects_live_aliases_and_allows_separate_copies()
     -> std::io::Result<()> {
+        let _names = lock_temp_names();
         use std::os::unix::fs::symlink;
         let root = std::env::temp_dir().join(format!("powsec-inodes-{}", std::process::id()));
         fs::create_dir(&root)?;
@@ -2792,6 +2839,7 @@ mod tests {
         fs::hard_link(&reserved, &hard)?;
         symlink(&reserved, &link)?;
         fs::write(&copy, b"original")?;
+        fs::copy(&reserved, dir.join("copy.json"))?;
         for dest in [
             &dir,
             &reserved,
@@ -3014,6 +3062,7 @@ mod tests {
     #[test]
     fn runtime_loader_attributes_schema_and_policy_failures_and_output_errors()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_temp_names();
         let root =
             std::env::temp_dir().join(format!("powsec-runtime-check-{}", std::process::id()));
         fs::create_dir(&root)?;
@@ -3076,7 +3125,59 @@ mod tests {
 
     #[cfg(unix)]
     #[test]
+    fn dangling_links_match_by_link_identity_not_by_missing_target() -> std::io::Result<()> {
+        let _names = lock_temp_names();
+        let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
+        let a = temp.path().join("a");
+        let b = temp.path().join("b");
+        std::os::unix::fs::symlink("missing", &a)?;
+        std::os::unix::fs::symlink("missing", &b)?;
+        assert!(!same_existing_inode(&a, &a));
+        assert!(same_existing_symlink_or_target(&a, &a));
+        assert!(!same_existing_symlink_or_target(&a, &b));
+        Ok(())
+    }
+
+    #[test]
+    fn probe_retries_only_occupied_names_and_keeps_foreign_contents() -> std::io::Result<()> {
+        let _names = lock_temp_names();
+        let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
+        let root = temp.path();
+        let seq = TEMP_FILE_SEQ.load(Ordering::Relaxed);
+        let name = |n| root.join(format!(".powsec-alias-probe-{}-{n}", std::process::id()));
+        fs::create_dir(name(seq))?;
+        let sentinel = name(seq).join("sentinel");
+        fs::write(&sentinel, b"keep")?;
+        let probe = AliasProbeGuard::create_exclusive(root).unwrap();
+        assert_eq!(probe.path(), name(seq + 1));
+        drop(probe);
+        assert!(!name(seq + 1).try_exists()?);
+        assert!(AliasProbeGuard::create_exclusive(&sentinel).is_none());
+        assert_eq!(TEMP_FILE_SEQ.load(Ordering::Relaxed), seq + 3);
+        assert_eq!(fs::read(sentinel)?, b"keep");
+        Ok(())
+    }
+
+    #[test]
+    fn probe_requires_identity_as_well_as_a_visible_name() {
+        let _names = lock_temp_names();
+        let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
+        let probe = |out, leaf| probe_absent_segments_alias_on_fs(temp.path(), "dir", out, leaf);
+        // The probe root exists, but it is not the child directory.
+        assert_eq!(probe(".", None), None);
+        // Reach a reserved filename without matching its spelling. Only the Unix
+        // implementation follows the parent component when checking identity.
+        let hit = probe("dir", Some("../dir/backtest-manifest.json"));
+        #[cfg(unix)]
+        assert_eq!(hit, Some(backtest::BACKTEST_MANIFEST_FILE));
+        #[cfg(not(unix))]
+        assert_eq!(hit, None);
+    }
+
+    #[cfg(unix)]
+    #[test]
     fn absent_segment_probe_cleans_up_directory_and_reserved_leaf_checks() -> std::io::Result<()> {
+        let _names = lock_temp_names();
         let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
         let parent = temp.path();
         let reserved = backtest::BACKTEST_ALL_ARTIFACT_FILES.last().unwrap();
@@ -3109,6 +3210,7 @@ mod tests {
     #[test]
     fn preflight_detects_hardlinked_artifacts_and_rejects_each_terminal_link()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_temp_names();
         use std::os::unix::fs::symlink;
         let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
         let root = temp.path();
@@ -3141,8 +3243,53 @@ mod tests {
     }
 
     #[test]
+    fn preflight_probes_only_a_single_missing_directory_and_its_direct_children()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_temp_names();
+        let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
+        let root = temp.path();
+        // A successful probe removes itself, leaving only its sequence increment.
+        for (dir, out, attempts) in [
+            ("bundle", "other", 1),
+            ("bundle", "bundle/copy.json", 1),
+            ("bundle", "bundle/nested/copy.json", 0),
+            ("bundle/nested", "bundle/copy.json", 0),
+            ("bundle/nested", "bundle", 0),
+            ("bundle/nested", "bundle/nested/copy.json", 0),
+        ] {
+            let seq = TEMP_FILE_SEQ.load(Ordering::Relaxed);
+            reject_backtest_output_collision(&root.join(dir), &root.join(out))?;
+            assert_eq!(
+                TEMP_FILE_SEQ.load(Ordering::Relaxed) - seq,
+                attempts,
+                "{dir}, {out}"
+            );
+            assert_eq!(fs::read_dir(root)?.count(), 0);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn installed_reserved_name_is_scoped_to_its_parent() -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_temp_names();
+        let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
+        let dir = temp.path().join("bundle");
+        fs::create_dir(&dir)?;
+        let leaf = "BACKTEST-MANIFEST.JSON";
+        let check = |out: &Path| verify_output_file_disjoint_from_installed_bundle(&dir, out);
+        assert!(
+            matches!(check(&dir.join(leaf)), Err(CliError::Usage { detail })
+            if detail.contains(backtest::BACKTEST_MANIFEST_FILE))
+        );
+        check(&temp.path().join(leaf))?;
+        check(Path::new(leaf))?;
+        Ok(())
+    }
+
+    #[test]
     fn collision_preflight_compares_all_absent_components_not_only_the_leaf()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_temp_names();
         let temp = AliasProbeGuard::create_exclusive(&std::env::temp_dir()).unwrap();
         let root = temp.path();
         let bundle = root.join("New/Résult");
@@ -3264,6 +3411,7 @@ mod tests {
     #[test]
     fn inode_comparison_and_probe_drop_handle_nonempty_directories()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_temp_names();
         let guard =
             AliasProbeGuard::create_exclusive(&std::env::temp_dir()).ok_or("probe directory")?;
         let root = guard.path().to_owned();
@@ -3274,6 +3422,8 @@ mod tests {
         assert!(!same_existing_inode(&a, &b));
         fs::write(&b, b"same")?;
         assert!(!same_existing_inode(&a, &b));
+        assert!(same_existing_symlink_or_target(&a, &a));
+        assert!(!same_existing_symlink_or_target(&a, &b));
         #[cfg(unix)]
         {
             let link = root.join("alias");

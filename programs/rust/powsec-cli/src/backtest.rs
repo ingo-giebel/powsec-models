@@ -5870,6 +5870,12 @@ mod tests {
 
     use super::*;
 
+    // Keep STAGING_DIR_SEQ stable between seeding a collision and checking the retry.
+    fn lock_staging_names() -> std::sync::MutexGuard<'static, ()> {
+        static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+        LOCK.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
     fn sample_r10_row(
         miner: LegacyNamedMiner,
         net_debt_ex_btc_usd: Option<f64>,
@@ -6084,6 +6090,7 @@ mod tests {
             ("x\"y", "\"x\"\"y\""),
             ("a\rb", "\"a\rb\""),
             ("a\nb", "\"a\nb\""),
+            ("\"a,b\"\r\n", "\"\"\"a,b\"\"\r\n\""),
         ] {
             assert_eq!(csv_escape(raw), expected);
         }
@@ -6111,6 +6118,8 @@ mod tests {
             );
         }
         for invalid in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            assert!(fmt_csv_opt_f64(Some(invalid)).is_err());
+            assert!(fmt_csv_opt_f64_or_empty(Some(invalid)).is_err());
             assert!(
                 fmt_csv_f64(invalid)
                     .unwrap_err()
@@ -6332,6 +6341,7 @@ mod tests {
     #[test]
     fn bundle_verifier_rejects_malformed_entries_and_same_size_tampering()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_staging_names();
         let dir = std::env::temp_dir().join(format!("powsec-verify-{}", std::process::id()));
         fs::create_dir(&dir)?;
         let manifest = dir.join(BACKTEST_MANIFEST_FILE);
@@ -6353,6 +6363,12 @@ mod tests {
             reject(body, reason);
         }
         let wrap = |entries: Vec<&str>| format!(r#"{{"artifacts":[{}]}}"#, entries.join(","));
+        for count in [10, 12] {
+            reject(
+                &wrap(vec!["null"; count]),
+                &format!("expected 11, found {count}"),
+            );
+        }
         for (entry, reason) in [
             ("false", "entry must"),
             ("{}", "missing `file`"),
@@ -6554,8 +6570,77 @@ mod tests {
     }
 
     #[test]
+    fn staging_retries_a_taken_name_without_claiming_the_existing_directory()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_staging_names();
+        let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
+        let root = temp.path();
+        let seq = STAGING_DIR_SEQ.load(Ordering::Relaxed);
+        let name = |n| root.join(format!(".powsec-staging-{}-{n}", std::process::id()));
+        fs::create_dir(name(seq))?;
+        let sentinel = name(seq).join("sentinel");
+        fs::write(&sentinel, b"keep")?;
+        let staging = StagingGuard::create_exclusive(root)?;
+        assert_eq!(staging.path(), name(seq + 1));
+        drop(staging);
+        assert!(!name(seq + 1).try_exists()?);
+        assert_eq!(fs::read(&sentinel)?, b"keep");
+        let failed = StagingGuard::create_exclusive(&sentinel);
+        assert!(
+            matches!(failed, Err(CliError::OutputIo { destination, detail })
+            if Path::new(&destination).parent() == Some(sentinel.as_path())
+                && detail.contains("failed to create exclusive staging directory"))
+        );
+        assert_eq!(STAGING_DIR_SEQ.load(Ordering::Relaxed), seq + 3);
+        Ok(())
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn resolver_spends_one_hop_per_followed_link_and_checks_directory_suffixes()
+    -> Result<(), Box<dyn std::error::Error>> {
+        use std::os::unix::fs::symlink;
+        let _names = lock_staging_names();
+        let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
+        let root = fs::canonicalize(temp.path())?;
+        let link = root.join("link");
+        let real = root.join("real");
+        fs::create_dir(&real)?;
+        symlink("real/", root.join("via"))?;
+        symlink("via", &link)?;
+        assert_eq!(
+            resolve_path_fs_order_core(&link, false, 0)?,
+            (link.clone(), vec![], true)
+        );
+        for follow in [true, false] {
+            let path = if follow {
+                link.clone()
+            } else {
+                link.join("copy")
+            };
+            assert!(matches!(resolve_path_fs_order_core(&path, follow, 1),
+                Err(CliError::Usage { detail }) if detail.contains("resolution limit")));
+            let tail = if follow {
+                vec![]
+            } else {
+                vec![String::from("copy")]
+            };
+            assert_eq!(
+                resolve_path_fs_order_core(&path, follow, 2)?,
+                (real.clone(), tail, false)
+            );
+        }
+        let dangling = root.join("dangling");
+        symlink("absent/", &dangling)?;
+        assert!(matches!(resolve_path_fs_order_core(&dangling, true, 1),
+            Err(CliError::Usage { detail }) if detail.contains("requires an existing directory")));
+        Ok(())
+    }
+
+    #[test]
     fn staging_guard_only_removes_its_own_armed_directory() -> Result<(), Box<dyn std::error::Error>>
     {
+        let _names = lock_staging_names();
         let root = std::env::temp_dir().join(format!("powsec-guard-{}", std::process::id()));
         fs::create_dir(&root)?;
         assert!(
@@ -6582,6 +6667,7 @@ mod tests {
     #[test]
     fn output_target_checks_distinguish_missing_parents_files_and_occupied_directories()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_staging_names();
         let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
         let root = fs::canonicalize(temp.path())?;
         let file = root.join("payload");
@@ -6632,6 +6718,7 @@ mod tests {
     #[test]
     fn installability_rejects_live_and_dangling_links_before_following_them()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_staging_names();
         let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
         let target = temp.path().join("real");
         let link = temp.path().join("alias");
@@ -6653,6 +6740,7 @@ mod tests {
     #[test]
     fn publishing_cleans_failed_staging_and_never_replaces_an_installed_bundle()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_staging_names();
         let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
         let root = temp.path();
         let lock = root.join(".powsec-publish-results.lock");
@@ -6891,6 +6979,7 @@ mod tests {
     #[test]
     fn manifest_collision_rolls_back_before_install_into_empty_directory()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_staging_names();
         let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
         let out = temp.path().join("bundle");
         fs::create_dir(&out)?;
@@ -6913,6 +7002,7 @@ mod tests {
     #[test]
     fn published_artifact_link_to_changed_or_missing_content_fails_verification()
     -> Result<(), Box<dyn std::error::Error>> {
+        let _names = lock_staging_names();
         let temp = StagingGuard::create_exclusive(&std::env::temp_dir())?;
         let out = temp.path().join("bundle");
         let entries = BACKTEST_ARTIFACT_FILES
