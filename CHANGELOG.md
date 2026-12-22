@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.66.0"
+version: "0.67.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261222-004
+
+```yaml
+id: "CHG-20261222-004"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Hardens `legacy_matching`, `ablation`, `dataset`, `early_warning`, `hindcast`, `scorecard`, `stage0`, and `powsec-cli` backtest boundary tests and simplifies redundant pool-share and micro-contract invariance checks in `powsec-core::dataset` (`591` passing Rust test executions [`544` unit/integration tests + `47` doctests], `95.85%` line coverage across `63,771` lines; `17/25` `--changed-since v2.0.0` mutation scopes verified with `0` missed and `0` timeouts and `ablation`/`dataset` remediated), and updates [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.85.0`).
 
 ## CHG-20261222-003
 

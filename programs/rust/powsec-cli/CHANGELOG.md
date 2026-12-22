@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261222-002
+
+```yaml
+id: "CHG-20261222-002"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-cli/src/backtest.rs"
+  - "programs/rust/powsec-cli/src/backtest_policy.rs"
+  - "programs/rust/powsec-cli/src/backtest_svg.rs"
+breaking: false
+```
+
+Adds boundary unit tests across backtest path/calendar helpers, policy numeric and grammar validators, and SVG coordinate, tick-anchor, and bar-baseline helpers without altering CLI outputs.
 
 ## CHG-20261222-001
 

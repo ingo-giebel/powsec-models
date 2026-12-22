@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.31.0"
+version: "0.32.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261222-004
+
+```yaml
+id: "CHG-20261222-004"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src/ablation.rs"
+  - "programs/rust/powsec-core/src/dataset.rs"
+  - "programs/rust/powsec-core/src/early_warning.rs"
+  - "programs/rust/powsec-core/src/hindcast.rs"
+  - "programs/rust/powsec-core/src/legacy_matching.rs"
+  - "programs/rust/powsec-core/src/scorecard.rs"
+  - "programs/rust/powsec-core/src/stage0.rs"
+breaking: false
+```
+
+Adds compensated-mean, unscaled deviation-underflow, Table 4 and CFTC cutoff-equality, empirical-manifest cardinality, and backtest helper boundary tests, and simplifies redundant Table 4 pool-share and CFTC micro-contract invariance checks while preserving bit-identical `powsec-cli backtest` outputs.
 
 ## CHG-20261222-003
 
