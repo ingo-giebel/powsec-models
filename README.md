@@ -2,11 +2,11 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-16"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -16,13 +16,15 @@ parent: "README.md"
 
 PoW Security Models (`powsec-models`) is an open-source quantitative risk and Monte Carlo simulation framework analyzing systemic vulnerabilities and stabilization mechanics in Bitcoin's Proof-of-Work (`PoW`) security model.
 
-## 1. Scope and evolution (`v1.2.0` to `v2.0.0`)
+## 1. Released baselines and work toward `v2.1.0`
 
-The repository spans three coordinated layers across its baseline and active Rust architecture:
+The DOI above identifies the February study. The repository distinguishes three stages:
 
 - **Frozen `v1.2.0` baseline ([legacy](legacy/README.md)):** Preserves the standalone Python simulation scripts, CSV/PDF outputs, and Quarto/LaTeX manuscript of the February 17, 2026 study *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model* (`DOI: 10.5281/zenodo.18675186`, concept `DOI: 10.5281/zenodo.18673975`).
 - **Released `v2.0.0` Rust architecture ([rust](programs/rust/README.md), [concept](concept/README.md)):** Rebuilds the framework in safe Rust as five coupled engines—discrete 2016-block Poisson difficulty epochs with vulnerability-window dilation, bivariate miner balance-sheet and AI/HPC equity-beta stress, entity-adjusted pool concentration and signaling governance (`BIP-110`), self-regulating congested fee auctions, and state-dependent panic-liquidity cascades across Spot ETFs, CME basis unwinds, and corporate BTC treasuries (`MSTR`/index mechanics)—with bijective RQMC Owen-scrambled Sobol global sensitivity analysis (`powsec-core` and `powsec-cli` `2.0.0`).
-- **Live roadmap, visual vision, and milestone showcases:** Tracked in [VISION.html](VISION.html), [MILESTONES](docs/MILESTONES.md), [PROJECT-STATUS](docs/PROJECT-STATUS.md), and the accepted [M0 showcase](docs/showcase/M0.html), [M1 showcase](docs/showcase/M1.html), and [M2 showcase](docs/showcase/M2.html), with Milestone `M3` (February-vs.-December 2026 out-of-sample backtest and early-warning indicator validation) currently active toward `v2.1.0`.
+- **In progress toward `v2.1.0`:** `M3` adds [powsec-cli backtest](programs/rust/powsec-cli/README.md) to compare the frozen baseline and coupled hindcasts with February–December 2026 observations. The [backtest policy](configuration/backtest-policy.json) defines the scoring, ablation, and warning tests. The [mutation policy](configuration/mutation-policy.json) defines change-scoped qualification against `v2.0.0`. In parallel, the `M4` [standalone paper](paper/README.md) and figures are ready for review, not yet accepted or published.
+
+See the [vision](VISION.html), [milestones](docs/MILESTONES.md), [project status](docs/PROJECT-STATUS.md), and accepted showcases for [M0](docs/showcase/M0.html), [M1](docs/showcase/M1.html), and [M2](docs/showcase/M2.html).
 
 ## 2. Repository contents
 
@@ -40,14 +42,14 @@ Table 1 maps every non-hidden root entry of this repository to its responsibilit
 | [NOTICE](NOTICE.md) | Markdown twin of the copyright and attribution notice (`NOTICE`) |
 | [VISION.html](VISION.html) | Self-contained visual project vision with empirical `2024–2026` trajectories, coupled architecture, and repository navigator |
 | [concept](concept/README.md) | Coupled `v2.0` mathematical, architectural, and scenario-contract specifications |
-| [configuration](configuration/README.md) | Draft 2020-12 JSON Schema (`scenario.schema.json`) and baseline scenario configurations |
+| [configuration](configuration/README.md) | Scenarios, runtime, backtest, and mutation policies with Draft 2020-12 JSON schemas |
 | [data](data/README.md) | Provenance-pinned empirical `2023–2026` calibration and backtest snapshots |
 | [docs](docs/README.md) | Generated engineering/documentation standards, milestones, status, attributions, and glossary |
 | [legacy](legacy/README.md) | Frozen `v1.2.0` Python scripts and February 2026 paper artifacts for baseline reproduction |
 | [literature](literature/README.md) | Normative external specification and tooling reference entries |
 | [open-items](open-items/README.md) | Tracked project open issues, risks, and pending design decisions |
-| [paper](paper/README.md) | Manuscript sources, bibliography, and generated vector figures for the `v2.1` follow-up study |
-| [programs](programs/README.md) | Executable code roots (`programs/rust` simulation workspace and `programs/shell` validation lanes) |
+| [paper](paper/README.md) | Manuscript sources, bibliography, and generated vector figures for the `v2.1.0` follow-up study |
+| [programs](programs/README.md) | Executable code roots (`programs/rust` simulation and backtest workspace and `programs/shell` validation lanes) |
 | [project-manifest.json](project-manifest.json) | Machine-readable Project Scaffolder `2.0.1` manifest, modules, and content areas |
 | [reviews](reviews/README.md) | Independent architectural, numerical, and release review records |
 | [scratch](scratch/README.md) | Git-ignored local workspace for transient validation summaries and scratch runs |

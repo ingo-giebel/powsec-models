@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.34.0"
+version: "0.35.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261222-003
+
+```yaml
+id: "CHG-20261222-003"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "programs/rust/README.md"
+  - "programs/rust/powsec-core/README.md"
+breaking: false
+```
+
+Documents the new `powsec-cli backtest` workflow, library responsibilities, policy files, and connection to the `M4` paper without changing the released engine version.
 
 ## CHG-20261222-002
 

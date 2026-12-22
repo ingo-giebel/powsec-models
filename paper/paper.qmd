@@ -20,6 +20,7 @@ keywords:
   - AI/HPC colocation
   - Spot Bitcoin ETF
   - corporate bitcoin treasury
+  - market microstructure
   - jump-diffusion
   - quasi-Monte Carlo
   - Sobol sensitivity analysis
@@ -28,8 +29,8 @@ keywords:
 bibliography: references.bib
 ---
 
-**Repository:** [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models) (`v2.1.0`, MIT License)  
-**Publication Status:** Standalone follow-up preprint (new Zenodo record; manuscript metadata in `paper/.zenodo.json`)  
+**Repository:** [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models) (target release `v2.1.0`, MIT License)\
+**Publication Status:** Standalone follow-up preprint (new Zenodo record planned; manuscript metadata in `paper/.zenodo.json`)\
 **Frozen Ex-Ante Baseline:** @giebel2026v1, *Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security Model*, Version `1.2.0` (`2026-02-17`), Version DOI [10.5281/zenodo.18675186](https://doi.org/10.5281/zenodo.18675186) (Concept DOI [10.5281/zenodo.18673975](https://doi.org/10.5281/zenodo.18673975))
 
 ---
@@ -45,7 +46,7 @@ This paper is a **new standalone follow-up study**, not a version update under t
 3. **December 4, 2026 AI/HPC equity-beta selloff:** Whereas @giebel2026v1 treated miner diversification into AI/HPC colocation purely as a stabilizing revenue buffer, the December 4, 2026 dual BTC and AI-tech selloff (`BTC` log-return `-14.92%`; AI index `-4.69%`) coincided with sharp losses across all nine tracked listed miners (individual simple returns spanning `-5.28%` for `CIFR` to `-14.50%` for `WULF`). In the pinned `2023–2026` evaluation snapshot (`data/public-miners-filings-2023-2026.json`), equal-weight mean daily log returns were **`-9.77%`** (`-9.25%` simple) across the five pre-cutoff AI/HPC-pivot miners (`CIFR`, `CORZ`, `HUT`, `IREN`, `WULF`) versus **`-11.71%`** (`-11.04%` simple) across the four pure-play BTC miners (`BITF`, `CLSK`, `MARA`, `RIOT`). Descriptively, AI-pivot miners recorded smaller mean log losses (`-9.77%`) than pure-play peers (`-11.71%`) on December 4; this single-day cross-sectional comparison does not isolate the causal effect of hosting. Separately, positive pre-cutoff AI-factor equity betas provide the empirical motivation for modeling joint BTC/AI equity-market exposure and hyperscaler credit-beta risk.
 4. **Institutional outflows, basis unwinds, and corporate-treasury `mNAV` dynamics:** November 2026 recorded `$5.4–$6.2B` in monthly US Spot BTC ETF net outflows alongside macro de-risking, CME cash-and-carry basis unwinds, and passive equity-index exclusion mechanics affecting leveraged corporate BTC treasuries (Strategy / `MSTR` removal from MSCI indices effective November 30, 2026, holding `~852k BTC` below its `~$75.4k` average cost basis).
 
-These observed co-movements serve as motivating structural hypotheses rather than standalone causal proofs. To test them rigorously without hindsight leakage, we partition time into two strictly separated SHA-256-pinned vintage cutoffs:
+These observed co-movements serve as motivating structural hypotheses rather than standalone causal proofs. To keep later observations out of the calibration data, we use two SHA-256-pinned vintages:
 
 - **Ex-ante calibration cutoff:** `2026-02-17T23:59:59Z` (matching the publication date of @giebel2026v1; `84` consensus epochs and `1,144` UTC calendar days through block height `937,155`).
 - **Evaluation window and cutoff:** `2026-02-18` through `2026-12-06T23:59:59Z`, spanning exactly **`292` UTC calendar days**, **`202` open US equity sessions**, and **`21` completed (`464–484`) plus `1` open `2016`-block retarget epochs** (total evaluation snapshot: `105` epochs and `1,436` UTC calendar days through height `979,085`).
@@ -162,7 +163,11 @@ To capture intra-step drawdown excursions without sub-stepping bias [@metwally-2
 
 $$m_{\text{BB}}(x_a, x_b^-, v, U) = \begin{cases} \min(x_a, x_b^-), & v = 0, \\ \tfrac{1}{2}\!\left((x_a + x_b^-) - \sqrt{(x_b^- - x_a)^2 - 2v\ln U}\right), & v > 0. \end{cases}$$
 
-When $J_t = 0$, $m^{\text{exo}}_t = m_{\text{BB}}(0, \Delta x^{\text{diff}}_t, \sigma_P^2\Delta t_{\text{yr}}, U^{\text{bridge}}_t)$. When $J_t \ge 1$, Stage 0 sorts $J_t$ uniform jump-time fractions $0 = u_0 \le u_{(1)} \le \dots \le u_{(J_t)} \le u_{J_t+1} = 1$, bridges the interior diffusive points $x^{\text{diff}}_r$ across intervals $\delta u_r = u_{(r)} - u_{(r-1)}$ with $\alpha_r = \delta u_r / (1 - u_{(r-1)})$, adds cumulative prior jumps $S^{\text{jump}}_{r-1} = \sum_{j=1}^{r-1} Y_j$, and takes
+Write $\Delta x^{\text{diff}}_t = \Delta\ln P^{\text{exo}}_t - \sum_{j=1}^{J_t}Y_j$. When $J_t = 0$, $m^{\text{exo}}_t = m_{\text{BB}}(0, \Delta x^{\text{diff}}_t, \sigma_P^2\Delta t_{\text{yr}}, U^{\text{bridge}}_t)$. Otherwise, sort the uniform jump times and append the endpoints: $0 = u_{(0)} \le u_{(1)} \le \dots \le u_{(J_t)} \le u_{(J_t+1)} = 1$. For segment $r$, let $u_{\text{prev}} = u_{(r-1)}$ and $\delta u_r = u_{(r)} - u_{\text{prev}}$. Set $x^{\text{diff}}_0 = 0$ and $x^{\text{diff}}_{J_t+1} = \Delta x^{\text{diff}}_t$. For each interior point, use $\alpha_r = \delta u_r/(1-u_{\text{prev}})$ if $u_{\text{prev}} < 1$ and $\alpha_r = 1$ if $u_{\text{prev}} = 1$. With independent standard normals $Z^{\text{seg}}_r$, draw
+
+$$x^{\text{diff}}_r = x^{\text{diff}}_{r-1} + \alpha_r(\Delta x^{\text{diff}}_t - x^{\text{diff}}_{r-1}) + \sigma_P\sqrt{\Delta t_{\text{yr}}\,\delta u_r(1-\alpha_r)}\, Z^{\text{seg}}_r.$$
+
+For $r=1,\ldots,J_t+1$, add only the preceding jumps $S^{\text{jump}}_{r-1}=\sum_{j=1}^{r-1}Y_j$ to both endpoints ($S^{\text{jump}}_0=0$). The continuous segment starts at $x^+_{r-1}=x^{\text{diff}}_{r-1}+S^{\text{jump}}_{r-1}$ and ends at $x^-_r=x^{\text{diff}}_r+S^{\text{jump}}_{r-1}$ before any jump there. Its variance is $v_r=\sigma_P^2\Delta t_{\text{yr}}\,\delta u_r$. Its bridge minimum is $m_r=m_{\text{BB}}(x^+_{r-1},x^-_r,v_r,U^{\text{seg}}_r)$, using $U^{\text{seg}}_1=U^{\text{bridge}}_t$ and fresh independent uniforms thereafter. The step minimum is
 
 $$m^{\text{exo}}_t = \min\!\left(0,\, \min_{1 \le r \le J_t+1} m_r,\, x^{\text{diff}}_{J_t} + S^{\text{jump}}_{J_t}\right) \le \min\bigl(0, \Delta\ln P^{\text{exo}}_t\bigr),$$
 
@@ -282,13 +287,13 @@ giving $\mathbb{P}[J_t > N \mid y_t] \le \bigl(1 + \exp(\ln A_N(y_t) - \ln\overl
 
 $$S_{Y,t} = \mu^{\text{post}}_{S,n}(y_t) + \sqrt{\sigma^{2,\text{post}}_{S,n}}\,Z_{S,t}, \qquad \mu^{\text{post}}_{S,n}(y_t) = n\mu_J + \frac{n\beta_{J,\text{AI}}\sigma_J^2}{V_{F,n}}(y_t - m_{F,n}), \qquad \sigma^{2,\text{post}}_{S,n} = \frac{n\sigma_J^2\sigma_F^2\Delta t_{\text{yr}}}{V_{F,n}},$$
 
-and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}(0, \sigma_J^2)$ perturbations, followed by $z^{\text{obs}}_{F,t} = (y_t - a_F\Delta t_{\text{yr}} - \beta_{J,\text{AI}}S_{Y,t})/(\sigma_F\sqrt{\Delta t_{\text{yr}}})$ and $Z_{P,t} = \rho z^{\text{obs}}_{F,t} + \sqrt{1 - \rho^2}\epsilon_{1,t}$. In execution (`powsec_core::hindcast`), this unit-step kernel is distinct from the calendar cadence bridge: open US equity sessions condition `24`-hour UTC daily AI-index log-returns across sub-steps (`sample_conditioned_window_substeps`), whereas closed US equity sessions (weekends and market holidays) hold `ai_equity_factor` constant while spot BTC evolves 24/7 under its unconditional Stage 0 Merton law (`advance_coupled_closed_equity_step`). Two normative $\Delta t_h = 1\text{ h}$ unit-step regression benchmarks verify the posterior kernel itself: (a) under `baseline-bitcoin-2026.json` ($\Delta t_h = 1$, $y_t = -0.03$), prior $\mathbb{P}[J_t \ge 1] = 0.0004565$ updates to posterior `0.94816` (certified at $N_t = 4$); and (b) under an extreme hourly benchmark ($\lambda_J = 4$, posterior mode $n = 17$), cap $N_{J,\max} = 16$ deterministically aborts whereas $N_{J,\max} = 64$ adapts to $N_t = 19$ with omitted mass $\le 1.40 \times 10^{-14} \le 10^{-12}$.
+and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}(0, \sigma_J^2)$ perturbations, followed by $z^{\text{obs}}_{F,t} = (y_t - a_F\Delta t_{\text{yr}} - \beta_{J,\text{AI}}S_{Y,t})/(\sigma_F\sqrt{\Delta t_{\text{yr}}})$ and $Z_{P,t} = \rho z^{\text{obs}}_{F,t} + \sqrt{1 - \rho^2}\epsilon_{1,t}$. In execution (`powsec_core::hindcast`), this unit-step kernel is distinct from the calendar cadence bridge: open US equity sessions condition `24`-hour UTC daily AI-index log-returns across sub-steps (`sample_conditioned_window_substeps`), whereas closed US equity sessions (weekends and market holidays) hold `ai_equity_factor` constant while spot BTC evolves 24/7 under its unconditional Stage 0 Merton law (`advance_coupled_closed_equity_step`). Two normative $\Delta t_h = 1\text{ h}$ unit-step regression benchmarks verify the posterior kernel itself: (a) under `baseline-bitcoin-2026.json` ($\Delta t_h = 1$, $y_t = -0.03$), prior $\mathbb{P}[J_t \ge 1] = 0.0004565$ updates to posterior `0.94816` (certified at $N_t = 4$); and (b) under an extreme hourly benchmark ($\lambda_J = 4$, $\beta_{J,\text{AI}} = 1$, $\mu_J = -0.002$, $\sigma_J = 0$, $\sigma_F = 0.01$, $y_t = a_F\Delta t_{\text{yr}} - 0.034$; posterior mode $n = 17$), cap $N_{J,\max} = 16$ deterministically aborts whereas $N_{J,\max} = 64$ adapts to $N_t = 19$ with omitted mass $\le 1.40 \times 10^{-14} \le 10^{-12}$.
 
 ---
 
 ## Empirical Dataset Freeze and Point-in-Time Provenance (`2023–2026`) {#sec-data}
 
-Every calibration and backtest input is frozen under `data/` with Draft 2020-12 JSON-Schema validation and SHA-256 verification before scoring. Crucially, the repository separates the ex-ante calibration vintage (`2026-02-17T23:59:59Z`) from the evaluation vintage (`2026-12-06T23:59:59Z`) so no post-cutoff data can leak into ex-ante calibration. @tbl-manifests lists the core frozen manifests and empirical snapshots.
+The empirical JSON snapshots under `data/` undergo Draft 2020-12 JSON Schema validation and SHA-256 verification before scoring. The five frozen `v1.2.0` baseline CSVs reside in `legacy/python-v1/output/`. Scenario files and runtime, backtest, and mutation policies reside in `configuration/`. Calibration uses only the ex-ante vintage (`2026-02-17T23:59:59Z`); the evaluation vintage extends to `2026-12-06T23:59:59Z`. @tbl-manifests lists the core frozen manifests and empirical snapshots.
 
 | Dataset / Manifest | Cutoff (UTC) | Bytes | SHA-256 (Prefix) |
 |---|---|---:|---|
@@ -309,11 +314,13 @@ Every calibration and backtest input is frozen under `data/` with Draft 2020-12 
 
 : Core SHA-256-pinned empirical calibration and evaluation manifests and snapshots (full 64-hex digests recorded in `data/README.md`). {#tbl-manifests}
 
-Three publication-clock safeguards eliminate look-ahead bias across heterogeneous disclosures:
+Three point-in-time gates prevent specific forms of release-date leakage. They do not remove hindsight from model design (see @sec-limits).
 
 - **Supplemental CFTC Commitments of Traders (COT) release gating:** Because futures settlement tables hold open interest across sessions without recording portal release timestamps, supplemental snapshots pin `115` ex-ante (`2023-12-05`--`2026-02-10`) and `157` evaluation (`42` post-cutoff) futures-only reports (`133741` + `133742`) at millisecond precision—excluding the `2026-02-17` report (published `2026-02-20T20:31:07.090Z`) from the `2026-02-17T23:59:59Z` vintage.
-- **SEC EDGAR filing granularity:** Listed-miner panels (`96` ex-ante / `130` evaluation filings across `9` tickers and `10` registrant CIKs) and corporate-treasury `MSTR` panels (`90` ex-ante / `129` evaluation filings; `1` pre-sample and `5` in-sample Form `8-K` sale windows; `5` MSCI notices and `1` Nasdaq-100 notice) enter strictly at SEC acceptance timestamps without intra-quarter interpolation or synthetic daily disaggregation of multi-day sale windows.
-- **Immutable legacy baseline verification:** The five CSV outputs of @giebel2026v1 are cross-authenticated against recorded SHA-256 digests prior to RFC 4180 parsing (`powsec_core::legacy_v1`), ensuring zero alteration of the frozen February 17, 2026 baseline.
+- **SEC EDGAR filings:** The Strategy panel grows from `90` filings at calibration to `129` at evaluation. The listed-miner panel grows from `96` to `130` filings (`14` for `IREN`) across `9` tickers and `10` registrant CIKs. Each filing enters at EDGAR acceptance (`acceptance_utc`, stored as `as_of_utc`), not at the reporting period end or holdings date. We neither interpolate quarterly data nor allocate the `1` pre-sample and `5` in-sample Form `8-K` sale windows to individual days.
+- **Index-provider notices:** The `5` MSCI and `1` Nasdaq-100 notices become known at `announcement_utc` (also `as_of_utc`), not at the index change's `effective_utc`. MSCI announced Strategy's deletion at `2026-11-11T22:23:00Z`; the deletion took effect at `2026-11-30T21:00:00Z`.
+
+Separately, we verify the five baseline CSVs from @giebel2026v1 against their recorded SHA-256 digests before RFC 4180 parsing (`powsec_core::legacy_v1`).
 
 ---
 
@@ -332,13 +339,13 @@ Point forecasts are evaluated with squared error (which is consistent for the co
 | Regime and Empirical Target | Frozen `v1.2.0` Artifact | `v2.0` Output | Scoring Rule and SE |
 |---|---|---|---|
 | **Calendar:** Spot BTC close (`USD/BTC`, daily) | `N/A` (static grid / undated) | $P_t$ (`q = 0.05, 0.50, 0.95`) | RMSE, pinball, exceedance, block-bootstrap |
-| **Calendar:** Active hashrate & $D_k$ (`EH/s`, daily/epoch) | `N/A` (static grid / undated) | $H_t, D_{k_t}, h^{\text{act}}_{i,t}$ | RMSE, pinball, HAC & block-bootstrap |
+| **Calendar:** Active hashrate (`EH/s`, daily); dimensionless difficulty $D$ (daily/epoch), reported as $T = D / 10^{12}$ | `N/A` (static grid / undated) | $H_t, D_{k_t}, h^{\text{act}}_{i,t}$ | RMSE, pinball, HAC & block-bootstrap |
 | **Calendar:** Realized `2016`-block epoch duration (`s`) | `N/A` (not emitted) | $\tau_{\text{realized},k}$ | Pinball, exceedance, block-bootstrap |
 | **Calendar:** Inscription fee share & feerate (`sat/vB`) | `N/A` (pre-`2026-02` grid) | $R_{\text{fee,ins},t}/R_{\text{fee},t}, f_t$ | RMSE, pinball, Newey--West HAC |
 | **Calendar:** AI-pivot vs. pure-play equity spread | `N/A` (not emitted) | $\Delta\ln E_{i,t}$ spread | RMSE, pinball, exceedance, block-bootstrap |
 | **Calendar:** US Spot BTC ETF net redemptions (`BTC/day`) | `N/A` (undated monthly) | $Q^{\text{ETF,spot}}_t$ | RMSE, pinball, exceedance, block-bootstrap |
 | **Calendar:** CME basis & unwinds (`pct/yr`, `BTC/day`) | `N/A` (not emitted) | $b^{\text{fut}}_t, Q^{\text{basis}}_t$ | Observed session basis (RMSE, pinball, HAC); daily unwinds unavailable (`41` weekly CFTC COT intervals) |
-| **Calendar:** `MSTR`/MSCI `mNAV` & `8-K` sales (`BTC`) | `N/A` (not emitted) | $\operatorname{mNAV}^{\text{gross}}_{m,t}$, interval $Q^{\text{corp}}$ | Open-session `mNAV` RMSE/pinball; release-gated Form `8-K` sale windows |
+| **Calendar:** `MSTR`/MSCI `mNAV` & `8-K` sales (`BTC`) | `N/A` (not emitted) | $\operatorname{mNAV}^{\text{gross}}_{m,t}$, $Q^{\text{corp}}_{m,[t_0,t_1]}$ | Open-session `mNAV` RMSE/pinball; release-gated Form `8-K` sale windows |
 | **Curve:** DAA ratio vs. BTC price (`$5k` bins) | stress-test CSV | $E[D_{k_t}/D_0 \mid P_t \text{ bin}]$ | Binned curve RMSE & Spearman rank |
 | **Curve:** Miner capitulation proxy (`$5k` bins) | stress-test CSV | $P[\iota_{i,t}=1 \mid P_t \text{ bin}]$ | Directional & Spearman rank contrast (`EH/s` absent in XBRL) |
 | **Scenario:** Pool `NC`, `HHI`, `BIP-110` (`Aug 2026`) | concentration CSV (`hhi` $\times 10^{-4}$; `BIP-110`: N/A) | $NC_{51\%,t}, \operatorname{HHI}^{\text{LB/UB}}, S^{\text{sig}}_t$ | Row rank agreement; binomial & bootstrap CIs |
@@ -360,7 +367,7 @@ The coupled forward engine (`powsec-core` and `powsec-cli` `2.0.0`) passes uncap
 
 - **Forward Monte Carlo (`simulate`):** `43.2M` executed steps (`10,000` trajectories) observing `724/10,000` (`7.24%`) absorbing corporate-equity wipeouts.
 - **Global RQMC Sobol (`sobol`):** `283.1M` executed steps across `8/8` valid Owen-scrambled replicates observing `6,184/65,536` (`9.436%`) corporate-equity wipeouts.
-- **Verification suite:** `229/229` baseline `M2` workspace tests passing at `97.51%` line coverage (`19,822` lines; `94.74%` function coverage), with `3,693/3,693` unique column-span-bound mutation tests resolved (`3,542` caught, `151` unviable, `0` missed, `0` timeouts). Subsequent `M3` engine extensions expand the passing workspace suite to `436/436` tests (`93.86%` line coverage across `49,661` lines).
+- **Verification suite:** `229/229` baseline `M2` workspace tests passing at `97.51%` line coverage (`19,822` lines; `94.74%` function coverage), with `3,693/3,693` unique column-span-bound mutation tests resolved (`3,542` caught, `151` unviable, `0` missed, `0` timeouts). At `M3` revision `48e3783`, `509` unit and integration tests plus `47` doctests passed (`556` test executions, excluding coverage reruns). Line coverage was `95.73%` across `62,990` lines and function coverage was `90.05%` across `3,026` functions.
 
 ### Head-to-Head Out-of-Sample Scorecard (`R1`--`R12`) {#sec-scorecard-results}
 
@@ -394,7 +401,7 @@ The coupled forward engine (`powsec-core` and `powsec-cli` `2.0.0`) passes uncap
 | **R11** Pool / `BIP-110` | `31` d / `15` ep | `HHI` LB `0.0206`, UB `0.1770` | `NC` `0.5593`; `BIP-110` `0.0103` | `5`-row matrix $\rho_s = 1.0000$ (`LB/UB/NC`) |
 | **R12** Exit curve (`BTC/30d`) | `9` windows | `165,947.49` ETF / `184,176.36` comb. | Mo. $\rho_s = +0.15/+0.25$ (cum. `1.00`*) | Real. `+294.4k` pos; `v1.2.0`: `70.0k` (`3` exits) |
 
-: Empirical out-of-sample scorecard across `R1`--`R12` (`concept/CONCEPT.md` Table 3; artifact `table3-scorecard.json`, `powsec-cli backtest`, `256` Regime 2 paths launched, seed `20260217...0001`). NW and BS denote Bartlett Newey--West HAC and stationary block-bootstrap standard errors of the `q50` pinball loss (except `R5`, where the `95%` bootstrap CI is reported for RMSE). `R2c`/`R3` condition on paths reaching each epoch ordinal (minimum `5/256`). `*`Both modeled `v2.0.0` cumulative `R12` rank correlations equal `+1.00` mechanically because both modeled and realized monthly outflows are strictly positive (so cumulative totals strictly increase through ranks `1..9`); see text for legacy plateaus and separate opening stocks. {#tbl-scorecard-results tbl-colwidths="[21,9,18,24,28]"}
+: Empirical out-of-sample scorecard across `R1`--`R12` (`concept/CONCEPT.md` Table 3; artifact `table3-scorecard.json`, `powsec-cli backtest`, `256` Regime 2 paths launched, seed `20260217...0001`). NW and BS denote Bartlett Newey--West HAC and stationary block-bootstrap standard errors of the `q50` pinball loss including `R5`. The additional `95%` bootstrap interval in `R5` estimates uncertainty in equity-spread RMSE. `R2c`/`R3` condition on paths reaching each epoch ordinal (minimum `5/256`). `*`Both modeled `v2.0.0` cumulative `R12` rank correlations equal `+1.00` mechanically because both modeled and realized monthly outflows are strictly positive (so cumulative totals strictly increase through ranks `1..9`); see text for legacy plateaus and separate opening stocks. {#tbl-scorecard-results tbl-colwidths="[21,9,18,24,28]"}
 
 \endgroup
 
@@ -461,7 +468,14 @@ Three structural coupling findings emerge from @tbl-shapley within this calibrat
 
 \endgroup
 
-*Policy thresholds, clocks, and diagnostic notes:* In **Pillar 2**, the realized epoch-dilation event threshold is `duration_ratio >= 1.04` (smallest observed qualifying ratio: `1.0528` in epoch `474`; `ep 483` is `1.1012x`), distinct from the daily warning (`active/equilibrium ratio <= 0.90`, or missing per implementation). The epoch-duration rank correlation reported by `early-warning-indicators.json` (`hindcast_epoch_duration_spearman = +0.4439`) compares `n = 19` matched completed epoch durations (see `R3` above) rather than the `278` daily `14`-day binary classifications. In **Pillar 3a**, the forward acute-outflow test spans `5` active NYSE equity sessions (`202 - 5 = 197`), distinct from the `10`-day momentum lookback clock. In **Pillar 3b**, `rho_s = +0.5320` measures shortfall versus unwind across `41` contiguous weekly CFTC COT intervals rather than binary classification agreement. In **Pillar 3c**, the empirical conjunctive screen tests `gross mNAV < 0.70 AND net LTV > 0.65` (strict `>`) over the `7` prior calendar days using eligible open sessions; `0/5` records zero pre-window conjunctive warnings—not a measured count of collateral liquidations—and differs from actual issuer debt covenants (Engine 5 also models a separate secured-LTV branch at `0.75`).
+*Policy thresholds and observation clocks.* The `early_warning` section of `configuration/backtest-policy.json` defines the diagnostic screens and event thresholds. The ex-ante scenario supplies the momentum window and basis hurdle. A warning uses only data available by the stated cutoff. A coincident test compares it with a same-day event; a forward test asks whether the event occurs at least once in the next complete window, excluding the warning day.
+
+- **P1 (hashprice):** The warning fires when the share of installed hashrate with a marginal cutoff above equilibrium hashprice is $\ge 0.20$. The observed retreat event is an active-to-equilibrium hashrate ratio $\phi \le 0.92$ or a zero-block halt, not an inference of miner curtailment from the screen alone. We test coincident and `7`-day forward retreat.
+- **P2 (dilation):** The daily warning requires $\phi \le 0.90$ or a halt. The realized threshold is `duration_ratio >= 1.04` (minimum qualifying ratio `1.0528` in epoch `474`; epoch `483` reached `1.1012x`). The reported `hindcast_epoch_duration_spearman` of $+0.4439$ compares `19` matched completed epochs (`R3`), not the `278` daily `14`-day classifications.
+- **P3a (ETF):** The warning requires negative BTC momentum $\max(0,-\ln(P_t/P_{t-10})) \ge 0.05$ over `10` calendar days. An acute event is a net ETF outflow of at least `3,000 BTC` in one open NYSE session. The forward test covers the next `5` open sessions (`202 - 5 = 197` eligible origins), not a five-session return or flow sum.
+- **P3b (CME):** A basis below `4.5%` annualized in any of the last `5` eligible CME sessions through the opening Tuesday warns of any Tuesday-to-Tuesday open-interest contraction. The acute nowcast instead tests a basis breach inside that interval, after the opening Tuesday and before publication, against a weekly unwind of at least `2,500 BTC`. The CFTC COT release gates the outcome: normally Friday at `15:30` New York time (`20:30 UTC` in standard time, `19:30 UTC` in daylight time), subject to schedule changes and later portal timestamps. The shortfall--unwind rank correlation $\rho_s = +0.5320$ spans `41` weekly intervals; it is not binary classification agreement.
+- **P3c (treasury):** The empirical conjunctive screen tests `gross mNAV < 0.70 AND net LTV > 0.65` (strict `>`) over the `7` prior calendar days using eligible open sessions; `0/5` records zero pre-window conjunctive warnings—not a measured count of collateral liquidations—and differs from actual issuer debt covenants (Engine 5 also models a separate secured-LTV branch at `0.75`).
+- **Composite:** At least `2` of the `3` pillars must be active simultaneously. An ETF warning, CME breach, or treasury `mNAV` breach activates P3 only once. The observed event is a BTC daily log return $\le -0.04$ on the same day or on any of the next `5` calendar days in the respective tests.
 
 ---
 
@@ -484,7 +498,7 @@ This standalone follow-up study reframes Bitcoin PoW security risk modeling from
 
 ### Reproducibility and Licensing {#sec-repro}
 
-All source code (`powsec-core`, `powsec-cli`), Draft 2020-12 JSON schemas, configuration scenarios, SHA-256-pinned empirical snapshots, and manuscript sources (`paper/`) are released publicly under the MIT License at [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models). Archival publication of this standalone `v2.1.0` follow-up preprint mints a **new Zenodo record and DOI** distinct from Concept DOI `10.5281/zenodo.18673975` (`paper/.zenodo.json` records `continues` $\to$ `10.5281/zenodo.18675186`, `references` $\to$ `10.5281/zenodo.18673975`, and `isSupplementedBy` $\to$ `https://github.com/IngoGiebel/powsec-models/tree/v2.1.0`). Every simulation receipt pins `config_sha256`, `dataset_manifest_sha256`, `policy_sha256`, `seed_hex`, `crate_version`, `schema_version`, and `target_triple` to guarantee bit-identical cross-thread replay.
+All source code (`powsec-core`, `powsec-cli`), Draft 2020-12 JSON schemas, configuration scenarios, SHA-256-pinned empirical snapshots, and manuscript sources (`paper/`) are released publicly under the MIT License at [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models). The planned deposit of this standalone `v2.1.0` follow-up preprint will request a **new Zenodo record and DOI** distinct from Concept DOI `10.5281/zenodo.18673975` (`paper/.zenodo.json` records `continues` $\to$ `10.5281/zenodo.18675186`, `references` $\to$ `10.5281/zenodo.18673975`, and `isSupplementedBy` $\to$ `https://github.com/IngoGiebel/powsec-models/tree/v2.1.0`). The backtest manifest records `config_sha256`, `dataset_manifest_sha256`, `policy_sha256`, `seed_hex`, `crate_version`, `schema_version`, and `target_triple` for replay.
 
 ---
 

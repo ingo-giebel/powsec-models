@@ -2,11 +2,11 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -37,10 +37,10 @@ Table 1 lists every milestone in delivery order with its synchronized status, de
 | M1 Prior-art evaluation and dataset freeze (`2023–2026`) *(released 2026-12-16)* | Evaluate `>= 1,000` prior-art sources in `literature/` (gitignored downloads) and SHA-256-pin `2023–2026` BTC, miner 10-Q/10-K, AI-beta, `BIP-110`, and ETF/treasury snapshots in `data/` | `v2.0.0` |
 | M2 Coupled Rust simulation engine and sensitivity suite *(released 2026-12-16)* | Implement five coupled engines in `powsec-core` + `powsec-cli` via 14-day Gates `M2.1`–`M2.4` (strict loader, `(path, stage)` RNG, cash/BTC/OTC conservation, bijective Sobol, property/mutation tests) and release `v2.0.0` | `v2.0.0` |
 | M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(current since 2026-12-16)* | Score frozen `v1.2.0` predictions head-to-head against realized Feb–Dec 2026 stress data and `v2.0.0` coupled hindcasts; validate operational hashprice, block-dilation, and treasury/ETF cascade indicators | `v2.1.0` |
-| M4 Follow-up research paper, adversarial review, and Zenodo/arXiv release *(planned; drafting 2026-12-21)* | Author standalone follow-up manuscript and reproducible vector figures in `paper/`, pass independent mathematical and architectural reviews, and publish `v2.1.0` with a new Zenodo/arXiv DOI | `v2.1.0` |
+| M4 Follow-up research paper and adversarial review *(planned; draft prepared alongside M3)* | Review the standalone [paper](../paper/README.md) and reproducible figures for acceptance. Publication targets a new Zenodo record and DOI plus a separate arXiv submission. | `v2.1.0` |
 | M5 Technical community series and synthesis *(planned)* | Publish a structured multi-part technical series addressing community peer critiques of the February 2026 study, presenting the backtest verdict, and linking the `v2.1.0` Rust suite and follow-up DOI | Post-`v2.1.0` |
 
-A milestone counts as accepted when independent reviews close without blockers and the design authority accepts its result; release tagging remains an explicit design-authority decision (`VCS-011`).
+Independent peer reviews must close without blockers before the design authority decides milestone acceptance. Acceptance does not authorize a release tag. Tagging `v2.1.0` requires a separate design-authority decision (`VCS-011`). After publication authorization, deposit the preprint as a new Zenodo record with its own DOI and submit it separately to arXiv. Record the actual publication dates and identifiers only after confirmation.
 
 ## 2. Structured plan records
 
@@ -91,7 +91,7 @@ planned_date: "2027-01-16"
 released_date: null
 tag: null
 goals:
-  - "Complete reproducible February-vs.-December 2026 out-of-sample backtest, early-warning indicator validation, and peer-reviewed follow-up research paper on Zenodo and arXiv"
+  - "Complete reproducible February-vs.-December 2026 out-of-sample backtest, early-warning indicator validation, and independently reviewed follow-up paper for Zenodo deposit and separate arXiv submission"
 milestones:
   - "M3"
   - "M4"
@@ -164,13 +164,19 @@ requires_implementation: true
 - **Gate `M3.3`:** Matched-stream leave-one-out and pairwise ablation runner across Engines 1–5 (pathwise identical Stage 0 innovations and step-aligned common random numbers across Stages 1, 2, 4, and 5) plus operational early-warning indicator evaluation (hashprice breakeven compression, `2016`-block epoch dilation and attack-cost windows, and Spot ETF / CME basis / corporate-treasury `mNAV` cascade triggers).
 - **Gate `M3.4`:** `powsec-cli backtest` command, deterministic JSON/CSV scorecards and vector SVG comparison figures, property and change-scoped/affected-test clean-tree `cargo-mutants` qualification (`configuration/mutation-policy.json`, `--changed-since v2.0.0` atop the `3,693/3,693` `v2.0.0` baseline; full `--workspace` sweeps reserved for major releases), `docs/showcase/M3.html`, and independent exact-revision architectural and mathematical/schema acceptance reviews.
 
+Before closing `M3.4`, record the following evidence against the reviewed implementation revision:
+
+1. Run the property tests and reproduce all `11` `powsec-cli backtest` artifacts plus `backtest-manifest.json` byte for byte from a fresh clone.
+2. Report all `25` [mutation scopes](../configuration/mutation-policy.json), including empty catalogs, and account for caught and unviable mutants. Require zero missed mutants and zero timeouts.
+3. Bind the draft `M3` showcase to the same revision and evidence. Obtain independent architecture and mathematical/schema reviews, including calibration metrics and point-in-time release gates.
+
 Conditioned Regime 2 `M3` verification includes the conjugate Poisson-Gaussian conditional jump-posterior regression checks: (a) `baseline-bitcoin-2026.json` (`max_posterior_jump_count: 64`) with $\Delta t_h = 1$ and observed `-0.03` hourly AI return updating $\mathbb{P}[J_t \ge 1]$ from `0.0004565` to `0.94816` (certified at $N_t = 4$), plus exact truncated Poisson prior recovery at $\beta_{J,\text{AI}} = 0$; and (b) the rare-observation posterior-mode-above-16 test ($\lambda_J = 4$, $\Delta t_h = 1$, $\beta_{J,\text{AI}} = 1$, $\mu_J = -0.002$, $\sigma_J = 0$, $\sigma_F = 0.01$, $y_t = a_F\Delta t_{\text{yr}} - 0.034$, posterior mode $n = 17$), verifying that $N_{J,\max} = 16$ deterministically returns `SimulationError::PosteriorJumpTruncationExceeded` while $N_{J,\max} = 64$ adaptively expands to $N_t = 19$ with certified omitted conditional posterior mass $\le 1.40 \times 10^{-14} \le 10^{-12}$.
 
 ```yaml milestone
 id: "M3"
 title: "February-vs.-December 2026 ex-post backtest and early-warning indicators"
 objective: "Execute reproducible out-of-sample scoring of frozen v1.2.0 predictions against realized Feb-Dec 2026 stress data and compare against v2.0.0 coupled simulations and early-warning indicators."
-exit_criterion: "Deterministic reproduction from a fresh clone produces identical CSV/JSON scorecards and vector plots; independent numerical audit verifies calibration metrics without look-ahead bias."
+exit_criterion: "Complete every M3.4 check above, including fresh-clone reproduction, property and mutation qualification, revision-bound showcase, and independent architecture and mathematical/schema reviews of the implementation and calibration."
 state: "in-progress"
 planned_start: "2026-12-16"
 planned_completion: "2027-01-04"
@@ -182,11 +188,13 @@ requires_implementation: true
 
 ### 2.6 Milestone M4
 
+The [draft manuscript](../paper/paper.qmd), typeset PDF, and vector figures are available for parallel review while `M3` remains active. Draft completion does not close `M4` or establish publication. Check the manuscript against the reviewed backtest outputs and verify the tag URL and deposit date before publication.
+
 ```yaml milestone
 id: "M4"
 title: "Follow-up research paper, adversarial review, and Zenodo/arXiv release"
 objective: "Write and typeset the standalone follow-up study in paper/ with complete mathematical specification, empirical backtest tables, and reproducible figures, and prepare the v2.1.0 archival release."
-exit_criterion: "Manuscript compiles cleanly with zero broken citations or figure discrepancies, passes multi-reviewer scientific and technical audit, and receives design-authority release approval for Zenodo/arXiv."
+exit_criterion: "Manuscript compiles with no broken citations or figure discrepancies, passes independent scientific and technical review, and receives design-authority acceptance and explicit approval for Zenodo deposit and separate arXiv submission."
 state: "planned"
 planned_start: "2026-12-21"
 planned_completion: "2027-01-16"

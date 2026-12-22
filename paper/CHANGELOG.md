@@ -2,17 +2,31 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261222-003
+
+```yaml
+id: "CHG-20261222-003"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Defines segment bridge minima, the rare-event benchmark, disclosure clocks, scorecard units, and warning labels. Updates workspace verification evidence at `48e3783`, aligns preprint keywords and fixes trailing whitespace in the arXiv keyword template, adds replay instructions, and regenerates TeX and PDF.
 
 ## CHG-20261221-004
 

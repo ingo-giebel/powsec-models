@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.65.0"
+version: "0.66.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261222-003
+
+```yaml
+id: "CHG-20261222-003"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "docs"
+  - "programs/rust"
+  - "paper"
+breaking: false
+```
+
+Distinguishes the released `v2.0.0` engine from the `M3` backtest and parallel `M4` draft targeting `v2.1.0`. Updates the review gates, tool inventory, manuscript, and reproduction instructions.
 
 ## CHG-20261222-002
 

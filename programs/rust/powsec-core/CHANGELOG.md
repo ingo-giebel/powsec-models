@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.30.0"
+version: "0.31.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261222-003
+
+```yaml
+id: "CHG-20261222-003"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "programs/rust/powsec-core/README.md"
+breaking: false
+```
+
+Identifies the backtest library components used by the CLI and links the scoring and mutation policies.
 
 ## CHG-20261222-002
 

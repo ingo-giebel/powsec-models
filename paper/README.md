@@ -2,11 +2,11 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -35,7 +35,17 @@ Table 1 maps each entry of this directory to its responsibility.
 | [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (55 entries extracted from canonical CSL-JSON records in `literature/`) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
-## 2. Build
+## 2. Reproduce the empirical artifacts
+
+From the repository root, with the candidate `powsec-cli` on `PATH`, run the following command using a fresh output directory:
+
+```sh
+powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest
+```
+
+The [policy](../configuration/backtest-policy.json) selects the ex-ante scenario, `256` hindcast paths, and `64` paths per coalition. Check the `11` artifacts against `backtest-manifest.json`, then compare the four SVGs with the [figure digests](figures/README.md). The released `v2.0.0` binary predates this command.
+
+## 3. Build
 
 Compile the manuscript from inside `paper/` with Quarto and XeLaTeX:
 

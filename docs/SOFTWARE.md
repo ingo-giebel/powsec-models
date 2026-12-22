@@ -2,11 +2,11 @@
 title: "PoW Security Models software"
 document_type: "operations-guide"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-05"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -218,6 +218,86 @@ source: Install from the upstream distribution or a platform package manager.
 version_check:
 - cargo
 - mutants
+- --version
+resources: []
+```
+
+### 2.11 SW-11 cargo-nextest
+
+```yaml software
+id: SW-11
+tool: cargo-nextest
+role: development-tool
+purpose: Default affected-test runner for the change-scoped mutation policy
+pin: null
+constraint: null
+observed: 0.9.154
+platforms:
+- linux-x86_64
+- macos-aarch64
+source: Install the upstream nextest binary or a platform package.
+version_check:
+- cargo-nextest
+- --version
+resources: []
+```
+
+### 2.12 SW-12 quarto
+
+```yaml software
+id: SW-12
+tool: quarto
+role: development-tool
+purpose: Render the standalone manuscript from Quarto source
+pin: null
+constraint: null
+observed: 1.11.9
+platforms:
+- linux-x86_64
+- macos-aarch64
+source: Install the Quarto CLI from its upstream distribution.
+version_check:
+- quarto
+- --version
+resources: []
+```
+
+### 2.13 SW-13 xelatex
+
+```yaml software
+id: SW-13
+tool: xelatex
+role: development-tool
+purpose: Compile the manuscript PDF with XeLaTeX (XeTeX from TeX Live 2026)
+pin: null
+constraint: null
+observed: 3.141592653-2.6-0.999998
+platforms:
+- linux-x86_64
+- macos-aarch64
+source: Install TeX Live or MacTeX with XeTeX.
+version_check:
+- xelatex
+- --version
+resources: []
+```
+
+### 2.14 SW-14 rsvg-convert
+
+```yaml software
+id: SW-14
+tool: rsvg-convert
+role: development-tool
+purpose: Convert backtest SVG figures to vector PDFs for XeLaTeX
+pin: null
+constraint: null
+observed: 2.63.5
+platforms:
+- linux-x86_64
+- macos-aarch64
+source: Install librsvg from a platform package manager.
+version_check:
+- rsvg-convert
 - --version
 resources: []
 ```

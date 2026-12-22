@@ -2,17 +2,19 @@
 title: "PoW Security Models Rust root"
 document_type: "readme"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-14"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models Rust root
 
 This directory is the language root of the primary `rust` implementation in PoW Security Models, holding the workspace manifest, lockfile, toolchain pin, supply-chain policy, and simulation crates (`OD-13`).
+
+The released `v2.0.0` workspace supplies the coupled engine and Sobol analysis. For the `v2.1.0` target, `M3` adds `powsec-cli backtest` and the [backtest policy](../../configuration/backtest-policy.json) that controls the scorecard, ablations, and early-warning evaluation. The [mutation policy](../../configuration/mutation-policy.json) selects affected tests relative to `v2.0.0`. The [M4 paper](../../paper/README.md) uses the resulting data and figures and documents the replay command.
 
 ## 1. Contents
 
@@ -26,7 +28,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [Cargo.toml](Cargo.toml) | Workspace manifest with strict safety and documentation lints |
 | [clippy.toml](clippy.toml) | Clippy settings that admit panicking calls only in tests |
 | [deny.toml](deny.toml) | Supply-chain and license policy for `cargo deny check` |
-| [powsec-cli](powsec-cli/README.md) | Command-line runner and RQMC Sobol analyzer binary crate |
-| [powsec-core](powsec-core/README.md) | Core configuration contracts and PoW simulation primitives |
+| [powsec-cli](powsec-cli/README.md) | Validation, simulation, RQMC Sobol analysis, and empirical backtesting CLI |
+| [powsec-core](powsec-core/README.md) | Configuration contracts, PoW simulation, historical replay, scoring, ablation, and warning diagnostics |
 | [rust-toolchain.toml](rust-toolchain.toml) | Exact Rust toolchain pin with Clippy and rustfmt |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |

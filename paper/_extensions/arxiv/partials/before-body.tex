@@ -21,7 +21,6 @@ $endif$
 $if(keywords)$
 {\bfseries \emph Keywords}
 \def\sep{\textbullet\ }
-$for(keywords/allbutlast)$$keywords$ \sep $endfor$
-$for(keywords/last)$$keywords$$endfor$
+$for(keywords)$$keywords$$sep$ \sep $endfor$
 
 $endif$
