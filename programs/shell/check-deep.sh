@@ -1663,22 +1663,29 @@ mkdir -p "$work_root/bin" "$work_root/test-tmp" "$work_root/project/.mutants-tmp
 real_cargo=$(command -v cargo)
 scoped_nextest_accel=0
 scoped_build_args_str=""
+scoped_fast_build_args_str=""
 scoped_unit_filter=""
 scoped_integ_filter=""
 scoped_rest_filter=""
 if [ "$mode_workspace" -eq 0 ] && [ -n "$scope_id" ] && [ "$scope_include_workspace_cli_tests" != "true" ] && [ "$effective_test_tool" = "nextest" ]; then
     scoped_nextest_accel=1
     declare -a scoped_build_args=(--locked)
+    declare -a scoped_fast_build_args=(--locked)
     if [ "$scope_include_lib" = "true" ]; then
         scoped_build_args+=(--lib)
+        scoped_fast_build_args+=(--lib)
     fi
     if [ "$scope_include_bin" = "true" ]; then
         scoped_build_args+=(--bins)
+        scoped_fast_build_args+=(--bins)
     fi
     for tgt in "${scope_test_targets[@]+"${scope_test_targets[@]}"}"; do
         scoped_build_args+=(--test "$tgt")
     done
     scoped_build_args_str=$(printf '%q ' "${scoped_build_args[@]}")
+    if [ "$scope_include_lib" = "true" ]; then
+        scoped_fast_build_args_str=$(printf '%q ' "${scoped_fast_build_args[@]}")
+    fi
     declare -a unit_terms=()
     if [ "$scope_include_lib" = "true" ]; then
         for rf in "${scope_rel_files[@]}"; do
@@ -1734,27 +1741,76 @@ if [ "$scoped_nextest_accel" -eq 1 ] && [ "\${1:-}" = "nextest" ] && [ "\${2:-}"
             has_filter_expr=1
         fi
     done
-    if [ "\$has_no_run" -eq 1 ]; then
+    if [ "\$has_no_run" -eq 1 ] || [ "\$has_filter_expr" -eq 0 ]; then
         eval "extra_build_args=($scoped_build_args_str)"
-        "$real_cargo" "\$@" "\${extra_build_args[@]}"
-        exit \$?
-    elif [ "\$has_filter_expr" -eq 0 ] && [ -n "$scoped_rest_filter" ]; then
-        if [ -n "$scoped_unit_filter" ]; then
-            "$real_cargo" "\$@" --no-tests=pass -E "$scoped_unit_filter"
-            unit_rc=\$?
-            if [ "\$unit_rc" -ne 0 ]; then
-                exit "\$unit_rc"
+        eval "fast_build_args=($scoped_fast_build_args_str)"
+        declare -a pre_dash_args=()
+        declare -a post_dash_args=()
+        skip_next=0
+        seen_dashdash=0
+        for arg in "\$@"; do
+            if [ "\$skip_next" -eq 1 ]; then
+                skip_next=0
+                continue
+            fi
+            if [ "\$seen_dashdash" -eq 0 ]; then
+                if [ "\$arg" = "--" ]; then
+                    seen_dashdash=1
+                    post_dash_args+=("\$arg")
+                    continue
+                elif [ "\$arg" = "--locked" ] || [ "\$arg" = "--lib" ] || [ "\$arg" = "--bins" ]; then
+                    continue
+                elif [ "\$arg" = "--test" ]; then
+                    skip_next=1
+                    continue
+                elif [[ "\$arg" == --test=* ]]; then
+                    continue
+                fi
+                pre_dash_args+=("\$arg")
+            else
+                post_dash_args+=("\$arg")
+            fi
+        done
+        declare -a full_target_args=("\${pre_dash_args[@]}" "\${extra_build_args[@]}" "\${post_dash_args[@]+"\${post_dash_args[@]}"}")
+        declare -a unit_only_args=("\${pre_dash_args[@]}" "\${fast_build_args[@]}" "\${post_dash_args[@]+"\${post_dash_args[@]}"}")
+        if [ "\$has_no_run" -eq 1 ]; then
+            if [ -f "$work_root/baseline-tested" ] && [ -n "$scoped_unit_filter" ] && [ -n "$scoped_fast_build_args_str" ]; then
+                "$real_cargo" "\${unit_only_args[@]}"
+                exit \$?
+            fi
+            "$real_cargo" "\${full_target_args[@]}"
+            exit \$?
+        elif [ "\$has_filter_expr" -eq 0 ]; then
+            if [ ! -f "$work_root/baseline-tested" ]; then
+                "$real_cargo" "\${full_target_args[@]}"
+                base_rc=\$?
+                if [ "\$base_rc" -eq 0 ]; then
+                    : > "$work_root/baseline-tested"
+                fi
+                exit "\$base_rc"
+            elif [ -n "$scoped_rest_filter" ]; then
+                if [ -n "$scoped_unit_filter" ] && [ -n "$scoped_fast_build_args_str" ]; then
+                    "$real_cargo" "\${unit_only_args[@]}" --no-tests=pass -E "$scoped_unit_filter"
+                    unit_rc=\$?
+                    if [ "\$unit_rc" -ne 0 ]; then
+                        exit "\$unit_rc"
+                    fi
+                fi
+                if [ -n "$scoped_integ_filter" ]; then
+                    "$real_cargo" "\${full_target_args[@]}" --no-tests=pass -E "$scoped_integ_filter"
+                    integ_rc=\$?
+                    if [ "\$integ_rc" -ne 0 ]; then
+                        exit "\$integ_rc"
+                    fi
+                fi
+                if [ -n "$scoped_fast_build_args_str" ]; then
+                    "$real_cargo" "\${unit_only_args[@]}" --no-tests=pass -E "$scoped_rest_filter"
+                else
+                    "$real_cargo" "\${full_target_args[@]}" --no-tests=pass -E "$scoped_rest_filter"
+                fi
+                exit \$?
             fi
         fi
-        if [ -n "$scoped_integ_filter" ]; then
-            "$real_cargo" "\$@" --no-tests=pass -E "$scoped_integ_filter"
-            integ_rc=\$?
-            if [ "\$integ_rc" -ne 0 ]; then
-                exit "\$integ_rc"
-            fi
-        fi
-        "$real_cargo" "\$@" --no-tests=pass -E "$scoped_rest_filter"
-        exit \$?
     fi
 fi
 "$real_cargo" "\$@"
