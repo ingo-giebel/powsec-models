@@ -2,17 +2,32 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.32.0"
+version: "0.33.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261222-001
+
+```yaml
+id: "CHG-20261222-001"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-cli"
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Adds IEEE-754 and word-width loop liveness bounds, distinct `Display` diagnostic tests across all `13` error types, and targeted mutation-killing boundary tests in `inference`, `scoring`, `orchestrator`, `engine1`, `engine4`, `legacy_v1`, and `powsec-cli` (`475` passing Rust test executions, `93.28%` line coverage across `59,121` lines).
 
 ## CHG-20261221-008
 

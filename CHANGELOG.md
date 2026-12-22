@@ -2,17 +2,33 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.63.0"
+version: "0.64.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261222-001
+
+```yaml
+id: "CHG-20261222-001"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "programs/rust"
+  - "programs/shell/check-deep.sh"
+breaking: false
+```
+
+Hardens Gate `M3.4` mutation-qualification liveness, diagnostic coverage, and empty-catalog handling across [programs](programs/README.md): bounds uniform rejection sampling, rank tie grouping, compact-target exponent shifts, multi-word carry/borrow scans, probability-bracket bisections, and Unicode canonical mark runs via IEEE-754 and machine-word architectural constants (`PSM-REQ-002`); adds boundary and variant-distinct diagnostic tests across `inference`, `scoring`, `orchestrator`, `engine1`, `engine4`, `legacy_v1`, and `powsec-cli` (`475` passing Rust test executions, `93.28%` line coverage across `59,121` lines); and accepts whitespace-empty `cargo mutants --list --json` catalogs for zero-function module diffs in `programs/shell/check-deep.sh`.
 
 ## CHG-20261221-009
 

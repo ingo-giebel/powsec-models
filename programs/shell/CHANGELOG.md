@@ -2,17 +2,31 @@
 title: "PoW Security Models Shell root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Shell root changelog
 
 This changelog records intentional changes to the Shell language root of PoW Security Models and their consequences.
+
+## CHG-20261222-001
+
+```yaml
+id: "CHG-20261222-001"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/shell/check-deep.sh"
+breaking: false
+```
+
+Updates `--plan` and `selected_count` JSON catalog loaders in `programs/shell/check-deep.sh` to treat whitespace-empty `cargo mutants --list --json` stdout (`INFO No mutants to filter` on zero-function module diffs such as `scope=lib`) as an empty mutant array (`[]`) while keeping non-empty malformed catalogs fail-closed.
 
 ## CHG-20261221-001
 

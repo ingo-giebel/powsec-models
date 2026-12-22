@@ -2,17 +2,32 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.28.0"
+version: "0.29.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261222-001
+
+```yaml
+id: "CHG-20261222-001"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src"
+  - "programs/rust/powsec-core/tests"
+breaking: false
+```
+
+Adds fail-closed `4 * u64::BITS` rejection-sampling liveness (`InferenceError::RejectionLimitExceeded`), slice-grouped midrank tie scans (`100.00%` `scoring.rs` coverage), IEEE-754 exponent-bounded Clopper-Pearson bisections, word-bounded multi-limb carry/borrow loops, distinct `Display` variant diagnostics, and boundary tests killing surviving `M3.4` mutants across `inference`, `scoring`, `orchestrator`, `engine1`, `engine4`, and `legacy_v1`.
 
 ## CHG-20261221-007
 

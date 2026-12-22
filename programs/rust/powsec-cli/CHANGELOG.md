@@ -2,17 +2,32 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261222-001
+
+```yaml
+id: "CHG-20261222-001"
+date: "2026-12-22"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-cli/src/backtest.rs"
+  - "programs/rust/powsec-cli/src/lib.rs"
+breaking: false
+```
+
+Replaces manual Unicode canonical-mark index loops with bounded slice splits and adds distinct `CliError` variant diagnostic assertions while preserving bit-identical `powsec-cli backtest` JSON, CSV, and SVG outputs.
 
 ## CHG-20261221-002
 
