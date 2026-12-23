@@ -144,9 +144,9 @@
       <div>
         <p class="label">What we do and why</p>
         <h1>What can be predicted about Bitcoin?</h1>
-        <p>Many models claim to know where Bitcoin is heading. Few are compared with a simple rule such as “the price stays where it is”. We build models of Bitcoin’s price risk and security, test each against such rules, and publish what works and what does not.</p>
-        <p><strong>Eight forecasts passed.</strong> They say how strongly the price will move, how likely large moves are, how mining difficulty will change and what users will pay in fees.</p>
-        <p><strong>Our large simulation failed.</strong> In its typical run, all mining stopped at the end of May 2026. In reality, the price fell 50.3% from its peak, and blocks kept coming.</p>
+        <p>A model that claims to know where Bitcoin is heading should beat a simple rule such as “the price stays where it is”. We build models of Bitcoin’s price risk and security, test each against such rules, and publish what works and what does not.</p>
+        <p><strong>Eight forecasts passed.</strong> They say how strongly the price will move, how likely large moves are, how mining difficulty will change and how much all users together will pay in fees.</p>
+        <p><strong>Our large simulation failed.</strong> On every day from May 30, 2026, at least half of its runs had no mining at all. In reality, the price fell 50.3% from its peak, and blocks kept coming.</p>
       </div>
       <figure class="panel">
         <h3>Network mining power</h3>
@@ -174,7 +174,7 @@
       <h2>Which model for which question</h2>
       <p class="lede">We keep three families of models apart. Only one of them is fit for forecasting.</p>
       <dl class="families">
-        <div><dt>Forecast models</dt><dd><strong>Passed.</strong> Eight small models, one per question. They learn from past data and were tested on years that were not used to choose them. <a href="forecasts/README.md">Daily forecasts</a> appear before the outcome is known.</dd></div>
+        <div><dt>Forecast models</dt><dd><strong>Passed.</strong> Eight small models, one per question. They learn from past data and were tested on years that did not serve to rank the candidates. <a href="forecasts/README.md">Daily forecasts</a> appear before the outcome is known.</dd></div>
         <div><dt>Coupled model</dt><dd><strong>Failed as a forecast.</strong> It simulates blocks, miners, pools, fees and trading together. It can still answer “what if” questions, within its assumptions.</dd></div>
         <div><dt>February models</dt><dd><strong>Not confirmed.</strong> Our first study expected difficulty to fall with the price. It rose.</dd></div>
       </dl>
@@ -184,16 +184,16 @@
         <tbody>
           <tr><th scope="row">How strongly will the price move tomorrow?</th><td>Size of the risk</td><td><strong>17%</strong></td></tr>
           <tr><th scope="row">How strongly over seven days? *</th><td>Size of the risk</td><td><strong>25%</strong></td></tr>
-          <tr><th scope="row">In which range will tomorrow’s price lie? *</th><td>An honest statement instead of a price target</td><td><strong>4%</strong></td></tr>
-          <tr><th scope="row">How likely is a move of 4% tomorrow?</th><td>Calm or dangerous day</td><td><strong>7%</strong></td></tr>
+          <tr><th scope="row">In which range will tomorrow’s closing price lie? *</th><td>An honest statement instead of a price target</td><td><strong>4%</strong></td></tr>
+          <tr><th scope="row">How likely is a move of 4% tomorrow? *</th><td>Calm or dangerous day</td><td><strong>7%</strong></td></tr>
           <tr><th scope="row">How likely is a fall of 10% within a week? *</th><td>Early sign of higher risk</td><td><strong>5%</strong></td></tr>
           <tr><th scope="row">How will difficulty change next? *</th><td>Miners’ income</td><td><strong>20%</strong></td></tr>
-          <tr><th scope="row">What will users pay in fees tomorrow?</th><td>Cost of payments, income of miners</td><td><strong>33%</strong></td></tr>
-          <tr><th scope="row">What will they pay over seven days?</th><td>The same</td><td><strong>18%</strong></td></tr>
-          <tr><th scope="row">Will the price rise or fall?</th><td>What everyone wants to know</td><td>None of 15 models helped</td></tr>
+          <tr><th scope="row">How much will all users pay in fees tomorrow?</th><td>Demand for block space, income of miners</td><td><strong>33%</strong></td></tr>
+          <tr><th scope="row">How much over seven days?</th><td>The same</td><td><strong>18%</strong></td></tr>
+          <tr><th scope="row">Where will the price go?</th><td>What everyone wants to know</td><td>None of 15 models helped</td></tr>
         </tbody>
       </table>
-      <p class="caption">* Passed the main test, but not every additional stress test. The percentages refer to the error measure of each test. In plain units, some gains are smaller: for tomorrow’s price move, the average miss falls from 1.60 to 1.55 percentage points. The forecasts of price swings, the price range, the 4% move and difficulty had first missed our criterion on 2025 and 2026; they passed on the longer period from 2016 to 2022.</p>
+      <p class="caption">* Passed the main test, but not every further check. The 4% move forecast has had no advantage since 2023 over a rule that counts only the last 365 days. The percentages refer to the error measure of each test. In plain units, some gains are smaller: for tomorrow’s price move, the average miss falls from 1.60 to 1.55 percentage points. The forecasts of price swings, the price range, the 4% move and difficulty had first missed our criterion on 2025 and 2026. After that, we replaced the model for the swings, which feeds four of them, and they passed on the longer period from 2016 to 2022.</p>
     </section>
 
     <section id="models">
@@ -389,7 +389,7 @@
 
     <section id="price">
       <p class="label">05 / What this means for price</p>
-      <h2>Risk can be stated in advance, direction cannot</h2>
+      <h2>Risk can be stated in advance, the price cannot</h2>
       <div class="grid">
         <article>
           <h3>Moving together is not the same as leading.</h3>
@@ -399,15 +399,15 @@
         <article>
           <h3>Could the warnings identify sharp drops?</h3>
           <p>We subtract the false alarm rate from the hit rate to measure warning skill. Zero means no advantage. The combined warning scored just 0.059 for sharp price drops over the next five days.</p>
-          <p>Two separate tests also showed little skill: hashprice for mining retreats over seven days (0.000) and ETF flows for large withdrawals over five sessions (0.088). Neither directly tests price.</p>
+          <p>Two separate tests also showed little skill: hashprice for mining retreats over seven days (0.000) and a falling Bitcoin price for large ETF withdrawals over five sessions (0.088). Neither directly tests price.</p>
         </article>
       </div>
       <div class="grid">
         <article>
           <h3>What do the forecasts add?</h3>
-          <p><strong>They separate calm from dangerous days.</strong> From 2016 to 2022, a move of at least 4% followed on 7% of the days with the lowest forecast risk and on 39% of those with the highest. Since 2023, it was 3% and 14%.</p>
-          <p><strong>They do not name a direction.</strong> Past prices, stock markets, mining data, fund flows, exchange flows and valuation measures did not reliably beat “no change” over 1 to 90 days.</p>
-          <p><strong>They reach about one week.</strong> Our forecasts for 30 days ahead failed.</p>
+          <p><strong>They separate calm from dangerous days.</strong> From 2016 to 2022, a move of at least 4% followed on 7% of the days with the lowest forecast risk and on 39% of those with the highest. Since 2023, it was 3% and 14%, but the stated risk was too high: 23% for the riskiest fifth.</p>
+          <p><strong>They do not say where the price will go.</strong> Models with past prices, stock markets, mining data, fund flows, exchange flows and valuation measures were not reliably closer than “no change” over 1 to 90 days.</p>
+          <p><strong>Seven days is the longest horizon that passed.</strong> Our forecasts for 30 days ahead failed. We did not test the days in between.</p>
         </article>
         <article>
           <h3>What became of our February conclusions?</h3>

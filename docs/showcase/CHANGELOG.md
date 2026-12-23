@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.25.0"
+version: "0.26.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261223-013
+
+```yaml
+id: "CHG-20261223-013"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/showcase/M4.html"
+breaking: false
+```
+
+Corrects the statements about the price, the tests and the number of figures, and names the check that the 4% forecast fails.
 
 ## CHG-20261223-012
 

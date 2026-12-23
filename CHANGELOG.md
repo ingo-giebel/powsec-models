@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.83.0"
+version: "0.84.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-013
+
+```yaml
+id: "CHG-20261223-013"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "VISION.html"
+  - "docs"
+  - "forecasts"
+  - "paper"
+  - "programs/python"
+breaking: false
+```
+
+Folds an independent read of the [paper](paper/README.md). States that four of the first five forecasts changed their swing model before they passed, that we tested the error of price forecasts and not the direction alone, and that no limit of one week was measured. Adds simple rules that look back one year to the [live forecasts](forecasts/README.md); against them, the forecast of a 4% move has had no advantage since 2023.
 
 ## CHG-20261223-012
 

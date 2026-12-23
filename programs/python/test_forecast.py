@@ -87,6 +87,29 @@ def test_forecasts_ignore_later_data():
             assert np.array_equal(results[0][k][300], results[1][k][300])
 
 
+def test_one_year_rules_look_back_exactly_one_year():
+    n, t = 500, 450
+    close = np.r_[np.zeros(t - f.YEAR), 0.05 * (np.arange(n - t + f.YEAR) % 2)]
+    weekday = np.arange(n) % 7
+    moves, _ = f.large_move(close, np.linspace(1e-4, 2e-4, n), weekday, [t])
+    assert moves["last 365 days"][t] == 1
+    assert moves["all days"][t] == pytest.approx(f.YEAR / t, abs=0.01)
+    ranges = f.price_range(close, np.full(n, 1e-4), weekday, [t])
+    assert ranges["last 365 days"][t] == pytest.approx([-0.05, 0.05])
+
+
+def test_one_year_rules_stay_out_of_the_main_verdict():
+    rng = np.random.default_rng(4)
+    loss = {k: rng.normal(m, 0.1, 300) for k, m in (("all days", 2.0), ("model", 1.0))}
+    loss["last 365 days"] = np.full(300, 0.5)
+    result = f.compare_twice(loss, np.arange(300), 1)
+    assert result["error_reduction_percent"] > 40
+    strict = result["with_one_year_rules"]
+    assert strict["best_simple_rule"] == "last 365 days"
+    assert strict["error_reduction_percent"] < 0
+    assert strict["p_value"] > 0.99
+
+
 def test_calm_weekends_are_learned():
     m = f.Market(market())
     out = m.volatility(1, range(300, 400))["model"]

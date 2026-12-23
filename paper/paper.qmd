@@ -12,11 +12,11 @@ abstract: |
 
   **Methods.** We test three families of models against rules so simple that any useful model should beat them. The *February models* are stress curves from our earlier study [@giebel2026v1]. The *coupled model* simulates blocks, miners, pools, fees and market liquidity together from February to December 2026. The *forecast models* are small statistical models for one question each. We chose them on some years and tested them on others.
 
-  **What failed.** The coupled model simulated a collapse that did not happen: its median price on December 6 was $10,340, the market closed at $46,391. Simple rules were closer in ten of eleven comparisons. The February curve expected difficulty to fall with the price; it rose. None of 15 models for the price itself reliably beat the assumption of no change over 1 to 90 days.
+  **What failed.** The coupled model simulated a collapse that did not happen: its median price on December 6 was $10,340, the market closed at $46,391. Simple rules were closer in ten of eleven comparisons. The February curve expected difficulty to fall with the price; it rose. None of 15 models for the price change had reliably smaller errors than the assumption of no change over 1 to 90 days.
 
-  **What passed.** In their main test, eight forecasts beat every simple rule: the size of price swings over one and seven days, tomorrow's price range, the chance of a 4% move tomorrow and of a 10% fall within a week, the next difficulty change, and transaction fees over one and seven days. Four of them also passed every additional stress test. Five of the eight had first missed our criterion on 2025 and 2026 and passed on the longer period from 2016 to 2022.
+  **What passed.** In their main test, eight forecasts beat every simple rule set for them: the size of price swings over one and seven days, the range of tomorrow's closing price, the chance of a 4% move tomorrow and of a 10% fall within a week, the next difficulty change, and total transaction fees over one and seven days. Three of them also passed every further check: the one-day swing and both fee forecasts. Five of the eight had first missed our criterion on 2025 and 2026. They passed on the longer period from 2016 to 2022, four of them with a different swing model.
 
-  **Meaning.** How strongly the price will move can be predicted in part; whether it will rise or fall cannot, at least not with these models. A price fall of 50% did not break the network. We now publish such forecasts every day before the outcome is known.
+  **Meaning.** How strongly the price will move can be predicted in part; the price itself cannot, at least not with these models. A price fall of 50% did not break the network. We now publish such forecasts every day before the outcome is known.
 keywords:
   - Bitcoin
   - Proof-of-Work
@@ -39,17 +39,17 @@ bibliography: references.bib
 
 Between September 21 and December 5, 2026, Bitcoin lost half of its value (@fig-overview). Such a fall raises two questions. Will the network remain secure? And could anyone have seen it coming?
 
-**The security question.** Miners protect Bitcoin and are paid in bitcoin. If the price falls, some may switch off. Blocks then arrive more slowly until the protocol lowers the mining difficulty, which it does every 2,016 blocks. If funds and companies sell at the same time, each step could make the next one worse. This scenario is often called a *death spiral*.
+**The security question.** Miners compete to add blocks of transactions and are paid in bitcoin. Their computing power protects the network. Every 2,016 blocks, the protocol adjusts the *difficulty*, the work needed per block, so that a block takes ten minutes on average. If the price falls, some miners may switch off. Blocks then arrive more slowly until the next adjustment lowers the difficulty. If funds and companies sell at the same time, each step could make the next one worse. This scenario is often called a *death spiral*.
 
-**The forecasting question.** Many models claim to say where Bitcoin is heading. Few are compared with a simple rule such as "the price stays where it is". Without that comparison, nobody can tell whether a model knows anything.
+**The forecasting question.** A model that claims to know where Bitcoin is heading should be better than a simple rule such as "the price stays where it is". Without that comparison, its error says little.
 
 We take both questions together and ask: *what can be predicted, and by which model?*
 
 Our answer has three parts.
 
-1. **Large models of the whole system failed.** Our own simulation produced a collapse that did not happen (@sec-failed).
-2. **The direction of the price was not predictable** with any of 15 models over horizons from 1 to 90 days (@sec-price-direction).
-3. **Small models for narrow questions passed.** They forecast how strongly the price will move, how likely large moves are, how difficulty will change and what users will pay in fees (@sec-works).
+1. **Our large model of the whole system failed.** It produced a collapse that did not happen (@sec-failed).
+2. **None of our models predicted the price.** Over 1 to 90 days, 15 models for the price change were not reliably better than assuming no change (@sec-price-direction).
+3. **Small models for narrow questions passed.** They forecast how strongly the price will move, how likely large moves are, how difficulty will change and how much all users together will pay in fees (@sec-works).
 
 @sec-arch introduces the models and @sec-protocol the tests. @sec-limits states what we do not know. @sec-conclusions explains what the results mean for the network and for the price.
 
@@ -65,17 +65,17 @@ We searched scholarly databases, preprint archives and the official sources for 
 
 **Transaction fees.** Queueing models explain fees through competition for limited block space [@huberman-2021-monopoly-without-monopolist; @easley-2019-mining-markets-evolution]. They commonly assume that blocks arrive at a steady average pace. That assumption fails precisely when miners leave.
 
-**Markets and liquidity.** This research covers price jumps [@merton-1976-option-pricing-when; @duffie-2000-transform-analysis-asset], the price impact of large orders [@kyle-1985-continuous-auctions-insider; @almgren-2001-optimal-execution-portfolio; @obizhaeva-2012-optimal-trading-strategy; @gatheral-2010-dynamic-arbitrage-market; @donier-2015-million-metaorder-market-impact] and the gap between futures and spot prices [@schmeling-2026-crypto-carry]. Block production plays no role in it.
+**Markets and liquidity.** This research covers price jumps [@merton-1976-option-pricing-when; @duffie-2000-transform-analysis-asset], the price impact of large orders [@kyle-1985-continuous-auctions-insider; @almgren-2001-optimal-execution-portfolio; @obizhaeva-2012-optimal-trading-strategy; @gatheral-2010-dynamic-arbitrage-market; @donier-2015-million-metaorder-market-impact] and the gap between futures and spot prices [@schmeling-2026-crypto-carry]. The market models cited here do not describe block production.
 
 **Forecasting.** Price swings come in clusters, which makes their size easier to forecast than their direction [@bollerslev-1986-generalized-autoregressive-conditional; @corsi-2009-simple-approximate-long]. A forecast should be judged by whether it beats a simple alternative on data it has not seen [@diebold-1995-comparing-predictive-accuracy; @clark-2007-approximately-normal-tests].
 
-Two gaps remain. The first four lines do not show what happens when all parts respond to the same shock. And models of the whole system are rarely tested against simple rules on later data. This paper does both.
+We combine these lines in two ways. The coupled model lets blocks, miners, pools, fees and markets respond to the same shock. And we compare every model with simple rules on data that did not serve to choose it.
 
 ## Three Families of Models {#sec-arch}
 
 ![The three families of models, what each one asks and how it did.](figures/study-24-families.pdf){#fig-families width=100%}
 
-"The model" can mean many things. We use three names throughout (@fig-families).
+We use three names throughout (@fig-families).
 
 ### February models {#sec-february-models}
 
@@ -91,7 +91,7 @@ The coupled model links five parts, which we call *engines*, in one simulation (
 |---|---|---|---|
 | **1 Block production** | How fast do blocks arrive, and when does difficulty change? | Random block arrivals; adjustment after 2,016 blocks | Mining power reacts to income instead of being fixed |
 | **2 Miners** | Who keeps running, sells coins or fails? | Cash, debt, power cost and bitcoin holdings of four fleets | Forced sales move the price that caused them |
-| **3 Pools** | Who controls block contents? | Shares by owner; support for protocol changes | Shares shift when fleets switch off |
+| **3 Pools** | Who finds the blocks? | Shares by owner; support for protocol changes | Shares shift when fleets switch off |
 | **4 Fees** | What do users pay for block space? | Two queues competing for limited space | Slow blocks lengthen the queue; fees support miners |
 | **5 Liquidity** | How far do sales push the price? | Sales by funds, companies, miners and leveraged traders; price impact | Lower prices can trigger further sales |
 
@@ -106,15 +106,15 @@ The coupled model answers many questions at once. The forecast models take the o
 | Question | Learns from | Method |
 |---|---|---|
 | How strongly will the price move over 1 or 7 days? | Swings of the last day, week and month; recent losses; for one day also the weekday | Linear regression on logs |
-| In which range will tomorrow's price lie with 90% probability? | The swing forecast and the size of past surprises | Scaled quantiles |
-| How likely is a move of 4% tomorrow? | The swing forecast | Logistic regression |
-| How likely is a fall of 10% at some point within 7 days? | Swings of the last week, month and quarter | Logistic regression |
+| In which range will tomorrow's closing price lie with 90% probability? | The swing forecast and the size of past surprises | Scaled quantiles |
+| How likely is tomorrow's close at least 4% above or below today's? | The swing forecast | Logistic regression |
+| How likely does the price drop at least 10% below today's close at some point within 7 days? | Swings of the last week, month and quarter | Logistic regression |
 | How will difficulty change next? | Pace of the blocks so far; typical size and drift of past changes | Weighted average of both |
-| What will users pay in fees over 1 or 7 days? | Fees of the last day, week and month; for one day also weekday, block count and price swings | Linear regression on logs |
+| How much will all users together pay in fees, per day, over 1 or 7 days? | Fees of the last day, week and month; for one day also weekday, block count and price swings | Linear regression on logs |
 
 : The forecast models. {#tbl-forecast-models tbl-colwidths="[36,41,23]"}
 
-The swing model extends the HAR model [@corsi-2009-simple-approximate-long] by the weekday and by recent losses. We estimate the swing of a day from its open, high, low and close [@garman-1980-estimation-security-price]. All models are refitted as new data arrive and use only what was known at the time.
+The swing model extends the HAR model [@corsi-2009-simple-approximate-long], which combines the swings of the last day, week and month, by the weekday and by recent losses. It also feeds the range and the 4% forecast. We estimate the swing of a day from its open, high, low and close [@garman-1980-estimation-security-price]. All models are refitted as new data arrive and use only data up to the day of the forecast. We did not check on which day each past value had actually been published.
 
 ## How We Tested {#sec-protocol}
 
@@ -122,20 +122,25 @@ The swing model extends the HAR model [@corsi-2009-simple-approximate-long] by t
 
 ### Testing the coupled model {#sec-test-coupled}
 
-All settings use information published by February 17, 2026. We then replay the next 292 days, up to December 6, in 256 simulated paths and compare them with what happened (@fig-evaluation). We also switch five links between the engines on and off in all 32 combinations.
+All settings use information published by February 17, 2026. We then replay the next 292 days, up to December 6, in 256 simulated paths and compare them with what happened (@fig-evaluation). We also switch five groups of links between the engines on and off in all 32 combinations. Some feedback stays active in each of them.
 
 This is a replay, not a forecast made in February. The model receives the observed returns of AI and computing stocks, and we designed it after February. Both give it an advantage, which makes its misses more telling. Appendix [-@sec-data] describes the data.
 
 ### Testing the forecast models {#sec-test-forecast}
 
-A forecast model must prove itself on years that were not used to choose it.
+A forecast model must prove itself on years that played no part in ranking the candidates.
 
-- **First group** (swings, range, 4% move, difficulty): chosen on data from 2023 and 2024, tested on July 2016 to December 2022. The choice between three similar swing models also used results from 2025 and 2026.
-- **Second group** (fees, 10% fall): chosen on data up to 2018, tested on January 2019 to December 22, 2026.
+- **First group** (swings, range, 4% move, difficulty): candidates ranked on 2023 and 2024, tested on July 2016 to December 2022.
+- **Second group** (fees, 10% fall): candidates ranked on data up to 2018, tested on January 2019 to December 22, 2026. By then we had already used part of these years for the first group.
 
-We wrote down the candidates, the simple rules and the criteria before each run. A model passes if its error is lower than that of *every* simple rule and the gain remains significant after correction for the number of tests. In the second group, both halves of the test period must show a gain. A second program repeated all eight tests and then tried to break the results (@sec-stress).
+We wrote down the candidates, the simple rules and the criteria before each run. A model passes if its error is lower than that of *every* simple rule set for its question and the gain remains significant after correction for the number of tests in its group. In the second group, both halves of the test period must show a gain. A second program repeated all eight tests and then tried to break the results (@sec-stress).
 
-**The first group passed only at the second attempt.** Our first plan asked for a significant gain in two later periods: January 2025 to February 2026, and February to December 2026. All five forecasts had lower errors than the simple rules in both periods, but none was significant in both. We then wrote a second plan for 2016 to 2022 before we loaded those years, and kept the formulas. This is the test we report. It covers far more days, but it followed a miss. That is one reason why we now publish forecasts in advance (@sec-live).
+**The first group passed only at the second attempt.** Our first plan asked for a significant gain in two later periods: January 2025 to February 2026, and February to December 2026. The five forecasts had lower errors than the simple rules in both, but none was significant in both. Then we changed two things:
+
+- **The test.** We wrote a second plan with one long period, 2016 to 2022, before we loaded those years.
+- **The swing model.** The first plan had selected an average of three forecasts for one day and a regression without recent losses for seven days. We replaced both by the regression with recent losses. It had been a candidate from the start, but its results for 2025 and 2026 influenced the choice. It now feeds four of the five forecasts.
+
+The replacement did not create the pass: on 2016 to 2022, the two models selected first have errors 17.5% and 25.2% below the best simple rule, about the same as the reported ones. Still, the test followed a miss. That is one reason why we now publish forecasts in advance (@sec-live).
 
 ### Simple rules {#sec-benchmarks}
 
@@ -145,7 +150,7 @@ An error means little without a comparison. Our rules need no model: the last va
 
 For the coupled model, we use the root mean square error, which keeps the unit of the data. Its forecast is the average of the simulated paths. The figures show the median instead, which is lower for the price: measured against it, the price error would be about $44,700 instead of $39,900. For its range, we use the *pinball loss*, which scores quantiles, and *coverage*, the share of days on which the observation fell inside the range [@gneiting-2007-strictly-proper-scoring; @christoffersen-1998-evaluating-interval].
 
-Each forecast needs a measure that fits its target: QLIKE for the size of swings [@patton-2011-volatility-forecast-comparison], pinball loss for the range, the Brier score for probabilities, the mean absolute error for difficulty and the squared error of logs for fees. "17% lower error" refers to that measure. We also give the gain in plain units, which is often smaller.
+Each forecast needs a measure that fits its target. *QLIKE* scores the size of swings by the ratio of observed to expected variance [@patton-2011-volatility-forecast-comparison]. The pinball loss scores the two ends of the range. The *Brier score* is the squared error of a probability. For difficulty, we use the mean absolute error, for fees the squared error of logs. Lower is always better. "17% lower error" refers to that measure. We also give the gain in plain units, which is often smaller.
 
 ## What Failed {#sec-failed}
 
@@ -153,7 +158,7 @@ Each forecast needs a measure that fits its target: QLIKE for the size of swings
 
 ### The simulated collapse did not happen {#sec-price}
 
-The coupled model's median price fell to $10,340 by December 6. The market closed at $46,391 (@fig-price). On 38% of days, the real price was above even the model's 95% quantile, which should happen on 5% of days.
+The coupled model's median price fell to $10,340 by December 6. The market closed at $46,391 (@fig-price). On 38% of days, the real price was above even the model's 95% quantile; a well-calibrated model would have about 5%.
 
 The network did not collapse either. In the model, median mining power was zero from May 30 onward. The real network averaged 962 exahashes per second (EH/s), and its lowest daily estimate was 727 EH/s (@fig-hashrate). The slowest adjustment period, or *epoch*, took 11.3% longer than its target.
 
@@ -201,9 +206,9 @@ In ten of eleven comparisons, a simple rule had the smaller error (@fig-benchmar
 
 The February curve expected difficulty to fall with the price. For prices between $40,000 and $45,000, it put difficulty 24% below its February level. The observed value was 15% above it (@fig-bins). The coupled model came closer, but the plain average of the previous year came closest (Appendix [-@sec-r9]).
 
-### No model predicted the direction of the price {#sec-price-direction}
+### No model predicted the price {#sec-price-direction}
 
-We tested 15 models for the price itself, each against the assumption that it does not change (@tbl-price-signals).
+We tested 15 models for the price change, each against the assumption that the price stays where it is (@tbl-price-signals). The measure is the squared error of the forecast change.
 
 | Horizon | What the models used | Better than "no change" in every test period? |
 |---|---|---|
@@ -213,13 +218,15 @@ We tested 15 models for the price itself, each against the assumption that it do
 
 : Models for the price and their result. {#tbl-price-signals tbl-colwidths="[16,60,24]"}
 
-At 90 days, all five models of the last group were *worse* than "no change" in both halves of 2019 to 2026. This does not prove that the price is unpredictable. It shows that these widely used signals did not help.
+At 90 days, all five models of the last group were *worse* than "no change" in both halves of 2019 to 2026. This does not prove that the price is unpredictable. It shows that these signals did not reduce the error. Nor is it a test of the direction alone: a model can miss the size of a move and still get its sign right more often than chance. We have not tested that yet.
 
-Two related attempts failed as well: forecasts of mining power 30 and 90 days ahead, and forecasts of swings, ranges, fees and a 20% fall 30 days ahead. A price range for seven days did not beat the simple rules either. **For price risk and fees, the limit of what we could predict lies at about one week.** Difficulty reaches further, up to about twelve days, because the blocks already found count toward the result.
+Other forecasts failed as well: mining power 30 and 90 days ahead; miners' revenue per unit of mining power over 7 and 14 days; the price range for seven days; and swings, ranges, fees and a 20% fall 30 days ahead. The flow of the funds in the next session is an open case: the model was better in both later periods (by 21% and 12%), but the second gain was not significant.
+
+**Seven days was the longest horizon at which a forecast of price risk or fees passed.** At 30 days none did, although fee errors were lower in both halves. We did not test the horizons in between, so we cannot say where the limit lies. The next difficulty change can be up to two weeks away; there, the blocks already found count toward the result.
 
 ## What Passed {#sec-works}
 
-![Error reduction against the best simple rule. Bars: main test. Circles: for the first five forecasts, the later periods 2025 to February 2026 and February to December 2026; for the other three, the two halves of the main test. Arrow: value outside the scale. For the failed ones, circles show 2019 to 2022 and 2023 to 2026, for the price trend 2016 to 2022 and 2026. If there were several candidates, the one chosen in advance is shown.](figures/study-20-forecasts.pdf){#fig-forecasts width=88%}
+![Error reduction against the best simple rule. Bars: main test. Circles: for the first five forecasts, the later periods 2025 to February 2026 and February to December 2026, scored with the reported models, not with those of our first run; for the other three, the two halves of the main test. Arrow: value outside the scale. Below, circles show 2019 to 2022 and 2023 to 2026 for the candidate chosen in advance. The price trend is one of several price models and was not the first choice; its circles show 2016 to 2022, 2025 to February 2026 (gray) and February to December 2026.](figures/study-20-forecasts.pdf){#fig-forecasts width=88%}
 
 Eight forecasts passed (@fig-forecasts, @tbl-forecast). None of them says whether the price will rise or fall.
 
@@ -227,65 +234,68 @@ Eight forecasts passed (@fig-forecasts, @tbl-forecast). None of them says whethe
 \needspace{24\baselineskip}
 ```
 
-| Forecast | Cases | Best simple rule → model, in plain units | Lower error | $p$ | Stress tests |
+| Forecast | Cases | Practical scale | Lower error | $p$ | Further checks |
 |---|---:|---|---:|---:|---|
 | Swing, 1 day | 2,374 | Average miss 1.60 → 1.55 points | 17% | 0.001 | **All passed** |
-| Move of 4%, 1 day | 2,374 | Riskiest fifth of days: 39% of cases; other days: 18% | 7% | <0.001 | **All passed** |
 | Fees, 1 day | 2,912 | Average miss 9.4 → 8.0 BTC per day | 33% | <0.001 | **All passed** |
 | Fees, 7 days | 2,906 | Average miss 12.7 → 11.4 BTC per day | 18% | <0.001 | **All passed** |
+| Move of 4%, 1 day | 2,374 | Riskiest fifth of days: 39% of cases; other days: 18% | 7% | <0.001 | Not all |
 | Next difficulty | 174 | Average miss 3.4 → 2.7 points | 20% | 0.008 | Not all |
 | Swing, 7 days | 2,368 | Average miss 1.52 → 1.45 points | 25% | 0.007 | Not all |
 | Fall of 10%, 7 days | 2,906 | Riskiest fifth: 28% of cases; safest fifth: 9% | 5% | 0.007 | Not all |
-| Price range, 1 day | 2,374 | Coverage 89% → 91% (target 90%) | 4% | 0.040 | Not all |
+| Price range, 1 day | 2,374 | Coverage 89% → 91% (target 90%), range 13% wider | 4% | 0.040 | Not all |
 
-: The eight forecasts in their main test. "Lower error" refers to the error measure of each forecast (@sec-losses). $p$ is corrected for the number of tests in each group. Swings are in percentage points of daily volatility. {#tbl-forecast tbl-colwidths="[17,9,33,11,10,20]"}
+: The eight forecasts in their main test. Arrows lead from the best simple rule to the model. "Lower error" refers to the error measure of each forecast (@sec-losses). $p$ is corrected for the number of tests in each group. Swings are in percentage points of daily volatility, fees are the total of all users. {#tbl-forecast tbl-colwidths="[17,9,33,11,10,20]"}
 
-### Price risk: how much, not which way {#sec-risk}
+### Price risk: how much, not where to {#sec-risk}
 
-![How often large moves happened, by forecast risk. Days are sorted into five equal groups, from the lowest to the highest forecast risk. Bars show how often the event followed, diamonds the average forecast.](figures/study-21-risk.pdf){#fig-risk width=100%}
+![How often large moves happened, by forecast risk. Days are sorted into five equal groups, from the lowest to the highest forecast risk. Bars show how often the event followed, diamonds the average forecast. Days whose outcome lies beyond the end of the period are left out.](figures/study-21-risk.pdf){#fig-risk width=100%}
 
-**The forecast separates calm from dangerous days.** From 2016 to 2022, a move of at least 4% followed on 7% of the days with the lowest forecast risk and on 39% of those with the highest (@fig-risk). Since 2023, the market has been calmer, but the contrast remains: 3% against 14%. In these years, the forecast was too high: for the riskiest fifth, it gave 23% on average.
+**The forecast separates calm from dangerous days.** From 2016 to 2022, a move of at least 4% followed on 7% of the days with the lowest forecast risk and on 39% of those with the highest (@fig-risk). Since 2023, the market has been calmer, but the contrast remains: 3% against 14%.
+
+**Its level is too high in calmer years.** Since 2023, the forecast gave 23% on average for the riskiest fifth, where 14% followed. The model learns from all days since 2015, including the wild early ones. A simple rule that counts only the last 365 days adapts faster. Against this rule, which was not part of our plan, the model has no advantage since 2023 (@sec-stress).
 
 **A fall of 10% within a week is harder to foresee.** The riskiest fifth of days was followed by such a fall in 35% of cases from 2019 to 2022 and in 16% since 2023. For the safest fifth, it was 12% and 7%. The groups in between hardly differ. This is a warning of higher risk, not a prediction of a crash.
 
 **The weekday matters.** Prices move less on weekends. The simple rules for one day therefore also exist in a weekday version, so that the model gets no credit for this pattern alone.
 
-![The year 2026 as the models saw it one day ahead. Top: daily price change and the 90% range forecast the day before. Bottom: total fees and their forecast.](figures/study-23-year.pdf){#fig-year width=100%}
+![February 18 to December 22, 2026, as the models would have forecast it one day ahead. Top: daily price change and the 90% range forecast the day before. Bottom: total fees and their forecast.](figures/study-23-year.pdf){#fig-year width=100%}
 
-In 2026, the range forecast for the next day contained the price change on 92% of 308 days (@fig-year). On the other 26 days, the price moved further than expected. The range widens after large moves; it cannot announce the first one.
+In 2026, the range forecast for the next day contained the price change on 92% of 308 days (@fig-year). On the other 26 days, the price moved further than expected. The range often widens after a large move.
 
 ### The next difficulty {#sec-difficulty}
 
-![Average error of the difficulty forecast by the share of the epoch's blocks already known. Errors of the pace alone are cut off at the start, where they exceed the scale.](figures/study-22-adjustment.pdf){#fig-adjustment width=100%}
+![Average error of the difficulty forecast, over all daily closes, by the share of the epoch's blocks already known. Errors of the pace alone are cut off at the start, where they exceed the scale.](figures/study-22-adjustment.pdf){#fig-adjustment width=100%}
 
 The time taken by the blocks so far already counts toward the next adjustment. The question is what to assume for the rest. A simple rule assumes ten minutes per block. Another extends the pace so far. Our model weighs both: early in an epoch it trusts past experience, later the pace (@fig-adjustment).
 
-Averaged over an epoch, its error is 2.7 percentage points, against 3.4 for the best simple rule and 5.8 for "no change". In the first tenth of an epoch, it is no better than the simple rules (5.7 against 5.4 points), and from about the middle, extending the pace works equally well. In 2025 and early 2026, the model was slightly worse than the ten-minute rule. Its 90% range is too narrow: it contained the actual change in only 80% of cases from 2016 to 2022.
+Averaged over an epoch, its error is 2.7 percentage points, against 3.4 for the best simple rule and 5.8 for "no change". In the first tenth of an epoch, it is no better than the simple rules (5.7 against 5.4 points), and from about the middle, extending the pace works equally well. In 2025 and early 2026, the reported version was slightly worse than the ten-minute rule (by 4%); our first run, with other conventions for block times, had put it 8% ahead. Its 90% range is too narrow: it contained the actual change in only 80% of cases from 2016 to 2022.
 
 ### Fees {#sec-fees-forecast}
 
-Fees follow a weekly rhythm and return slowly to their usual level after a spike. The model uses both. Its typical miss is 12% for the next day and 18% for the next week. The coupled model did far worse on a related task. Its error for the typical fee rate was 11,188 satoshis per virtual byte, while the observed rate never exceeded 5.5.
+This forecast concerns the fees of all users together, not the price of a single transaction. Fees follow a weekly rhythm and return slowly to their usual level after a spike. The one-day model uses both, the seven-day model only the second. The typical miss is 12% for the next day and 18% for the next week. The coupled model did far worse on a related task. Its error for the typical fee rate was 11,188 satoshis per virtual byte, while the observed rate never exceeded 5.5.
 
 ### How solid are these results? {#sec-stress}
 
-The second program was first written from our description alone. It found gains of similar size for all eight forecasts, although the description left details open. Under a stricter correction, the price range did not pass on Coinbase data. With our exact formulas, the program reproduced all eight results. It also confirmed that later data cannot influence a forecast: we replaced everything after June 2021 with nonsense, and no earlier forecast changed. It then left out single years, limited the training to four years and used a different significance test.
+The second program was first written from our description alone. It found gains of similar size for all eight forecasts, although the description left details open. Under a stricter correction, the price range did not pass on Coinbase data. With our exact formulas, the program reproduced all eight results. It also replaced all prices, fees, block counts and adjustments after June 2021 with nonsense; no earlier forecast changed. We then made four further checks: leave out single years, train on four years only, use a different significance test, and add simple rules that look back only one year.
 
-- **Four forecasts passed everything:** the one-day swing, the 4% move and both fee forecasts.
-- **Four need caution.** The seven-day swing, the range and the difficulty forecast lose significance if 2017 is left out, the range also without several other years. The difficulty forecast is borderline without 2018, and the seven-day swing narrowly misses on Bitstamp without 2020. The 10% fall loses it without 2019 or with only four years of training. With the other significance test, the 10% fall fails, and so does the range on Coinbase data. The gains themselves remain positive throughout.
+- **Three forecasts passed everything:** the one-day swing and both fee forecasts.
+- **The 4% move fails the last check.** Against the frequency of the last 365 days, by weekday or weekend, its gain is 6% from 2016 to 2022, but only 0.2% since 2023 ($p = 0.45$).
+- **Four more need caution.** The seven-day swing, the range and the difficulty forecast lose significance if 2017 is left out, the range also without several other years. The difficulty forecast is borderline without 2018, and the seven-day swing narrowly misses on Bitstamp without 2020. The 10% fall loses it without 2019 or with only four years of training. With the other significance test, the 10% fall fails, and so does the range on Coinbase data. Against the one-year rule, the range gains 3% from 2016 to 2022 and 4% since 2023, neither significant on Coinbase data after correction. In the checks that leave out years or limit the training, all gains remain positive.
 
-One data error nearly misled us. In our first run, the swing models failed badly in 2017. The cause was a single faulty record: Coinbase reports a low of $0.06 for April 15, 2017. We replaced that day with the Bitstamp record and repeated the first group on Bitstamp data alone, with the same result.
+One data error decides the result of the swing models. With the raw Coinbase data, their errors on 2016 to 2022 are more than twice those of the best simple rule (254% higher for one day, 125% for seven). The cause is a single faulty record, a low of $0.06 on April 15, 2017. We replaced that day with the Bitstamp record and changed the criterion: a model now had to pass on the repaired Coinbase data *and* on Bitstamp data alone. The five forecasts passed both.
 
-A second faulty record stayed in the data of the second group. Bitstamp reports a high of $15.00 for November 25, 2011, when Bitcoin traded at about $2.50. Our plan required a check against Coinbase, which did not yet exist. We found this only after the test and repeated it with a high of $2.75. The gains of the three forecasts change by about 0.1 percentage points or less, and all three still pass.
+A second suspicious record stayed in the data of the second group. Bitstamp reports a high of $15.00 for November 25, 2011, a day that opened at $2.50 and closed at $2.75. Our plan required a check against Coinbase, which did not yet exist. We noticed this only after the test and repeated it with a high of $2.75. The gains of the three forecasts change by about 0.1 percentage points or less, and all three still pass.
 
 ### Forecasts published in advance {#sec-live}
 
-Tests on past data can only show so much. We therefore publish forecasts every day before the outcome is known, together with those of the simple rules. The first file appeared on December 23, 2026. It holds five forecasts and was made late in the day, so only its difficulty forecast counts. All eight are scheduled from December 24. The public version history shows when each file appeared. We will evaluate them on June 30, 2027 and report the result whatever it is.
+Tests on past data can only show so much. We therefore publish forecasts every day before the outcome is known, together with those of the simple rules. The first file appeared on December 23, 2026. It holds five forecasts and was made late in the day, so only its difficulty forecast counts. All eight are scheduled from December 24; on the day of an adjustment, the difficulty forecast can be missing. The fees of the last day are provisional, and the model for falls is refitted daily instead of weekly. From that day, each file also holds the forecasts of the rules that look back one year. The public version history shows when each file appeared. The main question is whether the one-day swing forecast beats every simple rule. We will evaluate them on June 30, 2027 and report the result whatever it is.
 
 ## Limitations {#sec-limits}
 
 ![What the coupled model contains and what it leaves out.](figures/study-18-limits.pdf){#fig-limitations width=100%}
 
-**The forecasts were tested on the past.** We know that history, even if our models did not use it. Only the published forecasts can settle the matter.
+**The forecasts were tested on the past.** We know that history, even if it did not serve to rank the candidates. Published forecasts exclude this kind of hindsight, but six months of them will still be a small sample.
 
 **The gains are modest.** The one-day swing forecast lowers the average miss from 1.60 to 1.55 percentage points. This small gain depends on details: in the first version of the second program, the average miss was larger than that of the simple rule (1.74 against 1.61), although the error measure of the test improved. We did not test whether any forecast improves a decision or earns money.
 
@@ -303,25 +313,25 @@ Tests on past data can only show so much. We therefore publish forecasts every d
 
 ### What it means for the price of bitcoin {#sec-meaning-price}
 
-**Do not trust a price target.** None of our 15 models beat "no change", and neither did our large simulation. Whoever names a target should first show that it beats this rule on years the model has not seen.
+**Do not trust a price target without a test.** None of our 15 models reliably beat "no change", and neither did our large simulation. Whoever names a target should first show that it beats this rule on years the model has not seen.
 
-**Risk can be stated in advance.** Calm and turbulent phases last for days, and models can recognize them. An honest statement about Bitcoin is therefore not "the price will rise" but "tomorrow's price will probably lie in this range, and a large move is more or less likely than usual".
+**Risk can be stated in advance.** Calm and turbulent phases last for days, and models can recognize them. An honest statement about Bitcoin is therefore not "the price will rise" but "tomorrow's closing price will probably lie in this range, and a large move is more or less likely than on other days".
 
 **Mining thresholds were not a floor.** In December, the price fell below the level at which all four modeled fleets switch off, and the network's estimated power stayed high. For the most efficient fleet, revenue still covered the cost of electricity (Appendix [-@sec-breakeven]).
 
-**Fund flows move with the price, not ahead of it.** In 2026, flows and price changes of the same session were closely linked. The link from today's flow to the next session's price was weak (Appendix [-@sec-etf]).
+**Fund flows move mainly with the price.** In 2026, flows and price changes of the same session were closely linked (rank correlation 0.60). The link from today's flow to the next session's price was much weaker (0.14; Appendix [-@sec-etf]).
 
 ### What it means for Bitcoin's security {#sec-meaning-security}
 
 **A price fall of 50% did not break the network.** Averaged over seven days, mining power stayed within 13% of its mean, difficulty rose, and no epoch took more than 11.3% longer than intended. The difficulty adjustment responded as designed. Our data cannot show what would have happened without it.
 
-**A death spiral remains possible in theory.** Our simulation shows that one-sided selling and simultaneous shutdowns could cause one. In 2026, neither happened.
+**A death spiral remains possible in theory.** Our simulation combines withdrawals without deposits and fleets that switch off as a whole, and it collapses. We did not isolate which of these causes the collapse. In 2026, money also flowed into the funds, and mining as a whole continued. Our data do not show which single miners switched off.
 
-**Income from fees is small.** Fees averaged 2.9 BTC per day, new coins about 450. If the price stayed low for years, fees at this level would not make up for it. We would expect slow pressure on security, not a sudden collapse.
+**Income from fees is small.** Fees averaged 2.9 BTC per day, new coins about 450. If the price stayed low for years, fees at this level would not make up for it. How fast security would then decline, our data cannot say.
 
 ### What became of our February conclusions {#sec-february}
 
-Our February study described risks and did not date them [@giebel2026v1]. The year that followed still allows a check of its main statements (@tbl-february).
+Our February study described risks and did not date them [@giebel2026v1]. The 292 days that followed still allow a check of its main statements (@tbl-february).
 
 | February statement | Observed by December 2026 | Assessment |
 |---|---|---|
@@ -339,7 +349,8 @@ The February study was right to stress the difficulty adjustment and the concent
 
 1. **Use small models for narrow questions** and compare each with a simple rule.
 2. **Use the coupled model only for "what if" questions.** Before it can do more, its funds need deposits, its miners a realistic spread of costs, and its fees a better formula.
-3. **Publish forecasts before the outcome.** This is the only test that hindsight cannot influence.
+3. **Compare with rules that adapt.** A rule that looks back one year was harder to beat than one that uses all history.
+4. **Publish forecasts before the outcome.** This keeps hindsight out of the forecast.
 
 \appendix
 
@@ -838,7 +849,7 @@ and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}
 
 ## Reproducibility {#sec-app-repro}
 
-**Forecast models.** The program `programs/python/forecast.py` makes the forecasts, scores them and repeats the tests of @sec-works. The directory `forecasts` holds the rules, the results for all test periods and every published forecast. Prices come from Coinbase and Bitstamp, block counts and fees from Coin Metrics, and difficulty from mempool.space.
+**Forecast models.** The program `programs/python/forecast.py` makes the forecasts, scores them and recalculates the errors of the eight forecasts in @sec-works, with $p$-values before correction. The corrected values, the failed candidates and the further checks come from research programs that are not in the repository yet. The directory `forecasts` holds the rules, the results for all test periods and every published forecast. Prices come from Coinbase and Bitstamp, block counts and fees from Coin Metrics, and difficulty from mempool.space.
 
 Code, settings, data and the source of this paper are available at [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models) under the MIT License. For the comparison of forecasting models in @sec-app-first, the repository contains the results so far, not yet the program and its protocol. Source data and third-party components keep their own licenses. The results were produced with `powsec-cli` `2.1.0` on the reference target `aarch64-apple-darwin`, with root seed `2026021700000000000000000000000000000000000000000000000000000001`. The sealed reports are `f500c8f86637` (`table3-scorecard.json`), `5083e455cf1b` (`engine-ablation-shapley.json`) and `7b3ccdfee0bf` (`early-warning-indicators.json`). The seals depend on the platform; on other systems, compare the numbers in the CSV files instead.
 

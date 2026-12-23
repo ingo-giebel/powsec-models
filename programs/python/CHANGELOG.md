@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261223-013
+
+```yaml
+id: "CHG-20261223-013"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+Adds simple rules that look back one year to the price range and the 4% move, in the live forecasts and as a separate entry of the evaluation. The models and the main test are unchanged. Corrects labels of four plates.
 
 ## CHG-20261223-012
 

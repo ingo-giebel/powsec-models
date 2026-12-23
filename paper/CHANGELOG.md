@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-012
+
+```yaml
+id: "CHG-20261223-012"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Folds an independent read. Corrects the account of the first and second test, separates the error of price forecasts from their direction, withdraws the limit of one week, softens causal statements about security, explains the error measures, and adds a check against rules that look back one year. Three forecasts now count as passing every check, no longer the forecast of a 4% move.
 
 ## CHG-20261223-011
 

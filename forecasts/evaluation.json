@@ -1,5 +1,5 @@
 {
-  "model_version": "1.1.1",
+  "model_version": "1.1.2",
   "2016-07 to 2022-12": {
     "coinbase": {
       "volatility 1 d": {
@@ -19,6 +19,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 3.71512,
         "p_value": 0.0201731,
+        "with_one_year_rules": {
+          "count": 2374,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": 3.06873,
+          "p_value": 0.0416082
+        },
         "coverage_percent": 90.9857
       },
       "move 1 d": {
@@ -26,6 +32,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 7.15587,
         "p_value": 7.91959e-06,
+        "with_one_year_rules": {
+          "count": 2374,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": 5.95744,
+          "p_value": 3.09204e-05
+        },
         "frequency_top_fifth_percent": 39.2405,
         "frequency_rest_percent": 18.2632
       }
@@ -48,6 +60,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 4.33224,
         "p_value": 0.00973503,
+        "with_one_year_rules": {
+          "count": 2374,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": 3.92645,
+          "p_value": 0.0135224
+        },
         "coverage_percent": 90.8172
       },
       "move 1 d": {
@@ -55,6 +73,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 7.16523,
         "p_value": 2.73421e-06,
+        "with_one_year_rules": {
+          "count": 2374,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": 6.00412,
+          "p_value": 1.5931e-05
+        },
         "frequency_top_fifth_percent": 40.0844,
         "frequency_rest_percent": 18.4737
       }
@@ -92,6 +116,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 17.4686,
         "p_value": 2.10236e-07,
+        "with_one_year_rules": {
+          "count": 412,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": 2.45303,
+          "p_value": 0.290953
+        },
         "coverage_percent": 91.7476
       },
       "move 1 d": {
@@ -99,6 +129,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 12.0664,
         "p_value": 6.18e-06,
+        "with_one_year_rules": {
+          "count": 412,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": -0.37986,
+          "p_value": 0.556579
+        },
         "frequency_top_fifth_percent": 13.4146,
         "frequency_rest_percent": 6.66667
       }
@@ -121,6 +157,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 17.3507,
         "p_value": 5.17126e-07,
+        "with_one_year_rules": {
+          "count": 412,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": 2.88958,
+          "p_value": 0.256253
+        },
         "coverage_percent": 91.5049
       },
       "move 1 d": {
@@ -128,6 +170,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 12.8533,
         "p_value": 3.39639e-06,
+        "with_one_year_rules": {
+          "count": 412,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": -0.29786,
+          "p_value": 0.5438
+        },
         "frequency_top_fifth_percent": 13.4146,
         "frequency_rest_percent": 6.66667
       }
@@ -165,6 +213,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 17.7806,
         "p_value": 0.000826288,
+        "with_one_year_rules": {
+          "count": 292,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": 8.56557,
+          "p_value": 0.144859
+        },
         "coverage_percent": 91.4384
       },
       "move 1 d": {
@@ -172,6 +226,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 14.2306,
         "p_value": 0.00387092,
+        "with_one_year_rules": {
+          "count": 292,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": 6.37004,
+          "p_value": 0.190281
+        },
         "frequency_top_fifth_percent": 17.2414,
         "frequency_rest_percent": 6.83761
       }
@@ -194,6 +254,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 17.5048,
         "p_value": 0.00117454,
+        "with_one_year_rules": {
+          "count": 292,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": 8.5718,
+          "p_value": 0.14239
+        },
         "coverage_percent": 90.7534
       },
       "move 1 d": {
@@ -201,6 +267,12 @@
         "best_simple_rule": "all days, weekday",
         "error_reduction_percent": 14.8003,
         "p_value": 0.00364366,
+        "with_one_year_rules": {
+          "count": 292,
+          "best_simple_rule": "last 365 days, weekday",
+          "error_reduction_percent": 6.42429,
+          "p_value": 0.194485
+        },
         "frequency_top_fifth_percent": 17.2414,
         "frequency_rest_percent": 6.83761
       }

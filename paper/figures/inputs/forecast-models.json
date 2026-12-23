@@ -268,14 +268,16 @@
    "A": 0.086864,
    "B": 0.08788,
    "p": 0.38944,
-   "chosen": "P1"
+   "chosen": "P1",
+   "between": -0.99935
   },
   {
    "name": "Price trend, 7 days",
    "A": 0.61149,
    "B": -1.3147,
    "p": 0.36771,
-   "chosen": "P1"
+   "chosen": "P1",
+   "between": -6.9715
   }
  ],
  "price_round1": [

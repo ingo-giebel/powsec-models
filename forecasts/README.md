@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,11 +12,11 @@ parent: "../README.md"
 ---
 # PoW Security Models live forecasts
 
-This content area holds forecasts that are published before the outcome is known, the rules for judging them, and the test on earlier years.
+This content area holds forecasts that are published before the outcome is known, the rules for judging them, and the test on past years.
 
 ## 1. What we forecast
 
-Table 1 lists the eight forecasts. None of them says whether the price will rise or fall.
+Table 1 lists the eight forecasts. None of them says where the price will go.
 
 **Table 1.** Forecasts. `Question` names the target, `Model` the method, and `Must beat` the simple rules it is measured against.
 
@@ -24,22 +24,22 @@ Table 1 lists the eight forecasts. None of them says whether the price will rise
 |---|---|---|
 | How strongly will the price move tomorrow? | Regression on the swings of the last day, week and month, recent losses and the weekday | Last day; averages of 7 days, 30 days and all days, with and without weekday |
 | How strongly over the next seven days? | The same without the weekday | Last day; averages of 7 days, 30 days and all days |
-| In which range will tomorrow's price lie with 90% probability? | Expected swing times the usual size of past surprises | Range of all past days, with and without weekday |
-| How likely is a move of 4% or more tomorrow? | Logistic regression on the expected swing | Past frequency, with and without weekday |
-| How likely is a fall of 10% or more at some point in the next seven days? | Logistic regression on the swings of the last week, month and quarter | Past frequency, over all days and over the last 365 days |
-| How much will users pay in fees tomorrow? | Regression on the fees of the last day, week and month, the weekday, the number of blocks and recent price swings | Last day; same weekday; averages of 7 and 30 days |
+| In which range will tomorrow's closing price lie with 90% probability? | Expected swing times the usual size of past surprises | Range of all past days and of the last 365 days, with and without weekday |
+| How likely is tomorrow's close at least 4% above or below today's? | Logistic regression on the expected swing | Past frequency, over all days and over the last 365 days, with and without weekday |
+| How likely does the price drop at least 10% below today's close at some point in the next seven days? | Logistic regression on the swings of the last week, month and quarter | Past frequency, over all days and over the last 365 days |
+| How much will all users together pay in fees tomorrow? | Regression on the fees of the last day, week and month, the weekday, the number of blocks and recent price swings | Last day; same weekday; averages of 7 and 30 days |
 | How much per day over the next seven days? | Regression on the fees of the last day, week and month | Last day; averages of 7 and 30 days |
 | How will the next adjustment change mining difficulty? | Pace of the blocks so far, combined with past epochs | No change; known blocks only; pace alone |
 
 ## 2. Test on earlier years
 
-We built the models on data from 2023 and 2024. The choice between three similar models for the swings also used results from 2025 and 2026. We then tested the models unchanged on July 2016 to December 2022, years that had played no part in building them. Table 2 shows the result.
+We ranked the candidates for the first five forecasts on data from 2023 and 2024 and tested them on July 2016 to December 2022, years that had played no part in the ranking. Table 2 shows the result.
 
-This was the second test of these five. Our first plan asked for a significant gain in two later periods, January 2025 to February 2026 and February to December 2026. All five had lower errors than the simple rules in both, but none was significant in both. We wrote the plan for 2016 to 2022 after that, before we loaded those years.
+This was the second test of these five. Our first plan asked for a significant gain in two later periods, January 2025 to February 2026 and February to December 2026. The five selected forecasts had lower errors than the simple rules in both, but none was significant in both. Then we changed two things. We wrote a plan for 2016 to 2022 before we loaded those years. And we replaced the selected swing models by another candidate, the regression with recent losses, whose results for 2025 and 2026 we knew. It feeds four of the five forecasts. The two models selected first do about as well on 2016 to 2022 (17.5% and 25.2%).
 
 Three models came later the same day: the two for fees and the one for falls. We chose them on data up to 2018 and tested them on January 2019 to December 22, 2026. For these, both halves of the period had to show a gain.
 
-**Table 2.** Test on later or earlier years. `Gain` is the reduction in error against the best simple rule, `p` the chance of such a gain if the model were no better than one of the rules.
+**Table 2.** Test on later or earlier years. `Gain` is the reduction in error against the best simple rule of the main test, `p` the chance of such a gain if the model were no better than one of the rules, before correction for the number of tests.
 
 | Forecast | Cases | Gain | p |
 |---|---:|---:|---:|
@@ -54,19 +54,19 @@ Three models came later the same day: the two for fees and the one for falls. We
 
 The first five remain significant after correction for seven tests, the other three after correction for twelve. A second exchange, Bitstamp, gives the same result for the first five.
 
-An independent second implementation, first written from the description alone, found gains of similar size for all eight. With the exact formulas, it reproduced all eight results. It then put them under stress: it left out single years, limited the training to four years, and used a different significance test. **Four models passed every one of these tests: the one-day swing, the 4% move and both fee forecasts.** The other four kept a gain when single years were left out or the training was limited, but not always a significant one. The seven-day swing, the range and the difficulty forecast lose significance without 2017, the range also without several other years. The difficulty forecast is borderline without 2018, and the seven-day swing narrowly misses on Bitstamp without 2020. The 10% fall loses it without 2019, with four years of training and with the other significance test, which the range also misses on Coinbase.
+An independent second implementation, first written from the description alone, found gains of similar size for all eight. With the exact formulas, it reproduced all eight results. It then put them under stress: it left out single years, limited the training to four years, and used a different significance test. We added a fourth check: rules that look back only one year. **Three models passed all four checks: the one-day swing and both fee forecasts.** The 4% move fails the last one: against the frequency of the last 365 days, by weekday or weekend, its gain is 6% from 2016 to 2022 but only 0.2% since 2023, because the model learns from all days since 2015 and states too high a risk in calmer years. The other four kept a gain when single years were left out or the training was limited, but not always a significant one. The seven-day swing, the range and the difficulty forecast lose significance without 2017, the range also without several other years. The difficulty forecast is borderline without 2018, and the seven-day swing narrowly misses on Bitstamp without 2020. The 10% fall loses it without 2019, with four years of training and with the other significance test, which the range also misses on Coinbase.
 
 The gains refer to the error measure of each test, which punishes large misses more than small ones. In plain units they are smaller for the swings: the average miss for one day falls from 1.60 to 1.55 percentage points on Coinbase. For fees it falls from 9.4 to 8.0 BTC per day, for difficulty from 3.4 to 2.7 percentage points.
 
-Other candidates failed: the price itself over 1, 7, 30 and 90 days, whatever signal we used; mining power 30 and 90 days ahead; fees, price swings and price ranges 30 days ahead; the seven-day price range; and a fall of 20% within 30 days. The first run was spoiled by one faulty Coinbase record, a low of $0.06 on April 15, 2017; it is replaced by the Bitstamp record. A second faulty record, a Bitstamp high of $15.00 on November 25, 2011, was found only after the test of the last three models. With a high of $2.75 instead, their gains change by about 0.1 percentage points or less and all three still pass. The live program keeps the record, because the models stay fixed. Later years agree in direction, but the seven-day swing and the difficulty forecast are not significant there. The [full results](evaluation.json) can be repeated with `forecast.py evaluate`.
+Other candidates failed: the price change over 1, 7, 30 and 90 days, with every signal we tried; mining power 30 and 90 days ahead; miners' revenue per unit of mining power over 7 and 14 days; fees, price swings and price ranges 30 days ahead; the seven-day price range; and a fall of 20% within 30 days. The first run was spoiled by one faulty Coinbase record, a low of $0.06 on April 15, 2017; it is replaced by the Bitstamp record. With the raw record, the swing models have more than twice the error of the best simple rule; we therefore required a pass on the repaired Coinbase data and on Bitstamp data. A second suspicious record, a Bitstamp high of $15.00 on November 25, 2011, was noticed only after the test of the last three models. With a high of $2.75 instead, their gains change by about 0.1 percentage points or less and all three still pass. The live program keeps the record, because the models stay fixed. Later years agree in direction, but the seven-day swing and the difficulty forecast are not significant there. The [scores of the eight forecasts](evaluation.json) can be recalculated with `forecast.py evaluate`. The entry `with_one_year_rules` holds the fourth check. The corrected p-values, the failed candidates and the first three checks come from research programs that are not in this repository yet.
 
 ## 3. Rules of the live test
 
 1. A forecast is made every day shortly after midnight UTC, with data up to the end of the previous day.
 2. A daily forecast counts only if it was made within two hours after its data end. A difficulty forecast counts if it was made before the adjustment.
 3. Published files are never changed. The Git history shows when each one appeared. Missing days stay missing and are not filled in later.
-4. The models stay fixed. Version `1.0.0` held the first five; version `1.1.0` adds three and leaves the five unchanged; version `1.1.1` only repairs the program for days on which the difficulty is adjusted. A changed model would get a new version and start its own test.
-5. The main evaluation takes place on June 30, 2027. The main question is the one-day swing: is its error lower than that of every simple rule? All other results are reported next to it, good or bad.
+4. The models stay fixed. Version `1.0.0` held the first five; version `1.1.0` adds three and leaves the five unchanged; version `1.1.1` only repairs the program for days on which the difficulty is adjusted; version `1.1.2` adds the one-year rules as stricter opponents, before the first daily forecast that counts, and leaves all models unchanged. A changed model would get a new version and start its own test.
+5. The main evaluation takes place on June 30, 2027. The main question is the one-day swing: is its error lower than that of every simple rule? All other results are reported next to it, good or bad, for the range and the 4% move also against the one-year rules.
 6. Each difficulty adjustment counts once: the errors of its daily forecasts are averaged first.
 7. The 90% range for difficulty is too narrow. It contained the actual change in 80% of cases in 2016 to 2022 and in 87% since 2023.
 8. The model for falls is refitted every day. In the test on earlier years it was refitted every seven days.

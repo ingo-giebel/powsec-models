@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261223-006
+
+```yaml
+id: "CHG-20261223-006"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "forecasts"
+breaking: false
+```
+
+Version 1.1.2 of the program adds simple rules that look back one year as stricter opponents. The models are unchanged, and no daily forecast had counted before. Against these rules, the forecast of a 4% move has had no advantage since 2023. Corrects the account of the first and second test.
 
 ## CHG-20261223-005
 

@@ -537,7 +537,7 @@ def evaluation(s):
         [
             (
                 "1   February study",
-                "Price–difficulty curves, unchanged",
+                "Price–difficulty curves, also rescaled",
                 "Do the stress curves match the data?",
                 "Compare like price bins, not daily paths.",
             ),
@@ -557,7 +557,7 @@ def evaluation(s):
                 "4   Forecast tests",
                 "One small model per question",
                 "Does it beat every simple rule?",
-                "Judge on years not used to choose it.",
+                "Judge on years that did not rank it.",
             ),
         ]
     ):
@@ -1063,12 +1063,12 @@ def findings(s):
             TEAL,
         ),
         (
-            "What will users pay in fees tomorrow or this week?",
-            "Regression on recent fees and the weekday",
+            "How much will all users pay in fees tomorrow or this week?",
+            "Regression on recent fees; for tomorrow also weekday, blocks and swings",
             TEAL,
         ),
         (
-            "Will the price rise or fall?",
+            "Where will the price go?",
             "No model we tested. Assume no change and state the range.",
             RED,
         ),
@@ -1092,7 +1092,7 @@ def forecasts(s):
     left, right = -47, 53
     y, ticks, names = 0, [], []
     for title, rows, color in [
-        ("Passed on data not used to build them", r["passed"], TEAL),
+        ("Passed the main test", r["passed"], TEAL),
         ("Failed", r["failed"], RED),
     ]:
         a.text(left + 1, y, title, weight="bold", size=9, va="center", color=color)
@@ -1106,6 +1106,8 @@ def forecasts(s):
             else:
                 points = [q["A"], q["B"]]
                 a.plot(points, [y, y], color=GRID, lw=2, zorder=1)
+            if "between" in q:
+                a.plot(q["between"], y, "o", color=INK, mfc=GRID, mew=1.2, ms=5.5)
             for x, face in zip(points, ["white", INK], strict=True):
                 if x < left:
                     a.plot(left + 1.2, y, "<", color=INK, mfc=face, ms=6, zorder=3)
@@ -1264,7 +1266,7 @@ def families(s):
             68,
             "Forecast models",
             "Eight small models, each\nfor one question.\nLearned from history,\ntested on other years.",
-            "All eight passed.\nFour also passed every\nstress test.",
+            "Eight passed the main\ntest. Three also passed\nevery further check.",
             TEAL,
         ),
     ]:

@@ -257,21 +257,23 @@ them on some years and tested them on others.
 not happen: its median price on December 6 was \$10,340, the market
 closed at \$46,391. Simple rules were closer in ten of eleven
 comparisons. The February curve expected difficulty to fall with the
-price; it rose. None of 15 models for the price itself reliably beat the
-assumption of no change over 1 to 90 days.
+price; it rose. None of 15 models for the price change had reliably
+smaller errors than the assumption of no change over 1 to 90 days.
 
 \textbf{What passed.} In their main test, eight forecasts beat every
-simple rule: the size of price swings over one and seven days,
-tomorrow's price range, the chance of a 4\% move tomorrow and of a 10\%
-fall within a week, the next difficulty change, and transaction fees
-over one and seven days. Four of them also passed every additional
-stress test. Five of the eight had first missed our criterion on 2025
-and 2026 and passed on the longer period from 2016 to 2022.
+simple rule set for them: the size of price swings over one and seven
+days, the range of tomorrow's closing price, the chance of a 4\% move
+tomorrow and of a 10\% fall within a week, the next difficulty change,
+and total transaction fees over one and seven days. Three of them also
+passed every further check: the one-day swing and both fee forecasts.
+Five of the eight had first missed our criterion on 2025 and 2026. They
+passed on the longer period from 2016 to 2022, four of them with a
+different swing model.
 
 \textbf{Meaning.} How strongly the price will move can be predicted in
-part; whether it will rise or fall cannot, at least not with these
-models. A price fall of 50\% did not break the network. We now publish
-such forecasts every day before the outcome is known.
+part; the price itself cannot, at least not with these models. A price
+fall of 50\% did not break the network. We now publish such forecasts
+every day before the outcome is known.
 \end{abstract}
 {\bfseries \emph Keywords}
 \def\sep{\textbullet\ }
@@ -305,17 +307,19 @@ Between September 21 and December 5, 2026, Bitcoin lost half of its
 value (Figure~\ref{fig-overview}). Such a fall raises two questions.
 Will the network remain secure? And could anyone have seen it coming?
 
-\textbf{The security question.} Miners protect Bitcoin and are paid in
-bitcoin. If the price falls, some may switch off. Blocks then arrive
-more slowly until the protocol lowers the mining difficulty, which it
-does every 2,016 blocks. If funds and companies sell at the same time,
-each step could make the next one worse. This scenario is often called a
-\emph{death spiral}.
+\textbf{The security question.} Miners compete to add blocks of
+transactions and are paid in bitcoin. Their computing power protects the
+network. Every 2,016 blocks, the protocol adjusts the \emph{difficulty},
+the work needed per block, so that a block takes ten minutes on average.
+If the price falls, some miners may switch off. Blocks then arrive more
+slowly until the next adjustment lowers the difficulty. If funds and
+companies sell at the same time, each step could make the next one
+worse. This scenario is often called a \emph{death spiral}.
 
-\textbf{The forecasting question.} Many models claim to say where
-Bitcoin is heading. Few are compared with a simple rule such as ``the
-price stays where it is''. Without that comparison, nobody can tell
-whether a model knows anything.
+\textbf{The forecasting question.} A model that claims to know where
+Bitcoin is heading should be better than a simple rule such as ``the
+price stays where it is''. Without that comparison, its error says
+little.
 
 We take both questions together and ask: \emph{what can be predicted,
 and by which model?}
@@ -326,17 +330,17 @@ Our answer has three parts.
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{Large models of the whole system failed.} Our own simulation
-  produced a collapse that did not happen (Section~\ref{sec-failed}).
+  \textbf{Our large model of the whole system failed.} It produced a
+  collapse that did not happen (Section~\ref{sec-failed}).
 \item
-  \textbf{The direction of the price was not predictable} with any of 15
-  models over horizons from 1 to 90 days
-  (Section~\ref{sec-price-direction}).
+  \textbf{None of our models predicted the price.} Over 1 to 90 days, 15
+  models for the price change were not reliably better than assuming no
+  change (Section~\ref{sec-price-direction}).
 \item
   \textbf{Small models for narrow questions passed.} They forecast how
   strongly the price will move, how likely large moves are, how
-  difficulty will change and what users will pay in fees
-  (Section~\ref{sec-works}).
+  difficulty will change and how much all users together will pay in
+  fees (Section~\ref{sec-works}).
 \end{enumerate}
 
 Section~\ref{sec-arch} introduces the models and
@@ -393,7 +397,8 @@ That assumption fails precisely when miners leave.
 1976; Duffie et al. 2000), the price impact of large orders (Kyle 1985;
 Almgren and Chriss 2001; Obizhaeva and Wang 2012; Gatheral 2010; Donier
 and Bonart 2015) and the gap between futures and spot prices (Schmeling
-et al. 2026). Block production plays no role in it.
+et al. 2026). The market models cited here do not describe block
+production.
 
 \textbf{Forecasting.} Price swings come in clusters, which makes their
 size easier to forecast than their direction (Bollerslev 1986; Corsi
@@ -401,9 +406,10 @@ size easier to forecast than their direction (Bollerslev 1986; Corsi
 alternative on data it has not seen (Diebold and Mariano 1995; Clark and
 West 2007).
 
-Two gaps remain. The first four lines do not show what happens when all
-parts respond to the same shock. And models of the whole system are
-rarely tested against simple rules on later data. This paper does both.
+We combine these lines in two ways. The coupled model lets blocks,
+miners, pools, fees and markets respond to the same shock. And we
+compare every model with simple rules on data that did not serve to
+choose it.
 
 \section{Three Families of Models}\label{sec-arch}
 
@@ -420,8 +426,7 @@ asks and how it did.}
 
 \end{figure}%
 
-``The model'' can mean many things. We use three names throughout
-(Figure~\ref{fig-families}).
+We use three names throughout (Figure~\ref{fig-families}).
 
 \subsection{February models}\label{sec-february-models}
 
@@ -490,8 +495,8 @@ blocks & Mining power reacts to income instead of being fixed \\
 \textbf{2 Miners} & Who keeps running, sells coins or fails? & Cash,
 debt, power cost and bitcoin holdings of four fleets & Forced sales move
 the price that caused them \\
-\textbf{3 Pools} & Who controls block contents? & Shares by owner;
-support for protocol changes & Shares shift when fleets switch off \\
+\textbf{3 Pools} & Who finds the blocks? & Shares by owner; support for
+protocol changes & Shares shift when fleets switch off \\
 \textbf{4 Fees} & What do users pay for block space? & Two queues
 competing for limited space & Slow blocks lengthen the queue; fees
 support miners \\
@@ -541,23 +546,28 @@ Method
 How strongly will the price move over 1 or 7 days? & Swings of the last
 day, week and month; recent losses; for one day also the weekday &
 Linear regression on logs \\
-In which range will tomorrow's price lie with 90\% probability? & The
-swing forecast and the size of past surprises & Scaled quantiles \\
-How likely is a move of 4\% tomorrow? & The swing forecast & Logistic
-regression \\
-How likely is a fall of 10\% at some point within 7 days? & Swings of
-the last week, month and quarter & Logistic regression \\
+In which range will tomorrow's closing price lie with 90\% probability?
+& The swing forecast and the size of past surprises & Scaled
+quantiles \\
+How likely is tomorrow's close at least 4\% above or below today's? &
+The swing forecast & Logistic regression \\
+How likely does the price drop at least 10\% below today's close at some
+point within 7 days? & Swings of the last week, month and quarter &
+Logistic regression \\
 How will difficulty change next? & Pace of the blocks so far; typical
 size and drift of past changes & Weighted average of both \\
-What will users pay in fees over 1 or 7 days? & Fees of the last day,
-week and month; for one day also weekday, block count and price swings &
-Linear regression on logs \\
+How much will all users together pay in fees, per day, over 1 or 7 days?
+& Fees of the last day, week and month; for one day also weekday, block
+count and price swings & Linear regression on logs \\
 \end{longtable}
 
-The swing model extends the HAR model (Corsi 2009) by the weekday and by
-recent losses. We estimate the swing of a day from its open, high, low
-and close (Garman and Klass 1980). All models are refitted as new data
-arrive and use only what was known at the time.
+The swing model extends the HAR model (Corsi 2009), which combines the
+swings of the last day, week and month, by the weekday and by recent
+losses. It also feeds the range and the 4\% forecast. We estimate the
+swing of a day from its open, high, low and close (Garman and Klass
+1980). All models are refitted as new data arrive and use only data up
+to the day of the forecast. We did not check on which day each past
+value had actually been published.
 
 \section{How We Tested}\label{sec-protocol}
 
@@ -580,7 +590,8 @@ prediction, and a replay is not a forecast.}
 All settings use information published by February 17, 2026. We then
 replay the next 292 days, up to December 6, in 256 simulated paths and
 compare them with what happened (Figure~\ref{fig-evaluation}). We also
-switch five links between the engines on and off in all 32 combinations.
+switch five groups of links between the engines on and off in all 32
+combinations. Some feedback stays active in each of them.
 
 This is a replay, not a forecast made in February. The model receives
 the observed returns of AI and computing stocks, and we designed it
@@ -589,36 +600,52 @@ telling. Appendix \ref{sec-data} describes the data.
 
 \subsection{Testing the forecast models}\label{sec-test-forecast}
 
-A forecast model must prove itself on years that were not used to choose
-it.
+A forecast model must prove itself on years that played no part in
+ranking the candidates.
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{First group} (swings, range, 4\% move, difficulty): chosen on
-  data from 2023 and 2024, tested on July 2016 to December 2022. The
-  choice between three similar swing models also used results from 2025
-  and 2026.
+  \textbf{First group} (swings, range, 4\% move, difficulty): candidates
+  ranked on 2023 and 2024, tested on July 2016 to December 2022.
 \item
-  \textbf{Second group} (fees, 10\% fall): chosen on data up to 2018,
-  tested on January 2019 to December 22, 2026.
+  \textbf{Second group} (fees, 10\% fall): candidates ranked on data up
+  to 2018, tested on January 2019 to December 22, 2026. By then we had
+  already used part of these years for the first group.
 \end{itemize}
 
 We wrote down the candidates, the simple rules and the criteria before
 each run. A model passes if its error is lower than that of \emph{every}
-simple rule and the gain remains significant after correction for the
-number of tests. In the second group, both halves of the test period
-must show a gain. A second program repeated all eight tests and then
-tried to break the results (Section~\ref{sec-stress}).
+simple rule set for its question and the gain remains significant after
+correction for the number of tests in its group. In the second group,
+both halves of the test period must show a gain. A second program
+repeated all eight tests and then tried to break the results
+(Section~\ref{sec-stress}).
 
 \textbf{The first group passed only at the second attempt.} Our first
 plan asked for a significant gain in two later periods: January 2025 to
-February 2026, and February to December 2026. All five forecasts had
-lower errors than the simple rules in both periods, but none was
-significant in both. We then wrote a second plan for 2016 to 2022 before
-we loaded those years, and kept the formulas. This is the test we
-report. It covers far more days, but it followed a miss. That is one
-reason why we now publish forecasts in advance (Section~\ref{sec-live}).
+February 2026, and February to December 2026. The five forecasts had
+lower errors than the simple rules in both, but none was significant in
+both. Then we changed two things:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{The test.} We wrote a second plan with one long period, 2016
+  to 2022, before we loaded those years.
+\item
+  \textbf{The swing model.} The first plan had selected an average of
+  three forecasts for one day and a regression without recent losses for
+  seven days. We replaced both by the regression with recent losses. It
+  had been a candidate from the start, but its results for 2025 and 2026
+  influenced the choice. It now feeds four of the five forecasts.
+\end{itemize}
+
+The replacement did not create the pass: on 2016 to 2022, the two models
+selected first have errors 17.5\% and 25.2\% below the best simple rule,
+about the same as the reported ones. Still, the test followed a miss.
+That is one reason why we now publish forecasts in advance
+(Section~\ref{sec-live}).
 
 \subsection{Simple rules}\label{sec-benchmarks}
 
@@ -640,11 +667,13 @@ which scores quantiles, and \emph{coverage}, the share of days on which
 the observation fell inside the range (Gneiting and Raftery 2007;
 Christoffersen 1998).
 
-Each forecast needs a measure that fits its target: QLIKE for the size
-of swings (Patton 2011), pinball loss for the range, the Brier score for
-probabilities, the mean absolute error for difficulty and the squared
-error of logs for fees. ``17\% lower error'' refers to that measure. We
-also give the gain in plain units, which is often smaller.
+Each forecast needs a measure that fits its target. \emph{QLIKE} scores
+the size of swings by the ratio of observed to expected variance (Patton
+2011). The pinball loss scores the two ends of the range. The
+\emph{Brier score} is the squared error of a probability. For
+difficulty, we use the mean absolute error, for fees the squared error
+of logs. Lower is always better. ``17\% lower error'' refers to that
+measure. We also give the gain in plain units, which is often smaller.
 
 \section{What Failed}\label{sec-failed}
 
@@ -666,8 +695,8 @@ daily values across 256 paths, not a single path.}
 
 The coupled model's median price fell to \$10,340 by December 6. The
 market closed at \$46,391 (Figure~\ref{fig-price}). On 38\% of days, the
-real price was above even the model's 95\% quantile, which should happen
-on 5\% of days.
+real price was above even the model's 95\% quantile; a well-calibrated
+model would have about 5\%.
 
 The network did not collapse either. In the model, median mining power
 was zero from May 30 onward. The real network averaged 962 exahashes per
@@ -840,11 +869,11 @@ February level. The observed value was 15\% above it
 (Figure~\ref{fig-bins}). The coupled model came closer, but the plain
 average of the previous year came closest (Appendix \ref{sec-r9}).
 
-\subsection{No model predicted the direction of the
-price}\label{sec-price-direction}
+\subsection{No model predicted the price}\label{sec-price-direction}
 
-We tested 15 models for the price itself, each against the assumption
-that it does not change (Table~\ref{tbl-price-signals}).
+We tested 15 models for the price change, each against the assumption
+that the price stays where it is (Table~\ref{tbl-price-signals}). The
+measure is the squared error of the forecast change.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1600}}
@@ -886,15 +915,23 @@ these four & None of 5 \\
 
 At 90 days, all five models of the last group were \emph{worse} than
 ``no change'' in both halves of 2019 to 2026. This does not prove that
-the price is unpredictable. It shows that these widely used signals did
-not help.
+the price is unpredictable. It shows that these signals did not reduce
+the error. Nor is it a test of the direction alone: a model can miss the
+size of a move and still get its sign right more often than chance. We
+have not tested that yet.
 
-Two related attempts failed as well: forecasts of mining power 30 and 90
-days ahead, and forecasts of swings, ranges, fees and a 20\% fall 30
-days ahead. A price range for seven days did not beat the simple rules
-either. \textbf{For price risk and fees, the limit of what we could
-predict lies at about one week.} Difficulty reaches further, up to about
-twelve days, because the blocks already found count toward the result.
+Other forecasts failed as well: mining power 30 and 90 days ahead;
+miners' revenue per unit of mining power over 7 and 14 days; the price
+range for seven days; and swings, ranges, fees and a 20\% fall 30 days
+ahead. The flow of the funds in the next session is an open case: the
+model was better in both later periods (by 21\% and 12\%), but the
+second gain was not significant.
+
+\textbf{Seven days was the longest horizon at which a forecast of price
+risk or fees passed.} At 30 days none did, although fee errors were
+lower in both halves. We did not test the horizons in between, so we
+cannot say where the limit lies. The next difficulty change can be up to
+two weeks away; there, the blocks already found count toward the result.
 
 \section{What Passed}\label{sec-works}
 
@@ -908,11 +945,13 @@ twelve days, because the blocks already found count toward the result.
 
 \caption{\label{fig-forecasts}Error reduction against the best simple
 rule. Bars: main test. Circles: for the first five forecasts, the later
-periods 2025 to February 2026 and February to December 2026; for the
-other three, the two halves of the main test. Arrow: value outside the
-scale. For the failed ones, circles show 2019 to 2022 and 2023 to 2026,
-for the price trend 2016 to 2022 and 2026. If there were several
-candidates, the one chosen in advance is shown.}
+periods 2025 to February 2026 and February to December 2026, scored with
+the reported models, not with those of our first run; for the other
+three, the two halves of the main test. Arrow: value outside the scale.
+Below, circles show 2019 to 2022 and 2023 to 2026 for the candidate
+chosen in advance. The price trend is one of several price models and
+was not the first choice; its circles show 2016 to 2022, 2025 to
+February 2026 (gray) and February to December 2026.}
 
 \end{figure}%
 
@@ -929,24 +968,25 @@ or fall.
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1100}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1000}}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}@{}}
-\caption{The eight forecasts in their main test. ``Lower error'' refers
-to the error measure of each forecast (Section~\ref{sec-losses}). \(p\)
-is corrected for the number of tests in each group. Swings are in
-percentage points of daily
-volatility.}\label{tbl-forecast}\tabularnewline
+\caption{The eight forecasts in their main test. Arrows lead from the
+best simple rule to the model. ``Lower error'' refers to the error
+measure of each forecast (Section~\ref{sec-losses}). \(p\) is corrected
+for the number of tests in each group. Swings are in percentage points
+of daily volatility, fees are the total of all
+users.}\label{tbl-forecast}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Forecast
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 Cases
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Best simple rule → model, in plain units
+Practical scale
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 Lower error
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 \(p\)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Stress tests
+Further checks
 \end{minipage} \\
 \midrule\noalign{}
 \endfirsthead
@@ -956,13 +996,13 @@ Forecast
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 Cases
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Best simple rule → model, in plain units
+Practical scale
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 Lower error
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 \(p\)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Stress tests
+Further checks
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
@@ -970,23 +1010,23 @@ Stress tests
 \endlastfoot
 Swing, 1 day & 2,374 & Average miss 1.60 → 1.55 points & 17\% & 0.001 &
 \textbf{All passed} \\
-Move of 4\%, 1 day & 2,374 & Riskiest fifth of days: 39\% of cases;
-other days: 18\% & 7\% & \textless0.001 & \textbf{All passed} \\
 Fees, 1 day & 2,912 & Average miss 9.4 → 8.0 BTC per day & 33\% &
 \textless0.001 & \textbf{All passed} \\
 Fees, 7 days & 2,906 & Average miss 12.7 → 11.4 BTC per day & 18\% &
 \textless0.001 & \textbf{All passed} \\
+Move of 4\%, 1 day & 2,374 & Riskiest fifth of days: 39\% of cases;
+other days: 18\% & 7\% & \textless0.001 & Not all \\
 Next difficulty & 174 & Average miss 3.4 → 2.7 points & 20\% & 0.008 &
 Not all \\
 Swing, 7 days & 2,368 & Average miss 1.52 → 1.45 points & 25\% & 0.007 &
 Not all \\
 Fall of 10\%, 7 days & 2,906 & Riskiest fifth: 28\% of cases; safest
 fifth: 9\% & 5\% & 0.007 & Not all \\
-Price range, 1 day & 2,374 & Coverage 89\% → 91\% (target 90\%) & 4\% &
-0.040 & Not all \\
+Price range, 1 day & 2,374 & Coverage 89\% → 91\% (target 90\%), range
+13\% wider & 4\% & 0.040 & Not all \\
 \end{longtable}
 
-\subsection{Price risk: how much, not which way}\label{sec-risk}
+\subsection{Price risk: how much, not where to}\label{sec-risk}
 
 \begin{figure}[H]
 
@@ -999,7 +1039,8 @@ Price range, 1 day & 2,374 & Coverage 89\% → 91\% (target 90\%) & 4\% &
 \caption{\label{fig-risk}How often large moves happened, by forecast
 risk. Days are sorted into five equal groups, from the lowest to the
 highest forecast risk. Bars show how often the event followed, diamonds
-the average forecast.}
+the average forecast. Days whose outcome lies beyond the end of the
+period are left out.}
 
 \end{figure}%
 
@@ -1007,8 +1048,14 @@ the average forecast.}
 2022, a move of at least 4\% followed on 7\% of the days with the lowest
 forecast risk and on 39\% of those with the highest
 (Figure~\ref{fig-risk}). Since 2023, the market has been calmer, but the
-contrast remains: 3\% against 14\%. In these years, the forecast was too
-high: for the riskiest fifth, it gave 23\% on average.
+contrast remains: 3\% against 14\%.
+
+\textbf{Its level is too high in calmer years.} Since 2023, the forecast
+gave 23\% on average for the riskiest fifth, where 14\% followed. The
+model learns from all days since 2015, including the wild early ones. A
+simple rule that counts only the last 365 days adapts faster. Against
+this rule, which was not part of our plan, the model has no advantage
+since 2023 (Section~\ref{sec-stress}).
 
 \textbf{A fall of 10\% within a week is harder to foresee.} The riskiest
 fifth of days was followed by such a fall in 35\% of cases from 2019 to
@@ -1028,16 +1075,17 @@ model gets no credit for this pattern alone.
 
 }
 
-\caption{\label{fig-year}The year 2026 as the models saw it one day
-ahead. Top: daily price change and the 90\% range forecast the day
-before. Bottom: total fees and their forecast.}
+\caption{\label{fig-year}February 18 to December 22, 2026, as the models
+would have forecast it one day ahead. Top: daily price change and the
+90\% range forecast the day before. Bottom: total fees and their
+forecast.}
 
 \end{figure}%
 
 In 2026, the range forecast for the next day contained the price change
 on 92\% of 308 days (Figure~\ref{fig-year}). On the other 26 days, the
-price moved further than expected. The range widens after large moves;
-it cannot announce the first one.
+price moved further than expected. The range often widens after a large
+move.
 
 \subsection{The next difficulty}\label{sec-difficulty}
 
@@ -1049,9 +1097,10 @@ it cannot announce the first one.
 
 }
 
-\caption{\label{fig-adjustment}Average error of the difficulty forecast
-by the share of the epoch's blocks already known. Errors of the pace
-alone are cut off at the start, where they exceed the scale.}
+\caption{\label{fig-adjustment}Average error of the difficulty forecast,
+over all daily closes, by the share of the epoch's blocks already known.
+Errors of the pace alone are cut off at the start, where they exceed the
+scale.}
 
 \end{figure}%
 
@@ -1065,17 +1114,20 @@ Averaged over an epoch, its error is 2.7 percentage points, against 3.4
 for the best simple rule and 5.8 for ``no change''. In the first tenth
 of an epoch, it is no better than the simple rules (5.7 against 5.4
 points), and from about the middle, extending the pace works equally
-well. In 2025 and early 2026, the model was slightly worse than the
-ten-minute rule. Its 90\% range is too narrow: it contained the actual
-change in only 80\% of cases from 2016 to 2022.
+well. In 2025 and early 2026, the reported version was slightly worse
+than the ten-minute rule (by 4\%); our first run, with other conventions
+for block times, had put it 8\% ahead. Its 90\% range is too narrow: it
+contained the actual change in only 80\% of cases from 2016 to 2022.
 
 \subsection{Fees}\label{sec-fees-forecast}
 
-Fees follow a weekly rhythm and return slowly to their usual level after
-a spike. The model uses both. Its typical miss is 12\% for the next day
-and 18\% for the next week. The coupled model did far worse on a related
-task. Its error for the typical fee rate was 11,188 satoshis per virtual
-byte, while the observed rate never exceeded 5.5.
+This forecast concerns the fees of all users together, not the price of
+a single transaction. Fees follow a weekly rhythm and return slowly to
+their usual level after a spike. The one-day model uses both, the
+seven-day model only the second. The typical miss is 12\% for the next
+day and 18\% for the next week. The coupled model did far worse on a
+related task. Its error for the typical fee rate was 11,188 satoshis per
+virtual byte, while the observed rate never exceeded 5.5.
 
 \subsection{How solid are these results?}\label{sec-stress}
 
@@ -1083,40 +1135,49 @@ The second program was first written from our description alone. It
 found gains of similar size for all eight forecasts, although the
 description left details open. Under a stricter correction, the price
 range did not pass on Coinbase data. With our exact formulas, the
-program reproduced all eight results. It also confirmed that later data
-cannot influence a forecast: we replaced everything after June 2021 with
-nonsense, and no earlier forecast changed. It then left out single
-years, limited the training to four years and used a different
-significance test.
+program reproduced all eight results. It also replaced all prices, fees,
+block counts and adjustments after June 2021 with nonsense; no earlier
+forecast changed. We then made four further checks: leave out single
+years, train on four years only, use a different significance test, and
+add simple rules that look back only one year.
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Four forecasts passed everything:} the one-day swing, the 4\%
-  move and both fee forecasts.
+  \textbf{Three forecasts passed everything:} the one-day swing and both
+  fee forecasts.
 \item
-  \textbf{Four need caution.} The seven-day swing, the range and the
-  difficulty forecast lose significance if 2017 is left out, the range
-  also without several other years. The difficulty forecast is
+  \textbf{The 4\% move fails the last check.} Against the frequency of
+  the last 365 days, by weekday or weekend, its gain is 6\% from 2016 to
+  2022, but only 0.2\% since 2023 (\(p = 0.45\)).
+\item
+  \textbf{Four more need caution.} The seven-day swing, the range and
+  the difficulty forecast lose significance if 2017 is left out, the
+  range also without several other years. The difficulty forecast is
   borderline without 2018, and the seven-day swing narrowly misses on
   Bitstamp without 2020. The 10\% fall loses it without 2019 or with
   only four years of training. With the other significance test, the
-  10\% fall fails, and so does the range on Coinbase data. The gains
-  themselves remain positive throughout.
+  10\% fall fails, and so does the range on Coinbase data. Against the
+  one-year rule, the range gains 3\% from 2016 to 2022 and 4\% since
+  2023, neither significant on Coinbase data after correction. In the
+  checks that leave out years or limit the training, all gains remain
+  positive.
 \end{itemize}
 
-One data error nearly misled us. In our first run, the swing models
-failed badly in 2017. The cause was a single faulty record: Coinbase
-reports a low of \$0.06 for April 15, 2017. We replaced that day with
-the Bitstamp record and repeated the first group on Bitstamp data alone,
-with the same result.
+One data error decides the result of the swing models. With the raw
+Coinbase data, their errors on 2016 to 2022 are more than twice those of
+the best simple rule (254\% higher for one day, 125\% for seven). The
+cause is a single faulty record, a low of \$0.06 on April 15, 2017. We
+replaced that day with the Bitstamp record and changed the criterion: a
+model now had to pass on the repaired Coinbase data \emph{and} on
+Bitstamp data alone. The five forecasts passed both.
 
-A second faulty record stayed in the data of the second group. Bitstamp
-reports a high of \$15.00 for November 25, 2011, when Bitcoin traded at
-about \$2.50. Our plan required a check against Coinbase, which did not
-yet exist. We found this only after the test and repeated it with a high
-of \$2.75. The gains of the three forecasts change by about 0.1
-percentage points or less, and all three still pass.
+A second suspicious record stayed in the data of the second group.
+Bitstamp reports a high of \$15.00 for November 25, 2011, a day that
+opened at \$2.50 and closed at \$2.75. Our plan required a check against
+Coinbase, which did not yet exist. We noticed this only after the test
+and repeated it with a high of \$2.75. The gains of the three forecasts
+change by about 0.1 percentage points or less, and all three still pass.
 
 \subsection{Forecasts published in advance}\label{sec-live}
 
@@ -1124,9 +1185,14 @@ Tests on past data can only show so much. We therefore publish forecasts
 every day before the outcome is known, together with those of the simple
 rules. The first file appeared on December 23, 2026. It holds five
 forecasts and was made late in the day, so only its difficulty forecast
-counts. All eight are scheduled from December 24. The public version
-history shows when each file appeared. We will evaluate them on June 30,
-2027 and report the result whatever it is.
+counts. All eight are scheduled from December 24; on the day of an
+adjustment, the difficulty forecast can be missing. The fees of the last
+day are provisional, and the model for falls is refitted daily instead
+of weekly. From that day, each file also holds the forecasts of the
+rules that look back one year. The public version history shows when
+each file appeared. The main question is whether the one-day swing
+forecast beats every simple rule. We will evaluate them on June 30, 2027
+and report the result whatever it is.
 
 \section{Limitations}\label{sec-limits}
 
@@ -1144,8 +1210,9 @@ it leaves out.}
 \end{figure}%
 
 \textbf{The forecasts were tested on the past.} We know that history,
-even if our models did not use it. Only the published forecasts can
-settle the matter.
+even if it did not serve to rank the candidates. Published forecasts
+exclude this kind of hindsight, but six months of them will still be a
+small sample.
 
 \textbf{The gains are modest.} The one-day swing forecast lowers the
 average miss from 1.60 to 1.55 percentage points. This small gain
@@ -1192,16 +1259,16 @@ few: tests of them have little power (Kupiec 1995; Acerbi and Szekely
 \subsection{What it means for the price of
 bitcoin}\label{sec-meaning-price}
 
-\textbf{Do not trust a price target.} None of our 15 models beat ``no
-change'', and neither did our large simulation. Whoever names a target
-should first show that it beats this rule on years the model has not
-seen.
+\textbf{Do not trust a price target without a test.} None of our 15
+models reliably beat ``no change'', and neither did our large
+simulation. Whoever names a target should first show that it beats this
+rule on years the model has not seen.
 
 \textbf{Risk can be stated in advance.} Calm and turbulent phases last
 for days, and models can recognize them. An honest statement about
-Bitcoin is therefore not ``the price will rise'' but ``tomorrow's price
-will probably lie in this range, and a large move is more or less likely
-than usual''.
+Bitcoin is therefore not ``the price will rise'' but ``tomorrow's
+closing price will probably lie in this range, and a large move is more
+or less likely than on other days''.
 
 \textbf{Mining thresholds were not a floor.} In December, the price fell
 below the level at which all four modeled fleets switch off, and the
@@ -1209,10 +1276,10 @@ network's estimated power stayed high. For the most efficient fleet,
 revenue still covered the cost of electricity (Appendix
 \ref{sec-breakeven}).
 
-\textbf{Fund flows move with the price, not ahead of it.} In 2026, flows
-and price changes of the same session were closely linked. The link from
-today's flow to the next session's price was weak (Appendix
-\ref{sec-etf}).
+\textbf{Fund flows move mainly with the price.} In 2026, flows and price
+changes of the same session were closely linked (rank correlation 0.60).
+The link from today's flow to the next session's price was much weaker
+(0.14; Appendix \ref{sec-etf}).
 
 \subsection{What it means for Bitcoin's
 security}\label{sec-meaning-security}
@@ -1223,19 +1290,21 @@ rose, and no epoch took more than 11.3\% longer than intended. The
 difficulty adjustment responded as designed. Our data cannot show what
 would have happened without it.
 
-\textbf{A death spiral remains possible in theory.} Our simulation shows
-that one-sided selling and simultaneous shutdowns could cause one. In
-2026, neither happened.
+\textbf{A death spiral remains possible in theory.} Our simulation
+combines withdrawals without deposits and fleets that switch off as a
+whole, and it collapses. We did not isolate which of these causes the
+collapse. In 2026, money also flowed into the funds, and mining as a
+whole continued. Our data do not show which single miners switched off.
 
 \textbf{Income from fees is small.} Fees averaged 2.9 BTC per day, new
 coins about 450. If the price stayed low for years, fees at this level
-would not make up for it. We would expect slow pressure on security, not
-a sudden collapse.
+would not make up for it. How fast security would then decline, our data
+cannot say.
 
 \subsection{What became of our February conclusions}\label{sec-february}
 
 Our February study described risks and did not date them (Giebel 2026).
-The year that followed still allows a check of its main statements
+The 292 days that followed still allow a check of its main statements
 (Table~\ref{tbl-february}).
 
 \begin{longtable}[]{@{}
@@ -1302,8 +1371,11 @@ with our data.
   it can do more, its funds need deposits, its miners a realistic spread
   of costs, and its fees a better formula.
 \item
-  \textbf{Publish forecasts before the outcome.} This is the only test
-  that hindsight cannot influence.
+  \textbf{Compare with rules that adapt.} A rule that looks back one
+  year was harder to beat than one that uses all history.
+\item
+  \textbf{Publish forecasts before the outcome.} This keeps hindsight
+  out of the forecast.
 \end{enumerate}
 
 \appendix
@@ -3142,7 +3214,10 @@ remaining after the warning.
 
 \textbf{Forecast models.} The program
 \texttt{programs/python/forecast.py} makes the forecasts, scores them
-and repeats the tests of Section~\ref{sec-works}. The directory
+and recalculates the errors of the eight forecasts in
+Section~\ref{sec-works}, with \(p\)-values before correction. The
+corrected values, the failed candidates and the further checks come from
+research programs that are not in the repository yet. The directory
 \texttt{forecasts} holds the rules, the results for all test periods and
 every published forecast. Prices come from Coinbase and Bitstamp, block
 counts and fees from Coin Metrics, and difficulty from mempool.space.

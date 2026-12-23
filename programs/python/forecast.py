@@ -19,7 +19,7 @@ import pandas as pd
 from scipy import stats
 from sklearn.linear_model import LogisticRegression
 
-VERSION = "1.1.1"
+VERSION = "1.1.2"
 START = "2015-07-20"
 BITSTAMP_START = "2011-08-18"
 MOVE = 0.04
@@ -31,6 +31,9 @@ TARGET = EPOCH * 600
 # Coinbase reports a low of 0.06 USD on this day; these are the Bitstamp values.
 REPAIR = {"2017-04-15": (1169.53, 1192.5, 1165.0, 1173.45)}
 FIRST_WINDOW = 29
+YEAR = 365
+# Stricter rules added after the main test; they never enter its verdict.
+YEAR_RULES = ("last 365 days", "last 365 days, weekday")
 DAILY_DEADLINE = timedelta(hours=2)
 
 
@@ -99,20 +102,29 @@ def volatility(var, ret, weekday, h, days):
     return out
 
 
+def simple_groups(past, weekend, t):
+    """Past days that each simple rule looks at, with and without the weekday."""
+    recent = past[-YEAR:]
+    return {
+        "all days": past,
+        "all days, weekday": past[weekend[past] == weekend[t]],
+        "last 365 days": recent,
+        "last 365 days, weekday": recent[weekend[recent] == weekend[t]],
+    }
+
+
 def price_range(close, var, weekday, days):
     """5% and 95% quantile of tomorrow's log return."""
     n = len(close)
     y = np.r_[np.diff(close), np.nan]
     weekend = np.isin((weekday + 1) % 7, (5, 6))
     z = y / np.sqrt(var)
-    out = {
-        k: np.full((n, 2), np.nan) for k in ("all days", "all days, weekday", "model")
-    }
+    names = ("all days", "all days, weekday", *YEAR_RULES, "model")
+    out = {k: np.full((n, 2), np.nan) for k in names}
     for t in days:
         past = np.arange(t)
-        out["all days"][t] = np.quantile(y[past], TAU)
-        same = past[weekend[past] == weekend[t]]
-        out["all days, weekday"][t] = np.quantile(y[same], TAU)
+        for rule, group in simple_groups(past, weekend, t).items():
+            out[rule][t] = np.quantile(y[group], TAU)
         known = z[past][np.isfinite(z[past])]
         out["model"][t] = np.quantile(known, TAU) * np.sqrt(var[t])
     return out
@@ -124,11 +136,12 @@ def large_move(close, var, weekday, days):
     event = np.abs(np.expm1(np.r_[np.diff(close), np.nan])) >= MOVE
     weekend = np.isin((weekday + 1) % 7, (5, 6))
     x = np.log(var)
-    out = {k: np.full(n, np.nan) for k in ("all days", "all days, weekday", "model")}
+    names = ("all days", "all days, weekday", *YEAR_RULES, "model")
+    out = {k: np.full(n, np.nan) for k in names}
     for t in days:
         past = np.arange(t)
-        out["all days"][t] = event[past].mean()
-        out["all days, weekday"][t] = event[past[weekend[past] == weekend[t]]].mean()
+        for rule, group in simple_groups(past, weekend, t).items():
+            out[rule][t] = event[group].mean()
         known = past[np.isfinite(x[past])]
         m, s = x[known].mean(), x[known].std()
         fit = LogisticRegression(alpha=1.0).fit(
@@ -601,6 +614,12 @@ def compare(loss, days, h):
     }
 
 
+def compare_twice(loss, days, h):
+    """The main test, and the same against the rules that look back one year."""
+    main = {k: v for k, v in loss.items() if k not in YEAR_RULES}
+    return compare(main, days, h) | {"with_one_year_rules": compare(loss, days, h)}
+
+
 def evaluate_market(market, first, last):
     a, b = market.days.index(first), market.days.index(last)
     warm = range(120, len(market.days))
@@ -620,12 +639,12 @@ def evaluate_market(market, first, last):
         k: np.array([pinball(x, q) for x, q in zip(r, v, strict=True)])
         for k, v in ranges.items()
     }
-    out["range 1 d"] = compare(loss, days, 1)
+    out["range 1 d"] = compare_twice(loss, days, 1)
     inside = (r >= ranges["model"][:, 0]) & (r <= ranges["model"][:, 1])
     out["range 1 d"]["coverage_percent"] = 100 * float(inside[days].mean())
     moves, event = large_move(market.close, model, market.weekday, warm)
     loss = {k: (v - event) ** 2 for k, v in moves.items()}
-    out["move 1 d"] = compare(loss, days, 1)
+    out["move 1 d"] = compare_twice(loss, days, 1)
     top = days[np.argsort(-moves["model"][days])[: len(days) // 5]]
     out["move 1 d"]["frequency_top_fifth_percent"] = 100 * float(event[top].mean())
     rest = np.setdiff1d(days, top)
