@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261223-016
+
+```yaml
+id: "CHG-20261223-016"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/figures/study-11-benchmarks.pdf"
+  - "paper/figures/study-11-benchmarks.svg"
+  - "paper/figures/study-20-forecasts.pdf"
+  - "paper/figures/study-20-forecasts.svg"
+breaking: false
+```
+
+Redraws the benchmark plate with the names used in the tables and the forecast plate without the price trend.
 
 ## CHG-20261223-015
 

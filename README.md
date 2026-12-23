@@ -16,6 +16,8 @@ parent: "README.md"
 
 PoW Security Models (`powsec-models`) is an open-source quantitative risk and Monte Carlo simulation framework analyzing systemic vulnerabilities and stabilization mechanics in Bitcoin's Proof-of-Work (`PoW`) security model.
 
+**Main results so far:** Our large simulation predicted a collapse that did not happen. None of 15 models predicted the price. Eight small models for price risk, difficulty and total fees beat simple rules on past data; three of them also passed four further checks on Bitcoin. The draft [paper](paper/README.md) explains the tests, and [daily forecasts](forecasts/README.md) test the eight models on new data.
+
 ## 1. Released baselines and work toward `v2.1.0`
 
 The DOI above identifies the February study. The repository distinguishes three stages:

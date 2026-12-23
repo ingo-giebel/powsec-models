@@ -163,6 +163,11 @@
 % Leave spare space at the page end instead of stretching gaps around figures
 \AtBeginDocument{\raggedbottom\setlength{\intextsep}{12pt}}
 \usepackage{needspace}
+
+% The running head repeats the title; do not print it again below the title
+\makeatletter
+\AtBeginDocument{\patchcmd{\@maketitle}{\textsc{\runninghead}\\}{}{}{\PackageError{preamble}{Title patch failed}{}}}
+\makeatother
 \usepackage{arxiv}
 \usepackage{orcidlink}
 \usepackage{amsmath}
@@ -450,20 +455,6 @@ falls by a given amount. They carry no dates.
 
 \subsection{The coupled model}\label{sec-coupled}
 
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-03-model.pdf}
-
-}
-
-\caption{\label{fig-model}Five models share one state. A price shock
-changes miner income, mining power, block times, fees and forced sales,
-and those sales feed back into the price. Arrows show selected links.}
-
-\end{figure}%
-
 The coupled model links five parts, which we call \emph{engines}, in one
 simulation (Figure~\ref{fig-model}, Table~\ref{tbl-engines}). Random
 shocks to the price and to stocks drive it. Each engine passes its
@@ -517,6 +508,20 @@ support miners \\
 funds, companies, miners and leveraged traders; price impact & Lower
 prices can trigger further sales \\
 \end{longtable}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-03-model.pdf}
+
+}
+
+\caption{\label{fig-model}Five models share one state. A price shock
+changes miner income, mining power, block times, fees and forced sales,
+and those sales feed back into the price. Arrows show selected links.}
+
+\end{figure}%
 
 Two design choices matter for the results. Funds, companies and miners
 sell from finite stocks, and no coin is sold twice. And
@@ -620,7 +625,10 @@ ranking the candidates.
 \tightlist
 \item
   \textbf{First group} (swings, range, 4\% move, difficulty): candidates
-  ranked on 2023 and 2024, tested on July 2016 to December 2022.
+  ranked on 2023 and 2024, tested on July 2016 to December 2022. The
+  test years come \emph{before} the ranking years. That is allowed: the
+  later years only decided which type of model to test, and each
+  forecast uses only data from before its own day.
 \item
   \textbf{Second group} (fees, 10\% fall): candidates ranked on data up
   to 2018, tested on January 2019 to December 22, 2026. By then we had
@@ -697,6 +705,14 @@ measure. We also give the gain in plain units, which is often smaller.
 
 \section{What Failed}\label{sec-failed}
 
+\subsection{The simulated collapse did not happen}\label{sec-price}
+
+The coupled model's median price fell to \$10,340 by December 6. The
+market closed at \$46,391 (Figure~\ref{fig-price}). On 38\% of days, the
+real price was above even the model's 95\% quantile; a well-calibrated
+model would have about 5\% on average. The days form a single price
+path, so this is one failure, not many.
+
 \begin{figure}[H]
 
 \centering{
@@ -710,14 +726,6 @@ closed above the model's median on 97.9\% of days. Line and band show
 daily values across 256 paths, not a single path.}
 
 \end{figure}%
-
-\subsection{The simulated collapse did not happen}\label{sec-price}
-
-The coupled model's median price fell to \$10,340 by December 6. The
-market closed at \$46,391 (Figure~\ref{fig-price}). On 38\% of days, the
-real price was above even the model's 95\% quantile; a well-calibrated
-model would have about 5\% on average. The days form a single price
-path, so this is one failure, not many.
 
 The network did not collapse either. In the model, median mining power
 was zero from May 30 onward. The real network averaged 962 exahashes per
@@ -741,22 +749,6 @@ close to stopping.}
 
 \subsection{Simple rules were closer}\label{sec-scorecard-results}
 
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=0.84\linewidth,height=\textheight,keepaspectratio]{figures/study-11-benchmarks.pdf}
-
-}
-
-\caption{\label{fig-benchmarks}Error of the coupled model divided by the
-error of a simple rule. Values above 1 mean that the simple rule was
-closer to the data. The arrow marks a value far outside the scale. The
-rows below the dotted line compare difficulty by price group (Appendix
-\ref{sec-r9}).}
-
-\end{figure}%
-
 In ten of eleven comparisons, a simple rule had the smaller error
 (Figure~\ref{fig-benchmarks}, Table~\ref{tbl-benchmarks}). These are not
 eleven independent tests: all cover the same 292 days, and some of the
@@ -779,8 +771,11 @@ error for the price range (Appendix \ref{sec-app-first}).
 \caption{Root mean square errors, February 18 to December 6, 2026. The
 smaller error is bold. Compare within rows only. The two fund rows
 overlap. The fee rate compares observed daily medians with simulated
-closing rates. mNAV is the company's market value divided by the value
-of its bitcoin.}\label{tbl-benchmarks}\tabularnewline
+closing rates. Fee rates are in satoshis, hundred-millionths of a
+bitcoin, per virtual byte of transaction data (sat/vB). Strategy is the
+listed company that holds the most bitcoin; mNAV is its market value
+divided by the value of its
+bitcoin.}\label{tbl-benchmarks}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Quantity
@@ -834,6 +829,22 @@ Strategy's valuation (mNAV) & ratio & 202 & Last value & \textbf{0.105}
 & 0.125 \\
 \end{longtable}
 
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.84\linewidth,height=\textheight,keepaspectratio]{figures/study-11-benchmarks.pdf}
+
+}
+
+\caption{\label{fig-benchmarks}Error of the coupled model divided by the
+error of a simple rule. Values above 1 mean that the simple rule was
+closer to the data. The arrow marks a value far outside the scale. The
+rows below the dotted line compare difficulty by price group (Appendix
+\ref{sec-r9}).}
+
+\end{figure}%
+
 \subsection{Where the coupled model went wrong}\label{sec-why}
 
 \begin{figure}[H]
@@ -858,11 +869,12 @@ a net 7.8\% (Figure~\ref{fig-etf}). Money also flowed in, which the
 model does not allow. We did not test how deposits would change the
 result.
 
-\textbf{Its miners switch off in large blocks.} Three fleets supply all
-of the starting mining power, and each switches off as a whole at a
-fixed revenue. Even with all five links between the engines switched
-off, mining power fell below half of its starting level at some point in
-59 of 64 paths.
+\textbf{Its miners switch off in large blocks.} Three of the four fleets
+supply all of the starting mining power; the fourth is switched off at
+the start. Each switches off as a whole at a fixed revenue. We also ran
+64 paths with all five links between the engines switched off. Even
+then, mining power fell below half of its starting level at some point
+in 59 of them.
 
 \textbf{Its parts depend on one another.} A lower price can stop fleets,
 slower blocks lengthen the fee queue, and the fee formula then gives
@@ -890,10 +902,12 @@ year is closest to the data.}
 
 The February curve expected difficulty to fall with the price. For
 prices between \$40,000 and \$45,000, it put difficulty 24\% below its
-February level. The observed value was 15\% above it
-(Figure~\ref{fig-bins}), almost entirely because of one adjustment on
-February 19. The coupled model came closer, but the plain average of the
-previous year came closest (Appendix \ref{sec-r9}).
+February level. On the single day with such a price, the observed value
+was 15\% above it (Figure~\ref{fig-bins}), almost entirely because of
+one adjustment on February 19. The coupled model came closer, but this
+is no success: while its mining is halted, its difficulty cannot change.
+The plain average of the previous year came closest (Appendix
+\ref{sec-r9}).
 
 \subsection{No model predicted the price}\label{sec-price-direction}
 
@@ -994,9 +1008,13 @@ away; there, the blocks already found count toward the result.
 \caption{\label{fig-reach}Error reduction against the best simple rule
 when only the horizon changes. Each model keeps one form for all
 horizons, without weekdays. Filled circles: the gain stays above zero in
-the 95\% band over all horizons. These years were used before, so the
-figure describes and does not confirm. Parts of the bands lie outside
-the scale.}
+the 95\% band over all horizons. The test is stricter than the main test
+(Figure~\ref{fig-forecasts}): the simple rules also look back 90 days or
+one year, and the bands cover all horizons at once. That is why the
+one-day range, one-day fees and the seven-day fall show no clear gain
+here, although they passed the main test. These years were used before,
+so the figure describes and does not confirm. Parts of the bands lie
+outside the scale.}
 
 \end{figure}%
 
@@ -1025,14 +1043,13 @@ only three days from 2016 to 2022, and none is visible since 2023.
 }
 
 \caption{\label{fig-forecasts}Error reduction against the best simple
-rule. Bars: main test. Circles: for the first five forecasts, the later
-periods 2025 to February 2026 and February to December 2026, scored with
-the reported models, not with those of our first run; for the other
-three, the two halves of the main test. Arrow: value outside the scale.
-Below, circles show 2019 to 2022 and 2023 to 2026 for the candidate
-chosen in advance. The price trend is one of several price models and
-was not the first choice; its circles show 2016 to 2022, 2025 to
-February 2026 (gray) and February to December 2026.}
+rule. Bars show the main test, circles two separate periods. For the
+first five forecasts, these are January 2025 to February 2026 and
+February to December 2026, scored with the reported models, not with
+those of our first run. For all others, they are 2019 to 2022 and 2023
+to 2026. For each failed forecast, the figure shows the candidate chosen
+in advance. Arrow: value outside the scale. Price models for one and
+seven days are in Table~\ref{tbl-price-signals}.}
 
 \end{figure}%
 
@@ -1040,7 +1057,7 @@ Eight forecasts passed (Figure~\ref{fig-forecasts},
 Table~\ref{tbl-forecast}). None of them says whether the price will rise
 or fall.
 
-\needspace{24\baselineskip}
+\needspace{30\baselineskip}
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
@@ -1052,11 +1069,12 @@ or fall.
 \caption{The eight forecasts in their main test. Arrows lead from the
 best simple rule to the model. ``Lower error'' refers to the error
 measure of each forecast (Section~\ref{sec-losses}). \(p\) is corrected
-for the number of tests in each group; for the first five forecasts it
-comes from Coinbase data and is below 0.02 on Bitstamp. ``Further
-checks'' are the four checks on Bitcoin in Section~\ref{sec-stress}.
-Swings are in percentage points of daily volatility, fees are the total
-of all users.}\label{tbl-forecast}\tabularnewline
+for the number of tests in each group; for the first group
+(Section~\ref{sec-test-forecast}) it comes from Coinbase data and is
+below 0.02 on Bitstamp. ``Further checks'' are the four checks on
+Bitcoin in Section~\ref{sec-stress}. Swings are in percentage points of
+daily volatility, fees are the total of all users; they averaged 39 BTC
+per day in the test years.}\label{tbl-forecast}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Forecast
@@ -1098,15 +1116,16 @@ Fees, 1 day & 2,912 & Average miss 9.4 → 8.0 BTC per day & 33\% &
 Fees, 7 days & 2,906 & Average miss 12.7 → 11.4 BTC per day & 18\% &
 \textless0.001 & \textbf{All passed} \\
 Move of 4\%, 1 day & 2,374 & Riskiest fifth of days: 39\% of cases;
-other days: 18\% & 7\% & \textless0.001 & Not all \\
+safest fifth: 7\% & 7\% & \textless0.001 & Not all \\
 Next difficulty & 174 & Average miss 3.4 → 2.7 points & 20\% & 0.008 &
 Not all \\
 Swing, 7 days & 2,368 & Average miss 1.52 → 1.45 points & 25\% & 0.007 &
 Not all \\
-Fall of 10\%, 7 days & 2,906 & Riskiest fifth: 28\% of cases; safest
-fifth: 9\% & 5\% & 0.007 & Not all \\
-Price range, 1 day & 2,374 & Coverage 89\% → 91\% (target 90\%), range
-13\% wider & 4\% & 0.040 & Not all \\
+Fall of 10\%, 7 days & 2,906 & Riskiest fifth of days: 28\% of cases;
+safest fifth: 9\% & 5\% & 0.007 & Not all \\
+Price range, 1 day & 2,374 & Range follows calm and wild days, on
+average 13\% wider; coverage 89\% → 91\% (target 90\%) & 4\% & 0.040 &
+Not all \\
 \end{longtable}
 
 \subsection{Price risk: how much, not where to}\label{sec-risk}
@@ -1224,8 +1243,12 @@ is too narrow: it contained the actual change in only 80\% of cases from
 This forecast concerns the fees of all users together, not the price of
 a single transaction. Fees follow a weekly rhythm and return slowly to
 their usual level after a spike. The one-day model uses both, the
-seven-day model only the second. The typical miss is 12\% for the next
-day and 18\% for the next week. The coupled model did far worse on a
+seven-day model only the second. The typical miss for the next day is
+12\%, against 16\% for the best simple rule. For the next week, it is
+18\%, slightly more than the 17\% of a plain 7-day average; since 2023,
+the gap is wider (18\% against 16\%). The seven-day model mainly avoids
+large misses: its \emph{average} miss is smaller than that of every
+simple rule, also since 2023. The coupled model did far worse on a
 related task. Its error for the typical fee rate was 11,188 satoshis per
 virtual byte, while the observed rate never exceeded 5.5.
 
@@ -1304,17 +1327,17 @@ about 1,200 trades at less than half the usual price, worth \$2.4
 million. Our rule had replaced this day with the record of a second
 exchange. If it is put back, both swing forecasts fail again.
 
-\textbf{The fee result is the strongest.} The six coins rise and fall
-with Bitcoin. For price risk, they count like about two independent
-cases, for fees like five to six. The gains are uneven in plain units.
-For fees one day ahead, the typical miss fell from 16.7\% to 14.6\% for
-Ether and from 7.0\% to 6.2\% for Litecoin. It hardly changed for XRP,
-Bitcoin Cash and Stellar and rose from 14.0\% to 22.5\% for Ethereum
-Classic. For seven days, it fell only for Ether and Stellar and rose for
-the other four. Here, each coin is compared with the simple rule that
-had the smallest typical miss. The models mainly avoid large misses. As
-for Bitcoin, the 4\% move shows no gain over the one-year rules for
-Ether since 2023.
+\textbf{The fee result rests on the most independent evidence.} The six
+coins rise and fall with Bitcoin. For price risk, they count like about
+two independent cases, for fees like five to six. The gains are uneven
+in plain units. For fees one day ahead, the typical miss fell from
+16.7\% to 14.6\% for Ether and from 7.0\% to 6.2\% for Litecoin. It
+hardly changed for XRP, Bitcoin Cash and Stellar and rose from 14.0\% to
+22.5\% for Ethereum Classic. For seven days, it fell only for Ether and
+Stellar and rose for the other four. Here, each coin is compared with
+the simple rule that had the smallest typical miss. The models mainly
+avoid large misses. As for Bitcoin, the 4\% move shows no gain over the
+one-year rules for Ether since 2023.
 
 \subsection{Further forecasts: trading volume and daily
 span}\label{sec-volume}
@@ -1357,69 +1380,126 @@ description left details open. Under a stricter correction, the price
 range did not pass on Coinbase data. With our exact formulas, the
 program reproduced all eight results. It also replaced all prices, fees,
 block counts and adjustments after June 2021 with nonsense; no earlier
-forecast changed. We then made four further checks: leave out single
-years, train on four years only, use a different significance test, and
-add simple rules that look back only one year. For swings and fees,
-these are averages over 90 and 365 days.
+forecast changed. We then made four further checks on Bitcoin
+(Table~\ref{tbl-checks}):
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  leave out single years;
+\item
+  train on four years only;
+\item
+  use a different significance test, which redraws whole blocks of days;
+\item
+  add simple rules that look back only one year. For swings and fees,
+  these are averages over 90 and 365 days.
+\end{enumerate}
+
+\needspace{22\baselineskip}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1400}}@{}}
+\caption{Further checks of the eight forecasts. ``Passed'' means that
+the gain stays significant at the 5\% level after correction, for the
+first group (Section~\ref{sec-test-forecast}) on both exchanges.
+Forecasts in bold passed all four checks on Bitcoin. The last column
+repeats the joint test of Table~\ref{tbl-coins}; the difficulty forecast
+was tested on Litecoin only. *Passed after a data
+correction.}\label{tbl-checks}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Forecast
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Single years left out
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Four years of training
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Other test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+One-year rules
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Six other coins
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Forecast
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Single years left out
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Four years of training
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Other test
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+One-year rules
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Six other coins
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Swing, 1 day} & Passed & Passed & Passed & Passed &
+\emph{Failed}* \\
+\textbf{Fees, 1 day} & Passed & Passed & Passed & Passed & Passed \\
+\textbf{Fees, 7 days} & Passed & Passed & Passed & Passed & Passed \\
+Move of 4\%, 1 day & Passed & Passed & Passed & \emph{No gain since
+2023} & Passed \\
+Swing, 7 days & \emph{Fails without 2017} & Passed & Passed & Passed &
+\emph{Failed}* \\
+Next difficulty & \emph{Fails without 2017} & Passed & Passed & No such
+rule & \emph{Failed} \\
+Fall of 10\%, 7 days & \emph{Fails without 2019} & \emph{Failed} &
+\emph{Failed} & Passed & \emph{Failed} \\
+Price range, 1 day & \emph{Fails without 2017} & Passed & \emph{Failed
+on Coinbase} & \emph{Failed on Coinbase} & Passed \\
+\end{longtable}
+
+\textbf{Three forecasts passed all four checks:} the one-day swing and
+both fee forecasts. For them, the one-year rules were never the best
+simple rule, so the gains stay the same. The other five each have a weak
+spot:
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Three forecasts passed all four checks:} the one-day swing and
-  both fee forecasts. For them, the averages over 90 and 365 days were
-  never the best simple rule, so the gains stay the same.
-\item
-  \textbf{The 4\% move fails the last check.} Against the frequency of
-  the last 365 days, by weekday or weekend, its gain is 6\% from 2016 to
+  \textbf{The 4\% move has lost its lead.} Against the frequency of the
+  last 365 days, by weekday or weekend, its gain is 6\% from 2016 to
   2022, but only 0.2\% since 2023 (\(p = 0.45\)).
 \item
-  \textbf{Four more need caution.} The seven-day swing, the range and
-  the difficulty forecast lose significance if 2017 is left out, the
-  range also without several other years. The difficulty forecast is
-  borderline without 2018, and the seven-day swing narrowly misses on
-  Bitstamp without 2020. The 10\% fall loses it without 2019 or with
-  only four years of training. With the other significance test, the
-  10\% fall fails, and so does the range on Coinbase data. Against the
-  one-year rule, the range gains 3\% from 2016 to 2022 and 4\% since
-  2023, neither significant on Coinbase data after correction. In the
-  checks that leave out years or limit the training, all gains remain
-  positive.
+  \textbf{The seven-day swing and the difficulty forecast depend on
+  2017.} The difficulty forecast is also borderline without 2018, and
+  the swing narrowly misses on Bitstamp without 2020. Since 2023, the
+  swing still gains 15 to 16\%, but this is not significant
+  (\(p = 0.09\) on Coinbase and 0.05 on Bitstamp, before correction).
 \item
-  \textbf{A single correction for all 19 tests would be stricter.} The
-  range would then fail (\(p = 0.20\) on Coinbase, 0.11 on Bitstamp),
-  and the seven-day swing would miss on Bitstamp (0.07). The other six
-  would still pass.
+  \textbf{The 10\% fall depends on how it is tested.} It beats the rule
+  of the last 365 days, which was already part of its main test, but
+  fails the other three checks.
+\item
+  \textbf{The price range is the weakest pass.} On Coinbase, it also
+  fails without 2016, 2019, 2020 or 2022. Against the one-year rule, it
+  gains 3\% from 2016 to 2022 and 4\% since 2023.
 \end{itemize}
 
-\textbf{Can the risk forecasts adapt to calmer years?} For the range,
-the 4\% move and the 10\% fall, we compared five adaptive versions each,
-chose one on 2016 to 2022 and tested it on Bitcoin since 2023 and on
-Ether and Litecoin. All three beat the simple rules in the joint test.
-None is reliably better than the model we already publish.
+In the checks that leave out years or limit the training, all gains
+remain positive.
 
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Range:} The chosen version averages the one-year rule with a
-  model trained on two years. On Bitcoin since 2023, it gains 4\%
-  against all simple rules (\(p = 0.009\) before correction), and 90.3\%
-  of the price changes fell inside. But since 2023, it was no better
-  than our present range on Ether and Litecoin, nor on four further
-  coins that we checked separately.
-\item
-  \textbf{Move of 4\%:} Since 2023, the present model states an average
-  risk for Bitcoin that is 3.4 points too high. For the chosen version,
-  the difference is \(-0.3\) points, with a 95\% interval from \(-1.8\)
-  to \(1.2\). Yet its gain on Bitcoin is not significant (\(p = 0.17\)),
-  and it still overstates the riskiest fifth of days (18\% against
-  13\%).
-\item
-  \textbf{Fall of 10\%:} The chosen version loses significance in
-  several later checks and is slightly worse than the present model on
-  Bitcoin.
-\end{itemize}
+\textbf{A single correction for all 19 tests would be stricter.} The
+range would then fail (\(p = 0.20\) on Coinbase, 0.11 on Bitstamp), and
+the seven-day swing would miss on Bitstamp (0.07). The other six would
+still pass.
 
-We therefore keep the published models.
+\textbf{Versions that adapt to calmer years were not reliably better.}
+We therefore keep the published models (Appendix \ref{sec-app-checks}).
 
 \textbf{One day decides the result of the swing models on Coinbase.}
 With the original Coinbase data, their errors on 2016 to 2022 are more
@@ -1434,13 +1514,6 @@ model now had to pass on the repaired Coinbase data \emph{and} on
 Bitstamp data alone. The five forecasts passed both. Still, the swing
 forecasts are only as good as this choice: such trades happen, and the
 models do not foresee them.
-
-A second suspicious record stayed in the data of the second group.
-Bitstamp reports a high of \$15.00 for November 25, 2011, a day that
-opened at \$2.50 and closed at \$2.75. Our plan required a check against
-Coinbase, which did not yet exist. We noticed this only after the test
-and repeated it with a high of \$2.75. The gains of the three forecasts
-change by about 0.1 percentage points or less, and all three still pass.
 
 \subsection{Forecasts published in advance}\label{sec-live}
 
@@ -1484,8 +1557,10 @@ small sample.
 average miss from 1.60 to 1.55 percentage points. This small gain
 depends on details: in the first version of the second program, the
 average miss was larger than that of the simple rule (1.74 against
-1.61), although the error measure of the test improved. We did not test
-whether any forecast improves a decision or earns money.
+1.61), although the error measure of the test improved. The seven-day
+fee forecast has the smallest average miss, but its typical miss is no
+smaller than that of a plain 7-day average. We did not test whether any
+forecast improves a decision or earns money.
 
 \textbf{The coupled model saw one crash.} Its test covers 292 days. The
 lowest price came one day before the data end. We do not know how miners
@@ -1548,13 +1623,14 @@ beats this rule on years the model has not seen.
 \textbf{Risk can be stated in advance.} Calm and turbulent phases last
 for days, and models can recognize them. An honest statement about
 Bitcoin is therefore not ``the price will rise'' but ``tomorrow's
-closing price will probably lie in this range, and a large move is more
-or less likely than on other days''.
+closing price will probably lie in this range, and the risk of a large
+move is higher, or lower, than usual''.
 
 \textbf{Mining thresholds were not a floor.} In December, the price fell
 below the level at which all four modeled fleets switch off, and the
-network's estimated power stayed high. For the most efficient fleet,
-revenue still covered the cost of electricity (Appendix
+network's estimated power stayed high. For two fleets, this level is not
+a cost: their power contracts pay them to switch off. The most efficient
+fleet still earned more than its electricity cost (Appendix
 \ref{sec-breakeven}).
 
 \textbf{Fund flows move mainly with the price.} In 2026, flows and price
@@ -1578,10 +1654,11 @@ whole, and it collapses. We did not isolate which of these causes the
 collapse. In 2026, money also flowed into the funds, and mining as a
 whole continued. Our data do not show which single miners switched off.
 
-\textbf{Income from fees is small.} Fees averaged 2.9 BTC per day, new
-coins about 450. If the price stayed low for years, fees at this level
-would not make up for it. Whether security would then decline, and how
-fast, our data cannot say. We did not measure what an attack would cost.
+\textbf{Income from fees is small.} From February to December 2026, fees
+averaged 2.9 BTC per day, new coins about 450. If the price stayed low
+for years, fees at this level would not make up for it. Whether security
+would then decline, and how fast, our data cannot say. We did not
+measure what an attack would cost.
 
 \subsection{What became of our February conclusions}\label{sec-february}
 
@@ -2689,6 +2766,59 @@ against \$10,375), although the coupled model received the observed
 stock returns. The price of this success is width: on the last day, its
 range runs from \$33,000 to \$137,000. This is one starting day and one
 price path.
+
+\section{Further Checks of the Forecast Models}\label{sec-app-checks}
+
+This appendix adds three details to Section~\ref{sec-stress} and
+Section~\ref{sec-price-direction}.
+
+\subsection{Versions that adapt to calmer years}\label{sec-adaptive}
+
+For the range, the 4\% move and the 10\% fall, we compared five adaptive
+versions each, chose one on 2016 to 2022 and tested it on Bitcoin since
+2023 and on Ether and Litecoin. All three beat the simple rules in the
+joint test. None is reliably better than the model we already publish.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Range:} The chosen version averages the one-year rule with a
+  model trained on two years. On Bitcoin since 2023, it gains 4\%
+  against all simple rules (\(p = 0.009\) before correction), and 90.3\%
+  of the price changes fell inside. But since 2023, it was no better
+  than our present range on Ether and Litecoin, nor on four further
+  coins that we checked separately.
+\item
+  \textbf{Move of 4\%:} Since 2023, the present model states an average
+  risk for Bitcoin that is 3.4 points too high. For the chosen version,
+  the difference is \(-0.3\) points, with a 95\% interval from \(-1.8\)
+  to \(1.2\). Yet its gain on Bitcoin is not significant (\(p = 0.17\)),
+  and it still overstates the riskiest fifth of days (18\% against
+  13\%).
+\item
+  \textbf{Fall of 10\%:} The chosen version loses significance in
+  several later checks and is slightly worse than the present model on
+  Bitcoin.
+\end{itemize}
+
+We therefore keep the published models.
+
+\subsection{A suspicious record of 2011}\label{sec-record}
+
+One suspicious record stayed in the data of the second group. Bitstamp
+reports a high of \$15.00 for November 25, 2011, a day that opened at
+\$2.50 and closed at \$2.75. Our plan required a check against Coinbase,
+which did not yet exist. We noticed this only after the test and
+repeated it with a high of \$2.75. The gains of the three forecasts
+change by about 0.1 percentage points or less, and all three still pass.
+
+\subsection{The 28-day price trend}\label{sec-trend}
+
+The 28-day trend was one of the ten price models for one and seven days
+in Table~\ref{tbl-price-signals}. Against ``no change'', its error was
+0.1\% lower at one day and 0.6\% lower at seven days from 2016 to 2022.
+From January 2025 to February 2026, it was 1.0\% and 7.0\% higher. From
+February to December 2026, it was 0.1\% lower and 1.3\% higher.
 
 \section{Literature Search}\label{sec-app-literature}
 

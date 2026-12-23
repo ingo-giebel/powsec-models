@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261223-018
+
+```yaml
+id: "CHG-20261223-018"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "programs/python/figures.py"
+breaking: false
+```
+
+Uses the names of the paper's tables in the benchmark plate. Removes the price trend from the forecast plate, whose circles now have two meanings instead of four; its results are in an appendix of the paper.
 
 ## CHG-20261223-017
 

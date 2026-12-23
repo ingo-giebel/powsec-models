@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.88.0"
+version: "0.89.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-018
+
+```yaml
+id: "CHG-20261223-018"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "VISION.html"
+breaking: false
+```
+
+States the main results at the top of the README. The vision adds the results on six other cryptocurrencies and the typical miss of the seven-day fee forecast, limits the statement on the longest horizon to price risk and fees, describes the paper as it is now, and aligns a table column.
 
 ## CHG-20261223-017
 

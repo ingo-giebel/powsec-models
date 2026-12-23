@@ -128,7 +128,7 @@ figcaption { font-weight:700; margin-bottom:.7rem; }
 .bars { display:grid; grid-template-columns:10rem 1fr 8rem; align-items:center; gap:.45rem 1rem; }
 .track { height:1rem; border-left:1px solid var(--fg); }
 .track span { display:block; background:var(--accent); height:100%; border:2px solid var(--accent); }
-.track .alt { background:none; border-color:var(--model); }
+.track .alt { background:var(--model); border-color:var(--model); }
 .pair { grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:1rem; }
 .pair strong { display:block; }
 nav { display:flex; flex-wrap:wrap; gap:.25rem 1.1rem; padding:.7rem 0 1rem; font-size:.93rem; border-top:1px solid var(--border); }
@@ -241,14 +241,14 @@ tbody th { font-weight:600; background:none; }
 </section>
 <section id="quality">
 <h2>Quality · What was checked before revision</h2>
-<p>With version 2.1.0 on <code>aarch64-apple-darwin</code>, all 11 outputs and their manifest matched byte for byte. The report fingerprints include platform and version, so elsewhere compare the four CSV files and Figure 1, not the fingerprints on Figures 2–4.</p>
+<p>These checks cover the earlier draft about the simulation, not the current paper. With version 2.1.0 on <code>aarch64-apple-darwin</code>, all 11 outputs and their manifest matched byte for byte. The report fingerprints include platform and version, so elsewhere compare the four CSV files and Figure 1, not the fingerprints on Figures 2–4.</p>
 <p>All 787 Rust tests passed with 97.10% line and 92.28% function coverage. Mutation tests introduced deliberate code changes: 7,063 detected, 674 unable to run, none missed or timed out. Of 7,737 changes, 4,645 ran on the final code and 3,092 carried over from seven revisions after 238 uncertain matches were rerun and caught.</p>
 <p>The reviewed 30-page draft had no overflowing text boxes. An audit verified 332 numerical claims and detected 81 deliberately corrupted examples; reviewers also rejected 28 altered inputs.</p>
 <p>Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>.</p>
 </section>
 <section id="limits">
 <h2>Limits · Slow blocks warned of slower mining, not price falls</h2>
-<p>A retarget adjusts mining difficulty after 2,016 blocks. Slow blocks flagged all nine downward retargets with five false alarms, partly because block timing determines the adjustment. The combined warning had little five-day price skill (0.086). A low valuation relative to Bitcoin holdings preceded four of five Strategy sale windows, but all four hits clustered within six weeks.</p>
+<p>This section is about the simulation and its warning signals, not the eight forecasts. A retarget adjusts mining difficulty after 2,016 blocks. Slow blocks flagged all nine downward retargets with five false alarms, partly because block timing determines the adjustment. The combined warning had little five-day price skill (0.086). A low valuation relative to Bitcoin holdings preceded four of five Strategy sale windows, but all four hits clustered within six weeks.</p>
 <p>This retrospective test uses later equity returns, not a February forecast. Missing observations, incomplete block periods, indirect measures and overlapping signals limit inference. Model switches do not establish market causes.</p>
 </section>
 <section id="next">

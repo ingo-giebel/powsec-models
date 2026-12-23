@@ -19,3 +19,8 @@
 % Leave spare space at the page end instead of stretching gaps around figures
 \AtBeginDocument{\raggedbottom\setlength{\intextsep}{12pt}}
 \usepackage{needspace}
+
+% The running head repeats the title; do not print it again below the title
+\makeatletter
+\AtBeginDocument{\patchcmd{\@maketitle}{\textsc{\runninghead}\\}{}{}{\PackageError{preamble}{Title patch failed}{}}}
+\makeatother

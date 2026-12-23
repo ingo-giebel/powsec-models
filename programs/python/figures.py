@@ -613,13 +613,13 @@ def benchmark_rows(s):
     after = [d for d in s.chain if d["date_utc"] > CUTOFF]
     result = [
         row(
-            "Price · last close",
+            "Bitcoin price · last value",
             rmse("row1_spot_btc", "v2_spot_btc_close_usd"),
             s.spot,
             s.start,
         ),
         row(
-            "Hashrate · initial fleet",
+            "Mining power · last value",
             rmse("row2_hashrate_and_difficulty", "v2_daily_active_hashrate_ehs"),
             s.hr,
             s.cut["estimated_active_hashrate_ehs"],
@@ -631,13 +631,13 @@ def benchmark_rows(s):
             s.cut["difficulty_close"],
         ),
         row(
-            "Epoch length · target",
+            "Epoch length · protocol target",
             rmse("row3_epoch_duration", "v2_epoch_duration_seconds"),
             durations,
             TARGET,
         ),
         row(
-            "Fee rate · last value",
+            "Typical fee rate · last value",
             rmse("row4_fee_and_feerate", "v2_clearing_fee_sat_per_vb"),
             series(after, "median_feerate_sat_per_vb"),
             s.cut["median_feerate_sat_per_vb"],
@@ -649,27 +649,27 @@ def benchmark_rows(s):
             s.cut["inscription_fee_share"],
         ),
         row(
-            "AI vs. pure miners · zero",
+            "AI-exposed minus pure miners · zero",
             rmse("row5_ai_equity_spread", "v2_equity_spread_log_return"),
             spread,
         ),
         row(
-            "Fund outflow, inflow as 0 · zero",
+            "Fund outflow, inflow days as zero · zero",
             rmse("row6_spot_etf_redemption", "v2_positive_part_redemption_btc"),
             np.maximum(-flow, 0),
         ),
         row(
-            "Net fund outflow · zero",
+            "Fund net outflow · zero",
             rmse("row6_spot_etf_redemption", "v2_signed_net_outflow_btc"),
             -flow,
         ),
         row(
-            "Futures basis · last value",
+            "Futures–spot gap · last value",
             rmse("row7_cme_basis_and_unwind", "v2_cme_annualized_basis_pct"),
             *sessions(funds, "cme_annualized_basis_pct"),
         ),
         row(
-            "Strategy valuation · last value",
+            "Strategy's valuation · last value",
             r["row8_corporate_treasury"]["daily_gross_mnav"][0]["gross_mnav"]["scores"][
                 "rmse"
             ],
@@ -721,10 +721,10 @@ def benchmarks(s):
     a.set_xticks([0.5, 1, 2, 4, 8], ["½", "1", "2", "4", "8"])
     a.minorticks_off()
     a.set_yticks(range(len(rows)), [r[0] for r in rows])
-    a.set_xlabel("Model error / simple error  ·  log scale")
+    a.set_xlabel("Model error / error of the simple rule  ·  log scale")
     a.axhline(10.5, color=GRAY, lw=0.8, ls=":")
-    a.text(0.45, -1, "Model lower", size=8, weight="bold", color=TEAL)
-    a.text(1.25, -1, "Simple benchmark lower", size=8, weight="bold", color=RED)
+    a.text(0.45, -1, "Model closer", size=8, weight="bold", color=TEAL)
+    a.text(1.25, -1, "Simple rule closer", size=8, weight="bold", color=RED)
     for i, (_, ratio) in enumerate(rows):
         if i % 2 == 0:
             a.axhspan(i - 0.48, i + 0.48, color=PALE, zorder=-2)
@@ -1098,7 +1098,7 @@ def forecasts(s):
     y, ticks, names = 0, [], []
     for title, rows, color in [
         ("Passed the main test", r["passed"], TEAL),
-        ("Failed", r["failed"], RED),
+        ("Failed", [q for q in r["failed"] if "between" not in q], RED),
     ]:
         a.text(left + 1, y, title, weight="bold", size=9, va="center", color=color)
         y += 1
@@ -1111,8 +1111,6 @@ def forecasts(s):
             else:
                 points = [q["A"], q["B"]]
                 a.plot(points, [y, y], color=GRID, lw=2, zorder=1)
-            if "between" in q:
-                a.plot(q["between"], y, "o", color=INK, mfc=GRID, mew=1.2, ms=5.5)
             for x, face in zip(points, ["white", INK], strict=True):
                 if x < left:
                     a.plot(left + 1.2, y, "<", color=INK, mfc=face, ms=6, zorder=3)
@@ -1130,8 +1128,8 @@ def forecasts(s):
     a.text(-1.5, -1, "Worse", size=8, weight="bold", color=RED, ha="right")
     a.text(1.5, -1, "Better", size=8, weight="bold", color=TEAL)
     a.barh([0], [np.nan], color=TEAL, label="Main test")
-    a.plot([], [], "o", color=INK, mfc="white", mew=1.2, ms=5.5, label="First part")
-    a.plot([], [], "o", color=INK, ms=5.5, label="Second part")
+    a.plot([], [], "o", color=INK, mfc="white", mew=1.2, ms=5.5, label="First period")
+    a.plot([], [], "o", color=INK, ms=5.5, label="Second period")
     key(a, 3)
     return fig
 

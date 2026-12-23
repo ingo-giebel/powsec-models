@@ -80,6 +80,8 @@
     th, td { padding: .52rem .45rem; text-align: right; border-bottom: 1px solid var(--rule) }
     th:first-child { text-align: left; padding-left: 0 }
     tbody th { font-weight: 450 }
+    #families tr > :first-child + * { text-align: left }
+    table + figcaption { margin-top: 1rem }
     td strong { color: var(--blue) }
     .bars { margin-top: 1.25rem; font-size: .98rem }
     .track { height: .85rem; background: var(--tint); margin: .35rem 0 1rem }
@@ -193,7 +195,7 @@
           <tr><th scope="row">Where will the price go?</th><td>What everyone wants to know</td><td>None of 15 models helped, and none of eight signals gave the direction</td></tr>
         </tbody>
       </table>
-      <p class="caption">* Passed the main test, but not all four further checks. The 4% move forecast has had no advantage since 2023 over a rule that counts only the last 365 days. The percentages refer to the error measure of each test. In plain units, some gains are smaller: for tomorrow’s price move, the average miss falls from 1.60 to 1.55 percentage points. The forecasts of price swings, the price range, the 4% move and difficulty had first missed our criterion on 2025 and 2026. After that, we replaced the model for the swings, which feeds four of them, and they passed on the longer period from 2016 to 2022.</p>
+      <p class="caption">* Passed the main test, but not all four further checks. The 4% move forecast has had no advantage since 2023 over a rule that counts only the last 365 days. The percentages refer to the error measure of each test. In plain units, some gains are smaller: for tomorrow’s price move, the average miss falls from 1.60 to 1.55 percentage points. For fees over seven days, the typical miss (18%) is no smaller than that of a plain 7-day average (17%). The forecasts of price swings, the price range, the 4% move and difficulty had first missed our criterion on 2025 and 2026. After that, we replaced the model for the swings, which feeds four of them, and they passed on the longer period from 2016 to 2022.</p>
     </section>
 
     <section id="models">
@@ -407,7 +409,8 @@
           <h3>What do the forecasts add?</h3>
           <p><strong>They separate calm from dangerous days.</strong> From 2016 to 2022, a move of at least 4% followed on 7% of the days with the lowest forecast risk and on 39% of those with the highest. Since 2023, it was 3% and 14%, but the stated risk was too high: 23% for the riskiest fifth.</p>
           <p><strong>They do not say where the price will go.</strong> Models with past prices, stock markets, mining data, fund flows, exchange flows and valuation measures were not reliably closer than “no change” over 1 to 90 days. Nor did eight signals tell whether it would rise or fall within 1, 7 or 30 days.</p>
-          <p><strong>Seven days is the longest horizon that passed.</strong> Our forecasts for 30 days ahead failed. The data do not show where in between the limit lies.</p>
+          <p><strong>Seven days is the longest horizon that passed for price risk and fees.</strong> Our forecasts for 30 days ahead failed. The data do not show where in between the limit lies.</p>
+          <p><strong>Half of them also work elsewhere.</strong> On six other cryptocurrencies taken together, four of the eight forecasts passed unchanged: the price range, the 4% move and both fee forecasts.</p>
         </article>
         <article>
           <h3>What became of our February conclusions?</h3>
@@ -439,7 +442,7 @@
         <li><strong>M1 · Released</strong><span>Review prior work and freeze the historical datasets.</span></li>
         <li><strong>M2 · Released</strong><span>Build the coupled simulation and test how results depend on its settings.</span></li>
         <li class="current"><strong>M3 · In revision</strong><span>Compare the replay with observations and simple benchmarks. Check warnings and false alarms.</span></li>
-        <li class="current"><strong>M4 · In revision</strong><span>Explain the failed collapse mechanism, evidence and limits in the research paper.</span></li>
+        <li class="current"><strong>M4 · In revision</strong><span>Report which forecasts passed, which failed and why.</span></li>
         <li><strong>M5 · Planned</strong><span>Publish a technical series and address questions from readers.</span></li>
       </ol>
     </section>

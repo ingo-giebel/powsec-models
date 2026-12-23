@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.22.0"
+version: "0.23.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-018
+
+```yaml
+id: "CHG-20261223-018"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Answers a reader from outside the project. One table now shows how each forecast did in the further checks; the adaptive versions, a suspicious record of 2011 and the results of the 28-day price trend move to an appendix. States that the typical miss of the seven-day fee forecast is no smaller than that of a plain 7-day average, and that the one-year rule was already part of the main test for the 10% fall. Explains why the figure on horizons looks stricter than the main test, why the test years come before the ranking years, why the coupled model's difficulty is no success, and what two of the shutdown thresholds mean. Makes the practical gains comparable, introduces Strategy and the unit of fee rates, closes half-empty pages and removes the repeated title line. No test result changed.
 
 ## CHG-20261223-017
 
