@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.90.0"
+version: "0.91.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-002
+
+```yaml
+id: "CHG-20261224-002"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "VISION.html"
+breaking: false
+```
+
+`VISION.html` follows the paper in three more places: the observed stock returns did not help the simulation, the lowest block count of June 3 can arise by chance, and the losses of the mining stocks on December 4 are given in percent instead of log returns.
 
 ## CHG-20261224-001
 

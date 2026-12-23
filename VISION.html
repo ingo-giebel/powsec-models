@@ -276,7 +276,7 @@
           <p>We used values known on February 17: the last observation, the starting fleet’s capacity, the target epoch length or zero for flows and return differences. Only the gap between futures and spot prices had a smaller error in the coupled model, and there the average of the previous year did better still (4.62).</p>
           <p>Fees were the largest failure. When simulated mining stalled, the queue of transactions swelled and the fee rate missed by 11,188 satoshis per virtual byte, against 0.67 for the last value. A satoshi is a hundred-millionth of a bitcoin. The model also lost on the share of fees paid for stored data (0.258 against 0.039).</p>
           <p>The coupled model was better at predicting the next difficulty at 19 matched adjustments (error 5.74 trillion, against 10.91 for the last value). That comparison covers only the simulated paths that reached each adjustment.</p>
-          <p>The model had extra information. We held its settings fixed but supplied the actual returns of AI and high-performance computing stocks during the test. This was a historical replay, not a forecast made in February.</p>
+          <p>The model had extra information. We held its settings fixed but supplied the actual returns of AI and high-performance computing stocks during the test. This was a historical replay, not a forecast made in February. The stock returns did not help: without them, the error for the price range is 10% to 17% lower.</p>
         </div>
         <div>
           <table>
@@ -374,14 +374,14 @@
           </table>
           <figcaption>
             <p>Slow blocks already count toward the next adjustment. The slowest completed epoch took 11.27% longer than the target. Overall, difficulty rose 15.3%, from 125.86 trillion to 145.09 trillion. Almost all of this came from one adjustment on February 19.</p>
-            <p class="note">On June 3, the estimated computing power needed to outpace the network was 25.0% below what the difficulty implied at normal block speed. That was the largest temporary gap, not evidence of an attack.</p>
+            <p class="note">On June 3, the estimated computing power needed to outpace the network was 25.0% below what the difficulty implied at normal block speed. Only 108 blocks were found that day instead of 144. Chance alone produces such a day in about one of four periods of this length.</p>
           </figcaption>
         </figure>
       </div>
       <div class="grid">
         <article>
           <h3>Did AI exposure make the fall worse?</h3>
-          <p>On December 4, stocks of miners expanding into AI fell <strong>less</strong> than those focused on mining: average log returns were −9.77% and −11.71%, respectively. Across 202 trading sessions the differences summed to −0.207 log points, not a statistically significant gap.</p>
+          <p>On December 4, stocks of miners expanding into AI fell <strong>less</strong> than those focused on mining: average losses were 9.3% and 11.0%. Across 202 trading sessions the differences summed to −0.207 log points, not a statistically significant gap.</p>
         </article>
         <article>
           <h3>Did Strategy’s low valuation signal sales?</h3>
