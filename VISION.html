@@ -225,7 +225,7 @@
       </div>
       <div class="account">
         <h3>Shared accounting · Can we trace every sale?</h3>
-        <p>Adding separate estimates of selling can count the same bitcoin twice. We check opening holdings, new coins, fees, trades and cash transfers against closing balances. Each sale draws on available inventory, and only the trading engine settles it. A mismatch fails the check.</p>
+        <p>Adding separate estimates of selling can count the same bitcoin twice. We check opening holdings, new coins, fees, trades and cash transfers against closing balances. Sales by funds, companies and miners draw on available inventory, and only the trading engine settles them. News shocks are an exception: they add sales without a seller’s inventory. A mismatch fails the check.</p>
       </div>
     </section>
 
@@ -260,7 +260,7 @@
               <tr><th scope="row">Fee rate (satoshis per virtual byte)</th><td><strong>0.67</strong></td><td>11,188</td></tr>
               <tr><th scope="row">Data share of fees</th><td><strong>0.039</strong></td><td>0.258</td></tr>
               <tr><th scope="row">Miner stock return gap: AI vs. mining only (log points)</th><td><strong>0.0255</strong></td><td>0.0280</td></tr>
-              <tr><th scope="row">Fund outflow only (coins/day)</th><td><strong>3,388</strong></td><td>7,723</td></tr>
+              <tr><th scope="row">Fund outflow, inflow days as zero (coins/day)</th><td><strong>3,388</strong></td><td>7,723</td></tr>
               <tr><th scope="row">Net fund outflow (coins/day)</th><td><strong>4,308</strong></td><td>8,777</td></tr>
               <tr><th scope="row">Futures premium (annual percentage points)</th><td>5.67</td><td><strong>5.08</strong></td></tr>
               <tr><th scope="row">Strategy’s equity value / value of its bitcoin</th><td><strong>0.105</strong></td><td>0.125</td></tr>
@@ -269,13 +269,13 @@
           <p class="caption">Lower is better (bold). Squaring errors before averaging gives large misses more weight. The square root restores the original unit. Compare within rows only: dates and units differ, and the two fund measures overlap.</p>
         </div>
       </div>
-      <p class="callout"><strong>A close match does not confirm the mechanism.</strong> In the $40,000–$45,000 price range, difficulty relative to its starting value averaged 1.154 in the model and 1.153 in the data, which is a single day. Yet the model had shut off about 95% of its second fleet tier. On a common starting price and with equal weight for each price range, the February scripts had about three times the error of the coupled model (0.202 against 0.065). With equal weight for each day, the two were close (0.085 against 0.075). The average difficulty of the year before the test, a single number, did better than both (0.061).</p>
+      <p class="callout"><strong>A close match does not confirm the mechanism.</strong> In the $40,000–$45,000 price range, difficulty relative to its starting value averaged 1.154 in the model and 1.153 in the data, which is a single day. Yet the model’s AI fleet was switched off on 95% of the simulated days in that range. On a common starting price and with equal weight for each price range, the February scripts had about three times the error of the coupled model (0.202 against 0.065). With equal weight for each day, the two were close (0.085 against 0.075). The average difficulty of the year before the test, a single number, did better than both (0.061).</p>
     </section>
 
     <section id="findings">
       <p class="label">03 / Findings · February 18–December 6, 2026</p>
       <h2>What broke in the simulation?</h2>
-      <p class="lede">Over 292 days, the model nearly emptied the funds and shut down mining. The market data contradict both parts of that story.</p>
+      <p class="lede">Over 292 days, the model nearly emptied the funds and shut down mining. Neither happened in the market data.</p>
       <div class="grid">
         <figure class="panel">
           <p class="label">Price · USD per bitcoin (BTC)</p>
@@ -301,19 +301,20 @@
           </figcaption>
         </figure>
         <figure class="panel">
-          <p class="label">Mining · Revenue versus cost</p>
-          <h3>Mining continued below all four fleets’ modeled operating costs.</h3>
+          <p class="label">Mining · Revenue versus shutdown threshold</p>
+          <h3>Mining continued below the shutdown thresholds of all four modeled fleets.</h3>
           <p class="unit">USD per day for one petahash per second of mining power · scale from $0 to $40</p>
           <div class="bars">
             <div class="pair"><span>Dec 4 · Hashprice</span><strong>$20.07</strong></div><div class="track"><span class="dec4"></span></div>
             <div class="pair"><span>Dec 5 · Hashprice</span><strong>$19.10</strong></div><div class="track"><span class="dec5"></span></div>
             <div class="pair"><span>Dec 6 · Hashprice</span><strong>$20.25</strong></div><div class="track"><span class="dec6"></span></div>
-            <div class="pair"><span>Marginal cost range</span><strong>$20.86–$39.17</strong></div><div class="track"><span class="range"></span></div>
+            <div class="pair"><span>Threshold range</span><strong>$20.86–$39.17</strong></div><div class="track"><span class="range"></span></div>
           </div>
           <figcaption>
             <p>Estimated network power was 938–1,024 EH/s on those days. It averaged 962 EH/s over the test and bottomed at 727 EH/s on July 22.</p>
+            <p class="note">A threshold is the revenue below which a modeled fleet switches off. For the two most efficient fleets it is what their power contract pays for switching off, not their electricity cost. The most efficient fleet still earned more than its electricity cost.</p>
             <p class="note">In the model, median mining power was zero on every day from May 30, and even the 95th percentile was zero from November 5. While mining is halted, no blocks arrive and difficulty cannot adjust. Fleets can restart, so this does not mean that every simulated network stopped for good.</p>
-            <p class="note">Most of this shutdown did not need the links between our engines. With all five tested links switched off, mining power still fell below half of its starting level in 59 of 64 simulated paths.</p>
+            <p class="note">Mining power also dropped sharply without the links between our engines. With all five tested links switched off, it fell below half of its starting level at some point in 59 of 64 simulated paths. We did not test how long those shutdowns lasted.</p>
           </figcaption>
         </figure>
         <figure class="panel">
@@ -353,7 +354,7 @@
         </article>
         <article>
           <h3>Did Strategy’s low valuation signal sales?</h3>
-          <p>Strategy’s stock market value divided by the gross value of its bitcoin (mNAV) fell below 0.70 in the week before four of five reported sale windows. But the warning covered 28% of days and all four hits clustered in six weeks. That may be one episode, not four independent successes.</p>
+          <p>Strategy’s stock market value divided by the gross value of its bitcoin (mNAV) fell below 0.70 in the week before four of five reported sale windows. But on 28% of all days such a low had occurred within the past week, and all four hits clustered in six weeks. That may be one episode, not four independent successes.</p>
         </article>
       </div>
     </section>
@@ -378,12 +379,12 @@
           <h3>Would other models forecast better?</h3>
           <p><strong>Not the price.</strong> Models using past returns, mining data and fund flows did not reliably beat “no change” over 1, 7 or 30 days.</p>
           <p><strong>The size of price swings, to a degree.</strong> A standard volatility model had errors 17% to 26% below the best simple rule up to a week ahead, in both periods tested. The gain is consistent but not yet statistically secure.</p>
-          <p><strong>The next difficulty, from halfway through an epoch.</strong> The pace of blocks cut the error by 66% in the test period. Part of that is arithmetic, because half the blocks are already known. In the earlier period, the pace added little beyond it.</p>
+          <p><strong>The next difficulty, from halfway through an epoch.</strong> The pace of blocks cut the error by 66% in the test period. Part of that is arithmetic, because the time taken by the known blocks already counts. In the earlier period, the pace added little beyond it.</p>
         </article>
         <article>
           <h3>What became of our February conclusions?</h3>
-          <p><strong>Not confirmed:</strong> that a falling price pulls mining difficulty down with it. It ended 15% higher. The institutional exit we described as an extreme scenario did not occur.</p>
-          <p><strong>Confirmed for this shock:</strong> that the difficulty adjustment stabilizes the network, and that two or three owners control most of the mining power.</p>
+          <p><strong>Not seen in this period:</strong> that a falling price pulls mining difficulty down with it. From the price high to the low, difficulty rose 9%. The complete institutional exit we described as a worst case did not occur.</p>
+          <p><strong>Consistent with the data:</strong> that the difficulty adjustment stabilizes the network, and that two or three owner groups find most of the blocks. We could not isolate the effect of the adjustment.</p>
         </article>
       </div>
       <p class="callout"><strong>These are past outcomes, not price targets.</strong> We would need to see smaller errors than simple benchmarks and useful advance warnings in new periods, with the rules fixed before each test. The next mechanisms to test are two-way fund flows and more varied mining costs.</p>

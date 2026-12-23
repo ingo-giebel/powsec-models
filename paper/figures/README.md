@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -94,7 +94,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.1 Overview
 
-**Bitcoin lost half its peak value, but mining difficulty ended higher.** Difficulty measures the work required to find a block. Hashprice, expected daily mining revenue per unit of computing power, tracked the price more closely. Each series starts at 100 on February 17. July 22 marks the low in estimated computing power, not a fourth plotted series.
+**Bitcoin lost half its peak value, but mining difficulty ended higher.** Difficulty measures the work required to find a block. Hashprice, expected daily mining revenue per unit of computing power, tracked the price more closely. Each series starts at 100 on February 17. The dotted vertical line marks July 22, the low in estimated computing power, which is not plotted.
 
 ### 3.2 Literature
 
@@ -110,11 +110,11 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.5 Fleets
 
-**The December 5 close fell below all four modeled shutdown thresholds.** Dashed lines hold December 5 difficulty and fees fixed and vary only the price. They represent marginal operating decisions, not full costs or historical daily thresholds. AI sites also serve artificial intelligence customers.
+**The December 5 close fell below all four modeled shutdown thresholds.** Dashed lines hold December 5 difficulty and fees fixed and vary only the price. For the hydro and AI fleets, the threshold is the payment for switching off; dotted lines show their electricity cost alone, and the hydro fleet's lies below the December 5 close. None of the lines is a full cost or a historical daily threshold. AI sites also serve artificial intelligence customers.
 
 ### 3.6 Pools
 
-**Two or three entities accounted for at least 51% of blocks on any given day.** The upper panel bounds concentration under different assignments of unattributed blocks. The lower panel gives the share of days in each month on which two entities were enough. February and December are partial months. Block attribution does not establish common control of transaction selection.
+**Two or three owner groups accounted for at least 51% of attributed blocks on any given day.** The upper panel bounds concentration under different assignments of unattributed blocks. The lower panel gives the share of days in each month on which two entities were enough. February and December are partial months. Block attribution does not establish common control of transaction selection.
 
 ### 3.7 Fees
 
@@ -130,7 +130,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.10 Evaluation
 
-**Three comparisons answer different questions.** The frozen grids test static relationships. The historical replay uses observed equity returns and cannot serve as a prospective forecast. Switching links on and off under the same shocks isolates their contribution inside the model.
+**Three comparisons answer different questions.** The frozen grids test static relationships. The historical replay uses observed equity returns and cannot serve as a prospective forecast. Switching links on and off under the same shocks shows their contribution inside the model.
 
 ### 3.11 Benchmarks
 
@@ -154,7 +154,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.16 Attribution
 
-**The five links deepened the simulated price fall, but most of the mining shutdown happened without them.** The upper panels show levels with all links off and on. The lower panels show Shapley values, which average the effect of adding a link across all possible orders. Withdrawals triggered by falling prices and forced miner sales stay active in every combination. Attribution depends on the calibration and switches used.
+**The five links deepened the simulated price fall, but mining power also dropped sharply without them.** The upper panels show levels with all links off and on. The lower panels show Shapley values, which average the effect of adding a link across all possible orders. The mining panels show the lowest point of each path, not how long a shutdown lasts. Withdrawals triggered by falling prices and forced miner sales stay active in every combination. Attribution depends on the calibration and switches used.
 
 ### 3.17 Warnings
 
@@ -166,7 +166,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.19 Findings
 
-**The historical stress test rejects a mechanical price floor and exposes an exaggerated sell-off.** Mining continued below modeled break-even levels. Same-session flows did not establish a leading price signal. Slower blocks provided an operational warning, not a price target.
+**The modeled shutdown thresholds were not a price floor, and the simulated sell-off was exaggerated.** Estimated mining power stayed high below those thresholds. Same-session flows did not establish a leading price signal. Slower blocks provided an operational warning, not a price target.
 
 ## 4. Numerical provenance
 
@@ -180,7 +180,7 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 2 | [paper.qmd](../paper.qmd), literature screening | Record, unique and included counts; qualitative grouping. |
 | 3, 8, 10, 18 | [paper.qmd](../paper.qmd), model and methods | Selected links, omissions and five binary switches (32 combinations). |
 | 4 | `btc-consensus-epochs`, scorecard R3 | Epochs 464–484; elapsed seconds / 86,400 and following difficulty change in percent. |
-| 5 | Daily summary and [February scenario](../../configuration/ex-ante-bitcoin-20260217.json) | Dec 5 price × marginal cost / hashprice. Costs = 0.024 × joules per terahash × effective power rate (55, 52, 47, 64 USD/MWh). |
+| 5 | Daily summary and [February scenario](../../configuration/ex-ante-bitcoin-20260217.json) | Dec 5 price × threshold / hashprice. Threshold = 0.024 × joules per terahash × rate (55, 52, 47, 64 USD/MWh). The first two rates are payments for switching off; the electricity prices of these fleets are 36 and 46 USD/MWh (dotted lines). |
 | 6 | `mining-pools-and-bip110` | Daily entity concentration bounds; monthly share of days with `entity_nakamoto_coefficient_51` equal to 2. |
 | 7 | February scenario, `engine4_fee_thermostat`; chain snapshot | Floor 1 plus reference 8 times backlog to power 1.35, up to the queue limit of 1.2 × 10⁹ weight units. Band: range of `median_feerate_sat_per_vb`. |
 | 9 | Seven evaluation snapshots in `data/` | Record dates from `as_of_utc` or `effective_released_utc`; calendar rows include market closures. |

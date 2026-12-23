@@ -33,6 +33,7 @@ MARGINAL = [
     ("Grid", 23.4624),
     ("Legacy", 39.168),
 ]
+POWER_ONLY = [("Hydro", 13.6512), ("AI sites", 19.6512)]
 
 
 def data(name, key):
@@ -208,7 +209,13 @@ def overview(s):
     ]:
         note(a, s.days[i], 100 * s.spot[i] / s.start, event, dx, dy, BLUE)
     i = s.hr.argmin()
-    note(a, s.days[i], 100 * s.hp[i] / base, "Jul 22   Lowest hashrate", -22, -52)
+    a.axvline(s.days[i], color=GRAY, lw=0.9, ls=":")
+    a.text(
+        s.days[i] + timedelta(days=3),
+        50,
+        "Jul 22   Lowest estimated hashrate (not drawn)",
+        size=8,
+    )
     timeline(a, s)
     key(a)
     return fig
@@ -325,11 +332,23 @@ def fleets(s):
             va="center",
             size=8.5,
         )
+    # Strike-replacement contracts: the threshold is the forgone credit, not the tariff.
+    for name, cost in POWER_ONLY:
+        value = cost * s.spot[i] / s.hp[i] / 1000
+        a.axhline(value, color=TEAL, lw=0.95, ls=":")
+        a.text(
+            s.days[2],
+            value - 0.8,
+            f"{name}, electricity only   {value:.1f}",
+            va="top",
+            size=8.5,
+            color=TEAL,
+        )
     a.set_ylabel("Thousand USD per BTC")
-    a.set_ylim(37, 94)
+    a.set_ylim(25, 94)
     note(a, s.days[i], s.spot[i] / 1000, "Dec 5   $43,023", -45, -7, BLUE)
     timeline(a, s)
-    a.plot([], [], ls="--", color=GRAY, label="Marginal break-even at Dec 5 conditions")
+    a.plot([], [], ls="--", color=GRAY, label="Shutdown threshold at Dec 5 conditions")
     key(a)
     return fig
 
@@ -624,7 +643,7 @@ def benchmark_rows(s):
             spread,
         ),
         row(
-            "Fund outflow days · zero",
+            "Fund outflow, inflow as 0 · zero",
             rmse("row6_spot_etf_redemption", "v2_positive_part_redemption_btc"),
             np.maximum(-flow, 0),
         ),
@@ -1026,8 +1045,8 @@ def findings(s):
                 f"Difficulty ended {100 * (s.diff[-1] / s.cut['difficulty_close'] - 1):.1f}% above its starting level. It did not track the sell-off.",
             ),
             (
-                "All four modeled fleets fell below break-even on December 5.",
-                f"The network still ran at an estimated {s.hr[s.spot.argmin()]:.0f} EH/s. A cost threshold is not a price floor.",
+                "Revenue fell below the shutdown thresholds of all four modeled fleets.",
+                f"The network still ran at an estimated {s.hr[s.spot.argmin()]:.0f} EH/s. These thresholds were not a price floor.",
             ),
             (
                 "Fund flows moved with price in the same session.",

@@ -252,7 +252,7 @@ tbody th { font-weight:600; background:none; }
 <tr><th scope="row">R4 · Fee rate (satoshis per virtual byte)</th><td>0.67</td><td>11,188</td></tr>
 <tr><th scope="row">R4 · Share of fees for stored data</th><td>0.039</td><td>0.258</td></tr>
 <tr><th scope="row">R5 · Miner stock return gap</th><td>0.0255</td><td>0.0280</td></tr>
-<tr><th scope="row">R6 · ETF outflows only (BTC/day)</th><td>3,388</td><td>7,723</td></tr>
+<tr><th scope="row">R6 · ETF outflow, inflow days as zero (BTC/day)</th><td>3,388</td><td>7,723</td></tr>
 <tr><th scope="row">R6 · ETF net outflow (BTC/day)</th><td>4,308</td><td>8,777</td></tr>
 <tr><th scope="row">R7 · Futures premium (percentage points/year)</th><td>5.67</td><td>5.08</td></tr>
 <tr><th scope="row">R7 · Prior-year average</th><td>4.62</td><td>5.08</td></tr>
@@ -266,12 +266,12 @@ tbody th { font-weight:600; background:none; }
 <p>Against these fixed starting values, the model lost 10 of 11 comparisons in R1–R8. The exception is the futures premium, and there the prior-year average did better than both. Fees were the largest failure. A satoshi is a hundred-millionth of a bitcoin.</p>
 <p>The model did better on two other measures. It predicted the next difficulty with an error of 5.74 trillion, against 10.91 for the last value and 7.04 for the prior-year average. That covers 19 adjustments and only the simulated paths that reached them. Its range for the treasury valuation also scored better than the last value (0.029 against 0.045 in pinball loss, an error measure for ranges). But its range for the Bitcoin price, built to contain 90% of days, contained 62%.</p>
 <p>R9 groups observations by $5,000 price bands and divides difficulty by its starting value. The simple ratio is 1. The prior-year average, 1.0538, uses the 365 days up to February 17 and beats the model on both counts.</p>
-<p>The undated v1.2.0 curve starts at $100,000. Rescaled to the February 17 price, its equal-weight error is 0.202 against 0.065 for the coupled model, but 0.085 against 0.075 when each day counts equally. The original comparison without rescaling (0.366) overstated the improvement. Rank agreement remained negative; in the $40,000–45,000 band, modeled and observed ratios nearly matched while about 95% of the second modeled fleet was offline. That band holds a single real day, December 5, so the match does not confirm the modeled shutdown.</p>
+<p>The undated v1.2.0 curve starts at $100,000. Rescaled to the February 17 price, its equal-weight error is 0.202 against 0.065 for the coupled model, but 0.085 against 0.075 when each day counts equally. The original comparison without rescaling (0.366) overstated the improvement. Rank agreement remained negative; in the $40,000–45,000 band, modeled and observed ratios nearly matched while the model’s AI fleet was switched off on 95% of the simulated days. That band holds a single real day, December 5, so the match does not confirm the modeled shutdown.</p>
 </section>
 <section id="services">
 <h2>Services · What did the links between the parts add?</h2>
 <p>The offline Rust replay reused identical random shocks across all 32 combinations of five links. The largest price fall averaged 66% with all links off and 90% with all on. Shapley attribution averages the effect of adding each link in every possible order: the liquidity link (shrinking market depth and the trigger for corporate sales) accounted for −1.2120 of −1.2118 log points of the change in final price.</p>
-<p>The mining shutdown hardly needed these links. With all five off, mining power still fell below half of its starting level in 59 of 64 paths, and its lowest point averaged 8.7% of the start. The lowest real estimate was 70%. Withdrawals triggered by falling prices and forced miner sales stayed active in every combination, so the test does not measure their share.</p>
+<p>Mining power also dropped sharply without these links. With all five off, it fell below half of its starting level at some point in 59 of 64 paths, and its lowest point averaged 8.7% of the start. How long those shutdowns lasted was not tested. The lowest real estimate was 70%. Withdrawals triggered by falling prices and forced miner sales stayed active in every combination, so the test does not measure their share.</p>
 <p>The model allowed sales but no inflows: of 1,263,641 BTC, 1,263,257 left the modeled ETFs in the first 270 days. Real net outflow was 8,133 BTC in those days and 98,663 BTC over all 292. Actual flows tracked prices in the same session (rank correlation 0.60) but barely led the next session (0.135).</p>
 </section>
 <section id="resources">
@@ -297,7 +297,7 @@ tbody th { font-weight:600; background:none; }
 </section>
 <section id="next">
 <h2>Next · Test a different mechanism</h2>
-<p>M4 examines why observed miners kept running below estimated operating costs. A stronger test would allow ETF purchases and staggered shutdowns, then compare with simple rules on fresh dates without fitting to this period. M5 would present the findings after review.</p>
+<p>M4 examines what it means that the network kept running while revenue was below the modeled shutdown thresholds. A stronger test would allow ETF purchases and staggered shutdowns, then compare with simple rules on fresh dates without fitting to this period. M5 would present the findings after review.</p>
 </section>
 <section id="acceptance">
 <h2>Acceptance · Under revision</h2>

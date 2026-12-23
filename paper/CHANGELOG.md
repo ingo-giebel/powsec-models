@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-008
+
+```yaml
+id: "CHG-20261223-008"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/.zenodo.json"
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+breaking: false
+```
+
+Corrects statements that an independent read against the data and the source code found wrong or too strong. The prices at which modeled fleets switch off are assumed thresholds, two of them payments for switching off; the most efficient fleet still covered its electricity at the price low. The switch experiment shows how low mining power falls, not how long it stays down. The effect of missing fund deposits and of the difficulty adjustment was not isolated. The check on 2024 used months from the training data. The February table now says what was seen, not what was confirmed. The appendix gains two warning tests that were missing.
 
 ## CHG-20261223-007
 

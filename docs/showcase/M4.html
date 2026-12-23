@@ -221,13 +221,13 @@ tbody th { font-weight:600; background:none; }
 <pre><code>quarto render paper.qmd</code></pre>
 </section>
 <section id="data">
-<h2>Data · The gap between cost and shutdown</h2>
+<h2>Data · Below the thresholds, still running</h2>
 <p>The paper uses the February 17 and December 6 snapshots. It compares with the February study (DOI 10.5281/zenodo.18675186, repository v1.2.0) without replacing it or adding a dataset.</p>
-<p>On December 4–6, hashprice (daily mining revenue per petahash per second) was $19.10–$20.25, below even the cheapest fleet’s marginal cost of $20.86. Estimated mining power stayed between 938 and 1,024 exahashes per second (EH/s), while the model’s median had been zero since May 30.</p>
+<p>On December 4–6, hashprice (daily mining revenue per petahash per second) was $19.10–$20.25, below the shutdown thresholds of all four modeled fleets ($20.86 to $39.17). For the two most efficient fleets, the threshold is what their power contract pays for switching off. At the low of $43,023, the most efficient fleet still earned more than its electricity cost. Estimated mining power stayed between 938 and 1,024 exahashes per second (EH/s), while the model’s median had been zero since May 30.</p>
 </section>
 <section id="services">
 <h2>Services · Where the model went wrong</h2>
-<p>The offline simulation wrote tables and figures for the manuscript. Shapley attribution averages what each of five links adds across all orders of switching them on: the liquidity link (shrinking market depth and the trigger for corporate sales) accounted for almost the entire extra price fall (−1.2120 of −1.2118 log points). Most of the mining shutdown did not need the links: with all five off, mining power still fell below half of its starting level in 59 of 64 simulated paths.</p>
+<p>The offline simulation wrote tables and figures for the manuscript. Shapley attribution averages what each of five links adds across all orders of switching them on: the liquidity link (shrinking market depth and the trigger for corporate sales) accounted for almost the entire extra price fall (−1.2120 of −1.2118 log points). Mining power also dropped sharply without the links: with all five off, it fell below half of its starting level at some point in 59 of 64 simulated paths.</p>
 <p>Days with net inflows brought real ETFs 289,627 BTC; the model allowed no inflows. Its median December 6 price was $10,340 versus $46,391 observed.</p>
 </section>
 <section id="resources">

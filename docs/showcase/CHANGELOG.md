@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.23.0"
+version: "0.24.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261223-010
+
+```yaml
+id: "CHG-20261223-010"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "M3.html"
+  - "M4.html"
+breaking: false
+```
+
+Calls the revenue levels at which modeled fleets switch off thresholds instead of costs, and says that two of them are payments for switching off. The switch experiment is described by the lowest point of mining power, not as a lasting shutdown.
 
 ## CHG-20261223-009
 

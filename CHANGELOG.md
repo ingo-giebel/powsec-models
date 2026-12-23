@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.81.0"
+version: "0.82.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-010
+
+```yaml
+id: "CHG-20261223-010"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "VISION.html"
+breaking: false
+```
+
+Corrects the vision page after an independent read of the paper: shutdown thresholds are not operating costs, news shocks add sales without a seller's inventory, and the February conclusions are described as seen or consistent instead of confirmed.
 
 ## CHG-20261223-009
 
