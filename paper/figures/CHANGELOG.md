@@ -2,17 +2,31 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Re-seals `fig2-table3-scorecard-comparison.svg` (`bd0a027afe44…`), `fig3-engine-shapley-attribution.svg` (`328ab1432ef0…`), and `fig4-early-warning-timeline.svg` (`0d2d029f078b…`) plus their `rsvg-convert` PDF counterparts under workspace crate version `2.1.0` (`aarch64-apple-darwin`; `fig1-hindcast-trajectories.svg` unchanged at `18d6995805ca…`), and documents target-triple seal provenance in `README.md` (`0.3.0`).
 
 ## CHG-20261222-001
 

@@ -2,17 +2,33 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "programs/rust/Cargo.toml"
+  - "programs/rust/powsec-cli/README.md"
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+breaking: false
+```
+
+Inherits workspace package version `2.1.0` from `programs/rust/Cargo.toml` so `powsec-cli backtest` manifests, JSON reports, and SVG provenance footers seal `crate_version = "2.1.0"`. Adds the `release_seal_gate` integration suite, which asserts that the crate version equals the workspace version, both `Cargo.lock` package versions, the mutation-policy `target_release_tag` and the manuscript Zenodo version; that the report-seal prefixes printed in `paper/paper.qmd`, `paper/paper.tex` and `paper/figures/fig2`--`fig4.svg` equal a fresh canonical replay on the reference target (with committed figures byte-identical to that replay); and that Figure 1 draws a median band for active hashrate only and binds Panels C and D to their single point-estimate inputs.
 
 ## CHG-20261222-006
 

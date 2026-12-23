@@ -2,17 +2,33 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.41.0"
+version: "0.42.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "programs/rust/Cargo.lock"
+  - "programs/rust/Cargo.toml"
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+breaking: false
+```
+
+Promotes the Rust workspace package version (`powsec-core` and `powsec-cli`) from `2.0.0` to `2.1.0` ahead of Milestone `M3` and `M4` acceptance so `powsec-cli backtest` provenance seals (`crate_version = "2.1.0"`) match the `v2.1.0` release target with zero production `.rs` source modifications; the only `.rs` addition is the `powsec-cli` integration suite `release_seal_gate.rs`.
 
 ## CHG-20261222-009
 

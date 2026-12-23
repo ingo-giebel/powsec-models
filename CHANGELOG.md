@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.75.0"
+version: "0.76.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-003
+
+```yaml
+id: "CHG-20261223-003"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "paper"
+  - "programs/rust"
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+breaking: false
+```
+
+Promotes the Rust workspace (`powsec-core` and `powsec-cli`) to `2.1.0` with zero production `.rs` source modifications (adding the `release_seal_gate` integration suite, which binds the crate version and the printed report seals to a fresh replay), re-seals the `M4` [paper](paper/README.md) (`0.6.0`) report digests (`f500c8f86637`, `5083e455cf1b`, `7b3ccdfee0bf`) and vector figures (`fig2`--`fig4`), clarifies `aarch64-apple-darwin` target-triple seal provenance and `4,645` final-tree plus `3,092` carried-forward mutation composition, aligns Figure 1 Panel A--D statistical descriptions and Table 3 `R10`/`R11` column-to-estimand semantics, and regenerates `paper.tex` and `paper.pdf`.
 
 ## CHG-20261223-002
 

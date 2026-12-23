@@ -2,11 +2,11 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -43,7 +43,7 @@ From the repository root, with the candidate `powsec-cli` on `PATH`, run the fol
 powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest
 ```
 
-The [policy](../configuration/backtest-policy.json) selects the ex-ante scenario, `256` hindcast paths, and `64` paths per coalition. Check the `11` artifacts against `backtest-manifest.json`, then compare the four SVGs with the [figure digests](figures/README.md). The released `v2.0.0` binary predates this command.
+The [policy](../configuration/backtest-policy.json) selects the ex-ante scenario, `256` hindcast paths, and `64` paths per coalition. On the reference target `aarch64-apple-darwin` with `powsec-cli` `2.1.0`, check all `11` artifacts against `backtest-manifest.json` (`9bd338949f25…`) and compare the four SVGs with the [figure digests](figures/README.md). Because `report_seals` and the provenance footers in `fig2`--`fig4.svg` hash `target_triple` alongside `crate_version`, replays on other platforms (such as `x86_64-unknown-linux-gnu`) should verify numerical outputs against the four seal-free CSV artifacts and `fig1-hindcast-trajectories.svg`. The released `v2.0.0` binary predates this command.
 
 ## 3. Build
 

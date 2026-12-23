@@ -1575,15 +1575,19 @@ ETF-only empirical vs.~combined modeled ETF+basis exits \\
 Early-Warning Validation}\label{sec-results}
 
 This section reports the complete canonical
-\texttt{powsec-cli\ backtest} results pinned to scenario
-\texttt{ex-ante-bitcoin-cutoff-20260217}, effective Regime 2 conditioned
-configuration \texttt{04df1ecd5bf3…} (shared identically by the hindcast
-and ablation runs), root seed
+\texttt{powsec-cli\ backtest} (\texttt{powsec-cli} \texttt{2.1.0},
+reference target \texttt{aarch64-apple-darwin}) results pinned to
+scenario \texttt{ex-ante-bitcoin-cutoff-20260217}, effective Regime 2
+conditioned configuration \texttt{04df1ecd5bf3…} (shared identically by
+the hindcast and ablation runs), root seed
 \texttt{2026021700000000000000000000000000000000000000000000000000000001},
 evaluation cutoff \texttt{2026-12-06T23:59:59Z}, and sealed report
-digests \texttt{a98b09dfcd21} (\texttt{table3-scorecard.json}),
-\texttt{2ebb6a9618f4} (\texttt{engine-ablation-shapley.json}), and
-\texttt{0eb3d3aff079} (\texttt{early-warning-indicators.json}). Regime 2
+digests \texttt{f500c8f86637} (\texttt{table3-scorecard.json}),
+\texttt{5083e455cf1b} (\texttt{engine-ablation-shapley.json}), and
+\texttt{7b3ccdfee0bf} (\texttt{early-warning-indicators.json}; report
+seals and \texttt{fig2}--\texttt{fig4} provenance footers hash
+\texttt{crate\_version} and \texttt{target\_triple}, whereas the four
+CSV outputs and \texttt{fig1} carry no platform seal). Regime 2
 hindcasts launch \texttt{256} conditioned stochastic trajectories over
 \texttt{292} UTC calendar days (note that epoch-ordinal summaries
 \texttt{R2c} and \texttt{R3} condition on the subset of trajectories
@@ -1591,14 +1595,15 @@ reaching each ordinal; see below); all Regime 3 ablation metrics
 evaluate \texttt{32} coalitions \(\times\) \texttt{64} matched paths
 (\texttt{2,048} trajectories).
 
-\subsection{\texorpdfstring{Baseline Engine Qualification
+\subsection{\texorpdfstring{Baseline Engine and Backtest Qualification
 (\texttt{powsec-core}
-\texttt{v2.0.0})}{Baseline Engine Qualification (powsec-core v2.0.0)}}\label{sec-baseline-qual}
+\texttt{v2.0.0}--\texttt{v2.1.0})}{Baseline Engine and Backtest Qualification (powsec-core v2.0.0--v2.1.0)}}\label{sec-baseline-qual}
 
-The coupled forward engine (\texttt{powsec-core} and \texttt{powsec-cli}
-\texttt{2.0.0}) passes uncapped \texttt{4,320}-step baseline
-verification with zero conservation breaches across all eleven
-step-level identities:
+The coupled forward engine (\texttt{powsec-core} and
+\texttt{powsec-cli}, released at \texttt{2.0.0} and promoted to
+\texttt{2.1.0} with \texttt{powsec-cli\ backtest}) passes uncapped
+\texttt{4,320}-step baseline verification with zero conservation
+breaches across all eleven step-level identities:
 
 \begin{itemize}
 \tightlist
@@ -1617,29 +1622,47 @@ step-level identities:
   (\texttt{19,822} lines; \texttt{94.74\%} function coverage), with
   \texttt{3,693/3,693} unique column-span-bound mutation tests resolved
   (\texttt{3,542} caught, \texttt{151} unviable, \texttt{0} missed,
-  \texttt{0} timeouts). At \texttt{M3} implementation revision
-  \texttt{a48b195}, \texttt{737} unit and integration tests plus
-  \texttt{47} doctests passed (\texttt{784} test executions, excluding
-  coverage reruns), achieving \texttt{97.10\%} line coverage across
-  \texttt{70,373} lines (\texttt{92.28\%} function coverage across
-  \texttt{3,434} functions) and resolving \texttt{7,737/7,737}
+  \texttt{0} timeouts). Across the \texttt{M3} \texttt{v2.1.0} workspace
+  (whose production \texttt{.rs} sources are unchanged since
+  \texttt{a48b195}; the \texttt{2.1.0} revision adds a release-seal and
+  figure-binding gate suite), \texttt{740} unit and integration tests
+  plus \texttt{47} doctests passed (\texttt{787} test executions,
+  excluding coverage reruns), achieving \texttt{97.10\%} line coverage
+  across \texttt{70,373} lines (\texttt{92.28\%} function coverage
+  across \texttt{3,434} functions) and resolving \texttt{7,737/7,737}
   change-scoped (\texttt{-\/-changed-since\ v2.0.0}) mutation tests
   across all \texttt{25/25} disjoint module scopes (\texttt{7,063}
   caught, \texttt{674} unviable, \texttt{0} missed, \texttt{0}
-  timeouts).
+  timeouts): \texttt{4,645} mutants across \texttt{5} scopes
+  (\texttt{stage0}, \texttt{powsec-cli}, \texttt{hindcast},
+  \texttt{scorecard}, \texttt{early-warning}) ran directly on the final
+  production source tree and \texttt{3,092} mutants across \texttt{20}
+  scopes ran on seven earlier \texttt{M3} revisions and were carried
+  forward because their mutated production \texttt{.rs} files remained
+  byte-identical; each carried kill is bound to a recorded killer test
+  whose function body is unchanged at the reviewed revision, except for
+  \texttt{238} kills whose recorded killer tests were later edited or
+  could not be re-matched, all of which were re-run at the reviewed
+  \texttt{2.1.0} revision and caught.
 \end{itemize}
 
 \subsection{\texorpdfstring{Head-to-Head Out-of-Sample Scorecard
 (\texttt{R1}--\texttt{R12})}{Head-to-Head Out-of-Sample Scorecard (R1--R12)}}\label{sec-scorecard-results}
 
 Figure~\ref{fig-hindcast} plots the realized consensus and fee-market
-series against the Regime 2 conditioned \texttt{v2.0} predictive bands
-(\texttt{q05}--\texttt{q95} and \texttt{q50}, \texttt{M=256} paths),
-preserving missing-observation gaps without interpolation.
-Figure~\ref{fig-scorecard} contrasts the frozen \texttt{v1.2.0} baseline
-(Giebel 2026) against \texttt{v2.0} on Row 9 binned difficulty-ratio
-RMSE and displays empirical quantile exceedance rates across the dated
-calendar rows (\texttt{R1}--\texttt{R7}).
+series against the Regime 2 conditioned \texttt{v2.0} hindcast
+trajectories (\texttt{M=256} paths), displaying the median
+(\texttt{q50}) and \texttt{5th}--\texttt{95th} percentile
+(\texttt{q05}--\texttt{q95}) predictive band for active network hashrate
+(Panel A), the median (\texttt{q50}) alone for closing consensus
+difficulty (Panel B), equilibrium hashprice derived from Pillar 1
+ensemble-mean inputs (Panel C), and average fee revenue per block as the
+ratio of Pillar 1 ensemble-mean daily total fees to ensemble-mean daily
+blocks (Panel D), while preserving missing-observation gaps without
+interpolation. Figure~\ref{fig-scorecard} contrasts the frozen
+\texttt{v1.2.0} baseline (Giebel 2026) against \texttt{v2.0} on Row 9
+binned difficulty-ratio RMSE and displays empirical quantile exceedance
+rates across the dated calendar rows (\texttt{R1}--\texttt{R7}).
 
 \begin{figure}[H]
 
@@ -1652,11 +1675,17 @@ calendar rows (\texttt{R1}--\texttt{R7}).
 \caption{\label{fig-hindcast}Realized vs.~Regime 2 conditioned hindcast
 trajectories (\texttt{M=256} paths, \texttt{292} UTC days,
 \texttt{2026-02-18}--\texttt{2026-12-06}): active network hashrate
-(Panel A, \texttt{EH/s}), closing consensus difficulty (Panel B,
-\texttt{D/10\^{}\{12\}}), equilibrium hashprice (Panel C,
-\texttt{USD/PH/day}), and average fee revenue per block (Panel D,
-\texttt{BTC/block}). Missing-observation gaps are preserved without
-interpolation.}
+median (\texttt{q50}) and \texttt{5th}--\texttt{95th} percentile
+(\texttt{q05}--\texttt{q95}) predictive band (Panel A, \texttt{EH/s}),
+closing consensus difficulty median (\texttt{q50} only; Panel B,
+\texttt{D/10\^{}\{12\}}), equilibrium hashprice from Pillar 1
+ensemble-mean inputs (mean spot price, ratio-of-means fee per block, and
+mean-difficulty equilibrium hashrate; Panel C, \texttt{USD/PH/day}), and
+average fee revenue per block as the ratio of ensemble-mean daily total
+BTC fees to ensemble-mean daily blocks (Panel D, \texttt{BTC/block}).
+Only Panel A plots a \texttt{q05}--\texttt{q95} band, and neither Panel
+C nor Panel D is a pathwise median. Missing-observation gaps are
+preserved without interpolation.}
 
 \end{figure}%
 
@@ -1671,7 +1700,7 @@ interpolation.}
 \caption{\label{fig-scorecard}Head-to-head out-of-sample error and
 calibration for the \texttt{concept/CONCEPT.md} Table 3 scorecard
 (rendered in Table~\ref{tbl-scorecard-results}; artifact
-\texttt{table3-scorecard.json}, seal \texttt{a98b09dfcd21}, as of
+\texttt{table3-scorecard.json}, seal \texttt{f500c8f86637}, as of
 \texttt{2026-12-06T23:59:59Z}). Note: ``Table 3'' in the embedded figure
 title refers to \texttt{concept/CONCEPT.md} Table 3, not this
 manuscript's six-stage pipeline table (Table~\ref{tbl-pipeline}). Panel
@@ -1695,21 +1724,32 @@ XBRL filings verified without operational \texttt{EH/s}).
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2100}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0900}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2400}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2800}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2600}}@{}}
 \caption{Empirical out-of-sample scorecard across
 \protect\texttt{R1}--\protect\texttt{R12}
 (\protect\texttt{concept/CONCEPT.md} Table 3; artifact
-\protect\texttt{table3-scorecard.json},
-\protect\texttt{powsec-cli\ backtest}, \protect\texttt{256} Regime 2
-paths launched, seed \protect\texttt{20260217...0001}). NW and BS denote
-Bartlett Newey--West HAC and stationary block-bootstrap standard errors
-of the \protect\texttt{q50} pinball loss including \protect\texttt{R5}.
-The additional \protect\texttt{95\%} bootstrap interval in
-\protect\texttt{R5} estimates uncertainty in equity-spread RMSE.
+\protect\texttt{table3-scorecard.json}, seal
+\protect\texttt{f500c8f86637}, \protect\texttt{powsec-cli\ backtest},
+\protect\texttt{256} Regime 2 paths launched, seed
+\protect\texttt{20260217...0001}). Column 4 reports \protect\texttt{q50}
+pinball loss and \protect\texttt{(q05,q50,q95)} strict exceedance rates
+on dated quantile series (\protect\texttt{R1}--\protect\texttt{R7a},
+\protect\texttt{R8a}, \protect\texttt{R8b}, \protect\texttt{R11}), and
+explicitly labeled rank, bias, or modeled-fraction diagnostics on
+interval and static-grid contrasts (\protect\texttt{R7b},
+\protect\texttt{R9}, \protect\texttt{R10}, \protect\texttt{R12}); in
+\protect\texttt{R10}, Column 3 gives equal-bin RMSE ranges against
+\protect\texttt{v1.2.0} static curves while Column 4 gives the modeled
+\protect\texttt{v2.0} in-grid permanent-insolvency fraction
+(\protect\texttt{0.000}). NW and BS denote Bartlett Newey--West HAC and
+stationary block-bootstrap standard errors of the \protect\texttt{q50}
+pinball loss including \protect\texttt{R5}. The additional
+\protect\texttt{95\%} bootstrap interval in \protect\texttt{R5}
+estimates uncertainty in equity-spread RMSE.
 \protect\texttt{R2c}/\protect\texttt{R3} condition on paths reaching
 each epoch ordinal (minimum \protect\texttt{5/256}).
 \protect\texttt{*}Both modeled \protect\texttt{v2.0.0} cumulative
@@ -1726,7 +1766,7 @@ Row \& Target
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 \texttt{v2.0} Point Error (RMSE)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\texttt{q50} Pinball / Exc. \texttt{(q05,q50,q95)}
+\texttt{q50} Pinball \& Exc. / Labeled Diag.
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 SE / \texttt{v1.2.0} Contrast
 \end{minipage} \\
@@ -1740,7 +1780,7 @@ Row \& Target
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 \texttt{v2.0} Point Error (RMSE)
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-\texttt{q50} Pinball / Exc. \texttt{(q05,q50,q95)}
+\texttt{q50} Pinball \& Exc. / Labeled Diag.
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 SE / \texttt{v1.2.0} Contrast
 \end{minipage} \\
@@ -1796,13 +1836,16 @@ unwind N/A \\
 \texttt{+0.0375} & \textbf{\texttt{v1.2.0}: \texttt{0.3656} eq
 (\texttt{5.65x}), \texttt{0.2768} wt}, \(\rho_s=-0.7424\) \\
 \textbf{R10} Miner cap. (\texttt{6} SEC) & \texttt{16} bins & Inact.
-\texttt{0.2629}--\texttt{0.3968} & Insolv. \texttt{0.000} (vs.~leg.
-\texttt{0.1761}--\texttt{0.6526}) & Inact. \(\rho_s = +0.9331\); insolv.
-\(\rho_s\): \texttt{null} \\
+\texttt{0.2629}--\texttt{0.3968}; insolv.
+\texttt{0.1761}--\texttt{0.6526} (vs.~leg.) & \texttt{v2.0} insolv.
+frac. \texttt{0.000} & Inact. \(\rho_s = +0.9331\); insolv. \(\rho_s\):
+\texttt{null} \\
 \textbf{R11} Pool / \texttt{BIP-110} & \texttt{31} d / \texttt{15} ep &
-\texttt{HHI} LB \texttt{0.0206}, UB \texttt{0.1770} & \texttt{NC}
-\texttt{0.5593}; \texttt{BIP-110} \texttt{0.0103} & \texttt{5}-row
-matrix \(\rho_s = 1.0000\) (\texttt{LB/UB/NC}) \\
+\texttt{HHI} LB \texttt{0.0206}, UB \texttt{0.1770}; \texttt{NC}
+\texttt{0.5593}; \texttt{BIP-110} \texttt{0.0103} & \texttt{NC}
+\texttt{0.2258} \texttt{(0.548,0.000,0.000)}; \texttt{BIP-110}
+\texttt{0.0046} \texttt{(0.200,0.067,0.067)} & \texttt{5}-row matrix
+\(\rho_s = 1.0000\) (\texttt{LB/UB/NC}) \\
 \textbf{R12} Exit curve (\texttt{BTC/30d}) & \texttt{9} windows &
 \texttt{165,947.49} ETF / \texttt{184,176.36} comb. & Mo.
 \(\rho_s = +0.15/+0.25\) (cum. \texttt{1.00}*) & Real. \texttt{+294.4k}
@@ -2034,7 +2077,7 @@ identically defined pathwise statistics on both.
 \caption{\label{fig-shapley}Exact five-engine Shapley attribution
 \(\phi_i\) versus leave-one-out effects \(v(N) - v(N\setminus\{i\})\)
 across \texttt{32} matched coalitions (\texttt{M=64} paths/coalition,
-seal \texttt{2ebb6a9618f4}). Panel A decomposes minimum active hashrate
+seal \texttt{5083e455cf1b}). Panel A decomposes minimum active hashrate
 fraction (\texttt{E5} liquidity/corporate gate and \texttt{E1} discrete
 DAA dominate). Panel B decomposes peak entity \texttt{HHI} lower bound
 (\texttt{E3} cohort pool routing dominates).}
@@ -2223,7 +2266,7 @@ tests enforce their respective release gates).
 }
 
 \caption{\label{fig-ews}Three-pillar operational early-warning timeline
-(\texttt{2026-02-18}--\texttt{2026-12-06}, seal \texttt{0eb3d3aff079}):
+(\texttt{2026-02-18}--\texttt{2026-12-06}, seal \texttt{7b3ccdfee0bf}):
 Pillar 1 sub-marginal installed fleet share (Panel A, reaching
 \texttt{1.00} across Dec 4--6), Pillar 2 transient majority-attack
 barrier discount (Panel B, peaking at \texttt{25.00\%} on June 3, 2026),
@@ -2249,7 +2292,7 @@ CI; unadjusted for serial dependence or overlapping forward windows),
 Hanssen--Kuipers skill scores (HK), and pre-event lead ranges across
 \protect\texttt{2026-02-18}--\protect\texttt{2026-12-06}
 (\protect\texttt{powsec-cli\ backtest}, seal
-\protect\texttt{0eb3d3aff079}).}\label{tbl-ews}\tabularnewline
+\protect\texttt{7b3ccdfee0bf}).}\label{tbl-ews}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Pillar / Event Test
@@ -2542,8 +2585,19 @@ Concept DOI \texttt{10.5281/zenodo.18675185} and software record
 \texttt{https://github.com/IngoGiebel/powsec-models/tree/v2.1.0}). The
 backtest manifest records \texttt{config\_sha256},
 \texttt{dataset\_manifest\_sha256}, \texttt{policy\_sha256},
-\texttt{seed\_hex}, \texttt{crate\_version}, \texttt{schema\_version},
-and \texttt{target\_triple} for replay.
+\texttt{seed\_hex}, \texttt{crate\_version} (\texttt{2.1.0}),
+\texttt{schema\_version}, and \texttt{target\_triple}
+(\texttt{aarch64-apple-darwin}) for replay; because
+\texttt{report\_seals} and \texttt{fig2}--\texttt{fig4} provenance
+footers hash \texttt{target\_triple} alongside \texttt{crate\_version},
+replays on other target platforms compare numerical values via the four
+seal-free CSV files and \texttt{fig1-hindcast-trajectories.svg}. A
+release-seal gate in the \texttt{powsec-cli} test suite asserts that the
+manifest \texttt{crate\_version} equals the workspace version, both
+\texttt{Cargo.lock} package versions, the mutation-policy release target
+and the Zenodo version, and that the seal prefixes printed in this
+manuscript and in \texttt{fig2}--\texttt{fig4} equal a fresh canonical
+replay on the reference target.
 
 \begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-002
+
+```yaml
+id: "CHG-20261223-002"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/.zenodo.json"
+  - "paper/README.md"
+  - "paper/figures"
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+breaking: false
+```
+
+Re-seals `paper/figures/fig2`--`fig4` and printed report digests (`f500c8f86637`, `5083e455cf1b`, `7b3ccdfee0bf`) under `powsec-cli` `2.1.0` (`aarch64-apple-darwin`), documents `target_triple` seal scope in `paper/README.md` (`0.6.0`) and `paper.qmd`, records the `4,645` final-tree plus `3,092` carried-forward (`238` killer-reverified) mutation composition, binds Figure 1 Panel A--D descriptions to their exact quantile versus ensemble-mean estimators, separates `R10` modeled zero insolvency fraction from legacy-contrast RMSEs and moves `R11` `NC`/`BIP-110` RMSEs to Column 3 alongside `q50` pinball and exceedance tuples in Column 4 under a broader diagnostics heading, updates `.zenodo.json` `publication_date` to `2026-12-23`, and regenerates `paper.tex` and `paper.pdf`.
 
 ## CHG-20261223-001
 

@@ -2,11 +2,11 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -40,9 +40,9 @@ Each `.pdf` file is rendered from its sibling `.svg` using `rsvg-convert`; the S
 for src in fig*.svg; do rsvg-convert -f pdf -o "${src%.svg}.pdf" "$src"; done
 ```
 
-Canonical SVG SHA-256 digests (`powsec-cli backtest` seed `2026021700000000000000000000000000000000000000000000000000000001`):
+Canonical SVG SHA-256 digests (`powsec-cli` `2.1.0` on reference target `aarch64-apple-darwin`, seed `2026021700000000000000000000000000000000000000000000000000000001`; `fig2`--`fig4` embed target- and crate-version-bound report seals, whereas `fig1` is seal-free):
 
 - `fig1-hindcast-trajectories.svg`: `18d6995805ca8733ffe50cdaf2cc2aede34e280c6a071fcfaa308413cea65eef`
-- `fig2-table3-scorecard-comparison.svg`: `f9bec139179015e46402824f18ef2cca15c0a82c82854911298d5bd61f0ac360`
-- `fig3-engine-shapley-attribution.svg`: `da9059c17568917e869af2fd7d8f53fa2a86cf56798e11e6b7a85d57e08cb2c5`
-- `fig4-early-warning-timeline.svg`: `c060f0557b6dbda983e661b316f5f575eb76175d2e019e8c539c6f9f97c4e5f4`
+- `fig2-table3-scorecard-comparison.svg`: `bd0a027afe4421bf627b7f571bc2efc0b24a131905a96f5505827bb407dcaad7`
+- `fig3-engine-shapley-attribution.svg`: `328ab1432ef0a48411bdf2243dc11b5a7d4d5e17b004f472d79c5ae2d3ba9ee4`
+- `fig4-early-warning-timeline.svg`: `0d2d029f078b3cb79c446487a952991806ffdf31ff77480560742cc18befb6be`

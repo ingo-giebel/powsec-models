@@ -2,17 +2,31 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.37.0"
+version: "0.38.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "programs/rust/Cargo.toml"
+breaking: false
+```
+
+Inherits workspace package version `2.1.0` from `programs/rust/Cargo.toml` so `powsec-core` report-seal provenance hashes `crate_version = "2.1.0"` with zero `.rs` source modifications.
 
 ## CHG-20261222-009
 
