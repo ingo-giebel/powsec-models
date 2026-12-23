@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261223-005
+
+```yaml
+id: "CHG-20261223-005"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "forecasts/README.md"
+breaking: false
+```
+
+Discloses a second faulty price record, from November 25, 2011, that the plan of the second test required us to check. Repeating the test with a corrected value changes no verdict. Names two further years without which the difficulty forecast and the seven-day swing are borderline or miss. Models and rules of the live test are unchanged.
 
 ## CHG-20261223-004
 

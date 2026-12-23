@@ -271,9 +271,11 @@ Fees follow a weekly rhythm and return slowly to their usual level after a spike
 The second program was first written from our description alone. It found gains of similar size for all eight forecasts, although the description left details open. Under a stricter correction, the price range did not pass on Coinbase data. With our exact formulas, the program reproduced all eight results. It also confirmed that later data cannot influence a forecast: we replaced everything after June 2021 with nonsense, and no earlier forecast changed. It then left out single years, limited the training to four years and used a different significance test.
 
 - **Four forecasts passed everything:** the one-day swing, the 4% move and both fee forecasts.
-- **Four need caution.** The seven-day swing, the range and the difficulty forecast lose significance if 2017 is left out, the range also without several other years. The 10% fall loses it without 2019 or with only four years of training. With the other significance test, the 10% fall fails, and so does the range on Coinbase data. The gains themselves remain positive throughout.
+- **Four need caution.** The seven-day swing, the range and the difficulty forecast lose significance if 2017 is left out, the range also without several other years. The difficulty forecast is borderline without 2018, and the seven-day swing narrowly misses on Bitstamp without 2020. The 10% fall loses it without 2019 or with only four years of training. With the other significance test, the 10% fall fails, and so does the range on Coinbase data. The gains themselves remain positive throughout.
 
 One data error nearly misled us. In our first run, the swing models failed badly in 2017. The cause was a single faulty record: Coinbase reports a low of $0.06 for April 15, 2017. We replaced that day with the Bitstamp record and repeated the first group on Bitstamp data alone, with the same result.
+
+A second faulty record stayed in the data of the second group. Bitstamp reports a high of $15.00 for November 25, 2011, when Bitcoin traded at about $2.50. Our plan required a check against Coinbase, which did not yet exist. We found this only after the test and repeated it with a high of $2.75. The gains of the three forecasts change by about 0.1 percentage points or less, and all three still pass.
 
 ### Forecasts published in advance {#sec-live}
 

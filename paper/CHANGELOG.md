@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-011
+
+```yaml
+id: "CHG-20261223-011"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Discloses a second faulty price record, from November 25, 2011, that the plan of the second test required us to check. Repeating the test with a corrected value changes no verdict. Names two further years without which the difficulty forecast and the seven-day swing are borderline or miss.
 
 ## CHG-20261223-010
 
