@@ -132,7 +132,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.11 Benchmarks
 
-**Simple benchmarks usually had smaller errors.** Root mean squared error (RMSE) measures the typical size of a miss, giving larger misses more weight. A ratio above one favors the simple benchmark. R3 covers 19 matched epochs. R9 compares difficulty ratios by price bin. The prior year uses 365 days ending February 17. The starred February 19 value uses information unavailable at the cutoff.
+**Simple benchmarks usually had smaller errors.** Root mean squared error (RMSE) measures the typical size of a miss, giving larger misses more weight. A ratio above one favors the simple benchmark. Epoch length covers 19 matched epochs. The last four rows compare difficulty ratios by price bin. The prior year uses 365 days ending February 17.
 
 ### 3.12 Price
 
@@ -184,7 +184,7 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 9 | Seven evaluation snapshots in `data/` | Record dates from `as_of_utc` or `effective_released_utc`; calendar rows include market closures. |
 | 11 | `table3-scorecard.json`, R1–R8 | Divide reported RMSE by fixed-origin RMSE. Use final pre-cutoff values, a 14-day target or zero as labeled. Exclude missing sessions. |
 | 11 | `public-miners-filings`, [score definitions](../../configuration/backtest-policy.json) | R5 uses equal-weight log returns of CIFR, CORZ, HUT, IREN and WULF minus BITF, CLSK, MARA and RIOT. |
-| 11, 14 | Scorecard R9, chain snapshot | Ten matched bins, weighted equally or by observed days. Constants: unchanged, prior 365-day mean or first later retarget, relative to Feb 17. |
+| 11, 14 | Scorecard R9, chain snapshot | Ten matched bins, weighted equally or by observed days. Constants: last value or prior 365-day mean, relative to Feb 17. |
 | 12, 13 | Daily summary | Spot, active computing power and difficulty: observed levels and daily simulated quantiles. Dates start the final zero runs. |
 | 15 | `etf-and-cme-flows`, daily summary, R12 | Feb 17 stock plus signed flows, versus opening stock less mean cumulative fund redemptions. Calendar returns use the preceding close. |
 | 16 | `engine-ablation-shapley.csv` | `main_effect` means for `max_log_price_drawdown` and 100 × `min_active_hashrate_fraction`. |

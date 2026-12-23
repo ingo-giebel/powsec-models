@@ -38,7 +38,7 @@ def test_vectors(tmp_path):
 
 def test_error_ratios():
     rows = f.benchmark_rows(f.Study(f.PAPER / "inputs"))
-    assert len(rows) == 15
+    assert len(rows) == 13
     for (_, ratio), expected in zip(
         rows,
         [
@@ -55,8 +55,6 @@ def test_error_ratios():
             0.0755 / 0.0766,
             0.064725 / 0.06105,
             0.0755 / 0.03165,
-            0.064725 / 0.0625,
-            0.0755 / 0.0795,
         ],
         strict=True,
     ):

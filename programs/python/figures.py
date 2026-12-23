@@ -558,51 +558,51 @@ def benchmark_rows(s):
     ]
     result = [
         row(
-            "R1   Price · last close",
+            "Price · last close",
             rmse("row1_spot_btc", "v2_spot_btc_close_usd"),
             s.spot,
             s.start,
         ),
         row(
-            "R2a   Hashrate · initial fleet",
+            "Hashrate · initial fleet",
             rmse("row2_hashrate_and_difficulty", "v2_daily_active_hashrate_ehs"),
             s.hr,
             s.cut["estimated_active_hashrate_ehs"],
         ),
         row(
-            "R2b   Difficulty · last value",
+            "Difficulty · last value",
             rmse("row2_hashrate_and_difficulty", "v2_daily_difficulty_close"),
             s.diff,
             s.cut["difficulty_close"],
         ),
         row(
-            "R3   Epoch length · target",
+            "Epoch length · target",
             rmse("row3_epoch_duration", "v2_epoch_duration_seconds"),
             durations,
             TARGET,
         ),
         row(
-            "R5   Mining equity spread · zero",
+            "AI vs. pure miners · zero",
             rmse("row5_ai_equity_spread", "v2_equity_spread_log_return"),
             spread,
         ),
         row(
-            "R6   Positive fund outflow · zero",
+            "Fund outflow days · zero",
             rmse("row6_spot_etf_redemption", "v2_positive_part_redemption_btc"),
             np.maximum(-flow, 0),
         ),
         row(
-            "R6   Net fund outflow · zero",
+            "Net fund outflow · zero",
             rmse("row6_spot_etf_redemption", "v2_signed_net_outflow_btc"),
             -flow,
         ),
         row(
-            "R7a   Futures basis · last value",
+            "Futures basis · last value",
             rmse("row7_cme_basis_and_unwind", "v2_cme_annualized_basis_pct"),
             *sessions(funds, "cme_annualized_basis_pct"),
         ),
         row(
-            "R8a   Strategy premium · last value",
+            "Strategy valuation · last value",
             r["row8_corporate_treasury"]["daily_gross_mnav"][0]["gross_mnav"]["scores"][
                 "rmse"
             ],
@@ -624,17 +624,16 @@ def benchmark_rows(s):
         / s.cut["difficulty_close"]
     )
     for name, constant in [
-        ("unchanged", 1),
+        ("last value", 1),
         ("prior year", trailing),
-        ("Feb 19*", s.diff[1] / s.diff[0]),
     ]:
         for weight, metric, w in [
-            ("Equal bins", "equal_bin_rmse", None),
-            ("Day weights", "reference_weighted_rmse", series(bins, "reference_count")),
+            ("equal bins", "equal_bin_rmse", None),
+            ("by days", "reference_weighted_rmse", series(bins, "reference_count")),
         ]:
             result.append(
                 row(
-                    f"R9   {weight} · {name}",
+                    f"Difficulty by price, {weight} · {name}",
                     curve[metric],
                     series(bins, "reference_mean"),
                     constant,
@@ -645,7 +644,7 @@ def benchmark_rows(s):
 
 
 def benchmarks(s):
-    fig, a = chart(4.7)
+    fig, a = chart(4.2)
     rows = benchmark_rows(s)
     a.set_xscale("log")
     a.grid(False)
@@ -667,7 +666,7 @@ def benchmarks(s):
         a.text(
             1.02,
             i,
-            f"{ratio:.3f}×",
+            f"{ratio:.2f}×",
             transform=a.get_yaxis_transform(),
             va="center",
             size=8.5,

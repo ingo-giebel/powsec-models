@@ -296,7 +296,7 @@ We chose these rules after the replay had been run, so they are not part of the 
 
 ## Results {#sec-results}
 
-![Error of the coupled model relative to a simple rule. Values above 1 mean that the simple rule was closer to the data.](figures/study-11-benchmarks.pdf){#fig-benchmarks width=100%}
+![Error of the coupled model divided by the error of a simple rule. Values above 1 mean that the simple rule was closer to the data. The last four rows compare difficulty by price group (@sec-r9).](figures/study-11-benchmarks.pdf){#fig-benchmarks width=100%}
 
 ### The model does not beat simple rules {#sec-scorecard-results}
 
@@ -324,7 +324,7 @@ The simulated ranges are also too narrow or misplaced. The 5–95% band containe
 
 ### Price: the simulated collapse came early and went too far {#sec-price}
 
-![Observed price and simulated range. The market stayed above the model's median on 97.9% of days.](figures/study-12-price.pdf){#fig-price width=100%}
+![Observed price and simulated range. The market closed above the model's median on 97.9% of days. Line and band show daily values across 256 paths, not a single path.](figures/study-12-price.pdf){#fig-price width=100%}
 
 The model's daily median first fell below $43,023 on June 5, half a year before the market reached that low. By December 6 it stood at $10,340, with a 5–95% range of $4,243 to $25,219. The market closed at $46,391 (@fig-price). On 38.0% of days, the observed price was above even the model's 95% quantile, which should happen on about 5% of days.
 
@@ -338,7 +338,7 @@ The observed network averaged 962 exahashes per second (EH/s). Its lowest daily 
 
 This does not mean that every simulated network stopped for good. Fleets can restart, and the model's median difficulty still changed after May 30. But a halt is far more damaging in the model than any slowdown in the data: without blocks, difficulty cannot adjust while the halt lasts.
 
-![Length of the 21 completed epochs relative to the two-week target. The slowest took 11.3% longer.](figures/study-04-epochs.pdf){#fig-epochs width=100%}
+![Length of the 21 completed epochs and the change in difficulty that followed. The slowest took 11.3% longer than the two-week target. Epoch 464 began before the test period.](figures/study-04-epochs.pdf){#fig-epochs width=100%}
 
 The protocol's own correction was enough in 2026. Nine of 21 adjustments lowered the difficulty. The slowest epoch took 11.3% longer than its target (@fig-epochs). At the weakest moment, on June 3, the computing power needed to overtake the network was 25.0% below its normal level for that difficulty. This is a temporary gap in the model's measure, not evidence of an attack or of lower total attack cost.
 
@@ -362,7 +362,7 @@ One group shows why a close match needs care. Between $40,000 and $45,000, the m
 
 ### Funds: the model sees only the exit {#sec-etf}
 
-![Spot ETF holdings and flows. Observed holdings fell moderately; the simulated funds were nearly emptied because the model has no deposits.](figures/study-15-funds.pdf){#fig-etf width=100%}
+![Spot ETF holdings, flows and bitcoin returns. Observed holdings fell moderately, whereas the simulated funds were nearly emptied. The simulated series ends on November 14. February and December (*) are partial months.](figures/study-15-funds.pdf){#fig-etf width=100%}
 
 Between February 18 and December 6, spot ETFs lost a net 98,663 BTC, or 7.8% of estimated opening holdings of 1,263,641 BTC. Days with net outflows add up to 388,291 BTC and days with net inflows to 289,627 BTC. Most of the net loss came late: 90,530 BTC left in the 14 sessions after November 14.
 
@@ -372,7 +372,7 @@ Fund flows and prices did move together. The rank correlation was 0.60 within a 
 
 ### What drives the simulated collapse {#sec-ablation}
 
-![Contribution of each engine to the simulated fall in price and mining power. Liquidity dominates the price effect.](figures/study-16-attribution.pdf){#fig-shapley width=100%}
+![Contribution of each engine to the largest simulated price fall and to the lowest level of mining power. Liquidity dominates the price effect.](figures/study-16-attribution.pdf){#fig-shapley width=100%}
 
 To find the driver, we ran all 32 combinations of engines with the same random shocks. The *Shapley value* then averages the effect of adding one engine over all possible orders [@owen-2014-sobol-indices-shapley]. Coupling lowers the final price to 0.30 times its value without coupling. Engine 5 accounts for practically all of it (@fig-shapley). The contributions of the other four engines, added without regard to sign, amount to 0.06% of the total.
 
@@ -382,9 +382,9 @@ For mining power, two engines matter. Of the total reduction of 0.087 in the min
 
 ### Pools, fees and miners' AI business {#sec-other}
 
-![Control over block production. In most of the test period, the two or three largest pools together found more than half of all blocks.](figures/study-06-pools.pdf){#fig-pools width=100%}
+![Concentration of block production. On every day, two or three owners together found more than half of all blocks. The upper panel shows the range that results from blocks of unknown origin.](figures/study-06-pools.pdf){#fig-pools width=100%}
 
-**Pools.** Two pools were enough for a majority of daily blocks on 60 days, three on 229 days and four on 3 days (@fig-pools). This concentration persisted throughout the period, whatever the price did. The proposed protocol change BIP-110 never came close to adoption: support peaked at 51 of 2,016 blocks, or 2.5% [@bip-0110-reduced-data-softfork].
+**Pools.** Two owners together found more than half of the day's blocks on 171 of 292 days; on the other 121 days it took three (@fig-pools). Counting pools by name hides this: two named pools were enough on only 60 days. This concentration persisted throughout the period, whatever the price did. The proposed protocol change BIP-110 never came close to adoption: support peaked at 51 of 2,016 blocks, or 2.5% [@bip-0110-reduced-data-softfork].
 
 **Fees.** The model fails here. The observed typical fee rate stayed between 0.9 and 5.5 satoshis per virtual byte (sat/vB). The model's error is 11,188 sat/vB, because long simulated halts let the queue grow without limit. The last value has an error of 0.67. The model also loses on the share of fees paid for inscriptions, data stored in transactions (0.258 against 0.039). Including these two rows, simple rules win ten of eleven comparisons.
 
@@ -392,7 +392,7 @@ For mining power, two engines matter. Of the total reduction of 0.087 in the min
 
 ## Early Warning {#sec-ews}
 
-![Hits and false alarms of all warning tests. A test on the diagonal is no better than chance.](figures/study-17-warnings.pdf){#fig-warnings width=100%}
+![Hits and false alarms of the warning tests. A test on the diagonal is no better than chance. Only the orange points concern the price.](figures/study-17-warnings.pdf){#fig-warnings width=100%}
 
 We tested whether simple indicators warn of trouble in time (@fig-warnings, @tbl-ews-short). *Skill* is the hit rate minus the false alarm rate: 0 means no better than chance and 1 is perfect.
 
@@ -677,7 +677,7 @@ The simulation program passed 787 automated tests. Deliberately inserted errors 
 
 \endgroup
 
-## References {#sec-refs}
+## References {#sec-refs .unnumbered}
 
 ::: {#refs}
 :::

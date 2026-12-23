@@ -159,6 +159,9 @@
 
 % Clean display-equation spacing and allow breaks in long aligned derivations
 \allowdisplaybreaks[2]
+
+% Leave spare space at the page end instead of stretching gaps around figures
+\AtBeginDocument{\raggedbottom\setlength{\intextsep}{12pt}}
 \usepackage{arxiv}
 \usepackage{orcidlink}
 \usepackage{amsmath}
@@ -211,16 +214,14 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
-  pdftitle={Out-of-Sample Empirical Evaluation and Coupled Stochastic Risk Modeling of Bitcoin's Proof-of-Work Security (2023--2026)},
+  pdftitle={The Collapse That Did Not Happen: Testing a Coupled Model of Bitcoin's Proof-of-Work Security Against 2026 Data},
   pdfauthor={Ingo Giebel},
   pdfkeywords={\xmpquote{Bitcoin}, \xmpquote{Proof-of-Work}, \xmpquote{mining
-economics}, \xmpquote{difficulty adjustment}, \xmpquote{hashrate
-concentration}, \xmpquote{Stratum
-V2}, \xmpquote{BIP-110}, \xmpquote{AI/HPC colocation}, \xmpquote{Spot
-Bitcoin ETF}, \xmpquote{corporate bitcoin treasury}, \xmpquote{market
-microstructure}, \xmpquote{jump-diffusion}, \xmpquote{quasi-Monte
-Carlo}, \xmpquote{Sobol sensitivity analysis}, \xmpquote{out-of-sample
-backtest}, \xmpquote{reproducible simulation}},
+economics}, \xmpquote{difficulty adjustment}, \xmpquote{death
+spiral}, \xmpquote{Spot Bitcoin ETF}, \xmpquote{market
+liquidity}, \xmpquote{pool concentration}, \xmpquote{transaction
+fees}, \xmpquote{stress testing}, \xmpquote{benchmark
+comparison}, \xmpquote{reproducible simulation}},
   colorlinks=true,
   linkcolor={blue},
   filecolor={Maroon},
@@ -229,538 +230,290 @@ backtest}, \xmpquote{reproducible simulation}},
   pdfcreator={LaTeX via pandoc}}
 
 
-\renewcommand{\today}{2026-12-22}
+\renewcommand{\today}{2026-12-23}
 \newcommand{\runninghead}{A Preprint }
-\renewcommand{\runninghead}{Bitcoin PoW Security: Out-of-Sample
-Follow-Up (2023--2026) }
-\title{Out-of-Sample Empirical Evaluation and Coupled Stochastic Risk
-Modeling of Bitcoin's Proof-of-Work Security (2023--2026)}
+\renewcommand{\runninghead}{Bitcoin PoW Security: Testing a Coupled
+Model Against 2026 Data }
+\title{The Collapse That Did Not Happen: Testing a Coupled Model of
+Bitcoin's Proof-of-Work Security Against 2026 Data}
 \def\asep{\\\\\\ } % default: all authors on same column
 \author{\textbf{Ingo
 Giebel}~\orcidlink{0009-0005-4238-000X}\\\\Independent Researcher\\\\}
-\date{2026-12-22}
+\date{2026-12-23}
 \begin{document}
 \maketitle
 \begin{abstract}
-This standalone follow-up research paper conducts a point-in-time
-empirical evaluation of Bitcoin's Proof-of-Work (PoW) security model
-over February 18--December 6, 2026 (\texttt{292} UTC calendar days;
-\texttt{202} open US equity sessions; \texttt{21} completed and
-\texttt{1} open \texttt{2016}-block difficulty retarget epochs),
-treating the February 17, 2026 study \emph{Quantitative Risk Assessment
-of Bitcoin's Proof-of-Work Security Model} (Zenodo preprint
-\texttt{v1.1.0}, DOI: \texttt{10.5281/zenodo.18675186}; preprint Concept
-DOI: \texttt{10.5281/zenodo.18675185}; frozen repository baseline
-\texttt{v1.2.0}) as a frozen ex-ante baseline. Informed by a PRISMA-2020
-systematic synthesis of \texttt{2,635} candidate records (\texttt{2,628}
-deduplicated works screened; \texttt{1,161} admitted domain sources
-spanning ten research pillars), we replace the four uncoupled Python
-sub-models of the baseline with a coupled five-engine stochastic
-simulation framework implemented in safe Rust (\texttt{powsec-core} and
-\texttt{powsec-cli}). The architecture unifies (i) discrete
-\texttt{2016}-block Poisson arrival splitting and exact \texttt{256}-bit
-consensus header replay, (ii) bivariate miner balance-sheet economics
-with AI/HPC colocation cashflow haircuts and restart hysteresis, (iii)
-entity-consolidated pool concentration, Stratum V2 Job Declaration
-separation, and \texttt{BIP-110} signaling dynamics, (iv) 4-MWU
-fluid-weight priority fee clearing with elastic eviction, and (v)
-state-dependent liquidity contraction across Spot Bitcoin ETP
-redemptions, CME cash-and-carry basis unwinds, corporate-treasury
-\texttt{mNAV}/debt-waterfall disposals, and derivatives margin
-liquidations. Eleven step-level BTC, OTC, and USD conservation laws
-check the specified stock, flow, and settlement identities at every
-step. For ex-post structural hindcasts, Stage 0 implements a log-space
-tolerance-certified adaptive conjugate Poisson-Gaussian conditional
-jump-posterior bridge driven by observed AI/HPC equity returns. All
-stochastic trajectories are partitioned by cryptographic
-\texttt{(master\_seed,\ path,\ stage,\ step)} \texttt{ChaCha20} keys and
-paired with a 64-dimension Owen-scrambled Sobol sensitivity suite and
-exact five-player Shapley ablation harness. Across \texttt{256} Regime 2
-conditioned hindcast paths and \texttt{2,048} full-factorial ablation
-paths (\texttt{32} coalitions \(\times\) \texttt{64} paths), the coupled
-framework reduces Row 9 binned difficulty-ratio equal-bin RMSE by
-\texttt{5.65x} relative to the static \texttt{v1.2.0} baseline
-(\texttt{0.3656} to \texttt{0.0647}; realized-weighted RMSE
-\texttt{0.2768} to \texttt{0.0755}), tracks AI-pivot vs.~pure-play miner
-equity spreads at RMSE \texttt{0.0280} (\texttt{95\%} stationary
-bootstrap CI \texttt{{[}0.0241,\ 0.0317{]}}), achieves \texttt{100\%}
-strictly pre-close warning recall across \texttt{4/4} dilated epochs and
-\texttt{9/9} downward retargets (\texttt{10} and \texttt{5} false
-alarms, respectively), and precedes \texttt{4/5} post-cutoff corporate
-Form \texttt{8-K} BTC sale windows (\texttt{6,916.0/6,948.0\ BTC} =
-\texttt{99.54\%} volume recall), while transparently isolating BTC price
-paths not anchored to realized BTC (\texttt{R1} RMSE
-\texttt{\$39,896.57}), fee-rate proxy error (\texttt{R4}), and
-static-grid versus calendar comparability boundaries.
+\textbf{Question.} Can a falling Bitcoin price, unprofitable miners and
+institutional selling reinforce one another until the network's security
+breaks down?
+
+\textbf{Methods.} We link five models in one simulation: block
+production, miner finances, mining pools, transaction fees and market
+liquidity. Settings are fixed with data up to February 17, 2026. We then
+replay the next 292 days in 256 simulated paths, compare them with
+observed data and with simple benchmarks, and switch each model on and
+off to see what drives the result. The work extends our earlier study of
+separate risk models (Giebel 2026).
+
+\textbf{Results.} The simulation produced a collapse that did not occur.
+Its median price on December 6 was \$10,340; the market closed at
+\$46,391. Its median mining power was zero from May 30; the observed
+average was 962 EH/s. Simulated spot funds lost almost all their bitcoin
+within 270 days, whereas observed net outflows over the full period were
+7.8\% of estimated opening holdings. Simple rules had smaller errors in
+eight of nine main comparisons. Bitcoin itself fell 50\% from its
+September high to its December low, while mining difficulty ended 15\%
+above its February level.
+
+\textbf{Meaning.} The 2026 data contradict this version of the death
+spiral. Its main weakness is a fund model that allows withdrawals but no
+deposits. For the price, the evidence suggests that mining cost is not a
+dependable floor and that fund flows move with the price without
+reliably announcing its next move. The model is a stress test, not a
+price forecast.
 \end{abstract}
 {\bfseries \emph Keywords}
 \def\sep{\textbullet\ }
 Bitcoin \sep Proof-of-Work \sep mining economics \sep difficulty
-adjustment \sep hashrate concentration \sep Stratum
-V2 \sep BIP-110 \sep AI/HPC colocation \sep Spot Bitcoin
-ETF \sep corporate bitcoin treasury \sep market
-microstructure \sep jump-diffusion \sep quasi-Monte Carlo \sep Sobol
-sensitivity analysis \sep out-of-sample backtest \sep reproducible
-simulation
+adjustment \sep death spiral \sep Spot Bitcoin ETF \sep market
+liquidity \sep pool concentration \sep transaction fees \sep stress
+testing \sep benchmark comparison \sep reproducible simulation
 
 
 
-\textbf{Repository:}
-\href{https://github.com/IngoGiebel/powsec-models}{github.com/IngoGiebel/powsec-models}
-(target release \texttt{v2.1.0}, MIT License)\\
-\textbf{Publication Status:} Standalone follow-up preprint (new Zenodo
-record planned; manuscript metadata in \texttt{paper/.zenodo.json})\\
-\textbf{Frozen Ex-Ante Baseline:} Giebel (2026), \emph{Quantitative Risk
-Assessment of Bitcoin's Proof-of-Work Security Model}
-(\texttt{2026-02-17}), Zenodo preprint \texttt{v1.1.0}, DOI
-\href{https://doi.org/10.5281/zenodo.18675186}{10.5281/zenodo.18675186}
-(preprint Concept DOI
-\href{https://doi.org/10.5281/zenodo.18675185}{10.5281/zenodo.18675185};
-software \texttt{v1.1.0}, DOI
-\href{https://doi.org/10.5281/zenodo.18673975}{10.5281/zenodo.18673975};
-frozen repository baseline \texttt{v1.2.0})
+\section{Introduction}\label{sec-intro}
 
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+\begin{figure}[H]
 
-\section{Introduction and Research Design}\label{sec-intro}
+\centering{
 
-Evaluating systemic risk in Bitcoin's Proof-of-Work (PoW) consensus
-layer (Nakamoto 2008) requires accounting for tight economic couplings
-linking cryptographic block production, industrial energy markets,
-mining-pool governance, transaction-fee auctions, and institutional
-capital structures. In February 2026, Giebel (2026) published
-\emph{Quantitative Risk Assessment of Bitcoin's Proof-of-Work Security
-Model} (Zenodo preprint \texttt{v1.1.0}, DOI
-\texttt{10.5281/zenodo.18675186}; preprint Concept DOI
-\texttt{10.5281/zenodo.18675185}; frozen repository baseline
-\texttt{v1.2.0}), examining four risk vectors---miner capitulation,
-blockchain content pollution, hashrate concentration, and institutional
-exit cascades---through four standalone Python simulation modules and
-static parameter stress grids.
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-01-overview.pdf}
 
-This paper is a \textbf{new standalone follow-up study}, not a version
-update under the February 2026 preprint Concept DOI
-(\texttt{10.5281/zenodo.18675185}) or software record
-(\texttt{10.5281/zenodo.18673975}). Throughout the abstract,
-methodology, empirical dataset freeze, and comparative backtest
-contract, the February 17, 2026 publication (Giebel 2026) is preserved
-verbatim as the \textbf{frozen ex-ante baseline}. Between that cutoff
-and December 2026, Bitcoin experienced four distinct structural episodes
-that directly tested the modeling assumptions of the uncoupled baseline:
+}
 
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Miner margin compression and DAA adjustment:} Following the
-  November 2026 drawdown (UTC close \texttt{\$77,423.98} on October 31
-  to \texttt{\$59,539.50} on November 30, \texttt{-23.10\%} monthly
-  close-to-close return) and early-December selloffs, spot BTC fell to
-  an intraday low of \texttt{\$40,810.66} and UTC close of
-  \texttt{\$43,023.47} on December 5, 2026. Estimated active hashrate
-  was \texttt{915.98\ EH/s} on November 30 and \texttt{973.68\ EH/s} on
-  December 3 (\texttt{135} blocks on December 3 imply \texttt{10.67}
-  minutes per block over that UTC day) without triggering an
-  uncontrolled death spiral, while rising industrial power-cost pressure
-  pushed marginal fleets toward breakeven.
-\item
-  \textbf{Pool concentration and \texttt{BIP-110} signaling dynamics:}
-  On the \texttt{292} evaluation days, the nominal pool Nakamoto
-  coefficient---defined as the smallest number of pools strictly
-  exceeding half of daily blocks using integer block counts---was
-  \texttt{2} on \texttt{60} days, \texttt{3} on \texttt{229} days, and
-  \texttt{4} on \texttt{3} days (differing from entity-adjusted template
-  control). Under the proposed modified-\texttt{BIP-9} temporary soft
-  fork \texttt{BIP-110} (\texttt{NO\_TIMEOUT},
-  \texttt{1109/2016\ =\ 55.01\%} lock-in threshold across
-  \texttt{STARTED} epochs \texttt{460–476}, mandatory bit-4 validity
-  across heights \texttt{961,632–963,647} in epoch \texttt{477}) (Ohm
-  2025), optional signaling peaked at \texttt{51/2016\ =\ 2.53\%} in
-  epoch \texttt{476} and recorded \texttt{0/2016} during the mandatory
-  window, demonstrating the empirical divergence between template
-  control, wire protocol identity (\texttt{DATUM} vs.~Stratum V2 Job
-  Declaration (Stratum V2 Reference Implementation Working Group 2023)),
-  and header version-bit signaling incentives.
-\item
-  \textbf{December 4, 2026 AI/HPC equity-beta selloff:} Whereas Giebel
-  (2026) treated miner diversification into AI/HPC colocation purely as
-  a stabilizing revenue buffer, the December 4, 2026 dual BTC and
-  AI-tech selloff (\texttt{BTC} log-return \texttt{-14.92\%}; AI index
-  \texttt{-4.69\%}) coincided with sharp losses across all nine tracked
-  listed miners (individual simple returns spanning \texttt{-5.28\%} for
-  \texttt{CIFR} to \texttt{-14.50\%} for \texttt{WULF}). In the pinned
-  \texttt{2023–2026} evaluation snapshot
-  (\texttt{data/public-miners-filings-2023-2026.json}), equal-weight
-  mean daily log returns were \textbf{\texttt{-9.77\%}}
-  (\texttt{-9.25\%} simple) across the five pre-cutoff AI/HPC-pivot
-  miners (\texttt{CIFR}, \texttt{CORZ}, \texttt{HUT}, \texttt{IREN},
-  \texttt{WULF}) versus \textbf{\texttt{-11.71\%}} (\texttt{-11.04\%}
-  simple) across the four pure-play BTC miners (\texttt{BITF},
-  \texttt{CLSK}, \texttt{MARA}, \texttt{RIOT}). Descriptively, AI-pivot
-  miners recorded smaller mean log losses (\texttt{-9.77\%}) than
-  pure-play peers (\texttt{-11.71\%}) on December 4; this single-day
-  cross-sectional comparison does not isolate the causal effect of
-  hosting. Separately, positive pre-cutoff AI-factor equity betas
-  provide the empirical motivation for modeling joint BTC/AI
-  equity-market exposure and hyperscaler credit-beta risk.
-\item
-  \textbf{Institutional outflows, basis unwinds, and corporate-treasury
-  \texttt{mNAV} dynamics:} November 2026 recorded
-  \texttt{\$6.2036\ billion} in net monthly US Spot BTC ETF outflows
-  (\texttt{-6,203,600,000\ USD} across open November sessions) alongside
-  macro de-risking, CME cash-and-carry basis unwinds, and passive
-  equity-index exclusion mechanics affecting leveraged corporate BTC
-  treasuries (Strategy / \texttt{MSTR} removal from MSCI indices
-  effective November 30, 2026, with \texttt{852,500\ BTC} disclosed on
-  November 30 at a \texttt{\$75,424/BTC} average cost basis).
-\end{enumerate}
+\caption{\label{fig-overview}Bitcoin's price fell by half between
+September and December 2026, but mining difficulty did not follow. All
+series are set to 100 on February 17, 2026. Hashprice is the daily
+revenue earned by one unit of mining power.}
 
-These observed co-movements serve as motivating structural hypotheses
-rather than standalone causal proofs. To keep later observations out of
-the calibration data, we use two SHA-256-pinned vintages:
+\end{figure}%
 
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Ex-ante calibration cutoff:} \texttt{2026-02-17T23:59:59Z}
-  (matching the publication date of Giebel (2026); \texttt{84} consensus
-  epochs and \texttt{1,144} UTC calendar days through block height
-  \texttt{937,155}).
-\item
-  \textbf{Evaluation window and cutoff:} \texttt{2026-02-18} through
-  \texttt{2026-12-06T23:59:59Z}, spanning exactly \textbf{\texttt{292}
-  UTC calendar days}, \textbf{\texttt{202} open US equity sessions}, and
-  \textbf{\texttt{21} completed (\texttt{464–484}) plus \texttt{1} open
-  \texttt{2016}-block retarget epochs} (total evaluation snapshot:
-  \texttt{105} epochs and \texttt{1,436} UTC calendar days through
-  height \texttt{979,085}).
-\end{itemize}
+Bitcoin pays for its own security. Miners spend electricity to add
+blocks, and they are paid in bitcoin. If the price falls far enough,
+some of them lose money and switch off. Blocks then arrive more slowly
+until the protocol lowers the mining difficulty, which it does only
+every 2,016 blocks. This raises an old concern: could a price fall, a
+shrinking network and forced selling feed on one another until the
+system fails? This scenario is often called a \emph{death spiral}.
 
-\subsection{Summary of Contributions}\label{sec-contrib}
+The question matters beyond mining. Since 2024, spot exchange-traded
+funds (ETFs) and listed companies have held large amounts of bitcoin.
+Their sales can move the price that miners depend on. Studying miners,
+fees or funds one at a time cannot show whether these links make a shock
+worse.
 
-This follow-up study makes five methodological and empirical
-contributions:
+The year 2026 offers a real test. Bitcoin closed at \$67,467 on February
+17, rose to \$86,595 on September 21 and fell to \$43,023 on December 5,
+a loss of 50.3\% from peak to trough (Figure~\ref{fig-overview}). On
+three days in December, mining revenue fell below the running cost of
+every fleet in our model. If the death spiral were easy to trigger, this
+is when we should have seen its first signs.
+
+\subsection{What we did}\label{sec-contrib}
+
+We built a simulation in which five models act on one another, fixed its
+settings with data available on February 17, and replayed the following
+292 days. We compared the replay with observations and with rules so
+simple that any useful model should beat them. We then switched
+individual models off to find out which of them produced the result.
+
+Our earlier study examined four of these risks separately (Giebel 2026).
+It serves here as a frozen point of comparison.
+
+\subsection{What we found}\label{sec-findings-short}
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{PRISMA-2020 systematic prior-art synthesis:} Documents a
-  reproducible multi-registry search and screening funnel
-  (\texttt{2,635} candidates \(\to\) \texttt{2,628} unique works \(\to\)
-  \texttt{1,161} admitted domain records across ten distinct pillars
-  \texttt{P01}--\texttt{P10}), identifying four structural literature
-  silos that isolate consensus, mining finance, fee auctions, and market
-  microstructure (Page et al. 2021).
+  \textbf{The network absorbed the shock.} Difficulty ended 15.3\%
+  higher than in February, and the slowest completed adjustment period
+  took 11.3\% longer than intended.
 \item
-  \textbf{Coupled five-engine mathematical architecture in safe Rust:}
-  Replaces four uncoupled Python scripts with a single-writer six-stage
-  coupled stochastic pipeline (\texttt{powsec-core} and
-  \texttt{powsec-cli}, \texttt{unsafe\_code\ =\ "forbid"}, zero
-  hard-coded domain tuning constants) governed by \texttt{171} distinct
-  JSON-Schema-validated property names and verified by \textbf{eleven
-  step-level BTC, OTC, and USD conservation laws}.
+  \textbf{The simulated collapse did not happen.} The model's median
+  price and mining power fell far below the observed values.
 \item
-  \textbf{Tolerance-certified conditioned jump-posterior bridge:}
-  Introduces an adaptive conjugate Poisson-Gaussian Stage 0 posterior
-  driver for Regime 2 ex-post structural hindcasts conditioned on
-  realized AI/HPC equity returns, featuring log-space geometric
-  upper-tail certification
-  (\(\mathbb{P}[J_t > N_t \mid y_t] \le \varepsilon_{\text{jump,tail}}\))
-  and exact exchangeable conditional Gaussian jump-mark splitting.
+  \textbf{The fund model is the clearest source of error.} It lets
+  investors withdraw but never deposit.
 \item
-  \textbf{Reproducible PRNG, RQMC Sobol, and Shapley ablation
-  infrastructure:} Partitions stochastic draws into cryptographically
-  isolated \texttt{(master\_seed,\ path,\ stage,\ step)}
-  \texttt{ChaCha20} streams (Bernstein 2008; Salmon et al. 2011) under
-  pure-Rust IEEE-754 arithmetic (IEEE Computer Society 2019), paired
-  with a 64-dimension bijective Owen-scrambled Sobol analyzer and an
-  exact five-player Shapley/interaction ablation harness.
+  \textbf{Within the model, liquidity drives the price.} Mining, fees
+  and pools add almost nothing to the simulated price fall.
 \item
-  \textbf{Strict point-in-time evaluation contract and verified
-  early-warning tests:} Separates frozen \texttt{v1.2.0} static stress
-  grids from dated calendar hindcasts across a 12-row scoring matrix
-  using squared error (consistent for the conditional mean, reported on
-  the original unit scale via its sample root-mean-square, RMSE) and
-  pinball loss (consistent for the target quantile, strictly so when
-  unique) (Gneiting and Raftery 2007) alongside calibration, rank, and
-  classification diagnostics and cadence-verified heteroskedasticity-
-  and autocorrelation-consistent (HAC) or stationary block-bootstrap
-  standard errors, while evaluating three operational early-warning
-  pillars across late-2026 realizations.
+  \textbf{Early warnings work for difficulty, not for price.} All nine
+  downward adjustments were flagged before they took effect, with five
+  false alarms. Skill in flagging sharp price drops was weak.
 \end{enumerate}
 
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+Section~\ref{sec-prior} places the work in the literature. Sections
+\ref{sec-arch} to \ref{sec-protocol} explain the model, the data and the
+test. Section~\ref{sec-results} and Section~\ref{sec-ews} report the
+results, Section~\ref{sec-limits} their limits, and
+Section~\ref{sec-conclusions} what they mean for Bitcoin's security and
+price.
 
-\section{PRISMA-2020 Systematic Prior-Art Synthesis}\label{sec-prisma}
+\section{Related Work}\label{sec-prior}
 
-To inform the model and its evaluation through primary literature rather
-than informal heuristics, we conducted a systematic prior-art review
-following the PRISMA-2020 reporting standard (Page et al. 2021). On
-December 7, 2026, programmatic queries spanned five primary registries:
-Crossref DOI metadata, DataCite archival proceedings, OpenAlex scholarly
-indexing, the arXiv Atom archive (\texttt{cs.CR}, \texttt{q-fin.CP},
-\texttt{q-fin.TR}, \texttt{q-fin.RM}, \texttt{econ.EM},
-\texttt{stat.CO}), and canonical regulatory and protocol repositories
-(\texttt{sec.gov}, \texttt{bis.org}, \texttt{bitcoin.org},
-\texttt{bitcoin/bips}, \texttt{bitcoin/bitcoin},
-\texttt{stratum-mining/sv2-spec}, \texttt{ieee.org}, and IETF RFCs).
+\begin{figure}[H]
 
-\subsection{Screening Funnel and Multi-Criteria
-Appraisal}\label{sec-prisma-funnel}
+\centering{
 
-Deduplication matched normalized DOIs, arXiv identifiers, and normalized
-titles across editions; where a working paper, conference paper, and
-journal article represented the same intellectual work, the canonical
-archival edition retained cross-edition provenance links.
-Table~\ref{tbl-prisma} summarizes the final screening funnel and local
-archival staging inventory.
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-02-literature.pdf}
+
+}
+
+\caption{\label{fig-literature}Research on consensus, mining, fees and
+markets has developed along separate lines. We screened 2,628 unique
+works and included 1,161.}
+
+\end{figure}%
+
+We searched scholarly databases, preprint archives and the official
+sources for protocol and regulatory documents on December 7, 2026, and
+report the review according to PRISMA 2020, a standard for systematic
+reviews (Page et al. 2021). The search returned 2,635 records, 2,628 of
+them unique; 1,161 met our criteria (Figure~\ref{fig-literature}).
+Appendix \ref{sec-app-literature} gives the screening steps and the main
+sources for each topic. Four lines of research matter most here.
+
+\textbf{Consensus and attacks.} This work analyzes how blocks are
+produced, how difficulty adjusts and how miners can cheat (Garay et al.
+2017; Pass et al. 2017; Kraft 2015; Eyal and Sirer 2018; Sapirshtein et
+al. 2017). It usually takes the exchange rate and the miners' finances
+as given. Studies of pool size also need care: a pool's share of blocks
+is not the same as control over their contents (Cong et al. 2020; Gencer
+et al. 2018).
+
+\textbf{Mining economics.} Equilibrium models explain how price and
+competition determine mining power (Prat and Walter 2021; Capponi et al.
+2023). Others value mining hardware or flexible power use (Yaish and
+Zohar 2023; Helou et al. 2023). Credit limits, falling share prices and
+income from hosting artificial intelligence (AI) computing are typically
+left out.
+
+\textbf{Transaction fees.} Queueing models explain fees through
+competition for limited block space (Huberman et al. 2021; Easley et al.
+2019). They commonly assume that blocks arrive at a steady average pace.
+That assumption fails precisely when miners leave.
+
+\textbf{Markets and liquidity.} This research covers price jumps (Merton
+1976; Duffie et al. 2000), the price impact of large orders (Kyle 1985;
+Almgren and Chriss 2001; Obizhaeva and Wang 2012; Gatheral 2010; Donier
+and Bonart 2015) and the gap between futures and spot prices (Schmeling
+et al. 2026). Block production plays no role in it.
+
+Each line answers its own question well. None of them shows what happens
+when all four respond to the same shock and to one another. That is the
+gap this paper addresses.
+
+\section{The Coupled Model}\label{sec-arch}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-03-model.pdf}
+
+}
+
+\caption{\label{fig-model}Five models share one state. A price shock
+changes miner income, mining power, block times, fees and forced sales,
+and those sales feed back into the price.}
+
+\end{figure}%
+
+The model consists of an external market driver and five linked parts,
+which we call \emph{engines} (Figure~\ref{fig-model}). The driver
+supplies random price and stock-market shocks. Each engine answers one
+question and passes its result on. Table~\ref{tbl-engines} gives an
+overview; the rest of this section states the equations.
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3000}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3000}}@{}}
-\caption{PRISMA-2020 prior-art screening funnel and staging inventory
-(\protect\texttt{2026-12-09}).}\label{tbl-prisma}\tabularnewline
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2700}}@{}}
+\caption{The five engines, the question each answers and what the
+coupling adds.}\label{tbl-engines}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Stage
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Count
+Engine
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Disposition
+Question
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it calculates
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What linking adds
 \end{minipage} \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
-Stage
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Count
+Engine
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Disposition
+Question
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it calculates
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What linking adds
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Candidate records identified across registries & 2,635 & Programmatic
-registry queries prior to edition deduplication \\
-Duplicate preprint, working-paper, and conference editions removed & 7 &
-Merged into canonical archival records with edition links \\
-Unique deduplicated domain candidates screened & 2,628 & Full
-disposition recorded in screening provenance log \\
-Excluded out of scope (\texttt{excluded-out-of-scope}) & 24 & No
-mechanistic link to the five coupled engines \\
-Excluded lower-priority tail (\texttt{excluded-lower-priority-tail}) &
-1,443 & Discovery candidates not selected for the final register and not
-excluded by the separate scope audit \\
-Admitted domain prior-art records & 1,161 & Evaluated across Pillars
-\texttt{P01}--\texttt{P10} with CSL-JSON metadata \\
-Seeded engineering and formatting standards & 26 & Normative tooling
-records maintained alongside domain corpus \\
-Total active reference register records & 1,187 & Indexed with validated
-provenance and methodological limits \\
-Staged primary full-text and spec artifacts & 624 & \texttt{588} PDFs,
-\texttt{33} protocol/code specs, \texttt{3} full-text HTML sources \\
+\textbf{1 Block production} & How fast do blocks arrive, and when does
+difficulty change? & Random block arrivals; adjustment after 2,016
+blocks & Mining power reacts to income instead of being fixed \\
+\textbf{2 Miners} & Who keeps running, sells coins or fails? & Cash,
+debt, power cost and bitcoin holdings of four fleets & Forced sales move
+the price that caused them \\
+\textbf{3 Pools} & Who controls block contents? & Shares by owner;
+support for protocol changes & Shares shift when fleets switch off \\
+\textbf{4 Fees} & What do users pay for block space? & Two queues
+competing for limited space & Slow blocks lengthen the queue; fees
+support miners \\
+\textbf{5 Liquidity} & How far do sales push the price? & Sales by
+funds, companies, miners and leveraged traders; price impact & Lower
+prices can trigger further sales \\
 \end{longtable}
 
-Every admitted domain record receives a composite \texttt{0–100} score
-summing four distinct \texttt{0–25} dimensions: \emph{methodological
-rigor}, \emph{coupled-model relevance}, \emph{citation and domain
-authority} (age-normalized OpenAlex velocity for scholarly works,
-deployment/normative authority for protocol standards and regulatory
-orders), and \emph{openness and reproducibility}. Tiers are strictly
-deterministic functions of composite score without manual overrides:
-\texttt{Tier\ S} (\(\ge 83\), \texttt{304} records, governing core
-equations and acceptance benchmarks), \texttt{Tier\ A} (\texttt{70–82},
-\texttt{747} records, supplying calibration bounds and comparators),
-\texttt{Tier\ B} (\texttt{58–69}, \texttt{109} records, providing
-context and boundary checks), and \texttt{Tier\ C} (\(< 58\), \texttt{1}
-documented rejected alternative: stateful \texttt{MT19937}). As a
-transparency limitation of the historical screening log, \texttt{40}
-admitted records ranked outside their pillar's initial top-\texttt{128}
-discovery cutoff without a recorded curated-anchor flag, reflecting
-consolidation-pass inclusions; exact replay of the historical admission
-filter from rank and flag columns alone is therefore not claimed.
+Two design choices matter for reading the results. First, every sale
+comes out of a finite stock. Eleven accounting checks compare opening
+balances, flows and closing balances at each step, so no coin is sold
+twice. Second, Engine 5 contains sales only. \textbf{Investors in the
+model can withdraw bitcoin from funds but cannot add any.}
+Section~\ref{sec-results} shows how much this matters.
 
-\subsection{\texorpdfstring{Domain-Pillar Mapping
-(\texttt{P01}--\texttt{P10})}{Domain-Pillar Mapping (P01--P10)}}\label{sec-pillars}
+\subsection{Order of calculation}\label{sec-pipeline}
 
-Table~\ref{tbl-pillars} maps the \texttt{1,161} admitted domain records
-across the ten distinct research pillars governing the coupled engine,
-sensitivity suite, and backtest harness.
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2308}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3077}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2308}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2308}}@{}}
-\caption{Domain-pillar distribution of the \protect\texttt{1,161}
-admitted prior-art records and primary \protect\texttt{Tier\ S}
-anchors.}\label{tbl-pillars}\tabularnewline
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Pillar
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Records
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Owning Component
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Primary \texttt{Tier\ S} and Key Anchors
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Pillar
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Records
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Owning Component
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Primary \texttt{Tier\ S} and Key Anchors
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{P01} Consensus \& DAA dynamics & 133 & Engine 1
-(\texttt{powsec-core}) & Nakamoto (2008); Bitcoin Core Developers
-(2024a); Garay et al. (2017); Pass et al. (2017); Kraft (2015); Poinsot
-and Corallo (2024) \\
-\texttt{P02} Adversarial mining \& governance & 143 & Engine 3
-(\texttt{HHI}, \texttt{SV2}, \texttt{BIP}) & Eyal and Sirer (2018);
-Sapirshtein et al. (2017); Heilman et al. (2015); Stratum V2 Reference
-Implementation Working Group (2023); Ohm (2025); Gencer et al. (2018);
-Cong et al. (2020) \\
-\texttt{P03} Miner balance sheets \& energy/AI & 120 & Engine 2 \& SEC
-10-Q/10-K & Prat and Walter (2021); Yaish and Zohar (2023); Capponi et
-al. (2023); Helou et al. (2023) \\
-\texttt{P04} Mempool queues \& fee auctions & 125 & Engine 4 (4-MWU
-queue) & Huberman et al. (2021); Easley et al. (2019); Capponi et al.
-(2022); Bitcoin Core Developers (2024b); Rodarmor (2024) \\
-\texttt{P05} Jump-diffusion \& Brownian bridges & 113 & Stage 0 \&
-Regime 2 bridge & Merton (1976); Duffie et al. (2000); Metwally and
-Atiya (2002); Beskos et al. (2012) \\
-\texttt{P06} Microstructure \& fire-sale impact & 110 & Engine 5a (depth
-\& impact) & Kyle (1985); Almgren and Chriss (2001); Obizhaeva and Wang
-(2012); Gatheral (2010); Donier and Bonart (2015) \\
-\texttt{P07} Spot ETFs, basis \& BTC treasuries & 89 & Engine 5b \& flow
-corpus & U.S. Securities and Exchange Commission (2024); U.S. Securities
-and Exchange Commission (2025); Schmeling et al. (2026); Merton
-(1974) \\
-\texttt{P08} Randomized QMC \& Sobol indices & 124 & Sobol sensitivity
-suite & Sobol (2001); Owen (1997); Burley (2020); Kucherenko et al.
-(2011); Owen (2014); Jansen (1999) \\
-\texttt{P09} Scoring rules \& tail backtesting & 125 & Out-of-sample
-backtest & Gneiting and Raftery (2007); Fissler and Ziegel (2016);
-Acerbi and Szekely (2014); Diebold and Mariano (1995); Giacomini and
-White (2006); Kupiec (1995); Christoffersen (1998) \\
-\texttt{P10} Deterministic PRNG \& simulation & 79 & \texttt{ChaCha20}
-\& IEEE-754 & Salmon et al. (2011); Bernstein (2008); Lewis and Shedler
-(1979); IEEE Computer Society (2019); Demmel and Nguyen (2014) \\
-\end{longtable}
-
-\subsection{Four Structural Literature Silos and Methodological
-Guardrails}\label{sec-silos}
-
-Screening \texttt{2,628} deduplicated works and synthesizing the
-\texttt{1,161} admitted records exposes four persistent silos that
-motivate our coupled architecture:
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Cryptographic consensus and adversarial mining (\texttt{P01},
-  \texttt{P02}):} Backbone analyses (Garay et al. 2017; Pass et al.
-  2017), difficulty-control models (Kraft 2015; Poinsot and Corallo
-  2024), selfish-mining equilibria (Eyal and Sirer 2018; Sapirshtein et
-  al. 2017), and eclipse attacks (Heilman et al. 2015) treat fiat
-  exchange rates, miner debt covenants, and order-book liquidity as
-  exogenous constants, while static pool-share analyses frequently
-  conflate pool risk-sharing (Cong et al. 2020; Gencer et al. 2018) with
-  block-template authorship.
-\item
-  \textbf{Mining economics and hardware/energy optionality
-  (\texttt{P03}):} Equilibrium mining models (Prat and Walter 2021;
-  Capponi et al. 2023) and ASIC pricing studies (Yaish and Zohar 2023)
-  capture hashprice competition and grid curtailment (Helou et al.
-  2023), yet typically omit working-capital credit cliffs, equity-index
-  drawdown covenants, and energized-MW AI/HPC colocation lease haircuts.
-\item
-  \textbf{Fee-market queues and block-space policy (\texttt{P04}):}
-  Queueing-theoretic fee models (Huberman et al. 2021; Easley et al.
-  2019) and dark-relay analyses (Capponi et al. 2022) assume stationary
-  transaction arrival intensities decoupled from epoch-dilation panics,
-  default full-RBF/TRUC package relay mechanics (Bitcoin Core Developers
-  2024b), and post-halving inscription/Runes demand shocks (Rodarmor
-  2024).
-\item
-  \textbf{Market microstructure, jump risk, and institutional wrappers
-  (\texttt{P05}--\texttt{P07}):} Jump-diffusion and exact bridge
-  sampling (Merton 1976; Duffie et al. 2000; Metwally and Atiya 2002;
-  Beskos et al. 2012), resilient execution-impact theory (Kyle 1985;
-  Almgren and Chriss 2001; Obizhaeva and Wang 2012; Gatheral 2010;
-  Donier and Bonart 2015), Spot ETP regulatory orders (U.S. Securities
-  and Exchange Commission 2024, 2025), crypto carry (Schmeling et al.
-  2026), and structural corporate-debt pricing (Merton 1974) treat PoW
-  block production as an invariant background utility.
-\end{enumerate}
-
-From \texttt{P07}--\texttt{P10}, four binding methodological guardrails
-shape every downstream engine: (a) ETP cash-only vs.~in-kind redemption
-rules are separated from stressed authorized-participant hedging, CME
-basis unwinds are modeled as a disjoint stock from ETP redemptions, and
-unsecured convertible debt triggers BTC disposals only upon cash or
-covenant shortfalls; (b) global variance-based sensitivity indices use
-Owen-scrambled Sobol nets and Shapley formulations (Sobol 2001; Owen
-1997, 2014; Burley 2020; Kucherenko et al. 2011; Jansen 1999); (c)
-out-of-sample evaluation separates consistent loss functions---squared
-error for the conditional mean (reported on the original unit scale as
-sample RMSE) and pinball loss for the target quantile (strictly
-consistent when the target quantile is unique) (Gneiting and Raftery
-2007; Fissler and Ziegel 2016)---from calibration, rank, and
-classification diagnostics, and explicitly recognizes finite-sample
-backtest power limits over \textasciitilde{}\texttt{300} daily
-observations (Kupiec 1995; Christoffersen 1998; Acerbi and Szekely 2014;
-Diebold and Mariano 1995; Giacomini and White 2006); and (d) numerical
-reproducibility enforces domain-separated \texttt{ChaCha20} keys,
-pure-Rust \texttt{libm} IEEE-754 operations, and fixed-order parallel
-reductions (Salmon et al. 2011; Bernstein 2008; Lewis and Shedler 1979;
-IEEE Computer Society 2019; Demmel and Nguyen 2014).
-
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
-
-\section{Coupled Five-Engine Mathematical Architecture}\label{sec-arch}
-
-The \texttt{powsec-models} framework executes on a uniform step grid
-\(\Delta t_h \in (0, 24]\) hours, with derived intervals
+Time advances in steps of \(\Delta t_h \in (0, 24]\) hours, with
 \(\Delta t_{\text{sec}} = 3600\Delta t_h\),
-\(\Delta t_{\text{day}} = \Delta t_h/24\), and
-\(\Delta t_{\text{yr}} = \Delta t_h/8760\). To eliminate intra-step
-price circularity and double counting, every step \(t \to t + \Delta t\)
-separates three distinct spot price marks: step-opening
-\(P^{\text{open}}_t = P_t\), post-exogenous mark \(P^{\text{exo}}_t\)
-(after Stage 0), and step-closing coupled mark
-\(P^{\text{close}}_t = P_{t+\Delta t}\) (after Stage 5).
-
-\subsection{Single-Writer Six-Stage Pipeline and Markov State
-Vector}\label{sec-pipeline}
-
-Within each step, immutable stage outputs pass strictly forward through
-six ordered stages with disjoint state-slice write ownership
-(Table~\ref{tbl-pipeline}).
+\(\Delta t_{\text{day}} = \Delta t_h/24\) and
+\(\Delta t_{\text{yr}} = \Delta t_h/8760\). Each step uses three prices:
+the opening price \(P^{\text{open}}_t = P_t\), the price after the
+external shock \(P^{\text{exo}}_t\), and the closing price after all
+sales \(P^{\text{close}}_t = P_{t+\Delta t}\). Keeping them apart
+prevents a sale from influencing the price at which it was decided.
+Within a step, the calculation runs in six stages
+(Table~\ref{tbl-pipeline}), and each part of the state is written by one
+stage only.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1100}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2200}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2300}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.5100}}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1500}}@{}}
-\caption{Six-stage causal execution order, single-writer state
-ownership, and PRNG stream
-isolation.}\label{tbl-pipeline}\tabularnewline
+\caption{The six stages of one step, what each writes and the
+random-number stream it uses.}\label{tbl-pipeline}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Stage
@@ -818,8 +571,11 @@ S_t = \Bigl(&X_t,\, \{X_{t-\ell\Delta t}\}_{\ell=1}^{K_{\text{hist}}},\, P^{\tex
 &\{B^{\text{corp}}_{m,t},\, L^{\text{conv}}_{m,t},\, L^{\text{sec}}_{m,t},\, C^{\text{corp}}_{m,t},\, E^{\text{corp}}_{m,t},\, U^{\text{idx}}_{m,t}\}_{m=1}^{M_{\text{corp}}}\Bigr).
 \end{aligned}\]
 
-\subsection{Stage 0: Exogenous Bivariate Jump-Diffusion and
-Brownian-Bridge Minimum}\label{sec-stage0}
+\subsection{External driver}\label{sec-stage0}
+
+Prices move in small steps and occasional jumps. The driver also
+produces the lowest price \emph{within} each step, because leveraged
+positions are closed at that low, not at the close.
 
 Exogenous spot BTC and AI/HPC equity factor returns follow a correlated
 bivariate Merton jump-diffusion (Merton 1976; Duffie et al. 2000) with
@@ -886,9 +642,11 @@ binary64 floating-point arithmetic can round to \texttt{1}) to Stage 5
 while preserving jump-order asymmetry (\texttt{(-0.20,\ +0.20)}
 vs.~\texttt{(+0.20,\ -0.20)}).
 
-\subsection{\texorpdfstring{Engine 1: Discrete \texttt{2016}-Block
-Poisson DAA and Exact \texttt{256}-Bit Consensus
-Replay}{Engine 1: Discrete 2016-Block Poisson DAA and Exact 256-Bit Consensus Replay}}\label{sec-engine1}
+\subsection{Engine 1: Block production}\label{sec-engine1}
+
+Blocks arrive at random. Their average pace depends on active mining
+power relative to difficulty. If miners leave, blocks slow down until
+2,016 of them have been found and the difficulty adjusts.
 
 Equilibrium network hashrate at epoch \(k\) derives authoritatively from
 consensus difficulty \(D_k \ge D_{\min}\) and target block interval
@@ -928,8 +686,13 @@ from (ii) single-regime \(z\)-confirmation latency
 2024a) alongside independent \texttt{BIP-54}/\texttt{BIP-94} timewarp
 diagnostics (Poinsot and Corallo 2024).
 
-\subsection{Engine 2: Bivariate Miner Balance Sheets, AI/HPC Haircuts,
-and Hysteresis Dispatch}\label{sec-engine2}
+\subsection{Engine 2: Miners}\label{sec-engine2}
+
+Each fleet compares expected income with its running cost. It switches
+off when income is too low and returns only when income exceeds the cost
+by a margin. Switching off is reversible; running out of cash and
+bitcoin is not. When cash runs low, a fleet first borrows and then sells
+bitcoin.
 
 Each miner cohort \(i \in \{1, \dots, N\}\) separates installed capacity
 \(h^{\text{inst}}_i\) (\texttt{EH/s}) from active capacity
@@ -989,9 +752,14 @@ and \(\Delta B^{\text{sell}}_{i,t} = 0\). Stage 5 settles cash at
 \(\iota_{i,t+\Delta t} = \mathbb{I}[\iota_{i,t} = 1 \lor (C_{i,t+\Delta t} < 0 \land B_{i,t+\Delta t} = 0)]\),
 strictly separate from reversible curtailment.
 
-\subsection{\texorpdfstring{Engine 3: Entity-Adjusted Pool
-Concentration, Stratum V2, and \texttt{BIP-110} State
-Machine}{Engine 3: Entity-Adjusted Pool Concentration, Stratum V2, and BIP-110 State Machine}}\label{sec-engine3}
+\subsection{Engine 3: Pools}\label{sec-engine3}
+
+Miners join pools to smooth their income. What matters for security is
+who chooses the transactions in a block. The engine therefore groups
+pools by owner and separates shares whose miners choose for themselves.
+Concentration is measured by the Herfindahl--Hirschman index (HHI), the
+sum of squared shares, and by the number of owners needed for a
+majority.
 
 At step opening (\(H_t > 0\)), raw routed pool weights
 \(\tilde{s}_{p,t} = \sum_{i=1}^N h^{\text{act}}_{i,t} W_{i,p}\)
@@ -1031,8 +799,25 @@ prior to \(K_t\) Bernoulli draws into the rolling
 \texttt{MUST\_SIGNAL}, \texttt{LOCKED\_IN}, \texttt{ACTIVE},
 \texttt{EXPIRED}) separately from the continuous-step rolling ring.
 
-\subsection{Engine 4: 4-MWU Fluid-Weight Fee Market and Eviction
-Thermostat}\label{sec-engine4}
+\subsection{Engine 4: Transaction fees}\label{sec-engine4}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-07-fees.pdf}
+
+}
+
+\caption{\label{fig-fees}How the modeled fee rate responds to the queue.
+A longer queue raises the fee; higher fees reduce new demand.}
+
+\end{figure}%
+
+Payments and data-carrying transactions compete for the same space
+(Figure~\ref{fig-fees}). Fewer blocks mean less space, a longer queue
+and higher fees. High fees in turn discourage new transactions, most of
+all those that only store data.
 
 Monetary (\(w_{\text{mon}}\) \texttt{WU}) and inscription/data
 (\(w_{\text{ins}}\) \texttt{WU}) arrivals follow fee-elastic Poisson
@@ -1064,65 +849,74 @@ drives the fee thermostat
 and updates per-block fee EMAs
 \((\hat{r}_{\text{fee}}, \hat{r}_{\text{ins}})\) whenever \(K_t > 0\).
 
-\subsection{Engine 5: Closed Stock-and-Flow Cascades, OU Impact, and
-Settlement}\label{sec-engine5}
+\subsection{Engine 5: Liquidity and forced sales}\label{sec-engine5}
 
-Engine 5 aggregates four closed BTC sell channels using opening states,
-current Stage 3 miner sale orders, Stage 5 narrative draws,
-\(P^{\text{exo}}_t\), and \(m^{\text{exo}}_t\):
+\begin{figure}[H]
 
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Spot ETF redemptions and CME basis unwinds (disjoint stocks):}
-  Negative \(W_{\text{mom}}\)-day log-momentum
-  \(R^{(W_{\text{mom}})}_t\) depletes redeemable ETF stock
-  \(A^{\text{ETF}}_t\) at hazard
-  \(\lambda^{\text{ETF}}_t = \chi_{\text{ETF}}\max(0, -R^{(W_{\text{mom}})}_t)/\max(A^{\text{ETF}}_t, \varepsilon_{\text{BTC}})\),
-  yielding
-  \(Q^{\text{ETF,spot}}_t = A^{\text{ETF}}_t(1 - e^{-\lambda^{\text{ETF}}_t\Delta t_{\text{day}}})\).
-  Separately, basis stock \(A^{\text{basis}}_t\) unwinds
-  \(Q^{\text{basis}}_t = \min(A^{\text{basis}}_t, \chi_{\text{basis}}\max(0, b^{\text{hurdle}} - b^{\text{fut}}_t)\Delta t_{\text{day}})\)
-  while annualized futures basis mean-reverts via
-  \(b^{\text{fut}}_{t+\Delta t} = b^{\text{fut}}_{\text{eq}} + e^{-\kappa_{\text{basis}}\Delta t_{\text{day}}}(b^{\text{fut}}_t - b^{\text{fut}}_{\text{eq}}) + \beta_{\text{basis}}\Delta\ln P^{\text{step}}_t\).
-\item
-  \textbf{Corporate BTC treasuries, \texttt{mNAV}, and
-  senior-secured-first debt waterfall:} Positive holdings
-  \(B^{\text{corp}}_{m,t} > 0\) are required before forming
-  \(\operatorname{mNAV}^{\text{gross}}_{m,t} = E^{\text{corp}}_{m,t}/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t)\)
-  or
-  \(\operatorname{LTV}^{\text{net}}_{m,t} = \max(0, L^{\text{conv}}_{m,t} + L^{\text{sec}}_{m,t} - C^{\text{corp}}_{m,t})/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t)\)
-  or triggering distress sales (\(Q^{\text{corp}}_{m,t} = 0\)
-  identically whenever \(B^{\text{corp}}_{m,t} = 0\)). Secondary
-  index-exclusion outflows \(\Delta U^{\text{idx}}_{m,t}\) depress
-  \(E^{\text{corp}}_{m,t}\) with absorbing wipeout below
-  \(\varepsilon_{\text{USD}}\) without draining corporate cash. Forced
-  BTC disposal triggers only when \(B^{\text{corp}}_{m,t} > 0\) and
-  either
-  \((\operatorname{mNAV}^{\text{gross}}_{m,t} < \theta_{\text{mNAV},m} \land \operatorname{LTV}^{\text{net}}_{m,t} > \theta_{\text{LTV},m})\)
-  or
-  \(L^{\text{sec}}_{m,t}/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t) > \theta_{\text{sec,LTV},m}\),
-  releasing
-  \(Q^{\text{corp}}_{m,t} = B^{\text{corp}}_{m,t}(1 - \exp(-\lambda_{\text{sale},m}\Delta t_{\text{day}}))\)
-  (\texttt{0} otherwise) and settling executed proceeds
-  \(R^{\text{corp}}_{m,t} = Q^{\text{corp}}_{m,t} P^{\text{exec}}_t\)
-  strictly senior-secured first
-  (\(\Delta L^{\text{sec}} \to \Delta L^{\text{conv}} \to \Delta C^{\text{corp}}\)).
-\item
-  \textbf{Distressed miner sales:}
-  \(Q^{\text{miner}}_t = \sum_{i=1}^N \Delta B^{\text{sell}}_{i,t}\).
-\item
-  \textbf{Narrative shocks and derivatives margin liquidations:} Poisson
-  narrative arrivals \(N^{\text{narr}}_t\) generate
-  \(Q^{\text{narr}}_t = N^{\text{narr}}_t q_{\text{narr}}\). Whenever
-  \(d^{\text{intra}}_t > \theta_{\text{dd}}\), open interest
-  \(O^{\text{deriv}}_t\) liquidates
-  \(Q^{\text{margin}}_t = O^{\text{deriv}}_t(1 - \exp(-(d^{\text{intra}}_t - \theta_{\text{dd}})/b_{\text{maint}}))\)
-  and replenishes exponentially toward \(O^{\text{deriv}}_0\), giving
-  total derivatives/narrative volume
-  \(Q^{\text{deriv}}_t = Q^{\text{narr}}_t + Q^{\text{margin}}_t\).
-\end{enumerate}
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-08-cascade.pdf}
+
+}
+
+\caption{\label{fig-cascade}The loop that drives the simulated collapse.
+Lower prices trigger withdrawals and sales, which lower the price again.
+No deposits interrupt it.}
+
+\end{figure}%
+
+Sales push the price down, and they do so more strongly when the market
+is already thin and volatile (Figure~\ref{fig-cascade}). Part of the
+volume is absorbed by private, off-exchange trades.
+
+Engine 5 adds up four sources of sales using opening states, current
+Stage 3 miner sale orders, Stage 5 narrative draws,
+\(P^{\text{exo}}_t\), and \(m^{\text{exo}}_t\).
+
+\textbf{Funds and futures.} Negative \(W_{\text{mom}}\)-day log-momentum
+\(R^{(W_{\text{mom}})}_t\) depletes redeemable ETF stock
+\(A^{\text{ETF}}_t\) at hazard
+\(\lambda^{\text{ETF}}_t = \chi_{\text{ETF}}\max(0, -R^{(W_{\text{mom}})}_t)/\max(A^{\text{ETF}}_t, \varepsilon_{\text{BTC}})\),
+yielding
+\(Q^{\text{ETF,spot}}_t = A^{\text{ETF}}_t(1 - e^{-\lambda^{\text{ETF}}_t\Delta t_{\text{day}}})\).
+Separately, basis stock \(A^{\text{basis}}_t\) unwinds
+\(Q^{\text{basis}}_t = \min(A^{\text{basis}}_t, \chi_{\text{basis}}\max(0, b^{\text{hurdle}} - b^{\text{fut}}_t)\Delta t_{\text{day}})\)
+while annualized futures basis mean-reverts via
+\(b^{\text{fut}}_{t+\Delta t} = b^{\text{fut}}_{\text{eq}} + e^{-\kappa_{\text{basis}}\Delta t_{\text{day}}}(b^{\text{fut}}_t - b^{\text{fut}}_{\text{eq}}) + \beta_{\text{basis}}\Delta\ln P^{\text{step}}_t\).
+
+\textbf{Corporate holders.} Positive holdings
+\(B^{\text{corp}}_{m,t} > 0\) are required before forming
+\(\operatorname{mNAV}^{\text{gross}}_{m,t} = E^{\text{corp}}_{m,t}/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t)\)
+or
+\(\operatorname{LTV}^{\text{net}}_{m,t} = \max(0, L^{\text{conv}}_{m,t} + L^{\text{sec}}_{m,t} - C^{\text{corp}}_{m,t})/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t)\)
+or triggering distress sales (\(Q^{\text{corp}}_{m,t} = 0\) identically
+whenever \(B^{\text{corp}}_{m,t} = 0\)). Secondary index-exclusion
+outflows \(\Delta U^{\text{idx}}_{m,t}\) depress
+\(E^{\text{corp}}_{m,t}\) with absorbing wipeout below
+\(\varepsilon_{\text{USD}}\) without draining corporate cash. Forced BTC
+disposal triggers only when \(B^{\text{corp}}_{m,t} > 0\) and either
+\((\operatorname{mNAV}^{\text{gross}}_{m,t} < \theta_{\text{mNAV},m} \land \operatorname{LTV}^{\text{net}}_{m,t} > \theta_{\text{LTV},m})\)
+or
+\(L^{\text{sec}}_{m,t}/(B^{\text{corp}}_{m,t} P^{\text{exo}}_t) > \theta_{\text{sec,LTV},m}\),
+releasing
+\(Q^{\text{corp}}_{m,t} = B^{\text{corp}}_{m,t}(1 - \exp(-\lambda_{\text{sale},m}\Delta t_{\text{day}}))\)
+(\texttt{0} otherwise) and settling executed proceeds
+\(R^{\text{corp}}_{m,t} = Q^{\text{corp}}_{m,t} P^{\text{exec}}_t\)
+strictly senior-secured first
+(\(\Delta L^{\text{sec}} \to \Delta L^{\text{conv}} \to \Delta C^{\text{corp}}\)).
+
+\textbf{Miners.}
+\(Q^{\text{miner}}_t = \sum_{i=1}^N \Delta B^{\text{sell}}_{i,t}\).
+
+\textbf{News shocks and leveraged positions.} Poisson narrative arrivals
+\(N^{\text{narr}}_t\) generate
+\(Q^{\text{narr}}_t = N^{\text{narr}}_t q_{\text{narr}}\). Whenever
+\(d^{\text{intra}}_t > \theta_{\text{dd}}\), open interest
+\(O^{\text{deriv}}_t\) liquidates
+\(Q^{\text{margin}}_t = O^{\text{deriv}}_t(1 - \exp(-(d^{\text{intra}}_t - \theta_{\text{dd}})/b_{\text{maint}}))\)
+and replenishes exponentially toward \(O^{\text{deriv}}_0\), giving
+total derivatives/narrative volume
+\(Q^{\text{deriv}}_t = Q^{\text{narr}}_t + Q^{\text{margin}}_t\).
 
 Combining OTC-eligible volume
 \(Q^{\text{elig}}_t = Q^{\text{ETF,spot}}_t + Q^{\text{basis}}_t + \sum_{m=1}^{M_{\text{corp}}} Q^{\text{corp}}_{m,t} + Q^{\text{miner}}_t\)
@@ -1157,12 +951,10 @@ Blended settlement price
 (falling back to \(P^{\text{exo}}_t\) at \(Q^{\text{elig}}_t = 0\))
 closes all balance sheets without leakage.
 
-\subsection{Eleven Step-Level Conservation Laws}\label{sec-conservation}
+\subsection{Accounting checks}\label{sec-conservation}
 
-At every step across every Monte Carlo path,
-\texttt{powsec-core::orchestrator} enforces eleven runtime conservation
-checks against caller-supplied finite tolerances
-(\texttt{SimulationError::ConservationViolation} on breach):
+Eleven checks run at every step of every path. If a balance does not
+close within the set tolerance, the simulation stops.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -1203,8 +995,862 @@ checks against caller-supplied finite tolerances
   \(\Delta L^{\text{sec}}_{m,t} + \Delta L^{\text{conv}}_{m,t} + (C^{\text{corp}}_{m,t+\Delta t} - C^{\text{corp}}_{m,t}) = Q^{\text{corp}}_{m,t} P^{\text{exec}}_t\).
 \end{enumerate}
 
-\subsection{Deterministic PRNG Partitioning and 64-D Owen-Scrambled
-Sobol RQMC}\label{sec-rng-sobol}
+\section{Data}\label{sec-data}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-09-coverage.pdf}
+
+}
+
+\caption{\label{fig-coverage}What the data cover. Settings use only
+information published by February 17, 2026; everything after that date
+is reserved for the test.}
+
+\end{figure}%
+
+We use public data from 2023 to 2026 and keep two versions of each data
+set (Figure~\ref{fig-coverage}). The first ends on February 17, 2026 and
+sets the model. The second runs to December 6, 2026 and is used only for
+the test. It spans 292 days, 202 trading sessions and 21 completed
+adjustment periods of 2,016 blocks, which we call \emph{epochs}.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.5400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2800}}@{}}
+\caption{Data sets and their use. File names and checksums are in
+Appendix \ref{sec-app-repro}.}\label{tbl-data}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Data
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Content
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Used for
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Data
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Content
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Used for
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Blockchain & Block times, difficulty, fees; mining power estimated from
+blocks & Engines 1 and 4 \\
+Prices & Daily bitcoin prices and an index of AI and computing stocks &
+External driver, test \\
+Listed miners & 130 company filings from nine miners & Engine 2 \\
+Pools & Daily blocks by pool; signals for the protocol proposal BIP-110
+& Engine 3 \\
+Funds and futures & Daily net flows of US spot ETFs; gap between futures
+and spot prices & Engine 5 \\
+Corporate holders & Holdings, sales and valuation of Strategy, the
+largest listed holder & Engine 5 \\
+\end{longtable}
+
+\textbf{Information enters when it was published.} A quarterly report
+counts from the moment the US securities regulator accepted it, not from
+the end of the quarter. Weekly futures reports count from their release.
+The report for February 17 appeared on February 20 and is therefore
+excluded from the settings.
+
+\textbf{Gaps stay gaps.} Nine futures sessions are missing because the
+contracts used to calculate the price gap were not archived. Listed
+miners do not report running mining power in a standard form. We fill
+neither gap with estimates.
+
+\textbf{Mining power is an estimate.} Nobody measures it directly. We
+infer it from difficulty and the number of blocks found, so daily values
+are noisy.
+
+\section{How We Tested the Model}\label{sec-protocol}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-10-evaluation.pdf}
+
+}
+
+\caption{\label{fig-evaluation}Three tests answer three different
+questions. They must not be mixed: a stress curve is not a dated
+prediction, and a replay is not a forecast.}
+
+\end{figure}%
+
+We ran three tests (Figure~\ref{fig-evaluation}). The first compares the
+stress curves of our February study with observations, grouped by price.
+The second replays February 18 to December 6 in 256 simulated paths. The
+third repeats the replay with every combination of engines switched on
+or off: 32 combinations with 64 paths each.
+
+\textbf{The replay is not a forecast made in February.} Its settings are
+fixed, but it receives the observed daily returns of AI and computing
+stocks. We also designed the coupled model after February, knowing some
+of what had happened. This gives the model an advantage over a true
+forecast, which makes its misses more telling.
+
+\subsection{Measuring errors}\label{sec-losses}
+
+We use the root mean square error (RMSE) for the average of the
+simulated paths. It keeps the unit of the data and gives large misses
+extra weight. For the simulated range, we use the \emph{pinball loss},
+which scores the 5\%, 50\% and 95\% quantiles, and \emph{coverage}, the
+share of days on which the observation fell inside the 5--95\% band
+(Gneiting and Raftery 2007; Christoffersen 1998). Lower losses are
+better; coverage should be close to 90\%.
+
+\subsection{Simple benchmarks}\label{sec-benchmarks}
+
+An error means little without a comparison. We therefore add three rules
+that need no model and use only information known on February 17:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Last value:} the series stays where it was.
+\item
+  \textbf{Protocol target:} each epoch takes exactly two weeks.
+\item
+  \textbf{Zero:} no net fund flow and no difference in stock returns.
+\end{itemize}
+
+We chose these rules after the replay had been run, so they are not part
+of the original test plan. They were not tuned. Where the last value
+could be an unlucky starting point, we also use the average of the
+preceding 365 days.
+
+\section{Results}\label{sec-results}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-11-benchmarks.pdf}
+
+}
+
+\caption{\label{fig-benchmarks}Error of the coupled model divided by the
+error of a simple rule. Values above 1 mean that the simple rule was
+closer to the data. The last four rows compare difficulty by price group
+(Section~\ref{sec-r9}).}
+
+\end{figure}%
+
+\subsection{The model does not beat simple
+rules}\label{sec-scorecard-results}
+
+The simple rule had the smaller error in eight of nine main comparisons
+(Figure~\ref{fig-benchmarks}, Table~\ref{tbl-benchmarks}). For the
+price, the model's error was more than four times as large; for mining
+power, about six times.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1800}}@{}}
+\caption{Root mean square errors, February 18 to December 6, 2026. The
+smaller error is bold. Compare within rows only. The two fund rows
+overlap. mNAV is the company's market value divided by the value of its
+bitcoin.}\label{tbl-benchmarks}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Quantity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(n\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Simple rule
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Error, simple rule
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Error, model
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Quantity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(n\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Simple rule
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Error, simple rule
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Error, model
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bitcoin price & USD & 292 & Last value & \textbf{9,075} & 39,897 \\
+Mining power & EH/s & 292 & Last value & \textbf{114.6} & 699.8 \\
+Difficulty & trillion & 292 & Last value & \textbf{11.39} & 11.81 \\
+Epoch length & seconds & 19 & Protocol target & \textbf{64,987} &
+183,507 \\
+AI-exposed minus pure miners & log return & 202 & Zero & \textbf{0.0255}
+& 0.0280 \\
+Fund outflow, outflow days only & BTC/day & 202 & Zero & \textbf{3,388}
+& 7,723 \\
+Fund net outflow & BTC/day & 202 & Zero & \textbf{4,308} & 8,777 \\
+Futures--spot gap & \% per year & 193 & Last value & 5.67 &
+\textbf{5.08} \\
+Strategy's valuation (mNAV) & ratio & 202 & Last value & \textbf{0.105}
+& 0.125 \\
+\end{longtable}
+
+The one win is not robust. Against the average of the previous year, the
+model also loses on the futures--spot gap (4.62 for the average, 5.08
+for the model). For difficulty, the same average has an error of 7.27
+trillion, well below the model's 11.81.
+
+The model does better on two other measures. For the \emph{next}
+difficulty at matched epochs, its error is 5.74 trillion, against 10.91
+for the last value and 7.04 for the previous-year average. This covers
+19 epochs and only simulated paths that reached them, in some cases 5 of
+256. For Strategy's valuation, its pinball loss is 0.029, against 0.045
+for the last value. These results show that parts of the model carry
+information. They do not show that it forecasts well overall.
+
+The simulated ranges are also too narrow or misplaced. The 5--95\% band
+contained the observed price on 62.0\% of days, mining power on 71.9\%
+and difficulty on 76.4\%, instead of 90\%.
+
+\subsection{Price: the simulated collapse came early and went too
+far}\label{sec-price}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-12-price.pdf}
+
+}
+
+\caption{\label{fig-price}Observed price and simulated range. The market
+closed above the model's median on 97.9\% of days. Line and band show
+daily values across 256 paths, not a single path.}
+
+\end{figure}%
+
+The model's daily median first fell below \$43,023 on June 5, half a
+year before the market reached that low. By December 6 it stood at
+\$10,340, with a 5--95\% range of \$4,243 to \$25,219. The market closed
+at \$46,391 (Figure~\ref{fig-price}). On 38.0\% of days, the observed
+price was above even the model's 95\% quantile, which should happen on
+about 5\% of days.
+
+The model allowed for a severe fall, and one did occur. But it misjudged
+the timing and the depth.
+
+\subsection{Mining: the network kept running}\label{sec-mining}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-13-network.pdf}
+
+}
+
+\caption{\label{fig-hashrate}Mining power and difficulty. The model's
+median mining power is zero from May 30; the observed network never came
+close to stopping.}
+
+\end{figure}%
+
+The observed network averaged 962 exahashes per second (EH/s). Its
+lowest daily estimate was 727 EH/s on July 22, and on December 5, the
+day of the price low, it stood at 988 EH/s. In the model, median mining
+power was zero on every day from May 30 onward
+(Figure~\ref{fig-hashrate}). From November 5, even the 95\% quantile was
+zero.
+
+This does not mean that every simulated network stopped for good. Fleets
+can restart, and the model's median difficulty still changed after May
+30. But a halt is far more damaging in the model than any slowdown in
+the data: without blocks, difficulty cannot adjust while the halt lasts.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-04-epochs.pdf}
+
+}
+
+\caption{\label{fig-epochs}Length of the 21 completed epochs and the
+change in difficulty that followed. The slowest took 11.3\% longer than
+the two-week target. Epoch 464 began before the test period.}
+
+\end{figure}%
+
+The protocol's own correction was enough in 2026. Nine of 21 adjustments
+lowered the difficulty. The slowest epoch took 11.3\% longer than its
+target (Figure~\ref{fig-epochs}). At the weakest moment, on June 3, the
+computing power needed to overtake the network was 25.0\% below its
+normal level for that difficulty. This is a temporary gap in the model's
+measure, not evidence of an attack or of lower total attack cost.
+
+\subsection{Mining cost was not a price floor}\label{sec-breakeven}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-05-fleets.pdf}
+
+}
+
+\caption{\label{fig-fleets}Bitcoin's price and the break-even prices of
+the four modeled fleets under the conditions of December 5. These are
+running costs at that day's difficulty and fees, not full costs and not
+price targets.}
+
+\end{figure}%
+
+A common argument says that bitcoin cannot stay below its cost of
+production. On December 4, 5 and 6, revenue per petahash per day was
+\$20.07, \$19.10 and \$20.25. The running costs of our four fleets range
+from \$20.86 to \$39.17. At such revenue, the model's rule would switch
+all four off. The real network's estimated power stayed between 938 and
+1,024 EH/s.
+
+At the difficulty of December 5, the three more efficient fleets break
+even at bitcoin prices of about \$47,000, \$50,000 and \$52,900, and the
+oldest at about \$88,200 (Figure~\ref{fig-fleets}). The market fell
+below all four. Real miners may have cheaper power, fixed contracts,
+hedges or reasons to wait, none of which our four fleets capture. Three
+days are too few to tell what a longer stay below these levels would do.
+
+\subsection{Difficulty at different prices: better than before, not
+better than an average}\label{sec-r9}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-14-bins.pdf}
+
+}
+
+\caption{\label{fig-bins}Difficulty relative to February 17, grouped by
+price. The coupled model improves on our February curves, but the
+average difficulty of the previous year is closer still.}
+
+\end{figure}%
+
+Our February study assumed that difficulty falls steeply with the price.
+Grouping days by price in steps of \$5,000 shows that it did not
+(Figure~\ref{fig-bins}). The coupled model reduces the error of the
+February curve from 0.366 to 0.065 when each price group counts equally,
+and from 0.277 to 0.075 when each day counts equally.
+
+That is an improvement over our own earlier work, not a success in
+absolute terms. The average difficulty of the 365 days before the test,
+a single number known in February, has errors of 0.061 and 0.032. It
+beats the model on both counts.
+
+One group shows why a close match needs care. Between \$40,000 and
+\$45,000, the model's difficulty ratio is 1.154 and the observed one
+1.153. The observation is a single day. In the simulated cases, about
+95\% of one of the main fleets was switched off, whereas the real
+network was running at 988 EH/s. A matching difficulty does not confirm
+the shutdown that accompanies it in the model.
+
+\subsection{Funds: the model sees only the exit}\label{sec-etf}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-15-funds.pdf}
+
+}
+
+\caption{\label{fig-etf}Spot ETF holdings, flows and bitcoin returns.
+Observed holdings fell moderately, whereas the simulated funds were
+nearly emptied. The simulated series ends on November 14. February and
+December (*) are partial months.}
+
+\end{figure}%
+
+Between February 18 and December 6, spot ETFs lost a net 98,663 BTC, or
+7.8\% of estimated opening holdings of 1,263,641 BTC. Days with net
+outflows add up to 388,291 BTC and days with net inflows to 289,627 BTC.
+Most of the net loss came late: 90,530 BTC left in the 14 sessions after
+November 14.
+
+The simulated funds lost 1,263,257 BTC, or 99.97\%, in the first 270
+days (Figure~\ref{fig-etf}). In the same 270 days, observed net outflows
+were only 8,133 BTC. The cause is visible in the design. Falling prices
+trigger withdrawals, withdrawals push the price down, and nothing ever
+flows back.
+
+Fund flows and prices did move together. The rank correlation was 0.60
+within a session and 0.84 over blocks of five sessions. As a signal for
+the \emph{next} session's price, flows were weak and imprecise (0.14).
+The reverse link was stronger: a price move was followed by a flow in
+the same direction in the next session (0.31). These are associations
+and do not prove what causes what.
+
+\subsection{What drives the simulated collapse}\label{sec-ablation}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-16-attribution.pdf}
+
+}
+
+\caption{\label{fig-shapley}Contribution of each engine to the largest
+simulated price fall and to the lowest level of mining power. Liquidity
+dominates the price effect.}
+
+\end{figure}%
+
+To find the driver, we ran all 32 combinations of engines with the same
+random shocks. The \emph{Shapley value} then averages the effect of
+adding one engine over all possible orders (Owen 2014). Coupling lowers
+the final price to 0.30 times its value without coupling. Engine 5
+accounts for practically all of it (Figure~\ref{fig-shapley}). The
+contributions of the other four engines, added without regard to sign,
+amount to 0.06\% of the total.
+
+Miners' sales are part of Engine 5's price equation, so this is a result
+rather than an assumption. It is still conditional on our settings. The
+switch for Engine 5 turns off the loss of market depth and the trigger
+for corporate sales; it does not turn off all selling. The finding says
+where the \emph{simulated} collapse comes from. It does not divide up
+the real price fall of 2026.
+
+For mining power, two engines matter. Of the total reduction of 0.087 in
+the minimum share of active mining power, liquidity contributes 0.058
+and block production 0.031. Appendix \ref{sec-app-shapley} lists all
+outcomes.
+
+\subsection{Pools, fees and miners' AI business}\label{sec-other}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-06-pools.pdf}
+
+}
+
+\caption{\label{fig-pools}Concentration of block production. On every
+day, two or three owners together found more than half of all blocks.
+The upper panel shows the range that results from blocks of unknown
+origin.}
+
+\end{figure}%
+
+\textbf{Pools.} Two owners together found more than half of the day's
+blocks on 171 of 292 days; on the other 121 days it took three
+(Figure~\ref{fig-pools}). Counting pools by name hides this: two named
+pools were enough on only 60 days. This concentration persisted
+throughout the period, whatever the price did. The proposed protocol
+change BIP-110 never came close to adoption: support peaked at 51 of
+2,016 blocks, or 2.5\% (Ohm 2025).
+
+\textbf{Fees.} The model fails here. The observed typical fee rate
+stayed between 0.9 and 5.5 satoshis per virtual byte (sat/vB). The
+model's error is 11,188 sat/vB, because long simulated halts let the
+queue grow without limit. The last value has an error of 0.67. The model
+also loses on the share of fees paid for inscriptions, data stored in
+transactions (0.258 against 0.039). Including these two rows, simple
+rules win ten of eleven comparisons.
+
+\textbf{AI business.} Many miners now also rent out computing capacity
+for AI. On December 4, when bitcoin fell sharply, the shares of five
+miners with AI business lost 9.8\% on average and those of four pure
+miners 11.7\% (mean log returns). Over all 202 sessions, the AI group
+lagged by 0.21 log points in total, which is not statistically
+distinguishable from zero. We find no clear evidence that the AI
+business protected or harmed these miners.
+
+\section{Early Warning}\label{sec-ews}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-17-warnings.pdf}
+
+}
+
+\caption{\label{fig-warnings}Hits and false alarms of the warning tests.
+A test on the diagonal is no better than chance. Only the orange points
+concern the price.}
+
+\end{figure}%
+
+We tested whether simple indicators warn of trouble in time
+(Figure~\ref{fig-warnings}, Table~\ref{tbl-ews-short}). \emph{Skill} is
+the hit rate minus the false alarm rate: 0 means no better than chance
+and 1 is perfect.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3300}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1500}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1100}}@{}}
+\caption{Selected warning tests. The events differ, so the skill values
+are not a ranking of price signals. Only the last row concerns the
+price. Appendix \ref{sec-app-ews} lists all
+tests.}\label{tbl-ews-short}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Warning signal
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Event
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Hits
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+False alarms
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Skill
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Warning signal
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Event
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Hits
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+False alarms
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Skill
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Slow blocks within the epoch & Difficulty is lowered & 9 of 9 & 5 of 12
+& 0.58 \\
+Slow blocks within the epoch & Epoch at least 4\% too long & 4 of 4 & 10
+of 17 & 0.41 \\
+Falling price over 10 days & Large fund outflow within 5 sessions & 34
+of 132 & 11 of 65 & 0.09 \\
+Low mining revenue & Mining power falls within 7 days & 0 of 204 & 0 of
+81 & 0.00 \\
+At least two signals combined & Sharp price drop within 5 days & 5 of 37
+& 19 of 250 & 0.06 \\
+\end{longtable}
+
+\textbf{Difficulty.} Slow blocks flagged every downward adjustment, 8 to
+13 days before it took effect. This is useful for miners and exchanges.
+It is also close to arithmetic, because blocks that arrive slowly early
+in an epoch already lower the next difficulty.
+
+\textbf{Price.} The combined signal caught 5 of 37 days that were
+followed by a sharp drop, and 19 of its 24 warnings were false. That is
+weak evidence at best.
+
+\textbf{Corporate sales.} Strategy's valuation fell below 0.70 in the
+week before four of its five reported sale windows. But such a warning
+was active on 28\% of all days, and the four hits fall within six weeks.
+They may be one episode rather than four successes.
+
+\section{Limitations}\label{sec-limits}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-18-limits.pdf}
+
+}
+
+\caption{\label{fig-limitations}What the model contains and what it
+leaves out.}
+
+\end{figure}%
+
+\textbf{One period, one market.} We test 292 days. They include one
+severe price fall, whose lowest point came two days before the data end.
+We do not know how miners would have reacted to several months at that
+level.
+
+\textbf{A replay, not a forecast.} The model received observed stock
+returns, and we designed it with some knowledge of 2026. The simple
+benchmarks were chosen after the replay. Any claim about forecasting
+needs a new period with all rules fixed in advance.
+
+\textbf{No new money.} Funds in the model have no deposits, and no other
+group of buyers responds to low prices. This omission pushes the
+simulated price down. We have not adjusted it after the fact, because
+fitting the model to the test data would make the test worthless.
+
+\textbf{Too few kinds of miners.} Four fleets stand for the whole
+industry. Each switches off as a block, so mining power drops in large
+steps. Real costs, contracts and hedges vary much more. The installed
+capacity of each fleet also stays fixed over the period.
+
+\textbf{Costs are assumptions.} The break-even prices follow from
+assumed electricity costs and efficiency. They describe running costs on
+one day, not full costs or the decision of an actual company.
+
+\textbf{Small numbers of events.} There were 21 epochs, five reported
+corporate sales and eleven days with a sharp price drop. The warning
+periods overlap. Intervals in the appendix that assume independent
+observations are therefore too narrow, and tests of rare events have
+little power (Kupiec 1995; Acerbi and Szekely 2014).
+
+\textbf{Simplified protocol and trading rules.} The simulation omits two
+small rounding rules of the Bitcoin software, an effect of about 0.05\%
+per adjustment; historical blocks are checked with the exact rules.
+Daily margin payments for futures are not modeled.
+
+\section{Conclusions}\label{sec-conclusions}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-19-findings.pdf}
+
+}
+
+\caption{\label{fig-conclusions}What we found and what it means.}
+
+\end{figure}%
+
+\subsection{What we learned about Bitcoin's
+security}\label{sec-meaning-security}
+
+\textbf{A price fall of 50\% did not break the network.} Mining power
+stayed near its average, difficulty rose over the period, and block
+production never slowed by more than 11.3\% over a full epoch. For a
+shock of this size and duration, the adjustment every 2,016 blocks was
+sufficient.
+
+\textbf{Unprofitable miners alone did not start a death spiral.} The
+simulated collapse combines three features: selling that feeds on
+itself, no new deposits, and fleets that leave in large blocks. In 2026,
+money flowed into funds as well as out, and miners did not leave when
+our cost estimates said they should.
+
+\textbf{Security income still depends on the price.} Fees averaged 2.9
+BTC per day, while newly issued coins amount to about 450 BTC per day at
+the target pace. Fees therefore contributed less than 1\% of miners'
+income in bitcoin. If the price stays low for a long time, fees at this
+level will not make up the difference. This is a slow pressure on
+security, not a sudden collapse.
+
+\subsection{What it means for the price of
+bitcoin}\label{sec-meaning-price}
+
+\textbf{Mining cost is not a safety net.} The price fell below the
+running costs of all our modeled fleets, and miners carried on. Cost
+estimates may mark zones in which miners come under pressure. They do
+not mark a price at which the market must turn.
+
+\textbf{Watch money flows, but do not expect them to give advance
+notice.} Fund flows and prices moved closely together in 2026. But the
+link from today's flow to the next session's price was weak. The link
+from today's price to the next session's flow was stronger.
+
+\textbf{Miners are unlikely to be the main source of selling pressure.}
+In the model, mining, fees and pools added almost nothing to the price
+fall. What mattered was how strongly the market reacted to sales. This
+is a statement about the model, but it points to where research should
+look.
+
+\textbf{A cascade is possible, but it is an extreme case.} Our
+simulation shows what one-sided selling could do: the median price fell
+to about \$10,300. In that simulation, funds lost nearly all their
+bitcoin and received no new deposits. The observed net loss was 7.8\%.
+The figure describes a stress scenario and says nothing about how likely
+it is.
+
+\textbf{We cannot say where the price will go next.} The model lost to
+the assumption that the price stays where it is, and its warnings barely
+distinguished sharp drops from ordinary days. Anyone who derives a price
+target from this work is misreading it.
+
+\subsection{What would change these conclusions}\label{sec-next}
+
+Three observations would change our view: mining power that drops
+sharply when revenue stays below cost for months; fund outflows that
+persist while no new buyers appear; and several epochs in a row that run
+far beyond two weeks.
+
+The next version of the model should let money flow into funds as well
+as out, replace the four fleets with a realistic spread of costs, and
+limit the growth of the fee queue. We will fix these changes, the
+benchmarks and the success criteria before looking at new data. Until
+then, the main result is a negative one, and a useful one: a plausible,
+carefully checked model of the death spiral was tested against a real
+price crash, and the data did not support it.
+
+\appendix
+
+\section{Literature Search}\label{sec-app-literature}
+
+Table~\ref{tbl-prisma} documents the screening. Table~\ref{tbl-pillars}
+lists the ten topics, the part of the model each informed and its main
+sources. Every included record received a score from 0 to 100 for rigor,
+relevance, authority and openness. For 40 records, the log does not
+explain why they were included despite a low initial rank. The selection
+can therefore not be repeated exactly from the log alone.
+
+\begingroup\footnotesize
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4800}}@{}}
+\caption{PRISMA-2020 prior-art screening funnel and staging inventory
+(\protect\texttt{2026-12-09}).}\label{tbl-prisma}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stage
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Count
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Disposition
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stage
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Count
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Disposition
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Candidate records identified across registries & 2,635 & Programmatic
+registry queries prior to edition deduplication \\
+Duplicate preprint, working-paper, and conference editions removed & 7 &
+Merged into canonical archival records with edition links \\
+Unique deduplicated domain candidates screened & 2,628 & Full
+disposition recorded in screening provenance log \\
+Excluded out of scope (\texttt{excluded-out-of-scope}) & 24 & No
+mechanistic link to the five coupled engines \\
+Excluded lower-priority tail (\texttt{excluded-lower-priority-tail}) &
+1,443 & Discovery candidates not selected for the final register and not
+excluded by the separate scope audit \\
+Admitted domain prior-art records & 1,161 & Evaluated across Pillars
+\texttt{P01}--\texttt{P10} with CSL-JSON metadata \\
+Seeded engineering and formatting standards & 26 & Normative tooling
+records maintained alongside domain corpus \\
+Total active reference register records & 1,187 & Indexed with validated
+provenance and methodological limits \\
+Staged primary full-text and spec artifacts & 624 & \texttt{588} PDFs,
+\texttt{33} protocol/code specs, \texttt{3} full-text HTML sources \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.0900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4800}}@{}}
+\caption{Domain-pillar distribution of the \protect\texttt{1,161}
+admitted prior-art records and primary \protect\texttt{Tier\ S}
+anchors.}\label{tbl-pillars}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pillar
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Records
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Owning Component
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Primary \texttt{Tier\ S} and Key Anchors
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pillar
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Records
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Owning Component
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Primary \texttt{Tier\ S} and Key Anchors
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{P01} Consensus \& DAA dynamics & 133 & Engine 1
+(\texttt{powsec-core}) & Nakamoto (2008); Bitcoin Core Developers
+(2024a); Garay et al. (2017); Pass et al. (2017); Kraft (2015); Poinsot
+and Corallo (2024) \\
+\texttt{P02} Adversarial mining \& governance & 143 & Engine 3
+(\texttt{HHI}, \texttt{SV2}, \texttt{BIP}) & Eyal and Sirer (2018);
+Sapirshtein et al. (2017); Heilman et al. (2015); Stratum V2 Reference
+Implementation Working Group (2023); Ohm (2025); Gencer et al. (2018);
+Cong et al. (2020) \\
+\texttt{P03} Miner balance sheets \& energy/AI & 120 & Engine 2 \& SEC
+10-Q/10-K & Prat and Walter (2021); Yaish and Zohar (2023); Capponi et
+al. (2023); Helou et al. (2023) \\
+\texttt{P04} Mempool queues \& fee auctions & 125 & Engine 4 (4-MWU
+queue) & Huberman et al. (2021); Easley et al. (2019); Capponi et al.
+(2022); Bitcoin Core Developers (2024b); Rodarmor (2024) \\
+\texttt{P05} Jump-diffusion \& Brownian bridges & 113 & Stage 0 \&
+Regime 2 bridge & Merton (1976); Duffie et al. (2000); Metwally and
+Atiya (2002); Beskos et al. (2012) \\
+\texttt{P06} Microstructure \& fire-sale impact & 110 & Engine 5a (depth
+\& impact) & Kyle (1985); Almgren and Chriss (2001); Obizhaeva and Wang
+(2012); Gatheral (2010); Donier and Bonart (2015) \\
+\texttt{P07} Spot ETFs, basis \& BTC treasuries & 89 & Engine 5b \& flow
+corpus & U.S. Securities and Exchange Commission (2024); U.S. Securities
+and Exchange Commission (2025); Schmeling et al. (2026); Merton
+(1974) \\
+\texttt{P08} Randomized QMC \& Sobol indices & 124 & Sobol sensitivity
+suite & Sobol (2001); Owen (1997); Burley (2020); Kucherenko et al.
+(2011); Owen (2014); Jansen (1999) \\
+\texttt{P09} Scoring rules \& tail backtesting & 125 & Out-of-sample
+backtest & Gneiting and Raftery (2007); Fissler and Ziegel (2016);
+Acerbi and Szekely (2014); Diebold and Mariano (1995); Giacomini and
+White (2006); Kupiec (1995); Christoffersen (1998) \\
+\texttt{P10} Deterministic PRNG \& simulation & 79 & \texttt{ChaCha20}
+\& IEEE-754 & Salmon et al. (2011); Bernstein (2008); Lewis and Shedler
+(1979); IEEE Computer Society (2019); Demmel and Nguyen (2014) \\
+\end{longtable}
+
+\endgroup
+
+\section{Numerical Methods}\label{sec-app-numerics}
+
+\subsection{Random numbers and sensitivity
+analysis}\label{sec-rng-sobol}
+
+Each path, stage and step has its own random-number stream. Switching
+one engine off therefore leaves the shocks of all others unchanged,
+which makes the comparison in Section~\ref{sec-ablation} possible.
 
 From the 32-byte scenario root key \(K_0\), \texttt{powsec-core} derives
 isolated 256-bit \texttt{ChaCha20} keys per
@@ -1231,12 +1877,15 @@ mixed-null replicate aggregation reporting
 \texttt{constant\_estimand\ =\ true} if and only if zero replicates
 exceed \texttt{sobol\_zero\_variance\_tol}.
 
-\subsection{Regime 2 Adaptive Conjugate Poisson-Gaussian Jump-Posterior
-Bridge}\label{sec-regime2}
+\subsection{Conditioning on observed stock returns}\label{sec-regime2}
 
-In Regime 2 ex-post structural hindcasts, Stage 0 conditions
-\((J_t, Y_{1..J_t})\) on the observed realized AI/HPC equity log-return
-\(y_t = \Delta\ln F^{\text{obs}}_t\). Setting
+The replay receives the observed daily return of AI and computing stocks
+and draws bitcoin shocks consistent with it. The equations below state
+how likely a jump was, given that return.
+
+In the replay, Stage 0 conditions \((J_t, Y_{1..J_t})\) on the observed
+realized AI/HPC equity log-return \(y_t = \Delta\ln F^{\text{obs}}_t\).
+Setting
 \(a_F = \mu_F - \tfrac{1}{2}\sigma_F^2 - \lambda_J\kappa_{J,\text{AI}}\),
 \(\Lambda_J = \lambda_J\Delta t_{\text{yr}}\),
 \(m_{F,n} = a_F\Delta t_{\text{yr}} + n\beta_{J,\text{AI}}\mu_J\), and
@@ -1292,195 +1941,20 @@ cap \(N_{J,\max} = 16\) deterministically aborts whereas
 \(N_{J,\max} = 64\) adapts to \(N_t = 19\) with omitted mass
 \(\le 1.40 \times 10^{-14} \le 10^{-12}\).
 
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+\section{Original Test Plan}\label{sec-app-contract}
 
-\section{\texorpdfstring{Empirical Dataset Freeze and Point-in-Time
-Provenance
-(\texttt{2023–2026})}{Empirical Dataset Freeze and Point-in-Time Provenance (2023--2026)}}\label{sec-data}
+Table~\ref{tbl-scoring} is the plan fixed before the replay. It defines
+twelve comparisons but no simple benchmarks. Those were added later
+(Section~\ref{sec-benchmarks}). \texttt{v1.2.0} denotes the scripts of
+the February study, \texttt{v2.0} the coupled model.
 
-The empirical JSON snapshots under \texttt{data/} undergo Draft 2020-12
-JSON Schema validation and SHA-256 verification before scoring. The five
-frozen \texttt{v1.2.0} baseline CSVs reside in
-\texttt{legacy/python-v1/output/}. Scenario files and runtime, backtest,
-and mutation policies reside in \texttt{configuration/}. Calibration
-uses only the ex-ante vintage (\texttt{2026-02-17T23:59:59Z}); the
-evaluation vintage extends to \texttt{2026-12-06T23:59:59Z}.
-Table~\ref{tbl-manifests} lists the core frozen manifests and empirical
-snapshots.
+\begingroup\scriptsize\setlength{\tabcolsep}{4pt}
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2308}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2308}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3077}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2308}}@{}}
-\caption{Core SHA-256-pinned empirical calibration and evaluation
-manifests and snapshots (full 64-hex digests recorded in
-\protect\texttt{data/README.md}).}\label{tbl-manifests}\tabularnewline
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Dataset / Manifest
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Cutoff (UTC)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Bytes
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SHA-256 (Prefix)
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Dataset / Manifest
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Cutoff (UTC)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Bytes
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-SHA-256 (Prefix)
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-\texttt{empirical-v1-cutoff-20260217-manifest.json} &
-\texttt{2026-02-17T23:59:59Z} & 3,411 & \texttt{f0207d84680acd1e} \\
-\texttt{empirical-m3-eval-20261206-manifest.json} &
-\texttt{2026-12-06T23:59:59Z} & 3,331 & \texttt{e69209205fb08936} \\
-\texttt{btc-consensus-epochs-2023-20260217.json} &
-\texttt{2026-02-17T23:59:59Z} & 519,628 & \texttt{47b156afa6007e80} \\
-\texttt{btc-consensus-epochs-2023-2026.json} &
-\texttt{2026-12-06T23:59:59Z} & 651,067 & \texttt{6f9cf6de180f434b} \\
-\texttt{btc-spot-and-ai-index-daily-2023-20260217.json} &
-\texttt{2026-02-17T23:59:59Z} & 650,090 & \texttt{f213e8ccc2f096d4} \\
-\texttt{btc-spot-and-ai-index-daily-2023-2026.json} &
-\texttt{2026-12-06T23:59:59Z} & 815,492 & \texttt{c1ac347ed16f38ae} \\
-\texttt{public-miners-filings-2023-20260217.json} &
-\texttt{2026-02-17T23:59:59Z} & 2,292,692 & \texttt{48ab8f0e5f8188c5} \\
-\texttt{public-miners-filings-2023-2026.json} &
-\texttt{2026-12-06T23:59:59Z} & 2,889,541 & \texttt{7f633470fdd393c0} \\
-\texttt{mining-pools-and-bip110-2023-20260217.json} &
-\texttt{2026-02-17T23:59:59Z} & 4,298,825 & \texttt{3fb0bc0d273ff177} \\
-\texttt{mining-pools-and-bip110-2023-2026.json} &
-\texttt{2026-12-06T23:59:59Z} & 5,385,566 & \texttt{e8af25726e0e980f} \\
-\texttt{etf-and-cme-flows-2024-20260217.json} &
-\texttt{2026-02-17T23:59:59Z} & 436,306 & \texttt{b856456d17d323e6} \\
-\texttt{etf-and-cme-flows-2024-2026.json} &
-\texttt{2026-12-06T23:59:59Z} & 601,563 & \texttt{ef8fcdc3cc7530b0} \\
-\texttt{corporate-treasuries-mnav-2023-20260217.json} &
-\texttt{2026-02-17T23:59:59Z} & 467,782 & \texttt{c655695b7e2cc184} \\
-\texttt{corporate-treasuries-mnav-2023-2026.json} &
-\texttt{2026-12-06T23:59:59Z} & 599,280 & \texttt{cb753a368290ad99} \\
-\end{longtable}
-
-Three point-in-time gates prevent specific forms of release-date
-leakage. They do not remove hindsight from model design (see
-Section~\ref{sec-limits}).
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Supplemental CFTC Commitments of Traders (COT) release
-  gating:} Because futures settlement tables hold open interest across
-  sessions without recording portal release timestamps, supplemental
-  snapshots pin \texttt{115} ex-ante
-  (\texttt{2023-12-05}--\texttt{2026-02-10}) and \texttt{157} evaluation
-  (\texttt{42} post-cutoff) futures-only reports (\texttt{133741} +
-  \texttt{133742}) at millisecond precision---excluding the
-  \texttt{2026-02-17} report (published
-  \texttt{2026-02-20T20:31:07.090Z}) from the
-  \texttt{2026-02-17T23:59:59Z} vintage.
-\item
-  \textbf{SEC EDGAR filings:} The Strategy panel grows from \texttt{90}
-  filings at calibration to \texttt{129} at evaluation. The listed-miner
-  panel grows from \texttt{96} to \texttt{130} filings (\texttt{14} for
-  \texttt{IREN}) across \texttt{9} tickers and \texttt{10} registrant
-  CIKs. Each filing enters at EDGAR acceptance
-  (\texttt{acceptance\_utc}, stored as \texttt{as\_of\_utc}), not at the
-  reporting period end or holdings date. We neither interpolate
-  quarterly data nor allocate the \texttt{1} pre-sample and \texttt{5}
-  in-sample Form \texttt{8-K} sale windows to individual days.
-\item
-  \textbf{Index-provider notices:} The \texttt{5} MSCI and \texttt{1}
-  Nasdaq-100 notices become known at \texttt{announcement\_utc} (also
-  \texttt{as\_of\_utc}), not at the index change's
-  \texttt{effective\_utc}. MSCI announced Strategy's deletion at
-  \texttt{2026-11-11T22:23:00Z}; the deletion took effect at
-  \texttt{2026-11-30T21:00:00Z}.
-\end{itemize}
-
-Separately, we verify the five baseline CSVs from Giebel (2026) against
-their recorded SHA-256 digests before RFC 4180 parsing
-(\texttt{powsec\_core::legacy\_v1}).
-
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
-
-\section{Out-of-Sample Scoring Protocol and Evaluation
-Matrix}\label{sec-protocol}
-
-We enforce strict separation across three evaluation regimes: (1)
-\textbf{Frozen \texttt{v1.2.0} baseline evaluation} against immutable
-legacy CSV artifacts on their native static grids without re-running
-unpinned Python code; (2) \textbf{Regime 2 conditioned \texttt{v2.0}
-structural hindcast} (\texttt{2026-02-18}--\texttt{2026-12-06}) fixing
-pre-cutoff parameters, initial state \(S_0\), and observed AI/HPC equity
-returns \(\Delta\ln F^{\text{obs}}_t\) via Section~\ref{sec-regime2};
-and (3) \textbf{Regime 3 matched-stream ablations} disabling each engine
-coupling under shared Stage 0 \texttt{ChaCha20} innovations.
-
-\subsection{Loss Functions, Diagnostics, and Dependence-Aware
-Inference}\label{sec-losses}
-
-Point forecasts are evaluated with squared error (which is consistent
-for the conditional mean) and summarized on the original unit scale via
-the square root of its sample average,
-\(\operatorname{RMSE} = \sqrt{T^{-1}\sum_{t=1}^T (y_t - \hat{y}_t)^2}\)
-(note that taking the square root after averaging preserves sample MSE
-ordering, whereas expected finite-sample \(\sqrt{\operatorname{MSE}}\)
-is not generally minimized by the conditional mean). Predictive
-quantiles at \(q \in \{0.05, 0.50, 0.95\}\) are evaluated with
-asymmetric pinball loss
-\(L_q(y, \hat{y}_q) = (y - \hat{y}_q)(q - \mathbb{I}[y < \hat{y}_q])\),
-which is consistent for the target quantile and strictly so when the
-target quantile is unique (Gneiting and Raftery 2007). These loss
-functions are complemented by calibration, rank, scenario-contrast, and
-classification diagnostics---empirical exceedance coverage (Kupiec 1995;
-Christoffersen 1998), Spearman rank correlation, and confusion-matrix
-metrics---which are not themselves strictly proper scoring rules. Serial
-dependence in continuous and daily loss series is handled via Bartlett
-Newey--West HAC and seeded stationary circular block-bootstrap standard
-errors (\texttt{powsec\_core::inference}), gated by strict cadence
-validation (\texttt{powsec\_core::cadence}) across unbroken UTC calendar
-days (\texttt{292}), open NYSE sessions (\texttt{202}), and contiguous
-\texttt{2016}-block epochs (\texttt{21}) so missing sessions (such as
-the \texttt{9} unarchived CME expiry-roll dates) are never silently
-compressed. For dated calendar rows, the point forecast is the
-cross-path ensemble mean; with sample-centered losses
-\(x_1, \dots, x_n\) and truncation lag \(L\), the Bartlett variance of
-the sample mean is
-\(n^{-2}\bigl[\sum_{t=1}^n x_t^2 + 2\sum_{k=1}^L \bigl(1 - \tfrac{k}{L+1}\bigr)\sum_{t=k+1}^n x_t x_{t-k}\bigr]\),
-while each stationary bootstrap resample draws a uniform start index and
-advances circularly (restarting uniformly with probability \(1/b\)) to
-report the sample standard deviation across \texttt{1,000} replicate
-means under configured \texttt{(L,\ b)} pairs of \texttt{(14,\ 14)} for
-UTC days, \texttt{(10,\ 10)} for equity sessions, \texttt{(4,\ 3)} for
-epochs, and \texttt{(4,\ 4)} for weekly COT intervals.
-
-\subsection{Twelve-Row Outcome-to-Artifact Scoring
-Contract}\label{sec-table3}
-
-Table~\ref{tbl-scoring} specifies the formal predeclared 12-row
-evaluation design contract (\texttt{concept/CONCEPT.md} Table 3) mapping
-every empirical target to its immutable \texttt{v1.2.0} artifact (or
-explicit \texttt{N/A} where unmodeled), its \texttt{v2.0} output series,
-and its dependence-aware scoring rule. Complete empirical execution of
-all 12 rows via \texttt{powsec-cli\ backtest} is reported in
-Section~\ref{sec-results}.
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2800}}@{}}
 \caption{Predeclared twelve-row outcome-to-artifact scoring contract
 separating dated calendar hindcasts from static legacy stress grids
 (\protect\texttt{concept/CONCEPT.md} Table
@@ -1569,165 +2043,21 @@ ETF-only empirical vs.~combined modeled ETF+basis exits \\
 \texttt{institutional\_exit\_risk.csv} (column
 \texttt{months\_to\_trigger}).
 
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+\endgroup
 
-\section{Empirical Backtest Results, Shapley Attribution, and
-Early-Warning Validation}\label{sec-results}
+\section{Full Scorecard}\label{sec-app-scorecard}
 
-This section reports the complete canonical
-\texttt{powsec-cli\ backtest} (\texttt{powsec-cli} \texttt{2.1.0},
-reference target \texttt{aarch64-apple-darwin}) results pinned to
-scenario \texttt{ex-ante-bitcoin-cutoff-20260217}, effective Regime 2
-conditioned configuration \texttt{04df1ecd5bf3…} (shared identically by
-the hindcast and ablation runs), root seed
-\texttt{2026021700000000000000000000000000000000000000000000000000000001},
-evaluation cutoff \texttt{2026-12-06T23:59:59Z}, and sealed report
-digests \texttt{f500c8f86637} (\texttt{table3-scorecard.json}),
-\texttt{5083e455cf1b} (\texttt{engine-ablation-shapley.json}), and
-\texttt{7b3ccdfee0bf} (\texttt{early-warning-indicators.json}; report
-seals and \texttt{fig2}--\texttt{fig4} provenance footers hash
-\texttt{crate\_version} and \texttt{target\_triple}, whereas the four
-CSV outputs and \texttt{fig1} carry no platform seal). Regime 2
-hindcasts launch \texttt{256} conditioned stochastic trajectories over
-\texttt{292} UTC calendar days (note that epoch-ordinal summaries
-\texttt{R2c} and \texttt{R3} condition on the subset of trajectories
-reaching each ordinal; see below); all Regime 3 ablation metrics
-evaluate \texttt{32} coalitions \(\times\) \texttt{64} matched paths
-(\texttt{2,048} trajectories).
-
-\subsection{\texorpdfstring{Baseline Engine and Backtest Qualification
-(\texttt{powsec-core}
-\texttt{v2.0.0}--\texttt{v2.1.0})}{Baseline Engine and Backtest Qualification (powsec-core v2.0.0--v2.1.0)}}\label{sec-baseline-qual}
-
-The coupled forward engine (\texttt{powsec-core} and
-\texttt{powsec-cli}, released at \texttt{2.0.0} and promoted to
-\texttt{2.1.0} with \texttt{powsec-cli\ backtest}) passes uncapped
-\texttt{4,320}-step baseline verification with zero conservation
-breaches across all eleven step-level identities:
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Forward Monte Carlo (\texttt{simulate}):} \texttt{43.2M}
-  executed steps (\texttt{10,000} trajectories) observing
-  \texttt{724/10,000} (\texttt{7.24\%}) absorbing corporate-equity
-  wipeouts.
-\item
-  \textbf{Global RQMC Sobol (\texttt{sobol}):} \texttt{283.1M} executed
-  steps across \texttt{8/8} valid Owen-scrambled replicates observing
-  \texttt{6,184/65,536} (\texttt{9.436\%}) corporate-equity wipeouts.
-\item
-  \textbf{Verification suite:} \texttt{229/229} baseline \texttt{M2}
-  workspace tests passing at \texttt{97.51\%} line coverage
-  (\texttt{19,822} lines; \texttt{94.74\%} function coverage), with
-  \texttt{3,693/3,693} unique column-span-bound mutation tests resolved
-  (\texttt{3,542} caught, \texttt{151} unviable, \texttt{0} missed,
-  \texttt{0} timeouts). Across the \texttt{M3} \texttt{v2.1.0} workspace
-  (whose production \texttt{.rs} sources are unchanged since
-  \texttt{a48b195}; the \texttt{2.1.0} revision adds a release-seal and
-  figure-binding gate suite), \texttt{740} unit and integration tests
-  plus \texttt{47} doctests passed (\texttt{787} test executions,
-  excluding coverage reruns), achieving \texttt{97.10\%} line coverage
-  across \texttt{70,373} lines (\texttt{92.28\%} function coverage
-  across \texttt{3,434} functions) and resolving \texttt{7,737/7,737}
-  change-scoped (\texttt{-\/-changed-since\ v2.0.0}) mutation tests
-  across all \texttt{25/25} disjoint module scopes (\texttt{7,063}
-  caught, \texttt{674} unviable, \texttt{0} missed, \texttt{0}
-  timeouts): \texttt{4,645} mutants across \texttt{5} scopes
-  (\texttt{stage0}, \texttt{powsec-cli}, \texttt{hindcast},
-  \texttt{scorecard}, \texttt{early-warning}) ran directly on the final
-  production source tree and \texttt{3,092} mutants across \texttt{20}
-  scopes ran on seven earlier \texttt{M3} revisions and were carried
-  forward because their mutated production \texttt{.rs} files remained
-  byte-identical; each carried kill is bound to a recorded killer test
-  whose function body is unchanged at the reviewed revision, except for
-  \texttt{238} kills whose recorded killer tests were later edited or
-  could not be re-matched, all of which were re-run at the reviewed
-  \texttt{2.1.0} revision and caught.
-\end{itemize}
-
-\subsection{\texorpdfstring{Head-to-Head Out-of-Sample Scorecard
-(\texttt{R1}--\texttt{R12})}{Head-to-Head Out-of-Sample Scorecard (R1--R12)}}\label{sec-scorecard-results}
-
-Figure~\ref{fig-hindcast} plots the realized consensus and fee-market
-series against the Regime 2 conditioned \texttt{v2.0} hindcast
-trajectories (\texttt{M=256} paths), displaying the median
-(\texttt{q50}) and \texttt{5th}--\texttt{95th} percentile
-(\texttt{q05}--\texttt{q95}) predictive band for active network hashrate
-(Panel A), the median (\texttt{q50}) alone for closing consensus
-difficulty (Panel B), equilibrium hashprice derived from Pillar 1
-ensemble-mean inputs (Panel C), and average fee revenue per block as the
-ratio of Pillar 1 ensemble-mean daily total fees to ensemble-mean daily
-blocks (Panel D), while preserving missing-observation gaps without
-interpolation. Figure~\ref{fig-scorecard} contrasts the frozen
-\texttt{v1.2.0} baseline (Giebel 2026) against \texttt{v2.0} on Row 9
-binned difficulty-ratio RMSE and displays empirical quantile exceedance
-rates across the dated calendar rows (\texttt{R1}--\texttt{R7}).
-
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=0.84\linewidth,height=\textheight,keepaspectratio]{figures/fig1-hindcast-trajectories.pdf}
-
-}
-
-\caption{\label{fig-hindcast}Realized vs.~Regime 2 conditioned hindcast
-trajectories (\texttt{M=256} paths, \texttt{292} UTC days,
-\texttt{2026-02-18}--\texttt{2026-12-06}): active network hashrate
-median (\texttt{q50}) and \texttt{5th}--\texttt{95th} percentile
-(\texttt{q05}--\texttt{q95}) predictive band (Panel A, \texttt{EH/s}),
-closing consensus difficulty median (\texttt{q50} only; Panel B,
-\texttt{D/10\^{}\{12\}}), equilibrium hashprice from Pillar 1
-ensemble-mean inputs (mean spot price, ratio-of-means fee per block, and
-mean-difficulty equilibrium hashrate; Panel C, \texttt{USD/PH/day}), and
-average fee revenue per block as the ratio of ensemble-mean daily total
-BTC fees to ensemble-mean daily blocks (Panel D, \texttt{BTC/block}).
-Only Panel A plots a \texttt{q05}--\texttt{q95} band, and neither Panel
-C nor Panel D is a pathwise median. Missing-observation gaps are
-preserved without interpolation.}
-
-\end{figure}%
-
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/fig2-table3-scorecard-comparison.pdf}
-
-}
-
-\caption{\label{fig-scorecard}Head-to-head out-of-sample error and
-calibration for the \texttt{concept/CONCEPT.md} Table 3 scorecard
-(rendered in Table~\ref{tbl-scorecard-results}; artifact
-\texttt{table3-scorecard.json}, seal \texttt{f500c8f86637}, as of
-\texttt{2026-12-06T23:59:59Z}). Note: ``Table 3'' in the embedded figure
-title refers to \texttt{concept/CONCEPT.md} Table 3, not this
-manuscript's six-stage pipeline table (Table~\ref{tbl-pipeline}). Panel
-A compares Row 9 binned difficulty-ratio RMSE (\texttt{v1.2.0} static
-curve vs.~\texttt{v2.0} coupled hindcast) on both equal-bin and
-realized-weighted bases. Panel B compares \texttt{v2.0} empirical
-exceedance rates \(P(\text{realized} > q)\) against nominal targets
-\texttt{(0.95,\ 0.50,\ 0.05)} across dated calendar rows
-\texttt{R1}--\texttt{R7}.}
-
-\end{figure}%
-
-Table~\ref{tbl-scorecard-results} (corresponding to the predeclared
-contract in Table~\ref{tbl-scoring} and \texttt{concept/CONCEPT.md}
-Table 3) consolidates the quantitative scorecard across all twelve rows,
-preserving cadence-audit flags (\texttt{broken\_cadence} and
-\texttt{irregular\_intervals}, with no synthetic HAC or bootstrap
-standard errors computed) and primary-disclosure gaps (\texttt{27} SEC
-XBRL filings verified without operational \texttt{EH/s}).
+Table~\ref{tbl-scorecard-results} reports all twelve comparisons of the
+test plan. Fund flows in rows R6 and R12 are daily net flows;
+``positive'' sums the days with net outflows.
 
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0800}}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2200}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2600}}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2600}}@{}}
 \caption{Empirical out-of-sample scorecard across
 \protect\texttt{R1}--\protect\texttt{R12}
@@ -1854,235 +2184,26 @@ pos; \texttt{v1.2.0}: \texttt{70.0k} (\texttt{3} exits) \\
 
 \endgroup
 
-\textbf{Diagnostic interpretation of calendar rows
-(\texttt{R1}--\texttt{R8}).} Conditioning solely on realized AI/HPC
-equity returns in Stage 0 yields the reported errors in miner relative
-returns (\texttt{R5} spread \texttt{RMSE\ =\ 0.0280}, \texttt{95\%}
-stationary bootstrap CI \texttt{{[}0.0241,\ 0.0317{]}}, median
-exceedance \texttt{0.460}) and corporate \texttt{mNAV} tracking
-(\texttt{R8a} \texttt{RMSE\ =\ 0.1252}, \texttt{q50} pinball
-\texttt{0.0518}), while exposing two expected level- and proxy-error
-mechanisms: (i) \textbf{BTC level error conditional on AI returns but
-not on observed BTC} (\texttt{R1} \texttt{RMSE\ =\ \$39,896.57},
-\texttt{q50} exceedance \texttt{0.979}, meaning realized BTC
-outperformed the high-volatility downward-skewed coupled price paths),
-which coincides with lower simulated active hashrate (\texttt{R2a}
-\texttt{q50} exceedance \texttt{0.832}) and higher cumulative ETF
-redemptions (\texttt{R6}, \texttt{R12}); and (ii) \textbf{fee-rate proxy
-and level error} (\texttt{R4a} compares observed daily median feerate
-with simulated end-of-day clearing fee:
-\texttt{RMSE\ =\ 11,188.20\ sat/vB}, \texttt{q50} pinball
-\texttt{4,946.59}; this proxy mismatch and model error are not
-separately identified, while \texttt{R4b} inscription-share
-\texttt{RMSE} is \texttt{0.2578}). On consensus retarget rows
-(\texttt{R2c}, \texttt{R3}), epoch-ordinal summaries condition strictly
-on the subset of launched paths reaching each ordinal (minimum
-completion fraction \texttt{5/256\ =\ 0.01953125} across scored epochs),
-introducing faster-completing-path selection in late epochs;
-\texttt{R2c}/\texttt{R3} exceedances must therefore not be interpreted
-as unconditional predictive coverage. Of the \texttt{21} realized
-completed post-cutoff epochs (\texttt{464-\/-484}), ordinals through
-epoch \texttt{482} are scored (\texttt{19/21}), while completed epochs
-\texttt{483} and \texttt{484} are unreached by any simulated path
-(\texttt{broken\_cadence}, no synthetic HAC or bootstrap SE emitted;
-\texttt{R3} epoch-duration \texttt{RMSE\ =\ 183,507.18\ s} =
-\texttt{2.12} days, \texttt{q50} exceedance \texttt{0.474}, rank
-agreement across the \texttt{n\ =\ 19} matched completed epoch durations
-\texttt{hindcast\_epoch\_duration\_spearman\ =\ +0.4439}). Realized
-epoch \texttt{485} is separately open and right-censored
-(\texttt{uncompleted\_tail\_epoch\_censored\ =\ true}), not a third
-missing completed epoch. On \texttt{R7}, \texttt{193} of \texttt{202}
-open CME sessions are observed (\texttt{9} unarchived expiry-roll dates
-preserved as missing, \texttt{broken\_cadence}; annualized basis
-\texttt{RMSE\ =\ 5.0794\%/yr}), paired with \texttt{41} contiguous
-\texttt{7}-day CFTC COT intervals. On \texttt{R8b}, \texttt{5}
-post-cutoff Form \texttt{8-K} corporate BTC sale windows totaling
-\texttt{6,948.0\ BTC} occur at irregular filing dates
-(\texttt{irregular\_intervals}; \texttt{RMSE\ =\ 1,501.45\ BTC}).
-
-\textbf{Head-to-head static stress-curve and scenario rows
-(\texttt{R9}--\texttt{R12}).}
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Row 9 (DAA difficulty-ratio curve):} Across the \texttt{10}
-  jointly populated \texttt{\$5k} BTC price bins
-  (\texttt{{[}\$40k,\ \$90k)}, \texttt{292} realized daily observations;
-  \texttt{6} extreme bins unpopulated in realization), the coupled
-  \texttt{v2.0} hindcast reduces equal-bin RMSE by
-  \textbf{\texttt{5.65x}} from \texttt{0.3656} (\texttt{v1.2.0} static
-  curve) to \textbf{\texttt{0.0647}} (difference \texttt{-0.3009}), and
-  realized-weighted RMSE by \textbf{\texttt{3.67x}} from \texttt{0.2768}
-  to \textbf{\texttt{0.0755}} (difference \texttt{-0.2013}). Mean signed
-  bias shrinks from \texttt{-0.3428} to \texttt{+0.0375} and maximum
-  absolute bin error drops from \texttt{0.5555} to \texttt{0.1051}.
-  Spearman rank agreement improves from \texttt{-0.7424}
-  (\texttt{v1.2.0}) to \texttt{-0.3988} (\texttt{v2.0}), remaining
-  modestly negative, consistent with---though not proof of---lagged
-  \texttt{2016}-block adjustment of realized difficulty across
-  path-dependent drawdowns rather than a memoryless price function.
-\item
-  \textbf{Row 10 (Miner capitulation contrast):} Six SEC-matched public
-  miners (\texttt{WULF}, \texttt{CIFR}, \texttt{CORZ} in
-  \texttt{tier2-ai-hpc-pivot-colocation}; \texttt{MARA}, \texttt{RIOT},
-  \texttt{CLSK} in \texttt{tier1-hydro-ppa-pureplay}) are evaluated
-  across \texttt{16} \texttt{\$5k} price bins
-  (\texttt{{[}\$20k,\ \$100k{]}}) alongside three quarterly fiscal
-  period-end disclosure checks (\texttt{period\_end\_date\_utc}:
-  \texttt{2026-03-31}, \texttt{2026-06-30}, \texttt{2026-09-30},
-  eligible by SEC EDGAR acceptance prior to
-  \texttt{2026-12-06T23:59:59Z}---e.g., \texttt{WULF}'s March 31
-  observation was accepted \texttt{2026-05-08T20:04:09Z}). Across those
-  \texttt{18} quarterly firm-period checks, \texttt{0/18} observations
-  (\texttt{0/6} per period end) disclose standardized operational
-  \texttt{EH/s} in SEC XBRL (distinct from Row 2's broader \texttt{0/27}
-  across all eligible filings). Separately, on the \texttt{16}-bin
-  model-to-legacy curve contrast, unlike \texttt{v1.2.0}'s
-  undifferentiated static offline probability curves, \texttt{v2.0}
-  strictly separates \textbf{reversible energy curtailment}
-  (\texttt{inactive\_hashrate\_fraction}, starting at \texttt{0.99964}
-  {[}\texttt{1.000} rounded{]} at \texttt{\$20k-\/-\$25k} across both
-  cohorts without total shutdown and dropping to \texttt{0.000} by
-  \texttt{\$60k-\/-\$65k}; Spearman \texttt{+0.9331} with legacy
-  ordering across all \texttt{6} miners; equal-bin RMSE
-  \texttt{0.2629}--\texttt{0.3968}) from \textbf{absorbing balance-sheet
-  insolvency} (\texttt{permanent\_insolvency\ =\ 0.000} across all
-  matched hindcast bins; Spearman \texttt{null} on constant zero vector;
-  equal-bin RMSE vs.~legacy \texttt{0.1761}--\texttt{0.6526}, highest
-  for \texttt{CIFR} and \texttt{MARA} where legacy static curves
-  assigned \texttt{0.896}--\texttt{0.909} failure probabilities at
-  \texttt{\$20k-\/-\$25k}). This \texttt{16}-bin, six-miner comparison
-  is a model-to-legacy proxy contrast rather than observed insolvency
-  validation.
-\item
-  \textbf{Row 11 (August 2026 pool concentration and \texttt{BIP-110}):}
-  Across the \texttt{5}-row static perturbation matrix
-  (\texttt{Current\ (Baseline)} through \texttt{Top\ entity\ +20\%}),
-  both empirical-focus and initial-state \texttt{v2.0} runs achieve
-  exact \textbf{\texttt{1.0000} Spearman rank agreement} with legacy
-  \texttt{HHI} and \texttt{NC\_\{51\%\}} ordering (empirical-focus
-  \texttt{HHI\^{}LB} RMSE \texttt{0.0216}, \texttt{HHI\^{}UB} RMSE
-  \texttt{0.0103}; initial-state \texttt{HHI\^{}LB} RMSE
-  \texttt{0.0190}, \texttt{HHI\^{}UB} RMSE \texttt{0.2047} due to wider
-  residual pool share). Over the August 2026 daily window (\texttt{31}
-  UTC days), \texttt{HHI\^{}LB} RMSE is \texttt{0.0206} (\texttt{95\%}
-  bootstrap CI \texttt{{[}0.0161,\ 0.0241{]}}), \texttt{HHI\^{}UB} RMSE
-  is \texttt{0.1770} (\texttt{{[}0.1729,\ 0.1808{]}}), and
-  \texttt{NC\_\{51\%\}} RMSE is \texttt{0.5593}
-  (\texttt{{[}0.4774,\ 0.6277{]}}; full \texttt{292}-day window:
-  \texttt{0.0330}, \texttt{0.1732}, and \texttt{0.6512}). Across
-  \texttt{15} \texttt{BIP-110} epochs (\texttt{464-\/-478}),
-  \texttt{v2.0} signaling share achieves RMSE \texttt{0.0103}.
-  Separately, the \texttt{95\%} stationary-bootstrap CI for the August
-  1--31, 2026 daily modeled rolling-window signaling-share mean (a
-  distinct statistic, time unit, and sample---not a confidence interval
-  on the \texttt{15}-window RMSE) is \texttt{{[}0.012927,\ 0.012979{]}}
-  (rounded to six decimals;
-  \texttt{focus\_window\_v2\_signaling\_bootstrap\_ci}). Realized
-  signaling peaked at \texttt{51/2016\ =\ 2.53\%} in epoch \texttt{476},
-  followed by \texttt{0/2016} in epoch \texttt{477}
-  (\texttt{MUST\_SIGNAL}) and \texttt{0/2016} in epoch \texttt{478}
-  (\texttt{LOCKED\_IN}); note that \texttt{MUST\_SIGNAL} and
-  \texttt{LOCKED\_IN} are proposed \texttt{BIP-110} schedule states
-  rather than evidence of valid mainnet activation
-  (\texttt{chain\_valid\_under\_bip110\ =\ false} in both epochs
-  \texttt{477} and \texttt{478}).
-\item
-  \textbf{Row 12 (Compliance exit curve):} Across \texttt{9} complete
-  \texttt{30}-day windows (\texttt{22} trailing remainder days omitted),
-  the three models begin from separate opening stocks:
-  \textbf{\texttt{1,150,500\ BTC}} for the legacy \texttt{v1.2.0}
-  baseline only, \textbf{\texttt{1,263,641.49\ BTC}} for the modeled
-  \texttt{v2.0} Spot ETF stock (\texttt{etf\_initial\_aum\_btc}), and
-  \textbf{\texttt{124,127.90\ BTC}} for the modeled \texttt{v2.0} CME
-  basis stock (\texttt{basis\_initial\_stock\_btc}; combined
-  \texttt{1,387,769.39\ BTC}). Realized positive-part daily Spot ETF
-  outflows sum to \textbf{\texttt{+294,446.63\ BTC}} (distinct from
-  \textbf{\texttt{+8,133.17\ BTC}} net signed outflow), versus
-  \texttt{v1.2.0}'s static exit-cascade total of \texttt{70,000.00\ BTC}
-  across \texttt{3} triggered holders (monthly Spearman
-  \texttt{-0.2967}; cumulative \texttt{0.9037}). Modeled \texttt{v2.0}
-  ETF-only cumulative outflows reach \texttt{1,263,256.80\ BTC}
-  (\texttt{RMSE\ =\ 165,947.49\ BTC} per \texttt{30}-day window
-  vs.~positive-part ETF-only realized flows; monthly Spearman
-  \textbf{\texttt{+0.1500}}, cumulative \texttt{1.0000}) and combined
-  ETF+CME basis outflows reach \texttt{1,386,155.93\ BTC}
-  (\texttt{RMSE\ =\ 184,176.36\ BTC} per \texttt{30}-day window
-  vs.~positive-part ETF-only realized flows, with no observed basis leg;
-  monthly Spearman \textbf{\texttt{+0.2500}}, cumulative
-  \texttt{1.0000}). Both modeled \texttt{v2.0.0} cumulative Spearman
-  values equal \texttt{1.0000} mechanically because both modeled and
-  realized monthly outflows are strictly positive (so cumulative totals
-  strictly increase through ranks \texttt{1..9}). By contrast, legacy
-  \texttt{v1.2.0} cumulative sales contain zero-flow plateaus
-  (\texttt{{[}0,\ 0,\ 0,\ 0,\ 0,\ 20000,\ 20000,\ 70000,\ 70000{]}\ BTC}),
-  whose tied midranks against \texttt{1..9} yield \(\rho_s = +0.9037\);
-  neither cumulative correlation indicates timing skill, so direct
-  timing comparisons use the nine individual \texttt{30}-day window
-  flows (\texttt{+0.15} / \texttt{+0.25} vs.~\texttt{-0.2967}). Level
-  differences also reflect the distinct opening stocks alongside BTC
-  price paths not anchored to realized BTC.
-\end{itemize}
-
-\subsection{Full-Factorial Five-Engine Shapley
-Attribution}\label{sec-ablation}
-
-\texttt{powsec\_core::ablation} executes the complete
-\texttt{FullFactorial32} matched-stream design across Engines 1--5
-(\texttt{0b00000..=0b11111}, \texttt{64} paths per coalition =
-\texttt{2,048} trajectories), enforcing exact \texttt{f64::to\_bits()}
-pathwise identity of Stage 0 exogenous innovations, bit-for-bit
-delegation of \texttt{ALL\_ENABLED} (\texttt{0b11111}) to the standalone
-runner, all eleven conservation laws on every coalition mask, and
-zero-heap-allocation \texttt{4,352}-bit fixed-point dyadic Shapley and
-Grabisch--Roubens interaction accumulation where each pathwise weighted
-sum is rounded once to IEEE-754 binary64 (\texttt{RoundTiesToEven}). For
-each matched path and nonempty subset \(A \subseteq N\) of size
-\texttt{1} or \texttt{2} (\(|N| = 5\)), \texttt{powsec\_core::ablation}
-sums the mixed discrete difference \(\Delta_A v(S)\) over
-\(S \subseteq N \setminus A\) with exact factorial weights
-\(|S|!(5 - |A| - |S|)!/ (6 - |A|)!\) (yielding singleton Shapley values
-\(\phi_i\) for \(|A| = 1\) and pairwise Grabisch--Roubens interaction
-indices \(\mathcal{I}_{ij}\) for \(|A| = 2\)) before averaging across
-paths; \(\Delta_{\text{tot}} \pm \text{SE}\) summarizes the matched
-pathwise total differences \(v(N) - v(\varnothing)\) rather than
-independent-run errors. Both the \texttt{256}-path Regime 2 hindcast
-(\texttt{table3-scorecard.json}) and the \texttt{64}-path ablation
-(\texttt{engine-ablation-shapley.json}) share the same effective Regime
-2 conditioned configuration (\texttt{04df1ecd5bf3…}); under
-\texttt{ALL\_ENABLED} (\texttt{0b11111}), the \texttt{64}-path ablation
-reports a mean pathwise maximum closing log drawdown of \texttt{2.2723}
-(\texttt{max\_log\_price\_drawdown}) and a mean terminal permanently
-insolvent fraction of \texttt{0.4023}
-(\texttt{permanently\_insolvent\_cohort\_fraction}) across \textbf{all
-\texttt{4} modeled miner cohorts} (\texttt{tier1-hydro-ppa-pureplay},
-\texttt{tier2-ai-hpc-pivot-colocation}, \texttt{tier3-mid-grid-fleet},
-and \texttt{tier4-marginal-legacy-asic}, including unmapped/dispersed
-buckets). These pathwise all-cohort means are \textbf{not comparable} to
-Row 10's price-conditioned \texttt{\$20k-\/-\$100k} grid observations
-for the two mapped listed-miner cohorts (\texttt{cohort\ 0} and
-\texttt{cohort\ 1}), and in-grid zeros in Row 10 do not imply less
-severe pathwise outcomes; comparing ensembles directly would require
-identically defined pathwise statistics on both.
-
 \begin{figure}[H]
 
 \centering{
 
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/fig3-engine-shapley-attribution.pdf}
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/fig2-table3-scorecard-comparison.pdf}
 
 }
 
-\caption{\label{fig-shapley}Exact five-engine Shapley attribution
-\(\phi_i\) versus leave-one-out effects \(v(N) - v(N\setminus\{i\})\)
-across \texttt{32} matched coalitions (\texttt{M=64} paths/coalition,
-seal \texttt{5083e455cf1b}). Panel A decomposes minimum active hashrate
-fraction (\texttt{E5} liquidity/corporate gate and \texttt{E1} discrete
-DAA dominate). Panel B decomposes peak entity \texttt{HHI} lower bound
-(\texttt{E3} cohort pool routing dominates).}
+\caption{\label{fig-scorecard}Original scorecard figure of the
+simulation program. ``Table 3'' in its title refers to the project's
+test plan.}
 
 \end{figure}%
+
+\section{All Shapley Values}\label{sec-app-shapley}
+
+Table~\ref{tbl-shapley} gives the contribution of each engine to nine
+outcomes. The large opposing values for total fees show that block
+production and fee demand interact strongly; they should not be read
+separately.
 
 \begingroup\scriptsize\setlength{\tabcolsep}{2pt}
 
@@ -2194,98 +2315,17 @@ Resid.
 
 \endgroup
 
-Three structural coupling findings emerge from Table~\ref{tbl-shapley}
-within this calibrated scenario: (i) \textbf{Engine 5 (liquidity
-contraction and corporate gate)} accounts for
-\texttt{\textgreater{}99.9\%} of both \texttt{max\_log\_price\_drawdown}
-(\texttt{+1.1935} of \texttt{+1.1932}) and
-\texttt{terminal\_log\_btc\_price} (\texttt{-1.2120} of
-\texttt{-1.2118}), and is the largest Shapley contributor to
-\texttt{peak\_epoch\_duration\_seconds} (\texttt{+8.93e6\ s}),
-\texttt{min\_active\_hashrate\_fraction} (\texttt{-0.0581}), and
-\texttt{permanently\_insolvent\_cohort\_fraction} (\texttt{+0.1091});
-(ii) \textbf{Engine 1 (discrete \texttt{2016}-block DAA)} and
-\textbf{Engine 4 (elastic fee eviction)} carry large countervailing
-individual Shapley attributions on \texttt{total\_fee\_revenue\_btc}
-(\(\phi_1 = +1.19\times 10^7\) BTC, \(\phi_4 = -1.37\times 10^7\)
-BTC---distinct from the five-engine total coupling effect
-\(v(N) - v(\varnothing) = -1.81\times 10^6\) BTC and from pairwise
-interactions). The largest-magnitude pairwise interaction on
-\texttt{total\_fee\_revenue\_btc} is
-\(\mathcal{I}_{1,4} = -22,677,389.81\) BTC (largest positive:
-\(\mathcal{I}_{4,5} = +996,004.79\) BTC); similarly, opposite-sign
-extrema occur on \texttt{hashrate\_survival\_exceedance}
-(\(\mathcal{I}_{1,5} = -0.0547\) vs.~\(\mathcal{I}_{1,4} = +0.0078\)),
-\texttt{peak\_epoch\_duration\_seconds}
-(\(\mathcal{I}_{1,5} = -3.48\times 10^6\) s
-vs.~\(\mathcal{I}_{1,4} = +2.42\times 10^6\) s), and
-\texttt{peak\_entity\_hhi\_lb} (\(\mathcal{I}_{3,5} = -0.0068\)
-vs.~\(\mathcal{I}_{1,3} = +0.0016\)). These finite-ensemble contrasts
-illustrate strong coupling interactions in this specific calibrated
-scenario rather than establishing universal error bounds across all
-uncoupled models or real-world realizations; and (iii) \textbf{Engine 3
-(cohort pool routing)} accounts for \texttt{+0.0353} of the
-\texttt{+0.0333} total effect on \texttt{peak\_entity\_hhi\_lb}. All
-unit-scale probability/fraction estimands satisfy dyadic Shapley
-efficiency residuals \textbf{\texttt{\textless{}\ 4.78e-18}} (maximum
-observed \texttt{4.7705e-18}, rounding to \texttt{4.77e-18} in
-Table~\ref{tbl-shapley}), while \texttt{peak\_epoch\_duration\_seconds}
-(\texttt{7.64e-11\ s}) and \texttt{total\_fee\_revenue\_btc}
-(\texttt{5.46e-11\ BTC}) report unnormalized absolute residuals in
-native units (corresponding to relative magnitudes
-\(|\text{resid}|/|v(N)| \approx 4.52\times 10^{-18}\) and
-\(7.66\times 10^{-15}\), respectively).
-
-\subsection{\texorpdfstring{Operational Early-Warning Timeline and
-Classification Skill
-(\texttt{2026-02-18}--\texttt{2026-12-06})}{Operational Early-Warning Timeline and Classification Skill (2026-02-18--2026-12-06)}}\label{sec-ews}
-
-Figure~\ref{fig-ews} traces all three operational early-warning pillars
-across the \texttt{292}-day evaluation horizon
-(\texttt{2026-02-18}--\texttt{2026-12-06}), while Table~\ref{tbl-ews}
-reports the exact confusion-matrix recall (\texttt{TP/(TP+FN)}),
-false-alarm rate (\texttt{FAR\ =\ FP/(FP+TN)}, i.e., false-positive rate
-rather than false-discovery fraction), Hanssen--Kuipers skill score
-(\texttt{HK\ =\ Recall\ -\ FAR}), nominal i.i.d. binomial \texttt{95\%}
-Clopper--Pearson confidence intervals (inverting equal-tailed
-\texttt{0.025} binomial tails for \(k/n\), with lower endpoint
-\texttt{0} when \(k=0\) and upper endpoint \texttt{1} when \(k=n\); not
-serial-dependence-adjusted time-series coverage intervals across
-overlapping \texttt{5}-, \texttt{7}-, and \texttt{14}-step forward
-windows), and pre-event lead ranges from
-\texttt{early-warning-indicators.json} (with zero late observations
-reported for P1, P2, and the P3 ETF channel, while the remaining P3
-tests enforce their respective release gates).
-
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/fig4-early-warning-timeline.pdf}
-
-}
-
-\caption{\label{fig-ews}Three-pillar operational early-warning timeline
-(\texttt{2026-02-18}--\texttt{2026-12-06}, seal \texttt{7b3ccdfee0bf}):
-Pillar 1 sub-marginal installed fleet share (Panel A, reaching
-\texttt{1.00} across Dec 4--6), Pillar 2 transient majority-attack
-barrier discount (Panel B, peaking at \texttt{25.00\%} on June 3, 2026),
-and Pillar 3 \texttt{mstr-strategy} (\texttt{CIK\ 0001050446}) gross
-\texttt{mNAV} against shaded SEC Form \texttt{8-K} BTC sale windows and
-the model's \texttt{0.70} screening level (Panel C, legend: Covenant
-mNAV; not an issuer debt covenant).}
-
-\end{figure}%
+\section{All Warning Tests}\label{sec-app-ews}
 
 \begingroup\scriptsize\setlength{\tabcolsep}{3pt}
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2300}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1300}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1600}}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1600}}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0700}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2400}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2500}}@{}}
 \caption{Operational early-warning classification skill, nominal i.i.d.
 binomial \protect\texttt{95\%} Clopper--Pearson confidence intervals (CP
 CI; unadjusted for serial dependence or overlapping forward windows),
@@ -2458,150 +2498,100 @@ remaining after the warning.
   next \texttt{5} calendar days in the respective tests.
 \end{itemize}
 
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+\section{Reproducibility}\label{sec-app-repro}
 
-\section{Limitations, Model Boundaries, and Threats to
-Validity}\label{sec-limits}
-
-Transparent scientific reporting requires stating six structural limits
-of this study:
-
-\begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
-\tightlist
-\item
-  \textbf{Ex-post conditioned hindcast vs.~prospective forecast:}
-  Because mechanism extensions in the coupled five-engine design were
-  informed by post-February 2026 market episodes, Regime 2 evaluations
-  conditioned on realized AI/HPC equity returns constitute an
-  \emph{ex-post conditioned structural hindcast}, not an untouched
-  prospective out-of-sample forecast.
-\item
-  \textbf{Static \texttt{v1.2.0} legacy artifacts:} The February 2026
-  baseline (Giebel 2026) emits static price-bin stress grids and undated
-  monthly exit curves rather than daily calendar forecasts; it is
-  therefore never scored with calendar RMSE, pinball loss, or HAC
-  standard errors.
-\item
-  \textbf{Finite-sample power and serial-dependence limits:} A
-  \texttt{292}-day evaluation horizon (\texttt{202} open equity
-  sessions) yields approximately \texttt{2–3} expected \texttt{1\%} tail
-  exceptions, imposing weak statistical power for rejecting misspecified
-  tail-risk models (Kupiec 1995; Christoffersen 1998; Acerbi and Szekely
-  2014). Epoch-ordinal summaries (\texttt{R2c}, \texttt{R3}) condition
-  on surviving faster-completing paths reaching each ordinal (minimum
-  completion fraction \texttt{5/256}), and Clopper--Pearson intervals in
-  Table~\ref{tbl-ews} are nominal i.i.d. binomial bounds rather than
-  serial-dependence-adjusted coverage intervals across overlapping
-  \texttt{5}-, \texttt{7}-, and \texttt{14}-step windows.
-\item
-  \textbf{Disclosure granularity and unarchived market rolls:} SEC EDGAR
-  XBRL miner filings omit standardized operating \texttt{EH/s}, Form
-  \texttt{8-K} corporate BTC sales disclose multi-day windows rather
-  than daily trades, and \texttt{9} CME expiry-roll dates remain
-  unarchived. Every such gap is preserved as missing (\texttt{None})
-  rather than imputed.
-\item
-  \textbf{Consensus-engine abstraction boundaries:} Continuous-step
-  Engine 1 uses \texttt{2016} target intervals without Bitcoin Core's
-  \texttt{2015}-timestamp-gap convention (a \(1/2016 \approx 0.0496\%\)
-  one-gap offset) and separately omits 32-bit compact \texttt{nBits}
-  target mantissa quantization rounding relative to exact
-  \texttt{256}-bit replay. Engine 3 abstracts fixed-epoch
-  \texttt{BIP-9}/\texttt{BIP-110} state machines as a rolling
-  \(W_{\text{sig}}\)-block FIFO ring; historical replays use
-  \texttt{powsec\_core::consensus} directly.
-\item
-  \textbf{Balance-sheet and derivatives abstractions:} Engine 5 omits a
-  separate futures Variation Margin cash ledger and models corporate
-  equity-index exclusions via bounded log-share impact rather than full
-  order-book depth reconstruction, while Engine 2 holds
-  \texttt{installed\_hashrate\_ehs} fixed over the simulation horizon
-  rather than converting ASICs into GPUs.
-\end{enumerate}
-
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
-
-\section{Conclusions, Reproducibility, and Archival
-Artifacts}\label{sec-conclusions}
-
-This standalone follow-up study reframes Bitcoin PoW security risk
-modeling from four isolated Python scripts {[}Giebel (2026), Zenodo
-preprint \texttt{v1.1.0}, DOI \texttt{10.5281/zenodo.18675186}; preprint
-Concept DOI \texttt{10.5281/zenodo.18675185}; frozen repository baseline
-\texttt{v1.2.0}{]} into a coupled, conservation-verified,
-cryptographically reproducible five-engine stochastic framework grounded
-in \texttt{1,161} PRISMA-2020-evaluated domain sources and a
-dual-vintage SHA-256-pinned \texttt{2023–2026} empirical dataset.
-Launching \texttt{256} Regime 2 conditioned hindcast paths and
-\texttt{2,048} full-factorial Shapley ablation trajectories (sharing
-effective configuration \texttt{04df1ecd5bf3…}), the coupled
-architecture reduces Row 9 binned difficulty-ratio equal-bin RMSE by
-\texttt{5.65x} (\texttt{0.3656} to \texttt{0.0647}; realized-weighted
-\texttt{3.67x}, \texttt{0.2768} to \texttt{0.0755}), reproduces AI-pivot
-versus pure-play miner equity spreads at \texttt{RMSE\ =\ 0.0280}
-(\texttt{95\%} bootstrap CI \texttt{{[}0.0241,\ 0.0317{]}}; separately
-motivated by positive pre-cutoff AI-factor equity betas, while noting
-that the December 4, 2026 single-day mean log losses of \texttt{-9.77\%}
-vs.~\texttt{-11.71\%} do not isolate the causal effect of hosting),
-separates reversible curtailment from permanent insolvency across
-SEC-matched miners, matches \texttt{v1.2.0} pool-concentration scenario
-ranks exactly (\texttt{Spearman\ =\ 1.0000}), and quantifies how Engine
-5 liquidity/corporate gates and Engine 1--4 DAA--fee interactions shape
-systemic drawdown and fee-revenue risk within this calibrated scenario.
-Operational early-warning evaluation confirms \texttt{100\%} pre-close
-recall across \texttt{4/4} dilated epochs
-(\texttt{duration\_ratio\ \textgreater{}=\ 1.04}) and \texttt{9/9}
-downward retargets (\texttt{10} and \texttt{5} false alarms,
-respectively; \texttt{7.91}--\texttt{13.30} days lead), \texttt{99.54\%}
-volume-weighted recall on corporate Form \texttt{8-K} BTC sale windows
-(\texttt{mNAV\ \textless{}\ 0.70}), and \texttt{0/5} pre-window
-conjunctive model-screen warnings
-(\texttt{gross\ mNAV\ \textless{}\ 0.70\ AND\ net\ LTV\ \textgreater{}\ 0.65};
-\texttt{max\ net\_ltv\ =\ 0.172443\ \textless{}\ 0.65}, distinct from
-actual collateral liquidations), while openly reporting high false-alarm
-rates in single-pillar triggers, BTC price paths not anchored to
-realized BTC (\texttt{R1} \texttt{RMSE\ =\ \$39,896.57}), fee-rate proxy
-error (\texttt{R4}), and epoch-completion selection
-(\texttt{\textgreater{}=5/256} paths).
-
-\subsection{Reproducibility and Licensing}\label{sec-repro}
-
-Project-authored source code (\texttt{powsec-core},
-\texttt{powsec-cli}), Draft 2020-12 JSON schemas, configuration
-scenarios, empirical curation manifests, and manuscript sources
-(\texttt{paper/}) in
+Code, settings, data and the source of this paper are available at
 \href{https://github.com/IngoGiebel/powsec-models}{github.com/IngoGiebel/powsec-models}
-are released under the MIT License; third-party components (such as LPPL
-LaTeX style packages) and primary regulatory or market source data
-remain subject to their respective licenses and terms. The planned
-deposit of this standalone \texttt{v2.1.0} follow-up preprint will
-request a \textbf{new Zenodo record and DOI} distinct from preprint
-Concept DOI \texttt{10.5281/zenodo.18675185} and software record
-\texttt{10.5281/zenodo.18673975} (\texttt{paper/.zenodo.json} records
-\texttt{continues} \(\to\) \texttt{10.5281/zenodo.18675186},
-\texttt{references} \(\to\) \texttt{10.5281/zenodo.18675185} and
-\texttt{10.5281/zenodo.18673975}, and \texttt{isSupplementedBy} \(\to\)
-\texttt{https://github.com/IngoGiebel/powsec-models/tree/v2.1.0}). The
-backtest manifest records \texttt{config\_sha256},
-\texttt{dataset\_manifest\_sha256}, \texttt{policy\_sha256},
-\texttt{seed\_hex}, \texttt{crate\_version} (\texttt{2.1.0}),
-\texttt{schema\_version}, and \texttt{target\_triple}
-(\texttt{aarch64-apple-darwin}) for replay; because
-\texttt{report\_seals} and \texttt{fig2}--\texttt{fig4} provenance
-footers hash \texttt{target\_triple} alongside \texttt{crate\_version},
-replays on other target platforms compare numerical values via the four
-seal-free CSV files and \texttt{fig1-hindcast-trajectories.svg}. A
-release-seal gate in the \texttt{powsec-cli} test suite asserts that the
-manifest \texttt{crate\_version} equals the workspace version, both
-\texttt{Cargo.lock} package versions, the mutation-policy release target
-and the Zenodo version, and that the seal prefixes printed in this
-manuscript and in \texttt{fig2}--\texttt{fig4} equal a fresh canonical
-replay on the reference target.
+under the MIT License. Source data and third-party components keep their
+own licenses. The results were produced with \texttt{powsec-cli}
+\texttt{2.1.0} on the reference target \texttt{aarch64-apple-darwin},
+with root seed
+\texttt{2026021700000000000000000000000000000000000000000000000000000001}.
+The sealed reports are \texttt{f500c8f86637}
+(\texttt{table3-scorecard.json}), \texttt{5083e455cf1b}
+(\texttt{engine-ablation-shapley.json}) and \texttt{7b3ccdfee0bf}
+(\texttt{early-warning-indicators.json}). The seals depend on the
+platform; on other systems, compare the numbers in the CSV files
+instead.
 
-\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+The simulation program passed 787 automated tests. Deliberately inserted
+errors were used to check the tests themselves: of 7,737 such changes,
+7,063 were detected and 674 did not compile; none went unnoticed. These
+checks concern the correctness of the program, not the validity of the
+model.
 
-\section{References}\label{sec-refs}
+Table~\ref{tbl-manifests} identifies the data files.
+
+\begingroup\footnotesize
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.4600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1900}}@{}}
+\caption{Core SHA-256-pinned empirical calibration and evaluation
+manifests and snapshots (full 64-hex digests recorded in
+\protect\texttt{data/README.md}).}\label{tbl-manifests}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dataset / Manifest
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cutoff (UTC)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Bytes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SHA-256 (Prefix)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Dataset / Manifest
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cutoff (UTC)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Bytes
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+SHA-256 (Prefix)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{empirical-v1-cutoff-20260217-manifest.json} &
+\texttt{2026-02-17T23:59:59Z} & 3,411 & \texttt{f0207d84680acd1e} \\
+\texttt{empirical-m3-eval-20261206-manifest.json} &
+\texttt{2026-12-06T23:59:59Z} & 3,331 & \texttt{e69209205fb08936} \\
+\texttt{btc-consensus-epochs-2023-20260217.json} &
+\texttt{2026-02-17T23:59:59Z} & 519,628 & \texttt{47b156afa6007e80} \\
+\texttt{btc-consensus-epochs-2023-2026.json} &
+\texttt{2026-12-06T23:59:59Z} & 651,067 & \texttt{6f9cf6de180f434b} \\
+\texttt{btc-spot-and-ai-index-daily-2023-20260217.json} &
+\texttt{2026-02-17T23:59:59Z} & 650,090 & \texttt{f213e8ccc2f096d4} \\
+\texttt{btc-spot-and-ai-index-daily-2023-2026.json} &
+\texttt{2026-12-06T23:59:59Z} & 815,492 & \texttt{c1ac347ed16f38ae} \\
+\texttt{public-miners-filings-2023-20260217.json} &
+\texttt{2026-02-17T23:59:59Z} & 2,292,692 & \texttt{48ab8f0e5f8188c5} \\
+\texttt{public-miners-filings-2023-2026.json} &
+\texttt{2026-12-06T23:59:59Z} & 2,889,541 & \texttt{7f633470fdd393c0} \\
+\texttt{mining-pools-and-bip110-2023-20260217.json} &
+\texttt{2026-02-17T23:59:59Z} & 4,298,825 & \texttt{3fb0bc0d273ff177} \\
+\texttt{mining-pools-and-bip110-2023-2026.json} &
+\texttt{2026-12-06T23:59:59Z} & 5,385,566 & \texttt{e8af25726e0e980f} \\
+\texttt{etf-and-cme-flows-2024-20260217.json} &
+\texttt{2026-02-17T23:59:59Z} & 436,306 & \texttt{b856456d17d323e6} \\
+\texttt{etf-and-cme-flows-2024-2026.json} &
+\texttt{2026-12-06T23:59:59Z} & 601,563 & \texttt{ef8fcdc3cc7530b0} \\
+\texttt{corporate-treasuries-mnav-2023-20260217.json} &
+\texttt{2026-02-17T23:59:59Z} & 467,782 & \texttt{c655695b7e2cc184} \\
+\texttt{corporate-treasuries-mnav-2023-2026.json} &
+\texttt{2026-12-06T23:59:59Z} & 599,280 & \texttt{cb753a368290ad99} \\
+\end{longtable}
+
+\endgroup
+
+\section*{References}\label{sec-refs}
+\addcontentsline{toc}{section}{References}
 
 \protect\phantomsection\label{refs}
 \begin{CSLReferences}{1}{1}

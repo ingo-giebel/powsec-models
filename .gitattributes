@@ -1,2 +1,5 @@
 # Text files use LF line endings in the repository and in every checkout.
 * text=auto eol=lf
+
+# Sealed report files keep their original bytes, because their checksums are verified.
+paper/figures/inputs/*.csv -text
