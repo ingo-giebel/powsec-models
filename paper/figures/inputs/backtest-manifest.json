@@ -1,0 +1,120 @@
+{
+  "ablation_boundary_sha256": "15a5ef5ca2fed1dda9c7aa984c1edef279dcf09894f903e85bc52c395292a96a",
+  "ablation_config_sha256": "04df1ecd5bf385ec3bf311a85c3897d5e60414671adbafa8f2a2c74598d2ef36",
+  "artifacts": [
+    {
+      "bytes": 264480,
+      "file": "table3-scorecard.json",
+      "sha256": "192b39f3cc3272b512ac7546cba4d0907d5eb2e14ba055baaf0dd31a5b574b8b"
+    },
+    {
+      "bytes": 152657,
+      "file": "table3-scorecard.csv",
+      "sha256": "7933a138edc6bfd83ebb718806d4e399fc15433d29a48afe03e1d8747b9d7cf0"
+    },
+    {
+      "bytes": 87193,
+      "file": "engine-ablation-shapley.json",
+      "sha256": "0246d0b4e06fd43ac6d320f96df1fabfe1b3ccf847ce785331d48a3d8b583b65"
+    },
+    {
+      "bytes": 40549,
+      "file": "engine-ablation-shapley.csv",
+      "sha256": "ab3bfbd8eda4245c883bccae0ffcd1f1bd1d87c1bad3bd1408629ea2be14c310"
+    },
+    {
+      "bytes": 25564,
+      "file": "early-warning-indicators.json",
+      "sha256": "907ab1aa6fb91f8e0c1411c8b7091362f5c99f15a0ab6da1cb41de5cb2d731c0"
+    },
+    {
+      "bytes": 58067,
+      "file": "early-warning-indicators.csv",
+      "sha256": "37ae26bdf69a89f56bc57ed2734a7f354edf4d3c6d03804bd5a85ce0660f58db"
+    },
+    {
+      "bytes": 74385,
+      "file": "hindcast-daily-summary.csv",
+      "sha256": "541ea70393eaf3204c3367675095fc213a573d1ea834683ec189e97133e7de16"
+    },
+    {
+      "bytes": 58875,
+      "file": "fig1-hindcast-trajectories.svg",
+      "sha256": "18d6995805ca8733ffe50cdaf2cc2aede34e280c6a071fcfaa308413cea65eef"
+    },
+    {
+      "bytes": 10241,
+      "file": "fig2-table3-scorecard-comparison.svg",
+      "sha256": "bd0a027afe4421bf627b7f571bc2efc0b24a131905a96f5505827bb407dcaad7"
+    },
+    {
+      "bytes": 8236,
+      "file": "fig3-engine-shapley-attribution.svg",
+      "sha256": "328ab1432ef0a48411bdf2243dc11b5a7d4d5e17b004f472d79c5ae2d3ba9ee4"
+    },
+    {
+      "bytes": 23379,
+      "file": "fig4-early-warning-timeline.svg",
+      "sha256": "0d2d029f078b3cb79c446487a952991806ffdf31ff77480560742cc18befb6be"
+    }
+  ],
+  "backtest_policy_id": "default-powsec-backtest-policy",
+  "backtest_policy_sha256": "d5ffc5d38c81a785302875cab1d9f0547b94a50f8325f5e021255283c635a363",
+  "calibration_manifest_sha256": "f0207d84680acd1e7dfba7b410aada4b792554f49fc482cee9db564afe4f469a",
+  "cftc_cot_manifest_sha256": "7bcf163e1e9eb35c79f31add490ecb0c054888cf719507de5afeb34cafb02279",
+  "digests": {
+    "ablation_boundary_sha256": "15a5ef5ca2fed1dda9c7aa984c1edef279dcf09894f903e85bc52c395292a96a",
+    "ablation_config_sha256": "04df1ecd5bf385ec3bf311a85c3897d5e60414671adbafa8f2a2c74598d2ef36",
+    "ablation_policy_sha256": "6c4413e5f2704c974363410949dcb1d458acaf6b965ab3a1fa59a26721f01111",
+    "backtest_policy_sha256": "d5ffc5d38c81a785302875cab1d9f0547b94a50f8325f5e021255283c635a363",
+    "calibration_manifest_sha256": "f0207d84680acd1e7dfba7b410aada4b792554f49fc482cee9db564afe4f469a",
+    "cftc_cot_manifest_sha256": "7bcf163e1e9eb35c79f31add490ecb0c054888cf719507de5afeb34cafb02279",
+    "early_warning_config_sha256": "04df1ecd5bf385ec3bf311a85c3897d5e60414671adbafa8f2a2c74598d2ef36",
+    "early_warning_policy_digest": "defcf42a55816ffe3dca440d4ed03342034be68db1b310576381a1e4e4459a1b",
+    "effective_hindcast_config_sha256": "04df1ecd5bf385ec3bf311a85c3897d5e60414671adbafa8f2a2c74598d2ef36",
+    "effective_hindcast_policy_sha256": "76380b06d73816b0472552e2c4557b687e9322feffc77adb41a0372b2e8d08bc",
+    "evaluation_manifest_sha256": "e69209205fb08936b69c3c2da3850a463da539d9f7c4970ef9308b425d8d8c6f",
+    "legacy_provenance_sha256": "6933f7a9d7dd4b8a8de5a428664c3b510d1c3f9bf2bd2fb700caea055e806c11",
+    "runtime_policy_sha256": "198e548bef19d29e00abf984a163549a4fde9d06f704bb8fe571fc7ce4d6fc80",
+    "scenario_sha256": "06739b6e8eba6b5663834f3beeeaf3d275d536f20760508179d632e7279bfbe4",
+    "scorecard_policy_digest": "53ea28223280f27ffa742527e6f8493d46f4822877898953567fffe0311903c3"
+  },
+  "early_warning_policy_digest": "defcf42a55816ffe3dca440d4ed03342034be68db1b310576381a1e4e4459a1b",
+  "effective_hindcast_config_sha256": "04df1ecd5bf385ec3bf311a85c3897d5e60414671adbafa8f2a2c74598d2ef36",
+  "evaluation_manifest_sha256": "e69209205fb08936b69c3c2da3850a463da539d9f7c4970ef9308b425d8d8c6f",
+  "headline_summary": {
+    "ablation_coalitions": 32,
+    "ablation_paths_per_coalition": 64,
+    "completed_epochs": 21,
+    "evaluation_days": 292,
+    "hindcast_paths": 256,
+    "max_transient_attack_barrier_discount": 0.2500000004669918,
+    "max_transient_discount_date_utc": "2026-06-03",
+    "min_observed_hashprice_usd_per_ph_day": 19.096820777107553,
+    "row9_legacy_equal_bin_rmse": 0.3656087457249052,
+    "row9_v2_equal_bin_rmse": 0.06472454276183441
+  },
+  "legacy_provenance_sha256": "6933f7a9d7dd4b8a8de5a428664c3b510d1c3f9bf2bd2fb700caea055e806c11",
+  "receipt_kind": "backtest_manifest",
+  "report_seals": {
+    "early_warning_sha256": "7b3ccdfee0bf5178df9575e84bc32e6f17f32a006d9bafba9776a1ac7e2fb8ec",
+    "engine_ablation_sha256": "5083e455cf1b48ba9c0775630d43c177135102cc7730efd19ab22caed8d45644",
+    "table3_scorecard_sha256": "f500c8f866375d2234579cf9addbffccabcf1a5263ec36c56a69d793bd6f237d"
+  },
+  "run_provenance": {
+    "config_sha256": "06739b6e8eba6b5663834f3beeeaf3d275d536f20760508179d632e7279bfbe4",
+    "crate_version": "2.1.0",
+    "dataset_manifest_path": "data/empirical-v1-cutoff-20260217-manifest.json",
+    "dataset_manifest_sha256": "f0207d84680acd1e7dfba7b410aada4b792554f49fc482cee9db564afe4f469a",
+    "policy_sha256": "198e548bef19d29e00abf984a163549a4fde9d06f704bb8fe571fc7ce4d6fc80",
+    "scenario_id": "ex-ante-bitcoin-cutoff-20260217",
+    "schema_sha256": "39455a0815633d640a1f55fa36bf2f554d4cfb8fe92e9f05d9d665a578acc7df",
+    "schema_version": "0.5.0",
+    "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+    "target_triple": "aarch64-apple-darwin"
+  },
+  "runtime_policy_id": "default-powsec-cli-policy",
+  "runtime_policy_sha256": "198e548bef19d29e00abf984a163549a4fde9d06f704bb8fe571fc7ce4d6fc80",
+  "scenario_sha256": "06739b6e8eba6b5663834f3beeeaf3d275d536f20760508179d632e7279bfbe4",
+  "scorecard_policy_digest": "53ea28223280f27ffa742527e6f8493d46f4822877898953567fffe0311903c3"
+}

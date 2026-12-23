@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models follow-up study figures
 
-This directory stores the canonical vector SVG figures emitted by `powsec-cli backtest` (preserved byte-for-byte against `backtest-manifest.json`) alongside their vector PDF conversions used in the standalone `v2.1.0` follow-up manuscript ([paper.qmd](../paper.qmd)).
+The study plates compare the model with the observed market and simple benchmarks. See the [renderer README](../../programs/python/README.md) for reproduction. This directory also stores the canonical vector SVG figures emitted by `powsec-cli backtest` (preserved byte-for-byte against `backtest-manifest.json`) alongside their vector PDF conversions used in the standalone `v2.1.0` follow-up manuscript ([paper.qmd](../paper.qmd)).
 
 ## 1. Contents
 
@@ -22,6 +22,7 @@ Table 1 maps each entry of this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
+| [inputs](inputs/) | Read-only subset of the sealed report and its original manifest |
 | [fig1-hindcast-trajectories.svg](fig1-hindcast-trajectories.svg) | Canonical vector SVG of Figure 1: realized vs. Regime 2 hindcast hashrate, difficulty, hashprice, and fee revenue (`2026-02-18`--`2026-12-06`, `M=256` paths) |
 | [fig1-hindcast-trajectories.pdf](fig1-hindcast-trajectories.pdf) | Vector PDF conversion of Figure 1 for XeLaTeX/arXiv manuscript compilation |
 | [fig2-table3-scorecard-comparison.svg](fig2-table3-scorecard-comparison.svg) | Canonical vector SVG of Figure 2: Table 3 `v1.2.0` vs. `v2.0.0` Row 9 RMSE comparison and empirical quantile exceedance rates |
@@ -30,6 +31,16 @@ Table 1 maps each entry of this directory to its responsibility.
 | [fig3-engine-shapley-attribution.pdf](fig3-engine-shapley-attribution.pdf) | Vector PDF conversion of Figure 3 for XeLaTeX/arXiv manuscript compilation |
 | [fig4-early-warning-timeline.svg](fig4-early-warning-timeline.svg) | Canonical vector SVG of Figure 4: three-pillar operational early-warning timeline (`2026-02-18`--`2026-12-06`) |
 | [fig4-early-warning-timeline.pdf](fig4-early-warning-timeline.pdf) | Vector PDF conversion of Figure 4 for XeLaTeX/arXiv manuscript compilation |
+| [study-01-overview.pdf](study-01-overview.pdf) | Study plate 1: overview (PDF) |
+| [study-01-overview.svg](study-01-overview.svg) | Study plate 1: overview (SVG) |
+| [study-02-literature.pdf](study-02-literature.pdf) | Study plate 2: literature (PDF) |
+| [study-02-literature.svg](study-02-literature.svg) | Study plate 2: literature (SVG) |
+| [study-03-model.pdf](study-03-model.pdf) | Study plate 3: model (PDF) |
+| [study-03-model.svg](study-03-model.svg) | Study plate 3: model (SVG) |
+| [study-04-epochs.pdf](study-04-epochs.pdf) | Study plate 4: epochs (PDF) |
+| [study-04-epochs.svg](study-04-epochs.svg) | Study plate 4: epochs (SVG) |
+| [study-05-fleets.pdf](study-05-fleets.pdf) | Study plate 5: fleets (PDF) |
+| [study-05-fleets.svg](study-05-fleets.svg) | Study plate 5: fleets (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion

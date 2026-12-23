@@ -1,0 +1,41 @@
+---
+title: "PoW Security Models figure renderer"
+document_type: "readme"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Ingo Giebel"
+owner: "PoW Security Models"
+last_updated: "2026-12-23"
+design_authority: "Ingo Giebel"
+parent: "../README.md"
+---
+# PoW Security Models figure renderer
+
+This helper draws disposable publication figures from frozen inputs. It does not run or calibrate a model. See the [figure README](../../paper/figures/README.md) for captions and sources.
+
+## 1. Reproduction
+
+Run these commands from the repository root with `uv` installed. The lock selects Python 3.14.11 and Matplotlib 3.11.2. The output directory is disposable. Supply `--bundle DIR` to check a fresh backtest instead of the archived inputs.
+
+```sh
+export UV_PROJECT_ENVIRONMENT="$PWD/scratch/figures-venv"
+export PYTHONDONTWRITEBYTECODE=1
+uv run --project programs/python --locked python programs/python/figures.py --output scratch/figures
+uv run --project programs/python --locked pytest programs/python
+```
+
+## 2. Contents
+
+Table 1 describes the helper and its checks.
+
+**Table 1.** Directory contents. `Entry` names the file and `Responsibility` describes its role.
+
+| Entry | Responsibility |
+|---|---|
+| [figures.py](figures.py) | Matplotlib renderer for the paper |
+| [test_figures.py](test_figures.py) | Input integrity and vector output checks |
+| [pyproject.toml](pyproject.toml) | Interpreter and dependency requirements |
+| [uv.lock](uv.lock) | Exact package resolutions |
+| [osv-scanner.toml](osv-scanner.toml) | Audit policy with no exceptions |
+| [CHANGELOG](CHANGELOG.md) | Changes to the renderer |

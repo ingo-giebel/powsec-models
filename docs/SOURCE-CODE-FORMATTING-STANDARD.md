@@ -68,16 +68,26 @@ The rule has severity `error`, is checked automatically, and applies to `program
 
 The rule has severity `error`, is checked automatically, and applies to `programs/shell/check-fast.sh` in every topology for the modules `rust`. Broken intra-documentation links and malformed Rustdoc fail before review. Sources: `SD-05`.
 
-## 3. Shell module
+## 3. Python module
+
+These rules fix the formatter and the linter of Python code. This module section applies because the project declares the module `python`.
+
+### 3.1 FMT-008 Ruff
+
+`check-fast` MUST run `ruff format --check` and `ruff check` on all Python code.
+
+The rule has severity `error`, is checked automatically, and applies to `programs/shell/check-fast.sh` in every topology for the modules `python`. Ruff is the only formatter and linter of Python, so no layout question reaches review. Sources: `SD-04` and `SD-06`.
+
+## 4. Shell module
 
 These rules fix the linter of shell scripts. This module section applies because the project declares the module `shell`.
 
-### 3.1 FMT-009 ShellCheck
+### 4.1 FMT-009 ShellCheck
 
 `check-fast` MUST run `shellcheck` on every shell script.
 
 The rule has severity `error`, is checked automatically, and applies to `programs/shell/check-fast.sh` in every topology for the modules `shell`. ShellCheck finds quoting and portability defects that shell itself silently accepts. Sources: `SD-06`.
 
-## 4. Changes in standard set 2.0.1
+## 5. Changes in standard set 2.0.1
 
 Review-20261202-01 hardening and ergonomic standard-set refinements: action-plan verification, anti-hollowing inventory and section-span checks, YAML-vs-table milestone parity, strict local SVG images, commit ancestry proofs, priority-based branch-protection readback, schema fixture verification, and expanded technical table/glossary/prose-link ergonomics. The release changes no rule of this standard.

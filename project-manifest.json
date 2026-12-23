@@ -7,6 +7,7 @@
   "design_authority": "Ingo Giebel",
   "showcase_baseline": null,
   "modules": [
+    "python",
     "rust",
     "shell"
   ],
@@ -40,17 +41,17 @@
       {
         "standard": "engineering",
         "path": "docs/ENGINEERING-STANDARD.md",
-        "sha256": "2355e133ca09c0203ad25c9bbfebadabfd7ee39846b2e984ee346fa26296e6ee"
+        "sha256": "cb34a6068deb009de7b16ab31882e3f80c669019d718da0912eaef337348d858"
       },
       {
         "standard": "source-code-formatting",
         "path": "docs/SOURCE-CODE-FORMATTING-STANDARD.md",
-        "sha256": "d39944fe7493a580f424beb25d543c174ba3b0764ecc7ab180f06d9b79952fd6"
+        "sha256": "ce9b249c517c851aabd9289f95ed02db476b05d10564dcbf100440f5dd0b5778"
       },
       {
         "standard": "testing",
         "path": "docs/TESTING-STANDARD.md",
-        "sha256": "b09521acf73fb6041205f4cf625a30a724c5bd047d29fc938652e1cc6ea8913f"
+        "sha256": "a30f7169ed6a9cdd4845b27918d02cb4b9cc8cbb459af86353cc765fd2457b1e"
       },
       {
         "standard": "versioning-and-git",
@@ -65,6 +66,7 @@
     }
   },
   "language_roots": {
+    "python": "programs/python",
     "rust": "programs/rust",
     "shell": "programs/shell"
   },

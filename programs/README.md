@@ -2,11 +2,11 @@
 title: "PoW Security Models programs"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-05"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -22,6 +22,7 @@ Table 1 maps each entry of this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
+| [python](python/README.md) | Publication figure helper |
 | [rust](rust/README.md) | Language root of the module `rust` |
 | [shell](shell/README.md) | Language root of the module `shell` |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |

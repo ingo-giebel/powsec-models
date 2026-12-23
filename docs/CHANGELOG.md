@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.91.0"
+version: "0.92.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261223-006
+
+```yaml
+id: "CHG-20261223-006"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "docs"
+breaking: false
+```
+
+Regenerates the three module-dependent standards for the Python publication helper.
 
 ## CHG-20261223-005
 
