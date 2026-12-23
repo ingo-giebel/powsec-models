@@ -2684,9 +2684,13 @@ of 38 & 18 of 249 & 0.09 \\
 13 days before it took effect. Part of this is arithmetic, because slow
 blocks early in an epoch already count toward the next difficulty.
 
-\textbf{Price.} The combined signal caught 6 of 38 days that were
-followed by a sharp drop, and 18 of its 24 warnings were false. That is
-weak evidence at best.
+\textbf{Price.} The combined signal needs warnings from two of three
+groups on the same day: low mining revenue, slow blocks, and market
+stress (a falling price, a small futures premium or a low valuation of
+Strategy). It caught 6 of 38 days that were followed by a sharp drop,
+meaning a loss of about 4\% or more in one day. Of its 24 warnings, 18
+were false. That is weak evidence at best, and other versions of the
+rules do not change this (Appendix \ref{sec-app-ews}).
 
 \textbf{Corporate sales.} Strategy's valuation fell below 0.70 in the
 week before four of its five reported sale windows. But on 28\% of all
@@ -3552,34 +3556,44 @@ warning d / \texttt{12} acute drop d \\
 \emph{Policy thresholds and observation clocks.} The
 \texttt{early\_warning} section of
 \texttt{configuration/backtest-policy.json} defines the diagnostic
-screens and event thresholds. The ex-ante scenario supplies the momentum
-window and basis hurdle. A warning uses only data available by the
-stated cutoff. A coincident test compares it with a same-day event; a
-forward test asks whether the event occurs at least once in the next
-complete window, excluding the warning day. Episode-onset recall looks
-back over the stated horizon before each verifiable event onset and,
-unlike forward origin tests, need not have a full future window
-remaining after the warning.
+screens and event thresholds. The ex-ante scenario supplies the fleet
+cutoffs, the momentum window, the basis hurdle and the treasury
+thresholds (\texttt{gross\ mNAV\ \textless{}\ 0.70},
+\texttt{net\ LTV\ \textgreater{}\ 0.65}). A warning uses only data
+available by the stated cutoff. A coincident test compares it with a
+same-day event; a forward test asks whether the event occurs at least
+once in the next complete window, excluding the warning day.
+Episode-onset recall looks back over the stated horizon before each
+verifiable event onset and, unlike forward origin tests, need not have a
+full future window remaining after the warning. An episode starts on an
+event day whose previous day had no event; for funds, sessions take the
+place of days. An event on the first day of the period does not count as
+an onset.
 
 \begin{itemize}
 \tightlist
 \item
   \textbf{P1 (hashprice):} The warning fires when the share of installed
   hashrate with a marginal cutoff above equilibrium hashprice is
-  \(\ge 0.20\). The observed retreat event is an active-to-equilibrium
-  hashrate ratio \(\phi \le 0.92\) or a zero-block halt, not an
-  inference of miner curtailment from the screen alone. We test
-  coincident and \texttt{7}-day forward retreat.
+  \(\ge 0.20\). This hashprice uses the day's closing difficulty and
+  closing price, \texttt{144} blocks and the day's average fee per
+  block. The observed retreat event is an active-to-equilibrium hashrate
+  ratio \(\phi \le 0.92\) or a zero-block halt. Here \(\phi\) is the
+  number of blocks found on that UTC day divided by \texttt{144},
+  without smoothing. The event is not an inference of miner curtailment
+  from the screen alone. We test coincident and \texttt{7}-day forward
+  retreat.
 \item
   \textbf{P2 (dilation):} The daily warning requires \(\phi \le 0.90\)
-  or a halt. The realized threshold is
-  \texttt{duration\_ratio\ \textgreater{}=\ 1.04} (minimum qualifying
-  ratio \texttt{1.0528} in epoch \texttt{474}; epoch \texttt{483}
-  reached \texttt{1.1012x}). The epoch-level tests ask whether any daily
-  warning was released strictly between the previous and current epoch
-  closes, measuring pre-event lead from the earliest such warning,
-  whereas the separate \texttt{14}-day daily test targets a downward
-  retarget within the next \texttt{14} UTC days rather than
+  or a halt. It is released at the end of the UTC day, so the day on
+  which an epoch closes counts for the next epoch. The realized
+  threshold is \texttt{duration\_ratio\ \textgreater{}=\ 1.04} (minimum
+  qualifying ratio \texttt{1.0528} in epoch \texttt{474}; epoch
+  \texttt{483} reached \texttt{1.1012x}). The epoch-level tests ask
+  whether any daily warning was released strictly between the previous
+  and current epoch closes, measuring pre-event lead from the earliest
+  such warning, whereas the separate \texttt{14}-day daily test targets
+  a downward retarget within the next \texttt{14} UTC days rather than
   \texttt{duration\_ratio\ \textgreater{}=\ 1.04}. The reported
   \texttt{hindcast\_epoch\_duration\_spearman} of \(+0.4439\) compares
   \texttt{19} matched completed epochs (\texttt{R3}), not the
@@ -3617,10 +3631,23 @@ remaining after the warning.
   also models a separate secured-LTV branch at \texttt{0.75}).
 \item
   \textbf{Composite:} At least \texttt{2} of the \texttt{3} pillars must
-  be active simultaneously. An ETF warning, CME breach, or treasury
-  \texttt{mNAV} breach activates P3 only once. The observed event is a
-  BTC daily log return \(\le -0.04\) on the same day or on any of the
-  next \texttt{5} calendar days in the respective tests.
+  be active simultaneously. An ETF warning, a CME breach or a treasury
+  breach activates P3, and several of them count only once. The treasury
+  breach is \texttt{gross\ mNAV\ \textless{}\ 0.70}, not parity. Each of
+  the three counts only on days with data of its own: the ETF warning on
+  open NYSE sessions, the CME breach on days with an observed CME
+  settlement, and the treasury breach on days with an \texttt{mNAV}
+  value. P3 is therefore never active on a weekend. The observed event
+  is a BTC daily log return \(\le -0.04\) on the same day or on any of
+  the next \texttt{5} calendar days in the respective tests.
+\item
+  \textbf{Other versions of the composite:} After the test, we changed
+  one or more of these rules: parity instead of \texttt{0.70}, values
+  carried over to days without data, and \(\phi\) averaged over
+  \texttt{3}, \texttt{5} or \texttt{7} days. For a drop within
+  \texttt{5} days, the skill then lies between \texttt{0.07} and
+  \texttt{0.15}, and \texttt{53\%} to \texttt{79\%} of the warnings are
+  false. The signal stays weak in every version.
 \end{itemize}
 
 \section{Reproducibility}\label{sec-app-repro}

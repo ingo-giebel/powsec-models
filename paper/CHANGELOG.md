@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.23.0"
+version: "0.24.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-019
+
+```yaml
+id: "CHG-20261223-019"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+States the rules of the combined warning signal completely: which valuation threshold it uses, on which days each part counts, how daily mining power is measured and when an episode starts. A second program, written from the text and the data, had shown that the earlier text did not suffice to rebuild the signal; with these rules it reproduces all 15 rows of the table. Adds how much the result depends on the rules: the signal is weak in every version tried. No number in the table changed.
 
 ## CHG-20261223-018
 
