@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="milestone" content="M3">
 <meta name="tag" content="untagged">
-<meta name="commit" content="f2032933626de8c37db35c61d4194c1c424a4611">
+<meta name="commit" content="44a3598cdeef8a159e702a8c96cb58ec8faaed3f">
 <meta name="date" content="2026-12-23">
 <meta name="design-authority" content="Ingo Giebel">
 <meta name="standard-set" content="2.0.1">
@@ -28,7 +28,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "project": "powsec-models",
   "standard_set": "2.0.1",
   "status": "draft",
-  "reviewed_commit": "f2032933626de8c37db35c61d4194c1c424a4611",
+  "reviewed_commit": "44a3598cdeef8a159e702a8c96cb58ec8faaed3f",
   "date": "2026-12-23",
   "design_authority": "Ingo Giebel",
   "generator": "project-scaffolder 2.0.1",
@@ -41,7 +41,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "interfaces",
       "state": "present",
-      "reason": "The powsec-cli backtest command publishes a manifest, sealed JSON and CSV results, daily trajectories and four SVG figures under configuration/backtest-policy.json. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at f203293, the reviewed revision."
+      "reason": "The powsec-cli backtest command publishes a manifest, sealed JSON and CSV results, daily trajectories and four SVG figures under configuration/backtest-policy.json. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision."
     },
     {
       "id": "data",
@@ -66,7 +66,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "quality",
       "state": "present",
-      "reason": "check-full.sh at f203293 (PROJECT-STATUS.md 0.103.0): 737 unit/integration tests + 47 doctests = 784 passes. 97.10% line coverage (68,331/70,373 lines) and 92.28% function coverage (3,169/3,434 functions). 25/25 disjoint --changed-since v2.0.0 scopes passed across 34 production Rust files, including empty catalogs. 7,737 mutants: 7,063 caught, 674 unviable, 0 missed, 0 timeouts. The historical 3,693/3,693 baseline applies to v2.0.0 only. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at f203293, the reviewed revision."
+      "reason": "check-full.sh at 44a3598 (PROJECT-STATUS.md 0.104.0): 740 unit/integration tests + 47 doctests = 787 passes. 97.10% line coverage (68,331/70,373 lines) and 92.28% function coverage (3,169/3,434 functions). 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. 4,645 ran directly on the final Rust tree (scopes stage0, powsec-cli, hindcast, scorecard, early-warning) and 3,092 ran on 7 earlier revisions and were carried forward because their mutated production files are byte-identical at the reviewed revision. For the 238 carried kills whose recorded killer tests were edited or could not be re-matched afterwards, every mutant was re-run at the reviewed revision and caught. The historical 3,693/3,693 baseline applies to v2.0.0 only. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision."
     },
     {
       "id": "limits",
@@ -76,12 +76,12 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "next",
       "state": "present",
-      "reason": "25/25 disjoint --changed-since v2.0.0 scopes passed across 34 production Rust files, including empty catalogs. 7,737 mutants: 7,063 caught, 674 unviable, 0 missed, 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at f203293, the reviewed revision. M3.4: obtain independent architecture and mathematical/schema reviews, including calibration and release timing. M4 manuscript review and publication remain pending."
+      "reason": "7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision. M3.4: obtain independent architecture and mathematical/schema reviews, including calibration and release timing. M4 manuscript review and publication remain pending."
     },
     {
       "id": "acceptance",
       "state": "present",
-      "reason": "Draft. Not accepted. 25/25 disjoint --changed-since v2.0.0 scopes passed across 34 production Rust files, including empty catalogs. 7,737 mutants: 7,063 caught, 674 unviable, 0 missed, 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at f203293, the reviewed revision. Independent exact-revision reviews and the design-authority decision remain outstanding."
+      "reason": "Draft. Not accepted. 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision. Independent exact-revision reviews and the design-authority decision remain outstanding."
     }
   ]
 }
@@ -314,7 +314,7 @@ section > :last-child { margin-bottom: 0; }
 </head>
 <body>
 <h1>PoW Security Models: M3</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>f2032933626de8c37db35c61d4194c1c424a4611</code>. Date: 2026-12-23. Design authority: Ingo Giebel.</p>
+<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>. Date: 2026-12-23. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <!-- M3 evidence-bound draft -->
@@ -473,7 +473,7 @@ section > :last-child { margin-bottom: 0; }
   <line x1="763.60" y1="1246.50" x2="779.60" y2="1246.50" stroke="#009E73" stroke-width="2.00" stroke-dasharray="4,2" />
   <text x="784.60" y="1250.00" font-size="10.0" fill="#0F172A">v2.0 Fee/blk</text>
 </svg>
-<figcaption><strong>Figure 1.</strong> The band spans the 5th to 95th percentiles. Compare the observed series with the median for network hashrate, difficulty, hashprice and fee revenue. The band describes path dispersion, not uncertainty in the median.</figcaption>
+<figcaption><strong>Figure 1.</strong> Panel A plots the median (q50) and the 5th-95th percentile band for active network hashrate. Panel B plots the median closing difficulty. Panel C plots equilibrium hashprice from Pillar 1 ensemble-mean inputs (mean spot price, ratio-of-means fee per block and mean-difficulty equilibrium hashrate). Panel D plots average fee revenue per block as the ratio of Pillar 1 ensemble-mean daily total fees to ensemble-mean daily blocks; both are point estimates and not pathwise medians. Only Panel A plots a band; it describes path dispersion, not uncertainty in the observations.</figcaption>
 </figure>
 <h3 id="scorecard">Table 3 · What can be compared?</h3>
 <p>Root mean squared error (RMSE) measures the size of errors in the original units. Lower is better. Rows R01–R08 compare the hindcast with dated observations only. An absent legacy result is not a zero error. R09–R12 compare stress curves, scenario contrasts or historical replay where the data allow it.</p>
@@ -506,7 +506,7 @@ section > :last-child { margin-bottom: 0; }
   <desc id="fig2-desc">Panel A compares v1.2.0 static baseline against v2.0.0 coupled Regime 2 hindcast on Row 9 three-way difficulty-ratio RMSE (equal-bin and realized-weighted). Panel B shows v2.0.0 empirical strict-exceedance rates against nominal 1 - q quantile targets derived from powsec_core::scoring::QUANTILE_LEVELS.</desc>
   <rect x="0" y="0" width="960.00" height="666.00" fill="#FFFFFF" />
   <text x="78.00" y="25.00" font-size="15.0" font-weight="700" fill="#0F172A">Figure 2: Table 3 v1.2.0 vs. v2.0.0 Out-of-Sample Error &amp; Calibration</text>
-  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">Table 3 head-to-head evaluation (as of 2026-12-06T23:59:59Z, digest a98b09dfcd21...)</text>
+  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">Table 3 head-to-head evaluation (as of 2026-12-06T23:59:59Z, digest f500c8f86637...)</text>
   <rect x="78.00" y="70.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
   <text x="78.00" y="62.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel A: Row 9 Three-Way Binned Difficulty-Ratio RMSE (lower is better)</text>
   <line x1="78.00" y1="320.00" x2="926.00" y2="320.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
@@ -611,23 +611,23 @@ section > :last-child { margin-bottom: 0; }
   --output-dir backtest-results</pre>
 <p><code>--output-dir</code> is required. <code>--policy</code> selects the CLI runtime policy; <code>--scenario</code> overrides the ex-ante scenario. These files and the backtest policy use repository-relative paths. <code>--threads 0</code> selects automatic worker allocation. <code>--output</code> redirects the JSON receipt instead of replacing the artifact directory. Exit codes: <strong>0</strong> success, <strong>1</strong> execution failure, <strong>2</strong> usage error.</p>
 <h3>What to compare after a run</h3>
-<p><code>backtest-manifest.json</code> records configuration digests, the seed, the target triple, report seals and file hashes. Compare each artifact’s bytes to its manifest SHA-256. A report seal identifies the report payload, not the serialized file.</p>
+<p><code>backtest-manifest.json</code> (SHA-256: <code>9bd338949f25c97bfb9a853a37960c3ea5e5053ab3f2c9852f3d6ec2a0e228d0</code>) records configuration digests, the seed, the target triple, report seals and file hashes. Compare each artifact’s bytes to its manifest SHA-256. A report seal identifies the report payload, not the serialized file.</p>
 <div class="table-wrap" role="region" aria-label="Canonical output files">
 <table class="">
-<caption>Canonical output files. Sealed bundle 7124dc1. Fresh-clone replay at f203293.</caption>
+<caption>Canonical output files. Sealed bundle 44a3598. Fresh-clone replay at 44a3598.</caption>
 <thead><tr><th scope="col">File</th><th scope="col">Bytes</th><th scope="col">SHA-256 prefix</th></tr></thead>
 <tbody>
-<tr><th scope="row"><code>table3-scorecard.json</code></th><td>264,480</td><td><code>c83ed5538617bde6</code></td></tr>
+<tr><th scope="row"><code>table3-scorecard.json</code></th><td>264,480</td><td><code>192b39f3cc3272b5</code></td></tr>
 <tr><th scope="row"><code>table3-scorecard.csv</code></th><td>152,657</td><td><code>7933a138edc6bfd8</code></td></tr>
-<tr><th scope="row"><code>engine-ablation-shapley.json</code></th><td>87,193</td><td><code>a997ac344d6d3adc</code></td></tr>
+<tr><th scope="row"><code>engine-ablation-shapley.json</code></th><td>87,193</td><td><code>0246d0b4e06fd43a</code></td></tr>
 <tr><th scope="row"><code>engine-ablation-shapley.csv</code></th><td>40,549</td><td><code>ab3bfbd8eda4245c</code></td></tr>
-<tr><th scope="row"><code>early-warning-indicators.json</code></th><td>25,564</td><td><code>2b25aaa00ba4d2da</code></td></tr>
+<tr><th scope="row"><code>early-warning-indicators.json</code></th><td>25,564</td><td><code>907ab1aa6fb91f8e</code></td></tr>
 <tr><th scope="row"><code>early-warning-indicators.csv</code></th><td>58,067</td><td><code>37ae26bdf69a89f5</code></td></tr>
 <tr><th scope="row"><code>hindcast-daily-summary.csv</code></th><td>74,385</td><td><code>541ea70393eaf320</code></td></tr>
 <tr><th scope="row"><code>fig1-hindcast-trajectories.svg</code></th><td>58,875</td><td><code>18d6995805ca8733</code></td></tr>
-<tr><th scope="row"><code>fig2-table3-scorecard-comparison.svg</code></th><td>10,241</td><td><code>f9bec139179015e4</code></td></tr>
-<tr><th scope="row"><code>fig3-engine-shapley-attribution.svg</code></th><td>8,236</td><td><code>da9059c17568917e</code></td></tr>
-<tr><th scope="row"><code>fig4-early-warning-timeline.svg</code></th><td>23,379</td><td><code>c060f0557b6dbda9</code></td></tr>
+<tr><th scope="row"><code>fig2-table3-scorecard-comparison.svg</code></th><td>10,241</td><td><code>bd0a027afe4421bf</code></td></tr>
+<tr><th scope="row"><code>fig3-engine-shapley-attribution.svg</code></th><td>8,236</td><td><code>328ab1432ef0a484</code></td></tr>
+<tr><th scope="row"><code>fig4-early-warning-timeline.svg</code></th><td>23,379</td><td><code>0d2d029f078b3cb7</code></td></tr>
 </tbody>
 </table>
 </div>
@@ -683,7 +683,7 @@ section > :last-child { margin-bottom: 0; }
   <desc id="fig3-desc">Grouped bar chart comparing exact 5-player Shapley values and leave-one-out marginal contributions across Engines 1 through 5 for two headline security estimands: minimum active hashrate fraction and peak entity HHI lower bound.</desc>
   <rect x="0" y="0" width="960.00" height="666.00" fill="#FFFFFF" />
   <text x="78.00" y="25.00" font-size="15.0" font-weight="700" fill="#0F172A">Figure 3: Engine 1-5 Exact Shapley Attribution vs. Leave-One-Out</text>
-  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">Matched-stream Regime 2 ablation (M=64 paths/coalition, 32 coalitions, seal 2ebb6a9618f4...)</text>
+  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">Matched-stream Regime 2 ablation (M=64 paths/coalition, 32 coalitions, seal 5083e455cf1b...)</text>
   <rect x="78.00" y="70.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
   <text x="78.00" y="62.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel A: Min Active Hashrate Fraction (phi_i vs LOO)</text>
   <line x1="78.00" y1="320.00" x2="926.00" y2="320.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
@@ -785,7 +785,7 @@ section > :last-child { margin-bottom: 0; }
   <desc id="fig4-desc">Stacked three-panel timeline showing Pillar 1 sub-marginal fleet share, Pillar 2 transient majority-attack barrier discount, and Pillar 3 corporate treasury gross mNAV against SEC Form 8-K sale windows with gaps across unobserved sessions.</desc>
   <rect x="0" y="0" width="960.00" height="964.00" fill="#FFFFFF" />
   <text x="78.00" y="25.00" font-size="15.0" font-weight="700" fill="#0F172A">Figure 4: Three-Pillar Operational Early-Warning Timeline</text>
-  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">3-pillar early-warning timeline (2026-02-18 to 2026-12-06, peak discount 25.00% on 2026-06-03, seal 0eb3d3aff079...)</text>
+  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">3-pillar early-warning timeline (2026-02-18 to 2026-12-06, peak discount 25.00% on 2026-06-03, seal 7b3ccdfee0bf...)</text>
   <rect x="78.00" y="70.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
   <text x="78.00" y="62.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel A: Pillar 1 Sub-Marginal Installed Fleet Share</text>
   <line x1="78.00" y1="320.00" x2="926.00" y2="320.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
@@ -887,11 +887,11 @@ section > :last-child { margin-bottom: 0; }
 </section>
 <section id="resources">
 <h2>Resources · Local execution</h2>
-<p><code>docs/RESOURCES.md</code> declares no external runtime services. Reproduction requires the pinned files, local compute and a writable output directory. Reading this page requires only a browser. The four Okabe-Ito figures are inline SVGs from <code>paper/figures/</code>, with unique accessible title and description identifiers.</p>
+<p><code>docs/RESOURCES.md</code> declares no external runtime services. Reproduction requires the pinned files, local compute and a writable output directory. Reading this page requires only a browser. The four Okabe-Ito figures are inline SVGs from the sealed backtest bundle, with unique accessible title and description identifiers.</p>
 </section>
 <section id="software">
 <h2>Software · Reviewed toolchain</h2>
-<p>The sealed run records crate version <code>2.0.0</code> and target <code>aarch64-apple-darwin</code>. These are provenance fields, not a release tag for M3.</p>
+<p>The sealed run records crate version <code>2.1.0</code> on reference target <code>aarch64-apple-darwin</code>. These are provenance fields. The report seals and the provenance footers of Figures 2–4 hash <code>crate_version</code> and <code>target_triple</code>. Replays on other platforms should compare numerical outputs against the four seal-free CSV artifacts and <code>fig1-hindcast-trajectories.svg</code>, which carry no seal. The workspace crates are versioned <code>2.1.0</code> to match the v2.1.0 release target.</p>
 <div class="table-wrap" role="region" aria-label="Software inventory">
 <table>
 <caption>Software declarations and observations extracted from docs/SOFTWARE.md.</caption>
@@ -918,13 +918,13 @@ section > :last-child { margin-bottom: 0; }
 <section id="quality">
 <h2>Quality · Evidence by revision</h2>
 <div class="comparison">
-  <div class="tile"><h3>Workspace tests · f203293</h3><p><strong>737 unit/integration tests + 47 doctests = 784 passes</strong> in <code>check-full.sh</code>, including <code>m34_backtest_properties.rs</code>. The coverage rerun is not counted twice.</p></div>
-  <div class="tile"><h3>Coverage · f203293</h3><p><strong>97.10% line coverage (68,331/70,373 lines) and 92.28% function coverage (3,169/3,434 functions)</strong>. Project status reference: <code>docs/PROJECT-STATUS.md 0.103.0</code>.</p></div>
+  <div class="tile"><h3>Workspace tests · 44a3598</h3><p><strong>740 unit/integration tests + 47 doctests = 787 passes</strong> in <code>check-full.sh</code>, including <code>m34_backtest_properties.rs</code>. The coverage rerun is not counted twice.</p></div>
+  <div class="tile"><h3>Coverage · 44a3598</h3><p><strong>97.10% line coverage (68,331/70,373 lines) and 92.28% function coverage (3,169/3,434 functions)</strong>. Project status reference: <code>docs/PROJECT-STATUS.md 0.104.0</code>.</p></div>
 </div>
 <p>The scoring checks cover squared error, pinball loss and strict exceedance at quantiles 0.05, 0.50 and 0.95. Newey–West and stationary block-bootstrap uncertainty estimates require a supported observation grid. R03 and R07 retain point scores without filling gaps to manufacture a regular cadence.</p>
 <h3>Change-scoped mutation testing</h3>
-<p><code>cargo-mutants</code> · 25/25 disjoint --changed-since v2.0.0 scopes passed across 34 production Rust files, including empty catalogs. 7,737 mutants: 7,063 caught, 674 unviable, 0 missed, 0 timeouts. The final aggregate covers all scopes in configuration/mutation-policy.json.</p>
-<p>The historical 3,693/3,693 baseline applies to v2.0.0 only. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at f203293, the reviewed revision.</p>
+<p><code>cargo-mutants</code> · 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. 4,645 ran directly on the final Rust tree (scopes stage0, powsec-cli, hindcast, scorecard, early-warning) and 3,092 ran on 7 earlier revisions and were carried forward because their mutated production files are byte-identical at the reviewed revision. For the 238 carried kills whose recorded killer tests were edited or could not be re-matched afterwards, every mutant was re-run at the reviewed revision and caught. The final aggregate covers all scopes in configuration/mutation-policy.json.</p>
+<p>The historical 3,693/3,693 baseline applies to v2.0.0 only. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision.</p>
 </section>
 <section id="limits">
 <h2>Limits · What the results do not show</h2>
@@ -936,13 +936,13 @@ section > :last-child { margin-bottom: 0; }
 </section>
 <section id="next">
 <h2>Next milestones</h2>
-<p><strong>M3.4:</strong> 25/25 disjoint --changed-since v2.0.0 scopes passed across 34 production Rust files, including empty catalogs. 7,737 mutants: 7,063 caught, 674 unviable, 0 missed, 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at f203293, the reviewed revision. Remaining work: obtain independent architecture and mathematical/schema reviews, including calibration and release timing.</p>
+<p><strong>M3.4:</strong> 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision. Remaining work: obtain independent architecture and mathematical/schema reviews, including calibration and release timing.</p>
 <p><strong>M4:</strong> review the draft manuscript and figures against the sealed outputs. Approval and publication are separate steps. The proposed v2.1.0 release targets a new Zenodo record and DOI, with a separate arXiv submission.</p>
 <p><strong>M5:</strong> explain the comparisons and their limits in the planned technical community series.</p>
 </section>
 <section id="acceptance">
 <h2>Acceptance evidence · Draft</h2>
-<p><span class="badge badge-warn">Not accepted</span> Gate M3.4 remains open. 25/25 disjoint --changed-since v2.0.0 scopes passed across 34 production Rust files, including empty catalogs. 7,737 mutants: 7,063 caught, 674 unviable, 0 missed, 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at f203293, the reviewed revision.</p>
+<p><span class="badge badge-warn">Not accepted</span> Gate M3.4 remains open. 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision.</p>
 <p>Independent exact-revision architectural and mathematical/schema reviews must verify the implementation, numerical results, release clocks and reproduction evidence before a design-authority decision. The M4 manuscript also awaits review.</p>
 <p>The reviewed revision in the header identifies the candidate. It does not record approval. No M3 decision has been added to <code>docs/showcase/acceptance.json</code>.</p>
 <a href="#result">Return to the result</a>
