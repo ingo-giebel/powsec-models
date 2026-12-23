@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models follow-up study manuscript
 
-This content area holds the standalone `v2.1.0` follow-up research paper package created in milestone `M4`: *Out-of-Sample Empirical Evaluation and Coupled Stochastic Risk Modeling of Bitcoin's Proof-of-Work Security (2023–2026)*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it treats the frozen February 17, 2026 study (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) as the ex-ante baseline.
+This content area holds the standalone `v2.1.0` follow-up research paper package created in milestone `M4`: *The Collapse That Did Not Happen: Testing a Coupled Model of Bitcoin's Proof-of-Work Security Against 2026 Data*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it treats the frozen February 17, 2026 study (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) as the ex-ante baseline.
 
 ## 1. Contents
 
@@ -26,10 +26,10 @@ Table 1 maps each entry of this directory to its responsibility.
 | [`_extensions`](_extensions) | Quarto `arxiv` format extension templates, partials, and Lua shortcodes |
 | [`_quarto.yml`](_quarto.yml) | Quarto project and `arxiv-pdf` build configuration |
 | [arxiv.sty](arxiv.sty) | LaTeX preprint style package |
-| [`figures`](figures/README.md) | Canonical SHA-256-sealed `powsec-cli backtest` vector SVGs and rendered PDFs (`fig1`--`fig4`) |
+| [`figures`](figures/README.md) | Nineteen figures drawn from the sealed report, and the four original figures of the simulation program (`fig1`--`fig4`) |
 | [orcidlink.sty](orcidlink.sty) | LaTeX macro package for ORCID author links |
 | [paper.pdf](paper.pdf) | Compiled standalone `v2.1.0` follow-up manuscript PDF |
-| [paper.qmd](paper.qmd) | Primary Quarto manuscript source (all sections complete, including Table 3 empirical backtest scorecard `R1`--`R12`, full-factorial five-engine Shapley attribution, early-warning classification skill, and embedded vector figures `fig1`--`fig4`) |
+| [paper.qmd](paper.qmd) | Manuscript source with all sections, tables, figures and appendices |
 | [paper.tex](paper.tex) | Rendered LaTeX source for the arXiv submission bundle |
 | [preamble.tex](preamble.tex) | LaTeX preamble packages (`amsmath`, `amssymb`, `mathtools`, `bm`, `booktabs`, `longtable`, `graphicx`, `placeins`) and float rules |
 | [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (55 entries extracted from canonical CSL-JSON records in `literature/`) |
@@ -53,4 +53,4 @@ Compile the manuscript from inside `paper/` with Quarto and XeLaTeX:
 PATH="/Library/TeX/texbin:$PATH" quarto render paper.qmd
 ```
 
-For arXiv submission, select the XeLaTeX engine with top-level `paper.tex`, and include `arxiv.sty`, `orcidlink.sty`, and the four vector files `figures/fig*.pdf` with their directory structure preserved (requiring a standard TeX Live installation providing TikZ, `unicode-math`, and Latin Modern fonts).
+For arXiv submission, select the XeLaTeX engine with top-level `paper.tex`, and include `arxiv.sty`, `orcidlink.sty`, the vector files `figures/study-*.pdf`, and `figures/fig2-table3-scorecard-comparison.pdf` with their directory structure preserved (requiring a standard TeX Live installation providing TikZ, `unicode-math`, and Latin Modern fonts).

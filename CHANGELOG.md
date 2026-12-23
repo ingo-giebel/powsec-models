@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.80.0"
+version: "0.81.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-008
+
+```yaml
+id: "CHG-20261223-008"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - ".gitattributes"
+  - "VISION.html"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase"
+  - "paper"
+  - "programs/python"
+breaking: false
+```
+
+Revises `M3` and `M4` after the design-authority review of December 23, 2026, which did not accept them. The [vision](VISION.html), the milestone pages and the [paper](paper/README.md) now open with purpose, results and meaning. The paper compares the coupled model with simple benchmarks, which had smaller errors in eight of nine main comparisons, and reports that the simulated collapse did not occur. A Python renderer adds nineteen figures from the sealed report. `.gitattributes` keeps the original bytes of the sealed CSV files, whose checksums the renderer verifies. Model code, settings and sealed results are unchanged.
 
 ## CHG-20261223-007
 

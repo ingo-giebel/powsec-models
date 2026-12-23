@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-003
+
+```yaml
+id: "CHG-20261223-003"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/.zenodo.json"
+  - "paper/README.md"
+  - "paper/figures"
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+  - "paper/preamble.tex"
+breaking: false
+```
+
+Rewrites the study around its main result: the collapse produced by the simulation did not occur in 2026. Adds a structured abstract, an opening figure for every main section, simple benchmarks, and conclusions on security and price. Long lists become sections, tables get suitable column widths, and the test plan, full scorecards, numerical methods and file checksums move to appendices. The title and the deposit description change accordingly. The equations and the sealed results are unchanged.
 
 ## CHG-20261223-002
 

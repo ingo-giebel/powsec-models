@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261223-007
+
+```yaml
+id: "CHG-20261223-007"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Restores the original bytes of the sealed CSV inputs, which line-ending normalization had changed, so that the renderer accepts them in a fresh checkout. The benchmark figure drops the rows based on the first later retarget, which was unknown at the cutoff, and names its rows in plain words.
 
 ## CHG-20261223-006
 
