@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261223-008
+
+```yaml
+id: "CHG-20261223-008"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "tooling"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+Records reasoned exceptions for five packages that only draw figures. Two are BSD-licensed but reported as non-standard; three carry other permissive licenses. An open Pillow advisory concerns crafted images, which the tools never read; the exception ends on March 31, 2027.
 
 ## CHG-20261223-007
 

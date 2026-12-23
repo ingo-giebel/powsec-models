@@ -1,1 +1,39 @@
-# No advisory or license exceptions.
+# Exceptions for the Python tools that draw figures and evaluate forecasts.
+# Approved by the design authority on December 23, 2026. The simulation does not
+# use these packages, and the project does not distribute them.
+
+# The registry reports "non-standard" for these two; both are BSD-3-Clause.
+[[PackageOverrides]]
+name = "colorama"
+ecosystem = "PyPI"
+license.override = ["BSD-3-Clause"]
+reason = "The package metadata declares the BSD license."
+
+[[PackageOverrides]]
+name = "kiwisolver"
+ecosystem = "PyPI"
+license.override = ["BSD-3-Clause"]
+reason = "The package metadata declares the BSD license."
+
+[[PackageOverrides]]
+name = "matplotlib"
+ecosystem = "PyPI"
+license.ignore = true
+reason = "Permissive license based on the Python Software Foundation license; used only as a tool."
+
+[[PackageOverrides]]
+name = "numpy"
+ecosystem = "PyPI"
+license.ignore = true
+reason = "BSD-3-Clause with bundled parts under 0BSD, MIT, Zlib and CC0-1.0; used only as a tool."
+
+[[PackageOverrides]]
+name = "pillow"
+ecosystem = "PyPI"
+license.ignore = true
+reason = "MIT-CMU, a permissive license; used only as a tool."
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-03-31T00:00:00Z
+reason = "No fixed version exists. The flaw concerns crafted TIFF images; the tools read no images."

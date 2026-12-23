@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer"
 document_type: "readme"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -37,5 +37,5 @@ Table 1 describes the helper and its checks.
 | [test_figures.py](test_figures.py) | Input integrity and vector output checks |
 | [pyproject.toml](pyproject.toml) | Interpreter and dependency requirements |
 | [uv.lock](uv.lock) | Exact package resolutions |
-| [osv-scanner.toml](osv-scanner.toml) | Audit policy with no exceptions |
+| [osv-scanner.toml](osv-scanner.toml) | Audit policy with reasoned exceptions for tool packages |
 | [CHANGELOG](CHANGELOG.md) | Changes to the renderer |
