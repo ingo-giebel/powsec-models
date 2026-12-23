@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.74.0"
+version: "0.75.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-002
+
+```yaml
+id: "CHG-20261223-002"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/showcase"
+breaking: false
+```
+
+Links the draft [M3 showcase](docs/showcase/M3.html) bound to candidate revision `f2032933626de8c37db35c61d4194c1c424a4611` in [README](README.md) (`0.9.0`) and [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.103.0`), recording complete `25/25`-scope `--changed-since v2.0.0` mutation qualification (`7,737/7,737` mutants, `0` missed, `0` timeouts) and `12/12` byte-identical fresh-clone `powsec-cli backtest` reproduction ahead of independent acceptance reviews.
 
 ## CHG-20261223-001
 

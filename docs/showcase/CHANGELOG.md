@@ -2,17 +2,34 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-16"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M3.html"
+  - "M3/CHANGELOG.md"
+  - "M3/README.md"
+  - "README.md"
+breaking: false
+```
+
+Adds the draft [M3](M3.html) showcase bound to candidate revision `f2032933626de8c37db35c61d4194c1c424a4611` (tree `ed62857de9608e767f1454b0f72f1194c23bb199`) and indexes its [M3](M3/README.md) inline-SVG asset notes: `784` passing test executions (`737` unit/integration tests plus `47` doctests), `97.10%` line coverage across `70,373` lines (`92.28%` function coverage across `3,434` functions), `25/25` disjoint `--changed-since v2.0.0` mutation scopes passed across all `34` production Rust files (`7,737` mutants: `7,063` caught, `674` unviable, `0` missed, `0` timeouts), and `12/12` byte-identical fresh-clone `powsec-cli backtest` replay against the sealed `7124dc1` bundle (`backtest-manifest.json` `2e5f19d2a28a7e68…`). Independent exact-revision acceptance reviews and the design-authority decision remain open.
 
 ## CHG-20261216-003
 
