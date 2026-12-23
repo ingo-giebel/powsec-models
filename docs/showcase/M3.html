@@ -249,10 +249,13 @@ tbody th { font-weight:600; background:none; }
 <tr><th scope="row">R2 · Mining power (EH/s)</th><td>114.6</td><td>699.8</td></tr>
 <tr><th scope="row">R2 · Difficulty (trillions)</th><td>11.39</td><td>11.81</td></tr>
 <tr><th scope="row">R3 · Time per 2,016 blocks (s)</th><td>64,987</td><td>183,507</td></tr>
+<tr><th scope="row">R4 · Fee rate (satoshis per virtual byte)</th><td>0.67</td><td>11,188</td></tr>
+<tr><th scope="row">R4 · Share of fees for stored data</th><td>0.039</td><td>0.258</td></tr>
 <tr><th scope="row">R5 · Miner stock return gap</th><td>0.0255</td><td>0.0280</td></tr>
 <tr><th scope="row">R6 · ETF outflows only (BTC/day)</th><td>3,388</td><td>7,723</td></tr>
 <tr><th scope="row">R6 · ETF net outflow (BTC/day)</th><td>4,308</td><td>8,777</td></tr>
 <tr><th scope="row">R7 · Futures premium (percentage points/year)</th><td>5.67</td><td>5.08</td></tr>
+<tr><th scope="row">R7 · Prior-year average</th><td>4.62</td><td>5.08</td></tr>
 <tr><th scope="row">R8 · Treasury valuation ratio</th><td>0.105</td><td>0.125</td></tr>
 <tr><th scope="row">R9 · Difficulty ratio, equal weight</th><td>0.1075</td><td>0.0647</td></tr>
 <tr><th scope="row">R9 · Difficulty ratio, by days</th><td>0.0766</td><td>0.0755</td></tr>
@@ -260,8 +263,10 @@ tbody th { font-weight:600; background:none; }
 <tr><th scope="row">R9 · Prior-year average, by days</th><td>0.0317</td><td>0.0755</td></tr>
 </tbody>
 </table>
+<p>Against these fixed starting values, the model lost 10 of 11 comparisons in R1–R8. The exception is the futures premium, and there the prior-year average did better than both. Fees were the largest failure. A satoshi is a hundred-millionth of a bitcoin.</p>
+<p>The model did better on two other measures. It predicted the next difficulty with an error of 5.74 trillion, against 10.91 for the last value and 7.04 for the prior-year average. That covers 19 adjustments and only the simulated paths that reached them. Its range for the treasury valuation also scored better than the last value (0.029 against 0.045 in pinball loss, an error measure for ranges). But its range for the Bitcoin price, built to contain 90% of days, contained 62%.</p>
 <p>R9 groups observations by $5,000 price bands and divides difficulty by its starting value. The simple ratio is 1. The prior-year average, 1.0538, uses the 365 days up to February 17 and beats the model on both counts.</p>
-<p>Equal-weight error fell from 0.365609 to 0.064725 only against the undated v1.2.0 curve, which offers no daily forecasts. Rank agreement remained negative; in the $40,000–45,000 band, modeled and observed ratios nearly matched while about 95% of the second modeled fleet was offline.</p>
+<p>Equal-weight error fell from 0.365609 to 0.064725 only against the undated v1.2.0 curve, which offers no daily forecasts. Rank agreement remained negative; in the $40,000–45,000 band, modeled and observed ratios nearly matched while about 95% of the second modeled fleet was offline. That band holds a single real day, December 5, so the match does not confirm the modeled shutdown.</p>
 </section>
 <section id="services">
 <h2>Services · Which component drove the miss?</h2>
@@ -275,7 +280,7 @@ tbody th { font-weight:600; background:none; }
 </section>
 <section id="software">
 <h2>Software · What the other scorecard rows measure</h2>
-<p>The Rust program also compares observed daily median transaction fees per unit of space with simulated closing rates (R4), not identical measurements. The model missed by 11,188 satoshis per virtual byte, against 0.67 for the last observed value, because fees soared while simulated mining was halted. It also lost on the share of fees paid for stored data (0.258 against 0.039). Six miner comparisons (R10) lack disclosed operating power for a realized ranking.</p>
+<p>The Rust program also compares observed daily median transaction fees per unit of space with simulated closing rates (R4), not identical measurements. Modeled fees soared while simulated mining was halted. Six miner comparisons (R10) lack disclosed operating power for a realized ranking.</p>
 <p>R11 estimates bounds on pool concentration and replays BIP-110, a proposed rule change, without proving adoption. R12 compares modeled ETF and futures exits with an ETF-only proxy over nine 30-day windows, omitting 22 days; the net 8,133 BTC there is not the full-period total.</p>
 </section>
 <section id="quality">

@@ -232,17 +232,17 @@ tbody th { font-weight:600; background:none; }
 </section>
 <section id="resources">
 <h2>Resources · A reality check for the revision</h2>
-<p>The frozen files also support a simple comparison outside the original paper. Keeping the February price unchanged gave a root mean squared error (typical miss with extra weight on large errors) of $9,075 versus $39,897 for the model. The same exercise favored simple assumptions for mining power and difficulty, but not for the futures premium.</p>
+<p>The frozen files also support a simple comparison outside the original paper. Keeping the February price unchanged gave a root mean squared error (typical miss with extra weight on large errors) of $9,075 versus $39,897 for the model. Across 11 such comparisons, simple rules won 10. Fees were the largest failure: an error of 11,188 satoshis (hundred-millionths of a bitcoin) per virtual byte, against 0.67 for the last value. The model beat the last value only on the futures premium, and there the average of the previous year did better still.</p>
 </section>
 <section id="software">
 <h2>Software · Reproduction tools</h2>
-<p>The simulation uses the local Rust command-line program. Quarto, XeLaTeX with TeX Live, and <code>rsvg-convert</code> build the paper and its four figures. No external service is required.</p>
+<p>The simulation uses the local Rust command-line program. Quarto, XeLaTeX with TeX Live, and <code>rsvg-convert</code> built the reviewed draft and its four figures. The revised draft has 19 figures. No external service is required.</p>
 </section>
 <section id="quality">
 <h2>Quality · What was checked before revision</h2>
 <p>With version 2.1.0 on <code>aarch64-apple-darwin</code>, all 11 outputs and their manifest matched byte for byte. The report fingerprints include platform and version, so elsewhere compare the four CSV files and Figure 1, not the fingerprints on Figures 2–4.</p>
 <p>All 787 Rust tests passed with 97.10% line and 92.28% function coverage. Mutation tests introduced deliberate code changes: 7,063 detected, 674 unable to run, none missed or timed out. Of 7,737 changes, 4,645 ran on the final code and 3,092 carried over from seven revisions after 238 uncertain matches were rerun and caught.</p>
-<p>The 30-page draft had no overflowing text boxes. An audit verified 332 numerical claims and detected 81 deliberately corrupted examples; reviewers also rejected 28 altered inputs.</p>
+<p>The reviewed 30-page draft had no overflowing text boxes. An audit verified 332 numerical claims and detected 81 deliberately corrupted examples; reviewers also rejected 28 altered inputs.</p>
 <p>Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>.</p>
 </section>
 <section id="limits">

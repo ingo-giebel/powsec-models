@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.21.0"
+version: "0.22.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261223-008
+
+```yaml
+id: "CHG-20261223-008"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M3.html"
+  - "M4.html"
+breaking: false
+```
+
+States the full benchmark result on both draft pages: simple rules won 10 of 11 comparisons, the prior-year average also beats the model on the eleventh (the futures premium), and fees were the largest failure. The [M3](M3.html) page now also reports where the model did better, how rarely its price range held, and that the matching $40,000–45,000 band rests on one real day. The [M4](M4.html) page separates the reviewed draft with four figures from the revised draft with 19.
 
 ## CHG-20261223-007
 
