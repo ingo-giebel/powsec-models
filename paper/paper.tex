@@ -215,14 +215,13 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
-  pdftitle={The Collapse That Did Not Happen: Testing a Coupled Model of Bitcoin's Proof-of-Work Security Against 2026 Data},
+  pdftitle={What Can Be Predicted About Bitcoin? A Collapse Model That Failed and Eight Forecasts That Passed Their Test},
   pdfauthor={Ingo Giebel},
-  pdfkeywords={\xmpquote{Bitcoin}, \xmpquote{Proof-of-Work}, \xmpquote{mining
-economics}, \xmpquote{difficulty adjustment}, \xmpquote{death
-spiral}, \xmpquote{Spot Bitcoin ETF}, \xmpquote{market
-liquidity}, \xmpquote{pool concentration}, \xmpquote{transaction
-fees}, \xmpquote{stress testing}, \xmpquote{benchmark
-comparison}, \xmpquote{reproducible simulation}},
+  pdfkeywords={\xmpquote{Bitcoin}, \xmpquote{Proof-of-Work}, \xmpquote{forecasting}, \xmpquote{volatility}, \xmpquote{tail
+risk}, \xmpquote{difficulty adjustment}, \xmpquote{transaction
+fees}, \xmpquote{mining economics}, \xmpquote{death
+spiral}, \xmpquote{Spot Bitcoin ETF}, \xmpquote{stress
+testing}, \xmpquote{benchmark comparison}},
   colorlinks=true,
   linkcolor={blue},
   filecolor={Maroon},
@@ -233,10 +232,9 @@ comparison}, \xmpquote{reproducible simulation}},
 
 \renewcommand{\today}{2026-12-23}
 \newcommand{\runninghead}{A Preprint }
-\renewcommand{\runninghead}{Bitcoin PoW Security: Testing a Coupled
-Model Against 2026 Data }
-\title{The Collapse That Did Not Happen: Testing a Coupled Model of
-Bitcoin's Proof-of-Work Security Against 2026 Data}
+\renewcommand{\runninghead}{What Can Be Predicted About Bitcoin? }
+\title{What Can Be Predicted About Bitcoin? A Collapse Model That Failed
+and Eight Forecasts That Passed Their Test}
 \def\asep{\\\\\\ } % default: all authors on same column
 \author{\textbf{Ingo
 Giebel}~\orcidlink{0009-0005-4238-000X}\\\\Independent Researcher\\\\}
@@ -244,50 +242,41 @@ Giebel}~\orcidlink{0009-0005-4238-000X}\\\\Independent Researcher\\\\}
 \begin{document}
 \maketitle
 \begin{abstract}
-\textbf{Question.} Can a falling Bitcoin price, unprofitable miners and
-institutional selling reinforce one another until the network's security
-breaks down?
+\textbf{Question.} Which statements about Bitcoin's security and price
+can a model make in advance, and which can it not?
 
-\textbf{Methods.} We link five models in one simulation: block
-production, miner finances, mining pools, transaction fees and market
-liquidity. Settings are fixed with data up to February 17, 2026. We then
-replay the next 292 days in 256 simulated paths, compare them with
-observed data and with simple benchmarks, and switch the links between
-them on and off to see what drives the result. The work extends our
-earlier study of separate risk models (Giebel 2026).
+\textbf{Methods.} We test three families of models against rules so
+simple that any useful model should beat them. The \emph{February
+models} are stress curves from our earlier study (Giebel 2026). The
+\emph{coupled model} simulates blocks, miners, pools, fees and market
+liquidity together from February to December 2026. The \emph{forecast
+models} are small statistical models for one question each. We chose
+them on some years and tested them on others.
 
-\textbf{Results.} The simulation produced a collapse that did not occur.
-Its median price on December 6 was \$10,340; the market closed at
-\$46,391. Its median mining power was zero from May 30; the observed
-average was 962 EH/s. Even with all five tested links switched off,
-mining power fell below half of its starting level at some point in 92\%
-of paths. Simulated spot funds lost almost all their bitcoin within 270
-days, whereas observed net outflows over the full period were 7.8\% of
-estimated opening holdings. Simple rules had smaller errors in ten of
-eleven comparisons. Bitcoin itself fell 50\% from its September high to
-its December low, while mining difficulty ended 15\% above its February
-level. Standard forecasting models did not reliably predict the price
-better than ``no change'' either. They were consistently, though
-modestly, better for the size of price swings up to a week ahead and
-clearly better for the next difficulty from the middle of an adjustment
-period.
+\textbf{What failed.} The coupled model simulated a collapse that did
+not happen: its median price on December 6 was \$10,340, the market
+closed at \$46,391. Simple rules were closer in ten of eleven
+comparisons. The February curve expected difficulty to fall with the
+price; it rose. None of 15 models for the price itself reliably beat the
+assumption of no change over 1 to 90 days.
 
-\textbf{Meaning.} The 2026 data contradict this version of the death
-spiral. Two of its simplifications stand out: funds can lose bitcoin but
-never receive deposits, and four shutdown rules stand for the whole
-mining industry. We did not measure how much each contributed to the
-miss. The price fell below the shutdown thresholds of all four modeled
-fleets while the network kept running, so these thresholds were not a
-price floor. Fund flows moved with the price but did not reliably
-announce its next move. The model is a stress test, not a price
-forecast.
+\textbf{What passed.} Eight forecasts beat every simple rule: the size
+of price swings over one and seven days, tomorrow's price range, the
+chance of a 4\% move tomorrow and of a 10\% fall within a week, the next
+difficulty change, and transaction fees over one and seven days. Four of
+them also passed every additional stress test.
+
+\textbf{Meaning.} How strongly the price will move can be predicted in
+part; whether it will rise or fall cannot, at least not with these
+models. A price fall of 50\% did not break the network. We publish the
+eight forecasts every day before the outcome is known.
 \end{abstract}
 {\bfseries \emph Keywords}
 \def\sep{\textbullet\ }
-Bitcoin \sep Proof-of-Work \sep mining economics \sep difficulty
-adjustment \sep death spiral \sep Spot Bitcoin ETF \sep market
-liquidity \sep pool concentration \sep transaction fees \sep stress
-testing \sep benchmark comparison \sep reproducible simulation
+Bitcoin \sep Proof-of-Work \sep forecasting \sep volatility \sep tail
+risk \sep difficulty adjustment \sep transaction fees \sep mining
+economics \sep death spiral \sep Spot Bitcoin ETF \sep stress
+testing \sep benchmark comparison
 
 
 
@@ -310,78 +299,48 @@ is not drawn.}
 
 \end{figure}%
 
-Bitcoin pays for its own security. Miners spend electricity to add
-blocks, and they are paid in bitcoin. If the price falls far enough,
-some of them may lose money and switch off. Blocks then arrive more
-slowly until the protocol lowers the mining difficulty, which it does
-only every 2,016 blocks. This raises an old concern: could a price fall,
-a shrinking network and forced selling feed on one another until the
-system fails? This scenario is often called a \emph{death spiral}.
+Between September 21 and December 5, 2026, Bitcoin lost half of its
+value (Figure~\ref{fig-overview}). Such a fall raises two questions.
+Will the network remain secure? And could anyone have seen it coming?
 
-The question matters beyond mining. Since 2024, spot exchange-traded
-funds (ETFs) and listed companies have held large amounts of bitcoin.
-Their sales can move the price that miners depend on. Studying miners,
-fees or funds one at a time cannot show whether these links make a shock
-worse.
+\textbf{The security question.} Miners protect Bitcoin and are paid in
+bitcoin. If the price falls, some may switch off. Blocks then arrive
+more slowly until the protocol lowers the mining difficulty, which it
+does every 2,016 blocks. If funds and companies sell at the same time,
+each step could make the next one worse. This scenario is often called a
+\emph{death spiral}.
 
-The year 2026 offers a real test. Bitcoin closed at \$67,467 on February
-17, rose to \$86,595 on September 21 and fell to \$43,023 on December 5,
-a loss of 50.3\% from peak to trough (Figure~\ref{fig-overview}). On
-three days in December, mining revenue fell below the shutdown threshold
-of every fleet in our model. If low mining revenue alone could start a
-death spiral, we would expect to see its first signs here.
+\textbf{The forecasting question.} Many models claim to say where
+Bitcoin is heading. Few are compared with a simple rule such as ``the
+price stays where it is''. Without that comparison, nobody can tell
+whether a model knows anything.
 
-\subsection{What we did}\label{sec-contrib}
+We take both questions together and ask: \emph{what can be predicted,
+and by which model?}
 
-We built a simulation in which five models act on one another, fixed its
-settings with data available on February 17, and replayed the following
-292 days. We compared the replay with observations and with rules so
-simple that any useful model should beat them. We then switched
-individual links off to see what each of them adds. Finally, we tested
-whether standard forecasting models do better.
-
-Our earlier study examined four of these risks separately (Giebel 2026).
-It serves here as a frozen point of comparison.
-
-\subsection{What we found}\label{sec-findings-short}
+Our answer has three parts.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  \textbf{The network absorbed the shock.} Difficulty ended 15.3\%
-  higher than in February, and the slowest completed adjustment period
-  took 11.3\% longer than intended.
+  \textbf{Large models of the whole system failed.} Our own simulation
+  produced a collapse that did not happen (Section~\ref{sec-failed}).
 \item
-  \textbf{The simulated collapse did not happen.} The model's median
-  price and mining power fell far below the observed values.
+  \textbf{The direction of the price was not predictable} with any of 15
+  models over horizons from 1 to 90 days
+  (Section~\ref{sec-price-direction}).
 \item
-  \textbf{The simulated funds ran almost empty; the real ones did not.}
-  The model lets investors withdraw but never deposit. We did not
-  measure how much this adds to the simulated price fall.
-\item
-  \textbf{The links we tested deepened the simulated price fall, but
-  mining power also dropped sharply without them.} The liquidity link
-  accounts for almost all of the extra price fall. With all five links
-  switched off, mining power still fell below half of its starting level
-  at some point in 59 of 64 paths.
-\item
-  \textbf{Early warnings work for difficulty, not for price.} All nine
-  downward adjustments were flagged before they took effect, with five
-  false alarms. Skill in flagging sharp price drops was weak.
-\item
-  \textbf{The standard forecasting models we tested do not reliably
-  predict the price either.} They do say something about the size of
-  price swings and about the next difficulty change.
+  \textbf{Small models for narrow questions passed.} They forecast how
+  strongly the price will move, how likely large moves are, how
+  difficulty will change and what users will pay in fees
+  (Section~\ref{sec-works}).
 \end{enumerate}
 
-Section~\ref{sec-prior} places the work in the literature. Sections
-\ref{sec-arch} to \ref{sec-protocol} explain the model, the data and the
-test. Section~\ref{sec-results} and Section~\ref{sec-ews} report the
-results, Section~\ref{sec-forecast} asks what other models can predict,
-Section~\ref{sec-limits} gives the limits, and
-Section~\ref{sec-conclusions} what they mean for Bitcoin's security and
-price.
+Section~\ref{sec-arch} introduces the models and
+Section~\ref{sec-protocol} the tests. Section~\ref{sec-limits} states
+what we do not know. Section~\ref{sec-conclusions} explains what the
+results mean for the network and for the price.
 
 \section{Related Work}\label{sec-prior}
 
@@ -405,7 +364,8 @@ report the review according to PRISMA 2020, a standard for systematic
 reviews (Page et al. 2021). The search returned 2,635 records, 2,628 of
 them unique; 1,161 met our criteria (Figure~\ref{fig-literature}).
 Appendix \ref{sec-app-literature} gives the screening steps and the main
-sources for each topic. Four lines of research matter most here.
+sources for each topic. Four lines of research matter most for the
+simulation, a fifth for the forecasts.
 
 \textbf{Consensus and attacks.} This work analyzes how blocks are
 produced, how difficulty adjusts and how miners can cheat (Garay et al.
@@ -433,11 +393,42 @@ Almgren and Chriss 2001; Obizhaeva and Wang 2012; Gatheral 2010; Donier
 and Bonart 2015) and the gap between futures and spot prices (Schmeling
 et al. 2026). Block production plays no role in it.
 
-Each line answers its own question well. None of them shows what happens
-when all four respond to the same shock and to one another. That is the
-gap this paper addresses.
+\textbf{Forecasting.} Price swings come in clusters, which makes their
+size easier to forecast than their direction (Bollerslev 1986; Corsi
+2009). A forecast should be judged by whether it beats a simple
+alternative on data it has not seen (Diebold and Mariano 1995; Clark and
+West 2007).
 
-\section{The Coupled Model}\label{sec-arch}
+Two gaps remain. The first four lines do not show what happens when all
+parts respond to the same shock. And models of the whole system are
+rarely tested against simple rules on later data. This paper does both.
+
+\section{Three Families of Models}\label{sec-arch}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-24-families.pdf}
+
+}
+
+\caption{\label{fig-families}The three families of models, what each one
+asks and how it did.}
+
+\end{figure}%
+
+``The model'' can mean many things. We use three names throughout
+(Figure~\ref{fig-families}).
+
+\subsection{February models}\label{sec-february-models}
+
+Our February study examined miners, stored data, mining pools and
+institutional investors one at a time (Giebel 2026). Its stress curves
+are conditional: \emph{if} the price falls to a given level, difficulty
+falls by a given amount. They carry no dates.
+
+\subsection{The coupled model}\label{sec-coupled}
 
 \begin{figure}[H]
 
@@ -453,11 +444,10 @@ and those sales feed back into the price. Arrows show selected links.}
 
 \end{figure}%
 
-The model consists of an external market driver and five linked parts,
-which we call \emph{engines} (Figure~\ref{fig-model}). The driver
-supplies random price and stock-market shocks. Each engine answers one
-question and passes its result on. Table~\ref{tbl-engines} gives an
-overview; the rest of this section states the equations.
+The coupled model links five parts, which we call \emph{engines}, in one
+simulation (Figure~\ref{fig-model}, Table~\ref{tbl-engines}). Random
+shocks to the price and to stocks drive it. Each engine passes its
+result to the next, and sales feed back into the price.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1700}}
@@ -508,15 +498,784 @@ funds, companies, miners and leveraged traders; price impact & Lower
 prices can trigger further sales \\
 \end{longtable}
 
-Two design choices matter for reading the results. First, sales by
-funds, companies and miners come out of finite stocks. Eleven accounting
-checks compare opening balances, flows and closing balances at each
-step, so none of these coins is sold twice. Two sources work
-differently: news shocks add sales without a seller's stock, and
-leveraged positions build up again after a liquidation. Second, Engine 5
-contains sales only. \textbf{Investors in the model can withdraw bitcoin
-from funds but cannot add any.} Section~\ref{sec-results} shows how much
-this matters.
+Two design choices matter for the results. Funds, companies and miners
+sell from finite stocks, and no coin is sold twice. And
+\textbf{investors can withdraw bitcoin from funds but never deposit
+any.} Appendix \ref{sec-app-equations} states all equations.
+
+\subsection{The forecast models}\label{sec-forecast-models}
+
+The coupled model answers many questions at once. The forecast models
+take the opposite route: one small model per question, learned from past
+data (Table~\ref{tbl-forecast-models}).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2300}}@{}}
+\caption{The forecast models.}\label{tbl-forecast-models}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Question
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Learns from
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Method
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Question
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Learns from
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Method
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+How strongly will the price move over 1 or 7 days? & Swings of the last
+day, week and month; recent losses; for one day also the weekday &
+Linear regression on logs \\
+In which range will tomorrow's price lie with 90\% probability? & The
+swing forecast and the size of past surprises & Scaled quantiles \\
+How likely is a move of 4\% tomorrow? & The swing forecast & Logistic
+regression \\
+How likely is a fall of 10\% at some point within 7 days? & Swings of
+the last week, month and quarter & Logistic regression \\
+How will difficulty change next? & Pace of the blocks so far; typical
+size and drift of past changes & Weighted average of both \\
+What will users pay in fees over 1 or 7 days? & Fees of the last day,
+week and month; for one day also weekday, block count and price swings &
+Linear regression on logs \\
+\end{longtable}
+
+The swing model extends the HAR model (Corsi 2009) by the weekday and by
+recent losses. We estimate the swing of a day from its open, high, low
+and close (Garman and Klass 1980). All models are refitted as new data
+arrive and use only what was known at the time.
+
+\section{How We Tested}\label{sec-protocol}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-10-evaluation.pdf}
+
+}
+
+\caption{\label{fig-evaluation}Three tests answer three different
+questions. They must not be mixed: a stress curve is not a dated
+prediction, and a replay is not a forecast.}
+
+\end{figure}%
+
+\subsection{Testing the coupled model}\label{sec-test-coupled}
+
+All settings use information published by February 17, 2026. We then
+replay the next 292 days, up to December 6, in 256 simulated paths and
+compare them with what happened (Figure~\ref{fig-evaluation}). We also
+switch five links between the engines on and off in all 32 combinations.
+
+This is a replay, not a forecast made in February. The model receives
+the observed returns of AI and computing stocks, and we designed it
+after February. Both give it an advantage, which makes its misses more
+telling. Appendix \ref{sec-data} describes the data.
+
+\subsection{Testing the forecast models}\label{sec-test-forecast}
+
+A forecast model must prove itself on years that were not used to choose
+it.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{First group} (swings, range, 4\% move, difficulty): chosen on
+  data from 2023 and 2024, tested on July 2016 to December 2022. The
+  choice between three similar swing models also used results from 2025
+  and 2026.
+\item
+  \textbf{Second group} (fees, 10\% fall): chosen on data up to 2018,
+  tested on January 2019 to December 22, 2026.
+\end{itemize}
+
+We wrote down the candidates, the simple rules and the criteria before
+each run. A model passes if its error is lower than that of \emph{every}
+simple rule and the gain remains significant after correction for the
+number of tests. In the second group, both halves of the test period
+must show a gain. A second program, written from the rules alone,
+repeated all eight tests and then tried to break the results
+(Section~\ref{sec-stress}).
+
+\subsection{Simple rules}\label{sec-benchmarks}
+
+An error means little without a comparison. Our rules need no model: the
+last value, the average of the last week, month or of all days, the same
+with weekday factors, the past frequency of an event, or the target of
+the protocol. For the coupled model, we use the last value known on
+February 17, the protocol target or zero. We chose the rules for the
+coupled model after the replay had been run.
+
+\subsection{Measuring errors}\label{sec-losses}
+
+For the coupled model, we use the root mean square error, which keeps
+the unit of the data. For its range, we use the \emph{pinball loss},
+which scores quantiles, and \emph{coverage}, the share of days on which
+the observation fell inside the range (Gneiting and Raftery 2007;
+Christoffersen 1998).
+
+Each forecast needs a measure that fits its target: QLIKE for the size
+of swings (Patton 2011), pinball loss for the range, the Brier score for
+probabilities, the mean absolute error for difficulty and the squared
+error of logs for fees. ``17\% lower error'' refers to that measure. We
+also give the gain in plain units, which is often smaller.
+
+\section{What Failed}\label{sec-failed}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-12-price.pdf}
+
+}
+
+\caption{\label{fig-price}Observed price and simulated range. The market
+closed above the model's median on 97.9\% of days. Line and band show
+daily values across 256 paths, not a single path.}
+
+\end{figure}%
+
+\subsection{The simulated collapse did not happen}\label{sec-price}
+
+The coupled model's median price fell to \$10,340 by December 6. The
+market closed at \$46,391 (Figure~\ref{fig-price}). On 38\% of days, the
+real price was above even the model's 95\% quantile, which should happen
+on 5\% of days.
+
+The network did not collapse either. In the model, median mining power
+was zero from May 30 onward. The real network averaged 962 exahashes per
+second (EH/s), and its lowest daily estimate was 727 EH/s
+(Figure~\ref{fig-hashrate}). The slowest adjustment period, or
+\emph{epoch}, took 11.3\% longer than its target.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{figures/study-13-network.pdf}
+
+}
+
+\caption{\label{fig-hashrate}Mining power and difficulty. The model's
+median mining power is zero from May 30; the observed network never came
+close to stopping.}
+
+\end{figure}%
+
+\subsection{Simple rules were closer}\label{sec-scorecard-results}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.84\linewidth,height=\textheight,keepaspectratio]{figures/study-11-benchmarks.pdf}
+
+}
+
+\caption{\label{fig-benchmarks}Error of the coupled model divided by the
+error of a simple rule. Values above 1 mean that the simple rule was
+closer to the data. The arrow marks a value far outside the scale. The
+rows below the dotted line compare difficulty by price group (Appendix
+\ref{sec-r9}).}
+
+\end{figure}%
+
+In ten of eleven comparisons, a simple rule had the smaller error
+(Figure~\ref{fig-benchmarks}, Table~\ref{tbl-benchmarks}). For the
+price, the coupled model's error was more than four times as large, for
+mining power about six times. The one win, the gap between futures and
+spot prices, disappears against the average of the previous year.
+
+\needspace{24\baselineskip}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1800}}@{}}
+\caption{Root mean square errors, February 18 to December 6, 2026. The
+smaller error is bold. Compare within rows only. The two fund rows
+overlap. The fee rate compares observed daily medians with simulated
+closing rates. mNAV is the company's market value divided by the value
+of its bitcoin.}\label{tbl-benchmarks}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Quantity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(n\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Simple rule
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Error, simple rule
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Error, model
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Quantity
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Unit
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(n\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Simple rule
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Error, simple rule
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Error, model
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bitcoin price & USD & 292 & Last value & \textbf{9,075} & 39,897 \\
+Mining power & EH/s & 292 & Last value & \textbf{114.6} & 699.8 \\
+Difficulty & trillion & 292 & Last value & \textbf{11.39} & 11.81 \\
+Epoch length & seconds & 19 & Protocol target & \textbf{64,987} &
+183,507 \\
+Typical fee rate & sat/vB & 292 & Last value & \textbf{0.67} & 11,188 \\
+Data share of fees & share & 292 & Last value & \textbf{0.039} &
+0.258 \\
+AI-exposed minus pure miners & log return & 202 & Zero & \textbf{0.0255}
+& 0.0280 \\
+Fund outflow, inflow days as zero & BTC/day & 202 & Zero &
+\textbf{3,388} & 7,723 \\
+Fund net outflow & BTC/day & 202 & Zero & \textbf{4,308} & 8,777 \\
+Futures--spot gap & \% per year & 193 & Last value & 5.67 &
+\textbf{5.08} \\
+Strategy's valuation (mNAV) & ratio & 202 & Last value & \textbf{0.105}
+& 0.125 \\
+\end{longtable}
+
+\subsection{Where the coupled model went wrong}\label{sec-why}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.82\linewidth,height=\textheight,keepaspectratio]{figures/study-15-funds.pdf}
+
+}
+
+\caption{\label{fig-etf}Spot ETF holdings, flows and bitcoin returns.
+Real holdings are estimated: opening stock plus reported net flows,
+without fund fees. They fell moderately, whereas the simulated funds
+were nearly emptied. The simulated series ends on November 14. February
+and December (*) are partial months.}
+
+\end{figure}%
+
+\textbf{Its funds only lose bitcoin.} The simulated funds lost 99.97\%
+of their holdings within 270 days. Over the full period, real funds lost
+a net 7.8\% (Figure~\ref{fig-etf}). Money also flowed in, which the
+model does not allow. We did not test how deposits would change the
+result.
+
+\textbf{Its miners switch off in large blocks.} Three fleets supply all
+of the starting mining power, and each switches off as a whole at a
+fixed revenue. Even with all five links between the engines switched
+off, mining power fell below half of its starting level at some point in
+59 of 64 paths.
+
+\textbf{Its parts depend on one another.} A lower price can stop fleets,
+slower blocks lengthen the fee queue, and the fee formula then gives
+values never seen in 2026. Each part takes the results of others as
+given. We did not measure how errors travel between them. Appendix
+\ref{sec-app-coupled} reports each part in detail.
+
+\subsection{The February curve pointed the wrong
+way}\label{sec-february-curve}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.84\linewidth,height=\textheight,keepaspectratio]{figures/study-14-bins.pdf}
+
+}
+
+\caption{\label{fig-bins}Difficulty relative to February 17, grouped by
+price. The February curve is rescaled to that day's price. It falls
+where the observed values do not. The average difficulty of the previous
+year is closest to the data.}
+
+\end{figure}%
+
+The February curve expected difficulty to fall with the price. For
+prices between \$40,000 and \$45,000, it put difficulty 24\% below its
+February level. The observed value was 15\% above it
+(Figure~\ref{fig-bins}). The coupled model came closer, but the plain
+average of the previous year came closest (Appendix \ref{sec-r9}).
+
+\subsection{No model predicted the direction of the
+price}\label{sec-price-direction}
+
+We tested 15 models for the price itself, each against the assumption
+that it does not change (Table~\ref{tbl-price-signals}).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.6000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2400}}@{}}
+\caption{Models for the price and their
+result.}\label{tbl-price-signals}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Horizon
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What the models used
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Better than ``no change'' in every test period?
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Horizon
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What the models used
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Better than ``no change'' in every test period?
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1, 7 and 30 days & Average past return; past returns; mining revenue and
+growth of mining power; fund flows, futures and Strategy's valuation;
+average of these four & None of 5 \\
+1 and 7 days & 28-day trend; stock market; weekend moves; futures
+prices; all combined & None of 5 \\
+30 and 90 days & 200-day trend; market value against purchase value
+(MVRV); net flows to exchanges; growth of active addresses; average of
+these four & None of 5 \\
+\end{longtable}
+
+At 90 days, all five models of the last group were \emph{worse} than
+``no change'' in both halves of 2019 to 2026. This does not prove that
+the price is unpredictable. It shows that these widely used signals did
+not help.
+
+Two related attempts failed as well: forecasts of mining power 30 and 90
+days ahead, and forecasts of swings, ranges, fees and a 20\% fall 30
+days ahead. A price range for seven days did not beat the simple rules
+either. \textbf{The limit of what we could predict lies at about one
+week.}
+
+\section{What Passed}\label{sec-works}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.88\linewidth,height=\textheight,keepaspectratio]{figures/study-20-forecasts.pdf}
+
+}
+
+\caption{\label{fig-forecasts}Error reduction against the best simple
+rule. Bars: main test. Circles: for the first five forecasts, the later
+periods 2025 to February 2026 and February to December 2026; for the
+other three, the two halves of the main test. Arrow: value outside the
+scale. For the failed ones, circles show 2019 to 2022 and 2023 to 2026,
+for the price trend 2016 to 2022 and 2026. If there were several
+candidates, the one chosen in advance is shown.}
+
+\end{figure}%
+
+Eight forecasts passed (Figure~\ref{fig-forecasts},
+Table~\ref{tbl-forecast}). None of them says whether the price will rise
+or fall.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.3300}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2000}}@{}}
+\caption{The eight forecasts in their main test. ``Lower error'' refers
+to the error measure of each forecast (Section~\ref{sec-losses}). \(p\)
+is corrected for the number of tests in each group. Swings are in
+percentage points of daily
+volatility.}\label{tbl-forecast}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Forecast
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Cases
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Best simple rule → model, in plain units
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Lower error
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(p\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Stress tests
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Forecast
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Cases
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Best simple rule → model, in plain units
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Lower error
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(p\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Stress tests
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Swing, 1 day & 2,374 & Average miss 1.60 → 1.55 points & 17\% & 0.001 &
+\textbf{All passed} \\
+Move of 4\%, 1 day & 2,374 & Riskiest fifth of days: 39\% of cases;
+other days: 18\% & 7\% & \textless0.001 & \textbf{All passed} \\
+Fees, 1 day & 2,912 & Average miss 9.4 → 8.0 BTC per day & 33\% &
+\textless0.001 & \textbf{All passed} \\
+Fees, 7 days & 2,906 & Average miss 12.7 → 11.4 BTC per day & 18\% &
+\textless0.001 & \textbf{All passed} \\
+Next difficulty & 174 & Average miss 3.4 → 2.7 points & 20\% & 0.008 &
+Not all \\
+Swing, 7 days & 2,368 & Average miss 1.52 → 1.45 points & 25\% & 0.007 &
+Not all \\
+Fall of 10\%, 7 days & 2,906 & Riskiest fifth: 28\% of cases; safest
+fifth: 9\% & 5\% & 0.007 & Not all \\
+Price range, 1 day & 2,374 & Coverage 89\% → 91\% (target 90\%) & 4\% &
+0.040 & Not all \\
+\end{longtable}
+
+\subsection{Price risk: how much, not which way}\label{sec-risk}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-21-risk.pdf}
+
+}
+
+\caption{\label{fig-risk}How often large moves happened, by forecast
+risk. Days are sorted into five equal groups, from the lowest to the
+highest forecast risk. Bars show how often the event followed, diamonds
+the average forecast.}
+
+\end{figure}%
+
+\textbf{The forecast separates calm from dangerous days.} From 2016 to
+2022, a move of at least 4\% followed on 7\% of the days with the lowest
+forecast risk and on 39\% of those with the highest
+(Figure~\ref{fig-risk}). Since 2023, the market has been calmer, but the
+contrast remains: 3\% against 14\%.
+
+\textbf{A fall of 10\% within a week is harder to foresee.} The riskiest
+fifth of days was followed by such a fall in 35\% of cases from 2019 to
+2022 and in 16\% since 2023. For the safest fifth, it was 12\% and 7\%.
+The groups in between hardly differ. This is a warning of higher risk,
+not a prediction of a crash.
+
+\textbf{The weekday matters.} Prices move less on weekends. The simple
+rules for one day therefore also exist in a weekday version, so that the
+model gets no credit for this pattern alone.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-23-year.pdf}
+
+}
+
+\caption{\label{fig-year}The year 2026 as the models saw it one day
+ahead. Top: daily price change and the 90\% range forecast the day
+before. Bottom: total fees and their forecast.}
+
+\end{figure}%
+
+In 2026, the range forecast for the next day contained the price change
+on 92\% of 308 days (Figure~\ref{fig-year}). On the other 26 days, the
+price moved further than expected. The range widens after large moves;
+it cannot announce the first one.
+
+\subsection{The next difficulty}\label{sec-difficulty}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-22-adjustment.pdf}
+
+}
+
+\caption{\label{fig-adjustment}Average error of the difficulty forecast
+by the share of the epoch's blocks already known. Errors of the pace
+alone are cut off at the start, where they exceed the scale.}
+
+\end{figure}%
+
+The time taken by the blocks so far already counts toward the next
+adjustment. The question is what to assume for the rest. A simple rule
+assumes ten minutes per block. Another extends the pace so far. Our
+model weighs both: early in an epoch it trusts past experience, later
+the pace (Figure~\ref{fig-adjustment}).
+
+Averaged over an epoch, its error is 2.7 percentage points, against 3.4
+for the best simple rule and 5.8 for ``no change''. From about the
+middle of an epoch, extending the pace works equally well. In 2025 and
+early 2026, the model was slightly worse than the ten-minute rule. Its
+90\% range is too narrow: it contained the actual change in only 80\% of
+cases from 2016 to 2022.
+
+\subsection{Fees}\label{sec-fees-forecast}
+
+Fees follow a weekly rhythm and return slowly to their usual level after
+a spike. The model uses both. Its typical miss is 12\% for the next day
+and 18\% for the next week. The coupled model did far worse on a related
+task. Its error for the typical fee rate was 11,188 satoshis per virtual
+byte, while the observed rate never exceeded 5.5.
+
+\subsection{How solid are these results?}\label{sec-stress}
+
+The second program reproduced all eight results. It also confirmed that
+later data cannot influence a forecast: we replaced everything after
+June 2021 with nonsense, and no earlier forecast changed. It then left
+out single years, limited the training to four years and used a
+different significance test.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Four forecasts passed everything:} the one-day swing, the 4\%
+  move and both fee forecasts.
+\item
+  \textbf{Four need caution.} The seven-day swing, the range and the
+  difficulty forecast lose significance if 2017 is left out. The 10\%
+  fall loses it without 2019 or with only four years of training. Their
+  gains remain positive in these tests.
+\end{itemize}
+
+One data error nearly misled us. In our first run, the swing models
+failed badly in 2017. The cause was a single faulty record: Coinbase
+reports a low of \$0.06 for April 15, 2017. We replaced that day with
+the Bitstamp record and repeated the first group on Bitstamp data alone,
+with the same result.
+
+\subsection{Forecasts published in advance}\label{sec-live}
+
+Tests on past data can only show so much. We therefore publish the
+forecasts every day before the outcome is known, together with those of
+the simple rules. The first appeared on December 23, 2026; all eight
+have been included since the following day. The files cannot be changed
+without leaving a trace. We will evaluate them on June 30, 2027 and
+report the result whatever it is.
+
+\section{Limitations}\label{sec-limits}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-18-limits.pdf}
+
+}
+
+\caption{\label{fig-limitations}What the coupled model contains and what
+it leaves out.}
+
+\end{figure}%
+
+\textbf{The forecasts were tested on the past.} We know that history,
+even if our models did not use it. Only the published forecasts can
+settle the matter.
+
+\textbf{The gains are modest.} The one-day swing forecast lowers the
+average miss from 1.60 to 1.55 percentage points. We did not test
+whether any forecast improves a decision or earns money.
+
+\textbf{The coupled model saw one crash.} Its test covers 292 days. The
+lowest price came one day before the data end. We do not know how miners
+would react to months at that level.
+
+\textbf{The coupled model is simple where it matters.} Its funds receive
+no deposits, four fleets stand for all miners, and routine sales of new
+coins do not move the price. We have not measured how much each of these
+adds to the error. We did not correct them afterward, because fitting a
+model to its own test makes the test worthless.
+
+\textbf{Our frozen data contain one wrong price.} The bitcoin close of
+November 13, 2026 is \$64,113 in our data set; the exchanges report
+about \$68,230. This changes the price errors of the coupled model and
+of the simple rule by less than 0.1\%. The forecast models use the
+exchange data directly.
+
+\textbf{Events overlap.} Forecasts on consecutive days share most of
+their target period. Our tests allow for this, but rare events remain
+few: tests of them have little power (Kupiec 1995; Acerbi and Szekely
+2014).
+
+\section{Conclusions}\label{sec-conclusions}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-19-findings.pdf}
+
+}
+
+\caption{\label{fig-conclusions}Which model answers which question.}
+
+\end{figure}%
+
+\subsection{What it means for the price of
+bitcoin}\label{sec-meaning-price}
+
+\textbf{Do not trust a price target.} None of our 15 models beat ``no
+change'', and neither did our large simulation. Whoever names a target
+should first show that it beats this rule on years the model has not
+seen.
+
+\textbf{Risk can be stated in advance.} Calm and turbulent phases last
+for days, and models can recognize them. An honest statement about
+Bitcoin is therefore not ``the price will rise'' but ``tomorrow's price
+will probably lie in this range, and a large move is more or less likely
+than usual''.
+
+\textbf{Mining thresholds were not a floor.} In December, the price fell
+below the level at which all four modeled fleets switch off, and the
+network's estimated power stayed high. For the most efficient fleet,
+revenue still covered the cost of electricity (Appendix
+\ref{sec-breakeven}).
+
+\textbf{Fund flows move with the price, not ahead of it.} In 2026, flows
+and price changes of the same session were closely linked. The link from
+today's flow to the next session's price was weak (Appendix
+\ref{sec-etf}).
+
+\subsection{What it means for Bitcoin's
+security}\label{sec-meaning-security}
+
+\textbf{A price fall of 50\% did not break the network.} Averaged over
+seven days, mining power stayed within 13\% of its mean, difficulty
+rose, and no epoch took more than 11.3\% longer than intended. The
+difficulty adjustment responded as designed. Our data cannot show what
+would have happened without it.
+
+\textbf{A death spiral remains possible in theory.} Our simulation shows
+that one-sided selling and simultaneous shutdowns could cause one. In
+2026, neither happened.
+
+\textbf{Income from fees is small.} Fees averaged 2.9 BTC per day, new
+coins about 450. If the price stayed low for years, fees at this level
+would not make up for it. We would expect slow pressure on security, not
+a sudden collapse.
+
+\subsection{What became of our February conclusions}\label{sec-february}
+
+Our February study described risks and did not date them (Giebel 2026).
+The year that followed still allows a check of its main statements
+(Table~\ref{tbl-february}).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2600}}@{}}
+\caption{Main statements of the February study and what the data
+show.}\label{tbl-february}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+February statement
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Observed by December 2026
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Assessment
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+February statement
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Observed by December 2026
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Assessment
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Difficulty falls when the price falls (stress curve) & From the price
+high to the low, the price fell 50\% and difficulty rose 9\% &
+\textbf{Not seen} in this period \\
+Six listed miners are vulnerable below their break-even prices of
+\$49,470 to \$68,816 & The price closed below \$68,816 on 130 days and
+below \$49,470 on three; the network's estimated power held up &
+\textbf{Not tested}: we have no results for single companies \\
+Institutional investors could exit completely (worst-case scenario) &
+Net outflow of 7.8\% of opening fund holdings & \textbf{Did not occur};
+the mechanism is untested \\
+Difficulty adjustment stabilizes the network & Nine downward
+adjustments; slowest epoch 11.3\% too long & \textbf{Consistent} with
+the data; cause not isolated \\
+Three owners hold most of the mining power & Two owner groups were
+enough on 171 days, three on 121 & \textbf{Similar}, measured by block
+labels \\
+\end{longtable}
+
+The February study was right to stress the difficulty adjustment and the
+concentration of mining. Its stress curve was wrong for the prices that
+followed. One of its topics, data stored in blocks, cannot be checked
+with our data.
+
+\subsection{What we recommend}\label{sec-next}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Use small models for narrow questions} and compare each with a
+  simple rule.
+\item
+  \textbf{Use the coupled model only for ``what if'' questions.} Before
+  it can do more, its funds need deposits, its miners a realistic spread
+  of costs, and its fees a better formula.
+\item
+  \textbf{Publish forecasts before the outcome.} This is the only test
+  that hindsight cannot influence.
+\end{enumerate}
+
+\appendix
+
+\section{Equations of the Coupled Model}\label{sec-app-equations}
+
+Time advances in steps, and each part of the state is written by one
+stage only. This appendix states the order of calculation and the
+equations of each engine.
 
 \subsection{Order of calculation}\label{sec-pipeline}
 
@@ -1025,7 +1784,7 @@ close within the set tolerance, the simulation stops.
   \(\Delta L^{\text{sec}}_{m,t} + \Delta L^{\text{conv}}_{m,t} + (C^{\text{corp}}_{m,t+\Delta t} - C^{\text{corp}}_{m,t}) = Q^{\text{corp}}_{m,t} P^{\text{exec}}_t\).
 \end{enumerate}
 
-\section{Data}\label{sec-data}
+\section{Data of the Coupled Model}\label{sec-data}
 
 \begin{figure}[H]
 
@@ -1041,11 +1800,12 @@ is reserved for the test.}
 
 \end{figure}%
 
-We use public data from 2023 to 2026 and keep two versions of each data
-set (Figure~\ref{fig-coverage}). The first ends on February 17, 2026 and
-sets the model. The second runs to December 6, 2026 and is used only for
-the test. It spans 292 days, 202 trading sessions and 21 completed
-adjustment periods of 2,016 blocks, which we call \emph{epochs}.
+The coupled model uses public data from 2023 to 2026. We keep two
+versions of each data set (Figure~\ref{fig-coverage}). The first ends on
+February 17, 2026 and sets the model. The second runs to December 6,
+2026 and is used only for the test. It spans 292 days, 202 trading
+sessions and 21 completed adjustment periods of 2,016 blocks, which we
+call \emph{epochs}.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.1800}}
@@ -1103,95 +1863,13 @@ neither gap with estimates.
 infer it from difficulty and the number of blocks found, so daily values
 are noisy.
 
-\section{How We Tested the Model}\label{sec-protocol}
+\section{Detailed Results of the Coupled Model}\label{sec-app-coupled}
 
-\begin{figure}[H]
+This appendix reports the parts of the replay that the main text only
+summarizes.
 
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-10-evaluation.pdf}
-
-}
-
-\caption{\label{fig-evaluation}Three tests answer three different
-questions. They must not be mixed: a stress curve is not a dated
-prediction, and a replay is not a forecast.}
-
-\end{figure}%
-
-We ran three tests (Figure~\ref{fig-evaluation}). The first compares the
-stress curves of our February study with observations, grouped by price.
-The second replays February 18 to December 6 in 256 simulated paths. The
-third repeats the replay with every combination of five links switched
-on or off: 32 combinations with 64 paths each.
-
-\textbf{The replay is not a forecast made in February.} Its settings are
-fixed, but it receives the observed daily returns of AI and computing
-stocks. We also designed the coupled model after February, knowing some
-of what had happened. This gives the model an advantage over a true
-forecast, which makes its misses more telling.
-
-\subsection{Measuring errors}\label{sec-losses}
-
-We use the root mean square error (RMSE) for the average of the
-simulated paths. It keeps the unit of the data and gives large misses
-extra weight. For the simulated range, we use the \emph{pinball loss},
-which scores the 5\%, 50\% and 95\% quantiles, and \emph{coverage}, the
-share of days on which the observation fell inside the 5--95\% band
-(Gneiting and Raftery 2007; Christoffersen 1998). Lower losses are
-better; coverage should be close to 90\%.
-
-\subsection{Simple benchmarks}\label{sec-benchmarks}
-
-An error means little without a comparison. We therefore add three rules
-that need no model and use only information known on February 17:
-
-\begin{itemize}
-\tightlist
-\item
-  \textbf{Last value:} the series stays where it was.
-\item
-  \textbf{Protocol target:} each epoch takes exactly two weeks.
-\item
-  \textbf{Zero:} no net fund flow and no difference in stock returns.
-\end{itemize}
-
-We chose these rules after the replay had been run, so they are not part
-of the original test plan. They were not tuned. Where the last value
-could be an unlucky starting point, we also use the average of the
-preceding 365 days.
-
-\section{Results}\label{sec-results}
-
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-11-benchmarks.pdf}
-
-}
-
-\caption{\label{fig-benchmarks}Error of the coupled model divided by the
-error of a simple rule. Values above 1 mean that the simple rule was
-closer to the data. The arrow marks a value far outside the scale. The
-rows below the dotted line compare difficulty by price group
-(Section~\ref{sec-r9}).}
-
-\end{figure}%
-
-\subsection{The model does not beat simple
-rules}\label{sec-scorecard-results}
-
-The simple rule had the smaller error in ten of eleven comparisons
-(Figure~\ref{fig-benchmarks}, Table~\ref{tbl-benchmarks}). For the
-price, the model's error was more than four times as large; for mining
-power, about six times. The fee rate was the largest failure
-(Section~\ref{sec-other}).
-
-The one win is not robust. Against the average of the previous year, the
-model also loses on the futures--spot gap (4.62 for the average, 5.08
-for the model). For difficulty, the same average has an error of 7.27
-trillion, well below the model's 11.81.
+\subsection{Measures on which the coupled model did
+better}\label{sec-better}
 
 The model does better on two other measures. For the \emph{next}
 difficulty at matched epochs, its error is 5.74 trillion, against 10.91
@@ -1202,126 +1880,15 @@ quantiles, is 0.029, against 0.045 for the last value. These are two
 selected measures. They do not show that the model forecasts well
 overall.
 
-\needspace{24\baselineskip}
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.2800}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1200}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.0700}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1800}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1800}}@{}}
-\caption{Root mean square errors, February 18 to December 6, 2026. The
-smaller error is bold. Compare within rows only. The two fund rows
-overlap. The fee rate compares observed daily medians with simulated
-closing rates. mNAV is the company's market value divided by the value
-of its bitcoin.}\label{tbl-benchmarks}\tabularnewline
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Quantity
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Unit
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(n\)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Simple rule
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Error, simple rule
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Error, model
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-Quantity
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Unit
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-\(n\)
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Simple rule
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Error, simple rule
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Error, model
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Bitcoin price & USD & 292 & Last value & \textbf{9,075} & 39,897 \\
-Mining power & EH/s & 292 & Last value & \textbf{114.6} & 699.8 \\
-Difficulty & trillion & 292 & Last value & \textbf{11.39} & 11.81 \\
-Epoch length & seconds & 19 & Protocol target & \textbf{64,987} &
-183,507 \\
-Typical fee rate & sat/vB & 292 & Last value & \textbf{0.67} & 11,188 \\
-Data share of fees & share & 292 & Last value & \textbf{0.039} &
-0.258 \\
-AI-exposed minus pure miners & log return & 202 & Zero & \textbf{0.0255}
-& 0.0280 \\
-Fund outflow, inflow days as zero & BTC/day & 202 & Zero &
-\textbf{3,388} & 7,723 \\
-Fund net outflow & BTC/day & 202 & Zero & \textbf{4,308} & 8,777 \\
-Futures--spot gap & \% per year & 193 & Last value & 5.67 &
-\textbf{5.08} \\
-Strategy's valuation (mNAV) & ratio & 202 & Last value & \textbf{0.105}
-& 0.125 \\
-\end{longtable}
-
 The simulated ranges are also too narrow or misplaced. The 5--95\% band
 contained the observed price on 62.0\% of days, mining power on 71.9\%
 and difficulty on 76.4\%, instead of 90\%.
 
-\subsection{Price: the simulated collapse came early and went too
-far}\label{sec-price}
+\subsection{Mining and block production}\label{sec-mining}
 
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-12-price.pdf}
-
-}
-
-\caption{\label{fig-price}Observed price and simulated range. The market
-closed above the model's median on 97.9\% of days. Line and band show
-daily values across 256 paths, not a single path.}
-
-\end{figure}%
-
-The model's daily median first fell below \$43,023 on June 5, half a
-year before the market reached that low. By December 6 it stood at
-\$10,340, with a 5--95\% range of \$4,243 to \$25,219. The market closed
-at \$46,391 (Figure~\ref{fig-price}). On 38.0\% of days, the observed
-price was above even the model's 95\% quantile, which should happen on
-about 5\% of days.
-
-The model allowed for a severe fall, and one did occur. But it misjudged
-the timing and the depth.
-
-\subsection{Mining: the network kept running}\label{sec-mining}
-
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-13-network.pdf}
-
-}
-
-\caption{\label{fig-hashrate}Mining power and difficulty. The model's
-median mining power is zero from May 30; the observed network never came
-close to stopping.}
-
-\end{figure}%
-
-The observed network averaged 962 exahashes per second (EH/s). Its
-lowest daily estimate was 727 EH/s on July 22, and on December 5, the
-day of the price low, it stood at 988 EH/s. In the model, median mining
-power was zero on every day from May 30 onward
-(Figure~\ref{fig-hashrate}). From November 5, even the 95\% quantile was
-zero.
+On December 5, the day of the price low, estimated mining power stood at
+988 EH/s. From November 5, even the 95\% quantile of the simulated power
+was zero.
 
 This does not mean that every simulated network stopped for good. Fleets
 can restart, and the model's median difficulty still changed after May
@@ -1353,8 +1920,7 @@ the network was 25.0\% below its normal level for that difficulty. This
 is a temporary gap in the model's measure, not evidence of an attack or
 of lower total attack cost.
 
-\subsection{The model's shutdown thresholds were not a price
-floor}\label{sec-breakeven}
+\subsection{Shutdown thresholds and the price}\label{sec-breakeven}
 
 \begin{figure}[H]
 
@@ -1398,23 +1964,7 @@ contracts and hedges, and the network total cannot show whether single
 miners stopped. Three days are also too few to tell what a longer stay
 below these levels would do.
 
-\subsection{Difficulty at different prices: better than before, not
-better than an average}\label{sec-r9}
-
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-14-bins.pdf}
-
-}
-
-\caption{\label{fig-bins}Difficulty relative to February 17, grouped by
-price. The February curve is rescaled to that day's price. It falls
-where the observed values do not. The average difficulty of the previous
-year is closest to the data.}
-
-\end{figure}%
+\subsection{Difficulty at different prices}\label{sec-r9}
 
 Our February study assumed that difficulty falls with the price. Its
 curve starts at \$100,000, so we first rescale it to \$67,467, the price
@@ -1440,23 +1990,7 @@ fleet with AI business was switched off on 95\% of the days, whereas the
 real network was running at 988 EH/s. A matching difficulty does not
 confirm the shutdown that accompanies it in the model.
 
-\subsection{Funds: the model sees only the exit}\label{sec-etf}
-
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-15-funds.pdf}
-
-}
-
-\caption{\label{fig-etf}Spot ETF holdings, flows and bitcoin returns.
-Real holdings are estimated: opening stock plus reported net flows,
-without fund fees. They fell moderately, whereas the simulated funds
-were nearly emptied. The simulated series ends on November 14. February
-and December (*) are partial months.}
-
-\end{figure}%
+\subsection{Fund holdings and flows}\label{sec-etf}
 
 Between February 18 and December 6, spot ETFs lost a net 98,663 BTC, or
 7.8\% of estimated opening holdings of 1,263,641 BTC. Days with net
@@ -1480,7 +2014,7 @@ was stronger: a price move tended to be followed by a flow in the same
 direction in the next session (0.31). These are associations and do not
 prove what causes what.
 
-\subsection{What drives the simulated collapse}\label{sec-ablation}
+\subsection{What the links between the engines add}\label{sec-ablation}
 
 \begin{figure}[H]
 
@@ -1605,7 +2139,7 @@ lagged by 0.21 log points in total, which is not statistically
 distinguishable from zero (simple \(t\) test, \(t = -0.57\)). We find no
 clear evidence that the AI business protected or harmed these miners.
 
-\section{Early Warning}\label{sec-ews}
+\subsection{Early warning signals}\label{sec-ews}
 
 \begin{figure}[H]
 
@@ -1691,46 +2225,12 @@ week before four of its five reported sale windows. But on 28\% of all
 days, such a low value had occurred in the previous week, and the four
 hits fall within six weeks. They may be one episode.
 
-\section{What Can Be Predicted}\label{sec-forecast}
+\section{First Comparison of Standard Models}\label{sec-app-first}
 
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-20-forecasts.pdf}
-
-}
-
-\caption{\label{fig-forecasts}Which quantities can be predicted better
-than by a simple rule? Points right of the line mean a smaller error
-than the best simple rule. A useful model should at least be on the
-right in both periods. One model is shown per question;
-Table~\ref{tbl-forecast} names it.}
-
-\end{figure}%
-
-The coupled model does not forecast. Would other models do better? We
-tested standard forecasting models on the same data
-(Figure~\ref{fig-forecasts}, Table~\ref{tbl-forecast}).
-
-\textbf{How we tested.} Models, settings and success criteria were
-written down before the first run. Every forecast uses only data
-available on its day. Price, swings, ranges and sharp falls are forecast
-daily with growing data; the GARCH model is re-estimated every 30 days.
-Difficulty is forecast at three points in each epoch. The error measures
-are the squared error of log returns for the price, QLIKE for the size
-of swings (with daily variance estimated from open, high, low and
-close), the mean quantile loss for ranges, the Brier score for sharp
-falls and the mean absolute error for difficulty. A model counts as
-useful if it beats the best simple rule in both periods and its gain in
-the test period remains statistically significant after correction for
-the number of tests (one-sided tests, Holm correction within each
-question). We had already studied the test period for other purposes, so
-this comparison looks back. It is not a forecast made in advance. A
-second program, written from the protocol alone, led to the same
-verdicts.
-
-\needspace{20\baselineskip}
+Before building our own forecast models, we compared standard ones with
+simple rules on 2025 and 2026 (Table~\ref{tbl-first}). Rules and
+settings were fixed before the first run. The swing model here is the
+plain HAR model without weekday or losses.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2900}}
@@ -1742,7 +2242,7 @@ verdicts.
 mean that the simple rule was better. Test period: February 17 to
 December 6, 2026. Earlier period: January 12, 2025 to February 17, 2026;
 for difficulty, epochs that ended between January 2024 and February 17,
-2026.}\label{tbl-forecast}\tabularnewline
+2026.}\label{tbl-first}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Question
@@ -1785,301 +2285,19 @@ Next difficulty change, with 25\%, 50\%, 75\% of blocks known & No
 change & Pace of blocks so far & 36\%, 66\%, 83\% & 13\%, 47\%, 71\% \\
 \end{longtable}
 
-\textbf{Price: no model reliably beat ``no change''.} We tried the
-historical average, past returns, network data (mining revenue and the
-growth of mining power), capital flows (funds, futures and Strategy's
-valuation) and the average of these four. None of the five had a smaller
-error than ``no change'' in both periods, at any horizon (Clark and West
-2007). Over 30 days, all of them were worse.
+Only the difficulty forecast from the middle of an epoch met our
+criterion in this comparison. The gain of the HAR model was consistent
+but not significant (corrected \(p = 0.10\) at one day and 0.72 at seven
+days). A GARCH model gained less (Bollerslev 1986). This led us to add
+the weekday and recent losses, and to look for more years to test on.
 
-\textbf{Size of price swings: predictable to a degree.} The HAR model
-explains tomorrow's fluctuation by that of the last day, week and month
-(Corsi 2009). Judged by our main error measure, it was the best model in
-both periods at one and seven days (Patton 2011). In the test period
-alone, the gain does not meet our strict criterion (corrected
-\(p = 0.10\) at one day and 0.72 at seven days). The second program
-tested against every simple rule, not only the best one, and got 0.14
-for one day. We therefore added a check that was not planned: in
-forecasts from January 2024 to January 2025, the errors were 14\% and
-18\% smaller. This is weaker evidence than a new period, because the
-main comparison had already used these months to estimate its models. A
-standard GARCH model (Bollerslev 1986) gained less. Such a forecast says
-how strongly the price may move, not in which direction.
-
-\textbf{Ranges: scaling added nothing reliable.} A range built from all
-past price changes contained the actual change on 91\% of days, over one
-day as well as seven. The target was 90\%. Scaling the range with the
-HAR forecast did not improve it reliably.
-
-\textbf{Sharp falls: no dependable warning.} Neither expected
-fluctuation nor fund flows and network data reliably predicted, in both
-periods, that the price would be at least 10\% lower a week later. The
-second program counted a fall as soon as any daily close within the week
-was at least 10\% lower. It found no dependable warning either. By both
-counts, the test period contains only three separate episodes, so weak
-signals could go unnoticed.
-
-\textbf{Difficulty: predictable from the middle of an epoch.} Once at
-least half the blocks are known (54\% on average at the first daily
-reading), extending their pace misses the next change by 1.6 percentage
-points on average. Assuming no change misses it by 4.5 points. Part of
-this is arithmetic, because the time taken by the known blocks already
-counts. A rule that uses only this time and assumes ten minutes for
-every remaining block has an error of 2.6 points; we added it after the
-first run. In the earlier period, the pace added little to this
-arithmetic: the errors were 1.9 and 2.0 points, against 3.5 for no
-change.
-
-\textbf{The coupled model's own task.} The coupled model gives a price
-range for each of the 292 days after February 17. It also received the
-observed stock returns of those days (Section~\ref{sec-protocol}). A
-simple alternative without this information draws random sequences from
-past daily returns. Its pinball loss is 77\% lower (\$2,401 against
-\$10,368). The price of this success is width: on the last day, its
-range runs from \$33,000 to \$137,000, and it contained the price on
-every day instead of 90\%. This is one starting day and one price path.
-It does not show how reliable such ranges are in general.
-
-\section{Limitations}\label{sec-limits}
-
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-18-limits.pdf}
-
-}
-
-\caption{\label{fig-limitations}What the model contains and what it
-leaves out.}
-
-\end{figure}%
-
-\textbf{One period, one market.} We test 292 days. They include one
-severe price fall, whose lowest point came one day before the data end.
-We do not know how miners would have reacted to several months at that
-level.
-
-\textbf{A replay, not a forecast.} The model received observed stock
-returns, and we designed it with some knowledge of 2026. The simple
-benchmarks were chosen after the replay. The comparison of forecasting
-models had fixed rules, but also looks back at data we already knew in
-part. Any claim about forecasting needs a new period with all rules
-fixed in advance.
-
-\textbf{No new money.} Funds in the model have no deposits, and no other
-group of buyers responds to low prices. This removes a source of support
-for the simulated price. We have not measured how much. We have not
-adjusted it after the fact, because fitting the model to the test data
-would make the test worthless.
-
-\textbf{Too few kinds of miners.} Four fleets stand for the whole
-industry, and only three of them run at the start. Each switches off as
-a block, so mining power drops in large steps. Real costs, contracts and
-hedges vary much more. The installed capacity of each fleet also stays
-fixed over the period. Mining power drops sharply even without the links
-we tested (Section~\ref{sec-ablation}).
-
-\textbf{Routine miner sales do not move the price.} Only forced sales
-enter the price equation. The model therefore cannot say how much the
-regular sale of new coins weighs on the market.
-
-\textbf{Thresholds are assumptions.} The prices at which fleets switch
-off follow from assumed electricity prices, power contracts and
-efficiency. They describe one day, leave out fixed costs and debt, and
-do not describe the decision of an actual company.
-
-\textbf{Small numbers of events.} There were 21 epochs, five reported
-corporate sales and eleven days with a sharp price drop. The warning
-periods overlap. So do forecasts made on consecutive days: the test
-period holds only 41 separate seven-day windows and nine separate 30-day
-windows. Intervals in the appendix that assume independent observations
-may therefore be too narrow, and tests of rare events have little power
-(Kupiec 1995; Acerbi and Szekely 2014).
-
-\textbf{Simplified protocol and trading rules.} The simulation counts
-2,016 intervals between blocks per adjustment, the Bitcoin software only
-2,015; we expect an effect of about 0.05\%. The simulation also leaves
-out the rounding of the difficulty target. Historical blocks are checked
-with the exact rules. Daily margin payments for futures are not modeled.
-
-\section{Conclusions}\label{sec-conclusions}
-
-\begin{figure}[H]
-
-\centering{
-
-\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-19-findings.pdf}
-
-}
-
-\caption{\label{fig-conclusions}What we found and what it means.}
-
-\end{figure}%
-
-\subsection{What we learned about Bitcoin's
-security}\label{sec-meaning-security}
-
-\textbf{A price fall of 50\% did not break the network.} The seven-day
-average of mining power stayed within 13\% of its mean for the whole
-period, difficulty rose, and no epoch took more than 11.3\% longer than
-intended. The difficulty adjustment responded as designed. Our data
-cannot show how the network would have fared without it.
-
-\textbf{Low mining revenue did not start a death spiral.} The simulation
-rests on two strong simplifications: funds never receive deposits, and
-the whole industry follows four shutdown thresholds. With these in
-place, most simulated networks lost more than half of their mining power
-at some point, even with all five tested links switched off. In 2026,
-money flowed into funds as well as out, and the network's estimated
-power stayed high on the three days when revenue was below all four
-thresholds.
-
-\textbf{Security income still depends on the price.} Fees averaged 2.9
-BTC per day, while newly issued coins amount to about 450 BTC per day at
-the target pace. Fees therefore contributed less than 1\% of miners'
-income in bitcoin. If the price stays low for a long time, fees at this
-level will not make up the difference. We would expect slow pressure on
-security from this, not a sudden collapse.
-
-\needspace{20\baselineskip}
-
-\subsection{What became of our February conclusions}\label{sec-february}
-
-Our February study described risks and did not date them (Giebel 2026).
-The year that followed still allows a check of its main statements
-(Table~\ref{tbl-february}).
-
-\begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3400}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4000}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.2600}}@{}}
-\caption{Main statements of the February study and what the data
-show.}\label{tbl-february}\tabularnewline
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-February statement
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Observed by December 2026
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Assessment
-\end{minipage} \\
-\midrule\noalign{}
-\endfirsthead
-\toprule\noalign{}
-\begin{minipage}[b]{\linewidth}\raggedright
-February statement
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Observed by December 2026
-\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Assessment
-\end{minipage} \\
-\midrule\noalign{}
-\endhead
-\bottomrule\noalign{}
-\endlastfoot
-Difficulty falls when the price falls (stress curve) & From the price
-high to the low, the price fell 50\% and difficulty rose 9\% &
-\textbf{Not seen} in this period \\
-Six listed miners are vulnerable below their break-even prices of
-\$49,470 to \$68,816 & The price closed below \$68,816 on 130 days and
-below \$49,470 on three; the network's estimated power held up &
-\textbf{Not tested}: we have no results for single companies \\
-Institutional investors could exit completely (worst-case scenario) &
-Net outflow of 7.8\% of opening fund holdings & \textbf{Did not occur};
-the mechanism is untested \\
-Difficulty adjustment stabilizes the network & Nine downward
-adjustments; slowest epoch 11.3\% too long & \textbf{Consistent} with
-the data; cause not isolated \\
-Three owners hold most of the mining power & Two owner groups were
-enough on 171 days, three on 121 & \textbf{Similar}, measured by block
-labels \\
-\end{longtable}
-
-What the February study said about difficulty adjustment and
-concentration fits the data. Its stress curve put difficulty too low for
-the prices that followed. It concluded that Bitcoin's security ``may be
-more fragile than commonly assumed'', but also that difficulty and fees
-provide resilience. One price fall cannot settle the first statement,
-which covers other risks as well. A longer period of low prices remains
-untested.
-
-One of its four topics is missing from the table. The February study
-also expected data stored in blocks to level off at about 40\% on a
-composite score. Our data contain the estimated share of fees paid for
-such data, 6\% on average, but not that score. We therefore cannot check
-this statement.
-
-\subsection{What it means for the price of
-bitcoin}\label{sec-meaning-price}
-
-\textbf{Do not rely on mining cost as a floor.} The price fell below the
-shutdown thresholds of all four modeled fleets, and the network's
-estimated power stayed high. Such estimates may mark zones in which
-miners come under pressure. We found no sign that they mark a price at
-which the market must turn. They also depend on contracts: for our most
-efficient fleet, revenue still covered electricity at the low.
-
-\textbf{Watch money flows, but do not expect them to give advance
-notice.} Fund flows and prices moved closely together in 2026. But the
-link from today's flow to the next session's price was weak. The link
-from today's price to the next session's flow was stronger.
-
-\textbf{New coins are small compared with fund flows.} Miners produced
-about 131,000 BTC in the test period, or 449 BTC per day. Net fund flows
-averaged 3,356 BTC per trading session in one direction or the other,
-and days with net outflows added up to 388,291 BTC. Even if miners had
-sold every new coin, that would have been about a third of this amount.
-This compares sizes; it does not measure how strongly either moved the
-price.
-
-\textbf{The cascade is a stress scenario.} Our simulation shows what
-one-sided selling could do: the median price fell to about \$10,300. In
-that simulation, funds lost nearly all their bitcoin and received no new
-deposits. The observed net loss was 7.8\%. The figure describes a stress
-scenario and says nothing about how likely it is.
-
-\textbf{We cannot say where the price will go next, and the standard
-models we tested did no better.} Our model lost to the assumption that
-the price stays where it is. Regressions on past returns, network data
-and capital flows did not reliably beat it either. Anyone who derives a
-price target from this work is misreading it.
-
-\textbf{The size of price swings is easier to describe than their
-direction.} Price swings come in calm and turbulent phases. A simple
-model captured part of this pattern up to a week ahead in every period
-we checked, although the gain in the test period alone is not
-statistically secure. Ranges built from past price changes were close to
-their stated reliability. Such forecasts say how far the price may move,
-not in which direction. We did not test whether they improve decisions
-such as the size of a position or a reserve.
-
-\textbf{Different questions need different models.} In our comparison, a
-volatility model had the smallest error for the size of price swings up
-to a week ahead, past price changes were enough for a range, and the
-pace of blocks worked best for the next difficulty. The coupled model
-belongs to a fourth kind of question: what would happen \emph{if} funds
-only sold and miners left together? It can answer that only as well as
-its assumptions allow, and in 2026 its outcome was far from the observed
-one.
-
-\subsection{What would change these conclusions}\label{sec-next}
-
-Three observations would change our view: mining power that drops
-sharply when revenue stays below cost for months; fund outflows that
-persist while no new buyers appear; and several epochs in a row that run
-far beyond two weeks.
-
-The next version of the model should let money flow into funds as well
-as out, replace the four fleets with a realistic spread of costs, and
-correct how fees respond to a long queue. We will fix these changes, the
-benchmarks and the success criteria before looking at new data. The
-volatility and difficulty forecasts need the same test on data that do
-not exist yet. Until then, the main result is a negative one, and a
-useful one: a plausible, carefully checked model of the death spiral was
-tested against a real price crash, and the data did not support it.
-
-\appendix
+\textbf{The coupled model's own task.} A simple alternative to the
+coupled model draws random sequences from past daily returns, starting
+on February 17. Its pinball loss for the price is 77\% lower (\$2,401
+against \$10,368), although the coupled model received the observed
+stock returns. The price of this success is width: on the last day, its
+range runs from \$33,000 to \$137,000. This is one starting day and one
+price path.
 
 \section{Literature Search}\label{sec-app-literature}
 
@@ -2885,10 +3103,17 @@ remaining after the warning.
 
 \section{Reproducibility}\label{sec-app-repro}
 
+\textbf{Forecast models.} The program
+\texttt{programs/python/forecast.py} makes the forecasts, scores them
+and repeats the tests of Section~\ref{sec-works}. The directory
+\texttt{forecasts} holds the rules, the results for all test periods and
+every published forecast. Prices come from Coinbase and Bitstamp, block
+counts and fees from Coin Metrics, and difficulty from mempool.space.
+
 Code, settings, data and the source of this paper are available at
 \href{https://github.com/IngoGiebel/powsec-models}{github.com/IngoGiebel/powsec-models}
 under the MIT License. For the comparison of forecasting models in
-Section~\ref{sec-forecast}, the repository contains the results so far,
+Section~\ref{sec-app-first}, the repository contains the results so far,
 not yet the program and its protocol. Source data and third-party
 components keep their own licenses. The results were produced with
 \texttt{powsec-cli} \texttt{2.1.0} on the reference target
@@ -3101,6 +3326,11 @@ Garay, Juan A., Aggelos Kiayias, and Nikos Leonardos. 2017. {``The
 {Bitcoin} Backbone Protocol with Chains of Variable Difficulty.''}
 \emph{Advances in Cryptology -- {CRYPTO} 2017 ({LNCS}, Vol. 10402)},
 291--323. \url{https://doi.org/10.1007/978-3-319-63688-7_10}.
+
+\bibitem[\citeproctext]{ref-garman-1980-estimation-security-price}
+Garman, Mark B., and Michael J. Klass. 1980. {``On the Estimation of
+Security Price Volatilities from Historical Data.''} \emph{The Journal
+of Business} 53 (1): 67--78. \url{https://doi.org/10.1086/296072}.
 
 \bibitem[\citeproctext]{ref-gatheral-2010-dynamic-arbitrage-market}
 Gatheral, Jim. 2010. {``No-Dynamic-Arbitrage and Market Impact.''}

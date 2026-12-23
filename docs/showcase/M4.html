@@ -183,22 +183,22 @@ tbody th { font-weight:600; background:none; }
 <!-- END GENERATED SHOWCASE HEADER -->
 <section id="result">
 <p class="label">Follow-up paper · Draft · Under revision after the design authority’s review of December 23, 2026</p>
-<h2>The collapse our model simulated did not happen.</h2>
+<h2>Risk can be predicted in part. The direction of the price cannot.</h2>
 <dl class="cards">
-<div><dt>−50.3%</dt><dd>Bitcoin’s fall from the September high to the December low close</dd></div>
-<div><dt>988 EH/s</dt><dd>Mining power in exahashes per second at the December 5 low</dd></div>
-<div><dt>+15.3%</dt><dd>Rise in mining difficulty over the full 292 days</dd></div>
+<div><dt>8 passed</dt><dd>Forecasts of price swings, large moves, difficulty and fees that beat every simple rule</dd></div>
+<div><dt>0 of 15</dt><dd>Models for the price itself that reliably beat “no change”</dd></div>
+<div><dt>1 failed</dt><dd>Large simulation: its collapse of price and mining did not happen in 2026</dd></div>
 </dl>
 <figure>
-<figcaption>Spot exchange-traded funds (ETFs) · net Bitcoin outflow as a share of 1,263,641 BTC held on February 17</figcaption>
+<figcaption>How often Bitcoin moved by 4% or more the next day, 2016–2022</figcaption>
 <div class="bars">
-<span>Observed</span><div class="track one"><span class="one" style="width:7.8078%"></span></div><span>7.8%</span>
-<span>Model</span><div class="track alt"><span class="alt" style="width:99.9696%"></span></div><span>99.97%</span>
+<span>Days with the lowest forecast risk</span><div class="track one"><span class="one" style="width:13.4736%"></span></div><span>7%</span>
+<span>Days with the highest forecast risk</span><div class="track alt"><span class="alt" style="width:78.4820%"></span></div><span>39%</span>
 </div>
 </figure>
 <div class="pair">
-<p><strong>Why it matters</strong>A plausible death-spiral model failed against a real 50% price fall. Its funds could sell but never buy. The model bar covers the first 270 days.</p>
-<p><strong>What it does not show</strong>This failure rules out one explanation of the period, not the possibility of future mining stress.</p>
+<p><strong>Why it matters</strong>Users, miners and investors can know in advance how risky the coming days are. Each group holds a fifth of the days. The years 2016–2022 were not used to build the forecast.</p>
+<p><strong>What it does not show</strong>It does not say whether the price will rise or fall. The gains are modest, and only forecasts published in advance can confirm them.</p>
 </div>
 </section>
 <nav aria-label="Milestone sections">
@@ -215,18 +215,19 @@ tbody th { font-weight:600; background:none; }
 </nav>
 <section id="interfaces">
 <h2>Interfaces · How the study tested the idea</h2>
-<p>Could a Bitcoin sell-off force miners offline faster than the network could ease the work needed for each block? The study replayed February 18–December 6, 2026 with February settings and observed equity returns, then switched five links between the model’s parts on and off.</p>
+<p>The forecast models were chosen on some years and tested on others: price swings and difficulty on 2016–2022, fees and the risk of a 10% fall on 2019–2026. A second program repeated all eight tests with the same result.</p>
+<p>The simulation asked another question: could a Bitcoin sell-off force miners offline faster than the network could ease the work needed for each block? The study replayed February 18–December 6, 2026 with February settings and observed equity returns, then switched five links between the model’s parts on and off.</p>
 <p>From the repository root, use a fresh output directory for the original draft, then render from <code>paper/</code>:</p>
 <pre><code>powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest</code></pre>
 <pre><code>quarto render paper.qmd</code></pre>
 </section>
 <section id="data">
 <h2>Data · Below the thresholds, still running</h2>
-<p>The paper uses the February 17 and December 6 snapshots. It compares with the February study (DOI 10.5281/zenodo.18675186, repository v1.2.0) without replacing it or adding a dataset.</p>
+<p>The forecasts use daily prices from Coinbase and Bitstamp and block data from Coin Metrics and mempool.space. The simulation uses the February 17 and December 6 snapshots. It compares with the February study (DOI 10.5281/zenodo.18675186, repository v1.2.0) without replacing it or adding a dataset.</p>
 <p>On December 4–6, hashprice (daily mining revenue per petahash per second) was $19.10–$20.25, below the shutdown thresholds of all four modeled fleets ($20.86 to $39.17). For the two most efficient fleets, the threshold is what their power contract pays for switching off. At the low of $43,023, the most efficient fleet still earned more than its electricity cost. Estimated mining power stayed between 938 and 1,024 exahashes per second (EH/s), while the model’s median had been zero since May 30.</p>
 </section>
 <section id="services">
-<h2>Services · Where the model went wrong</h2>
+<h2>Services · Where the simulation went wrong</h2>
 <p>The offline simulation wrote tables and figures for the manuscript. Shapley attribution averages what each of five links adds across all orders of switching them on: the liquidity link (shrinking market depth and the trigger for corporate sales) accounted for almost the entire extra price fall (−1.2120 of −1.2118 log points). Mining power also dropped sharply without the links: with all five off, it fell below half of its starting level at some point in 59 of 64 simulated paths.</p>
 <p>Days with net inflows brought real ETFs 289,627 BTC; the model allowed no inflows. Its median December 6 price was $10,340 versus $46,391 observed.</p>
 </section>
@@ -236,7 +237,7 @@ tbody th { font-weight:600; background:none; }
 </section>
 <section id="software">
 <h2>Software · Reproduction tools</h2>
-<p>The simulation uses the local Rust command-line program. Quarto, XeLaTeX with TeX Live, and <code>rsvg-convert</code> built the reviewed draft and its four figures. The revised draft has 20 figures. No external service is required.</p>
+<p>The simulation uses the local Rust command-line program. Quarto, XeLaTeX with TeX Live, and <code>rsvg-convert</code> built the reviewed draft and its four figures. The revised draft has 24 figures. The forecasts use pandas, SciPy and scikit-learn and read public price and block data.</p>
 </section>
 <section id="quality">
 <h2>Quality · What was checked before revision</h2>
@@ -252,7 +253,7 @@ tbody th { font-weight:600; background:none; }
 </section>
 <section id="next">
 <h2>Next · What could change the conclusion</h2>
-<p>Test two-way fund flows and staggered shutdowns on a new period without fitting to these outcomes. Compare the revised mechanism with simple alternatives before drawing stronger conclusions.</p>
+<p>The eight forecasts now appear every day before the outcome is known. We evaluate them on June 30, 2027. The simulation needs funds that also receive deposits and a realistic spread of mining costs before it is tested again.</p>
 <p>After review, acceptance, release, a new Zenodo record and arXiv submission require separate decisions. A technical series is planned for M5.</p>
 </section>
 <section id="acceptance">

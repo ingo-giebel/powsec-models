@@ -1034,103 +1034,248 @@ def limits(s):
     return fig
 
 
+def models():
+    return json.loads((PAPER / "inputs/forecast-models.json").read_bytes())
+
+
 def findings(s):
-    fig, a = panel(
-        3.8, "Observations and implications  /  February 18 – December 6, 2026"
-    )
-    for i, (left, right) in enumerate(
-        [
-            (
-                f"Price fell {100 * (1 - s.spot.min() / s.spot.max()):.1f}% from peak to low.",
-                f"Difficulty ended {100 * (s.diff[-1] / s.cut['difficulty_close'] - 1):.1f}% above its starting level. It did not track the sell-off.",
-            ),
-            (
-                "Revenue fell below the shutdown thresholds of all four modeled fleets.",
-                f"The network still ran at an estimated {s.hr[s.spot.argmin()]:.0f} EH/s. These thresholds were not a price floor.",
-            ),
-            (
-                "Fund flows moved with price in the same session.",
-                "They said little about the price in the next session.",
-            ),
-            (
-                "The model depleted the funds almost completely.",
-                "It has no inflows. Observed net outflows were 7.8% of opening holdings.",
-            ),
-            (
-                "Slow blocks flagged all nine downward difficulty changes.",
-                "The alerts concerned mining conditions, not the next Bitcoin price.",
-            ),
-        ]
-    ):
-        y = 72 - i * 17
-        box(a, 1, y, 98, 15, f"{i + 1}   {left}", right, color=TEAL if i != 3 else RED)
+    fig, a = panel(4.35, "Which model for which question")
+    rows = [
+        (
+            "How strongly will the price move?",
+            "Regression on recent swings, losses and the weekday",
+            TEAL,
+        ),
+        (
+            "How likely is a move of 4% tomorrow or a fall of 10% this week?",
+            "Logistic regression on recent swings",
+            TEAL,
+        ),
+        (
+            "How will mining difficulty change next?",
+            "Pace of the blocks so far, combined with past epochs",
+            TEAL,
+        ),
+        (
+            "What will users pay in fees tomorrow or this week?",
+            "Regression on recent fees and the weekday",
+            TEAL,
+        ),
+        (
+            "Will the price rise or fall?",
+            "No model we tested. Assume no change and state the range.",
+            RED,
+        ),
+        (
+            "What if funds only sold and miners left together?",
+            "The coupled model, as a thought experiment, not as a forecast",
+            GRAY,
+        ),
+    ]
+    for i, (question, answer, color) in enumerate(rows):
+        box(a, 1, 76 - i * 15, 98, 13.2, question, answer, color=color)
     return fig
 
 
 def forecasts(s):
-    """Loss reduction against the best simple rule, one lead model per target."""
-    r = json.loads((PAPER / "inputs/forecast-comparison.json").read_bytes())
-    spec = [
-        ("Price change", "A", "r2", "average of the four", "h", (1, 7, 30)),
-        ("Size of price swings", "B", "gain", "HAR", "h", (1, 7, 30)),
-        (
-            "Down 10% a week later",
-            "D",
-            "skill",
-            "capital flows + network",
-            "event",
-            ("fall of 10% or more",),
-        ),
-        ("Next difficulty change", "E", "gain", None, "model", (25, 50, 75)),
-    ]
-    fig, a = chart(4.1)
+    """Error reduction against the best simple rule: what passed and what failed."""
+    r = models()
+    fig, a = chart(6.1)
     a.grid(False)
     a.axvline(0, color=INK, lw=1)
+    left, right = -47, 53
     y, ticks, names = 0, [], []
-    for title, fam, field, lead, by, values in spec:
-        a.text(-0.60, y, title, weight="bold", size=9, va="center")
+    for title, rows, color in [
+        ("Passed on data not used to build them", r["passed"], TEAL),
+        ("Failed", r["failed"], RED),
+    ]:
+        a.text(left + 1, y, title, weight="bold", size=9, va="center", color=color)
         y += 1
-        for v in values:
-            want = f"pace{v}" if fam == "E" else v
-            rows = [
-                q
-                for q in r[fam]
-                if q[by] == want and (lead is None or q["model"] == lead)
-            ]
+        for q in rows:
             if len(ticks) % 2 == 0:
                 a.axhspan(y - 0.5, y + 0.5, color=PALE, zorder=-2)
-            gains = {q["period"]: q[field] for q in rows}
-            a.plot(list(gains.values()), [y, y], color=GRID, lw=2, zorder=1)
-            for period, mark, face in [
-                ("second", "o", "white"),
-                ("primary", "o", None),
-            ]:
-                g = gains[period]
-                col = TEAL if g > 0 else RED
-                a.plot(
-                    g, y, mark, ms=6.5, color=col, mfc=face or col, mew=1.4, zorder=3
-                )
+            if "test" in q:
+                a.barh(y, q["test"], height=0.52, color=color, zorder=1)
+                points = q["later"]
+            else:
+                points = [q["A"], q["B"]]
+                a.plot(points, [y, y], color=GRID, lw=2, zorder=1)
+            for x, face in zip(points, ["white", INK], strict=True):
+                if x < left:
+                    a.plot(left + 1.2, y, "<", color=INK, mfc=face, ms=6, zorder=3)
+                else:
+                    a.plot(x, y, "o", color=INK, mfc=face, mew=1.2, ms=5.5, zorder=3)
             ticks.append(y)
-            names.append(
-                f"{v}% of blocks known"
-                if fam == "E"
-                else "Warning"
-                if fam == "D"
-                else f"{v} day{'s' if v > 1 else ''} ahead"
-            )
+            names.append(q["name"])
             y += 1
-        y += 0.35
+        y += 0.4
     a.set_yticks(ticks, names)
-    a.set_ylim(y - 0.5, -1.5)
-    a.set_xlim(-0.62, 0.92)
-    a.set_xticks([-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8])
-    a.set_xticklabels(["−40%", "−20%", "0", "+20%", "+40%", "+60%", "+80%"])
+    a.set_ylim(y - 0.6, -1.6)
+    a.set_xlim(left, right)
+    a.set_xticks(range(-40, 51, 20), ["−40%", "−20%", "0", "+20%", "+40%"])
     a.set_xlabel("Error reduction against the best simple rule")
-    a.text(-0.03, -1, "Worse", size=8, weight="bold", color=RED, ha="right")
-    a.text(0.03, -1, "Better", size=8, weight="bold", color=TEAL)
-    a.plot([], [], "o", color=INK, ms=6, label="Test period, Feb 17 – Dec 6, 2026")
-    a.plot([], [], "o", color=INK, mfc="white", mew=1.4, ms=6, label="Earlier period")
-    key(a, 2)
+    a.text(-1.5, -1, "Worse", size=8, weight="bold", color=RED, ha="right")
+    a.text(1.5, -1, "Better", size=8, weight="bold", color=TEAL)
+    a.barh([0], [np.nan], color=TEAL, label="Main test")
+    a.plot([], [], "o", color=INK, mfc="white", mew=1.2, ms=5.5, label="First part")
+    a.plot([], [], "o", color=INK, ms=5.5, label="Second part")
+    key(a, 3)
+    return fig
+
+
+def risk(s):
+    r = models()
+    fig, axs = chart(3.1, 1, ncols=2, sharey=True)
+    for a, name, title in [
+        (axs[0], "move_fifths", "Move of 4% or more tomorrow"),
+        (axs[1], "fall_fifths", "Fall of 10% or more within 7 days"),
+    ]:
+        x = np.arange(5)
+        for i, (period, color) in enumerate(
+            zip(r[name], [BLUE, "#8fb9d3"], strict=True)
+        ):
+            rows = r[name][period]
+            a.bar(
+                x + (i - 0.5) * 0.38,
+                series(rows, "observed"),
+                0.36,
+                color=color,
+                label=period.replace("-", "–"),
+            )
+            a.plot(
+                x + (i - 0.5) * 0.38,
+                series(rows, "risk"),
+                "D",
+                color=RED,
+                ms=4,
+                label="Forecast" if i else None,
+            )
+        a.set_title(title, size=9, weight="bold", loc="left", pad=20)
+        a.set_xticks(x, ["Lowest", "", "Middle", "", "Highest"])
+        a.set_xlabel("Days grouped by forecast risk")
+        a.set_ylim(0, 47)
+        a.set_yticks(range(0, 41, 10), [f"{v}%" for v in range(0, 41, 10)])
+        a.legend(
+            loc="lower left",
+            bbox_to_anchor=(-0.02, 0.985),
+            ncols=3,
+            frameon=False,
+            borderaxespad=0,
+            columnspacing=0.9,
+            handlelength=1.1,
+            handletextpad=0.4,
+            fontsize=8,
+        )
+    axs[0].set_ylabel("How often it happened")
+    return fig
+
+
+def adjustment(s):
+    r = models()["difficulty"]
+    fig, axs = chart(3.0, 1, ncols=2, sharey=True)
+    x = np.arange(5, 100, 10)
+    for a, period, n in zip(axs, ["2016-2022", "2023-2026"], r["epochs"], strict=True):
+        for name, label, color, style in [
+            ("no change", "No change", GRAY, ":"),
+            ("known part", "Known blocks only", "#8fb9d3", "-"),
+            ("pace", "Pace alone", BLUE, "--"),
+            ("model", "Model", RED, "-"),
+        ]:
+            y = np.array(r[period][name])
+            a.plot(
+                x,
+                np.where(y > 7.4, np.nan, y),
+                style,
+                color=color,
+                lw=2.2 if name == "model" else 1.5,
+                label=label,
+            )
+        a.set_title(
+            f"{period.replace('-', '–')}  ·  {n} epochs",
+            size=9,
+            weight="bold",
+            loc="left",
+        )
+        a.set_xlim(0, 100)
+        a.set_ylim(0, 7.4)
+        a.set_xticks(range(0, 101, 25), [f"{v}%" for v in range(0, 101, 25)])
+        a.set_xlabel("Share of the epoch's blocks known")
+    axs[0].set_ylabel("Mean error (percentage points)")
+    fig.legend(
+        *axs[0].get_legend_handles_labels(),
+        loc="outside upper left",
+        ncols=4,
+        frameon=False,
+    )
+    return fig
+
+
+def year(s):
+    r = models()
+    fig, (a, b) = chart(4.5, 2, sharex=True, height_ratios=[1.45, 1])
+    q = r["range_2026"]
+    days = [date.fromisoformat(d) for d in q["days"]]
+    low, high, ret = (np.array(q[k]) for k in ("low", "high", "ret"))
+    out = (ret < low) | (ret > high)
+    a.fill_between(days, low, high, color="#cfe3ee", lw=0, label="90% range")
+    a.plot(np.array(days)[~out], ret[~out], "o", color=BLUE, ms=2.6, label="Inside")
+    a.plot(np.array(days)[out], ret[out], "D", color=RED, ms=4, label="Outside")
+    a.set_ylabel("Daily price change")
+    a.set_yticks([-10, -5, 0, 5, 10], ["−10%", "−5%", "0", "+5%", "+10%"])
+    key(a, 3)
+    q = r["fees_2026"]
+    b.plot(days, q["observed"], color=GRAY, lw=1.1, label="Observed")
+    b.plot(days, q["forecast"], color=RED, lw=1.4, label="Forecast one day before")
+    b.set_ylabel("Fees (BTC per day)")
+    b.set_ylim(0, None)
+    key(b, 2)
+    ticks = [date(2026, m, 1) for m in range(3, 13)]
+    b.set_xticks(
+        ticks, ["Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    )
+    b.set_xlim(days[0], days[-1])
+    return fig
+
+
+def families(s):
+    fig, a = panel(3.3, "Three families of models in this paper")
+    for x, title, lines, verdict, color in [
+        (
+            1,
+            "February models",
+            "Four separate risk models\nfrom our earlier study.\nConditional: what if the\nprice falls to a given level?",
+            "Difficulty did not\nfollow the price down.",
+            RED,
+        ),
+        (
+            34.5,
+            "Coupled model",
+            "Five linked parts in one\nsimulation: blocks, miners,\npools, fees, liquidity.\nDated: February–December.",
+            "It simulated a collapse\nthat did not happen.",
+            RED,
+        ),
+        (
+            68,
+            "Forecast models",
+            "Eight small models, each\nfor one question.\nLearned from history,\ntested on other years.",
+            "All eight passed.\nFour also passed every\nstress test.",
+            TEAL,
+        ),
+    ]:
+        a.add_patch(Rectangle((x, 6), 31, 80, facecolor=PALE, lw=0))
+        a.plot([x, x + 31], [86, 86], color=color, lw=2.5, solid_capstyle="butt")
+        a.text(x + 2, 80, title, size=10.5, weight="bold", va="top")
+        a.text(x + 2, 68, lines, size=8.5, va="top", linespacing=1.45)
+        a.text(
+            x + 2,
+            24,
+            verdict,
+            size=9,
+            weight="bold",
+            va="top",
+            color=color,
+            linespacing=1.4,
+        )
     return fig
 
 
@@ -1155,6 +1300,10 @@ PLOTS = [
     limits,
     findings,
     forecasts,
+    risk,
+    adjustment,
+    year,
+    families,
 ]
 
 

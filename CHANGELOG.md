@@ -14,6 +14,23 @@ parent: "README.md"
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
 
+## CHG-20261223-011
+
+```yaml
+id: "CHG-20261223-011"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "VISION.html"
+  - "docs"
+  - "paper"
+  - "programs/python"
+breaking: false
+```
+
+The [vision](VISION.html), the page on the follow-up paper and the [paper](paper/README.md) now answer one question: what can be predicted about Bitcoin? They separate the February models, the coupled model and the forecast models.
+
 ## CHG-20261223-010
 
 ```yaml

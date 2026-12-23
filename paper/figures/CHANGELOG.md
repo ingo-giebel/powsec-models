@@ -14,6 +14,20 @@ parent: "README.md"
 
 This changelog records intentional changes in `paper/figures` and their consequences.
 
+## CHG-20261223-010
+
+```yaml
+id: "CHG-20261223-010"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Redraws the forecast and findings plates and adds plates for risk, difficulty, the year 2026 and the three families of models.
+
 ## CHG-20261223-009
 
 ```yaml

@@ -137,15 +137,16 @@
 <body>
   <header>
     <strong><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M0 10h13v13H0zM18 0h13v13H18zM18 18h13v13H18z"/></svg>PoW Security Models</strong>
-    <nav aria-label="On this page"><a href="#models">Models</a><a href="#comparison">Benchmarks</a><a href="#findings">Findings</a><a href="#status">Status</a></nav>
+    <nav aria-label="On this page"><a href="#families">Models</a><a href="#models">Simulation</a><a href="#comparison">Benchmarks</a><a href="#findings">Findings</a><a href="#status">Status</a></nav>
   </header>
   <main>
     <section id="purpose">
       <div>
-        <p class="label">Bitcoin under stress · 2026 replay</p>
-        <h1>When the price falls, do miners switch off?</h1>
-        <p>Miners secure Bitcoin payments. We simulate how a price shock changes mining, pool decisions, fees and institutional trading, then trace the effects back to price and security.</p>
-        <p><strong>Mining stopped only in the model.</strong> Bitcoin’s price fell 50.3% from its September peak to its December low. Miners kept producing blocks.</p>
+        <p class="label">What we do and why</p>
+        <h1>What can be predicted about Bitcoin?</h1>
+        <p>Many models claim to know where Bitcoin is heading. Few are compared with a simple rule such as “the price stays where it is”. We build models of Bitcoin’s price risk and security, test each against such rules, and publish what works and what does not.</p>
+        <p><strong>Eight forecasts passed.</strong> They say how strongly the price will move, how likely large moves are, how mining difficulty will change and what users will pay in fees.</p>
+        <p><strong>Our large simulation failed.</strong> In its typical run, all mining stopped at the end of May 2026. In reality, the price fell 50.3% from its peak, and blocks kept coming.</p>
       </div>
       <figure class="panel">
         <h3>Network mining power</h3>
@@ -168,8 +169,35 @@
       </figure>
     </section>
 
-    <section id="models">
+    <section id="families">
       <p class="label">01 / Our models</p>
+      <h2>Which model for which question</h2>
+      <p class="lede">We keep three families of models apart. Only one of them is fit for forecasting.</p>
+      <dl class="families">
+        <div><dt>Forecast models</dt><dd><strong>Passed.</strong> Eight small models, one per question. They learn from past data and were tested on years that were not used to choose them. <a href="forecasts/README.md">Daily forecasts</a> appear before the outcome is known.</dd></div>
+        <div><dt>Coupled model</dt><dd><strong>Failed as a forecast.</strong> It simulates blocks, miners, pools, fees and trading together. It can still answer “what if” questions, within its assumptions.</dd></div>
+        <div><dt>February models</dt><dd><strong>Not confirmed.</strong> Our first study expected difficulty to fall with the price. It rose.</dd></div>
+      </dl>
+      <table>
+        <caption>What the forecast models can say · main test on earlier or later years</caption>
+        <thead><tr><th scope="col">Question</th><th scope="col">Why it matters</th><th scope="col">Lower error than the best simple rule</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">How strongly will the price move tomorrow?</th><td>Size of the risk</td><td><strong>17%</strong></td></tr>
+          <tr><th scope="row">How strongly over seven days? *</th><td>Size of the risk</td><td><strong>25%</strong></td></tr>
+          <tr><th scope="row">In which range will tomorrow’s price lie? *</th><td>An honest statement instead of a price target</td><td><strong>4%</strong></td></tr>
+          <tr><th scope="row">How likely is a move of 4% tomorrow?</th><td>Calm or dangerous day</td><td><strong>7%</strong></td></tr>
+          <tr><th scope="row">How likely is a fall of 10% within a week? *</th><td>Early sign of higher risk</td><td><strong>5%</strong></td></tr>
+          <tr><th scope="row">How will difficulty change next? *</th><td>Miners’ income</td><td><strong>20%</strong></td></tr>
+          <tr><th scope="row">What will users pay in fees tomorrow?</th><td>Cost of payments, income of miners</td><td><strong>33%</strong></td></tr>
+          <tr><th scope="row">What will they pay over seven days?</th><td>The same</td><td><strong>18%</strong></td></tr>
+          <tr><th scope="row">Will the price rise or fall?</th><td>What everyone wants to know</td><td>None of 15 models helped</td></tr>
+        </tbody>
+      </table>
+      <p class="caption">* Passed the main test, but not every additional stress test. The percentages refer to the error measure of each test. In plain units, some gains are smaller: for tomorrow’s price move, the average miss falls from 1.60 to 1.55 percentage points.</p>
+    </section>
+
+    <section id="models">
+      <p class="label">02 / The coupled model</p>
       <h2>How a price shock travels</h2>
       <p class="lede">Bitcoin’s proof of work (PoW) pays miners for adding blocks of transactions. If miners stop, blocks can arrive more slowly, fees can rise and the miners still running can earn more. If miners sell bitcoin to pay bills, the price can fall further.</p>
       <figure class="loop">
@@ -230,7 +258,7 @@
     </section>
 
     <section id="comparison">
-      <p class="label">02 / Benchmarks</p>
+      <p class="label">03 / Benchmarks</p>
       <h2>What do we gain by linking the models?</h2>
       <p class="lede">We can change one rule, replay the same market shocks and see which decisions change. A simpler model may be enough if you need only one part of the answer.</p>
       <dl class="families">
@@ -273,7 +301,7 @@
     </section>
 
     <section id="findings">
-      <p class="label">03 / Findings · February 18–December 6, 2026</p>
+      <p class="label">04 / Findings · February 18–December 6, 2026</p>
       <h2>What broke in the simulation?</h2>
       <p class="lede">Over 292 days, the model nearly emptied the funds and shut down mining. Neither happened in the market data.</p>
       <div class="grid">
@@ -360,8 +388,8 @@
     </section>
 
     <section id="price">
-      <p class="label">04 / What this means for price</p>
-      <h2>No reliable price warning</h2>
+      <p class="label">05 / What this means for price</p>
+      <h2>Risk can be stated in advance, direction cannot</h2>
       <div class="grid">
         <article>
           <h3>Moving together is not the same as leading.</h3>
@@ -376,10 +404,10 @@
       </div>
       <div class="grid">
         <article>
-          <h3>Would other models forecast better?</h3>
-          <p><strong>Not the price.</strong> Models using past returns, mining data and fund flows did not reliably beat “no change” over 1, 7 or 30 days.</p>
-          <p><strong>The size of price swings, to a degree.</strong> A standard volatility model had errors 17% to 26% below the best simple rule up to a week ahead, in both periods tested. The gain is consistent but not yet statistically secure.</p>
-          <p><strong>The next difficulty, from halfway through an epoch.</strong> The pace of blocks cut the error by 66% in the test period. Part of that is arithmetic, because the time taken by the known blocks already counts. In the earlier period, the pace added little beyond it.</p>
+          <h3>What do the forecasts add?</h3>
+          <p><strong>They separate calm from dangerous days.</strong> From 2016 to 2022, a move of at least 4% followed on 7% of the days with the lowest forecast risk and on 39% of those with the highest. Since 2023, it was 3% and 14%.</p>
+          <p><strong>They do not name a direction.</strong> Past prices, stock markets, mining data, fund flows, exchange flows and valuation measures did not reliably beat “no change” over 1 to 90 days.</p>
+          <p><strong>They reach about one week.</strong> Our forecasts for 30 days ahead failed.</p>
         </article>
         <article>
           <h3>What became of our February conclusions?</h3>
@@ -387,23 +415,23 @@
           <p><strong>Consistent with the data:</strong> that the difficulty adjustment stabilizes the network, and that two or three owner groups find most of the blocks. We could not isolate the effect of the adjustment.</p>
         </article>
       </div>
-      <p class="callout"><strong>These are past outcomes, not price targets.</strong> We would need to see smaller errors than simple benchmarks and useful advance warnings in new periods, with the rules fixed before each test. The next mechanisms to test are two-way fund flows and more varied mining costs.</p>
+      <p class="callout"><strong>These are past outcomes, not price targets.</strong> Forecasts published in advance are the real test. We evaluate ours on June 30, 2027 and report the result whatever it is.</p>
     </section>
 
     <div class="scope">
       <section id="goals">
-        <p class="label">05 / Goals</p>
-        <h2>Make stress tests repeatable</h2>
-        <p>Show how a shock can change the resources securing payments. Publish the data, assumptions and settings so others can replay the same shocks, isolate a mechanism and test it against observations.</p>
+        <p class="label">06 / Goals</p>
+        <h2>Say only what holds up</h2>
+        <p>Forecast what can be forecast, and show how a shock can change the resources securing payments. Publish the data, assumptions and settings so others can replay the same shocks, isolate a mechanism and test it against observations.</p>
       </section>
       <section id="non-goals">
         <p class="label">Limits</p>
         <h2>What we don’t claim</h2>
-        <p>We don’t predict bitcoin’s price, recommend trades or estimate the odds of an attack. A simulation can expose a flawed explanation without proving what caused the events we observed.</p>
+        <p>We don’t predict whether bitcoin’s price will rise or fall, recommend trades or estimate the odds of an attack. A simulation can expose a flawed explanation without proving what caused the events we observed.</p>
       </section>
     </div>
     <section id="status">
-      <p class="label">06 / Status · December 23, 2026</p>
+      <p class="label">07 / Status · December 23, 2026</p>
       <h2>Backtest and paper in revision</h2>
       <p class="lede">The latest release is v2.0.0. The comparison with historical data (M3) and the follow-up paper (M4) are drafts. Neither has been accepted or released.</p>
       <ol class="roadmap">

@@ -14,6 +14,20 @@ parent: "README.md"
 
 This changelog records intentional changes in `paper` and their consequences.
 
+## CHG-20261223-009
+
+```yaml
+id: "CHG-20261223-009"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+Rewrites the paper along one question: what can be predicted about Bitcoin, and by which model? The main text is half as long. It names three families of models, shows what failed and what passed, and moves equations and detailed results of the simulation to appendices. Five figures are new or redrawn.
+
 ## CHG-20261223-008
 
 ```yaml

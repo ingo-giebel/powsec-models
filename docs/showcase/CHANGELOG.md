@@ -14,6 +14,20 @@ parent: "README.md"
 
 This changelog records additions and updates to milestone showcase files.
 
+## CHG-20261223-011
+
+```yaml
+id: "CHG-20261223-011"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "docs/showcase/M4.html"
+breaking: false
+```
+
+Opens the page on the follow-up paper with the eight forecasts that passed and the models that failed.
+
 ## CHG-20261223-010
 
 ```yaml
