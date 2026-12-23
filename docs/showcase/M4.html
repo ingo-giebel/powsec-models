@@ -1,0 +1,216 @@
+<!-- BEGIN GENERATED SHOWCASE HEADER -->
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="milestone" content="M4">
+<meta name="tag" content="untagged">
+<meta name="commit" content="44a3598cdeef8a159e702a8c96cb58ec8faaed3f">
+<meta name="date" content="2026-12-23">
+<meta name="design-authority" content="Ingo Giebel">
+<meta name="standard-set" content="2.0.1">
+<title>PoW Security Models: M4</title>
+<style>
+:root { color-scheme: light dark; --bg: #ffffff; --fg: #1b1f23; --surface: #f6f8fa; --border: #d0d7de; --muted: #57606a; --accent: #0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0d1117; --fg: #e6edf3; --surface: #161b22; --border: #30363d; --muted: #8b949e; --accent: #58a6ff; } }
+body { background: var(--bg); color: var(--fg); font: 1rem/1.5 system-ui, sans-serif; max-width: 66rem; margin: auto; padding: 1.5rem; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+th, td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; }
+th { background: var(--surface); }
+code, pre { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; }
+@media print { body { max-width: none; padding: 0; background: #ffffff; color: #000000; } section { break-inside: avoid; } }
+</style>
+<script type="application/json" id="showcase-meta">
+{
+  "milestone": "M4",
+  "tag": "untagged",
+  "project": "powsec-models",
+  "standard_set": "2.0.1",
+  "status": "draft",
+  "reviewed_commit": "44a3598cdeef8a159e702a8c96cb58ec8faaed3f",
+  "date": "2026-12-23",
+  "design_authority": "Ingo Giebel",
+  "generator": "project-scaffolder 2.0.1",
+  "chapters": [
+    {
+      "id": "result",
+      "state": "present",
+      "reason": "The standalone follow-up study is complete in paper/: source, rendered LaTeX, a 30-page PDF with zero overfull boxes, four sealed vector figures, 55 bibliography entries and deposit metadata for a new record."
+    },
+    {
+      "id": "interfaces",
+      "state": "present",
+      "reason": "One backtest command and one Quarto render reproduce the figures and the manuscript; 11 artifacts and four SVG digests are checked on the reference target."
+    },
+    {
+      "id": "data",
+      "state": "present",
+      "reason": "The study adds no data set; it uses the frozen snapshots with cutoffs 2026-02-17T23:59:59Z and 2026-12-06T23:59:59Z and cites the February 2026 study as its ex-ante baseline."
+    },
+    {
+      "id": "services",
+      "state": "present",
+      "reason": "No service and no network for the backtest command and this page: frozen inputs, sealed backtest outputs, printed digests, and a 332/332 numerical audit in which 81/81 negative controls were caught."
+    },
+    {
+      "id": "resources",
+      "state": "present",
+      "reason": "Local execution only; reproducing the figures needs the Rust toolchain, building the manuscript needs Quarto and TeX Live."
+    },
+    {
+      "id": "software",
+      "state": "present",
+      "reason": "The reviewed inventory includes the Rust toolchain, the qualification tools and the manuscript prerequisites Quarto, XeLaTeX and rsvg-convert."
+    },
+    {
+      "id": "quality",
+      "state": "present",
+      "reason": "At 44a3598: 787 passing test executions, 97.10% line and 92.28% function coverage, 7,737 mutants with 0 missed and 0 timeouts, and a 12/12 byte-identical replay."
+    },
+    {
+      "id": "limits",
+      "state": "present",
+      "reason": "Not accepted or published yet; a follow-up study rather than a new version of the February 2026 record; the backtest limits and target-specific seals apply."
+    },
+    {
+      "id": "next",
+      "state": "present",
+      "reason": "Decision on the proposed M3 and M4 acceptance toward v2.1.0; the release tag, the Zenodo deposit of the new record and the arXiv submission each need their own decision, then milestone M5."
+    },
+    {
+      "id": "acceptance",
+      "state": "present",
+      "reason": "Draft. Not accepted. Both second-round exact-revision reviews approved on 2026-12-23 with zero open P0 to P3 findings; the decision of the design authority is pending."
+    }
+  ]
+}
+</script>
+<!-- BEGIN AUTHORED SHOWCASE HEAD -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { overflow-wrap: anywhere; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+table { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+</style>
+<!-- END AUTHORED SHOWCASE HEAD -->
+</head>
+<body>
+<h1>PoW Security Models: M4</h1>
+<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>. Date: 2026-12-23. Design authority: Ingo Giebel.</p>
+<main>
+<!-- END GENERATED SHOWCASE HEADER -->
+<section id="result">
+<h2>Working result · A standalone follow-up study, complete and reviewed</h2>
+<p>Milestone <code>M4</code> delivers the standalone follow-up research paper <em>Out-of-Sample Empirical Evaluation and Coupled Stochastic Risk Modeling of Bitcoin's Proof-of-Work Security (2023–2026)</em> in the <code>paper/</code> directory. The study is a standalone manuscript that targets a new Zenodo record with its own DOI. It treats the frozen study of February 17, 2026 (preprint version <code>v1.1.0</code>, DOI <code>10.5281/zenodo.18675186</code>; preprint concept DOI <code>10.5281/zenodo.18675185</code>; repository baseline <code>v1.2.0</code> archived under <code>legacy/</code>) as the ex-ante baseline.</p>
+<p>The manuscript reports the February-versus-December 2026 out-of-sample backtest over the <code>292</code> evaluation days from <code>2026-02-18</code> to <code>2026-12-06</code>: the <code>12</code>-row empirical backtest scorecard <code>R1</code> to <code>R12</code>, the exact five-engine Shapley attribution, the early-warning classification skill of three warning pillars, and four vector figures. The results that the paper interprets are presented in the <code>M3</code> showcase in this directory.</p>
+<table>
+<caption>Manuscript package in the paper directory at the reviewed revision.</caption>
+<thead><tr><th scope="col">Entry</th><th scope="col">Content</th></tr></thead>
+<tbody>
+<tr><td><code>paper/paper.qmd</code></td><td>Primary Quarto manuscript source with all sections, the scorecard tables and the embedded figures</td></tr>
+<tr><td><code>paper/paper.tex</code></td><td>Rendered LaTeX source for the arXiv submission bundle</td></tr>
+<tr><td><code>paper/paper.pdf</code></td><td>Compiled manuscript, <code>30</code> pages, <code>337,229</code> bytes, zero overfull boxes</td></tr>
+<tr><td><code>paper/figures/</code></td><td>Sealed vector figures <code>fig1</code> to <code>fig4</code> as SVG and PDF</td></tr>
+<tr><td><code>paper/references.bib</code></td><td><code>55</code> primary-source-verified bibliography entries</td></tr>
+<tr><td><code>paper/.zenodo.json</code></td><td>Deposit metadata for the new standalone record</td></tr>
+</tbody>
+</table>
+</section>
+<section id="interfaces">
+<h2>Interfaces · Reproduce the figures and build the manuscript</h2>
+<p>The empirical content of the paper is produced by one command from the repository root, with the <code>powsec-cli</code> binary of the reviewed <code>2.1.0</code> candidate on the path and a fresh output directory:</p>
+<pre><code>powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest</code></pre>
+<p>The policy selects the ex-ante scenario, <code>256</code> hindcast paths and <code>64</code> paths per coalition. On the reference target <code>aarch64-apple-darwin</code> with <code>powsec-cli</code> <code>2.1.0</code>, all <code>11</code> artifacts are checked against <code>backtest-manifest.json</code> and the four SVG files against the figure digests recorded in <code>paper/figures/README.md</code>. The report seals and the provenance footers of <code>fig2</code> to <code>fig4</code> hash the target triple together with the crate version, so a replay on another platform verifies its numbers against the four seal-free CSV artifacts and <code>fig1-hindcast-trajectories.svg</code>. The released <code>v2.0.0</code> binary predates the command.</p>
+<p>The manuscript is compiled from inside <code>paper/</code> with Quarto and XeLaTeX:</p>
+<pre><code>PATH="/Library/TeX/texbin:$PATH" quarto render paper.qmd</code></pre>
+<p>The arXiv bundle selects the XeLaTeX engine with <code>paper.tex</code> at the top level and includes <code>arxiv.sty</code>, <code>orcidlink.sty</code> and the four vector files <code>figures/fig*.pdf</code> with their directory structure preserved. It needs a TeX Live installation with TikZ, <code>unicode-math</code> and Latin Modern fonts.</p>
+</section>
+<section id="data">
+<h2>Data · Frozen inputs and the ex-ante baseline</h2>
+<p>The manuscript adds no data set of its own. Its empirical inputs are the frozen point-in-time snapshots with the ex-ante cutoff <code>2026-02-17T23:59:59Z</code> and the evaluation cutoff <code>2026-12-06T23:59:59Z</code>. Its bibliographic input is the prior-art corpus in <code>literature/</code>, from which the <code>55</code> bibliography entries were extracted. The ex-ante baseline is the frozen study of February 17, 2026, cited by its version DOI <code>10.5281/zenodo.18675186</code>.</p>
+<table>
+<caption>Project data structures and storage declaration from the reviewed manifest.</caption>
+<thead><tr><th scope="col">Aspect</th><th scope="col">Observed configuration</th></tr></thead>
+<tbody>
+<tr><td>Topology</td><td><code>standalone</code></td></tr>
+<tr><td>Declared modules</td><td>rust, shell</td></tr>
+<tr><td>Git object format</td><td><code>sha1</code></td></tr>
+<tr><td>Database directory</td><td>Not applicable (no project database declared)</td></tr>
+</tbody>
+</table>
+</section>
+<section id="services">
+<h2>Services and data flows · From sealed receipts to printed numbers</h2>
+<p>The backtest command and this page need no service and open no network connection. Its data flow has four stations: the frozen snapshots and the ex-ante scenario enter <code>powsec-cli backtest</code>; the command writes SHA-256-sealed JSON and CSV scorecards, a manifest and four SVG figures; the manuscript cites these outputs by their printed report digests; and an automated audit compares the empirical metrics, standard errors, Shapley shares and early-warning rates stated in the manuscript with the sealed outputs. At the reviewed revision the audit passed <code>332/332</code> checks and caught <code>81/81</code> deliberately corrupted controls.</p>
+</section>
+<section id="resources">
+<h2>Resources · Local execution only</h2>
+<p><code>docs/RESOURCES.md</code> declares no required runtime or external resources. Reproducing the figures needs the Rust toolchain and the frozen inputs of the repository; building the manuscript needs Quarto and a TeX Live installation with XeLaTeX. Reading this showcase requires no network and no separate assets.</p>
+</section>
+<section id="software">
+<h2>Software · Reviewed toolchain including the manuscript prerequisites</h2>
+<p>The reviewed inventory covers the Rust toolchain, the qualification tools and the three manuscript prerequisites Quarto, XeLaTeX and <code>rsvg-convert</code>. The workspace crates are versioned <code>2.1.0</code> at the reviewed revision, so the report seals printed in the manuscript and in the figures reproduce from a <code>2.1.0</code> build on the reference target.</p>
+<table>
+<caption>Software declarations and observations extracted from docs/SOFTWARE.md.</caption>
+<thead><tr><th scope="col">ID</th><th scope="col">Tool</th><th scope="col">Role</th><th scope="col">Pin</th><th scope="col">Observed</th></tr></thead>
+<tbody>
+<tr><td><code>SW-01</code></td><td><code>git</code></td><td>runtime</td><td>-</td><td>2.56.1</td></tr>
+<tr><td><code>SW-02</code></td><td><code>project-scaffolder</code></td><td>development-tool</td><td>2.0.1</td><td>2.0.1</td></tr>
+<tr><td><code>SW-03</code></td><td><code>gitleaks</code></td><td>development-tool</td><td>-</td><td>8.30.1</td></tr>
+<tr><td><code>SW-04</code></td><td><code>shellcheck</code></td><td>development-tool</td><td>-</td><td>0.12.0</td></tr>
+<tr><td><code>SW-05</code></td><td><code>typos</code></td><td>development-tool</td><td>-</td><td>1.53.0</td></tr>
+<tr><td><code>SW-06</code></td><td><code>taplo</code></td><td>development-tool</td><td>-</td><td>0.10.0</td></tr>
+<tr><td><code>SW-07</code></td><td><code>rust</code></td><td>development-tool</td><td>1.100.1</td><td>1.100.1</td></tr>
+<tr><td><code>SW-08</code></td><td><code>cargo-deny</code></td><td>development-tool</td><td>-</td><td>0.22.3</td></tr>
+<tr><td><code>SW-09</code></td><td><code>cargo-llvm-cov</code></td><td>development-tool</td><td>-</td><td>0.9.3</td></tr>
+<tr><td><code>SW-10</code></td><td><code>cargo-mutants</code></td><td>development-tool</td><td>-</td><td>27.1.0</td></tr>
+<tr><td><code>SW-11</code></td><td><code>cargo-nextest</code></td><td>development-tool</td><td>-</td><td>0.9.154</td></tr>
+<tr><td><code>SW-12</code></td><td><code>quarto</code></td><td>development-tool</td><td>-</td><td>1.11.9</td></tr>
+<tr><td><code>SW-13</code></td><td><code>xelatex</code></td><td>development-tool</td><td>-</td><td>3.141592653-2.6-0.999998</td></tr>
+<tr><td><code>SW-14</code></td><td><code>rsvg-convert</code></td><td>development-tool</td><td>-</td><td>2.63.5</td></tr>
+</tbody>
+</table>
+</section>
+<section id="quality">
+<h2>Quality · Evidence at the reviewed revision</h2>
+<p>The values below are the qualification evidence for reviewed revision <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code> as recorded in <code>docs/PROJECT-STATUS.md</code>. Of the <code>7,737</code> mutants, <code>4,645</code> ran on the final production sources and <code>3,092</code> were carried from seven earlier revisions, with all <code>238</code> weakly bound kills re-run and caught; the manuscript also reports the coverage and the mutation provenance (<code>paper.qmd</code>, verification suite).</p>
+<table>
+<caption>Qualification evidence for the reviewed <code>2.1.0</code> candidate that the manuscript describes.</caption>
+<thead><tr><th scope="col">Gate</th><th scope="col">Observed result</th></tr></thead>
+<tbody>
+<tr><td>Rust test executions</td><td><code>740</code> unit and integration tests plus <code>47</code> doctests, <code>787</code> passing</td></tr>
+<tr><td>Coverage</td><td><code>97.10%</code> line coverage across <code>70,373</code> lines and <code>92.28%</code> function coverage across <code>3,434</code> functions</td></tr>
+<tr><td>Change-scoped mutation qualification</td><td><code>7,737</code> mutants across <code>25</code> disjoint scopes: <code>7,063</code> caught, <code>674</code> unviable, <code>0</code> missed, <code>0</code> timeouts</td></tr>
+<tr><td>Backtest replay from a fresh clone</td><td><code>12/12</code> artifacts byte-identical</td></tr>
+<tr><td>Typesetting</td><td><code>30</code>-page PDF with zero overfull boxes</td></tr>
+<tr><td>Manuscript numerical audit</td><td><code>332/332</code> checks passed, <code>81/81</code> negative controls caught</td></tr>
+<tr><td>Independent exact-revision reviews</td><td>First round: changes requested, every finding folded. Second round on <code>44a3598</code>: both approved on 2026-12-23 with zero open <code>P0</code> to <code>P3</code> findings</td></tr>
+</tbody>
+</table>
+</section>
+<section id="limits">
+<h2>Limits · What this milestone does not claim</h2>
+<ul>
+<li><strong>Not yet accepted or published.</strong> The design authority has not accepted <code>M4</code>. Nothing is tagged, released, deposited, or submitted, and no DOI has been minted for the new record; <code>paper/.zenodo.json</code> holds deposit metadata only.</li>
+<li><strong>A follow-up study, not a version of the February 2026 record.</strong> The paper cites the frozen study as its ex-ante baseline and targets a new record. It does not update or replace DOI <code>10.5281/zenodo.18675186</code>.</li>
+<li><strong>The backtest bounds the claims.</strong> The paper interprets a conditioned hindcast, not a forecast made in February 2026. Missing observations, incomplete epochs and proxy outcomes limit the inference; the <code>M3</code> showcase in this directory lists these limits next to the results.</li>
+<li><strong>Seals are target-specific.</strong> The report seals printed in the manuscript and in <code>fig2</code> to <code>fig4</code> reproduce only from a <code>2.1.0</code> build on the reference target <code>aarch64-apple-darwin</code>; other platforms compare the seal-free CSV artifacts and <code>fig1</code>.</li>
+</ul>
+</section>
+<section id="next">
+<h2>Next milestones</h2>
+<p>The next step for this milestone is the decision of the design authority on the proposed acceptance of <code>M3</code> and <code>M4</code> toward <code>v2.1.0</code>. If accepted, the acceptance is recorded first. The tag and the release need a separate release decision, and the Zenodo deposit of the new standalone record and the separate arXiv submission each require their own explicit publication approval.</p>
+<ul>
+<li><strong>M5 Technical community series and synthesis (planned)</strong>: Publish a structured multi-part technical series addressing community peer critiques of the February 2026 study, presenting the backtest verdict, and linking the <code>v2.1.0</code> Rust suite and follow-up DOI</li>
+</ul>
+</section>
+<section id="acceptance">
+<h2>Acceptance evidence · Draft</h2>
+<p>Draft. Not accepted. The design authority has not accepted milestone <code>M4</code>; <code>docs/showcase/acceptance.json</code> records acceptance for <code>M0</code>, <code>M1</code> and <code>M2</code> only.</p>
+<p>The review evidence at <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code> is complete. Both independent exact-revision reviews, architectural and mathematical-statistical, first returned changes requested; every finding was folded. Both second-round re-reviews approved on 2026-12-23 with zero open <code>P0</code>, <code>P1</code>, <code>P2</code> or <code>P3</code> findings, each from a fresh clone: <code>787</code> passing test executions and a <code>12/12</code> byte-identical backtest replay. The architectural review additionally rejected <code>28/28</code> tampered release-seal inputs; the mathematical and statistical review passed <code>332/332</code> manuscript entailment checks and caught <code>81/81</code> negative controls.</p>
+<p>This page becomes acceptance evidence only when it is promoted to the accepted state and bound to the recorded acceptance.</p>
+</section>
+</main>
+</body>
+</html>

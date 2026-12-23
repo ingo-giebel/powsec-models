@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.79.0"
+version: "0.80.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-007
+
+```yaml
+id: "CHG-20261223-007"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase/M4.html"
+  - "docs/showcase/M4/README.md"
+  - "docs/showcase/M4/CHANGELOG.md"
+  - "docs/showcase/README.md"
+  - "docs/PROJECT-STATUS.md"
+  - "README.md"
+breaking: false
+```
+
+Publishes the draft [M4 showcase](docs/showcase/M4.html) for the standalone follow-up manuscript, bound to reviewed revision `44a3598` and linked from the README and the showcase index, and corrects section 1.2 of [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.107.0`), which still listed both second-round re-reviews as open although both returned `APPROVE` on 2026-12-23. The page stays a draft until the design authority accepts `M3` and `M4`; no reviewed artifact changes.
 
 ## CHG-20261223-006
 
