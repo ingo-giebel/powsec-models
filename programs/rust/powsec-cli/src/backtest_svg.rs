@@ -741,6 +741,135 @@ fn build_date_ticks(dates: &[String], policy: &SvgRenderPolicy) -> Vec<XTickLabe
     out
 }
 
+// Only the producers can construct sealed core reports. Borrow just the data plotted
+// here so geometry tests can supply it without running the simulation or forging seals.
+/// Path count printed in the hindcast subtitle.
+#[derive(Clone, Copy)]
+pub struct HindcastFigure {
+    paths_executed: u32,
+}
+
+impl From<&Regime2HindcastReport> for HindcastFigure {
+    fn from(report: &Regime2HindcastReport) -> Self {
+        Self {
+            paths_executed: report.paths_executed,
+        }
+    }
+}
+
+/// Scorecard comparison and strict exceedance rates in plot order.
+#[derive(Clone, Copy)]
+pub struct ScorecardFigure<'a> {
+    evaluation_as_of_utc: &'a str,
+    digest: &'a str,
+    comparison: &'a powsec_core::scorecard::ThreeWayBinnedCurveComparison,
+    exceedances: [[f64; 3]; 8],
+}
+
+impl<'a> From<&'a Table3ScorecardReport> for ScorecardFigure<'a> {
+    fn from(scorecard: &'a Table3ScorecardReport) -> Self {
+        Self {
+            evaluation_as_of_utc: &scorecard.evaluation_as_of_utc,
+            digest: &scorecard.scorecard_digest_sha256,
+            comparison: &scorecard.row9_binned_difficulty_curve.three_way_comparison,
+            exceedances: [
+                scorecard
+                    .row1_spot_btc
+                    .v2_spot_btc_close_usd
+                    .scores
+                    .exceedance,
+                scorecard
+                    .row2_hashrate_and_difficulty
+                    .v2_daily_active_hashrate_ehs
+                    .scores
+                    .exceedance,
+                scorecard
+                    .row2_hashrate_and_difficulty
+                    .v2_daily_difficulty_close
+                    .scores
+                    .exceedance,
+                scorecard
+                    .row3_epoch_duration
+                    .v2_epoch_duration_seconds
+                    .scores
+                    .exceedance,
+                scorecard
+                    .row4_fee_and_feerate
+                    .v2_inscription_fee_share
+                    .scores
+                    .exceedance,
+                scorecard
+                    .row5_ai_equity_spread
+                    .v2_equity_spread_log_return
+                    .scores
+                    .exceedance,
+                scorecard
+                    .row6_spot_etf_redemption
+                    .v2_positive_part_redemption_btc
+                    .scores
+                    .exceedance,
+                scorecard
+                    .row7_cme_basis_and_unwind
+                    .v2_cme_annualized_basis_pct
+                    .scores
+                    .exceedance,
+            ],
+        }
+    }
+}
+
+/// Matched-stream analyses and provenance printed in the attribution figure.
+#[derive(Clone, Copy)]
+pub struct AttributionFigure<'a> {
+    paths_executed: u32,
+    coalitions_executed: usize,
+    seal: &'a str,
+    analyses: &'a [powsec_core::ablation::EstimandAblationAnalysis],
+}
+
+impl<'a> From<&'a MatchedStreamAblationReport> for AttributionFigure<'a> {
+    fn from(report: &'a MatchedStreamAblationReport) -> Self {
+        Self {
+            paths_executed: report.paths_executed,
+            coalitions_executed: report.coalitions_executed,
+            seal: report.seal_sha256(),
+            analyses: &report.analyses,
+        }
+    }
+}
+
+/// Aligned daily observations and treasury entities for the warning timeline.
+#[derive(Clone, Copy)]
+pub struct TimelineFigure<'a> {
+    start_date_utc: &'a str,
+    end_date_utc: &'a str,
+    seal: &'a str,
+    max_discount: f64,
+    max_discount_date: &'a str,
+    fleet: &'a [powsec_core::early_warning::DailyHashpriceCompressionRecord],
+    attacks: &'a [powsec_core::early_warning::DailyDilationAttackRecord],
+    entities: &'a [powsec_core::early_warning::CorporateTreasuryEntityEvaluation],
+}
+
+impl<'a> From<&'a EarlyWarningReport> for TimelineFigure<'a> {
+    fn from(report: &'a EarlyWarningReport) -> Self {
+        let p2 = &report.pillar2_epoch_dilation_and_attack;
+        Self {
+            start_date_utc: &report.start_date_utc,
+            end_date_utc: &report.end_date_utc,
+            seal: report.seal_sha256(),
+            max_discount: p2.max_transient_attack_barrier_discount,
+            max_discount_date: &p2.max_transient_discount_date_utc,
+            fleet: &report.pillar1_hashprice_compression.daily_records,
+            attacks: &p2.daily_records,
+            entities: &report
+                .pillar3_cascade_triggers
+                .corporate_treasury_channel
+                .entities,
+        }
+    }
+}
+
 /// Renders Figure 1 (`fig1-hindcast-trajectories.svg`): 4-panel comparison of realized vs.
 /// Regime 2 conditioned hindcast trajectories with independent Y-axes and gap-splitting paths for
 /// missing observations: active network hashrate (Panel A), closing difficulty (Panel B),
@@ -752,10 +881,12 @@ fn build_date_ticks(dates: &[String], policy: &SvgRenderPolicy) -> Vec<XTickLabe
 /// or [`CliError::Backtest`] if `points` is empty or contains non-finite SVG coordinates.
 pub fn render_fig1_hindcast_trajectories(
     points: &[DailyTrajectoryPoint],
-    hindcast: &Regime2HindcastReport,
+    #[cfg(not(test))] hindcast: &Regime2HindcastReport,
+    #[cfg(test)] hindcast: impl Into<HindcastFigure>,
     policy: &SvgRenderPolicy,
 ) -> Result<String, CliError> {
     validate_policy_at_entry(policy)?;
+    let hindcast: HindcastFigure = hindcast.into();
     if points.is_empty() {
         return Err(CliError::Backtest {
             detail: String::from("cannot render fig1 with zero daily trajectory points"),
@@ -1027,16 +1158,19 @@ pub fn render_fig1_hindcast_trajectories(
 ///
 /// Returns [`CliError::InvalidRuntimePolicy`] if `policy` violates color or geometry invariants,
 /// or [`CliError::Backtest`] if any emitted coordinate is non-finite.
-pub fn render_fig2_table3_scorecard_comparison(
-    scorecard: &Table3ScorecardReport,
+#[allow(clippy::needless_lifetimes)]
+pub fn render_fig2_table3_scorecard_comparison<'a>(
+    #[cfg(not(test))] scorecard: &'a Table3ScorecardReport,
+    #[cfg(test)] scorecard: impl Into<ScorecardFigure<'a>>,
     policy: &SvgRenderPolicy,
 ) -> Result<String, CliError> {
     validate_policy_at_entry(policy)?;
+    let scorecard: ScorecardFigure<'a> = scorecard.into();
     let dec = policy.coordinate_decimals;
     let subtitle = format!(
         "Table 3 head-to-head evaluation (as of {}, digest {}...)",
         scorecard.evaluation_as_of_utc,
-        short_digest(&scorecard.scorecard_digest_sha256),
+        short_digest(scorecard.digest),
     );
     let exc_targets: [f64; 3] = [
         1.0 - QUANTILE_LEVELS[0],
@@ -1076,7 +1210,7 @@ pub fn render_fig2_table3_scorecard_comparison(
         &subtitle,
     )?;
 
-    let r9 = &scorecard.row9_binned_difficulty_curve.three_way_comparison;
+    let r9 = scorecard.comparison;
     let rmse_pairs = [
         (
             "R9 Eq-Bin RMSE",
@@ -1161,72 +1295,17 @@ pub fn render_fig2_table3_scorecard_comparison(
     }
 
     // Panel B: Empirical strict-exceedance calibration vs nominal targets from QUANTILE_LEVELS.
-    let rows = [
-        (
-            "R1 Spot",
-            scorecard
-                .row1_spot_btc
-                .v2_spot_btc_close_usd
-                .scores
-                .exceedance,
-        ),
-        (
-            "R2 Hash",
-            scorecard
-                .row2_hashrate_and_difficulty
-                .v2_daily_active_hashrate_ehs
-                .scores
-                .exceedance,
-        ),
-        (
-            "R2 Diff",
-            scorecard
-                .row2_hashrate_and_difficulty
-                .v2_daily_difficulty_close
-                .scores
-                .exceedance,
-        ),
-        (
-            "R3 Epoch",
-            scorecard
-                .row3_epoch_duration
-                .v2_epoch_duration_seconds
-                .scores
-                .exceedance,
-        ),
-        (
-            "R4 Fee%",
-            scorecard
-                .row4_fee_and_feerate
-                .v2_inscription_fee_share
-                .scores
-                .exceedance,
-        ),
-        (
-            "R5 AI Spd",
-            scorecard
-                .row5_ai_equity_spread
-                .v2_equity_spread_log_return
-                .scores
-                .exceedance,
-        ),
-        (
-            "R6 ETF",
-            scorecard
-                .row6_spot_etf_redemption
-                .v2_positive_part_redemption_btc
-                .scores
-                .exceedance,
-        ),
-        (
-            "R7 Basis",
-            scorecard
-                .row7_cme_basis_and_unwind
-                .v2_cme_annualized_basis_pct
-                .scores
-                .exceedance,
-        ),
+    let labels = [
+        "R1 Spot",
+        "R2 Hash",
+        "R2 Diff",
+        "R3 Epoch",
+        "R4 Fee%",
+        "R5 AI Spd",
+        "R6 ETF",
+        "R7 Basis",
     ];
+    let rows = std::array::from_fn::<_, 8, _>(|i| (labels[i], scorecard.exceedances[i]));
     let x_labels_b: Vec<XTickLabel> = rows
         .iter()
         .enumerate()
@@ -1295,17 +1374,20 @@ pub fn render_fig2_table3_scorecard_comparison(
 /// Returns [`CliError::InvalidRuntimePolicy`] if `policy` violates color or geometry invariants,
 /// or [`CliError::Backtest`] if `ablation` lacks Shapley effects, omits any of the 5 engines, or
 /// contains non-finite coordinates.
-pub fn render_fig3_engine_shapley_attribution(
-    ablation: &MatchedStreamAblationReport,
+#[allow(clippy::needless_lifetimes)]
+pub fn render_fig3_engine_shapley_attribution<'a>(
+    #[cfg(not(test))] ablation: &'a MatchedStreamAblationReport,
+    #[cfg(test)] ablation: impl Into<AttributionFigure<'a>>,
     policy: &SvgRenderPolicy,
 ) -> Result<String, CliError> {
     validate_policy_at_entry(policy)?;
+    let ablation: AttributionFigure<'a> = ablation.into();
     let dec = policy.coordinate_decimals;
     let subtitle = format!(
         "Matched-stream Regime 2 ablation (M={} paths/coalition, {} coalitions, seal {}...)",
         ablation.paths_executed,
         ablation.coalitions_executed,
-        short_digest(ablation.seal_sha256()),
+        short_digest(ablation.seal),
     );
     let estimands = [
         (
@@ -1507,24 +1589,22 @@ fn draw_proportional_bar(
 /// Returns [`CliError::InvalidRuntimePolicy`] if `policy` violates color or geometry invariants,
 /// or [`CliError::Backtest`] if series are empty, the requested entity is missing, or coordinates
 /// are non-finite.
-pub fn render_fig4_early_warning_timeline_for_entity(
-    ew: &EarlyWarningReport,
+#[allow(clippy::needless_lifetimes)]
+pub fn render_fig4_early_warning_timeline_for_entity<'a>(
+    #[cfg(not(test))] ew: &'a EarlyWarningReport,
+    #[cfg(test)] ew: impl Into<TimelineFigure<'a>>,
     target_entity_id: Option<&str>,
     policy: &SvgRenderPolicy,
 ) -> Result<String, CliError> {
     validate_policy_at_entry(policy)?;
+    let ew: TimelineFigure<'a> = ew.into();
     let dec = policy.coordinate_decimals;
-    let p1 = &ew.pillar1_hashprice_compression;
-    let p2 = &ew.pillar2_epoch_dilation_and_attack;
-    if p1.daily_records.is_empty() || p2.daily_records.is_empty() {
+    if ew.fleet.is_empty() || ew.attacks.is_empty() {
         return Err(CliError::Backtest {
             detail: String::from("cannot render fig4 with empty early-warning records"),
         });
     }
-    let entities = &ew
-        .pillar3_cascade_triggers
-        .corporate_treasury_channel
-        .entities;
+    let entities = ew.entities;
     let entity = match target_entity_id {
         Some(id) => Some(entities.iter().find(|e| e.entity_id == id).ok_or_else(|| {
             CliError::Backtest {
@@ -1535,15 +1615,11 @@ pub fn render_fig4_early_warning_timeline_for_entity(
         })?),
         None => entities.first(),
     };
-    let dates: Vec<String> = p1
-        .daily_records
-        .iter()
-        .map(|r| r.date_utc.clone())
-        .collect();
+    let dates: Vec<String> = ew.fleet.iter().map(|r| r.date_utc.clone()).collect();
     let expected_date_refs: Vec<&str> = dates.iter().map(String::as_str).collect();
     validate_aligned_series_dates(
         &expected_date_refs,
-        p2.daily_records.iter().map(|r| r.date_utc.as_str()),
+        ew.attacks.iter().map(|r| r.date_utc.as_str()),
         "pillar2.daily_records",
     )?;
     if let Some(ent) = entity {
@@ -1559,9 +1635,9 @@ pub fn render_fig4_early_warning_timeline_for_entity(
         "3-pillar early-warning timeline ({} to {}, peak discount {}% on {}, seal {}...)",
         ew.start_date_utc,
         ew.end_date_utc,
-        fmt_coord(p2.max_transient_attack_barrier_discount * 100.0, 2)?,
-        p2.max_transient_discount_date_utc,
-        short_digest(ew.seal_sha256()),
+        fmt_coord(ew.max_discount * 100.0, 2)?,
+        ew.max_discount_date,
+        short_digest(ew.seal),
     );
     let legend_items = [
         (
@@ -1625,8 +1701,8 @@ pub fn render_fig4_early_warning_timeline_for_entity(
         x_labels: &x_labels,
         y_decimals: 2,
     })?;
-    let mut p1_pts: Vec<Option<(f64, f64)>> = Vec::with_capacity(p1.daily_records.len());
-    for r in &p1.daily_records {
+    let mut p1_pts: Vec<Option<(f64, f64)>> = Vec::with_capacity(ew.fleet.len());
+    for r in ew.fleet {
         let Some(&x) = date_to_x.get(r.date_utc.as_str()) else {
             return Err(CliError::InvalidRuntimePolicy {
                 path: String::from("fig4.date_alignment"),
@@ -1648,8 +1724,8 @@ pub fn render_fig4_early_warning_timeline_for_entity(
     )?;
 
     // Panel B: Pillar 2 transient 51%-attack barrier discount (%).
-    let discounts: Vec<f64> = p2
-        .daily_records
+    let discounts: Vec<f64> = ew
+        .attacks
         .iter()
         .map(|r| r.transient_attack_barrier_discount * 100.0)
         .collect();
@@ -1663,8 +1739,8 @@ pub fn render_fig4_early_warning_timeline_for_entity(
         x_labels: &x_labels,
         y_decimals: 1,
     })?;
-    let mut p2_pts: Vec<Option<(f64, f64)>> = Vec::with_capacity(p2.daily_records.len());
-    for r in &p2.daily_records {
+    let mut p2_pts: Vec<Option<(f64, f64)>> = Vec::with_capacity(ew.attacks.len());
+    for r in ew.attacks {
         let Some(&x) = date_to_x.get(r.date_utc.as_str()) else {
             return Err(CliError::InvalidRuntimePolicy {
                 path: String::from("fig4.date_alignment"),
@@ -1781,8 +1857,10 @@ pub fn render_fig4_early_warning_timeline_for_entity(
 ///
 /// Returns [`CliError::InvalidRuntimePolicy`] if `policy` violates color or geometry invariants,
 /// or [`CliError::Backtest`] if series are empty or contain non-finite coordinates.
-pub fn render_fig4_early_warning_timeline(
-    ew: &EarlyWarningReport,
+#[allow(clippy::needless_lifetimes)]
+pub fn render_fig4_early_warning_timeline<'a>(
+    #[cfg(not(test))] ew: &'a EarlyWarningReport,
+    #[cfg(test)] ew: impl Into<TimelineFigure<'a>>,
     policy: &SvgRenderPolicy,
 ) -> Result<String, CliError> {
     render_fig4_early_warning_timeline_for_entity(ew, None, policy)
@@ -2595,5 +2673,461 @@ mod tests {
         assert_eq!(pair.len(), 2);
         assert_eq!(pair[0].label, "2026-02-18");
         assert_eq!(pair[1].label, "2026-12-06");
+    }
+
+    // Fixed plotting rectangle: x=80..1040 (or 80..560), y=120..344, 280 px per panel.
+    // With 6% padding on either side, the raw series span covers exactly 200 px.
+    fn figure_policy() -> SvgRenderPolicy {
+        SvgRenderPolicy {
+            width_px: 1080.0,
+            panel_height_px: 224.0,
+            margin_left_px: 80.0,
+            margin_right_px: 40.0,
+            margin_top_px: 120.0,
+            margin_bottom_px: 48.0,
+            panel_gap_px: 56.0,
+            x_ticks: 6,
+            y_ticks: 5,
+            title_font_px: 15.0,
+            subtitle_font_px: 11.0,
+            axis_label_font_px: 11.0,
+            tick_font_px: 10.0,
+            legend_font_px: 10.0,
+            annotation_font_px: 9.5,
+            primary_stroke_px: 2.0,
+            secondary_stroke_px: 1.5,
+            grid_stroke_px: 0.8,
+            band_opacity: 0.18,
+            highlight_opacity: 0.12,
+            coordinate_decimals: 2,
+            palette: crate::backtest_policy::SvgPalette {
+                background: "#FFFFFF".into(),
+                surface: "#F8FAFC".into(),
+                text: "#0F172A".into(),
+                muted_text: "#475569".into(),
+                grid: "#CBD5E1".into(),
+                axis: "#334155".into(),
+                realized: "#000000".into(),
+                v2_primary: "#0072B2".into(),
+                v2_secondary: "#56B4E9".into(),
+                legacy_v1: "#D55E00".into(),
+                warning: "#E69F00".into(),
+                positive: "#009E73".into(),
+                accent_pink: "#CC79A7".into(),
+                accent_yellow: "#F0E442".into(),
+            },
+        }
+    }
+    fn invalid_policy() -> SvgRenderPolicy {
+        SvgRenderPolicy {
+            width_px: 0.0,
+            ..figure_policy()
+        }
+    }
+
+    fn assert_invalid_policy(result: Result<String, CliError>) {
+        assert!(
+            matches!(result, Err(CliError::InvalidRuntimePolicy { path, .. }) if path == "svg_render")
+        );
+    }
+
+    fn contains(svg: &str, part: &str) {
+        assert!(svg.contains(part), "missing SVG fragment: {part}");
+    }
+
+    fn text_at(svg: &str, x: f64, y: f64, label: &str) {
+        let prefix = format!(r#"<text x="{x:.2}" y="{y:.2}" text-anchor="middle""#);
+        let suffix = format!(">{label}</text>");
+        assert!(
+            svg.lines()
+                .any(|line| line.contains(&prefix) && line.ends_with(&suffix)),
+            "missing {prefix} ... {suffix}"
+        );
+    }
+
+    fn rect(svg: &str, x: f64, y: f64, width: f64, height: f64, color: &str) {
+        contains(
+            svg,
+            &format!(
+                r#"<rect x="{x:.2}" y="{y:.2}" width="{width:.2}" height="{height:.2}" fill="{color}""#
+            ),
+        );
+    }
+
+    fn horizontal(svg: &str, left: f64, right: f64, y: f64, color: &str, style: &str) {
+        contains(
+            svg,
+            &format!(
+                r#"<line x1="{left:.2}" y1="{y:.2}" x2="{right:.2}" y2="{y:.2}" stroke="{color}" stroke-width="{style}" />"#
+            ),
+        );
+    }
+
+    #[test]
+    fn figure1_pins_band_order_medians_and_all_six_gap_separated_paths() -> Result<(), CliError> {
+        let p = figure_policy();
+        let report = HindcastFigure { paths_executed: 37 };
+        let mut points = [0, 1, 2, 3, 4].map(|i| DailyTrajectoryPoint {
+            date_utc: format!("2026-03-0{}", i + 1),
+            realized_hashrate_ehs: [Some(105.), Some(125.), None, Some(170.), Some(175.)][i],
+            hindcast_hashrate_q: [
+                [100., 145., 180.],
+                [110., 150., 190.],
+                [120., 155., 200.],
+                [130., 160., 195.],
+                [140., 165., 185.],
+            ][i],
+            realized_difficulty_t: [Some(20.), Some(26.), None, Some(34.), Some(40.)][i],
+            hindcast_difficulty_q50_t: [24., 27., 29., 32., 36.][i],
+            realized_hashprice: [Some(50.), Some(53.), None, Some(66.), Some(70.)][i],
+            hindcast_hashprice: [Some(54.), Some(57.), None, Some(63.), Some(68.)][i],
+            realized_fee_per_block_btc: [Some(0.1), Some(0.13), None, Some(0.24), Some(0.3)][i],
+            hindcast_fee_per_block_btc: [Some(0.12), Some(0.16), None, Some(0.21), Some(0.27)][i],
+        });
+        let svg = render_fig1_hindcast_trajectories(&points, report, &p)?;
+        for part in [
+            "Regime 2 conditioned hindcast (M=37 paths, 5 UTC days, 2026-03-01 to 2026-03-05)",
+            r##"<polygon points="80.00,172.00 320.00,152.00 560.00,132.00 800.00,142.00 1040.00,162.00 1040.00,252.00 800.00,272.00 560.00,292.00 320.00,312.00 80.00,332.00" fill="#56B4E9" fill-opacity="0.180""##,
+            r##"<polyline points="80.00,242.00 320.00,232.00 560.00,222.00 800.00,212.00 1040.00,202.00" fill="none" stroke="#0072B2""##,
+            r##"<path d="M 80.00 322.00 L 320.00 282.00 M 800.00 192.00 L 1040.00 182.00" fill="none" stroke="#000000""##,
+            r##"<polyline points="80.00,572.00 320.00,542.00 560.00,522.00 800.00,492.00 1040.00,452.00" fill="none" stroke="#CC79A7" stroke-width="2.00" stroke-dasharray="4,2""##,
+            r##"<path d="M 80.00 612.00 L 320.00 552.00 M 800.00 472.00 L 1040.00 412.00" fill="none" stroke="#E69F00" stroke-width="1.50" stroke-dasharray="5,3""##,
+            r##"<path d="M 80.00 852.00 L 320.00 822.00 M 800.00 762.00 L 1040.00 712.00" fill="none" stroke="#0072B2""##,
+            r##"<path d="M 80.00 892.00 L 320.00 862.00 M 800.00 732.00 L 1040.00 692.00" fill="none" stroke="#000000""##,
+            r##"<path d="M 80.00 1152.00 L 320.00 1112.00 M 800.00 1062.00 L 1040.00 1002.00" fill="none" stroke="#009E73" stroke-width="2.00" stroke-dasharray="2,2""##,
+            r##"<path d="M 80.00 1172.00 L 320.00 1142.00 M 800.00 1032.00 L 1040.00 972.00" fill="none" stroke="#D55E00" stroke-width="1.50" stroke-dasharray="4,2""##,
+        ] {
+            contains(&svg, part);
+        }
+        let single = render_fig1_hindcast_trajectories(&points[..1], report, &p)?;
+        assert_eq!(single.matches("<circle ").count(), 6);
+        assert!(!single.contains("<polygon") && !single.contains("<polyline"));
+        assert_invalid_policy(render_fig1_hindcast_trajectories(
+            &points,
+            report,
+            &invalid_policy(),
+        ));
+        assert!(
+            matches!(render_fig1_hindcast_trajectories(&[], report, &p), Err(CliError::Backtest { detail }) if detail.contains("zero daily"))
+        );
+        points[1].hindcast_hashrate_q[2] = f64::NAN;
+        assert!(
+            matches!(render_fig1_hindcast_trajectories(&points, report, &p), Err(CliError::Backtest { detail }) if detail.contains("non-finite SVG"))
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn figure2_centers_ticks_bars_annotations_and_exceedances_at_both_widths()
+    -> Result<(), CliError> {
+        let report = ScorecardFigure {
+            evaluation_as_of_utc: "2026-03-05T23:59:59Z",
+            digest: "abcdef1234567890",
+            comparison: &powsec_core::scorecard::ThreeWayBinnedCurveComparison {
+                joint_bin_indices: vec![2, 4, 7],
+                legacy_equal_bin_rmse: 0.4,
+                v2_equal_bin_rmse: 0.28,
+                equal_bin_rmse_diff_v2_minus_legacy: -0.12,
+                legacy_realized_weighted_rmse: 0.32,
+                v2_realized_weighted_rmse: 0.16,
+                realized_weighted_rmse_diff_v2_minus_legacy: -0.16,
+                legacy_spearman_rank_agreement: Some(-0.2),
+                v2_spearman_rank_agreement: Some(0.7),
+            },
+            exceedances: [
+                [0.91, 0.42, 0.02],
+                [0.92, 0.43, 0.03],
+                [0.93, 0.44, 0.04],
+                [0.94, 0.45, 0.05],
+                [0.95, 0.46, 0.06],
+                [0.96, 0.47, 0.07],
+                [0.97, 0.48, 0.08],
+                [0.98, 0.49, 0.09],
+            ],
+        };
+        assert_invalid_policy(render_fig2_table3_scorecard_comparison(
+            report,
+            &invalid_policy(),
+        ));
+        for (right, centers, bar_w, bar_x, label_x, ticks) in [
+            (
+                1040.,
+                [320., 800.],
+                64.,
+                [252., 324., 732., 804.],
+                [284., 356., 764., 836.],
+                [140., 260., 380., 500., 620., 740., 860., 980.],
+            ),
+            (
+                560.,
+                [200., 440.],
+                57.6,
+                [138.4, 204., 378.4, 444.],
+                [167.2, 232.8, 407.2, 472.8],
+                [110., 170., 230., 290., 350., 410., 470., 530.],
+            ),
+        ] {
+            let p = SvgRenderPolicy {
+                width_px: right + 40.,
+                ..figure_policy()
+            };
+            let svg = render_fig2_table3_scorecard_comparison(report, &p)?;
+            text_at(&svg, centers[0], 360., "R9 Eq-Bin RMSE");
+            text_at(&svg, centers[1], 360., "R9 Wt RMSE");
+            for (i, (y, height, annotation, value, color)) in [
+                (132.68, 211.32, 127.68, "0.4000", "#D55E00"),
+                (196.08, 147.92, 191.08, "0.2800", "#0072B2"),
+                (174.94, 169.06, 169.94, "0.3200", "#D55E00"),
+                (259.47, 84.53, 254.47, "0.1600", "#0072B2"),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                rect(&svg, bar_x[i], y, bar_w, height, color);
+                text_at(&svg, label_x[i], annotation, value);
+            }
+            for label in [
+                "q05 exc. (target 0.95)",
+                "q95 exc. (target 0.05)",
+                "Nominal Targets (0.95, 0.50, 0.05)",
+            ] {
+                contains(&svg, label);
+            }
+            for y in [411.2, 512., 612.8] {
+                horizontal(
+                    &svg,
+                    80.,
+                    right,
+                    y,
+                    "#009E73",
+                    r#"1.50" stroke-dasharray="5,4"#,
+                );
+            }
+            assert_eq!(svg.matches("<circle ").count(), 24);
+            for (i, label) in [
+                "R1 Spot",
+                "R2 Hash",
+                "R2 Diff",
+                "R3 Epoch",
+                "R4 Fee%",
+                "R5 AI Spd",
+                "R6 ETF",
+                "R7 Basis",
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                text_at(&svg, ticks[i], 640., label);
+                for (offset, first_y, color) in [
+                    (-12., 420.16, "#56B4E9"),
+                    (0., 529.92, "#0072B2"),
+                    (12., 619.52, "#E69F00"),
+                ] {
+                    let cx = ticks[i] + offset;
+                    let cy = first_y - 2.24 * i as f64;
+                    contains(
+                        &svg,
+                        &format!(r#"<circle cx="{cx:.2}" cy="{cy:.2}" r="4.5" fill="{color}""#),
+                    );
+                }
+            }
+        }
+        Ok(())
+    }
+
+    use powsec_core::ablation::{
+        EngineAblationMask, EstimandAblationAnalysis, LeaveOneOutEffect, ShapleyEngineEffect,
+    };
+
+    fn analysis(estimand: AblationEstimand, pairs: [(f64, f64); 5]) -> EstimandAblationAnalysis {
+        let mut leave_one_out = Vec::new();
+        let mut shapley = Vec::new();
+        for (engine, (phi, loo)) in AblationEngineId::ALL.into_iter().zip(pairs) {
+            leave_one_out.push(LeaveOneOutEffect {
+                engine,
+                ablated_mask: EngineAblationMask::ALL_ENABLED.without(engine),
+                ablated_mean: 0.6 - loo,
+                marginal_contribution_mean: loo,
+                marginal_contribution_se: None,
+            });
+            shapley.push(ShapleyEngineEffect {
+                engine,
+                shapley_mean: phi,
+                shapley_se: None,
+            });
+        }
+        // Look up by identity, not by position in either effect vector.
+        shapley.reverse();
+        leave_one_out.rotate_left(2);
+        EstimandAblationAnalysis {
+            estimand,
+            all_disabled_mean: 0.45,
+            all_enabled_mean: 0.6,
+            total_coupling_effect_mean: 0.15,
+            total_coupling_effect_se: None,
+            leave_one_out,
+            non_additivity_gap_loo: 0.02,
+            pairwise_leave_two_out: vec![],
+            add_one_in: None,
+            non_additivity_gap_add_one: None,
+            shapley_effects: Some(shapley),
+            shapley_efficiency_residual: None,
+            shapley_interactions: None,
+        }
+    }
+
+    fn effects() -> [EstimandAblationAnalysis; 2] {
+        [
+            analysis(
+                AblationEstimand::MinActiveHashrateFraction,
+                [
+                    (0.06, -0.01),
+                    (-0.04, 0.03),
+                    (0., -0.02),
+                    (0.04, 0.),
+                    (-0.03, 0.05),
+                ],
+            ),
+            analysis(
+                AblationEstimand::PeakEntityHhiLb,
+                [
+                    (-0.14, 0.06),
+                    (0.025, -0.08),
+                    (-0.05, 0.),
+                    (0., 0.035),
+                    (-0.11, 0.045),
+                ],
+            ),
+        ]
+    }
+
+    fn attribution(analyses: &[EstimandAblationAnalysis]) -> AttributionFigure<'_> {
+        AttributionFigure {
+            paths_executed: 43,
+            coalitions_executed: 32,
+            seal: "1234567890abcdef",
+            analyses,
+        }
+    }
+
+    #[test]
+    fn figure3_signed_bars_zero_ticks_and_baselines_use_each_panels_scale() -> Result<(), CliError>
+    {
+        let analyses = effects();
+        let report = attribution(&analyses);
+        assert_invalid_policy(render_fig3_engine_shapley_attribution(
+            report,
+            &invalid_policy(),
+        ));
+        for (right, ticks, bw, lefts, rights) in [
+            (
+                1040.,
+                [176., 368., 560., 752., 944.],
+                38.,
+                [136., 328., 520., 712., 904.],
+                [178., 370., 562., 754., 946.],
+            ),
+            (
+                560.,
+                [128., 224., 320., 416., 512.],
+                26.88,
+                [99.12, 195.12, 291.12, 387.12, 483.12],
+                [130., 226., 322., 418., 514.],
+            ),
+        ] {
+            let p = SvgRenderPolicy {
+                width_px: right + 40.,
+                ..figure_policy()
+            };
+            let svg = render_fig3_engine_shapley_attribution(report, &p)?;
+            // Signed pixel heights are relative to each panel's own zero baseline.
+            for (zero, tick_y, heights) in [
+                (
+                    252.,
+                    360.,
+                    [
+                        (120., -20.),
+                        (-80., 60.),
+                        (0., -40.),
+                        (80., 0.),
+                        (-60., 100.),
+                    ],
+                ),
+                (
+                    472.,
+                    640.,
+                    [
+                        (-140., 60.),
+                        (25., -80.),
+                        (-50., 0.),
+                        (0., 35.),
+                        (-110., 45.),
+                    ],
+                ),
+            ] {
+                horizontal(&svg, 80., right, zero, "#334155", "1.50");
+                for (i, label) in [
+                    "E1 DAA",
+                    "E2 AI/Beta",
+                    "E3 Routing",
+                    "E4 Fees",
+                    "E5 Liq/mNAV",
+                ]
+                .into_iter()
+                .enumerate()
+                {
+                    text_at(&svg, ticks[i], tick_y, label);
+                    for (x, height, color) in [
+                        (lefts[i], heights[i].0, "#0072B2"),
+                        (rights[i], heights[i].1, "#D55E00"),
+                    ] {
+                        if height == 0. {
+                            horizontal(&svg, x + bw / 4., x + 3. * bw / 4., zero, color, "1.2");
+                        } else {
+                            rect(
+                                &svg,
+                                x,
+                                zero - f64::max(height, 0.),
+                                bw,
+                                height.abs(),
+                                color,
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn figure3_rejects_missing_analyses_engines_and_individually_nonfinite_effects() {
+        let reject = |rows: &[EstimandAblationAnalysis], message: &str| {
+            assert!(
+                matches!(render_fig3_engine_shapley_attribution(attribution(rows), &figure_policy()),
+                Err(CliError::Backtest { detail }) if detail.contains(message)),
+                "expected {message}"
+            );
+        };
+        let mut rows = effects();
+        reject(
+            &rows[1..],
+            "missing ablation analysis for MinActiveHashrateFraction",
+        );
+        reject(&rows[..1], "missing ablation analysis for PeakEntityHhiLb");
+        rows[0].shapley_effects = None;
+        reject(&rows, "requires FullFactorial32");
+        rows = effects();
+        rows[1].shapley_effects.as_mut().unwrap().pop();
+        reject(&rows, "missing Shapley effect for engine");
+        rows = effects();
+        rows[0].leave_one_out.pop();
+        reject(&rows, "missing leave-one-out effect for engine");
+        rows = effects();
+        rows[0].shapley_effects.as_mut().unwrap()[2].shapley_mean = f64::NAN;
+        reject(&rows, "non-finite ablation effect");
+        rows = effects();
+        rows[1].leave_one_out[3].marginal_contribution_mean = f64::INFINITY;
+        reject(&rows, "non-finite ablation effect");
     }
 }
