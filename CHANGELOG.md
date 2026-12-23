@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.82.0"
+version: "0.83.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-012
+
+```yaml
+id: "CHG-20261223-012"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "VISION.html"
+  - "docs"
+  - "forecasts"
+  - "paper"
+  - "programs/python"
+breaking: false
+```
+
+States that five of the eight forecasts missed the first criterion on 2025 and 2026 before they passed on 2016 to 2022. Corrects further statements about the tests in the [paper](paper/README.md), the [vision](VISION.html) and the [live forecasts](forecasts/README.md).
 
 ## CHG-20261223-011
 

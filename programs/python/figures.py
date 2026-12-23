@@ -532,7 +532,7 @@ def coverage(s):
 
 
 def evaluation(s):
-    fig, a = panel(2.85, "Evaluation  /  schematic")
+    fig, a = panel(3.75, "Evaluation  /  schematic")
     for i, (name, method, question, limit) in enumerate(
         [
             (
@@ -553,12 +553,18 @@ def evaluation(s):
                 "Which links move the results?",
                 "Separate effects within this calibration.",
             ),
+            (
+                "4   Forecast tests",
+                "One small model per question",
+                "Does it beat every simple rule?",
+                "Judge on years not used to choose it.",
+            ),
         ]
     ):
-        y = 62 - i * 29
-        box(a, 1, y, 39, 23, name, method)
-        arrow(a, 41, y + 11, 45, y + 11)
-        box(a, 46, y, 53, 23, question, limit, TEAL)
+        y = 69 - i * 22.5
+        box(a, 1, y, 39, 17.5, name, method)
+        arrow(a, 41, y + 8.5, 45, y + 8.5)
+        box(a, 46, y, 53, 17.5, question, limit, TEAL)
     return fig
 
 

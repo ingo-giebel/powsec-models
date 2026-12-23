@@ -138,7 +138,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.10 Evaluation
 
-**Three comparisons answer different questions.** The frozen grids test static relationships. The historical replay uses observed equity returns and cannot serve as a prospective forecast. Switching links on and off under the same shocks shows their contribution inside the model.
+**Four tests answer different questions.** The frozen grids test static relationships. The historical replay uses observed equity returns and cannot serve as a prospective forecast. Switching links on and off under the same shocks shows their contribution inside the model. The forecast models are judged on years that were not used to choose them.
 
 ### 3.11 Benchmarks
 

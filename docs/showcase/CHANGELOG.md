@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261223-012
+
+```yaml
+id: "CHG-20261223-012"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/showcase/M4.html"
+breaking: false
+```
+
+States the first, missed test of five forecasts and the start date of the eight daily forecasts.
 
 ## CHG-20261223-011
 

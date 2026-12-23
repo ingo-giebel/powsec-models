@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-010
+
+```yaml
+id: "CHG-20261223-010"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Corrects statements about the tests that were too favorable. The paper now says that the first five forecasts passed only at the second attempt, that the 10% fall and the range also fail the other significance test, how the second program came to the same results, that the forecast of large moves has been too high since 2023, and that the difficulty forecast does not help in the first tenth of an epoch. It explains which value of the simulation is scored. The figure on the tests now includes the forecast tests.
 
 ## CHG-20261223-009
 

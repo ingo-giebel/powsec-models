@@ -260,16 +260,18 @@ comparisons. The February curve expected difficulty to fall with the
 price; it rose. None of 15 models for the price itself reliably beat the
 assumption of no change over 1 to 90 days.
 
-\textbf{What passed.} Eight forecasts beat every simple rule: the size
-of price swings over one and seven days, tomorrow's price range, the
-chance of a 4\% move tomorrow and of a 10\% fall within a week, the next
-difficulty change, and transaction fees over one and seven days. Four of
-them also passed every additional stress test.
+\textbf{What passed.} In their main test, eight forecasts beat every
+simple rule: the size of price swings over one and seven days,
+tomorrow's price range, the chance of a 4\% move tomorrow and of a 10\%
+fall within a week, the next difficulty change, and transaction fees
+over one and seven days. Four of them also passed every additional
+stress test. Five of the eight had first missed our criterion on 2025
+and 2026 and passed on the longer period from 2016 to 2022.
 
 \textbf{Meaning.} How strongly the price will move can be predicted in
 part; whether it will rise or fall cannot, at least not with these
-models. A price fall of 50\% did not break the network. We publish the
-eight forecasts every day before the outcome is known.
+models. A price fall of 50\% did not break the network. We now publish
+such forecasts every day before the outcome is known.
 \end{abstract}
 {\bfseries \emph Keywords}
 \def\sep{\textbullet\ }
@@ -567,7 +569,7 @@ arrive and use only what was known at the time.
 
 }
 
-\caption{\label{fig-evaluation}Three tests answer three different
+\caption{\label{fig-evaluation}Four tests answer four different
 questions. They must not be mixed: a stress curve is not a dated
 prediction, and a replay is not a forecast.}
 
@@ -606,9 +608,17 @@ We wrote down the candidates, the simple rules and the criteria before
 each run. A model passes if its error is lower than that of \emph{every}
 simple rule and the gain remains significant after correction for the
 number of tests. In the second group, both halves of the test period
-must show a gain. A second program, written from the rules alone,
-repeated all eight tests and then tried to break the results
-(Section~\ref{sec-stress}).
+must show a gain. A second program repeated all eight tests and then
+tried to break the results (Section~\ref{sec-stress}).
+
+\textbf{The first group passed only at the second attempt.} Our first
+plan asked for a significant gain in two later periods: January 2025 to
+February 2026, and February to December 2026. All five forecasts had
+lower errors than the simple rules in both periods, but none was
+significant in both. We then wrote a second plan for 2016 to 2022 before
+we loaded those years, and kept the formulas. This is the test we
+report. It covers far more days, but it followed a miss. That is one
+reason why we now publish forecasts in advance (Section~\ref{sec-live}).
 
 \subsection{Simple rules}\label{sec-benchmarks}
 
@@ -622,7 +632,10 @@ coupled model after the replay had been run.
 \subsection{Measuring errors}\label{sec-losses}
 
 For the coupled model, we use the root mean square error, which keeps
-the unit of the data. For its range, we use the \emph{pinball loss},
+the unit of the data. Its forecast is the average of the simulated
+paths. The figures show the median instead, which is lower for the
+price: measured against it, the price error would be about \$44,700
+instead of \$39,900. For its range, we use the \emph{pinball loss},
 which scores quantiles, and \emph{coverage}, the share of days on which
 the observation fell inside the range (Gneiting and Raftery 2007;
 Christoffersen 1998).
@@ -879,8 +892,9 @@ not help.
 Two related attempts failed as well: forecasts of mining power 30 and 90
 days ahead, and forecasts of swings, ranges, fees and a 20\% fall 30
 days ahead. A price range for seven days did not beat the simple rules
-either. \textbf{The limit of what we could predict lies at about one
-week.}
+either. \textbf{For price risk and fees, the limit of what we could
+predict lies at about one week.} Difficulty reaches further, up to about
+twelve days, because the blocks already found count toward the result.
 
 \section{What Passed}\label{sec-works}
 
@@ -905,6 +919,8 @@ candidates, the one chosen in advance is shown.}
 Eight forecasts passed (Figure~\ref{fig-forecasts},
 Table~\ref{tbl-forecast}). None of them says whether the price will rise
 or fall.
+
+\needspace{24\baselineskip}
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1700}}
@@ -991,7 +1007,8 @@ the average forecast.}
 2022, a move of at least 4\% followed on 7\% of the days with the lowest
 forecast risk and on 39\% of those with the highest
 (Figure~\ref{fig-risk}). Since 2023, the market has been calmer, but the
-contrast remains: 3\% against 14\%.
+contrast remains: 3\% against 14\%. In these years, the forecast was too
+high: for the riskiest fifth, it gave 23\% on average.
 
 \textbf{A fall of 10\% within a week is harder to foresee.} The riskiest
 fifth of days was followed by such a fall in 35\% of cases from 2019 to
@@ -1045,11 +1062,12 @@ model weighs both: early in an epoch it trusts past experience, later
 the pace (Figure~\ref{fig-adjustment}).
 
 Averaged over an epoch, its error is 2.7 percentage points, against 3.4
-for the best simple rule and 5.8 for ``no change''. From about the
-middle of an epoch, extending the pace works equally well. In 2025 and
-early 2026, the model was slightly worse than the ten-minute rule. Its
-90\% range is too narrow: it contained the actual change in only 80\% of
-cases from 2016 to 2022.
+for the best simple rule and 5.8 for ``no change''. In the first tenth
+of an epoch, it is no better than the simple rules (5.7 against 5.4
+points), and from about the middle, extending the pace works equally
+well. In 2025 and early 2026, the model was slightly worse than the
+ten-minute rule. Its 90\% range is too narrow: it contained the actual
+change in only 80\% of cases from 2016 to 2022.
 
 \subsection{Fees}\label{sec-fees-forecast}
 
@@ -1061,11 +1079,15 @@ byte, while the observed rate never exceeded 5.5.
 
 \subsection{How solid are these results?}\label{sec-stress}
 
-The second program reproduced all eight results. It also confirmed that
-later data cannot influence a forecast: we replaced everything after
-June 2021 with nonsense, and no earlier forecast changed. It then left
-out single years, limited the training to four years and used a
-different significance test.
+The second program was first written from our description alone. It
+found gains of similar size for all eight forecasts, although the
+description left details open. Under a stricter correction, the price
+range did not pass on Coinbase data. With our exact formulas, the
+program reproduced all eight results. It also confirmed that later data
+cannot influence a forecast: we replaced everything after June 2021 with
+nonsense, and no earlier forecast changed. It then left out single
+years, limited the training to four years and used a different
+significance test.
 
 \begin{itemize}
 \tightlist
@@ -1074,9 +1096,11 @@ different significance test.
   move and both fee forecasts.
 \item
   \textbf{Four need caution.} The seven-day swing, the range and the
-  difficulty forecast lose significance if 2017 is left out. The 10\%
-  fall loses it without 2019 or with only four years of training. Their
-  gains remain positive in these tests.
+  difficulty forecast lose significance if 2017 is left out, the range
+  also without several other years. The 10\% fall loses it without 2019
+  or with only four years of training. With the other significance test,
+  the 10\% fall fails, and so does the range on Coinbase data. The gains
+  themselves remain positive throughout.
 \end{itemize}
 
 One data error nearly misled us. In our first run, the swing models
@@ -1087,12 +1111,13 @@ with the same result.
 
 \subsection{Forecasts published in advance}\label{sec-live}
 
-Tests on past data can only show so much. We therefore publish the
-forecasts every day before the outcome is known, together with those of
-the simple rules. The first appeared on December 23, 2026; all eight
-have been included since the following day. The files cannot be changed
-without leaving a trace. We will evaluate them on June 30, 2027 and
-report the result whatever it is.
+Tests on past data can only show so much. We therefore publish forecasts
+every day before the outcome is known, together with those of the simple
+rules. The first file appeared on December 23, 2026. It holds five
+forecasts and was made late in the day, so only its difficulty forecast
+counts. All eight are scheduled from December 24. The public version
+history shows when each file appeared. We will evaluate them on June 30,
+2027 and report the result whatever it is.
 
 \section{Limitations}\label{sec-limits}
 
@@ -1114,7 +1139,10 @@ even if our models did not use it. Only the published forecasts can
 settle the matter.
 
 \textbf{The gains are modest.} The one-day swing forecast lowers the
-average miss from 1.60 to 1.55 percentage points. We did not test
+average miss from 1.60 to 1.55 percentage points. This small gain
+depends on details: in the first version of the second program, the
+average miss was larger than that of the simple rule (1.74 against
+1.61), although the error measure of the test improved. We did not test
 whether any forecast improves a decision or earns money.
 
 \textbf{The coupled model saw one crash.} Its test covers 292 days. The

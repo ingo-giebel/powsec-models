@@ -35,6 +35,8 @@ Table 1 lists the eight forecasts. None of them says whether the price will rise
 
 We built the models on data from 2023 and 2024. The choice between three similar models for the swings also used results from 2025 and 2026. We then tested the models unchanged on July 2016 to December 2022, years that had played no part in building them. Table 2 shows the result.
 
+This was the second test of these five. Our first plan asked for a significant gain in two later periods, January 2025 to February 2026 and February to December 2026. All five had lower errors than the simple rules in both, but none was significant in both. We wrote the plan for 2016 to 2022 after that, before we loaded those years.
+
 Three models came later the same day: the two for fees and the one for falls. We chose them on data up to 2018 and tested them on January 2019 to December 22, 2026. For these, both halves of the period had to show a gain.
 
 **Table 2.** Test on later or earlier years. `Gain` is the reduction in error against the best simple rule, `p` the chance of such a gain if the model were no better than one of the rules.
@@ -52,7 +54,7 @@ Three models came later the same day: the two for fees and the one for falls. We
 
 The first five remain significant after correction for seven tests, the other three after correction for twelve. A second exchange, Bitstamp, gives the same result for the first five.
 
-An independent second implementation reproduced all eight results and then put them under stress: it left out single years, limited the training to four years, and used a different significance test. **Four models passed every one of these tests: the one-day swing, the 4% move and both fee forecasts.** The other four kept a gain when single years were left out or the training was limited, but not always a significant one. The seven-day swing, the range and the difficulty forecast lose significance without 2017. The 10% fall loses it without 2019, with four years of training and with the other significance test, which the range also misses on Coinbase.
+An independent second implementation, first written from the description alone, found gains of similar size for all eight. With the exact formulas, it reproduced all eight results. It then put them under stress: it left out single years, limited the training to four years, and used a different significance test. **Four models passed every one of these tests: the one-day swing, the 4% move and both fee forecasts.** The other four kept a gain when single years were left out or the training was limited, but not always a significant one. The seven-day swing, the range and the difficulty forecast lose significance without 2017. The 10% fall loses it without 2019, with four years of training and with the other significance test, which the range also misses on Coinbase.
 
 The gains refer to the error measure of each test, which punishes large misses more than small ones. In plain units they are smaller for the swings: the average miss for one day falls from 1.60 to 1.55 percentage points on Coinbase. For fees it falls from 9.4 to 8.0 BTC per day, for difficulty from 3.4 to 2.7 percentage points.
 
