@@ -19,7 +19,7 @@ import pandas as pd
 from scipy import stats
 from sklearn.linear_model import LogisticRegression
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 START = "2015-07-20"
 BITSTAMP_START = "2011-08-18"
 MOVE = 0.04
@@ -249,7 +249,7 @@ def difficulty(epochs, closes, first):
                     "seconds_left": left * interval,
                 }
             )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=None if rows else ["epoch", "day"])
 
 
 # --- data -------------------------------------------------------------------
@@ -368,7 +368,7 @@ def blocks(last):
     starts = {
         r[1] // EPOCH: r
         for r in fetch(f"{api}/difficulty-adjustments/all")
-        if r[1] % EPOCH == 0 and r[0] >= seconds("2013-01-01")
+        if r[1] % EPOCH == 0 and seconds("2013-01-01") <= r[0] < seconds(last) + 86400
     }
     epochs = {
         k: (r[1], r[0], starts[k + 1][2] / r[2] - 1 if k + 1 in starts else None)
@@ -440,17 +440,21 @@ def issue():
     ranges = price_range(m.close, day["model"], m.weekday, [t])
     moves, _ = large_move(m.close, day["model"], m.weekday, [t])
     price = float(np.exp(m.close[t]))
-    row = difficulty(epochs, closes, max(epochs)).iloc[-1]
+    # On the day of an adjustment no block of the new epoch may be known yet.
+    table = difficulty(epochs, closes, max(epochs))
+    table = table[table["day"] == last]
+    row = table.iloc[-1] if len(table) else None
     end = len(world.long.days) - 1
     fees = {
         h: fee_forecasts(world.long, world.fees, world.count, h, [end])
         for h in (1, WEEK)
     }
     risk, _ = fall_risk(world.long, [end], 1)
+    issued = datetime.now(UTC)
     return rounded(
         {
             "model_version": VERSION,
-            "issued_utc": now.isoformat(timespec="seconds"),
+            "issued_utc": issued.isoformat(timespec="seconds"),
             "data_through": last,
             "input_sha256": world.digest(),
             "price_usd": price,
@@ -466,7 +470,8 @@ def issue():
                 "probability_fall_10_percent": float(risk["model"][end]),
                 "fees_btc_per_day": float(np.exp(fees[WEEK]["model"][end])),
             },
-            "next_difficulty": {
+            "next_difficulty": row is not None
+            and {
                 "epoch": int(row["epoch"]),
                 "blocks_known": int(row["blocks"]),
                 "change_percent": float(row["model"]),
@@ -483,7 +488,8 @@ def issue():
                 "log_fees_1": {k: float(v[end]) for k, v in fees[1].items()},
                 "log_fees_7": {k: float(v[end]) for k, v in fees[WEEK].items()},
                 "fall_7": {k: float(v[end]) for k, v in risk.items()},
-                "difficulty": {
+                "difficulty": row is not None
+                and {
                     k: float(row[k])
                     for k in ("no change", "known part", "pace", "model")
                 },
@@ -534,11 +540,13 @@ def losses(forecast, world):
                 low = long.low[end + 1 : end + WEEK + 1].min()
                 fell = np.expm1(low - long.close[end]) <= -FALL
                 out["fall 7 d"] = {k: (v - fell) ** 2 for k, v in f["fall_7"].items()}
-    known = world.epochs.get(forecast["next_difficulty"]["epoch"], (0, 0, None))[2]
-    if known is not None:
-        out["difficulty"] = {
-            k: abs(v - 100 * known) for k, v in f["difficulty"].items()
-        }
+    if f["difficulty"]:
+        epoch = forecast["next_difficulty"]["epoch"]
+        known = world.epochs.get(epoch, (0, 0, None))[2]
+        if known is not None and issued.timestamp() < world.epochs[epoch + 1][1]:
+            out["difficulty"] = {
+                k: abs(v - 100 * known) for k, v in f["difficulty"].items()
+            }
     return out
 
 
@@ -550,13 +558,19 @@ def score(folder):
     for path in files:
         sealed = json.loads(path.read_bytes())
         for name, values in losses(sealed, world).items():
-            table.setdefault(name, []).append(values)
+            # Each adjustment counts once, however often it was forecast.
+            single = name == "difficulty"
+            group = sealed["next_difficulty"]["epoch"] if single else str(path)
+            table.setdefault(name, []).append({"group": group, **values})
     return rounded(
         {
             "forecasts": len(files),
             "data_through": last,
             "mean_loss": {
-                k: {"count": len(v), **pd.DataFrame(v).mean().to_dict()}
+                k: {
+                    "count": len({r["group"] for r in v}),
+                    **pd.DataFrame(v).groupby("group").mean().mean().to_dict(),
+                }
                 for k, v in table.items()
             },
         }
@@ -619,9 +633,10 @@ def evaluate_market(market, first, last):
     return out
 
 
-def evaluate_difficulty(epochs, closes, first, last):
+def evaluate_difficulty(epochs, closes, first, last, since):
+    """Every adjustment counts once: its daily errors are averaged first."""
     table = difficulty(epochs, closes, first)
-    table = table[table["epoch"] <= last]
+    table = table[(table["epoch"] <= last) & (table["day"] >= since)]
     rules = ["no change", "known part", "pace"]
     errors = table[[*rules, "model"]].sub(table["actual"], axis=0).abs()
     mean = errors.groupby(table["epoch"]).mean()
@@ -679,8 +694,12 @@ def evaluate():
         for name, (a, b, _, _) in periods.items():
             result = evaluate_market(market, a, b)
             out.setdefault(name, {})[source.__name__] = result
-    for name, (_, _, first, final) in periods.items():
-        out[name]["difficulty"] = evaluate_difficulty(epochs, closes, first, final)
+    for name, (since, _, first, final) in periods.items():
+        # The main test starts with the first adjustment after July 1, 2016.
+        since = "" if first == 207 else since
+        out[name]["difficulty"] = evaluate_difficulty(
+            epochs, closes, first, final, since
+        )
     world = World("2026-12-22")
     for first, final in (
         ("2019-01-01", "2022-12-31"),

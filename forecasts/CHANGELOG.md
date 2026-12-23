@@ -14,6 +14,21 @@ parent: "README.md"
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
 
+## CHG-20261223-003
+
+```yaml
+id: "CHG-20261223-003"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "forecasts"
+  - "programs/python"
+breaking: false
+```
+
+Repairs the program for days on which the difficulty is adjusted; it would have published nothing on such a day. Difficulty forecasts made after an adjustment no longer count, and each adjustment counts once. The rules now state what an independent check found: which four models passed every stress test, which four did not, and that the 90% range for difficulty is too narrow. The models are unchanged.
+
 ## CHG-20261223-002
 
 ```yaml

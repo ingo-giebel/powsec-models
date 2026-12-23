@@ -139,7 +139,8 @@ def offline(monkeypatch):
         market=f.Market(candles),
         long=f.Market(candles),
         fees=np.array([v[0] for v in fees.values()]),
-        epochs={k: (h, s, 0.1) for k, (h, s, _) in epochs.items()},
+        epochs={k: (h, s, 0.1) for k, (h, s, _) in epochs.items()}
+        | {len(epochs): (len(epochs) * f.EPOCH, last + 86400, None)},
     )
 
 
@@ -166,8 +167,22 @@ def test_issue_and_score(offline, tmp_path):
     assert out["difficulty"]["no change"] == pytest.approx(10)
     late = sealed | {"issued_utc": "2025-02-24T09:00:00+00:00"}
     assert set(f.losses(late, offline)) == {"difficulty"}
+    after = sealed | {"issued_utc": "2025-04-01T00:20:00+00:00"}
+    assert f.losses(after, offline) == {}
     (tmp_path / "2025-02-23.json").write_text(json.dumps(sealed))
     assert f.score(tmp_path)["forecasts"] == 1
+
+
+def test_issue_survives_the_day_of_an_adjustment(offline, monkeypatch):
+    epochs, closes = f.blocks("2025-02-23")
+    k = max(epochs)
+    start = closes[-1][1] + 1
+    late = epochs | {k: (*epochs[k][:2], 0.1), k + 1: (start, closes[-1][2] - 1, None)}
+    monkeypatch.setattr(f, "blocks", lambda last: (late, closes))
+    sealed = f.issue()
+    assert sealed["next_difficulty"] is False
+    assert sealed["next_day"]["fees_btc"] > 0
+    assert "difficulty" not in f.losses(sealed, offline)
 
 
 def test_evaluation_prefers_the_model_when_it_is_right():
@@ -176,7 +191,7 @@ def test_evaluation_prefers_the_model_when_it_is_right():
     assert result["volatility 1 d"]["error_reduction_percent"] > 0
     assert 80 < result["range 1 d"]["coverage_percent"] < 98
     epochs, closes = chain()
-    noisy = f.evaluate_difficulty(epochs, closes, 10, 25)
+    noisy = f.evaluate_difficulty(epochs, closes, 10, 25, "")
     assert noisy["mean_error_points"]["model"] < noisy["mean_error_points"]["no change"]
 
 

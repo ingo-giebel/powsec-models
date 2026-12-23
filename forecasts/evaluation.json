@@ -1,5 +1,5 @@
 {
-  "model_version": "1.1.0",
+  "model_version": "1.1.1",
   "2016-07 to 2022-12": {
     "coinbase": {
       "volatility 1 d": {
@@ -137,13 +137,13 @@
       "best_simple_rule": "known part",
       "mean_error_points": {
         "no change": 3.32102,
-        "known part": 1.89017,
-        "pace": 2.80236,
-        "model": 1.97745
+        "known part": 1.89101,
+        "pace": 2.75988,
+        "model": 1.96995
       },
-      "error_reduction_percent": -4.61719,
+      "error_reduction_percent": -4.1747,
       "p_value": 0.702999,
-      "coverage_percent": 88.1188
+      "coverage_percent": 88.0299
     }
   },
   "2026-02 to 2026-12": {
@@ -210,13 +210,13 @@
       "best_simple_rule": "known part",
       "mean_error_points": {
         "no change": 4.54079,
-        "known part": 2.66802,
-        "pace": 2.92577,
-        "model": 2.1523
+        "known part": 2.33699,
+        "pace": 2.84965,
+        "model": 2.04166
       },
-      "error_reduction_percent": 19.3299,
-      "p_value": 0.0839033,
-      "coverage_percent": 88.7372
+      "error_reduction_percent": 12.6371,
+      "p_value": 0.0894938,
+      "coverage_percent": 88.3392
     }
   },
   "2019-01-01 to 2022-12-31": {

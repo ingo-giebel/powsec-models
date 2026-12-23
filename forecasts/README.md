@@ -52,6 +52,10 @@ Three models came later the same day: the two for fees and the one for falls. We
 
 The first five remain significant after correction for seven tests, the other three after correction for twelve. A second exchange, Bitstamp, gives the same result for the first five.
 
+An independent second implementation reproduced all eight results and then put them under stress: it left out single years, limited the training to four years, and used a different significance test. **Four models passed every one of these tests: the one-day swing, the 4% move and both fee forecasts.** The other four kept a gain when single years were left out or the training was limited, but not always a significant one. The seven-day swing, the range and the difficulty forecast lose significance without 2017. The 10% fall loses it without 2019, with four years of training and with the other significance test, which the range also misses on Coinbase.
+
+The gains refer to the error measure of each test, which punishes large misses more than small ones. In plain units they are smaller for the swings: the average miss for one day falls from 1.60 to 1.55 percentage points on Coinbase. For fees it falls from 9.4 to 8.0 BTC per day, for difficulty from 3.4 to 2.7 percentage points.
+
 Other candidates failed: the price itself over 1, 7, 30 and 90 days, whatever signal we used; mining power 30 and 90 days ahead; fees, price swings and price ranges 30 days ahead; the seven-day price range; and a fall of 20% within 30 days. The first run was spoiled by one faulty Coinbase record, a low of $0.06 on April 15, 2017; it is replaced by the Bitstamp record. Later years agree in direction, but the seven-day swing and the difficulty forecast are not significant there. The [full results](evaluation.json) can be repeated with `forecast.py evaluate`.
 
 ## 3. Rules of the live test
@@ -59,9 +63,12 @@ Other candidates failed: the price itself over 1, 7, 30 and 90 days, whatever si
 1. A forecast is made every day shortly after midnight UTC, with data up to the end of the previous day.
 2. A daily forecast counts only if it was made within two hours after its data end. A difficulty forecast counts if it was made before the adjustment.
 3. Published files are never changed. The Git history shows when each one appeared. Missing days stay missing and are not filled in later.
-4. The models stay fixed. Version `1.0.0` held the first five; version `1.1.0` adds three and leaves the five unchanged. A changed model would get a new version and start its own test.
+4. The models stay fixed. Version `1.0.0` held the first five; version `1.1.0` adds three and leaves the five unchanged; version `1.1.1` only repairs the program for days on which the difficulty is adjusted. A changed model would get a new version and start its own test.
 5. The main evaluation takes place on June 30, 2027. The main question is the one-day swing: is its error lower than that of every simple rule? All other results are reported next to it, good or bad.
-6. These forecasts are research. They are not investment advice.
+6. Each difficulty adjustment counts once: the errors of its daily forecasts are averaged first.
+7. The 90% range for difficulty is too narrow. It contained the actual change in 80% of cases in 2016 to 2022 and in 87% since 2023.
+8. The model for falls is refitted every day. In the test on earlier years it was refitted every seven days.
+9. These forecasts are research. They are not investment advice.
 
 The first file dates from December 23, 2026. It was made late in the day, so only its difficulty forecast counts.
 
