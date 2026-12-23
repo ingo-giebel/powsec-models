@@ -6,13 +6,13 @@ author:
     affiliations:
       - name: Independent Researcher
     orcid: 0009-0005-4238-000X
-date: "Draft of December 23, 2026"
+date: "Draft of December 24, 2026"
 abstract: |
   **Question.** Which statements about Bitcoin's security and price can a model make in advance, and which can it not?
 
   **Methods.** We test three families of models against rules so simple that any useful model should beat them. The *February models* are stress curves from our earlier study [@giebel2026v1]. The *coupled model* simulates blocks, miners, pools, fees and market liquidity together from February to December 2026. The *forecast models* are small statistical models for one question each. We chose them on some years and tested them on others.
 
-  **What failed.** The coupled model simulated a collapse that did not happen: its median price on December 6 was $10,340, the market closed at $46,391. Simple rules were closer in ten of eleven comparisons over this one period. The February curve expected difficulty to fall with the price; it did not. None of 15 models for the price change had reliably smaller errors than the assumption of no change over 1 to 90 days. None of eight signals predicted whether it would rise or fall.
+  **What failed.** The coupled model simulated a collapse that did not happen: its median price on December 6 was $10,340, the market closed at $46,391. Runs after the test trace the collapse to two kinds of simulated sales: withdrawals from funds and forced sales by leveraged traders. Simple rules were closer in ten of eleven comparisons over this one period. The February curve expected difficulty to fall with the price; it did not. None of 15 models for the price change had reliably smaller errors than the assumption of no change over 1 to 90 days. None of eight signals predicted whether it would rise or fall.
 
   **What passed.** In their main test, eight forecasts beat every simple rule set for them: the size of price swings over one and seven days, the range of tomorrow's closing price, the chance of a 4% move tomorrow and of a 10% fall within a week, the next difficulty change, and total transaction fees over one and seven days. Three of them also passed four further checks on Bitcoin: the one-day swing and both fee forecasts. Five of the eight had first missed our criterion on 2025 and 2026. They passed on the longer period from 2016 to 2022, four of them with a different swing model. On six other cryptocurrencies taken together, the unchanged models for the price range, the 4% move and fees passed as well. The swing models did so only after we had corrected an error in our data cleaning.
 
@@ -97,7 +97,7 @@ The coupled model links five parts, which we call *engines*, in one simulation (
 
 ![Five models share one state. A price shock changes miner income, mining power, block times, fees and forced sales, and those sales feed back into the price. Arrows show selected links.](figures/study-03-model.pdf){#fig-model width=100%}
 
-Two design choices matter for the results. Funds, companies and miners sell from finite stocks, and no coin is sold twice. And **investors can withdraw bitcoin from funds but never deposit any.** Appendix [-@sec-app-equations] states all equations.
+Two design choices matter for the results. Funds, companies and miners sell from finite stocks, and no coin is sold twice. And **investors can withdraw bitcoin from funds but never deposit any.** Appendix [-@sec-app-equations] states the main equations.
 
 ### The forecast models {#sec-forecast-models}
 
@@ -124,7 +124,7 @@ The swing model extends the HAR model [@corsi-2009-simple-approximate-long], whi
 
 All settings use information published by February 17, 2026. We then replay the next 292 days, up to December 6, in 256 simulated paths and compare them with what happened (@fig-evaluation). We also switch five groups of links between the engines on and off in all 32 combinations. Some feedback stays active in each of them.
 
-This is a replay, not a forecast made in February. The model receives the observed returns of AI and computing stocks, and we designed it after February. Both give it an advantage, which makes its misses more telling. Appendix [-@sec-data] describes the data.
+This is a replay, not a forecast made in February. We designed the model after February, and it receives the observed returns of AI and computing stocks, which no forecast would have had. These returns did not help it: without them, its error for the price range is 10% to 17% lower (@sec-causes). Appendix [-@sec-data] describes the data.
 
 ### Testing the forecast models {#sec-test-forecast}
 
@@ -162,13 +162,13 @@ The coupled model's median price fell to $10,340 by December 6. The market close
 
 ![Observed price and simulated range. The market closed above the model's median on 97.9% of days. Line and band show daily values across 256 paths, not a single path.](figures/study-12-price.pdf){#fig-price width=100%}
 
-The network did not collapse either. In the model, median mining power was zero from May 30 onward. The real network averaged 962 exahashes per second (EH/s), and its lowest daily estimate was 727 EH/s (@fig-hashrate). The slowest adjustment period, or *epoch*, took 11.3% longer than its target.
+The network did not collapse either. In the model, median mining power was zero from May 30 onward. The real network averaged 962 exahashes per second (EH/s), and its lowest daily estimate was 727 EH/s (@fig-hashrate). Such one-day estimates count blocks, and chance alone moves them by about 8%. The slowest adjustment period, or *epoch*, took 11.3% longer than its target.
 
-![Mining power and difficulty. The model's median mining power is zero from May 30; the observed network never came close to stopping.](figures/study-13-network.pdf){#fig-hashrate width=88%}
+![Mining power and difficulty. The model's median mining power is zero from May 30; the observed network never came close to stopping.](figures/study-13-network.pdf){#fig-hashrate width=80%}
 
 ### Simple rules were closer {#sec-scorecard-results}
 
-In ten of eleven comparisons, a simple rule had the smaller error (@fig-benchmarks, @tbl-benchmarks). These are not eleven independent tests: all cover the same 292 days, and some of the quantities overlap. For the price, the coupled model's error was more than four times as large, for mining power about six times. The one win, the gap between futures and spot prices, disappears against the average of the previous year. An alternative that also starts on February 17 and simulates price paths, by drawing from past returns, had a 77% lower error for the price range (Appendix [-@sec-app-first]).
+In ten of eleven comparisons, a simple rule had the smaller error (@fig-benchmarks, @tbl-benchmarks). These are not eleven independent tests: all cover the same 292 days, and some of the quantities overlap. With five other sets of random numbers, the count stays the same. For the price, the coupled model's error was more than four times as large, for mining power about six times. The one win, the gap between futures and spot prices, disappears against the average of the previous year. An alternative that also starts on February 17 and simulates price paths, by drawing from past returns, had a 77% lower error for the price range (Appendix [-@sec-app-first]).
 
 ```{=latex}
 \needspace{24\baselineskip}
@@ -188,19 +188,25 @@ In ten of eleven comparisons, a simple rule had the smaller error (@fig-benchmar
 | Futures–spot gap | % per year | 193 | Last value | 5.67 | **5.08** |
 | Strategy's valuation (mNAV) | ratio | 202 | Last value | **0.105** | 0.125 |
 
-: Root mean square errors, February 18 to December 6, 2026. The smaller error is bold. Compare within rows only. The two fund rows overlap. The fee rate compares observed daily medians with simulated closing rates. Fee rates are in satoshis, hundred-millionths of a bitcoin, per virtual byte of transaction data (sat/vB). Strategy is the listed company that holds the most bitcoin; mNAV is its market value divided by the value of its bitcoin. {#tbl-benchmarks tbl-colwidths="[28,12,7,17,18,18]"}
+: Root mean square errors, February 18 to December 6, 2026. The smaller error is bold. Compare within rows only. The two fund rows overlap and leave out simulated withdrawals on days without trading. The fee rate compares observed daily medians with simulated closing rates. Fee rates are in satoshis, hundred-millionths of a bitcoin, per virtual byte of transaction data (sat/vB). Strategy is the listed company that holds the most bitcoin; mNAV is its market value divided by the value of its bitcoin. {#tbl-benchmarks tbl-colwidths="[28,12,7,17,18,18]"}
 
 ![Error of the coupled model divided by the error of a simple rule. Values above 1 mean that the simple rule was closer to the data. The arrow marks a value far outside the scale. The rows below the dotted line compare difficulty by price group (Appendix [-@sec-r9]).](figures/study-11-benchmarks.pdf){#fig-benchmarks width=84%}
 
 ### Where the coupled model went wrong {#sec-why}
 
-![Spot ETF holdings, flows and bitcoin returns. Real holdings are estimated: opening stock plus reported net flows, without fund fees. They fell moderately, whereas the simulated funds were nearly emptied. The simulated series ends on November 14. February and December (*) are partial months.](figures/study-15-funds.pdf){#fig-etf width=82%}
+![What causes the simulated collapse. Each bar shows the median price of 256 paths on December 6 after one change to the simulation. Black lines show the range over six sets of random numbers. Only without both kinds of sales does the collapse disappear. These runs were made after the test.](figures/study-26-causes.pdf){#fig-causes width=92%}
 
-**Its funds only lose bitcoin.** The simulated funds lost 99.97% of their holdings within 270 days. Over the full period, real funds lost a net 7.8% (@fig-etf). Money also flowed in, which the model does not allow. We did not test how deposits would change the result.
+**Its sales feed on themselves.** After the test, we switched off one kind of sale at a time (@fig-causes). Two kinds cause the collapse together. When the price jumps down, traders with borrowed money are forced to sell. In the model, a fall of 13% within an hour forces them to sell about 145,000 BTC, and that sale halves the price again. The falling price then drains the funds. Without the forced sales, the median price ends at $29,300; without the withdrawals, at $18,200; without both, at $54,700, and the median simulation never stops mining. Market depth that shrinks under stress makes both kinds worse.
+
+**Without these sales, the model is only as good as a simple rule.** Its error for the price is then between $8,100 and $10,100, against $9,073 for "the price stays where it is". The parts that were meant to make the simulation realistic made its price worse in this period (@sec-causes).
+
+**Its funds only lose bitcoin.** The simulated funds lost 99.97% of their holdings within 270 days. Over the full period, real funds lost a net 7.8% (@fig-etf). Money also flowed in, which the model does not allow. Strategy, the largest corporate holder, even added 135,369 BTC by November 29, whereas the model's company can only sell. We did not test how deposits and purchases would change the result.
 
 **Its miners switch off in large blocks.** Three of the four fleets supply all of the starting mining power; the fourth is switched off at the start. Each switches off as a whole at a fixed revenue. We also ran 64 paths with all five links between the engines switched off. Even then, mining power fell below half of its starting level at some point in 59 of them.
 
 **Its parts depend on one another.** A lower price can stop fleets, slower blocks lengthen the fee queue, and the fee formula then gives values never seen in 2026. Each part takes the results of others as given. We did not measure how errors travel between them. Appendix [-@sec-app-coupled] reports each part in detail.
+
+![Spot ETF holdings, flows and bitcoin returns. Real holdings are estimated: opening stock plus reported net flows, without fund fees. They fell moderately, whereas the simulated funds were nearly emptied. The simulated series ends on November 14. February and December (*) are partial months.](figures/study-15-funds.pdf){#fig-etf width=82%}
 
 ### The February curve pointed the wrong way {#sec-february-curve}
 
@@ -380,7 +386,9 @@ Tests on past data can only show so much. We therefore publish forecasts every d
 
 **The coupled model saw one crash.** Its test covers 292 days. The lowest price came one day before the data end. We do not know how miners would react to months at that level.
 
-**The coupled model is simple where it matters.** Its funds receive no deposits, four fleets stand for all miners, and routine sales of new coins do not move the price. We have not measured how much each of these adds to the error. We did not correct them afterward, because fitting a model to its own test makes the test worthless.
+**The coupled model is simple where it matters.** Its funds receive no deposits, its one company can sell but never buy, four fleets stand for all miners, and routine sales of new coins do not move the price. We know what the simulated sales add to the collapse (@fig-causes), not what deposits or a realistic spread of miners would change. We did not correct the model afterward, because fitting a model to its own test makes the test worthless.
+
+**One setting of the coupled model uses the wrong clock.** We annualized the volatility of the stock index over 252 trading days, but the program spreads it over 365. The model therefore takes some ordinary stock losses for crashes and infers about six price jumps where four would be right. With the correct value, its median price ends at $11,700 instead of $10,300, and its error for the price range is 23% to 29% lower. The collapse remains, and simple rules still win nine or ten of the eleven comparisons. We found this after the test and keep the original results.
 
 **One price in our data was wrong.** Our data set gave $64,113 as the close of November 13, 2026; the exchanges report about $68,230. We corrected it in a new version of the data and recalculated everything that uses it. The price errors of the coupled model and of the simple rule changed by less than 0.1%, and no conclusion changed. The eight forecasts take their prices directly from the exchanges.
 
@@ -408,7 +416,7 @@ Tests on past data can only show so much. We therefore publish forecasts every d
 
 **A price fall of 50% did not break the network.** Averaged over seven days, mining power stayed within 13% of its mean, difficulty did not follow the price down, and no completed epoch took more than 11.3% longer than intended. The epoch with the lowest price was still open when our data end. The difficulty adjustment responded as designed. Our data cannot show what would have happened without it.
 
-**A death spiral remains possible in theory.** Our simulation combines withdrawals without deposits and fleets that switch off as a whole, and it collapses. We did not isolate which of these causes the collapse. In 2026, money also flowed into the funds, and mining as a whole continued. Our data do not show which single miners switched off.
+**A death spiral remains possible in theory.** In our simulation, withdrawals from funds and forced sales by leveraged traders drive the price down together, and the fleets then switch off. Without both kinds of sales, neither the price nor mining collapses (@fig-causes). In 2026, money also flowed into the funds, and mining as a whole continued. Our data do not show how many leveraged positions were closed by force or which single miners switched off.
 
 **Income from fees is small.** From February to December 2026, fees averaged 2.9 BTC per day, new coins about 450. If the price stayed low for years, fees at this level would not make up for it. Whether security would then decline, and how fast, our data cannot say. We did not measure what an attack would cost.
 
@@ -420,7 +428,7 @@ Our February study described risks and did not date them [@giebel2026v1]. The 29
 |---|---|---|
 | Difficulty falls when the price falls (stress curve) | From the price high to the low, the price fell 50% and difficulty rose 9% | **Not seen** in this period |
 | Six listed miners are vulnerable below their break-even prices of $49,470 to $68,816 | The price closed below $68,816 on 130 days and below $49,470 on three; the network's estimated power held up | **Not tested**: we have no results for single companies |
-| Institutional investors could exit completely (worst-case scenario) | Net outflow of 7.8% of opening fund holdings | **Did not occur**; the mechanism is untested |
+| Institutional investors could exit completely (worst-case scenario) | Funds lost a net 98,663 BTC (7.8%); Strategy, the largest corporate holder, added 135,369 BTC | **Did not occur**; the mechanism is untested |
 | Difficulty adjustment stabilizes the network | Nine downward adjustments; slowest epoch 11.3% too long | **Consistent** with the data; cause not isolated |
 | Three owners hold most of the mining power | Two owner groups were enough on 171 days, three on 121 | **Similar**, measured by block labels |
 
@@ -439,11 +447,11 @@ The February study was right to stress the difficulty adjustment and the concent
 
 ## Equations of the Coupled Model {#sec-app-equations}
 
-Time advances in steps, and each part of the state is written by one stage only. This appendix states the order of calculation and the equations of each engine.
+This appendix states the order of calculation and the main equations of each engine.
 
 ### Order of calculation {#sec-pipeline}
 
-Time advances in steps of $\Delta t_h \in (0, 24]$ hours, with $\Delta t_{\text{sec}} = 3600\Delta t_h$, $\Delta t_{\text{day}} = \Delta t_h/24$ and $\Delta t_{\text{yr}} = \Delta t_h/8760$. Each step uses three prices: the opening price $P^{\text{open}}_t = P_t$, the price after the external shock $P^{\text{exo}}_t$, and the closing price after all sales $P^{\text{close}}_t = P_{t+\Delta t}$. Keeping them apart prevents a sale from influencing the price at which it was decided. Within a step, the calculation runs in six stages (@tbl-pipeline), and each part of the state is written by one stage only.
+Time advances in steps of $\Delta t_h \in (0, 24]$ hours, with $\Delta t_{\text{sec}} = 3600\Delta t_h$, $\Delta t_{\text{day}} = \Delta t_h/24$ and $\Delta t_{\text{yr}} = \Delta t_h/8760$. All reported runs use steps of one hour, 7,008 per path, unless we say otherwise. Each step uses three prices: the opening price $P^{\text{open}}_t = P_t$, the price after the external shock $P^{\text{exo}}_t$, and the closing price after all sales $P^{\text{close}}_t = P_{t+\Delta t}$. Keeping them apart prevents a sale from influencing the price at which it was decided. Within a step, the calculation runs in six stages (@tbl-pipeline), and each part of the state is written by one stage only.
 
 | Stage | Subsystem | Key State Slice Written | PRNG Stream |
 |---|---|---|---|
@@ -559,7 +567,7 @@ With $1\,\text{vB} = 4\,\text{WU}$, $f^{\text{mon}}_t = f_t(1 + \pi_{\text{mon}}
 
 ### Engine 5: Liquidity and forced sales {#sec-engine5}
 
-![A loop in the model. Lower prices trigger withdrawals and sales, which lower the price again. No deposits interrupt it. We did not isolate how much it contributes to the simulated collapse (@sec-ablation).](figures/study-08-cascade.pdf){#fig-cascade width=100%}
+![A loop in the model. Lower prices trigger withdrawals and sales, which lower the price again. No deposits interrupt it. Without the withdrawals, the median final price is $18,200 instead of $10,300 (@sec-causes).](figures/study-08-cascade.pdf){#fig-cascade width=100%}
 
 Sales push the price down, and they do so more strongly when the market is already thin and volatile (@fig-cascade). Part of the volume is absorbed by private, off-exchange trades.
 
@@ -640,13 +648,13 @@ This does not mean that every simulated network stopped for good. Fleets can res
 
 ![Length of the 21 completed epochs and the change in difficulty that followed. The slowest took 11.3% longer than the two-week target. Epoch 464 began before the test period.](figures/study-04-epochs.pdf){#fig-epochs width=100%}
 
-Blocks kept coming throughout the period. Nine of 21 adjustments lowered the difficulty, as the protocol intends when blocks arrive slowly. The slowest epoch took 11.3% longer than its target (@fig-epochs). This fits a stabilizing adjustment, but the data cannot show what would have happened without it. The epoch that contains the price low of December 5 was not complete when our data end. At the weakest moment, on June 3, the computing power needed to overtake the network was 25.0% below its normal level for that difficulty. This is a temporary gap in the model's measure, not evidence of an attack or of lower total attack cost.
+Blocks kept coming throughout the period. Nine of 21 adjustments lowered the difficulty, as the protocol intends when blocks arrive slowly. The slowest epoch took 11.3% longer than its target (@fig-epochs). This fits a stabilizing adjustment, but the data cannot show what would have happened without it. The epoch that contains the price low of December 5 was not complete when our data end. The fewest blocks were found on June 3: 108 instead of 144. By the model's measure, the computing power needed to overtake the network was 25.0% below normal on that day. But chance alone produces such a day in about one of four periods of this length. It is not evidence of lower mining power, of an attack or of a lower attack cost.
 
 ### Shutdown thresholds and the price {#sec-breakeven}
 
 ![Bitcoin's price and the prices at which the four modeled fleets switch off at the difficulty and fees of December 5 (dashed). For the hydro and AI fleets, this threshold is the payment for switching off, not the cost of electricity; their electricity cost alone is dotted. None of these lines is a full cost or a price target.](figures/study-05-fleets.pdf){#fig-fleets width=100%}
 
-A common argument says that bitcoin cannot stay below its cost of production. Our model allows a limited check, because each fleet has a revenue threshold below which it does not run. For the two less efficient fleets, this threshold is the price of electricity. The two most efficient ones have power contracts that pay them for switching off. Their threshold is that payment, because it is higher than their electricity price.
+A common argument says that bitcoin cannot stay below its cost of production. Our model allows a limited check, because each fleet has a revenue threshold below which it does not run. For the two less efficient fleets, this threshold is the price of electricity. The two most efficient ones have power contracts that pay them for switching off. Their threshold is that payment, because they pay for the power whether they mine or not.
 
 The four thresholds range from $20.86 to $39.17 per petahash per day. On December 4, 5 and 6, revenue was $20.07, $19.10 and $20.25, below all of them. The real network's estimated power stayed between 938 and 1,024 EH/s.
 
@@ -668,9 +676,9 @@ One group shows why a close match needs care. Between $40,000 and $45,000, the m
 
 Between February 18 and December 6, spot ETFs lost a net 98,663 BTC, or 7.8% of estimated opening holdings of 1,263,641 BTC. Days with net outflows add up to 388,291 BTC and days with net inflows to 289,627 BTC. Most of the net loss came late: 90,530 BTC left in the 14 sessions after November 14.
 
-The simulated funds lost 1,263,257 BTC, or 99.97%, in the first 270 days (@fig-etf). In the same 270 days, observed net outflows were only 8,133 BTC. The design permits this. Falling prices trigger withdrawals, withdrawals push the price down, and nothing ever flows back. We did not test how deposits would change the result.
+The simulated funds lost 1,263,257 BTC, or 99.97%, in the first 270 days (@fig-etf). In the same 270 days, observed net outflows were only 8,133 BTC. The design permits this. Falling prices trigger withdrawals, withdrawals push the price down, and nothing ever flows back.
 
-Fund flows and prices did move together. We compare the net flow of each trading session, in BTC, with the change between the closing prices (UTC) of consecutive sessions. The rank correlation was 0.59 for the same session and 0.84 over blocks of five sessions; with blocks that start one session earlier, it is 0.79. As a signal for the *next* session's price, flows were weak and imprecise (0.14). The reverse link was stronger: a price move tended to be followed by a flow in the same direction in the next session (0.33). These are associations and do not prove what causes what.
+Fund flows and prices did move together. We compare the net flow of each trading session, in BTC, with the change between the closing prices (UTC) of consecutive sessions. The rank correlation was 0.59 for the same session. Over blocks of five sessions it was between 0.70 and 0.84, depending on where the blocks start. As a signal for the *next* session's price, flows were weak and imprecise (0.14). The reverse link was stronger: a price move tended to be followed by a flow in the same direction in the next session (0.33). These are associations and do not prove what causes what.
 
 ### What the links between the engines add {#sec-ablation}
 
@@ -688,11 +696,44 @@ With all five links off, outside shocks still hit the price. Falling prices stil
 
 **Price: the links deepen the fall.** The largest fall on a path averages 66% with all links off and 90% with all links on (@fig-shapley). The observed fall was 50%. On average (geometric mean over 64 paths), the links lower the final price to 0.30 times its value without them. The *Shapley value*, which averages the effect of adding one link over all possible orders [@owen-2014-sobol-indices-shapley], assigns practically all of this to the liquidity link: the loss of market depth and the trigger for corporate sales. The other four, added without regard to sign, amount to 0.06% of the total.
 
-**Mining: power also drops sharply without these links.** With all links off, mining power falls to 8.7% of its starting level at its lowest point, averaged over the paths. It drops below half at some point in 59 of 64 paths. With all links on, the lowest point is zero on every path. Of this difference, liquidity contributes 5.8 percentage points and block production 3.1, while the fee link offsets 0.2. The observed low was 70%.
+**Mining: power also drops sharply without these links.** With all links off, mining power falls to 8.7% of its starting level at its lowest point, averaged over the paths. It drops below half at some point in 59 of 64 paths. With all links on, the lowest point is zero on every path. Of this difference, liquidity contributes 5.8 percentage points and block production 3.1, while the fee link offsets 0.2. The observed low was 70%, a one-day estimate.
 
 These numbers describe the lowest point of each path. We did not test how long mining stays down without the links. Such deep lows are possible because three large fleets supply all of the starting power and each switches off as a whole at a fixed threshold. The fourth and oldest fleet is already off on February 17.
 
-Two limits apply. The loop between falling prices and fund withdrawals stays active in all 32 combinations, so the test cannot show how much it contributes. The same holds for miners' forced sales, although they draw on a much smaller stock: the four fleets start with 38,091 BTC and add newly mined coins, the funds start with 1,263,641 BTC. The findings describe the simulation; they do not divide up the real price fall of 2026. Appendix [-@sec-app-shapley] lists all outcomes.
+Two limits apply. The loop between falling prices and fund withdrawals stays active in all 32 combinations, so this test cannot show how much it contributes. The same holds for the forced sales of miners and of leveraged traders. @sec-causes fills this gap. And the findings describe the simulation; they do not divide up the real price fall of 2026. Appendix [-@sec-app-shapley] lists all outcomes.
+
+### What causes the simulated collapse {#sec-causes}
+
+The link test leaves several kinds of sales active in every run. After the test, we therefore repeated the replay with one change at a time (@tbl-causes). Each version ran with the original random numbers and with five other sets, always with 256 paths.
+
+**Two kinds of sales cause the collapse together.** Either one alone still pushes the median price far below the market. Without both, the simulated price mostly follows the outside shocks, and mining continues. Forced sales by miners add nothing visible.
+
+**Without these sales, the model is only as good as a simple rule.** The error of its median price is then $8,129 to $10,064, against $9,073 for the last value. Its pinball loss is $2,166 to $2,399, against $2,401 for random sequences of past returns (@sec-app-first).
+
+**The observed stock returns made the price worse.** On five days, the model took a large fall in these stocks for a likely bitcoin crash. Half of the fall of its median price, measured in logs, happened on these days. Without the stock returns, the pinball loss is 10% to 17% lower, but the simulation still collapses.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+| Change | Median price, December 6 | Six runs | Days without mining |
+|---|---:|---:|---:|
+| None (as tested) | $10,340 | $9,167–10,340 | 187–216 |
+| No forced sales by miners | $10,299 | $9,165–10,299 | 188–218 |
+| No sales by the company | $12,150 | $10,814–12,150 | 187–216 |
+| No withdrawals from funds | $18,224 | $14,912–18,722 | 81–184 |
+| No forced sales by leveraged traders | $29,346 | $26,019–29,346 | 181–186 |
+| Constant market depth | $32,311 | $29,718–32,311 | 150–176 |
+| **Neither withdrawals nor leveraged sales** | **$54,654** | $49,496–54,654 | **0** |
+| No observed stock returns | $14,716 | $11,888–14,716 | 212–228 |
+| Stock volatility on the correct clock | $11,665 | $11,040–11,873 | 185 |
+| Steps of 24 hours | $8,029 | $7,969–9,155 | 202–246 |
+
+: Additional runs of the coupled model, made after the test. The market closed at $46,391. The file `collapse-causes.json` gives the exact settings (@sec-app-repro). The median price belongs to the original random numbers. The last column gives, for the six runs, the number of days out of 292 on which median mining power was zero. {#tbl-causes tbl-colwidths="[43,19,21,17]"}
+
+**The length of a step matters little for the final price.** Market depth reacts to the sales within one step, so the same forced sale costs more in a short step. Yet the median price ends at $9,800 with steps of half an hour, $10,100 with two hours and $10,900 with six.
+
+We chose these runs after seeing the result. They explain the simulation. They do not show which sales moved the real price in 2026.
 
 ### Pools, fees and miners' AI business {#sec-other}
 
@@ -702,13 +743,17 @@ Two limits apply. The loop between falling prices and fund withdrawals stays act
 
 **Fees.** The model fails here. The observed typical fee rate stayed between 0.9 and 5.5 satoshis per virtual byte (sat/vB). The model's error is 11,188 sat/vB; the last value has an error of 0.67. The fee formula permits such values: the queue can grow to 300 full blocks, and at that length the formula gives about 17,700 sat/vB (@fig-fees). The two sides are not measured identically: the observed value is a daily median, the simulated one a closing rate. We have not separated the effect of this difference. The model also loses on the share of fees paid for inscriptions, data stored in transactions (0.258 against 0.039).
 
-**AI business.** Many miners now also rent out computing capacity for AI. On December 4, when bitcoin fell sharply, the shares of five miners with AI business lost 9.8% on average and those of four pure miners 11.7% (mean log returns). Over all 202 sessions, the AI group lagged by 0.21 log points in total, which is not statistically distinguishable from zero (simple $t$ test, $t = -0.57$). We find no clear evidence that the AI business protected or harmed these miners.
+**AI business.** Many miners now also rent out computing capacity for AI. On December 4, when bitcoin fell sharply, the shares of five miners with AI business lost 9.3% on average and those of four pure miners 11.0%. Over all 202 sessions, the AI group lagged by 0.21 log points in total, which is not statistically distinguishable from zero (simple $t$ test, $t = -0.57$). We find no clear evidence that the AI business protected or harmed these miners.
 
 ### Early warning signals {#sec-ews}
 
 ![Hits and false alarms of the warning tests. A test on the diagonal is no better than chance. Only the orange points concern the price.](figures/study-17-warnings.pdf){#fig-warnings width=100%}
 
 We tested whether simple indicators warn of trouble in time (@fig-warnings, @tbl-ews-short). *Skill* is the hit rate minus the false alarm rate: 0 means no better than chance and 1 is perfect.
+
+```{=latex}
+\needspace{16\baselineskip}
+```
 
 | Warning signal | Event | Hits | False alarms | Skill |
 |---|---|---:|---:|---:|
@@ -721,6 +766,8 @@ We tested whether simple indicators warn of trouble in time (@fig-warnings, @tbl
 : Selected warning tests. The events differ, so the skill values are not a ranking of price signals. Normal mining power is the level implied by difficulty. Only the last row concerns the price. Appendix [-@sec-app-ews] lists all tests. {#tbl-ews-short tbl-colwidths="[27,33,14,15,11]"}
 
 **Difficulty.** Slow blocks flagged every downward adjustment, 8 to 13 days before it took effect. Part of this is arithmetic, because slow blocks early in an epoch already count toward the next difficulty.
+
+**Mining power.** A day with mining power 8% below normal followed within a week on 72% of all days. Chance in the number of blocks alone would produce about 73%. This event therefore says little about miners, whatever the signal.
 
 **Price.** The combined signal needs warnings from two of three groups on the same day: low mining revenue, slow blocks, and market stress (a falling price, a small futures premium or a low valuation of Strategy). It caught 6 of 38 days that were followed by a sharp drop, meaning a loss of about 4% or more in one day. Of its 24 warnings, 18 were false. That is weak evidence at best, and other versions of the rules do not change this (Appendix [-@sec-app-ews]).
 
@@ -742,7 +789,7 @@ Before building our own forecast models, we compared standard ones with simple r
 
 Only the difficulty forecast from the middle of an epoch met our criterion in this comparison. The gain of the HAR model was consistent but not significant (corrected $p = 0.11$ at one day and 0.71 at seven days). A GARCH model gained less [@bollerslev-1986-generalized-autoregressive-conditional]. This led us to add the weekday and recent losses, and to look for more years to test on.
 
-**The coupled model's own task.** A simple alternative to the coupled model draws random sequences from past daily returns, starting on February 17. Its pinball loss for the price is 77% lower ($2,401 against $10,375), although the coupled model received the observed stock returns. The price of this success is width: on the last day, its range runs from $33,000 to $137,000. This is one starting day and one price path.
+**The coupled model's own task.** A simple alternative to the coupled model draws random sequences from past daily returns, starting on February 17. Its pinball loss for the price is 77% lower ($2,401 against $10,375). The price of this success is width: on the last day, its range runs from $33,000 to $137,000. This is one starting day and one price path.
 
 ## Further Checks of the Forecast Models {#sec-app-checks}
 
@@ -771,6 +818,10 @@ The 28-day trend was one of the ten price models for one and seven days in @tbl-
 @tbl-prisma documents the screening. @tbl-pillars lists the ten topics, the part of the model each informed and its main sources. Every included record received a score from 0 to 100 for rigor, relevance, authority and openness. For 40 records, the log does not explain why they were included despite a low initial rank. The selection can therefore not be repeated exactly from the log alone.
 
 \begingroup\footnotesize
+
+```{=latex}
+\needspace{18\baselineskip}
+```
 
 | Stage | Count | Disposition |
 |---|---:|---|
@@ -816,7 +867,7 @@ K_{m,s,n} &= \operatorname{SHA-256}\!\bigl(\texttt{"powsec-v2-rng\textbackslash 
 K_{\text{sobol},r} &= \operatorname{SHA-256}\!\bigl(\texttt{"powsec-v2-sobol\textbackslash x00"} \,\|\, K_0 \,\|\, \operatorname{le32}(r)\bigr).
 \end{aligned}$$
 
-Variable intra-step event counts ($J_t$, $K_t$, $N^{\text{narr}}_t$) therefore cannot desynchronize subsequent steps or other engines. Global sensitivity analysis maps $d$-dimensional Owen-scrambled digital nets $(\mathbf{A}^{(r)}, \mathbf{B}^{(r)})$ across $R_{\text{scram}} = 8$ replicates (supporting up to `64` latent dimensions across the pair matrix, i.e., $2d$ for $d \le 32$ configured parameters) through explicit RFC 6901 pointer transforms certified via outward-rounded IEEE-754 interval branch-and-bound enclosures (reserving a $2^{-36}$ share margin) and strict binary64 increment-chain checks. First-order and total-effect estimators follow @sobol-2001-global-sensitivity-indices and @jansen-1999-analysis-variance-designs under common random numbers, with mixed-null replicate aggregation reporting `constant_estimand = true` if and only if zero replicates exceed `sobol_zero_variance_tol`.
+Variable intra-step event counts ($J_t$, $K_t$, $N^{\text{narr}}_t$) therefore cannot desynchronize subsequent steps or other engines. The program can also run a global sensitivity analysis; this paper reports no results from it. The analysis maps $d$-dimensional Owen-scrambled digital nets $(\mathbf{A}^{(r)}, \mathbf{B}^{(r)})$ across $R_{\text{scram}} = 8$ replicates (supporting up to `64` latent dimensions across the pair matrix, i.e., $2d$ for $d \le 32$ configured parameters) through explicit RFC 6901 pointer transforms certified via outward-rounded IEEE-754 interval branch-and-bound enclosures (reserving a $2^{-36}$ share margin) and strict binary64 increment-chain checks. First-order and total-effect estimators follow @sobol-2001-global-sensitivity-indices and @jansen-1999-analysis-variance-designs under common random numbers, with mixed-null replicate aggregation reporting `constant_estimand = true` if and only if zero replicates exceed `sobol_zero_variance_tol`.
 
 ### Conditioning on observed stock returns {#sec-regime2}
 
@@ -834,7 +885,7 @@ giving $\mathbb{P}[J_t > N \mid y_t] \le \bigl(1 + \exp(\ln A_N(y_t) - \ln\overl
 
 $$S_{Y,t} = \mu^{\text{post}}_{S,n}(y_t) + \sqrt{\sigma^{2,\text{post}}_{S,n}}\,Z_{S,t}, \qquad \mu^{\text{post}}_{S,n}(y_t) = n\mu_J + \frac{n\beta_{J,\text{AI}}\sigma_J^2}{V_{F,n}}(y_t - m_{F,n}), \qquad \sigma^{2,\text{post}}_{S,n} = \frac{n\sigma_J^2\sigma_F^2\Delta t_{\text{yr}}}{V_{F,n}},$$
 
-and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}(0, \sigma_J^2)$ perturbations, followed by $z^{\text{obs}}_{F,t} = (y_t - a_F\Delta t_{\text{yr}} - \beta_{J,\text{AI}}S_{Y,t})/(\sigma_F\sqrt{\Delta t_{\text{yr}}})$ and $Z_{P,t} = \rho z^{\text{obs}}_{F,t} + \sqrt{1 - \rho^2}\epsilon_{1,t}$. In execution (`powsec_core::hindcast`), this unit-step kernel is distinct from the calendar cadence bridge: open US equity sessions condition `24`-hour UTC daily AI-index log-returns across sub-steps (`sample_conditioned_window_substeps`), whereas closed US equity sessions (weekends and market holidays) hold `ai_equity_factor` constant while spot BTC evolves 24/7 under its unconditional Stage 0 Merton law (`advance_coupled_closed_equity_step`). Two normative $\Delta t_h = 1\text{ h}$ unit-step regression benchmarks verify the posterior kernel itself: (a) under `baseline-bitcoin-2026.json` ($\Delta t_h = 1$, $y_t = -0.03$), prior $\mathbb{P}[J_t \ge 1] = 0.0004565$ updates to posterior `0.94816` (certified at $N_t = 4$); and (b) under an extreme hourly benchmark ($\lambda_J = 4$, $\beta_{J,\text{AI}} = 1$, $\mu_J = -0.002$, $\sigma_J = 0$, $\sigma_F = 0.01$, $y_t = a_F\Delta t_{\text{yr}} - 0.034$; posterior mode $n = 17$), cap $N_{J,\max} = 16$ deterministically aborts whereas $N_{J,\max} = 64$ adapts to $N_t = 19$ with omitted mass $\le 1.40 \times 10^{-14} \le 10^{-12}$.
+and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}(0, \sigma_J^2)$ perturbations, followed by $z^{\text{obs}}_{F,t} = (y_t - a_F\Delta t_{\text{yr}} - \beta_{J,\text{AI}}S_{Y,t})/(\sigma_F\sqrt{\Delta t_{\text{yr}}})$ and $Z_{P,t} = \rho z^{\text{obs}}_{F,t} + \sqrt{1 - \rho^2}\epsilon_{1,t}$. These equations describe a single step. The replay uses 24 steps of one hour per day and follows the same law (`sample_conditioned_window_substeps`). It applies the jump formula once per session to the stock return of the whole day, places the jumps at random hours and spreads the rest over the $k = 24$ hours: $z_{P,h} = (\epsilon_{1,h} - \bar\epsilon_1) + \sqrt{1 - \rho^2}\,\bar\epsilon_1 + \rho\,\bar z^{\text{obs}}_F/\sqrt{k}$, where $\bar\epsilon_1$ is the mean of the hourly draws and $\bar z^{\text{obs}}_F$ the standardized stock return of the day. On weekends and market holidays, the stock index stays constant and bitcoin follows the unconditioned driver (`advance_coupled_closed_equity_step`). Two normative $\Delta t_h = 1\text{ h}$ unit-step regression benchmarks verify the posterior kernel itself: (a) under `baseline-bitcoin-2026.json` ($\Delta t_h = 1$, $y_t = -0.03$), prior $\mathbb{P}[J_t \ge 1] = 0.0004565$ updates to posterior `0.94816` (certified at $N_t = 4$); and (b) under an extreme hourly benchmark ($\lambda_J = 4$, $\beta_{J,\text{AI}} = 1$, $\mu_J = -0.002$, $\sigma_J = 0$, $\sigma_F = 0.01$, $y_t = a_F\Delta t_{\text{yr}} - 0.034$; posterior mode $n = 17$), cap $N_{J,\max} = 16$ deterministically aborts whereas $N_{J,\max} = 64$ adapts to $N_t = 19$ with omitted mass $\le 1.40 \times 10^{-14} \le 10^{-12}$.
 
 ## Original Test Plan {#sec-app-contract}
 
@@ -957,7 +1008,7 @@ and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}
 
 **Forecast models.** The program `programs/python/forecast.py` makes the forecasts, scores them and recalculates the errors of the eight forecasts in @sec-works, with $p$-values before correction. The corrected values, the failed candidates, the further checks and the tests on direction, horizon, other cryptocurrencies, volume and daily span come from research programs that are not in the repository yet. The directory `forecasts` holds the rules, the results for all test periods and every published forecast. Prices come from Coinbase and Bitstamp, block counts and fees from Coin Metrics, and difficulty from mempool.space.
 
-Code, settings, data and the source of this paper are available at [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models) under the MIT License. For the comparison of forecasting models in @sec-app-first, the repository contains the results so far, not yet the program and its protocol. Source data and third-party components keep their own licenses. The results were produced with `powsec-cli` `2.1.0` on the reference target `aarch64-apple-darwin`, with root seed `2026021700000000000000000000000000000000000000000000000000000001`. The sealed reports are `a8cd8c00ce5d` (`table3-scorecard.json`), `3f1cbf4c1e49` (`engine-ablation-shapley.json`) and `0e0e9e54b7d6` (`early-warning-indicators.json`). The seals depend on the platform; on other systems, compare the numbers in the CSV files instead.
+Code, settings, data and the source of this paper are available at [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models) under the MIT License. For the comparison of forecasting models in @sec-app-first, the repository contains the results so far, not yet the program and its protocol. Source data and third-party components keep their own licenses. The results were produced with `powsec-cli` `2.1.0` on the reference target `aarch64-apple-darwin`, with root seed `2026021700000000000000000000000000000000000000000000000000000001`. The sealed reports are `a8cd8c00ce5d` (`table3-scorecard.json`), `3f1cbf4c1e49` (`engine-ablation-shapley.json`) and `0e0e9e54b7d6` (`early-warning-indicators.json`). The seals depend on the platform; on other systems, compare the numbers in the CSV files instead. The directory `paper/figures/inputs` holds the scorecard and the CSV files; the program writes the other reports. The file `collapse-causes.json` in the same directory records the settings, random seeds and results of the additional runs in @sec-causes.
 
 The simulation program passed 788 automated tests. Deliberately inserted errors were used to check the tests themselves: of 7,737 such changes, 7,063 were detected and 674 did not compile; none went unnoticed. These checks concern the correctness of the program, not the validity of the model.
 

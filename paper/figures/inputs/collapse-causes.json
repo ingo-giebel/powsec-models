@@ -1,0 +1,821 @@
+{
+ "title": "Additional runs of the coupled model: what causes the simulated collapse?",
+ "status": "Run on December 24, 2026, after the test and with knowledge of its result. The runs explain the simulation; they are not part of the test.",
+ "base_scenario": "configuration/ex-ante-bitcoin-20260217.json",
+ "base_scenario_sha256": "06739b6e8eba6b5663834f3beeeaf3d275d536f20760508179d632e7279bfbe4",
+ "program": "powsec-cli 2.1.0, backtest, 256 paths, aarch64-apple-darwin",
+ "period": [
+  "2026-02-18",
+  "2026-12-06"
+ ],
+ "observed_final_price_usd": 46390.51,
+ "versions": [
+  {
+   "name": "control",
+   "description": "As tested",
+   "changed_settings": {},
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 4243.14,
+      "q50": 10340.14,
+      "q95": 25219.41
+     },
+     "price_rmse_of_median_usd": 44698.4,
+     "price_pinball_loss_usd": 10374.9,
+     "days_median_mining_power_zero": 191
+    },
+    {
+     "seed_hex": "47feb7d2b7ea88a0daa9ff07d0300fc83a9a866935c37faf2c82cc086d580559",
+     "final_price_usd": {
+      "q05": 4312.91,
+      "q50": 9520.68,
+      "q95": 22615.14
+     },
+     "price_rmse_of_median_usd": 47129.3,
+     "price_pinball_loss_usd": 11114.5,
+     "days_median_mining_power_zero": 199
+    },
+    {
+     "seed_hex": "91ec875520901b2581238a8ba725db1907fae4b6994931fc2b99e245660e3134",
+     "final_price_usd": {
+      "q05": 3974.82,
+      "q50": 9621.35,
+      "q95": 24414.33
+     },
+     "price_rmse_of_median_usd": 47683.7,
+     "price_pinball_loss_usd": 11759.4,
+     "days_median_mining_power_zero": 187
+    },
+    {
+     "seed_hex": "decc179405a883bcff33adc44cd3a11467750e700ca235579a4f111b39929d51",
+     "final_price_usd": {
+      "q05": 4633.33,
+      "q50": 9529.28,
+      "q95": 25341.32
+     },
+     "price_rmse_of_median_usd": 46012.1,
+     "price_pinball_loss_usd": 10687.2,
+     "days_median_mining_power_zero": 194
+    },
+    {
+     "seed_hex": "b978cfa2546036523788de284f7f7751452d1351a8c62c4ead2a9881ec77a0d4",
+     "final_price_usd": {
+      "q05": 4276.27,
+      "q50": 9578.7,
+      "q95": 23401.47
+     },
+     "price_rmse_of_median_usd": 45701.9,
+     "price_pinball_loss_usd": 10891.8,
+     "days_median_mining_power_zero": 216
+    },
+    {
+     "seed_hex": "92355eb597d6ca7e601abc5e7d4d75018499aced8a43f819ee8cfc3ec8f96622",
+     "final_price_usd": {
+      "q05": 4143.07,
+      "q50": 9166.87,
+      "q95": 23875.33
+     },
+     "price_rmse_of_median_usd": 47703.2,
+     "price_pinball_loss_usd": 11365.8,
+     "days_median_mining_power_zero": 211
+    }
+   ]
+  },
+  {
+   "name": "nominer",
+   "description": "No forced sales by miners",
+   "changed_settings": {
+    "/engine2_miners/cohorts/*/operating_btc_liquidation_fraction": 0
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 4291.18,
+      "q50": 10299.0,
+      "q95": 25148.66
+     },
+     "price_rmse_of_median_usd": 44651.9,
+     "price_pinball_loss_usd": 10512.2,
+     "days_median_mining_power_zero": 194
+    },
+    {
+     "seed_hex": "47feb7d2b7ea88a0daa9ff07d0300fc83a9a866935c37faf2c82cc086d580559",
+     "final_price_usd": {
+      "q05": 4314.58,
+      "q50": 9489.3,
+      "q95": 22611.49
+     },
+     "price_rmse_of_median_usd": 47065.1,
+     "price_pinball_loss_usd": 11236.0,
+     "days_median_mining_power_zero": 200
+    },
+    {
+     "seed_hex": "91ec875520901b2581238a8ba725db1907fae4b6994931fc2b99e245660e3134",
+     "final_price_usd": {
+      "q05": 3964.4,
+      "q50": 9643.58,
+      "q95": 24243.67
+     },
+     "price_rmse_of_median_usd": 47693.5,
+     "price_pinball_loss_usd": 11925.2,
+     "days_median_mining_power_zero": 188
+    },
+    {
+     "seed_hex": "decc179405a883bcff33adc44cd3a11467750e700ca235579a4f111b39929d51",
+     "final_price_usd": {
+      "q05": 4613.9,
+      "q50": 9512.99,
+      "q95": 25057.83
+     },
+     "price_rmse_of_median_usd": 46022.3,
+     "price_pinball_loss_usd": 10825.2,
+     "days_median_mining_power_zero": 199
+    },
+    {
+     "seed_hex": "b978cfa2546036523788de284f7f7751452d1351a8c62c4ead2a9881ec77a0d4",
+     "final_price_usd": {
+      "q05": 4272.8,
+      "q50": 9564.12,
+      "q95": 23331.85
+     },
+     "price_rmse_of_median_usd": 45661.1,
+     "price_pinball_loss_usd": 11043.5,
+     "days_median_mining_power_zero": 215
+    },
+    {
+     "seed_hex": "92355eb597d6ca7e601abc5e7d4d75018499aced8a43f819ee8cfc3ec8f96622",
+     "final_price_usd": {
+      "q05": 4148.83,
+      "q50": 9164.64,
+      "q95": 23789.79
+     },
+     "price_rmse_of_median_usd": 47740.2,
+     "price_pinball_loss_usd": 11510.4,
+     "days_median_mining_power_zero": 218
+    }
+   ]
+  },
+  {
+   "name": "nocorp",
+   "description": "No sales by the company",
+   "changed_settings": {
+    "/engine5_liquidity_cascade/corporate_treasuries/0/forced_sale_rate_per_day": 1e-12
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 4955.32,
+      "q50": 12149.89,
+      "q95": 25329.09
+     },
+     "price_rmse_of_median_usd": 43328.3,
+     "price_pinball_loss_usd": 10172.5,
+     "days_median_mining_power_zero": 191
+    },
+    {
+     "seed_hex": "47feb7d2b7ea88a0daa9ff07d0300fc83a9a866935c37faf2c82cc086d580559",
+     "final_price_usd": {
+      "q05": 5108.78,
+      "q50": 11089.57,
+      "q95": 22704.56
+     },
+     "price_rmse_of_median_usd": 45160.7,
+     "price_pinball_loss_usd": 10825.1,
+     "days_median_mining_power_zero": 199
+    },
+    {
+     "seed_hex": "91ec875520901b2581238a8ba725db1907fae4b6994931fc2b99e245660e3134",
+     "final_price_usd": {
+      "q05": 4669.14,
+      "q50": 11500.67,
+      "q95": 24789.75
+     },
+     "price_rmse_of_median_usd": 45743.8,
+     "price_pinball_loss_usd": 11475.7,
+     "days_median_mining_power_zero": 187
+    },
+    {
+     "seed_hex": "decc179405a883bcff33adc44cd3a11467750e700ca235579a4f111b39929d51",
+     "final_price_usd": {
+      "q05": 5456.77,
+      "q50": 11285.25,
+      "q95": 25341.32
+     },
+     "price_rmse_of_median_usd": 44262.6,
+     "price_pinball_loss_usd": 10435.1,
+     "days_median_mining_power_zero": 194
+    },
+    {
+     "seed_hex": "b978cfa2546036523788de284f7f7751452d1351a8c62c4ead2a9881ec77a0d4",
+     "final_price_usd": {
+      "q05": 4853.49,
+      "q50": 11482.16,
+      "q95": 24243.37
+     },
+     "price_rmse_of_median_usd": 44152.4,
+     "price_pinball_loss_usd": 10661.3,
+     "days_median_mining_power_zero": 216
+    },
+    {
+     "seed_hex": "92355eb597d6ca7e601abc5e7d4d75018499aced8a43f819ee8cfc3ec8f96622",
+     "final_price_usd": {
+      "q05": 4857.01,
+      "q50": 10814.28,
+      "q95": 23934.57
+     },
+     "price_rmse_of_median_usd": 45830.5,
+     "price_pinball_loss_usd": 11086.2,
+     "days_median_mining_power_zero": 211
+    }
+   ]
+  },
+  {
+   "name": "nofunds",
+   "description": "No fund withdrawals",
+   "changed_settings": {
+    "/engine5_liquidity_cascade/etf_outflow_return_sensitivity": 0
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 8651.74,
+      "q50": 18224.41,
+      "q95": 35453.81
+     },
+     "price_rmse_of_median_usd": 24592.5,
+     "price_pinball_loss_usd": 5239.4,
+     "days_median_mining_power_zero": 81
+    },
+    {
+     "seed_hex": "47feb7d2b7ea88a0daa9ff07d0300fc83a9a866935c37faf2c82cc086d580559",
+     "final_price_usd": {
+      "q05": 8297.75,
+      "q50": 18722.18,
+      "q95": 32712.48
+     },
+     "price_rmse_of_median_usd": 25293.2,
+     "price_pinball_loss_usd": 5399.2,
+     "days_median_mining_power_zero": 184
+    },
+    {
+     "seed_hex": "91ec875520901b2581238a8ba725db1907fae4b6994931fc2b99e245660e3134",
+     "final_price_usd": {
+      "q05": 8252.98,
+      "q50": 18306.6,
+      "q95": 33910.61
+     },
+     "price_rmse_of_median_usd": 26550.0,
+     "price_pinball_loss_usd": 5697.9,
+     "days_median_mining_power_zero": 171
+    },
+    {
+     "seed_hex": "decc179405a883bcff33adc44cd3a11467750e700ca235579a4f111b39929d51",
+     "final_price_usd": {
+      "q05": 8031.63,
+      "q50": 18319.73,
+      "q95": 35299.76
+     },
+     "price_rmse_of_median_usd": 25720.1,
+     "price_pinball_loss_usd": 5550.0,
+     "days_median_mining_power_zero": 163
+    },
+    {
+     "seed_hex": "b978cfa2546036523788de284f7f7751452d1351a8c62c4ead2a9881ec77a0d4",
+     "final_price_usd": {
+      "q05": 8326.88,
+      "q50": 14912.36,
+      "q95": 34013.53
+     },
+     "price_rmse_of_median_usd": 26708.6,
+     "price_pinball_loss_usd": 5787.8,
+     "days_median_mining_power_zero": 179
+    },
+    {
+     "seed_hex": "92355eb597d6ca7e601abc5e7d4d75018499aced8a43f819ee8cfc3ec8f96622",
+     "final_price_usd": {
+      "q05": 8819.77,
+      "q50": 17343.43,
+      "q95": 31699.41
+     },
+     "price_rmse_of_median_usd": 26461.5,
+     "price_pinball_loss_usd": 5699.3,
+     "days_median_mining_power_zero": 178
+    }
+   ]
+  },
+  {
+   "name": "nomargin",
+   "description": "No forced sales by leveraged traders",
+   "changed_settings": {
+    "/engine5_liquidity_cascade/derivatives_open_interest_btc": 0
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 13011.97,
+      "q50": 29346.37,
+      "q95": 54382.52
+     },
+     "price_rmse_of_median_usd": 29999.5,
+     "price_pinball_loss_usd": 6326.6,
+     "days_median_mining_power_zero": 183
+    },
+    {
+     "seed_hex": "47feb7d2b7ea88a0daa9ff07d0300fc83a9a866935c37faf2c82cc086d580559",
+     "final_price_usd": {
+      "q05": 11899.34,
+      "q50": 27839.29,
+      "q95": 50865.68
+     },
+     "price_rmse_of_median_usd": 31008.6,
+     "price_pinball_loss_usd": 6932.1,
+     "days_median_mining_power_zero": 185
+    },
+    {
+     "seed_hex": "91ec875520901b2581238a8ba725db1907fae4b6994931fc2b99e245660e3134",
+     "final_price_usd": {
+      "q05": 12753.49,
+      "q50": 28253.01,
+      "q95": 48480.76
+     },
+     "price_rmse_of_median_usd": 30287.5,
+     "price_pinball_loss_usd": 7607.2,
+     "days_median_mining_power_zero": 181
+    },
+    {
+     "seed_hex": "decc179405a883bcff33adc44cd3a11467750e700ca235579a4f111b39929d51",
+     "final_price_usd": {
+      "q05": 13174.43,
+      "q50": 27867.03,
+      "q95": 49845.91
+     },
+     "price_rmse_of_median_usd": 31552.2,
+     "price_pinball_loss_usd": 6868.4,
+     "days_median_mining_power_zero": 186
+    },
+    {
+     "seed_hex": "b978cfa2546036523788de284f7f7751452d1351a8c62c4ead2a9881ec77a0d4",
+     "final_price_usd": {
+      "q05": 13126.38,
+      "q50": 28190.07,
+      "q95": 49744.28
+     },
+     "price_rmse_of_median_usd": 30976.6,
+     "price_pinball_loss_usd": 7037.0,
+     "days_median_mining_power_zero": 185
+    },
+    {
+     "seed_hex": "92355eb597d6ca7e601abc5e7d4d75018499aced8a43f819ee8cfc3ec8f96622",
+     "final_price_usd": {
+      "q05": 12464.85,
+      "q50": 26018.62,
+      "q95": 49178.72
+     },
+     "price_rmse_of_median_usd": 32123.5,
+     "price_pinball_loss_usd": 7496.4,
+     "days_median_mining_power_zero": 185
+    }
+   ]
+  },
+  {
+   "name": "nodepth",
+   "description": "Constant market depth",
+   "changed_settings": {
+    "/engine5_liquidity_cascade/depth_floor_fraction": 1
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 15978.07,
+      "q50": 32311.0,
+      "q95": 55703.53
+     },
+     "price_rmse_of_median_usd": 24922.5,
+     "price_pinball_loss_usd": 4764.7,
+     "days_median_mining_power_zero": 156
+    },
+    {
+     "seed_hex": "47feb7d2b7ea88a0daa9ff07d0300fc83a9a866935c37faf2c82cc086d580559",
+     "final_price_usd": {
+      "q05": 16552.71,
+      "q50": 31993.85,
+      "q95": 51735.97
+     },
+     "price_rmse_of_median_usd": 25111.5,
+     "price_pinball_loss_usd": 5284.9,
+     "days_median_mining_power_zero": 171
+    },
+    {
+     "seed_hex": "91ec875520901b2581238a8ba725db1907fae4b6994931fc2b99e245660e3134",
+     "final_price_usd": {
+      "q05": 16495.91,
+      "q50": 31397.54,
+      "q95": 52351.0
+     },
+     "price_rmse_of_median_usd": 24812.3,
+     "price_pinball_loss_usd": 5349.2,
+     "days_median_mining_power_zero": 150
+    },
+    {
+     "seed_hex": "decc179405a883bcff33adc44cd3a11467750e700ca235579a4f111b39929d51",
+     "final_price_usd": {
+      "q05": 16398.92,
+      "q50": 31518.76,
+      "q95": 52459.67
+     },
+     "price_rmse_of_median_usd": 25900.6,
+     "price_pinball_loss_usd": 4990.0,
+     "days_median_mining_power_zero": 163
+    },
+    {
+     "seed_hex": "b978cfa2546036523788de284f7f7751452d1351a8c62c4ead2a9881ec77a0d4",
+     "final_price_usd": {
+      "q05": 16807.51,
+      "q50": 30709.85,
+      "q95": 50791.18
+     },
+     "price_rmse_of_median_usd": 26107.1,
+     "price_pinball_loss_usd": 5248.8,
+     "days_median_mining_power_zero": 176
+    },
+    {
+     "seed_hex": "92355eb597d6ca7e601abc5e7d4d75018499aced8a43f819ee8cfc3ec8f96622",
+     "final_price_usd": {
+      "q05": 14847.23,
+      "q50": 29717.79,
+      "q95": 50697.85
+     },
+     "price_rmse_of_median_usd": 26723.4,
+     "price_pinball_loss_usd": 5788.4,
+     "days_median_mining_power_zero": 166
+    }
+   ]
+  },
+  {
+   "name": "nofundsmargin",
+   "description": "No fund withdrawals and no forced sales by leveraged traders",
+   "changed_settings": {
+    "/engine5_liquidity_cascade/etf_outflow_return_sensitivity": 0,
+    "/engine5_liquidity_cascade/derivatives_open_interest_btc": 0
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 27620.77,
+      "q50": 54654.45,
+      "q95": 104067.58
+     },
+     "price_rmse_of_median_usd": 8129.4,
+     "price_pinball_loss_usd": 2221.3,
+     "days_median_mining_power_zero": 0
+    },
+    {
+     "seed_hex": "47feb7d2b7ea88a0daa9ff07d0300fc83a9a866935c37faf2c82cc086d580559",
+     "final_price_usd": {
+      "q05": 26723.23,
+      "q50": 54309.21,
+      "q95": 97744.2
+     },
+     "price_rmse_of_median_usd": 8159.1,
+     "price_pinball_loss_usd": 2165.7,
+     "days_median_mining_power_zero": 0
+    },
+    {
+     "seed_hex": "91ec875520901b2581238a8ba725db1907fae4b6994931fc2b99e245660e3134",
+     "final_price_usd": {
+      "q05": 26719.19,
+      "q50": 52860.31,
+      "q95": 97514.9
+     },
+     "price_rmse_of_median_usd": 8752.1,
+     "price_pinball_loss_usd": 2226.3,
+     "days_median_mining_power_zero": 0
+    },
+    {
+     "seed_hex": "decc179405a883bcff33adc44cd3a11467750e700ca235579a4f111b39929d51",
+     "final_price_usd": {
+      "q05": 25595.2,
+      "q50": 51410.3,
+      "q95": 104686.07
+     },
+     "price_rmse_of_median_usd": 9248.4,
+     "price_pinball_loss_usd": 2399.2,
+     "days_median_mining_power_zero": 0
+    },
+    {
+     "seed_hex": "b978cfa2546036523788de284f7f7751452d1351a8c62c4ead2a9881ec77a0d4",
+     "final_price_usd": {
+      "q05": 28027.56,
+      "q50": 49914.55,
+      "q95": 95512.49
+     },
+     "price_rmse_of_median_usd": 9580.7,
+     "price_pinball_loss_usd": 2299.7,
+     "days_median_mining_power_zero": 0
+    },
+    {
+     "seed_hex": "92355eb597d6ca7e601abc5e7d4d75018499aced8a43f819ee8cfc3ec8f96622",
+     "final_price_usd": {
+      "q05": 23566.5,
+      "q50": 49495.97,
+      "q95": 96209.48
+     },
+     "price_rmse_of_median_usd": 10063.9,
+     "price_pinball_loss_usd": 2374.8,
+     "days_median_mining_power_zero": 0
+    }
+   ]
+  },
+  {
+   "name": "nostock",
+   "description": "No observed stock returns",
+   "program_change": "The replay skips the conditioning on observed stock returns on every session and draws the bitcoin shocks from the unconditional driver.",
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 4158.89,
+      "q50": 14716.45,
+      "q95": 58088.07
+     },
+     "price_rmse_of_median_usd": 42219.2,
+     "price_pinball_loss_usd": 8576.1,
+     "days_median_mining_power_zero": 214
+    },
+    {
+     "seed_hex": "47feb7d2b7ea88a0daa9ff07d0300fc83a9a866935c37faf2c82cc086d580559",
+     "final_price_usd": {
+      "q05": 4109.25,
+      "q50": 12118.44,
+      "q95": 53341.36
+     },
+     "price_rmse_of_median_usd": 46696.2,
+     "price_pinball_loss_usd": 9938.9,
+     "days_median_mining_power_zero": 219
+    },
+    {
+     "seed_hex": "91ec875520901b2581238a8ba725db1907fae4b6994931fc2b99e245660e3134",
+     "final_price_usd": {
+      "q05": 3792.08,
+      "q50": 11888.03,
+      "q95": 55989.53
+     },
+     "price_rmse_of_median_usd": 46152.8,
+     "price_pinball_loss_usd": 10403.0,
+     "days_median_mining_power_zero": 212
+    },
+    {
+     "seed_hex": "decc179405a883bcff33adc44cd3a11467750e700ca235579a4f111b39929d51",
+     "final_price_usd": {
+      "q05": 3693.33,
+      "q50": 13011.2,
+      "q95": 59020.79
+     },
+     "price_rmse_of_median_usd": 44104.2,
+     "price_pinball_loss_usd": 9160.4,
+     "days_median_mining_power_zero": 212
+    },
+    {
+     "seed_hex": "b978cfa2546036523788de284f7f7751452d1351a8c62c4ead2a9881ec77a0d4",
+     "final_price_usd": {
+      "q05": 4545.1,
+      "q50": 13711.04,
+      "q95": 58982.79
+     },
+     "price_rmse_of_median_usd": 43611.2,
+     "price_pinball_loss_usd": 9368.0,
+     "days_median_mining_power_zero": 214
+    },
+    {
+     "seed_hex": "92355eb597d6ca7e601abc5e7d4d75018499aced8a43f819ee8cfc3ec8f96622",
+     "final_price_usd": {
+      "q05": 3562.02,
+      "q50": 12039.07,
+      "q95": 58315.76
+     },
+     "price_rmse_of_median_usd": 47571.9,
+     "price_pinball_loss_usd": 10234.6,
+     "days_median_mining_power_zero": 228
+    }
+   ]
+  },
+  {
+   "name": "clock",
+   "description": "Stock volatility on the correct clock",
+   "changed_settings": {
+    "/exogenous_factors/ai_equity_vol_annual": 0.373659
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 4513.59,
+      "q50": 11665.12,
+      "q95": 27778.03
+     },
+     "price_rmse_of_median_usd": 36173.3,
+     "price_pinball_loss_usd": 7969.6,
+     "days_median_mining_power_zero": 185
+    },
+    {
+     "seed_hex": "47feb7d2b7ea88a0daa9ff07d0300fc83a9a866935c37faf2c82cc086d580559",
+     "final_price_usd": {
+      "q05": 4618.69,
+      "q50": 11040.13,
+      "q95": 26934.07
+     },
+     "price_rmse_of_median_usd": 35528.2,
+     "price_pinball_loss_usd": 7902.9,
+     "days_median_mining_power_zero": 185
+    },
+    {
+     "seed_hex": "91ec875520901b2581238a8ba725db1907fae4b6994931fc2b99e245660e3134",
+     "final_price_usd": {
+      "q05": 4566.02,
+      "q50": 11577.98,
+      "q95": 28636.95
+     },
+     "price_rmse_of_median_usd": 35228.1,
+     "price_pinball_loss_usd": 8391.2,
+     "days_median_mining_power_zero": 185
+    },
+    {
+     "seed_hex": "decc179405a883bcff33adc44cd3a11467750e700ca235579a4f111b39929d51",
+     "final_price_usd": {
+      "q05": 4832.5,
+      "q50": 11873.26,
+      "q95": 27884.39
+     },
+     "price_rmse_of_median_usd": 34978.6,
+     "price_pinball_loss_usd": 7820.2,
+     "days_median_mining_power_zero": 185
+    },
+    {
+     "seed_hex": "b978cfa2546036523788de284f7f7751452d1351a8c62c4ead2a9881ec77a0d4",
+     "final_price_usd": {
+      "q05": 4497.17,
+      "q50": 11229.65,
+      "q95": 26974.23
+     },
+     "price_rmse_of_median_usd": 35184.9,
+     "price_pinball_loss_usd": 8068.8,
+     "days_median_mining_power_zero": 185
+    },
+    {
+     "seed_hex": "92355eb597d6ca7e601abc5e7d4d75018499aced8a43f819ee8cfc3ec8f96622",
+     "final_price_usd": {
+      "q05": 4214.35,
+      "q50": 11226.68,
+      "q95": 26565.98
+     },
+     "price_rmse_of_median_usd": 36649.9,
+     "price_pinball_loss_usd": 8532.5,
+     "days_median_mining_power_zero": 185
+    }
+   ]
+  },
+  {
+   "name": "step0.5",
+   "description": "Steps of half an hour",
+   "changed_settings": {
+    "/simulation/time_step_hours": 0.5
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 4381.19,
+      "q50": 9774.71,
+      "q95": 24541.72
+     },
+     "price_rmse_of_median_usd": 44229.9,
+     "price_pinball_loss_usd": 10396.1,
+     "days_median_mining_power_zero": 210
+    }
+   ]
+  },
+  {
+   "name": "step2",
+   "description": "Steps of two hours",
+   "changed_settings": {
+    "/simulation/time_step_hours": 2
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 4538.37,
+      "q50": 10104.38,
+      "q95": 24521.03
+     },
+     "price_rmse_of_median_usd": 45887.8,
+     "price_pinball_loss_usd": 10891.2,
+     "days_median_mining_power_zero": 191
+    }
+   ]
+  },
+  {
+   "name": "step6",
+   "description": "Steps of six hours",
+   "changed_settings": {
+    "/simulation/time_step_hours": 6
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 4451.52,
+      "q50": 10869.7,
+      "q95": 26970.5
+     },
+     "price_rmse_of_median_usd": 47457.2,
+     "price_pinball_loss_usd": 11886.6,
+     "days_median_mining_power_zero": 199
+    }
+   ]
+  },
+  {
+   "name": "step24",
+   "description": "Steps of 24 hours",
+   "changed_settings": {
+    "/simulation/time_step_hours": 24
+   },
+   "runs": [
+    {
+     "seed_hex": "2026021700000000000000000000000000000000000000000000000000000001",
+     "final_price_usd": {
+      "q05": 3749.24,
+      "q50": 8028.95,
+      "q95": 24959.28
+     },
+     "price_rmse_of_median_usd": 51959.1,
+     "price_pinball_loss_usd": 12599.5,
+     "days_median_mining_power_zero": 227
+    },
+    {
+     "seed_hex": "47feb7d2b7ea88a0daa9ff07d0300fc83a9a866935c37faf2c82cc086d580559",
+     "final_price_usd": {
+      "q05": 3817.31,
+      "q50": 8385.6,
+      "q95": 27458.1
+     },
+     "price_rmse_of_median_usd": 50809.8,
+     "price_pinball_loss_usd": 12523.6,
+     "days_median_mining_power_zero": 202
+    },
+    {
+     "seed_hex": "91ec875520901b2581238a8ba725db1907fae4b6994931fc2b99e245660e3134",
+     "final_price_usd": {
+      "q05": 3686.13,
+      "q50": 9154.98,
+      "q95": 28324.25
+     },
+     "price_rmse_of_median_usd": 50775.5,
+     "price_pinball_loss_usd": 12865.1,
+     "days_median_mining_power_zero": 211
+    },
+    {
+     "seed_hex": "decc179405a883bcff33adc44cd3a11467750e700ca235579a4f111b39929d51",
+     "final_price_usd": {
+      "q05": 3947.87,
+      "q50": 7997.34,
+      "q95": 25666.38
+     },
+     "price_rmse_of_median_usd": 53761.9,
+     "price_pinball_loss_usd": 14023.6,
+     "days_median_mining_power_zero": 234
+    },
+    {
+     "seed_hex": "b978cfa2546036523788de284f7f7751452d1351a8c62c4ead2a9881ec77a0d4",
+     "final_price_usd": {
+      "q05": 3964.87,
+      "q50": 7968.92,
+      "q95": 24089.91
+     },
+     "price_rmse_of_median_usd": 50529.4,
+     "price_pinball_loss_usd": 11088.5,
+     "days_median_mining_power_zero": 202
+    },
+    {
+     "seed_hex": "92355eb597d6ca7e601abc5e7d4d75018499aced8a43f819ee8cfc3ec8f96622",
+     "final_price_usd": {
+      "q05": 3752.12,
+      "q50": 8586.61,
+      "q95": 28242.96
+     },
+     "price_rmse_of_median_usd": 53013.8,
+     "price_pinball_loss_usd": 13620.9,
+     "days_median_mining_power_zero": 246
+    }
+   ]
+  }
+ ]
+}

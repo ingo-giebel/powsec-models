@@ -2,17 +2,33 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.89.0"
+version: "0.90.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-24"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-001
+
+```yaml
+id: "CHG-20261224-001"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "VISION.html"
+  - "paper"
+  - "docs/showcase"
+breaking: false
+```
+
+Finds out what causes the simulated collapse of the coupled model. Additional runs, made after the test, switch off one kind of sale at a time: withdrawals from funds and forced sales by leveraged traders cause it together. `VISION.html`, the paper and the milestone pages say so. `VISION.html` also gives the full range of the five-session correlation between fund flows and price.
 
 ## CHG-20261223-018
 

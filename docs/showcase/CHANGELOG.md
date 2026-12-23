@@ -2,17 +2,31 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.30.0"
+version: "0.31.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-24"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261224-001
+
+```yaml
+id: "CHG-20261224-001"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase"
+breaking: false
+```
+
+`M3.html` and `M4.html` state what causes the simulated collapse, according to additional runs after the test. `M3.html` explains that the lowest block count of June 3 can arise by chance.
 
 ## CHG-20261223-017
 

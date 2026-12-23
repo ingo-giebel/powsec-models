@@ -2,17 +2,31 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-24"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-001
+
+```yaml
+id: "CHG-20261224-001"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Finds out what causes the simulated collapse of the coupled model. Additional runs, made after the test, switch off one kind of sale at a time: withdrawals from funds and forced sales by leveraged traders cause it together. Without both, the median price ends at $54,654 instead of $10,340. New figure, new appendix section and new table. Corrects two statements that a comparison of the appendix with the program had found: the observed stock returns gave the model no advantage, and the main text had said that no cause was isolated. States for the first time that the volatility of the stock index uses the wrong clock (252 trading days spread over 365), that all runs use steps of one hour, how the replay spreads the stock return over the day, that the lowest daily mining power is mostly chance, and that Strategy bought more bitcoin than the funds lost. The results of the original test are unchanged.
 
 ## CHG-20261223-019
 

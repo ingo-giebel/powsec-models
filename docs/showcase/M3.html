@@ -271,7 +271,8 @@ tbody th { font-weight:600; background:none; }
 <section id="services">
 <h2>Services · What did the links between the parts add?</h2>
 <p>The offline Rust replay reused identical random shocks across all 32 combinations of five links. The largest price fall averaged 66% with all links off and 90% with all on. Shapley attribution averages the effect of adding each link in every possible order: the liquidity link (shrinking market depth and the trigger for corporate sales) accounted for −1.2120 of −1.2118 log points of the change in final price.</p>
-<p>Mining power also dropped sharply without these links. With all five off, it fell below half of its starting level at some point in 59 of 64 paths, and its lowest point averaged 8.7% of the start. How long those shutdowns lasted was not tested. The lowest real estimate was 70%. Withdrawals triggered by falling prices and forced miner sales stayed active in every combination, so the test does not measure their share.</p>
+<p>Mining power also dropped sharply without these links. With all five off, it fell below half of its starting level at some point in 59 of 64 paths, and its lowest point averaged 8.7% of the start. How long those shutdowns lasted was not tested. The lowest real estimate was 70%. Withdrawals triggered by falling prices and forced sales by miners and leveraged traders stayed active in every combination, so the test does not measure their share.</p>
+<p>Additional runs after the test filled this gap. Withdrawals from funds and forced sales by leveraged traders cause the simulated collapse together: without both, the median price on December 6 is $54,700 instead of $10,300, and the median simulation never stops mining.</p>
 <p>The model allowed sales but no inflows: of 1,263,641 BTC, 1,263,257 left the modeled ETFs in the first 270 days. Real net outflow was 8,133 BTC in those days and 98,663 BTC over all 292. Actual flows tracked prices in the same session (rank correlation 0.59) but barely led the next session (0.144).</p>
 </section>
 <section id="resources">
@@ -292,7 +293,7 @@ tbody th { font-weight:600; background:none; }
 </section>
 <section id="limits">
 <h2>Limits · What the warnings could tell us</h2>
-<p>Slow blocks flagged all nine downward retargets (difficulty adjustments) and all four slow periods, with five and ten false alarms respectively. Timing partly determines the adjustment; the largest estimated drop in the cost of an attack was 25% on June 3, not evidence of an attack.</p>
+<p>Slow blocks flagged all nine downward retargets (difficulty adjustments) and all four slow periods, with five and ten false alarms respectively. Timing partly determines the adjustment; the largest estimated drop in the cost of an attack was 25% on June 3, when 108 blocks were found instead of 144. Chance alone produces such a day in about one of four periods of this length.</p>
 <p>The combined warning had little skill for price drops within five days (0.086). A separate test of hashprice (daily revenue per unit of mining power) as a warning of falling mining power scored zero. A market valuation below 70% of Bitcoin holdings preceded four of five Strategy sale windows, but all four hits fell within six weeks. Overlapping windows, interval disclosures and few episodes limit inference; model contributions are not market causes.</p>
 </section>
 <section id="next">

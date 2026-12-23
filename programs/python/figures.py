@@ -1325,6 +1325,45 @@ def families(s):
     return fig
 
 
+def causes(s):
+    """Final median price of the coupled model after switching off one kind of sale."""
+    doc = json.loads((PAPER / "inputs/collapse-causes.json").read_bytes())
+    runs = {v["name"]: v["runs"] for v in doc["versions"]}
+    fig, a = plt.subplots(figsize=(6.5, 3.1), layout="constrained")
+    for i, (name, label, color) in enumerate(
+        [
+            ("control", "As tested", RED),
+            ("nocorp", "No sales by the company", "#e3a27f"),
+            ("nofunds", "No withdrawals from funds", "#e3a27f"),
+            ("nomargin", "No forced sales by leveraged traders", "#e3a27f"),
+            ("nodepth", "Constant market depth", "#e3a27f"),
+            ("nofundsmargin", "Neither withdrawals nor forced sales", TEAL),
+        ]
+    ):
+        prices = np.array([r["final_price_usd"]["q50"] for r in runs[name]]) / 1000
+        first = prices[0]
+        a.barh(i, first, color=color, height=0.6)
+        a.plot([prices.min(), prices.max()], [i, i], color=INK, lw=1.4)
+        a.annotate(
+            f"${first:.1f}k",
+            (prices.max(), i),
+            xytext=(5, 0),
+            textcoords="offset points",
+            va="center",
+            weight="bold",
+        )
+        a.annotate(label, (-1, i), ha="right", va="center", annotation_clip=False)
+    seen = doc["observed_final_price_usd"] / 1000
+    a.axvline(seen, color=BLUE, lw=1.6, ls="--", zorder=0)
+    a.text(seen, -0.62, f"Market ${seen:.1f}k", color=BLUE, ha="center", va="bottom")
+    a.set_ylim(5.5, -0.6)
+    a.set_xlim(0, 64)
+    a.set_yticks([])
+    a.set_xlabel("Median price on December 6, 2026 (thousand dollars)")
+    a.tick_params(length=0, pad=5)
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -1351,6 +1390,7 @@ PLOTS = [
     year,
     families,
     reach,
+    causes,
 ]
 
 
