@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,76 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261223-007
+
+```yaml
+id: "CHG-20261223-007"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M0.html"
+breaking: false
+```
+
+Explains why the original baseline is frozen and which parts of the proposed simulation actually ran at acceptance. The [M0](M0.html) page keeps its generated evidence and reviewed revision.
+
+## CHG-20261223-006
+
+```yaml
+id: "CHG-20261223-006"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M1.html"
+breaking: false
+```
+
+Shows how the two evidence cutoffs separate model settings from evaluation and which outcomes cannot be inferred. The [M1](M1.html) page keeps its generated evidence and reviewed revision.
+
+## CHG-20261223-005
+
+```yaml
+id: "CHG-20261223-005"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M2.html"
+breaking: false
+```
+
+Explains how a synthetic shock moves through the accepted simulation, with the accounting checks and limits of the exercise. The [M2](M2.html) page keeps its generated evidence and reviewed revision.
+
+## CHG-20261223-004
+
+```yaml
+id: "CHG-20261223-004"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M3.html"
+breaking: false
+```
+
+Contrasts the 292-day replay with observed prices, mining power, difficulty and simple benchmarks. Separates warnings from forecasts and the draft from formal acceptance. The [M3](M3.html) page keeps its generated evidence and reviewed revision.
+
+## CHG-20261223-003
+
+```yaml
+id: "CHG-20261223-003"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M4.html"
+breaking: false
+```
+
+Opens the follow-up study with the gap between modeled and observed mining and fund flows. Distinguishes the draft under revision from its original review evidence. The [M4](M4.html) page keeps its generated evidence and reviewed revision.
 
 ## CHG-20261223-002
 
