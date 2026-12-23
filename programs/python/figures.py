@@ -761,12 +761,23 @@ def network(s):
     return fig
 
 
+def rescaled(rows, base):
+    return [{**r, "candidate_mean": r["candidate_mean"] / base} for r in rows]
+
+
 def bins(s):
     fig, a = chart(3.4)
     curve = s.rows["row9_binned_difficulty_curve"]
     v2 = curve["v2_hindcast_vs_realized"]["matched_bins"]
     old = curve["legacy_v1_vs_realized"]["matched_bins"]
     x = np.arange(len(v2))
+    # The February curve equals 1 at 100,000 USD; observations equal 1 on Feb 17.
+    with (ROOT / "legacy/python-v1/output/stress_test_data.csv").open() as f:
+        stress = sorted(
+            (float(r["btc_price"]), float(r["difficulty_factor"]))
+            for r in csv.DictReader(f)
+        )
+    old = rescaled(old, np.interp(s.start, *zip(*stress, strict=True)))
     a.axhline(1, color=GRAY, lw=1.2, ls=":", label="Feb 17 value")
     baseline = (
         np.mean(
@@ -779,7 +790,7 @@ def bins(s):
     )
     a.axhline(baseline, color=TEAL, ls="--", lw=1, label="Prior-year mean")
     for rows, field, name, color, mark, offset in [
-        (old, "candidate_mean", "February curve", GRAY, "s", 0),
+        (old, "candidate_mean", "February curve, rescaled", GRAY, "s", 0),
         (v2, "candidate_mean", "Coupled model", RED, "^", 0.09),
         (v2, "reference_mean", "Observed", BLUE, "o", -0.09),
     ]:

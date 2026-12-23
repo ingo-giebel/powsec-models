@@ -36,7 +36,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "result",
       "state": "present",
-      "reason": "Over 292 out-of-sample days, equal-bin difficulty-ratio RMSE falls from 0.365609 to 0.064725. All 12 Table 3 rows distinguish calendar scores from static comparisons and signaling replay."
+      "reason": "Over 292 out-of-sample days, equal-bin difficulty-ratio RMSE is 0.064725 for the coupled model and 0.202488 for the v1.2.0 curve rescaled to the February 17 price. All 12 Table 3 rows distinguish calendar scores from static comparisons and signaling replay."
     },
     {
       "id": "interfaces",
@@ -266,7 +266,7 @@ tbody th { font-weight:600; background:none; }
 <p>Against these fixed starting values, the model lost 10 of 11 comparisons in R1–R8. The exception is the futures premium, and there the prior-year average did better than both. Fees were the largest failure. A satoshi is a hundred-millionth of a bitcoin.</p>
 <p>The model did better on two other measures. It predicted the next difficulty with an error of 5.74 trillion, against 10.91 for the last value and 7.04 for the prior-year average. That covers 19 adjustments and only the simulated paths that reached them. Its range for the treasury valuation also scored better than the last value (0.029 against 0.045 in pinball loss, an error measure for ranges). But its range for the Bitcoin price, built to contain 90% of days, contained 62%.</p>
 <p>R9 groups observations by $5,000 price bands and divides difficulty by its starting value. The simple ratio is 1. The prior-year average, 1.0538, uses the 365 days up to February 17 and beats the model on both counts.</p>
-<p>Equal-weight error fell from 0.365609 to 0.064725 only against the undated v1.2.0 curve, which offers no daily forecasts. Rank agreement remained negative; in the $40,000–45,000 band, modeled and observed ratios nearly matched while about 95% of the second modeled fleet was offline. That band holds a single real day, December 5, so the match does not confirm the modeled shutdown.</p>
+<p>The undated v1.2.0 curve starts at $100,000. Rescaled to the February 17 price, its equal-weight error is 0.202 against 0.065 for the coupled model, but 0.085 against 0.075 when each day counts equally. The original comparison without rescaling (0.366) overstated the improvement. Rank agreement remained negative; in the $40,000–45,000 band, modeled and observed ratios nearly matched while about 95% of the second modeled fleet was offline. That band holds a single real day, December 5, so the match does not confirm the modeled shutdown.</p>
 </section>
 <section id="services">
 <h2>Services · What did the links between the parts add?</h2>
