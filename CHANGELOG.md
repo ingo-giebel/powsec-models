@@ -2,17 +2,31 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.73.0"
+version: "0.74.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Synchronizes final `M3` workspace verification and `25/25`-scope `--changed-since v2.0.0` mutation qualification totals (`784` passing test executions, `97.10%` line coverage across `70,373` lines, `92.28%` function coverage across `3,434` functions, and `7,737/7,737` resolved mutants: `7,063` caught, `674` unviable, `0` missed, `0` timeouts) in [paper](paper/README.md) and regenerates `paper.tex` and `paper.pdf`.
 
 ## CHG-20261222-010
 

@@ -2,17 +2,33 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+breaking: false
+```
+
+Synchronizes final `M3` workspace verification and change-scoped mutation qualification totals in `paper.qmd` (`a48b195`: `737` unit and integration tests plus `47` doctests = `784` test executions, `97.10%` line coverage across `70,373` lines, `92.28%` function coverage across `3,434` functions, and `7,737/7,737` `--changed-since v2.0.0` mutation tests resolved across all `25/25` disjoint module scopes with `7,063` caught, `674` unviable, `0` missed, and `0` timeouts) and regenerates `paper.tex` and `paper.pdf`.
 
 ## CHG-20261222-006
 
