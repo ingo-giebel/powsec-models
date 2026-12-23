@@ -447,15 +447,15 @@ The coupled model does not forecast. Would other models do better? We tested sta
 
 **Price: no model beat "no change".** We tried the historical average, past returns, network data (mining revenue and the growth of mining power), capital flows (funds, futures and Strategy's valuation) and the average of these four. None of the five had a smaller error than "no change" in both periods, at any horizon [@clark-2007-approximately-normal-tests]. Over 30 days, all of them were worse.
 
-**Size of price swings: predictable to a degree.** The HAR model explains tomorrow's fluctuation by that of the last day, week and month [@corsi-2009-simple-approximate-long]. Judged by our main error measure, it was the best model in both periods at one and seven days [@patton-2011-volatility-forecast-comparison]. In the test period alone, the gain does not meet our strict criterion (corrected $p = 0.10$ at one day and 0.72 at seven days). We therefore added a check that was not planned: in 2024, which we had not used before, the errors were 14% and 18% smaller. A standard GARCH model [@bollerslev-1986-generalized-autoregressive-conditional] gained less. Such a forecast says how strongly the price may move, not in which direction.
+**Size of price swings: predictable to a degree.** The HAR model explains tomorrow's fluctuation by that of the last day, week and month [@corsi-2009-simple-approximate-long]. Judged by our main error measure, it was the best model in both periods at one and seven days [@patton-2011-volatility-forecast-comparison]. In the test period alone, the gain does not meet our strict criterion (corrected $p = 0.10$ at one day and 0.72 at seven days). The second program tested against every simple rule, not only the best one, and got 0.14 for one day. We therefore added a check that was not planned: in 2024, which we had not used before, the errors were 14% and 18% smaller. A standard GARCH model [@bollerslev-1986-generalized-autoregressive-conditional] gained less. Such a forecast says how strongly the price may move, not in which direction.
 
 **Ranges: the simple version is enough.** A constant range from past price changes contained the actual change on 91% of days, over one day as well as seven. The target was 90%. Scaling the range with the HAR forecast did not improve it reliably.
 
-**Sharp falls: no dependable warning.** Neither expected fluctuation nor fund flows and network data reliably predicted, in both periods, that the price would be at least 10% lower a week later. The test period contains only three separate episodes, so weak signals could go unnoticed.
+**Sharp falls: no dependable warning.** Neither expected fluctuation nor fund flows and network data reliably predicted, in both periods, that the price would be at least 10% lower a week later. The second program counted a fall as soon as any daily close within the week was at least 10% lower. It found no dependable warning either. By both counts, the test period contains only three separate episodes, so weak signals could go unnoticed.
 
 **Difficulty: predictable from the middle of an epoch.** Once half the blocks are known, extending their pace misses the next change by 1.6 percentage points on average. Assuming no change misses it by 4.5 points. Part of this is arithmetic, because half of the result is already fixed. Using only that known half gives an error of 2.6 points. In the earlier period, the pace added little to this arithmetic: the errors were 1.9 and 2.0 points, against 3.5 for no change.
 
-**The coupled model's own task.** On February 17, the coupled model had to state a price range for each of the next 292 days. A simple alternative draws random sequences from past daily returns. Its pinball loss is 77% lower ($2,401 against $10,368). The price of this success is width: on the last day, its range runs from $33,000 to $137,000, and it contained the price on every day instead of 90%. Honest uncertainty about the price in ten months is that large.
+**The coupled model's own task.** The coupled model gives a price range for each of the 292 days after February 17. It also received the observed stock returns of those days (@sec-protocol). A simple alternative without this information draws random sequences from past daily returns. Its pinball loss is 77% lower ($2,401 against $10,368). The price of this success is width: on the last day, its range runs from $33,000 to $137,000, and it contained the price on every day instead of 90%. This is one starting day and one price path. It does not show how reliable such ranges are in general.
 
 ## Limitations {#sec-limits}
 
@@ -473,7 +473,7 @@ The coupled model does not forecast. Would other models do better? We tested sta
 
 **Costs are assumptions.** The break-even prices follow from assumed electricity costs and efficiency. They describe running costs on one day, not full costs or the decision of an actual company.
 
-**Small numbers of events.** There were 21 epochs, five reported corporate sales and eleven days with a sharp price drop. The warning periods overlap. Intervals in the appendix that assume independent observations are therefore too narrow, and tests of rare events have little power [@kupiec-1995-techniques-verifying-accuracy; @acerbi-2014-backtesting-expected-shortfall].
+**Small numbers of events.** There were 21 epochs, five reported corporate sales and eleven days with a sharp price drop. The warning periods overlap. So do forecasts made on consecutive days: the test period holds only 41 separate seven-day windows and nine separate 30-day windows. Intervals in the appendix that assume independent observations are therefore too narrow, and tests of rare events have little power [@kupiec-1995-techniques-verifying-accuracy; @acerbi-2014-backtesting-expected-shortfall].
 
 **Simplified protocol and trading rules.** The simulation omits two small rounding rules of the Bitcoin software, an effect of about 0.05% per adjustment; historical blocks are checked with the exact rules. Daily margin payments for futures are not modeled.
 
@@ -488,6 +488,10 @@ The coupled model does not forecast. Would other models do better? We tested sta
 **Unprofitable miners alone did not start a death spiral.** The simulation rests on two simplifications that reality did not share: funds never receive deposits, and the whole industry follows four shutdown thresholds. With these in place, most simulated networks lost more than half of their mining power even with all five tested links switched off. In 2026, money flowed into funds as well as out, and miners did not leave on the three days when our cost estimates said they should.
 
 **Security income still depends on the price.** Fees averaged 2.9 BTC per day, while newly issued coins amount to about 450 BTC per day at the target pace. Fees therefore contributed less than 1% of miners' income in bitcoin. If the price stays low for a long time, fees at this level will not make up the difference. This is a slow pressure on security, not a sudden collapse.
+
+```{=latex}
+\needspace{20\baselineskip}
+```
 
 ### What became of our February conclusions {#sec-february}
 

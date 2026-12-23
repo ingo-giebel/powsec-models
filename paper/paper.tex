@@ -162,6 +162,7 @@
 
 % Leave spare space at the page end instead of stretching gaps around figures
 \AtBeginDocument{\raggedbottom\setlength{\intextsep}{12pt}}
+\usepackage{needspace}
 \usepackage{arxiv}
 \usepackage{orcidlink}
 \usepackage{amsmath}
@@ -1746,11 +1747,12 @@ explains tomorrow's fluctuation by that of the last day, week and month
 (Corsi 2009). Judged by our main error measure, it was the best model in
 both periods at one and seven days (Patton 2011). In the test period
 alone, the gain does not meet our strict criterion (corrected
-\(p = 0.10\) at one day and 0.72 at seven days). We therefore added a
-check that was not planned: in 2024, which we had not used before, the
-errors were 14\% and 18\% smaller. A standard GARCH model (Bollerslev
-1986) gained less. Such a forecast says how strongly the price may move,
-not in which direction.
+\(p = 0.10\) at one day and 0.72 at seven days). The second program
+tested against every simple rule, not only the best one, and got 0.14
+for one day. We therefore added a check that was not planned: in 2024,
+which we had not used before, the errors were 14\% and 18\% smaller. A
+standard GARCH model (Bollerslev 1986) gained less. Such a forecast says
+how strongly the price may move, not in which direction.
 
 \textbf{Ranges: the simple version is enough.} A constant range from
 past price changes contained the actual change on 91\% of days, over one
@@ -1760,8 +1762,10 @@ HAR forecast did not improve it reliably.
 \textbf{Sharp falls: no dependable warning.} Neither expected
 fluctuation nor fund flows and network data reliably predicted, in both
 periods, that the price would be at least 10\% lower a week later. The
-test period contains only three separate episodes, so weak signals could
-go unnoticed.
+second program counted a fall as soon as any daily close within the week
+was at least 10\% lower. It found no dependable warning either. By both
+counts, the test period contains only three separate episodes, so weak
+signals could go unnoticed.
 
 \textbf{Difficulty: predictable from the middle of an epoch.} Once half
 the blocks are known, extending their pace misses the next change by 1.6
@@ -1771,13 +1775,15 @@ already fixed. Using only that known half gives an error of 2.6 points.
 In the earlier period, the pace added little to this arithmetic: the
 errors were 1.9 and 2.0 points, against 3.5 for no change.
 
-\textbf{The coupled model's own task.} On February 17, the coupled model
-had to state a price range for each of the next 292 days. A simple
-alternative draws random sequences from past daily returns. Its pinball
-loss is 77\% lower (\$2,401 against \$10,368). The price of this success
-is width: on the last day, its range runs from \$33,000 to \$137,000,
-and it contained the price on every day instead of 90\%. Honest
-uncertainty about the price in ten months is that large.
+\textbf{The coupled model's own task.} The coupled model gives a price
+range for each of the 292 days after February 17. It also received the
+observed stock returns of those days (Section~\ref{sec-protocol}). A
+simple alternative without this information draws random sequences from
+past daily returns. Its pinball loss is 77\% lower (\$2,401 against
+\$10,368). The price of this success is width: on the last day, its
+range runs from \$33,000 to \$137,000, and it contained the price on
+every day instead of 90\%. This is one starting day and one price path.
+It does not show how reliable such ranges are in general.
 
 \section{Limitations}\label{sec-limits}
 
@@ -1828,9 +1834,11 @@ one day, not full costs or the decision of an actual company.
 
 \textbf{Small numbers of events.} There were 21 epochs, five reported
 corporate sales and eleven days with a sharp price drop. The warning
-periods overlap. Intervals in the appendix that assume independent
-observations are therefore too narrow, and tests of rare events have
-little power (Kupiec 1995; Acerbi and Szekely 2014).
+periods overlap. So do forecasts made on consecutive days: the test
+period holds only 41 separate seven-day windows and nine separate 30-day
+windows. Intervals in the appendix that assume independent observations
+are therefore too narrow, and tests of rare events have little power
+(Kupiec 1995; Acerbi and Szekely 2014).
 
 \textbf{Simplified protocol and trading rules.} The simulation omits two
 small rounding rules of the Bitcoin software, an effect of about 0.05\%
@@ -1875,6 +1883,8 @@ the target pace. Fees therefore contributed less than 1\% of miners'
 income in bitcoin. If the price stays low for a long time, fees at this
 level will not make up the difference. This is a slow pressure on
 security, not a sudden collapse.
+
+\needspace{20\baselineskip}
 
 \subsection{What became of our February conclusions}\label{sec-february}
 

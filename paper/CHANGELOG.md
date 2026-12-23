@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-007
+
+```yaml
+id: "CHG-20261223-007"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+  - "paper/preamble.tex"
+breaking: false
+```
+
+Adds findings from the independent second program for the forecast comparison. Falls of 10% at any daily close within the week could not be predicted either. The coupled model received later stock returns, which the simple price ranges did not use. One starting day does not show how reliable those ranges are. The limitations now give the number of separate forecast windows. The table of February statements stays on one page.
 
 ## CHG-20261223-006
 
