@@ -2,17 +2,31 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-24"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261224-001
+
+```yaml
+id: "CHG-20261224-001"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "forecasts/README.md"
+breaking: false
+```
+
+Adds the average misses in plain units for the main test and since 2023, the weak years of the seven-day fee forecast and the effect of one correction for all planned tests. The main evaluation will also report the average miss of the one-day swing in percentage points; this was added before the first daily forecast that counts. Models, program and scores are unchanged.
 
 ## CHG-20261223-010
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.31.0"
+version: "0.32.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261224-002
+
+```yaml
+id: "CHG-20261224-002"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase/M4.html"
+breaking: false
+```
+
+States in the draft showcase of `M4` that the forecasts of price swings have shown no gain in percentage points since 2023.
 
 ## CHG-20261224-001
 

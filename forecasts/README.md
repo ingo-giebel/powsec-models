@@ -2,11 +2,11 @@
 title: "PoW Security Models live forecasts"
 document_type: "readme"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-24"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -56,7 +56,21 @@ The first five remain significant after correction for seven tests, the other th
 
 An independent second implementation, first written from the description alone, found gains of similar size for all eight. With the exact formulas, it reproduced all eight results. It then put them under stress: it left out single years, limited the training to four years, and used a different significance test. We added a fourth check: rules that look back only one year. For swings and fees, these are averages over 90 and 365 days; for the three models that passed, they were never the best simple rule. **Three models passed all four checks: the one-day swing and both fee forecasts.** The 4% move fails the last one: against the frequency of the last 365 days, by weekday or weekend, its gain is 6% from 2016 to 2022 but only 0.2% since 2023, because the model learns from all days since 2015 and states too high a risk in calmer years. The other four kept a gain when single years were left out or the training was limited, but not always a significant one. The seven-day swing, the range and the difficulty forecast lose significance without 2017, the range also without several other years. The difficulty forecast is borderline without 2018, and the seven-day swing narrowly misses on Bitstamp without 2020. The 10% fall loses it without 2019, with four years of training and with the other significance test, which the range also misses on Coinbase.
 
-The gains refer to the error measure of each test, which punishes large misses more than small ones. In plain units they are smaller for the swings: the average miss for one day falls from 1.60 to 1.55 percentage points on Coinbase. For fees it falls from 9.4 to 8.0 BTC per day, for difficulty from 3.4 to 2.7 percentage points.
+The gains refer to the error measure of each test, which punishes large misses more than small ones. Table 3 shows the average miss in plain units, against the simple rule with the smallest one.
+
+**Table 3.** Average miss in plain units. `Rule` is the simple rule with the smallest average miss, `Model` the forecast. Swings are in percentage points of daily volatility on Coinbase, fees in BTC per day, difficulty in percentage points.
+
+| Forecast | Main test: rule | Main test: model | Since 2023: rule | Since 2023: model |
+|---|---:|---:|---:|---:|
+| Swing, one day | 1.60 | 1.55 | 0.88 | 0.90 |
+| Swing, seven days | 1.47 | 1.45 | 0.68 | 0.84 |
+| Fees, one day | 9.4 | 8.0 | 8.7 | 8.3 |
+| Fees, seven days | 12.7 | 11.4 | 12.7 | 11.6 |
+| Next difficulty change | 3.4 | 2.7 | 2.3 | 2.1 |
+
+So the swing forecasts have shown no gain in percentage points since 2023; for seven days, a plain 30-day average was better. One reason is their level. They forecast the average variance, which a few wild days dominate, and are therefore too high for an ordinary day. With model and rules both aimed at the typical day, the one-day forecast misses by 7% to 8% less than the best rule in both periods; for seven days since 2023, the difference can be chance. We made this comparison after the test. The seven-day fee forecast lost to plain averages in 2025 and 2026, when fees were low: its error was 7% higher than that of the 7-day average and 24% higher than that of the 30-day average.
+
+Over all rounds of our search, we planned almost 190 tests. With one correction for all of them, only the one-day swing, the 4% move and both fee forecasts would pass.
 
 Other candidates failed: the price change over 1, 7, 30 and 90 days, with every signal we tried; the direction of the price over 1, 7 and 30 days, with eight signals; mining power 30 and 90 days ahead; miners' revenue per unit of mining power over 7 and 14 days; fees, price swings and price ranges 30 days ahead; the seven-day price range; a fall of 20% and the largest fall within 30 days; and the difficulty change after the next one. One day on Coinbase decided the first run: on April 15, 2017, after almost four hours without a trade, two trades of 0.78 BTC in total were made at $0.06. We replaced that day with the Bitstamp record. With the original day, the swing models have more than twice the error of the best simple rule, and the range fails too; we therefore required a pass on the repaired Coinbase data and on Bitstamp data. A second suspicious record, a Bitstamp high of $15.00 on November 25, 2011, was noticed only after the test of the last three models. With a high of $2.75 instead, their gains change by about 0.1 percentage points or less and all three still pass. The live program keeps the record, because the models stay fixed. Later years agree in direction, but the seven-day swing and the difficulty forecast are not significant there. The [scores of the eight forecasts](evaluation.json) can be recalculated with `forecast.py evaluate`. The entry `with_one_year_rules` holds the fourth check for the range and the 4% move, and the period `2023-01 to 2026-12` shows the calmer years since 2023 as a whole; it overlaps the two later periods. The corrected p-values, the failed candidates, the first three checks, the fourth for swings and fees, and the tests in the next two paragraphs come from research programs that are not in this repository yet.
 
@@ -70,7 +84,7 @@ Other candidates failed: the price change over 1, 7, 30 and 90 days, with every 
 2. A daily forecast counts only if it was made within two hours after its data end. A difficulty forecast counts if it was made before the adjustment.
 3. Published files are never changed. They are public from the moment of upload. The dates in the version history come from our own computer; an independent time stamp is still missing. Missing days stay missing and are not filled in later.
 4. The models stay fixed. Version `1.0.0` held the first five; version `1.1.0` adds three and leaves the five unchanged; version `1.1.1` only repairs the program for days on which the difficulty is adjusted; version `1.1.2` adds the one-year rules as stricter opponents, before the first daily forecast that counts, and leaves all models unchanged. The number describes the models: repairs of downloads and of the publishing script do not change it. The commit of each forecast names the state of the program that made it. A changed model would get a new version and start its own test.
-5. The main evaluation takes place on June 30, 2027. It uses all forecasts whose outcome is known by the end of June 29, 2027, UTC. The main question is the one-day swing: is its error lower than that of every simple rule? All other results are reported next to it, good or bad, for the range and the 4% move also against the one-year rules.
+5. The main evaluation takes place on June 30, 2027. It uses all forecasts whose outcome is known by the end of June 29, 2027, UTC. The main question is the one-day swing: is its error lower than that of every simple rule? Its average miss in percentage points is reported as well. All other results are reported next to it, good or bad, for the range and the 4% move also against the one-year rules.
 6. Each difficulty adjustment counts once: the errors of its daily forecasts are averaged first.
 7. The 90% range for difficulty is too narrow. It contained the actual change in 80% of cases in 2016 to 2022 and in 87% since 2023.
 8. The model for falls is refitted every day. In the test on earlier years it was refitted every seven days.
@@ -81,9 +95,9 @@ The first file dates from December 23, 2026. It was made late in the day, so onl
 
 ## 4. Contents
 
-Table 3 maps each entry of this directory to its responsibility.
+Table 4 maps each entry of this directory to its responsibility.
 
-**Table 3.** Directory contents. `Entry` links the file or directory, and `Responsibility` states what it holds.
+**Table 4.** Directory contents. `Entry` links the file or directory, and `Responsibility` states what it holds.
 
 | Entry | Responsibility |
 |---|---|

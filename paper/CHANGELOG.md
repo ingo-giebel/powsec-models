@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.25.0"
+version: "0.26.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-002
+
+```yaml
+id: "CHG-20261224-002"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Shows the eight forecasts in plain units for the main test and for the years since 2023. In percentage points, the swing forecasts gained little from 2016 to 2022 and nothing since 2023; for seven days, a plain 30-day average was better. Explains one reason, the level of the forecast, with a comparison made after the test. States that the seven-day fee forecast lost to plain averages in 2025 and 2026, that almost 190 tests were planned over all rounds, and that only four forecasts would pass one correction for all of them. The table of the forecasts and the introduction now say which forecasts passed only at the second attempt. For the seven-day swing, the average miss is now compared with the simple rule that has the smallest one (1.47 instead of 1.52 points). The conclusions no longer use the two weakest forecasts as their example. No test result changes.
 
 ## CHG-20261224-001
 
