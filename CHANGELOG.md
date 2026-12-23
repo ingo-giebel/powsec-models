@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.77.0"
+version: "0.78.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-005
+
+```yaml
+id: "CHG-20261223-005"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+  - "open-items/OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups.md"
+breaking: false
+```
+
+Records both approved independent exact-revision re-reviews of `M3` and `M4` at 44a3598cdeef8a159e702a8c96cb58ec8faaed3f and bundle 6ca80a715bca7d64a457f741eac3478bf41bf2c6 in [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.105.0`), files the five nonblocking reviewer notes as [OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups](open-items/OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups.md), and moves the next step to design-authority acceptance; no reviewed artifact changes.
 
 ## CHG-20261223-004
 
