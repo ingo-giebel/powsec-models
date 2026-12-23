@@ -331,7 +331,206 @@ def fleets(s):
     return fig
 
 
-PLOTS = [overview, literature, model, epochs, fleets]
+def pools(s):
+    pools = [
+        r
+        for r in data("mining-pools-and-bip110-2023", "daily_pool_snapshots")
+        if r["date_utc"] > CUTOFF
+    ]
+    fig, (a, b) = chart(3.2, 2, sharex=True, gridspec_kw={"height_ratios": [2.2, 1]})
+    lo = series(pools, "hhi_entity_lower_bound")
+    hi = series(pools, "hhi_entity_upper_bound")
+    a.fill_between(s.days, lo, hi, color="#c5dfea")
+    a.plot(s.days, hi, color=BLUE, lw=1, label="Upper bound")
+    a.plot(s.days, lo, color=INK, lw=0.85, ls="--", label="Lower bound")
+    a.set_ylabel("Entity concentration\n(sum of squared shares)")
+    key(a)
+    counts = series(pools, "entity_nakamoto_coefficient_51")
+    b.step(s.days, counts, color=TEAL, lw=1, where="mid")
+    b.set_yticks([2, 3])
+    b.set_ylim(1.7, 3.3)
+    b.set_ylabel("Entities for\n51% of blocks")
+    timeline(b, s)
+    return fig
+
+
+def fees(s):
+    fig, a = chart(2.6)
+    # Fixed illustration only: February scenario, engine4_fee_thermostat.
+    x = np.linspace(0, 4, 201)
+    y = 1 + 8 * x**1.35
+    a.plot(x, y, color=TEAL, lw=2)
+    for i in [0, 1, 2, 3, 4]:
+        a.scatter(i, y[i * 50], color=TEAL)
+        a.annotate(
+            f"{y[i * 50]:.1f}",
+            (i, y[i * 50]),
+            xytext=(-9, 8),
+            ha="right",
+            textcoords="offset points",
+        )
+    a.set_ylim(0, 60)
+    a.set_xlim(-0.3, 4.1)
+    a.set_xticks(range(5))
+    a.set_ylabel("Next fee (satoshis per virtual byte)")
+    a.set_xlabel("Closing backlog (usable blocks)")
+    a.text(
+        0.03,
+        0.93,
+        "SCHEMATIC   /   Calibrated fee rule",
+        transform=a.transAxes,
+        weight="bold",
+        color=GRAY,
+        va="top",
+    )
+    a.text(0.03, 0.77, "Fee = 1 + 8 × backlog¹·³⁵", transform=a.transAxes)
+    return fig
+
+
+def cascade(s):
+    fig, a = panel(2.9, "Liquidity  /  schematic")
+    box(a, 1, 61, 40, 23, "Price falls", "Recent losses trigger redemptions")
+    box(
+        a, 58, 61, 41, 23, "Spot funds release Bitcoin", "Outflows reduce holdings", RED
+    )
+    box(
+        a,
+        58,
+        28,
+        41,
+        23,
+        "Sell orders reach the market",
+        "Other sellers can add pressure",
+    )
+    box(
+        a, 1, 28, 40, 23, "Liquidity absorbs the orders", "Less depth means more impact"
+    )
+    arrow(a, 42, 72, 57, 72)
+    arrow(a, 79, 60, 79, 52)
+    arrow(a, 57, 40, 42, 40)
+    arrow(a, 21, 52, 21, 60)
+    box(
+        a,
+        1,
+        3,
+        98,
+        17,
+        "Missing: investor inflows cannot replenish the modeled funds.",
+        color=RED,
+    )
+    return fig
+
+
+def coverage(s):
+    fig, a = chart(3.3)
+    a.grid(False)
+    cutoff = date.fromisoformat(CUTOFF)
+    a.axvline(cutoff, color=INK, ls="--", lw=1)
+    rows = [
+        ("Bitcoin and equities", s.prices, "UTC close / sessions"),
+        ("Blocks and fees", s.chain, "UTC day / epoch end"),
+        (
+            "Pool shares",
+            data("mining-pools-and-bip110-2023", "daily_pool_snapshots"),
+            "Daily snapshot",
+        ),
+        (
+            "Miner filings",
+            data("public-miners-filings-2023", "filings"),
+            "Filing acceptance",
+        ),
+        (
+            "Treasury filings",
+            data("corporate-treasuries-mnav-2023", "filings"),
+            "Filing acceptance",
+        ),
+        (
+            "Treasury values",
+            data("corporate-treasuries-mnav-2023", "daily_mnav"),
+            "Equity sessions",
+        ),
+        (
+            "Funds and futures",
+            data("etf-and-cme-flows-2024", "daily_flows"),
+            "Market sessions",
+        ),
+        (
+            "Futures positioning",
+            data("cftc-cot-releases-2023", "reports"),
+            "Weekly release",
+        ),
+    ]
+    for i, (_, records, release) in enumerate(rows):
+        dates = [
+            date.fromisoformat((r.get("as_of_utc") or r["effective_released_utc"])[:10])
+            for r in records
+        ]
+        for side, color in [(True, BLUE), (False, RED)]:
+            x = [d for d in dates if (d <= cutoff) == side]
+            a.plot(x, [i] * len(x), "|", ms=10, mew=1, color=color)
+        a.text(
+            1.025, i, release, transform=a.get_yaxis_transform(), va="center", size=8.5
+        )
+    a.set_yticks(range(len(rows)), [row[0] for row in rows])
+    a.set_ylim(len(rows) - 0.6, -1.3)
+    a.text(cutoff, -0.95, "Feb 17, 2026  ", ha="right", weight="bold")
+    a.text(
+        1.025,
+        -0.95,
+        "Available at",
+        transform=a.get_yaxis_transform(),
+        size=8.5,
+        weight="bold",
+    )
+    a.set_xticks([date(y, 1, 1) for y in range(2023, 2027)], range(2023, 2027))
+    a.set_xlim(date(2022, 10, 1), s.days[-1])
+    a.set_xlabel("Before cutoff   /   Evaluation through Dec 6, 2026")
+    return fig
+
+
+def evaluation(s):
+    fig, a = panel(2.85, "Evaluation  /  schematic")
+    for i, (name, method, question, limit) in enumerate(
+        [
+            (
+                "1   Frozen baseline",
+                "February grids · v1.2.0",
+                "Do the stress curves match the data?",
+                "Compare like price bins, not daily paths.",
+            ),
+            (
+                "2   Historical replay",
+                "Fixed settings · observed equities",
+                "Does the model reproduce the period?",
+                "Compare paths, not a prospective forecast.",
+            ),
+            (
+                "3   Switches on and off",
+                "Shared shocks · 32 combinations",
+                "Which links move the results?",
+                "Separate effects within this calibration.",
+            ),
+        ]
+    ):
+        y = 62 - i * 29
+        box(a, 1, y, 39, 23, name, method)
+        arrow(a, 41, y + 11, 45, y + 11)
+        box(a, 46, y, 53, 23, question, limit, TEAL)
+    return fig
+
+
+PLOTS = [
+    overview,
+    literature,
+    model,
+    epochs,
+    fleets,
+    pools,
+    fees,
+    cascade,
+    coverage,
+    evaluation,
+]
 
 
 def render(folder, output):

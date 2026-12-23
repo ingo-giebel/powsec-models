@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261223-002
+
+```yaml
+id: "CHG-20261223-002"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+Adds pool concentration, fees, the selling loop, data coverage and evaluation design.
 
 ## CHG-20261223-001
 

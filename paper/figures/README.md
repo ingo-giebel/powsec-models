@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -41,6 +41,16 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-04-epochs.svg](study-04-epochs.svg) | Study plate 4: epochs (SVG) |
 | [study-05-fleets.pdf](study-05-fleets.pdf) | Study plate 5: fleets (PDF) |
 | [study-05-fleets.svg](study-05-fleets.svg) | Study plate 5: fleets (SVG) |
+| [study-06-pools.pdf](study-06-pools.pdf) | Study plate 6: pools (PDF) |
+| [study-06-pools.svg](study-06-pools.svg) | Study plate 6: pools (SVG) |
+| [study-07-fees.pdf](study-07-fees.pdf) | Study plate 7: fees (PDF) |
+| [study-07-fees.svg](study-07-fees.svg) | Study plate 7: fees (SVG) |
+| [study-08-cascade.pdf](study-08-cascade.pdf) | Study plate 8: cascade (PDF) |
+| [study-08-cascade.svg](study-08-cascade.svg) | Study plate 8: cascade (SVG) |
+| [study-09-coverage.pdf](study-09-coverage.pdf) | Study plate 9: coverage (PDF) |
+| [study-09-coverage.svg](study-09-coverage.svg) | Study plate 9: coverage (SVG) |
+| [study-10-evaluation.pdf](study-10-evaluation.pdf) | Study plate 10: evaluation (PDF) |
+| [study-10-evaluation.svg](study-10-evaluation.svg) | Study plate 10: evaluation (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
