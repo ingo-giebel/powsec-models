@@ -14,6 +14,20 @@ parent: "README.md"
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
 
+## CHG-20261223-002
+
+```yaml
+id: "CHG-20261223-002"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "forecasts"
+breaking: false
+```
+
+Adds forecasts of fees for one and seven days and of the risk of a 10% fall within seven days (model version `1.1.0`), with their evaluation. The first five models are unchanged.
+
 ## CHG-20261223-001
 
 ```yaml

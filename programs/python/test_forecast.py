@@ -2,6 +2,7 @@
 
 import json
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -26,6 +27,18 @@ def market(n=420, seed=1, waves=0.0):
         )
         price = path[-1]
     return candles
+
+
+def daily_fees(candles, seed=2):
+    """Fees that follow the weekday and drift slowly."""
+    rng = np.random.default_rng(seed)
+    level, out = 0.0, {}
+    for day in candles:
+        level = 0.9 * level + rng.normal(0, 0.1)
+        weekend = datetime.fromisoformat(day).weekday() >= 5
+        blocks = int(rng.poisson(144))
+        out[day] = (3 * np.exp(level - 0.3 * weekend) * blocks / 144, blocks)
+    return out
 
 
 def chain(n=30, seconds=540):
@@ -114,31 +127,45 @@ def offline(monkeypatch):
     monkeypatch.setattr(
         f, "coinbase", lambda a, b: {d: v for d, v in candles.items() if d <= b}
     )
+    monkeypatch.setattr(
+        f, "bitstamp", lambda a, b: {d: v for d, v in candles.items() if d <= b}
+    )
     monkeypatch.setattr(f, "blocks", lambda last: (epochs, closes))
-    return candles, epochs
+    fees = daily_fees(candles)
+    monkeypatch.setattr(
+        f, "daily_fees", lambda last: {d: v for d, v in fees.items() if d <= last}
+    )
+    return SimpleNamespace(
+        market=f.Market(candles),
+        long=f.Market(candles),
+        fees=np.array([v[0] for v in fees.values()]),
+        epochs={k: (h, s, 0.1) for k, (h, s, _) in epochs.items()},
+    )
 
 
 def test_issue_and_score(offline, tmp_path):
-    candles, epochs = offline
     sealed = f.issue()
     assert sealed["data_through"] == "2025-02-23"
     assert sealed["next_day"]["date"] == "2025-02-24"
     low, high = sealed["next_day"]["range_90_usd"]
     assert low < sealed["price_usd"] < high
     assert 0 < sealed["next_day"]["probability_move_4_percent"] < 1
-    full = f.Market(candles)
-    known = {k: (h, s, 0.1) for k, (h, s, _) in epochs.items()}
-    out = f.losses(sealed, full, known)
+    assert 0 < sealed["next_7_days"]["probability_fall_10_percent"] < 1
+    assert sealed["next_day"]["fees_btc"] == pytest.approx(3, rel=0.7)
+    out = f.losses(sealed, offline)
     assert set(out) == {
         "volatility 1 d",
         "volatility 7 d",
         "range 1 d",
         "move 1 d",
+        "fees 1 d",
+        "fees 7 d",
+        "fall 7 d",
         "difficulty",
     }
     assert out["difficulty"]["no change"] == pytest.approx(10)
     late = sealed | {"issued_utc": "2025-02-24T09:00:00+00:00"}
-    assert set(f.losses(late, full, known)) == {"difficulty"}
+    assert set(f.losses(late, offline)) == {"difficulty"}
     (tmp_path / "2025-02-23.json").write_text(json.dumps(sealed))
     assert f.score(tmp_path)["forecasts"] == 1
 
@@ -151,6 +178,55 @@ def test_evaluation_prefers_the_model_when_it_is_right():
     epochs, closes = chain()
     noisy = f.evaluate_difficulty(epochs, closes, 10, 25)
     assert noisy["mean_error_points"]["model"] < noisy["mean_error_points"]["no change"]
+
+
+def test_network_forecasts_ignore_later_data():
+    candles = market(500)
+    table = np.array(list(daily_fees(candles).values()))
+    a = f.Market(candles)
+    b = f.Market(
+        {d: v if i <= 400 else (9, 9, 9, 9) for i, (d, v) in enumerate(candles.items())}
+    )
+    changed = np.where(np.arange(500)[:, None] <= 400, table, 7.0)
+    for h in (1, 7):
+        x = f.fee_forecasts(a, *table.T, h, [400])
+        y = f.fee_forecasts(b, *changed.T, h, [400])
+        assert {k: v[400] for k, v in x.items()} == {k: v[400] for k, v in y.items()}
+    x, _ = f.fall_risk(a, [400], 1)
+    y, _ = f.fall_risk(b, [400], 1)
+    assert {k: v[400] for k, v in x.items()} == {k: v[400] for k, v in y.items()}
+
+
+def test_network_evaluation_finds_the_weekday_pattern():
+    candles = market(900, waves=0.9)
+    fees = np.array(list(daily_fees(candles).values()))
+    m = f.Market(candles)
+    world = SimpleNamespace(long=m, fees=fees[:, 0], count=fees[:, 1])
+    result = f.evaluate_network(world, m.days[600], m.days[-1])
+    assert result["fees 1 d"]["error_reduction_percent"] > 10
+    assert result["fees 1 d"]["p_value"] < 0.05
+    assert result["fall 7 d"]["count"] == 293
+
+
+def test_fees_from_blocks_count_only_the_day(monkeypatch):
+    first = int(f.seconds("2026-01-02"))
+
+    def reply(url):
+        if "timestamp" in url:
+            return {"height": 14}
+        top = int(url.rsplit("/", 1)[1])
+        return [
+            {
+                "height": h,
+                "timestamp": first + (h - 4) * 9000,
+                "extras": {"totalFees": 10**8},
+            }
+            for h in range(top, top - 5, -1)
+        ]
+
+    monkeypatch.setattr(f, "fetch", reply)
+    monkeypatch.setattr(f.time, "sleep", lambda _: None)
+    assert f.fees_from_blocks("2026-01-02") == (10.0, 10)
 
 
 def test_tests_and_losses():

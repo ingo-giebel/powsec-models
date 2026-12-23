@@ -1,4 +1,4 @@
-"""Forecast how strongly bitcoin will move and the next difficulty change.
+"""Forecast price swings, fall risk, fees and the next difficulty change.
 
 The models say nothing about the direction of the price. `issue` prints one sealed
 forecast, `score` compares past forecasts with what happened, and `evaluate` repeats
@@ -19,9 +19,12 @@ import pandas as pd
 from scipy import stats
 from sklearn.linear_model import LogisticRegression
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 START = "2015-07-20"
+BITSTAMP_START = "2011-08-18"
 MOVE = 0.04
+FALL = 0.10
+WEEK = 7
 TAU = np.array([0.05, 0.95])
 EPOCH = 2016
 TARGET = EPOCH * 600
@@ -132,6 +135,56 @@ def large_move(close, var, weekday, days):
             ((x[known] - m) / s)[:, None], event[known]
         )
         out["model"][t] = fit.predict_proba([[(x[t] - m) / s]])[0, 1]
+    return out, event
+
+
+def log_mean(values, k):
+    return np.log(pd.Series(values).rolling(k).mean().to_numpy())
+
+
+def fee_forecasts(market, fees, count, h, days):
+    """Log of the mean daily fees over the next h days."""
+    y = np.log(later_mean(fees, h))
+    last, week, month = np.log(fees), log_mean(fees, 7), log_mean(fees, 30)
+    out = {"last day": last, "7-day mean": week, "30-day mean": month}
+    columns = [last, week, month]
+    if h == 1:
+        out["same weekday"] = pd.Series(last).shift(6).to_numpy()
+        tomorrow = (market.weekday + 1) % 7
+        columns += [(tomorrow == d).astype(float) for d in range(6)]
+        columns += [np.log(count), log_mean(market.var, 7)]
+    x = np.column_stack(columns)
+    out["model"] = np.full(len(y), np.nan)
+    for t in days:
+        past = np.arange(FIRST_WINDOW, t - h + 1)
+        b = least_squares(x[past], y[past])
+        out["model"][t] = b[0] + x[t] @ b[1:]
+    return out
+
+
+def fall_risk(market, fits, every):
+    """Probability that a low of the next seven days is at least 10% below today."""
+    n = len(market.close)
+    lowest = np.full(n, np.nan)
+    windows = np.lib.stride_tricks.sliding_window_view(market.low, WEEK)
+    lowest[: n - WEEK] = windows[1:].min(axis=1)
+    fell = np.expm1(lowest - market.close) <= -FALL
+    event = np.where(np.isfinite(lowest), fell, np.nan)
+    finished = pd.Series(event).shift(WEEK)
+    out = {
+        "past frequency": finished.expanding(200).mean().to_numpy(),
+        "last 365 days": finished.rolling(365).mean().to_numpy(),
+        "model": np.full(n, np.nan),
+    }
+    x = np.column_stack([log_mean(market.var, k) for k in (7, 30, 90)])
+    for t in fits:
+        past = np.arange(89, t - WEEK + 1)
+        m, s = x[past].mean(0), x[past].std(0)
+        fit = LogisticRegression(alpha=1.0, max_iter=300).fit(
+            (x[past] - m) / s, event[past] > 0
+        )
+        days = np.arange(t, min(t + every, n))
+        out["model"][days] = fit.predict_proba((x[days] - m) / s)[:, 1]
     return out, event
 
 
@@ -250,6 +303,41 @@ def bitstamp(first, last):
     return out
 
 
+def daily_fees(last):
+    """Total fees in BTC and number of blocks per day."""
+    rows = fetch(
+        "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics",
+        assets="btc",
+        metrics="FeeTotNtv,BlkCnt",
+        frequency="1d",
+        start_time=BITSTAMP_START,
+        end_time=last,
+        page_size=10000,
+    )["data"]
+    out = {r["time"][:10]: (float(r["FeeTotNtv"]), int(r["BlkCnt"])) for r in rows}
+    day = date.fromisoformat(max(out))
+    while (day := day + timedelta(days=1)).isoformat() <= last:
+        # Coin Metrics publishes some hours after midnight; add up the blocks.
+        out[day.isoformat()] = fees_from_blocks(day.isoformat())
+    return out
+
+
+def fees_from_blocks(day):
+    api = "https://mempool.space/api/v1"
+    first = int(seconds(day))
+    end = first + 86400
+    height = fetch(f"{api}/mining/blocks/timestamp/{end - 1}")["height"]
+    total, count, stamp = 0, 0, end
+    while stamp >= first - 7200:
+        for block in fetch(f"{api}/blocks/{height}"):
+            height, stamp = block["height"] - 1, block["timestamp"]
+            if first <= stamp < end:
+                total += block["extras"]["totalFees"]
+                count += 1
+        time.sleep(0.2)
+    return total / 1e8, count
+
+
 def seconds(day):
     return datetime.fromisoformat(day + "T00:00:00+00:00").timestamp()
 
@@ -296,12 +384,38 @@ class Market:
         if not (gaps == 86400).all():
             raise ValueError("Missing daily candles")
         o, h, low, self.close = np.log([candles[d] for d in self.days]).T
-        self.var = garman_klass(o, h, low, self.close)
+        self.low = low
+        self.var = np.maximum(garman_klass(o, h, low, self.close), 1e-7)
         self.ret = np.r_[0, np.diff(self.close)]
         self.weekday = np.array([date.fromisoformat(d).weekday() for d in self.days])
 
     def volatility(self, h, days):
         return volatility(self.var, self.ret, self.weekday, h, days)
+
+
+class World:
+    """Everything the forecasts need up to one day."""
+
+    def __init__(self, last):
+        self.last = last
+        self.candles = {
+            "coinbase": coinbase(START, last),
+            "bitstamp": bitstamp(BITSTAMP_START, last),
+        }
+        self.epochs, self.closes = blocks(last)
+        self.daily = daily_fees(last)
+        series = [*self.candles.values(), self.daily]
+        if any(max(s) != last for s in series) or self.closes[-1][0] != last:
+            raise ValueError(f"No complete data for {last}")
+        self.market = Market(self.candles["coinbase"])
+        self.long = Market(self.candles["bitstamp"])
+        table = [self.daily[d] for d in self.long.days]
+        self.fees, self.count = np.array(table, float).T
+
+    def digest(self):
+        parts = [self.candles, self.epochs, self.closes, self.daily]
+        source = json.dumps(parts, sort_keys=True, default=int)
+        return hashlib.sha256(source.encode()).hexdigest()
 
 
 # --- commands ---------------------------------------------------------------
@@ -318,11 +432,8 @@ def rounded(value):
 def issue():
     now = datetime.now(UTC)
     last = (now.date() - timedelta(days=1)).isoformat()
-    candles = coinbase(START, last)
-    epochs, closes = blocks(last)
-    if max(candles) != last or closes[-1][0] != last:
-        raise ValueError(f"No complete data for {last}")
-    m = Market(candles)
+    world = World(last)
+    m, epochs, closes = world.market, world.epochs, world.closes
     t = len(m.days) - 1
     warm = range(120, t + 1)
     day, week = m.volatility(1, warm), m.volatility(7, [t])
@@ -330,22 +441,30 @@ def issue():
     moves, _ = large_move(m.close, day["model"], m.weekday, [t])
     price = float(np.exp(m.close[t]))
     row = difficulty(epochs, closes, max(epochs)).iloc[-1]
-    source = json.dumps([candles, epochs, closes], sort_keys=True, default=int)
+    end = len(world.long.days) - 1
+    fees = {
+        h: fee_forecasts(world.long, world.fees, world.count, h, [end])
+        for h in (1, WEEK)
+    }
+    risk, _ = fall_risk(world.long, [end], 1)
     return rounded(
         {
             "model_version": VERSION,
             "issued_utc": now.isoformat(timespec="seconds"),
             "data_through": last,
-            "input_sha256": hashlib.sha256(source.encode()).hexdigest(),
+            "input_sha256": world.digest(),
             "price_usd": price,
             "next_day": {
                 "date": (now.date()).isoformat(),
                 "daily_volatility_percent": 100 * float(np.sqrt(day["model"][t])),
                 "range_90_usd": (price * np.exp(ranges["model"][t])).tolist(),
                 "probability_move_4_percent": float(moves["model"][t]),
+                "fees_btc": float(np.exp(fees[1]["model"][end])),
             },
             "next_7_days": {
-                "daily_volatility_percent": 100 * float(np.sqrt(week["model"][t]))
+                "daily_volatility_percent": 100 * float(np.sqrt(week["model"][t])),
+                "probability_fall_10_percent": float(risk["model"][end]),
+                "fees_btc_per_day": float(np.exp(fees[WEEK]["model"][end])),
             },
             "next_difficulty": {
                 "epoch": int(row["epoch"]),
@@ -361,6 +480,9 @@ def issue():
                 "variance_7": {k: float(v[t]) for k, v in week.items()},
                 "range_1": {k: v[t].tolist() for k, v in ranges.items()},
                 "move_1": {k: float(v[t]) for k, v in moves.items()},
+                "log_fees_1": {k: float(v[end]) for k, v in fees[1].items()},
+                "log_fees_7": {k: float(v[end]) for k, v in fees[WEEK].items()},
+                "fall_7": {k: float(v[end]) for k, v in risk.items()},
                 "difficulty": {
                     k: float(row[k])
                     for k in ("no change", "known part", "pace", "model")
@@ -380,9 +502,10 @@ def pinball(actual, quantiles):
     return float(np.mean(np.maximum(TAU * d, (TAU - 1) * d)))
 
 
-def losses(forecast, market, epochs):
+def losses(forecast, world):
     """Losses of one sealed forecast for every target that is already known."""
     out = {}
+    market, long = world.market, world.long
     f = forecast["for_scoring"]
     t = market.days.index(forecast["data_through"])
     issued = datetime.fromisoformat(forecast["issued_utc"])
@@ -399,7 +522,19 @@ def losses(forecast, market, epochs):
             event = abs(np.expm1(r)) >= MOVE
             out["range 1 d"] = {k: pinball(r, v) for k, v in f["range_1"].items()}
             out["move 1 d"] = {k: (v - event) ** 2 for k, v in f["move_1"].items()}
-    known = epochs.get(forecast["next_difficulty"]["epoch"], (0, 0, None))[2]
+        if "fall_7" in f:
+            end = long.days.index(forecast["data_through"])
+            for h in (1, WEEK):
+                if end + h < len(long.days):
+                    actual = np.log(world.fees[end + 1 : end + h + 1].mean())
+                    out[f"fees {h} d"] = {
+                        k: (v - actual) ** 2 for k, v in f[f"log_fees_{h}"].items()
+                    }
+            if end + WEEK < len(long.days):
+                low = long.low[end + 1 : end + WEEK + 1].min()
+                fell = np.expm1(low - long.close[end]) <= -FALL
+                out["fall 7 d"] = {k: (v - fell) ** 2 for k, v in f["fall_7"].items()}
+    known = world.epochs.get(forecast["next_difficulty"]["epoch"], (0, 0, None))[2]
     if known is not None:
         out["difficulty"] = {
             k: abs(v - 100 * known) for k, v in f["difficulty"].items()
@@ -410,11 +545,11 @@ def losses(forecast, market, epochs):
 def score(folder):
     files = sorted(folder.glob("*.json"))
     last = (datetime.now(UTC).date() - timedelta(days=1)).isoformat()
-    market, (epochs, _) = Market(coinbase(START, last)), blocks(last)
+    world = World(last)
     table = {}
     for path in files:
         sealed = json.loads(path.read_bytes())
-        for name, values in losses(sealed, market, epochs).items():
+        for name, values in losses(sealed, world).items():
             table.setdefault(name, []).append(values)
     return rounded(
         {
@@ -506,6 +641,30 @@ def evaluate_difficulty(epochs, closes, first, last):
     }
 
 
+def evaluate_network(world, first, last):
+    """Fees and fall risk; the logistic model is refitted every seven days."""
+    market = world.long
+    a, b = market.days.index(first), market.days.index(last)
+    out = {}
+    for h in (1, WEEK):
+        warm = range(500, len(market.days))
+        forecasts = fee_forecasts(market, world.fees, world.count, h, warm)
+        actual = np.log(later_mean(world.fees, h))
+        loss = {k: (v - actual) ** 2 for k, v in forecasts.items()}
+        days = np.arange(a, min(b, len(market.days) - 1 - h) + 1)
+        out[f"fees {h} d"] = compare(loss, days, h)
+        miss = np.abs(np.expm1(forecasts["model"] - actual))[days]
+        out[f"fees {h} d"]["median_miss_percent"] = 100 * float(np.median(miss))
+    risk, event = fall_risk(market, range(500, len(market.days), WEEK), WEEK)
+    days = np.arange(a, min(b, len(market.days) - 1 - WEEK) + 1)
+    out["fall 7 d"] = compare({k: (v - event) ** 2 for k, v in risk.items()}, days, 7)
+    order = days[np.argsort(risk["model"][days])]
+    fifth = len(days) // 5
+    out["fall 7 d"]["frequency_top_fifth_percent"] = 100 * event[order[-fifth:]].mean()
+    out["fall 7 d"]["frequency_low_fifth_percent"] = 100 * event[order[:fifth]].mean()
+    return out
+
+
 def evaluate():
     last = "2026-12-06"
     epochs, closes = blocks(last)
@@ -522,6 +681,13 @@ def evaluate():
             out.setdefault(name, {})[source.__name__] = result
     for name, (_, _, first, final) in periods.items():
         out[name]["difficulty"] = evaluate_difficulty(epochs, closes, first, final)
+    world = World("2026-12-22")
+    for first, final in (
+        ("2019-01-01", "2022-12-31"),
+        ("2023-01-01", "2026-12-22"),
+        ("2019-01-01", "2026-12-22"),
+    ):
+        out[f"{first} to {final}"] = evaluate_network(world, first, final)
     return rounded(out)
 
 

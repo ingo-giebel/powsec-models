@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -16,7 +16,7 @@ This content area holds forecasts that are published before the outcome is known
 
 ## 1. What we forecast
 
-Table 1 lists the five forecasts. None of them says whether the price will rise or fall.
+Table 1 lists the eight forecasts. None of them says whether the price will rise or fall.
 
 **Table 1.** Forecasts. `Question` names the target, `Model` the method, and `Must beat` the simple rules it is measured against.
 
@@ -26,13 +26,18 @@ Table 1 lists the five forecasts. None of them says whether the price will rise 
 | How strongly over the next seven days? | The same without the weekday | Last day; averages of 7 days, 30 days and all days |
 | In which range will tomorrow's price lie with 90% probability? | Expected swing times the usual size of past surprises | Range of all past days, with and without weekday |
 | How likely is a move of 4% or more tomorrow? | Logistic regression on the expected swing | Past frequency, with and without weekday |
+| How likely is a fall of 10% or more at some point in the next seven days? | Logistic regression on the swings of the last week, month and quarter | Past frequency, over all days and over the last 365 days |
+| How much will users pay in fees tomorrow? | Regression on the fees of the last day, week and month, the weekday, the number of blocks and recent price swings | Last day; same weekday; averages of 7 and 30 days |
+| How much per day over the next seven days? | Regression on the fees of the last day, week and month | Last day; averages of 7 and 30 days |
 | How will the next adjustment change mining difficulty? | Pace of the blocks so far, combined with past epochs | No change; known blocks only; pace alone |
 
 ## 2. Test on earlier years
 
 We built the models on data from 2023 and 2024. The choice between three similar models for the swings also used results from 2025 and 2026. We then tested the models unchanged on July 2016 to December 2022, years that had played no part in building them. Table 2 shows the result.
 
-**Table 2.** Test on 2016 to 2022. `Gain` is the reduction in error against the best simple rule, `p` the chance of such a gain if the model were no better than one of the rules.
+Three models came later the same day: the two for fees and the one for falls. We chose them on data up to 2018 and tested them on January 2019 to December 22, 2026. For these, both halves of the period had to show a gain.
+
+**Table 2.** Test on later or earlier years. `Gain` is the reduction in error against the best simple rule, `p` the chance of such a gain if the model were no better than one of the rules.
 
 | Forecast | Cases | Gain | p |
 |---|---:|---:|---:|
@@ -41,15 +46,20 @@ We built the models on data from 2023 and 2024. The choice between three similar
 | Range, one day | 2,374 | 4% | 0.02 |
 | Move of 4%, one day | 2,374 | 7% | < 0.0001 |
 | Next difficulty change | 174 | 20% | 0.003 |
+| Fall of 10% within seven days | 2,906 | 5% | 0.0007 |
+| Fees, one day | 2,912 | 33% | < 0.0001 |
+| Fees, seven days | 2,906 | 18% | < 0.0001 |
 
-All five remain significant after correction for seven tests. A second exchange, Bitstamp, gives the same result. A sixth candidate, following the price trend of the last 28 days, failed. The first run was spoiled by one faulty Coinbase record, a low of $0.06 on April 15, 2017; it is replaced by the Bitstamp record. Later years agree in direction, but the seven-day swing and the difficulty forecast are not significant there. The [full results](evaluation.json) can be repeated with `forecast.py evaluate`.
+The first five remain significant after correction for seven tests, the other three after correction for twelve. A second exchange, Bitstamp, gives the same result for the first five.
+
+Other candidates failed: the price itself over 1, 7, 30 and 90 days, whatever signal we used; mining power 30 and 90 days ahead; fees, price swings and price ranges 30 days ahead; the seven-day price range; and a fall of 20% within 30 days. The first run was spoiled by one faulty Coinbase record, a low of $0.06 on April 15, 2017; it is replaced by the Bitstamp record. Later years agree in direction, but the seven-day swing and the difficulty forecast are not significant there. The [full results](evaluation.json) can be repeated with `forecast.py evaluate`.
 
 ## 3. Rules of the live test
 
 1. A forecast is made every day shortly after midnight UTC, with data up to the end of the previous day.
 2. A daily forecast counts only if it was made within two hours after its data end. A difficulty forecast counts if it was made before the adjustment.
 3. Published files are never changed. The Git history shows when each one appeared. Missing days stay missing and are not filled in later.
-4. The models, version `1.0.0`, stay fixed. A changed model gets a new version and starts its own test.
+4. The models stay fixed. Version `1.0.0` held the first five; version `1.1.0` adds three and leaves the five unchanged. A changed model would get a new version and start its own test.
 5. The main evaluation takes place on June 30, 2027. The main question is the one-day swing: is its error lower than that of every simple rule? All other results are reported next to it, good or bad.
 6. These forecasts are research. They are not investment advice.
 
@@ -64,8 +74,8 @@ Table 3 maps each entry of this directory to its responsibility.
 | Entry | Responsibility |
 |---|---|
 | [`live`](live/) | One file per forecast, named after the last day of its data |
-| [evaluation.json](evaluation.json) | Results on 2016 to 2022 and on two later periods |
+| [evaluation.json](evaluation.json) | Results for all test periods |
 | [scores.json](scores.json) | Mean error of the live forecasts and of the simple rules so far |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
-The program is [forecast.py](../programs/python/forecast.py). Prices come from Coinbase, block counts from Coin Metrics, and difficulty from mempool.space.
+The program is [forecast.py](../programs/python/forecast.py). Prices come from Coinbase and Bitstamp, block counts and fees from Coin Metrics, and difficulty from mempool.space. Coin Metrics publishes fees some hours after midnight, so the fees of the last day are added up from the blocks at mempool.space. On two days we checked, the two sources differed by 2% and 4%.

@@ -1,5 +1,5 @@
 {
-  "model_version": "1.0.0",
+  "model_version": "1.1.0",
   "2016-07 to 2022-12": {
     "coinbase": {
       "volatility 1 d": {
@@ -217,6 +217,78 @@
       "error_reduction_percent": 19.3299,
       "p_value": 0.0839033,
       "coverage_percent": 88.7372
+    }
+  },
+  "2019-01-01 to 2022-12-31": {
+    "fees 1 d": {
+      "count": 1461,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 48.4607,
+      "p_value": 3.6403e-25,
+      "median_miss_percent": 12.1896
+    },
+    "fees 7 d": {
+      "count": 1461,
+      "best_simple_rule": "7-day mean",
+      "error_reduction_percent": 15.3316,
+      "p_value": 8.0403e-06,
+      "median_miss_percent": 16.7001
+    },
+    "fall 7 d": {
+      "count": 1461,
+      "best_simple_rule": "past frequency",
+      "error_reduction_percent": 4.85385,
+      "p_value": 0.00957406,
+      "frequency_top_fifth_percent": 35.274,
+      "frequency_low_fifth_percent": 11.3014
+    }
+  },
+  "2023-01-01 to 2026-12-22": {
+    "fees 1 d": {
+      "count": 1451,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 21.024,
+      "p_value": 1.82284e-08,
+      "median_miss_percent": 11.8915
+    },
+    "fees 7 d": {
+      "count": 1445,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 9.95667,
+      "p_value": 0.0303746,
+      "median_miss_percent": 18.3816
+    },
+    "fall 7 d": {
+      "count": 1445,
+      "best_simple_rule": "last 365 days",
+      "error_reduction_percent": 3.11347,
+      "p_value": 0.0232448,
+      "frequency_top_fifth_percent": 15.917,
+      "frequency_low_fifth_percent": 7.26644
+    }
+  },
+  "2019-01-01 to 2026-12-22": {
+    "fees 1 d": {
+      "count": 2912,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 33.0064,
+      "p_value": 4.36826e-20,
+      "median_miss_percent": 12.0743
+    },
+    "fees 7 d": {
+      "count": 2906,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 17.815,
+      "p_value": 1.22354e-05,
+      "median_miss_percent": 17.5025
+    },
+    "fall 7 d": {
+      "count": 2906,
+      "best_simple_rule": "last 365 days",
+      "error_reduction_percent": 5.44235,
+      "p_value": 0.000664968,
+      "frequency_top_fifth_percent": 27.7108,
+      "frequency_low_fifth_percent": 8.77797
     }
   }
 }

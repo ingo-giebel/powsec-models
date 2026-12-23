@@ -17,3 +17,4 @@ __pycache__/
 .eggs/
 dist/
 build/
+.coverage

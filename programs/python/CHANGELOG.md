@@ -14,6 +14,20 @@ parent: "README.md"
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
 
+## CHG-20261223-011
+
+```yaml
+id: "CHG-20261223-011"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+Adds models for fees and for the risk of a 10% fall to the forecast program, a second price source, and tests that later data cannot change a forecast.
+
 ## CHG-20261223-010
 
 ```yaml
