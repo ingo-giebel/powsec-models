@@ -932,11 +932,13 @@ the days on which it was most confident. None of the 48 tests passed.
 After correction for their number, the smallest \(p\) is 0.25.
 
 The closest miss is the 28-day trend for the next seven days. The price
-moved with it 4.4 percentage points more often than usual (\(p = 0.006\)
-before correction, 0.29 after). Among 48 tests, such a result can arise
-by chance. It deserves one test on new data, no more. A small edge could
-also have escaped us: at one day, the tests could detect only edges of
-about 3.5 points or more.
+moved the way this model leaned on 53.5\% of days; past frequencies
+alone implied 49.1\%. The test, which gives more weight to days with a
+stronger signal, yields \(p = 0.006\) before correction and 0.29 after.
+Among 48 tests, such a result can arise by chance. It deserves one test
+on new data, no more. A small edge could also have escaped us: at one
+day, the tests could reliably detect only edges of roughly 3.5 to 5
+points, depending on the signal.
 
 Other forecasts failed as well: mining power 30 and 90 days ahead;
 miners' revenue per unit of mining power over 7 and 14 days; the price
@@ -976,7 +978,13 @@ each model and changed only the horizon, from one to 60 days
 seven days for swings and up to five for a 10\% fall. Since 2023, only
 the one-day swing shows one. Beyond that, the data allow both a useful
 gain and none. For swings since 2023, the model was even worse than a
-plain 90-day average from 21 days on.
+plain 90-day average from 21 days on, if each horizon is judged alone.
+
+Even this picture is somewhat too favorable. In a simulation built to be
+difficult, the 95\% bands held the true value in only 87\% of cases. And
+they do not allow for the fact that the best simple rule was picked from
+the same data. With bands that do, the gains for swings and falls reach
+only three days from 2016 to 2022, and none is visible since 2023.
 
 \section{What Passed}\label{sec-works}
 
@@ -1196,7 +1204,9 @@ were written down before we loaded the data (Table~\ref{tbl-coins}).
   >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3200}}@{}}
 \caption{The unchanged models on six other cryptocurrencies, from 2017
 to 2020 onward, depending on the coin, to December 22, 2026. \(p\) is
-corrected for eight tests.}\label{tbl-coins}\tabularnewline
+corrected for eight tests and belongs to the first gain in each row;
+against the one-year rules, it is 0.003 for the range and below 0.001
+for the 4\% move.}\label{tbl-coins}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Forecast
@@ -1235,20 +1245,26 @@ Fall of 10\%, 7 days & 3\% & 0.15 & Failed \\
 Next difficulty, Litecoin only & 8\% & 0.15 & Failed \\
 \end{longtable}
 
-\textbf{One bad record decided the two swing tests.} Our own cleaning
-rule had replaced a real trading day of Ethereum Classic with a day
-without any trades from another exchange. Without this mistake, both
+\textbf{One bad record decided the two swing tests.} On December 4,
+2026, Ethereum Classic fell sharply. Our own cleaning rule replaced this
+day with a record from another exchange in which the price did not move
+at all. A third exchange confirms the fall. Without this mistake, both
 swing forecasts pass. But we corrected it after seeing the result, so
-the first verdict stands.
+the first verdict stands. The swing tests also depend on a second
+repair: if Ether's faulty low of \$0.10 on June 21, 2017 is put back,
+both fail again.
 
 \textbf{The fee result is the strongest.} The six coins rise and fall
 with Bitcoin. For price risk, they count like about two independent
 cases, for fees like five to six. The gains are uneven in plain units.
 For fees one day ahead, the typical miss fell from 16.7\% to 14.6\% for
-Ether and from 7.0\% to 6.2\% for Litecoin. It hardly changed for three
-coins and rose from 14.0\% to 22.5\% for Ethereum Classic. As for
-Bitcoin, the 4\% move shows no gain over the one-year rules for Ether
-since 2023.
+Ether and from 7.0\% to 6.2\% for Litecoin. It hardly changed for XRP,
+Bitcoin Cash and Stellar and rose from 14.0\% to 22.5\% for Ethereum
+Classic. For seven days, it fell only for Ether and Stellar and rose for
+the other four. Here, each coin is compared with the simple rule that
+had the smallest typical miss. The models mainly avoid large misses. As
+for Bitcoin, the 4\% move shows no gain over the one-year rules for
+Ether since 2023.
 
 \subsection{Further forecasts: trading volume and daily
 span}\label{sec-volume}
@@ -1261,20 +1277,27 @@ quantities on 2020 to 2022 and on 2023 to 2026. Two passed:
 \item
   \textbf{Trading volume.} Recent volume, the weekday and recent price
   swings forecast how much bitcoin will be traded on Coinbase tomorrow.
-  The typical miss is 25\%, against 33\% for the best simple rule; the
-  error is 44\% lower in both periods. For the average of the next seven
-  days, the error is 16\% and 18\% lower, but the typical miss only
-  falls from 22\% to 21\%.
+  The typical miss is 25\%, against 33\% for the best simple rule. The
+  squared error of logs is 44\% lower in both periods. If the simple
+  rules may also look back one year, 39\% remain since 2023. For the
+  average of the next seven days, this error is 16\% and 18\% lower, but
+  the typical miss only falls from 22\% to 21\%.
 \item
   \textbf{Daily span.} The distance between tomorrow's highest and
-  lowest price is missed by 1.63 percentage points on average, against
-  1.76 for the best simple rule. This model resembles the swing model,
-  which we chose knowing these years. The evidence is therefore weaker.
+  lowest price (100 times the log of their ratio, close to a percentage)
+  is missed by 1.63 points on average, against 1.76 for the best simple
+  rule. The evidence is weaker here, for two reasons: the model ranked
+  first beforehand failed, only the second passed; and that one
+  resembles the swing model, which we chose knowing these years.
 \end{itemize}
 
 A second program confirmed the gains for volume and found a similar one
-for the span (9\% instead of 7 to 8\%). These forecasts came after the
-eight above and are not part of the daily publication yet.
+for the span (9\% instead of 7 to 8\%). A third put all three models
+through the checks of Section~\ref{sec-stress}: it left out single
+years, trained on four years only and added one-year rules, and it
+repeated the volume tests with data from Bitstamp. All three passed
+every check. These forecasts came after the eight above and are not part
+of the daily publication yet.
 
 \subsection{How solid are these results?}\label{sec-stress}
 
@@ -1314,14 +1337,32 @@ add simple rules that look back only one year.
 \textbf{Can the risk forecasts adapt to calmer years?} For the range,
 the 4\% move and the 10\% fall, we compared five adaptive versions each,
 chose one on 2016 to 2022 and tested it on Bitcoin since 2023 and on
-Ether and Litecoin. For the range, averaging the one-year rule with a
-model trained on two years works best. On Bitcoin since 2023, it gains
-4\% against all simple rules (\(p = 0.009\) before correction), and
-90.3\% of the price changes fell inside. But it is not clearly better
-than our present range: on four further coins, it was no better since
-2023. The adapted 4\% forecast states the right average risk, yet its
-gain on Bitcoin is not significant (\(p = 0.17\)). We therefore keep the
-published models.
+Ether and Litecoin. All three beat the simple rules in the joint test.
+None is reliably better than the model we already publish.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Range:} The chosen version averages the one-year rule with a
+  model trained on two years. On Bitcoin since 2023, it gains 4\%
+  against all simple rules (\(p = 0.009\) before correction), and 90.3\%
+  of the price changes fell inside. But since 2023, it was no better
+  than our present range on Ether and Litecoin, nor on four further
+  coins that we checked separately.
+\item
+  \textbf{Move of 4\%:} Since 2023, the present model states an average
+  risk for Bitcoin that is 3.4 points too high. For the chosen version,
+  the difference is \(-0.3\) points, with a 95\% interval from \(-1.8\)
+  to \(1.2\). Yet its gain on Bitcoin is not significant (\(p = 0.17\)),
+  and it still overstates the riskiest fifth of days (18\% against
+  13\%).
+\item
+  \textbf{Fall of 10\%:} The chosen version loses significance in
+  several later checks and is slightly worse than the present model on
+  Bitcoin.
+\end{itemize}
+
+We therefore keep the published models.
 
 One data error decides the result of the swing models. With the raw
 Coinbase data, their errors on 2016 to 2022 are more than twice those of
@@ -1403,6 +1444,11 @@ today. We did not check when each value first appeared or whether it was
 revised later. Replacing the data after June 2021 only showed that later
 values do not change earlier forecasts. Forecasts published in advance
 avoid this problem: they use what the sources offer on that day.
+
+\textbf{Nobody else can verify the order of our work.} We wrote each
+test plan before the run, but we did not publish it at that time. Only
+our own records show the order. For the daily forecasts, the public
+version history shows it.
 
 \textbf{Events overlap.} Forecasts on consecutive days share most of
 their target period. Our tests allow for this, but rare events remain

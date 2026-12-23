@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.20.0"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-016
+
+```yaml
+id: "CHG-20261223-016"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Corrects the account of the third round of tests after an independent audit, which reproduced all corrected p-values and changed no verdict. Separates the hit rate of the price trend from its test. States that the bands over the horizons are too narrow and that a stricter version shows gains for three days at most. Names the comparison rule for typical misses and the results for seven days. Reports that the first-ranked model for the daily span failed, that volume and span passed the further checks, and that no adaptive version is reliably better than the published models. Adds that the test plans were not public before the runs.
 
 ## CHG-20261223-015
 
