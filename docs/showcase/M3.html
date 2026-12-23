@@ -269,8 +269,9 @@ tbody th { font-weight:600; background:none; }
 <p>Equal-weight error fell from 0.365609 to 0.064725 only against the undated v1.2.0 curve, which offers no daily forecasts. Rank agreement remained negative; in the $40,000–45,000 band, modeled and observed ratios nearly matched while about 95% of the second modeled fleet was offline. That band holds a single real day, December 5, so the match does not confirm the modeled shutdown.</p>
 </section>
 <section id="services">
-<h2>Services · Which component drove the miss?</h2>
-<p>The offline Rust replay reused identical random shocks across all 32 combinations of five components. Shapley attribution averages the effect of adding each component in every possible order: liquidity accounted for −1.2120 of −1.2118 log points of price change, even with miner sales included.</p>
+<h2>Services · What did the links between the parts add?</h2>
+<p>The offline Rust replay reused identical random shocks across all 32 combinations of five links. The largest price fall averaged 66% with all links off and 90% with all on. Shapley attribution averages the effect of adding each link in every possible order: the liquidity link (shrinking market depth and the trigger for corporate sales) accounted for −1.2120 of −1.2118 log points of the change in final price.</p>
+<p>The mining shutdown hardly needed these links. With all five off, mining power still fell below half of its starting level in 59 of 64 paths, and its lowest point averaged 8.7% of the start. The lowest real estimate was 70%. Withdrawals triggered by falling prices and forced miner sales stayed active in every combination, so the test does not measure their share.</p>
 <p>The model allowed sales but no inflows: of 1,263,641 BTC, 1,263,257 left the modeled ETFs in the first 270 days. Real net outflow was 8,133 BTC in those days and 98,663 BTC over all 292. Actual flows tracked prices in the same session (rank correlation 0.60) but barely led the next session (0.135).</p>
 </section>
 <section id="resources">

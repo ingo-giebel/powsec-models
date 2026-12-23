@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.22.0"
+version: "0.23.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261223-009
+
+```yaml
+id: "CHG-20261223-009"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "M3.html"
+  - "M4.html"
+breaking: false
+```
+
+States on both draft pages what the switch experiment does and does not show: most of the simulated mining shutdown occurs with all five links off, and withdrawals triggered by falling prices stay active in every combination.
 
 ## CHG-20261223-008
 

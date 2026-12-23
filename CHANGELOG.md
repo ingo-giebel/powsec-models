@@ -23,6 +23,7 @@ author: "Ingo Giebel"
 category: "docs"
 scope:
   - ".gitattributes"
+  - ".typos.toml"
   - "VISION.html"
   - "docs/PROJECT-STATUS.md"
   - "docs/showcase"
@@ -31,7 +32,7 @@ scope:
 breaking: false
 ```
 
-Revises `M3` and `M4` after the design-authority review of December 23, 2026, which did not accept them. The [vision](VISION.html), the milestone pages and the [paper](paper/README.md) now open with purpose, results and meaning. The paper compares the coupled model with simple benchmarks, which had smaller errors in eight of nine main comparisons, and reports that the simulated collapse did not occur. A Python renderer adds nineteen figures from the sealed report. `.gitattributes` keeps the original bytes of the sealed CSV files, whose checksums the renderer verifies. Model code, settings and sealed results are unchanged.
+Revises `M3` and `M4` after the design-authority review of December 23, 2026, which did not accept them. The [vision](VISION.html), the milestone pages and the [paper](paper/README.md) now open with purpose, results and meaning. The paper compares the coupled model with simple benchmarks, which had smaller errors in ten of eleven comparisons, and reports that the simulated collapse did not occur. A Python renderer adds nineteen figures from the sealed report. `.gitattributes` keeps the original bytes of the sealed CSV files, whose checksums the renderer verifies. The spelling check now also skips the prefixed hexadecimal identifiers in generated SVG files. Model code, settings and sealed results are unchanged.
 
 ## CHG-20261223-007
 

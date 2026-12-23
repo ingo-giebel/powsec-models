@@ -4,7 +4,7 @@ import argparse
 import csv
 import hashlib
 import json
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import matplotlib as mpl
@@ -252,26 +252,29 @@ def literature(s):
 
 
 def model(s):
-    fig, a = panel(3.05, "Model  /  schematic  •  selected feedbacks")
-    box(a, 1, 67, 27, 19, "External driver", "BTC and equity shocks")
-    box(a, 36, 67, 27, 19, "5   Liquidity", "Sales move price", RED)
-    box(a, 71, 67, 28, 19, "2   Miners", "Power use and sales")
-    arrow(a, 29, 77, 35, 77)
-    arrow(a, 64, 80, 70, 80)
-    arrow(a, 70, 72, 64, 72)
+    fig, a = panel(3.3, "Model  /  schematic  •  selected feedbacks")
+    box(a, 1, 62, 27, 18, "External driver", "BTC and equity shocks")
+    box(a, 36, 62, 27, 18, "5   Liquidity", "Sales move price", RED)
+    box(a, 71, 62, 28, 18, "2   Miners", "Power use and sales")
+    arrow(a, 29, 71, 35, 71)
+    arrow(a, 64, 74, 70, 74)
+    arrow(a, 70, 67, 64, 67)
+    a.plot([15, 15, 85], [80, 88, 88], color=GRAY, lw=1.2)
+    arrow(a, 85, 88, 85, 81)
+    a.text(84, 90.5, "Direct shock", size=8, ha="right", va="center")
     box(a, 71, 8, 28, 21, "1   Block production", "Time and difficulty")
     box(a, 36, 8, 27, 21, "4   Fees", "Queue and revenue")
     box(a, 1, 8, 27, 21, "3   Pools", "Control and signaling")
-    arrow(a, 80, 65, 80, 31)
-    arrow(a, 91, 31, 91, 65)
-    a.text(75, 48, "Hashrate", ha="right", va="center")
-    a.text(92, 48, "Cost per\nblock", va="center", size=8)
+    arrow(a, 80, 60, 80, 31)
+    arrow(a, 91, 31, 91, 60)
+    a.text(81, 46, "Hash-\nrate", va="center", size=8)
+    a.text(92, 46, "Cost per\nblock", va="center", size=8)
     arrow(a, 70, 19, 64, 19)
     arrow(a, 29, 19, 35, 19)
-    a.plot([50, 50, 73], [29, 56, 56], color=GRAY, lw=1.2)
-    arrow(a, 73, 56, 73, 65)
-    a.text(51, 58, "Fee income", size=8)
-    a.plot([76, 76, 15], [67, 39, 39], color=GRAY, lw=1.2)
+    a.plot([50, 50, 73], [29, 52, 52], color=GRAY, lw=1.2)
+    arrow(a, 73, 52, 73, 60)
+    a.text(51, 54, "Fee income", size=8)
+    a.plot([76, 76, 15], [62, 39, 39], color=GRAY, lw=1.2)
     arrow(a, 15, 39, 15, 31)
     a.text(16, 41, "Active fleets", size=8)
     return fig
@@ -285,7 +288,7 @@ def epochs(s):
     delta = [100 * (diff[i + 1] / diff[i] - 1) for i in x]
     for ax, y, base, col, unit in [
         (a, dur, 14, BLUE, "Duration (days)"),
-        (b, delta, 0, TEAL, "Next change (%)"),
+        (b, delta, 0, TEAL, "Difficulty\nchange (%)"),
     ]:
         ax.bar(
             x,
@@ -337,7 +340,7 @@ def pools(s):
         for r in data("mining-pools-and-bip110-2023", "daily_pool_snapshots")
         if r["date_utc"] > CUTOFF
     ]
-    fig, (a, b) = chart(3.2, 2, sharex=True, gridspec_kw={"height_ratios": [2.2, 1]})
+    fig, (a, b) = chart(3.4, 2, sharex=True, gridspec_kw={"height_ratios": [1.7, 1]})
     lo = series(pools, "hhi_entity_lower_bound")
     hi = series(pools, "hhi_entity_upper_bound")
     a.fill_between(s.days, lo, hi, color="#c5dfea")
@@ -346,44 +349,65 @@ def pools(s):
     a.set_ylabel("Entity concentration\n(sum of squared shares)")
     key(a)
     counts = series(pools, "entity_nakamoto_coefficient_51")
-    b.step(s.days, counts, color=TEAL, lw=1, where="mid")
-    b.set_yticks([2, 3])
-    b.set_ylim(1.7, 3.3)
-    b.set_ylabel("Entities for\n51% of blocks")
+    months = np.array([d.month for d in s.days])
+    for m in np.unique(months):
+        inside = np.flatnonzero(months == m)
+        first, n = s.days[inside[0]], len(inside)
+        share = 100 * np.mean(counts[inside] == 2)
+        b.bar(first, share, width=n - 1, align="edge", color=TEAL)
+        if n > 14:
+            b.annotate(
+                f"{share:.0f}",
+                (first + timedelta(days=n // 2), share),
+                xytext=(0, 2),
+                textcoords="offset points",
+                ha="center",
+                size=8,
+            )
+    b.set_yticks([0, 50, 100])
+    b.set_ylim(0, 108)
+    b.set_ylabel("Days with two-\nentity majority (%)", fontsize=8.5)
     timeline(b, s)
     return fig
 
 
 def fees(s):
-    fig, a = chart(2.6)
+    fig, a = chart(2.9)
     # Fixed illustration only: February scenario, engine4_fee_thermostat.
-    x = np.linspace(0, 4, 201)
-    y = 1 + 8 * x**1.35
-    a.plot(x, y, color=TEAL, lw=2)
-    for i in [0, 1, 2, 3, 4]:
-        a.scatter(i, y[i * 50], color=TEAL)
-        a.annotate(
-            f"{y[i * 50]:.1f}",
-            (i, y[i * 50]),
-            xytext=(-9, 8),
-            ha="right",
-            textcoords="offset points",
-        )
-    a.set_ylim(0, 60)
-    a.set_xlim(-0.3, 4.1)
-    a.set_xticks(range(5))
-    a.set_ylabel("Next fee (satoshis per virtual byte)")
-    a.set_xlabel("Closing backlog (usable blocks)")
-    a.text(
-        0.03,
-        0.93,
-        "SCHEMATIC   /   Calibrated fee rule",
-        transform=a.transAxes,
-        weight="bold",
-        color=GRAY,
-        va="top",
+    limit = 1.2e9 / (4e6 - 4e3)
+    x = np.geomspace(0.05, limit, 201)
+    a.plot(x, 1 + 8 * x**1.35, color=TEAL, lw=2)
+    seen = series(
+        [r for r in s.chain if r["date_utc"] > CUTOFF], "median_feerate_sat_per_vb"
     )
-    a.text(0.03, 0.77, "Fee = 1 + 8 × backlog¹·³⁵", transform=a.transAxes)
+    a.axhspan(seen.min(), seen.max(), color="#c5dfea", zorder=-1)
+    a.text(
+        limit,
+        np.sqrt(seen.min() * seen.max()),
+        f"Observed daily medians: {seen.min():.1f}–{seen.max():.1f}",
+        ha="right",
+        va="center",
+        color=BLUE,
+        size=8.5,
+    )
+    for q, name, dx, dy in [
+        (1, "1 block", -10, 14),
+        (10, "10 blocks", -10, 14),
+        (100, "100 blocks", -10, 14),
+        (limit, "Queue limit, 300 blocks", -12, 2),
+    ]:
+        fee = 1 + 8 * q**1.35
+        a.plot(q, fee, "o", color=TEAL, ms=5)
+        note(a, q, fee, f"{name}: {float(f'{fee:.3g}'):,.0f}", dx, dy)
+    a.set_xscale("log")
+    a.set_yscale("log")
+    a.minorticks_off()
+    a.set_xlim(0.05, 400)
+    a.set_ylim(0.6, 40000)
+    a.set_xticks([0.1, 1, 10, 100], ["0.1", "1", "10", "100"])
+    a.set_yticks([1, 10, 100, 1000, 10000], ["1", "10", "100", "1,000", "10,000"])
+    a.set_ylabel("Fee rate (satoshis\nper virtual byte)")
+    a.set_xlabel("Queue at the end of a step (full blocks)  ·  both axes logarithmic")
     return fig
 
 
@@ -493,8 +517,8 @@ def evaluation(s):
     for i, (name, method, question, limit) in enumerate(
         [
             (
-                "1   Frozen baseline",
-                "February grids · v1.2.0",
+                "1   February study",
+                "Price–difficulty curves, unchanged",
                 "Do the stress curves match the data?",
                 "Compare like price bins, not daily paths.",
             ),
@@ -556,6 +580,7 @@ def benchmark_rows(s):
     durations = series(s.completed, "realized_duration_seconds")[
         : r["row3_epoch_duration"]["v2_epoch_duration_seconds"]["evaluated_pairs"]
     ]
+    after = [d for d in s.chain if d["date_utc"] > CUTOFF]
     result = [
         row(
             "Price · last close",
@@ -580,6 +605,18 @@ def benchmark_rows(s):
             rmse("row3_epoch_duration", "v2_epoch_duration_seconds"),
             durations,
             TARGET,
+        ),
+        row(
+            "Fee rate · last value",
+            rmse("row4_fee_and_feerate", "v2_clearing_fee_sat_per_vb"),
+            series(after, "median_feerate_sat_per_vb"),
+            s.cut["median_feerate_sat_per_vb"],
+        ),
+        row(
+            "Data share of fees · last value",
+            rmse("row4_fee_and_feerate", "v2_inscription_fee_share"),
+            series(after, "inscription_fee_share"),
+            s.cut["inscription_fee_share"],
         ),
         row(
             "AI vs. pure miners · zero",
@@ -644,7 +681,7 @@ def benchmark_rows(s):
 
 
 def benchmarks(s):
-    fig, a = chart(4.2)
+    fig, a = chart(4.7)
     rows = benchmark_rows(s)
     a.set_xscale("log")
     a.grid(False)
@@ -655,18 +692,23 @@ def benchmarks(s):
     a.minorticks_off()
     a.set_yticks(range(len(rows)), [r[0] for r in rows])
     a.set_xlabel("Model error / simple error  ·  log scale")
+    a.axhline(10.5, color=GRAY, lw=0.8, ls=":")
     a.text(0.45, -1, "Model lower", size=8, weight="bold", color=TEAL)
     a.text(1.25, -1, "Simple benchmark lower", size=8, weight="bold", color=RED)
     for i, (_, ratio) in enumerate(rows):
         if i % 2 == 0:
             a.axhspan(i - 0.48, i + 0.48, color=PALE, zorder=-2)
         color = RED if ratio > 1 else TEAL
-        a.plot([1, ratio], [i, i], color=color, lw=1.6)
-        a.plot(ratio, i, "o" if ratio > 1 else "D", color=color, ms=5)
+        edge = a.get_xlim()[1]
+        a.plot([1, min(ratio, edge)], [i, i], color=color, lw=1.6)
+        if ratio > edge:
+            a.plot(edge * 0.97, i, ">", color=color, ms=7)
+        else:
+            a.plot(ratio, i, "o" if ratio > 1 else "D", color=color, ms=5)
         a.text(
             1.02,
             i,
-            f"{ratio:.2f}×",
+            f"{ratio:.2f}×" if ratio < 10 else f"{float(f'{ratio:.3g}'):,.0f}×",
             transform=a.get_yaxis_transform(),
             va="center",
             size=8.5,
@@ -720,12 +762,12 @@ def network(s):
 
 
 def bins(s):
-    fig, a = chart(3.2)
+    fig, a = chart(3.4)
     curve = s.rows["row9_binned_difficulty_curve"]
     v2 = curve["v2_hindcast_vs_realized"]["matched_bins"]
     old = curve["legacy_v1_vs_realized"]["matched_bins"]
     x = np.arange(len(v2))
-    a.axhline(1, color=GRAY, lw=1.2, ls=":", label="Unchanged")
+    a.axhline(1, color=GRAY, lw=1.2, ls=":", label="Feb 17 value")
     baseline = (
         np.mean(
             series(
@@ -735,10 +777,10 @@ def bins(s):
         )
         / s.cut["difficulty_close"]
     )
-    a.axhline(baseline, color=TEAL, ls="--", lw=1, label="Prior year")
+    a.axhline(baseline, color=TEAL, ls="--", lw=1, label="Prior-year mean")
     for rows, field, name, color, mark, offset in [
-        (old, "candidate_mean", "v1.2.0", GRAY, "s", 0),
-        (v2, "candidate_mean", "v2", RED, "^", 0.09),
+        (old, "candidate_mean", "February curve", GRAY, "s", 0),
+        (v2, "candidate_mean", "Coupled model", RED, "^", 0.09),
         (v2, "reference_mean", "Observed", BLUE, "o", -0.09),
     ]:
         a.plot(
@@ -752,7 +794,7 @@ def bins(s):
         )
     a.set_ylim(0.47, 1.31)
     a.set_ylabel("Difficulty / Feb 17 difficulty")
-    key(a, 5)
+    key(a, 3)
     a.set_xticks(
         x,
         [
@@ -827,13 +869,24 @@ def funds(s):
 
 
 def attribution(s):
-    fig, (a, b) = chart(2.95, 1, ncols=2, sharey=True)
-    for ax, metric, unit, scale in [
-        (a, "max_log_price_drawdown", "Maximum price drawdown\n(log points)", 1),
+    fig, axs = plt.subplots(
+        2,
+        2,
+        figsize=(6.5, 4.6),
+        layout="constrained",
+        gridspec_kw={"height_ratios": [1, 1.45]},
+    )
+    peak = s.spot.argmax()
+    fall = 100 * (1 - s.spot[peak:].min() / s.spot[peak])
+    low = 100 * s.hr.min() / s.cut["estimated_active_hashrate_ehs"]
+    names = ["Difficulty", "Equity link", "Pool routing", "Fees", "Liquidity"]
+    for (top, bottom), metric, seen, title, unit in [
+        (axs[:, 0], "max_log_price_drawdown", fall, "Largest price fall (%)", 1),
         (
-            b,
+            axs[:, 1],
             "min_active_hashrate_fraction",
-            "Minimum active hashrate\n(percentage points)",
+            low,
+            "Lowest mining power (%)",
             100,
         ),
     ]:
@@ -842,38 +895,52 @@ def attribution(s):
             for r in s.shapley
             if r["record_type"] == "main_effect" and r["estimand"] == metric
         ]
-        ax.grid(False)
-        ax.axvline(0, color=INK, lw=0.9)
-        for i, r in enumerate(rows):
-            v = float(r["shapley_mean"]) * scale
-            if i % 2 == 0:
-                ax.axhspan(i - 0.45, i + 0.45, color=PALE, zorder=-2)
-            ax.barh(i, v, color=BLUE if v >= 0 else RED, height=0.36)
-            ax.text(
-                0.95 if ax == a else 0.05,
-                i,
-                f"{v:+.6f}" if ax == a else f"{v:+.3f}" if v else "0",
-                transform=ax.get_yaxis_transform(),
-                ha="right" if ax == a else "left",
+        off, on = (float(rows[0][k]) for k in ["all_disabled_mean", "all_enabled_mean"])
+        level = [
+            100 * (1 - np.exp(-v)) if unit == 1 else 100 * v for v in (off, on)
+        ] + [seen]
+        for i, (v, color) in enumerate(zip(level, ["#e3a27f", RED, BLUE])):
+            top.barh(i, v, color=color, height=0.6)
+            top.annotate(
+                f"{v:.1f}" if v else "0",
+                (v, i),
+                xytext=(4, 0),
+                textcoords="offset points",
                 va="center",
-                size=8.5,
-                color="white" if i == 4 else INK,
                 weight="bold",
             )
-        ax.set_xlabel(unit)
-        ax.set_ylim(4.5, -0.5)
-    a.set_xlim(-0.04, 1.22)
-    b.set_xlim(-6, 0.55)
-    a.set_yticks(
-        range(5),
-        [
-            "1   Difficulty",
-            "2   Equity link",
-            "3   Pool routing",
-            "4   Fees",
-            "5   Liquidity",
-        ],
-    )
+        top.set_yticks(range(3), ["Model, links off", "Model, links on", "Observed"])
+        top.set_ylim(2.5, -0.5)
+        top.set_xlim(0, 112)
+        top.set_xticks([])
+        top.set_title(title, size=9, weight="bold", loc="left")
+        for i, r in enumerate(rows):
+            v = float(r["shapley_mean"]) * unit
+            if i % 2 == 0:
+                bottom.axhspan(i - 0.45, i + 0.45, color=PALE, zorder=-2)
+            worse = v > 0 if top is axs[0, 0] else v < 0
+            bottom.barh(i, v, color=RED if worse else BLUE, height=0.4)
+            text = "0" if not v else f"{v:+.2f}" if abs(v) >= 0.01 else "±0.00"
+            bottom.annotate(
+                text.replace("-", "−"),
+                (v, i),
+                xytext=(-4 if v < -0.01 else 4, 0),
+                textcoords="offset points",
+                ha="right" if v < -0.01 else "left",
+                va="center",
+                size=8.5,
+            )
+        bottom.axvline(0, color=INK, lw=0.9)
+        bottom.set_yticks(range(5), [f"{i}   {n}" for i, n in enumerate(names, 1)])
+        bottom.set_ylim(4.5, -0.5)
+    axs[1, 0].set_xlim(-0.05, 1.5)
+    axs[1, 1].set_xlim(-7.4, 1.6)
+    axs[1, 0].set_xlabel("Change per link (log points)")
+    axs[1, 1].set_xlabel("Change per link (percentage points)")
+    for a in axs.flat:
+        a.tick_params(length=0, pad=5)
+    for a in axs[:, 1]:
+        a.tick_params(labelleft=False)
     return fig
 
 
@@ -948,16 +1015,16 @@ def findings(s):
                 f"Difficulty ended {100 * (s.diff[-1] / s.cut['difficulty_close'] - 1):.1f}% above its starting level. It did not track the sell-off.",
             ),
             (
-                "All four fleets fell below marginal break-even on December 5.",
+                "All four modeled fleets fell below break-even on December 5.",
                 f"The network still ran at an estimated {s.hr[s.spot.argmin()]:.0f} EH/s. A cost threshold is not a price floor.",
             ),
             (
                 "Fund flows moved with price in the same session.",
-                "The association weakened in the next session. Timing matters.",
+                "They said little about the price in the next session.",
             ),
             (
                 "The model depleted the funds almost completely.",
-                "The simulated collapse depended on selling without offsetting inflows.",
+                "It has no inflows. Observed net outflows were 7.8% of opening holdings.",
             ),
             (
                 "Slow blocks flagged all nine downward difficulty changes.",

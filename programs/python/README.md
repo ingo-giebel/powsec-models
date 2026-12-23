@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer"
 document_type: "readme"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"

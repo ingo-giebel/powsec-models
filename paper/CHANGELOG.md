@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-004
+
+```yaml
+id: "CHG-20261223-004"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/.zenodo.json"
+  - "paper/figures"
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+breaking: false
+```
+
+Corrects two readings of the switch experiment. Most of the simulated mining shutdown occurs with all five tested links off, and no switch turns off miner sales, so the experiment does not show that miners barely affect the price. The conclusion now compares the number of new coins with observed fund flows instead. Benchmarks are counted as ten of eleven throughout, including both fee measures.
 
 ## CHG-20261223-003
 

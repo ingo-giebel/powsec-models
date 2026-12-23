@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -100,7 +100,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.3 Model
 
-**A price shock can change both mining activity and the next round of selling.** Each numbered component, or engine, represents one mechanism. Arrows trace selected directions of influence, not their strength. The external driver supplies the initial Bitcoin and equity shocks.
+**A price shock can change both mining activity and the next round of selling.** Each numbered component, or engine, represents one mechanism. Arrows trace selected directions of influence, not their strength. The external driver supplies the Bitcoin and equity shocks, which also reach the miners directly.
 
 ### 3.4 Epochs
 
@@ -112,11 +112,11 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.6 Pools
 
-**Two or three entities accounted for at least 51% of blocks on any given day.** The upper panel bounds concentration under different assignments of unattributed blocks. The lower panel counts the fewest entities needed to reach that share. Block attribution does not establish common control of transaction selection.
+**Two or three entities accounted for at least 51% of blocks on any given day.** The upper panel bounds concentration under different assignments of unattributed blocks. The lower panel gives the share of days in each month on which two entities were enough. February and December are partial months. Block attribution does not establish common control of transaction selection.
 
 ### 3.7 Fees
 
-**A longer queue raises the next clearing fee more than proportionally above its floor.** The schematic varies only the closing queue. One usable block excludes reserved space. Labels give satoshis per virtual byte, a fee per unit of transaction size. This is a rule, not a fitted scatterplot.
+**At the queue limit, the fee formula gives about 17,700 satoshis per virtual byte; observed daily medians never exceeded 5.5.** The curve is the frozen rule, not a fit. One usable block excludes reserved space. The band compares daily medians with a closing rate, which are not identical measurements.
 
 ### 3.8 Liquidity
 
@@ -132,7 +132,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.11 Benchmarks
 
-**Simple benchmarks usually had smaller errors.** Root mean squared error (RMSE) measures the typical size of a miss, giving larger misses more weight. A ratio above one favors the simple benchmark. Epoch length covers 19 matched epochs. The last four rows compare difficulty ratios by price bin. The prior year uses 365 days ending February 17.
+**Simple benchmarks usually had smaller errors.** Root mean squared error (RMSE) measures the typical size of a miss, giving larger misses more weight. A ratio above one favors the simple benchmark. The simple rule wins ten of the eleven rows above the dotted line. The fee rate lies outside the scale. Epoch length covers 19 matched epochs. The last four rows compare difficulty ratios by price bin. The prior year uses 365 days ending February 17.
 
 ### 3.12 Price
 
@@ -152,7 +152,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.16 Attribution
 
-**Liquidity drove the simulated price drawdown and much of the loss of computing power.** A Shapley value averages the effect of adding a link across all possible orders. Bars show contributions to the largest log-price decline and to the lowest active share of initial computing power. Positive drawdown means a larger loss. Attribution depends on the calibration and switches used.
+**The five links deepened the simulated price fall, but most of the mining shutdown happened without them.** The upper panels show levels with all links off and on. The lower panels show Shapley values, which average the effect of adding a link across all possible orders. Withdrawals triggered by falling prices and forced miner sales stay active in every combination. Attribution depends on the calibration and switches used.
 
 ### 3.17 Warnings
 
@@ -179,15 +179,15 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 3, 8, 10, 18 | [paper.qmd](../paper.qmd), model and methods | Selected links, omissions and five binary switches (32 combinations). |
 | 4 | `btc-consensus-epochs`, scorecard R3 | Epochs 464–484; elapsed seconds / 86,400 and following difficulty change in percent. |
 | 5 | Daily summary and [February scenario](../../configuration/ex-ante-bitcoin-20260217.json) | Dec 5 price × marginal cost / hashprice. Costs = 0.024 × joules per terahash × effective power rate (55, 52, 47, 64 USD/MWh). |
-| 6 | `mining-pools-and-bip110` | Daily entity concentration bounds and `entity_nakamoto_coefficient_51`. |
-| 7 | February scenario, `engine4_fee_thermostat` | Floor 1 plus reference 8 times backlog to power 1.35. Display domain 0–4 blocks. |
+| 6 | `mining-pools-and-bip110` | Daily entity concentration bounds; monthly share of days with `entity_nakamoto_coefficient_51` equal to 2. |
+| 7 | February scenario, `engine4_fee_thermostat`; chain snapshot | Floor 1 plus reference 8 times backlog to power 1.35, up to the queue limit of 1.2 × 10⁹ weight units. Band: range of `median_feerate_sat_per_vb`. |
 | 9 | Seven evaluation snapshots in `data/` | Record dates from `as_of_utc` or `effective_released_utc`; calendar rows include market closures. |
 | 11 | `table3-scorecard.json`, R1–R8 | Divide reported RMSE by fixed-origin RMSE. Use final pre-cutoff values, a 14-day target or zero as labeled. Exclude missing sessions. |
 | 11 | `public-miners-filings`, [score definitions](../../configuration/backtest-policy.json) | R5 uses equal-weight log returns of CIFR, CORZ, HUT, IREN and WULF minus BITF, CLSK, MARA and RIOT. |
 | 11, 14 | Scorecard R9, chain snapshot | Ten matched bins, weighted equally or by observed days. Constants: last value or prior 365-day mean, relative to Feb 17. |
 | 12, 13 | Daily summary | Spot, active computing power and difficulty: observed levels and daily simulated quantiles. Dates start the final zero runs. |
 | 15 | `etf-and-cme-flows`, daily summary, R12 | Feb 17 stock plus signed flows, versus opening stock less mean cumulative fund redemptions. Calendar returns use the preceding close. |
-| 16 | `engine-ablation-shapley.csv` | `main_effect` means for `max_log_price_drawdown` and 100 × `min_active_hashrate_fraction`. |
+| 16 | `engine-ablation-shapley.csv`, daily summary | `all_disabled_mean`, `all_enabled_mean` and `shapley_mean` for `max_log_price_drawdown` (levels as 1 − exp(−x)) and 100 × `min_active_hashrate_fraction`. Observed: peak-to-low close and lowest daily hashrate estimate. |
 | 17 | `early-warning-indicators.csv` | All 13 classifications reporting both recall and false-alarm rate; no invented negatives for onset or sale-window tests. |
 | 19 | Plates 1, 4, 5, 13, 15, 17 | Peak-to-low close, final difficulty change, low-date hashrate and alert counts. Compare net flow ranks to same and following session returns. |
 

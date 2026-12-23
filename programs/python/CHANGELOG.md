@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261223-007
+
+```yaml
+id: "CHG-20261223-007"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+Shows how far price and computing power fell with all model links off and on, next to the contribution of each link. Plots the fee rule up to its queue limit with the observed range, adds the two fee comparisons to the benchmark chart, replaces the daily entity count with monthly shares, and draws the direct effect of outside shocks on miners. Labels no longer use version numbers.
 
 ## CHG-20261223-006
 
