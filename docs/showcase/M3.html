@@ -89,225 +89,89 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
 <!-- BEGIN AUTHORED SHOWCASE HEAD -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root {
-  color-scheme: light dark;
-  --page: #f4f6f9;
-  --ink: #0f172a;
-  --muted: #475569;
-  --line: #cbd5e1;
-  --panel: #ffffff;
-  --panel-alt: #eef2f7;
-  --accent: #1d4ed8;
-  --accent-soft: #dbeafe;
-  --ok-bg: #ccfbf1;
-  --ok-fg: #0f766e;
-  --plan-bg: #e2e8f0;
-  --plan-fg: #334155;
-  --warn-bg: #fef3c7;
-  --warn-fg: #b45309;
+:root { --bg:#faf9f5; --fg:#142941; --surface:#fff; --border:#c4cbd0; --muted:#425569; --accent:#005e63; --wash:#e4f2ee; --model:#993c0a; }
+@media (prefers-color-scheme:dark) {
+  :root { --bg:#101d2a; --fg:#eff5fa; --surface:#192b3d; --border:#506887; --muted:#c0cfde; --accent:#80e1d3; --wash:#183a40; --model:#ffb387; }
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page: #0b1120;
-    --ink: #e2e8f0;
-    --muted: #94a3b8;
-    --line: #2d3d59;
-    --panel: #131c2e;
-    --panel-alt: #1b2740;
-    --accent: #60a5fa;
-    --accent-soft: #172a4a;
-    --ok-bg: #113330;
-    --ok-fg: #2dd4bf;
-    --plan-bg: #1e293b;
-    --plan-fg: #cbd5e1;
-    --warn-bg: #3a2a10;
-    --warn-fg: #fbbf24;
-  }
-}
-* { box-sizing: border-box; }
-body {
-  max-width: 74rem;
-  padding: clamp(1rem, 3.2vw, 2.4rem);
-  color: var(--ink);
-  background: var(--page);
-  font: 1rem/1.58 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-}
-h1 {
-  font: 700 clamp(2rem, 4.5vw, 3.1rem)/1.08 Georgia, "Times New Roman", serif;
-  letter-spacing: -0.02em;
-  margin: 0.2em 0 0.2em;
-}
-h1 + p {
-  color: var(--muted);
-  overflow-wrap: anywhere;
-  margin-top: 0;
-  padding-bottom: 0.8rem;
-  border-bottom: 1px solid var(--line);
-}
-h2 {
-  font: 650 1.48rem/1.22 Georgia, "Times New Roman", serif;
-  margin: 0 0 0.7rem;
-  color: var(--ink);
-}
-h3 {
-  margin: 1.25rem 0 0.45rem;
-  font-size: 1.04rem;
-  color: var(--accent);
-}
-a { color: var(--accent); text-underline-offset: 0.16em; }
-code { padding: 0.08rem 0.32rem; font-size: 0.89em; }
-.toc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem 0.6rem;
-  margin: 1.1rem 0 1.35rem;
-  padding: 0.85rem 1rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 0.65rem;
-}
-.toc a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.24rem 0.55rem;
-  border: 1px solid var(--line);
-  border-radius: 0.42rem;
-  background: var(--panel-alt);
-  text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-.badge {
-  display: inline-block;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.1rem 0.46rem;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.badge-ok { background: var(--ok-bg); color: var(--ok-fg); }
-.badge-plan { background: var(--plan-bg); color: var(--plan-fg); }
-.badge-warn { background: var(--warn-bg); color: var(--warn-fg); }
-.badge-accent { background: var(--accent-soft); color: var(--accent); }
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.8rem;
-  margin: 1rem 0 1.25rem;
-}
-.comparison {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
-  margin: 0.9rem 0;
-}
-.tile {
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  background: var(--panel-alt);
-  min-width: 0;
-}
-.tile-after {
-  border-top: 0.26rem solid var(--accent);
-  background: var(--panel);
-}
-.kpi-value {
-  font: 700 1.36rem/1.18 ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--accent);
-  margin: 0.1rem 0 0.2rem;
-}
-.kpi-label {
-  color: var(--muted);
-  font-size: 0.84rem;
-  line-height: 1.35;
-}
-.kpi-detail { color: var(--muted); font-size: 0.78rem; line-height: 1.35; margin-top: 0.35rem; }
-.tile h4 { margin: 0 0 0.45rem; font-size: 0.98rem; }
-section {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 0.75rem;
-  padding: clamp(1rem, 2.6vw, 1.65rem);
-  margin-block: 1.15rem;
-  scroll-margin-top: 1rem;
-}
-.lead { font-size: clamp(1.02rem, 2vw, 1.15rem); max-width: 70ch; }
-.callout {
-  border-left: 0.28rem solid var(--accent);
-  padding: 0.65rem 1rem;
-  margin: 0.95rem 0;
-  background: var(--accent-soft);
-  border-radius: 0 0.45rem 0.45rem 0;
-}
-.tree { padding: 0; margin: 0.45rem 0 0; list-style: none; font-size: 0.9rem; }
-.tree li { margin-block: 0.24rem; overflow-wrap: anywhere; }
-.added { color: var(--ok-fg); font-weight: 700; }
-figure { margin: 1.1rem 0; }
-figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 0.48rem; }
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; overflow-wrap: anywhere; }
-caption { text-align: left; color: var(--muted); padding-bottom: 0.45rem; font-weight: 600; font-size: 0.89rem; }
-th, td {
-  text-align: left;
-  padding: 0.5rem 0.58rem;
-  vertical-align: top;
-  border: 1px solid var(--line);
-}
-th { color: var(--ink); background: var(--panel-alt); font-weight: 650; }
-details { padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
-summary { font-weight: 650; cursor: pointer; color: var(--accent); }
-pre {
-  padding: 0.8rem 0.95rem;
-  border: 1px solid var(--line);
-  border-radius: 0.45rem;
-  background: var(--panel-alt);
-  font-size: 0.82rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.45;
-}
-body { overflow-wrap: anywhere; }
-.table-wrap { overflow-x: auto; margin: 0.9rem 0; }
-.table-wrap:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-table { min-width: 39rem; margin: 0; font-variant-numeric: tabular-nums; }
-.matrix { min-width: 54rem; }
-.matrix td { text-align: right; white-space: nowrap; }
-.score th[scope="row"] { width: 21%; }
-.score th + td { width: 30%; }
-#r09 td, #r09 th { background: var(--accent-soft); }
-.shade-0 { fill-opacity: 0.12; }
-.shade-1 { fill-opacity: 0.180; }
-figure svg { max-width: 100%; width: 100%; height: auto; display: block; background: #ffffff; color: #111827; color-scheme: light; border: 1px solid var(--line); border-radius: 0.52rem; }
-.kicker { margin: 0 0 0.5rem; color: var(--ok-fg); font-weight: 750; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
-#result h2 { font-size: clamp(1.65rem, 3.2vw, 2.3rem); max-width: 34ch; }
-.toc a:hover { background: var(--accent-soft); }
-.tile p { margin: 0.25rem 0; }
-li + li { margin-top: 0.55rem; }
-section > :last-child { margin-bottom: 0; }
-@media (max-width: 52rem) {
-  h1 { font-size: clamp(1.45rem, 6.7vw, 2rem); }
-  h1 + p code { font-size: 0.81em; }
-  .kicker { text-wrap: balance; }
-  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .comparison { grid-template-columns: 1fr; }
-  .toc { padding: 0.6rem; gap: 0.35rem; }
-  .toc a { font-size: 0.8rem; padding: 0.16rem 0.38rem; }
-  .tile { padding: 0.65rem; }
-  .kpi-value { font-size: 1.12rem; }
-  figure { margin-inline: -0.5rem; }
+* { box-sizing:border-box; }
+body { max-width:72rem; padding:1.25rem 2rem 3rem; display:flex; flex-direction:column; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+body > p { order:2; color:var(--muted); font-size:.9rem; padding-top:1rem; border-top:1px solid var(--border); }
+h1 { border-top:.3rem solid var(--accent); padding-top:.7rem; font-size:1rem; letter-spacing:.03em; margin:0; }
+main { min-width:0; }
+section { border-top:1px solid var(--border); padding:1.35rem 0; }
+#result { border:none; padding:.45rem 0 1rem; }
+h2,h3,p,pre,figure,dl,table { margin:0; }
+h2 { font:700 1.65rem/1.15 Georgia,serif; text-wrap:balance; }
+h3 { font-size:1.07rem; }
+#result h2 { font-size:clamp(2rem,4vw,3rem); line-height:1.07; letter-spacing:-.022em; }
+.label { color:var(--accent); font-weight:700; font-size:.92rem; margin-bottom:.55rem; }
+section > * + * { margin-top:.75rem; }
+section > p { max-width:88ch; }
+#result p { max-width:none; }
+.cards,.pair,.plot,.process { display:grid; gap:.9rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.cards { margin-top:1.2rem; }
+.cards div { background:var(--surface); padding:.75rem 1rem; border:1px solid var(--border); border-radius:.5rem; }
+dt { font-size:1.75rem; font-weight:750; line-height:1.2; color:var(--accent); }
+dd { margin:.2rem 0 0; font-size:.96rem; }
+figure { padding:1rem; background:var(--wash); border-radius:.5rem; }
+figcaption { font-weight:700; margin-bottom:.7rem; }
+.plot svg { display:block; width:100%; height:auto; }
+.real,.model { fill:none; stroke:var(--accent); stroke-width:2.4; }
+.model { stroke:var(--model); stroke-dasharray:6 3; }
+.axis { stroke:var(--muted); stroke-width:1; }
+.series { display:flex; justify-content:space-between; gap:.5rem; font-weight:650; font-size:.94rem; }
+.obs, strong { color:var(--accent); }
+.sim { color:var(--model); }
+.process > div { background:var(--surface); padding:.7rem .85rem; border-left:.25rem solid var(--accent); }
+.process strong { display:block; }
+.process div:last-child { border-color:var(--model); }
+.bars { display:grid; grid-template-columns:10rem 1fr 8rem; align-items:center; gap:.45rem 1rem; }
+.track { height:1rem; border-left:1px solid var(--fg); }
+.track span { display:block; background:var(--accent); height:100%; border:2px solid var(--accent); }
+.track .alt { background:none; border-color:var(--model); }
+.pair { grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:1rem; }
+.pair strong { display:block; }
+nav { display:flex; flex-wrap:wrap; gap:.25rem 1.1rem; padding:.7rem 0 1rem; font-size:.93rem; border-top:1px solid var(--border); }
+a { color:var(--accent); text-underline-offset:.18rem; padding:.2rem 0; }
+a:focus-visible { outline:.16rem solid var(--model); outline-offset:.2rem; }
+code,pre { font-size:.94em; }
+pre { padding:.65rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+pre code { border:none; font-size:inherit; }
+caption { text-align:left; font-weight:650; padding-bottom:.5rem; }
+td, th { border-width:0 0 1px; }
+tbody th { font-weight:600; background:none; }
+.scores td,.scores thead th + th { text-align:right; }
+@media screen and (max-width:48rem) {
+  body { padding:1rem; }
+  .plot,.process,.cards,.pair { grid-template-columns:1fr; gap:.65rem; }
+  .cards div { padding:.65rem .8rem; }
+  .cards dt { font-size:1.45rem; }
+  .bars { grid-template-columns:1fr auto; gap:.25rem; }
+  .track { grid-column:1/-1; margin-bottom:.45rem; }
+  .bars .track + span { text-align:right; }
+  .track.one { grid-row:2; }
+  .track.alt { grid-row:4; }
+  th,td { font-size:.92rem; padding:.45rem .22rem; }
+  .scores { table-layout:fixed; }
+  .scores th:first-child { width:52%; }
+  figure { padding:.8rem; }
 }
 @media print {
-  :root { --page: white; --panel: white; --panel-alt: #f1f5f9; --ink: black; --muted: #333333; --accent: #111111; --line: #999999; --accent-soft: #e2e8f0; --ok-fg: #111111; --surface: white; }
-  body { max-width: none; padding: 0; }
-  section { break-inside: auto; padding: 0.5rem; }
-  .toc { display: none; }
-  tr, figure, .tile { break-inside: avoid; }
-  .table-wrap { overflow: visible; }
-  table, .matrix { min-width: 0; font-size: 8pt; }
-  th, td { padding: 0.22rem; }
-  .matrix td { white-space: normal; }
-  h2, h3 { break-after: avoid; }
+  :root { --fg:#111; --bg:#fff; --surface:#fff; --accent:#00484b; --model:#7c2d10; --border:#aaa; --muted:#333; --wash:#fff; color-scheme:light; }
+  body { display:block; padding:0; font-size:10pt; line-height:1.32; }
+  body > p,nav { display:none; }
+  section > * + * { margin-top:.4rem; }
+  section > p { max-width:none; }
+  section { padding:.45rem 0; break-inside:avoid; }
+  h2 { font-size:15pt; }
+  #result h2 { font-size:22pt; }
+  figure { padding:.5rem; border:1px solid var(--border); }
+  .cards div,.process > div { padding:.45rem; }
+  .series,dd,.label { font-size:9pt; }
+  dt { font-size:15pt; }
+  td,th { padding:.22rem; }
+  tr,figure,pre { break-inside:avoid; }
+  .track span { print-color-adjust:exact; }
 }
 </style>
 <!-- END AUTHORED SHOWCASE HEAD -->
@@ -317,635 +181,121 @@ section > :last-child { margin-bottom: 0; }
 <p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>. Date: 2026-12-23. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
-<!-- M3 evidence-bound draft -->
-<nav class="toc" aria-label="Showcase chapters">
-  <a href="#result">Result</a>
-  <a href="#interfaces">Interfaces</a>
-  <a href="#data">Data</a>
-  <a href="#services">Services</a>
-  <a href="#resources">Resources</a>
-  <a href="#software">Software</a>
-  <a href="#quality">Quality</a>
-  <a href="#limits">Limits</a>
-  <a href="#next">Next</a>
-  <a href="#acceptance">Acceptance</a>
-</nav>
 <section id="result">
-<p class="kicker">February–December 2026 · Out-of-sample backtest</p>
-<h2>Difficulty fits better across price bins, but the model still misses large price moves</h2>
-<p class="lead">The coupled model reduced the error in Bitcoin’s difficulty ratio by a factor of <strong>5.65x</strong> across the same price bins. Yet the realized BTC close exceeded its modeled 95th percentile on <strong>38.01%</strong> of days. A closer fit to the stress curve does not establish a reliable price forecast.</p>
-<div class="kpi-grid">
-  <div class="tile"><div class="kpi-label">Frozen v1.2.0</div><div class="kpi-value">0.365609</div><div class="kpi-detail">R09 · Equal-bin RMSE</div></div>
-  <div class="tile tile-after"><div class="kpi-label">Coupled v2.0.0</div><div class="kpi-value">0.064725</div><div class="kpi-detail">R09 · Equal-bin RMSE</div></div>
-  <div class="tile"><div class="kpi-label">Evaluation</div><div class="kpi-value">292 days</div><div class="kpi-detail">2026-02-18 to 2026-12-06</div></div>
-  <div class="tile"><div class="kpi-label">Regime 2 hindcast</div><div class="kpi-value">256 paths</div><div class="kpi-detail">21 completed historical epochs</div></div>
-</div>
-<p>Calibration used only information available at or before <code>2026-02-17T23:59:59Z</code>. The static stress grids at Git tag <strong>v1.2.0</strong> accompany the February Zenodo preprint <strong>v1.1.0</strong> (DOI: 10.5281/zenodo.18675186). The December hindcast conditions on observed AI/HPC equity returns. It asks how the coupled system behaved under those conditions, not what an investor could have known in February.</p>
-<p><a href="#scorecard">Read the scorecard</a> · <a href="#attribution">Compare engine contributions</a> · <a href="#warnings">Check warning lead times</a></p>
-<figure id="fig1">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960.00 1262.00" width="960.00" height="1262.00" role="img" aria-label="Figure 1: Realized vs. Hindcast Hashrate, Difficulty, Hashprice, and Fee Revenue" aria-describedby="fig1-desc" font-family="ui-sans-serif, system-ui, -apple-system, Helvetica, Arial, sans-serif">
-  <title id="fig1-title">Figure 1: Realized vs. Hindcast Hashrate, Difficulty, Hashprice, and Fee Revenue</title>
-  <desc id="fig1-desc">Four-panel comparison on independent labeled Y-axes showing realized vs. coupled v2.0 Regime 2 hindcast active hashrate (Panel A), closing difficulty (Panel B), equilibrium hashprice (Panel C), and average fee revenue per block (Panel D), with gaps preserved across missing observations.</desc>
-  <rect x="0" y="0" width="960.00" height="1262.00" fill="#FFFFFF" />
-  <text x="78.00" y="25.00" font-size="15.0" font-weight="700" fill="#0F172A">Figure 1: Realized vs. Hindcast Hashrate, Difficulty, Hashprice, and Fee Revenue</text>
-  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">Regime 2 conditioned hindcast (M=256 paths, 292 UTC days, 2026-02-18 to 2026-12-06)</text>
-  <rect x="78.00" y="70.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="62.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel A: Active Network Hashrate (EH/s) — q05-q95 band, q50, and realized</text>
-  <line x1="78.00" y1="320.00" x2="926.00" y2="320.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="323.50" text-anchor="end" font-size="10.0" fill="#475569">-73.0</text>
-  <line x1="78.00" y1="257.50" x2="926.00" y2="257.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="261.00" text-anchor="end" font-size="10.0" fill="#475569">267.5</text>
-  <line x1="78.00" y1="195.00" x2="926.00" y2="195.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="198.50" text-anchor="end" font-size="10.0" fill="#475569">608.0</text>
-  <line x1="78.00" y1="132.50" x2="926.00" y2="132.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="136.00" text-anchor="end" font-size="10.0" fill="#475569">948.4</text>
-  <line x1="78.00" y1="70.00" x2="926.00" y2="70.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="73.50" text-anchor="end" font-size="10.0" fill="#475569">1288.9</text>
-  <line x1="78.00" y1="320.00" x2="78.00" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-02-18</text>
-  <line x1="247.02" y1="320.00" x2="247.02" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="247.02" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-04-17</text>
-  <line x1="416.03" y1="320.00" x2="416.03" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="416.03" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-06-14</text>
-  <line x1="587.97" y1="320.00" x2="587.97" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="587.97" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-08-12</text>
-  <line x1="756.98" y1="320.00" x2="756.98" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="756.98" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-10-09</text>
-  <line x1="926.00" y1="320.00" x2="926.00" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="926.00" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-12-06</text>
-  <text x="24.00" y="195.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 195.00)">Hashrate (EH/s)</text>
-  <polygon points="78.00,117.09 80.91,117.09 83.83,117.09 86.74,117.09 89.66,117.09 92.57,117.09 95.48,117.09 98.40,117.09 101.31,117.09 104.23,117.09 107.14,117.09 110.05,117.09 112.97,117.09 115.88,117.09 118.80,117.09 121.71,117.09 124.63,117.09 127.54,117.09 130.45,117.09 133.37,117.09 136.28,117.09 139.20,117.09 142.11,117.09 145.02,117.09 147.94,117.09 150.85,117.09 153.77,117.09 156.68,117.09 159.59,117.09 162.51,117.09 165.42,117.09 168.34,117.09 171.25,117.09 174.16,117.09 177.08,117.09 179.99,117.09 182.91,117.09 185.82,117.09 188.74,117.09 191.65,117.09 194.56,117.09 197.48,117.09 200.39,117.09 203.31,117.09 206.22,117.09 209.13,117.09 212.05,117.09 214.96,117.09 217.88,117.09 220.79,117.09 223.70,117.09 226.62,117.09 229.53,117.09 232.45,117.09 235.36,109.98 238.27,88.64 241.19,88.64 244.10,88.64 247.02,88.64 249.93,88.64 252.85,88.64 255.76,88.64 258.67,88.64 261.59,88.64 264.50,88.64 267.42,88.64 270.33,88.64 273.24,88.64 276.16,88.64 279.07,117.09 281.99,117.09 284.90,117.09 287.81,88.64 290.73,88.64 293.64,88.64 296.56,109.98 299.47,117.09 302.38,117.09 305.30,88.64 308.21,88.64 311.13,88.64 314.04,88.64 316.96,109.98 319.87,109.98 322.78,88.64 325.70,88.64 328.61,88.64 331.53,88.64 334.44,88.64 337.35,88.64 340.27,117.09 343.18,88.64 346.10,117.09 349.01,117.09 351.92,117.09 354.84,117.09 357.75,117.09 360.67,88.64 363.58,117.09 366.49,117.09 369.41,117.09 372.32,117.09 375.24,117.09 378.15,88.64 381.07,88.64 383.98,88.64 386.89,88.64 389.81,117.09 392.72,117.09 395.64,117.09 398.55,117.09 401.46,117.09 404.38,117.09 407.29,117.09 410.21,117.09 413.12,117.09 416.03,117.09 418.95,117.09 421.86,117.09 424.78,117.09 427.69,117.09 430.60,117.09 433.52,117.09 436.43,117.09 439.35,117.09 442.26,117.09 445.18,117.09 448.09,117.09 451.00,117.09 453.92,117.09 456.83,117.09 459.75,117.09 462.66,117.09 465.57,117.09 468.49,117.09 471.40,117.09 474.32,117.09 477.23,117.09 480.14,117.09 483.06,117.09 485.97,117.09 488.89,117.09 491.80,117.09 494.71,117.09 497.63,117.09 500.54,117.09 503.46,117.09 506.37,117.09 509.29,117.09 512.20,117.09 515.11,117.09 518.03,117.09 520.94,117.09 523.86,117.09 526.77,117.09 529.68,117.09 532.60,117.09 535.51,117.09 538.43,117.09 541.34,117.09 544.25,117.09 547.17,117.09 550.08,117.09 553.00,117.09 555.91,117.09 558.82,117.09 561.74,117.09 564.65,117.09 567.57,117.09 570.48,117.09 573.40,117.09 576.31,117.09 579.22,117.09 582.14,117.09 585.05,117.09 587.97,117.09 590.88,117.09 593.79,117.09 596.71,117.09 599.62,117.09 602.54,117.09 605.45,117.09 608.36,117.09 611.28,117.09 614.19,117.09 617.11,117.09 620.02,117.09 622.93,117.09 625.85,117.09 628.76,117.09 631.68,117.09 634.59,117.09 637.51,117.09 640.42,117.09 643.33,117.09 646.25,117.09 649.16,117.09 652.08,117.09 654.99,117.09 657.90,117.09 660.82,117.09 663.73,117.09 666.65,117.09 669.56,117.09 672.47,117.09 675.39,117.09 678.30,117.09 681.22,117.09 684.13,117.09 687.04,117.09 689.96,117.09 692.87,117.09 695.79,117.09 698.70,117.09 701.62,117.09 704.53,117.09 707.44,117.09 710.36,117.09 713.27,117.09 716.19,117.09 719.10,117.09 722.01,117.09 724.93,117.09 727.84,117.09 730.76,117.09 733.67,117.09 736.58,117.09 739.50,117.09 742.41,117.09 745.33,117.09 748.24,117.09 751.15,117.09 754.07,117.09 756.98,117.09 759.90,117.09 762.81,117.09 765.73,117.09 768.64,117.09 771.55,117.09 774.47,117.09 777.38,117.09 780.30,117.09 783.21,117.09 786.12,117.09 789.04,117.09 791.95,117.09 794.87,117.09 797.78,117.09 800.69,117.09 803.61,117.09 806.52,117.09 809.44,117.09 812.35,117.09 815.26,117.09 818.18,117.09 821.09,117.09 824.01,117.09 826.92,117.09 829.84,117.09 832.75,117.09 835.66,306.61 838.58,306.61 841.49,306.61 844.41,306.61 847.32,306.61 850.23,306.61 853.15,306.61 856.06,306.61 858.98,306.61 861.89,306.61 864.80,306.61 867.72,306.61 870.63,306.61 873.55,306.61 876.46,306.61 879.37,306.61 882.29,306.61 885.20,306.61 888.12,306.61 891.03,306.61 893.95,306.61 896.86,306.61 899.77,306.61 902.69,306.61 905.60,306.61 908.52,306.61 911.43,306.61 914.34,306.61 917.26,306.61 920.17,306.61 923.09,306.61 926.00,306.61 926.00,306.61 923.09,306.61 920.17,306.61 917.26,306.61 914.34,306.61 911.43,306.61 908.52,306.61 905.60,306.61 902.69,306.61 899.77,306.61 896.86,306.61 893.95,306.61 891.03,306.61 888.12,306.61 885.20,306.61 882.29,306.61 879.37,306.61 876.46,306.61 873.55,306.61 870.63,306.61 867.72,306.61 864.80,306.61 861.89,306.61 858.98,306.61 856.06,306.61 853.15,306.61 850.23,306.61 847.32,306.61 844.41,306.61 841.49,306.61 838.58,306.61 835.66,306.61 832.75,306.61 829.84,306.61 826.92,306.61 824.01,306.61 821.09,306.61 818.18,306.61 815.26,306.61 812.35,306.61 809.44,306.61 806.52,306.61 803.61,306.61 800.69,306.61 797.78,306.61 794.87,306.61 791.95,306.61 789.04,306.61 786.12,306.61 783.21,306.61 780.30,306.61 777.38,306.61 774.47,306.61 771.55,306.61 768.64,306.61 765.73,306.61 762.81,306.61 759.90,306.61 756.98,306.61 754.07,306.61 751.15,306.61 748.24,306.61 745.33,306.61 742.41,306.61 739.50,306.61 736.58,306.61 733.67,306.61 730.76,306.61 727.84,306.61 724.93,306.61 722.01,306.61 719.10,306.61 716.19,306.61 713.27,306.61 710.36,306.61 707.44,306.61 704.53,306.61 701.62,306.61 698.70,306.61 695.79,306.61 692.87,306.61 689.96,306.61 687.04,306.61 684.13,306.61 681.22,306.61 678.30,306.61 675.39,306.61 672.47,306.61 669.56,306.61 666.65,306.61 663.73,306.61 660.82,306.61 657.90,306.61 654.99,306.61 652.08,306.61 649.16,306.61 646.25,306.61 643.33,306.61 640.42,306.61 637.51,306.61 634.59,306.61 631.68,306.61 628.76,306.61 625.85,306.61 622.93,306.61 620.02,306.61 617.11,306.61 614.19,306.61 611.28,306.61 608.36,306.61 605.45,306.61 602.54,306.61 599.62,306.61 596.71,306.61 593.79,306.61 590.88,306.61 587.97,306.61 585.05,306.61 582.14,306.61 579.22,306.61 576.31,306.61 573.40,306.61 570.48,306.61 567.57,306.61 564.65,306.61 561.74,306.61 558.82,306.61 555.91,306.61 553.00,306.61 550.08,306.61 547.17,306.61 544.25,306.61 541.34,306.61 538.43,306.61 535.51,306.61 532.60,306.61 529.68,306.61 526.77,306.61 523.86,306.61 520.94,306.61 518.03,306.61 515.11,306.61 512.20,306.61 509.29,306.61 506.37,306.61 503.46,306.61 500.54,306.61 497.63,306.61 494.71,306.61 491.80,306.61 488.89,306.61 485.97,306.61 483.06,306.61 480.14,306.61 477.23,306.61 474.32,306.61 471.40,306.61 468.49,306.61 465.57,306.61 462.66,306.61 459.75,306.61 456.83,306.61 453.92,306.61 451.00,306.61 448.09,306.61 445.18,306.61 442.26,306.61 439.35,306.61 436.43,306.61 433.52,306.61 430.60,306.61 427.69,306.61 424.78,306.61 421.86,306.61 418.95,306.61 416.03,306.61 413.12,306.61 410.21,306.61 407.29,306.61 404.38,306.61 401.46,306.61 398.55,306.61 395.64,306.61 392.72,306.61 389.81,306.61 386.89,306.61 383.98,306.61 381.07,306.61 378.15,306.61 375.24,306.61 372.32,306.61 369.41,306.61 366.49,306.61 363.58,306.61 360.67,306.61 357.75,306.61 354.84,306.61 351.92,306.61 349.01,306.61 346.10,306.61 343.18,306.61 340.27,306.61 337.35,306.61 334.44,306.61 331.53,306.61 328.61,306.61 325.70,306.61 322.78,306.61 319.87,306.61 316.96,306.61 314.04,306.61 311.13,306.61 308.21,306.61 305.30,306.61 302.38,306.61 299.47,306.61 296.56,306.61 293.64,306.61 290.73,306.61 287.81,306.61 284.90,306.61 281.99,306.61 279.07,306.61 276.16,306.61 273.24,306.61 270.33,306.61 267.42,306.61 264.50,306.61 261.59,306.61 258.67,306.61 255.76,306.61 252.85,306.61 249.93,306.61 247.02,306.61 244.10,306.61 241.19,306.61 238.27,306.61 235.36,306.61 232.45,306.61 229.53,306.61 226.62,306.61 223.70,306.61 220.79,306.61 217.88,306.61 214.96,306.61 212.05,306.61 209.13,306.61 206.22,306.61 203.31,306.61 200.39,306.61 197.48,306.61 194.56,306.61 191.65,306.61 188.74,306.61 185.82,306.61 182.91,306.61 179.99,306.61 177.08,306.61 174.16,306.61 171.25,306.61 168.34,306.61 165.42,306.61 162.51,306.61 159.59,306.61 156.68,306.61 153.77,306.61 150.85,306.61 147.94,306.61 145.02,306.61 142.11,306.61 139.20,306.61 136.28,306.61 133.37,306.61 130.45,306.61 127.54,306.61 124.63,263.93 121.71,209.77 118.80,263.93 115.88,263.93 112.97,249.70 110.05,196.46 107.14,196.46 104.23,117.09 101.31,117.09 98.40,117.09 95.48,117.09 92.57,117.09 89.66,117.09 86.74,117.09 83.83,117.09 80.91,117.09 78.00,117.09" fill="#56B4E9" class="shade-1" stroke="none" />
-  <polyline points="78.00,117.09 80.91,117.09 83.83,117.09 86.74,117.09 89.66,117.09 92.57,117.09 95.48,117.09 98.40,117.09 101.31,117.09 104.23,117.09 107.14,117.09 110.05,117.09 112.97,117.09 115.88,117.09 118.80,117.09 121.71,117.09 124.63,117.09 127.54,117.09 130.45,117.09 133.37,117.09 136.28,117.09 139.20,117.09 142.11,117.09 145.02,117.09 147.94,117.09 150.85,117.09 153.77,117.09 156.68,117.09 159.59,117.09 162.51,117.09 165.42,117.09 168.34,117.09 171.25,117.09 174.16,117.09 177.08,117.09 179.99,117.09 182.91,117.09 185.82,117.09 188.74,117.09 191.65,117.09 194.56,117.09 197.48,117.09 200.39,117.09 203.31,117.09 206.22,117.09 209.13,156.78 212.05,196.46 214.96,196.46 217.88,196.46 220.79,117.09 223.70,117.09 226.62,117.09 229.53,117.09 232.45,117.09 235.36,117.09 238.27,117.09 241.19,117.09 244.10,117.09 247.02,117.09 249.93,117.09 252.85,117.09 255.76,117.09 258.67,117.09 261.59,117.09 264.50,117.09 267.42,117.09 270.33,117.09 273.24,117.09 276.16,117.09 279.07,196.46 281.99,117.09 284.90,196.46 287.81,196.46 290.73,196.46 293.64,196.46 296.56,196.46 299.47,196.46 302.38,196.46 305.30,196.46 308.21,196.46 311.13,196.46 314.04,196.46 316.96,196.46 319.87,196.46 322.78,196.46 325.70,196.46 328.61,196.46 331.53,196.46 334.44,196.46 337.35,196.46 340.27,249.70 343.18,196.46 346.10,223.08 349.01,249.70 351.92,196.46 354.84,249.70 357.75,249.70 360.67,249.70 363.58,249.70 366.49,249.70 369.41,249.70 372.32,306.61 375.24,306.61 378.15,306.61 381.07,306.61 383.98,306.61 386.89,306.61 389.81,306.61 392.72,306.61 395.64,306.61 398.55,306.61 401.46,306.61 404.38,306.61 407.29,306.61 410.21,306.61 413.12,306.61 416.03,306.61 418.95,306.61 421.86,306.61 424.78,306.61 427.69,306.61 430.60,306.61 433.52,306.61 436.43,306.61 439.35,306.61 442.26,306.61 445.18,306.61 448.09,306.61 451.00,306.61 453.92,306.61 456.83,306.61 459.75,306.61 462.66,306.61 465.57,306.61 468.49,306.61 471.40,306.61 474.32,306.61 477.23,306.61 480.14,306.61 483.06,306.61 485.97,306.61 488.89,306.61 491.80,306.61 494.71,306.61 497.63,306.61 500.54,306.61 503.46,306.61 506.37,306.61 509.29,306.61 512.20,306.61 515.11,306.61 518.03,306.61 520.94,306.61 523.86,306.61 526.77,306.61 529.68,306.61 532.60,306.61 535.51,306.61 538.43,306.61 541.34,306.61 544.25,306.61 547.17,306.61 550.08,306.61 553.00,306.61 555.91,306.61 558.82,306.61 561.74,306.61 564.65,306.61 567.57,306.61 570.48,306.61 573.40,306.61 576.31,306.61 579.22,306.61 582.14,306.61 585.05,306.61 587.97,306.61 590.88,306.61 593.79,306.61 596.71,306.61 599.62,306.61 602.54,306.61 605.45,306.61 608.36,306.61 611.28,306.61 614.19,306.61 617.11,306.61 620.02,306.61 622.93,306.61 625.85,306.61 628.76,306.61 631.68,306.61 634.59,306.61 637.51,306.61 640.42,306.61 643.33,306.61 646.25,306.61 649.16,306.61 652.08,306.61 654.99,306.61 657.90,306.61 660.82,306.61 663.73,306.61 666.65,306.61 669.56,306.61 672.47,306.61 675.39,306.61 678.30,306.61 681.22,306.61 684.13,306.61 687.04,306.61 689.96,306.61 692.87,306.61 695.79,306.61 698.70,306.61 701.62,306.61 704.53,306.61 707.44,306.61 710.36,306.61 713.27,306.61 716.19,306.61 719.10,306.61 722.01,306.61 724.93,306.61 727.84,306.61 730.76,306.61 733.67,306.61 736.58,306.61 739.50,306.61 742.41,306.61 745.33,306.61 748.24,306.61 751.15,306.61 754.07,306.61 756.98,306.61 759.90,306.61 762.81,306.61 765.73,306.61 768.64,306.61 771.55,306.61 774.47,306.61 777.38,306.61 780.30,306.61 783.21,306.61 786.12,306.61 789.04,306.61 791.95,306.61 794.87,306.61 797.78,306.61 800.69,306.61 803.61,306.61 806.52,306.61 809.44,306.61 812.35,306.61 815.26,306.61 818.18,306.61 821.09,306.61 824.01,306.61 826.92,306.61 829.84,306.61 832.75,306.61 835.66,306.61 838.58,306.61 841.49,306.61 844.41,306.61 847.32,306.61 850.23,306.61 853.15,306.61 856.06,306.61 858.98,306.61 861.89,306.61 864.80,306.61 867.72,306.61 870.63,306.61 873.55,306.61 876.46,306.61 879.37,306.61 882.29,306.61 885.20,306.61 888.12,306.61 891.03,306.61 893.95,306.61 896.86,306.61 899.77,306.61 902.69,306.61 905.60,306.61 908.52,306.61 911.43,306.61 914.34,306.61 917.26,306.61 920.17,306.61 923.09,306.61 926.00,306.61" fill="none" stroke="#0072B2" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" />
-  <path d="M 78.00 130.87 L 80.91 97.09 L 83.83 126.08 L 86.74 149.80 L 89.66 90.50 L 92.57 111.59 L 95.48 89.19 L 98.40 101.04 L 101.31 122.13 L 104.23 120.81 L 107.14 118.18 L 110.05 110.27 L 112.97 127.40 L 115.88 130.03 L 118.80 135.31 L 121.71 86.89 L 124.63 113.36 L 127.54 131.89 L 130.45 129.25 L 133.37 123.95 L 136.28 123.95 L 139.20 122.63 L 142.11 135.87 L 145.02 146.45 L 147.94 137.19 L 150.85 141.16 L 153.77 141.16 L 156.68 138.51 L 159.59 122.63 L 162.51 129.25 L 165.42 143.00 L 168.34 138.12 L 171.25 108.82 L 174.16 111.26 L 177.08 153.99 L 179.99 119.81 L 182.91 105.15 L 185.82 121.03 L 188.74 94.17 L 191.65 130.79 L 194.56 140.56 L 197.48 140.56 L 200.39 108.82 L 203.31 129.57 L 206.22 139.21 L 209.13 154.43 L 212.05 104.97 L 214.96 144.29 L 217.88 131.60 L 220.79 118.92 L 223.70 123.99 L 226.62 148.09 L 229.53 150.63 L 232.45 110.05 L 235.36 118.92 L 238.27 98.63 L 241.19 148.09 L 244.10 113.85 L 247.02 132.14 L 249.93 117.29 L 252.85 111.10 L 255.76 145.75 L 258.67 139.56 L 261.59 144.51 L 264.50 156.89 L 267.42 122.24 L 270.33 133.38 L 273.24 122.24 L 276.16 135.85 L 279.07 134.61 L 281.99 149.46 L 284.90 133.38 L 287.81 111.10 L 290.73 142.20 L 293.64 122.86 L 296.56 126.49 L 299.47 125.28 L 302.38 136.16 L 305.30 134.95 L 308.21 128.90 L 311.13 99.89 L 314.04 125.28 L 316.96 107.14 L 319.87 144.62 L 322.78 138.57 L 325.70 124.07 L 328.61 125.85 L 331.53 118.37 L 334.44 132.08 L 337.35 132.08 L 340.27 129.59 L 343.18 117.12 L 346.10 148.29 L 349.01 112.14 L 351.92 102.16 L 354.84 143.30 L 357.75 100.92 L 360.67 133.33 L 363.58 132.08 L 366.49 104.66 L 369.41 129.08 L 372.32 126.55 L 375.24 124.01 L 378.15 135.42 L 381.07 167.12 L 383.98 169.66 L 386.89 126.55 L 389.81 135.42 L 392.72 151.91 L 395.64 158.25 L 398.55 145.57 L 401.46 149.37 L 404.38 146.83 L 407.29 135.42 L 410.21 120.21 L 413.12 149.37 L 416.03 140.16 L 418.95 135.60 L 421.86 121.92 L 424.78 156.12 L 427.69 118.49 L 430.60 134.46 L 433.52 129.90 L 436.43 153.84 L 439.35 128.76 L 442.26 109.37 L 445.18 129.90 L 448.09 112.79 L 451.00 129.90 L 453.92 101.37 L 456.83 149.02 L 459.75 153.90 L 462.66 124.58 L 465.57 131.91 L 468.49 146.57 L 471.40 122.14 L 474.32 118.48 L 477.23 150.24 L 480.14 164.90 L 483.06 136.80 L 485.97 142.91 L 488.89 153.90 L 491.80 147.80 L 494.71 145.30 L 497.63 139.50 L 500.54 136.01 L 503.46 127.89 L 506.37 144.14 L 509.29 166.19 L 512.20 159.22 L 515.11 113.97 L 518.03 115.13 L 520.94 137.18 L 523.86 146.46 L 526.77 173.15 L 529.68 153.42 L 532.60 127.89 L 535.51 147.64 L 538.43 138.43 L 541.34 147.64 L 544.25 160.31 L 547.17 141.88 L 550.08 130.36 L 553.00 125.75 L 555.91 117.69 L 558.82 140.73 L 561.74 133.82 L 564.65 144.19 L 567.57 143.03 L 570.48 159.16 L 573.40 124.60 L 576.31 140.25 L 579.22 140.25 L 582.14 144.91 L 585.05 156.54 L 587.97 142.58 L 590.88 136.76 L 593.79 133.27 L 596.71 137.93 L 599.62 119.31 L 602.54 122.80 L 605.45 133.27 L 608.36 163.52 L 611.28 158.87 L 614.19 147.23 L 617.11 134.44 L 620.02 150.47 L 622.93 143.58 L 625.85 143.58 L 628.76 132.10 L 631.68 138.99 L 634.59 155.06 L 637.51 138.99 L 640.42 119.47 L 643.33 132.10 L 646.25 143.58 L 649.16 149.32 L 652.08 122.92 L 654.99 142.44 L 657.90 134.48 L 660.82 114.70 L 663.73 144.94 L 666.65 151.92 L 669.56 119.36 L 672.47 150.76 L 675.39 119.36 L 678.30 124.01 L 681.22 130.99 L 684.13 132.15 L 687.04 117.03 L 689.96 148.43 L 692.87 140.29 L 695.79 129.82 L 698.70 152.75 L 701.62 120.04 L 704.53 126.10 L 707.44 138.21 L 710.36 150.33 L 713.27 137.00 L 716.19 144.27 L 719.10 120.04 L 722.01 129.73 L 724.93 106.71 L 727.84 113.98 L 730.76 135.79 L 733.67 141.85 L 736.58 135.79 L 739.50 144.32 L 742.41 133.42 L 745.33 93.45 L 748.24 117.68 L 751.15 120.10 L 754.07 138.26 L 756.98 129.79 L 759.90 118.89 L 762.81 117.68 L 765.73 122.52 L 768.64 109.20 L 771.55 111.62 L 774.47 120.10 L 777.38 118.03 L 780.30 130.86 L 783.21 103.92 L 786.12 110.33 L 789.04 94.94 L 791.95 112.90 L 794.87 142.40 L 797.78 83.39 L 800.69 119.31 L 803.61 106.48 L 806.52 98.79 L 809.44 103.92 L 812.35 121.88 L 815.26 121.12 L 818.18 111.65 L 821.09 108.94 L 824.01 104.88 L 826.92 134.66 L 829.84 117.06 L 832.75 113.00 L 835.66 127.89 L 838.58 122.48 L 841.49 125.18 L 844.41 156.32 L 847.32 156.32 L 850.23 123.83 L 853.15 125.18 L 856.06 145.49 L 858.98 153.62 L 861.89 139.28 L 864.80 94.99 L 867.72 104.83 L 870.63 123.29 L 873.55 113.44 L 876.46 118.37 L 879.37 126.98 L 882.29 104.83 L 885.20 110.98 L 888.12 99.91 L 891.03 131.90 L 893.95 109.75 L 896.86 140.51 L 899.77 125.22 L 902.69 131.84 L 905.60 135.81 L 908.52 138.46 L 911.43 121.25 L 914.34 113.30 L 917.26 127.87 L 920.17 134.49 L 923.09 125.22 L 926.00 118.60" fill="none" stroke="#000000" stroke-width="1.50" stroke-linejoin="round" stroke-linecap="round" />
-  <rect x="78.00" y="368.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="360.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel B: Closing Consensus Difficulty (D / 1e12, T)</text>
-  <line x1="78.00" y1="618.00" x2="926.00" y2="618.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="621.50" text-anchor="end" font-size="10.0" fill="#475569">123.5</text>
-  <line x1="78.00" y1="555.50" x2="926.00" y2="555.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="559.00" text-anchor="end" font-size="10.0" fill="#475569">130.1</text>
-  <line x1="78.00" y1="493.00" x2="926.00" y2="493.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="496.50" text-anchor="end" font-size="10.0" fill="#475569">136.6</text>
-  <line x1="78.00" y1="430.50" x2="926.00" y2="430.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="434.00" text-anchor="end" font-size="10.0" fill="#475569">143.2</text>
-  <line x1="78.00" y1="368.00" x2="926.00" y2="368.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="371.50" text-anchor="end" font-size="10.0" fill="#475569">149.8</text>
-  <line x1="78.00" y1="618.00" x2="78.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-02-18</text>
-  <line x1="247.02" y1="618.00" x2="247.02" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="247.02" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-04-17</text>
-  <line x1="416.03" y1="618.00" x2="416.03" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="416.03" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-06-14</text>
-  <line x1="587.97" y1="618.00" x2="587.97" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="587.97" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-08-12</text>
-  <line x1="756.98" y1="618.00" x2="756.98" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="756.98" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-10-09</text>
-  <line x1="926.00" y1="618.00" x2="926.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="926.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-12-06</text>
-  <text x="24.00" y="493.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 493.00)">Difficulty (T)</text>
-  <polyline points="78.00,595.73 80.91,413.04 83.83,413.04 86.74,413.04 89.66,413.04 92.57,413.04 95.48,413.04 98.40,413.04 101.31,413.04 104.23,413.04 107.14,413.04 110.05,413.04 112.97,413.04 115.88,413.04 118.80,413.04 121.71,411.05 124.63,420.12 127.54,420.24 130.45,420.37 133.37,421.42 136.28,421.82 139.20,421.82 142.11,421.82 145.02,421.82 147.94,421.82 150.85,421.82 153.77,421.82 156.68,421.82 159.59,421.57 162.51,419.42 165.42,425.85 168.34,426.76 171.25,426.91 174.16,427.08 177.08,427.08 179.99,427.08 182.91,427.36 185.82,427.08 188.74,427.36 191.65,427.72 194.56,427.72 197.48,427.72 200.39,427.36 203.31,419.59 206.22,424.01 209.13,424.38 212.05,424.58 214.96,424.38 217.88,424.01 220.79,424.01 223.70,424.38 226.62,424.38 229.53,424.80 232.45,424.80 235.36,425.02 238.27,425.27 241.19,425.27 244.10,418.80 247.02,420.44 249.93,419.88 252.85,419.60 255.76,419.59 258.67,419.60 261.59,419.59 264.50,419.60 267.42,419.14 270.33,419.02 273.24,419.14 276.16,418.67 279.07,417.95 281.99,417.71 284.90,414.12 287.81,416.99 290.73,416.28 293.64,416.08 296.56,416.08 299.47,416.08 302.38,416.08 305.30,416.28 308.21,416.79 311.13,416.99 314.04,417.27 316.96,417.61 319.87,417.95 322.78,417.61 325.70,415.90 328.61,419.12 331.53,419.59 334.44,419.72 337.35,419.38 340.27,418.67 343.18,418.88 346.10,418.36 349.01,418.88 351.92,418.88 354.84,418.36 357.75,418.88 360.67,419.12 363.58,419.12 366.49,413.53 369.41,418.03 372.32,417.49 375.24,416.96 378.15,416.96 381.07,416.51 383.98,415.96 386.89,415.96 389.81,416.23 392.72,416.51 395.64,416.23 398.55,416.13 401.46,415.52 404.38,415.52 407.29,414.57 410.21,415.01 413.12,415.96 416.03,415.52 418.95,415.51 421.86,415.51 424.78,415.96 427.69,415.96 430.60,415.96 433.52,416.13 436.43,416.13 439.35,416.13 442.26,416.13 445.18,415.96 448.09,415.01 451.00,416.23 453.92,416.38 456.83,416.64 459.75,417.21 462.66,417.21 465.57,417.21 468.49,417.32 471.40,417.53 474.32,417.68 477.23,417.68 480.14,417.68 483.06,417.68 485.97,417.68 488.89,416.23 491.80,416.53 494.71,416.96 497.63,417.21 500.54,417.21 503.46,417.21 506.37,417.21 509.29,417.21 512.20,416.96 515.11,416.51 518.03,416.51 520.94,416.51 523.86,416.96 526.77,416.96 529.68,417.21 532.60,417.21 535.51,417.27 538.43,416.51 541.34,416.23 544.25,416.23 547.17,416.51 550.08,416.51 553.00,416.96 555.91,416.96 558.82,416.96 561.74,416.96 564.65,416.96 567.57,416.96 570.48,416.51 573.40,417.04 576.31,417.04 579.22,417.04 582.14,417.04 585.05,417.27 587.97,417.27 590.88,417.27 593.79,417.04 596.71,416.85 599.62,416.85 602.54,416.51 605.45,416.85 608.36,416.85 611.28,415.96 614.19,416.13 617.11,415.96 620.02,416.23 622.93,416.23 625.85,416.23 628.76,416.23 631.68,416.23 634.59,416.23 637.51,416.23 640.42,416.23 643.33,416.23 646.25,416.23 649.16,416.51 652.08,416.51 654.99,417.27 657.90,417.61 660.82,417.88 663.73,417.96 666.65,417.96 669.56,418.03 672.47,417.96 675.39,417.96 678.30,417.96 681.22,417.88 684.13,417.96 687.04,418.03 689.96,418.03 692.87,417.91 695.79,418.91 698.70,419.38 701.62,418.91 704.53,418.91 707.44,418.36 710.36,418.91 713.27,418.91 716.19,418.36 719.10,418.03 722.01,418.03 724.93,418.03 727.84,418.03 730.76,418.03 733.67,417.30 736.58,417.30 739.50,417.19 742.41,417.19 745.33,417.19 748.24,416.51 751.15,416.23 754.07,416.23 756.98,416.23 759.90,416.51 762.81,416.96 765.73,416.96 768.64,417.19 771.55,416.96 774.47,416.51 777.38,416.96 780.30,416.96 783.21,416.96 786.12,416.96 789.04,417.27 791.95,417.91 794.87,417.61 797.78,417.91 800.69,417.61 803.61,417.61 806.52,417.27 809.44,417.61 812.35,417.91 815.26,418.03 818.18,418.03 821.09,418.03 824.01,418.36 826.92,418.86 829.84,418.03 832.75,417.91 835.66,417.61 838.58,417.61 841.49,417.61 844.41,417.91 847.32,417.91 850.23,418.03 853.15,418.03 856.06,418.03 858.98,418.03 861.89,418.03 864.80,418.03 867.72,418.03 870.63,418.03 873.55,418.03 876.46,418.03 879.37,418.03 882.29,418.03 885.20,418.03 888.12,418.03 891.03,418.03 893.95,418.03 896.86,418.03 899.77,418.03 902.69,418.03 905.60,418.03 908.52,418.03 911.43,418.03 914.34,418.03 917.26,418.03 920.17,418.03 923.09,418.03 926.00,418.03" fill="none" stroke="#CC79A7" stroke-width="2.00" stroke-dasharray="4,2" stroke-linejoin="round" stroke-linecap="round" />
-  <path d="M 78.00 595.73 L 80.91 419.18 L 83.83 419.18 L 86.74 419.18 L 89.66 419.18 L 92.57 419.18 L 95.48 419.18 L 98.40 419.18 L 101.31 419.18 L 104.23 419.18 L 107.14 419.18 L 110.05 419.18 L 112.97 419.18 L 115.88 419.18 L 118.80 419.18 L 121.71 413.04 L 124.63 413.04 L 127.54 413.04 L 130.45 413.04 L 133.37 413.04 L 136.28 413.04 L 139.20 413.04 L 142.11 413.04 L 145.02 413.04 L 147.94 413.04 L 150.85 413.04 L 153.77 413.04 L 156.68 413.04 L 159.59 413.04 L 162.51 413.04 L 165.42 520.20 L 168.34 520.20 L 171.25 520.20 L 174.16 520.20 L 177.08 520.20 L 179.99 520.20 L 182.91 520.20 L 185.82 520.20 L 188.74 520.20 L 191.65 520.20 L 194.56 520.20 L 197.48 520.20 L 200.39 520.20 L 203.31 520.20 L 206.22 470.92 L 209.13 470.92 L 212.05 470.92 L 214.96 470.92 L 217.88 470.92 L 220.79 470.92 L 223.70 470.92 L 226.62 470.92 L 229.53 470.92 L 232.45 470.92 L 235.36 470.92 L 238.27 470.92 L 241.19 470.92 L 244.10 470.92 L 247.02 503.04 L 249.93 503.04 L 252.85 503.04 L 255.76 503.04 L 258.67 503.04 L 261.59 503.04 L 264.50 503.04 L 267.42 503.04 L 270.33 503.04 L 273.24 503.04 L 276.16 503.04 L 279.07 503.04 L 281.99 503.04 L 284.90 503.04 L 287.81 503.04 L 290.73 532.79 L 293.64 532.79 L 296.56 532.79 L 299.47 532.79 L 302.38 532.79 L 305.30 532.79 L 308.21 532.79 L 311.13 532.79 L 314.04 532.79 L 316.96 532.79 L 319.87 532.79 L 322.78 532.79 L 325.70 532.79 L 328.61 493.40 L 331.53 493.40 L 334.44 493.40 L 337.35 493.40 L 340.27 493.40 L 343.18 493.40 L 346.10 493.40 L 349.01 493.40 L 351.92 493.40 L 354.84 493.40 L 357.75 493.40 L 360.67 493.40 L 363.58 493.40 L 366.49 493.40 L 369.41 471.03 L 372.32 471.03 L 375.24 471.03 L 378.15 471.03 L 381.07 471.03 L 383.98 471.03 L 386.89 471.03 L 389.81 471.03 L 392.72 471.03 L 395.64 471.03 L 398.55 471.03 L 401.46 471.03 L 404.38 471.03 L 407.29 471.03 L 410.21 471.03 L 413.12 471.03 L 416.03 604.61 L 418.95 604.61 L 421.86 604.61 L 424.78 604.61 L 427.69 604.61 L 430.60 604.61 L 433.52 604.61 L 436.43 604.61 L 439.35 604.61 L 442.26 604.61 L 445.18 604.61 L 448.09 604.61 L 451.00 604.61 L 453.92 519.47 L 456.83 519.47 L 459.75 519.47 L 462.66 519.47 L 465.57 519.47 L 468.49 519.47 L 471.40 519.47 L 474.32 519.47 L 477.23 519.47 L 480.14 519.47 L 483.06 519.47 L 485.97 519.47 L 488.89 519.47 L 491.80 519.47 L 494.71 583.29 L 497.63 583.29 L 500.54 583.29 L 503.46 583.29 L 506.37 583.29 L 509.29 583.29 L 512.20 583.29 L 515.11 583.29 L 518.03 583.29 L 520.94 583.29 L 523.86 583.29 L 526.77 583.29 L 529.68 583.29 L 532.60 583.29 L 535.51 592.24 L 538.43 592.24 L 541.34 592.24 L 544.25 592.24 L 547.17 592.24 L 550.08 592.24 L 553.00 592.24 L 555.91 592.24 L 558.82 592.24 L 561.74 592.24 L 564.65 592.24 L 567.57 592.24 L 570.48 592.24 L 573.40 592.24 L 576.31 580.34 L 579.22 580.34 L 582.14 580.34 L 585.05 580.34 L 587.97 580.34 L 590.88 580.34 L 593.79 580.34 L 596.71 580.34 L 599.62 580.34 L 602.54 580.34 L 605.45 580.34 L 608.36 580.34 L 611.28 580.34 L 614.19 580.34 L 617.11 580.34 L 620.02 596.28 L 622.93 596.28 L 625.85 596.28 L 628.76 596.28 L 631.68 596.28 L 634.59 596.28 L 637.51 596.28 L 640.42 596.28 L 643.33 596.28 L 646.25 596.28 L 649.16 596.28 L 652.08 596.28 L 654.99 596.28 L 657.90 580.62 L 660.82 580.62 L 663.73 580.62 L 666.65 580.62 L 669.56 580.62 L 672.47 580.62 L 675.39 580.62 L 678.30 580.62 L 681.22 580.62 L 684.13 580.62 L 687.04 580.62 L 689.96 580.62 L 692.87 580.62 L 695.79 580.62 L 698.70 530.07 L 701.62 530.07 L 704.53 530.07 L 707.44 530.07 L 710.36 530.07 L 713.27 530.07 L 716.19 530.07 L 719.10 530.07 L 722.01 530.07 L 724.93 530.07 L 727.84 530.07 L 730.76 530.07 L 733.67 530.07 L 736.58 530.07 L 739.50 530.46 L 742.41 530.46 L 745.33 530.46 L 748.24 530.46 L 751.15 530.46 L 754.07 530.46 L 756.98 530.46 L 759.90 530.46 L 762.81 530.46 L 765.73 530.46 L 768.64 530.46 L 771.55 530.46 L 774.47 530.46 L 777.38 455.57 L 780.30 455.57 L 783.21 455.57 L 786.12 455.57 L 789.04 455.57 L 791.95 455.57 L 794.87 455.57 L 797.78 455.57 L 800.69 455.57 L 803.61 455.57 L 806.52 455.57 L 809.44 455.57 L 812.35 455.57 L 815.26 381.39 L 818.18 381.39 L 821.09 381.39 L 824.01 381.39 L 826.92 381.39 L 829.84 381.39 L 832.75 381.39 L 835.66 381.39 L 838.58 381.39 L 841.49 381.39 L 844.41 381.39 L 847.32 381.39 L 850.23 381.39 L 853.15 381.39 L 856.06 381.39 L 858.98 381.39 L 861.89 510.38 L 864.80 510.38 L 867.72 510.38 L 870.63 510.38 L 873.55 510.38 L 876.46 510.38 L 879.37 510.38 L 882.29 510.38 L 885.20 510.38 L 888.12 510.38 L 891.03 510.38 L 893.95 510.38 L 896.86 510.38 L 899.77 412.60 L 902.69 412.60 L 905.60 412.60 L 908.52 412.60 L 911.43 412.60 L 914.34 412.60 L 917.26 412.60 L 920.17 412.60 L 923.09 412.60 L 926.00 412.60" fill="none" stroke="#E69F00" stroke-width="1.50" stroke-dasharray="5,3" stroke-linejoin="round" stroke-linecap="round" />
-  <rect x="78.00" y="666.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="658.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel C: Equilibrium Hashprice (USD/PH/day)</text>
-  <line x1="78.00" y1="916.00" x2="926.00" y2="916.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="919.50" text-anchor="end" font-size="10.0" fill="#475569">2.5</text>
-  <line x1="78.00" y1="853.50" x2="926.00" y2="853.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="857.00" text-anchor="end" font-size="10.0" fill="#475569">12.7</text>
-  <line x1="78.00" y1="791.00" x2="926.00" y2="791.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="794.50" text-anchor="end" font-size="10.0" fill="#475569">23.0</text>
-  <line x1="78.00" y1="728.50" x2="926.00" y2="728.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="732.00" text-anchor="end" font-size="10.0" fill="#475569">33.3</text>
-  <line x1="78.00" y1="666.00" x2="926.00" y2="666.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="669.50" text-anchor="end" font-size="10.0" fill="#475569">43.5</text>
-  <line x1="78.00" y1="916.00" x2="78.00" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-02-18</text>
-  <line x1="247.02" y1="916.00" x2="247.02" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="247.02" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-04-17</text>
-  <line x1="416.03" y1="916.00" x2="416.03" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="416.03" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-06-14</text>
-  <line x1="587.97" y1="916.00" x2="587.97" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="587.97" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-08-12</text>
-  <line x1="756.98" y1="916.00" x2="756.98" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="756.98" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-10-09</text>
-  <line x1="926.00" y1="916.00" x2="926.00" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="926.00" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-12-06</text>
-  <text x="24.00" y="791.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 791.00)">Hashprice ($/PH/d)</text>
-  <path d="M 78.00 725.21 L 80.91 752.60 L 83.83 751.96 L 86.74 753.05 L 89.66 753.45 L 92.57 754.89 L 95.48 754.07 L 98.40 753.39 L 101.31 754.89 L 104.23 755.14 L 107.14 757.13 L 110.05 757.50 L 112.97 758.03 L 115.88 760.09 L 118.80 758.06 L 121.71 757.82 L 124.63 759.11 L 127.54 759.94 L 130.45 760.68 L 133.37 758.49 L 136.28 758.29 L 139.20 757.46 L 142.11 756.88 L 145.02 761.36 L 147.94 763.51 L 150.85 764.11 L 153.77 764.07 L 156.68 763.65 L 159.59 764.26 L 162.51 765.27 L 165.42 767.52 L 168.34 761.12 L 171.25 767.57 L 174.16 766.75 L 177.08 768.27 L 179.99 765.55 L 182.91 784.69 L 185.82 791.54 L 188.74 793.74 L 191.65 795.66 L 194.56 798.60 L 197.48 796.86 L 200.39 795.35 L 203.31 797.72 L 206.22 793.96 L 209.13 800.18 L 212.05 797.89 L 214.96 794.54 L 217.88 784.07 L 220.79 776.11 L 223.70 777.13 L 226.62 788.62 L 229.53 797.11 L 232.45 797.13 L 235.36 793.06 L 238.27 792.00 L 241.19 787.78 L 244.10 736.26 L 247.02 774.63 L 249.93 787.97 L 252.85 782.71 L 255.76 787.13 L 258.67 780.90 L 261.59 781.68 L 264.50 792.55 L 267.42 791.26 L 270.33 761.63 L 273.24 772.02 L 276.16 770.88 L 279.07 795.91 L 281.99 793.65 L 284.90 794.11 L 287.81 795.97 L 290.73 793.60 L 293.64 772.60 L 296.56 778.93 L 299.47 798.05 L 302.38 796.93 L 305.30 748.85 L 308.21 744.05 L 311.13 781.51 L 314.04 792.27 L 316.96 796.59 L 319.87 798.79 L 322.78 767.24 L 325.70 717.11 L 328.61 765.19 L 331.53 780.63 L 334.44 778.49 L 337.35 755.31 L 340.27 790.27 L 343.18 783.22 L 346.10 773.91 L 349.01 802.39 L 351.92 797.47 L 354.84 791.68 L 357.75 805.70 L 360.67 786.28 L 363.58 767.01 L 366.49 797.97 L 369.41 803.70 L 372.32 806.73 L 375.24 806.99 L 378.15 806.52 L 381.07 790.19 L 383.98 744.79 L 386.89 786.14 L 389.81 815.89 L 392.72 838.10 L 395.64 841.35 L 398.55 844.32 L 401.46 847.14 L 404.38 849.04 L 407.29 847.89 L 410.21 846.39 L 413.12 850.08 L 416.03 850.87 L 418.95 849.87 L 421.86 839.08 L 424.78 793.08 L 427.69 827.07 L 430.60 841.53 L 433.52 851.24 L 436.43 851.53 L 439.35 851.79 L 442.26 853.36 L 445.18 853.50 L 448.09 853.73 L 451.00 854.45 L 453.92 854.76 L 456.83 855.19 L 459.75 847.92 L 462.66 783.83 L 465.57 840.26 L 468.49 855.39 L 471.40 855.45 L 474.32 855.51 L 477.23 855.75 L 480.14 838.11 L 483.06 772.96 L 485.97 852.72 L 488.89 854.33 L 491.80 851.29 L 494.71 812.29 L 497.63 848.89 L 500.54 855.60 L 503.46 854.35 L 506.37 853.98 L 509.29 786.22 L 512.20 832.34 L 515.11 847.25 L 518.03 817.61 L 520.94 838.52 L 523.86 777.11 L 526.77 827.42 L 529.68 765.14 L 532.60 859.57 L 535.51 806.38 L 538.43 826.36 L 541.34 854.87 L 544.25 860.21 L 547.17 772.36 L 550.08 828.90 L 553.00 860.84 L 555.91 859.11 L 558.82 861.62 L 561.74 791.02 L 564.65 804.48 L 567.57 853.69 L 570.48 858.83 L 573.40 786.36 L 576.31 831.22 L 579.22 851.80 L 582.14 861.22 L 585.05 861.36 L 587.97 857.49 L 590.88 860.92 L 593.79 849.08 L 596.71 843.88 L 599.62 824.27 L 602.54 856.29 L 605.45 862.10 L 608.36 862.66 L 611.28 863.02 L 614.19 852.75 L 617.11 803.62 L 620.02 857.11 L 622.93 863.19 L 625.85 862.80 L 628.76 862.81 L 631.68 834.01 L 634.59 846.76 L 637.51 859.67 L 640.42 862.91 L 643.33 863.05 L 646.25 855.84 L 649.16 862.00 L 652.08 806.61 L 654.99 704.44 L 657.90 744.80 L 660.82 773.79 L 663.73 742.44 L 666.65 805.89 L 669.56 848.00 L 672.47 803.83 L 675.39 734.57 L 678.30 810.54 L 681.22 840.24 L 684.13 780.57 L 687.04 822.00 L 689.96 844.47 L 692.87 845.96 L 695.79 851.01 L 698.70 817.64 L 701.62 806.88 L 704.53 804.73 L 707.44 769.82 L 710.36 720.49 L 713.27 690.52 L 716.19 778.27 L 719.10 844.05 L 722.01 858.74 L 724.93 839.43 L 727.84 854.98 L 730.76 810.31 L 733.67 819.75 L 736.58 840.29 L 739.50 849.27 L 742.41 861.61 L 745.33 862.17 L 748.24 850.65 L 751.15 777.58 L 754.07 784.30 L 756.98 858.02 L 759.90 796.00 L 762.81 800.25 L 765.73 742.02 L 768.64 842.83 L 771.55 863.47 L 774.47 863.64 L 777.38 865.04 L 780.30 865.18 L 783.21 865.35 L 786.12 863.23 L 789.04 782.75 L 791.95 814.09 L 794.87 868.62 L 797.78 871.25 L 800.69 859.08 L 803.61 870.72 L 806.52 871.44 L 809.44 814.76 L 812.35 787.86 L 815.26 842.11 L 818.18 873.66 L 821.09 873.38 L 824.01 873.53 L 826.92 874.21 L 829.84 873.82 L 832.75 873.71 L 835.66 892.60 L 838.58 890.59 L 841.49 886.02 L 844.41 890.31 L 847.32 889.34 L 850.23 889.42 L 853.15 888.98 L 856.06 888.82 L 858.98 889.23 L 861.89 889.31 L 864.80 889.50 L 867.72 890.78 L 870.63 890.87 L 873.55 890.54 L 876.46 891.21 L 879.37 902.61 L 882.29 902.02 L 885.20 901.84 L 888.12 899.02 L 891.03 899.44 L 893.95 899.63 L 896.86 899.90 L 899.77 899.41 L 902.69 899.57 L 905.60 899.62 L 908.52 899.09 L 911.43 898.79 L 914.34 898.55 L 917.26 898.73 L 920.17 899.42 L 923.09 899.43 L 926.00 899.47" fill="none" stroke="#0072B2" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" />
-  <path d="M 78.00 728.01 L 80.91 752.62 L 83.83 749.69 L 86.74 749.81 L 89.66 751.09 L 92.57 758.72 L 95.48 760.27 L 98.40 749.68 L 101.31 750.68 L 104.23 755.22 L 107.14 752.47 L 110.05 755.70 L 112.97 747.39 L 115.88 748.67 L 118.80 736.88 L 121.71 742.92 L 124.63 750.10 L 127.54 752.54 L 130.45 756.08 L 133.37 749.34 L 136.28 745.20 L 139.20 744.51 L 142.11 743.61 L 145.02 742.10 L 147.94 742.04 L 150.85 737.81 L 153.77 732.07 L 156.68 734.35 L 159.59 741.83 L 162.51 745.17 L 165.42 727.98 L 168.34 732.60 L 171.25 736.09 L 174.16 727.22 L 177.08 727.90 L 179.99 725.86 L 182.91 733.34 L 185.82 740.09 L 188.74 740.60 L 191.65 741.60 L 194.56 738.93 L 197.48 734.67 L 200.39 735.14 L 203.31 738.53 L 206.22 745.38 L 209.13 744.63 L 212.05 740.30 L 214.96 740.30 L 217.88 731.83 L 220.79 734.15 L 223.70 732.17 L 226.62 728.54 L 229.53 728.63 L 232.45 735.38 L 235.36 724.90 L 238.27 725.65 L 241.19 723.42 L 244.10 722.80 L 247.02 711.59 L 249.93 716.23 L 252.85 721.85 L 255.76 715.41 L 258.67 714.17 L 261.59 708.42 L 264.50 708.38 L 267.42 711.15 L 270.33 710.78 L 273.24 708.07 L 276.16 711.42 L 279.07 714.22 L 281.99 715.58 L 284.90 713.61 L 287.81 708.64 L 290.73 702.33 L 293.64 703.02 L 296.56 698.98 L 299.47 695.76 L 302.38 694.16 L 305.30 698.20 L 308.21 697.79 L 311.13 694.78 L 314.04 692.39 L 316.96 693.69 L 319.87 696.84 L 322.78 700.50 L 325.70 695.39 L 328.61 707.91 L 331.53 711.05 L 334.44 713.04 L 337.35 714.14 L 340.27 714.65 L 343.18 712.77 L 346.10 712.19 L 349.01 718.48 L 351.92 715.24 L 354.84 714.18 L 357.75 713.36 L 360.67 716.83 L 363.58 721.30 L 366.49 723.58 L 369.41 727.09 L 372.32 726.40 L 375.24 727.08 L 378.15 732.86 L 381.07 745.24 L 383.98 752.35 L 386.89 753.58 L 389.81 761.32 L 392.72 762.09 L 395.64 755.49 L 398.55 756.00 L 401.46 759.71 L 404.38 760.44 L 407.29 754.44 L 410.21 754.53 L 413.12 751.97 L 416.03 728.49 L 418.95 726.31 L 421.86 728.63 L 424.78 731.91 L 427.69 737.04 L 430.60 735.17 L 433.52 733.06 L 436.43 736.14 L 439.35 733.82 L 442.26 737.91 L 445.18 742.84 L 448.09 746.91 L 451.00 745.84 L 453.92 758.72 L 456.83 759.98 L 459.75 757.49 L 462.66 762.20 L 465.57 758.17 L 468.49 753.44 L 471.40 750.95 L 474.32 749.70 L 477.23 748.16 L 480.14 746.15 L 483.06 748.50 L 485.97 751.96 L 488.89 749.07 L 491.80 746.21 L 494.71 738.04 L 497.63 738.23 L 500.54 742.48 L 503.46 734.25 L 506.37 734.57 L 509.29 737.37 L 512.20 737.00 L 515.11 734.98 L 518.03 735.43 L 520.94 733.44 L 523.86 729.36 L 526.77 730.54 L 529.68 733.83 L 532.60 736.83 L 535.51 734.99 L 538.43 731.85 L 541.34 736.53 L 544.25 735.93 L 547.17 735.76 L 550.08 733.42 L 553.00 738.25 L 555.91 739.28 L 558.82 737.18 L 561.74 736.94 L 564.65 735.31 L 567.57 733.46 L 570.48 734.32 L 573.40 732.90 L 576.31 734.96 L 579.22 735.31 L 582.14 737.74 L 585.05 738.88 L 587.97 738.41 L 590.88 739.21 L 593.79 740.62 L 596.71 740.79 L 599.62 741.49 L 602.54 736.30 L 605.45 735.56 L 608.36 721.15 L 611.28 709.46 L 614.19 693.11 L 617.11 698.06 L 620.02 693.17 L 622.93 688.97 L 625.85 690.35 L 628.76 689.01 L 631.68 684.98 L 634.59 692.16 L 637.51 691.67 L 640.42 693.71 L 643.33 690.44 L 646.25 693.88 L 649.16 694.69 L 652.08 682.11 L 654.99 686.70 L 657.90 689.90 L 660.82 688.67 L 663.73 692.05 L 666.65 693.72 L 669.56 694.31 L 672.47 699.50 L 675.39 697.64 L 678.30 697.87 L 681.22 699.29 L 684.13 694.82 L 687.04 702.68 L 689.96 700.73 L 692.87 700.23 L 695.79 686.44 L 698.70 695.31 L 701.62 695.94 L 704.53 679.39 L 707.44 680.61 L 710.36 685.93 L 713.27 685.58 L 716.19 686.28 L 719.10 686.28 L 722.01 686.30 L 724.93 688.74 L 727.84 688.31 L 730.76 687.97 L 733.67 683.87 L 736.58 685.18 L 739.50 684.69 L 742.41 680.16 L 745.33 682.42 L 748.24 682.97 L 751.15 689.49 L 754.07 693.72 L 756.98 691.28 L 759.90 690.75 L 762.81 688.45 L 765.73 693.79 L 768.64 690.02 L 771.55 694.54 L 774.47 692.46 L 777.38 707.79 L 780.30 708.24 L 783.21 706.78 L 786.12 706.98 L 789.04 704.00 L 791.95 700.96 L 794.87 708.03 L 797.78 709.23 L 800.69 710.08 L 803.61 712.17 L 806.52 712.04 L 809.44 709.94 L 812.35 708.57 L 815.26 729.06 L 818.18 730.16 L 821.09 730.29 L 824.01 728.23 L 826.92 731.74 L 829.84 730.30 L 832.75 722.41 L 835.66 733.11 L 838.58 734.09 L 841.49 734.29 L 844.41 736.35 L 847.32 735.27 L 850.23 739.58 L 853.15 738.82 L 856.06 745.44 L 858.98 763.84 L 861.89 747.69 L 864.80 744.81 L 867.72 746.06 L 870.63 745.64 L 873.55 750.87 L 876.46 754.03 L 879.37 762.46 L 882.29 759.33 L 885.20 756.64 L 888.12 756.34 L 891.03 760.27 L 893.95 758.61 L 896.86 757.93 L 899.77 771.76 L 902.69 773.50 L 905.60 771.74 L 908.52 772.63 L 911.43 772.42 L 914.34 774.66 L 917.26 789.48 L 920.17 808.83 L 923.09 814.74 L 926.00 807.73" fill="none" stroke="#000000" stroke-width="1.50" stroke-linejoin="round" stroke-linecap="round" />
-  <rect x="78.00" y="964.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="956.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel D: Average Fee Revenue per Block (BTC/block)</text>
-  <line x1="78.00" y1="1214.00" x2="926.00" y2="1214.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="1217.50" text-anchor="end" font-size="10.0" fill="#475569">-0.452</text>
-  <line x1="78.00" y1="1151.50" x2="926.00" y2="1151.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="1155.00" text-anchor="end" font-size="10.0" fill="#475569">1.704</text>
-  <line x1="78.00" y1="1089.00" x2="926.00" y2="1089.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="1092.50" text-anchor="end" font-size="10.0" fill="#475569">3.861</text>
-  <line x1="78.00" y1="1026.50" x2="926.00" y2="1026.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="1030.00" text-anchor="end" font-size="10.0" fill="#475569">6.017</text>
-  <line x1="78.00" y1="964.00" x2="926.00" y2="964.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="967.50" text-anchor="end" font-size="10.0" fill="#475569">8.173</text>
-  <line x1="78.00" y1="1214.00" x2="78.00" y2="1219.00" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="1230.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-02-18</text>
-  <line x1="247.02" y1="1214.00" x2="247.02" y2="1219.00" stroke="#334155" stroke-width="0.80" />
-  <text x="247.02" y="1230.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-04-17</text>
-  <line x1="416.03" y1="1214.00" x2="416.03" y2="1219.00" stroke="#334155" stroke-width="0.80" />
-  <text x="416.03" y="1230.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-06-14</text>
-  <line x1="587.97" y1="1214.00" x2="587.97" y2="1219.00" stroke="#334155" stroke-width="0.80" />
-  <text x="587.97" y="1230.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-08-12</text>
-  <line x1="756.98" y1="1214.00" x2="756.98" y2="1219.00" stroke="#334155" stroke-width="0.80" />
-  <text x="756.98" y="1230.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-10-09</text>
-  <line x1="926.00" y1="1214.00" x2="926.00" y2="1219.00" stroke="#334155" stroke-width="0.80" />
-  <text x="926.00" y="1230.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-12-06</text>
-  <text x="24.00" y="1089.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 1089.00)">Fee (BTC/block)</text>
-  <path d="M 78.00 1200.54 L 80.91 1200.49 L 83.83 1200.27 L 86.74 1200.33 L 89.66 1200.26 L 92.57 1200.28 L 95.48 1200.29 L 98.40 1200.27 L 101.31 1200.27 L 104.23 1200.25 L 107.14 1200.23 L 110.05 1200.23 L 112.97 1200.19 L 115.88 1200.19 L 118.80 1200.17 L 121.71 1199.75 L 124.63 1200.21 L 127.54 1200.18 L 130.45 1200.14 L 133.37 1200.13 L 136.28 1200.19 L 139.20 1199.90 L 142.11 1198.61 L 145.02 1200.10 L 147.94 1200.12 L 150.85 1199.91 L 153.77 1200.13 L 156.68 1200.13 L 159.59 1200.03 L 162.51 1200.05 L 165.42 1200.09 L 168.34 1196.28 L 171.25 1199.89 L 174.16 1200.13 L 177.08 1200.20 L 179.99 1199.39 L 182.91 1199.68 L 185.82 1199.94 L 188.74 1199.90 L 191.65 1199.74 L 194.56 1199.83 L 197.48 1199.56 L 200.39 1198.54 L 203.31 1199.35 L 206.22 1196.73 L 209.13 1199.78 L 212.05 1197.25 L 214.96 1194.34 L 217.88 1187.22 L 220.79 1183.73 L 223.70 1185.27 L 226.62 1194.40 L 229.53 1200.00 L 232.45 1200.03 L 235.36 1197.77 L 238.27 1199.14 L 241.19 1197.41 L 244.10 1163.16 L 247.02 1188.91 L 249.93 1197.27 L 252.85 1192.74 L 255.76 1194.82 L 258.67 1191.45 L 261.59 1193.05 L 264.50 1200.19 L 267.42 1199.70 L 270.33 1179.30 L 273.24 1186.43 L 276.16 1184.07 L 279.07 1199.84 L 281.99 1198.19 L 284.90 1198.49 L 287.81 1199.98 L 290.73 1197.43 L 293.64 1183.05 L 296.56 1186.77 L 299.47 1199.94 L 302.38 1199.94 L 305.30 1166.20 L 308.21 1163.63 L 311.13 1187.94 L 314.04 1195.32 L 316.96 1198.49 L 319.87 1200.05 L 322.78 1178.94 L 325.70 1145.62 L 328.61 1177.55 L 331.53 1187.18 L 334.44 1184.67 L 337.35 1166.68 L 340.27 1189.70 L 343.18 1185.04 L 346.10 1178.49 L 349.01 1198.88 L 351.92 1194.73 L 354.84 1190.05 L 357.75 1199.79 L 360.67 1185.99 L 363.58 1171.43 L 366.49 1193.74 L 369.41 1198.49 L 372.32 1199.97 L 375.24 1199.97 L 378.15 1200.06 L 381.07 1188.08 L 383.98 1153.98 L 386.89 1183.76 L 389.81 1184.26 L 392.72 1199.94 L 395.64 1199.91 L 398.55 1199.98 L 401.46 1199.92 L 404.38 1199.73 L 407.29 1198.22 L 410.21 1196.02 L 413.12 1199.68 L 416.03 1199.78 L 418.95 1199.71 L 421.86 1185.98 L 424.78 1132.13 L 427.69 1172.57 L 430.60 1188.78 L 433.52 1199.95 L 436.43 1200.06 L 439.35 1200.02 L 442.26 1200.01 L 445.18 1199.82 L 448.09 1199.80 L 451.00 1199.67 L 453.92 1199.74 L 456.83 1199.74 L 459.75 1192.12 L 462.66 1117.10 L 465.57 1182.96 L 468.49 1199.85 L 471.40 1199.75 L 474.32 1199.90 L 477.23 1199.90 L 480.14 1179.83 L 483.06 1100.45 L 485.97 1197.43 L 488.89 1199.92 L 491.80 1196.36 L 494.71 1149.14 L 497.63 1192.85 L 500.54 1199.80 L 503.46 1198.73 L 506.37 1198.26 L 509.29 1114.00 L 512.20 1169.08 L 515.11 1186.22 L 518.03 1146.62 L 520.94 1173.28 L 523.86 1096.86 L 526.77 1159.80 L 529.68 1080.94 L 532.60 1200.11 L 535.51 1131.84 L 538.43 1155.57 L 541.34 1192.23 L 544.25 1198.90 L 547.17 1078.02 L 550.08 1156.19 L 553.00 1199.68 L 555.91 1197.27 L 558.82 1199.93 L 561.74 1109.44 L 564.65 1128.41 L 567.57 1191.14 L 570.48 1197.73 L 573.40 1103.71 L 576.31 1162.12 L 579.22 1188.13 L 582.14 1199.82 L 585.05 1199.85 L 587.97 1195.30 L 590.88 1199.79 L 593.79 1183.71 L 596.71 1177.15 L 599.62 1150.65 L 602.54 1192.76 L 605.45 1199.52 L 608.36 1199.70 L 611.28 1199.82 L 614.19 1186.04 L 617.11 1119.13 L 620.02 1191.91 L 622.93 1199.75 L 625.85 1199.70 L 628.76 1199.77 L 631.68 1161.84 L 634.59 1178.54 L 637.51 1195.27 L 640.42 1199.41 L 643.33 1199.34 L 646.25 1189.17 L 649.16 1198.05 L 652.08 1124.55 L 654.99 989.41 L 657.90 1044.08 L 660.82 1080.14 L 663.73 1040.12 L 666.65 1124.84 L 669.56 1180.56 L 672.47 1120.35 L 675.39 1029.51 L 678.30 1129.77 L 681.22 1168.97 L 684.13 1087.13 L 687.04 1143.48 L 689.96 1174.34 L 692.87 1177.60 L 695.79 1185.07 L 698.70 1141.20 L 701.62 1125.56 L 704.53 1125.02 L 707.44 1079.98 L 710.36 1016.33 L 713.27 977.39 L 716.19 1091.88 L 719.10 1176.57 L 722.01 1196.07 L 724.93 1169.72 L 727.84 1190.74 L 730.76 1130.98 L 733.67 1143.63 L 736.58 1171.80 L 739.50 1182.22 L 742.41 1199.06 L 745.33 1200.05 L 748.24 1185.22 L 751.15 1087.54 L 754.07 1095.24 L 756.98 1194.25 L 759.90 1112.25 L 762.81 1118.68 L 765.73 1039.53 L 768.64 1174.13 L 771.55 1199.77 L 774.47 1199.57 L 777.38 1199.72 L 780.30 1199.80 L 783.21 1199.96 L 786.12 1197.38 L 789.04 1085.11 L 791.95 1128.94 L 794.87 1196.04 L 797.78 1199.62 L 800.69 1180.46 L 803.61 1198.28 L 806.52 1199.65 L 809.44 1114.52 L 812.35 1075.59 L 815.26 1155.75 L 818.18 1200.15 L 821.09 1199.98 L 824.01 1199.96 L 826.92 1200.27 L 829.84 1200.16 L 832.75 1199.78 L 835.66 1199.70 L 838.58 1199.50 L 841.49 1189.83 L 844.41 1199.87 L 847.32 1199.83 L 850.23 1199.92 L 853.15 1199.93 L 856.06 1199.97 L 858.98 1200.04 L 861.89 1200.15 L 864.80 1200.29 L 867.72 1200.53 L 870.63 1200.39 L 873.55 1200.47 L 876.46 1200.45 L 879.37 1200.28 L 882.29 1200.49 L 885.20 1200.22 L 888.12 1200.46 L 891.03 1200.30 L 893.95 1200.04 L 896.86 1200.35 L 899.77 1200.04 L 902.69 1200.53 L 905.60 1200.54 L 908.52 1199.81 L 911.43 1200.56 L 914.34 1199.59 L 917.26 1200.51 L 920.17 1199.97 L 923.09 1200.17 L 926.00 1200.24" fill="none" stroke="#009E73" stroke-width="2.00" stroke-dasharray="2,2" stroke-linejoin="round" stroke-linecap="round" />
-  <path d="M 78.00 1200.46 L 80.91 1200.47 L 83.83 1200.35 L 86.74 1200.38 L 89.66 1200.57 L 92.57 1200.39 L 95.48 1200.43 L 98.40 1200.36 L 101.31 1200.19 L 104.23 1200.28 L 107.14 1200.39 L 110.05 1200.40 L 112.97 1200.33 L 115.88 1200.32 L 118.80 1200.23 L 121.71 1200.42 L 124.63 1200.32 L 127.54 1200.42 L 130.45 1200.48 L 133.37 1200.37 L 136.28 1200.33 L 139.20 1200.32 L 142.11 1200.30 L 145.02 1200.10 L 147.94 1200.44 L 150.85 1200.44 L 153.77 1200.31 L 156.68 1200.20 L 159.59 1200.36 L 162.51 1200.26 L 165.42 1200.31 L 168.34 1200.34 L 171.25 1200.53 L 174.16 1200.46 L 177.08 1200.32 L 179.99 1200.40 L 182.91 1200.49 L 185.82 1200.39 L 188.74 1200.59 L 191.65 1200.57 L 194.56 1200.37 L 197.48 1200.37 L 200.39 1200.44 L 203.31 1200.39 L 206.22 1200.33 L 209.13 1200.41 L 212.05 1200.61 L 214.96 1200.41 L 217.88 1200.41 L 220.79 1200.42 L 223.70 1200.42 L 226.62 1200.28 L 229.53 1200.43 L 232.45 1200.57 L 235.36 1200.45 L 238.27 1200.45 L 241.19 1200.27 L 244.10 1200.41 L 247.02 1200.18 L 249.93 1200.50 L 252.85 1200.58 L 255.76 1200.31 L 258.67 1200.37 L 261.59 1200.17 L 264.50 1200.24 L 267.42 1200.42 L 270.33 1200.49 L 273.24 1200.56 L 276.16 1200.42 L 279.07 1200.35 L 281.99 1200.24 L 284.90 1200.08 L 287.81 1200.29 L 290.73 1200.39 L 293.64 1200.52 L 296.56 1200.41 L 299.47 1200.35 L 302.38 1200.33 L 305.30 1200.27 L 308.21 1200.32 L 311.13 1199.69 L 314.04 1200.48 L 316.96 1200.47 L 319.87 1200.29 L 322.78 1200.36 L 325.70 1200.40 L 328.61 1200.27 L 331.53 1200.46 L 334.44 1200.47 L 337.35 1200.38 L 340.27 1200.38 L 343.18 1200.44 L 346.10 1200.28 L 349.01 1200.42 L 351.92 1200.49 L 354.84 1200.43 L 357.75 1200.41 L 360.67 1200.19 L 363.58 1200.28 L 366.49 1200.28 L 369.41 1200.10 L 372.32 1200.29 L 375.24 1200.35 L 378.15 1200.13 L 381.07 1199.85 L 383.98 1199.73 L 386.89 1200.05 L 389.81 1200.06 L 392.72 1200.21 L 395.64 1200.32 L 398.55 1200.23 L 401.46 1200.18 L 404.38 1200.21 L 407.29 1200.14 L 410.21 1200.15 L 413.12 1200.10 L 416.03 1200.37 L 418.95 1200.18 L 421.86 1200.31 L 424.78 1200.17 L 427.69 1200.29 L 430.60 1200.28 L 433.52 1200.40 L 436.43 1200.37 L 439.35 1200.33 L 442.26 1200.36 L 445.18 1200.27 L 448.09 1200.33 L 451.00 1200.26 L 453.92 1200.42 L 456.83 1200.39 L 459.75 1200.12 L 462.66 1200.11 L 465.57 1200.17 L 468.49 1200.00 L 471.40 1200.25 L 474.32 1200.44 L 477.23 1200.39 L 480.14 1199.99 L 483.06 1200.14 L 485.97 1200.35 L 488.89 1200.26 L 491.80 1200.20 L 494.71 1200.43 L 497.63 1200.48 L 500.54 1200.37 L 503.46 1200.37 L 506.37 1200.14 L 509.29 1200.13 L 512.20 1200.11 L 515.11 1200.45 L 518.03 1200.49 L 520.94 1200.32 L 523.86 1200.26 L 526.77 1200.21 L 529.68 1200.27 L 532.60 1200.30 L 535.51 1200.42 L 538.43 1200.45 L 541.34 1200.28 L 544.25 1200.22 L 547.17 1200.21 L 550.08 1200.30 L 553.00 1199.84 L 555.91 1200.24 L 558.82 1200.31 L 561.74 1200.15 L 564.65 1200.22 L 567.57 1200.15 L 570.48 1200.07 L 573.40 1200.17 L 576.31 1200.38 L 579.22 1200.45 L 582.14 1200.27 L 585.05 1200.26 L 587.97 1199.86 L 590.88 1200.27 L 593.79 1200.29 L 596.71 1200.44 L 599.62 1200.51 L 602.54 1200.39 L 605.45 1200.34 L 608.36 1200.14 L 611.28 1199.96 L 614.19 1199.87 L 617.11 1200.30 L 620.02 1200.40 L 622.93 1200.26 L 625.85 1200.26 L 628.76 1200.33 L 631.68 1200.26 L 634.59 1200.15 L 637.51 1200.42 L 640.42 1200.53 L 643.33 1200.34 L 646.25 1200.29 L 649.16 1200.27 L 652.08 1200.32 L 654.99 1200.21 L 657.90 1200.41 L 660.82 1200.52 L 663.73 1200.38 L 666.65 1200.27 L 669.56 1200.30 L 672.47 1200.27 L 675.39 1200.34 L 678.30 1200.49 L 681.22 1200.50 L 684.13 1200.38 L 687.04 1200.39 L 689.96 1200.29 L 692.87 1200.33 L 695.79 1200.29 L 698.70 1200.35 L 701.62 1200.50 L 704.53 1200.22 L 707.44 1200.24 L 710.36 1200.25 L 713.27 1200.13 L 716.19 1200.07 L 719.10 1200.42 L 722.01 1200.48 L 724.93 1200.30 L 727.84 1200.34 L 730.76 1200.12 L 733.67 1200.00 L 736.58 1200.11 L 739.50 1200.21 L 742.41 1200.43 L 745.33 1200.45 L 748.24 1200.43 L 751.15 1200.41 L 754.07 1200.28 L 756.98 1200.29 L 759.90 1200.49 L 762.81 1200.46 L 765.73 1200.36 L 768.64 1200.42 L 771.55 1200.45 L 774.47 1200.28 L 777.38 1200.38 L 780.30 1200.43 L 783.21 1200.54 L 786.12 1200.43 L 789.04 1200.44 L 791.95 1200.42 L 794.87 1200.27 L 797.78 1200.50 L 800.69 1200.50 L 803.61 1200.56 L 806.52 1200.45 L 809.44 1200.48 L 812.35 1200.42 L 815.26 1200.33 L 818.18 1200.13 L 821.09 1200.48 L 824.01 1200.49 L 826.92 1200.25 L 829.84 1200.38 L 832.75 1200.44 L 835.66 1200.02 L 838.58 1200.20 L 841.49 1200.32 L 844.41 1200.07 L 847.32 1200.18 L 850.23 1200.30 L 853.15 1200.22 L 856.06 1200.20 L 858.98 1199.94 L 861.89 1200.27 L 864.80 1200.54 L 867.72 1200.46 L 870.63 1200.33 L 873.55 1200.24 L 876.46 1200.29 L 879.37 1200.05 L 882.29 1200.33 L 885.20 1200.53 L 888.12 1200.41 L 891.03 1200.31 L 893.95 1200.40 L 896.86 1200.21 L 899.77 1200.14 L 902.69 1200.32 L 905.60 1200.25 L 908.52 1200.16 L 911.43 1200.17 L 914.34 1200.28 L 917.26 1199.37 L 920.17 1199.16 L 923.09 1198.69 L 926.00 1200.23" fill="none" stroke="#D55E00" stroke-width="1.50" stroke-dasharray="4,2" stroke-linejoin="round" stroke-linecap="round" />
-  <line x1="78.00" y1="1246.50" x2="94.00" y2="1246.50" stroke="#000000" stroke-width="2.00" />
-  <text x="99.00" y="1250.00" font-size="10.0" fill="#0F172A">Realized HR/HP</text>
-  <line x1="190.40" y1="1246.50" x2="206.40" y2="1246.50" stroke="#0072B2" stroke-width="2.00" />
-  <text x="211.40" y="1250.00" font-size="10.0" fill="#0F172A">v2.0 q50 / HP</text>
-  <line x1="297.20" y1="1246.50" x2="313.20" y2="1246.50" stroke="#56B4E9" stroke-width="2.00" />
-  <text x="318.20" y="1250.00" font-size="10.0" fill="#0F172A">v2.0 q05-q95 band</text>
-  <line x1="426.40" y1="1246.50" x2="442.40" y2="1246.50" stroke="#E69F00" stroke-width="2.00" stroke-dasharray="4,2" />
-  <text x="447.40" y="1250.00" font-size="10.0" fill="#0F172A">Realized Diff</text>
-  <line x1="533.20" y1="1246.50" x2="549.20" y2="1246.50" stroke="#CC79A7" stroke-width="2.00" stroke-dasharray="4,2" />
-  <text x="554.20" y="1250.00" font-size="10.0" fill="#0F172A">v2.0 Diff q50</text>
-  <line x1="640.00" y1="1246.50" x2="656.00" y2="1246.50" stroke="#D55E00" stroke-width="2.00" stroke-dasharray="4,2" />
-  <text x="661.00" y="1250.00" font-size="10.0" fill="#0F172A">Realized Fee/blk</text>
-  <line x1="763.60" y1="1246.50" x2="779.60" y2="1246.50" stroke="#009E73" stroke-width="2.00" stroke-dasharray="4,2" />
-  <text x="784.60" y="1250.00" font-size="10.0" fill="#0F172A">v2.0 Fee/blk</text>
+<p class="label">292-day backtest · Draft · Under revision after the design authority’s review of December 23, 2026</p>
+<h2>The replay brought mining to a halt. The real network kept running.</h2>
+<dl class="cards">
+<div><dt>$46,391</dt><dd>December 6 close, above the model’s 95th percentile of $25,219</dd></div>
+<div><dt>Zero</dt><dd>Median simulated mining power from May 30 onward</dd></div>
+<div><dt>7.8%</dt><dd>Net fund outflow as a share of opening holdings, versus 99.97% within 270 days in the model</dd></div>
+</dl>
+<figure>
+<figcaption>February 18–December 6, 2026 · Daily values from zero, labeled at the close</figcaption>
+<div class="plot">
+<div><strong>Bitcoin · USD</strong>
+<svg viewBox="0 0 310 94" role="img" aria-label="Bitcoin · USD: observed 46,391 at the close versus median 10,340.">
+<path class="axis" d="M2 91H308"/>
+<polyline class="real" points="2.0,24.27 3.1,23.71 4.1,22.70 5.2,22.73 6.2,23.07 7.3,26.07 8.3,26.63 9.4,22.69 10.4,23.19 11.5,24.83 12.5,23.72 13.6,24.92 14.6,21.85 15.7,22.34 16.7,17.98 17.8,19.78 18.8,22.57 19.9,23.43 20.9,24.72 22.0,22.25 23.0,20.71 24.1,20.46 25.1,20.14 26.2,19.72 27.2,19.43 28.3,17.83 29.3,15.76 30.4,16.72 31.4,19.42 32.5,20.75 33.5,20.17 34.6,21.77 35.6,22.84 36.7,19.79 37.8,20.14 38.8,19.36 39.9,21.91 40.9,24.34 42.0,24.37 43.0,24.73 44.1,23.95 45.1,22.46 46.2,22.57 47.2,23.79 48.3,23.73 49.3,23.39 50.4,21.67 51.4,21.82 52.5,18.75 53.5,19.58 54.6,18.87 55.6,17.66 56.7,17.57 57.7,19.91 58.8,16.21 59.8,16.47 60.9,15.81 61.9,15.48 63.0,13.54 64.0,14.91 65.1,16.83 66.1,14.77 67.2,14.29 68.2,12.43 69.3,12.35 70.4,13.18 71.4,12.99 72.5,11.97 73.5,13.27 74.6,14.33 75.6,14.89 76.7,14.34 77.7,12.40 78.8,11.95 79.8,12.07 80.9,10.77 81.9,9.71 83.0,9.18 84.0,10.62 85.1,10.44 86.1,9.97 87.2,8.43 88.2,8.89 89.3,10.14 90.3,11.34 91.4,9.54 92.4,11.57 93.5,12.53 94.5,13.23 95.6,13.70 96.6,13.88 97.7,13.16 98.7,13.09 99.8,15.21 100.8,14.00 101.9,13.67 102.9,13.39 104.0,14.82 105.1,16.33 106.1,17.14 107.2,17.29 108.2,16.89 109.3,17.08 110.3,19.35 111.4,24.03 112.4,26.68 113.5,26.90 114.5,29.69 115.6,29.86 116.6,27.40 117.7,27.64 118.7,29.03 119.8,29.27 120.8,27.15 121.9,27.16 122.9,26.28 124.0,24.99 125.0,24.42 126.1,25.08 127.1,26.25 128.2,27.83 129.2,27.23 130.3,26.46 131.3,27.48 132.4,26.75 133.4,28.06 134.5,29.73 135.5,31.02 136.6,30.72 137.6,30.79 138.7,31.25 139.8,30.56 140.8,32.20 141.9,30.76 142.9,29.23 144.0,28.19 145.0,27.62 146.1,27.12 147.1,26.70 148.2,27.41 149.2,28.47 150.3,27.53 151.3,26.57 152.4,26.93 153.4,26.96 154.5,28.44 155.5,25.72 156.6,25.98 157.6,26.92 158.7,26.81 159.7,25.90 160.8,26.02 161.8,25.48 162.9,24.17 163.9,24.60 165.0,25.64 166.0,26.62 167.1,26.40 168.1,25.35 169.2,27.01 170.2,26.85 171.3,26.80 172.4,25.98 173.4,27.88 174.5,27.94 175.5,27.20 176.6,27.24 177.6,26.65 178.7,26.09 179.7,26.43 180.8,25.89 181.8,25.79 182.9,25.85 183.9,26.79 185.0,27.17 186.0,27.29 187.1,27.28 188.1,27.73 189.2,27.69 190.2,27.87 191.3,26.22 192.3,26.02 193.4,21.38 194.4,17.65 195.5,12.31 196.5,13.59 197.6,12.91 198.6,11.65 199.7,12.11 200.7,11.60 201.8,10.35 202.8,12.80 203.9,12.40 204.9,12.97 206.0,12.07 207.1,13.24 208.1,13.52 209.2,9.36 210.2,10.95 211.3,10.80 212.3,10.29 213.4,11.54 214.4,12.19 215.5,12.35 216.5,14.11 217.6,13.43 218.6,13.38 219.7,13.84 220.7,12.46 221.8,15.06 222.8,14.50 223.9,14.29 224.9,9.75 226.0,9.39 227.0,9.46 228.1,4.00 229.1,4.40 230.2,6.23 231.2,6.22 232.3,6.51 233.3,6.19 234.4,6.14 235.4,7.15 236.5,6.97 237.5,7.05 238.6,5.75 239.6,6.10 240.7,5.86 241.8,4.09 242.8,4.85 243.9,5.06 244.9,7.34 246.0,8.93 247.0,8.07 248.1,7.70 249.1,6.93 250.2,8.88 251.2,7.51 252.3,9.05 253.3,8.48 254.4,9.12 255.4,9.24 256.5,8.61 257.5,8.78 258.6,7.67 259.6,6.58 260.7,9.31 261.7,9.54 262.8,9.85 263.8,10.57 264.9,10.62 265.9,9.82 267.0,9.37 268.0,12.86 269.1,13.46 270.1,13.21 271.2,12.40 272.2,13.97 273.3,13.30 274.4,10.20 275.4,14.68 276.5,14.91 277.5,14.89 278.6,15.90 279.6,15.39 280.7,16.96 281.7,16.73 282.8,19.30 283.8,26.59 284.9,26.58 285.9,25.38 287.0,25.88 288.0,25.82 289.1,27.72 290.1,28.80 291.2,31.91 292.2,30.63 293.3,29.55 294.3,29.52 295.4,30.98 296.4,30.33 297.5,30.22 298.5,30.86 299.6,31.41 300.6,30.78 301.7,31.18 302.7,31.09 303.8,31.87 304.8,38.00 305.9,45.34 306.9,47.78 308.0,44.39"/>
+<polyline class="model" points="2.0,23.22 3.1,23.66 4.1,23.21 5.2,23.32 6.2,23.28 7.3,23.30 8.3,23.00 9.4,22.94 10.4,23.40 11.5,23.49 12.5,23.96 13.6,23.75 14.6,24.11 15.7,24.96 16.7,23.83 17.8,23.91 18.8,24.64 19.9,24.85 20.9,25.29 22.0,24.70 23.0,24.52 24.1,24.79 25.1,25.06 26.2,25.91 27.2,26.44 28.3,26.75 29.3,26.73 30.4,26.11 31.4,26.17 32.5,26.17 33.5,27.25 34.6,28.34 35.6,28.30 36.7,28.10 37.8,29.03 38.8,28.41 39.9,34.70 40.9,35.56 42.0,35.94 43.0,37.12 44.1,37.29 45.1,36.82 46.2,36.32 47.2,36.81 48.3,37.09 49.3,38.54 50.4,39.21 51.4,39.24 52.5,38.70 53.5,38.34 54.6,38.18 55.6,38.13 56.7,38.21 57.7,38.70 58.8,37.83 59.8,37.20 60.9,36.07 61.9,36.32 63.0,36.28 64.0,36.68 65.1,36.35 66.1,36.32 67.2,36.46 68.2,35.91 69.3,35.95 70.4,35.96 71.4,36.67 72.5,36.46 73.5,37.85 74.6,38.11 75.6,37.82 76.7,37.00 77.7,38.20 78.8,38.09 79.8,39.48 80.9,38.97 81.9,38.96 83.0,38.87 84.0,39.33 85.1,39.01 86.1,40.00 87.2,39.25 88.2,40.09 89.3,39.16 90.3,40.13 91.4,39.85 92.4,40.45 93.5,40.84 94.5,41.17 95.6,41.20 96.6,40.79 97.7,41.48 98.7,41.60 99.8,41.35 100.8,42.47 101.9,42.68 102.9,42.45 104.0,42.20 105.1,42.70 106.1,43.14 107.2,42.28 108.2,43.26 109.3,43.37 110.3,43.63 111.4,43.73 112.4,43.90 113.5,44.17 114.5,56.71 115.6,61.97 116.6,63.61 117.7,64.27 118.7,65.31 119.8,67.43 120.8,67.02 121.9,68.26 122.9,68.21 124.0,67.33 125.0,66.57 126.1,66.72 127.1,66.93 128.2,67.29 129.2,67.10 130.3,67.17 131.3,68.99 132.4,69.37 133.4,70.27 134.5,70.22 135.5,69.95 136.6,70.37 137.6,69.81 138.7,70.26 139.8,70.67 140.8,70.40 141.9,70.11 142.9,70.00 144.0,69.94 145.0,69.80 146.1,69.75 147.1,69.73 148.2,69.77 149.2,69.39 150.3,69.15 151.3,69.53 152.4,69.50 153.4,68.50 154.5,68.59 155.5,68.42 156.6,69.02 157.6,68.75 158.7,68.63 159.7,68.91 160.8,71.63 161.8,71.80 162.9,71.79 163.9,72.61 165.0,72.64 166.0,72.57 167.1,72.78 168.1,72.76 169.2,72.40 170.2,72.22 171.3,73.44 172.4,73.23 173.4,72.63 174.5,72.62 175.5,72.87 176.6,72.30 177.6,71.75 178.7,72.04 179.7,72.32 180.8,72.31 181.8,72.36 182.9,72.07 183.9,73.24 185.0,73.19 186.0,72.71 187.1,72.97 188.1,73.29 189.2,73.42 190.2,73.05 191.3,73.10 192.3,73.05 193.4,73.53 194.4,73.60 195.5,73.88 196.5,73.83 197.6,73.72 198.6,73.53 199.7,73.64 200.7,73.28 201.8,73.54 202.8,73.59 203.9,73.63 204.9,73.55 206.0,73.88 207.1,73.51 208.1,73.32 209.2,73.47 210.2,73.43 211.3,73.50 212.3,73.59 213.4,73.15 214.4,73.06 215.5,73.78 216.5,73.63 217.6,73.33 218.6,73.23 219.7,72.77 220.7,73.04 221.8,73.15 222.8,72.89 223.9,72.86 224.9,72.16 226.0,72.61 227.0,73.38 228.1,73.39 229.1,73.19 230.2,73.58 231.2,73.35 232.3,73.16 233.3,73.94 234.4,73.87 235.4,73.77 236.5,73.76 237.5,74.02 238.6,73.67 239.6,73.55 240.7,73.86 241.8,73.94 242.8,73.95 243.9,73.79 244.9,73.69 246.0,73.92 247.0,73.72 248.1,73.78 249.1,73.94 250.2,74.26 251.2,74.10 252.3,74.18 253.3,74.47 254.4,75.23 255.4,74.73 256.5,75.24 257.5,75.07 258.6,75.13 259.6,75.20 260.7,75.65 261.7,76.18 262.8,76.01 263.8,76.06 264.9,75.98 265.9,75.86 267.0,76.19 268.0,76.22 269.1,76.87 270.1,76.87 271.2,76.85 272.2,76.78 273.3,76.37 274.4,76.25 275.4,79.65 276.5,79.26 277.5,79.12 278.6,79.43 279.6,79.17 280.7,79.21 281.7,78.89 282.8,78.94 283.8,79.19 284.9,79.19 285.9,79.26 287.0,79.59 288.0,79.43 289.1,79.27 290.1,79.40 291.2,81.93 292.2,81.61 293.3,81.61 294.3,80.64 295.4,80.64 296.4,80.91 297.5,80.81 298.5,80.58 299.6,80.75 300.6,80.80 301.7,80.70 302.7,80.47 303.8,80.51 304.8,80.46 305.9,80.77 306.9,80.58 308.0,80.61"/>
 </svg>
-<figcaption><strong>Figure 1.</strong> Panel A plots the median (q50) and the 5th-95th percentile band for active network hashrate. Panel B plots the median closing difficulty. Panel C plots equilibrium hashprice from Pillar 1 ensemble-mean inputs (mean spot price, ratio-of-means fee per block and mean-difficulty equilibrium hashrate). Panel D plots average fee revenue per block as the ratio of Pillar 1 ensemble-mean daily total fees to ensemble-mean daily blocks; both are point estimates and not pathwise medians. Only Panel A plots a band; it describes path dispersion, not uncertainty in the observations.</figcaption>
-</figure>
-<h3 id="scorecard">Table 3 · What can be compared?</h3>
-<p>Root mean squared error (RMSE) measures the size of errors in the original units. Lower is better. Rows R01–R08 compare the hindcast with dated observations only. An absent legacy result is not a zero error. R09–R12 compare stress curves, scenario contrasts or historical replay where the data allow it.</p>
-<div class="table-wrap" role="region" aria-label="Head-to-head scorecard">
-<table class="score">
-<caption>Head-to-head scorecard. Selected metrics from table3-scorecard.json, rounded for display.</caption>
-<thead><tr><th scope="col">Row and target</th><th scope="col">Frozen v1.2.0</th><th scope="col">Coupled v2.0.0 and observed support</th></tr></thead>
-<tbody>
-<tr id="r01"><th scope="row">R01 · Spot BTC</th><td>No dated closes.</td><td>292 closes · RMSE 39896.571530 USD/BTC.</td></tr>
-<tr id="r02"><th scope="row">R02 · Hashrate and difficulty</th><td>No daily or epoch forecast.</td><td>292 daily pairs · active hashrate RMSE 699.804295 EH/s; difficulty RMSE 11809982981731.46. Retargets: 19 matched epochs.</td></tr>
-<tr id="r03"><th scope="row">R03 · Epoch duration</th><td>No completion dates.</td><td>19 matched epochs · RMSE 183507.183461 seconds. Paths did not reach 2 completed historical epochs. The unfinished tail is censored.</td></tr>
-<tr id="r04"><th scope="row">R04 · Fee market</th><td>No calendar fee series.</td><td>292 days · observed daily median vs. simulated closing clearing feerate RMSE 11188.201365 sat/vB; inscription fee share RMSE 0.257839.</td></tr>
-<tr id="r05"><th scope="row">R05 · AI equity spread</th><td>No dated spread.</td><td>202 sessions · AI-pivot minus pure-play equity log-return spread RMSE 0.028023.</td></tr>
-<tr id="r06"><th scope="row">R06 · Spot ETF flows</th><td>Undated monthly stress, not daily flows.</td><td>202 sessions · positive redemptions RMSE 7723.434916 BTC; signed net outflow RMSE 8777.353141 BTC.</td></tr>
-<tr id="r07"><th scope="row">R07 · CME basis and unwind</th><td>No calendar basis.</td><td>193 observed sessions · annualized basis RMSE 5.079359 percentage points. Missing: 9 roll sessions. Unwind proxy: 41 CFTC intervals, not daily observations.</td></tr>
-<tr id="r08"><th scope="row">R08 · Corporate treasury</th><td>No dated treasury series.</td><td>202 MSTR sessions · gross mNAV RMSE 0.125180. Form 8-K sales RMSE 1501.448280 BTC across 5 disclosure windows.</td></tr>
-<tr id="r09"><th scope="row">R09 · Difficulty ratio</th><td>Equal-bin RMSE 0.365609; realized-weighted 0.276837.</td><td>Equal-bin RMSE <strong>0.064725</strong>; realized-weighted 0.075488. Both use the same 10 populated $5,000 bins.</td></tr>
-<tr id="r10"><th scope="row">R10 · Miner capitulation</th><td>Static miner curves at price marks.</td><td>6 miner contrasts and 3 reporting periods. WULF inactive-hashrate fraction RMSE against the legacy curve: 0.345912. No disclosed operating EH/s for a realized rank test.</td></tr>
-<tr id="r11"><th scope="row">R11 · Pool concentration and BIP-110</th><td>Perturbation grid only. No dated signaling.</td><td>Full-window daily entity HHI lower-bound RMSE 0.032963. Signaling share RMSE 0.010329 over 15 fixed 2016-block windows.</td></tr>
-<tr id="r12"><th scope="row">R12 · Compliance exit</th><td>Monthly outflow rank correlation with realized positive ETF outflow: -0.296683.</td><td>Monthly Spearman correlation against positive ETF outflow: 0.15 for ETF alone; 0.25 with basis exits. 9 complete 30-day windows; 22 trailing days omitted.</td></tr>
-</tbody>
-</table>
-</div>
-<p class="callout"><strong>R09 · Shape still matters.</strong> Each shared price bin receives equal weight when comparing mean difficulty relative to the starting level. The RMSE falls from 0.365609 to 0.064725 (5.65x reduction), but Spearman rank agreement with the observed curve stays negative: -0.742387 for the frozen grid and -0.398803 for the hindcast.</p>
-<p><strong>R11 · August concentration.</strong> In the 31-day focus window, entity HHI lower- and upper-bound RMSEs were 0.020593 and 0.176976. The Nakamoto coefficient RMSE was 0.559330.</p>
-<p><strong>R11 · Signaling replay is counterfactual.</strong> Epoch 476 recorded 51 signaling blocks. Epochs 477 and 478 recorded none. The BIP-110 replay returns <code>MUST_SIGNAL</code> and then <code>LOCKED_IN</code>, with <code>chain_valid_under_bip110 = false</code> in both windows. These states do not establish adoption on the historical chain.</p>
-<figure id="fig2">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960.00 666.00" width="960.00" height="666.00" role="img" aria-label="Figure 2: Table 3 v1.2.0 vs. v2.0.0 Out-of-Sample Error &amp; Calibration" aria-describedby="fig2-desc" font-family="ui-sans-serif, system-ui, -apple-system, Helvetica, Arial, sans-serif">
-  <title id="fig2-title">Figure 2: Table 3 v1.2.0 vs. v2.0.0 Out-of-Sample Error &amp; Calibration</title>
-  <desc id="fig2-desc">Panel A compares v1.2.0 static baseline against v2.0.0 coupled Regime 2 hindcast on Row 9 three-way difficulty-ratio RMSE (equal-bin and realized-weighted). Panel B shows v2.0.0 empirical strict-exceedance rates against nominal 1 - q quantile targets derived from powsec_core::scoring::QUANTILE_LEVELS.</desc>
-  <rect x="0" y="0" width="960.00" height="666.00" fill="#FFFFFF" />
-  <text x="78.00" y="25.00" font-size="15.0" font-weight="700" fill="#0F172A">Figure 2: Table 3 v1.2.0 vs. v2.0.0 Out-of-Sample Error &amp; Calibration</text>
-  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">Table 3 head-to-head evaluation (as of 2026-12-06T23:59:59Z, digest f500c8f86637...)</text>
-  <rect x="78.00" y="70.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="62.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel A: Row 9 Three-Way Binned Difficulty-Ratio RMSE (lower is better)</text>
-  <line x1="78.00" y1="320.00" x2="926.00" y2="320.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="323.50" text-anchor="end" font-size="10.0" fill="#475569">0.000</text>
-  <line x1="78.00" y1="257.50" x2="926.00" y2="257.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="261.00" text-anchor="end" font-size="10.0" fill="#475569">0.097</text>
-  <line x1="78.00" y1="195.00" x2="926.00" y2="195.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="198.50" text-anchor="end" font-size="10.0" fill="#475569">0.194</text>
-  <line x1="78.00" y1="132.50" x2="926.00" y2="132.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="136.00" text-anchor="end" font-size="10.0" fill="#475569">0.291</text>
-  <line x1="78.00" y1="70.00" x2="926.00" y2="70.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="73.50" text-anchor="end" font-size="10.0" fill="#475569">0.388</text>
-  <line x1="290.00" y1="320.00" x2="290.00" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="290.00" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">R9 Eq-Bin RMSE</text>
-  <line x1="714.00" y1="320.00" x2="714.00" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="714.00" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">R9 Wt RMSE</text>
-  <text x="24.00" y="195.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 195.00)">RMSE (d_t / d_0)</text>
-  <rect x="222.00" y="84.15" width="64.00" height="235.85" fill="#D55E00" />
-  <rect x="294.00" y="278.25" width="64.00" height="41.75" fill="#0072B2" />
-  <text x="254.00" y="79.15" text-anchor="middle" font-size="9.5" fill="#0F172A">0.3656</text>
-  <text x="326.00" y="273.25" text-anchor="middle" font-size="9.5" fill="#0F172A">0.0647</text>
-  <rect x="646.00" y="141.42" width="64.00" height="178.58" fill="#D55E00" />
-  <rect x="718.00" y="271.30" width="64.00" height="48.70" fill="#0072B2" />
-  <text x="678.00" y="136.42" text-anchor="middle" font-size="9.5" fill="#0F172A">0.2768</text>
-  <text x="750.00" y="266.30" text-anchor="middle" font-size="9.5" fill="#0F172A">0.0755</text>
-  <rect x="78.00" y="368.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="360.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel B: v2.0 Empirical Exceedance P(realized &gt; q) vs. Nominal Targets (0.95, 0.50, 0.05)</text>
-  <line x1="78.00" y1="618.00" x2="926.00" y2="618.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="621.50" text-anchor="end" font-size="10.0" fill="#475569">0.00</text>
-  <line x1="78.00" y1="555.50" x2="926.00" y2="555.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="559.00" text-anchor="end" font-size="10.0" fill="#475569">0.25</text>
-  <line x1="78.00" y1="493.00" x2="926.00" y2="493.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="496.50" text-anchor="end" font-size="10.0" fill="#475569">0.50</text>
-  <line x1="78.00" y1="430.50" x2="926.00" y2="430.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="434.00" text-anchor="end" font-size="10.0" fill="#475569">0.75</text>
-  <line x1="78.00" y1="368.00" x2="926.00" y2="368.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="371.50" text-anchor="end" font-size="10.0" fill="#475569">1.00</text>
-  <line x1="131.00" y1="618.00" x2="131.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="131.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">R1 Spot</text>
-  <line x1="237.00" y1="618.00" x2="237.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="237.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">R2 Hash</text>
-  <line x1="343.00" y1="618.00" x2="343.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="343.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">R2 Diff</text>
-  <line x1="449.00" y1="618.00" x2="449.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="449.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">R3 Epoch</text>
-  <line x1="555.00" y1="618.00" x2="555.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="555.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">R4 Fee%</text>
-  <line x1="661.00" y1="618.00" x2="661.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="661.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">R5 AI Spd</text>
-  <line x1="767.00" y1="618.00" x2="767.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="767.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">R6 ETF</text>
-  <line x1="873.00" y1="618.00" x2="873.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="873.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">R7 Basis</text>
-  <text x="24.00" y="493.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 493.00)">Exceedance Rate</text>
-  <line x1="78.00" y1="380.50" x2="926.00" y2="380.50" stroke="#009E73" stroke-width="1.50" stroke-dasharray="5,4" />
-  <line x1="78.00" y1="493.00" x2="926.00" y2="493.00" stroke="#009E73" stroke-width="1.50" stroke-dasharray="5,4" />
-  <line x1="78.00" y1="605.50" x2="926.00" y2="605.50" stroke="#009E73" stroke-width="1.50" stroke-dasharray="5,4" />
-  <circle cx="119.00" cy="368.00" r="4.5" fill="#56B4E9" stroke="#334155" stroke-width="0.8" />
-  <circle cx="131.00" cy="373.14" r="4.5" fill="#0072B2" stroke="#334155" stroke-width="0.8" />
-  <circle cx="143.00" cy="522.97" r="4.5" fill="#E69F00" stroke="#334155" stroke-width="0.8" />
-  <circle cx="225.00" cy="372.28" r="4.5" fill="#56B4E9" stroke="#334155" stroke-width="0.8" />
-  <circle cx="237.00" cy="409.95" r="4.5" fill="#0072B2" stroke="#334155" stroke-width="0.8" />
-  <circle cx="249.00" cy="552.08" r="4.5" fill="#E69F00" stroke="#334155" stroke-width="0.8" />
-  <circle cx="331.00" cy="427.93" r="4.5" fill="#56B4E9" stroke="#334155" stroke-width="0.8" />
-  <circle cx="343.00" cy="583.75" r="4.5" fill="#0072B2" stroke="#334155" stroke-width="0.8" />
-  <circle cx="355.00" cy="618.00" r="4.5" fill="#E69F00" stroke="#334155" stroke-width="0.8" />
-  <circle cx="437.00" cy="381.16" r="4.5" fill="#56B4E9" stroke="#334155" stroke-width="0.8" />
-  <circle cx="449.00" cy="499.58" r="4.5" fill="#0072B2" stroke="#334155" stroke-width="0.8" />
-  <circle cx="461.00" cy="618.00" r="4.5" fill="#E69F00" stroke="#334155" stroke-width="0.8" />
-  <circle cx="543.00" cy="599.16" r="4.5" fill="#56B4E9" stroke="#334155" stroke-width="0.8" />
-  <circle cx="555.00" cy="618.00" r="4.5" fill="#0072B2" stroke="#334155" stroke-width="0.8" />
-  <circle cx="567.00" cy="618.00" r="4.5" fill="#E69F00" stroke="#334155" stroke-width="0.8" />
-  <circle cx="649.00" cy="411.32" r="4.5" fill="#56B4E9" stroke="#334155" stroke-width="0.8" />
-  <circle cx="661.00" cy="502.90" r="4.5" fill="#0072B2" stroke="#334155" stroke-width="0.8" />
-  <circle cx="673.00" cy="580.87" r="4.5" fill="#E69F00" stroke="#334155" stroke-width="0.8" />
-  <circle cx="755.00" cy="490.52" r="4.5" fill="#56B4E9" stroke="#334155" stroke-width="0.8" />
-  <circle cx="767.00" cy="501.66" r="4.5" fill="#0072B2" stroke="#334155" stroke-width="0.8" />
-  <circle cx="779.00" cy="582.11" r="4.5" fill="#E69F00" stroke="#334155" stroke-width="0.8" />
-  <circle cx="861.00" cy="449.61" r="4.5" fill="#56B4E9" stroke="#334155" stroke-width="0.8" />
-  <circle cx="873.00" cy="586.91" r="4.5" fill="#0072B2" stroke="#334155" stroke-width="0.8" />
-  <circle cx="885.00" cy="607.64" r="4.5" fill="#E69F00" stroke="#334155" stroke-width="0.8" />
-  <line x1="78.00" y1="650.50" x2="94.00" y2="650.50" stroke="#D55E00" stroke-width="2.00" />
-  <text x="99.00" y="654.00" font-size="10.0" fill="#0F172A">v1.2.0 baseline</text>
-  <line x1="196.00" y1="650.50" x2="212.00" y2="650.50" stroke="#0072B2" stroke-width="2.00" />
-  <text x="217.00" y="654.00" font-size="10.0" fill="#0F172A">v2.0 / q50 exc.</text>
-  <line x1="314.00" y1="650.50" x2="330.00" y2="650.50" stroke="#56B4E9" stroke-width="2.00" />
-  <text x="335.00" y="654.00" font-size="10.0" fill="#0F172A">q05 exc. (target 0.95)</text>
-  <line x1="471.20" y1="650.50" x2="487.20" y2="650.50" stroke="#E69F00" stroke-width="2.00" />
-  <text x="492.20" y="654.00" font-size="10.0" fill="#0F172A">q95 exc. (target 0.05)</text>
-  <line x1="628.40" y1="650.50" x2="644.40" y2="650.50" stroke="#009E73" stroke-width="2.00" stroke-dasharray="4,2" />
-  <text x="649.40" y="654.00" font-size="10.0" fill="#0F172A">Nominal targets</text>
+<div class="series"><span class="obs">━ Actual 46,391</span><span class="sim">┄ Median 10,340</span></div></div>
+<div><strong>Mining power · exahashes/s</strong>
+<svg viewBox="0 0 310 94" role="img" aria-label="Mining power · exahashes/s: observed 1,024 at the close versus median 0.">
+<path class="axis" d="M2 91H308"/>
+<polyline class="real" points="2.0,22.51 3.1,9.34 4.1,20.64 5.2,29.88 6.2,6.77 7.3,14.99 8.3,6.26 9.4,10.88 10.4,19.10 11.5,18.58 12.5,17.56 13.6,14.48 14.6,21.15 15.7,22.18 16.7,24.23 17.8,5.36 18.8,15.68 19.9,22.90 20.9,21.87 22.0,19.81 23.0,19.81 24.1,19.29 25.1,24.45 26.2,28.58 27.2,24.97 28.3,26.52 29.3,26.52 30.4,25.48 31.4,19.29 32.5,21.87 33.5,27.23 34.6,25.33 35.6,13.91 36.7,14.86 37.8,31.52 38.8,18.19 39.9,12.48 40.9,18.67 42.0,8.20 43.0,22.47 44.1,26.28 45.1,26.28 46.2,13.91 47.2,22.00 48.3,25.76 49.3,31.69 50.4,12.41 51.4,27.73 52.5,22.79 53.5,17.85 54.6,19.83 55.6,29.22 56.7,30.20 57.7,14.39 58.8,17.85 59.8,9.94 60.9,29.22 61.9,15.87 63.0,23.00 64.0,17.21 65.1,14.80 66.1,28.30 67.2,25.89 68.2,27.82 69.3,32.64 70.4,19.14 71.4,23.48 72.5,19.14 73.5,24.45 74.6,23.96 75.6,29.75 76.7,23.48 77.7,14.80 78.8,26.92 79.8,19.38 80.9,20.80 81.9,20.32 83.0,24.57 84.0,24.09 85.1,21.74 86.1,10.43 87.2,20.32 88.2,13.26 89.3,27.86 90.3,25.51 91.4,19.85 92.4,20.55 93.5,17.63 94.5,22.98 95.6,22.98 96.6,22.01 97.7,17.15 98.7,29.29 99.8,15.20 100.8,11.32 101.9,27.35 102.9,10.83 104.0,23.46 105.1,22.98 106.1,12.29 107.2,21.81 108.2,20.82 109.3,19.83 110.3,24.28 111.4,36.63 112.4,37.62 113.5,20.82 114.5,24.28 115.6,30.70 116.6,33.18 117.7,28.23 118.7,29.72 119.8,28.73 120.8,24.28 121.9,18.35 122.9,29.72 124.0,26.12 125.0,24.35 126.1,19.01 127.1,32.35 128.2,17.68 129.2,23.90 130.3,22.12 131.3,31.46 132.4,21.68 133.4,14.13 134.5,22.12 135.5,15.46 136.6,22.12 137.6,11.01 138.7,29.58 139.8,31.48 140.8,20.05 141.9,22.91 142.9,28.63 144.0,19.10 145.0,17.67 146.1,30.05 147.1,35.77 148.2,24.82 149.2,27.20 150.3,31.48 151.3,29.10 152.4,28.13 153.4,25.87 154.5,24.51 155.5,21.34 156.6,27.68 157.6,36.27 158.7,33.56 159.7,15.92 160.8,16.37 161.8,24.96 162.9,28.58 163.9,38.98 165.0,31.29 166.0,21.34 167.1,29.04 168.1,25.45 169.2,29.04 170.2,33.98 171.3,26.80 172.4,22.31 173.4,20.51 174.5,17.37 175.5,26.35 176.6,23.65 177.6,27.69 178.7,27.25 179.7,33.53 180.8,20.06 181.8,26.16 182.9,26.16 183.9,27.98 185.0,32.51 186.0,27.07 187.1,24.80 188.1,23.44 189.2,25.25 190.2,18.00 191.3,19.36 192.3,23.44 193.4,35.23 194.4,33.42 195.5,28.88 196.5,23.89 197.6,30.14 198.6,27.46 199.7,27.46 200.7,22.99 201.8,25.67 202.8,31.93 203.9,25.67 204.9,18.06 206.0,22.99 207.1,27.46 208.1,29.70 209.2,19.41 210.2,27.01 211.3,23.91 212.3,16.20 213.4,27.99 214.4,30.71 215.5,18.02 216.5,30.26 217.6,18.02 218.6,19.83 219.7,22.55 220.7,23.00 221.8,17.11 222.8,29.35 223.9,26.18 224.9,22.10 226.0,31.03 227.0,18.28 228.1,20.64 229.1,25.37 230.2,30.09 231.2,24.89 232.3,27.73 233.3,18.28 234.4,22.06 235.4,13.09 236.5,15.92 237.5,24.42 238.6,26.78 239.6,24.42 240.7,27.75 241.8,23.50 242.8,7.92 243.9,17.36 244.9,18.31 246.0,25.39 247.0,22.08 248.1,17.83 249.1,17.36 250.2,19.25 251.2,14.06 252.3,15.00 253.3,18.31 254.4,17.50 255.4,22.50 256.5,12.00 257.5,14.50 258.6,8.50 259.6,15.50 260.7,27.00 261.7,4.00 262.8,18.00 263.8,13.00 264.9,10.00 265.9,12.00 267.0,19.00 268.0,18.71 269.1,15.01 270.1,13.96 271.2,12.37 272.2,23.98 273.3,17.12 274.4,15.54 275.4,21.34 276.5,19.23 277.5,20.29 278.6,32.43 279.6,32.43 280.7,19.76 281.7,20.29 282.8,28.20 283.8,31.37 284.9,25.78 285.9,8.52 287.0,12.36 288.0,19.55 289.1,15.71 290.1,17.63 291.2,20.99 292.2,12.36 293.3,14.75 294.3,10.44 295.4,22.91 296.4,14.27 297.5,26.26 298.5,20.30 299.6,22.88 300.6,24.43 301.7,25.46 302.7,18.75 303.8,15.66 304.8,21.33 305.9,23.91 306.9,20.30 308.0,17.72"/>
+<polyline class="model" points="2.0,17.13 3.1,17.13 4.1,17.13 5.2,17.13 6.2,17.13 7.3,17.13 8.3,17.13 9.4,17.13 10.4,17.13 11.5,17.13 12.5,17.13 13.6,17.13 14.6,17.13 15.7,17.13 16.7,17.13 17.8,17.13 18.8,17.13 19.9,17.13 20.9,17.13 22.0,17.13 23.0,17.13 24.1,17.13 25.1,17.13 26.2,17.13 27.2,17.13 28.3,17.13 29.3,17.13 30.4,17.13 31.4,17.13 32.5,17.13 33.5,17.13 34.6,17.13 35.6,17.13 36.7,17.13 37.8,17.13 38.8,17.13 39.9,17.13 40.9,17.13 42.0,17.13 43.0,17.13 44.1,17.13 45.1,17.13 46.2,17.13 47.2,17.13 48.3,17.13 49.3,32.60 50.4,48.07 51.4,48.07 52.5,48.07 53.5,17.13 54.6,17.13 55.6,17.13 56.7,17.13 57.7,17.13 58.8,17.13 59.8,17.13 60.9,17.13 61.9,17.13 63.0,17.13 64.0,17.13 65.1,17.13 66.1,17.13 67.2,17.13 68.2,17.13 69.3,17.13 70.4,17.13 71.4,17.13 72.5,17.13 73.5,17.13 74.6,48.07 75.6,17.13 76.7,48.07 77.7,48.07 78.8,48.07 79.8,48.07 80.9,48.07 81.9,48.07 83.0,48.07 84.0,48.07 85.1,48.07 86.1,48.07 87.2,48.07 88.2,48.07 89.3,48.07 90.3,48.07 91.4,48.07 92.4,48.07 93.5,48.07 94.5,48.07 95.6,48.07 96.6,68.82 97.7,48.07 98.7,58.44 99.8,68.82 100.8,48.07 101.9,68.82 102.9,68.82 104.0,68.82 105.1,68.82 106.1,68.82 107.2,68.82 108.2,91.00 109.3,91.00 110.3,91.00 111.4,91.00 112.4,91.00 113.5,91.00 114.5,91.00 115.6,91.00 116.6,91.00 117.7,91.00 118.7,91.00 119.8,91.00 120.8,91.00 121.9,91.00 122.9,91.00 124.0,91.00 125.0,91.00 126.1,91.00 127.1,91.00 128.2,91.00 129.2,91.00 130.3,91.00 131.3,91.00 132.4,91.00 133.4,91.00 134.5,91.00 135.5,91.00 136.6,91.00 137.6,91.00 138.7,91.00 139.8,91.00 140.8,91.00 141.9,91.00 142.9,91.00 144.0,91.00 145.0,91.00 146.1,91.00 147.1,91.00 148.2,91.00 149.2,91.00 150.3,91.00 151.3,91.00 152.4,91.00 153.4,91.00 154.5,91.00 155.5,91.00 156.6,91.00 157.6,91.00 158.7,91.00 159.7,91.00 160.8,91.00 161.8,91.00 162.9,91.00 163.9,91.00 165.0,91.00 166.0,91.00 167.1,91.00 168.1,91.00 169.2,91.00 170.2,91.00 171.3,91.00 172.4,91.00 173.4,91.00 174.5,91.00 175.5,91.00 176.6,91.00 177.6,91.00 178.7,91.00 179.7,91.00 180.8,91.00 181.8,91.00 182.9,91.00 183.9,91.00 185.0,91.00 186.0,91.00 187.1,91.00 188.1,91.00 189.2,91.00 190.2,91.00 191.3,91.00 192.3,91.00 193.4,91.00 194.4,91.00 195.5,91.00 196.5,91.00 197.6,91.00 198.6,91.00 199.7,91.00 200.7,91.00 201.8,91.00 202.8,91.00 203.9,91.00 204.9,91.00 206.0,91.00 207.1,91.00 208.1,91.00 209.2,91.00 210.2,91.00 211.3,91.00 212.3,91.00 213.4,91.00 214.4,91.00 215.5,91.00 216.5,91.00 217.6,91.00 218.6,91.00 219.7,91.00 220.7,91.00 221.8,91.00 222.8,91.00 223.9,91.00 224.9,91.00 226.0,91.00 227.0,91.00 228.1,91.00 229.1,91.00 230.2,91.00 231.2,91.00 232.3,91.00 233.3,91.00 234.4,91.00 235.4,91.00 236.5,91.00 237.5,91.00 238.6,91.00 239.6,91.00 240.7,91.00 241.8,91.00 242.8,91.00 243.9,91.00 244.9,91.00 246.0,91.00 247.0,91.00 248.1,91.00 249.1,91.00 250.2,91.00 251.2,91.00 252.3,91.00 253.3,91.00 254.4,91.00 255.4,91.00 256.5,91.00 257.5,91.00 258.6,91.00 259.6,91.00 260.7,91.00 261.7,91.00 262.8,91.00 263.8,91.00 264.9,91.00 265.9,91.00 267.0,91.00 268.0,91.00 269.1,91.00 270.1,91.00 271.2,91.00 272.2,91.00 273.3,91.00 274.4,91.00 275.4,91.00 276.5,91.00 277.5,91.00 278.6,91.00 279.6,91.00 280.7,91.00 281.7,91.00 282.8,91.00 283.8,91.00 284.9,91.00 285.9,91.00 287.0,91.00 288.0,91.00 289.1,91.00 290.1,91.00 291.2,91.00 292.2,91.00 293.3,91.00 294.3,91.00 295.4,91.00 296.4,91.00 297.5,91.00 298.5,91.00 299.6,91.00 300.6,91.00 301.7,91.00 302.7,91.00 303.8,91.00 304.8,91.00 305.9,91.00 306.9,91.00 308.0,91.00"/>
 </svg>
-<figcaption><strong>Figure 2.</strong> The direct comparison uses joint support in R09. Panel B compares empirical exceedance with nominal targets. The undated baseline has no calendar predictions.</figcaption>
+<div class="series"><span class="obs">━ Actual 1,024</span><span class="sim">┄ Median 0</span></div></div>
+<div><strong>Difficulty · trillions</strong>
+<svg viewBox="0 0 310 94" role="img" aria-label="Difficulty · trillions: observed 145.09 at the close versus median 144.52.">
+<path class="axis" d="M2 91H308"/>
+<polyline class="real" points="2.0,17.19 3.1,6.33 4.1,6.33 5.2,6.33 6.2,6.33 7.3,6.33 8.3,6.33 9.4,6.33 10.4,6.33 11.5,6.33 12.5,6.33 13.6,6.33 14.6,6.33 15.7,6.33 16.7,6.33 17.8,5.95 18.8,5.95 19.9,5.95 20.9,5.95 22.0,5.95 23.0,5.95 24.1,5.95 25.1,5.95 26.2,5.95 27.2,5.95 28.3,5.95 29.3,5.95 30.4,5.95 31.4,5.95 32.5,5.95 33.5,12.54 34.6,12.54 35.6,12.54 36.7,12.54 37.8,12.54 38.8,12.54 39.9,12.54 40.9,12.54 42.0,12.54 43.0,12.54 44.1,12.54 45.1,12.54 46.2,12.54 47.2,12.54 48.3,9.51 49.3,9.51 50.4,9.51 51.4,9.51 52.5,9.51 53.5,9.51 54.6,9.51 55.6,9.51 56.7,9.51 57.7,9.51 58.8,9.51 59.8,9.51 60.9,9.51 61.9,9.51 63.0,11.49 64.0,11.49 65.1,11.49 66.1,11.49 67.2,11.49 68.2,11.49 69.3,11.49 70.4,11.49 71.4,11.49 72.5,11.49 73.5,11.49 74.6,11.49 75.6,11.49 76.7,11.49 77.7,11.49 78.8,13.32 79.8,13.32 80.9,13.32 81.9,13.32 83.0,13.32 84.0,13.32 85.1,13.32 86.1,13.32 87.2,13.32 88.2,13.32 89.3,13.32 90.3,13.32 91.4,13.32 92.4,10.89 93.5,10.89 94.5,10.89 95.6,10.89 96.6,10.89 97.7,10.89 98.7,10.89 99.8,10.89 100.8,10.89 101.9,10.89 102.9,10.89 104.0,10.89 105.1,10.89 106.1,10.89 107.2,9.52 108.2,9.52 109.3,9.52 110.3,9.52 111.4,9.52 112.4,9.52 113.5,9.52 114.5,9.52 115.6,9.52 116.6,9.52 117.7,9.52 118.7,9.52 119.8,9.52 120.8,9.52 121.9,9.52 122.9,9.52 124.0,17.74 125.0,17.74 126.1,17.74 127.1,17.74 128.2,17.74 129.2,17.74 130.3,17.74 131.3,17.74 132.4,17.74 133.4,17.74 134.5,17.74 135.5,17.74 136.6,17.74 137.6,12.50 138.7,12.50 139.8,12.50 140.8,12.50 141.9,12.50 142.9,12.50 144.0,12.50 145.0,12.50 146.1,12.50 147.1,12.50 148.2,12.50 149.2,12.50 150.3,12.50 151.3,12.50 152.4,16.43 153.4,16.43 154.5,16.43 155.5,16.43 156.6,16.43 157.6,16.43 158.7,16.43 159.7,16.43 160.8,16.43 161.8,16.43 162.9,16.43 163.9,16.43 165.0,16.43 166.0,16.43 167.1,16.98 168.1,16.98 169.2,16.98 170.2,16.98 171.3,16.98 172.4,16.98 173.4,16.98 174.5,16.98 175.5,16.98 176.6,16.98 177.6,16.98 178.7,16.98 179.7,16.98 180.8,16.98 181.8,16.25 182.9,16.25 183.9,16.25 185.0,16.25 186.0,16.25 187.1,16.25 188.1,16.25 189.2,16.25 190.2,16.25 191.3,16.25 192.3,16.25 193.4,16.25 194.4,16.25 195.5,16.25 196.5,16.25 197.6,17.23 198.6,17.23 199.7,17.23 200.7,17.23 201.8,17.23 202.8,17.23 203.9,17.23 204.9,17.23 206.0,17.23 207.1,17.23 208.1,17.23 209.2,17.23 210.2,17.23 211.3,16.26 212.3,16.26 213.4,16.26 214.4,16.26 215.5,16.26 216.5,16.26 217.6,16.26 218.6,16.26 219.7,16.26 220.7,16.26 221.8,16.26 222.8,16.26 223.9,16.26 224.9,16.26 226.0,13.15 227.0,13.15 228.1,13.15 229.1,13.15 230.2,13.15 231.2,13.15 232.3,13.15 233.3,13.15 234.4,13.15 235.4,13.15 236.5,13.15 237.5,13.15 238.6,13.15 239.6,13.15 240.7,13.18 241.8,13.18 242.8,13.18 243.9,13.18 244.9,13.18 246.0,13.18 247.0,13.18 248.1,13.18 249.1,13.18 250.2,13.18 251.2,13.18 252.3,13.18 253.3,13.18 254.4,8.57 255.4,8.57 256.5,8.57 257.5,8.57 258.6,8.57 259.6,8.57 260.7,8.57 261.7,8.57 262.8,8.57 263.8,8.57 264.9,8.57 265.9,8.57 267.0,8.57 268.0,4.00 269.1,4.00 270.1,4.00 271.2,4.00 272.2,4.00 273.3,4.00 274.4,4.00 275.4,4.00 276.5,4.00 277.5,4.00 278.6,4.00 279.6,4.00 280.7,4.00 281.7,4.00 282.8,4.00 283.8,4.00 284.9,11.94 285.9,11.94 287.0,11.94 288.0,11.94 289.1,11.94 290.1,11.94 291.2,11.94 292.2,11.94 293.3,11.94 294.3,11.94 295.4,11.94 296.4,11.94 297.5,11.94 298.5,5.92 299.6,5.92 300.6,5.92 301.7,5.92 302.7,5.92 303.8,5.92 304.8,5.92 305.9,5.92 306.9,5.92 308.0,5.92"/>
+<polyline class="model" points="2.0,17.19 3.1,5.95 4.1,5.95 5.2,5.95 6.2,5.95 7.3,5.95 8.3,5.95 9.4,5.95 10.4,5.95 11.5,5.95 12.5,5.95 13.6,5.95 14.6,5.95 15.7,5.95 16.7,5.95 17.8,5.83 18.8,6.38 19.9,6.39 20.9,6.40 22.0,6.46 23.0,6.49 24.1,6.49 25.1,6.49 26.2,6.49 27.2,6.49 28.3,6.49 29.3,6.49 30.4,6.49 31.4,6.47 32.5,6.34 33.5,6.74 34.6,6.79 35.6,6.80 36.7,6.81 37.8,6.81 38.8,6.81 39.9,6.83 40.9,6.81 42.0,6.83 43.0,6.85 44.1,6.85 45.1,6.85 46.2,6.83 47.2,6.35 48.3,6.62 49.3,6.65 50.4,6.66 51.4,6.65 52.5,6.62 53.5,6.62 54.6,6.65 55.6,6.65 56.7,6.67 57.7,6.67 58.8,6.69 59.8,6.70 60.9,6.70 61.9,6.30 63.0,6.40 64.0,6.37 65.1,6.35 66.1,6.35 67.2,6.35 68.2,6.35 69.3,6.35 70.4,6.32 71.4,6.32 72.5,6.32 73.5,6.29 74.6,6.25 75.6,6.24 76.7,6.01 77.7,6.19 78.8,6.15 79.8,6.14 80.9,6.14 81.9,6.14 83.0,6.14 84.0,6.15 85.1,6.18 86.1,6.19 87.2,6.21 88.2,6.23 89.3,6.25 90.3,6.23 91.4,6.12 92.4,6.32 93.5,6.35 94.5,6.36 95.6,6.34 96.6,6.29 97.7,6.31 98.7,6.28 99.8,6.31 100.8,6.31 101.9,6.28 102.9,6.31 104.0,6.32 105.1,6.32 106.1,5.98 107.2,6.26 108.2,6.22 109.3,6.19 110.3,6.19 111.4,6.16 112.4,6.13 113.5,6.13 114.5,6.14 115.6,6.16 116.6,6.14 117.7,6.14 118.7,6.10 119.8,6.10 120.8,6.04 121.9,6.07 122.9,6.13 124.0,6.10 125.0,6.10 126.1,6.10 127.1,6.13 128.2,6.13 129.2,6.13 130.3,6.14 131.3,6.14 132.4,6.14 133.4,6.14 134.5,6.13 135.5,6.07 136.6,6.14 137.6,6.15 138.7,6.17 139.8,6.20 140.8,6.20 141.9,6.20 142.9,6.21 144.0,6.22 145.0,6.23 146.1,6.23 147.1,6.23 148.2,6.23 149.2,6.23 150.3,6.14 151.3,6.16 152.4,6.19 153.4,6.20 154.5,6.20 155.5,6.20 156.6,6.20 157.6,6.20 158.7,6.19 159.7,6.16 160.8,6.16 161.8,6.16 162.9,6.19 163.9,6.19 165.0,6.20 166.0,6.20 167.1,6.21 168.1,6.16 169.2,6.14 170.2,6.14 171.3,6.16 172.4,6.16 173.4,6.19 174.5,6.19 175.5,6.19 176.6,6.19 177.6,6.19 178.7,6.19 179.7,6.16 180.8,6.19 181.8,6.19 182.9,6.19 183.9,6.19 185.0,6.21 186.0,6.21 187.1,6.21 188.1,6.19 189.2,6.18 190.2,6.18 191.3,6.16 192.3,6.18 193.4,6.18 194.4,6.13 195.5,6.14 196.5,6.13 197.6,6.14 198.6,6.14 199.7,6.14 200.7,6.14 201.8,6.14 202.8,6.14 203.9,6.14 204.9,6.14 206.0,6.14 207.1,6.14 208.1,6.16 209.2,6.16 210.2,6.21 211.3,6.23 212.3,6.25 213.4,6.25 214.4,6.25 215.5,6.26 216.5,6.25 217.6,6.25 218.6,6.25 219.7,6.25 220.7,6.25 221.8,6.26 222.8,6.26 223.9,6.25 224.9,6.31 226.0,6.34 227.0,6.31 228.1,6.31 229.1,6.28 230.2,6.31 231.2,6.31 232.3,6.28 233.3,6.26 234.4,6.26 235.4,6.26 236.5,6.26 237.5,6.26 238.6,6.21 239.6,6.21 240.7,6.20 241.8,6.20 242.8,6.20 243.9,6.16 244.9,6.14 246.0,6.14 247.0,6.14 248.1,6.16 249.1,6.19 250.2,6.19 251.2,6.20 252.3,6.19 253.3,6.16 254.4,6.19 255.4,6.19 256.5,6.19 257.5,6.19 258.6,6.21 259.6,6.25 260.7,6.23 261.7,6.25 262.8,6.23 263.8,6.23 264.9,6.21 265.9,6.23 267.0,6.25 268.0,6.26 269.1,6.26 270.1,6.26 271.2,6.28 272.2,6.31 273.3,6.26 274.4,6.25 275.4,6.23 276.5,6.23 277.5,6.23 278.6,6.25 279.6,6.25 280.7,6.26 281.7,6.26 282.8,6.26 283.8,6.26 284.9,6.26 285.9,6.26 287.0,6.26 288.0,6.26 289.1,6.26 290.1,6.26 291.2,6.26 292.2,6.26 293.3,6.26 294.3,6.26 295.4,6.26 296.4,6.26 297.5,6.26 298.5,6.26 299.6,6.26 300.6,6.26 301.7,6.26 302.7,6.26 303.8,6.26 304.8,6.26 305.9,6.26 306.9,6.26 308.0,6.26"/>
+</svg>
+<div class="series"><span class="obs">━ Actual 145.09</span><span class="sim">┄ Median 144.52</span></div></div>
+</div>
 </figure>
+<div class="pair">
+<p><strong>Why it matters</strong>While modeled mining is halted, difficulty cannot adjust. A close match in difficulty therefore does not confirm the model.</p>
+<p><strong>What it does not show</strong>The replay uses observed stock returns and is not a forecast made in February.</p>
+</div>
 </section>
+<nav aria-label="Milestone sections">
+<a href="#result">Result</a>
+<a href="#interfaces">Interfaces</a>
+<a href="#data">Data</a>
+<a href="#services">Services</a>
+<a href="#resources">Resources</a>
+<a href="#software">Software</a>
+<a href="#quality">Quality</a>
+<a href="#limits">Limits</a>
+<a href="#next">Next</a>
+<a href="#acceptance">Acceptance</a>
+</nav>
 <section id="interfaces">
-<h2>Interfaces · Reproduce the comparison</h2>
-<p>Run the installed CLI from the repository root with a fresh destination. The explicit path counts below match the policy defaults used by the sealed bundle.</p>
-<pre>powsec-cli backtest --repo-root . \
-  --backtest-policy configuration/backtest-policy.json \
-  --paths 256 --ablation-paths 64 \
-  --output-dir backtest-results</pre>
-<p><code>--output-dir</code> is required. <code>--policy</code> selects the CLI runtime policy; <code>--scenario</code> overrides the ex-ante scenario. These files and the backtest policy use repository-relative paths. <code>--threads 0</code> selects automatic worker allocation. <code>--output</code> redirects the JSON receipt instead of replacing the artifact directory. Exit codes: <strong>0</strong> success, <strong>1</strong> execution failure, <strong>2</strong> usage error.</p>
-<h3>What to compare after a run</h3>
-<p><code>backtest-manifest.json</code> (SHA-256: <code>9bd338949f25c97bfb9a853a37960c3ea5e5053ab3f2c9852f3d6ec2a0e228d0</code>) records configuration digests, the seed, the target triple, report seals and file hashes. Compare each artifact’s bytes to its manifest SHA-256. A report seal identifies the report payload, not the serialized file.</p>
-<div class="table-wrap" role="region" aria-label="Canonical output files">
-<table class="">
-<caption>Canonical output files. Sealed bundle 44a3598. Fresh-clone replay at 44a3598.</caption>
-<thead><tr><th scope="col">File</th><th scope="col">Bytes</th><th scope="col">SHA-256 prefix</th></tr></thead>
-<tbody>
-<tr><th scope="row"><code>table3-scorecard.json</code></th><td>264,480</td><td><code>192b39f3cc3272b5</code></td></tr>
-<tr><th scope="row"><code>table3-scorecard.csv</code></th><td>152,657</td><td><code>7933a138edc6bfd8</code></td></tr>
-<tr><th scope="row"><code>engine-ablation-shapley.json</code></th><td>87,193</td><td><code>0246d0b4e06fd43a</code></td></tr>
-<tr><th scope="row"><code>engine-ablation-shapley.csv</code></th><td>40,549</td><td><code>ab3bfbd8eda4245c</code></td></tr>
-<tr><th scope="row"><code>early-warning-indicators.json</code></th><td>25,564</td><td><code>907ab1aa6fb91f8e</code></td></tr>
-<tr><th scope="row"><code>early-warning-indicators.csv</code></th><td>58,067</td><td><code>37ae26bdf69a89f5</code></td></tr>
-<tr><th scope="row"><code>hindcast-daily-summary.csv</code></th><td>74,385</td><td><code>541ea70393eaf320</code></td></tr>
-<tr><th scope="row"><code>fig1-hindcast-trajectories.svg</code></th><td>58,875</td><td><code>18d6995805ca8733</code></td></tr>
-<tr><th scope="row"><code>fig2-table3-scorecard-comparison.svg</code></th><td>10,241</td><td><code>bd0a027afe4421bf</code></td></tr>
-<tr><th scope="row"><code>fig3-engine-shapley-attribution.svg</code></th><td>8,236</td><td><code>328ab1432ef0a484</code></td></tr>
-<tr><th scope="row"><code>fig4-early-warning-timeline.svg</code></th><td>23,379</td><td><code>0d2d029f078b3cb7</code></td></tr>
-</tbody>
-</table>
-</div>
+<h2>Interfaces · How to reproduce the comparison</h2>
+<p>Run the reviewed command in the repository root with a new output directory. It simulates 256 paths and uses 64 paths per combination of model components.</p>
+<pre><code>powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest</code></pre>
+<p>With version 2.1.0 on <code>aarch64-apple-darwin</code>, all 11 outputs and their manifest matched byte for byte. The report fingerprints include platform and version, so elsewhere compare the four CSV files and Figure 1, not the fingerprints on Figures 2–4.</p>
 </section>
 <section id="data">
-<h2>Data · Keep calibration separate from evaluation</h2>
-<p>There is no database. Local JSON manifests pin the inputs. The ex-ante scenario <code>configuration/ex-ante-bitcoin-20260217.json</code> uses schema <code>0.5.0</code>. The backtest policy and <code>configuration/backtest-policy.schema.json</code> specify the dates, sampling budgets, price grid, replay rules and warning thresholds.</p>
-<div class="table-wrap" role="region" aria-label="Local evidence">
-<table class="">
-<caption>Local evidence. Hash prefixes are from backtest-manifest.json.</caption>
-<thead><tr><th scope="col">Role</th><th scope="col">File</th><th scope="col">SHA-256 prefix</th></tr></thead>
+<h2>Data · Could a simple rule do as well?</h2>
+<p>The added comparison holds February 17 values fixed: $67,466.70 per Bitcoin, initial fleet capacity of 1,032.4 exahashes per second (EH/s), difficulty of 125.86 trillion, annualized futures premium of 8.5052% and treasury valuation of 0.7615 times Bitcoin holdings. It uses zero for exchange-traded fund (ETF) flows and the return gap between AI-focused and mining-only stocks, and 14 days for a block period.</p>
+<table class="scores">
+<caption>Root mean squared error (RMSE) · Lower is better; large misses count more.</caption>
+<thead><tr><th scope="col">Measure and unit</th><th scope="col">Simple</th><th scope="col">Model</th></tr></thead>
 <tbody>
-<tr><th scope="row">Legacy grids</th><td><code>legacy/PROVENANCE.md</code></td><td><code>6933f7a9d7dd4b8a</code></td></tr>
-<tr><th scope="row">Calibration</th><td><code>data/empirical-v1-cutoff-20260217-manifest.json</code></td><td><code>f0207d84680acd1e</code></td></tr>
-<tr><th scope="row">Evaluation</th><td><code>data/empirical-m3-eval-20261206-manifest.json</code></td><td><code>e69209205fb08936</code></td></tr>
-<tr><th scope="row">CFTC positioning</th><td><code>data/empirical-cftc-cot-m3-eval-20261206-manifest.json</code></td><td><code>7bcf163e1e9eb35c</code></td></tr>
-<tr><th scope="row">Policy</th><td><code>configuration/backtest-policy.json</code></td><td><code>d5ffc5d38c81a785</code></td></tr>
-<tr><th scope="row">Runtime</th><td><code>configuration/cli-runtime-policy.json</code></td><td><code>198e548bef19d29e</code></td></tr>
-<tr><th scope="row">Scenario</th><td><code>configuration/ex-ante-bitcoin-20260217.json</code></td><td><code>06739b6e8eba6b56</code></td></tr>
+<tr><th scope="row">R1 · Bitcoin (USD)</th><td>9,075</td><td>39,897</td></tr>
+<tr><th scope="row">R2 · Mining power (EH/s)</th><td>114.6</td><td>699.8</td></tr>
+<tr><th scope="row">R2 · Difficulty (trillions)</th><td>11.39</td><td>11.81</td></tr>
+<tr><th scope="row">R3 · Time per 2,016 blocks (s)</th><td>64,987</td><td>183,507</td></tr>
+<tr><th scope="row">R5 · Miner stock return gap</th><td>0.0255</td><td>0.0280</td></tr>
+<tr><th scope="row">R6 · ETF outflows only (BTC/day)</th><td>3,388</td><td>7,723</td></tr>
+<tr><th scope="row">R6 · ETF net outflow (BTC/day)</th><td>4,308</td><td>8,777</td></tr>
+<tr><th scope="row">R7 · Futures premium (percentage points/year)</th><td>5.67</td><td>5.08</td></tr>
+<tr><th scope="row">R8 · Treasury valuation ratio</th><td>0.105</td><td>0.125</td></tr>
+<tr><th scope="row">R9 · Difficulty ratio, equal weight</th><td>0.1075</td><td>0.0647</td></tr>
+<tr><th scope="row">R9 · Difficulty ratio, by days</th><td>0.0766</td><td>0.0755</td></tr>
+<tr><th scope="row">R9 · Prior-year average, equal weight</th><td>0.0610</td><td>0.0647</td></tr>
+<tr><th scope="row">R9 · Prior-year average, by days</th><td>0.0317</td><td>0.0755</td></tr>
 </tbody>
 </table>
-</div>
-<p>The reader verifies the frozen CSVs under <code>legacy/python-v1/output/</code> before matching price bins. The evaluation vintage closes at <code>2026-12-06T23:59:59Z</code>. SEC filings enter at their EDGAR acceptance timestamps. MSCI and Nasdaq-100 notices enter at the index provider’s announcement (as-of) time, not the later effective date. For example, MSCI announced the deletion on 2026-11-11 at 22:23 UTC; it took effect on 2026-11-30 at 21:00 UTC. Weekly CFTC positions stay weekly. A closed market is distinct from a missing observation on an open day.</p>
-<p><strong>Example from R11:</strong> epoch 478 spans heights 963648–965663 and ended on 2026-09-05. The observed signaling share was 0; the hindcast mean was 0.012934. No legacy signaling share exists for this window.</p>
+<p>R9 groups observations by $5,000 price bands and divides difficulty by its starting value. The simple ratio is 1. The prior-year average, 1.0538, uses the 365 days up to February 17 and beats the model on both counts.</p>
+<p>Equal-weight error fell from 0.365609 to 0.064725 only against the undated v1.2.0 curve, which offers no daily forecasts. Rank agreement remained negative; in the $40,000–45,000 band, modeled and observed ratios nearly matched while about 95% of the second modeled fleet was offline.</p>
 </section>
 <section id="services">
-<h2>Services and data flows · From paths to warnings</h2>
-<p>The local runner conditions Stage 0 on realized AI/HPC returns using a Poisson-Gaussian jump posterior. It extends the jump-count range until the omitted mass meets its tolerance or stops with a truncation error. The coupled paths then feed the calendar and price-bin scores. Separately, historical headers drive the difficulty and signaling replay.</p>
-<h3 id="attribution">Which engine changes the outcome?</h3>
-<p>A matched-stream full factorial runs all <strong>2⁵ = 32</strong> engine combinations with <strong>64 paths per coalition</strong>. Each combination reuses Stage 0 innovations and aligned random streams. Leave-one-out (LOO) measures removal from the full model. Exact 5-player Shapley attribution averages the marginal change over every possible ordering, sharing interactions among engines.</p>
-<p><strong>E1</strong> discrete difficulty adjustment · <strong>E2</strong> AI equity beta · <strong>E3</strong> cohort-to-pool routing · <strong>E4</strong> elastic fee eviction · <strong>E5</strong> liquidity depth and corporate gate.</p>
-<div class="table-wrap" role="region" aria-label="Shapley means by outcome">
-<table class="matrix">
-<caption>Shapley means by outcome. Total is all enabled minus all disabled, before rounding.</caption>
-<thead><tr><th scope="col">Outcome</th><th scope="col">E1</th><th scope="col">E2</th><th scope="col">E3</th><th scope="col">E4</th><th scope="col">E5</th><th scope="col">Total</th></tr></thead>
-<tbody>
-<tr><th scope="row">Hashrate survival exceedance</th><td>0.026042</td><td>0.000000</td><td>0.000000</td><td>0.002604</td><td>0.049479</td><td>0.078125</td></tr>
-<tr><th scope="row">Minimum active hashrate fraction</th><td>-0.030919</td><td>0.000000</td><td>0.000000</td><td>0.002396</td><td>-0.058122</td><td>-0.086645</td></tr>
-<tr><th scope="row">Peak epoch duration (s)</th><td>4,416,824.849507</td><td>7,607.561956</td><td>30,069.593252</td><td>917,970.789225</td><td>8,932,498.720088</td><td>14,304,971.514029</td></tr>
-<tr><th scope="row">Maximum log price drawdown</th><td>-0.000447</td><td>-0.000002</td><td>0.000012</td><td>0.000120</td><td>1.193498</td><td>1.193181</td></tr>
-<tr><th scope="row">Terminal log BTC price</th><td>0.000481</td><td>-0.000003</td><td>-0.000012</td><td>-0.000249</td><td>-1.212043</td><td>-1.211825</td></tr>
-<tr><th scope="row">Total fee revenue (BTC)</th><td>11,924,419.013257</td><td>-71,559.058156</td><td>22,601.969439</td><td>-13,719,737.508231</td><td>29,767.964669</td><td>-1,814,507.619021</td></tr>
-<tr><th scope="row">Permanently insolvent cohort fraction</th><td>-0.031836</td><td>0.000065</td><td>0.000716</td><td>0.027409</td><td>0.109115</td><td>0.105469</td></tr>
-<tr><th scope="row">Corporate equity wipeout rate</th><td>0.000000</td><td>0.000000</td><td>0.000000</td><td>0.000000</td><td>0.000000</td><td>0.000000</td></tr>
-<tr><th scope="row">Peak entity HHI lower bound</th><td>0.000994</td><td>0.000000</td><td>0.035319</td><td>0.000178</td><td>-0.003165</td><td>0.033325</td></tr>
-</tbody>
-</table>
-</div>
-<p><strong>Why the ordering matters:</strong> for minimum active hashrate fraction, removing E1 alone changes nothing in the full model, yet its Shapley contribution is −0.030919. E5 contributes −0.058122 by Shapley versus −0.025009 by LOO. For peak entity concentration, E3 contributes +0.035319 to the lower bound of the Herfindahl–Hirschman Index (HHI).</p>
-<figure id="fig3">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960.00 666.00" width="960.00" height="666.00" role="img" aria-label="Figure 3: Engine 1-5 Exact Shapley Attribution vs. Leave-One-Out" aria-describedby="fig3-desc" font-family="ui-sans-serif, system-ui, -apple-system, Helvetica, Arial, sans-serif">
-  <title id="fig3-title">Figure 3: Engine 1-5 Exact Shapley Attribution vs. Leave-One-Out</title>
-  <desc id="fig3-desc">Grouped bar chart comparing exact 5-player Shapley values and leave-one-out marginal contributions across Engines 1 through 5 for two headline security estimands: minimum active hashrate fraction and peak entity HHI lower bound.</desc>
-  <rect x="0" y="0" width="960.00" height="666.00" fill="#FFFFFF" />
-  <text x="78.00" y="25.00" font-size="15.0" font-weight="700" fill="#0F172A">Figure 3: Engine 1-5 Exact Shapley Attribution vs. Leave-One-Out</text>
-  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">Matched-stream Regime 2 ablation (M=64 paths/coalition, 32 coalitions, seal 5083e455cf1b...)</text>
-  <rect x="78.00" y="70.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="62.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel A: Min Active Hashrate Fraction (phi_i vs LOO)</text>
-  <line x1="78.00" y1="320.00" x2="926.00" y2="320.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="323.50" text-anchor="end" font-size="10.0" fill="#475569">-0.062</text>
-  <line x1="78.00" y1="257.50" x2="926.00" y2="257.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="261.00" text-anchor="end" font-size="10.0" fill="#475569">-0.045</text>
-  <line x1="78.00" y1="195.00" x2="926.00" y2="195.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="198.50" text-anchor="end" font-size="10.0" fill="#475569">-0.028</text>
-  <line x1="78.00" y1="132.50" x2="926.00" y2="132.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="136.00" text-anchor="end" font-size="10.0" fill="#475569">-0.011</text>
-  <line x1="78.00" y1="70.00" x2="926.00" y2="70.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="73.50" text-anchor="end" font-size="10.0" fill="#475569">0.006</text>
-  <line x1="162.80" y1="320.00" x2="162.80" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="162.80" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">E1 DAA</text>
-  <line x1="332.40" y1="320.00" x2="332.40" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="332.40" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">E2 AI/Beta</text>
-  <line x1="502.00" y1="320.00" x2="502.00" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="502.00" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">E3 Routing</text>
-  <line x1="671.60" y1="320.00" x2="671.60" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="671.60" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">E4 Fees</text>
-  <line x1="841.20" y1="320.00" x2="841.20" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="841.20" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">E5 Liq/mNAV</text>
-  <text x="24.00" y="195.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 195.00)">Attribution</text>
-  <line x1="78.00" y1="92.23" x2="926.00" y2="92.23" stroke="#334155" stroke-width="1.50" />
-  <rect x="122.80" y="92.23" width="38.00" height="114.04" fill="#0072B2" />
-  <line x1="174.30" y1="92.23" x2="193.30" y2="92.23" stroke="#D55E00" stroke-width="1.2" />
-  <line x1="301.90" y1="92.23" x2="320.90" y2="92.23" stroke="#0072B2" stroke-width="1.2" />
-  <line x1="343.90" y1="92.23" x2="362.90" y2="92.23" stroke="#D55E00" stroke-width="1.2" />
-  <line x1="471.50" y1="92.23" x2="490.50" y2="92.23" stroke="#0072B2" stroke-width="1.2" />
-  <line x1="513.50" y1="92.23" x2="532.50" y2="92.23" stroke="#D55E00" stroke-width="1.2" />
-  <rect x="631.60" y="83.39" width="38.00" height="8.84" fill="#0072B2" />
-  <line x1="683.10" y1="92.23" x2="702.10" y2="92.23" stroke="#D55E00" stroke-width="1.2" />
-  <rect x="801.20" y="92.23" width="38.00" height="214.38" fill="#0072B2" />
-  <rect x="843.20" y="92.23" width="38.00" height="92.24" fill="#D55E00" />
-  <rect x="78.00" y="368.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="360.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel B: Peak Entity HHI Lower Bound (phi_i vs LOO)</text>
-  <line x1="78.00" y1="618.00" x2="926.00" y2="618.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="621.50" text-anchor="end" font-size="10.0" fill="#475569">-0.008</text>
-  <line x1="78.00" y1="555.50" x2="926.00" y2="555.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="559.00" text-anchor="end" font-size="10.0" fill="#475569">0.004</text>
-  <line x1="78.00" y1="493.00" x2="926.00" y2="493.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="496.50" text-anchor="end" font-size="10.0" fill="#475569">0.015</text>
-  <line x1="78.00" y1="430.50" x2="926.00" y2="430.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="434.00" text-anchor="end" font-size="10.0" fill="#475569">0.026</text>
-  <line x1="78.00" y1="368.00" x2="926.00" y2="368.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="371.50" text-anchor="end" font-size="10.0" fill="#475569">0.038</text>
-  <line x1="162.80" y1="618.00" x2="162.80" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="162.80" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">E1 DAA</text>
-  <line x1="332.40" y1="618.00" x2="332.40" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="332.40" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">E2 AI/Beta</text>
-  <line x1="502.00" y1="618.00" x2="502.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="502.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">E3 Routing</text>
-  <line x1="671.60" y1="618.00" x2="671.60" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="671.60" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">E4 Fees</text>
-  <line x1="841.20" y1="618.00" x2="841.20" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="841.20" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">E5 Liq/mNAV</text>
-  <text x="24.00" y="493.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 493.00)">Attribution</text>
-  <line x1="78.00" y1="575.05" x2="926.00" y2="575.05" stroke="#334155" stroke-width="1.50" />
-  <rect x="122.80" y="569.60" width="38.00" height="5.45" fill="#0072B2" />
-  <rect x="164.80" y="559.23" width="38.00" height="15.82" fill="#D55E00" />
-  <line x1="301.90" y1="575.05" x2="320.90" y2="575.05" stroke="#0072B2" stroke-width="1.2" />
-  <line x1="343.90" y1="575.05" x2="362.90" y2="575.05" stroke="#D55E00" stroke-width="1.2" />
-  <rect x="462.00" y="381.39" width="38.00" height="193.66" fill="#0072B2" />
-  <rect x="504.00" y="392.33" width="38.00" height="182.72" fill="#D55E00" />
-  <rect x="631.60" y="574.07" width="38.00" height="0.97" fill="#0072B2" />
-  <rect x="673.60" y="572.31" width="38.00" height="2.74" fill="#D55E00" />
-  <rect x="801.20" y="575.05" width="38.00" height="17.36" fill="#0072B2" />
-  <rect x="843.20" y="575.05" width="38.00" height="29.56" fill="#D55E00" />
-  <line x1="78.00" y1="650.50" x2="94.00" y2="650.50" stroke="#0072B2" stroke-width="2.00" />
-  <text x="99.00" y="654.00" font-size="10.0" fill="#0F172A">Exact Shapley phi_i</text>
-  <line x1="218.40" y1="650.50" x2="234.40" y2="650.50" stroke="#D55E00" stroke-width="2.00" />
-  <text x="239.40" y="654.00" font-size="10.0" fill="#0F172A">Leave-one-out v(N)-v(N\{i})</text>
-  <line x1="403.60" y1="650.50" x2="419.60" y2="650.50" stroke="#334155" stroke-width="2.00" />
-  <text x="424.60" y="654.00" font-size="10.0" fill="#0F172A">Zero effect baseline tick</text>
-</svg>
-<figcaption><strong>Figure 3.</strong> Minimum active hashrate and peak entity HHI respond differently to engine switches. The zero line distinguishes increases from decreases. Exact attribution over coalitions does not remove Monte Carlo uncertainty.</figcaption>
-</figure>
-<h3 id="warnings">How much warning was there?</h3>
-<p>Under <code>configuration/backtest-policy.json</code>, at least two pillars must signal on the same day. The outcome is a BTC daily log return ≤ −0.04, tested separately on that day and over the next 5 calendar days. ETF, CME and treasury stress together count as at most one pillar.</p>
-<ol>
-<li><strong>Hashprice compression.</strong> Hashprice reached a low of 19.096821 USD per PH/day on 2026-12-05. The warning fired on 4 days when at least 20% of installed hashrate was below marginal breakeven. Only 1 of 38 retreat onsets had a warning in the preceding 7 days. A retreat means an active-to-equilibrium hashrate ratio ≤ 0.92 or a zero-block halt.</li>
-<li><strong>2016-block dilation.</strong> Of 21 completed epochs, 4 met the duration-ratio threshold of 1.04 and 9 retargeted downward; pre-close warnings preceded 4/4 and 9/9, with 10 and 5 false alarms, respectively. The estimated transient attack-barrier discount peaked at 25.00% on 2026-06-03. It is a cost proxy, not an observed attack.</li>
-<li><strong>ETF, CME and treasury stress.</strong> Negative 10-day BTC log momentum of at least 0.05 warned of 11 of 27 acute ETF outflow onsets within the next 5 open sessions. An acute outflow is at least 3,000 BTC in one session. The CME basis shortfall and unwind proxy had Spearman correlation 0.532017 across 41 weekly intervals. A 5-session lookback tests for a basis below 4.5% before the interval. The separate in-interval test compares a breach with a weekly unwind of at least 2,500 BTC, observable on CFTC release. Gross mNAV reached 0.570457. The parity screen preceded all 5 disclosed sale windows; gross mNAV below 0.70 preceded 4. Adding net LTV above 0.65 left no pre-window warnings.</li>
-</ol>
-<div class="table-wrap" role="region" aria-label="Composite warning against acute BTC drops">
-<table class="">
-<caption>Composite warning against acute BTC drops. The forward test excludes the last 5 days.</caption>
-<thead><tr><th scope="col">Test</th><th scope="col">Days</th><th scope="col">True positives</th><th scope="col">False positives</th><th scope="col">False negatives</th><th scope="col">True negatives</th><th scope="col">Recall</th><th scope="col">Precision</th></tr></thead>
-<tbody>
-<tr><th scope="row">Same day</th><td>292</td><td>5</td><td>21</td><td>6</td><td>260</td><td>45.45%</td><td>19.23%</td></tr>
-<tr><th scope="row">Next 5 days</th><td>287</td><td>5</td><td>19</td><td>32</td><td>231</td><td>13.51%</td><td>20.83%</td></tr>
-</tbody>
-</table>
-</div>
-<p class="callout"><strong>26 warning days, 11 acute drop days.</strong> A warning preceded 4 of 8 distinct episode onsets by 1–3 days. That episode recall of 0.5 is not the forward daily recall of 13.51%: multiple forecast days can look ahead to the same event.</p>
-<figure id="fig4">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960.00 964.00" width="960.00" height="964.00" role="img" aria-label="Figure 4: Three-Pillar Operational Early-Warning Timeline" aria-describedby="fig4-desc" font-family="ui-sans-serif, system-ui, -apple-system, Helvetica, Arial, sans-serif">
-  <title id="fig4-title">Figure 4: Three-Pillar Operational Early-Warning Timeline</title>
-  <desc id="fig4-desc">Stacked three-panel timeline showing Pillar 1 sub-marginal fleet share, Pillar 2 transient majority-attack barrier discount, and Pillar 3 corporate treasury gross mNAV against SEC Form 8-K sale windows with gaps across unobserved sessions.</desc>
-  <rect x="0" y="0" width="960.00" height="964.00" fill="#FFFFFF" />
-  <text x="78.00" y="25.00" font-size="15.0" font-weight="700" fill="#0F172A">Figure 4: Three-Pillar Operational Early-Warning Timeline</text>
-  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">3-pillar early-warning timeline (2026-02-18 to 2026-12-06, peak discount 25.00% on 2026-06-03, seal 7b3ccdfee0bf...)</text>
-  <rect x="78.00" y="70.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="62.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel A: Pillar 1 Sub-Marginal Installed Fleet Share</text>
-  <line x1="78.00" y1="320.00" x2="926.00" y2="320.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="323.50" text-anchor="end" font-size="10.0" fill="#475569">0.00</text>
-  <line x1="78.00" y1="257.50" x2="926.00" y2="257.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="261.00" text-anchor="end" font-size="10.0" fill="#475569">0.26</text>
-  <line x1="78.00" y1="195.00" x2="926.00" y2="195.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="198.50" text-anchor="end" font-size="10.0" fill="#475569">0.53</text>
-  <line x1="78.00" y1="132.50" x2="926.00" y2="132.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="136.00" text-anchor="end" font-size="10.0" fill="#475569">0.79</text>
-  <line x1="78.00" y1="70.00" x2="926.00" y2="70.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="73.50" text-anchor="end" font-size="10.0" fill="#475569">1.05</text>
-  <line x1="78.00" y1="320.00" x2="78.00" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-02-18</text>
-  <line x1="247.02" y1="320.00" x2="247.02" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="247.02" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-04-17</text>
-  <line x1="416.03" y1="320.00" x2="416.03" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="416.03" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-06-14</text>
-  <line x1="587.97" y1="320.00" x2="587.97" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="587.97" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-08-12</text>
-  <line x1="756.98" y1="320.00" x2="756.98" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="756.98" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-10-09</text>
-  <line x1="926.00" y1="320.00" x2="926.00" y2="325.00" stroke="#334155" stroke-width="0.80" />
-  <text x="926.00" y="336.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-12-06</text>
-  <text x="24.00" y="195.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 195.00)">Fleet Share</text>
-  <path d="M 78.00 288.92 L 80.91 288.92 L 83.83 288.92 L 86.74 288.92 L 89.66 288.92 L 92.57 288.92 L 95.48 288.92 L 98.40 288.92 L 101.31 288.92 L 104.23 288.92 L 107.14 288.92 L 110.05 288.92 L 112.97 288.92 L 115.88 288.92 L 118.80 288.92 L 121.71 288.92 L 124.63 288.92 L 127.54 288.92 L 130.45 288.92 L 133.37 288.92 L 136.28 288.92 L 139.20 288.92 L 142.11 288.92 L 145.02 288.92 L 147.94 288.92 L 150.85 288.92 L 153.77 288.92 L 156.68 288.92 L 159.59 288.92 L 162.51 288.92 L 165.42 288.92 L 168.34 288.92 L 171.25 288.92 L 174.16 288.92 L 177.08 288.92 L 179.99 288.92 L 182.91 288.92 L 185.82 288.92 L 188.74 288.92 L 191.65 288.92 L 194.56 288.92 L 197.48 288.92 L 200.39 288.92 L 203.31 288.92 L 206.22 288.92 L 209.13 288.92 L 212.05 288.92 L 214.96 288.92 L 217.88 288.92 L 220.79 288.92 L 223.70 288.92 L 226.62 288.92 L 229.53 288.92 L 232.45 288.92 L 235.36 288.92 L 238.27 288.92 L 241.19 288.92 L 244.10 288.92 L 247.02 288.92 L 249.93 288.92 L 252.85 288.92 L 255.76 288.92 L 258.67 288.92 L 261.59 288.92 L 264.50 288.92 L 267.42 288.92 L 270.33 288.92 L 273.24 288.92 L 276.16 288.92 L 279.07 288.92 L 281.99 288.92 L 284.90 288.92 L 287.81 288.92 L 290.73 288.92 L 293.64 288.92 L 296.56 288.92 L 299.47 288.92 L 302.38 288.92 L 305.30 288.92 L 308.21 288.92 L 311.13 288.92 L 314.04 320.00 L 316.96 288.92 L 319.87 288.92 L 322.78 288.92 L 325.70 288.92 L 328.61 288.92 L 331.53 288.92 L 334.44 288.92 L 337.35 288.92 L 340.27 288.92 L 343.18 288.92 L 346.10 288.92 L 349.01 288.92 L 351.92 288.92 L 354.84 288.92 L 357.75 288.92 L 360.67 288.92 L 363.58 288.92 L 366.49 288.92 L 369.41 288.92 L 372.32 288.92 L 375.24 288.92 L 378.15 288.92 L 381.07 288.92 L 383.98 288.92 L 386.89 288.92 L 389.81 288.92 L 392.72 288.92 L 395.64 288.92 L 398.55 288.92 L 401.46 288.92 L 404.38 288.92 L 407.29 288.92 L 410.21 288.92 L 413.12 288.92 L 416.03 288.92 L 418.95 288.92 L 421.86 288.92 L 424.78 288.92 L 427.69 288.92 L 430.60 288.92 L 433.52 288.92 L 436.43 288.92 L 439.35 288.92 L 442.26 288.92 L 445.18 288.92 L 448.09 288.92 L 451.00 288.92 L 453.92 288.92 L 456.83 288.92 L 459.75 288.92 L 462.66 288.92 L 465.57 288.92 L 468.49 288.92 L 471.40 288.92 L 474.32 288.92 L 477.23 288.92 L 480.14 288.92 L 483.06 288.92 L 485.97 288.92 L 488.89 288.92 L 491.80 288.92 L 494.71 288.92 L 497.63 288.92 L 500.54 288.92 L 503.46 288.92 L 506.37 288.92 L 509.29 288.92 L 512.20 288.92 L 515.11 288.92 L 518.03 288.92 L 520.94 288.92 L 523.86 288.92 L 526.77 288.92 L 529.68 288.92 L 532.60 288.92 L 535.51 288.92 L 538.43 288.92 L 541.34 288.92 L 544.25 288.92 L 547.17 288.92 L 550.08 288.92 L 553.00 288.92 L 555.91 288.92 L 558.82 288.92 L 561.74 288.92 L 564.65 288.92 L 567.57 288.92 L 570.48 288.92 L 573.40 288.92 L 576.31 288.92 L 579.22 288.92 L 582.14 288.92 L 585.05 288.92 L 587.97 288.92 L 590.88 288.92 L 593.79 288.92 L 596.71 288.92 L 599.62 288.92 L 602.54 288.92 L 605.45 288.92 L 608.36 288.92 L 611.28 288.92 L 614.19 288.92 L 617.11 288.92 L 620.02 288.92 L 622.93 320.00 L 625.85 320.00 L 628.76 320.00 L 631.68 320.00 L 634.59 320.00 L 637.51 320.00 L 640.42 288.92 L 643.33 320.00 L 646.25 288.92 L 649.16 288.92 L 652.08 320.00 L 654.99 320.00 L 657.90 320.00 L 660.82 320.00 L 663.73 320.00 L 666.65 288.92 L 669.56 288.92 L 672.47 288.92 L 675.39 288.92 L 678.30 288.92 L 681.22 288.92 L 684.13 288.92 L 687.04 288.92 L 689.96 288.92 L 692.87 288.92 L 695.79 320.00 L 698.70 288.92 L 701.62 288.92 L 704.53 320.00 L 707.44 320.00 L 710.36 320.00 L 713.27 320.00 L 716.19 320.00 L 719.10 320.00 L 722.01 320.00 L 724.93 320.00 L 727.84 320.00 L 730.76 320.00 L 733.67 320.00 L 736.58 320.00 L 739.50 320.00 L 742.41 320.00 L 745.33 320.00 L 748.24 320.00 L 751.15 320.00 L 754.07 288.92 L 756.98 320.00 L 759.90 320.00 L 762.81 320.00 L 765.73 288.92 L 768.64 320.00 L 771.55 288.92 L 774.47 320.00 L 777.38 288.92 L 780.30 288.92 L 783.21 288.92 L 786.12 288.92 L 789.04 288.92 L 791.95 288.92 L 794.87 288.92 L 797.78 288.92 L 800.69 288.92 L 803.61 288.92 L 806.52 288.92 L 809.44 288.92 L 812.35 288.92 L 815.26 288.92 L 818.18 288.92 L 821.09 288.92 L 824.01 288.92 L 826.92 288.92 L 829.84 288.92 L 832.75 288.92 L 835.66 288.92 L 838.58 288.92 L 841.49 288.92 L 844.41 288.92 L 847.32 288.92 L 850.23 288.92 L 853.15 288.92 L 856.06 288.92 L 858.98 288.92 L 861.89 288.92 L 864.80 288.92 L 867.72 288.92 L 870.63 288.92 L 873.55 288.92 L 876.46 288.92 L 879.37 288.92 L 882.29 288.92 L 885.20 288.92 L 888.12 288.92 L 891.03 288.92 L 893.95 288.92 L 896.86 288.92 L 899.77 288.92 L 902.69 288.92 L 905.60 288.92 L 908.52 288.92 L 911.43 288.92 L 914.34 288.92 L 917.26 202.22 L 920.17 81.90 L 923.09 81.90 L 926.00 81.90" fill="none" stroke="#0072B2" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" />
-  <rect x="78.00" y="368.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="360.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel B: Pillar 2 Transient Majority-Attack Barrier Discount (%)</text>
-  <line x1="78.00" y1="618.00" x2="926.00" y2="618.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="621.50" text-anchor="end" font-size="10.0" fill="#475569">0.0</text>
-  <line x1="78.00" y1="555.50" x2="926.00" y2="555.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="559.00" text-anchor="end" font-size="10.0" fill="#475569">6.6</text>
-  <line x1="78.00" y1="493.00" x2="926.00" y2="493.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="496.50" text-anchor="end" font-size="10.0" fill="#475569">13.3</text>
-  <line x1="78.00" y1="430.50" x2="926.00" y2="430.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="434.00" text-anchor="end" font-size="10.0" fill="#475569">19.9</text>
-  <line x1="78.00" y1="368.00" x2="926.00" y2="368.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="371.50" text-anchor="end" font-size="10.0" fill="#475569">26.5</text>
-  <line x1="78.00" y1="618.00" x2="78.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-02-18</text>
-  <line x1="247.02" y1="618.00" x2="247.02" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="247.02" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-04-17</text>
-  <line x1="416.03" y1="618.00" x2="416.03" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="416.03" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-06-14</text>
-  <line x1="587.97" y1="618.00" x2="587.97" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="587.97" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-08-12</text>
-  <line x1="756.98" y1="618.00" x2="756.98" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="756.98" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-10-09</text>
-  <line x1="926.00" y1="618.00" x2="926.00" y2="623.00" stroke="#334155" stroke-width="0.80" />
-  <text x="926.00" y="634.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-12-06</text>
-  <text x="24.00" y="493.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 493.00)">Discount (%)</text>
-  <path d="M 78.00 618.00 L 80.91 618.00 L 83.83 572.14 L 86.74 454.22 L 89.66 618.00 L 92.57 618.00 L 95.48 618.00 L 98.40 618.00 L 101.31 591.79 L 104.23 598.35 L 107.14 611.45 L 110.05 618.00 L 112.97 565.59 L 115.88 552.49 L 118.80 526.28 L 121.71 618.00 L 124.63 618.00 L 127.54 539.38 L 130.45 552.49 L 133.37 578.69 L 136.28 578.69 L 139.20 585.24 L 142.11 519.73 L 145.02 467.32 L 147.94 513.18 L 150.85 493.52 L 153.77 493.52 L 156.68 506.63 L 159.59 585.24 L 162.51 552.49 L 165.42 552.49 L 168.34 578.69 L 171.25 618.00 L 174.16 618.00 L 177.08 493.52 L 179.99 618.00 L 182.91 618.00 L 185.82 618.00 L 188.74 618.00 L 191.65 618.00 L 194.56 565.59 L 197.48 565.59 L 200.39 618.00 L 203.31 618.00 L 206.22 539.38 L 209.13 460.77 L 212.05 618.00 L 214.96 513.18 L 217.88 578.69 L 220.79 618.00 L 223.70 618.00 L 226.62 493.52 L 229.53 480.42 L 232.45 618.00 L 235.36 618.00 L 238.27 618.00 L 241.19 493.52 L 244.10 618.00 L 247.02 598.35 L 249.93 618.00 L 252.85 618.00 L 255.76 526.28 L 258.67 559.04 L 261.59 532.83 L 264.50 467.32 L 267.42 618.00 L 270.33 591.79 L 273.24 618.00 L 276.16 578.69 L 279.07 585.24 L 281.99 506.63 L 284.90 591.79 L 287.81 618.00 L 290.73 565.59 L 293.64 618.00 L 296.56 618.00 L 299.47 618.00 L 302.38 598.35 L 305.30 604.90 L 308.21 618.00 L 311.13 618.00 L 314.04 618.00 L 316.96 618.00 L 319.87 552.49 L 322.78 585.24 L 325.70 618.00 L 328.61 618.00 L 331.53 618.00 L 334.44 591.79 L 337.35 591.79 L 340.27 604.90 L 343.18 618.00 L 346.10 506.63 L 349.01 618.00 L 351.92 618.00 L 354.84 532.83 L 357.75 618.00 L 360.67 585.24 L 363.58 591.79 L 366.49 618.00 L 369.41 591.79 L 372.32 604.90 L 375.24 618.00 L 378.15 559.04 L 381.07 395.25 L 383.98 382.15 L 386.89 604.90 L 389.81 559.04 L 392.72 473.87 L 395.64 441.11 L 398.55 506.63 L 401.46 486.97 L 404.38 500.08 L 407.29 559.04 L 410.21 618.00 L 413.12 486.97 L 416.03 618.00 L 418.95 618.00 L 421.86 618.00 L 424.78 539.38 L 427.69 618.00 L 430.60 618.00 L 433.52 618.00 L 436.43 552.49 L 439.35 618.00 L 442.26 618.00 L 445.18 618.00 L 448.09 618.00 L 451.00 618.00 L 453.92 618.00 L 456.83 519.73 L 459.75 493.52 L 462.66 618.00 L 465.57 611.45 L 468.49 532.83 L 471.40 618.00 L 474.32 618.00 L 477.23 513.18 L 480.14 434.56 L 483.06 585.24 L 485.97 552.49 L 488.89 493.52 L 491.80 526.28 L 494.71 585.24 L 497.63 618.00 L 500.54 618.00 L 503.46 618.00 L 506.37 591.79 L 509.29 467.32 L 512.20 506.63 L 515.11 618.00 L 518.03 618.00 L 520.94 618.00 L 523.86 578.69 L 526.77 428.01 L 529.68 539.38 L 532.60 618.00 L 535.51 578.69 L 538.43 618.00 L 541.34 578.69 L 544.25 506.63 L 547.17 611.45 L 550.08 618.00 L 553.00 618.00 L 555.91 618.00 L 558.82 618.00 L 561.74 618.00 L 564.65 598.35 L 567.57 604.90 L 570.48 513.18 L 573.40 618.00 L 576.31 611.45 L 579.22 611.45 L 582.14 585.24 L 585.05 519.73 L 587.97 598.35 L 590.88 618.00 L 593.79 618.00 L 596.71 618.00 L 599.62 618.00 L 602.54 618.00 L 605.45 618.00 L 608.36 480.42 L 611.28 506.63 L 614.19 572.14 L 617.11 618.00 L 620.02 565.59 L 622.93 604.90 L 625.85 604.90 L 628.76 618.00 L 631.68 618.00 L 634.59 539.38 L 637.51 618.00 L 640.42 618.00 L 643.33 618.00 L 646.25 604.90 L 649.16 572.14 L 652.08 618.00 L 654.99 611.45 L 657.90 618.00 L 660.82 618.00 L 663.73 585.24 L 666.65 545.94 L 669.56 618.00 L 672.47 552.49 L 675.39 618.00 L 678.30 618.00 L 681.22 618.00 L 684.13 618.00 L 687.04 618.00 L 689.96 565.59 L 692.87 611.45 L 695.79 618.00 L 698.70 506.63 L 701.62 618.00 L 704.53 618.00 L 707.44 585.24 L 710.36 519.73 L 713.27 591.79 L 716.19 552.49 L 719.10 618.00 L 722.01 618.00 L 724.93 618.00 L 727.84 618.00 L 730.76 598.35 L 733.67 565.59 L 736.58 598.35 L 739.50 552.49 L 742.41 611.45 L 745.33 618.00 L 748.24 618.00 L 751.15 618.00 L 754.07 585.24 L 756.98 618.00 L 759.90 618.00 L 762.81 618.00 L 765.73 618.00 L 768.64 618.00 L 771.55 618.00 L 774.47 618.00 L 777.38 618.00 L 780.30 572.14 L 783.21 618.00 L 786.12 618.00 L 789.04 618.00 L 791.95 618.00 L 794.87 513.18 L 797.78 618.00 L 800.69 618.00 L 803.61 618.00 L 806.52 618.00 L 809.44 618.00 L 812.35 618.00 L 815.26 572.14 L 818.18 618.00 L 821.09 618.00 L 824.01 618.00 L 826.92 506.63 L 829.84 591.79 L 832.75 611.45 L 835.66 539.38 L 838.58 565.59 L 841.49 552.49 L 844.41 401.81 L 847.32 401.81 L 850.23 559.04 L 853.15 552.49 L 856.06 454.22 L 858.98 414.91 L 861.89 565.59 L 864.80 618.00 L 867.72 618.00 L 870.63 618.00 L 873.55 618.00 L 876.46 618.00 L 879.37 618.00 L 882.29 618.00 L 885.20 618.00 L 888.12 618.00 L 891.03 604.90 L 893.95 618.00 L 896.86 559.04 L 899.77 572.14 L 902.69 539.38 L 905.60 519.73 L 908.52 506.63 L 911.43 591.79 L 914.34 618.00 L 917.26 559.04 L 920.17 526.28 L 923.09 572.14 L 926.00 604.90" fill="none" stroke="#D55E00" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" />
-  <rect x="78.00" y="666.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="658.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel C: Pillar 3 mstr-strategy (CIK 0001050446) Gross mNAV vs. SEC Form 8-K BTC Sale Windows (shaded)</text>
-  <line x1="78.00" y1="916.00" x2="926.00" y2="916.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="919.50" text-anchor="end" font-size="10.0" fill="#475569">0.47</text>
-  <line x1="78.00" y1="853.50" x2="926.00" y2="853.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="857.00" text-anchor="end" font-size="10.0" fill="#475569">0.62</text>
-  <line x1="78.00" y1="791.00" x2="926.00" y2="791.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="794.50" text-anchor="end" font-size="10.0" fill="#475569">0.76</text>
-  <line x1="78.00" y1="728.50" x2="926.00" y2="728.50" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="732.00" text-anchor="end" font-size="10.0" fill="#475569">0.91</text>
-  <line x1="78.00" y1="666.00" x2="926.00" y2="666.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />
-  <text x="70.00" y="669.50" text-anchor="end" font-size="10.0" fill="#475569">1.05</text>
-  <line x1="78.00" y1="916.00" x2="78.00" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="78.00" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-02-18</text>
-  <line x1="247.02" y1="916.00" x2="247.02" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="247.02" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-04-17</text>
-  <line x1="416.03" y1="916.00" x2="416.03" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="416.03" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-06-14</text>
-  <line x1="587.97" y1="916.00" x2="587.97" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="587.97" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-08-12</text>
-  <line x1="756.98" y1="916.00" x2="756.98" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="756.98" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-10-09</text>
-  <line x1="926.00" y1="916.00" x2="926.00" y2="921.00" stroke="#334155" stroke-width="0.80" />
-  <text x="926.00" y="932.00" text-anchor="middle" font-size="10.0" fill="#475569">2026-12-06</text>
-  <text x="24.00" y="791.00" text-anchor="middle" font-size="11.0" fill="#0F172A" transform="rotate(-90 24.00 791.00)">Gross mNAV (x)</text>
-  <rect x="360.67" y="666.00" width="14.57" height="250.00" fill="#E69F00" class="shade-0" />
-  <rect x="459.75" y="666.00" width="3.00" height="250.00" fill="#E69F00" class="shade-0" />
-  <rect x="465.57" y="666.00" width="11.66" height="250.00" fill="#E69F00" class="shade-0" />
-  <rect x="541.34" y="666.00" width="17.48" height="250.00" fill="#E69F00" class="shade-0" />
-  <rect x="561.74" y="666.00" width="17.48" height="250.00" fill="#E69F00" class="shade-0" />
-  <line x1="78.00" y1="817.24" x2="926.00" y2="817.24" stroke="#CC79A7" stroke-width="1.50" stroke-dasharray="4,3" />
-  <path d="M 78.00 792.70 L 80.91 786.20 L 83.83 731.67 M 92.57 735.08 L 95.48 732.42 L 98.40 726.81 L 101.31 723.38 L 104.23 724.14 M 112.97 722.43 L 115.88 731.88 L 118.80 719.91 L 121.71 728.09 L 124.63 728.47 M 133.37 727.77 L 136.28 734.90 L 139.20 738.58 L 142.11 740.14 L 145.02 737.70 M 153.77 742.73 L 156.68 738.66 L 159.59 745.81 L 162.51 747.76 L 165.42 754.15 M 174.16 750.41 L 177.08 748.70 L 179.99 749.01 L 182.91 753.18 L 185.82 758.96 M 194.56 774.58 L 197.48 771.81 L 200.39 779.31 L 203.31 781.59 M 214.96 776.03 L 217.88 783.01 L 220.79 781.88 L 223.70 784.15 L 226.62 790.03 M 235.36 786.92 L 238.27 778.65 L 241.19 767.11 L 244.10 755.59 L 247.02 723.88 M 255.76 724.78 L 258.67 734.07 L 261.59 718.66 L 264.50 728.29 L 267.42 731.10 M 276.16 732.88 L 279.07 738.06 L 281.99 751.42 L 284.90 738.98 L 287.81 722.60 M 296.56 716.20 L 299.47 717.30 L 302.38 716.82 L 305.30 705.96 L 308.21 688.23 M 316.96 679.39 L 319.87 699.13 L 322.78 707.54 L 325.70 696.66 L 328.61 706.43 M 337.35 731.75 L 340.27 735.80 L 343.18 737.23 L 346.10 739.49 L 349.01 741.96 M 360.67 742.58 L 363.58 751.10 L 366.49 749.35 L 369.41 731.90 M 378.15 744.58 L 381.07 757.09 L 383.98 772.72 L 386.89 755.05 L 389.81 761.70 M 398.55 760.81 L 401.46 782.31 L 404.38 786.11 L 407.29 781.53 L 410.21 770.91 M 418.95 768.13 L 421.86 785.35 L 424.78 795.53 L 427.69 799.96 M 439.35 816.09 L 442.26 821.88 L 445.18 838.38 L 448.09 861.75 L 451.00 872.54 M 459.75 844.93 L 462.66 854.58 L 465.57 841.19 L 468.49 826.42 M 480.14 835.65 L 483.06 845.39 L 485.97 848.58 L 488.89 852.66 L 491.80 853.43 M 500.54 853.53 L 503.46 848.05 L 506.37 849.93 L 509.29 856.43 L 512.20 853.75 M 520.94 849.64 L 523.86 843.91 L 526.77 846.71 L 529.68 859.79 L 532.60 862.75 M 541.34 846.62 L 544.25 848.94 L 547.17 855.55 L 550.08 848.40 L 553.00 853.14 M 561.74 851.99 L 564.65 819.81 L 567.57 820.38 L 570.48 823.11 L 573.40 816.00 M 582.14 819.09 L 585.05 820.62 L 587.97 823.90 L 590.88 816.89 L 593.79 827.35 M 602.54 819.42 L 605.45 836.60 L 608.36 818.71 L 611.28 814.25 L 614.19 813.84 M 622.93 812.15 L 625.85 802.48 L 628.76 809.71 L 631.68 780.55 L 634.59 795.73 M 643.33 789.01 L 646.25 802.41 L 649.16 806.81 L 652.08 772.31 L 654.99 768.80 M 666.65 778.24 L 669.56 786.75 L 672.47 792.54 L 675.39 787.07 M 684.13 779.55 L 687.04 785.64 L 689.96 793.79 L 692.87 780.63 L 695.79 748.15 M 704.53 738.37 L 707.44 739.78 L 710.36 744.00 L 713.27 744.79 L 716.19 750.02 M 724.93 751.29 L 727.84 757.96 L 730.76 761.56 L 733.67 749.18 L 736.58 748.77 M 745.33 745.13 L 748.24 744.31 L 751.15 760.35 L 754.07 757.52 L 756.98 753.14 M 765.73 759.25 L 768.64 762.31 L 771.55 777.05 L 774.47 760.51 L 777.38 791.21 M 786.12 794.52 L 789.04 781.67 L 791.95 764.71 L 794.87 769.74 L 797.78 768.42 M 806.52 777.72 L 809.44 777.40 L 812.35 771.79 L 815.26 777.03 L 818.18 787.29 M 826.92 786.58 L 829.84 745.96 L 832.75 738.05 L 835.66 755.30 L 838.58 754.83 M 847.32 759.89 L 850.23 767.66 L 853.15 768.32 L 856.06 776.05 L 858.98 772.28 M 867.72 780.20 L 870.63 796.13 L 873.55 810.01 L 876.46 821.92 L 879.37 833.55 M 888.12 823.80 L 891.03 840.90 L 893.95 834.73 M 908.52 827.10 L 911.43 817.16 L 914.34 818.01 L 917.26 829.93 L 920.17 836.43" fill="none" stroke="#009E73" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" />
-  <circle cx="899.77" cy="827.22" r="2.20" fill="#009E73" />
-  <line x1="78.00" y1="948.50" x2="94.00" y2="948.50" stroke="#0072B2" stroke-width="2.00" />
-  <text x="99.00" y="952.00" font-size="10.0" fill="#0F172A">P1 Sub-marginal share</text>
-  <line x1="229.60" y1="948.50" x2="245.60" y2="948.50" stroke="#D55E00" stroke-width="2.00" />
-  <text x="250.60" y="952.00" font-size="10.0" fill="#0F172A">P2 Attack barrier disc. %</text>
-  <line x1="403.60" y1="948.50" x2="419.60" y2="948.50" stroke="#009E73" stroke-width="2.00" />
-  <text x="424.60" y="952.00" font-size="10.0" fill="#0F172A">P3 Gross mNAV</text>
-  <line x1="510.40" y1="948.50" x2="526.40" y2="948.50" stroke="#CC79A7" stroke-width="2.00" stroke-dasharray="4,2" />
-  <text x="531.40" y="952.00" font-size="10.0" fill="#0F172A">Covenant mNAV</text>
-  <line x1="617.20" y1="948.50" x2="633.20" y2="948.50" stroke="#E69F00" stroke-width="2.00" />
-  <text x="638.20" y="952.00" font-size="10.0" fill="#0F172A">Form 8-K sale window</text>
-</svg>
-<figcaption><strong>Figure 4.</strong> Read the timeline on the common UTC axis. Fleet stress, transient dilution of the attack barrier and market triggers can coincide without predicting the next drop.</figcaption>
-</figure>
+<h2>Services · Which component drove the miss?</h2>
+<p>The offline Rust replay reused identical random shocks across all 32 combinations of five components. Shapley attribution averages the effect of adding each component in every possible order: liquidity accounted for −1.2120 of −1.2118 log points of price change, even with miner sales included.</p>
+<p>The model allowed sales but no inflows: of 1,263,641 BTC, 1,263,257 left the modeled ETFs in the first 270 days. Real net outflow was 8,133 BTC in those days and 98,663 BTC over all 292. Actual flows tracked prices in the same session (rank correlation 0.60) but barely led the next session (0.135).</p>
 </section>
 <section id="resources">
-<h2>Resources · Local execution</h2>
-<p><code>docs/RESOURCES.md</code> declares no external runtime services. Reproduction requires the pinned files, local compute and a writable output directory. Reading this page requires only a browser. The four Okabe-Ito figures are inline SVGs from the sealed backtest bundle, with unique accessible title and description identifiers.</p>
+<h2>Resources · What was available when</h2>
+<p>The local inputs separate February 17 calibration from evaluation through December 6. Filings count from regulatory acceptance and index notices from announcement, not effective date. Output needs a writable folder, not a database or network connection.</p>
+<p>Of 21 completed block periods, only 19 matched model paths; the last partial period is excluded. Nine futures roll dates are missing, leaving 193 sessions. No gaps were filled to compute uncertainty.</p>
 </section>
 <section id="software">
-<h2>Software · Reviewed toolchain</h2>
-<p>The sealed run records crate version <code>2.1.0</code> on reference target <code>aarch64-apple-darwin</code>. These are provenance fields. The report seals and the provenance footers of Figures 2–4 hash <code>crate_version</code> and <code>target_triple</code>. Replays on other platforms should compare numerical outputs against the four seal-free CSV artifacts and <code>fig1-hindcast-trajectories.svg</code>, which carry no seal. The workspace crates are versioned <code>2.1.0</code> to match the v2.1.0 release target.</p>
-<div class="table-wrap" role="region" aria-label="Software inventory">
-<table>
-<caption>Software declarations and observations extracted from docs/SOFTWARE.md.</caption>
-<thead><tr><th scope="col">ID</th><th scope="col">Tool</th><th scope="col">Role</th><th scope="col">Pin</th><th scope="col">Observed</th></tr></thead>
-<tbody>
-<tr><td><code>SW-01</code></td><td><code>git</code></td><td>runtime</td><td>-</td><td>2.56.1</td></tr>
-<tr><td><code>SW-02</code></td><td><code>project-scaffolder</code></td><td>development-tool</td><td>2.0.1</td><td>2.0.1</td></tr>
-<tr><td><code>SW-03</code></td><td><code>gitleaks</code></td><td>development-tool</td><td>-</td><td>8.30.1</td></tr>
-<tr><td><code>SW-04</code></td><td><code>shellcheck</code></td><td>development-tool</td><td>-</td><td>0.12.0</td></tr>
-<tr><td><code>SW-05</code></td><td><code>typos</code></td><td>development-tool</td><td>-</td><td>1.53.0</td></tr>
-<tr><td><code>SW-06</code></td><td><code>taplo</code></td><td>development-tool</td><td>-</td><td>0.10.0</td></tr>
-<tr><td><code>SW-07</code></td><td><code>rust</code></td><td>development-tool</td><td>1.100.1</td><td>1.100.1</td></tr>
-<tr><td><code>SW-08</code></td><td><code>cargo-deny</code></td><td>development-tool</td><td>-</td><td>0.22.3</td></tr>
-<tr><td><code>SW-09</code></td><td><code>cargo-llvm-cov</code></td><td>development-tool</td><td>-</td><td>0.9.3</td></tr>
-<tr><td><code>SW-10</code></td><td><code>cargo-mutants</code></td><td>development-tool</td><td>-</td><td>27.1.0</td></tr>
-<tr><td><code>SW-11</code></td><td><code>cargo-nextest</code></td><td>development-tool</td><td>-</td><td>0.9.154</td></tr>
-<tr><td><code>SW-12</code></td><td><code>quarto</code></td><td>development-tool</td><td>-</td><td>1.11.9</td></tr>
-<tr><td><code>SW-13</code></td><td><code>xelatex</code></td><td>development-tool</td><td>-</td><td>3.141592653-2.6-0.999998</td></tr>
-<tr><td><code>SW-14</code></td><td><code>rsvg-convert</code></td><td>development-tool</td><td>-</td><td>2.63.5</td></tr>
-</tbody>
-</table>
-</div>
+<h2>Software · What the other scorecard rows measure</h2>
+<p>The Rust program also compares observed daily median transaction fees per unit of space with simulated closing rates (R4), not identical measurements. Six miner comparisons (R10) lack disclosed operating power for a realized ranking.</p>
+<p>R11 estimates bounds on pool concentration and replays BIP-110, a proposed rule change, without proving adoption. R12 compares modeled ETF and futures exits with an ETF-only proxy over nine 30-day windows, omitting 22 days; the net 8,133 BTC there is not the full-period total.</p>
 </section>
 <section id="quality">
-<h2>Quality · Evidence by revision</h2>
-<div class="comparison">
-  <div class="tile"><h3>Workspace tests · 44a3598</h3><p><strong>740 unit/integration tests + 47 doctests = 787 passes</strong> in <code>check-full.sh</code>, including <code>m34_backtest_properties.rs</code>. The coverage rerun is not counted twice.</p></div>
-  <div class="tile"><h3>Coverage · 44a3598</h3><p><strong>97.10% line coverage (68,331/70,373 lines) and 92.28% function coverage (3,169/3,434 functions)</strong>. Project status reference: <code>docs/PROJECT-STATUS.md 0.104.0</code>.</p></div>
-</div>
-<p>The scoring checks cover squared error, pinball loss and strict exceedance at quantiles 0.05, 0.50 and 0.95. Newey–West and stationary block-bootstrap uncertainty estimates require a supported observation grid. R03 and R07 retain point scores without filling gaps to manufacture a regular cadence.</p>
-<h3>Change-scoped mutation testing</h3>
-<p><code>cargo-mutants</code> · 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. 4,645 ran directly on the final Rust tree (scopes stage0, powsec-cli, hindcast, scorecard, early-warning) and 3,092 ran on 7 earlier revisions and were carried forward because their mutated production files are byte-identical at the reviewed revision. For the 238 carried kills whose recorded killer tests were edited or could not be re-matched afterwards, every mutant was re-run at the reviewed revision and caught. The final aggregate covers all scopes in configuration/mutation-policy.json.</p>
-<p>The historical 3,693/3,693 baseline applies to v2.0.0 only. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision.</p>
+<h2>Quality · Checks on the original candidate</h2>
+<p>All 787 Rust tests passed with 97.10% line and 92.28% function coverage. Mutation tests introduced deliberate code changes: 7,063 detected, 674 unable to run, none missed or timed out. Of 7,737 changes, 4,645 ran on the final code and 3,092 carried over from seven revisions after 238 uncertain matches were rerun and caught.</p>
+<p>The simple benchmarks were calculated separately from frozen observations. They are not outputs of the backtest command.</p>
+<p>Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>.</p>
 </section>
 <section id="limits">
-<h2>Limits · What the results do not show</h2>
-<ul>
-<li>Conditioning on realized equity returns makes this an ex-post structural check, not an unconditional trading signal. A lower R09 error says nothing by itself about calendar calibration.</li>
-<li>Unreached epochs, missing expiry-roll observations and filing intervals constrain comparison. In R12, the combined ETF and basis exit series has only an ETF proxy on the observed side.</li>
-<li>Engine contributions describe switches inside the model, not causal estimates from the market. Few episode onsets and overlapping forward windows limit the precision of warning results.</li>
-</ul>
+<h2>Limits · What the warnings could tell us</h2>
+<p>Slow blocks flagged all nine downward retargets (difficulty adjustments) and all four slow periods, with five and ten false alarms respectively. Timing partly determines the adjustment; the largest estimated drop in the cost of an attack was 25% on June 3, not evidence of an attack.</p>
+<p>The combined warning had little skill for price drops within five days (0.059). A separate test of hashprice (daily revenue per unit of mining power) as a warning of falling mining power scored zero. A market valuation below 70% of Bitcoin holdings preceded four of five Strategy sale windows, but all four hits fell within six weeks. Overlapping windows, interval disclosures and few episodes limit inference; model contributions are not market causes.</p>
 </section>
 <section id="next">
-<h2>Next milestones</h2>
-<p><strong>M3.4:</strong> 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision. Remaining work: obtain independent architecture and mathematical/schema reviews, including calibration and release timing.</p>
-<p><strong>M4:</strong> review the draft manuscript and figures against the sealed outputs. Approval and publication are separate steps. The proposed v2.1.0 release targets a new Zenodo record and DOI, with a separate arXiv submission.</p>
-<p><strong>M5:</strong> explain the comparisons and their limits in the planned technical community series.</p>
+<h2>Next · Test a different mechanism</h2>
+<p>M4 examines why observed miners kept running below estimated operating costs. A stronger test would allow ETF purchases and staggered shutdowns, then compare with simple rules on fresh dates without fitting to this period. M5 would present the findings after review.</p>
 </section>
 <section id="acceptance">
-<h2>Acceptance evidence · Draft</h2>
-<p><span class="badge badge-warn">Not accepted</span> Gate M3.4 remains open. 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision.</p>
-<p>Independent exact-revision architectural and mathematical/schema reviews must verify the implementation, numerical results, release clocks and reproduction evidence before a design-authority decision. The M4 manuscript also awaits review.</p>
-<p>The reviewed revision in the header identifies the candidate. It does not record approval. No M3 decision has been added to <code>docs/showcase/acceptance.json</code>.</p>
-<a href="#result">Return to the result</a>
+<h2>Acceptance · Under revision</h2>
+<p>Both independent reviewers approved the original candidate after corrections. Only M0–M2 have decisions in <code>acceptance.json</code>; this draft still needs a recorded decision and an accepted page. No release decision has been made.</p>
 </section>
 </main>
 </body>

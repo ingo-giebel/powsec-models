@@ -89,9 +89,90 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
 <!-- BEGIN AUTHORED SHOWCASE HEAD -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body { overflow-wrap: anywhere; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-table { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+:root { --bg:#faf9f5; --fg:#142941; --surface:#fff; --border:#c4cbd0; --muted:#425569; --accent:#005e63; --wash:#e4f2ee; --model:#993c0a; }
+@media (prefers-color-scheme:dark) {
+  :root { --bg:#101d2a; --fg:#eff5fa; --surface:#192b3d; --border:#506887; --muted:#c0cfde; --accent:#80e1d3; --wash:#183a40; --model:#ffb387; }
+}
+* { box-sizing:border-box; }
+body { max-width:72rem; padding:1.25rem 2rem 3rem; display:flex; flex-direction:column; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+body > p { order:2; color:var(--muted); font-size:.9rem; padding-top:1rem; border-top:1px solid var(--border); }
+h1 { border-top:.3rem solid var(--accent); padding-top:.7rem; font-size:1rem; letter-spacing:.03em; margin:0; }
+main { min-width:0; }
+section { border-top:1px solid var(--border); padding:1.35rem 0; }
+#result { border:none; padding:.45rem 0 1rem; }
+h2,h3,p,pre,figure,dl,table { margin:0; }
+h2 { font:700 1.65rem/1.15 Georgia,serif; text-wrap:balance; }
+h3 { font-size:1.07rem; }
+#result h2 { font-size:clamp(2rem,4vw,3rem); line-height:1.07; letter-spacing:-.022em; }
+.label { color:var(--accent); font-weight:700; font-size:.92rem; margin-bottom:.55rem; }
+section > * + * { margin-top:.75rem; }
+section > p { max-width:88ch; }
+#result p { max-width:none; }
+.cards,.pair,.plot,.process { display:grid; gap:.9rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.cards { margin-top:1.2rem; }
+.cards div { background:var(--surface); padding:.75rem 1rem; border:1px solid var(--border); border-radius:.5rem; }
+dt { font-size:1.75rem; font-weight:750; line-height:1.2; color:var(--accent); }
+dd { margin:.2rem 0 0; font-size:.96rem; }
+figure { padding:1rem; background:var(--wash); border-radius:.5rem; }
+figcaption { font-weight:700; margin-bottom:.7rem; }
+.plot svg { display:block; width:100%; height:auto; }
+.real,.model { fill:none; stroke:var(--accent); stroke-width:2.4; }
+.model { stroke:var(--model); stroke-dasharray:6 3; }
+.axis { stroke:var(--muted); stroke-width:1; }
+.series { display:flex; justify-content:space-between; gap:.5rem; font-weight:650; font-size:.94rem; }
+.obs, strong { color:var(--accent); }
+.sim { color:var(--model); }
+.process > div { background:var(--surface); padding:.7rem .85rem; border-left:.25rem solid var(--accent); }
+.process strong { display:block; }
+.process div:last-child { border-color:var(--model); }
+.bars { display:grid; grid-template-columns:10rem 1fr 8rem; align-items:center; gap:.45rem 1rem; }
+.track { height:1rem; border-left:1px solid var(--fg); }
+.track span { display:block; background:var(--accent); height:100%; border:2px solid var(--accent); }
+.track .alt { background:none; border-color:var(--model); }
+.pair { grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:1rem; }
+.pair strong { display:block; }
+nav { display:flex; flex-wrap:wrap; gap:.25rem 1.1rem; padding:.7rem 0 1rem; font-size:.93rem; border-top:1px solid var(--border); }
+a { color:var(--accent); text-underline-offset:.18rem; padding:.2rem 0; }
+a:focus-visible { outline:.16rem solid var(--model); outline-offset:.2rem; }
+code,pre { font-size:.94em; }
+pre { padding:.65rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+pre code { border:none; font-size:inherit; }
+caption { text-align:left; font-weight:650; padding-bottom:.5rem; }
+td, th { border-width:0 0 1px; }
+tbody th { font-weight:600; background:none; }
+.scores td,.scores thead th + th { text-align:right; }
+@media screen and (max-width:48rem) {
+  body { padding:1rem; }
+  .plot,.process,.cards,.pair { grid-template-columns:1fr; gap:.65rem; }
+  .cards div { padding:.65rem .8rem; }
+  .cards dt { font-size:1.45rem; }
+  .bars { grid-template-columns:1fr auto; gap:.25rem; }
+  .track { grid-column:1/-1; margin-bottom:.45rem; }
+  .bars .track + span { text-align:right; }
+  .track.one { grid-row:2; }
+  .track.alt { grid-row:4; }
+  th,td { font-size:.92rem; padding:.45rem .22rem; }
+  .scores { table-layout:fixed; }
+  .scores th:first-child { width:52%; }
+  figure { padding:.8rem; }
+}
+@media print {
+  :root { --fg:#111; --bg:#fff; --surface:#fff; --accent:#00484b; --model:#7c2d10; --border:#aaa; --muted:#333; --wash:#fff; color-scheme:light; }
+  body { display:block; padding:0; font-size:10pt; line-height:1.32; }
+  body > p,nav { display:none; }
+  section > * + * { margin-top:.4rem; }
+  section > p { max-width:none; }
+  section { padding:.45rem 0; break-inside:avoid; }
+  h2 { font-size:15pt; }
+  #result h2 { font-size:22pt; }
+  figure { padding:.5rem; border:1px solid var(--border); }
+  .cards div,.process > div { padding:.45rem; }
+  .series,dd,.label { font-size:9pt; }
+  dt { font-size:15pt; }
+  td,th { padding:.22rem; }
+  tr,figure,pre { break-inside:avoid; }
+  .track span { print-color-adjust:exact; }
+}
 </style>
 <!-- END AUTHORED SHOWCASE HEAD -->
 </head>
@@ -101,115 +182,82 @@ table { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <section id="result">
-<h2>Working result · A standalone follow-up study, complete and reviewed</h2>
-<p>Milestone <code>M4</code> delivers the standalone follow-up research paper <em>Out-of-Sample Empirical Evaluation and Coupled Stochastic Risk Modeling of Bitcoin's Proof-of-Work Security (2023–2026)</em> in the <code>paper/</code> directory. The study is a standalone manuscript that targets a new Zenodo record with its own DOI. It treats the frozen study of February 17, 2026 (preprint version <code>v1.1.0</code>, DOI <code>10.5281/zenodo.18675186</code>; preprint concept DOI <code>10.5281/zenodo.18675185</code>; repository baseline <code>v1.2.0</code> archived under <code>legacy/</code>) as the ex-ante baseline.</p>
-<p>The manuscript reports the February-versus-December 2026 out-of-sample backtest over the <code>292</code> evaluation days from <code>2026-02-18</code> to <code>2026-12-06</code>: the <code>12</code>-row empirical backtest scorecard <code>R1</code> to <code>R12</code>, the exact five-engine Shapley attribution, the early-warning classification skill of three warning pillars, and four vector figures. The results that the paper interprets are presented in the <code>M3</code> showcase in this directory.</p>
-<table>
-<caption>Manuscript package in the paper directory at the reviewed revision.</caption>
-<thead><tr><th scope="col">Entry</th><th scope="col">Content</th></tr></thead>
-<tbody>
-<tr><td><code>paper/paper.qmd</code></td><td>Primary Quarto manuscript source with all sections, the scorecard tables and the embedded figures</td></tr>
-<tr><td><code>paper/paper.tex</code></td><td>Rendered LaTeX source for the arXiv submission bundle</td></tr>
-<tr><td><code>paper/paper.pdf</code></td><td>Compiled manuscript, <code>30</code> pages, <code>337,229</code> bytes, zero overfull boxes</td></tr>
-<tr><td><code>paper/figures/</code></td><td>Sealed vector figures <code>fig1</code> to <code>fig4</code> as SVG and PDF</td></tr>
-<tr><td><code>paper/references.bib</code></td><td><code>55</code> primary-source-verified bibliography entries</td></tr>
-<tr><td><code>paper/.zenodo.json</code></td><td>Deposit metadata for the new standalone record</td></tr>
-</tbody>
-</table>
+<p class="label">Follow-up paper · Draft · Under revision after the design authority’s review of December 23, 2026</p>
+<h2>The collapse our model simulated did not happen.</h2>
+<dl class="cards">
+<div><dt>−50.3%</dt><dd>Bitcoin’s fall from the September high to the December low close</dd></div>
+<div><dt>988 EH/s</dt><dd>Mining power in exahashes per second at the December 5 low</dd></div>
+<div><dt>+15.3%</dt><dd>Rise in mining difficulty over the full 292 days</dd></div>
+</dl>
+<figure>
+<figcaption>Spot exchange-traded funds (ETFs) · net Bitcoin outflow as a share of 1,263,641 BTC held on February 17</figcaption>
+<div class="bars">
+<span>Observed</span><div class="track one"><span class="one" style="width:7.8078%"></span></div><span>7.8%</span>
+<span>Model</span><div class="track alt"><span class="alt" style="width:99.9696%"></span></div><span>99.97%</span>
+</div>
+</figure>
+<div class="pair">
+<p><strong>Why it matters</strong>A plausible death-spiral model failed against a real 50% price fall. Its funds could sell but never buy. The model bar covers the first 270 days.</p>
+<p><strong>What it does not show</strong>This failure rules out one explanation of the period, not the possibility of future mining stress.</p>
+</div>
 </section>
+<nav aria-label="Milestone sections">
+<a href="#result">Result</a>
+<a href="#interfaces">Interfaces</a>
+<a href="#data">Data</a>
+<a href="#services">Services</a>
+<a href="#resources">Resources</a>
+<a href="#software">Software</a>
+<a href="#quality">Quality</a>
+<a href="#limits">Limits</a>
+<a href="#next">Next</a>
+<a href="#acceptance">Acceptance</a>
+</nav>
 <section id="interfaces">
-<h2>Interfaces · Reproduce the figures and build the manuscript</h2>
-<p>The empirical content of the paper is produced by one command from the repository root, with the <code>powsec-cli</code> binary of the reviewed <code>2.1.0</code> candidate on the path and a fresh output directory:</p>
+<h2>Interfaces · How the study tested the idea</h2>
+<p>Could a Bitcoin sell-off force miners offline faster than the network could ease the work needed for each block? The study replayed February 18–December 6, 2026 with February settings and observed equity returns, then switched model components on and off.</p>
+<p>From the repository root, use a fresh output directory for the original draft, then render from <code>paper/</code>:</p>
 <pre><code>powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest</code></pre>
-<p>The policy selects the ex-ante scenario, <code>256</code> hindcast paths and <code>64</code> paths per coalition. On the reference target <code>aarch64-apple-darwin</code> with <code>powsec-cli</code> <code>2.1.0</code>, all <code>11</code> artifacts are checked against <code>backtest-manifest.json</code> and the four SVG files against the figure digests recorded in <code>paper/figures/README.md</code>. The report seals and the provenance footers of <code>fig2</code> to <code>fig4</code> hash the target triple together with the crate version, so a replay on another platform verifies its numbers against the four seal-free CSV artifacts and <code>fig1-hindcast-trajectories.svg</code>. The released <code>v2.0.0</code> binary predates the command.</p>
-<p>The manuscript is compiled from inside <code>paper/</code> with Quarto and XeLaTeX:</p>
-<pre><code>PATH="/Library/TeX/texbin:$PATH" quarto render paper.qmd</code></pre>
-<p>The arXiv bundle selects the XeLaTeX engine with <code>paper.tex</code> at the top level and includes <code>arxiv.sty</code>, <code>orcidlink.sty</code> and the four vector files <code>figures/fig*.pdf</code> with their directory structure preserved. It needs a TeX Live installation with TikZ, <code>unicode-math</code> and Latin Modern fonts.</p>
+<pre><code>quarto render paper.qmd</code></pre>
 </section>
 <section id="data">
-<h2>Data · Frozen inputs and the ex-ante baseline</h2>
-<p>The manuscript adds no data set of its own. Its empirical inputs are the frozen point-in-time snapshots with the ex-ante cutoff <code>2026-02-17T23:59:59Z</code> and the evaluation cutoff <code>2026-12-06T23:59:59Z</code>. Its bibliographic input is the prior-art corpus in <code>literature/</code>, from which the <code>55</code> bibliography entries were extracted. The ex-ante baseline is the frozen study of February 17, 2026, cited by its version DOI <code>10.5281/zenodo.18675186</code>.</p>
-<table>
-<caption>Project data structures and storage declaration from the reviewed manifest.</caption>
-<thead><tr><th scope="col">Aspect</th><th scope="col">Observed configuration</th></tr></thead>
-<tbody>
-<tr><td>Topology</td><td><code>standalone</code></td></tr>
-<tr><td>Declared modules</td><td>rust, shell</td></tr>
-<tr><td>Git object format</td><td><code>sha1</code></td></tr>
-<tr><td>Database directory</td><td>Not applicable (no project database declared)</td></tr>
-</tbody>
-</table>
+<h2>Data · The gap between cost and shutdown</h2>
+<p>The paper uses the February 17 and December 6 snapshots. It compares with the February study (DOI 10.5281/zenodo.18675186, repository v1.2.0) without replacing it or adding a dataset.</p>
+<p>On December 4–6, hashprice (daily mining revenue per petahash per second) was $19.10–$20.25, below even the cheapest fleet’s marginal cost of $20.86. Estimated mining power stayed between 938 and 1,024 exahashes per second (EH/s), while the model’s median had been zero since May 30.</p>
 </section>
 <section id="services">
-<h2>Services and data flows · From sealed receipts to printed numbers</h2>
-<p>The backtest command and this page need no service and open no network connection. Its data flow has four stations: the frozen snapshots and the ex-ante scenario enter <code>powsec-cli backtest</code>; the command writes SHA-256-sealed JSON and CSV scorecards, a manifest and four SVG figures; the manuscript cites these outputs by their printed report digests; and an automated audit compares the empirical metrics, standard errors, Shapley shares and early-warning rates stated in the manuscript with the sealed outputs. At the reviewed revision the audit passed <code>332/332</code> checks and caught <code>81/81</code> deliberately corrupted controls.</p>
+<h2>Services · Where the model went wrong</h2>
+<p>The offline simulation wrote tables and figures for the manuscript. Shapley attribution averages what each component adds across all orders of switching them on: the liquidity component accounted for almost the entire modeled price effect (−1.2120 of −1.2118 log points).</p>
+<p>Days with net inflows brought real ETFs 289,627 BTC; the model allowed no inflows. Its median December 6 price was $10,340 versus $46,391 observed.</p>
 </section>
 <section id="resources">
-<h2>Resources · Local execution only</h2>
-<p><code>docs/RESOURCES.md</code> declares no required runtime or external resources. Reproducing the figures needs the Rust toolchain and the frozen inputs of the repository; building the manuscript needs Quarto and a TeX Live installation with XeLaTeX. Reading this showcase requires no network and no separate assets.</p>
+<h2>Resources · A reality check for the revision</h2>
+<p>The frozen files also support a simple comparison outside the original paper. Keeping the February price unchanged gave a root mean squared error (typical miss with extra weight on large errors) of $9,075 versus $39,897 for the model. The same exercise favored simple assumptions for mining power and difficulty, but not for the futures premium.</p>
 </section>
 <section id="software">
-<h2>Software · Reviewed toolchain including the manuscript prerequisites</h2>
-<p>The reviewed inventory covers the Rust toolchain, the qualification tools and the three manuscript prerequisites Quarto, XeLaTeX and <code>rsvg-convert</code>. The workspace crates are versioned <code>2.1.0</code> at the reviewed revision, so the report seals printed in the manuscript and in the figures reproduce from a <code>2.1.0</code> build on the reference target.</p>
-<table>
-<caption>Software declarations and observations extracted from docs/SOFTWARE.md.</caption>
-<thead><tr><th scope="col">ID</th><th scope="col">Tool</th><th scope="col">Role</th><th scope="col">Pin</th><th scope="col">Observed</th></tr></thead>
-<tbody>
-<tr><td><code>SW-01</code></td><td><code>git</code></td><td>runtime</td><td>-</td><td>2.56.1</td></tr>
-<tr><td><code>SW-02</code></td><td><code>project-scaffolder</code></td><td>development-tool</td><td>2.0.1</td><td>2.0.1</td></tr>
-<tr><td><code>SW-03</code></td><td><code>gitleaks</code></td><td>development-tool</td><td>-</td><td>8.30.1</td></tr>
-<tr><td><code>SW-04</code></td><td><code>shellcheck</code></td><td>development-tool</td><td>-</td><td>0.12.0</td></tr>
-<tr><td><code>SW-05</code></td><td><code>typos</code></td><td>development-tool</td><td>-</td><td>1.53.0</td></tr>
-<tr><td><code>SW-06</code></td><td><code>taplo</code></td><td>development-tool</td><td>-</td><td>0.10.0</td></tr>
-<tr><td><code>SW-07</code></td><td><code>rust</code></td><td>development-tool</td><td>1.100.1</td><td>1.100.1</td></tr>
-<tr><td><code>SW-08</code></td><td><code>cargo-deny</code></td><td>development-tool</td><td>-</td><td>0.22.3</td></tr>
-<tr><td><code>SW-09</code></td><td><code>cargo-llvm-cov</code></td><td>development-tool</td><td>-</td><td>0.9.3</td></tr>
-<tr><td><code>SW-10</code></td><td><code>cargo-mutants</code></td><td>development-tool</td><td>-</td><td>27.1.0</td></tr>
-<tr><td><code>SW-11</code></td><td><code>cargo-nextest</code></td><td>development-tool</td><td>-</td><td>0.9.154</td></tr>
-<tr><td><code>SW-12</code></td><td><code>quarto</code></td><td>development-tool</td><td>-</td><td>1.11.9</td></tr>
-<tr><td><code>SW-13</code></td><td><code>xelatex</code></td><td>development-tool</td><td>-</td><td>3.141592653-2.6-0.999998</td></tr>
-<tr><td><code>SW-14</code></td><td><code>rsvg-convert</code></td><td>development-tool</td><td>-</td><td>2.63.5</td></tr>
-</tbody>
-</table>
+<h2>Software · Reproduction tools</h2>
+<p>The simulation uses the local Rust command-line program. Quarto, XeLaTeX with TeX Live, and <code>rsvg-convert</code> build the paper and its four figures. No external service is required.</p>
 </section>
 <section id="quality">
-<h2>Quality · Evidence at the reviewed revision</h2>
-<p>The values below are the qualification evidence for reviewed revision <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code> as recorded in <code>docs/PROJECT-STATUS.md</code>. Of the <code>7,737</code> mutants, <code>4,645</code> ran on the final production sources and <code>3,092</code> were carried from seven earlier revisions, with all <code>238</code> weakly bound kills re-run and caught; the manuscript also reports the coverage and the mutation provenance (<code>paper.qmd</code>, verification suite).</p>
-<table>
-<caption>Qualification evidence for the reviewed <code>2.1.0</code> candidate that the manuscript describes.</caption>
-<thead><tr><th scope="col">Gate</th><th scope="col">Observed result</th></tr></thead>
-<tbody>
-<tr><td>Rust test executions</td><td><code>740</code> unit and integration tests plus <code>47</code> doctests, <code>787</code> passing</td></tr>
-<tr><td>Coverage</td><td><code>97.10%</code> line coverage across <code>70,373</code> lines and <code>92.28%</code> function coverage across <code>3,434</code> functions</td></tr>
-<tr><td>Change-scoped mutation qualification</td><td><code>7,737</code> mutants across <code>25</code> disjoint scopes: <code>7,063</code> caught, <code>674</code> unviable, <code>0</code> missed, <code>0</code> timeouts</td></tr>
-<tr><td>Backtest replay from a fresh clone</td><td><code>12/12</code> artifacts byte-identical</td></tr>
-<tr><td>Typesetting</td><td><code>30</code>-page PDF with zero overfull boxes</td></tr>
-<tr><td>Manuscript numerical audit</td><td><code>332/332</code> checks passed, <code>81/81</code> negative controls caught</td></tr>
-<tr><td>Independent exact-revision reviews</td><td>First round: changes requested, every finding folded. Second round on <code>44a3598</code>: both approved on 2026-12-23 with zero open <code>P0</code> to <code>P3</code> findings</td></tr>
-</tbody>
-</table>
+<h2>Quality · What was checked before revision</h2>
+<p>With version 2.1.0 on <code>aarch64-apple-darwin</code>, all 11 outputs and their manifest matched byte for byte. The report fingerprints include platform and version, so elsewhere compare the four CSV files and Figure 1, not the fingerprints on Figures 2–4.</p>
+<p>All 787 Rust tests passed with 97.10% line and 92.28% function coverage. Mutation tests introduced deliberate code changes: 7,063 detected, 674 unable to run, none missed or timed out. Of 7,737 changes, 4,645 ran on the final code and 3,092 carried over from seven revisions after 238 uncertain matches were rerun and caught.</p>
+<p>The 30-page draft had no overflowing text boxes. An audit verified 332 numerical claims and detected 81 deliberately corrupted examples; reviewers also rejected 28 altered inputs.</p>
+<p>Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>.</p>
 </section>
 <section id="limits">
-<h2>Limits · What this milestone does not claim</h2>
-<ul>
-<li><strong>Not yet accepted or published.</strong> The design authority has not accepted <code>M4</code>. Nothing is tagged, released, deposited, or submitted, and no DOI has been minted for the new record; <code>paper/.zenodo.json</code> holds deposit metadata only.</li>
-<li><strong>A follow-up study, not a version of the February 2026 record.</strong> The paper cites the frozen study as its ex-ante baseline and targets a new record. It does not update or replace DOI <code>10.5281/zenodo.18675186</code>.</li>
-<li><strong>The backtest bounds the claims.</strong> The paper interprets a conditioned hindcast, not a forecast made in February 2026. Missing observations, incomplete epochs and proxy outcomes limit the inference; the <code>M3</code> showcase in this directory lists these limits next to the results.</li>
-<li><strong>Seals are target-specific.</strong> The report seals printed in the manuscript and in <code>fig2</code> to <code>fig4</code> reproduce only from a <code>2.1.0</code> build on the reference target <code>aarch64-apple-darwin</code>; other platforms compare the seal-free CSV artifacts and <code>fig1</code>.</li>
-</ul>
+<h2>Limits · Slow blocks warned of slower mining, not price falls</h2>
+<p>A retarget adjusts mining difficulty after 2,016 blocks. Slow blocks flagged all nine downward retargets with five false alarms, partly because block timing determines the adjustment. The combined warning had little five-day price skill (0.059). A low valuation relative to Bitcoin holdings preceded four of five Strategy sale windows, but all four hits clustered within six weeks.</p>
+<p>This retrospective test uses later equity returns, not a February forecast. Missing observations, incomplete block periods, indirect measures and overlapping signals limit inference. Model switches do not establish market causes.</p>
 </section>
 <section id="next">
-<h2>Next milestones</h2>
-<p>The next step for this milestone is the decision of the design authority on the proposed acceptance of <code>M3</code> and <code>M4</code> toward <code>v2.1.0</code>. If accepted, the acceptance is recorded first. The tag and the release need a separate release decision, and the Zenodo deposit of the new standalone record and the separate arXiv submission each require their own explicit publication approval.</p>
-<ul>
-<li><strong>M5 Technical community series and synthesis (planned)</strong>: Publish a structured multi-part technical series addressing community peer critiques of the February 2026 study, presenting the backtest verdict, and linking the <code>v2.1.0</code> Rust suite and follow-up DOI</li>
-</ul>
+<h2>Next · What could change the conclusion</h2>
+<p>Test two-way fund flows and staggered shutdowns on a new period without fitting to these outcomes. Compare the revised mechanism with simple alternatives before drawing stronger conclusions.</p>
+<p>After review, acceptance, release, a new Zenodo record and arXiv submission require separate decisions. A technical series is planned for M5.</p>
 </section>
 <section id="acceptance">
-<h2>Acceptance evidence · Draft</h2>
-<p>Draft. Not accepted. The design authority has not accepted milestone <code>M4</code>; <code>docs/showcase/acceptance.json</code> records acceptance for <code>M0</code>, <code>M1</code> and <code>M2</code> only.</p>
-<p>The review evidence at <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code> is complete. Both independent exact-revision reviews, architectural and mathematical-statistical, first returned changes requested; every finding was folded. Both second-round re-reviews approved on 2026-12-23 with zero open <code>P0</code>, <code>P1</code>, <code>P2</code> or <code>P3</code> findings, each from a fresh clone: <code>787</code> passing test executions and a <code>12/12</code> byte-identical backtest replay. The architectural review additionally rejected <code>28/28</code> tampered release-seal inputs; the mathematical and statistical review passed <code>332/332</code> manuscript entailment checks and caught <code>81/81</code> negative controls.</p>
-<p>This page becomes acceptance evidence only when it is promoted to the accepted state and bound to the recorded acceptance.</p>
+<h2>Acceptance · No publication yet</h2>
+<p>Both independent reviewers approved the original candidate after corrections. Only M0–M2 have decisions in <code>acceptance.json</code>; this draft still needs a recorded decision and an accepted page. Nothing has been tagged, released, deposited or submitted for this candidate, and the standalone paper has no new DOI.</p>
 </section>
 </main>
 </body>
