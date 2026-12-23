@@ -3130,4 +3130,382 @@ mod tests {
         rows[1].leave_one_out[3].marginal_contribution_mean = f64::INFINITY;
         reject(&rows, "non-finite ablation effect");
     }
+
+    fn empty_continuous_comparison() -> powsec_core::early_warning::ContinuousSeriesComparison {
+        powsec_core::early_warning::ContinuousSeriesComparison {
+            pair_count: 0,
+            quantile_scores: None,
+            point_rmse: None,
+            mean_signed_error: None,
+            spearman_rank_agreement: None,
+            newey_west_mse_se: None,
+            stationary_bootstrap_mse_se: None,
+        }
+    }
+
+    fn sample_fleet_row(
+        date: &str,
+        sub_marginal_share: f64,
+    ) -> powsec_core::early_warning::DailyHashpriceCompressionRecord {
+        powsec_core::early_warning::DailyHashpriceCompressionRecord {
+            date_utc: date.into(),
+            equilibrium_hashrate_ehs: 800.0,
+            realized_fee_per_block_btc: 0.05,
+            observed_equilibrium_hashprice_usd_per_ph_day: 42.0,
+            observed_realized_hashprice_usd_per_ph_day: Some(42.0),
+            observed_sub_marginal_fleet_share: sub_marginal_share,
+            observed_all_in_deficit_fleet_share: sub_marginal_share,
+            lowest_cutoff_headroom_ratio: 1.1,
+            observed_active_to_equilibrium_phi: Some(0.95),
+            available_at_day_close: true,
+            warning_active: false,
+            retreat_stress_event: false,
+            hindcast_equilibrium_hashrate_ehs: 800.0,
+            hindcast_fee_per_block_btc: 0.05,
+            hindcast_equilibrium_hashprice_usd_per_ph_day: 42.0,
+            hindcast_sub_marginal_fleet_share: sub_marginal_share,
+            hindcast_inactive_fleet_share: 0.0,
+        }
+    }
+
+    fn sample_attack_row(
+        date: &str,
+        discount: f64,
+    ) -> powsec_core::early_warning::DailyDilationAttackRecord {
+        powsec_core::early_warning::DailyDilationAttackRecord {
+            date_utc: date.into(),
+            equilibrium_hashrate_ehs: 800.0,
+            observed_active_hashrate_ehs: Some(720.0),
+            active_to_equilibrium_phi: Some(0.90),
+            throughput_dilation_factor: Some(1.11),
+            realized_block_interval_dilation: Some(1.11),
+            expected_confirmation_latency_seconds: Some(3600.0),
+            min_majority_attack_hashrate_ehs: 720.0,
+            pre_retarget_equilibrium_attack_hashrate_ehs: 800.0,
+            transient_attack_barrier_discount: discount,
+            single_regime_expected_attack_hashes: 1.0e22,
+            hindcast_active_to_equilibrium_phi: 0.90,
+            hindcast_min_majority_attack_hashrate_ehs: 720.0,
+            hindcast_idle_solvent_hashrate_ehs: 80.0,
+            available_at_day_close: true,
+            dilation_warning_active: false,
+        }
+    }
+
+    fn sample_treasury_entity(
+        id: &str,
+        cik: &str,
+        covenant: f64,
+        dates_and_mnav: &[(&str, Option<f64>)],
+        windows: &[(&str, &str)],
+    ) -> powsec_core::early_warning::CorporateTreasuryEntityEvaluation {
+        powsec_core::early_warning::CorporateTreasuryEntityEvaluation {
+            entity_id: id.into(),
+            issuer_cik: cik.into(),
+            covenant_mnav_threshold: covenant,
+            liquidation_ltv_threshold: 0.8,
+            secured_ltv_liquidation_threshold: 0.9,
+            open_equity_sessions: dates_and_mnav.len(),
+            closed_equity_days: 0,
+            observed_gross_mnav_open_sessions: dates_and_mnav.len(),
+            missing_open_session_gross_mnav_count: 0,
+            late_after_day_close_count: 0,
+            daily_sale_disclosures_present_count: 0,
+            daily_records: dates_and_mnav
+                .iter()
+                .map(
+                    |(d, m)| powsec_core::early_warning::DailyTreasuryCascadeRecord {
+                        date_utc: (*d).into(),
+                        equity_market_open: m.is_some(),
+                        gross_mnav_multiple: *m,
+                        net_ltv_ratio: Some(0.2),
+                        covenant_mnav_breach: Some(false),
+                        available_at_day_close: true,
+                        covenant_mnav_breach_at_day_close: Some(false),
+                        parity_mnav_warning: Some(false),
+                        net_ltv_liquidation_breach: Some(false),
+                        conjunctive_engine5_mnav_and_ltv_breach: Some(false),
+                        known_index_events_count: 0,
+                        pending_approved_deletion: false,
+                        effective_approved_deletion: false,
+                        max_known_assumed_passive_outflow_usd: None,
+                        hindcast_gross_mnav_mean: 1.4,
+                    },
+                )
+                .collect(),
+            sale_windows: windows
+                .iter()
+                .enumerate()
+                .map(
+                    |(idx, (s, e))| powsec_core::early_warning::TreasurySaleWindowEarlyWarning {
+                        accession_number: format!("0000000000-26-00000{idx}"),
+                        start_date_utc: (*s).into(),
+                        end_date_utc: (*e).into(),
+                        filing_released_at_ms: 0,
+                        disclosed_btc_sold: 100.0,
+                        eligible_pre_window_open_sessions: 1,
+                        pre_window_min_gross_mnav: Some(1.1),
+                        pre_window_max_net_ltv: Some(0.2),
+                        preceded_by_covenant_mnav_breach: false,
+                        covenant_breach_earliest_lead_days: None,
+                        preceded_by_parity_mnav_warning: false,
+                        preceded_by_conjunctive_mnav_and_ltv_breach: false,
+                        hindcast_window_btc_sold_mean: None,
+                    },
+                )
+                .collect(),
+            disclosed_windows_count: windows.len(),
+            total_disclosed_btc_sold: 100.0 * windows.len() as f64,
+            covenant_warned_windows_count: 0,
+            covenant_warned_btc_sold: 0.0,
+            covenant_window_recall: None,
+            covenant_volume_weighted_recall: None,
+            parity_warned_windows_count: 0,
+            parity_warned_btc_sold: 0.0,
+            parity_volume_weighted_recall: None,
+            conjunctive_ltv_warned_windows_count: 0,
+            min_observed_gross_mnav: Some(0.5),
+            min_observed_gross_mnav_date_utc: Some("2026-03-01".into()),
+            max_observed_net_ltv: Some(0.2),
+            max_observed_net_ltv_date_utc: Some("2026-03-01".into()),
+            hindcast_gross_mnav_comparison: empty_continuous_comparison(),
+        }
+    }
+
+    #[test]
+    fn figure4_pins_three_panel_coordinates_sale_windows_covenant_line_and_entity_selection()
+    -> Result<(), CliError> {
+        let p = figure_policy();
+        let dates = ["2026-03-01", "2026-03-03", "2026-03-05", "2026-03-07"];
+        let fleet = [
+            sample_fleet_row(dates[0], 0.0),
+            sample_fleet_row(dates[1], 0.525),
+            sample_fleet_row(dates[2], f64::NAN),
+            sample_fleet_row(dates[3], 1.05),
+        ];
+        // Discounts (%) = [0.0, 10.6, NaN, 20.0] -> nice_bounds max_disc = 21.2 > 5.0.
+        let attacks = [
+            sample_attack_row(dates[0], 0.0),
+            sample_attack_row(dates[1], 0.106),
+            sample_attack_row(dates[2], f64::NAN),
+            sample_attack_row(dates[3], 0.20),
+        ];
+        // mNAV range [0.5, 2.5] -> nice_bounds (0.38, 2.62), span = 2.24 across 224 px (100 px / unit).
+        let alpha = sample_treasury_entity(
+            "alpha-corp",
+            "0001050446",
+            1.50,
+            &[
+                (dates[0], Some(0.50)),
+                (dates[1], Some(1.50)),
+                (dates[2], None),
+                (dates[3], Some(2.50)),
+            ],
+            &[
+                ("2026-03-03", "2026-03-05"),
+                ("2026-03-07", "2026-03-07"),
+                ("2026-03-04", "2026-03-04"),
+                ("2026-02-01", "2026-02-10"),
+            ],
+        );
+        let beta = sample_treasury_entity(
+            "beta-corp",
+            "0001999999",
+            1.18,
+            &[
+                (dates[0], Some(1.50)),
+                (dates[1], Some(f64::NAN)),
+                (dates[2], Some(0.50)),
+                (dates[3], Some(2.50)),
+            ],
+            &[("2026-03-01", "2026-03-07")],
+        );
+        let entities = [alpha, beta];
+        let fig = TimelineFigure {
+            start_date_utc: dates[0],
+            end_date_utc: dates[3],
+            seal: "abcdef0123456789fedcba",
+            max_discount: 0.20,
+            max_discount_date: dates[3],
+            fleet: &fleet,
+            attacks: &attacks,
+            entities: &entities,
+        };
+
+        assert_invalid_policy(render_fig4_early_warning_timeline(fig, &invalid_policy()));
+
+        let svg = render_fig4_early_warning_timeline(fig, &p)?;
+        contains(
+            &svg,
+            "3-pillar early-warning timeline (2026-03-01 to 2026-03-07, peak discount 20.00% on 2026-03-07, seal abcdef012345...)",
+        );
+        contains(
+            &svg,
+            "Panel C: Pillar 3 alpha-corp (CIK 0001050446) Gross mNAV vs. SEC Form 8-K BTC Sale Windows (shaded)",
+        );
+        // Panel A (y0=120, y0+h=344): (80, 344) -> (400, 232), gap at 720, dot at (1040, 120).
+        contains(
+            &svg,
+            r##"<path d="M 80.00 344.00 L 400.00 232.00" fill="none" stroke="#0072B2" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" />"##,
+        );
+        contains(
+            &svg,
+            r##"<circle cx="1040.00" cy="120.00" r="2.20" fill="#0072B2" />"##,
+        );
+        // Panel B (y1=400, y1+h=624, y_hi=21.2): (80, 624) -> (400, 512), gap at 720, dot at (1040, 412.68).
+        contains(
+            &svg,
+            r##"<path d="M 80.00 624.00 L 400.00 512.00" fill="none" stroke="#D55E00" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" />"##,
+        );
+        contains(
+            &svg,
+            r##"<circle cx="1040.00" cy="412.68" r="2.20" fill="#D55E00" />"##,
+        );
+        // Panel C (y2=680, y2+h=904, m_lo=0.38, m_hi=2.62): multi-day window width=320, single-day min width=3.
+        assert_eq!(
+            svg.matches(r##"fill="#E69F00" fill-opacity="0.12""##)
+                .count(),
+            2
+        );
+        rect(&svg, 400.0, 680.0, 320.0, 224.0, "#E69F00");
+        rect(&svg, 1040.0, 680.0, 3.0, 224.0, "#E69F00");
+        contains(
+            &svg,
+            r##"<line x1="80.00" y1="792.00" x2="1040.00" y2="792.00" stroke="#CC79A7" stroke-width="1.50" stroke-dasharray="4,3" />"##,
+        );
+        contains(
+            &svg,
+            r##"<path d="M 80.00 892.00 L 400.00 792.00" fill="none" stroke="#009E73" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" />"##,
+        );
+        contains(
+            &svg,
+            r##"<circle cx="1040.00" cy="692.00" r="2.20" fill="#009E73" />"##,
+        );
+
+        // Explicit second-entity selection + low-discount (< 5%) y_hi=5.0 floor + no-entity fallback.
+        // Note beta covenant=1.18 -> m_lo=0.38, m_hi=2.62, (1.18-0.38)/2.24 = 0.80/2.24 -> 904 - 80 = 824.00.
+        let low_attacks = [
+            sample_attack_row(dates[0], 0.0),
+            sample_attack_row(dates[1], 0.025),
+            sample_attack_row(dates[2], 0.01),
+            sample_attack_row(dates[3], 0.02),
+        ];
+        let beta_svg = render_fig4_early_warning_timeline_for_entity(
+            TimelineFigure {
+                attacks: &low_attacks,
+                ..fig
+            },
+            Some("beta-corp"),
+            &p,
+        )?;
+        contains(
+            &beta_svg,
+            "Panel C: Pillar 3 beta-corp (CIK 0001999999) Gross mNAV vs. SEC Form 8-K BTC Sale Windows (shaded)",
+        );
+        contains(
+            &beta_svg,
+            r##"<path d="M 80.00 624.00 L 400.00 512.00 L 720.00 579.20 L 1040.00 534.40" fill="none" stroke="#D55E00" stroke-width="2.00" stroke-linejoin="round" stroke-linecap="round" />"##,
+        );
+        rect(&beta_svg, 80.0, 680.0, 960.0, 224.0, "#E69F00");
+        contains(
+            &beta_svg,
+            r##"<line x1="80.00" y1="824.00" x2="1040.00" y2="824.00" stroke="#CC79A7" stroke-width="1.50" stroke-dasharray="4,3" />"##,
+        );
+
+        let no_ent_svg = render_fig4_early_warning_timeline_for_entity(
+            TimelineFigure {
+                entities: &[],
+                ..fig
+            },
+            None,
+            &p,
+        )?;
+        contains(
+            &no_ent_svg,
+            "Panel C: Pillar 3 Corporate Treasury Gross mNAV (no configured entity present)",
+        );
+        assert!(
+            !no_ent_svg
+                .contains(r##"stroke="#CC79A7" stroke-width="1.50" stroke-dasharray="4,3""##)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn figure4_rejects_empty_series_unknown_entity_duplicates_and_misaligned_dates() {
+        let p = figure_policy();
+        let d0 = "2026-03-01";
+        let d1 = "2026-03-02";
+        let fleet = [sample_fleet_row(d0, 0.2), sample_fleet_row(d1, 0.4)];
+        let attacks = [sample_attack_row(d0, 0.05), sample_attack_row(d1, 0.10)];
+        let ent = [sample_treasury_entity(
+            "alpha",
+            "0001050446",
+            1.1,
+            &[(d0, Some(1.2)), (d1, Some(1.3))],
+            &[],
+        )];
+        let base = TimelineFigure {
+            start_date_utc: d0,
+            end_date_utc: d1,
+            seal: "0123456789abcdef",
+            max_discount: 0.10,
+            max_discount_date: d1,
+            fleet: &fleet,
+            attacks: &attacks,
+            entities: &ent,
+        };
+
+        assert!(matches!(
+            render_fig4_early_warning_timeline(TimelineFigure { fleet: &[], ..base }, &p),
+            Err(CliError::Backtest { detail }) if detail.contains("empty early-warning")
+        ));
+        assert!(matches!(
+            render_fig4_early_warning_timeline(
+                TimelineFigure {
+                    attacks: &[],
+                    ..base
+                },
+                &p
+            ),
+            Err(CliError::Backtest { detail }) if detail.contains("empty early-warning")
+        ));
+        assert!(matches!(
+            render_fig4_early_warning_timeline_for_entity(base, Some("unknown"), &p),
+            Err(CliError::Backtest { detail }) if detail.contains("not found")
+        ));
+
+        let bad_attacks = [
+            sample_attack_row(d0, 0.05),
+            sample_attack_row("2026-03-09", 0.10),
+        ];
+        assert!(matches!(
+            render_fig4_early_warning_timeline(
+                TimelineFigure {
+                    attacks: &bad_attacks,
+                    ..base
+                },
+                &p
+            ),
+            Err(CliError::InvalidRuntimePolicy { .. })
+        ));
+
+        let bad_ent = [sample_treasury_entity(
+            "alpha",
+            "0001050446",
+            1.1,
+            &[(d0, Some(1.2))],
+            &[],
+        )];
+        assert!(matches!(
+            render_fig4_early_warning_timeline(
+                TimelineFigure {
+                    entities: &bad_ent,
+                    ..base
+                },
+                &p
+            ),
+            Err(CliError::InvalidRuntimePolicy { .. })
+        ));
+    }
 }
