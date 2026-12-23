@@ -10,7 +10,7 @@ date: "Draft of December 23, 2026"
 abstract: |
   **Question.** Can a falling Bitcoin price, unprofitable miners and institutional selling reinforce one another until the network's security breaks down?
 
-  **Methods.** We link five models in one simulation: block production, miner finances, mining pools, transaction fees and market liquidity. Settings are fixed with data up to February 17, 2026. We then replay the next 292 days in 256 simulated paths, compare them with observed data and with simple benchmarks, and switch each model on and off to see what drives the result. The work extends our earlier study of separate risk models [@giebel2026v1].
+  **Methods.** We link five models in one simulation: block production, miner finances, mining pools, transaction fees and market liquidity. Settings are fixed with data up to February 17, 2026. We then replay the next 292 days in 256 simulated paths, compare them with observed data and with simple benchmarks, and switch the links between them on and off to see what drives the result. The work extends our earlier study of separate risk models [@giebel2026v1].
 
   **Results.** The simulation produced a collapse that did not occur. Its median price on December 6 was $10,340; the market closed at $46,391. Its median mining power was zero from May 30; the observed average was 962 EH/s. This shutdown did not need the links we tested: with all five switched off, mining power still fell below half of its starting level in 92% of paths. Simulated spot funds lost almost all their bitcoin within 270 days, whereas observed net outflows over the full period were 7.8% of estimated opening holdings. Simple rules had smaller errors in ten of eleven comparisons. Bitcoin itself fell 50% from its September high to its December low, while mining difficulty ended 15% above its February level. Standard forecasting models did not reliably predict the price better than "no change" either. They were consistently, though modestly, better for the size of price swings up to a week ahead and clearly better for the next difficulty from the middle of an adjustment period.
 
@@ -277,7 +277,7 @@ We use public data from 2023 to 2026 and keep two versions of each data set (@fi
 
 ![Three tests answer three different questions. They must not be mixed: a stress curve is not a dated prediction, and a replay is not a forecast.](figures/study-10-evaluation.pdf){#fig-evaluation width=100%}
 
-We ran three tests (@fig-evaluation). The first compares the stress curves of our February study with observations, grouped by price. The second replays February 18 to December 6 in 256 simulated paths. The third repeats the replay with every combination of engines switched on or off: 32 combinations with 64 paths each.
+We ran three tests (@fig-evaluation). The first compares the stress curves of our February study with observations, grouped by price. The second replays February 18 to December 6 in 256 simulated paths. The third repeats the replay with every combination of five links switched on or off: 32 combinations with 64 paths each.
 
 **The replay is not a forecast made in February.** Its settings are fixed, but it receives the observed daily returns of AI and computing stocks. We also designed the coupled model after February, knowing some of what had happened. This gives the model an advantage over a true forecast, which makes its misses more telling.
 
@@ -379,11 +379,19 @@ Fund flows and prices did move together. The rank correlation was 0.60 within a 
 
 ![What the five links add. Top: the largest price fall from a previous high and the lowest mining power as a share of its starting level, with all links off and on. Bottom: how much each link contributes to the difference. Model values average the most extreme step of 64 paths (geometric mean for the price); the observed low of mining power is a daily estimate.](figures/study-16-attribution.pdf){#fig-shapley width=100%}
 
-To find out what the links between the engines do, we ran all 32 combinations of five switches with the same random shocks. Each switch turns off one link, not a whole engine. With all five links off, outside shocks still hit the price. Falling prices still trigger fund withdrawals, and those sales still lower the price, but in a market of constant depth. Fleets still stop when income falls below cost.
+To find out what the links between the engines do, we ran all 32 combinations of five switches with the same random shocks. Each switch turns off one link, not a whole engine:
+
+- **Block production:** difficulty adjusts in steps after 2,016 blocks. Switched off, it follows mining power smoothly.
+- **Miners:** AI stocks move the miners' share prices, and AI customers in distress pay less.
+- **Pools:** mining power shifts between pools, and pools can filter data transactions.
+- **Fees:** high fees reduce demand, and the queue has a limit.
+- **Liquidity:** market depth shrinks under stress, and falling valuations can force companies to sell.
+
+With all five links off, outside shocks still hit the price. Falling prices still trigger fund withdrawals, and those sales still lower the price, but in a market of constant depth. Fleets still stop when income falls below cost.
 
 **Price: the links deepen the fall.** The largest fall on a path averages 66% with all links off and 90% with all links on (@fig-shapley). The observed fall was 50%. The links lower the final price to 0.30 times its value without them. The *Shapley value*, which averages the effect of adding one link over all possible orders [@owen-2014-sobol-indices-shapley], assigns practically all of this to the liquidity link: the loss of market depth and the trigger for corporate sales. The other four, added without regard to sign, amount to 0.06% of the total.
 
-**Mining: most of the shutdown happens without these links.** With all links off, mining power falls to 8.7% of its starting level at its lowest point, averaged over the paths. It drops below half in 59 of 64 paths. The links only remove the rest: liquidity contributes 5.8 percentage points and block production 3.1. The observed low was 70%. In the model, a price fall from outside shocks and fund sales is enough to stop most of the network, because four large fleets switch off at fixed cost levels.
+**Mining: most of the shutdown happens without these links.** With all links off, mining power falls to 8.7% of its starting level at its lowest point, averaged over the paths. It drops below half in 59 of 64 paths. The links only remove the rest: liquidity contributes 5.8 percentage points and block production 3.1. The observed low was 70%. In the model, a price fall from outside shocks and fund sales is enough to stop most of the network, because three large fleets supply all of the starting power and each switches off at a fixed cost level. The fourth and oldest fleet is already off on February 17.
 
 Two limits apply. The loop between falling prices and fund withdrawals stays active in all 32 combinations, so the test cannot show how much it contributes. The same holds for miners' forced sales. Their size is limited, however: the four fleets start with 38,091 BTC, the funds with 1,263,641 BTC. The findings describe the simulation; they do not divide up the real price fall of 2026. Appendix [-@sec-app-shapley] lists all outcomes.
 
@@ -439,13 +447,13 @@ The coupled model does not forecast. Would other models do better? We tested sta
 
 **Price: no model beat "no change".** We tried the historical average, past returns, network data (mining revenue and the growth of mining power), capital flows (funds, futures and Strategy's valuation) and the average of these four. None of the five had a smaller error than "no change" in both periods, at any horizon [@clark-2007-approximately-normal-tests]. Over 30 days, all of them were worse.
 
-**Size of price swings: predictable to a degree.** The HAR model explains tomorrow's fluctuation by that of the last day, week and month [@corsi-2009-simple-approximate-long]. Judged by our main error measure, it was the best model in both periods at one and seven days [@patton-2011-volatility-forecast-comparison]. In the test period alone, the gain just misses our strict criterion (corrected $p = 0.10$ at one day). We therefore added a check that was not planned: in 2024, which we had not used before, the errors were 14% and 18% smaller. A standard GARCH model [@bollerslev-1986-generalized-autoregressive-conditional] gained less. Such a forecast says how strongly the price may move, not in which direction.
+**Size of price swings: predictable to a degree.** The HAR model explains tomorrow's fluctuation by that of the last day, week and month [@corsi-2009-simple-approximate-long]. Judged by our main error measure, it was the best model in both periods at one and seven days [@patton-2011-volatility-forecast-comparison]. In the test period alone, the gain does not meet our strict criterion (corrected $p = 0.10$ at one day and 0.72 at seven days). We therefore added a check that was not planned: in 2024, which we had not used before, the errors were 14% and 18% smaller. A standard GARCH model [@bollerslev-1986-generalized-autoregressive-conditional] gained less. Such a forecast says how strongly the price may move, not in which direction.
 
 **Ranges: the simple version is enough.** A constant range from past price changes contained the actual change on 91% of days, over one day as well as seven. The target was 90%. Scaling the range with the HAR forecast did not improve it reliably.
 
 **Sharp falls: no dependable warning.** Neither expected fluctuation nor fund flows and network data reliably predicted, in both periods, that the price would be at least 10% lower a week later. The test period contains only three separate episodes, so weak signals could go unnoticed.
 
-**Difficulty: predictable from the middle of an epoch.** Once half the blocks are known, extending their pace misses the next change by 1.6 percentage points on average. Assuming no change misses it by 4.5 points. Part of this is arithmetic, because half of the result is already fixed. Using only that known half gives an error of 2.6 points.
+**Difficulty: predictable from the middle of an epoch.** Once half the blocks are known, extending their pace misses the next change by 1.6 percentage points on average. Assuming no change misses it by 4.5 points. Part of this is arithmetic, because half of the result is already fixed. Using only that known half gives an error of 2.6 points. In the earlier period, the pace added little to this arithmetic: the errors were 1.9 and 2.0 points, against 3.5 for no change.
 
 **The coupled model's own task.** On February 17, the coupled model had to state a price range for each of the next 292 days. A simple alternative draws random sequences from past daily returns. Its pinball loss is 77% lower ($2,401 against $10,368). The price of this success is width: on the last day, its range runs from $33,000 to $137,000, and it contained the price on every day instead of 90%. Honest uncertainty about the price in ten months is that large.
 
@@ -453,13 +461,13 @@ The coupled model does not forecast. Would other models do better? We tested sta
 
 ![What the model contains and what it leaves out.](figures/study-18-limits.pdf){#fig-limitations width=100%}
 
-**One period, one market.** We test 292 days. They include one severe price fall, whose lowest point came two days before the data end. We do not know how miners would have reacted to several months at that level.
+**One period, one market.** We test 292 days. They include one severe price fall, whose lowest point came one day before the data end. We do not know how miners would have reacted to several months at that level.
 
 **A replay, not a forecast.** The model received observed stock returns, and we designed it with some knowledge of 2026. The simple benchmarks were chosen after the replay. The comparison of forecasting models had fixed rules, but also looks back at data we already knew in part. Any claim about forecasting needs a new period with all rules fixed in advance.
 
 **No new money.** Funds in the model have no deposits, and no other group of buyers responds to low prices. This omission pushes the simulated price down. We have not adjusted it after the fact, because fitting the model to the test data would make the test worthless.
 
-**Too few kinds of miners.** Four fleets stand for the whole industry. Each switches off as a block, so mining power drops in large steps. Real costs, contracts and hedges vary much more. The installed capacity of each fleet also stays fixed over the period. Most of the simulated shutdown occurs even without the links we tested (@sec-ablation).
+**Too few kinds of miners.** Four fleets stand for the whole industry, and only three of them run at the start. Each switches off as a block, so mining power drops in large steps. Real costs, contracts and hedges vary much more. The installed capacity of each fleet also stays fixed over the period. Most of the simulated shutdown occurs even without the links we tested (@sec-ablation).
 
 **Routine miner sales do not move the price.** Only forced sales enter the price equation. The model therefore cannot say how much the regular sale of new coins weighs on the market.
 
@@ -475,9 +483,9 @@ The coupled model does not forecast. Would other models do better? We tested sta
 
 ### What we learned about Bitcoin's security {#sec-meaning-security}
 
-**A price fall of 50% did not break the network.** Mining power stayed near its average, difficulty rose over the period, and block production never slowed by more than 11.3% over a full epoch. For a shock of this size and duration, the adjustment every 2,016 blocks was sufficient.
+**A price fall of 50% did not break the network.** The seven-day average of mining power stayed within 13% of its mean for the whole period, difficulty rose, and no epoch took more than 11.3% longer than intended. For a shock of this size and duration, the adjustment every 2,016 blocks was sufficient.
 
-**Unprofitable miners alone did not start a death spiral.** The simulation rests on two simplifications that reality did not share: funds never receive deposits, and the whole industry follows four shutdown thresholds. With these in place, most simulated networks lost more than half of their mining power even with all five tested links switched off. In 2026, money flowed into funds as well as out, and miners did not leave when our cost estimates said they should.
+**Unprofitable miners alone did not start a death spiral.** The simulation rests on two simplifications that reality did not share: funds never receive deposits, and the whole industry follows four shutdown thresholds. With these in place, most simulated networks lost more than half of their mining power even with all five tested links switched off. In 2026, money flowed into funds as well as out, and miners did not leave on the three days when our cost estimates said they should.
 
 **Security income still depends on the price.** Fees averaged 2.9 BTC per day, while newly issued coins amount to about 450 BTC per day at the target pace. Fees therefore contributed less than 1% of miners' income in bitcoin. If the price stays low for a long time, fees at this level will not make up the difference. This is a slow pressure on security, not a sudden collapse.
 
@@ -495,7 +503,9 @@ Our February study described risks and did not date them [@giebel2026v1]. The ye
 
 : Main statements of the February study and what the data show. {#tbl-february tbl-colwidths="[34,40,26]"}
 
-The February study was right about the stabilizing mechanism and about concentration. It was wrong about how strongly a lower price would weaken the network. Its general conclusion that Bitcoin's security "may be more fragile than commonly assumed" finds no support in this price fall. A longer period of low prices remains untested.
+The February study was right about the stabilizing mechanism and about concentration. It was wrong about how strongly a lower price would weaken the network. It concluded that Bitcoin's security "may be more fragile than commonly assumed", but also that difficulty and fees provide resilience. The first part finds no support in this price fall; for difficulty, the second does. A longer period of low prices remains untested.
+
+One of its four topics is missing from the table. The February study also expected data stored in blocks to level off at about 40% on a composite score. Our data contain the estimated share of fees paid for such data, 6% on average, but not that score. We therefore cannot check this statement.
 
 ### What it means for the price of bitcoin {#sec-meaning-price}
 
@@ -507,7 +517,7 @@ The February study was right about the stabilizing mechanism and about concentra
 
 **A cascade is possible, but it is an extreme case.** Our simulation shows what one-sided selling could do: the median price fell to about $10,300. In that simulation, funds lost nearly all their bitcoin and received no new deposits. The observed net loss was 7.8%. The figure describes a stress scenario and says nothing about how likely it is.
 
-**We cannot say where the price will go next, and neither could the standard models we tested.** Our model lost to the assumption that the price stays where it is, and so did regressions on past returns, network data and capital flows. Anyone who derives a price target from this work is misreading it.
+**We cannot say where the price will go next, and neither could the standard models we tested.** Our model lost to the assumption that the price stays where it is. Regressions on past returns, network data and capital flows did not reliably beat it either. Anyone who derives a price target from this work is misreading it.
 
 **Risk can be described even though direction cannot.** Price swings come in calm and turbulent phases. A simple model captured part of this pattern up to a week ahead in every period we checked, although the gain in the test period alone is not statistically secure. Ranges built from past price changes were close to their stated reliability. This helps to size a position or a reserve. It does not help to choose between buying and selling.
 
@@ -562,7 +572,7 @@ The next version of the model should let money flow into funds as well as out, r
 
 ### Random numbers and sensitivity analysis {#sec-rng-sobol}
 
-Each path, stage and step has its own random-number stream. Switching one engine off therefore leaves the shocks of all others unchanged, which makes the comparison in @sec-ablation possible.
+Each path, stage and step has its own random-number stream. Switching one link off therefore leaves the external shocks unchanged, which makes the comparison in @sec-ablation possible.
 
 From the 32-byte scenario root key $K_0$, `powsec-core` derives isolated 256-bit `ChaCha20` keys per `(path m, stage s, step n)` and replicate-indexed Owen-scramble seeds via domain-separated SHA-256:
 
@@ -652,7 +662,7 @@ and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}
 
 ## All Shapley Values {#sec-app-shapley}
 
-@tbl-shapley gives the contribution of each engine to nine outcomes. The large opposing values for total fees show that block production and fee demand interact strongly; they should not be read separately.
+@tbl-shapley gives the contribution of each engine's link to nine outcomes. The large opposing values for total fees show that block production and fee demand interact strongly; they should not be read separately.
 
 \begingroup\scriptsize\setlength{\tabcolsep}{2pt}
 

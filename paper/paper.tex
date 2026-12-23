@@ -251,9 +251,9 @@ breaks down?
 production, miner finances, mining pools, transaction fees and market
 liquidity. Settings are fixed with data up to February 17, 2026. We then
 replay the next 292 days in 256 simulated paths, compare them with
-observed data and with simple benchmarks, and switch each model on and
-off to see what drives the result. The work extends our earlier study of
-separate risk models (Giebel 2026).
+observed data and with simple benchmarks, and switch the links between
+them on and off to see what drives the result. The work extends our
+earlier study of separate risk models (Giebel 2026).
 
 \textbf{Results.} The simulation produced a collapse that did not occur.
 Its median price on December 6 was \$10,340; the market closed at
@@ -1111,8 +1111,8 @@ prediction, and a replay is not a forecast.}
 We ran three tests (Figure~\ref{fig-evaluation}). The first compares the
 stress curves of our February study with observations, grouped by price.
 The second replays February 18 to December 6 in 256 simulated paths. The
-third repeats the replay with every combination of engines switched on
-or off: 32 combinations with 64 paths each.
+third repeats the replay with every combination of five links switched
+on or off: 32 combinations with 64 paths each.
 
 \textbf{The replay is not a forecast made in February.} Its settings are
 fixed, but it receives the observed daily returns of AI and computing
@@ -1465,10 +1465,30 @@ low of mining power is a daily estimate.}
 
 To find out what the links between the engines do, we ran all 32
 combinations of five switches with the same random shocks. Each switch
-turns off one link, not a whole engine. With all five links off, outside
-shocks still hit the price. Falling prices still trigger fund
-withdrawals, and those sales still lower the price, but in a market of
-constant depth. Fleets still stop when income falls below cost.
+turns off one link, not a whole engine:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Block production:} difficulty adjusts in steps after 2,016
+  blocks. Switched off, it follows mining power smoothly.
+\item
+  \textbf{Miners:} AI stocks move the miners' share prices, and AI
+  customers in distress pay less.
+\item
+  \textbf{Pools:} mining power shifts between pools, and pools can
+  filter data transactions.
+\item
+  \textbf{Fees:} high fees reduce demand, and the queue has a limit.
+\item
+  \textbf{Liquidity:} market depth shrinks under stress, and falling
+  valuations can force companies to sell.
+\end{itemize}
+
+With all five links off, outside shocks still hit the price. Falling
+prices still trigger fund withdrawals, and those sales still lower the
+price, but in a market of constant depth. Fleets still stop when income
+falls below cost.
 
 \textbf{Price: the links deepen the fall.} The largest fall on a path
 averages 66\% with all links off and 90\% with all links on
@@ -1485,8 +1505,9 @@ lowest point, averaged over the paths. It drops below half in 59 of 64
 paths. The links only remove the rest: liquidity contributes 5.8
 percentage points and block production 3.1. The observed low was 70\%.
 In the model, a price fall from outside shocks and fund sales is enough
-to stop most of the network, because four large fleets switch off at
-fixed cost levels.
+to stop most of the network, because three large fleets supply all of
+the starting power and each switches off at a fixed cost level. The
+fourth and oldest fleet is already off on February 17.
 
 Two limits apply. The loop between falling prices and fund withdrawals
 stays active in all 32 combinations, so the test cannot show how much it
@@ -1724,11 +1745,12 @@ Over 30 days, all of them were worse.
 explains tomorrow's fluctuation by that of the last day, week and month
 (Corsi 2009). Judged by our main error measure, it was the best model in
 both periods at one and seven days (Patton 2011). In the test period
-alone, the gain just misses our strict criterion (corrected \(p = 0.10\)
-at one day). We therefore added a check that was not planned: in 2024,
-which we had not used before, the errors were 14\% and 18\% smaller. A
-standard GARCH model (Bollerslev 1986) gained less. Such a forecast says
-how strongly the price may move, not in which direction.
+alone, the gain does not meet our strict criterion (corrected
+\(p = 0.10\) at one day and 0.72 at seven days). We therefore added a
+check that was not planned: in 2024, which we had not used before, the
+errors were 14\% and 18\% smaller. A standard GARCH model (Bollerslev
+1986) gained less. Such a forecast says how strongly the price may move,
+not in which direction.
 
 \textbf{Ranges: the simple version is enough.} A constant range from
 past price changes contained the actual change on 91\% of days, over one
@@ -1746,6 +1768,8 @@ the blocks are known, extending their pace misses the next change by 1.6
 percentage points on average. Assuming no change misses it by 4.5
 points. Part of this is arithmetic, because half of the result is
 already fixed. Using only that known half gives an error of 2.6 points.
+In the earlier period, the pace added little to this arithmetic: the
+errors were 1.9 and 2.0 points, against 3.5 for no change.
 
 \textbf{The coupled model's own task.} On February 17, the coupled model
 had to state a price range for each of the next 292 days. A simple
@@ -1771,7 +1795,7 @@ leaves out.}
 \end{figure}%
 
 \textbf{One period, one market.} We test 292 days. They include one
-severe price fall, whose lowest point came two days before the data end.
+severe price fall, whose lowest point came one day before the data end.
 We do not know how miners would have reacted to several months at that
 level.
 
@@ -1788,11 +1812,11 @@ simulated price down. We have not adjusted it after the fact, because
 fitting the model to the test data would make the test worthless.
 
 \textbf{Too few kinds of miners.} Four fleets stand for the whole
-industry. Each switches off as a block, so mining power drops in large
-steps. Real costs, contracts and hedges vary much more. The installed
-capacity of each fleet also stays fixed over the period. Most of the
-simulated shutdown occurs even without the links we tested
-(Section~\ref{sec-ablation}).
+industry, and only three of them run at the start. Each switches off as
+a block, so mining power drops in large steps. Real costs, contracts and
+hedges vary much more. The installed capacity of each fleet also stays
+fixed over the period. Most of the simulated shutdown occurs even
+without the links we tested (Section~\ref{sec-ablation}).
 
 \textbf{Routine miner sales do not move the price.} Only forced sales
 enter the price equation. The model therefore cannot say how much the
@@ -1830,11 +1854,11 @@ Daily margin payments for futures are not modeled.
 \subsection{What we learned about Bitcoin's
 security}\label{sec-meaning-security}
 
-\textbf{A price fall of 50\% did not break the network.} Mining power
-stayed near its average, difficulty rose over the period, and block
-production never slowed by more than 11.3\% over a full epoch. For a
-shock of this size and duration, the adjustment every 2,016 blocks was
-sufficient.
+\textbf{A price fall of 50\% did not break the network.} The seven-day
+average of mining power stayed within 13\% of its mean for the whole
+period, difficulty rose, and no epoch took more than 11.3\% longer than
+intended. For a shock of this size and duration, the adjustment every
+2,016 blocks was sufficient.
 
 \textbf{Unprofitable miners alone did not start a death spiral.} The
 simulation rests on two simplifications that reality did not share:
@@ -1842,7 +1866,8 @@ funds never receive deposits, and the whole industry follows four
 shutdown thresholds. With these in place, most simulated networks lost
 more than half of their mining power even with all five tested links
 switched off. In 2026, money flowed into funds as well as out, and
-miners did not leave when our cost estimates said they should.
+miners did not leave on the three days when our cost estimates said they
+should.
 
 \textbf{Security income still depends on the price.} Fees averaged 2.9
 BTC per day, while newly issued coins amount to about 450 BTC per day at
@@ -1903,9 +1928,17 @@ concentrated \\
 
 The February study was right about the stabilizing mechanism and about
 concentration. It was wrong about how strongly a lower price would
-weaken the network. Its general conclusion that Bitcoin's security ``may
-be more fragile than commonly assumed'' finds no support in this price
-fall. A longer period of low prices remains untested.
+weaken the network. It concluded that Bitcoin's security ``may be more
+fragile than commonly assumed'', but also that difficulty and fees
+provide resilience. The first part finds no support in this price fall;
+for difficulty, the second does. A longer period of low prices remains
+untested.
+
+One of its four topics is missing from the table. The February study
+also expected data stored in blocks to level off at about 40\% on a
+composite score. Our data contain the estimated share of fees paid for
+such data, 6\% on average, but not that score. We therefore cannot check
+this statement.
 
 \subsection{What it means for the price of
 bitcoin}\label{sec-meaning-price}
@@ -1937,9 +1970,9 @@ it is.
 
 \textbf{We cannot say where the price will go next, and neither could
 the standard models we tested.} Our model lost to the assumption that
-the price stays where it is, and so did regressions on past returns,
-network data and capital flows. Anyone who derives a price target from
-this work is misreading it.
+the price stays where it is. Regressions on past returns, network data
+and capital flows did not reliably beat it either. Anyone who derives a
+price target from this work is misreading it.
 
 \textbf{Risk can be described even though direction cannot.} Price
 swings come in calm and turbulent phases. A simple model captured part
@@ -2113,8 +2146,8 @@ White (2006); Kupiec (1995); Christoffersen (1998) \\
 analysis}\label{sec-rng-sobol}
 
 Each path, stage and step has its own random-number stream. Switching
-one engine off therefore leaves the shocks of all others unchanged,
-which makes the comparison in Section~\ref{sec-ablation} possible.
+one link off therefore leaves the external shocks unchanged, which makes
+the comparison in Section~\ref{sec-ablation} possible.
 
 From the 32-byte scenario root key \(K_0\), \texttt{powsec-core} derives
 isolated 256-bit \texttt{ChaCha20} keys per
@@ -2467,8 +2500,8 @@ falls by a factor of 3.1, not 5.65 (Section~\ref{sec-r9}).}
 
 \section{All Shapley Values}\label{sec-app-shapley}
 
-Table~\ref{tbl-shapley} gives the contribution of each engine to nine
-outcomes. The large opposing values for total fees show that block
+Table~\ref{tbl-shapley} gives the contribution of each engine's link to
+nine outcomes. The large opposing values for total fees show that block
 production and fee demand interact strongly; they should not be read
 separately.
 

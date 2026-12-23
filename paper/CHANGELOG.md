@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-006
+
+```yaml
+id: "CHG-20261223-006"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+breaking: false
+```
+
+Corrects statements after a check against the data and the source code. The switch experiment turns off five links, not whole models, and each link is now described. The volatility gain does not meet the significance criterion at seven days either. The pace of blocks added little to the known part of the epoch before 2026. The price low came one day before the data end, not two. The February conclusion is quoted with its qualification, and the February topic that the data cannot check is named. Three of the four modeled fleets supply all of the starting power; the oldest starts switched off.
 
 ## CHG-20261223-005
 
