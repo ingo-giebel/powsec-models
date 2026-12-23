@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-013
+
+```yaml
+id: "CHG-20261223-013"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Adds a missing limitation: the tests on past data use all series as published today, and we did not check when each value first appeared or whether it was revised later. No number and no verdict changes.
 
 ## CHG-20261223-012
 

@@ -305,6 +305,8 @@ Tests on past data can only show so much. We therefore publish forecasts every d
 
 **Our frozen data contain one wrong price.** The bitcoin close of November 13, 2026 is $64,113 in our data set; the exchanges report about $68,230. This changes the price errors of the coupled model and of the simple rule by less than 0.1%. The forecast models use the exchange data directly.
 
+**We did not check what was known at the time.** The tests on past data use prices, fees and block counts as the sources publish them today. We did not check when each value first appeared or whether it was revised later. Replacing the data after June 2021 only showed that later values do not change earlier forecasts. Forecasts published in advance avoid this problem: they use what the sources offer on that day.
+
 **Events overlap.** Forecasts on consecutive days share most of their target period. Our tests allow for this, but rare events remain few: tests of them have little power [@kupiec-1995-techniques-verifying-accuracy; @acerbi-2014-backtesting-expected-shortfall].
 
 ## Conclusions {#sec-conclusions}

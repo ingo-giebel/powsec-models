@@ -87,4 +87,4 @@ Table 3 maps each entry of this directory to its responsibility.
 | [scores.json](scores.json) | Mean error of the live forecasts and of the simple rules so far |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
-The program is [forecast.py](../programs/python/forecast.py). Prices come from Coinbase and Bitstamp, block counts and fees from Coin Metrics, and difficulty from mempool.space. Coin Metrics publishes fees some hours after midnight, so the fees of the last day are added up from the blocks at mempool.space. On two days we checked, the two sources differed by 2% and 4%.
+The program is [forecast.py](../programs/python/forecast.py). Prices come from Coinbase and Bitstamp, block counts and fees from Coin Metrics, and difficulty from mempool.space. Coin Metrics publishes fees some hours after midnight, so the fees of the last day are added up from the blocks at mempool.space. On two days we checked, the two sources differed by 2% and 4%. The tests on past data use all series as published today; we did not check when each value first appeared or whether it was revised later.
