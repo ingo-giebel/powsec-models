@@ -519,6 +519,314 @@ def evaluation(s):
     return fig
 
 
+def benchmark_rows(s):
+    r = s.rows
+
+    def row(name, score, values, base=0, weights=None):
+        error = np.sqrt(np.average((values - base) ** 2, weights=weights))
+        return name, score / error
+
+    def rmse(group, field):
+        return r[group][field]["scores"]["rmse"]
+
+    def sessions(records, field):
+        valid = [d for d in records if d[field] is not None]
+        return series([d for d in valid if d["date_utc"] > CUTOFF], field), next(
+            d[field] for d in valid if d["date_utc"] == CUTOFF
+        )
+
+    funds = data("etf-and-cme-flows-2024", "daily_flows")
+    flow, _ = sessions(funds, "etf_net_flow_btc")
+    equities = data("public-miners-filings-2023", "daily_equity_returns")
+
+    def mean_return(tickers):
+        return np.mean(
+            [
+                sessions(
+                    [d for d in equities if d["ticker"] == ticker], "equity_log_return"
+                )[0]
+                for ticker in tickers
+            ],
+            axis=0,
+        )
+
+    spread = mean_return(["CIFR", "CORZ", "HUT", "IREN", "WULF"]) - mean_return(
+        ["BITF", "CLSK", "MARA", "RIOT"]
+    )
+    durations = series(s.completed, "realized_duration_seconds")[
+        : r["row3_epoch_duration"]["v2_epoch_duration_seconds"]["evaluated_pairs"]
+    ]
+    result = [
+        row(
+            "R1   Price · last close",
+            rmse("row1_spot_btc", "v2_spot_btc_close_usd"),
+            s.spot,
+            s.start,
+        ),
+        row(
+            "R2a   Hashrate · initial fleet",
+            rmse("row2_hashrate_and_difficulty", "v2_daily_active_hashrate_ehs"),
+            s.hr,
+            s.cut["estimated_active_hashrate_ehs"],
+        ),
+        row(
+            "R2b   Difficulty · last value",
+            rmse("row2_hashrate_and_difficulty", "v2_daily_difficulty_close"),
+            s.diff,
+            s.cut["difficulty_close"],
+        ),
+        row(
+            "R3   Epoch length · target",
+            rmse("row3_epoch_duration", "v2_epoch_duration_seconds"),
+            durations,
+            TARGET,
+        ),
+        row(
+            "R5   Mining equity spread · zero",
+            rmse("row5_ai_equity_spread", "v2_equity_spread_log_return"),
+            spread,
+        ),
+        row(
+            "R6   Positive fund outflow · zero",
+            rmse("row6_spot_etf_redemption", "v2_positive_part_redemption_btc"),
+            np.maximum(-flow, 0),
+        ),
+        row(
+            "R6   Net fund outflow · zero",
+            rmse("row6_spot_etf_redemption", "v2_signed_net_outflow_btc"),
+            -flow,
+        ),
+        row(
+            "R7a   Futures basis · last value",
+            rmse("row7_cme_basis_and_unwind", "v2_cme_annualized_basis_pct"),
+            *sessions(funds, "cme_annualized_basis_pct"),
+        ),
+        row(
+            "R8a   Strategy premium · last value",
+            r["row8_corporate_treasury"]["daily_gross_mnav"][0]["gross_mnav"]["scores"][
+                "rmse"
+            ],
+            *sessions(
+                data("corporate-treasuries-mnav-2023", "daily_mnav"),
+                "gross_mnav_multiple",
+            ),
+        ),
+    ]
+    curve = r["row9_binned_difficulty_curve"]["v2_hindcast_vs_realized"]
+    bins = curve["matched_bins"]
+    trailing = (
+        np.mean(
+            series(
+                [d for d in s.chain if d["date_utc"] <= CUTOFF][-365:],
+                "difficulty_close",
+            )
+        )
+        / s.cut["difficulty_close"]
+    )
+    for name, constant in [
+        ("unchanged", 1),
+        ("prior year", trailing),
+        ("Feb 19*", s.diff[1] / s.diff[0]),
+    ]:
+        for weight, metric, w in [
+            ("Equal bins", "equal_bin_rmse", None),
+            ("Day weights", "reference_weighted_rmse", series(bins, "reference_count")),
+        ]:
+            result.append(
+                row(
+                    f"R9   {weight} · {name}",
+                    curve[metric],
+                    series(bins, "reference_mean"),
+                    constant,
+                    w,
+                )
+            )
+    return result
+
+
+def benchmarks(s):
+    fig, a = chart(4.7)
+    rows = benchmark_rows(s)
+    a.set_xscale("log")
+    a.grid(False)
+    a.axvline(1, color=INK, lw=1)
+    a.set_xlim(0.42, 9)
+    a.set_ylim(len(rows) - 0.4, -1.45)
+    a.set_xticks([0.5, 1, 2, 4, 8], ["½", "1", "2", "4", "8"])
+    a.minorticks_off()
+    a.set_yticks(range(len(rows)), [r[0] for r in rows])
+    a.set_xlabel("Model error / simple error  ·  log scale")
+    a.text(0.45, -1, "Model lower", size=8, weight="bold", color=TEAL)
+    a.text(1.25, -1, "Simple benchmark lower", size=8, weight="bold", color=RED)
+    for i, (_, ratio) in enumerate(rows):
+        if i % 2 == 0:
+            a.axhspan(i - 0.48, i + 0.48, color=PALE, zorder=-2)
+        color = RED if ratio > 1 else TEAL
+        a.plot([1, ratio], [i, i], color=color, lw=1.6)
+        a.plot(ratio, i, "o" if ratio > 1 else "D", color=color, ms=5)
+        a.text(
+            1.02,
+            i,
+            f"{ratio:.3f}×",
+            transform=a.get_yaxis_transform(),
+            va="center",
+            size=8.5,
+        )
+    return fig
+
+
+def comparison(a, s, prefix, real, scale, unit):
+    low, mid, high = [
+        series(s.daily, f"hc_{prefix}_q{q}") / scale for q in ["05", "50", "95"]
+    ]
+    a.fill_between(
+        s.days, low, high, color="#ffe0ca", label="Model 5th–95th percentiles"
+    )
+    a.plot(s.days, mid, color=RED, ls="--", label="Model median", lw=1.6)
+    a.plot(s.days, real / scale, color=BLUE, label="Observed", lw=1.4)
+    a.set_ylabel(unit)
+    timeline(a, s)
+    return mid, high
+
+
+def price(s):
+    fig, a = chart(2.85)
+    mid, _ = comparison(a, s, "spot", s.spot, 1000, "Thousand USD per BTC")
+    key(a)
+    for y, col in [(s.spot[-1], BLUE), (mid[-1] * 1000, RED)]:
+        a.annotate(
+            f"${y:,.0f}",
+            (s.days[-1], y / 1000),
+            xytext=(5, 0),
+            textcoords="offset points",
+            color=col,
+            va="center",
+            weight="bold",
+        )
+    return fig
+
+
+def network(s):
+    fig, (a, b) = chart(4.15, 2, sharex=True)
+    mid, high = comparison(a, s, "hr", s.hr, 1, "Hashrate (EH/s)")
+    key(a)
+    comparison(b, s, "diff", s.diff, 1e12, "Difficulty (trillions)")
+    for values, text, dx in [
+        (mid, "May 30   Median = 0", -26),
+        (high, "Nov 5   95th percentile = 0", -26),
+    ]:
+        i = np.flatnonzero(values > 0)[-1] + 1
+        note(a, s.days[i], 0, text, dx, 15, RED)
+    return fig
+
+
+def bins(s):
+    fig, a = chart(3.2)
+    curve = s.rows["row9_binned_difficulty_curve"]
+    v2 = curve["v2_hindcast_vs_realized"]["matched_bins"]
+    old = curve["legacy_v1_vs_realized"]["matched_bins"]
+    x = np.arange(len(v2))
+    a.axhline(1, color=GRAY, lw=1.2, ls=":", label="Unchanged")
+    baseline = (
+        np.mean(
+            series(
+                [r for r in s.chain if r["date_utc"] <= CUTOFF][-365:],
+                "difficulty_close",
+            )
+        )
+        / s.cut["difficulty_close"]
+    )
+    a.axhline(baseline, color=TEAL, ls="--", lw=1, label="Prior year")
+    for rows, field, name, color, mark, offset in [
+        (old, "candidate_mean", "v1.2.0", GRAY, "s", 0),
+        (v2, "candidate_mean", "v2", RED, "^", 0.09),
+        (v2, "reference_mean", "Observed", BLUE, "o", -0.09),
+    ]:
+        a.plot(
+            x + offset,
+            series(rows, field),
+            marker=mark,
+            color=color,
+            ls="none",
+            ms=6,
+            label=name,
+        )
+    a.set_ylim(0.47, 1.31)
+    a.set_ylabel("Difficulty / Feb 17 difficulty")
+    key(a, 5)
+    a.set_xticks(
+        x,
+        [
+            f"{r['lower_usd'] / 1000:.0f}–{r['upper_usd'] / 1000:.0f}\n{r['reference_count']}"
+            for r in v2
+        ],
+        fontsize=8,
+    )
+    a.set_xlabel("Bitcoin price (thousand USD)  /  observed days per bin")
+    return fig
+
+
+def funds(s):
+    fig, (a, b, c) = chart(4.45, 3, gridspec_kw={"height_ratios": [2, 1, 1]})
+    records = data("etf-and-cme-flows-2024", "daily_flows")
+    opening = next(
+        r["estimated_etf_total_aum_btc"] for r in records if r["date_utc"] == CUTOFF
+    )
+    flows = np.array(
+        [r["etf_net_flow_btc"] or 0 for r in records if r["date_utc"] > CUTOFF]
+    )
+    windows = s.rows["row12_compliance_exit_cascade"]
+    summaries = windows["v2_etf_redemption_vs_legacy"]["rows"]
+    step = windows["exit_cascade_window_days"]
+    origin = date.fromisoformat(CUTOFF)
+    a.plot(
+        [origin, *s.days],
+        np.r_[opening, opening + flows.cumsum()] / 1000,
+        color=BLUE,
+        label="Opening stock + observed net flows",
+    )
+    a.plot(
+        [origin, *s.days[step - 1 :: step]],
+        np.r_[opening, opening - series(summaries, "candidate_cumulative_outflow_btc")]
+        / 1000,
+        "o--",
+        color=RED,
+        ms=4,
+        label="Model · 30-day endpoints",
+    )
+    a.set_ylabel("Stock (thousand BTC)")
+    timeline(a, s)
+    key(a, 2)
+    a.set_ylim(-80, 1550)
+    note(
+        a,
+        s.days[step * len(summaries) - 1],
+        0,
+        "Nov 14   Last complete window",
+        -30,
+        32,
+        RED,
+    )
+    months = np.array([d.month for d in s.days])
+    x = np.unique(months)
+    net = [flows[months == m].sum() / 1000 for m in x]
+    ends = np.r_[s.start, [s.spot[months == m][-1] for m in x]]
+    for ax, y, unit, col in [
+        (b, net, "Net flow\n(thousand BTC)", TEAL),
+        (c, 100 * (ends[1:] / ends[:-1] - 1), "BTC return\n(%)", BLUE),
+    ]:
+        ax.bar(x, y, color=col, width=0.65)
+        ax.axhline(0, color=INK, lw=0.8)
+        ax.set_xlim(1.5, 12.5)
+        ax.set_ylabel(unit, fontsize=8.5)
+    b.set_xticks([])
+    c.set_xticks(
+        x,
+        ["Feb*", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec*"],
+    )
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -530,6 +838,11 @@ PLOTS = [
     cascade,
     coverage,
     evaluation,
+    benchmarks,
+    price,
+    network,
+    bins,
+    funds,
 ]
 
 

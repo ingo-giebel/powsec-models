@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -51,6 +51,16 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-09-coverage.svg](study-09-coverage.svg) | Study plate 9: coverage (SVG) |
 | [study-10-evaluation.pdf](study-10-evaluation.pdf) | Study plate 10: evaluation (PDF) |
 | [study-10-evaluation.svg](study-10-evaluation.svg) | Study plate 10: evaluation (SVG) |
+| [study-11-benchmarks.pdf](study-11-benchmarks.pdf) | Study plate 11: benchmarks (PDF) |
+| [study-11-benchmarks.svg](study-11-benchmarks.svg) | Study plate 11: benchmarks (SVG) |
+| [study-12-price.pdf](study-12-price.pdf) | Study plate 12: price (PDF) |
+| [study-12-price.svg](study-12-price.svg) | Study plate 12: price (SVG) |
+| [study-13-network.pdf](study-13-network.pdf) | Study plate 13: network (PDF) |
+| [study-13-network.svg](study-13-network.svg) | Study plate 13: network (SVG) |
+| [study-14-bins.pdf](study-14-bins.pdf) | Study plate 14: bins (PDF) |
+| [study-14-bins.svg](study-14-bins.svg) | Study plate 14: bins (SVG) |
+| [study-15-funds.pdf](study-15-funds.pdf) | Study plate 15: funds (PDF) |
+| [study-15-funds.svg](study-15-funds.svg) | Study plate 15: funds (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion

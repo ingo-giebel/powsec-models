@@ -34,3 +34,30 @@ def test_vectors(tmp_path):
         assert not root.findall(".//{*}image")
         pdf = svg.with_suffix(".pdf").read_bytes()
         assert pdf.startswith(b"%PDF-") and b"/CreationDate" not in pdf
+
+
+def test_error_ratios():
+    rows = f.benchmark_rows(f.Study(f.PAPER / "inputs"))
+    assert len(rows) == 15
+    for (_, ratio), expected in zip(
+        rows,
+        [
+            39897 / 9075,
+            699.8 / 114.6,
+            11.81 / 11.39,
+            183507 / 64987,
+            0.028 / 0.0255,
+            7723 / 3388,
+            8777 / 4308,
+            5.08 / 5.67,
+            0.125 / 0.105,
+            0.064725 / 0.1075,
+            0.0755 / 0.0766,
+            0.064725 / 0.06105,
+            0.0755 / 0.03165,
+            0.064725 / 0.0625,
+            0.0755 / 0.0795,
+        ],
+        strict=True,
+    ):
+        assert ratio == pytest.approx(expected, rel=0.005)
