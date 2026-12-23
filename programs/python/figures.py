@@ -1020,7 +1020,11 @@ def render(folder, output):
         name = f"study-{i:02}-{plot.__name__}"
         mpl.rcParams["svg.hashsalt"] = name
         for ext, metadata in [("pdf", {"CreationDate": None}), ("svg", {"Date": None})]:
-            fig.savefig(output / f"{name}.{ext}", metadata=metadata)
+            path = output / f"{name}.{ext}"
+            fig.savefig(path, metadata=metadata)
+            if ext == "svg":
+                # Matplotlib wraps path commands with a space before the newline.
+                path.write_bytes(path.read_bytes().replace(b" \n", b"\n"))
         plt.close(fig)
 
 
