@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261223-005
+
+```yaml
+id: "CHG-20261223-005"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Adds attribution, warning performance, model boundaries and the closing summary.
 
 ## CHG-20261223-004
 

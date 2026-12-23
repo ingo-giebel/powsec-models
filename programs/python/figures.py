@@ -827,6 +827,150 @@ def funds(s):
     return fig
 
 
+def attribution(s):
+    fig, (a, b) = chart(2.95, 1, ncols=2, sharey=True)
+    for ax, metric, unit, scale in [
+        (a, "max_log_price_drawdown", "Maximum price drawdown\n(log points)", 1),
+        (
+            b,
+            "min_active_hashrate_fraction",
+            "Minimum active hashrate\n(percentage points)",
+            100,
+        ),
+    ]:
+        rows = [
+            r
+            for r in s.shapley
+            if r["record_type"] == "main_effect" and r["estimand"] == metric
+        ]
+        ax.grid(False)
+        ax.axvline(0, color=INK, lw=0.9)
+        for i, r in enumerate(rows):
+            v = float(r["shapley_mean"]) * scale
+            if i % 2 == 0:
+                ax.axhspan(i - 0.45, i + 0.45, color=PALE, zorder=-2)
+            ax.barh(i, v, color=BLUE if v >= 0 else RED, height=0.36)
+            ax.text(
+                0.95 if ax == a else 0.05,
+                i,
+                f"{v:+.6f}" if ax == a else f"{v:+.3f}" if v else "0",
+                transform=ax.get_yaxis_transform(),
+                ha="right" if ax == a else "left",
+                va="center",
+                size=8.5,
+                color="white" if i == 4 else INK,
+                weight="bold",
+            )
+        ax.set_xlabel(unit)
+        ax.set_ylim(4.5, -0.5)
+    a.set_xlim(-0.04, 1.22)
+    b.set_xlim(-6, 0.55)
+    a.set_yticks(
+        range(5),
+        [
+            "1   Difficulty",
+            "2   Equity link",
+            "3   Pool routing",
+            "4   Fees",
+            "5   Liquidity",
+        ],
+    )
+    return fig
+
+
+def warnings(s):
+    fig, (a, b) = chart(3.42, 1, ncols=2, sharey=True)
+    labels = {
+        "p1_hashprice_forward": ("Hashrate · 7 days", 6, 10),
+        "p2_epoch_dilation_warning": ("Slow epoch", 7, -5),
+        "p2_downward_retarget_warning": ("Lower difficulty", -4, -5),
+        "p2_daily_forward_retarget": ("Retarget · 14 days", 9, 1),
+        "p3_etf_forward_session_acute_outflow": ("Fund outflow · 5 sessions", 7, -2),
+        "p3_cme_pre_interval_contraction": ("Futures contraction", -6, 9),
+        "composite_forward_horizon": ("Price drop · 5 days", 8, 3),
+        "p1_hashprice_coincident": ("Hashrate", 7, 7),
+        "p3_etf_coincident_net_outflow": ("Net outflow", 9, -6),
+        "p3_etf_coincident_acute_outflow": ("Large outflow", 8, 7),
+        "p3_cme_in_interval_contraction": ("Futures contraction", -9, -6),
+        "p3_cme_in_interval_acute_unwind": ("Large unwind", -6, 11),
+        "composite_coincident": ("Price drop", 8, 5),
+    }
+    for ax, title in [(a, "Before the event"), (b, "Same day or interval")]:
+        ax.set_xlim(-0.04, 1.04)
+        ax.set_ylim(-0.04, 1.1)
+        ax.plot([0, 1], [0, 1], "--", color=GRAY, lw=1)
+        ax.set_xticks(np.arange(0, 1.1, 0.2))
+        ax.set_xlabel("False-alarm rate")
+        ax.set_title(title, size=9, weight="bold")
+    a.set_ylabel("Recall")
+    a.text(0.56, 0.42, "No skill", rotation=40, size=8, color=GRAY)
+    for r in s.warnings:
+        if not r["false_alarm_rate"]:
+            continue
+        ax = a if r["record_type"].endswith("predictive") else b
+        x, y = float(r["false_alarm_rate"]), float(r["recall"])
+        text, dx, dy = labels[r["date_or_label"]]
+        col = RED if text.startswith("Price") else BLUE
+        ax.plot(x, y, "D" if col == RED else "o", color=col, ms=5)
+        note(ax, x, y, text, dx, dy, col)
+    return fig
+
+
+def limits(s):
+    fig, a = panel(3, "Model boundaries  /  schematic")
+    for x, label in [(1, "Included"), (51, "Not established")]:
+        a.text(x, 81, label, weight="bold")
+    for i, (left, right) in enumerate(
+        [
+            ("Historical replay with equity data", "Future Bitcoin prices"),
+            (
+                "Four representative mining fleets",
+                "Each operator’s actual shutdown price",
+            ),
+            ("Control inferred from block shares", "Who chose every block template"),
+            ("Queue-based fee response", "Every transaction’s bid and priority"),
+            ("Redemptions and limited market depth", "Two-way demand for fund shares"),
+        ]
+    ):
+        y = 64 - i * 15
+        box(a, 1, y, 48, 13, left, color=TEAL)
+        box(a, 51, y, 48, 13, right, color=RED)
+    return fig
+
+
+def findings(s):
+    fig, a = panel(
+        3.8, "Observations and implications  /  February 18 – December 6, 2026"
+    )
+    for i, (left, right) in enumerate(
+        [
+            (
+                f"Price fell {100 * (1 - s.spot.min() / s.spot.max()):.1f}% from peak to low.",
+                f"Difficulty ended {100 * (s.diff[-1] / s.cut['difficulty_close'] - 1):.1f}% above its starting level. It did not track the sell-off.",
+            ),
+            (
+                "All four fleets fell below marginal break-even on December 5.",
+                f"The network still ran at an estimated {s.hr[s.spot.argmin()]:.0f} EH/s. A cost threshold is not a price floor.",
+            ),
+            (
+                "Fund flows moved with price in the same session.",
+                "The association weakened in the next session. Timing matters.",
+            ),
+            (
+                "The model depleted the funds almost completely.",
+                "The simulated collapse depended on selling without offsetting inflows.",
+            ),
+            (
+                "Slow blocks flagged all nine downward difficulty changes.",
+                "The alerts concerned mining conditions, not the next Bitcoin price.",
+            ),
+        ]
+    ):
+        y = 72 - i * 17
+        box(a, 1, y, 98, 15, f"{i + 1}   {left}", right, color=TEAL if i != 3 else RED)
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -843,6 +987,10 @@ PLOTS = [
     network,
     bins,
     funds,
+    attribution,
+    warnings,
+    limits,
+    findings,
 ]
 
 
@@ -862,7 +1010,6 @@ def render(folder, output):
             "ytick.color": INK,
             "axes.axisbelow": True,
             "pdf.fonttype": 42,
-            "svg.hashsalt": "powsec-figures",
             "path.simplify": False,
         }
     )
@@ -871,6 +1018,7 @@ def render(folder, output):
     for i, plot in enumerate(PLOTS, 1):
         fig = plot(study)
         name = f"study-{i:02}-{plot.__name__}"
+        mpl.rcParams["svg.hashsalt"] = name
         for ext, metadata in [("pdf", {"CreationDate": None}), ("svg", {"Date": None})]:
             fig.savefig(output / f"{name}.{ext}", metadata=metadata)
         plt.close(fig)

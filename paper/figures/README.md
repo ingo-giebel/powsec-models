@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -61,6 +61,14 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-14-bins.svg](study-14-bins.svg) | Study plate 14: bins (SVG) |
 | [study-15-funds.pdf](study-15-funds.pdf) | Study plate 15: funds (PDF) |
 | [study-15-funds.svg](study-15-funds.svg) | Study plate 15: funds (SVG) |
+| [study-16-attribution.pdf](study-16-attribution.pdf) | Study plate 16: attribution (PDF) |
+| [study-16-attribution.svg](study-16-attribution.svg) | Study plate 16: attribution (SVG) |
+| [study-17-warnings.pdf](study-17-warnings.pdf) | Study plate 17: warnings (PDF) |
+| [study-17-warnings.svg](study-17-warnings.svg) | Study plate 17: warnings (SVG) |
+| [study-18-limits.pdf](study-18-limits.pdf) | Study plate 18: limits (PDF) |
+| [study-18-limits.svg](study-18-limits.svg) | Study plate 18: limits (SVG) |
+| [study-19-findings.pdf](study-19-findings.pdf) | Study plate 19: findings (PDF) |
+| [study-19-findings.svg](study-19-findings.svg) | Study plate 19: findings (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -77,3 +85,121 @@ Canonical SVG SHA-256 digests (`powsec-cli` `2.1.0` on reference target `aarch64
 - `fig2-table3-scorecard-comparison.svg`: `bd0a027afe4421bf627b7f571bc2efc0b24a131905a96f5505827bb407dcaad7`
 - `fig3-engine-shapley-attribution.svg`: `328ab1432ef0a48411bdf2243dc11b5a7d4d5e17b004f472d79c5ae2d3ba9ee4`
 - `fig4-early-warning-timeline.svg`: `0d2d029f078b3cb79c446487a952991806ffdf31ff77480560742cc18befb6be`
+
+## 3. Messages and proposed captions
+
+Use the bold sentence as the one-line message and the start of the caption. The study covers February 18 through December 6, 2026, unless noted. The 6.5-inch PDF and SVG pairs contain the same marks. The first four `fig` pairs above are separate historical outputs; the conversion command in section 2 applies only to those pairs.
+
+### 3.1 Overview
+
+**Bitcoin lost half its peak value, but mining difficulty ended higher.** Difficulty measures the work required to find a block. Hashprice, expected daily mining revenue per unit of computing power, tracked the price more closely. Each series starts at 100 on February 17. July 22 marks the low in estimated computing power, not a fourth plotted series.
+
+### 3.2 Literature
+
+**Four research strands leave one shared question open.** The review screened 2,628 distinct works and included 1,161. The schematic groups recurring questions rather than assigning each study to exactly one category.
+
+### 3.3 Model
+
+**A price shock can change both mining activity and the next round of selling.** Each numbered component, or engine, represents one mechanism. Arrows trace selected directions of influence, not their strength. The external driver supplies the initial Bitcoin and equity shocks.
+
+### 3.4 Epochs
+
+**Nine of 21 completed periods led to lower difficulty.** Each epoch spans 2,016 blocks. The upper panel compares elapsed time with the 14-day target. The lower panel shows the next retarget, the change in difficulty at the boundary. The first epoch began before the cutoff.
+
+### 3.5 Fleets
+
+**The December 5 close fell below all four modeled shutdown thresholds.** Dashed lines hold December 5 difficulty and fees fixed and vary only the price. They represent marginal operating decisions, not full costs or historical daily thresholds. AI sites also serve artificial intelligence customers.
+
+### 3.6 Pools
+
+**Two or three entities accounted for at least 51% of blocks on any given day.** The upper panel bounds concentration under different assignments of unattributed blocks. The lower panel counts the fewest entities needed to reach that share. Block attribution does not establish common control of transaction selection.
+
+### 3.7 Fees
+
+**A longer queue raises the next clearing fee more than proportionally above its floor.** The schematic varies only the closing queue. One usable block excludes reserved space. Labels give satoshis per virtual byte, a fee per unit of transaction size. This is a rule, not a fitted scatterplot.
+
+### 3.8 Liquidity
+
+**The modeled funds can sell but cannot attract fresh inflows.** The schematic shows how losses can trigger redemptions, add sell orders and deepen price losses. The loop weakens as funds run out of Bitcoin.
+
+### 3.9 Data
+
+**The cutoff separates what was available in February from later observations.** Marks show dates of available records, not continuous trading or complete fields. Corporate disclosures enter on acceptance and futures positions on release, not on the dates they describe. The dashed line marks February 17.
+
+### 3.10 Evaluation
+
+**Three comparisons answer different questions.** The frozen grids test static relationships. The historical replay uses observed equity returns and cannot serve as a prospective forecast. Switching links on and off under the same shocks isolates their contribution inside the model.
+
+### 3.11 Benchmarks
+
+**Simple benchmarks usually had smaller errors.** Root mean squared error (RMSE) measures the typical size of a miss, giving larger misses more weight. A ratio above one favors the simple benchmark. R3 covers 19 matched epochs. R9 compares difficulty ratios by price bin. The prior year uses 365 days ending February 17. The starred February 19 value uses information unavailable at the cutoff.
+
+### 3.12 Price
+
+**The observed price finished well above the simulated range shown.** The line and band summarize the daily median and 5th to 95th percentiles across 256 historical replays. The December 6 close was $46,391, versus a median of $10,340. The band is not a forecast interval.
+
+### 3.13 Network
+
+**Median active computing power reached zero in the model, not on the network.** The median remained zero at daily closes from May 30, and the 95th percentile from November 5. Difficulty barely moved in the median replay. Daily percentiles do not prove a continuous halt on every path. EH/s means quintillions of hashes per second.
+
+### 3.14 Price bins
+
+**The new curve improved on the old one, but a constant was competitive.** Each marker is a mean difficulty relative to February 17 within a $5,000 price interval. The lower row counts observed days. Only one observed close supports the lowest bin. The prior-year line uses no evaluation days.
+
+### 3.15 Funds
+
+**The model almost emptied the funds while real holdings fell much less.** The upper panel adds reported net flows to the opening spot exchange-traded fund balance and compares it with mean simulated balances at nine 30-day endpoints. The model series ends November 14, not December 6. The bars pair calendar-month net flows with Bitcoin returns. February and December are partial months.
+
+### 3.16 Attribution
+
+**Liquidity drove the simulated price drawdown and much of the loss of computing power.** A Shapley value averages the effect of adding a link across all possible orders. Bars show contributions to the largest log-price decline and to the lowest active share of initial computing power. Positive drawdown means a larger loss. Attribution depends on the calibration and switches used.
+
+### 3.17 Warnings
+
+**Slow blocks warned of lower difficulty more reliably than the combined signal warned of price drops.** Recall counts the share of events flagged. The false-alarm rate counts the share of nonevents flagged. The diagonal marks equal rates. The panels separate advance alerts from same-period detection. Each point tests its own target; only the price-drop points score Bitcoin losses directly.
+
+### 3.18 Limits
+
+**The model tests mechanisms, not a future price.** Each row pairs a modeled feature with a question it cannot settle. In particular, observed block shares cannot identify every actor choosing transactions, and a redemption rule cannot describe fund purchases.
+
+### 3.19 Findings
+
+**The historical stress test rejects a mechanical price floor and exposes an exaggerated sell-off.** Mining continued below modeled break-even levels. Same-session flows did not establish a leading price signal. Slower blocks provided an operational warning, not a price target.
+
+## 4. Numerical provenance
+
+Table 2 identifies every data source. The [inputs](inputs/) directory holds the original report manifest and only the four files the renderer consumes. The manifest also lists files not copied here. The renderer verifies each consumed file against its entry. Repository observations come from [data](../../data/README.md). Static labels and diagram parameters describe the frozen study, not additional fitted inputs.
+
+**Table 2.** Plate provenance. `Plate` gives the sequence number, `Source` the file or record, and `Transformation` the plotted quantity.
+
+| Plate | Source | Transformation |
+|---|---|---|
+| 1 | `hindcast-daily-summary.csv`, spot and chain snapshots | Divide by Feb 17 levels. Base hashprice = price × (subsidy + fee per block) × 86,400 × 10¹⁵ / (difficulty × 2³²). |
+| 2 | [paper.qmd](../paper.qmd), literature screening | Record, unique and included counts; qualitative grouping. |
+| 3, 8, 10, 18 | [paper.qmd](../paper.qmd), model and methods | Selected links, omissions and five binary switches (32 combinations). |
+| 4 | `btc-consensus-epochs`, scorecard R3 | Epochs 464–484; elapsed seconds / 86,400 and following difficulty change in percent. |
+| 5 | Daily summary and [February scenario](../../configuration/ex-ante-bitcoin-20260217.json) | Dec 5 price × marginal cost / hashprice. Costs = 0.024 × joules per terahash × effective power rate (55, 52, 47, 64 USD/MWh). |
+| 6 | `mining-pools-and-bip110` | Daily entity concentration bounds and `entity_nakamoto_coefficient_51`. |
+| 7 | February scenario, `engine4_fee_thermostat` | Floor 1 plus reference 8 times backlog to power 1.35. Display domain 0–4 blocks. |
+| 9 | Seven evaluation snapshots in `data/` | Record dates from `as_of_utc` or `effective_released_utc`; calendar rows include market closures. |
+| 11 | `table3-scorecard.json`, R1–R8 | Divide reported RMSE by fixed-origin RMSE. Use final pre-cutoff values, a 14-day target or zero as labeled. Exclude missing sessions. |
+| 11 | `public-miners-filings`, [score definitions](../../configuration/backtest-policy.json) | R5 uses equal-weight log returns of CIFR, CORZ, HUT, IREN and WULF minus BITF, CLSK, MARA and RIOT. |
+| 11, 14 | Scorecard R9, chain snapshot | Ten matched bins, weighted equally or by observed days. Constants: unchanged, prior 365-day mean or first later retarget, relative to Feb 17. |
+| 12, 13 | Daily summary | Spot, active computing power and difficulty: observed levels and daily simulated quantiles. Dates start the final zero runs. |
+| 15 | `etf-and-cme-flows`, daily summary, R12 | Feb 17 stock plus signed flows, versus opening stock less mean cumulative fund redemptions. Calendar returns use the preceding close. |
+| 16 | `engine-ablation-shapley.csv` | `main_effect` means for `max_log_price_drawdown` and 100 × `min_active_hashrate_fraction`. |
+| 17 | `early-warning-indicators.csv` | All 13 classifications reporting both recall and false-alarm rate; no invented negatives for onset or sale-window tests. |
+| 19 | Plates 1, 4, 5, 13, 15, 17 | Peak-to-low close, final difficulty change, low-date hashrate and alert counts. Compare net flow ranks to same and following session returns. |
+
+## 5. Original figure assessment
+
+Table 3 records the proposed editorial use of the original report figures. None of their files has been rewritten.
+
+**Table 3.** Editorial assessment. `Original` names the report figure and `Recommendation` describes what to retain or replace.
+
+| Original | Recommendation |
+|---|---|
+| 1 | The hashrate divergence is clear, but four panels and a shared key obscure it. Use plates 12 and 13 in the main text; keep the fee series as a diagnostic. |
+| 2 | Replace with 11 and 14. The old comparison supports improvement over the frozen curve only and omits the simple alternatives. |
+| 3 | Useful for comparing attribution methods and pool concentration. Use 16 for the price question, absent from the original. |
+| 4 | Useful for dating stress episodes, not for distinguishing timely hits from false alarms. Use 17 to evaluate the warnings. |
