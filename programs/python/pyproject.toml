@@ -1,0 +1,12 @@
+[project]
+name = "powsec-figures"
+version = "0.1.0"
+requires-python = "==3.14.11"
+dependencies = ["matplotlib==3.11.2", "numpy==2.5.5"]
+
+[dependency-groups]
+dev = ["pytest>=9.2.0", "pytest-cov>=7.1.0", "ruff>=0.17.8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"

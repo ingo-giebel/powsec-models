@@ -198,6 +198,16 @@ step "taplo fmt --check"
 git -C "$project_root" ls-files -z --cached --others --exclude-standard -- '*.toml' |
     (cd "$project_root" && RUST_LOG=warn xargs -0 taplo fmt --check)
 
+step "Python figure checks"
+(
+    cd "$project_root/programs/python"
+    export UV_PROJECT_ENVIRONMENT="$test_tmp/figures-venv" MPLCONFIGDIR="$test_tmp/mpl"
+    export PYTHONDONTWRITEBYTECODE=1 RUFF_CACHE_DIR="$test_tmp/ruff"
+    uv run --locked ruff format --check .
+    uv run --locked ruff check .
+    uv run --locked pytest
+)
+
 step "rustc --version against rust-toolchain.toml"
 rust_root="$project_root/programs/rust"
 pinned=$(sed -n 's/^channel = "\(.*\)"$/\1/p' "$rust_root/rust-toolchain.toml")

@@ -2,17 +2,31 @@
 title: "PoW Security Models programs changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models programs changelog
 
 This changelog records intentional changes to the programs directory of PoW Security Models and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "programs"
+breaking: false
+```
+
+Registers the Python publication helper alongside Rust and shell.
 
 ## CHG-20261222-002
 

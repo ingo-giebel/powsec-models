@@ -2,17 +2,31 @@
 title: "PoW Security Models Shell root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Shell root changelog
 
 This changelog records intentional changes to the Shell language root of PoW Security Models and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "programs/shell"
+breaking: false
+```
+
+Checks Python formatting, tests, coverage and dependency licenses in the existing validation lanes.
 
 ## CHG-20261222-001
 

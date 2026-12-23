@@ -180,6 +180,22 @@ The rule has severity `warning`, is verified in a manual review, and applies to 
 
 The review question is: Did the run use committed timeout settings, leave no missed mutant, and explicitly resolve each timeout without treating it as caught?
 
-## 4. Changes in standard set 2.0.1
+## 4. Python module
+
+These rules fix the commands that the lanes run for Python code. This module section applies because the project declares the module `python`.
+
+### 4.1 TST-019 Python tests
+
+`check-fast` MUST run the Python tests with `uv run --locked pytest`.
+
+The rule has severity `error`, is checked automatically, and applies to `programs/shell/check-fast.sh` in every topology for the modules `python`. The locked run uses exactly the interpreter and packages that `uv.lock` pins. Sources: `SD-21`.
+
+### 4.2 TST-020 Python coverage
+
+`check-full` MUST measure the line coverage of the Python code with `pytest-cov` and fail below `coverage_threshold`, 70 percent by default.
+
+The rule has severity `error`, is checked automatically, and applies to `programs/shell/check-full.sh` in every topology for the modules `python`. The Python helpers meet the same coverage threshold as the Rust code. Sources: `SD-21` and `SD-09`.
+
+## 5. Changes in standard set 2.0.1
 
 Review-20261202-01 hardening and ergonomic standard-set refinements: action-plan verification, anti-hollowing inventory and section-span checks, YAML-vs-table milestone parity, strict local SVG images, commit ancestry proofs, priority-based branch-protection readback, schema fixture verification, and expanded technical table/glossary/prose-link ergonomics. The release changes no rule of this standard.

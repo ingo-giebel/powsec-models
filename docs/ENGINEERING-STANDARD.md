@@ -300,11 +300,29 @@ The rule has severity `error`, is answered as a review task by the invoking agen
 
 The review question is: Does this program write results only to standard output and diagnostics only to standard error?
 
-## 6. Shell module
+## 6. Python module
+
+These rules fix the scope and the pinning of Python code. This module section applies because the project declares the module `python`.
+
+### 6.1 ENG-021 Python scope
+
+Python code MUST be limited to bounded helper scripts that own no canonical data, persistent writes, or correctness-bearing logic.
+
+The rule has severity `error`, is answered as a review task by the invoking agent, and applies to `programs/python/**/*.py` in every topology for the modules `python`. Maintained logic belongs to the typed and tested Rust code, while Python stays replaceable. Sources: `SD-04`.
+
+The review question is: Is this file a bounded helper that owns no canonical data, persistent writes, or correctness-bearing logic?
+
+### 6.2 ENG-022 Python pins
+
+Every Python root MUST contain `.python-version`, `pyproject.toml`, and `uv.lock`.
+
+The rule has severity `error`, is checked automatically, and applies to `**` in every topology for the modules `python`. The interpreter pin and the lockfile make every helper run reproducible with `uv`. Sources: `SD-15` and `SD-18`.
+
+## 7. Shell module
 
 These rules fix the scope and the failure behavior of shell scripts. This module section applies because the project declares the module `shell`.
 
-### 6.1 ENG-023 Thin shell scripts
+### 7.1 ENG-023 Thin shell scripts
 
 Every shell script MUST be a thin entry point that calls maintained programs and tools without owning correctness-bearing logic.
 
@@ -312,46 +330,46 @@ The rule has severity `error`, is answered as a review task by the invoking agen
 
 The review question is: Does this script only sequence programs and tools, leaving every correctness-bearing decision to maintained code?
 
-### 6.2 ENG-024 Shell strict mode
+### 7.2 ENG-024 Shell strict mode
 
 Every shell script MUST run `set -euo pipefail` before its first command.
 
 The rule has severity `error`, is checked automatically, and applies to `programs/shell/**/*.sh` in every topology for the modules `shell`. The options stop a script at the first failing command, unset variable, or failing pipeline stage. Sources: `PS-STD-09`.
 
-## 7. Project manifest and generated standards
+## 8. Project manifest and generated standards
 
 These rules fix the project manifest and the generated core documents of the standard set.
 
-### 7.1 SET-001 Project manifest
+### 8.1 SET-001 Project manifest
 
 The project root MUST contain `project-manifest.json` that is valid against the project-manifest schema of the standard set.
 
 The rule has severity `error`, is checked automatically, and applies to `**` in every topology. The manifest is the single machine-readable record of the project's type, settings, and standard-set version. Sources: `OD-05` and `PS-OPS-06`.
 
-### 7.2 SET-002 Unmodified core
+### 8.2 SET-002 Unmodified core
 
 Every generated core document MUST match the SHA-256 checksum that the project manifest records for it.
 
 The rule has severity `error`, is checked automatically, and applies to `**` in every topology. Core documents are generated and never edited by hand; project rules belong in extension standards and deviations in waivers. Sources: `OD-04` and `PS-DOC-05`.
 
-### 7.3 SET-003 Current core
+### 8.3 SET-003 Current core
 
 Every generated core document MUST equal the rendering of the rule catalog for the standard-set version that the project manifest records.
 
 The rule has severity `error`, is checked automatically, and applies to `**` in every topology. The human-readable standard cannot drift from the catalog that the checker applies. Sources: `OD-04`, `PS-STD-04`, and `PS-DOC-05`.
 
-### 7.4 SET-004 Complete core
+### 8.4 SET-004 Complete core
 
 The project manifest MUST record exactly one generated core document for every standard that applies to the project and none for any other standard.
 
 The rule has severity `error`, is checked automatically, and applies to `**` in every topology. Only a complete record lets the checker detect a missing, superfluous, or hand-edited core document. Sources: `OD-04`, `PS-DOC-01`, and `PS-DOC-05`.
 
-### 7.5 SET-005 Pinned release
+### 8.5 SET-005 Pinned release
 
 The manifest of a standalone or umbrella project SHOULD pin the release of Project Scaffolder in `tools.project-scaffolder.version`, and the tool MUST refuse to check or extend a project that pins another release.
 
 The rule has severity `warning`, is checked automatically, and applies to `project-manifest.json` in the topologies `standalone` and `umbrella`. The pin keeps validation on the declared release instead of silently applying a different set of rules. Sources: `OD-09` and `PS-NFR-01`.
 
-## 8. Changes in standard set 2.0.1
+## 9. Changes in standard set 2.0.1
 
 Review-20261202-01 hardening and ergonomic standard-set refinements: action-plan verification, anti-hollowing inventory and section-span checks, YAML-vs-table milestone parity, strict local SVG images, commit ancestry proofs, priority-based branch-protection readback, schema fixture verification, and expanded technical table/glossary/prose-link ergonomics. For this standard, the release changes `ENG-036`.
