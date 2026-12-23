@@ -286,7 +286,7 @@ only after we had corrected an error in our data cleaning.
 part; the price itself cannot, at least not with these models. A price
 fall of 50\% did not break the network. From December 24, 2026, all
 eight forecasts are scheduled to appear daily, shortly after midnight
-UTC.
+UTC, together with later ones for trading volume and the daily span.
 \end{abstract}
 {\bfseries \emph Keywords}
 \def\sep{\textbullet\ }
@@ -1448,8 +1448,17 @@ logarithm). A third put all three models through the checks of
 Section~\ref{sec-stress}: it left out single years, trained on four
 years only and added one-year rules, and it repeated the volume tests
 with data from Bitstamp. All three passed every check. These forecasts
-came after the eight above and are not part of the daily publication
-yet.
+came after the eight above. They are scheduled to appear daily from
+December 24, 2026 as well, each with a 90\% range built from past
+errors. Since 2023, that range has held 85\% of outcomes for tomorrow's
+volume, 90\% for the seven-day volume and 92\% for the span.
+
+\textbf{Both one-day forecasts are too high for Saturdays.} Saturdays
+have become much quieter than the models expect, because they learn from
+all years. On Saturdays since 2023, the range held only 49\% of outcomes
+for volume and 71\% for the span, and against rules that look back one
+year almost no gain was left. We saw this after choosing the models and
+left them unchanged.
 
 \subsection{How solid are these results?}\label{sec-stress}
 
@@ -1610,17 +1619,18 @@ scheduled for every day, shortly after midnight UTC, when the day they
 describe has just begun. Models and rules use nothing that happened
 after midnight. The first file appeared on December 23, 2026. It holds
 five forecasts and was made late in the day, so only its difficulty
-forecast counts. All eight are scheduled from December 24; on the day of
-an adjustment, the difficulty forecast can be missing. The fees of the
-last day are provisional, and the model for falls is refitted daily
-instead of weekly. From that day, each file also holds the forecasts of
-the rules that look back one year. The main question is whether the
-one-day swing forecast beats every simple rule in the error measure of
-the test. Next to it, we will report its average miss in percentage
-points. We will evaluate all forecasts whose outcome is known by June
-29, 2027, and report the result whatever it is. Because a few trades at
-an extreme price can decide the swing score, we will report it with
-Coinbase and with Bitstamp prices.
+forecast counts. All eight are scheduled from December 24, together with
+volume and the daily span; on the day of an adjustment, the difficulty
+forecast can be missing. The fees of the last day are provisional, and
+the models for falls, volume and the span are refitted daily instead of
+weekly. From that day, each file also holds the forecasts of the rules
+that look back one year. The main question is whether the one-day swing
+forecast beats every simple rule in the error measure of the test. Next
+to it, we will report its average miss in percentage points. We will
+evaluate all forecasts whose outcome is known by June 29, 2027, and
+report the result whatever it is. Because a few trades at an extreme
+price can decide the swing score, we will report it with Coinbase and
+with Bitstamp prices.
 
 \section{Limitations}\label{sec-limits}
 
@@ -3875,14 +3885,15 @@ an onset.
 \textbf{Forecast models.} The program
 \texttt{programs/python/forecast.py} makes the forecasts, scores them
 and recalculates the errors of the eight forecasts in
-Section~\ref{sec-works}, with \(p\)-values before correction. The
+Section~\ref{sec-works} and of those for volume and daily span in
+Section~\ref{sec-volume}, with \(p\)-values before correction. The
 corrected values, the failed candidates, the further checks and the
-tests on direction, horizon, other cryptocurrencies, volume and daily
-span come from research programs that are not in the repository yet. The
-directory \texttt{forecasts} holds the rules, the results for all test
-periods and every published forecast. Prices come from Coinbase and
-Bitstamp, block counts and fees from Coin Metrics, and difficulty from
-mempool.space.
+tests on direction, horizon and other cryptocurrencies come from
+research programs that are not in the repository yet. The directory
+\texttt{forecasts} holds the rules, the results for all test periods and
+every published forecast. Prices come from Coinbase and Bitstamp, volume
+from Coinbase, block counts and fees from Coin Metrics, and difficulty
+from mempool.space.
 
 Code, settings, data and the source of this paper are available at
 \href{https://github.com/IngoGiebel/powsec-models}{github.com/IngoGiebel/powsec-models}

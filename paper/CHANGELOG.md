@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.26.0"
+version: "0.27.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-003
+
+```yaml
+id: "CHG-20261224-003"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+States that the forecasts of trading volume and the daily span are now part of the daily publication, how often their 90% ranges held since 2023, and that both one-day forecasts are too high for Saturdays. No test result changes.
 
 ## CHG-20261224-002
 
