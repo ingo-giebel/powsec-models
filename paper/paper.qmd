@@ -386,7 +386,7 @@ For mining power, two engines matter. Of the total reduction of 0.087 in the min
 
 **Pools.** Two owners together found more than half of the day's blocks on 171 of 292 days; on the other 121 days it took three (@fig-pools). Counting pools by name hides this: two named pools were enough on only 60 days. This concentration persisted throughout the period, whatever the price did. The proposed protocol change BIP-110 never came close to adoption: support peaked at 51 of 2,016 blocks, or 2.5% [@bip-0110-reduced-data-softfork].
 
-**Fees.** The model fails here. The observed typical fee rate stayed between 0.9 and 5.5 satoshis per virtual byte (sat/vB). The model's error is 11,188 sat/vB, because long simulated halts let the queue grow without limit. The last value has an error of 0.67. The model also loses on the share of fees paid for inscriptions, data stored in transactions (0.258 against 0.039). Including these two rows, simple rules win ten of eleven comparisons.
+**Fees.** The model fails here. The observed typical fee rate stayed between 0.9 and 5.5 satoshis per virtual byte (sat/vB). The model's error is 11,188 sat/vB; the last value has an error of 0.67. During long simulated halts, the queue swells to hundreds of full blocks. The model caps it at 300 blocks, but at that length its fee formula already gives about 17,700 sat/vB. The two sides are not measured identically: the observed value is a daily median, the simulated one a closing rate. That cannot explain a gap of this size. The model also loses on the share of fees paid for inscriptions, data stored in transactions (0.258 against 0.039). Including these two rows, simple rules win ten of eleven comparisons.
 
 **AI business.** Many miners now also rent out computing capacity for AI. On December 4, when bitcoin fell sharply, the shares of five miners with AI business lost 9.8% on average and those of four pure miners 11.7% (mean log returns). Over all 202 sessions, the AI group lagged by 0.21 log points in total, which is not statistically distinguishable from zero. We find no clear evidence that the AI business protected or harmed these miners.
 
@@ -458,7 +458,7 @@ We tested whether simple indicators warn of trouble in time (@fig-warnings, @tbl
 
 Three observations would change our view: mining power that drops sharply when revenue stays below cost for months; fund outflows that persist while no new buyers appear; and several epochs in a row that run far beyond two weeks.
 
-The next version of the model should let money flow into funds as well as out, replace the four fleets with a realistic spread of costs, and limit the growth of the fee queue. We will fix these changes, the benchmarks and the success criteria before looking at new data. Until then, the main result is a negative one, and a useful one: a plausible, carefully checked model of the death spiral was tested against a real price crash, and the data did not support it.
+The next version of the model should let money flow into funds as well as out, replace the four fleets with a realistic spread of costs, and correct how fees respond to a long queue. We will fix these changes, the benchmarks and the success criteria before looking at new data. Until then, the main result is a negative one, and a useful one: a plausible, carefully checked model of the death spiral was tested against a real price crash, and the data did not support it.
 
 \appendix
 

@@ -242,8 +242,9 @@
       </dl>
       <div class="test">
         <div>
-          <h3><span class="big">8 of 9</span>calendar comparisons favored the simple benchmark.</h3>
+          <h3><span class="big">8 of 9</span>main comparisons favored the simple benchmark.</h3>
           <p>We used values known on February 17: the last observation, the starting fleet’s capacity, the target epoch length or zero for flows and return differences. Only the gap between futures and spot prices had a smaller error in the coupled model, and there the average of the previous year did better still (4.62).</p>
+          <p>Fees were the largest failure. When simulated mining stalled, the queue of transactions swelled and the fee rate missed by 11,188 satoshis per virtual byte, against 0.67 for the last value. A satoshi is a hundred-millionth of a bitcoin. The model also lost on the share of fees paid for stored data (0.258 against 0.039). Counting both, simple benchmarks won 10 of 11.</p>
           <p>The coupled model was better at predicting the next difficulty at 19 matched adjustments (error 5.74 trillion, against 10.91 for the last value). That comparison covers only the simulated paths that reached each adjustment.</p>
           <p>The model had extra information. We held its settings fixed but supplied the actual returns of AI and high-performance computing stocks during the test. This was a historical replay, not a forecast made in February.</p>
         </div>

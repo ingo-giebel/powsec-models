@@ -1475,11 +1475,15 @@ change BIP-110 never came close to adoption: support peaked at 51 of
 
 \textbf{Fees.} The model fails here. The observed typical fee rate
 stayed between 0.9 and 5.5 satoshis per virtual byte (sat/vB). The
-model's error is 11,188 sat/vB, because long simulated halts let the
-queue grow without limit. The last value has an error of 0.67. The model
-also loses on the share of fees paid for inscriptions, data stored in
-transactions (0.258 against 0.039). Including these two rows, simple
-rules win ten of eleven comparisons.
+model's error is 11,188 sat/vB; the last value has an error of 0.67.
+During long simulated halts, the queue swells to hundreds of full
+blocks. The model caps it at 300 blocks, but at that length its fee
+formula already gives about 17,700 sat/vB. The two sides are not
+measured identically: the observed value is a daily median, the
+simulated one a closing rate. That cannot explain a gap of this size.
+The model also loses on the share of fees paid for inscriptions, data
+stored in transactions (0.258 against 0.039). Including these two rows,
+simple rules win ten of eleven comparisons.
 
 \textbf{AI business.} Many miners now also rent out computing capacity
 for AI. On December 4, when bitcoin fell sharply, the shares of five
@@ -1702,7 +1706,7 @@ far beyond two weeks.
 
 The next version of the model should let money flow into funds as well
 as out, replace the four fleets with a realistic spread of costs, and
-limit the growth of the fee queue. We will fix these changes, the
+correct how fees respond to a long queue. We will fix these changes, the
 benchmarks and the success criteria before looking at new data. Until
 then, the main result is a negative one, and a useful one: a plausible,
 carefully checked model of the death spiral was tested against a real
