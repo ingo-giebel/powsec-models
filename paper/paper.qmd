@@ -12,7 +12,7 @@ abstract: |
 
   **Methods.** We link five models in one simulation: block production, miner finances, mining pools, transaction fees and market liquidity. Settings are fixed with data up to February 17, 2026. We then replay the next 292 days in 256 simulated paths, compare them with observed data and with simple benchmarks, and switch each model on and off to see what drives the result. The work extends our earlier study of separate risk models [@giebel2026v1].
 
-  **Results.** The simulation produced a collapse that did not occur. Its median price on December 6 was $10,340; the market closed at $46,391. Its median mining power was zero from May 30; the observed average was 962 EH/s. This shutdown did not need the links we tested: with all five switched off, mining power still fell below half of its starting level in 92% of paths. Simulated spot funds lost almost all their bitcoin within 270 days, whereas observed net outflows over the full period were 7.8% of estimated opening holdings. Simple rules had smaller errors in ten of eleven comparisons. Bitcoin itself fell 50% from its September high to its December low, while mining difficulty ended 15% above its February level.
+  **Results.** The simulation produced a collapse that did not occur. Its median price on December 6 was $10,340; the market closed at $46,391. Its median mining power was zero from May 30; the observed average was 962 EH/s. This shutdown did not need the links we tested: with all five switched off, mining power still fell below half of its starting level in 92% of paths. Simulated spot funds lost almost all their bitcoin within 270 days, whereas observed net outflows over the full period were 7.8% of estimated opening holdings. Simple rules had smaller errors in ten of eleven comparisons. Bitcoin itself fell 50% from its September high to its December low, while mining difficulty ended 15% above its February level. Standard forecasting models did not reliably predict the price better than "no change" either. They were consistently, though modestly, better for the size of price swings up to a week ahead and clearly better for the next difficulty from the middle of an adjustment period.
 
   **Meaning.** The 2026 data contradict this version of the death spiral. Its main weaknesses are a fund model that allows withdrawals but no deposits and a mining industry reduced to four shutdown rules. For the price, the evidence suggests that mining cost is not a dependable floor and that fund flows move with the price without reliably announcing its next move. The model is a stress test, not a price forecast.
 keywords:
@@ -43,7 +43,7 @@ The year 2026 offers a real test. Bitcoin closed at $67,467 on February 17, rose
 
 ### What we did {#sec-contrib}
 
-We built a simulation in which five models act on one another, fixed its settings with data available on February 17, and replayed the following 292 days. We compared the replay with observations and with rules so simple that any useful model should beat them. We then switched individual models off to find out which of them produced the result.
+We built a simulation in which five models act on one another, fixed its settings with data available on February 17, and replayed the following 292 days. We compared the replay with observations and with rules so simple that any useful model should beat them. We then switched individual links off to find out which of them produced the result. Finally, we tested whether standard forecasting models do better.
 
 Our earlier study examined four of these risks separately [@giebel2026v1]. It serves here as a frozen point of comparison.
 
@@ -54,8 +54,9 @@ Our earlier study examined four of these risks separately [@giebel2026v1]. It se
 3. **The fund model is the clearest source of error.** It lets investors withdraw but never deposit.
 4. **The links we tested deepened the simulated price fall but were not needed for the mining shutdown.** The liquidity link accounts for almost all of the extra price fall. Mining power collapsed in most paths even with all five links switched off.
 5. **Early warnings work for difficulty, not for price.** All nine downward adjustments were flagged before they took effect, with five false alarms. Skill in flagging sharp price drops was weak.
+6. **Other models do not predict the price either.** They do say something about the size of price swings and about the next difficulty change.
 
-@sec-prior places the work in the literature. Sections [-@sec-arch] to [-@sec-protocol] explain the model, the data and the test. @sec-results and @sec-ews report the results, @sec-limits their limits, and @sec-conclusions what they mean for Bitcoin's security and price.
+@sec-prior places the work in the literature. Sections [-@sec-arch] to [-@sec-protocol] explain the model, the data and the test. @sec-results and @sec-ews report the results, @sec-forecast asks what other models can predict, @sec-limits gives the limits, and @sec-conclusions what they mean for Bitcoin's security and price.
 
 ## Related Work {#sec-prior}
 
@@ -418,13 +419,43 @@ We tested whether simple indicators warn of trouble in time (@fig-warnings, @tbl
 
 **Corporate sales.** Strategy's valuation fell below 0.70 in the week before four of its five reported sale windows. But such a warning was active on 28% of all days, and the four hits fall within six weeks. They may be one episode rather than four successes.
 
+## What Can Be Predicted {#sec-forecast}
+
+![Which quantities can be predicted better than by a simple rule? Points right of the line mean a smaller error than the best simple rule. A useful model should be on the right in both periods. One model is shown per question; @tbl-forecast names it.](figures/study-20-forecasts.pdf){#fig-forecasts width=100%}
+
+The coupled model does not forecast. Would other models do better? We tested standard forecasting models on the same data (@fig-forecasts, @tbl-forecast).
+
+| Question | Best simple rule | Model | Error reduction, test period | Error reduction, earlier period |
+|---|---|---|---:|---:|
+| Price change over 1, 7, 30 days | No change | Average of four regressions | 0%, −1%, −14% | −1%, −6%, −39% |
+| Size of price swings over 1, 7, 30 days | Mean of last 30 days or of all days | HAR | 17%, 21%, 11% | 23%, 26%, 11% |
+| Range of the price change over 1, 7 days | Constant range | Range scaled with HAR | 6%, −6% | 3%, −13% |
+| Price at least 10% lower after 7 days | Average frequency | Fund flows and network data | 4% | −2% |
+| Next difficulty change, with 25%, 50%, 75% of blocks known | No change | Pace of blocks so far | 36%, 66%, 83% | 13%, 47%, 71% |
+
+: Standard models against the best simple rule. Negative values mean that the simple rule was better. Test period: February 17 to December 6, 2026. Earlier period: January 12, 2025 to February 17, 2026; for difficulty, epochs that ended between January 2024 and February 17, 2026. {#tbl-forecast tbl-colwidths="[29,18,19,17,17]"}
+
+**How we tested.** Models, settings and success criteria were written down before the first run. Every forecast uses only data available on its day and is repeated each day with an updated model. A model counts as useful if it beats the best simple rule in both periods and its gain in the test period remains statistically significant after correction for the number of tests. We had already studied the test period for other purposes, so this comparison looks back. It is not a forecast made in advance. A second program, written from the protocol alone, led to the same verdicts.
+
+**Price: no model beat "no change".** We tried the historical average, past returns, network data (mining revenue and the growth of mining power), capital flows (funds, futures and Strategy's valuation) and the average of these four. None of the five had a smaller error than "no change" in both periods, at any horizon [@clark-2007-approximately-normal-tests]. Over 30 days, all of them were worse.
+
+**Size of price swings: predictable to a degree.** The HAR model explains tomorrow's fluctuation by that of the last day, week and month [@corsi-2009-simple-approximate-long]. Judged by our main error measure, it was the best model in both periods at one and seven days [@patton-2011-volatility-forecast-comparison]. In the test period alone, the gain just misses our strict criterion (corrected $p = 0.10$ at one day). We therefore added a check that was not planned: in 2024, which we had not used before, the errors were 14% and 18% smaller. A standard GARCH model [@bollerslev-1986-generalized-autoregressive-conditional] gained less. Such a forecast says how strongly the price may move, not in which direction.
+
+**Ranges: the simple version is enough.** A constant range from past price changes contained the actual change on 91% of days, over one day as well as seven. The target was 90%. Scaling the range with the HAR forecast did not improve it reliably.
+
+**Sharp falls: no dependable warning.** Neither expected fluctuation nor fund flows and network data reliably predicted, in both periods, that the price would be at least 10% lower a week later. The test period contains only three separate episodes, so weak signals could go unnoticed.
+
+**Difficulty: predictable from the middle of an epoch.** Once half the blocks are known, extending their pace misses the next change by 1.6 percentage points on average. Assuming no change misses it by 4.5 points. Part of this is arithmetic, because half of the result is already fixed. Using only that known half gives an error of 2.6 points.
+
+**The coupled model's own task.** On February 17, the coupled model had to state a price range for each of the next 292 days. A simple alternative draws random sequences from past daily returns. Its pinball loss is 77% lower ($2,401 against $10,368). The price of this success is width: on the last day, its range runs from $33,000 to $137,000, and it contained the price on every day instead of 90%. Honest uncertainty about the price in ten months is that large.
+
 ## Limitations {#sec-limits}
 
 ![What the model contains and what it leaves out.](figures/study-18-limits.pdf){#fig-limitations width=100%}
 
 **One period, one market.** We test 292 days. They include one severe price fall, whose lowest point came two days before the data end. We do not know how miners would have reacted to several months at that level.
 
-**A replay, not a forecast.** The model received observed stock returns, and we designed it with some knowledge of 2026. The simple benchmarks were chosen after the replay. Any claim about forecasting needs a new period with all rules fixed in advance.
+**A replay, not a forecast.** The model received observed stock returns, and we designed it with some knowledge of 2026. The simple benchmarks were chosen after the replay. The comparison of forecasting models had fixed rules, but also looks back at data we already knew in part. Any claim about forecasting needs a new period with all rules fixed in advance.
 
 **No new money.** Funds in the model have no deposits, and no other group of buyers responds to low prices. This omission pushes the simulated price down. We have not adjusted it after the fact, because fitting the model to the test data would make the test worthless.
 
@@ -450,6 +481,22 @@ We tested whether simple indicators warn of trouble in time (@fig-warnings, @tbl
 
 **Security income still depends on the price.** Fees averaged 2.9 BTC per day, while newly issued coins amount to about 450 BTC per day at the target pace. Fees therefore contributed less than 1% of miners' income in bitcoin. If the price stays low for a long time, fees at this level will not make up the difference. This is a slow pressure on security, not a sudden collapse.
 
+### What became of our February conclusions {#sec-february}
+
+Our February study described risks and did not date them [@giebel2026v1]. The year that followed still allows a check of its main statements (@tbl-february).
+
+| February statement | Observed by December 2026 | Assessment |
+|---|---|---|
+| Difficulty falls when the price falls | 15% higher at the end, despite a price fall of 50% from the peak | **Not confirmed** |
+| Miners are vulnerable below their break-even prices of $49,470 to $68,816 | The price closed below $68,816 on 130 days and below $49,470 on three; total mining power held up | **Not confirmed** for the network; single companies not tested |
+| Institutional investors could exit in a cascade (extreme scenario) | Net outflow of 7.8% of opening fund holdings | **Did not occur** |
+| Difficulty adjustment stabilizes the network | Nine downward adjustments; slowest epoch 11.3% too long | **Confirmed** for this shock |
+| Three owners control most of the mining power | Two owners were enough on 171 days, three on 121 | **Confirmed**, slightly more concentrated |
+
+: Main statements of the February study and what the data show. {#tbl-february tbl-colwidths="[34,40,26]"}
+
+The February study was right about the stabilizing mechanism and about concentration. It was wrong about how strongly a lower price would weaken the network. Its general conclusion that Bitcoin's security "may be more fragile than commonly assumed" finds no support in this price fall. A longer period of low prices remains untested.
+
 ### What it means for the price of bitcoin {#sec-meaning-price}
 
 **Mining cost is not a safety net.** The price fell below the running costs of all our modeled fleets, and miners carried on. Cost estimates may mark zones in which miners come under pressure. They do not mark a price at which the market must turn.
@@ -460,13 +507,17 @@ We tested whether simple indicators warn of trouble in time (@fig-warnings, @tbl
 
 **A cascade is possible, but it is an extreme case.** Our simulation shows what one-sided selling could do: the median price fell to about $10,300. In that simulation, funds lost nearly all their bitcoin and received no new deposits. The observed net loss was 7.8%. The figure describes a stress scenario and says nothing about how likely it is.
 
-**We cannot say where the price will go next.** The model lost to the assumption that the price stays where it is, and its warnings barely distinguished sharp drops from ordinary days. Anyone who derives a price target from this work is misreading it.
+**We cannot say where the price will go next, and neither could the standard models we tested.** Our model lost to the assumption that the price stays where it is, and so did regressions on past returns, network data and capital flows. Anyone who derives a price target from this work is misreading it.
+
+**Risk can be described even though direction cannot.** Price swings come in calm and turbulent phases. A simple model captured part of this pattern up to a week ahead in every period we checked, although the gain in the test period alone is not statistically secure. Ranges built from past price changes were close to their stated reliability. This helps to size a position or a reserve. It does not help to choose between buying and selling.
+
+**Different questions need different models.** For the size of price swings, use a volatility model; for a range, past price changes; for the next difficulty, the pace of blocks. The coupled model belongs to a fourth kind of question: what would happen *if* funds only sold and miners left together? It can answer that only as well as its assumptions allow, and 2026 showed which of them need repair.
 
 ### What would change these conclusions {#sec-next}
 
 Three observations would change our view: mining power that drops sharply when revenue stays below cost for months; fund outflows that persist while no new buyers appear; and several epochs in a row that run far beyond two weeks.
 
-The next version of the model should let money flow into funds as well as out, replace the four fleets with a realistic spread of costs, and correct how fees respond to a long queue. We will fix these changes, the benchmarks and the success criteria before looking at new data. Until then, the main result is a negative one, and a useful one: a plausible, carefully checked model of the death spiral was tested against a real price crash, and the data did not support it.
+The next version of the model should let money flow into funds as well as out, replace the four fleets with a realistic spread of costs, and correct how fees respond to a long queue. We will fix these changes, the benchmarks and the success criteria before looking at new data. The volatility and difficulty forecasts need the same test on data that do not exist yet. Until then, the main result is a negative one, and a useful one: a plausible, carefully checked model of the death spiral was tested against a real price crash, and the data did not support it.
 
 \appendix
 

@@ -1048,6 +1048,73 @@ def findings(s):
     return fig
 
 
+def forecasts(s):
+    """Loss reduction against the best simple rule, one lead model per target."""
+    r = json.loads((PAPER / "inputs/forecast-comparison.json").read_bytes())
+    spec = [
+        ("Price change", "A", "r2", "average of the four", "h", (1, 7, 30)),
+        ("Size of price swings", "B", "gain", "HAR", "h", (1, 7, 30)),
+        (
+            "Down 10% a week later",
+            "D",
+            "skill",
+            "capital flows + network",
+            "event",
+            ("fall of 10% or more",),
+        ),
+        ("Next difficulty change", "E", "gain", None, "model", (25, 50, 75)),
+    ]
+    fig, a = chart(4.1)
+    a.grid(False)
+    a.axvline(0, color=INK, lw=1)
+    y, ticks, names = 0, [], []
+    for title, fam, field, lead, by, values in spec:
+        a.text(-0.60, y, title, weight="bold", size=9, va="center")
+        y += 1
+        for v in values:
+            want = f"pace{v}" if fam == "E" else v
+            rows = [
+                q
+                for q in r[fam]
+                if q[by] == want and (lead is None or q["model"] == lead)
+            ]
+            if len(ticks) % 2 == 0:
+                a.axhspan(y - 0.5, y + 0.5, color=PALE, zorder=-2)
+            gains = {q["period"]: q[field] for q in rows}
+            a.plot(list(gains.values()), [y, y], color=GRID, lw=2, zorder=1)
+            for period, mark, face in [
+                ("second", "o", "white"),
+                ("primary", "o", None),
+            ]:
+                g = gains[period]
+                col = TEAL if g > 0 else RED
+                a.plot(
+                    g, y, mark, ms=6.5, color=col, mfc=face or col, mew=1.4, zorder=3
+                )
+            ticks.append(y)
+            names.append(
+                f"{v}% of blocks known"
+                if fam == "E"
+                else "Warning"
+                if fam == "D"
+                else f"{v} day{'s' if v > 1 else ''} ahead"
+            )
+            y += 1
+        y += 0.35
+    a.set_yticks(ticks, names)
+    a.set_ylim(y - 0.5, -1.5)
+    a.set_xlim(-0.62, 0.92)
+    a.set_xticks([-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8])
+    a.set_xticklabels(["−40%", "−20%", "0", "+20%", "+40%", "+60%", "+80%"])
+    a.set_xlabel("Error reduction against the best simple rule")
+    a.text(-0.03, -1, "Worse", size=8, weight="bold", color=RED, ha="right")
+    a.text(0.03, -1, "Better", size=8, weight="bold", color=TEAL)
+    a.plot([], [], "o", color=INK, ms=6, label="Test period, Feb 17 – Dec 6, 2026")
+    a.plot([], [], "o", color=INK, mfc="white", mew=1.4, ms=6, label="Earlier period")
+    key(a, 2)
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -1068,6 +1135,7 @@ PLOTS = [
     warnings,
     limits,
     findings,
+    forecasts,
 ]
 
 

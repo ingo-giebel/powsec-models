@@ -22,7 +22,7 @@ Table 1 maps each entry of this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
-| [inputs](inputs/) | Read-only subset of the sealed report and its original manifest |
+| [inputs](inputs/) | Read-only subset of the sealed report with its original manifest, and the results of the forecast comparison (`forecast-comparison.json`) |
 | [fig1-hindcast-trajectories.svg](fig1-hindcast-trajectories.svg) | Canonical vector SVG of Figure 1: realized vs. Regime 2 hindcast hashrate, difficulty, hashprice, and fee revenue (`2026-02-18`--`2026-12-06`, `M=256` paths) |
 | [fig1-hindcast-trajectories.pdf](fig1-hindcast-trajectories.pdf) | Vector PDF conversion of Figure 1 for XeLaTeX/arXiv manuscript compilation |
 | [fig2-table3-scorecard-comparison.svg](fig2-table3-scorecard-comparison.svg) | Canonical vector SVG of Figure 2: Table 3 `v1.2.0` vs. `v2.0.0` Row 9 RMSE comparison and empirical quantile exceedance rates |
@@ -69,6 +69,8 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-18-limits.svg](study-18-limits.svg) | Study plate 18: limits (SVG) |
 | [study-19-findings.pdf](study-19-findings.pdf) | Study plate 19: findings (PDF) |
 | [study-19-findings.svg](study-19-findings.svg) | Study plate 19: findings (SVG) |
+| [study-20-forecasts.pdf](study-20-forecasts.pdf) | Study plate 20: forecasts (PDF) |
+| [study-20-forecasts.svg](study-20-forecasts.svg) | Study plate 20: forecasts (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion

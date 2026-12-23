@@ -26,13 +26,13 @@ Table 1 maps each entry of this directory to its responsibility.
 | [`_extensions`](_extensions) | Quarto `arxiv` format extension templates, partials, and Lua shortcodes |
 | [`_quarto.yml`](_quarto.yml) | Quarto project and `arxiv-pdf` build configuration |
 | [arxiv.sty](arxiv.sty) | LaTeX preprint style package |
-| [`figures`](figures/README.md) | Nineteen figures drawn from the sealed report, and the four original figures of the simulation program (`fig1`--`fig4`) |
+| [`figures`](figures/README.md) | Twenty figures drawn from the sealed report and the forecast comparison, and the four original figures of the simulation program (`fig1`--`fig4`) |
 | [orcidlink.sty](orcidlink.sty) | LaTeX macro package for ORCID author links |
 | [paper.pdf](paper.pdf) | Compiled standalone `v2.1.0` follow-up manuscript PDF |
 | [paper.qmd](paper.qmd) | Manuscript source with all sections, tables, figures and appendices |
 | [paper.tex](paper.tex) | Rendered LaTeX source for the arXiv submission bundle |
 | [preamble.tex](preamble.tex) | LaTeX preamble packages (`amsmath`, `amssymb`, `mathtools`, `bm`, `booktabs`, `longtable`, `graphicx`, `placeins`) and float rules |
-| [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (55 entries extracted from canonical CSL-JSON records in `literature/`) |
+| [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (55 entries extracted from canonical CSL-JSON records in `literature/`, and four method references for the forecast comparison, checked against Crossref and not part of the literature search) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Reproduce the empirical artifacts

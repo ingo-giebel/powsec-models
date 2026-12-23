@@ -14,6 +14,26 @@ parent: "README.md"
 
 This changelog records intentional changes in `paper` and their consequences.
 
+## CHG-20261223-005
+
+```yaml
+id: "CHG-20261223-005"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/.zenodo.json"
+  - "paper/README.md"
+  - "paper/figures"
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+  - "paper/references.bib"
+breaking: false
+```
+
+Adds a section on what can be predicted. Standard models are compared with simple rules for the price, the size of price swings, price ranges, sharp falls and the next difficulty. The conclusions now check each main statement of the February study. The February difficulty curve is compared on a common starting price: it equals 1 at $100,000, the observations at $67,467. Its error is therefore 0.202 (price groups weighted equally) and 0.085 (days weighted equally), not 0.366 and 0.277.
+
 ## CHG-20261223-004
 
 ```yaml
