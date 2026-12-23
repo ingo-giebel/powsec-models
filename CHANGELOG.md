@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.92.0"
+version: "0.93.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-004
+
+```yaml
+id: "CHG-20261224-004"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "forecasts"
+  - "programs/python"
+breaking: false
+```
+
+Adds trading volume and the daily span to the daily [forecasts](forecasts/README.md). The first eight forecasts are unchanged.
 
 ## CHG-20261224-003
 

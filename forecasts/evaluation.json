@@ -1,5 +1,5 @@
 {
-  "model_version": "1.1.2",
+  "model_version": "1.2.0",
   "2016-07 to 2022-12": {
     "coinbase": {
       "volatility 1 d": {
@@ -458,6 +458,209 @@
       "p_value": 0.000664968,
       "frequency_top_fifth_percent": 27.7108,
       "frequency_low_fifth_percent": 8.77797
+    }
+  },
+  "volume and span": {
+    "2020-01-01 to 2022-12-31": {
+      "volume 1 d": {
+        "count": 1095,
+        "best_simple_rule": "7-day mean",
+        "error_reduction_percent": 44.1879,
+        "p_value": 1.68072e-18,
+        "with_one_year_rules": {
+          "count": 1095,
+          "best_simple_rule": "7-day mean",
+          "error_reduction_percent": 44.1879,
+          "p_value": 1.99147e-09
+        },
+        "median_miss_percent": {
+          "model": 22.8198,
+          "7-day mean": 30.758
+        },
+        "coverage_percent": 92.4201,
+        "saturdays": {
+          "count": 157,
+          "best_simple_rule": "last 365 days, mean of logs, weekday",
+          "error_reduction_percent": 44.2693,
+          "median_outcome_to_forecast": 0.810416,
+          "coverage_percent": 85.3503
+        }
+      },
+      "volume 7 d": {
+        "count": 1089,
+        "best_simple_rule": "7-day mean",
+        "error_reduction_percent": 15.598,
+        "p_value": 0.00120332,
+        "with_one_year_rules": {
+          "count": 1089,
+          "best_simple_rule": "7-day mean",
+          "error_reduction_percent": 15.598,
+          "p_value": 0.00120332
+        },
+        "median_miss_percent": {
+          "model": 19.1734,
+          "7-day mean": 21.3042
+        },
+        "coverage_percent": 94.123
+      },
+      "span 1 d": {
+        "count": 1095,
+        "best_simple_rule": "30-day median, weekday",
+        "error_reduction_percent": 7.21884,
+        "p_value": 0.00173836,
+        "with_one_year_rules": {
+          "count": 1095,
+          "best_simple_rule": "30-day median, weekday",
+          "error_reduction_percent": 7.21884,
+          "p_value": 0.00173836
+        },
+        "mean_error_points": {
+          "model": 2.06826,
+          "30-day median, weekday": 2.22918
+        },
+        "coverage_percent": 94.3379,
+        "saturdays": {
+          "count": 157,
+          "best_simple_rule": "30-day median, weekday",
+          "error_reduction_percent": 7.79586,
+          "median_outcome_to_forecast": 0.891782,
+          "coverage_percent": 91.7197
+        }
+      }
+    },
+    "2023-01-01 to 2026-12-22": {
+      "volume 1 d": {
+        "count": 1451,
+        "best_simple_rule": "same weekday",
+        "error_reduction_percent": 44.3561,
+        "p_value": 1.67656e-13,
+        "with_one_year_rules": {
+          "count": 1451,
+          "best_simple_rule": "last 365 days, median, weekday",
+          "error_reduction_percent": 38.5505,
+          "p_value": 8.59263e-09
+        },
+        "median_miss_percent": {
+          "model": 27.6677,
+          "same weekday": 33.1941
+        },
+        "coverage_percent": 85.3894,
+        "saturdays": {
+          "count": 207,
+          "best_simple_rule": "last 365 days, median, weekday",
+          "error_reduction_percent": 0.332925,
+          "median_outcome_to_forecast": 0.576515,
+          "coverage_percent": 48.7923
+        }
+      },
+      "volume 7 d": {
+        "count": 1445,
+        "best_simple_rule": "7-day mean",
+        "error_reduction_percent": 18.2407,
+        "p_value": 0.000249896,
+        "with_one_year_rules": {
+          "count": 1445,
+          "best_simple_rule": "7-day mean",
+          "error_reduction_percent": 18.2407,
+          "p_value": 0.000249896
+        },
+        "median_miss_percent": {
+          "model": 22.7897,
+          "7-day mean": 22.7685
+        },
+        "coverage_percent": 89.6886
+      },
+      "span 1 d": {
+        "count": 1451,
+        "best_simple_rule": "30-day median, weekday",
+        "error_reduction_percent": 8.28557,
+        "p_value": 2.00186e-06,
+        "with_one_year_rules": {
+          "count": 1451,
+          "best_simple_rule": "30-day median, weekday",
+          "error_reduction_percent": 8.28557,
+          "p_value": 2.00186e-06
+        },
+        "mean_error_points": {
+          "model": 1.29228,
+          "30-day median, weekday": 1.40903
+        },
+        "coverage_percent": 91.9366,
+        "saturdays": {
+          "count": 207,
+          "best_simple_rule": "last 365 days, median, weekday",
+          "error_reduction_percent": 2.50253,
+          "median_outcome_to_forecast": 0.649273,
+          "coverage_percent": 71.0145
+        }
+      }
+    },
+    "2020-01-01 to 2026-12-22": {
+      "volume 1 d": {
+        "count": 2546,
+        "best_simple_rule": "same weekday",
+        "error_reduction_percent": 49.1223,
+        "p_value": 2.63321e-28,
+        "with_one_year_rules": {
+          "count": 2546,
+          "best_simple_rule": "last 365 days, mean of logs, weekday",
+          "error_reduction_percent": 44.4002,
+          "p_value": 2.16773e-16
+        },
+        "median_miss_percent": {
+          "model": 25.0981,
+          "same weekday": 33.3132
+        },
+        "coverage_percent": 88.4132,
+        "saturdays": {
+          "count": 364,
+          "best_simple_rule": "last 365 days, mean of logs, weekday",
+          "error_reduction_percent": 17.0809,
+          "median_outcome_to_forecast": 0.653609,
+          "coverage_percent": 64.5604
+        }
+      },
+      "volume 7 d": {
+        "count": 2534,
+        "best_simple_rule": "7-day mean",
+        "error_reduction_percent": 17.0961,
+        "p_value": 1.80798e-07,
+        "with_one_year_rules": {
+          "count": 2534,
+          "best_simple_rule": "7-day mean",
+          "error_reduction_percent": 17.0961,
+          "p_value": 1.80798e-07
+        },
+        "median_miss_percent": {
+          "model": 21.1658,
+          "7-day mean": 22.2058
+        },
+        "coverage_percent": 91.5943
+      },
+      "span 1 d": {
+        "count": 2546,
+        "best_simple_rule": "30-day median, weekday",
+        "error_reduction_percent": 7.70506,
+        "p_value": 5.0035e-07,
+        "with_one_year_rules": {
+          "count": 2546,
+          "best_simple_rule": "30-day median, weekday",
+          "error_reduction_percent": 7.70506,
+          "p_value": 5.0035e-07
+        },
+        "mean_error_points": {
+          "model": 1.62602,
+          "30-day median, weekday": 1.76176
+        },
+        "coverage_percent": 92.9694,
+        "saturdays": {
+          "count": 364,
+          "best_simple_rule": "30-day median, weekday",
+          "error_reduction_percent": 10.5832,
+          "median_outcome_to_forecast": 0.776226,
+          "coverage_percent": 79.9451
+        }
+      }
     }
   }
 }

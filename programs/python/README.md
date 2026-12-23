@@ -2,11 +2,11 @@
 title: "PoW Security Models figure renderer"
 document_type: "readme"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-24"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -35,8 +35,8 @@ Table 1 describes the helper and its checks.
 |---|---|
 | [figures.py](figures.py) | Matplotlib renderer for the paper |
 | [test_figures.py](test_figures.py) | Input integrity and vector output checks |
-| [forecast.py](forecast.py) | Forecasts of price swings and of the next difficulty change, their scoring and their evaluation |
-| [test_forecast.py](test_forecast.py) | Known answers, no look-ahead, and scoring rules of the forecasts |
+| [forecast.py](forecast.py) | Daily forecasts of price swings, falls, fees, volume, the daily span and the next difficulty change, their scoring and their evaluation |
+| [test_forecast.py](test_forecast.py) | Known answers, no look-ahead, bad input, and scoring rules of the forecasts |
 | [pyproject.toml](pyproject.toml) | Interpreter and dependency requirements |
 | [uv.lock](uv.lock) | Exact package resolutions |
 | [osv-scanner.toml](osv-scanner.toml) | Audit policy with reasoned exceptions for tool packages |

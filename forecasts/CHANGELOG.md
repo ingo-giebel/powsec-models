@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261224-002
+
+```yaml
+id: "CHG-20261224-002"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "forecasts/README.md"
+  - "forecasts/evaluation.json"
+breaking: false
+```
+
+Version 1.2.0 adds three daily forecasts with 90% ranges: the trading volume on Coinbase for the next day and the next seven days, and the span between tomorrow's highest and lowest price. The first eight forecasts and all their results are unchanged. States that the new forecasts are too high for Saturdays, that the range for tomorrow's volume held only 85% of outcomes since 2023, and that the span model ranked second in development. The three get their own evaluation on June 30, 2027.
 
 ## CHG-20261224-001
 

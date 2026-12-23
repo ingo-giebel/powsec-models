@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261224-002
+
+```yaml
+id: "CHG-20261224-002"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/python/README.md"
+  - "programs/python/forecast.py"
+  - "programs/python/test_forecast.py"
+breaking: false
+```
+
+Adds forecasts of trading volume and the daily span, their 90% ranges, simple rules, scoring and evaluation. If their input is missing or cannot be right, the file names the missing forecast and all others are still published. Files of earlier versions are still scored. The first eight models are unchanged.
 
 ## CHG-20261224-001
 

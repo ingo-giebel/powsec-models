@@ -1,8 +1,8 @@
-"""Forecast price swings, fall risk, fees and the next difficulty change.
+"""Forecast price swings, fall risk, fees, volume and the next difficulty change.
 
 The models say nothing about the direction of the price. `issue` prints one sealed
 forecast, `score` compares past forecasts with what happened, and `evaluate` repeats
-the test on 2016-2022. All output goes to standard output.
+the tests on past years. All output goes to standard output.
 """
 
 import argparse
@@ -20,7 +20,7 @@ import pandas as pd
 from scipy import stats
 from sklearn.linear_model import LogisticRegression
 
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 START = "2015-07-20"
 BITSTAMP_START = "2011-08-18"
 MOVE = 0.04
@@ -36,6 +36,13 @@ YEAR = 365
 # Stricter rules added after the main test; they never enter its verdict.
 YEAR_RULES = ("last 365 days", "last 365 days, weekday")
 DAILY_DEADLINE = timedelta(hours=2)
+# Added in version 1.2.0: name in the scores, key in the forecast file, days ahead.
+ADDED = {
+    "volume 1 d": ("log_volume_1", 1),
+    "volume 7 d": ("log_volume_7", WEEK),
+    "span 1 d": ("log_span_1", 1),
+}
+FIRST_FIT = 300
 
 
 # --- models -----------------------------------------------------------------
@@ -176,6 +183,94 @@ def fee_forecasts(market, fees, count, h, days):
     return out
 
 
+def regression(x, y, h, fits, every):
+    """Least squares on all days whose outcome is known, refitted on the given days."""
+    out = np.full(len(y), np.nan)
+    usable = np.isfinite(x).all(axis=1) & np.isfinite(y)
+    for t in fits:
+        past = np.flatnonzero(usable[: max(t - h + 1, 0)])
+        if len(past) >= FIRST_FIT:
+            b = least_squares(x[past], y[past])
+            out[t : t + every] = b[0] + x[t : t + every] @ b[1:]
+    return out
+
+
+def last_year(outcome, h, weekend, how):
+    """Mean or median of the last 365 known outcomes, for tomorrow also by weekday."""
+    known = pd.Series(outcome).shift(h)
+    out = {"": getattr(known.rolling(YEAR), how)().to_numpy()}
+    if h == 1:
+        same = [
+            getattr(known.where(kind).rolling(YEAR, min_periods=50), how)()
+            for kind in (np.roll(weekend, 1), ~np.roll(weekend, 1))
+        ]
+        out[", weekday"] = np.where(weekend, *same)
+    return out
+
+
+def volume_forecasts(market, volume, h, fits, every=1):
+    """Log of the mean daily volume over the next h days: outcome and forecasts."""
+    y = np.log(pd.Series(volume).rolling(h).mean().shift(-h).to_numpy())
+    last, week, month = np.log(volume), log_mean(volume, 7), log_mean(volume, 30)
+    out = {"last day": last, "7-day mean": week, "30-day mean": month}
+    columns = [last, week, month]
+    tomorrow = (market.weekday + 1) % 7
+    if h == 1:
+        out["same weekday"] = pd.Series(last).shift(6).to_numpy()
+        columns += [np.log(market.var), log_mean(market.var, 7)]
+        columns += [(tomorrow == d).astype(float) for d in range(6)]
+    weekend = tomorrow >= 5
+    for k, v in last_year(np.exp(y), h, weekend, "mean").items():
+        out[f"last 365 days, mean{k}"] = np.log(v)
+    for name, how in (("median", "median"), ("mean of logs", "mean")):
+        for k, v in last_year(y, h, weekend, how).items():
+            out[f"last 365 days, {name}{k}"] = v
+    out["model"] = regression(np.column_stack(columns), y, h, fits, every)
+    return y, out
+
+
+def span_forecasts(market, span, fits, every=1):
+    """Log of the span between tomorrow's high and low: outcome and forecasts."""
+    s, next_span = pd.Series(span), np.r_[span[1:], np.nan]
+    y = np.log(next_span)
+    tomorrow = (market.weekday + 1) % 7
+    month, always = s.rolling(30).median(), s.expanding(200).median()
+    factor = np.full(len(span), np.nan)
+    for kind in ((0, 1, 2, 3, 4), (5,), (6,)):
+        usual = s.where(np.isin(market.weekday, kind)).expanding(60).median().ffill()
+        factor = np.where(np.isin(tomorrow, kind), usual / always, factor)
+    rules = {
+        "last day": s,
+        "7-day mean": s.rolling(7).mean(),
+        "7-day median": s.rolling(7).median(),
+        "30-day mean": s.rolling(30).mean(),
+        "30-day median": month,
+        "all days, median": always,
+        "30-day median, weekday": month * factor,
+    }
+    for k, v in last_year(next_span, 1, tomorrow >= 5, "median").items():
+        rules[f"last 365 days, median{k}"] = v
+    out = {k: np.log(np.asarray(v)) for k, v in rules.items()}
+    loss = np.minimum(market.ret, 0)
+    columns = [out[k] for k in ("last day", "7-day mean", "30-day mean")]
+    columns += [(tomorrow == d).astype(float) for d in (5, 6, 0)]
+    columns += [loss, pd.Series(loss).rolling(7).sum()]
+    out["model"] = regression(np.column_stack(columns), y, 1, fits, every)
+    return y, out
+
+
+def error_range(model, y, h, days):
+    """90% range: the forecast plus the usual errors of all earlier forecasts."""
+    out = np.full((len(y), 2), np.nan)
+    error = y - model
+    for t in days:
+        known = error[: max(t - h + 1, 0)]
+        known = known[np.isfinite(known)]
+        if len(known):
+            out[t] = model[t] + np.quantile(known, TAU)
+    return out
+
+
 def fall_risk(market, fits, every):
     """Probability that a low of the next seven days is at least 10% below today."""
     n = len(market.close)
@@ -294,13 +389,37 @@ def coinbase(first, last):
             start=f"{a}T00:00:00Z",
             end=f"{b}T00:00:00Z",
         )
-        for stamp, low, high, o, c, _ in rows:
+        for stamp, low, high, o, c, *volume in rows:
             day = datetime.fromtimestamp(stamp, UTC).date()
             if day <= end:
-                out[day.isoformat()] = (o, high, low, c)
+                out[day.isoformat()] = (o, high, low, c, *volume)
         a = b + timedelta(days=1)
         time.sleep(0.3)
-    return out | {d: v for d, v in REPAIR.items() if d in out}
+    return out | {d: (*v, *out[d][4:]) for d, v in REPAIR.items() if d in out}
+
+
+def volume_series(rows, days):
+    """Coinbase volume in BTC; NaN where it is missing or cannot be right.
+
+    A candle that is not complete yet shows too little. The lowest volume so far was
+    11% of the mean of the 30 days before, the highest 19 times that mean.
+    """
+    table = {d: v[4] for d, v in rows.items() if len(v) > 4}
+    values = pd.to_numeric(pd.Series(table, dtype=object), errors="coerce")
+    values = values.reindex(days).astype(float)
+    usual = values.rolling(30).mean().shift()
+    wrong = (values <= 0) | (values < usual / 20) | (values > usual * 50)
+    return values.mask(wrong).to_numpy()
+
+
+def span_series(market):
+    """100 times the log of high over low; NaN where the candle cannot be right.
+
+    Bitstamp had 63 days with a single price before 2015-07-20; they count as 0.01.
+    """
+    span = 100 * (market.high - market.low)
+    early = np.array(market.days) < START
+    return np.where((span > 0) | (early & (span == 0)), np.maximum(span, 0.01), np.nan)
 
 
 def bitstamp(first, last):
@@ -415,8 +534,8 @@ class Market:
         gaps = np.diff([seconds(d) for d in self.days])
         if not (gaps == 86400).all():
             raise ValueError("Missing daily candles")
-        o, h, low, self.close = np.log([candles[d] for d in self.days]).T
-        self.low = low
+        o, h, low, self.close = np.log([candles[d][:4] for d in self.days]).T
+        self.high, self.low = h, low
         self.var = np.maximum(garman_klass(o, h, low, self.close), 1e-7)
         self.ret = np.r_[0, np.diff(self.close)]
         self.weekday = np.array([date.fromisoformat(d).weekday() for d in self.days])
@@ -430,8 +549,9 @@ class World:
 
     def __init__(self, last):
         self.last = last
+        rows = coinbase(START, last)
         self.candles = {
-            "coinbase": coinbase(START, last),
+            "coinbase": {d: v[:4] for d, v in rows.items()},
             "bitstamp": bitstamp(BITSTAMP_START, last),
         }
         self.epochs, self.closes = blocks(last)
@@ -443,11 +563,16 @@ class World:
         self.long = Market(self.candles["bitstamp"])
         table = [self.daily[d] for d in self.long.days]
         self.fees, self.count = np.array(table, float).T
+        self.volume = volume_series(rows, self.long.days)
+        self.span = span_series(self.long)
 
     def digest(self):
-        parts = [self.candles, self.epochs, self.closes, self.daily]
-        source = json.dumps(parts, sort_keys=True, default=int)
-        return hashlib.sha256(source.encode()).hexdigest()
+        return digest([self.candles, self.epochs, self.closes, self.daily])
+
+
+def digest(data):
+    source = json.dumps(data, sort_keys=True, default=int)
+    return hashlib.sha256(source.encode()).hexdigest()
 
 
 # --- commands ---------------------------------------------------------------
@@ -459,6 +584,67 @@ def rounded(value):
     if isinstance(value, list | tuple | np.ndarray):
         return [rounded(v) for v in value]
     return float(f"{value:.6g}") if isinstance(value, float) else value
+
+
+def added_forecasts(world, name, fits, every=1):
+    """Logs of one target of version 1.2.0: outcome and forecasts."""
+    h = ADDED[name][1]
+    if name == "span 1 d":
+        return span_forecasts(world.long, world.span, fits, every)
+    return volume_forecasts(world.long, world.volume, h, fits, every)
+
+
+def check_input(world, name):
+    """Reject a target if a day of its input is missing or cannot be right."""
+    needed = {"Coinbase volume": world.volume, "Bitstamp high and low": world.span}
+    if name == "span 1 d":
+        del needed["Coinbase volume"]
+    if name == "volume 7 d":
+        del needed["Bitstamp high and low"]
+    for source, values in needed.items():
+        known = np.isfinite(values)
+        bad = np.flatnonzero(~known[np.argmax(known) :]) + np.argmax(known)
+        if len(bad):
+            day = world.long.days[bad[-1]]
+            raise ValueError(f"No plausible {source} on {len(bad)} day(s), last {day}")
+
+
+def added_today(world):
+    """Today's forecasts of volume and span, and the reason for each missing one."""
+    t = len(world.long.days) - 1
+    found, missing = {}, {}
+    for name, (_, h) in ADDED.items():
+        try:
+            check_input(world, name)
+            y, out = added_forecasts(world, name, range(t + 1))
+            limits = error_range(out["model"], y, h, [t])[t]
+            logs = {k: float(v[t]) for k, v in out.items()}
+            if not np.isfinite([*limits, *logs.values()]).all():
+                raise ValueError("Too few earlier days")
+            found[name] = (logs, limits)
+        # Whatever goes wrong here must not stop the first eight forecasts.
+        except Exception as error:  # noqa: BLE001
+            missing[name] = str(error) or type(error).__name__
+    return found, missing
+
+
+def with_added(sealed, world):
+    """Put volume and span into the file, next to the first eight forecasts."""
+    found, sealed["not_available"] = added_today(world)
+    for name, (logs, limits) in found.items():
+        key, h = ADDED[name]
+        sealed["for_scoring"][key] = logs
+        values = np.exp([logs["model"], *limits])
+        label, unit = "coinbase_volume", "btc" if h == 1 else "btc_per_day"
+        if name == "span 1 d":
+            # From 100 times the log to the usual percentage above the low.
+            label, unit = "high_low_span", "percent"
+            values = 100 * np.expm1(values / 100)
+        middle, *limits = values.tolist()
+        block = sealed["next_day" if h == 1 else "next_7_days"]
+        block |= {f"{label}_{unit}": middle, f"{label}_range_90_{unit}": limits}
+    sealed["volume_sha256"] = digest(world.volume.tolist())
+    return sealed
 
 
 def issue():
@@ -483,7 +669,7 @@ def issue():
     }
     risk, _ = fall_risk(world.long, [end], 1)
     issued = datetime.now(UTC)
-    return rounded(
+    sealed = rounded(
         {
             "model_version": VERSION,
             "issued_utc": issued.isoformat(timespec="seconds"),
@@ -528,6 +714,7 @@ def issue():
             },
         }
     )
+    return rounded(with_added(sealed, world))
 
 
 def qlike(actual, forecast):
@@ -538,6 +725,13 @@ def qlike(actual, forecast):
 def pinball(actual, quantiles):
     d = actual - np.asarray(quantiles)
     return float(np.mean(np.maximum(TAU * d, (TAU - 1) * d)))
+
+
+def added_loss(name, forecast, actual):
+    """Squared error of the log of volume; absolute error of the span in points."""
+    if name == "span 1 d":
+        return np.abs(np.exp(forecast) - np.exp(actual))
+    return (forecast - actual) ** 2
 
 
 def losses(forecast, world):
@@ -560,8 +754,8 @@ def losses(forecast, world):
             event = abs(np.expm1(r)) >= MOVE
             out["range 1 d"] = {k: pinball(r, v) for k, v in f["range_1"].items()}
             out["move 1 d"] = {k: (v - event) ** 2 for k, v in f["move_1"].items()}
+        end = long.days.index(forecast["data_through"])
         if "fall_7" in f:
-            end = long.days.index(forecast["data_through"])
             for h in (1, WEEK):
                 if end + h < len(long.days):
                     actual = np.log(world.fees[end + 1 : end + h + 1].mean())
@@ -572,6 +766,14 @@ def losses(forecast, world):
                 low = long.low[end + 1 : end + WEEK + 1].min()
                 fell = np.expm1(low - long.close[end]) <= -FALL
                 out["fall 7 d"] = {k: (v - fell) ** 2 for k, v in f["fall_7"].items()}
+        for name, (key, _) in ADDED.items():
+            # Missing in older files; the outcome is missing until all days are over.
+            if key in f:
+                y, _ = added_forecasts(world, name, [])
+                if np.isfinite(y[end]):
+                    out[name] = {
+                        k: added_loss(name, v, y[end]) for k, v in f[key].items()
+                    }
     if f["difficulty"]:
         epoch = forecast["next_difficulty"]["epoch"]
         known = world.epochs.get(epoch, (0, 0, None))[2]
@@ -638,7 +840,7 @@ def compare(loss, days, h):
 
 def compare_twice(loss, days, h):
     """The main test, and the same against the rules that look back one year."""
-    main = {k: v for k, v in loss.items() if k not in YEAR_RULES}
+    main = {k: v for k, v in loss.items() if not k.startswith("last 365 days")}
     return compare(main, days, h) | {"with_one_year_rules": compare(loss, days, h)}
 
 
@@ -721,6 +923,53 @@ def evaluate_network(world, first, last):
     return out
 
 
+def evaluate_added(world):
+    """Volume and span from 2020 on; the models are refitted every seven days."""
+    days = world.long.days
+    halves = (("2020-01-01", "2022-12-31"), ("2023-01-01", days[-1]))
+    out = {}
+    for name, (_, h) in ADDED.items():
+        y, forecasts = added_forecasts(world, name, range(0, len(days), WEEK), WEEK)
+        limits = error_range(forecasts["model"], y, h, range(len(days)))
+        loss = {k: added_loss(name, v, y) for k, v in forecasts.items()}
+        inside = (y >= limits[:, 0]) & (y <= limits[:, 1])
+        parts = [
+            np.arange(days.index(first), days.index(last) - h + 1)
+            for first, last in halves
+        ]
+        periods = [*halves, (halves[0][0], halves[1][1])]
+        for period, chosen in zip(
+            periods, [*parts, np.concatenate(parts)], strict=True
+        ):
+            result = compare_twice(loss, chosen, h)
+            pair = {
+                k: forecasts[k][chosen] for k in ("model", result["best_simple_rule"])
+            }
+            if name == "span 1 d":
+                result["mean_error_points"] = {
+                    k: float(loss[k][chosen].mean()) for k in pair
+                }
+            else:
+                result["median_miss_percent"] = {
+                    k: 100 * float(np.median(np.abs(np.expm1(v - y[chosen]))))
+                    for k, v in pair.items()
+                }
+            result["coverage_percent"] = 100 * float(inside[chosen].mean())
+            if h == 1:
+                saturday = chosen[world.long.weekday[chosen] == 4]
+                strict = compare(loss, saturday, h)
+                ratio = np.exp(y - forecasts["model"])[saturday]
+                result["saturdays"] = {
+                    "count": len(saturday),
+                    "best_simple_rule": strict["best_simple_rule"],
+                    "error_reduction_percent": strict["error_reduction_percent"],
+                    "median_outcome_to_forecast": float(np.median(ratio)),
+                    "coverage_percent": 100 * float(inside[saturday].mean()),
+                }
+            out.setdefault(" to ".join(period), {})[name] = result
+    return out
+
+
 def evaluate():
     last, newest = "2026-12-06", "2026-12-22"
     epochs, closes = blocks(last)
@@ -749,6 +998,7 @@ def evaluate():
         ("2019-01-01", newest),
     ):
         out[f"{first} to {final}"] = evaluate_network(world, first, final)
+    out["volume and span"] = evaluate_added(world)
     return rounded(out)
 
 
