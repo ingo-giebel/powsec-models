@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.89.0"
+version: "0.90.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261223-004
+
+```yaml
+id: "CHG-20261223-004"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.106.0`) to `in-progress` with `1/5` completed actions in [OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups](../open-items/OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups.md) after closing the killer-binding check of the mutation carry-forward audit; no reviewed artifact changes.
 
 ## CHG-20261223-003
 

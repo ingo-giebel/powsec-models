@@ -2,7 +2,7 @@
 title: "PoW Security Models project status"
 document_type: "operations-guide"
 status: "current"
-version: "0.105.0"
+version: "0.106.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -70,4 +70,4 @@ The immediate priorities follow in dependency order:
 
 ## 3. Open items
 
-The project open-item register in [open-items](../open-items/README.md) currently holds `1` open item ([OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups](../open-items/OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups.md), `P3`, `triaged`, `0/5` actions) and `1` closed item: [OI-20261213-01-post-m1-dataset-loader-and-wording-followups](../open-items/OI-20261213-01-post-m1-dataset-loader-and-wording-followups.md), `3/3` completed, with `0` register problems.
+The project open-item register in [open-items](../open-items/README.md) currently holds `1` open item ([OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups](../open-items/OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups.md), `P3`, `in-progress`, `1/5` actions) and `1` closed item: [OI-20261213-01-post-m1-dataset-loader-and-wording-followups](../open-items/OI-20261213-01-post-m1-dataset-loader-and-wording-followups.md), `3/3` completed, with `0` register problems.
