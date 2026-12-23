@@ -243,7 +243,8 @@
       <div class="test">
         <div>
           <h3><span class="big">8 of 9</span>calendar comparisons favored the simple benchmark.</h3>
-          <p>We used values known on February 17: the last observation, the starting fleet’s capacity, the target epoch length or zero for flows and return differences. Only the gap between futures and spot prices had a smaller error in the coupled model.</p>
+          <p>We used values known on February 17: the last observation, the starting fleet’s capacity, the target epoch length or zero for flows and return differences. Only the gap between futures and spot prices had a smaller error in the coupled model, and there the average of the previous year did better still (4.62).</p>
+          <p>The coupled model was better at predicting the next difficulty at 19 matched adjustments (error 5.74 trillion, against 10.91 for the last value). That comparison covers only the simulated paths that reached each adjustment.</p>
           <p>The model had extra information. We held its settings fixed but supplied the actual returns of AI and high-performance computing stocks during the test. This was a historical replay, not a forecast made in February.</p>
         </div>
         <div>
@@ -265,7 +266,7 @@
           <p class="caption">Lower is better (bold). Squaring errors before averaging gives large misses more weight. The square root restores the original unit. Compare within rows only: dates and units differ, and the two fund measures overlap.</p>
         </div>
       </div>
-      <p class="callout"><strong>A close match can have the wrong cause.</strong> In the $40,000–$45,000 price range, difficulty relative to its starting value averaged 1.154 in the model and 1.153 in the data. Yet the model had shut off about 95% of its second fleet tier. Giving each price range equal weight, the February scripts had 5.65 times the error of the coupled model. That comparison says nothing about accuracy on specific dates.</p>
+      <p class="callout"><strong>A close match does not confirm the mechanism.</strong> In the $40,000–$45,000 price range, difficulty relative to its starting value averaged 1.154 in the model and 1.153 in the data, which is a single day. Yet the model had shut off about 95% of its second fleet tier. Giving each price range equal weight, the February scripts had 5.65 times the error of the coupled model (0.366 against 0.065). The average difficulty of the year before the test, a single number, did better than both (0.061).</p>
     </section>
 
     <section id="findings">
@@ -308,7 +309,7 @@
           </div>
           <figcaption>
             <p>Estimated network power was 938–1,024 EH/s on those days. It averaged 962 EH/s over the test and bottomed at 727 EH/s on July 22.</p>
-            <p class="note">Three fleets in the model switch off at similar prices. Without blocks, difficulty cannot adjust. Median mining power was zero from May 30, and even the 95th percentile was zero from November 5.</p>
+            <p class="note">In the model, median mining power was zero on every day from May 30, and even the 95th percentile was zero from November 5. While mining is halted, no blocks arrive and difficulty cannot adjust. Fleets can restart, so this does not mean that every simulated network stopped for good.</p>
           </figcaption>
         </figure>
         <figure class="panel">
@@ -320,7 +321,7 @@
             <div class="pair"><span>Model · 1,263,257 BTC</span><strong>99.97%</strong></div><div class="track"><span class="sim redeem"></span></div>
           </div>
           <figcaption>
-            <p>Investors withdrew 388,291 BTC and added 289,627 BTC over the full period. Totals are rounded separately.</p>
+            <p>The observed figure covers all 292 days. Days with net outflows add up to 388,291 BTC and days with net inflows to 289,627 BTC. The model figure covers the first 270 days; observed net outflow in those days was only 8,133 BTC.</p>
             <p class="note">To isolate the effect of trading, we switched model features on and off under the same shocks. Averaging each feature’s contribution across all possible orders (Shapley attribution) assigned almost the entire change in final price to the trading engine under these settings.</p>
           </figcaption>
         </figure>
