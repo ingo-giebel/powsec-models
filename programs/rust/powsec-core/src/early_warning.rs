@@ -5335,7 +5335,7 @@ mod tests {
         ciks.insert(String::from("mstr-strategy"), String::from("0001050446"));
         EarlyWarningPolicy {
             evaluation_manifest_rel_path: String::from(
-                "data/empirical-m3-eval-20261206-manifest.json",
+                "data/empirical-m3-eval-20261206-r2-manifest.json",
             ),
             cftc_cot_manifest_rel_path: String::from(
                 "data/empirical-cftc-cot-m3-eval-20261206-manifest.json",

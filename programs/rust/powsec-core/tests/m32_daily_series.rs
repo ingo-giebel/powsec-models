@@ -1,6 +1,6 @@
 // Contract source: concept/CONCEPT.md
 //! M3.2 daily empirical evaluation series loaders for Tables 1, 2, 3, 4, and 6 across both
-//! frozen manifests (`empirical-v1-cutoff-20260217` and `empirical-m3-eval-20261206`).
+//! frozen manifests (`empirical-v1-cutoff-20260217` and `empirical-m3-eval-20261206-r2`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -18,7 +18,8 @@ use powsec_core::dataset::{
 };
 
 const EX_ANTE_MANIFEST: &str = "data/empirical-v1-cutoff-20260217-manifest.json";
-const EVAL_MANIFEST: &str = "data/empirical-m3-eval-20261206-manifest.json";
+const EVAL_MANIFEST: &str = "data/empirical-m3-eval-20261206-r2-manifest.json";
+const ACCEPTED_EVAL_MANIFEST: &str = "data/empirical-m3-eval-20261206-manifest.json";
 const POST_CUTOFF_START: &str = "2026-02-18";
 const EVAL_END: &str = "2026-12-06";
 const EX_ANTE_CUTOFF_MS: i64 = 1_771_372_799_000;
@@ -366,5 +367,40 @@ fn frozen_manifests_load_all_five_daily_series_with_exact_counts_and_calendar_pa
     );
     assert!(align_released_observations(&fc_t6, &ev_t6_obs, t6_rel)?[0].is_some());
 
+    Ok(())
+}
+
+/// Bitcoin trades without a break, so a daily close and the next open are nearly equal. A
+/// wider gap means that one of the two bars is wrong. The accepted evaluation vintage has
+/// exactly one such day; the corrected vintage and the ex-ante vintage have none.
+#[test]
+fn daily_btc_close_meets_next_open_except_on_the_corrected_day()
+-> Result<(), Box<dyn std::error::Error>> {
+    const MAX_RELATIVE_GAP: f64 = 0.005;
+    let root = repo_root()?;
+    let policy = verification_policy();
+    let gaps = |manifest: &str| -> Result<Vec<String>, Box<dyn std::error::Error>> {
+        let table = load_verified_btc_spot_and_ai_index_daily(&root, manifest, &policy)?;
+        Ok(table
+            .daily_observations
+            .windows(2)
+            .filter(|pair| {
+                (pair[1].btc_open_usd / pair[0].btc_close_usd - 1.0).abs() > MAX_RELATIVE_GAP
+            })
+            .map(|pair| pair[0].date_utc.clone())
+            .collect())
+    };
+    assert_eq!(gaps(ACCEPTED_EVAL_MANIFEST)?, [String::from("2026-11-13")]);
+    assert!(gaps(EVAL_MANIFEST)?.is_empty());
+    assert!(gaps(EX_ANTE_MANIFEST)?.is_empty());
+
+    let corrected = load_verified_btc_spot_and_ai_index_daily(&root, EVAL_MANIFEST, &policy)?;
+    let day = corrected
+        .daily_observations
+        .iter()
+        .find(|row| row.date_utc == "2026-11-13")
+        .ok_or("missing corrected Table 2 row")?;
+    assert_eq!(day.btc_close_usd, 68_236.54);
+    assert_eq!(day.btc_low_usd, 67_555.0);
     Ok(())
 }

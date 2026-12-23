@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.26.0"
+version: "0.27.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261223-014
+
+```yaml
+id: "CHG-20261223-014"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/showcase/M3.html"
+  - "docs/showcase/M4.html"
+breaking: false
+```
+
+Updates the numbers and one chart point that depend on the corrected Bitcoin price of November 13, 2026.
 
 ## CHG-20261223-013
 

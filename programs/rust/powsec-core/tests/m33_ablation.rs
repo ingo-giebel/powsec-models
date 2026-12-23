@@ -31,7 +31,7 @@ static TEMP_DIR_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 const BASELINE_SCENARIO_PATH: &str = "configuration/baseline-bitcoin-2026.json";
 const EX_ANTE_SCENARIO_PATH: &str = "configuration/ex-ante-bitcoin-20260217.json";
-const EVAL_MANIFEST_PATH: &str = "data/empirical-m3-eval-20261206-manifest.json";
+const EVAL_MANIFEST_PATH: &str = "data/empirical-m3-eval-20261206-r2-manifest.json";
 const CUTOFF_UTC: &str = "2026-02-17T23:59:59Z";
 const HINDCAST_END_DATE: &str = "2026-12-06";
 

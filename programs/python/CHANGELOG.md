@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261223-015
+
+```yaml
+id: "CHG-20261223-015"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/figures.py"
+  - "programs/python/test_figures.py"
+breaking: false
+```
+
+Reads Bitcoin prices and miner returns from revision `r2` of the evaluation vintage. The expected error ratios follow.
 
 ## CHG-20261223-014
 

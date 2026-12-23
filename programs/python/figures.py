@@ -36,8 +36,13 @@ MARGINAL = [
 POWER_ONLY = [("Hydro", 13.6512), ("AI sites", 19.6512)]
 
 
+# Tables replaced in the corrected evaluation vintage; see data/README.md, section 5.
+REVISED = {"btc-spot-and-ai-index-daily-2023", "public-miners-filings-2023"}
+
+
 def data(name, key):
-    return json.loads((ROOT / "data" / f"{name}-2026.json").read_bytes())[key]
+    name += "-2026-r2" if name in REVISED else "-2026"
+    return json.loads((ROOT / "data" / f"{name}.json").read_bytes())[key]
 
 
 def series(records, key):

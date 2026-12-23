@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.42.0"
+version: "0.43.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261223-002
+
+```yaml
+id: "CHG-20261223-002"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Moves the tests to the corrected evaluation vintage `r2` and adds a test that rejects daily bars whose close does not meet the next open. No production code changes.
 
 ## CHG-20261223-001
 

@@ -33,7 +33,7 @@ use powsec_core::stage0::{
 };
 
 const EX_ANTE_SCENARIO_PATH: &str = "configuration/ex-ante-bitcoin-20260217.json";
-const EVAL_MANIFEST_PATH: &str = "data/empirical-m3-eval-20261206-manifest.json";
+const EVAL_MANIFEST_PATH: &str = "data/empirical-m3-eval-20261206-r2-manifest.json";
 const CUTOFF_UTC: &str = "2026-02-17T23:59:59Z";
 const HINDCAST_START_DATE: &str = "2026-02-18";
 const HINDCAST_END_DATE: &str = "2026-12-06";
@@ -42,14 +42,14 @@ const SAMPLE_POLICY_SHA256: &str =
 const DEFAULT_MAX_WORKSPACE_BYTES: usize = 64 * 1024 * 1024;
 const EVAL_SNAPSHOT_FILES: [&str; 6] = [
     "data/btc-consensus-epochs-2023-2026.json",
-    "data/btc-spot-and-ai-index-daily-2023-2026.json",
+    "data/btc-spot-and-ai-index-daily-2023-2026-r2.json",
     "data/public-miners-filings-2023-2026.json",
     "data/mining-pools-and-bip110-2023-2026.json",
     "data/etf-and-cme-flows-2024-2026.json",
     "data/corporate-treasuries-mnav-2023-2026.json",
 ];
 const EX_ANTE_TABLE2_PATH: &str = "data/btc-spot-and-ai-index-daily-2023-20260217.json";
-const EVAL_TABLE2_PATH: &str = "data/btc-spot-and-ai-index-daily-2023-2026.json";
+const EVAL_TABLE2_PATH: &str = "data/btc-spot-and-ai-index-daily-2023-2026-r2.json";
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -433,7 +433,7 @@ fn canonical_experiment_boundary(
             "f0207d84680acd1e7dfba7b410aada4b792554f49fc482cee9db564afe4f469a",
         ),
         expected_evaluation_manifest_sha256: String::from(
-            "e69209205fb08936b69c3c2da3850a463da539d9f7c4970ef9308b425d8d8c6f",
+            "2c26438361dcbc65cfe612e66957e8b02bc302a74ecd5fdbc289117cee0212c7",
         ),
         expected_origin_cutoff_utc: String::from(CUTOFF_UTC),
         expected_start_date_utc: String::from(HINDCAST_START_DATE),
@@ -561,15 +561,15 @@ fn live_ex_ante_regime2_hindcast_is_thread_count_bit_identical_and_carries_prove
     // Independent pins from the manifest, Table 2 bytes, and ordered daily observations.
     assert_eq!(
         schedule.evaluation_manifest_sha256(),
-        "e69209205fb08936b69c3c2da3850a463da539d9f7c4970ef9308b425d8d8c6f"
+        "2c26438361dcbc65cfe612e66957e8b02bc302a74ecd5fdbc289117cee0212c7"
     );
     assert_eq!(
         schedule.evaluation_table2_sha256(),
-        "c1ac347ed16f38aeac7edcd13f44b3924fb89affdc69354b15653089d804f968"
+        "f4e6cf888f4f8bf84b9c7a4eede914467f325fe2b602ff396ce1231fb2bad31a"
     );
     assert_eq!(
         schedule.schedule_sha256(),
-        "46b10c66520d99bffaf6b5f079ffe8920ae1590e0f44d48807b79f77ac12d22a"
+        "6c1b09a078364ebe9f56adc8bee5b035105008cb6f6ad9d7a15f14d87765f3bb"
     );
     assert_eq!(windows.len(), 5);
 

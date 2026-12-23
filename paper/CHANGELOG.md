@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.18.0"
+version: "0.19.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-014
+
+```yaml
+id: "CHG-20261223-014"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Updates every number that depends on the wrong Bitcoin price of November 13, 2026, and the report seals. The price errors change by less than 0.1%; simple rules still win ten of eleven comparisons. The combined warning of price drops catches 6 of 38 days instead of 5 of 37 and stays weak.
 
 ## CHG-20261223-013
 

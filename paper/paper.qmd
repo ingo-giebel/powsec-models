@@ -176,7 +176,7 @@ In ten of eleven comparisons, a simple rule had the smaller error (@fig-benchmar
 
 | Quantity | Unit | $n$ | Simple rule | Error, simple rule | Error, model |
 |---|---|---:|---|---:|---:|
-| Bitcoin price | USD | 292 | Last value | **9,075** | 39,897 |
+| Bitcoin price | USD | 292 | Last value | **9,073** | 39,914 |
 | Mining power | EH/s | 292 | Last value | **114.6** | 699.8 |
 | Difficulty | trillion | 292 | Last value | **11.39** | 11.81 |
 | Epoch length | seconds | 19 | Protocol target | **64,987** | 183,507 |
@@ -303,7 +303,7 @@ Tests on past data can only show so much. We therefore publish forecasts every d
 
 **The coupled model is simple where it matters.** Its funds receive no deposits, four fleets stand for all miners, and routine sales of new coins do not move the price. We have not measured how much each of these adds to the error. We did not correct them afterward, because fitting a model to its own test makes the test worthless.
 
-**Our frozen data contain one wrong price.** The bitcoin close of November 13, 2026 is $64,113 in our data set; the exchanges report about $68,230. This changes the price errors of the coupled model and of the simple rule by less than 0.1%. The forecast models use the exchange data directly.
+**One price in our data was wrong.** Our data set gave $64,113 as the close of November 13, 2026; the exchanges report about $68,230. We corrected it in a new version of the data and recalculated everything that uses it. The price errors of the coupled model and of the simple rule changed by less than 0.1%, and no conclusion changed. The eight forecasts take their prices directly from the exchanges.
 
 **We did not check what was known at the time.** The tests on past data use prices, fees and block counts as the sources publish them today. We did not check when each value first appeared or whether it was revised later. Replacing the data after June 2021 only showed that later values do not change earlier forecasts. Forecasts published in advance avoid this problem: they use what the sources offer on that day.
 
@@ -321,7 +321,7 @@ Tests on past data can only show so much. We therefore publish forecasts every d
 
 **Mining thresholds were not a floor.** In December, the price fell below the level at which all four modeled fleets switch off, and the network's estimated power stayed high. For the most efficient fleet, revenue still covered the cost of electricity (Appendix [-@sec-breakeven]).
 
-**Fund flows move mainly with the price.** In 2026, flows and price changes of the same session were closely linked (rank correlation 0.60). The link from today's flow to the next session's price was much weaker (0.14; Appendix [-@sec-etf]).
+**Fund flows move mainly with the price.** In 2026, flows and price changes of the same session were closely linked (rank correlation 0.59). The link from today's flow to the next session's price was much weaker (0.14; Appendix [-@sec-etf]).
 
 ### What it means for Bitcoin's security {#sec-meaning-security}
 
@@ -577,7 +577,7 @@ The thresholds are assumptions. Real miners have other tariffs, contracts and he
 
 Our February study assumed that difficulty falls with the price. Its curve starts at $100,000, so we first rescale it to $67,467, the price on February 17. It then puts difficulty 24% below its February level when the price is between $40,000 and $45,000. The observed value was 15% above it (@fig-bins).
 
-Against this curve, the coupled model reduces the error from 0.202 to 0.065 when each price group counts equally. When each day counts equally, the gain is small: 0.085 against 0.075. Our original test plan compared the two curves without rescaling. That gives February errors of 0.366 and 0.277 and makes the improvement look larger than it is.
+Against this curve, the coupled model reduces the error from 0.203 to 0.065 when each price group counts equally. When each day counts equally, the gain is small: 0.085 against 0.076. Our original test plan compared the two curves without rescaling. That gives February errors of 0.366 and 0.277 and makes the improvement look larger than it is.
 
 That is an improvement over our own earlier work, not a success in absolute terms. The average difficulty of the 365 days before the test, a single number known in February, has errors of 0.061 and 0.032. It beats the model on both counts.
 
@@ -589,7 +589,7 @@ Between February 18 and December 6, spot ETFs lost a net 98,663 BTC, or 7.8% of 
 
 The simulated funds lost 1,263,257 BTC, or 99.97%, in the first 270 days (@fig-etf). In the same 270 days, observed net outflows were only 8,133 BTC. The design permits this. Falling prices trigger withdrawals, withdrawals push the price down, and nothing ever flows back. We did not test how deposits would change the result.
 
-Fund flows and prices did move together. We compare the net flow of each trading session, in BTC, with the change between the closing prices (UTC) of consecutive sessions. The rank correlation was 0.60 for the same session and 0.84 over blocks of five sessions; with blocks that start one session earlier, it is 0.79. As a signal for the *next* session's price, flows were weak and imprecise (0.14). The reverse link was stronger: a price move tended to be followed by a flow in the same direction in the next session (0.31). These are associations and do not prove what causes what.
+Fund flows and prices did move together. We compare the net flow of each trading session, in BTC, with the change between the closing prices (UTC) of consecutive sessions. The rank correlation was 0.59 for the same session and 0.84 over blocks of five sessions; with blocks that start one session earlier, it is 0.79. As a signal for the *next* session's price, flows were weak and imprecise (0.14). The reverse link was stronger: a price move tended to be followed by a flow in the same direction in the next session (0.33). These are associations and do not prove what causes what.
 
 ### What the links between the engines add {#sec-ablation}
 
@@ -633,15 +633,15 @@ We tested whether simple indicators warn of trouble in time (@fig-warnings, @tbl
 |---|---|---:|---:|---:|
 | Slow blocks within the epoch | Difficulty is lowered | 9 of 9 | 5 of 12 | 0.58 |
 | Slow blocks within the epoch | Epoch at least 4% too long | 4 of 4 | 10 of 17 | 0.41 |
-| Falling price over 10 days | Large fund outflow within 5 sessions | 34 of 132 | 11 of 65 | 0.09 |
+| Falling price over 10 days | Large fund outflow within 5 sessions | 35 of 132 | 11 of 65 | 0.10 |
 | Low mining revenue | Mining power 8% below normal within 7 days | 0 of 204 | 0 of 81 | 0.00 |
-| At least two of three signal groups | Sharp price drop within 5 days | 5 of 37 | 19 of 250 | 0.06 |
+| At least two of three signal groups | Sharp price drop within 5 days | 6 of 38 | 18 of 249 | 0.09 |
 
 : Selected warning tests. The events differ, so the skill values are not a ranking of price signals. Normal mining power is the level implied by difficulty. Only the last row concerns the price. Appendix [-@sec-app-ews] lists all tests. {#tbl-ews-short tbl-colwidths="[27,33,14,15,11]"}
 
 **Difficulty.** Slow blocks flagged every downward adjustment, 8 to 13 days before it took effect. Part of this is arithmetic, because slow blocks early in an epoch already count toward the next difficulty.
 
-**Price.** The combined signal caught 5 of 37 days that were followed by a sharp drop, and 19 of its 24 warnings were false. That is weak evidence at best.
+**Price.** The combined signal caught 6 of 38 days that were followed by a sharp drop, and 18 of its 24 warnings were false. That is weak evidence at best.
 
 **Corporate sales.** Strategy's valuation fell below 0.70 in the week before four of its five reported sale windows. But on 28% of all days, such a low value had occurred in the previous week, and the four hits fall within six weeks. They may be one episode.
 
@@ -653,15 +653,15 @@ Before building our own forecast models, we compared standard ones with simple r
 |---|---|---|---:|---:|
 | Price change over 1, 7, 30 days | No change | Average of four regressions | 0%, −1%, −14% | −1%, −6%, −39% |
 | Size of price swings over 1, 7, 30 days | Mean of last 30 days or of all days | HAR | 17%, 21%, 11% | 23%, 26%, 11% |
-| Range of the price change over 1, 7 days | Range of past changes | Range scaled with HAR | 6%, −6% | 3%, −13% |
-| Price at least 10% lower after 7 days | Average frequency | Fund flows and network data | 4% | −2% |
+| Range of the price change over 1, 7 days | Range of past changes | Range scaled with HAR | 6%, −7% | 3%, −13% |
+| Price at least 10% lower after 7 days | Average frequency | Fund flows and network data | 5% | −2% |
 | Next difficulty change, with 25%, 50%, 75% of blocks known | No change | Pace of blocks so far | 36%, 66%, 83% | 13%, 47%, 71% |
 
 : Standard models against the best simple rule. Negative values mean that the simple rule was better. Test period: February 17 to December 6, 2026. Earlier period: January 12, 2025 to February 17, 2026; for difficulty, epochs that ended between January 2024 and February 17, 2026. {#tbl-first tbl-colwidths="[29,18,19,17,17]"}
 
-Only the difficulty forecast from the middle of an epoch met our criterion in this comparison. The gain of the HAR model was consistent but not significant (corrected $p = 0.10$ at one day and 0.72 at seven days). A GARCH model gained less [@bollerslev-1986-generalized-autoregressive-conditional]. This led us to add the weekday and recent losses, and to look for more years to test on.
+Only the difficulty forecast from the middle of an epoch met our criterion in this comparison. The gain of the HAR model was consistent but not significant (corrected $p = 0.11$ at one day and 0.71 at seven days). A GARCH model gained less [@bollerslev-1986-generalized-autoregressive-conditional]. This led us to add the weekday and recent losses, and to look for more years to test on.
 
-**The coupled model's own task.** A simple alternative to the coupled model draws random sequences from past daily returns, starting on February 17. Its pinball loss for the price is 77% lower ($2,401 against $10,368), although the coupled model received the observed stock returns. The price of this success is width: on the last day, its range runs from $33,000 to $137,000. This is one starting day and one price path.
+**The coupled model's own task.** A simple alternative to the coupled model draws random sequences from past daily returns, starting on February 17. Its pinball loss for the price is 77% lower ($2,401 against $10,375), although the coupled model received the observed stock returns. The price of this success is width: on the last day, its range runs from $33,000 to $137,000. This is one starting day and one price path.
 
 ## Literature Search {#sec-app-literature}
 
@@ -768,7 +768,7 @@ and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}
 
 | Row & Target | $n$ | `v2.0` Point Error (RMSE) | `q50` Pinball & Exc. / Labeled Diag. | SE / `v1.2.0` Contrast |
 |---|---|---|---|---|
-| **R1** Spot BTC (`USD`) | `292` d | `$39,896.57` | `$19,853.63`; `(1.000,0.979,0.380)` | NW `$2,259.94`, BS `$2,754.88`; `v1.2.0`: N/A |
+| **R1** Spot BTC (`USD`) | `292` d | `$39,914.45` | `$19,860.69`; `(1.000,0.979,0.380)` | NW `$2,261.31`, BS `$2,756.27`; `v1.2.0`: N/A |
 | **R2a** Active HR (`EH/s`) | `292` d | `699.80` | `347.30`; `(0.983,0.832,0.264)` | NW `41.18`, BS `51.47`; XBRL `EH/s`: `0/27` |
 | **R2b** Diff. close (`T`) | `292` d | `11.81` | `5.03`; `(0.760,0.137,0.000)` | NW `0.62`, BS `0.78`; `v1.2.0`: N/A |
 | **R2c** Retarget $D_k$ (`T`) | `19/21` ep | `5.74` | `5.00`; `(1.000,0.105,0.053)` | Cond. on completion (`>=5/256`); `broken_cadence` |
@@ -781,16 +781,16 @@ and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}
 | **R7b** COT unwind (`BTC`) | `41` wk | `7,196.39` pos / `9,508.80` net | Pos $\rho_s = -0.0774$; net $-0.1132$ | Contiguous `7`-d; daily unwind N/A |
 | **R8a** `MSTR` `mNAV` | `202` sess | `0.1252` | `0.0518`; `(1.000,0.718,0.406)` | NW `0.0055`, BS `0.0060`; `v1.2.0`: N/A |
 | **R8b** `8-K` windows (`BTC`) | `5` filings | `1,501.45` | `694.80`; `(1.000,1.000,0.000)` | `irregular_intervals`; total `6,948.0 BTC` |
-| **R9** DAA ratio (`$5k` bins) | `10/16` bins | `0.0647` eq / `0.0755` wt | $\rho_s = -0.3988$; bias `+0.0375` | `v1.2.0`: `0.3656` eq / `0.2768` wt as planned, `0.2025` / `0.0848` rescaled; $\rho_s=-0.7424$ |
+| **R9** DAA ratio (`$5k` bins) | `10/16` bins | `0.0648` eq / `0.0757` wt | $\rho_s = -0.3988$; bias `+0.0375` | `v1.2.0`: `0.3656` eq / `0.2767` wt as planned, `0.2025` / `0.0847` rescaled; $\rho_s=-0.7424$ |
 | **R10** Miner cap. (`6` SEC) | `16` bins | Inact. `0.2629`--`0.3968`; insolv. `0.1761`--`0.6526` (vs. leg.) | `v2.0` insolv. frac. `0.000` | Inact. $\rho_s = +0.9331$; insolv. $\rho_s$: `null` |
 | **R11** Pool / `BIP-110` | `31` d / `15` ep | `HHI` LB `0.0206`, UB `0.1770`; `NC` `0.5593`; `BIP-110` `0.0103` | `NC` `0.2258` `(0.548,0.000,0.000)`; `BIP-110` `0.0046` `(0.200,0.067,0.067)` | `5`-row matrix $\rho_s = 1.0000$ (`LB/UB/NC`) |
 | **R12** Exit curve (`BTC/30d`) | `9` windows | `165,947.49` ETF / `184,176.36` comb. | Mo. $\rho_s = +0.15/+0.25$ (cum. `1.00`*) | Real. `+294.4k` pos; `v1.2.0`: `70.0k` (`3` exits) |
 
-: Empirical out-of-sample scorecard across `R1`--`R12` (`concept/CONCEPT.md` Table 3; artifact `table3-scorecard.json`, seal `f500c8f86637`, `powsec-cli backtest`, `256` Regime 2 paths launched, seed `20260217...0001`). Column 4 reports `q50` pinball loss and `(q05,q50,q95)` strict exceedance rates on dated quantile series (`R1`--`R7a`, `R8a`, `R8b`, `R11`), and explicitly labeled rank, bias, or modeled-fraction diagnostics on interval and static-grid contrasts (`R7b`, `R9`, `R10`, `R12`); in `R10`, Column 3 gives equal-bin RMSE ranges against `v1.2.0` static curves while Column 4 gives the modeled `v2.0` in-grid permanent-insolvency fraction (`0.000`). NW and BS denote Bartlett Newey--West HAC and stationary block-bootstrap standard errors of the `q50` pinball loss including `R5`. The additional `95%` bootstrap interval in `R5` estimates uncertainty in equity-spread RMSE. `R2c`/`R3` condition on paths reaching each epoch ordinal (minimum `5/256`). `*`Both modeled `v2.0.0` cumulative `R12` rank correlations equal `+1.00` mechanically because both modeled and realized monthly outflows are strictly positive (so cumulative totals strictly increase through ranks `1..9`); the February values and the separate opening stocks are in the same artifact under `row12_compliance_exit_cascade`. {#tbl-scorecard-results tbl-colwidths="[18,8,22,26,26]"}
+: Empirical out-of-sample scorecard across `R1`--`R12` (`concept/CONCEPT.md` Table 3; artifact `table3-scorecard.json`, seal `a8cd8c00ce5d`, `powsec-cli backtest`, `256` Regime 2 paths launched, seed `20260217...0001`). Column 4 reports `q50` pinball loss and `(q05,q50,q95)` strict exceedance rates on dated quantile series (`R1`--`R7a`, `R8a`, `R8b`, `R11`), and explicitly labeled rank, bias, or modeled-fraction diagnostics on interval and static-grid contrasts (`R7b`, `R9`, `R10`, `R12`); in `R10`, Column 3 gives equal-bin RMSE ranges against `v1.2.0` static curves while Column 4 gives the modeled `v2.0` in-grid permanent-insolvency fraction (`0.000`). NW and BS denote Bartlett Newey--West HAC and stationary block-bootstrap standard errors of the `q50` pinball loss including `R5`. The additional `95%` bootstrap interval in `R5` estimates uncertainty in equity-spread RMSE. `R2c`/`R3` condition on paths reaching each epoch ordinal (minimum `5/256`). `*`Both modeled `v2.0.0` cumulative `R12` rank correlations equal `+1.00` mechanically because both modeled and realized monthly outflows are strictly positive (so cumulative totals strictly increase through ranks `1..9`); the February values and the separate opening stocks are in the same artifact under `row12_compliance_exit_cascade`. {#tbl-scorecard-results tbl-colwidths="[18,8,22,26,26]"}
 
 \endgroup
 
-![Original scorecard figure of the simulation program. "Table 3" in its title refers to the project's test plan. The improvement it shows compares curves with different starting prices ($100,000 and $67,467). On a common base, the error falls by a factor of 3.1, not 5.65 (@sec-r9).](figures/fig2-table3-scorecard-comparison.pdf){#fig-scorecard width=100%}
+![Original scorecard figure of the simulation program. "Table 3" in its title refers to the project's test plan. The improvement it shows compares curves with different starting prices ($100,000 and $67,467). On a common base, the error falls by a factor of 3.1, not 5.64 (@sec-r9).](figures/fig2-table3-scorecard-comparison.pdf){#fig-scorecard width=100%}
 
 ## All Shapley Values {#sec-app-shapley}
 
@@ -825,18 +825,18 @@ and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}
 | **P2** Dilated epochs ($\ge 1.04\times$) | `4/10/0/7` (`21`) | **`1.000`** `[0.398,1.000]` | `0.588` `[0.329,0.816]` | `0.412` | Lead `7.91`--`12.82` d (min `1.0528x`, ep `472` `1.1127x`) |
 | **P2** Downward retargets | `9/5/0/7` (`21`) | **`1.000`** `[0.664,1.000]` | `0.417` `[0.152,0.723]` | `0.583` | Lead `7.91`--`13.30` d; peak disc. `25.00%` (Jun 3) |
 | **P2** `14`-d daily retarget | `39/6/87/146` (`278`) | `0.310` `[0.230,0.398]` | `0.039` `[0.015,0.084]` | `0.270` | Precision `0.867`; `14` tail excl. |
-| **P3a** ETF net outflow (coinc.) | `41/6/62/93` (`202`) | `0.398` `[0.303,0.499]` | `0.061` `[0.023,0.127]` | `0.337` | Any net outflow (`103` of `202` sessions) |
-| **P3a** ETF acute outflow (coinc.) | `32/15/22/133` (`202`) | `0.593` `[0.450,0.724]` | `0.101` `[0.058,0.162]` | `0.491` | Precision `0.681`; `10`-d lookback clock verified |
-| **P3a** ETF `5`-sess forward acute | `34/11/98/54` (`197`) | `0.258` `[0.185,0.341]` | `0.169` `[0.088,0.283]` | `0.088` | Onset `11/27` (`40.7%`), lead `1`--`5` NYSE sess |
+| **P3a** ETF net outflow (coinc.) | `42/6/61/93` (`202`) | `0.408` `[0.312,0.509]` | `0.061` `[0.023,0.127]` | `0.347` | Any net outflow (`103` of `202` sessions) |
+| **P3a** ETF acute outflow (coinc.) | `33/15/21/133` (`202`) | `0.611` `[0.469,0.741]` | `0.101` `[0.058,0.162]` | `0.510` | Precision `0.688`; `10`-d lookback clock verified |
+| **P3a** ETF `5`-sess forward acute | `35/11/97/54` (`197`) | `0.265` `[0.192,0.349]` | `0.169` `[0.088,0.283]` | `0.096` | Onset `11/27` (`40.7%`), lead `1`--`5` NYSE sess |
 | **P3b** CME contraction (nowc.) | `19/13/3/6` (`41`) | `0.864` `[0.651,0.971]` | `0.684` `[0.434,0.874]` | `0.179` | Any weekly contraction (`22` of `41`) |
 | **P3b** CME acute unwind (nowc.) | `13/19/1/8` (`41`) | `0.929` `[0.661,0.998]` | `0.704` `[0.498,0.862]` | `0.225` | Shortfall--unwind $\rho_s = +0.5320$; `9` rolls missing |
 | **P3b** CME pre-int. contraction | `17/15/5/4` (`41`) | `0.773` `[0.546,0.922]` | `0.789` `[0.544,0.939]` | `-0.017` | `193` obs. sessions; `0` synthetic daily unwinds |
 | **P3c** `MSTR` `mNAV < 0.70` | `4/5` windows | `0.800` (`99.54%` vol.) | --- | --- | `6,916.0/6,948.0 BTC`; parity `5/5` (`100%`) |
 | **P3c** `MSTR` conj. (`LTV>0.65`) | `0/5` windows | `0.000` (`0%` vol.) | --- | --- | Max `net_ltv = 0.172443 < 0.65`; min `mNAV = 0.5705` |
-| **Comp.** Multi-pillar (coinc.) | `5/21/6/260` (`292`) | `0.455` `[0.167,0.766]` | `0.075` `[0.047,0.112]` | `0.380` | `26` warning d / `11` acute drop d |
-| **Comp.** `5`-d forward acute | `5/19/32/231` (`287`) | `0.135` `[0.045,0.288]` | `0.076` `[0.046,0.116]` | `0.059` | Onset `4/8` (`50.0%`), lead `1`--`3` d |
+| **Comp.** Multi-pillar (coinc.) | `5/21/7/259` (`292`) | `0.417` `[0.152,0.723]` | `0.075` `[0.047,0.112]` | `0.342` | `26` warning d / `12` acute drop d |
+| **Comp.** `5`-d forward acute | `6/18/32/231` (`287`) | `0.158` `[0.060,0.313]` | `0.072` `[0.043,0.112]` | `0.086` | Onset `4/8` (`50.0%`), lead `1`--`3` d |
 
-: Operational early-warning classification skill, nominal i.i.d. binomial `95%` Clopper--Pearson confidence intervals (CP CI; unadjusted for serial dependence or overlapping forward windows), Hanssen--Kuipers skill scores (HK), and pre-event lead ranges across `2026-02-18`--`2026-12-06` (`powsec-cli backtest`, seal `7b3ccdfee0bf`). {#tbl-ews tbl-colwidths="[22,14,16,16,7,25]"}
+: Operational early-warning classification skill, nominal i.i.d. binomial `95%` Clopper--Pearson confidence intervals (CP CI; unadjusted for serial dependence or overlapping forward windows), Hanssen--Kuipers skill scores (HK), and pre-event lead ranges across `2026-02-18`--`2026-12-06` (`powsec-cli backtest`, seal `0e0e9e54b7d6`). {#tbl-ews tbl-colwidths="[22,14,16,16,7,25]"}
 
 \endgroup
 
@@ -853,9 +853,9 @@ and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}
 
 **Forecast models.** The program `programs/python/forecast.py` makes the forecasts, scores them and recalculates the errors of the eight forecasts in @sec-works, with $p$-values before correction. The corrected values, the failed candidates and the further checks come from research programs that are not in the repository yet. The directory `forecasts` holds the rules, the results for all test periods and every published forecast. Prices come from Coinbase and Bitstamp, block counts and fees from Coin Metrics, and difficulty from mempool.space.
 
-Code, settings, data and the source of this paper are available at [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models) under the MIT License. For the comparison of forecasting models in @sec-app-first, the repository contains the results so far, not yet the program and its protocol. Source data and third-party components keep their own licenses. The results were produced with `powsec-cli` `2.1.0` on the reference target `aarch64-apple-darwin`, with root seed `2026021700000000000000000000000000000000000000000000000000000001`. The sealed reports are `f500c8f86637` (`table3-scorecard.json`), `5083e455cf1b` (`engine-ablation-shapley.json`) and `7b3ccdfee0bf` (`early-warning-indicators.json`). The seals depend on the platform; on other systems, compare the numbers in the CSV files instead.
+Code, settings, data and the source of this paper are available at [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models) under the MIT License. For the comparison of forecasting models in @sec-app-first, the repository contains the results so far, not yet the program and its protocol. Source data and third-party components keep their own licenses. The results were produced with `powsec-cli` `2.1.0` on the reference target `aarch64-apple-darwin`, with root seed `2026021700000000000000000000000000000000000000000000000000000001`. The sealed reports are `a8cd8c00ce5d` (`table3-scorecard.json`), `3f1cbf4c1e49` (`engine-ablation-shapley.json`) and `0e0e9e54b7d6` (`early-warning-indicators.json`). The seals depend on the platform; on other systems, compare the numbers in the CSV files instead.
 
-The simulation program passed 787 automated tests. Deliberately inserted errors were used to check the tests themselves: of 7,737 such changes, 7,063 were detected and 674 did not compile; none went unnoticed. These checks concern the correctness of the program, not the validity of the model.
+The simulation program passed 788 automated tests. Deliberately inserted errors were used to check the tests themselves: of 7,737 such changes, 7,063 were detected and 674 did not compile; none went unnoticed. These checks concern the correctness of the program, not the validity of the model.
 
 @tbl-manifests identifies the data files.
 
@@ -864,13 +864,13 @@ The simulation program passed 787 automated tests. Deliberately inserted errors 
 | Dataset / Manifest | Cutoff (UTC) | Bytes | SHA-256 (Prefix) |
 |---|---|---:|---|
 | `empirical-v1-cutoff-20260217-manifest.json` | `2026-02-17T23:59:59Z` | 3,411 | `f0207d84680acd1e` |
-| `empirical-m3-eval-20261206-manifest.json` | `2026-12-06T23:59:59Z` | 3,331 | `e69209205fb08936` |
+| `empirical-m3-eval-20261206-r2-manifest.json` | `2026-12-06T23:59:59Z` | 3,857 | `2c26438361dcbc65` |
 | `btc-consensus-epochs-2023-20260217.json` | `2026-02-17T23:59:59Z` | 519,628 | `47b156afa6007e80` |
 | `btc-consensus-epochs-2023-2026.json` | `2026-12-06T23:59:59Z` | 651,067 | `6f9cf6de180f434b` |
 | `btc-spot-and-ai-index-daily-2023-20260217.json` | `2026-02-17T23:59:59Z` | 650,090 | `f213e8ccc2f096d4` |
-| `btc-spot-and-ai-index-daily-2023-2026.json` | `2026-12-06T23:59:59Z` | 815,492 | `c1ac347ed16f38ae` |
+| `btc-spot-and-ai-index-daily-2023-2026-r2.json` | `2026-12-06T23:59:59Z` | 815,494 | `f4e6cf888f4f8bf8` |
 | `public-miners-filings-2023-20260217.json` | `2026-02-17T23:59:59Z` | 2,292,692 | `48ab8f0e5f8188c5` |
-| `public-miners-filings-2023-2026.json` | `2026-12-06T23:59:59Z` | 2,889,541 | `7f633470fdd393c0` |
+| `public-miners-filings-2023-2026-r2.json` | `2026-12-06T23:59:59Z` | 2,889,543 | `9d96cd18719efb76` |
 | `mining-pools-and-bip110-2023-20260217.json` | `2026-02-17T23:59:59Z` | 4,298,825 | `3fb0bc0d273ff177` |
 | `mining-pools-and-bip110-2023-2026.json` | `2026-12-06T23:59:59Z` | 5,385,566 | `e8af25726e0e980f` |
 | `etf-and-cme-flows-2024-20260217.json` | `2026-02-17T23:59:59Z` | 436,306 | `b856456d17d323e6` |

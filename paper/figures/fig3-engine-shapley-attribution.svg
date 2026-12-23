@@ -3,7 +3,7 @@
   <desc id="svg-desc">Grouped bar chart comparing exact 5-player Shapley values and leave-one-out marginal contributions across Engines 1 through 5 for two headline security estimands: minimum active hashrate fraction and peak entity HHI lower bound.</desc>
   <rect x="0" y="0" width="960.00" height="666.00" fill="#FFFFFF" />
   <text x="78.00" y="25.00" font-size="15.0" font-weight="700" fill="#0F172A">Figure 3: Engine 1-5 Exact Shapley Attribution vs. Leave-One-Out</text>
-  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">Matched-stream Regime 2 ablation (M=64 paths/coalition, 32 coalitions, seal 5083e455cf1b...)</text>
+  <text x="78.00" y="42.00" font-size="11.0" fill="#475569">Matched-stream Regime 2 ablation (M=64 paths/coalition, 32 coalitions, seal 3f1cbf4c1e49...)</text>
   <rect x="78.00" y="70.00" width="848.00" height="250.00" fill="#F8FAFC" stroke="#334155" stroke-width="0.80" />
   <text x="78.00" y="62.00" font-size="11.0" font-weight="600" fill="#0F172A">Panel A: Min Active Hashrate Fraction (phi_i vs LOO)</text>
   <line x1="78.00" y1="320.00" x2="926.00" y2="320.00" stroke="#CBD5E1" stroke-width="0.80" stroke-dasharray="3,3" />

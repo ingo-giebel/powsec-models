@@ -2,17 +2,31 @@
 title: "PoW Security Models scenario schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models scenario schema fixtures changelog
 
 This changelog records intentional changes in `configuration/fixtures/` and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "configuration/fixtures"
+breaking: false
+```
+
+Points the three backtest-policy fixtures to the corrected evaluation manifest `empirical-m3-eval-20261206-r2`.
 
 ## CHG-20261221-002
 

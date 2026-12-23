@@ -2,11 +2,11 @@
 title: "PoW Security Models empirical calibration datasets"
 document_type: "readme"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-20"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -26,7 +26,8 @@ Table 1 maps each entry of this directory to its responsibility.
 | [btc-consensus-epochs-2023-2026.json](btc-consensus-epochs-2023-2026.json) | Full `2026-12-06T23:59:59Z` consensus snapshot (`105` epochs, `1,436` causal UTC days through height `979,085`) |
 | [btc-consensus-epochs-2023-20260217.json](btc-consensus-epochs-2023-20260217.json) | Ex-ante `2026-02-17T23:59:59Z` consensus snapshot (`84` epochs, `1,144` causal UTC days through height `937,155`) |
 | [btc-consensus-epochs.schema.json](btc-consensus-epochs.schema.json) | Draft 2020-12 JSON Schema for 2016-block `pow.cpp` retarget epochs and daily chain fee/hashrate observations |
-| [btc-spot-and-ai-index-daily-2023-2026.json](btc-spot-and-ai-index-daily-2023-2026.json) | Full `2026-12-06T23:59:59Z` daily `BTC-USD` OHLCV and 10-constituent AI/HPC index series (`1,436` rows, `985` US trading sessions) |
+| [btc-spot-and-ai-index-daily-2023-2026-r2.json](btc-spot-and-ai-index-daily-2023-2026-r2.json) | Corrected revision of the next entry: Bitcoin bar of `2026-11-13` replaced (section 5) |
+| [btc-spot-and-ai-index-daily-2023-2026.json](btc-spot-and-ai-index-daily-2023-2026.json) | Full `2026-12-06T23:59:59Z` daily `BTC-USD` OHLCV and 10-constituent AI/HPC index series (`1,436` rows, `985` US trading sessions); superseded by `r2`, wrong Bitcoin bar on `2026-11-13` |
 | [btc-spot-and-ai-index-daily-2023-20260217.json](btc-spot-and-ai-index-daily-2023-20260217.json) | Ex-ante `2026-02-17T23:59:59Z` daily `BTC-USD` OHLCV and AI/HPC index series (`1,144` rows, `783` US trading sessions) |
 | [btc-spot-and-ai-index-daily.schema.json](btc-spot-and-ai-index-daily.schema.json) | Draft 2020-12 JSON Schema for daily `BTC-USD` spot market candles and AI/HPC benchmark closes without holiday forward-fill |
 | [cftc-cot-releases-2023-2026.json](cftc-cot-releases-2023-2026.json) | Supplemental `M3` `2026-12-06T23:59:59Z` CFTC Commitments of Traders futures-only release series (`157` reports `2023-12-05`–`2026-12-01` across `133741` + `133742`, `42` post-cutoff releases) |
@@ -38,7 +39,8 @@ Table 1 maps each entry of this directory to its responsibility.
 | [dataset-manifest.schema.json](dataset-manifest.schema.json) | Draft 2020-12 JSON Schema governing synthetic and empirical provenance manifests (`PSM-REQ-008`) |
 | [empirical-cftc-cot-m3-eval-20261206-manifest.json](empirical-cftc-cot-m3-eval-20261206-manifest.json) | Supplemental `M3` provenance manifest frozen at `2026-12-06T23:59:59Z` pinning [cftc-cot-releases-2023-2026.json](cftc-cot-releases-2023-2026.json) |
 | [empirical-cftc-cot-v1-cutoff-20260217-manifest.json](empirical-cftc-cot-v1-cutoff-20260217-manifest.json) | Supplemental `M3` ex-ante provenance manifest frozen at `2026-02-17T23:59:59Z` pinning [cftc-cot-releases-2023-20260217.json](cftc-cot-releases-2023-20260217.json) |
-| [empirical-m3-eval-20261206-manifest.json](empirical-m3-eval-20261206-manifest.json) | Point-in-time empirical provenance manifest frozen at `2026-12-06T23:59:59Z` pinning the six full `2023–2026` tables |
+| [empirical-m3-eval-20261206-manifest.json](empirical-m3-eval-20261206-manifest.json) | Point-in-time empirical provenance manifest frozen at `2026-12-06T23:59:59Z` pinning the six full `2023–2026` tables; superseded by `r2` |
+| [empirical-m3-eval-20261206-r2-manifest.json](empirical-m3-eval-20261206-r2-manifest.json) | Corrected evaluation manifest with the same cutoff; the backtest policy and the figures use this revision |
 | [empirical-v1-cutoff-20260217-manifest.json](empirical-v1-cutoff-20260217-manifest.json) | Ex-ante empirical provenance manifest frozen at `2026-02-17T23:59:59Z` (`v1.2.0` cutoff) pinning the six ex-ante tables |
 | [etf-and-cme-flows-2024-2026.json](etf-and-cme-flows-2024-2026.json) | Full `2026-12-06T23:59:59Z` US Spot Bitcoin ETF daily flows and CME futures basis/OI panel (`1,061` rows, `728` NYSE / `729` CME settlement sessions) |
 | [etf-and-cme-flows-2024-20260217.json](etf-and-cme-flows-2024-20260217.json) | Ex-ante `2026-02-17T23:59:59Z` US Spot Bitcoin ETF daily flows and CME futures basis/OI panel (`769` rows, `526` NYSE / `527` CME settlement sessions) |
@@ -47,7 +49,8 @@ Table 1 maps each entry of this directory to its responsibility.
 | [mining-pools-and-bip110-2023-2026.json](mining-pools-and-bip110-2023-2026.json) | Full `2026-12-06T23:59:59Z` entity-consolidated pool concentration (`209,299` blocks) and `19` completed `BIP-110` signaling windows |
 | [mining-pools-and-bip110-2023-20260217.json](mining-pools-and-bip110-2023-20260217.json) | Ex-ante `2026-02-17T23:59:59Z` entity-consolidated pool concentration (`167,369` blocks) and `4` pre-cutoff `BIP-110` signaling windows |
 | [mining-pools-and-bip110.schema.json](mining-pools-and-bip110.schema.json) | Draft 2020-12 JSON Schema for daily pool block attribution, beneficial-entity HHI bounds, `NC_51`, dated miner-template capability evidence, and `BIP-110` windows |
-| [public-miners-filings-2023-2026.json](public-miners-filings-2023-2026.json) | Full `2026-12-06T23:59:59Z` 9-miner SEC EDGAR panel (`130` filings, `9` bivariate BTC/AI OLS betas, `12,924` daily equity rows) |
+| [public-miners-filings-2023-2026-r2.json](public-miners-filings-2023-2026-r2.json) | Corrected revision of the next entry: `9` BTC/AI betas re-estimated with the corrected Bitcoin bar (section 5) |
+| [public-miners-filings-2023-2026.json](public-miners-filings-2023-2026.json) | Full `2026-12-06T23:59:59Z` 9-miner SEC EDGAR panel (`130` filings, `9` bivariate BTC/AI OLS betas, `12,924` daily equity rows); superseded by `r2` |
 | [public-miners-filings-2023-20260217.json](public-miners-filings-2023-20260217.json) | Ex-ante `2026-02-17T23:59:59Z` 9-miner SEC EDGAR panel (`96` filings excluding post-cutoff FY2025 10-Ks, `10,296` daily equity rows) |
 | [public-miners-filings.schema.json](public-miners-filings.schema.json) | Draft 2020-12 JSON Schema for listed PoW miner SEC 10-Q/10-K/20-F/40-F filings, bivariate BTC/AI equity betas, and daily returns |
 | [synthetic-baseline-manifest.json](synthetic-baseline-manifest.json) | Declared synthetic structural reference manifest (`dataset_mode: "synthetic"`, `sources: []`) |
@@ -136,3 +139,34 @@ Because frozen Table 5 records step-held open interest on CME settlement session
 | [empirical-cftc-cot-m3-eval-20261206-manifest.json](empirical-cftc-cot-m3-eval-20261206-manifest.json) | `2026-12-06T23:59:59Z` | `953` | `7bcf163e1e9eb35c79f31add490ecb0c054888cf719507de5afeb34cafb02279` |
 | [cftc-cot-releases-2023-20260217.json](cftc-cot-releases-2023-20260217.json) | `2026-02-17T23:59:59Z` | `82,134` | `a325066dd7dfd4d82a9518abc8b0113251f6a24624047c5fb07f937bc0391059` |
 | [cftc-cot-releases-2023-2026.json](cftc-cot-releases-2023-2026.json) | `2026-12-06T23:59:59Z` | `111,874` | `12a116c50de51d9f6b48e30e6792fb3584372c48aef5c096e7c1ef5fe564d097` |
+
+## 5. Corrected evaluation vintage r2
+
+The accepted evaluation vintage has one wrong Bitcoin bar. For November 13, 2026, it gives a close and a low of `64,113.26 USD`. Coinbase reports a close of `68,236.54` and a low of `67,555.00`, Bitstamp a close of `68,225.90` and a low of `67,500.00`. The accepted table contradicts itself as well: its next bar opens at `68,236.54`. Coinbase minute candles show that the price first fell to `64,113.26` at `21:16 UTC` on November 14, more than 21 hours after the bar had closed.
+
+**Cause.** The loader copied each daily candle of the Coinbase API field by field and derived only the log return and the USD volume. A shifted day or time zone would have changed every row, and a copied row would have changed the open and the high too. The wrong values therefore most likely came from the API itself, which has since corrected them. The original response was not kept, so this cannot be proven. The loader tested only that each bar was consistent in itself, and this bar was.
+
+**Correction.** Following rule 5 of section 2, the accepted files stay unchanged and revision `r2` stands next to them with the same cutoff. Table 4 lists every changed field. The daily candle was retrieved from Coinbase on December 23, 2026. The betas were re-estimated with the original regression, which first reproduced all nine accepted values exactly. The other four tables are byte-identical.
+
+**Table 4.** Changed fields of revision `r2`. `Field` names the column, `Accepted` and `Corrected` give the two values.
+
+| Table and date | Field | Accepted | Corrected |
+|---|---|---:|---:|
+| Table 2, `2026-11-13` | `btc_open_usd` | `71369.53` | `71369.9` |
+| Table 2, `2026-11-13` | `btc_low_usd` | `64113.26` | `67555.0` |
+| Table 2, `2026-11-13` | `btc_close_usd` | `64113.26` | `68236.54` |
+| Table 2, `2026-11-13` | `btc_log_return` | `-0.10722501` | `-0.04489601` |
+| Table 2, `2026-11-13` | `btc_spot_adv_usd` | `1085143314.79` | `1135988969.3` |
+| Table 2, `2026-11-14` | `btc_log_return` | `0.00006161` | `-0.06226738` |
+| Table 3, nine miners | `equity_beta_btc` | `0.360377` to `1.125155` | `0.370735` to `1.135997` |
+| Table 3, nine miners | `equity_beta_ai` | `0.766914` to `1.268508` | `0.758686` to `1.263439` |
+
+**Other days.** All `1,436` daily bars were compared with Coinbase and Bitstamp. No other bar differs from Coinbase by more than `0.5%`. Until April 14, 2026, every price is identical. Of the later days, another `195` differ slightly in at least one price, because Coinbase revises recent candles; the largest remaining difference is `0.29%`, and the largest in a close `0.24%` (September 2, 2026). These values are kept. A test now rejects any day whose close differs from the next open by more than `0.5%`.
+
+**Table 5.** Files of revision `r2`. `Artifact` links the file, `Bytes` gives the exact UTF-8 byte length, and `SHA-256` records the lowercase hexadecimal digest. The cutoff is `2026-12-06T23:59:59Z`.
+
+| Artifact | Bytes | SHA-256 |
+|---|---|---|
+| [empirical-m3-eval-20261206-r2-manifest.json](empirical-m3-eval-20261206-r2-manifest.json) | `3,857` | `2c26438361dcbc65cfe612e66957e8b02bc302a74ecd5fdbc289117cee0212c7` |
+| [btc-spot-and-ai-index-daily-2023-2026-r2.json](btc-spot-and-ai-index-daily-2023-2026-r2.json) | `815,494` | `f4e6cf888f4f8bf84b9c7a4eede914467f325fe2b602ff396ce1231fb2bad31a` |
+| [public-miners-filings-2023-2026-r2.json](public-miners-filings-2023-2026-r2.json) | `2,889,543` | `9d96cd18719efb76fdfcae8ea61363e29000038953de1e62fec18e113eb0c527` |

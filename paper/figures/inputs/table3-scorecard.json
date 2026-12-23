@@ -5,11 +5,11 @@
   "cftc_cot_manifest_sha256": "7bcf163e1e9eb35c79f31add490ecb0c054888cf719507de5afeb34cafb02279",
   "config_sha256": "06739b6e8eba6b5663834f3beeeaf3d275d536f20760508179d632e7279bfbe4",
   "effective_config_sha256": "04df1ecd5bf385ec3bf311a85c3897d5e60414671adbafa8f2a2c74598d2ef36",
-  "effective_policy_sha256": "76380b06d73816b0472552e2c4557b687e9322feffc77adb41a0372b2e8d08bc",
+  "effective_policy_sha256": "7ace0a40a8fb2caeb92f1d43a55cb6dd0bdabcce4f2da5a0d78087b4dd3af515",
   "evaluation_as_of_utc": "2026-12-06T23:59:59Z",
-  "evaluation_manifest_sha256": "e69209205fb08936b69c3c2da3850a463da539d9f7c4970ef9308b425d8d8c6f",
+  "evaluation_manifest_sha256": "2c26438361dcbc65cfe612e66957e8b02bc302a74ecd5fdbc289117cee0212c7",
   "legacy_provenance_sha256": "6933f7a9d7dd4b8a8de5a428664c3b510d1c3f9bf2bd2fb700caea055e806c11",
-  "report_sha256": "f500c8f866375d2234579cf9addbffccabcf1a5263ec36c56a69d793bd6f237d",
+  "report_sha256": "a8cd8c00ce5db418b8f0d3fadbd67ca58a04f982da3b352e50c0d9652f113891",
   "rows": {
     "row10_miner_capitulation": {
       "miner_curve_contrasts": [
@@ -5584,16 +5584,16 @@
           },
           "missing_active_slots": 0,
           "newey_west_se": {
-            "pinball_q05": 165.1112789739945,
-            "pinball_q50": 2259.944649717278,
-            "pinball_q95": 2430.290121606092,
-            "squared_error": 255564792.85379964
+            "pinball_q05": 165.14314357054377,
+            "pinball_q50": 2261.3146579196255,
+            "pinball_q95": 2437.299355446178,
+            "squared_error": 255930212.0234038
           },
           "stationary_bootstrap_se": {
-            "pinball_q05": 193.23067436332516,
-            "pinball_q50": 2754.8763586032505,
-            "pinball_q95": 2889.5616411119277,
-            "squared_error": 310065248.27665555
+            "pinball_q05": 193.2264442453978,
+            "pinball_q50": 2756.2670121880037,
+            "pinball_q95": 2897.1325416985305,
+            "squared_error": 310447935.1990769
           },
           "status": "verified",
           "step_count": 292
@@ -5603,10 +5603,10 @@
           "exceedance_q05": 1.0,
           "exceedance_q50": 0.9794520547945206,
           "exceedance_q95": 0.3801369863013699,
-          "mean_pinball_q05": 3031.8314412413697,
-          "mean_pinball_q50": 19853.627752994707,
-          "mean_pinball_q95": 8218.089904645596,
-          "rmse": 39896.57153040814
+          "mean_pinball_q05": 3032.5374823372604,
+          "mean_pinball_q50": 19860.688163953604,
+          "mean_pinball_q95": 8231.504685467511,
+          "rmse": 39914.44630316845
         }
       }
     },
@@ -6112,7 +6112,7 @@
     },
     "row9_binned_difficulty_curve": {
       "legacy_v1_vs_realized": {
-        "equal_bin_rmse": 0.3656087457249052,
+        "equal_bin_rmse": 0.36563812184633526,
         "matched_bin_count": 10,
         "matched_bins": [
           {
@@ -6164,9 +6164,9 @@
             "candidate_count": 3,
             "candidate_mean": 0.7504000454591253,
             "lower_usd": 60000.0,
-            "reference_count": 77,
-            "reference_mean": 1.0413165691500654,
-            "signed_difference": -0.2909165236909401,
+            "reference_count": 76,
+            "reference_mean": 1.0395080593871096,
+            "signed_difference": -0.28910801392798424,
             "upper_inclusive": false,
             "upper_usd": 65000.0
           },
@@ -6175,9 +6175,9 @@
             "candidate_count": 3,
             "candidate_mean": 0.7823395934044344,
             "lower_usd": 65000.0,
-            "reference_count": 43,
-            "reference_mean": 1.0881517196144053,
-            "signed_difference": -0.3058121262099709,
+            "reference_count": 44,
+            "reference_mean": 1.0902110739671393,
+            "signed_difference": -0.30787148056270497,
             "upper_inclusive": false,
             "upper_usd": 70000.0
           },
@@ -6227,8 +6227,8 @@
           }
         ],
         "max_abs_difference": 0.5555212144069134,
-        "mean_signed_difference": -0.3427688477629227,
-        "reference_weighted_rmse": 0.27683707119926804,
+        "mean_signed_difference": -0.3427939322219006,
+        "reference_weighted_rmse": 0.27674287113393464,
         "skipped_both_empty_bins": 0,
         "skipped_candidate_only_bins": 6,
         "skipped_reference_only_bins": 0,
@@ -6304,17 +6304,17 @@
           },
           {
             "bin_index": 8,
-            "conditional_mean": 1.0413165691500654,
+            "conditional_mean": 1.0395080593871096,
             "lower_usd": 60000.0,
-            "sample_count": 77,
+            "sample_count": 76,
             "upper_inclusive": false,
             "upper_usd": 65000.0
           },
           {
             "bin_index": 9,
-            "conditional_mean": 1.0881517196144053,
+            "conditional_mean": 1.0902110739671393,
             "lower_usd": 65000.0,
-            "sample_count": 43,
+            "sample_count": 44,
             "upper_inclusive": false,
             "upper_usd": 70000.0
           },
@@ -6383,7 +6383,7 @@
       ],
       "realized_sample_count": 292,
       "three_way_comparison": {
-        "equal_bin_rmse_diff_v2_minus_legacy": -0.3008842029630708,
+        "equal_bin_rmse_diff_v2_minus_legacy": -0.3008117867437795,
         "joint_bin_count": 10,
         "joint_populated_bin_indices": [
           4,
@@ -6397,16 +6397,16 @@
           12,
           13
         ],
-        "legacy_equal_bin_rmse": 0.3656087457249052,
-        "legacy_realized_weighted_rmse": 0.27683707119926804,
+        "legacy_equal_bin_rmse": 0.36563812184633526,
+        "legacy_realized_weighted_rmse": 0.27674287113393464,
         "legacy_spearman_rank_agreement": -0.7423871741592171,
-        "realized_weighted_rmse_diff_v2_minus_legacy": -0.20134881382307088,
-        "v2_equal_bin_rmse": 0.06472454276183441,
-        "v2_realized_weighted_rmse": 0.07548825737619716,
+        "realized_weighted_rmse_diff_v2_minus_legacy": -0.2010128745872994,
+        "v2_equal_bin_rmse": 0.06482633510255577,
+        "v2_realized_weighted_rmse": 0.07572999654663523,
         "v2_spearman_rank_agreement": -0.39880302744090174
       },
       "v2_hindcast_vs_realized": {
-        "equal_bin_rmse": 0.06472454276183441,
+        "equal_bin_rmse": 0.06482633510255577,
         "matched_bin_count": 10,
         "matched_bins": [
           {
@@ -6458,9 +6458,9 @@
             "candidate_count": 4176,
             "candidate_mean": 1.1344108381097824,
             "lower_usd": 60000.0,
-            "reference_count": 77,
-            "reference_mean": 1.0413165691500654,
-            "signed_difference": 0.09309426895971695,
+            "reference_count": 76,
+            "reference_mean": 1.0395080593871096,
+            "signed_difference": 0.09490277872267283,
             "upper_inclusive": false,
             "upper_usd": 65000.0
           },
@@ -6469,9 +6469,9 @@
             "candidate_count": 4502,
             "candidate_mean": 1.139712191760794,
             "lower_usd": 65000.0,
-            "reference_count": 43,
-            "reference_mean": 1.0881517196144053,
-            "signed_difference": 0.0515604721463887,
+            "reference_count": 44,
+            "reference_mean": 1.0902110739671393,
+            "signed_difference": 0.049501117793654625,
             "upper_inclusive": false,
             "upper_usd": 70000.0
           },
@@ -6521,8 +6521,8 @@
           }
         ],
         "max_abs_difference": 0.10509866584224414,
-        "mean_signed_difference": 0.037526426803058024,
-        "reference_weighted_rmse": 0.07548825737619716,
+        "mean_signed_difference": 0.0375013423440802,
+        "reference_weighted_rmse": 0.07572999654663523,
         "skipped_both_empty_bins": 0,
         "skipped_candidate_only_bins": 6,
         "skipped_reference_only_bins": 0,
@@ -6531,5 +6531,5 @@
     }
   },
   "scenario_id": "ex-ante-bitcoin-cutoff-20260217",
-  "scorecard_policy_sha256": "53ea28223280f27ffa742527e6f8493d46f4822877898953567fffe0311903c3"
+  "scorecard_policy_sha256": "5c1d80a7eb3e5cd976b7dfbdd5847e59ac2214833703760e9a6abba6c89df321"
 }

@@ -2,17 +2,34 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-20"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "data/README.md"
+  - "data/btc-spot-and-ai-index-daily-2023-2026-r2.json"
+  - "data/public-miners-filings-2023-2026-r2.json"
+  - "data/empirical-m3-eval-20261206-r2-manifest.json"
+breaking: false
+```
+
+Adds revision `r2` of the evaluation vintage. It replaces the wrong Bitcoin bar of November 13, 2026 (close and low `64,113.26 USD`) with the bar Coinbase reports now (close `68,236.54`, low `67,555.00`), which Bitstamp confirms. Two log returns, the USD volume of the day and the nine miner betas follow. The accepted files, both cutoffs and the ex-ante vintage are unchanged. The README gives the cause, every changed field and the comparison of all other days.
 
 ## CHG-20261220-001
 

@@ -209,7 +209,7 @@ fn verifies_scenario_pinned_to_both_frozen_empirical_manifests() {
 
     for manifest_rel in [
         "data/empirical-v1-cutoff-20260217-manifest.json",
-        "data/empirical-m3-eval-20261206-manifest.json",
+        "data/empirical-m3-eval-20261206-r2-manifest.json",
     ] {
         let manifest_bytes = fs::read(root.join(manifest_rel)).unwrap();
         let manifest_sha = crate::sha256::sha256_hex(&manifest_bytes);

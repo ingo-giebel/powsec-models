@@ -62,7 +62,7 @@ use powsec_core::orchestrator::ConservationTolerancePolicy;
 use powsec_core::scenario::{ScenarioLoaderPolicy, VerifiedScenario, load_verified_scenario_file};
 
 const EX_ANTE_SCENARIO_PATH: &str = "configuration/ex-ante-bitcoin-20260217.json";
-const EVAL_MANIFEST_PATH: &str = "data/empirical-m3-eval-20261206-manifest.json";
+const EVAL_MANIFEST_PATH: &str = "data/empirical-m3-eval-20261206-r2-manifest.json";
 const CFTC_MANIFEST_PATH: &str = "data/empirical-cftc-cot-m3-eval-20261206-manifest.json";
 const CUTOFF_UTC: &str = "2026-02-17T23:59:59Z";
 const EVAL_AS_OF_UTC: &str = "2026-12-06T23:59:59Z";
@@ -506,7 +506,7 @@ fn full_292_day_empirical_early_warning_evaluation() -> TestResult {
     // Composite exact counts & contingency matrices.
     let comp = &report1.composite;
     assert_eq!(comp.multi_pillar_warning_days, 26);
-    assert_eq!(comp.acute_btc_drop_days, 11);
+    assert_eq!(comp.acute_btc_drop_days, 12);
     assert_eq!(
         (
             comp.coincident_classification.true_positives,
@@ -514,7 +514,7 @@ fn full_292_day_empirical_early_warning_evaluation() -> TestResult {
             comp.coincident_classification.false_negatives,
             comp.coincident_classification.true_negatives,
         ),
-        (5, 21, 6, 260)
+        (5, 21, 7, 259)
     );
     let comp_fwd = &comp.forward_horizon_evaluation.classification;
     assert_eq!(
@@ -524,7 +524,7 @@ fn full_292_day_empirical_early_warning_evaluation() -> TestResult {
             comp_fwd.false_negatives,
             comp_fwd.true_negatives,
         ),
-        (5, 19, 32, 231)
+        (6, 18, 32, 231)
     );
     assert_eq!(comp.episode_onset_lead.warned_onsets, 4);
     assert_eq!(comp.episode_onset_lead.verifiable_post_origin_onsets, 8);

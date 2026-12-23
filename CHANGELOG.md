@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.85.0"
+version: "0.86.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,27 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-015
+
+```yaml
+id: "CHG-20261223-015"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "configuration"
+  - "data"
+  - "docs/showcase"
+  - "paper"
+  - "programs/python"
+  - "programs/rust"
+  - "VISION.html"
+  - "project-manifest.json"
+breaking: false
+```
+
+Corrects the wrong Bitcoin price of November 13, 2026 in a separately identified revision of the evaluation data ([data](data/README.md), section 5), regenerates the backtest, the first forecast comparison and the figures, and updates every number that depends on it. The simulated paths and all conclusions are unchanged; simple rules still win ten of eleven comparisons.
 
 ## CHG-20261223-014
 

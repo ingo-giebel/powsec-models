@@ -1,6 +1,6 @@
 // Contract source: concept/CONCEPT.md
 //! Gate `M3.2` integration suite matching the immutable SHA-256-verified `v1.2.0` (`legacy_v1`)
-//! stress-curve bins and scenario rows against the SHA-256-verified `empirical-m3-eval-20261206`
+//! stress-curve bins and scenario rows against the SHA-256-verified `empirical-m3-eval-20261206-r2`
 //! evaluation corpus (`CONCEPT.md` §§4.1–4.2 Table 3 Rows 9–12, `PSM-REQ-002`).
 
 use std::collections::BTreeMap;
@@ -22,7 +22,7 @@ use powsec_core::legacy_v1::{
     LEGACY_V1_RELEASE_DATE_UTC, LegacyV1VerificationPolicy, load_verified_legacy_v1_baseline,
 };
 
-const EVAL_MANIFEST: &str = "data/empirical-m3-eval-20261206-manifest.json";
+const EVAL_MANIFEST: &str = "data/empirical-m3-eval-20261206-r2-manifest.json";
 const POST_CUTOFF_START: &str = "2026-02-18";
 const EVAL_END: &str = "2026-12-06";
 const EVAL_CUTOFF_MS: i64 = 1_796_601_599_000;
@@ -128,11 +128,11 @@ fn legacy_stress_grid_partitions_50_rows_and_matches_row9_difficulty_ratio()
     let bin_indices: Vec<usize> = cmp.matched_bins.iter().map(|b| b.bin_index).collect();
     assert_eq!(bin_indices, (4..=13).collect::<Vec<_>>());
     let ref_counts: Vec<usize> = cmp.matched_bins.iter().map(|b| b.reference_count).collect();
-    assert_eq!(ref_counts, vec![1, 2, 1, 13, 77, 43, 35, 66, 49, 5]);
+    assert_eq!(ref_counts, vec![1, 2, 1, 13, 76, 44, 35, 66, 49, 5]);
     assert_eq!(ref_counts.iter().sum::<usize>(), 292);
-    assert!((cmp.reference_weighted_rmse - 0.276_837_071_199_268).abs() < 1.0e-12);
-    assert!((cmp.equal_bin_rmse - 0.365_608_745_724_905).abs() < 1.0e-12);
-    assert!((cmp.mean_signed_difference - (-0.342_768_847_762_923)).abs() < 1.0e-12);
+    assert!((cmp.reference_weighted_rmse - 0.276_742_871_133_935).abs() < 1.0e-12);
+    assert!((cmp.equal_bin_rmse - 0.365_638_121_846_335).abs() < 1.0e-12);
+    assert!((cmp.mean_signed_difference - (-0.342_793_932_221_901)).abs() < 1.0e-12);
     let rho = cmp
         .spearman_rank_agreement
         .ok_or("expected defined Row 9 Spearman rank agreement")?;

@@ -312,8 +312,8 @@ fn ex_ante_20260217_scenario_passes_cutoff_runs_coupled_and_conditioned_stage0_a
     // Replay conditioned Regime 2 Stage 0 across the first 5 post-cutoff open-market AI/HPC
     // equity log-returns (2026-02-18 onward) from the evaluation snapshot using the strictly
     // pre-cutoff calibrated exogenous parameters.
-    let spot_eval_raw =
-        fs::read(root.join("data/btc-spot-and-ai-index-daily-2023-2026.json")).expect("eval spot");
+    let spot_eval_raw = fs::read(root.join("data/btc-spot-and-ai-index-daily-2023-2026-r2.json"))
+        .expect("eval spot");
     let spot_eval = parse_wire_json_bytes(&spot_eval_raw, 32).expect("parse eval spot");
     let obs_arr = spot_eval
         .as_object()
@@ -383,7 +383,7 @@ fn ex_ante_20260217_scenario_passes_cutoff_runs_coupled_and_conditioned_stage0_a
     // the strict ex-ante calibration guard even though the manifest itself is cryptographically valid.
     let eval_manifest = verify_dataset_manifest_file(
         &root,
-        "data/empirical-m3-eval-20261206-manifest.json",
+        "data/empirical-m3-eval-20261206-r2-manifest.json",
         &loader_policy.dataset_policy,
     )
     .expect("eval manifest valid");
@@ -401,7 +401,7 @@ fn ex_ante_20260217_scenario_passes_cutoff_runs_coupled_and_conditioned_stage0_a
     assert_eq!(
         leak_err,
         ScenarioError::CalibrationCutoffExceeded {
-            manifest_id: String::from("empirical-m3-eval-20261206"),
+            manifest_id: String::from("empirical-m3-eval-20261206-r2"),
             manifest_cutoff_utc: String::from("2026-12-06T23:59:59Z"),
             max_cutoff_utc: String::from("2026-02-17T23:59:59Z"),
         }

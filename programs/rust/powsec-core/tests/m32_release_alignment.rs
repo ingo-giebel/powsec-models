@@ -157,7 +157,7 @@ fn verified_treasury_vintages_preserve_all_reported_sale_windows()
     };
     let evaluation = load_verified_treasury_sale_windows(
         &root,
-        "data/empirical-m3-eval-20261206-manifest.json",
+        "data/empirical-m3-eval-20261206-r2-manifest.json",
         &policy,
     )?;
     let ex_ante = load_verified_treasury_sale_windows(
@@ -277,7 +277,7 @@ fn verified_miner_vintages_preserve_native_periods_zeros_and_null_hashrate()
     )?;
     let evaluation = load_verified_public_miner_filings(
         &root,
-        "data/empirical-m3-eval-20261206-manifest.json",
+        "data/empirical-m3-eval-20261206-r2-manifest.json",
         &policy,
     )?;
     let cutoff_ms = parse_rfc3339_utc_seconds("2026-02-17T23:59:59Z")? * 1000;
@@ -418,7 +418,7 @@ fn verified_cftc_cot_releases_reconcile_table5_and_gate_millisecond_cutoffs()
     )?;
     let flows_eval = load_verified_etf_and_cme_flows(
         &root,
-        "data/empirical-m3-eval-20261206-manifest.json",
+        "data/empirical-m3-eval-20261206-r2-manifest.json",
         &policy,
     )?;
     assert_eq!(flows_ex_ante.len(), 769);

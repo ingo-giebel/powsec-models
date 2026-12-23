@@ -30,7 +30,7 @@ use powsec_core::scorecard::{
 };
 
 const EX_ANTE_SCENARIO_PATH: &str = "configuration/ex-ante-bitcoin-20260217.json";
-const EVAL_MANIFEST_PATH: &str = "data/empirical-m3-eval-20261206-manifest.json";
+const EVAL_MANIFEST_PATH: &str = "data/empirical-m3-eval-20261206-r2-manifest.json";
 const CFTC_MANIFEST_PATH: &str = "data/empirical-cftc-cot-m3-eval-20261206-manifest.json";
 const CUTOFF_UTC: &str = "2026-02-17T23:59:59Z";
 const EVAL_AS_OF_UTC: &str = "2026-12-06T23:59:59Z";
@@ -519,7 +519,7 @@ fn empirical_table3_scorecard_is_bit_reproducible_across_threads_and_matches_fro
             .realized_populated_bin_indices,
         (4..=13).collect::<Vec<_>>()
     );
-    let expected_bin_counts = [1_usize, 2, 1, 13, 77, 43, 35, 66, 49, 5];
+    let expected_bin_counts = [1_usize, 2, 1, 13, 76, 44, 35, 66, 49, 5];
     let actual_bin_counts: Vec<usize> = (4..=13)
         .map(|i| r1.row9_binned_difficulty_curve.realized_curve.bins[i].sample_count)
         .collect();
@@ -528,7 +528,7 @@ fn empirical_table3_scorecard_is_bit_reproducible_across_threads_and_matches_fro
         (r1.row9_binned_difficulty_curve
             .legacy_v1_vs_realized
             .equal_bin_rmse
-            - 0.365_608_745_724_905_3)
+            - 0.365_638_121_846_335_3)
             .abs()
             < 1.0e-12
     );
@@ -536,7 +536,7 @@ fn empirical_table3_scorecard_is_bit_reproducible_across_threads_and_matches_fro
         (r1.row9_binned_difficulty_curve
             .legacy_v1_vs_realized
             .reference_weighted_rmse
-            - 0.276_837_071_199_268)
+            - 0.276_742_871_133_935)
             .abs()
             < 1.0e-12
     );

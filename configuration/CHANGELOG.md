@@ -2,17 +2,32 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-23"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261223-001
+
+```yaml
+id: "CHG-20261223-001"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "config"
+scope:
+  - "configuration/backtest-policy.json"
+  - "configuration/fixtures"
+breaking: false
+```
+
+Points the backtest policy and its fixtures to the corrected evaluation manifest `empirical-m3-eval-20261206-r2`. All thresholds, seeds and windows are unchanged.
 
 ## CHG-20261221-003
 

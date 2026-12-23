@@ -479,7 +479,7 @@ fn paired_losses_preserve_sign_availability_and_observation_identity() {
     }
 }
 
-const EVAL: &str = "data/empirical-m3-eval-20261206-manifest.json";
+const EVAL: &str = "data/empirical-m3-eval-20261206-r2-manifest.json";
 const EVAL_COT: &str = "data/empirical-cftc-cot-m3-eval-20261206-manifest.json";
 const START: &str = "2026-02-18";
 const END: &str = "2026-12-06";

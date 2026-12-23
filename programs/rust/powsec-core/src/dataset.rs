@@ -3309,16 +3309,28 @@ mod tests {
 
         let eval = verify_dataset_manifest_file(
             &root,
-            "data/empirical-m3-eval-20261206-manifest.json",
+            "data/empirical-m3-eval-20261206-r2-manifest.json",
             &policy,
         )
         .unwrap();
         assert_eq!(eval.dataset_mode, DatasetMode::Empirical);
         assert_eq!(
             eval.manifest_sha256,
-            "e69209205fb08936b69c3c2da3850a463da539d9f7c4970ef9308b425d8d8c6f"
+            "2c26438361dcbc65cfe612e66957e8b02bc302a74ecd5fdbc289117cee0212c7"
         );
         assert_eq!(eval.sources.len(), 6);
+
+        // The accepted vintage stays available and unchanged next to its correction.
+        let accepted = verify_dataset_manifest_file(
+            &root,
+            "data/empirical-m3-eval-20261206-manifest.json",
+            &policy,
+        )
+        .unwrap();
+        assert_eq!(
+            accepted.manifest_sha256,
+            "e69209205fb08936b69c3c2da3850a463da539d9f7c4970ef9308b425d8d8c6f"
+        );
     }
 
     fn assert_invalid_table_sources(mode: DatasetMode, count: usize) {

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261223-013
+
+```yaml
+id: "CHG-20261223-013"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Regenerates the sealed backtest inputs, the forecast comparison, the four original figures and the study plates 1, 5, 11, 12, 14 and 17 from revision `r2` of the evaluation vintage, which corrects the Bitcoin price of November 13, 2026. No caption changes.
 
 ## CHG-20261223-012
 

@@ -1386,7 +1386,7 @@ pub fn execute_matched_stream_ablation(
 /// )?;
 /// let schedule = load_verified_regime2_conditioning_schedule(
 ///     repo,
-///     "data/empirical-m3-eval-20261206-manifest.json",
+///     "data/empirical-m3-eval-20261206-r2-manifest.json",
 ///     &ds,
 ///     "2026-02-17T23:59:59Z",
 ///     "2026-12-06",

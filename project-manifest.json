@@ -151,6 +151,7 @@
         "data/synthetic-baseline-manifest.json",
         "data/empirical-v1-cutoff-20260217-manifest.json",
         "data/empirical-m3-eval-20261206-manifest.json",
+        "data/empirical-m3-eval-20261206-r2-manifest.json",
         "data/empirical-cftc-cot-v1-cutoff-20260217-manifest.json",
         "data/empirical-cftc-cot-m3-eval-20261206-manifest.json",
         "data/fixtures/valid-dataset-manifest.json"
@@ -177,6 +178,7 @@
       "valid": [
         "data/btc-spot-and-ai-index-daily-2023-20260217.json",
         "data/btc-spot-and-ai-index-daily-2023-2026.json",
+        "data/btc-spot-and-ai-index-daily-2023-2026-r2.json",
         "data/fixtures/valid-btc-spot-and-ai-index-daily.json"
       ],
       "invalid": [
@@ -189,6 +191,7 @@
       "valid": [
         "data/public-miners-filings-2023-20260217.json",
         "data/public-miners-filings-2023-2026.json",
+        "data/public-miners-filings-2023-2026-r2.json",
         "data/fixtures/valid-public-miners-filings.json"
       ],
       "invalid": [

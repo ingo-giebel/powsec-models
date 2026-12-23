@@ -688,7 +688,7 @@ fn compute_schedule_sha256(
 /// };
 /// let schedule = load_verified_regime2_conditioning_schedule(
 ///     Path::new("../../.."),
-///     "data/empirical-m3-eval-20261206-manifest.json",
+///     "data/empirical-m3-eval-20261206-r2-manifest.json",
 ///     &dp,
 ///     "2026-02-17T23:59:59Z",
 ///     "2026-12-06",
@@ -4123,7 +4123,7 @@ pub(crate) fn verify_declared_experiment_boundary(
 /// )?;
 /// let schedule = load_verified_regime2_conditioning_schedule(
 ///     root,
-///     "data/empirical-m3-eval-20261206-manifest.json",
+///     "data/empirical-m3-eval-20261206-r2-manifest.json",
 ///     &dp,
 ///     "2026-02-17T23:59:59Z",
 ///     "2026-12-06",
@@ -4866,7 +4866,7 @@ mod tests {
         )?;
         let schedule = load_verified_regime2_conditioning_schedule(
             &root,
-            "data/empirical-m3-eval-20261206-manifest.json",
+            "data/empirical-m3-eval-20261206-r2-manifest.json",
             &dp,
             "2026-02-17T23:59:59Z",
             "2026-12-06",
@@ -5830,7 +5830,7 @@ mod tests {
         let load = |manifest, origin, end| {
             load_verified_regime2_conditioning_schedule(&root, manifest, &dp, origin, end)
         };
-        let eval = "data/empirical-m3-eval-20261206-manifest.json";
+        let eval = "data/empirical-m3-eval-20261206-r2-manifest.json";
         let origin = "2026-02-17T23:59:59Z";
         for (manifest, cutoff, end, reason) in [
             (eval, origin, "2026-02-17", "exceeds end_date_utc"),
@@ -6223,11 +6223,11 @@ mod tests {
         assert_eq!(prov.schedule_days, schedule.len());
         assert_eq!(
             prov.evaluation_manifest_path,
-            "data/empirical-m3-eval-20261206-manifest.json"
+            "data/empirical-m3-eval-20261206-r2-manifest.json"
         );
         assert_eq!(
             prov.evaluation_table2_path,
-            "data/btc-spot-and-ai-index-daily-2023-2026.json"
+            "data/btc-spot-and-ai-index-daily-2023-2026-r2.json"
         );
         Ok(())
     }

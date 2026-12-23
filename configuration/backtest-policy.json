@@ -3,7 +3,7 @@
   "schema_version": "0.1.0",
   "policy_id": "default-powsec-backtest-policy",
   "ex_ante_scenario_rel_path": "configuration/ex-ante-bitcoin-20260217.json",
-  "evaluation_manifest_rel_path": "data/empirical-m3-eval-20261206-manifest.json",
+  "evaluation_manifest_rel_path": "data/empirical-m3-eval-20261206-r2-manifest.json",
   "cftc_cot_manifest_rel_path": "data/empirical-cftc-cot-m3-eval-20261206-manifest.json",
   "legacy_provenance_rel_path": "legacy/PROVENANCE.md",
   "origin_cutoff_utc": "2026-02-17T23:59:59Z",

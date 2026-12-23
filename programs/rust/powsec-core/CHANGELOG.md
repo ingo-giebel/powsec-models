@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.38.0"
+version: "0.39.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261223-002
+
+```yaml
+id: "CHG-20261223-002"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/powsec-core/src"
+  - "programs/rust/powsec-core/tests"
+breaking: false
+```
+
+Binds unit, integration and documentation tests to `empirical-m3-eval-20261206-r2`. Pinned values that depend on the price of November 13, 2026 follow: two price-bin counts, the errors of the February curve, twelve instead of eleven days with a sharp price drop, and the combined warning matrices. Adds `daily_btc_close_meets_next_open_except_on_the_corrected_day` and keeps the accepted manifest under test. No production code changes.
 
 ## CHG-20261223-001
 

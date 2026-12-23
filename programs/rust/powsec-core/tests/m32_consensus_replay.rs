@@ -15,7 +15,7 @@ use powsec_core::sha256::sha256_hex;
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 const FEB: &str = "data/empirical-v1-cutoff-20260217-manifest.json";
-const DEC: &str = "data/empirical-m3-eval-20261206-manifest.json";
+const DEC: &str = "data/empirical-m3-eval-20261206-r2-manifest.json";
 const EPOCHS: &str = "data/btc-consensus-epochs-2023-20260217.json";
 const POOLS: &str = "data/mining-pools-and-bip110-2023-20260217.json";
 
@@ -114,10 +114,10 @@ fn february_cutoff_replays_only_then_observable_periods() -> TestResult {
 #[test]
 fn december_evaluation_retains_invalidity_after_mandatory_period() -> TestResult {
     let summary = replay_and_verify_manifest_consensus(&root(), DEC, &policy())?;
-    assert_eq!(summary.manifest_id, "empirical-m3-eval-20261206");
+    assert_eq!(summary.manifest_id, "empirical-m3-eval-20261206-r2");
     assert_eq!(
         summary.manifest_sha256,
-        "e69209205fb08936b69c3c2da3850a463da539d9f7c4970ef9308b425d8d8c6f"
+        "2c26438361dcbc65cfe612e66957e8b02bc302a74ecd5fdbc289117cee0212c7"
     );
     assert_eq!(summary.cutoff_utc, "2026-12-06T23:59:59Z");
     assert_metrics(
