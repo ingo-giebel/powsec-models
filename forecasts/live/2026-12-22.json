@@ -1,0 +1,73 @@
+{
+  "model_version": "1.0.0",
+  "issued_utc": "2026-12-23T18:35:28+00:00",
+  "data_through": "2026-12-22",
+  "input_sha256": "d4f814d6e8161ee0aba14ad762a7e27f67cfcd04e2487d78b2640a685dc3379d",
+  "price_usd": 47976.4,
+  "next_day": {
+    "date": "2026-12-23",
+    "daily_volatility_percent": 4.81485,
+    "range_90_usd": [
+      44579.7,
+      51893.3
+    ],
+    "probability_move_4_percent": 0.271075
+  },
+  "next_7_days": {
+    "daily_volatility_percent": 4.7152
+  },
+  "next_difficulty": {
+    "epoch": 486,
+    "blocks_known": 1470,
+    "change_percent": -4.45836,
+    "range_90_percent": [
+      -6.56497,
+      -2.38011
+    ],
+    "expected_utc": "2026-12-26T22:57+00:00"
+  },
+  "for_scoring": {
+    "variance_1": {
+      "last day": 0.00387452,
+      "7-day mean": 0.00146909,
+      "30-day mean": 0.00233988,
+      "all days": 0.00148616,
+      "7-day mean, weekday": 0.00166179,
+      "30-day mean, weekday": 0.00264681,
+      "all days, weekday": 0.00168111,
+      "model": 0.00231828
+    },
+    "variance_7": {
+      "last day": 0.00387452,
+      "7-day mean": 0.00146909,
+      "30-day mean": 0.00233988,
+      "all days": 0.00148616,
+      "model": 0.00222331
+    },
+    "range_1": {
+      "all days": [
+        -0.0552693,
+        0.0545407
+      ],
+      "all days, weekday": [
+        -0.0588874,
+        0.0595257
+      ],
+      "model": [
+        -0.0734309,
+        0.0784802
+      ]
+    },
+    "move_1": {
+      "all days": 0.172538,
+      "all days, weekday": 0.196243,
+      "model": 0.271075
+    },
+    "difficulty": {
+      "no change": 0.0,
+      "known part": -3.37115,
+      "pace": -4.56611,
+      "model": -4.45836
+    }
+  }
+}

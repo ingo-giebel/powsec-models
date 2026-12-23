@@ -53,7 +53,7 @@ step "Python figure checks"
     export UV_PROJECT_ENVIRONMENT="$test_tmp/figures-venv" MPLCONFIGDIR="$test_tmp/mpl"
     export PYTHONDONTWRITEBYTECODE=1 RUFF_CACHE_DIR="$test_tmp/ruff"
     export COVERAGE_FILE="$test_tmp/.coverage"
-    uv run --locked pytest --cov=figures --cov-fail-under="$threshold"
+    uv run --locked pytest --cov=figures --cov=forecast --cov-fail-under="$threshold"
     osv-scanner scan source --licenses=Apache-2.0,BSD-2-Clause,BSD-3-Clause,BSL-1.0,ISC,MIT,MIT-0,MPL-2.0,Unicode-3.0,Zlib --lockfile=uv.lock
 )
 

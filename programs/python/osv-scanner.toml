@@ -2,7 +2,7 @@
 # Approved by the design authority on December 23, 2026. The simulation does not
 # use these packages, and the project does not distribute them.
 
-# The registry reports "non-standard" for these two; both are BSD-3-Clause.
+# The registry reports "non-standard" for these three; all are BSD-3-Clause.
 [[PackageOverrides]]
 name = "colorama"
 ecosystem = "PyPI"
@@ -11,6 +11,12 @@ reason = "The package metadata declares the BSD license."
 
 [[PackageOverrides]]
 name = "kiwisolver"
+ecosystem = "PyPI"
+license.override = ["BSD-3-Clause"]
+reason = "The package metadata declares the BSD license."
+
+[[PackageOverrides]]
+name = "scipy"
 ecosystem = "PyPI"
 license.override = ["BSD-3-Clause"]
 reason = "The package metadata declares the BSD license."

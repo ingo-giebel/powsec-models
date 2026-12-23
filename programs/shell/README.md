@@ -25,4 +25,5 @@ Table 1 maps each entry of this directory to its responsibility.
 | [check-deep.sh](check-deep.sh) | Deep validation lane for mutation testing |
 | [check-fast.sh](check-fast.sh) | Fast validation lane for every change |
 | [check-full.sh](check-full.sh) | Full validation lane before integration and release |
+| [issue-forecast.sh](issue-forecast.sh) | Publishes the daily forecast and updates the scores |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |

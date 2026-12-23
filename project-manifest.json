@@ -85,6 +85,11 @@
       "path": "paper",
       "purpose": "Manuscript sources, bibliography, and generated vector figures for the v2.0 follow-up study",
       "governing": "paper/README.md"
+    },
+    {
+      "path": "forecasts",
+      "purpose": "Daily forecasts published before the outcome, their rules, scores and the evaluation on earlier years",
+      "governing": "forecasts/README.md"
     }
   ],
   "schema_fixtures": [

@@ -14,6 +14,20 @@ parent: "README.md"
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
 
+## CHG-20261223-009
+
+```yaml
+id: "CHG-20261223-009"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+Adds the forecast program. It predicts the size of price swings, a 90% price range, the chance of a move of 4%, and the next difficulty change. It does not predict the direction of the price. pandas, SciPy and scikit-learn join the pinned packages.
+
 ## CHG-20261223-008
 
 ```yaml

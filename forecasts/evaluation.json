@@ -1,0 +1,222 @@
+{
+  "model_version": "1.0.0",
+  "2016-07 to 2022-12": {
+    "coinbase": {
+      "volatility 1 d": {
+        "count": 2374,
+        "best_simple_rule": "7-day mean, weekday",
+        "error_reduction_percent": 17.0924,
+        "p_value": 0.000137334
+      },
+      "volatility 7 d": {
+        "count": 2368,
+        "best_simple_rule": "30-day mean",
+        "error_reduction_percent": 25.0299,
+        "p_value": 0.00183809
+      },
+      "range 1 d": {
+        "count": 2374,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 3.71512,
+        "p_value": 0.0201731,
+        "coverage_percent": 90.9857
+      },
+      "move 1 d": {
+        "count": 2374,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 7.15587,
+        "p_value": 7.91959e-06,
+        "frequency_top_fifth_percent": 39.2405,
+        "frequency_rest_percent": 18.2632
+      }
+    },
+    "bitstamp": {
+      "volatility 1 d": {
+        "count": 2374,
+        "best_simple_rule": "7-day mean, weekday",
+        "error_reduction_percent": 17.8798,
+        "p_value": 5.94823e-05
+      },
+      "volatility 7 d": {
+        "count": 2368,
+        "best_simple_rule": "30-day mean",
+        "error_reduction_percent": 22.5544,
+        "p_value": 0.00559682
+      },
+      "range 1 d": {
+        "count": 2374,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 4.33224,
+        "p_value": 0.00973503,
+        "coverage_percent": 90.8172
+      },
+      "move 1 d": {
+        "count": 2374,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 7.16523,
+        "p_value": 2.73421e-06,
+        "frequency_top_fifth_percent": 40.0844,
+        "frequency_rest_percent": 18.4737
+      }
+    },
+    "difficulty": {
+      "count": 174,
+      "best_simple_rule": "known part",
+      "mean_error_points": {
+        "no change": 5.7567,
+        "known part": 3.39707,
+        "pace": 3.66245,
+        "model": 2.71349
+      },
+      "error_reduction_percent": 20.1227,
+      "p_value": 0.00271026,
+      "coverage_percent": 79.8061
+    }
+  },
+  "2025-01 to 2026-02": {
+    "coinbase": {
+      "volatility 1 d": {
+        "count": 412,
+        "best_simple_rule": "7-day mean, weekday",
+        "error_reduction_percent": 14.5958,
+        "p_value": 0.00241266
+      },
+      "volatility 7 d": {
+        "count": 406,
+        "best_simple_rule": "7-day mean",
+        "error_reduction_percent": 20.6588,
+        "p_value": 0.139329
+      },
+      "range 1 d": {
+        "count": 412,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 17.4686,
+        "p_value": 2.10236e-07,
+        "coverage_percent": 91.7476
+      },
+      "move 1 d": {
+        "count": 412,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 12.0664,
+        "p_value": 6.18e-06,
+        "frequency_top_fifth_percent": 13.4146,
+        "frequency_rest_percent": 6.66667
+      }
+    },
+    "bitstamp": {
+      "volatility 1 d": {
+        "count": 412,
+        "best_simple_rule": "7-day mean, weekday",
+        "error_reduction_percent": 15.5945,
+        "p_value": 0.000464546
+      },
+      "volatility 7 d": {
+        "count": 406,
+        "best_simple_rule": "7-day mean",
+        "error_reduction_percent": 22.0453,
+        "p_value": 0.127543
+      },
+      "range 1 d": {
+        "count": 412,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 17.3507,
+        "p_value": 5.17126e-07,
+        "coverage_percent": 91.5049
+      },
+      "move 1 d": {
+        "count": 412,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 12.8533,
+        "p_value": 3.39639e-06,
+        "frequency_top_fifth_percent": 13.4146,
+        "frequency_rest_percent": 6.66667
+      }
+    },
+    "difficulty": {
+      "count": 29,
+      "best_simple_rule": "known part",
+      "mean_error_points": {
+        "no change": 3.32102,
+        "known part": 1.89017,
+        "pace": 2.80236,
+        "model": 1.97745
+      },
+      "error_reduction_percent": -4.61719,
+      "p_value": 0.702999,
+      "coverage_percent": 88.1188
+    }
+  },
+  "2026-02 to 2026-12": {
+    "coinbase": {
+      "volatility 1 d": {
+        "count": 292,
+        "best_simple_rule": "7-day mean, weekday",
+        "error_reduction_percent": 15.5042,
+        "p_value": 0.0193065
+      },
+      "volatility 7 d": {
+        "count": 286,
+        "best_simple_rule": "30-day mean",
+        "error_reduction_percent": 8.60349,
+        "p_value": 0.332241
+      },
+      "range 1 d": {
+        "count": 292,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 17.7806,
+        "p_value": 0.000826288,
+        "coverage_percent": 91.4384
+      },
+      "move 1 d": {
+        "count": 292,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 14.2306,
+        "p_value": 0.00387092,
+        "frequency_top_fifth_percent": 17.2414,
+        "frequency_rest_percent": 6.83761
+      }
+    },
+    "bitstamp": {
+      "volatility 1 d": {
+        "count": 292,
+        "best_simple_rule": "7-day mean, weekday",
+        "error_reduction_percent": 16.8919,
+        "p_value": 0.00974824
+      },
+      "volatility 7 d": {
+        "count": 286,
+        "best_simple_rule": "30-day mean",
+        "error_reduction_percent": 12.1544,
+        "p_value": 0.268137
+      },
+      "range 1 d": {
+        "count": 292,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 17.5048,
+        "p_value": 0.00117454,
+        "coverage_percent": 90.7534
+      },
+      "move 1 d": {
+        "count": 292,
+        "best_simple_rule": "all days, weekday",
+        "error_reduction_percent": 14.8003,
+        "p_value": 0.00364366,
+        "frequency_top_fifth_percent": 17.2414,
+        "frequency_rest_percent": 6.83761
+      }
+    },
+    "difficulty": {
+      "count": 21,
+      "best_simple_rule": "known part",
+      "mean_error_points": {
+        "no change": 4.54079,
+        "known part": 2.66802,
+        "pace": 2.92577,
+        "model": 2.1523
+      },
+      "error_reduction_percent": 19.3299,
+      "p_value": 0.0839033,
+      "coverage_percent": 88.7372
+    }
+  }
+}

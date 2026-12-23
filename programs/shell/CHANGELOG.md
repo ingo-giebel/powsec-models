@@ -14,6 +14,20 @@ parent: "README.md"
 
 This changelog records intentional changes to the Shell language root of PoW Security Models and their consequences.
 
+## CHG-20261223-002
+
+```yaml
+id: "CHG-20261223-002"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/shell"
+breaking: false
+```
+
+Adds the script that publishes the daily forecast, and includes the forecast program in the coverage check of the full lane.
+
 ## CHG-20261223-001
 
 ```yaml

@@ -48,6 +48,7 @@ Table 1 maps every non-hidden root entry of this repository to its responsibilit
 | [legacy](legacy/README.md) | Frozen `v1.2.0` Python scripts and February 2026 paper artifacts for baseline reproduction |
 | [literature](literature/README.md) | Normative external specification and tooling reference entries |
 | [open-items](open-items/README.md) | Tracked project open issues, risks, and pending design decisions |
+| [forecasts](forecasts/README.md) | Daily forecasts published before the outcome, their rules, scores, and evaluation |
 | [paper](paper/README.md) | Manuscript sources, bibliography, and generated vector figures for the `v2.1.0` follow-up study |
 | [programs](programs/README.md) | Executable code roots (`programs/rust` simulation and backtest workspace and `programs/shell` validation lanes) |
 | [project-manifest.json](project-manifest.json) | Machine-readable Project Scaffolder `2.0.1` manifest, modules, and content areas |

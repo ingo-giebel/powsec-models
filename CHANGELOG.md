@@ -14,6 +14,23 @@ parent: "README.md"
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
 
+## CHG-20261223-009
+
+```yaml
+id: "CHG-20261223-009"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "forecasts"
+  - "programs/python"
+  - "programs/shell"
+  - "project-manifest.json"
+breaking: false
+```
+
+Starts live forecasts in the new content area [forecasts](forecasts/README.md). Five models for the size of price swings and the next difficulty passed a test on 2016 to 2022, years that had played no part in building them. A sixth candidate, which follows the price trend, failed.
+
 ## CHG-20261223-008
 
 ```yaml
