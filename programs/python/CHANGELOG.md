@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261223-014
+
+```yaml
+id: "CHG-20261223-014"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/forecast.py"
+  - "programs/python/test_forecast.py"
+breaking: false
+```
+
+Makes the daily forecast more robust: failed downloads are repeated twice, an empty page of blocks stops the program instead of repeating forever, and a day with far too few or too many blocks is rejected. Scoring stops if the rules changed between forecasts. Adds the period since 2023 to the evaluation. Models and forecasts are unchanged.
 
 ## CHG-20261223-013
 

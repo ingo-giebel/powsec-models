@@ -12,6 +12,7 @@ import time
 import urllib.parse
 import urllib.request
 from datetime import UTC, date, datetime, timedelta
+from http.client import HTTPException
 from pathlib import Path
 
 import numpy as np
@@ -272,8 +273,14 @@ def fetch(url, **query):
     if query:
         url += "?" + urllib.parse.urlencode(query)
     request = urllib.request.Request(url, headers={"User-Agent": "powsec-models"})
-    with urllib.request.urlopen(request, timeout=60) as reply:
-        return json.load(reply)
+    for wait in (5, 30, None):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as reply:
+                return json.load(reply)
+        except OSError, HTTPException:
+            if wait is None:
+                raise
+            time.sleep(wait)
 
 
 def coinbase(first, last):
@@ -332,7 +339,14 @@ def daily_fees(last):
     while (day := day + timedelta(days=1)).isoformat() <= last:
         # Coin Metrics publishes some hours after midnight; add up the blocks.
         out[day.isoformat()] = fees_from_blocks(day.isoformat())
+        check_blocks(out[day.isoformat()][1], day)
     return out
+
+
+def check_blocks(count, day):
+    """Reject a day of which the source clearly lacks blocks; 144 are normal."""
+    if not 72 <= count <= 288:
+        raise ValueError(f"mempool.space lists {count} blocks for {day}")
 
 
 def fees_from_blocks(day):
@@ -342,7 +356,10 @@ def fees_from_blocks(day):
     height = fetch(f"{api}/mining/blocks/timestamp/{end - 1}")["height"]
     total, count, stamp = 0, 0, end
     while stamp >= first - 7200:
-        for block in fetch(f"{api}/blocks/{height}"):
+        page = fetch(f"{api}/blocks/{height}")
+        if not page:
+            raise ValueError(f"mempool.space lists no blocks from {height}")
+        for block in page:
             height, stamp = block["height"] - 1, block["timestamp"]
             if first <= stamp < end:
                 total += block["extras"]["totalFees"]
@@ -376,7 +393,9 @@ def blocks(last):
     while (day := day + timedelta(days=1)).isoformat() <= last:
         # Coin Metrics can be a few hours late; ask for the last block of the day.
         end = int(seconds(day.isoformat())) + 86399
-        heights[day.isoformat()] = fetch(f"{api}/blocks/timestamp/{end}")["height"]
+        height = fetch(f"{api}/blocks/timestamp/{end}")["height"]
+        check_blocks(height - heights[(day - timedelta(days=1)).isoformat()], day)
+        heights[day.isoformat()] = height
     closes = [(d, h, seconds(d) + 86400) for d, h in heights.items()]
     starts = {
         r[1] // EPOCH: r
@@ -575,6 +594,9 @@ def score(folder):
             single = name == "difficulty"
             group = sealed["next_difficulty"]["epoch"] if single else str(path)
             table.setdefault(name, []).append({"group": group, **values})
+    for name, rows in table.items():
+        if len({frozenset(r) for r in rows}) > 1:
+            raise ValueError(f"The rules for '{name}' changed between forecasts")
     return rounded(
         {
             "forecasts": len(files),
@@ -700,16 +722,17 @@ def evaluate_network(world, first, last):
 
 
 def evaluate():
-    last = "2026-12-06"
+    last, newest = "2026-12-06", "2026-12-22"
     epochs, closes = blocks(last)
     out = {"model_version": VERSION}
     periods = {
         "2016-07 to 2022-12": ("2016-07-01", "2022-12-31", 207, 380),
         "2025-01 to 2026-02": ("2025-01-01", "2026-02-17", 435, 463),
         "2026-02 to 2026-12": ("2026-02-17", last, 464, 484),
+        "2023-01 to 2026-12": ("2023-01-01", newest, 381, 484),
     }
     for source in (coinbase, bitstamp):
-        market = Market(source(START, last))
+        market = Market(source(START, newest))
         for name, (a, b, _, _) in periods.items():
             result = evaluate_market(market, a, b)
             out.setdefault(name, {})[source.__name__] = result
@@ -719,11 +742,11 @@ def evaluate():
         out[name]["difficulty"] = evaluate_difficulty(
             epochs, closes, first, final, since
         )
-    world = World("2026-12-22")
+    world = World(newest)
     for first, final in (
         ("2019-01-01", "2022-12-31"),
-        ("2023-01-01", "2026-12-22"),
-        ("2019-01-01", "2026-12-22"),
+        ("2023-01-01", newest),
+        ("2019-01-01", newest),
     ):
         out[f"{first} to {final}"] = evaluate_network(world, first, final)
     return rounded(out)

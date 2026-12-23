@@ -2,7 +2,7 @@
 title: "PoW Security Models Shell root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Shell root changelog
 
 This changelog records intentional changes to the Shell language root of PoW Security Models and their consequences.
+
+## CHG-20261223-003
+
+```yaml
+id: "CHG-20261223-003"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/shell/issue-forecast.sh"
+breaking: false
+```
+
+Publishes the daily forecast from a temporary worktree of the published main branch. Unfinished local work can no longer enter or block a forecast, commits that were not pushed stay local, and a rejected push is repeated on top of the new state. Each commit names the program state that made the forecast.
 
 ## CHG-20261223-002
 

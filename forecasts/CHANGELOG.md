@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261223-008
+
+```yaml
+id: "CHG-20261223-008"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "forecasts/README.md"
+  - "forecasts/evaluation.json"
+breaking: false
+```
+
+Adds the period since 2023 to the evaluation, so that the stated gains against the one-year rules can be recalculated; all earlier numbers are unchanged. States which values of the last day come from mempool.space and that the newest fee error is provisional.
 
 ## CHG-20261223-007
 

@@ -1,5 +1,6 @@
 """Contracts of the forecasts: known answers, no look-ahead, honest scoring."""
 
+import io
 import json
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -265,6 +266,50 @@ def test_fees_from_blocks_count_only_the_day(monkeypatch):
     monkeypatch.setattr(f, "fetch", reply)
     monkeypatch.setattr(f.time, "sleep", lambda _: None)
     assert f.fees_from_blocks("2026-01-02") == (10.0, 10)
+
+
+def test_an_empty_page_of_blocks_is_an_error(monkeypatch):
+    monkeypatch.setattr(f, "fetch", lambda url: {"height": 9} if "time" in url else [])
+    with pytest.raises(ValueError, match="no blocks from 9"):
+        f.fees_from_blocks("2026-01-02")
+
+
+@pytest.mark.parametrize("count", [71, 289])
+def test_a_day_with_missing_blocks_is_rejected(monkeypatch, count):
+    row = {"time": "2026-01-01T00", "FeeTotNtv": "3", "BlkCnt": "144"}
+    monkeypatch.setattr(f, "fetch", lambda url, **query: {"data": [row]})
+    monkeypatch.setattr(f, "fees_from_blocks", lambda day: (3.0, count))
+    with pytest.raises(ValueError, match=f"{count} blocks for 2026-01-02"):
+        f.daily_fees("2026-01-02")
+
+
+def test_a_failed_request_is_repeated(monkeypatch):
+    replies = [TimeoutError(), OSError(), io.BytesIO(b"[1]")]
+
+    def urlopen(request, timeout):
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return reply
+
+    monkeypatch.setattr(f.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(f.time, "sleep", lambda _: None)
+    assert f.fetch("https://example.org") == [1]
+    replies[:] = [TimeoutError()] * 3
+    with pytest.raises(TimeoutError):
+        f.fetch("https://example.org")
+
+
+def test_changed_rules_are_not_averaged(offline, tmp_path):
+    sealed = f.issue() | {"data_through": "2025-02-20"}
+    sealed["issued_utc"] = "2025-02-21T00:20:00+00:00"
+    (tmp_path / "2025-02-20.json").write_text(json.dumps(sealed))
+    assert f.score(tmp_path)["mean_loss"]["range 1 d"]["count"] == 1
+    del sealed["for_scoring"]["range_1"]["last 365 days"]
+    sealed |= {"data_through": "2025-02-21", "issued_utc": "2025-02-22T00:20:00+00:00"}
+    (tmp_path / "2025-02-21.json").write_text(json.dumps(sealed))
+    with pytest.raises(ValueError, match="range 1 d"):
+        f.score(tmp_path)
 
 
 def test_tests_and_losses():

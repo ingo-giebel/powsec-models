@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.84.0"
+version: "0.85.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-014
+
+```yaml
+id: "CHG-20261223-014"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "forecasts"
+  - "programs/python"
+  - "programs/shell"
+breaking: false
+```
+
+Folds a code review of the [live forecasts](forecasts/README.md): the daily run is now independent of unfinished local work and stops on incomplete data. Models, forecasts and test results are unchanged.
 
 ## CHG-20261223-013
 
