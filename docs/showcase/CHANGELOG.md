@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.27.0"
+version: "0.28.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261223-015
+
+```yaml
+id: "CHG-20261223-015"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "docs/showcase/M4.html"
+breaking: false
+```
+
+Adds the tests on the direction of the price and on other cryptocurrencies.
 
 ## CHG-20261223-014
 

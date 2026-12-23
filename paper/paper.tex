@@ -258,7 +258,8 @@ not happen: its median price on December 6 was \$10,340, the market
 closed at \$46,391. Simple rules were closer in ten of eleven
 comparisons. The February curve expected difficulty to fall with the
 price; it rose. None of 15 models for the price change had reliably
-smaller errors than the assumption of no change over 1 to 90 days.
+smaller errors than the assumption of no change over 1 to 90 days. None
+of eight signals predicted whether it would rise or fall.
 
 \textbf{What passed.} In their main test, eight forecasts beat every
 simple rule set for them: the size of price swings over one and seven
@@ -268,7 +269,8 @@ and total transaction fees over one and seven days. Three of them also
 passed every further check: the one-day swing and both fee forecasts.
 Five of the eight had first missed our criterion on 2025 and 2026. They
 passed on the longer period from 2016 to 2022, four of them with a
-different swing model.
+different swing model. On six other cryptocurrencies, the unchanged
+models for the price range, the 4\% move and fees passed as well.
 
 \textbf{Meaning.} How strongly the price will move can be predicted in
 part; the price itself cannot, at least not with these models. A price
@@ -335,7 +337,8 @@ Our answer has three parts.
 \item
   \textbf{None of our models predicted the price.} Over 1 to 90 days, 15
   models for the price change were not reliably better than assuming no
-  change (Section~\ref{sec-price-direction}).
+  change. Eight signals did not predict its direction either
+  (Section~\ref{sec-price-direction}).
 \item
   \textbf{Small models for narrow questions passed.} They forecast how
   strongly the price will move, how likely large moves are, how
@@ -790,7 +793,7 @@ Error, model
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-Bitcoin price & USD & 292 & Last value & \textbf{9,075} & 39,897 \\
+Bitcoin price & USD & 292 & Last value & \textbf{9,073} & 39,914 \\
 Mining power & EH/s & 292 & Last value & \textbf{114.6} & 699.8 \\
 Difficulty & trillion & 292 & Last value & \textbf{11.39} & 11.81 \\
 Epoch length & seconds & 19 & Protocol target & \textbf{64,987} &
@@ -916,22 +919,64 @@ these four & None of 5 \\
 At 90 days, all five models of the last group were \emph{worse} than
 ``no change'' in both halves of 2019 to 2026. This does not prove that
 the price is unpredictable. It shows that these signals did not reduce
-the error. Nor is it a test of the direction alone: a model can miss the
-size of a move and still get its sign right more often than chance. We
-have not tested that yet.
+the error.
+
+\textbf{The direction alone is no easier.} A model can miss the size of
+a move and still get its sign right. We therefore asked eight signals
+whether the price will be higher after 1, 7 or 30 days: the trend of the
+last 28 days; the same trend, split by calm and turbulent markets; the
+price gap between two exchanges; the funding rate of futures; the growth
+of tokens tied to the dollar; flows to exchanges; the swings expected by
+option traders; and a combination. Each was tested on all days and on
+the days on which it was most confident. None of the 48 tests passed.
+After correction for their number, the smallest \(p\) is 0.25.
+
+The closest miss is the 28-day trend for the next seven days. The price
+moved with it 4.4 percentage points more often than usual (\(p = 0.006\)
+before correction, 0.29 after). Among 48 tests, such a result can arise
+by chance. It deserves one test on new data, no more. A small edge could
+also have escaped us: at one day, the tests could detect only edges of
+about 3.5 points or more.
 
 Other forecasts failed as well: mining power 30 and 90 days ahead;
 miners' revenue per unit of mining power over 7 and 14 days; the price
 range for seven days; and swings, ranges, fees and a 20\% fall 30 days
-ahead. The flow of the funds in the next session is an open case: the
-model was better in both later periods (by 21\% and 12\%), but the
-second gain was not significant.
+ahead; the largest fall within 30 days; and the difficulty change after
+the next one. A later formula for miners' revenue over 14 days, counted
+in bitcoin, cut the error by more than half, but the gain was not
+significant after correction (\(p = 0.11\)). The flow of the funds in
+the next session is an open case: the model was better in both later
+periods (by 21\% and 12\%), but the second gain was not significant.
 
 \textbf{Seven days was the longest horizon at which a forecast of price
 risk or fees passed.} At 30 days none did, although fee errors were
-lower in both halves. We did not test the horizons in between, so we
-cannot say where the limit lies. The next difficulty change can be up to
-two weeks away; there, the blocks already found count toward the result.
+lower in both halves. The next difficulty change can be up to two weeks
+away; there, the blocks already found count toward the result.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-25-reach.pdf}
+
+}
+
+\caption{\label{fig-reach}Error reduction against the best simple rule
+when only the horizon changes. Each model keeps one form for all
+horizons, without weekdays. Filled circles: the gain stays above zero in
+the 95\% band over all horizons. These years were used before, so the
+figure describes and does not confirm. Parts of the bands lie outside
+the scale.}
+
+\end{figure}%
+
+\textbf{The data do not show where the limit lies.} We kept the form of
+each model and changed only the horizon, from one to 60 days
+(Figure~\ref{fig-reach}). From 2016 to 2022, a gain is visible up to
+seven days for swings and up to five for a 10\% fall. Since 2023, only
+the one-day swing shows one. Beyond that, the data allow both a useful
+gain and none. For swings since 2023, the model was even worse than a
+plain 90-day average from 21 days on.
 
 \section{What Passed}\label{sec-works}
 
@@ -1111,13 +1156,19 @@ model weighs both: early in an epoch it trusts past experience, later
 the pace (Figure~\ref{fig-adjustment}).
 
 Averaged over an epoch, its error is 2.7 percentage points, against 3.4
-for the best simple rule and 5.8 for ``no change''. In the first tenth
-of an epoch, it is no better than the simple rules (5.7 against 5.4
-points), and from about the middle, extending the pace works equally
-well. In 2025 and early 2026, the reported version was slightly worse
-than the ten-minute rule (by 4\%); our first run, with other conventions
-for block times, had put it 8\% ahead. Its 90\% range is too narrow: it
-contained the actual change in only 80\% of cases from 2016 to 2022.
+for the best simple rule and 5.8 for ``no change''. This 20\% gain
+compares the model with one simple rule for the whole epoch. If we could
+pick the better of two simple rules for each stage with hindsight, only
+about 3\% would remain, and 1\% since 2023. The merit of the model is
+that it moves from one rule to the other without hindsight.
+
+In the first tenth of an epoch, it is no better than the simple rules
+(5.7 against 5.4 points), and from about the middle, extending the pace
+works equally well. In 2025 and early 2026, the reported version was
+slightly worse than the ten-minute rule (by 4\%); our first run, with
+other conventions for block times, had put it 8\% ahead. Its 90\% range
+is too narrow: it contained the actual change in only 80\% of cases from
+2016 to 2022.
 
 \subsection{Fees}\label{sec-fees-forecast}
 
@@ -1128,6 +1179,102 @@ seven-day model only the second. The typical miss is 12\% for the next
 day and 18\% for the next week. The coupled model did far worse on a
 related task. Its error for the typical fee rate was 11,188 satoshis per
 virtual byte, while the observed rate never exceeded 5.5.
+
+\subsection{The same models on other cryptocurrencies}\label{sec-coins}
+
+For Bitcoin, hardly any unused years are left. Other cryptocurrencies
+offer a second test. We applied the models without any change to Ether,
+Litecoin, XRP, Bitcoin Cash, Ethereum Classic and Stellar. The rules
+were written down before we loaded the data (Table~\ref{tbl-coins}).
+
+\needspace{18\baselineskip}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2900}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2900}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3200}}@{}}
+\caption{The unchanged models on six other cryptocurrencies, from 2017
+to 2020 onward, depending on the coin, to December 22, 2026. \(p\) is
+corrected for eight tests.}\label{tbl-coins}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Forecast
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Lower error
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(p\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Result
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Forecast
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Lower error
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(p\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Result
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Fees, 1 day & 22\% & \textless0.001 & \textbf{Passed} \\
+Fees, 7 days & 15\% & 0.006 & \textbf{Passed} \\
+Price range, 1 day & 7\%; 5\% against one-year rules & \textless0.001 &
+\textbf{Passed} \\
+Move of 4\%, 1 day & 8\%; 5\% against one-year rules & \textless0.001 &
+\textbf{Passed} \\
+Swing, 1 day & 21\% & 0.15 & Failed; 0.001 after a data correction \\
+Swing, 7 days & 22\% & 0.10 & Failed; 0.001 after a data correction \\
+Fall of 10\%, 7 days & 3\% & 0.15 & Failed \\
+Next difficulty, Litecoin only & 8\% & 0.15 & Failed \\
+\end{longtable}
+
+\textbf{One bad record decided the two swing tests.} Our own cleaning
+rule had replaced a real trading day of Ethereum Classic with a day
+without any trades from another exchange. Without this mistake, both
+swing forecasts pass. But we corrected it after seeing the result, so
+the first verdict stands.
+
+\textbf{The fee result is the strongest.} The six coins rise and fall
+with Bitcoin. For price risk, they count like about two independent
+cases, for fees like five to six. The gains are uneven in plain units.
+For fees one day ahead, the typical miss fell from 16.7\% to 14.6\% for
+Ether and from 7.0\% to 6.2\% for Litecoin. It hardly changed for three
+coins and rose from 14.0\% to 22.5\% for Ethereum Classic. As for
+Bitcoin, the 4\% move shows no gain over the one-year rules for Ether
+since 2023.
+
+\subsection{Further forecasts: trading volume and daily
+span}\label{sec-volume}
+
+A later search, again with rules written down first, tested five new
+quantities on 2020 to 2022 and on 2023 to 2026. Two passed:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Trading volume.} Recent volume, the weekday and recent price
+  swings forecast how much bitcoin will be traded on Coinbase tomorrow.
+  The typical miss is 25\%, against 33\% for the best simple rule; the
+  error is 44\% lower in both periods. For the average of the next seven
+  days, the error is 16\% and 18\% lower, but the typical miss only
+  falls from 22\% to 21\%.
+\item
+  \textbf{Daily span.} The distance between tomorrow's highest and
+  lowest price is missed by 1.63 percentage points on average, against
+  1.76 for the best simple rule. This model resembles the swing model,
+  which we chose knowing these years. The evidence is therefore weaker.
+\end{itemize}
+
+A second program confirmed the gains for volume and found a similar one
+for the span (9\% instead of 7 to 8\%). These forecasts came after the
+eight above and are not part of the daily publication yet.
 
 \subsection{How solid are these results?}\label{sec-stress}
 
@@ -1163,6 +1310,18 @@ add simple rules that look back only one year.
   checks that leave out years or limit the training, all gains remain
   positive.
 \end{itemize}
+
+\textbf{Can the risk forecasts adapt to calmer years?} For the range,
+the 4\% move and the 10\% fall, we compared five adaptive versions each,
+chose one on 2016 to 2022 and tested it on Bitcoin since 2023 and on
+Ether and Litecoin. For the range, averaging the one-year rule with a
+model trained on two years works best. On Bitcoin since 2023, it gains
+4\% against all simple rules (\(p = 0.009\) before correction), and
+90.3\% of the price changes fell inside. But it is not clearly better
+than our present range: on four further coins, it was no better since
+2023. The adapted 4\% forecast states the right average risk, yet its
+gain on Bitcoin is not significant (\(p = 0.17\)). We therefore keep the
+published models.
 
 One data error decides the result of the swing models. With the raw
 Coinbase data, their errors on 2016 to 2022 are more than twice those of
@@ -1231,11 +1390,12 @@ coins do not move the price. We have not measured how much each of these
 adds to the error. We did not correct them afterward, because fitting a
 model to its own test makes the test worthless.
 
-\textbf{Our frozen data contain one wrong price.} The bitcoin close of
-November 13, 2026 is \$64,113 in our data set; the exchanges report
-about \$68,230. This changes the price errors of the coupled model and
-of the simple rule by less than 0.1\%. The forecast models use the
-exchange data directly.
+\textbf{One price in our data was wrong.} Our data set gave \$64,113 as
+the close of November 13, 2026; the exchanges report about \$68,230. We
+corrected it in a new version of the data and recalculated everything
+that uses it. The price errors of the coupled model and of the simple
+rule changed by less than 0.1\%, and no conclusion changed. The eight
+forecasts take their prices directly from the exchanges.
 
 \textbf{We did not check what was known at the time.} The tests on past
 data use prices, fees and block counts as the sources publish them
@@ -1268,8 +1428,9 @@ bitcoin}\label{sec-meaning-price}
 
 \textbf{Do not trust a price target without a test.} None of our 15
 models reliably beat ``no change'', and neither did our large
-simulation. Whoever names a target should first show that it beats this
-rule on years the model has not seen.
+simulation. None of eight signals told us reliably whether the price
+would rise or fall. Whoever names a target should first show that it
+beats this rule on years the model has not seen.
 
 \textbf{Risk can be stated in advance.} Calm and turbulent phases last
 for days, and models can recognize them. An honest statement about
@@ -1284,7 +1445,7 @@ revenue still covered the cost of electricity (Appendix
 \ref{sec-breakeven}).
 
 \textbf{Fund flows move mainly with the price.} In 2026, flows and price
-changes of the same session were closely linked (rank correlation 0.60).
+changes of the same session were closely linked (rank correlation 0.59).
 The link from today's flow to the next session's price was much weaker
 (0.14; Appendix \ref{sec-etf}).
 
@@ -2088,9 +2249,9 @@ on February 17. It then puts difficulty 24\% below its February level
 when the price is between \$40,000 and \$45,000. The observed value was
 15\% above it (Figure~\ref{fig-bins}).
 
-Against this curve, the coupled model reduces the error from 0.202 to
+Against this curve, the coupled model reduces the error from 0.203 to
 0.065 when each price group counts equally. When each day counts
-equally, the gain is small: 0.085 against 0.075. Our original test plan
+equally, the gain is small: 0.085 against 0.076. Our original test plan
 compared the two curves without rescaling. That gives February errors of
 0.366 and 0.277 and makes the improvement look larger than it is.
 
@@ -2122,12 +2283,12 @@ back. We did not test how deposits would change the result.
 
 Fund flows and prices did move together. We compare the net flow of each
 trading session, in BTC, with the change between the closing prices
-(UTC) of consecutive sessions. The rank correlation was 0.60 for the
+(UTC) of consecutive sessions. The rank correlation was 0.59 for the
 same session and 0.84 over blocks of five sessions; with blocks that
 start one session earlier, it is 0.79. As a signal for the \emph{next}
 session's price, flows were weak and imprecise (0.14). The reverse link
 was stronger: a price move tended to be followed by a flow in the same
-direction in the next session (0.31). These are associations and do not
+direction in the next session (0.33). These are associations and do not
 prove what causes what.
 
 \subsection{What the links between the engines add}\label{sec-ablation}
@@ -2320,20 +2481,20 @@ Slow blocks within the epoch & Difficulty is lowered & 9 of 9 & 5 of 12
 & 0.58 \\
 Slow blocks within the epoch & Epoch at least 4\% too long & 4 of 4 & 10
 of 17 & 0.41 \\
-Falling price over 10 days & Large fund outflow within 5 sessions & 34
-of 132 & 11 of 65 & 0.09 \\
+Falling price over 10 days & Large fund outflow within 5 sessions & 35
+of 132 & 11 of 65 & 0.10 \\
 Low mining revenue & Mining power 8\% below normal within 7 days & 0 of
 204 & 0 of 81 & 0.00 \\
-At least two of three signal groups & Sharp price drop within 5 days & 5
-of 37 & 19 of 250 & 0.06 \\
+At least two of three signal groups & Sharp price drop within 5 days & 6
+of 38 & 18 of 249 & 0.09 \\
 \end{longtable}
 
 \textbf{Difficulty.} Slow blocks flagged every downward adjustment, 8 to
 13 days before it took effect. Part of this is arithmetic, because slow
 blocks early in an epoch already count toward the next difficulty.
 
-\textbf{Price.} The combined signal caught 5 of 37 days that were
-followed by a sharp drop, and 19 of its 24 warnings were false. That is
+\textbf{Price.} The combined signal caught 6 of 38 days that were
+followed by a sharp drop, and 18 of its 24 warnings were false. That is
 weak evidence at best.
 
 \textbf{Corporate sales.} Strategy's valuation fell below 0.70 in the
@@ -2394,23 +2555,23 @@ regressions & 0\%, −1\%, −14\% & −1\%, −6\%, −39\% \\
 Size of price swings over 1, 7, 30 days & Mean of last 30 days or of all
 days & HAR & 17\%, 21\%, 11\% & 23\%, 26\%, 11\% \\
 Range of the price change over 1, 7 days & Range of past changes & Range
-scaled with HAR & 6\%, −6\% & 3\%, −13\% \\
+scaled with HAR & 6\%, −7\% & 3\%, −13\% \\
 Price at least 10\% lower after 7 days & Average frequency & Fund flows
-and network data & 4\% & −2\% \\
+and network data & 5\% & −2\% \\
 Next difficulty change, with 25\%, 50\%, 75\% of blocks known & No
 change & Pace of blocks so far & 36\%, 66\%, 83\% & 13\%, 47\%, 71\% \\
 \end{longtable}
 
 Only the difficulty forecast from the middle of an epoch met our
 criterion in this comparison. The gain of the HAR model was consistent
-but not significant (corrected \(p = 0.10\) at one day and 0.72 at seven
+but not significant (corrected \(p = 0.11\) at one day and 0.71 at seven
 days). A GARCH model gained less (Bollerslev 1986). This led us to add
 the weekday and recent losses, and to look for more years to test on.
 
 \textbf{The coupled model's own task.} A simple alternative to the
 coupled model draws random sequences from past daily returns, starting
 on February 17. Its pinball loss for the price is 77\% lower (\$2,401
-against \$10,368), although the coupled model received the observed
+against \$10,375), although the coupled model received the observed
 stock returns. The price of this success is width: on the last day, its
 range runs from \$33,000 to \$137,000. This is one starting day and one
 price path.
@@ -2768,7 +2929,7 @@ test plan. Fund flows in rows R6 and R12 are daily net flows;
 \protect\texttt{R1}--\protect\texttt{R12}
 (\protect\texttt{concept/CONCEPT.md} Table 3; artifact
 \protect\texttt{table3-scorecard.json}, seal
-\protect\texttt{f500c8f86637}, \protect\texttt{powsec-cli\ backtest},
+\protect\texttt{a8cd8c00ce5d}, \protect\texttt{powsec-cli\ backtest},
 \protect\texttt{256} Regime 2 paths launched, seed
 \protect\texttt{20260217...0001}). Column 4 reports \protect\texttt{q50}
 pinball loss and \protect\texttt{(q05,q50,q95)} strict exceedance rates
@@ -2825,9 +2986,9 @@ SE / \texttt{v1.2.0} Contrast
 \bottomrule\noalign{}
 \endlastfoot
 \textbf{R1} Spot BTC (\texttt{USD}) & \texttt{292} d &
-\texttt{\$39,896.57} & \texttt{\$19,853.63};
-\texttt{(1.000,0.979,0.380)} & NW \texttt{\$2,259.94}, BS
-\texttt{\$2,754.88}; \texttt{v1.2.0}: N/A \\
+\texttt{\$39,914.45} & \texttt{\$19,860.69};
+\texttt{(1.000,0.979,0.380)} & NW \texttt{\$2,261.31}, BS
+\texttt{\$2,756.27}; \texttt{v1.2.0}: N/A \\
 \textbf{R2a} Active HR (\texttt{EH/s}) & \texttt{292} d &
 \texttt{699.80} & \texttt{347.30}; \texttt{(0.983,0.832,0.264)} & NW
 \texttt{41.18}, BS \texttt{51.47}; XBRL \texttt{EH/s}: \texttt{0/27} \\
@@ -2868,9 +3029,9 @@ unwind N/A \\
 \texttt{1,501.45} & \texttt{694.80}; \texttt{(1.000,1.000,0.000)} &
 \texttt{irregular\_intervals}; total \texttt{6,948.0\ BTC} \\
 \textbf{R9} DAA ratio (\texttt{\$5k} bins) & \texttt{10/16} bins &
-\texttt{0.0647} eq / \texttt{0.0755} wt & \(\rho_s = -0.3988\); bias
-\texttt{+0.0375} & \texttt{v1.2.0}: \texttt{0.3656} eq / \texttt{0.2768}
-wt as planned, \texttt{0.2025} / \texttt{0.0848} rescaled;
+\texttt{0.0648} eq / \texttt{0.0757} wt & \(\rho_s = -0.3988\); bias
+\texttt{+0.0375} & \texttt{v1.2.0}: \texttt{0.3656} eq / \texttt{0.2767}
+wt as planned, \texttt{0.2025} / \texttt{0.0847} rescaled;
 \(\rho_s=-0.7424\) \\
 \textbf{R10} Miner cap. (\texttt{6} SEC) & \texttt{16} bins & Inact.
 \texttt{0.2629}--\texttt{0.3968}; insolv.
@@ -2903,7 +3064,7 @@ pos; \texttt{v1.2.0}: \texttt{70.0k} (\texttt{3} exits) \\
 simulation program. ``Table 3'' in its title refers to the project's
 test plan. The improvement it shows compares curves with different
 starting prices (\$100,000 and \$67,467). On a common base, the error
-falls by a factor of 3.1, not 5.65 (Section~\ref{sec-r9}).}
+falls by a factor of 3.1, not 5.64 (Section~\ref{sec-r9}).}
 
 \end{figure}%
 
@@ -3041,7 +3202,7 @@ CI; unadjusted for serial dependence or overlapping forward windows),
 Hanssen--Kuipers skill scores (HK), and pre-event lead ranges across
 \protect\texttt{2026-02-18}--\protect\texttt{2026-12-06}
 (\protect\texttt{powsec-cli\ backtest}, seal
-\protect\texttt{7b3ccdfee0bf}).}\label{tbl-ews}\tabularnewline
+\protect\texttt{0e0e9e54b7d6}).}\label{tbl-ews}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
 Pillar / Event Test
@@ -3098,17 +3259,17 @@ excl.) \\
 (\texttt{278}) & \texttt{0.310} \texttt{{[}0.230,0.398{]}} &
 \texttt{0.039} \texttt{{[}0.015,0.084{]}} & \texttt{0.270} & Precision
 \texttt{0.867}; \texttt{14} tail excl. \\
-\textbf{P3a} ETF net outflow (coinc.) & \texttt{41/6/62/93}
-(\texttt{202}) & \texttt{0.398} \texttt{{[}0.303,0.499{]}} &
-\texttt{0.061} \texttt{{[}0.023,0.127{]}} & \texttt{0.337} & Any net
+\textbf{P3a} ETF net outflow (coinc.) & \texttt{42/6/61/93}
+(\texttt{202}) & \texttt{0.408} \texttt{{[}0.312,0.509{]}} &
+\texttt{0.061} \texttt{{[}0.023,0.127{]}} & \texttt{0.347} & Any net
 outflow (\texttt{103} of \texttt{202} sessions) \\
-\textbf{P3a} ETF acute outflow (coinc.) & \texttt{32/15/22/133}
-(\texttt{202}) & \texttt{0.593} \texttt{{[}0.450,0.724{]}} &
-\texttt{0.101} \texttt{{[}0.058,0.162{]}} & \texttt{0.491} & Precision
-\texttt{0.681}; \texttt{10}-d lookback clock verified \\
-\textbf{P3a} ETF \texttt{5}-sess forward acute & \texttt{34/11/98/54}
-(\texttt{197}) & \texttt{0.258} \texttt{{[}0.185,0.341{]}} &
-\texttt{0.169} \texttt{{[}0.088,0.283{]}} & \texttt{0.088} & Onset
+\textbf{P3a} ETF acute outflow (coinc.) & \texttt{33/15/21/133}
+(\texttt{202}) & \texttt{0.611} \texttt{{[}0.469,0.741{]}} &
+\texttt{0.101} \texttt{{[}0.058,0.162{]}} & \texttt{0.510} & Precision
+\texttt{0.688}; \texttt{10}-d lookback clock verified \\
+\textbf{P3a} ETF \texttt{5}-sess forward acute & \texttt{35/11/97/54}
+(\texttt{197}) & \texttt{0.265} \texttt{{[}0.192,0.349{]}} &
+\texttt{0.169} \texttt{{[}0.088,0.283{]}} & \texttt{0.096} & Onset
 \texttt{11/27} (\texttt{40.7\%}), lead \texttt{1}--\texttt{5} NYSE
 sess \\
 \textbf{P3b} CME contraction (nowc.) & \texttt{19/13/3/6} (\texttt{41})
@@ -3131,13 +3292,13 @@ sessions; \texttt{0} synthetic daily unwinds \\
 \texttt{0/5} windows & \texttt{0.000} (\texttt{0\%} vol.) & --- & --- &
 Max \texttt{net\_ltv\ =\ 0.172443\ \textless{}\ 0.65}; min
 \texttt{mNAV\ =\ 0.5705} \\
-\textbf{Comp.} Multi-pillar (coinc.) & \texttt{5/21/6/260}
-(\texttt{292}) & \texttt{0.455} \texttt{{[}0.167,0.766{]}} &
-\texttt{0.075} \texttt{{[}0.047,0.112{]}} & \texttt{0.380} & \texttt{26}
-warning d / \texttt{11} acute drop d \\
-\textbf{Comp.} \texttt{5}-d forward acute & \texttt{5/19/32/231}
-(\texttt{287}) & \texttt{0.135} \texttt{{[}0.045,0.288{]}} &
-\texttt{0.076} \texttt{{[}0.046,0.116{]}} & \texttt{0.059} & Onset
+\textbf{Comp.} Multi-pillar (coinc.) & \texttt{5/21/7/259}
+(\texttt{292}) & \texttt{0.417} \texttt{{[}0.152,0.723{]}} &
+\texttt{0.075} \texttt{{[}0.047,0.112{]}} & \texttt{0.342} & \texttt{26}
+warning d / \texttt{12} acute drop d \\
+\textbf{Comp.} \texttt{5}-d forward acute & \texttt{6/18/32/231}
+(\texttt{287}) & \texttt{0.158} \texttt{{[}0.060,0.313{]}} &
+\texttt{0.072} \texttt{{[}0.043,0.112{]}} & \texttt{0.086} & Onset
 \texttt{4/8} (\texttt{50.0\%}), lead \texttt{1}--\texttt{3} d \\
 \end{longtable}
 
@@ -3223,11 +3384,13 @@ remaining after the warning.
 \texttt{programs/python/forecast.py} makes the forecasts, scores them
 and recalculates the errors of the eight forecasts in
 Section~\ref{sec-works}, with \(p\)-values before correction. The
-corrected values, the failed candidates and the further checks come from
-research programs that are not in the repository yet. The directory
-\texttt{forecasts} holds the rules, the results for all test periods and
-every published forecast. Prices come from Coinbase and Bitstamp, block
-counts and fees from Coin Metrics, and difficulty from mempool.space.
+corrected values, the failed candidates, the further checks and the
+tests on direction, horizon, other cryptocurrencies, volume and daily
+span come from research programs that are not in the repository yet. The
+directory \texttt{forecasts} holds the rules, the results for all test
+periods and every published forecast. Prices come from Coinbase and
+Bitstamp, block counts and fees from Coin Metrics, and difficulty from
+mempool.space.
 
 Code, settings, data and the source of this paper are available at
 \href{https://github.com/IngoGiebel/powsec-models}{github.com/IngoGiebel/powsec-models}
@@ -3238,14 +3401,14 @@ components keep their own licenses. The results were produced with
 \texttt{powsec-cli} \texttt{2.1.0} on the reference target
 \texttt{aarch64-apple-darwin}, with root seed
 \texttt{2026021700000000000000000000000000000000000000000000000000000001}.
-The sealed reports are \texttt{f500c8f86637}
-(\texttt{table3-scorecard.json}), \texttt{5083e455cf1b}
-(\texttt{engine-ablation-shapley.json}) and \texttt{7b3ccdfee0bf}
+The sealed reports are \texttt{a8cd8c00ce5d}
+(\texttt{table3-scorecard.json}), \texttt{3f1cbf4c1e49}
+(\texttt{engine-ablation-shapley.json}) and \texttt{0e0e9e54b7d6}
 (\texttt{early-warning-indicators.json}). The seals depend on the
 platform; on other systems, compare the numbers in the CSV files
 instead.
 
-The simulation program passed 787 automated tests. Deliberately inserted
+The simulation program passed 788 automated tests. Deliberately inserted
 errors were used to check the tests themselves: of 7,737 such changes,
 7,063 were detected and 674 did not compile; none went unnoticed. These
 checks concern the correctness of the program, not the validity of the
@@ -3291,20 +3454,20 @@ SHA-256 (Prefix)
 \endlastfoot
 \texttt{empirical-v1-cutoff-20260217-manifest.json} &
 \texttt{2026-02-17T23:59:59Z} & 3,411 & \texttt{f0207d84680acd1e} \\
-\texttt{empirical-m3-eval-20261206-manifest.json} &
-\texttt{2026-12-06T23:59:59Z} & 3,331 & \texttt{e69209205fb08936} \\
+\texttt{empirical-m3-eval-20261206-r2-manifest.json} &
+\texttt{2026-12-06T23:59:59Z} & 3,857 & \texttt{2c26438361dcbc65} \\
 \texttt{btc-consensus-epochs-2023-20260217.json} &
 \texttt{2026-02-17T23:59:59Z} & 519,628 & \texttt{47b156afa6007e80} \\
 \texttt{btc-consensus-epochs-2023-2026.json} &
 \texttt{2026-12-06T23:59:59Z} & 651,067 & \texttt{6f9cf6de180f434b} \\
 \texttt{btc-spot-and-ai-index-daily-2023-20260217.json} &
 \texttt{2026-02-17T23:59:59Z} & 650,090 & \texttt{f213e8ccc2f096d4} \\
-\texttt{btc-spot-and-ai-index-daily-2023-2026.json} &
-\texttt{2026-12-06T23:59:59Z} & 815,492 & \texttt{c1ac347ed16f38ae} \\
+\texttt{btc-spot-and-ai-index-daily-2023-2026-r2.json} &
+\texttt{2026-12-06T23:59:59Z} & 815,494 & \texttt{f4e6cf888f4f8bf8} \\
 \texttt{public-miners-filings-2023-20260217.json} &
 \texttt{2026-02-17T23:59:59Z} & 2,292,692 & \texttt{48ab8f0e5f8188c5} \\
-\texttt{public-miners-filings-2023-2026.json} &
-\texttt{2026-12-06T23:59:59Z} & 2,889,541 & \texttt{7f633470fdd393c0} \\
+\texttt{public-miners-filings-2023-2026-r2.json} &
+\texttt{2026-12-06T23:59:59Z} & 2,889,543 & \texttt{9d96cd18719efb76} \\
 \texttt{mining-pools-and-bip110-2023-20260217.json} &
 \texttt{2026-02-17T23:59:59Z} & 4,298,825 & \texttt{3fb0bc0d273ff177} \\
 \texttt{mining-pools-and-bip110-2023-2026.json} &

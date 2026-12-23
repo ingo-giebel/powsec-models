@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -79,6 +79,8 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-23-year.svg](study-23-year.svg) | Study plate 23: year (SVG) |
 | [study-24-families.pdf](study-24-families.pdf) | Study plate 24: families (PDF) |
 | [study-24-families.svg](study-24-families.svg) | Study plate 24: families (SVG) |
+| [study-25-reach.pdf](study-25-reach.pdf) | Study plate 25: reach (PDF) |
+| [study-25-reach.svg](study-25-reach.svg) | Study plate 25: reach (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -176,6 +178,10 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 **The modeled shutdown thresholds were not a price floor, and the simulated sell-off was exaggerated.** Estimated mining power stayed high below those thresholds. Same-session flows did not establish a leading price signal. Slower blocks provided an operational warning, not a price target.
 
+### 3.20 Reach
+
+**The data do not show where the forecasts stop working.** Each model keeps one form while the horizon grows from one to 60 days. Filled circles mark gains that stay above zero in the 95% band over all horizons. The years were used before, so the plate describes and does not confirm.
+
 ## 4. Numerical provenance
 
 Table 2 identifies every data source. The [inputs](inputs/) directory holds the original report manifest and only the four files the renderer consumes. The manifest also lists files not copied here. The renderer verifies each consumed file against its entry. Repository observations come from [data](../../data/README.md). Static labels and diagram parameters describe the frozen study, not additional fitted inputs.
@@ -200,6 +206,7 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 16 | `engine-ablation-shapley.csv`, daily summary | `all_disabled_mean`, `all_enabled_mean` and `shapley_mean` for `max_log_price_drawdown` (levels as 1 − exp(−x)) and 100 × `min_active_hashrate_fraction`. Observed: peak-to-low close and lowest daily hashrate estimate. |
 | 17 | `early-warning-indicators.csv` | All 13 classifications reporting both recall and false-alarm rate; no invented negatives for onset or sale-window tests. |
 | 19 | Plates 1, 4, 5, 13, 15, 17 | Peak-to-low close, final difficulty change, low-date hashrate and alert counts. Compare net flow ranks to same and following session returns. |
+| 25 | `forecast-models.json`, entry `reach` | Error reduction in percent against the best simple rule at each horizon, with the 95% band over all horizons; parts outside the scale are cut off. |
 
 ## 5. Original figure assessment
 

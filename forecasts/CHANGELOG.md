@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261223-009
+
+```yaml
+id: "CHG-20261223-009"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "forecasts/README.md"
+breaking: false
+```
+
+Reports later tests: the direction of the price could not be predicted, four of eight unchanged models passed on six other cryptocurrencies, and trading volume and the daily span are candidates for later versions. The daily forecasts are unchanged.
 
 ## CHG-20261223-008
 

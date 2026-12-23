@@ -1250,6 +1250,41 @@ def year(s):
     return fig
 
 
+def reach(s):
+    """Gain of the unchanged model form against the best simple rule, by horizon."""
+    fig, axs = chart(4.7, 2, ncols=2, sharex=True)
+    limits = [(-105, 60), (-30, 22), (-26, 30), (-45, 50)]
+    for a, (title, periods), (low, high) in zip(
+        axs.flat, models()["reach"].items(), limits, strict=True
+    ):
+        a.axhline(0, color=INK, lw=1)
+        for (period, q), color, shift in zip(
+            periods.items(), [BLUE, RED], [0.97, 1.03], strict=True
+        ):
+            x, y, shown = (np.array(q[k]) for k in ("days", "gain", "shown"))
+            x = x * shift
+            a.fill_between(x, q["low"], q["high"], color=color, alpha=0.13, lw=0)
+            a.plot(x, y, color=color, lw=1.5, label=period.replace("-", "–"))
+            a.plot(x[shown], y[shown], "o", color=color, ms=5)
+            a.plot(x[~shown], y[~shown], "o", color=color, mfc="white", ms=5)
+        a.set_title(title, size=9, weight="bold", loc="left")
+        a.set_ylim(low, high)
+        a.yaxis.set_major_formatter(
+            lambda v, _: f"{v:+.0f}%".replace("-", "−") if v else "0"
+        )
+        a.set_xscale("log")
+        a.set_xticks([1, 2, 3, 5, 7, 14, 30, 60], [1, 2, 3, 5, 7, 14, 30, 60])
+        a.minorticks_off()
+    for a in axs[1]:
+        a.set_xlabel("Horizon in days")
+    handles, labels = axs[0, 0].get_legend_handles_labels()
+    for face, label in [(GRAY, "Gain shown"), ("white", "Not shown")]:
+        handles.append(plt.Line2D([], [], marker="o", ls="", color=GRAY, mfc=face))
+        labels.append(label)
+    fig.legend(handles, labels, loc="outside upper left", ncols=4, frameon=False)
+    return fig
+
+
 def families(s):
     fig, a = panel(3.3, "Three families of models in this paper")
     for x, title, lines, verdict, color in [
@@ -1317,6 +1352,7 @@ PLOTS = [
     adjustment,
     year,
     families,
+    reach,
 ]
 
 

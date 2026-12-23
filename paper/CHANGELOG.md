@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.0"
+version: "0.20.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-015
+
+```yaml
+id: "CHG-20261223-015"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+Reports the third round of tests. No signal predicted the direction of the price. The data do not show at which horizon the forecasts stop working (new figure). On six other cryptocurrencies, four of eight unchanged forecasts passed. Trading volume and the daily span passed a later search. States that most of the difficulty gain disappears against the better of two simple rules chosen with hindsight.
 
 ## CHG-20261223-014
 

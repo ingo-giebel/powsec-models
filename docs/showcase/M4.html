@@ -186,7 +186,7 @@ tbody th { font-weight:600; background:none; }
 <h2>Risk can be predicted in part. The price itself cannot.</h2>
 <dl class="cards">
 <div><dt>8 passed</dt><dd>Forecasts of price swings, large moves, difficulty and total fees that beat every simple rule of their main test; three also passed every further check</dd></div>
-<div><dt>0 of 15</dt><dd>Models for the price change that were reliably closer than “no change”</dd></div>
+<div><dt>0 of 15</dt><dd>Models for the price change that were reliably closer than “no change”; none of eight signals gave its direction</dd></div>
 <div><dt>1 failed</dt><dd>Large simulation: its collapse of price and mining did not happen in 2026</dd></div>
 </dl>
 <figure>
@@ -215,7 +215,7 @@ tbody th { font-weight:600; background:none; }
 </nav>
 <section id="interfaces">
 <h2>Interfaces · How the study tested the idea</h2>
-<p>The forecast models were chosen on some years and tested on others: price swings and difficulty on 2016–2022, fees and the risk of a 10% fall on 2019–2026. A second program, given the exact formulas, repeated all eight tests with the same result. The first five forecasts had missed our criterion on 2025 and 2026. We then replaced the swing model that feeds four of them, and they passed on the longer period.</p>
+<p>The forecast models were chosen on some years and tested on others: price swings and difficulty on 2016–2022, fees and the risk of a 10% fall on 2019–2026. A second program, given the exact formulas, repeated all eight tests with the same result. The first five forecasts had missed our criterion on 2025 and 2026. We then replaced the swing model that feeds four of them, and they passed on the longer period. On six other cryptocurrencies, four of the eight forecasts passed unchanged: both fee forecasts, the price range and the 4% move.</p>
 <p>The simulation asked another question: could a Bitcoin sell-off force miners offline faster than the network could ease the work needed for each block? The study replayed February 18–December 6, 2026 with February settings and observed equity returns, then switched five links between the model’s parts on and off.</p>
 <p>From the repository root, use a fresh output directory for the original draft, then render from <code>paper/</code>:</p>
 <pre><code>powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest</code></pre>
@@ -237,7 +237,7 @@ tbody th { font-weight:600; background:none; }
 </section>
 <section id="software">
 <h2>Software · Reproduction tools</h2>
-<p>The simulation uses the local Rust command-line program. Quarto, XeLaTeX with TeX Live, and <code>rsvg-convert</code> built the reviewed draft and its four figures. The revised draft has 25 figures. The forecasts use pandas, SciPy and scikit-learn and read public price and block data.</p>
+<p>The simulation uses the local Rust command-line program. Quarto, XeLaTeX with TeX Live, and <code>rsvg-convert</code> built the reviewed draft and its four figures. The revised draft has 26 figures. The forecasts use pandas, SciPy and scikit-learn and read public price and block data.</p>
 </section>
 <section id="quality">
 <h2>Quality · What was checked before revision</h2>
