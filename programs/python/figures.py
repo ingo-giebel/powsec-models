@@ -1306,7 +1306,7 @@ def families(s):
             68,
             "Forecast models",
             "Eight small models, each\nfor one question.\nLearned from history,\ntested on other years.",
-            "Eight passed the main\ntest. Three also passed\nevery further check.",
+            "Eight passed the main\ntest. Three also passed\nfour further checks.",
             TEAL,
         ),
     ]:

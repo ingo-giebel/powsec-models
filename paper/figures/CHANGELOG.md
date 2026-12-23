@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261223-015
+
+```yaml
+id: "CHG-20261223-015"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/figures/study-24-families.pdf"
+  - "paper/figures/study-24-families.svg"
+breaking: false
+```
+
+Redraws the plate of the three model families with the wording on the four further checks.
 
 ## CHG-20261223-014
 

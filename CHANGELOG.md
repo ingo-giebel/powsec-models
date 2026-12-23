@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.87.0"
+version: "0.88.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261223-017
+
+```yaml
+id: "CHG-20261223-017"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "VISION.html"
+breaking: false
+```
+
+Follows a referee report on the paper: the four further checks are named as checks on Bitcoin, the start and time of the daily forecasts are stated, and the rise in difficulty is traced to one adjustment on February 19, 2026.
 
 ## CHG-20261223-016
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261223-010
+
+```yaml
+id: "CHG-20261223-010"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "forecasts/README.md"
+breaking: false
+```
+
+Makes the rules of the live test more precise before the first daily forecast that counts: when a forecast is made, which outcomes the main evaluation covers, and that it is reported with prices of both exchanges. Corrects the account of the $0.06 price of April 15, 2017, which was a real trade. Models, program and scores are unchanged.
 
 ## CHG-20261223-009
 

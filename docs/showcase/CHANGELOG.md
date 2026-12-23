@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.28.0"
+version: "0.29.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261223-016
+
+```yaml
+id: "CHG-20261223-016"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/showcase/M4.html"
+breaking: false
+```
+
+Follows a referee report on the paper: names the four further checks as checks on Bitcoin, says that the result on six other cryptocurrencies is a joint one, and states when the daily forecasts appear.
 
 ## CHG-20261223-015
 

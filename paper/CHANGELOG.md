@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.21.0"
+version: "0.22.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261223-017
+
+```yaml
+id: "CHG-20261223-017"
+date: "2026-12-23"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Answers a referee report. States the tests, the correction and what a joint test over six cryptocurrencies does and does not show. Corrects the account of two extreme prices, $0.06 for bitcoin and $0.10 for Ether in 2017: both were real trades, not recording errors, and the swing results depend on replacing these days. Adds the comparison with the plain HAR model, a simple blend that matches the difficulty forecast, a correction over all 19 tests, and earlier work on Bitcoin volatility and fees. Says when daily forecasts appear and that an independent time stamp is missing. Removes the claims of a full PRISMA review and of a decline in security. No test result changed.
 
 ## CHG-20261223-016
 
