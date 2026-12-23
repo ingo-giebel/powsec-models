@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.27.0"
+version: "0.28.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-004
+
+```yaml
+id: "CHG-20261224-004"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Corrects the account of the fund-flow forecast: after correction for the number of tests, neither of its two gains was significant. States for which two test plans only file dates show the order of plan and run. No test result changes.
 
 ## CHG-20261224-003
 

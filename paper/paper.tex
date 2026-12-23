@@ -1034,7 +1034,8 @@ the next one. A later formula for miners' revenue over 14 days, counted
 in bitcoin, cut the error by more than half, but the gain was not
 significant after correction (\(p = 0.11\)). The flow of the funds in
 the next session is an open case: the model was better in both later
-periods (by 21\% and 12\%), but the second gain was not significant.
+periods (by 21\% and 12\%), but after correction for the number of
+tests, neither gain was significant (\(p = 0.24\) and \(0.95\)).
 
 \textbf{Seven days was the longest horizon at which a forecast of price
 risk or fees passed.} At 30 days none did, although fee errors were
@@ -1703,9 +1704,14 @@ on that day.
 
 \textbf{Nobody else can verify the order of our work.} We wrote each
 test plan before the run, but we did not publish it at that time. Only
-our own records show the order. The daily forecasts are public from the
-moment of upload. But the dates in the version history come from our own
-computer, and an independent time stamp is still missing.
+our own records show the order. For two plans, these records are only
+file dates, not a logged checksum: the comparison in
+Section~\ref{sec-app-first} and the first plan of the first group
+(Section~\ref{sec-test-forecast}). That first plan was last saved
+together with its program, ten seconds before the results. The daily
+forecasts are public from the moment of upload. But the dates in the
+version history come from our own computer, and an independent time
+stamp is still missing.
 
 \textbf{Events overlap.} Forecasts on consecutive days share most of
 their target period. Our tests allow for this, but rare events remain
