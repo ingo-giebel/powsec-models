@@ -1952,6 +1952,23 @@ labels \\
   out of the forecast.
 \end{enumerate}
 
+\section{Use of AI and Role of the Author}\label{sec-ai}
+
+\textbf{AI agents did most of the practical work.} They are based on
+language models from Anthropic, OpenAI, Google and Z.ai. They wrote the
+programs, the test plans and the text, ran the calculations and checked
+each other's results. Where this paper speaks of a second program, an
+audit or a review, such an agent did it, not an outside person.
+
+\textbf{The author directed the research and audited the work himself.}
+He decided which models to try, which tests and assessments to run, who
+audits what and when, and how sources are checked. He judged whether
+there are important findings and which ones they are, and he chose the
+lines of research to pursue. He set the scope of the paper and of the
+supplementary data, assessed the style and the presentation of the
+results and decided how to improve them. The final responsibility for
+this work is his alone.
+
 \appendix
 
 \section{Equations of the Coupled Model}\label{sec-app-equations}
@@ -4143,12 +4160,21 @@ directory \texttt{research} holds the plans, programs and results behind
 the corrected values, the failed candidates, the further checks, the
 tests on direction, horizon and other cryptocurrencies, and those of
 Section~\ref{sec-more}. Its register lists every test. The directory
-names the raw data files with their hashes but does not include them.
-The directory \texttt{forecasts} holds the rules, the results for all
-test periods and every published forecast. Prices come from Coinbase and
-Bitstamp, volume from Coinbase, block counts and fees from Coin Metrics,
-and difficulty from mempool.space. Section~\ref{sec-more-details} names
-the sources of the economic data.
+\texttt{forecasts} holds the rules, the results for all test periods and
+every published forecast.
+
+\textbf{Data of the forecast models.} All of them are publicly
+available. We downloaded them without an account through the public
+interfaces of the providers (Table~\ref{tbl-sources}). The repository
+contains the download programs and, for each file, its source, period,
+time of retrieval, size and hash (\texttt{research/inputs.csv}), but not
+the raw data. The daily forecasts load the latest prices, blocks and
+fees each day after midnight UTC. Prices from another exchange are a
+close substitute: the daily closing prices of Coinbase and Bitstamp
+typically differ by 0.04\% from July 2016 to 2022 and by 0.01\% since
+2023. On single days the gap was larger, at most 6.3\% on December 12,
+2017. Trading volume differs from exchange to exchange. The sources of
+the coupled model are listed in \texttt{data/README.md}.
 
 Code, settings, data and the source of this paper are available at
 \href{https://github.com/IngoGiebel/powsec-models}{github.com/IngoGiebel/powsec-models}
@@ -4175,7 +4201,68 @@ errors were used to check the tests themselves: of 7,737 such changes,
 checks concern the correctness of the program, not the validity of the
 model.
 
-Table~\ref{tbl-manifests} identifies the data files.
+\needspace{26\baselineskip}
+
+\begingroup\footnotesize
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.1000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.3600}}@{}}
+\caption{Sources of the forecast models, day of retrieval in 2026 (UTC)
+and where comparable data can be found. Addresses are in
+\protect\texttt{research/SOURCES.md}.}\label{tbl-sources}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Data
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Source
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Retrieved
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Comparable data
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Data
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Source
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Retrieved
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Comparable data
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Daily prices and volume of Bitcoin and six other coins & Coinbase
+Exchange, candles & Dec 23 & Bitstamp; Kraken, archive since the start
+of each market; Binance, archive since August 2017, in the dollar token
+USDT \\
+Prices of Bitcoin and other coins by day, hour and five minutes &
+Bitstamp, OHLC data & Dec 23 & Coinbase, Kraken, Binance \\
+Daily prices of six other coins, as a third reference & Bitfinex,
+candles & Dec 23 & Coinbase, Kraken, Binance \\
+Fees, block counts and further network data & Coin Metrics, community
+data & Dec 23 & Own Bitcoin node; Blockchain.com, charts \\
+Difficulty adjustments & mempool.space; litecoinspace.org for Litecoin &
+Dec 23 & Own node; Blockchain.com, charts \\
+Swings expected by option traders & Deribit, volatility index & Dec 23 &
+None with the same definition \\
+Funding rates of futures & Bybit & Dec 23 & Binance, archive \\
+Economic data & US Treasury, Federal Reserve Board, New York Fed, Office
+of Financial Research, Office of Management and Budget, European Central
+Bank & Dec 24 & These are the original publishers \\
+\end{longtable}
+
+\endgroup
+
+Table~\ref{tbl-manifests} identifies the data files of the coupled
+model.
 
 \begingroup\footnotesize
 

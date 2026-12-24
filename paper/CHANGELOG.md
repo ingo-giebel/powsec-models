@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.33.0"
+version: "0.34.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-010
+
+```yaml
+id: "CHG-20261224-010"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Adds a section on the use of AI and the role of the author. The section on reproducibility now says where, when and how the data of the forecast models were obtained and where comparable data can be found, with a new table. No result changes.
 
 ## CHG-20261224-009
 

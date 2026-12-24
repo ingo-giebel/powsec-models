@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.99.0"
+version: "0.100.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-011
+
+```yaml
+id: "CHG-20261224-011"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+  - "research"
+breaking: false
+```
+
+The paper states how AI was used and what the author decided and answers for. Paper and `research/SOURCES.md` say where, when and how the data were obtained and where comparable data can be found. No test, model or forecast changed.
 
 ## CHG-20261224-010
 

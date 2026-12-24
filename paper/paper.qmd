@@ -472,6 +472,12 @@ The February study was right to stress the difficulty adjustment and the concent
 4. **Report gains in plain units.** A 17% lower error can mean 0.05 percentage points, or nothing.
 5. **Publish forecasts before the outcome.** This keeps hindsight out of the forecast.
 
+## Use of AI and Role of the Author {#sec-ai}
+
+**AI agents did most of the practical work.** They are based on language models from Anthropic, OpenAI, Google and Z.ai. They wrote the programs, the test plans and the text, ran the calculations and checked each other's results. Where this paper speaks of a second program, an audit or a review, such an agent did it, not an outside person.
+
+**The author directed the research and audited the work himself.** He decided which models to try, which tests and assessments to run, who audits what and when, and how sources are checked. He judged whether there are important findings and which ones they are, and he chose the lines of research to pursue. He set the scope of the paper and of the supplementary data, assessed the style and the presentation of the results and decided how to improve them. The final responsibility for this work is his alone.
+
 \appendix
 
 ## Equations of the Coupled Model {#sec-app-equations}
@@ -1073,13 +1079,36 @@ and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}
 
 ## Reproducibility {#sec-app-repro}
 
-**Forecast models.** The program `programs/python/forecast.py` makes the forecasts, scores them and recalculates the errors of the eight forecasts in @sec-works and of those for volume and daily span in @sec-volume, with $p$-values before correction. The directory `research` holds the plans, programs and results behind the corrected values, the failed candidates, the further checks, the tests on direction, horizon and other cryptocurrencies, and those of @sec-more. Its register lists every test. The directory names the raw data files with their hashes but does not include them. The directory `forecasts` holds the rules, the results for all test periods and every published forecast. Prices come from Coinbase and Bitstamp, volume from Coinbase, block counts and fees from Coin Metrics, and difficulty from mempool.space. @sec-more-details names the sources of the economic data.
+**Forecast models.** The program `programs/python/forecast.py` makes the forecasts, scores them and recalculates the errors of the eight forecasts in @sec-works and of those for volume and daily span in @sec-volume, with $p$-values before correction. The directory `research` holds the plans, programs and results behind the corrected values, the failed candidates, the further checks, the tests on direction, horizon and other cryptocurrencies, and those of @sec-more. Its register lists every test. The directory `forecasts` holds the rules, the results for all test periods and every published forecast. 
+
+**Data of the forecast models.** All of them are publicly available. We downloaded them without an account through the public interfaces of the providers (@tbl-sources). The repository contains the download programs and, for each file, its source, period, time of retrieval, size and hash (`research/inputs.csv`), but not the raw data. The daily forecasts load the latest prices, blocks and fees each day after midnight UTC. Prices from another exchange are a close substitute: the daily closing prices of Coinbase and Bitstamp typically differ by 0.04% from July 2016 to 2022 and by 0.01% since 2023. On single days the gap was larger, at most 6.3% on December 12, 2017. Trading volume differs from exchange to exchange. The sources of the coupled model are listed in `data/README.md`.
 
 Code, settings, data and the source of this paper are available at [github.com/IngoGiebel/powsec-models](https://github.com/IngoGiebel/powsec-models) under the MIT License. The plan and the program of the comparison in @sec-app-first are in `research/first-comparison`. Source data and third-party components keep their own licenses. The results were produced with `powsec-cli` `2.1.0` on the reference target `aarch64-apple-darwin`, with root seed `2026021700000000000000000000000000000000000000000000000000000001`. The sealed reports are `a8cd8c00ce5d` (`table3-scorecard.json`), `3f1cbf4c1e49` (`engine-ablation-shapley.json`) and `0e0e9e54b7d6` (`early-warning-indicators.json`). The seals depend on the platform; on other systems, compare the numbers in the CSV files instead. The directory `paper/figures/inputs` holds the scorecard and the CSV files; the program writes the other reports. The file `collapse-causes.json` in the same directory records the settings, random seeds and results of the additional runs in @sec-causes.
 
 The simulation program passed 788 automated tests. Deliberately inserted errors were used to check the tests themselves: of 7,737 such changes, 7,063 were detected and 674 did not compile; none went unnoticed. These checks concern the correctness of the program, not the validity of the model.
 
-@tbl-manifests identifies the data files.
+```{=latex}
+\needspace{26\baselineskip}
+```
+
+\begingroup\footnotesize
+
+| Data | Source | Retrieved | Comparable data |
+|---|---|---|---|
+| Daily prices and volume of Bitcoin and six other coins | Coinbase Exchange, candles | Dec 23 | Bitstamp; Kraken, archive since the start of each market; Binance, archive since August 2017, in the dollar token USDT |
+| Prices of Bitcoin and other coins by day, hour and five minutes | Bitstamp, OHLC data | Dec 23 | Coinbase, Kraken, Binance |
+| Daily prices of six other coins, as a third reference | Bitfinex, candles | Dec 23 | Coinbase, Kraken, Binance |
+| Fees, block counts and further network data | Coin Metrics, community data | Dec 23 | Own Bitcoin node; Blockchain.com, charts |
+| Difficulty adjustments | mempool.space; litecoinspace.org for Litecoin | Dec 23 | Own node; Blockchain.com, charts |
+| Swings expected by option traders | Deribit, volatility index | Dec 23 | None with the same definition |
+| Funding rates of futures | Bybit | Dec 23 | Binance, archive |
+| Economic data | US Treasury, Federal Reserve Board, New York Fed, Office of Financial Research, Office of Management and Budget, European Central Bank | Dec 24 | These are the original publishers |
+
+: Sources of the forecast models, day of retrieval in 2026 (UTC) and where comparable data can be found. Addresses are in `research/SOURCES.md`. {#tbl-sources tbl-colwidths="[27,27,10,36]"}
+
+\endgroup
+
+@tbl-manifests identifies the data files of the coupled model.
 
 \begingroup\footnotesize
 

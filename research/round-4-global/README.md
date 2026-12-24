@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research round 4, economic data"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -24,7 +24,7 @@ Values without any delay did not help either. Values of the coming days, which n
 
 ## 3. Sources
 
-The data come from official publishers. [SOURCES](../SOURCES.md) quotes their terms and names the sources that we did not use. The program [raw.py](raw.py) needs the tool `pdftotext` to read the printed calendars.
+The data come from official publishers. [SOURCES](../SOURCES.md) names them and the sources that we left out. The program [raw.py](raw.py) needs the tool `pdftotext` to read the printed calendars.
 
 ## 4. Contents
 
@@ -39,7 +39,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [fetch.py](fetch.py) | Downloads |
 | [fetch-log.txt](fetch-log.txt) | Log of the downloads |
 | [h41_names.py](h41_names.py) | Lists the names of the series in the balance sheet of the Federal Reserve |
-| [totext.py](totext.py) | Turns a web page into text, used to read terms |
+| [totext.py](totext.py) | Turns a web page into text |
 | [raw.py](raw.py) | Reads the files and gives every value its first usable day |
 | [lib.py](lib.py) | Signals, models, rules and tests |
 | [run.py](run.py) | The run that decides |

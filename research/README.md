@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -26,7 +26,7 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 **The years were not new to us.** Every test uses history that everybody knows. We say in each plan what we had already seen. Only the [live forecasts](../forecasts/README.md) avoid this.
 
-**The data are not included.** The prices, fees and block counts belong to their providers. We publish the download programs and, for each file, its source, period, size and hash ([SOURCES](SOURCES.md)). A new download can differ, because providers correct old values.
+**The data are not included.** We publish the download programs and, for each file, its source, period, time of retrieval, size and hash. [SOURCES](SOURCES.md) also says where comparable data can be found. A new download can differ, because providers correct old values.
 
 **The programs have known weaknesses.** We did not repair them after the fact. [KNOWN-ISSUES](KNOWN-ISSUES.md) lists each one with its effect.
 
@@ -59,7 +59,7 @@ The file [provenance.csv](provenance.csv) lists every file with the hash of the 
 
 One program is new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) replaces a download program that was not kept.
 
-We left out raw data, trained networks, working notes, drafts of reports, copies of the terms, test runs on artificial data, drawings and files that a published program can write again.
+We left out raw data, trained networks, working notes, drafts of reports, test runs on artificial data, drawings and files that a published program can write again.
 
 ## 5. Contents
 
@@ -72,7 +72,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [REGISTER](REGISTER.md) | Every forecast test with its result, written by a program |
 | [PLANS](PLANS.md) | The plans, their hashes and times, and what changed for publication |
 | [KNOWN-ISSUES](KNOWN-ISSUES.md) | Known weaknesses of plans and programs and their effect |
-| [SOURCES](SOURCES.md) | Providers of the data, and what we used from them |
+| [SOURCES](SOURCES.md) | Where, when and how we obtained the data, and where comparable data can be found |
 | [first-comparison](first-comparison/README.md) | Standard models against simple rules on 2025 and 2026 |
 | [round-1](round-1/README.md) | Own models: choice on 2023 and 2024, test on 2016 to 2022 |
 | [round-2](round-2/README.md) | One model for each part of the network, tested on 2019 to 2026 |
