@@ -2,7 +2,7 @@
 title: "PoW Security Models strategy test 2, economic data"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models strategy test 2, economic data
 
-This directory holds the second strategy test: 48 inputs, most of them on the world economy, and the question whether Bitcoin's four-year rhythm can be learned from past prices alone.
+This directory holds the second strategy test: 47 inputs, most of them on the world economy, and the question whether Bitcoin's four-year rhythm can be learned from past prices alone.
 
 ## 1. Result
 

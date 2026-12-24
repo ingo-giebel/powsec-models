@@ -49,7 +49,7 @@ UNITS = f"{READ_4}/statistics"
 NETWORKS_5, VALUE_5 = "round5/neural", "round5/value"
 MEMORY_5, SECOND_5 = "round5/short-memory", "round5/lead-check"
 STRATEGY_5, STRATEGY_6, STRATEGY_7 = "round5/strategy", "round6", "round7"
-STRATEGY_8 = "round8"
+STRATEGY_8, STRATEGY_9 = "round8", "round9"
 STRATEGY_AUDIT, CORRECTION = "round5/strategy-audit", "round5/audit-fold"
 FITS = ["scripts/run_nets.py", "real"]
 TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
@@ -255,6 +255,13 @@ NETWORKS = {
     "round-8-strategy-figures": (STRATEGY_8, ["code/export8.py"], None, {}),
     "check-round-8-daily-calls": (f"{STRATEGY_8}/check", ["recalc.py"], None, {}),
     "check-round-8-trade-close": (f"{STRATEGY_8}/check", ["entry.py"], "entry.txt", {}),
+    "round-9-strategy-models": (STRATEGY_9, ["code/models9.py"], None, {}),
+    "round-9-strategy-models-2022": (STRATEGY_9, ["code/models9.py", "cut"], None, {}),
+    "round-9-strategy": (STRATEGY_9, ["code/eval9.py"], "eval9.log", {}),
+    "round-9-strategy-coins": (STRATEGY_9, ["code/coins9.py"], "coins9.log", {}),
+    "round-9-strategy-settings": (STRATEGY_9, ["code/extra9.py"], None, {}),
+    "round-9-strategy-figures": (STRATEGY_9, ["code/export9.py"], None, {}),
+    "check-round-9-value": (f"{STRATEGY_9}/check", ["recalc9.py"], None, {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),

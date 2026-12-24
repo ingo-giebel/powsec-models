@@ -63,7 +63,9 @@ def test_later_prices_do_not_change_earlier_forecasts():
     table = prices()
     changed = table.copy()
     changed.iloc[2801:] *= np.array([7.0, 0.2, 3.0])
-    a, b = t.forecasts(table)[0][:2801], t.forecasts(changed)[0][:2801]
+    trained = t.weights("leading")
+    a = t.forecasts(table, trained)[0][:2801]
+    b = t.forecasts(changed, trained)[0][:2801]
     assert np.isfinite(a[-1]).all()
     np.testing.assert_allclose(a, b)
 
@@ -97,7 +99,8 @@ def test_commands(tmp_path, monkeypatch, capsys):
         t.main()
     text = capsys.readouterr().out
     assert "INSTRUCTION for the next US close" in text
-    assert "Daily calls that were right" in text
+    assert "Doublings of the money" in text
+    assert "Right calls, all days alike" in text
     assert len(json.loads((tmp_path / "prices.json").read_text())["days"]) == 3900
 
 
@@ -123,3 +126,29 @@ def test_load(monkeypatch):
     assert len(table) == 300
     assert table.shares.eq(50).all()  # index scaled to the fund before it existed
     assert table.bitcoin.iloc[-1] == 300
+
+
+def test_network_gives_chances():
+    trained = t.weights("leading")
+    out = t.network(np.zeros((3, 14)), trained["years"]["2026"])
+    assert out.shape == (3, 7)
+    assert out.sum(1) == pytest.approx(1)
+    shapes = [np.shape(x["weights"]) for x in trained["years"]["2026"]["layers"]]
+    assert shapes == [(5, 14, 24), (5, 24, 12), (5, 12, 7)]
+
+
+def test_chances_follow_the_center():
+    errors = np.random.default_rng(1).normal(0, 1, 4000)
+    edges = [-2, -1, -0.3, 0.3, 1, 2]
+    middle, up = t.chances(0, errors, edges), t.chances(0.8, errors, edges)
+    assert middle.sum() == pytest.approx(1)
+    assert up @ np.arange(7) > middle @ np.arange(7)
+
+
+def test_worth_of_a_lucky_and_of_a_constant_strategy():
+    rng = np.random.default_rng(2)
+    up = rng.random(300) < 0.5
+    coin = np.cumprod(np.r_[1, np.where(up, 1.05, 0.95)])
+    table = pd.DataFrame({"bitcoin": coin, "shares": 1.0, "bills": 1.0})
+    assert t.worth(table, np.where(up, 0, 1))[2] < 0.01
+    assert t.worth(table, np.zeros(300, int))[2] == 1

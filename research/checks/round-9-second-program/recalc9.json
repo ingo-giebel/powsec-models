@@ -1,0 +1,915 @@
+{
+  "T": 1753,
+  "first": "2020-01-02",
+  "last_close": "2026-12-23",
+  "timing_n": 1733,
+  "pre_counts": [
+    73,
+    121,
+    292,
+    359,
+    431,
+    218,
+    164,
+    333
+  ],
+  "weights": [
+    4.769452946840485,
+    4.040414268445908,
+    2.7694529468404854,
+    2.471437471897451,
+    2.2077334466314045,
+    3.191093180943576,
+    3.601725501102419,
+    2.5798991386492407
+  ],
+  "seed": 20261224,
+  "MC_per_column": 10000,
+  "rotations": 1712,
+  "timing_rotations": 1692,
+  "holm_per_measure": 17,
+  "note": "The lead family includes one more member absent from these columns.",
+  "strategies": {
+    "Average of nine models": {
+      "changes": 15,
+      "end": 1896251.1444789132,
+      "vs_BTC": 1.481011542709906,
+      "vs_self": 2.0114766844372594,
+      "rotation_p": 0.09865732632807939,
+      "chimp_lower": 0.9843,
+      "chimp_p": 0.015798420157984203,
+      "score": 0.11877378140679891,
+      "score_p": 0.151801535735381,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.5,
+          "out_other": 0.2707246376811594
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.16666666666666666,
+          "out_other": 0.2742398164084911
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.47572815533980584,
+          "out_other": 0.24950884086444008
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.35443037974683544,
+          "out_other": 0.27267230955259975
+        }
+      },
+      "rotation_p_holm": 0.5919439579684763,
+      "chimp_p_holm": 0.11838816118388161,
+      "score_p_holm": 1.0
+    },
+    "Boosted trees, all data and halving": {
+      "changes": 38,
+      "end": 3828586.63588246,
+      "vs_BTC": 2.4946733954724114,
+      "vs_self": 3.34196547609664,
+      "rotation_p": 0.0035026269702276708,
+      "chimp_lower": 0.9996,
+      "chimp_p": 0.0004999500049995,
+      "score": 0.2131276450261101,
+      "score_p": 0.021264028352037802,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.6666666666666666,
+          "out_other": 0.4011594202898551
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.16666666666666666,
+          "out_other": 0.40562248995983935
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.7330097087378641,
+          "out_other": 0.3647675180091683
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.569620253164557,
+          "out_other": 0.40084643288996374
+        }
+      },
+      "rotation_p_holm": 0.05604203152364273,
+      "chimp_p_holm": 0.0084991500849915,
+      "score_p_holm": 0.3614884819846426
+    },
+    "Learned four-year rhythm": {
+      "changes": 3,
+      "end": 2717461.4271768546,
+      "vs_BTC": 2.0001210486617405,
+      "vs_self": 2.7039151742246714,
+      "rotation_p": 0.03561004086398132,
+      "chimp_lower": 0.9959,
+      "chimp_p": 0.004199580041995801,
+      "score": 0.1713684886768674,
+      "score_p": 0.12108682811577082,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.5833333333333334,
+          "out_other": 0.3872463768115942
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.16666666666666666,
+          "out_other": 0.39070567986230637
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.6262135922330098,
+          "out_other": 0.3516699410609037
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.5063291139240507,
+          "out_other": 0.3784764207980653
+        }
+      },
+      "rotation_p_holm": 0.3561004086398132,
+      "chimp_p_holm": 0.05459454054594541,
+      "score_p_holm": 1.0
+    },
+    "Market stress and credit": {
+      "changes": 59,
+      "end": 2581941.149771628,
+      "vs_BTC": 1.926317609148722,
+      "vs_self": 2.635428993626698,
+      "rotation_p": 0.0017513134851138354,
+      "chimp_lower": 0.9977,
+      "chimp_p": 0.0023997600239976003,
+      "score": 0.13115368859524373,
+      "score_p": 0.026580035440047254,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.7916666666666666,
+          "out_other": 0.2707246376811594
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 1.0,
+          "out_other": 0.27538726333907054
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.5097087378640777,
+          "out_other": 0.23903077930582842
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.6075949367088608,
+          "out_other": 0.2551390568319226
+        }
+      },
+      "rotation_p_holm": 0.0297723292469352,
+      "chimp_p_holm": 0.035996400359964,
+      "score_p_holm": 0.42528056704075606
+    },
+    "Inputs that kept their sign": {
+      "changes": 37,
+      "end": 1868585.8491514325,
+      "vs_BTC": 1.459808339030501,
+      "vs_self": 2.1719232108285724,
+      "rotation_p": 0.02568593111500292,
+      "chimp_lower": 0.9895,
+      "chimp_p": 0.0105989401059894,
+      "score": 0.10888963709890298,
+      "score_p": 0.09568812758417011,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.75,
+          "out_other": 0.3159420289855073
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.6666666666666666,
+          "out_other": 0.3207114170969593
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.5145631067961165,
+          "out_other": 0.2888015717092338
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.4936708860759494,
+          "out_other": 0.30713422007255137
+        }
+      },
+      "rotation_p_holm": 0.318739054290718,
+      "chimp_p_holm": 0.105989401059894,
+      "score_p_holm": 1.0
+    },
+    "Network trained once": {
+      "changes": 49,
+      "end": 2544096.4206039323,
+      "vs_BTC": 1.905014840933029,
+      "vs_self": 2.525985710875313,
+      "rotation_p": 0.004086398131932283,
+      "chimp_lower": 0.9981,
+      "chimp_p": 0.001999800019998,
+      "score": 0.059459232821103866,
+      "score_p": 0.21854695806261076,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.5833333333333334,
+          "out_other": 0.2463768115942029
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.3333333333333333,
+          "out_other": 0.2507171543316122
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.41262135922330095,
+          "out_other": 0.2318271119842829
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.31645569620253167,
+          "out_other": 0.2503022974607013
+        }
+      },
+      "rotation_p_holm": 0.06129597197898424,
+      "chimp_p_holm": 0.031996800319968,
+      "score_p_holm": 1.0
+    },
+    "Network trained further": {
+      "changes": 99,
+      "end": 1307341.2569636449,
+      "vs_BTC": 0.9444972703292907,
+      "vs_self": 1.9213347121169448,
+      "rotation_p": 0.056625802685347344,
+      "chimp_lower": 0.9894,
+      "chimp_p": 0.010698930106989302,
+      "score": 0.020225961185531452,
+      "score_p": 0.43354991139988186,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.7083333333333334,
+          "out_other": 0.3553623188405797
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.5,
+          "out_other": 0.35972461273666095
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.470873786407767,
+          "out_other": 0.34905042567125083
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.4177215189873418,
+          "out_other": 0.36094316807738813
+        }
+      },
+      "rotation_p_holm": 0.4938704028021016,
+      "chimp_p_holm": 0.105989401059894,
+      "score_p_holm": 1.0
+    },
+    "All kinds of data, no halving": {
+      "changes": 7,
+      "end": 1012646.5045470546,
+      "vs_BTC": 0.5759921363810322,
+      "vs_self": 0.8955905063891345,
+      "rotation_p": 0.1727962638645651,
+      "chimp_lower": 0.9152,
+      "chimp_p": 0.08489151084891511,
+      "score": 0.02828629942129353,
+      "score_p": 0.3030124040165387,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.4166666666666667,
+          "out_other": 0.15768115942028985
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.16666666666666666,
+          "out_other": 0.16121629374641422
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.27184466019417475,
+          "out_other": 0.1421087098886706
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.25316455696202533,
+          "out_other": 0.15296251511487305
+        }
+      },
+      "rotation_p_holm": 0.5919439579684763,
+      "chimp_p_holm": 0.2546745325467453,
+      "score_p_holm": 1.0
+    },
+    "Rhythm + network for the rest": {
+      "changes": 34,
+      "end": 1500317.2707737454,
+      "vs_BTC": 1.143129109936629,
+      "vs_self": 1.54544580957891,
+      "rotation_p": 0.024518388791593695,
+      "chimp_lower": 0.9793,
+      "chimp_p": 0.0207979202079792,
+      "score": 0.0907084356112462,
+      "score_p": 0.07324276432368576,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.375,
+          "out_other": 0.15478260869565216
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.0,
+          "out_other": 0.15834767641996558
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.2815533980582524,
+          "out_other": 0.14276358873608383
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.22784810126582278,
+          "out_other": 0.15598548972188633
+        }
+      },
+      "rotation_p_holm": 0.318739054290718,
+      "chimp_p_holm": 0.11838816118388161,
+      "score_p_holm": 1.0
+    },
+    "Network that weights seven models": {
+      "changes": 7,
+      "end": 1930500.765319641,
+      "vs_BTC": 1.5068366177172448,
+      "vs_self": 1.8988631553578952,
+      "rotation_p": 0.02918855808523059,
+      "chimp_lower": 0.9845,
+      "chimp_p": 0.015598440155984402,
+      "score": 0.07376174143476134,
+      "score_p": 0.21145894861193149,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.5,
+          "out_other": 0.1936231884057971
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.16666666666666666,
+          "out_other": 0.19793459552495696
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.3592233009708738,
+          "out_other": 0.16764898493778652
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.25316455696202533,
+          "out_other": 0.18742442563482467
+        }
+      },
+      "rotation_p_holm": 0.3210741389375365,
+      "chimp_p_holm": 0.11838816118388161,
+      "score_p_holm": 1.0
+    },
+    "Network with the rhythm, three coins": {
+      "changes": 51,
+      "end": 1858794.6590703598,
+      "vs_BTC": 1.4522288961303025,
+      "vs_self": 2.096544534618935,
+      "rotation_p": 0.05487448920023351,
+      "chimp_lower": 0.9914,
+      "chimp_p": 0.0086991300869913,
+      "score": 0.12779417632245313,
+      "score_p": 0.10100413467217956,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.5,
+          "out_other": 0.25565217391304346
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.0,
+          "out_other": 0.25989672977624784
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.4563106796116505,
+          "out_other": 0.2272429600523903
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.3037974683544304,
+          "out_other": 0.25211608222490933
+        }
+      },
+      "rotation_p_holm": 0.4938704028021016,
+      "chimp_p_holm": 0.09569043095690431,
+      "score_p_holm": 1.0
+    },
+    "Information pool": {
+      "changes": 7,
+      "end": 1266840.383022316,
+      "vs_BTC": 0.8990962534476276,
+      "vs_self": 1.2223688406853208,
+      "rotation_p": 0.1091652072387624,
+      "chimp_lower": 0.9478,
+      "chimp_p": 0.0522947705229477,
+      "score": 0.05039963253543708,
+      "score_p": 0.24985233313644417,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.4166666666666667,
+          "out_other": 0.15594202898550724
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.16666666666666666,
+          "out_other": 0.15949512335054503
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.27184466019417475,
+          "out_other": 0.13948919449901767
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.25316455696202533,
+          "out_other": 0.1505441354292624
+        }
+      },
+      "rotation_p_holm": 0.5919439579684763,
+      "chimp_p_holm": 0.2091790820917908,
+      "score_p_holm": 1.0
+    },
+    "Rhythm + bubble network": {
+      "changes": 3,
+      "end": 3251834.704614452,
+      "vs_BTC": 2.2591154165361473,
+      "vs_self": 2.864130919810832,
+      "rotation_p": 0.015178050204319907,
+      "chimp_lower": 0.9973,
+      "chimp_p": 0.0027997200279972004,
+      "score": 0.16724237232204195,
+      "score_p": 0.10277613703484938,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.5833333333333334,
+          "out_other": 0.32057971014492753
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.16666666666666666,
+          "out_other": 0.3247274813539874
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.6262135922330098,
+          "out_other": 0.27635887360838246
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.5063291139240507,
+          "out_other": 0.3089480048367594
+        }
+      },
+      "rotation_p_holm": 0.2124927028604787,
+      "chimp_p_holm": 0.039196080391960805,
+      "score_p_holm": 1.0
+    },
+    "Bubble network alone": {
+      "changes": 20,
+      "end": 583900.4893998661,
+      "vs_BTC": -0.21834408305116337,
+      "vs_self": 0.10573255911559482,
+      "rotation_p": 0.4290718038528897,
+      "chimp_lower": 0.8251,
+      "chimp_p": 0.17498250174982502,
+      "score": 0.023875266424684682,
+      "score_p": 0.35085646780862373,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.2916666666666667,
+          "out_other": 0.14608695652173914
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.16666666666666666,
+          "out_other": 0.14802065404475043
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.2766990291262136,
+          "out_other": 0.13228552717747216
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.2911392405063291,
+          "out_other": 0.14268440145102781
+        }
+      },
+      "rotation_p_holm": 0.8581436077057794,
+      "chimp_p_holm": 0.34996500349965004,
+      "score_p_holm": 1.0
+    },
+    "Rhythm, stress and bubble network": {
+      "changes": 7,
+      "end": 2178312.003584958,
+      "vs_BTC": 1.6810721001875282,
+      "vs_self": 2.216967158979314,
+      "rotation_p": 0.05487448920023351,
+      "chimp_lower": 0.9853,
+      "chimp_p": 0.014798520147985201,
+      "score": 0.06231155371166512,
+      "score_p": 0.24985233313644417,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.5833333333333334,
+          "out_other": 0.28231884057971013
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.5,
+          "out_other": 0.2857142857142857
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.49029126213592233,
+          "out_other": 0.25147347740667975
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.4430379746835443,
+          "out_other": 0.2720677146311971
+        }
+      },
+      "rotation_p_holm": 0.4938704028021016,
+      "chimp_p_holm": 0.11838816118388161,
+      "score_p_holm": 1.0
+    },
+    "Network without the 90 markets": {
+      "changes": 2,
+      "end": 463127.91224423907,
+      "vs_BTC": -0.5526558939737487,
+      "vs_self": -0.5180056137535481,
+      "rotation_p": 0.9457092819614711,
+      "chimp_lower": 0.7146,
+      "chimp_p": 0.28547145285471454,
+      "score": -0.03128369825032844,
+      "score_p": 0.8411104548139398,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.0,
+          "out_other": 0.01855072463768116
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.0,
+          "out_other": 0.01835915088927137
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.0,
+          "out_other": 0.020956123117223315
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.0,
+          "out_other": 0.019347037484885126
+        }
+      },
+      "rotation_p_holm": 0.9457092819614711,
+      "chimp_p_holm": 0.34996500349965004,
+      "score_p_holm": 1.0
+    },
+    "Rhythm + network without the 90 markets": {
+      "changes": 3,
+      "end": 2208125.707432633,
+      "vs_BTC": 1.7006837978236522,
+      "vs_self": 2.3183898724673706,
+      "rotation_p": 0.10683012259194395,
+      "chimp_lower": 0.9931,
+      "chimp_p": 0.006999300069993001,
+      "score": 0.09676436555749124,
+      "score_p": 0.2669816893089191,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.5833333333333334,
+          "out_other": 0.33797101449275363
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.16666666666666666,
+          "out_other": 0.3419391853126793
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.5776699029126213,
+          "out_other": 0.3025540275049116
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.5063291139240507,
+          "out_other": 0.3270858524788392
+        }
+      },
+      "rotation_p_holm": 0.5919439579684763,
+      "chimp_p_holm": 0.08399160083991601,
+      "score_p_holm": 1.0
+    },
+    "Halving clock (crude rule)": {
+      "changes": 4,
+      "end": 3400726.003820014,
+      "vs_BTC": 2.323704264423341,
+      "vs_self": 2.862374096780773,
+      "rotation_p": 0.0011675423234092236,
+      "chimp_lower": 0.9983,
+      "chimp_p": 0.0017998200179982,
+      "score": 0.19276012193972752,
+      "score_p": 0.021854695806261076,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.5,
+          "out_other": 0.2846376811594203
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.16666666666666666,
+          "out_other": 0.28800917957544464
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.587378640776699,
+          "out_other": 0.2501637197118533
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.34177215189873417,
+          "out_other": 0.2877871825876663
+        }
+      }
+    },
+    "Price above its 200-day average (crude rule)": {
+      "changes": 52,
+      "end": 705954.4980052667,
+      "vs_BTC": 0.05550859481630306,
+      "vs_self": 0.8411444817681173,
+      "rotation_p": 0.3333333333333333,
+      "chimp_lower": 0.897,
+      "chimp_p": 0.10308969103089691,
+      "score": 0.023306980323953487,
+      "score_p": 0.39574719432959243,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.75,
+          "out_other": 0.3310144927536232
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.8333333333333334,
+          "out_other": 0.33505450372920254
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.5533980582524272,
+          "out_other": 0.3005893909626719
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.5063291139240507,
+          "out_other": 0.3222490931076179
+        }
+      }
+    },
+    "Bitcoin held": {
+      "changes": 0,
+      "end": 679308.3573487031,
+      "vs_BTC": -3.2034265038149176e-16,
+      "vs_self": 0.0,
+      "rotation_p": 1.0,
+      "chimp_lower": 0.756,
+      "chimp_p": 0.2440755924407559,
+      "score": -1.1102230246251565e-16,
+      "score_p": 1.0,
+      "falls": {
+        "7d_20pct": {
+          "completed": 1749,
+          "days": 24,
+          "out_hit": 0.0,
+          "out_other": 0.0
+        },
+        "7d_30pct": {
+          "completed": 1749,
+          "days": 6,
+          "out_hit": 0.0,
+          "out_other": 0.0
+        },
+        "30d_20pct": {
+          "completed": 1733,
+          "days": 206,
+          "out_hit": 0.0,
+          "out_other": 0.0
+        },
+        "30d_30pct": {
+          "completed": 1733,
+          "days": 79,
+          "out_hit": 0.0,
+          "out_other": 0.0
+        }
+      }
+    }
+  },
+  "comparison": {
+    "tolerance": 0.001,
+    "chimp_tolerance": 0.01,
+    "above_tolerance": [
+      {
+        "strategy": "Average of nine models",
+        "measure": "chimp_p_holm",
+        "independent": 0.11838816118388161,
+        "lead": 0.1034896510348965
+      },
+      {
+        "strategy": "Boosted trees, all data and halving",
+        "measure": "rotation_p_holm",
+        "independent": 0.05604203152364273,
+        "lead": 0.0595446584938704
+      },
+      {
+        "strategy": "Market stress and credit",
+        "measure": "rotation_p_holm",
+        "independent": 0.0297723292469352,
+        "lead": 0.03152364273204904
+      },
+      {
+        "strategy": "Inputs that kept their sign",
+        "measure": "rotation_p_holm",
+        "independent": 0.318739054290718,
+        "lead": 0.34325744308231176
+      },
+      {
+        "strategy": "Inputs that kept their sign",
+        "measure": "chimp_p_holm",
+        "independent": 0.105989401059894,
+        "lead": 0.08899110088991101
+      },
+      {
+        "strategy": "Network trained once",
+        "measure": "rotation_p_holm",
+        "independent": 0.06129597197898424,
+        "lead": 0.06538237011091652
+      },
+      {
+        "strategy": "Rhythm + network for the rest",
+        "measure": "rotation_p_holm",
+        "independent": 0.318739054290718,
+        "lead": 0.34325744308231176
+      },
+      {
+        "strategy": "Rhythm + network for the rest",
+        "measure": "chimp_p_holm",
+        "independent": 0.11838816118388161,
+        "lead": 0.10618938106189382
+      },
+      {
+        "strategy": "Network that weights seven models",
+        "measure": "rotation_p_holm",
+        "independent": 0.3210741389375365,
+        "lead": 0.34325744308231176
+      },
+      {
+        "strategy": "Network that weights seven models",
+        "measure": "chimp_p_holm",
+        "independent": 0.11838816118388161,
+        "lead": 0.10618938106189382
+      },
+      {
+        "strategy": "Network with the rhythm, three coins",
+        "measure": "chimp_p_holm",
+        "independent": 0.09569043095690431,
+        "lead": 0.08039196080391961
+      },
+      {
+        "strategy": "Information pool",
+        "measure": "chimp_p_holm",
+        "independent": 0.2091790820917908,
+        "lead": 0.1907809219078092
+      },
+      {
+        "strategy": "Rhythm + bubble network",
+        "measure": "rotation_p_holm",
+        "independent": 0.2124927028604787,
+        "lead": 0.22767075306479861
+      },
+      {
+        "strategy": "Rhythm, stress and bubble network",
+        "measure": "chimp_p_holm",
+        "independent": 0.11838816118388161,
+        "lead": 0.1034896510348965
+      }
+    ]
+  }
+}

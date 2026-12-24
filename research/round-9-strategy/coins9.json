@@ -1,0 +1,127 @@
+{
+ "eth": {
+  "start": "2020-01-02",
+  "held": 1216630.1276998266,
+  "Learned rhythm of Bitcoin": {
+   "final": 4372399.022177838,
+   "factor": 3.593860551887154,
+   "mean_factor": 3.385018375485523,
+   "changes": 3,
+   "p_itself": 0.07822533566841798
+  },
+  "Rhythm of Bitcoin + bubble network": {
+   "final": 5045769.182672807,
+   "factor": 4.1473321001941565,
+   "mean_factor": 3.5909864865525005,
+   "changes": 5,
+   "p_itself": 0.02626970227670753
+  },
+  "Bubble network alone": {
+   "final": 1824048.1150253657,
+   "factor": 1.4992626546853067,
+   "mean_factor": 1.406980473375028,
+   "changes": 22,
+   "p_itself": 0.1640396964389959
+  }
+ },
+ "ltc": {
+  "start": "2020-01-02",
+  "held": 107864.28716904277,
+  "Learned rhythm of Bitcoin": {
+   "final": 438825.2771325178,
+   "factor": 4.068309249054782,
+   "mean_factor": 3.731536060871636,
+   "changes": 3,
+   "p_itself": 0.21949795680093404
+  },
+  "Rhythm of Bitcoin + bubble network": {
+   "final": 323394.58242180507,
+   "factor": 2.9981617726262586,
+   "mean_factor": 2.5544565921376448,
+   "changes": 9,
+   "p_itself": 0.25569176882662
+  },
+  "Bubble network alone": {
+   "final": 349456.2554453576,
+   "factor": 3.2397771738638266,
+   "mean_factor": 3.9774221425565925,
+   "changes": 16,
+   "p_itself": 0.04319906596614127
+  }
+ },
+ "xrp": {
+  "start": "2020-01-02",
+  "held": 416489.53687821614,
+  "Learned rhythm of Bitcoin": {
+   "final": 2341447.8988821968,
+   "factor": 5.621864876684403,
+   "mean_factor": 5.9841259568249185,
+   "changes": 3,
+   "p_itself": 0.08347927612375948
+  },
+  "Rhythm of Bitcoin + bubble network": {
+   "final": 2821364.549027669,
+   "factor": 6.774154688675051,
+   "mean_factor": 5.953828679992506,
+   "changes": 7,
+   "p_itself": 0.03502626970227671
+  },
+  "Bubble network alone": {
+   "final": 895796.1301807064,
+   "factor": 2.1508250528815616,
+   "mean_factor": 1.8763350373106793,
+   "changes": 34,
+   "p_itself": 0.17513134851138354
+  }
+ },
+ "bch": {
+  "start": "2020-01-02",
+  "held": 95106.6776671995,
+  "Learned rhythm of Bitcoin": {
+   "final": 692292.2769862565,
+   "factor": 7.279113243853907,
+   "mean_factor": 7.960083669311774,
+   "changes": 3,
+   "p_itself": 0.11850554582603619
+  },
+  "Rhythm of Bitcoin + bubble network": {
+   "final": 795103.493421465,
+   "factor": 8.360122684589173,
+   "mean_factor": 7.618772866350414,
+   "changes": 3,
+   "p_itself": 0.06713368359603035
+  },
+  "Bubble network alone": {
+   "final": 69876.87372340757,
+   "factor": 0.7347210042172126,
+   "mean_factor": 0.9573943950186544,
+   "changes": 17,
+   "p_itself": 0.6275539988324577
+  }
+ },
+ "xlm": {
+  "start": "2021-05-28",
+  "held": 28464.056724972823,
+  "Learned rhythm of Bitcoin": {
+   "final": 209221.3283214367,
+   "factor": 7.350369286535226,
+   "mean_factor": 7.524192740374958,
+   "changes": 3,
+   "p_itself": 0.12729948491537896
+  },
+  "Rhythm of Bitcoin + bubble network": {
+   "final": 330882.6839858129,
+   "factor": 11.624579278452405,
+   "mean_factor": 7.769178468438491,
+   "changes": 6,
+   "p_itself": 0.01692420897718911
+  },
+  "Bubble network alone": {
+   "final": 103271.90029889779,
+   "factor": 3.6281511555692134,
+   "mean_factor": 3.552025995316436,
+   "changes": 18,
+   "p_itself": 0.1582045621780721
+  }
+ }
+}

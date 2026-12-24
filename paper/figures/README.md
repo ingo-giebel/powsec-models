@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -97,6 +97,18 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-32-designs.svg](study-32-designs.svg) | Study plate 32: networks in the strategies (SVG) |
 | [study-33-swingnets.pdf](study-33-swingnets.pdf) | Study plate 33: networks for price swings (PDF) |
 | [study-33-swingnets.svg](study-33-swingnets.svg) | Study plate 33: networks for price swings (SVG) |
+| [study-34-matrix.pdf](study-34-matrix.pdf) | Study plate 34: decision matrix (PDF) |
+| [study-34-matrix.svg](study-34-matrix.svg) | Study plate 34: decision matrix (SVG) |
+| [study-35-leading.pdf](study-35-leading.pdf) | Study plate 35: leading model (PDF) |
+| [study-35-leading.svg](study-35-leading.svg) | Study plate 35: leading model (SVG) |
+| [study-36-bubble.pdf](study-36-bubble.pdf) | Study plate 36: bubble network (PDF) |
+| [study-36-bubble.svg](study-36-bubble.svg) | Study plate 36: bubble network (SVG) |
+| [study-37-rhythm.pdf](study-37-rhythm.pdf) | Study plate 37: learned rhythm (PDF) |
+| [study-37-rhythm.svg](study-37-rhythm.svg) | Study plate 37: learned rhythm (SVG) |
+| [study-38-classic.pdf](study-38-classic.pdf) | Study plate 38: three further models (PDF) |
+| [study-38-classic.svg](study-38-classic.svg) | Study plate 38: three further models (SVG) |
+| [study-39-worth.pdf](study-39-worth.pdf) | Study plate 39: value of the calls (PDF) |
+| [study-39-worth.svg](study-39-worth.svg) | Study plate 39: value of the calls (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -208,7 +220,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.23 Strategies
 
-**In hindsight, strategies based on forecasts ended far above holding bitcoin.** Each line shows what $100,000 of January 2, 2020 became, on a logarithmic scale, with trading costs and without taxes. The shaded spans mark the two falls that made most of the lead. All years were known when the models were built, so the plate describes the past and proves no skill. The halving clock is a crude calendar rule: out of bitcoin from 18 to 30 months after each halving. The curves come from [curves8.json](../../research/round-8-strategy/curves8.json).
+**In hindsight, strategies based on forecasts ended far above holding bitcoin.** Each line shows what $100,000 of January 2, 2020 became, on a logarithmic scale, with trading costs and without taxes. The shaded spans mark the two falls that made most of the lead. All years were known when the models were built, so the plate describes the past and proves no skill. The halving clock is a crude calendar rule: out of bitcoin from 18 to 30 months after each halving. Triangles mark the four calls of the leading model, the shaded band holds 90% of random strategies. The curves come from [curves9.json](../../research/round-9-strategy/curves9.json).
 
 ### 3.24 Chance
 
@@ -229,6 +241,30 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 ### 3.28 Networks for price swings
 
 **These networks forecast the size of a move, not its direction.** The amount shows the strategy with the learned rhythm and the swing forecast of the network.
+
+### 3.29 Decision matrix
+
+**Two forecasts and the present holding give one action.** Dots show the forecasts of the leading model since 2020.
+
+### 3.30 Leading model
+
+**A rhythm and a network each give the chances of seven outcomes.** Their average leads to the decision.
+
+### 3.31 Bubble network
+
+**Every unit and connection is drawn.** The boxes below show the three steps of training.
+
+### 3.32 Learned rhythm
+
+**The wave is calculated only from prices known on each day.** Red marks times in which the model expects less than usual.
+
+### 3.33 Three further models
+
+**Each model is drawn from its inputs to its forecast.** The amount is the end value of $100,000.
+
+### 3.34 Value of the calls
+
+**Most models beat most random strategies.** Bars hold 90% of 10,000 random strategies that change their asset as often as the model; the scale counts doublings against holding bitcoin.
 
 ## 4. Numerical provenance
 
@@ -257,12 +293,16 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 25 | `forecast-models.json`, entry `reach` | Error reduction in percent against the best simple rule at each horizon, with the 95% band over all horizons; parts outside the scale are cut off. |
 | 26 | `collapse-causes.json` | Median final price (`q50`) of six versions of the coupled model; the bar uses the first run, the line the lowest and highest of six runs. |
 | 27 | `other-models.json` | Error reduction in percent over both test periods (`gain`), Bitstamp prices; 59 of 63 tests. Left out: two loss limits (another unit), the difficulty drop (outside the scale) and the slow days. Diamonds: entry `hindsight`, for the direction measured against the best constant guess, like the triangles. |
-| 28 | [curves8.json](../../research/round-8-strategy/curves8.json) | Value of $100,000 in dollars, every fifth trading day and the last one, for three strategies, a crude rule and two assets. The strategies with the halving use the corrected input. |
+| 28 | [curves9.json](../../research/round-9-strategy/curves9.json) | Value of $100,000 in dollars, every fifth trading day and the last one, for three strategies, a crude rule and two assets; 5% to 95% quantile of 4,000 random strategies. The strategies with the halving use the corrected input. |
 | 29 | [chance8.json](../../research/round-8-strategy/chance8.json) | Right calls in percent of 1,734 days and advantage in points; bars from the 5% to the 95% quantile of the moved calls. |
 | 30 | [rules8.json](../../research/round-8-strategy/rules8.json), `chance8.json` | End value with the usual numbers; bars from the lowest to the highest end value of the neighboring numbers. |
 | 31 | [grid8.json](../../research/round-8-strategy/grid8.json) | End value of 75 settings for each of five models; vertical spread is random. |
 | 32 | [comb8.json](../../research/round-8-strategy/comb8.json), `comb8b.json` | Layers and weights from the programs; end value of the mean of nine runs; runs better than the learned rhythm. |
 | 33 | [swing8.json](../../research/round-8-strategy/swing8.json) | Layers and weights from the programs of rounds 4 and 5; end value with the learned rhythm. |
+| 34 | [matrix9.json](../../research/round-9-strategy/matrix9.json) | Forecast returns of the leading model in percent, every third trading day; borders of the rule. |
+| 35, 36, 38 | Programs of the strategy tests | Layers, weights, inputs and training of the models; end values from `eval9.json`. |
+| 37 | [rhythm9.json](../../research/round-9-strategy/rhythm9.json) | Price in dollars and wave in usual swings, every tenth trading day. |
+| 39 | [chimps9.json](../../research/round-9-strategy/chimps9.json) | Base-2 logarithm of end value over that of holding bitcoin; quantiles of 10,000 random strategies each. |
 
 ## 5. Original figure assessment
 

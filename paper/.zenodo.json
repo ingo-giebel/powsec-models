@@ -1,5 +1,5 @@
 {
-  "title": "What Can Be Predicted About Bitcoin? A Collapse Model That Failed and Eight Forecasts That Passed Their Test",
+  "title": "Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse Forecast That Failed",
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-23",
@@ -15,6 +15,10 @@
     }
   ],
   "keywords": [
+    "trading decision",
+    "market timing",
+    "value of information",
+    "neural network",
     "Bitcoin",
     "Proof-of-Work",
     "mining economics",
@@ -28,7 +32,7 @@
     "benchmark comparison",
     "reproducible simulation"
   ],
-  "description": "<p>Which statements about Bitcoin's security and price can a model make in advance, and which can it not? We test three families of models against simple rules that any useful model should beat.</p><p><strong>What failed.</strong> A coupled simulation of blocks, miners, pools, fees and market liquidity produced a collapse that did not happen: its median price on December 6, 2026 was $10,340, the market closed at $46,391. Runs after the test trace the collapse to two kinds of simulated sales: withdrawals from funds and forced sales by leveraged traders. Simple rules were closer in ten of eleven comparisons over this one period. None of 19 models for the price change had reliably smaller errors than the assumption of no change over 1 to 90 days. Neural networks, further risk models and data on the world economy brought no reliable improvement in 63 tests.</p><p><strong>What passed.</strong> In their main test, eight forecasts beat every simple rule set for them: the size of price swings over one and seven days, the range of tomorrow's closing price, the chance of a 4% move tomorrow and of a 10% fall within a week, the next difficulty change, and total transaction fees over one and seven days. Three of them also passed four further checks on Bitcoin: the one-day swing and both fee forecasts. In percentage points, however, the two swing forecasts gained little before 2023 and nothing since. Five of the eight had first missed the criterion on 2025 and 2026; they passed on the longer period from 2016 to 2022, four of them with a different swing model. From December 24, 2026, all eight forecasts are scheduled to appear daily, shortly after midnight UTC, together with later ones for trading volume and the daily span.</p><p>The study follows an earlier one of separate risk models (DOI: <a href=\"https://doi.org/10.5281/zenodo.18675186\">10.5281/zenodo.18675186</a>).</p><p><strong>Trading strategies.</strong> In hindsight, $100,000 of January 2020 became up to $3.8 million by December 2026, against $679,000 for holding bitcoin. But the single daily calls were not reliably better than chance, a crude calendar rule gave $3.4 million, and two falls that we already knew made most of the lead.</p>",
+  "description": "<p>Buy, sell or hold? This is the question of everybody who owns bitcoin. A large simulation of miners, funds and leveraged traders had predicted a collapse to $10,340 by December 6, 2026; the market closed at $46,391. This paper explains why that approach failed and proposes a better one.</p><p>Every trading day, a model compares what bitcoin and world shares will probably return in 30 days, and a decision matrix turns this into an action. Each call is weighed by its information value. The leading model joins a four-year rhythm learned from past prices with a neural network that studied 98 markets. From January 2020 to December 2026, it turned $100,000 into $3.3 million, against $679,000 for holding bitcoin, and beat 99.8% of 10,000 random strategies.</p><p>All of this is hindsight: the years were known when the models were built, two long falls made most of the gain, the model missed sudden crashes, and a calendar rule without a model earned $3.4 million. Eight further forecasts of price risk, difficulty and fees support the decision.</p>",
   "related_identifiers": [
     {
       "identifier": "10.5281/zenodo.18675186",

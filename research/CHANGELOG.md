@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261224-010
+
+```yaml
+id: "CHG-20261224-010"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research"
+breaking: false
+```
+
+Adds the fifth strategy test: value of the calls in doublings against random strategies, a network trained on 98 markets, the leading model, and a second program. Corrects the number of inputs of the boosted trees in the texts.
 
 ## CHG-20261224-009
 

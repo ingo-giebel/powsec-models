@@ -1,18 +1,22 @@
 """Turn a forecast into an instruction: buy, sell or hold Bitcoin, world shares or bills.
 
-`today` prints what the strategy "learned four-year rhythm" would do now, `history`
-what it would have done since 2020 and how often its daily call was right. Both load
-public daily prices (Bitstamp, Yahoo Finance) and need no account. The past lead of
-this strategy rests on two price falls and proves no skill; see the paper.
+`today` prints what the leading model of the paper would do now, `history` what it
+would have done since 2020 and what its calls were worth. The model joins a rhythm
+learned from past prices with a small neural network, whose trained weights are read
+from `research/round-9-strategy`. Both commands load public daily prices (Bitstamp,
+Yahoo Finance) and need no account. The past lead of this strategy rests on two price
+falls and was found in hindsight; see the paper.
 """
 
 import argparse
 import json
 import urllib.parse
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.special import ndtr
 
 import forecast
 
@@ -30,9 +34,14 @@ THRESHOLD = 0.5  # relative lead that a change needs
 PERIODS = np.arange(1.5, 8.01, 0.25)  # years
 FIRST_FIT, REFIT, MIN_DAYS = "2015-07-01", 21, 500
 WARNING = (
-    "This is a research result, not advice: the daily calls of this strategy "
-    "were not reliably better than chance."
+    "This is a research result, not advice: the model was built in hindsight and "
+    "has not yet proven itself on new prices."
 )
+WEIGHTS = (
+    Path(__file__).resolve().parents[2]
+    / "research/round-9-strategy/bubble-network.json"
+)
+KERNEL = 0.3  # width that smooths past errors into chances
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/"
 
 
@@ -109,12 +118,65 @@ def usual_growth(prices):
     return slope * np.log((age + HORIZON) / age)
 
 
-def forecasts(prices):
+def shape(log):
+    """The 14 inputs of the network: the shape of the price in units of its swing."""
+    step = log.diff()
+
+    def swing(days, least=None):
+        return step.rolling(days, min_periods=least or days // 2).std() + 1e-9
+
+    year = swing(252, 126)
+
+    def change(days):
+        return (log - log.shift(days)) / (year * days**0.5)
+
+    top = log.rolling(252, min_periods=126).max()
+    long = log.rolling(504, min_periods=252)
+    since = log.rolling(252, min_periods=126).apply(
+        lambda a: len(a) - 1 - a.argmax(), raw=True
+    )
+    columns = [change(k) for k in (5, 21, 63, 126, 252)] + [
+        (log - log.shift(504)).fillna(log - log.shift(252)) / (year * 504**0.5),
+        (log - top) / (year * 252**0.5),
+        (log - long.max()) / (year * 504**0.5),
+        (log - long.min()) / (year * 504**0.5),
+        np.log(swing(21) / year),
+        np.log(swing(63) / swing(504, 252)),
+        since / 252,
+        (log - log.rolling(200, min_periods=100).mean()) / (year * 200**0.5),
+        change(63) - change(252),
+    ]
+    return np.clip(np.column_stack(columns), -5, 5)
+
+
+def network(inputs, trained):
+    """Chances of seven outcomes: average of five networks, 14-24-12-7, tanh."""
+    x = (np.nan_to_num(inputs) - trained["mean"]) / trained["sd"]
+    x = np.broadcast_to(x, (5, *x.shape))
+    for layer in trained["layers"]:
+        if x.shape[-1] != len(inputs[0]):
+            x = np.tanh(x)
+        weights, bias = np.array(layer["weights"]), np.array(layer["bias"])
+        x = x @ weights + bias[:, None]
+    x = np.exp(x - x.max(-1, keepdims=True))
+    return (x / x.sum(-1, keepdims=True)).mean(0)
+
+
+def chances(center, errors, edges):
+    """Chances of the outcomes around a forecast, from past errors of the wave."""
+    errors = errors - errors.mean()
+    below = [ndtr((edge - center - errors) / KERNEL).mean() for edge in edges]
+    return np.diff([0, *below, 1])
+
+
+def forecasts(prices, trained=None):
     """Expected return of Bitcoin and of shares over the next 30 days, for every day.
 
-    Bitcoin: usual growth plus usual swing times a wave. The length of the wave is
-    chosen each January, its height and position every 21 days, always from outcomes
-    known by then. Shares: average of all past 30-day returns.
+    Bitcoin: usual growth plus usual swing times the expected surprise. A wave gives
+    the surprise; its length is chosen each January, its height and position every 21
+    days, always from outcomes known by then. With `trained` weights, the wave and the
+    network each give chances of seven outcomes, and their average counts. Shares:
+    average of all past 30-day returns.
     """
     n, log = len(prices), np.log(prices[["bitcoin", "shares"]])
     row, over = outcomes(prices)
@@ -127,6 +189,8 @@ def forecasts(prices):
         surprise = np.clip((future[:, 0] - growth) / swing, -3, 3)
     usable = np.isfinite(surprise)
     bitcoin, shares, period = np.full(n, np.nan), np.full(n, np.nan), {}
+    center = np.zeros(n)
+    inputs = shape(log.bitcoin) if trained else None
 
     def explained(rows, years):
         x, y = wave(prices, years)[rows], surprise[rows]
@@ -145,8 +209,20 @@ def forecasts(prices):
             x = wave(prices, period[year])
             mean, sd = x[rows].mean(0), x[rows].std(0) + 1e-9
             height = ridge((x[rows] - mean) / sd, surprise[rows], 0.3)
-            bitcoin[t] = growth[t] + swing[t] * ((x[t] - mean) / sd @ height)
+            center[t] = (x[t] - mean) / sd @ height
+            bitcoin[t] = growth[t] + swing[t] * center[t]
             shares[t] = future[known <= t, 1].mean()
+        if trained is None:
+            continue
+        for t in range(start, min(start + REFIT, n)):
+            year = str(min(prices.index[t].year, max(map(int, trained["years"]))))
+            if year in trained["years"]:
+                wave_part = chances(
+                    center[t], surprise[rows] - center[rows], trained["edges"]
+                )
+                part = network(inputs[t : t + 1], trained["years"][year])[0]
+                surprise_now = (wave_part + part) / 2 @ trained["class_values"]
+                bitcoin[t] = growth[t] + swing[t] * surprise_now
     return np.expm1(np.c_[bitcoin, shares]), period
 
 
@@ -197,6 +273,17 @@ def wealth(prices, held, money=100_000.0):
     return np.array(out)
 
 
+def worth(prices, held):
+    """Doublings of the money, and those of the same calls moved in time."""
+    own = np.log2(wealth(prices, held, 1.0)[-1])
+    moved = [
+        np.log2(wealth(prices, np.roll(held, k), 1.0)[-1])
+        for k in range(21, len(held) - 20)
+    ]
+    p = (1 + np.sum(np.array(moved) >= own - 1e-12)) / (1 + len(moved))
+    return own, float(np.mean(moved)), float(p)
+
+
 def against_chance(prices, made, first):
     """Share of right calls and the same calls moved in time (at least 21 days)."""
     row, over = outcomes(prices)
@@ -221,8 +308,12 @@ def instruction(holding, target):
     return f"SELL {NAMES[holding]}. BUY {NAMES[target]}."
 
 
-def today(prices, holding, threshold):
-    expected, period = forecasts(prices)
+def weights(model):
+    return None if model == "rhythm" else json.loads(WEIGHTS.read_text())
+
+
+def today(prices, holding, threshold, model="leading"):
+    expected, period = forecasts(prices, weights(model))
     first = prices.index.searchsorted(pd.Timestamp("2019-12-31"))
     target = ASSETS[calls(expected, first, threshold)[-1]]
     day = prices.index[-1]
@@ -239,15 +330,15 @@ def today(prices, holding, threshold):
     return "\n".join(lines)
 
 
-def history(prices, start, threshold):
-    expected, _ = forecasts(prices)
+def history(prices, start, threshold, model="leading"):
+    expected, _ = forecasts(prices, weights(model))
     first = prices.index.searchsorted(pd.Timestamp(start))
     made = calls(expected, first - 1, threshold)  # one day before each trade
     part, held = prices.iloc[first:], made[: len(prices) - first - 1]
     hours = [clock(d) for d in prices.index[first - 1 : len(prices) - 2]]
     lines = [f"$100,000 from {part.index[0].date()} to {part.index[-1].date()}"]
     for name, path in (
-        ("Learned rhythm", held),
+        ("Leading model" if model == "leading" else "Learned rhythm", held),
         ("Halving clock", np.array(hours)),
         ("Bitcoin held", np.zeros(len(held), int)),
         ("World shares held", np.ones(len(held), int)),
@@ -256,15 +347,20 @@ def history(prices, start, threshold):
         changes = int(np.count_nonzero(np.diff(path)))
         value = wealth(part, path)[-1]
         lines.append(f"  {name:20s} ${value:>12,.0f}   changes {changes}")
-    lines.append("Changes of the learned rhythm:")
+    lines.append("Calls that changed something:")
     lines += [
         f"  {part.index[i].date()}  {NAMES[ASSETS[held[i]]]}"
         for i in np.flatnonzero(np.r_[True, np.diff(held) != 0])
     ]
+    doublings, moved, p = worth(part, held)
+    lines.append(
+        f"Doublings of the money: {doublings:.1f}; the same calls at other times: "
+        f"{moved:.1f} (p = {p:.3f})"
+    )
     hit, chance, p, always = against_chance(prices, made, first - 1)
     lines.append(
-        f"Daily calls that were right: {hit:.1%}; the same calls at other times: "
-        f"{chance:.1%} (p = {p:.2f}); always Bitcoin: {always:.1%}"
+        f"Right calls, all days alike: {hit:.0%}; the same calls at other times: "
+        f"{chance:.0%} (p = {p:.2f}); always Bitcoin: {always:.0%}"
     )
     return "\n".join(lines)
 
@@ -279,6 +375,9 @@ def main():
     for command in (now, past):
         command.add_argument("--threshold", type=float, default=THRESHOLD)
         command.add_argument("--prices", help="read or keep the prices in this file")
+        command.add_argument(
+            "--model", choices=("leading", "rhythm"), default="leading"
+        )
     args = parser.parse_args()
     # A day counts once its Bitcoin price at midnight UTC is final.
     last = (datetime.now(UTC) - timedelta(days=1)).date().isoformat()
@@ -293,9 +392,9 @@ def main():
             with open(args.prices, "w") as file:
                 json.dump({"days": days, "prices": prices.to_dict("list")}, file)
     if args.command == "today":
-        print(today(prices, args.holding, args.threshold))
+        print(today(prices, args.holding, args.threshold, args.model))
     else:
-        print(history(prices, args.start, args.threshold))
+        print(history(prices, args.start, args.threshold, args.model))
 
 
 if __name__ == "__main__":

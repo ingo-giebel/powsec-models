@@ -17,6 +17,7 @@ from matplotlib.patches import Rectangle
 ROOT = Path(__file__).resolve().parents[2]
 PAPER = ROOT / "paper/figures"
 ROUND_8 = ROOT / "research/round-8-strategy"
+ROUND_9 = ROOT / "research/round-9-strategy"
 INK = "#163045"
 BLUE = "#0069a6"
 RED = "#b64613"
@@ -1052,8 +1053,13 @@ def models():
 
 
 def findings(s):
-    fig, a = panel(4.35, "Which model for which question")
+    fig, a = panel(5, "Which model for which question")
     rows = [
+        (
+            "Should I buy, sell or hold bitcoin?",
+            "Leading model: learned rhythm + bubble network; so far tested only on the past",
+            BLUE,
+        ),
         (
             "How strongly will the price move?",
             "Regression on recent swings; no gain in percentage points since 2023",
@@ -1086,7 +1092,7 @@ def findings(s):
         ),
     ]
     for i, (question, answer, color) in enumerate(rows):
-        box(a, 1, 76 - i * 15, 98, 13.2, question, answer, color=color)
+        box(a, 1, 79.5 - i * 13, 98, 11.5, question, answer, color=color)
     return fig
 
 
@@ -1416,48 +1422,71 @@ def others(s):
 
 
 def strategies(s):
-    """What $100,000 became with trading strategies and by holding."""
-    source = ROUND_8 / "curves8.json"
-    doc = json.loads(source.read_bytes())
+    """What $100,000 became, with the calls of the leading model."""
+    doc = latest("curves9")
     days = [date.fromisoformat(d) for d in doc["dates"]]
-    fig, a = chart(3.3)
-    for first, last, label in [
-        (date(2022, 1, 1), date(2022, 12, 31), "First fall"),
-        (date(2025, 10, 1), days[-1], "Second fall"),
-    ]:
-        a.axvspan(first, last, color=PALE, lw=0, zorder=-2)
-        a.text(
-            first + (last - first) / 2, 8.3e6, label, size=8, color=GRAY, ha="center"
-        )
+    fig, a = chart(3.35)
+    band = doc["chimpanzees"]
+    a.fill_between(days, band["5"], band["95"], color=PALE, lw=0, zorder=-2)
     looks = {
-        "All data and the halving": (RED, "-", 1.85),
-        "Halving clock": (PURPLE, "-", 1.25),
-        "Learned four-year rhythm": (BLUE, "-", 0.97),
-        "Chosen on 2016 to 2019": (TEAL, "-", 0.83),
-        "Bitcoin held": (INK, "--", 1),
-        "World shares held": (GRAY, "--", 1),
+        "Boosted trees, all data and halving": (RED, "-", 1.1, 1.75),
+        "Halving clock": (PURPLE, "-", 1.1, 1.24),
+        "Rhythm + bubble network": (BLUE, "-", 2.1, 0.8),
+        "Average of nine models": (TEAL, "-", 1.1, 0.82),
+        "Bitcoin held": (INK, "--", 1.3, 1),
+        "World shares held": (GRAY, "--", 1.1, 1),
+    }
+    keys = {
+        "Boosted trees, all data and halving": "All data and the halving",
+        "Average of nine models": "Chosen on 2016 to 2019",
     }
     words = {
-        "Halving clock": "Halving clock, a crude rule",
-        "Chosen on 2016 to 2019": "Average of nine models",
+        "Boosted trees, all data and halving": "Boosted trees",
+        "Halving clock": "Halving clock, no model",
+        "Rhythm + bubble network": "Rhythm + network",
     }
-    for name, (color, style, shift) in looks.items():
-        value = doc["values"][name]
-        a.plot(days, value, style, color=color, lw=1.5)
-        end = doc["final"][name]
-        money = f"${end / 1e6:.1f} million" if end >= 1e6 else f"${end / 1e3:.0f},000"
+    for name, (color, style, width, shift) in looks.items():
+        key_ = keys.get(name, name)
+        a.plot(days, doc["values"][key_], style, color=color, lw=width)
+        end = doc["final"][key_]
         a.text(
             days[-1] + timedelta(days=35),
             end * shift,
-            f"{words.get(name, name)}\n{money}",
+            f"{words.get(name, name)}\n{amount(end)}",
             color=color,
             size=8,
             va="center",
-            linespacing=1.25,
-            bbox={"facecolor": "white", "lw": 0, "pad": 0.5},
+            linespacing=1.2,
+            weight="bold" if width > 2 else "normal",
         )
+    spots = [
+        (date(2020, 3, 1), 5.3e4, "left"),
+        (date(2022, 1, 4), 2.6e6, "center"),
+        (date(2023, 2, 20), 1.25e5, "center"),
+        (date(2025, 7, 10), 8.2e6, "center"),
+    ]
+    for call, (u, v, side) in zip(
+        doc["calls_of_the_leading_model"], spots, strict=True
+    ):
+        buy = call["asset"] == "B"
+        x, y = date.fromisoformat(call["day"]), call["money"]
+        if side == "center":
+            a.plot([x, x], [y, v], color=BLUE, lw=0.8, zorder=1)
+        a.plot(x, y, "^" if buy else "v", color=BLUE, ms=9, mec="white", zorder=5)
+        a.text(
+            u if side == "left" else x,
+            v,
+            f"{'BUY' if buy else 'SELL'} at ${call['bitcoin']:,}",
+            size=8,
+            weight="bold",
+            color=BLUE,
+            ha=side,
+            va="center",
+            bbox={"facecolor": "white", "lw": 0, "pad": 1.2, "alpha": 0.85},
+        )
+    a.text(date(2024, 8, 1), 7.6e4, "90% of the chimpanzees", size=8, color=GRAY)
     a.set_yscale("log")
-    a.set_ylim(6e4, 1.1e7)
+    a.set_ylim(4.3e4, 1.15e7)
     a.set_yticks([1e5, 1e6], ["$100,000", "$1 million"])
     a.set_yticks(
         [2e5, 5e5, 2e6, 5e6],
@@ -1466,9 +1495,13 @@ def strategies(s):
     )
     a.tick_params(which="minor", length=0, pad=5)
     a.grid(axis="y", which="minor", color=GRID, lw=0.6)
-    a.set_xlim(days[0], days[-1] + timedelta(days=880))
+    a.set_xlim(days[0], days[-1] + timedelta(days=800))
     a.set_xticks([date(y, 1, 1) for y in range(2020, 2027)], range(2020, 2027))
     return fig
+
+
+def latest(name):
+    return json.loads((ROUND_9 / f"{name}.json").read_bytes())
 
 
 def result(name):
@@ -1587,7 +1620,7 @@ def settings(s):
         "Learned four-year rhythm": "Learned four-year rhythm",
         "Inputs that kept their sign": "Inputs that kept their sign",
         "Market stress and credit": "Market stress and credit",
-        "Boosted trees, all data and halving": "Trees, 88 inputs and halving",
+        "Boosted trees, all data and halving": "Trees, 85 inputs with halving",
         "Momentum of the price": "Past returns of Bitcoin",
     }
     fig, a = plt.subplots(figsize=(6.5, 2.9), layout="constrained")
@@ -1902,6 +1935,351 @@ def swingnets(s):
     return fig
 
 
+def matrix(s):
+    """Decision matrix: from two forecasts and the present holding to an action."""
+    doc = latest("matrix9")
+    fig, axs = plt.subplots(
+        1, 2, figsize=(6.5, 3.2), layout="constrained", width_ratios=[1.12, 1]
+    )
+    a = axs[0]
+    low, high, left, right = -4, 6, -1.5, 2.5
+    x = np.linspace(left, right, 401)
+    buy = np.where(x < 0, np.maximum(x + 0.5 * abs(x), 0), 1.5 * x)
+    sell = np.where(x < 0, np.nan, 0.5 * x)
+    a.fill_between(x, buy, high, color="#dcecf6", lw=0)
+    a.fill_between(x, low, np.where(x < 0, np.nan, sell), color="#fff0e8", lw=0)
+    a.fill_between(x, low, np.where(x < 0, 0, np.nan), color="#e4f3ef", lw=0)
+    a.fill_between(x, sell, np.where(x < 0, np.nan, buy), color="#f1f3f5", lw=0)
+    a.plot(doc["shares"], doc["bitcoin"], "o", color=INK, ms=1.8, mew=0, alpha=0.45)
+    a.plot(*[[doc["now"][k]] for k in (1, 0)], "D", color=RED, ms=6, mec="white")
+    a.text(-1.4, 5.3, "BITCOIN", color=BLUE, weight="bold", size=9)
+    a.text(0.62, -3.4, "WORLD SHARES", color=RED, weight="bold", size=9)
+    a.text(-1.4, -3.4, "TREASURY BILLS", color=TEAL, weight="bold", size=9)
+    a.text(2.42, 2.35, "keep", color=GRAY, size=8, ha="right")
+    a.set_xlim(left, right)
+    a.set_ylim(low, high)
+    a.set_xlabel("Forecast for world shares, 30 days, %")
+    a.set_ylabel("Forecast for bitcoin, 30 days, %")
+    a.tick_params(length=0, pad=4)
+    b = axs[1]
+    b.axis("off")
+    b.set_xlim(0, 100)
+    b.set_ylim(0, 100)
+    columns = ["Bitcoin", "World\nshares", "Treasury\nbills", "No clear\nlead"]
+    b.text(0, 96, "The model says", size=8, color=GRAY, va="center")
+    b.text(0, 74.5, "You hold", size=8, color=GRAY, va="center")
+    for k, word in enumerate(columns):
+        b.text(36 + 18.3 * k, 85, word, size=7, ha="center", va="center", weight="bold")
+    for i, holding in enumerate(["Bitcoin", "World shares", "Treasury bills"]):
+        y = 58 - 22 * i
+        b.text(0, y, holding.replace(" ", "\n"), size=8, va="center", weight="bold")
+        for k in range(4):
+            keep = k in (i, 3)
+            word = "HOLD" if keep else "SELL" if i == 0 else "BUY" if k == 0 else "SWAP"
+            face = "#f1f3f5" if keep else ["#dcecf6", "#fff0e8", "#e4f3ef"][k]
+            color = GRAY if keep else [BLUE, RED, TEAL][k]
+            b.add_patch(Rectangle((27.5 + 18.3 * k, y - 9.5), 17, 19, fc=face, lw=0))
+            b.text(
+                36 + 18.3 * k,
+                y,
+                word,
+                size=8.5,
+                weight="bold",
+                color=color,
+                ha="center",
+                va="center",
+            )
+    return fig
+
+
+def leading(s):
+    """The leading model from the prices to the action."""
+    fig, a = panel(3.5, "The leading model: rhythm + bubble network")
+    box(a, 1, 40, 17, 22, "Daily prices", "Bitcoin and\nworld shares")
+    box(
+        a,
+        25,
+        62,
+        27,
+        25,
+        "Learned rhythm",
+        "one wave, 3.5 to 4.25 years\n2 inputs, statistics",
+        TEAL,
+    )
+    box(
+        a,
+        25,
+        14,
+        27,
+        25,
+        "Bubble network",
+        "14 inputs, 24 + 12 units\n751 weights, 98 markets",
+    )
+    box(a, 59, 38, 18, 26, "Average", "chances of 7\noutcomes, half\nand half", RED)
+    box(a, 83, 38, 16, 26, "Decision", "BUY, SELL\nor HOLD", RED)
+    for x, y, u, v in [
+        (18.5, 55, 24.5, 72),
+        (18.5, 47, 24.5, 28),
+        (52.5, 72, 58.5, 58),
+        (52.5, 28, 58.5, 45),
+        (77.5, 51, 82.5, 51),
+    ]:
+        arrow(a, x, y, u, v)
+    a.text(
+        25,
+        6,
+        "Each part gives the chances of seven outcomes, from a deep fall to a strong rise.",
+        size=8,
+        color=GRAY,
+    )
+    return fig
+
+
+def bubble(s):
+    """Every unit of the bubble network."""
+    fig, a = panel(5.4, "Bubble network: 14 inputs, 24 units, 12 units, 7 outputs")
+    names = [
+        "Return, 1 week",
+        "Return, 1 month",
+        "Return, 3 months",
+        "Return, 6 months",
+        "Return, 1 year",
+        "Return, 2 years",
+        "Distance from 1-year high",
+        "Distance from 2-year high",
+        "Distance from 2-year low",
+        "Swing, 1 month / 1 year",
+        "Swing, 3 months / 2 years",
+        "Days since 1-year high",
+        "Distance from 200-day average",
+        "Return, 3 months minus 1 year",
+    ]
+    outputs = [
+        "deep fall: below -2 swings",
+        "fall: -2 to -1",
+        "slight fall: -1 to -0.3",
+        "as usual: -0.3 to 0.3",
+        "slight rise: 0.3 to 1",
+        "rise: 1 to 2",
+        "strong rise: above 2",
+    ]
+    xs, sizes = (33, 48, 61, 73), (14, 24, 12, 7)
+    ys = [np.linspace(86, 24, n) for n in sizes]
+    for k in range(3):
+        for y in ys[k]:
+            for v in ys[k + 1]:
+                a.plot([xs[k], xs[k + 1]], [y, v], color=GRID, lw=0.25, zorder=0)
+    for x, y, color in zip(xs, ys, (GRAY, BLUE, BLUE, RED), strict=True):
+        a.plot(
+            [x] * len(y), y, "o", color=color, ms=6.2 if len(y) < 20 else 5, mec="white"
+        )
+    for y, word in zip(ys[0], names, strict=True):
+        a.text(31, y, word, size=7.8, ha="right", va="center")
+    for y, word in zip(ys[3], outputs[::-1], strict=True):
+        a.text(75, y, word, size=7.8, va="center")
+    for x, word in zip(
+        xs,
+        ("inputs", "24 units\ntanh", "12 units\ntanh", "7 chances\nsoftmax"),
+        strict=True,
+    ):
+        a.text(
+            x, 18.5, word, size=8, ha="center", va="center", color=GRAY, linespacing=1.2
+        )
+    for x, w, title, body, color in [
+        (
+            1,
+            31,
+            "1  Learn on 98 markets",
+            "137,018 cases since 1972;\nall 751 weights, 1,500 steps",
+            BLUE,
+        ),
+        (
+            34.5,
+            31,
+            "2  Adapt to Bitcoin",
+            "last layer only, 91 weights,\n200 steps, kept close to 1",
+            TEAL,
+        ),
+        (
+            68,
+            31,
+            "3  Repeat each January",
+            "only outcomes known by then;\naverage of 45 networks",
+            RED,
+        ),
+    ]:
+        box(a, x, 1.5, w, 11.5, title, body, color)
+    return fig
+
+
+def rhythm(s):
+    """Price of bitcoin and the wave learned from past prices alone."""
+    doc = latest("rhythm9")
+    days = [date.fromisoformat(d) for d in doc["day"]]
+    wave = np.array([np.nan if v is None else v for v in doc["wave"]])
+    fig, (a, b) = chart(3.6, 2, sharex=True, height_ratios=[1.5, 1])
+    a.plot(days, doc["price"], color=INK, lw=1.2)
+    a.set_yscale("log")
+    a.set_yticks(
+        [10, 100, 1e3, 1e4, 1e5], ["$10", "$100", "$1,000", "$10,000", "$100,000"]
+    )
+    a.set_yticks([], minor=True)
+    a.set_title("Price of bitcoin", size=9, loc="left", color=INK)
+    b.fill_between(days, 0, np.maximum(wave, 0), color=BLUE, alpha=0.75, lw=0)
+    b.fill_between(days, 0, np.minimum(wave, 0), color=RED, alpha=0.75, lw=0)
+    b.axhline(0, color=GRAY, lw=0.8)
+    b.set_title(
+        "Wave: surprise expected in the next 30 days, in swings",
+        size=9,
+        loc="left",
+        color=INK,
+    )
+    b.set_xlim(days[0], days[-1])
+    for x in (a, b):
+        x.fill_between(
+            days,
+            0,
+            1,
+            where=wave < 0,
+            color="#fff0e8",
+            lw=0,
+            zorder=-3,
+            transform=x.get_xaxis_transform(),
+        )
+    b.text(
+        date(2013, 6, 1), 0.02, "learning", size=8, color=GRAY, ha="center", va="bottom"
+    )
+    return fig
+
+
+def classic(s):
+    """The other leading models, each from its inputs to the forecast."""
+    fig, a = panel(4.4, "Three further models")
+    rows = [
+        (
+            "Boosted trees on all data and the halving",
+            "$3.8 million",
+            [
+                (
+                    "42 inputs: money, rates,\nstress, growth, network,\nprice, halving",
+                    BLUE,
+                ),
+                ("150 small trees,\n7 leaves each;\neach corrects the last", BLUE),
+                ("Average of\n9 training runs", BLUE),
+                ("Expected\nsurprise", RED),
+            ],
+        ),
+        (
+            "Market stress and credit",
+            "$2.6 million",
+            [
+                (
+                    "6 inputs: stress index,\nits change, credit, two\nof volatility, cyclicals",
+                    BLUE,
+                ),
+                ("Ridge regression,\n6 weights,\nnew every 21 days", TEAL),
+                ("Average of\n9 training runs", TEAL),
+                ("Expected\nsurprise", RED),
+            ],
+        ),
+        (
+            "Average of nine models, chosen on 2016 to 2019",
+            "$1.9 million",
+            [
+                (
+                    "20 inputs from prices,\ninterest, gold, volatility\nand the halving",
+                    BLUE,
+                ),
+                (
+                    "6 regressions and rules,\n300 deep trees, 150 small\ntrees, network 16 + 8",
+                    TEAL,
+                ),
+                ("Plain average\nof the forecasts", TEAL),
+                ("Expected\nreturn", RED),
+            ],
+        ),
+    ]
+    for i, (title, money, parts) in enumerate(rows):
+        top = 88 - 29.5 * i
+        a.plot([0, 100], [top + 1, top + 1], color=GRID, lw=0.6)
+        a.text(1, top - 3, title, size=9, weight="bold", va="center")
+        a.text(
+            99,
+            top - 3,
+            money,
+            size=9,
+            weight="bold",
+            va="center",
+            ha="right",
+            color=RED,
+        )
+        chain(
+            a,
+            top - 24.5,
+            [
+                (x, w, t, c)
+                for (x, w), (t, c) in zip(
+                    [(1, 27), (32, 26), (62, 17), (83, 16)], parts, strict=True
+                )
+            ],
+            17,
+            8,
+        )
+    return fig
+
+
+def worth(s):
+    """Doublings of money against bitcoin held, next to 10,000 chimpanzees each."""
+    doc = latest("chimps9")
+    words = {
+        "Boosted trees, all data and halving": "Trees, all data and halving",
+        "Rhythm + bubble network": "Rhythm + bubble network",
+        "Learned four-year rhythm": "Learned rhythm",
+        "Market stress and credit": "Market stress and credit",
+        "Network trained once": "Network, trained once",
+        "Average of nine models": "Average of nine models",
+        "Inputs that kept their sign": "Inputs that kept their sign",
+        "Network trained further": "Network, trained further",
+        "Information pool": "Information pool",
+        "All kinds of data, no halving": "All data, no halving",
+        "Bubble network alone": "Bubble network alone",
+        "Halving clock (crude rule)": "Halving clock, no model",
+        "Price above its 200-day average (crude rule)": "200-day average, no model",
+    }
+    fig, a = plt.subplots(figsize=(6.5, 3.9), layout="constrained")
+    spots = []
+    for i, name in enumerate(words):
+        row = doc[name]
+        y = -i - 0.6 * ("crude" in name)
+        spots.append(y)
+        a.plot(
+            [row["low"], row["high"]], [y, y], color=GRID, lw=7, solid_capstyle="butt"
+        )
+        a.plot([row["median"]] * 2, [y - 0.3, y + 0.3], color=GRAY, lw=1.4)
+        color = (
+            PURPLE
+            if "crude" in name
+            else RED
+            if name == "Rhythm + bubble network"
+            else BLUE
+        )
+        a.plot(row["strategy"], y, "o", color=color, ms=6)
+        a.text(3.55, y, f"{100 * row['beats']:.2f}%", size=8, va="center", ha="right")
+    a.axvline(0, color=INK, lw=1, ls="--", zorder=0)
+    a.text(-0.06, 0.95, "Bitcoin held", size=8, ha="right", va="center")
+    a.text(3.55, 0.95, "beats", size=8, ha="right", va="center", color=GRAY)
+    a.set_yticks(spots, words.values())
+    a.set_ylim(spots[-1] - 0.6, 1.5)
+    a.set_xlim(-3.7, 3.6)
+    a.set_xticks(
+        [-3, -2, -1, 0, 1, 2], ["1/8", "1/4", "1/2", "equal", "2 times", "4 times"]
+    )
+    a.set_xlabel("Money at the end, compared with holding bitcoin")
+    a.tick_params(length=0, pad=4)
+    a.grid(axis="x", color=GRID, lw=0.6)
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -1936,6 +2314,12 @@ PLOTS = [
     settings,
     designs,
     swingnets,
+    matrix,
+    leading,
+    bubble,
+    rhythm,
+    classic,
+    worth,
 ]
 
 

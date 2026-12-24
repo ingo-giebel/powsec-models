@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.6.1"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -22,7 +22,7 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 **We also tested complete trading strategies.** They hold Bitcoin, world shares or US Treasury bills. In hindsight, $100,000 of January 2, 2020 became $1.9 million with the strategy chosen on earlier years and $3.8 million with the one that we picked after the results; holding Bitcoin gave $0.68 million. We do not call this skill: we knew all these years, two falls made most of the lead, and none of the five main tests was significant at the 5% level. The first version also contained an error, which we [corrected](checks/strategy-correction/README.md). The [overview](STRATEGIES.md) lists every strategy with its result, including those that failed. From December 28, 2026, eleven of them run as a [live record](strategy-live/README.md) with play money.
 
-**The single daily calls were not reliably better than chance.** The [fourth test](round-8-strategy/README.md) compares every call since 2020 with the same calls at other times, with crude rules and with other settings. A calendar rule without any model did as well as most strategies, and networks joined with statistical models brought no reliable gain.
+**Counted without weights, the daily calls were not reliably better than chance** ([fourth test](round-8-strategy/README.md)). Weighed by their value, four of 17 strategies beat random ones even after correction ([fifth test](round-9-strategy/README.md)). The leading model joins the learned rhythm with a network that studied 98 markets and ended at $3.25 million. A calendar rule without any model did as well.
 
 ## 2. What you can verify, and what not
 
@@ -36,7 +36,7 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 ## 3. Run it again
 
-Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of rounds 4 and 5 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the third and fourth strategy tests PyTorch, the third also `openpyxl`, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names the programs that it could not try, except the one that needs `beautifulsoup4`, because that one stops earlier for lack of data.
+Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of rounds 4 and 5 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the third to fifth strategy tests PyTorch, the third also `openpyxl`, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names the programs that it could not try, except the one that needs `beautifulsoup4`, because that one stops earlier for lack of data.
 
 ```sh
 export UV_PROJECT_ENVIRONMENT="$PWD/scratch/research-venv"
@@ -60,11 +60,11 @@ On December 24, 2026, we did the same for round 4 and for the checks added with 
 
 For round 5, we did the same on that day, again on one machine and with the stored data. We repeated all 558 fits of the networks and their comparison models, and every one gave exactly the same forecasts as before. All result files agree: for the value of a better forecast, the networks, the follow-up on shorter memory and the second programs. Only run times differ, and one text output lacks a line of a program warning. No download was repeated.
 
-We repeated the three strategy tests, their audit and their correction on that day as well, again from this published version, on one machine and with the stored data. All result files agree to the last digit, those of the networks included. Two text outputs differ: one original holds the output of two steps, and in the other, a rounding error of 0.0000000000000003 has another size. The new download program for the first strategy test gave the same prices as before, apart from differences below 0.0002%; no other download was repeated. We then repeated the fourth strategy test in the same way. Its result files agree to the last digit; the stored forecasts for its second program differ by less than 0.00000000001.
+We repeated the three strategy tests, their audit and their correction on that day as well, again from this published version, on one machine and with the stored data. All result files agree to the last digit, those of the networks included. Two text outputs differ: one original holds the output of two steps, and in the other, a rounding error of 0.0000000000000003 has another size. The new download program for the first strategy test gave the same prices as before, apart from differences below 0.0002%; no other download was repeated. We then repeated the fourth and the fifth strategy test in the same way. Their result files agree to the last digit; the stored forecasts for the second program of the fourth differ by less than 0.00000000001.
 
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 514 files, 331 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 83 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 20 files are outputs that had not been kept; we wrote them again with the published programs.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 538 files, 354 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 84 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 20 files are outputs that had not been kept; we wrote them again with the published programs.
 
 Two programs are new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) and [fetch.py](round-5-strategy/fetch.py) replace download programs that were not kept.
 
@@ -101,6 +101,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-6-strategy](round-6-strategy/README.md) | Strategy test 2: economic data and a rhythm learned from prices |
 | [round-7-strategy](round-7-strategy/README.md) | Strategy test 3: indicators, networks trained further, other coins |
 | [round-8-strategy](round-8-strategy/README.md) | Strategy test 4: daily calls against chance, crude rules, other settings, combined networks |
+| [round-9-strategy](round-9-strategy/README.md) | Strategy test 5: value of the calls, bubble network, leading model |
 | [strategy-live](strategy-live/README.md) | Live record of eleven frozen strategies with play money |
 | [STRATEGIES](STRATEGIES.md) | Every strategy of the first three tests with its result, written by a program |
 | [checks](checks/README.md) | Second programs, stress tests, audits and checks of the simulation |

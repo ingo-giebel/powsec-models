@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models follow-up study manuscript
 
-This content area holds the standalone `v2.1.0` follow-up research paper package created in milestone `M4`: *What Can Be Predicted About Bitcoin? A Collapse Model That Failed and Eight Forecasts That Passed Their Test*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it treats the frozen February 17, 2026 study (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) as the ex-ante baseline.
+This content area holds the standalone `v2.1.0` follow-up research paper package created in milestone `M4`: *Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse Forecast That Failed*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it treats the frozen February 17, 2026 study (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) as the ex-ante baseline.
 
 ## 1. Contents
 
@@ -26,13 +26,13 @@ Table 1 maps each entry of this directory to its responsibility.
 | [`_extensions`](_extensions) | Quarto `arxiv` format extension templates, partials, and Lua shortcodes |
 | [`_quarto.yml`](_quarto.yml) | Quarto project and `arxiv-pdf` build configuration |
 | [arxiv.sty](arxiv.sty) | LaTeX preprint style package |
-| [`figures`](figures/README.md) | Thirty-three figures drawn from the sealed report and the forecast results, and the four original figures of the simulation program (`fig1`--`fig4`) |
+| [`figures`](figures/README.md) | Thirty-nine figures drawn from the sealed report and the forecast results, and the four original figures of the simulation program (`fig1`--`fig4`) |
 | [orcidlink.sty](orcidlink.sty) | LaTeX macro package for ORCID author links |
 | [paper.pdf](paper.pdf) | Compiled standalone `v2.1.0` follow-up manuscript PDF |
 | [paper.qmd](paper.qmd) | Manuscript source with all sections, tables, figures and appendices |
 | [paper.tex](paper.tex) | Rendered LaTeX source for the arXiv submission bundle |
 | [preamble.tex](preamble.tex) | LaTeX preamble packages (`amsmath`, `amssymb`, `mathtools`, `bm`, `booktabs`, `longtable`, `graphicx`, `placeins`) and float rules |
-| [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (55 entries extracted from canonical CSL-JSON records in `literature/`, the February study, and eight references for the forecasts, checked against Crossref and not part of the literature search) |
+| [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (55 entries extracted from canonical CSL-JSON records in `literature/`, the February study, and 23 references for the forecasts and the value of a call, checked against Crossref and not part of the literature search) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Reproduce the empirical artifacts

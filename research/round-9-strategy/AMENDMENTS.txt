@@ -1,0 +1,8 @@
+# Changes and additions after the plan (2026-12-24)
+1. The other coins, the trades and the weights for `trade_signal.py` (`coins9.py`) and the dependence of the leading model on the rule (`extra9.py`) were calculated after the first results; the coins were planned.
+2. The class values that turn probabilities into an expected return are taken from the fit of January 2020 for all days; they use only outcomes before 2020.
+3. The Kelly share is tested against every fourth shift instead of every shift, to save time.
+4. The family of the Holm correction holds the 17 model strategies of the table and the pool with Kelly share.
+5. After the second program had reported (`check/`), five points were corrected and everything was calculated again: rare falls count every close within the window, not only the last one; one of 1,992 windows before 2020 ended after December 31, 2019; perfect foresight starts at the close of the trade; the Kelly share is tested against all shifts (replaces point 3); class values for days before 2020 come from the fit of January 2019. No end value and no verdict changed; the shares of rare falls did.
+6. "About 90 markets" are 98. Four of the 102 symbols in the program could not be loaded.
+7. `eval9.py` also tests whether the gain of the leading model over the rhythm is more than chance (both paths moved together): p = 0.37.

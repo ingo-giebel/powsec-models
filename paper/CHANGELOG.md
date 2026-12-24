@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.38.0"
+version: "0.39.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-015
+
+```yaml
+id: "CHG-20261224-015"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+New title and order. New sections on the decision matrix, on each new model with its architecture, on the value of a call and on great falls. The simulation and the older models are summed up in one chapter; their details moved to appendices. Fifteen references on the value of forecasts are new. Corrects the number of inputs of the boosted trees (42 and 85).
 
 ## CHG-20261224-014
 

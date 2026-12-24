@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.23.0"
+version: "0.24.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261224-008
+
+```yaml
+id: "CHG-20261224-008"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+`trade_signal.py` uses the leading model with the stored weights of the bubble network and states the value of the calls. Adds the plates `matrix`, `leading`, `bubble`, `rhythm`, `classic` and `worth`.
 
 ## CHG-20261224-007
 

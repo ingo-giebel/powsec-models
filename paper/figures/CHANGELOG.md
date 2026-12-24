@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.23.0"
+version: "0.24.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261224-007
+
+```yaml
+id: "CHG-20261224-007"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Adds study plates 34 to 39: decision matrix, leading model, bubble network, learned rhythm, three further models and value of the calls. Plate 28 shows the four calls and the range of random strategies, plate 19 the new first question. Plate 31 names the right number of inputs.
 
 ## CHG-20261224-006
 

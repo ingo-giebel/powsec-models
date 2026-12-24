@@ -2,7 +2,7 @@
 title: "PoW Security Models strategy test 4, daily calls, crude rules and combined networks"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -28,7 +28,7 @@ This directory holds the fourth strategy test. It asks what the end values of th
 
 - **All years were known** when the models were built. No p-value corrects for that.
 - **Moving calls in time is an approximate picture of chance.** It keeps how often and how long each asset is called, but it joins the end of the period to its beginning.
-- **The trees of the settings are not the leading trees.** They use 88 inputs and one training run, the leading ones 48 inputs and nine runs.
+- **The trees of the settings are not the leading trees.** They use 85 inputs and one training run, the leading ones 42 inputs and nine runs.
 - **The second wave of networks** (`nets8b.py`) was planned after the results of the first.
 - **The end values of the swing networks** say little: one factor chosen differently changed them by up to $0.6 million.
 

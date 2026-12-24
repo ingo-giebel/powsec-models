@@ -1,0 +1,33 @@
+# Round 9: what is a call worth, and better models trained on information (plan, 2026-12-24, before any result of this round)
+Commission of 2026-12-24. The plain hit rate counts a quiet day as much as a fall of 30%. A call must be weighed by its information value. Prior art, read on 2026-12-24 (`literature/found.json`).
+**Known before this plan:** all prices; the end values of rounds 5 to 8; the shift test of END VALUES for the older models (round 6: trees 0.001, rhythm 0.036, stress 0.002, before the halving correction; baseline 0.099 after it). So the test of Part A is not blind for them. No measure repairs hindsight in the choice of inputs.
+
+## Prior art and what we take from it
+| Source | Idea | Use here |
+|---|---|---|
+| Kelly 1956; Barron and Cover 1988 | wealth grows at most by one doubling per bit of information | value of calls in DOUBLINGS (bits) |
+| Anatolyev and Gerko 2005; Henriksson and Merton 1981 | test of timing with returns as weights | every day weighs by the size of its move |
+| Peirce 1884; Gandin and Murphy 1992 | equitable scores: always the same call, or a random one, earns zero | no credit for "always Bitcoin" |
+| Stephenson and others 2008; Ferro and Stephenson 2011 | usual scores vanish for rare events | separate score for rare falls (SEDI) |
+| Good 1952; Roulston and Smith 2002 | log score: a rare event that was announced earns -log2 of its usual frequency | weights by surprise; training of the new models |
+| Murphy 1977; Richardson 2000 | value relative to perfect knowledge | share of what perfect foresight would earn |
+| Lerch and others 2017 | whoever judges only by extreme events rewards permanent alarm | all days count, weighted; false alarms are shown |
+
+## Part A: value of the calls
+Strategies: the eleven of round 8, the new models of Part B, the halving clock and the 200-day average as crude rules. Days: all 1,753 holding days from 2020-01-02.
+1. **DOUBLINGS (primary).** log2 of the end value divided by that of the opponent. Opponents: Bitcoin held; the same calls at other times (mean of log2 over all shifts of 21 to T-21 days); CHIMPANZEES: 10,000 for each strategy, first asset at random, change to one of the other two at random with the strategy's own frequency of changes. p against shifts (share of shifts with at least the same end value) and against chimpanzees. Holm over all model strategies of the table, separately for both.
+2. **WEIGHTED TIMING SCORE (second primary).** Event of day t: Bitcoin's log return minus that of world shares from the close of t+1 (trade) over 30 calendar days. Classes with edges -30, -20, -10, 0, 10, 20, 30%. Weight = -log2 of the frequency of the class in 2012 to 2019 (bits of surprise). Score = weighted share of rises spent in Bitcoin minus weighted share of falls spent in Bitcoin. 0 for always or never Bitcoin and for chance, 1 for perfection. Shift test, Holm. The plain score with weight 1 next to it.
+3. **SHARE OF PERFECT FORESIGHT.** (log end value - log Bitcoin held) / (log end value of the same rule fed with the true 30-day returns - log Bitcoin held).
+4. **RARE FALLS.** Bitcoin falls by at least 20% or 30% within 7 days, or 20%, 30%, 40% within 30 days, counted from the close of the trade: number of days and of separate episodes; share of these days on which the strategy was out; share of all other days on which it was out (false alarms); SEDI; shift test for the difference of both shares. Few episodes: no verdict from this table alone.
+
+## Part B: new models, trained on information
+1. **BUBBLE NETWORK.** One small network learns on about 90 markets (indices, raw materials, currencies, sector funds; no single shares) how rises end, then on Bitcoin. Inputs: 14 numbers from the price alone, in units of the market's own swing. Output: probabilities of seven classes of the next 30-day surprise (edges -2, -1, -0.3, 0.3, 1, 2 swings). Layers 14, 24, 12, 7, tanh. Loss: log score in bits. Pretraining on all markets with outcomes finished before the refit, then 200 steps for the last layer alone on Bitcoin, held near the pretrained weights. Refit each January from 2016 on. Nine runs of five networks.
+2. **INFORMATION POOL (PRIMARY 1).** Nine experts give probabilities for the same seven classes: usual growth, learned rhythm, stress, rates, central bank money, dollar, Bitcoin's own price, inputs that kept their sign, bubble network. Weights: those that would have given most bits on finished outcomes so far (linear pool, EM), with a prior worth 24 months of equal weights; new every 21 trading days. Decision: the rule of rounds 5 to 8 on the expected log return.
+3. **RHYTHM + BUBBLE NETWORK (PRIMARY 2).** Equal weights of these two.
+4. **POOL WITH KELLY SHARE (PRIMARY 3).** The share of Bitcoin (0 to 100% in steps of 10) that maximizes the expected log growth, rest in world shares, or in bills if shares are forecast to fall; trades only if the share changes by 20 points or more.
+5. Secondary: bubble network alone; rhythm + stress + bubble network; without pretraining (Bitcoin only), to see whether the 90 markets help.
+**Judge:** end value, mean over trades 0 to 5 days late, Part A, largest fall; nine runs; files cut at 2022-12-30; the same network unchanged on ether, litecoin, XRP, Bitcoin Cash, Stellar. A model is called BETTER than the learned rhythm only if its mean over late trades is higher in at least 8 of 9 runs. Bits per month of the probabilities against usual growth are reported.
+**No second wave of designs on Bitcoin's end value tonight.** Everything planned is reported, also what fails.
+
+## Part C: the paper
+Buy, sell or hold comes first; the decision matrix; the new models one by one, each with its own drawing; the February models and the simulation in one chapter; value of the calls as above; what stays unproven is said once, clearly.
