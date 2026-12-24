@@ -1140,13 +1140,14 @@ error than our model. For seven days, an average of eight models had an
 the seven tests of this group (\(p = 0.067\) each). The GARCH models we
 tried had 9\% to 33\% larger errors than ours since 2023.
 
-\textbf{One lead remains.} Our swing forecast can also be aimed at the
-typical day instead of the average (Section~\ref{sec-works}). In this
-form, a simple linear correction, refitted once a year, lowers the
-average miss by 2.8\% for one day and by 3.5\% for seven, with a gain in
-both periods. The networks gained about as much here, and none was
-measurably better than the linear correction. But we found it after the
-tests. It needs its own test on new days before we can recommend it.
+\textbf{One lead did not hold up.} Our swing forecast can also be aimed
+at the typical day instead of the average (Section~\ref{sec-works}). In
+this form, a simple linear correction, refitted once a year, lowers the
+average miss on Bitcoin by 2.8\% for one day and by 3.5\% for seven. The
+networks gained about as much here, and none was measurably better. But
+we had found the correction only after the tests. So we wrote a plan and
+tried it on five other coins. There, it made the forecasts worse, by
+2.2\% and 4.6\%. We do not use it.
 
 \textbf{Smaller gains may exist.} For the networks, the tests could
 reliably detect only gains of about 2\% to 4\% for one day and 3\% to
@@ -3157,13 +3158,12 @@ first network sees the 12 inputs of the published models, the second the
 last 64 days with their hourly moves. The third is the second one
 trained on six coins, and the fourth applies half the correction of the
 best of the three. Each forecast is the mean of ten networks, refitted
-every January. For the range, the networks had 1.0\% to 1.9\% lower
-errors than the published model, but did not clear the simple rules
-after correction. For the 10\% fall, the difference was between
-\(-0.7\%\) and \(+0.6\%\). One of our checks was badly built. We trained
-networks on shuffled outcomes, where nothing should be left to learn,
-and two of them still gained for the range. Shuffling keeps the average
-error of the published forecast, and a network can learn that.
+every January. For the range, they had 1.0\% to 1.9\% lower errors than
+the published model, but did not clear the simple rules after
+correction. For the 10\% fall, they gained between \(-0.7\%\) and
+\(+0.6\%\). One of our checks was badly built: networks trained on
+shuffled outcomes should gain nothing, but two still did for the range,
+because shuffling keeps the average error of the published forecast.
 
 \textbf{Risk models (7 tests).} For each question, we tested only the
 candidate with the lowest error on the years up to 2019
@@ -3174,19 +3174,20 @@ whether the network is about to slow down.
 \needspace{20\baselineskip}
 
 \begin{longtable}[]{@{}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2700}}
-  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2900}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1700}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
-  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0900}}@{}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.4200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0900}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0700}}@{}}
 \caption{The seven tests of further risk models: error reduction from
-2020 to December 22, 2026. \(p\) belongs to the question whether the
-candidate is better than both opponents and is corrected for seven
-tests. Loss limits are scored jointly with the average loss beyond them
-(Fissler and Ziegel 2016); the points are hundredths of that score. For
-them, our present approach is the swing forecast combined with past
-surprises. For difficulty it is the block pace read as yes or no, for
-slow days pure chance at 144 blocks a
+2020 to December 22, 2026, against the best simple rule and our present
+approach, in percent or, for loss limits, in points. \(p\) belongs to
+the question whether the candidate is better than both opponents and is
+corrected for seven tests. Loss limits are scored jointly with the
+average loss beyond them (Fissler and Ziegel 2016) (points: hundredths
+of that score). For them, our present approach is the swing forecast
+combined with past surprises. For difficulty it is the block pace read
+as yes or no, for slow days pure chance at 144 blocks a
 day.}\label{tbl-more}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -3194,9 +3195,9 @@ Question
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Chosen candidate
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Against the best simple rule
+Rule
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Against our present approach
+Present
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 \(p\)
 \end{minipage} \\
@@ -3208,9 +3209,9 @@ Question
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
 Chosen candidate
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Against the best simple rule
+Rule
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
-Against our present approach
+Present
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
 \(p\)
 \end{minipage} \\
@@ -3221,16 +3222,15 @@ Against our present approach
 Swing, 1 day & Regression with two market states & 16.6\% & 2.4\% &
 0.067 \\
 Swing, 7 days & Average of eight models & 29.1\% & 8.3\% & 0.067 \\
-Loss limit, 95\% & Average of a quantile model and a one-year rule & 9.3
-points & 0.5 points & 1.00 \\
-Loss limit, 99\%, six coins & The same & 13.2 points & \(-8.7\) points &
+Loss limit, 95\% & Mean of quantile model, one-year rule & 9.3 & 0.5 &
 1.00 \\
+Loss limit, 99\%, six coins & The same & 13.2 & \(-8.7\) & 1.00 \\
 Fall of 10\%, 7 days & Falls that make further falls likelier & 4.3\% &
 0.2\% & 1.00 \\
-Next difficulty at least 5\% lower & Block pace with the spread of past
+Next difficulty at least 5\% lower & Block pace and spread of past
 errors & 35.9\% & 52.4\% & 0.070 \\
-A day with fewer than 115 blocks within 7 days & Mining power of the
-last 14 days & 7.4\% & 8.3\% & 0.38 \\
+Day under 115 blocks, 7 days & Mining power of the last 14 days & 7.4\%
+& 8.3\% & 0.38 \\
 \end{longtable}
 
 \begin{itemize}
@@ -3261,30 +3261,38 @@ but we used today's versions of the series, not those first published.
 For the price over 30 days, the tests could detect only gains of 1\% to
 19\%, depending on the data. The gains with values known in advance
 describe the past. They are neither a forecast nor an upper limit: for
-the seven-day swing, the gain of 7.7\% turns into a loss of 3.7\% if the
-model learns from 2015 instead of 2011.
+the seven-day swing, 7.7\% turns into \(-3.7\%\) if the model learns
+from 2015 instead of 2011.
 
 \textbf{Links came and went.} On days with a US interest rate decision,
-the price swung 23\% less than on comparable days from 2016 to 2019,
-30\% more from 2020 to 2022, and about as usual since 2023. A model that
-learns from all years cannot use such a link. We looked at this after
-the tests.
+the price swung 23\% less than usual from 2016 to 2019, 30\% more from
+2020 to 2022, and about as usual since. We checked this afterward.
 
-\textbf{The start of the data matters more than any of these series.} If
-the one-day swing model learns from 2011, its error since 2023 is 13\%
-higher than that of the best simple rule. If it learns from July 2015,
-as the published model does, the error is 15\% lower.
+\textbf{The start of the data matters more than any of these series.}
+Since 2023, the one-day swing model has a 13\% higher error than the
+best simple rule if it learns from 2011, but a 15\% lower one if it
+learns from July 2015, as the published model does.
 
-\textbf{The linear correction.} It is a median regression on the 12
-inputs of the first network. The gain is 2.3\% and 3.3\% for one day
-(2020 to 2022, since 2023) and 0.8\% and 7.2\% for seven. It remains
-when single years are left out of the scoring and with three different
-starting dates. With only the inputs of the published model, there is no
-gain for seven days from 2020 to 2022. Since 2023, the gain amounts to
-only about 0.02 percentage points for one day and 0.04 for seven. We had
-also planned eight tests of the networks on this question, outside the
-63. Seven of them met our criterion, but they show no advantage over the
-linear correction.
+\textbf{The linear correction.} This median regression on the 12 inputs
+of the first network gains 2.3\% and 3.3\% on Bitcoin for one day (2020
+to 2022, since 2023) and 0.8\% and 7.2\% for seven. Since 2023, that is
+only about 0.02 and 0.04 percentage points. Seven of eight planned tests
+of the networks on this question, outside the 63, also met our
+criterion, but without an advantage over the linear correction. To
+confirm such gains on new Bitcoin days alone would take about 2.6 and
+4.3 years.
+
+\textbf{Its test on other coins (2 tests).} We therefore tried it on
+Ether, Litecoin, XRP, Bitcoin Cash and Stellar from January 2021 to
+December 22, 2026. The plan was written before we had fitted it to any
+of them. Each coin learned from at least two years of its own past. Both
+tests failed: the average miss rose for one day by 4.0\% until 2022 and
+by 0.9\% since 2023, for seven days by 4.2\% and 4.9\%. A likely reason,
+checked afterward, is the short history: if the correction may learn
+only from 2019 on, it gains just 0.4\% on Bitcoin for one day and loses
+8.7\% for seven. Without it, the forecast had a smaller average miss
+than every simple rule on all five coins, at both horizons (not part of
+the plan).
 
 \section{Literature Search}\label{sec-app-literature}
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.29.0"
+version: "0.30.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-006
+
+```yaml
+id: "CHG-20261224-006"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Reports that the linear correction for typical days failed on five other coins. Until then, it had been the one lead of the fourth round. We wrote the plan for these two tests before the run. The section and the appendix now say so and name the short history of these coins as a likely reason.
 
 ## CHG-20261224-005
 

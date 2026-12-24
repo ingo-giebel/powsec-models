@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.95.0"
+version: "0.96.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-007
+
+```yaml
+id: "CHG-20261224-007"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Reports in the paper that a linear correction for typical days, the one lead of the fourth round of forecast tests, failed on five other coins. No model or forecast changed.
 
 ## CHG-20261224-006
 
