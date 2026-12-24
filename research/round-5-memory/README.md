@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research round 5, follow-up on shorter memory"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -28,7 +28,7 @@ The prices of the other coins start in 2017 or later. The test therefore says th
 
 ## 4. Run it again
 
-The program builds on the [second program for the networks](../checks/round-5-second-program) and needs the forecasts of the step `round-5-networks`, so it belongs to the group `networks` of `run.py`.
+The program builds on the [second program for the networks](../checks/round-5-second-program) and needs the forecasts of the step `round-5-networks`, so it belongs to the group `networks` of `run.py`. We ran it again from this published version on December 24, 2026: the output is identical.
 
 ## 5. Contents
 

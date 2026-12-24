@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research round 5, networks and mixtures"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -60,7 +60,7 @@ The file [failures.json](failures.json) holds every test, every network and ever
 
 The networks need PyTorch and an Apple graphics chip. One after the other, all fits take about six hours; the scripts ran up to nine of them side by side. The step names begin with `round-5-networks`, and `run.py list` shows them in the right order.
 
-We are repeating the training from this published version. The result will be added here.
+On December 24, 2026, we ran all steps again from this published version, on the same machine and with the stored data. All 558 fits, on the processor and on the graphics chip, gave exactly the same forecasts, and all result files agree apart from run times. On another computer, small differences are possible. We have not tried that.
 
 ## 6. Contents
 

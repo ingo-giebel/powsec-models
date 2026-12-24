@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.4.0"
+version: "0.4.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -53,7 +53,7 @@ In the night of December 23, 2026, we ran every step of the first comparison and
 
 On December 24, 2026, we did the same for round 4 and for the checks added with it, again on one machine and with the stored data. The runs that decided gave the same results in all three parts, for the networks apart from run times. The follow-up on other coins, the runs after the results, the second programs, the audit with its own networks and the example of a forced sale agree as well; in a few text outputs, a time, a path or the form of a number differs, and in one a line on the state of the repository. No download was repeated, and the runs of the large simulation were not.
 
-For round 5, we did this on the same day for the value of a better forecast and its checks: all result files are identical. The training of the networks is still being repeated.
+For round 5, we did the same on that day, again on one machine and with the stored data. We repeated all 558 fits of the networks and their comparison models, and every one gave exactly the same forecasts as before. All result files agree: for the value of a better forecast, the networks, the follow-up on shorter memory and the second programs. Only run times differ, and one text output lacks a line of a program warning. No download was repeated.
 
 ## 4. Changes for publication
 
