@@ -5,6 +5,7 @@ extend-exclude = [
   "programs/rust/target/**",
   "docs/DOCUMENTATION-STANDARD.md",
   "**/status-reports/*-status.html",
+  "**/research/*/**/*.py",
 ]
 
 [default]

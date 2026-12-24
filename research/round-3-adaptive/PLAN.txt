@@ -1,0 +1,73 @@
+# Round 3c protocol: risk forecasts that adapt to calmer markets
+
+Written on 2026-12-23 before any Ether or Litecoin series was downloaded or viewed and before any candidate below was run on any data.
+
+## Hypothesis and reason
+The present forecasts (4% move, 90% range, 10% fall within 7 days) learn from all days since 2015 or 2011. Large moves have become rarer at a given measured swing, so the stated level is too high since 2023. The ranking of days carries over from year to year, the level does not. A forecast that takes its level from about the last year and only the ranking from the long history should beat both the all-days rules and the one-year rules.
+
+## What has already been looked at
+- Bitcoin 2011 to 2026-12-22 is NOT unseen. All present models were built and tested on it. The one-year benchmark was computed on 2023-2026 today, and this task exists because the 4% forecast showed no gain there (+0.2%). The candidates below were written with that knowledge. A pass on Bitcoin 2023-2026 alone is therefore weak evidence.
+- Ether and Litecoin have not been used in this project as far as I know. I know from general knowledge that their prices move closely with Bitcoin, that they were more volatile, and that Ether had a flash crash on Coinbase in June 2017. They are a second test, not an independent market.
+- The author of round3-horizon applies the present models to other coins at the same time. I saw the file names of its directory in a listing, not the contents, and will not read them before my run is finished.
+
+## Targets (as in programs/python/forecast.py 1.1.2)
+Day t ends at midnight UTC. All prices up to the end of day t are known at the forecast; there is no publication delay for exchange candles beyond minutes.
+- M: absolute simple return from close t to close t+1 at least 4%. Loss: Brier.
+- R: 5% and 95% quantile of the log return from t to t+1. Loss: mean pinball loss.
+- S: lowest low of days t+1 to t+7 at least 10% below close t. Loss: Brier. An outcome enters training only when its seven days are over.
+
+## Data
+- Bitcoin: M and R on Coinbase BTC-USD from 2015-07-20 (local file history/coinbase-to-now.json with the known repair of 2017-04-15); S on Bitstamp BTC-USD from 2011-08-18 (local file round2/bitstamp.json, unchanged, including the odd high of 2011-11-25). Swapped exchanges only as a sensitivity check.
+- Ether and Litecoin: Coinbase ETH-USD and LTC-USD daily candles, from the first available day to 2026-12-22, for all three targets.
+- Missing days are filled from Bitstamp, then Bitfinex. If a gap stays, the series starts after the last such gap.
+- Suspect candles: Garman-Klass variance above 0.1. If Bitstamp (or, if it has no such day, Bitfinex) shows a high or low that differs by more than 10%, its candle replaces the Coinbase one. Without a second source, the high is capped at 1.35 times the larger, and the low at 1/1.35 times the smaller, of open and close. Every suspect candle is listed.
+
+## Simple rules to beat (all count for the verdict)
+- M, R: all days; all days, same weekday type; last 365 days; last 365 days, same weekday type (weekend or not).
+- S: all days; last 365 days (finished outcomes only).
+Also reported, but outside the verdict: last 90 days, last 730 days, and the present model.
+
+## Candidates
+Common input for M and R: the present one-day swing forecast (V3, refitted daily on all past days). x = its log. Logits have ridge strength 1 on standardized slopes, as now. "Present" is the present model, refitted daily.
+
+| | M: move of 4% | S: fall of 10% (inputs: log swing of 7, 30, 90 days) |
+|---|---|---|
+| 1 window | logit on the last 730 days | logit on the last 1,461 days |
+| 2 fading | logit on all days, weight halves every 365 days | the same, every 730 days |
+| 3 level shift | present logit plus one constant, fitted on the last 365 days (ridge 1 on the constant) | the same, last 365 finished days |
+| 4 average | mean of the logits of the present model and of the one-year weekday rule | mean of the logits of the present model and of the one-year rule |
+| 5 offset | logit(one-year weekday rule) + a + b (x minus its mean over the same days); a, b fitted on all past days | logit(one-year rule) + a + b (x minus its mean over the same days) |
+
+One-year frequencies inside candidates 4 and 5 are (events + 0.5)/(days + 1), so that the logit exists. Candidate 5 uses training days with at least 100 earlier days with x in the year before.
+
+| | R: 90% range |
+|---|---|
+| 1 year | swing times quantiles of the surprises (return / swing) of the last 365 days |
+| 2 two years | the same, last 730 days |
+| 3 fading | weighted quantiles of all surprises, weight halves every 365 days |
+| 4 average | mean of the quantiles of the present model and of the one-year weekday rule |
+| 5 average, two years | mean of the quantiles of candidate 2 and of the one-year weekday rule |
+
+Windows and half-lives are round numbers set here; none is tuned.
+
+## Periods
+- Choice: Bitcoin, origins from 2016-07-01, targets up to 2022-12-31. Per target the candidate with the lowest mean loss is chosen, nothing else is considered.
+- Test 1: Bitcoin, origins from 2023-01-01, targets up to 2026-12-22.
+- Test 2: Ether and Litecoin, all origins from the 501st day of each series, targets up to 2026-12-22. The chosen candidate is used unchanged. Mean loss = average of the two coin means.
+
+## Test
+Gain G = half the relative gain on Bitcoin plus half the relative gain on the average of the two coins, each against the same rule. Standard error: Newey-West with lag 7 on the sum of the weighted, demeaned loss differences per calendar day, so that the common movement of the coins is counted once. Small-sample factor and t distribution as in forecast.py (p_better); for one series the formula is identical to it. One-sided p, largest over all rules of the target. Holm over the three targets.
+Sensitivity: moving-block bootstrap of the same daily sum, blocks of 28 days, 9,999 draws, seed 20261223, also with Holm.
+
+## Pass
+A target passes if the chosen candidate has a lower loss than EVERY rule on Bitcoin 2023-2026 AND on the average of Ether and Litecoin, AND its Holm p of the pooled test is below 0.05. If it passes but the bootstrap Holm p is 0.05 or more, it is called "passes, fragile". Everything else fails.
+Single p values for Bitcoin and for the coins are reported next to it. Unchosen candidates are reported in every period but can never pass.
+
+## Calibration (reported, not part of the pass rule)
+For present and chosen: mean stated minus observed frequency with a 95% interval (Newey-West, lag 28); stated against observed per fifth of days; the same per calendar year; coverage and mean width of the range per year. The level is called right only if this interval contains zero, and its width is given.
+
+## Checks
+- Perturbation: all candles after day t replaced by nonsense, at three dates per series; every forecast and rule up to t must be bit-identical.
+- Present model and rules must reproduce the known Bitcoin figures of year_benchmark.json.
+- The code is first tried on simulated prices only. Then one run on real data decides, and its output is kept.
+- If a target fails: smallest true gain that the pooled test would detect with 80% probability at one-sided 5% and at the Holm level 1.67%: (z_level + 0.84) times the standard error.

@@ -1,0 +1,14 @@
+# Confirmation on untouched history (2015-2022)
+
+Written after the first run of `models.py` (2023-2026) and before any data from before 2023 was downloaded or viewed. No model is changed for this test: same formulas, same settings, same refitting at every origin, code taken from `models.py`.
+
+- Volatility, 1 and 7 days: V1 HAR, V2 +weekday, V3 +falls, V5 average, against all simple rules including the weekday-scaled ones. Coinbase BTC-USD daily candles from July 2015. Scoring from 2016-07-01 to 2022-12-31.
+- 90% range for one day (V3 and V5) against historical quantiles, also by weekday type.
+- Move of 4% tomorrow, logit on V3, against the base rate by weekday type.
+- Next difficulty change: D1, D2 against no change, known part only and pace. All epochs with retarget from 2016-07-01 to 2022-12-31; model parameters from earlier epochs only.
+- Price, 1 and 7 days: P1 momentum (28 days) and P3 weekend against no change. (The stock, futures and fund data do not reach back.)
+
+Primary claims, Holm-corrected together: V3 one day, V5 one day, V3 seven days, D2, R (V3) one day, L one day, P1 seven days. Test: largest one-sided p over all benchmarks; also per calendar year as a stability view. Confirmed means Holm p < 0.05. For the 2023-2026 verdict the development choice stays visible: V5 had been chosen there, V3 had not.
+
+## Amendment after the first run (disclosed)
+Run 1 gave volatility losses of -224% to -269% in 2017 only. Cause: the Coinbase candle of 2017-04-15 has a low of 0.06 USD; Bitstamp reports 1,165. It is the only day with a Garman-Klass variance above 0.1 (value 49). Two reruns replace run 1 for the volatility, range and large-move claims, and all three are reported: (a) Coinbase with this one candle taken from Bitstamp, (b) Bitstamp for all days, without any change. A claim counts as confirmed only if it holds in both (a) and (b). Models and tests are unchanged.

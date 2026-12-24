@@ -1,0 +1,63 @@
+3ee58794712315cd43ec0e1573e986ad8430e545896be44fcc64728400dbb79a  PROTOCOL.md
+Wed Dec 23 21:03:47 CET 2026
+note: written before any new series was downloaded or viewed; only scripts/catalog_check.py (metadata) had run
+88d1eb090f4b348ed765f3cb309f7f2ed33d97232d9ee1d692402351d76d2564  PROTOCOL.md
+Wed Dec 23 21:13:03 CET 2026
+note: amendment 1 (funding source) appended before the run and before any funding data were loaded; first seal above stays valid for the text before the amendment
+4e856bb369fb9f6c2fe1e7693cc5ca1812cbef8f7baa7aa4641b2237fc0eb4d4  scripts/lib.py
+a7492adc959dd59d560259f66d7305446d8ff1387c5c3e700b815546dcff8993  scripts/panel.py
+7b39c461b5161987eeefc64b3291417d371c18f4f57b8b04decb2ee1a0d0997e  scripts/run.py
+c3f68728a1ddc00f63f4f496b32dad3c8aebf795cb69f649b2a9f961ca62e8bd  scripts/fm.py
+f8002cca2794911f60224f779bfc07adf14a094a3a8d079999d9cb619526be02  scripts/fetch.py
+62d747f77315053ad02fdcefd65afb17fa1584d4636edb0f84766a28683113b1  data/adjustments-round1.json
+99e217f9820801dfcbb196a56b27043d2c707c1d9966534c81f0bb3152e64297  data/anchor-round1.json
+e364a51e934da84c5afade1b367c815caf3e082283bd54620167c6155733f2c9  data/btc-bitstamp-round2.json
+aba76d26aa98228ee5b401c91033f9ca9b7c5713da899f6bce8f32abebb6399c  data/btc-bitstamp.json
+fae874b9953b9dd901b50cec47076fb4e28bf4487ac4bf7afb3892350e53c20f  data/btc-coinbase.json
+04c1caa6a863f535c9b233d6c017cdddcd3417303bba794d974723f810b98075  data/btc-coinmetrics-round2.json
+4f2f183813bd488c14cfbcf98b2ceb27ab978aff7d077f753fefa7813e7d409a  data/btc-dvol-hourly.json
+b49337da9f91f32847b33207e5f814321a5c7f2206e8010071685580840721c4  data/btc-funding-bybit.json
+736ad54fe41b5346056512385bbe03d0b247d3abccd7e6b8296c76ac264b21a8  data/eth-bitstamp.json
+0b1b41dd4282f8d97eb5f7e3482d73cb7ba15fdb918a17b6024dbdd3caf589cb  data/eth-coinbase.json
+ab52c088ad69bc387ed0cef956bacb35fa902216492ceb26041976168bd54fbd  data/eth-coinmetrics.json
+907225eb109a765c697949f73a2128aa0c6de90e0802db4ac1b8b5d373cddd7d  data/eth-dvol-hourly.json
+a00753946ead46a6716c77df831a1ffd2b8428717a277eff4fbd0dc3c83629cc  data/eth-funding-bybit.json
+31f1980a9fc146a345117163df1802db735975c4def2a5809e99ab4bd82dd774  data/stablecoins-coinmetrics.json
+Wed Dec 23 21:15:52 CET 2026
+note: code and data as used for run 1, hashed immediately before it
+a52a01b14e5b82ce0dd61f2290c0465ffdaf0fa147807f6a78aa1e05bd168976  run1.log
+9b46aed325d6311bdc32fbbea86f9045cf7ea80c209cf5ce1165e8022863b7d9  results.json
+Wed Dec 23 21:16:08 CET 2026
+note: first output of run 1, kept unchanged as run1-first-output.log and results-run1.json
+d71a017f89cc762dde05edc4b857d41927706e92b3ca08552b1602a76e50c03f  REPORT.md
+9b46aed325d6311bdc32fbbea86f9045cf7ea80c209cf5ce1165e8022863b7d9  results.json
+9b46aed325d6311bdc32fbbea86f9045cf7ea80c209cf5ce1165e8022863b7d9  results-run1.json
+a52a01b14e5b82ce0dd61f2290c0465ffdaf0fa147807f6a78aa1e05bd168976  run1-first-output.log
+fe5e051c0eb7a4d835b70a05c4877c9517d0c46cf67b653b30aa4a4ffef44e30  posthoc.json
+5ec43f57eac01bed47461238b5e23a36657157dd1cfc7f5f916b4bd30f20c278  posthoc.log
+56353cf7431d696bfed4c028b526e885f9d0cc5a861f3922bc399859c6d600a8  scripts/catalog_check.py
+5c5b827755fafc537d9a6ed8e4f908e7f5b1255ff495b7ce4576eef198d1c2f1  scripts/check_data.py
+f8002cca2794911f60224f779bfc07adf14a094a3a8d079999d9cb619526be02  scripts/fetch.py
+c3f68728a1ddc00f63f4f496b32dad3c8aebf795cb69f649b2a9f961ca62e8bd  scripts/fm.py
+4e856bb369fb9f6c2fe1e7693cc5ca1812cbef8f7baa7aa4641b2237fc0eb4d4  scripts/lib.py
+a7492adc959dd59d560259f66d7305446d8ff1387c5c3e700b815546dcff8993  scripts/panel.py
+e051d65baad04979b954db40cf90320860424d0f33d58798ffbb86795fe6c560  scripts/posthoc.py
+7b39c461b5161987eeefc64b3291417d371c18f4f57b8b04decb2ee1a0d0997e  scripts/run.py
+e7b4840e99d0cc0ac145022e276ef7a7a60a50d784b52c67b2d73f765986e157  scripts/tables.py
+69a3d157a0d8c09a00499fc6825cb6b79c9a3964f89e4d4f0c191998f41e9d83  tables.md
+6d28935934c61de04c04889998fb5cbe5783ac4db789c3490505dbf174aebc73  data-check.log
+93cd39387146f3e9d1b184c01f5997b6f1125fdbd0b947bae7bd795d59e3d833  fetch.log
+Wed Dec 23 21:20:53 CET 2026
+note: final deliverables; results.json is the unchanged output of run 1
+78a68dfdd48d7df0257e2ec8a2ba8ab0a7d4f72da26a24ca7b139c2014cfb709  PROTOCOL.md
+Wed Dec 23 21:21:41 CET 2026
+note: amendment 2 appended after run 1 and before amend2.py was written or run
+8598c6fdb20e894bc808d328fc3a04e87446226e94579360ce5b30177cc054cd  REPORT.md
+40afb8293339e9d2a57b0f21033d617d380b87898bbad6e4821212424e3db365  amend2.json
+bafdae9c0f35f2088eedd88b333038a49c55309f07391d9d41f9b9308ca5140d  amend2.log
+2e10fc11b1a07639e92afe0f6fdefd2119f5399372a7c955eec11df377312483  scripts/amend2.py
+Wed Dec 23 21:22:39 CET 2026
+note: report and amendment-2 output, final
+7ec140d0c8bc7f47576cf235f84ec8ae89f326020d69054fcccaa257874e763b  REPORT.md
+Wed Dec 23 21:22:55 CET 2026
+note: REPORT.md after the last trim; this hash supersedes the one above

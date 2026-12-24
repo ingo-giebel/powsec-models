@@ -1,0 +1,84 @@
+# Round 3a protocol: direction of the Bitcoin price, and five other targets
+
+Written on 2026-12-23 before any new series was downloaded or viewed. Read before writing: the brief, the common rules, the earlier protocols and results (rounds 1 and 2, forecast study, rebuild, independent read). Only catalog metadata were queried beforehand (`scripts/catalog_check.py`: which Coin Metrics series exist, first and last date; no values).
+
+## 0. What is not untouched
+- Bitcoin daily prices 2011-08 to 2026-12 (Bitstamp, Coinbase) were used by every earlier round. Round 1 chose and tested swing, range and move models on 2016 to 2026; round 2 tested fees, mining power, falls, ranges and returns on 2014 to 2026. Squared-error tests of the return were run for 1, 7, 30 and 90 days with 15 specifications (momentum 28 days, stock spillover, weekend, futures basis, ridge; trend against the 200-day mean, MVRV, exchange net flow over 30 days, active addresses, their mean; and five in the forecast study on 2025 to 2026). Hit rates were printed there but never tested.
+- Coin Metrics fees, block counts, mining power, exchange flows, supply, MVRV: seen in round 2 for all years. Difficulty adjustments: seen in round 1 for all years.
+- Coinbase daily volume was downloaded with the candles in round 1 but never analyzed.
+- New for the project: BitMEX funding rates, Deribit DVOL, stablecoin supply, the Coinbase-Bitstamp gap as a signal, all Ether series.
+- No period of this round is unseen. Test years are held out from the ranking of candidates within this round only, not from rolling fitting and not from earlier research. Target T1 below is a close relative of the swing model V3, which was chosen with knowledge of 2016 to 2026.
+
+## 1. Common rules
+- Origin t = close of the UTC day t (24:00 UTC). Target of horizon h is known at the close of day t+h. Last day: 2026-12-22.
+- Periods: development = targets up to 2019-12-31; test A = origin from 2020-01-01 and target up to 2022-12-31; test B = origin from 2023-01-01 and target up to 2026-12-22. No target crosses a period border. Exception DVOL (starts 2021-03-24): development = targets up to 2022-12-31, A' = origin from 2023-01-01 and target up to 2024-12-31, B' = origin from 2025-01-01 and target up to 2026-12-22.
+- All models are refitted on an expanding window with pairs whose target was known at the origin (s <= t-h). The development period only ranks candidates; the fitted numbers keep moving through the test years.
+- Availability and lags: exchange candles of day t close at the origin (lag 0). BitMEX funding: settlements stamped up to 20:00 UTC of day t. Deribit DVOL: close of the hourly candle that starts at 22:00 UTC of day t (fallback if hourly data are missing: the 12-hour candle that starts at 00:00 UTC of day t). Coin Metrics estimates (stablecoin supply, exchange flows) of day t are published after 01:30 UTC of day t+1, so they are used up to day t-1 only. Facts every node knows at midnight (block heights, fees, difficulty) are used up to day t, although Coin Metrics publishes them later. Later revisions of Coin Metrics exchange tagging cannot be checked.
+- Faulty records: no candle is replaced. The Coinbase-Bitstamp gap is clipped at +-5%; clipped days are listed. Zero spans are floored at 0.01%.
+- Tests on pooled A+B, in time order, one-sided. Daily series: t-test of the mean with Newey-West (Bartlett) variance, lag max(2(h-1), 7), Student t with floor(n/h)-1 degrees of freedom; and a centred moving-block bootstrap of the mean (block max(2h, 28) days, 9,999 draws, seed 20261223). The p-value of a test is the LARGER of the two. If a target has several simple rules, the largest p over the rules counts.
+- Correction: Holm over all tests of a family, whether a candidate was ranked first in development or not. Family 1 = all 48 direction tests (8 candidates x 3 horizons x 2 questions). Family 2 = all 16 tests of part 2. A candidate that cannot be run stays in the count as failed.
+- One run decides. Code is developed on synthetic data only; the first run on real data is kept (`run1-*.log`, `results.json`). Every later change is an amendment with reason and both results.
+- No look-ahead proof: all raw inputs after 2021-06-30, and again after 2024-06-30, are replaced by noise; every forecast with an origin up to the cut must be bit-identical.
+- If a source cannot be reached, the candidate is reported as not run. No substitute source without an amendment.
+- For each failed test the report gives the smallest effect that would have been detected with 80% power, at 5% uncorrected and at the Holm bound.
+
+## 2. Part 1: direction
+**Hypothesis.** The sign of the close-to-close change of the Bitstamp BTC/USD price over 1, 7 and 30 days cannot be forecast better than by a constant. Reason to test: leverage, cross-exchange and liquidity signals are said to lead the price, and earlier rounds measured squared error only. Expected result: none passes.
+
+**Target.** y = 1 if close(t+h) > close(t), else 0; h = 1, 7, 30.
+
+**Constant guesses to beat.** Probability 0.5; frequency of all past days (expanding, at least 365); frequency of the last 365 days; and, in hindsight, the frequency of the test half itself. Calls: always up, always down.
+
+**Model form, the same for all candidates.** p = sigmoid(logit(b) + beta'z), b = expanding base rate, no intercept. z = signal minus its expanding mean, divided by its expanding standard deviation (at least 180 values), clipped at +-4. beta maximizes (1/h) x log-likelihood minus beta'beta/(2 x 0.1^2). The penalty says: one standard deviation of a signal moves the log-odds by about 0.1 (2.5 points of probability); the factor 1/h counts overlapping windows once. Refit every 7 days, at least 365 pairs. All settings are fixed here; nothing is tuned.
+
+**Candidates (the same eight at each horizon).**
+| | Signal | Reason | Earlier rounds |
+|---|---|---|---|
+| K1 | Momentum: 28-day return divided by sqrt(28 x mean daily variance of 90 days), clipped at +-3 | slow diffusion of news | had it (squared error only) |
+| K2 | State-dependent momentum: K1 with one coefficient for calm and one for turbulent days (30-day mean variance below or above its expanding median) | trends continue in calm markets and break in turbulent ones | new |
+| K3 | Coinbase minus Bitstamp close (log), 3-day half-life average minus 90-day mean | US buying pressure shows first on the US fiat exchange | new |
+| K4 | BitMEX XBTUSD funding rate, mean of the last 7 days | crowded leveraged longs pay; unwinding moves the price | new |
+| K5 | Growth of stablecoin supply over 30 days (USDT on Omni, Ethereum, Tron plus USDC on Ethereum; log) | new stablecoins are buying power that has entered | new |
+| K6 | Net flow to exchanges over 7 days, per supply | coins move to exchanges to be sold | had it over 30 days, squared error only |
+| K7 | Implied against realized: log of (DVOL/100)^2 over 365 x mean daily variance of 30 days | fear that is paid for is a risk premium | new; own periods |
+| K8 | Combination: logit(b) + 0.5 x mean of beta'z over K1 to K6 that exist on the day | averaging and shrinking toward the base rate | new |
+Daily variance = Garman-Klass from the Bitstamp candle.
+
+**Conditional question.** A day is "confident" for a candidate if |logit(p) - logit(b)| is at or above the 80th percentile of its own earlier values (at least 250). Asked for every candidate and horizon.
+
+**Scores.** Brier score (binding); log loss; hit rate of the call (up if p >= 0.5) against the better of always-up and always-down in the same half; lean edge = mean of sign(p-b) x (y-b), in points.
+
+**Tests.** All days: mean of (y-b)(p-b) > 0, which is the Brier gain over the base rate without the noise of the fitted number. Confident days: mean of sign(p-b)(y-b) on confident days, zero on the others, > 0.
+
+**Pass rule, all days.** (a) Brier below every constant guess, including the hindsight frequency, in A and in B separately; (b) Holm p < 0.05 in family 1; (c) Ether: the Bitcoin coefficients of each origin applied to the Ether signals (Coinbase ETH-USD; own standardization and own base rate; BitMEX ETHUSD funding; Deribit ETH DVOL; Ether exchange flows; the same stablecoin series; Coinbase minus Bitstamp for Ether) give a positive mean of (y-b)(p-b) over the test years in which the data exist; (d) K3 only: the test statistic stays positive when the signal is one day older, because the last trades of the two exchanges are seconds apart and bounce could mimic skill.
+**Pass rule, confident days.** Hit rate of the lean call above the better constant call on the same days in A and in B; Holm p < 0.05 in family 1; positive Ether statistic.
+The candidate with the lowest development Brier relative to the base rate is marked for each horizon; it gets no easier test.
+
+**Plausibility, not a criterion.** Rule: hold Bitcoin on the next day if p >= b, else cash; for 7 and 30 days the mean of the last h such positions. Gain = timing gain against holding the rule's own average position, minus 10 basis points per unit traded (30 as a second figure), in percentage points per year.
+
+## 3. Part 2: other targets
+Pass rule for all: loss below every simple rule in A and in B separately, and Holm p < 0.05 in family 2. Squared and pinball losses use the tests of section 1 on loss differences; T3 uses the one-sided Wilcoxon signed-rank test over epochs and a bootstrap with blocks of 4 epochs.
+
+| | Target, who needs it | Why predictable | Simple rules | Candidates | Loss |
+|---|---|---|---|---|---|
+| T1 | High-low span of tomorrow in percent (Bitstamp); holders, traders | swings cluster; weekends are calm | last day; mean and median of 7 and of 30 days; median of all days; 30-day median times weekday factor | H1 regression of the log span on the log spans of the last day, 7 and 30 days; H2 = H1 + weekday of the target day (Sat, Sun, Mon) + negative returns of the last day and 7 days | absolute error, points |
+| T2 | Largest fall within 30 days: 100 x max(0, 1 - lowest low of days t+1..t+30 / close t); 50% and 90% quantile; holders with loans | falls scale with swings | quantiles of all past values; of the last 365 days | Q1 sqrt(30 x mean variance of 30 days) times past quantiles of the standardized fall; Q2 the same with the mean of the 30-day and the 365-day variance | mean pinball of both quantiles |
+| T3 | Difficulty change AFTER the next one, forecast at the first close with 1,008 blocks of the current epoch; miners | mining power grows in persistent trends; machines follow revenue | no change; mean of all past changes; last change; mean of the last 6; block pace of the current epoch | A1 regression on the pace of the current epoch and the mean of the last 6 changes; A2 = A1 + 60-day price change + revenue per hash in USD against its 365-day mean | absolute error, points |
+| T4 | Miner revenue per unit of mining power, mean of the next 14 days (log), in BTC and in USD; miners | difficulty is fixed until the adjustment, the adjustment follows the block pace, fees persist | last day; mean of 7 days; mean of 14 days | M1 current difficulty until the expected adjustment, then the pace estimate; subsidy by expected height; fees per block = 7-day mean. M2 = M1 with the round-1 estimate D2 in place of the pace. M3 = M2 with a regression for fees (last day, 7, 30 days). USD: times today's price | squared error of logs |
+| T5 | Coinbase BTC-USD volume in BTC, tomorrow and mean of the next 7 days (log); users, exchanges | activity persists, has a weekly rhythm and follows swings | last day; same weekday last week (1 day); mean of 7 and of 30 days | U1 regression on the logs of the last day, 7 and 30 days; U2 = U1 + weekday of the target day (1 day) + log variance of the last day and 7 days | squared error of logs |
+
+Revenue per unit of mining power on day d = (new coins + fees) / Coin Metrics mining power, which equals reward per block x 86,400 / (difficulty x 2^32). Development scores start 2014-01-01 (T1, T2, T4), with the first forecast (T3), 2016-07-01 (T5). Regressions: expanding least squares, refit every 7 days (T3: every epoch, at least 60 epochs). Tests: 2 + 2 + 2 + 6 + 4 = 16.
+Q2 was shaped by a known result: the 30-day swing model of round 2 lost 44% in test B.
+
+## Amendment 1 (2026-12-23, before the run and before any funding data were loaded)
+**Reason.** BitMEX answers every request from this host with HTTP 403 ("Request blocked"), also for instrument metadata. The block is the provider's and is not worked around. No funding value has been seen; no part of the run on real data has taken place.
+**Change.** K4 uses the funding rate of the Bybit inverse perpetual BTCUSD (public endpoint `v5/market/funding/history`, listed since November 2018), and ETHUSD for Ether. Only time endpoints were queried to see which exchanges answer (Bybit, Binance, Deribit, Kraken Futures, OKX all did); Bybit was taken because its perpetual is the oldest of them. No splicing with other exchanges.
+**Timing.** Bybit settles at 00:00, 08:00 and 16:00 UTC. Day t uses the settlements stamped after 20:00 UTC of day t-1 and up to 20:00 UTC of day t, that is the three up to 16:00 UTC of day t. The settlement at the origin itself is not used.
+**Periods.** Unchanged: test A and B as for the other candidates. Because the series starts in late 2018 and a forecast needs 180 days for the scaling and 365 training pairs, K4 has no development score and its test A starts with its first forecast (expected mid-2020). It cannot be marked as development winner. K8 uses K4 from the first day on which it exists. The family stays at 48 tests.
+**Both results.** There is no result with BitMEX; K4 as first specified is "not run".
+
+## Amendment 2 (2026-12-23, AFTER run 1; rules to beat only, models unchanged)
+**Reason.** An additional rule of the project lead (written about 21:00 CET, after this work had started) asks that every probability, frequency or range target is also measured against a rule that looks only at the last 365 days and, for one day ahead, against "last 365 days, same weekday type". I read it only after run 1 had finished and its output was hashed, so this amendment is written with the results of run 1 known. It can only make passing harder.
+**What was already there.** Direction at 1, 7 and 30 days: the frequency of the last 365 days was among the constant guesses in run 1. T2 (largest fall): the quantiles of the last 365 days were among the simple rules in run 1.
+**What is added.** (a) Direction, 1 day: the frequency of "up" among those of the last 365 known days whose target day has the same weekday type as tomorrow (Saturday or Sunday, or not), as in `simple_groups` of `forecast.py` 1.1.2. (b) T1, span of tomorrow: the median of the last 365 days, and the median of those of the last 365 days that have the same weekday type as tomorrow. T1 is a size and not a probability; the rules are added in the spirit of the request. T3, T4 and T5 forecast levels and stay as they were.
+**Both versions.** Run 1 stays the decisive record (`results.json`). The second version (`amend2.json`, `amend2.log`) recomputes the verdicts with the added rules; the family sizes (48 and 16) and all models are unchanged. A result counts as passed in the report only if it passes in both versions.

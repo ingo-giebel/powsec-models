@@ -1,0 +1,4342 @@
+{
+  "late_records": {
+    "chain": 0,
+    "flow": 0,
+    "mnav": 0,
+    "spot": 0
+  },
+  "A": [
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "historical mean",
+      "n": 292,
+      "r2": -0.00658766243887321,
+      "hit": 0.4897260273972603,
+      "up": 0.4897260273972603,
+      "p": 0.7768973510187112,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "past returns",
+      "n": 292,
+      "r2": 0.00023429607017755316,
+      "hit": 0.5171232876712328,
+      "up": 0.4897260273972603,
+      "p": 0.3503034243480541,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "network",
+      "n": 292,
+      "r2": 0.0005694585808535546,
+      "hit": 0.5205479452054794,
+      "up": 0.4897260273972603,
+      "p": 0.2423974984836512,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "capital flows",
+      "n": 292,
+      "r2": -0.0021893286413230406,
+      "hit": 0.523972602739726,
+      "up": 0.4897260273972603,
+      "p": 0.2987657150840146,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "average of the four",
+      "n": 292,
+      "r2": 0.0010802969355385716,
+      "hit": 0.523972602739726,
+      "up": 0.4897260273972603,
+      "p": 0.2961601979573784,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "historical mean",
+      "n": 401,
+      "r2": -0.011398317122429225,
+      "hit": 0.486284289276808,
+      "up": 0.486284289276808,
+      "p": 0.7511740303832656,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "past returns",
+      "n": 401,
+      "r2": -0.011687335180623704,
+      "hit": 0.48877805486284287,
+      "up": 0.486284289276808,
+      "p": 0.8691950024685793,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "network",
+      "n": 401,
+      "r2": -0.009014782311145275,
+      "hit": 0.49875311720698257,
+      "up": 0.486284289276808,
+      "p": 0.5266834728825738,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "capital flows",
+      "n": 401,
+      "r2": -0.007287807561061177,
+      "hit": 0.5037406483790524,
+      "up": 0.486284289276808,
+      "p": 0.4956233883363749,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "average of the four",
+      "n": 401,
+      "r2": -0.00853997813215579,
+      "hit": 0.5012468827930174,
+      "up": 0.486284289276808,
+      "p": 0.696331096832794,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "historical mean",
+      "n": 286,
+      "r2": -0.03596708980343588,
+      "hit": 0.44405594405594406,
+      "up": 0.44405594405594406,
+      "p": 0.7585625007580798,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "past returns",
+      "n": 286,
+      "r2": 0.0030206292006216273,
+      "hit": 0.4755244755244755,
+      "up": 0.44405594405594406,
+      "p": 0.2694279265055629,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "network",
+      "n": 286,
+      "r2": -0.041873144249748195,
+      "hit": 0.4825174825174825,
+      "up": 0.44405594405594406,
+      "p": 0.5063547553470882,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "capital flows",
+      "n": 286,
+      "r2": -0.04429482539613128,
+      "hit": 0.5454545454545454,
+      "up": 0.44405594405594406,
+      "p": 0.40578167453066005,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "average of the four",
+      "n": 286,
+      "r2": -0.006368331907126379,
+      "hit": 0.479020979020979,
+      "up": 0.44405594405594406,
+      "p": 0.44885326105016515,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "historical mean",
+      "n": 395,
+      "r2": -0.10579565770193144,
+      "hit": 0.4962025316455696,
+      "up": 0.4962025316455696,
+      "p": 0.8255015015087513,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "past returns",
+      "n": 395,
+      "r2": -0.07089763421632589,
+      "hit": 0.5088607594936709,
+      "up": 0.4962025316455696,
+      "p": 0.7518810883403453,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "network",
+      "n": 395,
+      "r2": -0.07028508863081084,
+      "hit": 0.5037974683544304,
+      "up": 0.4962025316455696,
+      "p": 0.3953595422626645,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "capital flows",
+      "n": 395,
+      "r2": -0.044593060716296984,
+      "hit": 0.5215189873417722,
+      "up": 0.4962025316455696,
+      "p": 0.30991661737847553,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "average of the four",
+      "n": 395,
+      "r2": -0.0568836572890854,
+      "hit": 0.5265822784810127,
+      "up": 0.4962025316455696,
+      "p": 0.5703529000583021,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "historical mean",
+      "n": 263,
+      "r2": -0.09069712975089406,
+      "hit": 0.5665399239543726,
+      "up": 0.5665399239543726,
+      "p": 0.6497240384712601,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "past returns",
+      "n": 263,
+      "r2": -0.07211363082500077,
+      "hit": 0.55893536121673,
+      "up": 0.5665399239543726,
+      "p": 0.6286277150765393,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "network",
+      "n": 263,
+      "r2": -0.39219925707266756,
+      "hit": 0.40304182509505704,
+      "up": 0.5665399239543726,
+      "p": 0.9765242475070534,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "capital flows",
+      "n": 263,
+      "r2": -0.2036505591107567,
+      "hit": 0.3688212927756654,
+      "up": 0.5665399239543726,
+      "p": 0.8531179502249568,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "average of the four",
+      "n": 263,
+      "r2": -0.14263318091687616,
+      "hit": 0.4068441064638783,
+      "up": 0.5665399239543726,
+      "p": 0.953807423905855,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "historical mean",
+      "n": 372,
+      "r2": -0.3697304781110118,
+      "hit": 0.4381720430107527,
+      "up": 0.4381720430107527,
+      "p": 0.7632364487211082,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "past returns",
+      "n": 372,
+      "r2": -0.3655264907509306,
+      "hit": 0.4381720430107527,
+      "up": 0.4381720430107527,
+      "p": 0.7702065959877908,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "network",
+      "n": 372,
+      "r2": -0.47101291716791915,
+      "hit": 0.4032258064516129,
+      "up": 0.4381720430107527,
+      "p": 0.6165597961916309,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "capital flows",
+      "n": 372,
+      "r2": -0.5335885212662483,
+      "hit": 0.4435483870967742,
+      "up": 0.4381720430107527,
+      "p": 0.8110875628870962,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "average of the four",
+      "n": 372,
+      "r2": -0.39133019918584,
+      "hit": 0.4381720430107527,
+      "up": 0.4381720430107527,
+      "p": 0.7446462756876213,
+      "better": false
+    }
+  ],
+  "B": [
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "last day",
+      "n": 292,
+      "qlike": 0.8726459405182008,
+      "mse_log": 1.3779671540254588,
+      "corr_log": 0.42543711604728374,
+      "best_benchmark": "30-day mean",
+      "gain": -0.6603447886307456,
+      "gain_log": -0.18182358957070832,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "30-day mean",
+      "n": 292,
+      "qlike": 0.5255811603069837,
+      "mse_log": 1.165966872032059,
+      "corr_log": 0.3955212192062306,
+      "best_benchmark": "30-day mean",
+      "gain": 0.0,
+      "gain_log": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "expanding mean",
+      "n": 292,
+      "qlike": 0.6641255926844801,
+      "mse_log": 1.7161687934767076,
+      "corr_log": 0.08217489644435795,
+      "best_benchmark": "30-day mean",
+      "gain": -0.26360235647825525,
+      "gain_log": -0.4718846947047055,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "HAR",
+      "n": 292,
+      "qlike": 0.43600221838146924,
+      "mse_log": 1.1221712374782162,
+      "corr_log": 0.5080751499139737,
+      "best_benchmark": "30-day mean",
+      "gain": 0.17043788607870336,
+      "gain_log": 0.03756164570740794,
+      "p": 0.012317734518585118,
+      "better": true,
+      "holm": 0.11085961066726606,
+      "useful": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "EWMA",
+      "n": 292,
+      "qlike": 0.5138767592185781,
+      "mse_log": 1.1663162237678846,
+      "corr_log": 0.4280946308567277,
+      "best_benchmark": "30-day mean",
+      "gain": 0.022269445658153364,
+      "gain_log": -0.00029962406669126196,
+      "p": 0.3742254021821176,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "GARCH",
+      "n": 292,
+      "qlike": 0.5085250075393656,
+      "mse_log": 1.3479361734417885,
+      "corr_log": 0.42430625845428344,
+      "best_benchmark": "30-day mean",
+      "gain": 0.03245198659262416,
+      "gain_log": -0.15606729983039003,
+      "p": 0.36024840542852177,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "last day",
+      "n": 401,
+      "qlike": 1.0525453459861605,
+      "mse_log": 1.5351754388904055,
+      "corr_log": 0.43048726325405146,
+      "best_benchmark": "30-day mean",
+      "gain": -0.7184405113758929,
+      "gain_log": -0.0820805161947098,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "30-day mean",
+      "n": 401,
+      "qlike": 0.6125003100301829,
+      "mse_log": 1.4187257010125907,
+      "corr_log": 0.3343856025811057,
+      "best_benchmark": "30-day mean",
+      "gain": 0.0,
+      "gain_log": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "expanding mean",
+      "n": 401,
+      "qlike": 0.6564143543601598,
+      "mse_log": 1.913014236525888,
+      "corr_log": 0.0486641938646187,
+      "best_benchmark": "30-day mean",
+      "gain": -0.07169636261541301,
+      "gain_log": -0.3484031727630701,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "HAR",
+      "n": 401,
+      "qlike": 0.4731586761694281,
+      "mse_log": 1.285307286844817,
+      "corr_log": 0.49780486427574083,
+      "best_benchmark": "30-day mean",
+      "gain": 0.22749642992652253,
+      "gain_log": 0.09404102151145122,
+      "p": 0.00906193695967,
+      "better": true
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "EWMA",
+      "n": 401,
+      "qlike": 0.5521474393186357,
+      "mse_log": 1.2920275187412689,
+      "corr_log": 0.4044564605206206,
+      "best_benchmark": "30-day mean",
+      "gain": 0.09853524924513601,
+      "gain_log": 0.08930421305604963,
+      "p": 0.09256146385577087,
+      "better": true
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "GARCH",
+      "n": 401,
+      "qlike": 0.5448419501622132,
+      "mse_log": 1.5762501515150535,
+      "corr_log": 0.4180086995379713,
+      "best_benchmark": "30-day mean",
+      "gain": 0.11046257244283786,
+      "gain_log": -0.11103235134884248,
+      "p": 0.1568309733907997,
+      "better": true
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "last day",
+      "n": 286,
+      "qlike": 1.3627191411043182,
+      "mse_log": 1.143328205660752,
+      "corr_log": 0.34803964093833567,
+      "best_benchmark": "30-day mean",
+      "gain": -4.893293517280053,
+      "gain_log": -2.185559439774935,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "30-day mean",
+      "n": 286,
+      "qlike": 0.23123218572240017,
+      "mse_log": 0.35890970715697273,
+      "corr_log": 0.4590528006145968,
+      "best_benchmark": "30-day mean",
+      "gain": 0.0,
+      "gain_log": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "expanding mean",
+      "n": 286,
+      "qlike": 0.26812600303660294,
+      "mse_log": 0.5892120635113545,
+      "corr_log": -0.002743373102793435,
+      "best_benchmark": "30-day mean",
+      "gain": -0.1595531227581557,
+      "gain_log": -0.6416721302376385,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "HAR",
+      "n": 286,
+      "qlike": 0.18199159431050438,
+      "mse_log": 0.3455506772287429,
+      "corr_log": 0.5308819425276757,
+      "best_benchmark": "30-day mean",
+      "gain": 0.21294869162812102,
+      "gain_log": 0.037221144097914105,
+      "p": 0.08852441088230002,
+      "better": true,
+      "holm": 0.7081952870584002,
+      "useful": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "EWMA",
+      "n": 286,
+      "qlike": 0.2423936694997995,
+      "mse_log": 0.3604709217406231,
+      "corr_log": 0.48794655810404397,
+      "best_benchmark": "30-day mean",
+      "gain": -0.048269594228542934,
+      "gain_log": -0.0043498811888293965,
+      "p": 0.6101357144097166,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "GARCH",
+      "n": 286,
+      "qlike": 0.2430250185555656,
+      "mse_log": 0.47437150653070365,
+      "corr_log": 0.38308902701953845,
+      "best_benchmark": "30-day mean",
+      "gain": -0.05099996264068096,
+      "gain_log": -0.3217015228937026,
+      "p": 0.5709064758378413,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "last day",
+      "n": 395,
+      "qlike": 1.2815050105440244,
+      "mse_log": 1.2616149213892283,
+      "corr_log": 0.44523400357109566,
+      "best_benchmark": "expanding mean",
+      "gain": -3.0794706342000175,
+      "gain_log": -1.4650813385508572,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "30-day mean",
+      "n": 395,
+      "qlike": 0.33019996735266494,
+      "mse_log": 0.5117944392580942,
+      "corr_log": 0.42609782305913085,
+      "best_benchmark": "expanding mean",
+      "gain": -0.05113991685226038,
+      "gain_log": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "expanding mean",
+      "n": 395,
+      "qlike": 0.3141351232683471,
+      "mse_log": 0.7268404403094151,
+      "corr_log": -0.006466794882925047,
+      "best_benchmark": "expanding mean",
+      "gain": 0.0,
+      "gain_log": -0.4201804172844379,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "HAR",
+      "n": 395,
+      "qlike": 0.23357415781109844,
+      "mse_log": 0.46252765510524363,
+      "corr_log": 0.5271342271127136,
+      "best_benchmark": "expanding mean",
+      "gain": 0.2564532250296321,
+      "gain_log": 0.09626283596255658,
+      "p": 0.004331862851446119,
+      "better": true
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "EWMA",
+      "n": 395,
+      "qlike": 0.2792141550598629,
+      "mse_log": 0.4739441079951144,
+      "corr_log": 0.47070722557564604,
+      "best_benchmark": "expanding mean",
+      "gain": 0.11116543685136815,
+      "gain_log": 0.07395612058202172,
+      "p": 0.2510432971310956,
+      "better": true
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "GARCH",
+      "n": 395,
+      "qlike": 0.2679721081289053,
+      "mse_log": 0.6135209644548439,
+      "corr_log": 0.38788415264643006,
+      "best_benchmark": "expanding mean",
+      "gain": 0.14695273377631013,
+      "gain_log": -0.1987644206221042,
+      "p": 0.002537149582933123,
+      "better": true
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "last day",
+      "n": 263,
+      "qlike": 1.411651426637508,
+      "mse_log": 1.2304029830895802,
+      "corr_log": 0.15322179749935852,
+      "best_benchmark": "expanding mean",
+      "gain": -8.608062906798867,
+      "gain_log": -2.4381656131724947,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "30-day mean",
+      "n": 263,
+      "qlike": 0.22721270600213303,
+      "mse_log": 0.38196055021766817,
+      "corr_log": 0.039574564661579416,
+      "best_benchmark": "expanding mean",
+      "gain": -0.546468151626126,
+      "gain_log": -0.06732806031503347,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "expanding mean",
+      "n": 263,
+      "qlike": 0.1469236244944435,
+      "mse_log": 0.3578661185998693,
+      "corr_log": -0.051337774012760434,
+      "best_benchmark": "expanding mean",
+      "gain": 0.0,
+      "gain_log": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "HAR",
+      "n": 263,
+      "qlike": 0.13064743407167914,
+      "mse_log": 0.29850650116939004,
+      "corr_log": 0.08585352264818626,
+      "best_benchmark": "expanding mean",
+      "gain": 0.11077994079420428,
+      "gain_log": 0.16587101808553528,
+      "p": 0.1683938783000793,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "EWMA",
+      "n": 263,
+      "qlike": 0.22047147328485525,
+      "mse_log": 0.38220178611091793,
+      "corr_log": 0.13745476802656087,
+      "best_benchmark": "expanding mean",
+      "gain": -0.5005855868549804,
+      "gain_log": -0.06800215568397627,
+      "p": 0.8266766736945983,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "h": 30,
+      "period": "primary",
+      "model": "GARCH",
+      "n": 263,
+      "qlike": 0.14178466690032554,
+      "mse_log": 0.34586963342981353,
+      "corr_log": 0.20411824808816773,
+      "best_benchmark": "expanding mean",
+      "gain": 0.03497706792764499,
+      "gain_log": 0.03352227144886277,
+      "p": 0.09850724583816717,
+      "better": true,
+      "holm": 0.7081952870584002,
+      "useful": false
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "last day",
+      "n": 372,
+      "qlike": 2.185280830966879,
+      "mse_log": 1.5431949838809689,
+      "corr_log": 0.2230624788719675,
+      "best_benchmark": "expanding mean",
+      "gain": -11.687969567724535,
+      "gain_log": -4.1336137575315925,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "30-day mean",
+      "n": 372,
+      "qlike": 0.18531442691402444,
+      "mse_log": 0.30060597792674354,
+      "corr_log": 0.5045464692803775,
+      "best_benchmark": "expanding mean",
+      "gain": -0.07595498749015994,
+      "gain_log": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "expanding mean",
+      "n": 372,
+      "qlike": 0.17223250885829386,
+      "mse_log": 0.4377107042556876,
+      "corr_log": -0.04232744653082357,
+      "best_benchmark": "expanding mean",
+      "gain": 0.0,
+      "gain_log": -0.4560944771442832,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "HAR",
+      "n": 372,
+      "qlike": 0.15400259819592163,
+      "mse_log": 0.3505742608771625,
+      "corr_log": 0.3086686924984354,
+      "best_benchmark": "expanding mean",
+      "gain": 0.10584477218160415,
+      "gain_log": -0.16622518053382151,
+      "p": 0.23179069190101537,
+      "better": true
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "EWMA",
+      "n": 372,
+      "qlike": 0.25625101879610257,
+      "mse_log": 0.41260290255027193,
+      "corr_log": 0.30586033048626626,
+      "best_benchmark": "expanding mean",
+      "gain": -0.48782027559579855,
+      "gain_log": -0.37257051704680877,
+      "p": 0.8115315909252079,
+      "better": false
+    },
+    {
+      "h": 30,
+      "period": "second",
+      "model": "GARCH",
+      "n": 372,
+      "qlike": 0.17125262658693155,
+      "mse_log": 0.4316123493362836,
+      "corr_log": 0.08981694800925072,
+      "best_benchmark": "expanding mean",
+      "gain": 0.005689299179683416,
+      "gain_log": -0.4358076054011999,
+      "p": 0.3757719167811592,
+      "better": true
+    }
+  ],
+  "C": [
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "historical quantiles",
+      "n": 292,
+      "pinball": 0.0028862767245326046,
+      "coverage": 0.9075342465753424,
+      "below": 0.04452054794520548,
+      "above": 0.04794520547945205,
+      "width": 0.07897890014431068,
+      "best_benchmark": "historical quantiles",
+      "gain": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "normal, constant variance",
+      "n": 292,
+      "pinball": 0.0028939114269259125,
+      "coverage": 0.9143835616438356,
+      "below": 0.03767123287671233,
+      "above": 0.04794520547945205,
+      "width": 0.08079567048987667,
+      "best_benchmark": "historical quantiles",
+      "gain": -0.0026451733918702036,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "primary",
+      "model": "HAR volatility",
+      "n": 292,
+      "pinball": 0.002714267329377019,
+      "coverage": 0.8938356164383562,
+      "below": 0.05821917808219178,
+      "above": 0.04794520547945205,
+      "width": 0.07261177423673199,
+      "best_benchmark": "historical quantiles",
+      "gain": 0.05959560068982661,
+      "p": 0.10417129035682804,
+      "better": true,
+      "holm": 0.20834258071365608,
+      "useful": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "historical quantiles",
+      "n": 401,
+      "pinball": 0.002821160699974277,
+      "coverage": 0.9276807980049875,
+      "below": 0.04738154613466334,
+      "above": 0.02493765586034913,
+      "width": 0.08115457052964468,
+      "best_benchmark": "normal, constant variance",
+      "gain": -0.004464228199320797,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "normal, constant variance",
+      "n": 401,
+      "pinball": 0.0028086223687942623,
+      "coverage": 0.9326683291770573,
+      "below": 0.03740648379052369,
+      "above": 0.029925187032418952,
+      "width": 0.08243631022207358,
+      "best_benchmark": "normal, constant variance",
+      "gain": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 1,
+      "period": "second",
+      "model": "HAR volatility",
+      "n": 401,
+      "pinball": 0.002726212191109,
+      "coverage": 0.8977556109725686,
+      "below": 0.06234413965087282,
+      "above": 0.0399002493765586,
+      "width": 0.07491153508755816,
+      "best_benchmark": "normal, constant variance",
+      "gain": 0.029341850510376966,
+      "p": 0.11860770756585538,
+      "better": true
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "historical quantiles",
+      "n": 286,
+      "pinball": 0.008701487393308829,
+      "coverage": 0.9055944055944056,
+      "below": 0.06643356643356643,
+      "above": 0.027972027972027972,
+      "width": 0.20758773836875916,
+      "best_benchmark": "normal, constant variance",
+      "gain": -0.03167943403715001,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "normal, constant variance",
+      "n": 286,
+      "pinball": 0.008434293741088082,
+      "coverage": 0.9090909090909091,
+      "below": 0.06293706293706294,
+      "above": 0.027972027972027972,
+      "width": 0.21380022439490076,
+      "best_benchmark": "normal, constant variance",
+      "gain": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "primary",
+      "model": "HAR volatility",
+      "n": 286,
+      "pinball": 0.009008443476969984,
+      "coverage": 0.8986013986013986,
+      "below": 0.06993006993006994,
+      "above": 0.03146853146853147,
+      "width": 0.19703477435341005,
+      "best_benchmark": "normal, constant variance",
+      "gain": -0.06807324400914605,
+      "p": 0.8741207954947094,
+      "better": false,
+      "holm": 0.8741207954947094,
+      "useful": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "historical quantiles",
+      "n": 395,
+      "pinball": 0.007095693662116863,
+      "coverage": 0.9215189873417722,
+      "below": 0.07848101265822785,
+      "above": 0.0,
+      "width": 0.21582464031414123,
+      "best_benchmark": "normal, constant variance",
+      "gain": -0.1127646506761466,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "normal, constant variance",
+      "n": 395,
+      "pinball": 0.00637663467994362,
+      "coverage": 0.9417721518987342,
+      "below": 0.05063291139240506,
+      "above": 0.007594936708860759,
+      "width": 0.21812099150082656,
+      "best_benchmark": "normal, constant variance",
+      "gain": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "h": 7,
+      "period": "second",
+      "model": "HAR volatility",
+      "n": 395,
+      "pinball": 0.007207799186582652,
+      "coverage": 0.8911392405063291,
+      "below": 0.09620253164556962,
+      "above": 0.012658227848101266,
+      "width": 0.2051682759901777,
+      "best_benchmark": "normal, constant variance",
+      "gain": -0.13034532294178436,
+      "p": 0.9853682272314229,
+      "better": false
+    }
+  ],
+  "D": [
+    {
+      "event": "fall of 10% or more",
+      "period": "primary",
+      "model": "base rate",
+      "n": 286,
+      "events": 18,
+      "clusters": 3,
+      "brier": 0.05979552363118222,
+      "skill": 0.0,
+      "auc": 0.2650290215588723,
+      "auc_ci": [
+        0.0,
+        0.32137667143044873
+      ],
+      "p": null,
+      "better": false
+    },
+    {
+      "event": "fall of 10% or more",
+      "period": "primary",
+      "model": "HAR volatility",
+      "n": 286,
+      "events": 18,
+      "clusters": 3,
+      "brier": 0.06010344432462377,
+      "skill": -0.0051495609494249805,
+      "auc": 0.458955223880597,
+      "auc_ci": [
+        0.2552118281418386,
+        0.8235311186195868
+      ],
+      "p": 0.6068094172679586,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "event": "fall of 10% or more",
+      "period": "primary",
+      "model": "capital flows + network",
+      "n": 286,
+      "events": 18,
+      "clusters": 3,
+      "brier": 0.05693808990021729,
+      "skill": 0.047786749867591016,
+      "auc": 0.6498756218905473,
+      "auc_ci": [
+        0.37530664032509053,
+        0.7629644357533265
+      ],
+      "p": 0.31384394273977895,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "event": "fall of 10% or more",
+      "period": "second",
+      "model": "base rate",
+      "n": 395,
+      "events": 23,
+      "clusters": 10,
+      "brier": 0.05579423244993815,
+      "skill": 0.0,
+      "auc": 0.44635343618513323,
+      "auc_ci": [
+        0.13286161390381318,
+        0.635503683596574
+      ],
+      "p": null,
+      "better": false
+    },
+    {
+      "event": "fall of 10% or more",
+      "period": "second",
+      "model": "HAR volatility",
+      "n": 395,
+      "events": 23,
+      "clusters": 10,
+      "brier": 0.05599292158080474,
+      "skill": -0.0035611051920978465,
+      "auc": 0.4465871902758298,
+      "auc_ci": [
+        0.2167069190600522,
+        0.5821552437388193
+      ],
+      "p": 0.6656873039422546,
+      "better": false
+    },
+    {
+      "event": "fall of 10% or more",
+      "period": "second",
+      "model": "capital flows + network",
+      "n": 395,
+      "events": 23,
+      "clusters": 10,
+      "brier": 0.05713123199552795,
+      "skill": -0.023963042179842464,
+      "auc": 0.40299205236091634,
+      "auc_ci": [
+        0.26912387985481034,
+        0.5467214683900998
+      ],
+      "p": 0.9903861092797428,
+      "better": false
+    },
+    {
+      "event": "move of 10% or more, either way",
+      "period": "primary",
+      "model": "base rate",
+      "n": 286,
+      "events": 30,
+      "clusters": 6,
+      "brier": 0.09473020131629892,
+      "skill": 0.0,
+      "auc": 0.16302083333333334,
+      "auc_ci": [
+        0.036172258758575895,
+        0.2496919562602217
+      ],
+      "p": null,
+      "better": false
+    },
+    {
+      "event": "move of 10% or more, either way",
+      "period": "primary",
+      "model": "HAR volatility",
+      "n": 286,
+      "events": 30,
+      "clusters": 6,
+      "brier": 0.09382006777203915,
+      "skill": 0.009607638658139073,
+      "auc": 0.5489583333333333,
+      "auc_ci": [
+        0.33624001228957506,
+        0.807788442667609
+      ],
+      "p": 0.36643816030862425,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "event": "move of 10% or more, either way",
+      "period": "primary",
+      "model": "capital flows + network",
+      "n": 286,
+      "events": 30,
+      "clusters": 6,
+      "brier": 0.09448743329099028,
+      "skill": 0.0025627310185697416,
+      "auc": 0.5233072916666667,
+      "auc_ci": [
+        0.266359139057922,
+        0.7479444734098019
+      ],
+      "p": 0.4598902277911941,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "event": "move of 10% or more, either way",
+      "period": "second",
+      "model": "base rate",
+      "n": 395,
+      "events": 35,
+      "clusters": 14,
+      "brier": 0.08367533693834114,
+      "skill": 0.0,
+      "auc": 0.3322222222222222,
+      "auc_ci": [
+        0.16909554330112908,
+        0.5994326765588189
+      ],
+      "p": null,
+      "better": false
+    },
+    {
+      "event": "move of 10% or more, either way",
+      "period": "second",
+      "model": "HAR volatility",
+      "n": 395,
+      "events": 35,
+      "clusters": 14,
+      "brier": 0.08403946814422952,
+      "skill": -0.004351714844682331,
+      "auc": 0.5117460317460317,
+      "auc_ci": [
+        0.36246544960920624,
+        0.6585751793868232
+      ],
+      "p": 0.6080411536044492,
+      "better": false
+    },
+    {
+      "event": "move of 10% or more, either way",
+      "period": "second",
+      "model": "capital flows + network",
+      "n": 395,
+      "events": 35,
+      "clusters": 14,
+      "brier": 0.08959757121402183,
+      "skill": -0.07077634213824169,
+      "auc": 0.37753968253968256,
+      "auc_ci": [
+        0.22195118177731496,
+        0.6641041879044197
+      ],
+      "p": 0.9178797568543668,
+      "better": false
+    }
+  ],
+  "E_rows": [
+    {
+      "epoch": 393,
+      "end": "2023-06-14T11:09:39Z",
+      "actual": 2.1784229421196732,
+      "none": 0.0,
+      "mean": 3.219835955761704,
+      "last": 3.3998905680186597,
+      "price": 2.9579064352305355,
+      "pace25": -1.379810391918479,
+      "done25": 603,
+      "pace50": -1.5272701703696545,
+      "done50": 1027,
+      "pace75": 2.9620372524515437,
+      "done75": 1667
+    },
+    {
+      "epoch": 394,
+      "end": "2023-06-28T22:46:06Z",
+      "actual": -3.255432126560176,
+      "none": 0.0,
+      "mean": 3.1397272624046244,
+      "last": 2.1784229421196732,
+      "price": 4.652078695425802,
+      "pace25": 2.023364731884447,
+      "done25": 517,
+      "pace50": -1.6547562721591857,
+      "done50": 1067,
+      "pace75": -1.9108702397700683,
+      "done75": 1628
+    },
+    {
+      "epoch": 395,
+      "end": "2023-07-12T02:27:41Z",
+      "actual": 6.4466162425036,
+      "none": 0.0,
+      "mean": 2.6829301631928533,
+      "last": -3.255432126560176,
+      "price": 0.259829688069646,
+      "pace25": 5.328465275057681,
+      "done25": 614,
+      "pace50": 3.4042154320266915,
+      "done50": 1048,
+      "pace75": 6.537653104638652,
+      "done75": 1540
+    },
+    {
+      "epoch": 396,
+      "end": "2023-07-26T12:39:28Z",
+      "actual": -2.9360536035448304,
+      "none": 0.0,
+      "mean": 2.9338425684802365,
+      "last": 6.4466162425036,
+      "price": 2.9079458206115176,
+      "pace25": -6.833683847304806,
+      "done25": 522,
+      "pace50": -1.0469520317096026,
+      "done50": 1123,
+      "pace75": -4.0283011433124845,
+      "done75": 1644
+    },
+    {
+      "epoch": 397,
+      "end": "2023-08-09T12:18:16Z",
+      "actual": 0.12013939578119359,
+      "none": 0.0,
+      "mean": 2.5669740577286695,
+      "last": -2.9360536035448304,
+      "price": 2.6678203874689355,
+      "pace25": -0.9183430482363253,
+      "done25": 638,
+      "pace50": -0.21904649618684768,
+      "done50": 1072,
+      "pace75": 0.6858796434193293,
+      "done75": 1662
+    },
+    {
+      "epoch": 398,
+      "end": "2023-08-22T16:57:01Z",
+      "actual": 6.165666092756372,
+      "none": 0.0,
+      "mean": 2.423042607025877,
+      "last": 0.12013939578119359,
+      "price": 2.1325938831488793,
+      "pace25": 4.3641059176174,
+      "done25": 524,
+      "pace50": 7.960878094175161,
+      "done50": 1164,
+      "pace75": 5.915667106417977,
+      "done75": 1599
+    },
+    {
+      "epoch": 399,
+      "end": "2023-09-06T02:24:28Z",
+      "actual": -2.6452059861325594,
+      "none": 0.0,
+      "mean": 2.6309661340109045,
+      "last": 6.165666092756372,
+      "price": 2.9356174545209828,
+      "pace25": -1.9586694853099718,
+      "done25": 606,
+      "pace50": -5.854104573977259,
+      "done50": 1124,
+      "pace75": -3.332297534696693,
+      "done75": 1571
+    },
+    {
+      "epoch": 400,
+      "end": "2023-09-19T08:59:15Z",
+      "actual": 5.484249542488939,
+      "none": 0.0,
+      "mean": 2.3532728645296697,
+      "last": -2.6452059861325594,
+      "price": 2.0758449303463404,
+      "pace25": -1.5995285349461374,
+      "done25": 551,
+      "pace50": 0.6749766264064316,
+      "done50": 1145,
+      "pace75": 5.1990653222438565,
+      "done75": 1650
+    },
+    {
+      "epoch": 401,
+      "end": "2023-10-03T07:56:09Z",
+      "actual": 0.3530066157665823,
+      "none": 0.0,
+      "mean": 2.509821698427633,
+      "last": 5.484249542488939,
+      "price": 2.285567230287026,
+      "pace25": -2.6957927585817942,
+      "done25": 647,
+      "pace50": -1.9582485763102286,
+      "done50": 1074,
+      "pace75": -0.3337467927826965,
+      "done75": 1524
+    },
+    {
+      "epoch": 402,
+      "end": "2023-10-16T11:33:28Z",
+      "actual": 6.470823724809671,
+      "none": 0.0,
+      "mean": 2.4071162183009163,
+      "last": 0.3530066157665823,
+      "price": 2.172698156760133,
+      "pace25": 2.281767327920381,
+      "done25": 540,
+      "pace50": 5.796759040498101,
+      "done50": 1015,
+      "pace75": 6.808730962483445,
+      "done75": 1640
+    },
+    {
+      "epoch": 403,
+      "end": "2023-10-30T03:50:23Z",
+      "actual": 2.347654715626657,
+      "none": 0.0,
+      "mean": 2.591830195869496,
+      "last": 6.470823724809671,
+      "price": 2.3983534537004294,
+      "pace25": 4.629958712686144,
+      "done25": 525,
+      "pace50": 3.4780906643157694,
+      "done50": 1119,
+      "pace75": 1.6550597446403748,
+      "done75": 1539
+    },
+    {
+      "epoch": 404,
+      "end": "2023-11-12T16:22:58Z",
+      "actual": 3.546258441385386,
+      "none": 0.0,
+      "mean": 2.5812138706415464,
+      "last": 2.347654715626657,
+      "price": 2.434685530546804,
+      "pace25": 4.604655932724855,
+      "done25": 578,
+      "pace50": 6.366375332500951,
+      "done50": 1045,
+      "pace75": 2.3259886866883184,
+      "done75": 1597
+    },
+    {
+      "epoch": 405,
+      "end": "2023-11-26T00:11:46Z",
+      "actual": 5.0699970527556815,
+      "none": 0.0,
+      "mean": 2.6214240610892063,
+      "last": 3.546258441385386,
+      "price": 2.544298098099316,
+      "pace25": -1.645413741203483,
+      "done25": 611,
+      "pace50": 2.6490748118496166,
+      "done50": 1080,
+      "pace75": 3.723028083795632,
+      "done75": 1540
+    },
+    {
+      "epoch": 406,
+      "end": "2023-12-10T03:31:21Z",
+      "actual": -0.9592474887710756,
+      "none": 0.0,
+      "mean": 2.7193669807558654,
+      "last": 5.0699970527556815,
+      "price": 2.5620954923690107,
+      "pace25": -3.0163032438173643,
+      "done25": 557,
+      "pace50": 0.1382115941273021,
+      "done50": 1152,
+      "pace75": -0.024135012736747896,
+      "done75": 1581
+    },
+    {
+      "epoch": 407,
+      "end": "2023-12-23T06:01:31Z",
+      "actual": 6.9833983269510735,
+      "none": 0.0,
+      "mean": 2.577881808850983,
+      "last": -0.9592474887710756,
+      "price": 2.692564539617617,
+      "pace25": 1.6496247570098488,
+      "done25": 563,
+      "pace50": 3.7944788229868243,
+      "done50": 1024,
+      "pace75": 5.570908780503414,
+      "done75": 1649
+    },
+    {
+      "epoch": 408,
+      "end": "2024-01-06T00:36:18Z",
+      "actual": 1.654702808233055,
+      "none": 0.0,
+      "mean": 2.741049087299135,
+      "last": 6.9833983269510735,
+      "price": 2.4639859512500606,
+      "pace25": 3.151118243462614,
+      "done25": 556,
+      "pace50": -1.0652098773190621,
+      "done50": 1102,
+      "pace75": -0.1925258595520174,
+      "done75": 1544
+    },
+    {
+      "epoch": 409,
+      "end": "2024-01-20T14:19:35Z",
+      "actual": -3.8991892737021194,
+      "none": 0.0,
+      "mean": 2.7022510059039178,
+      "last": 1.654702808233055,
+      "price": 2.46505895096431,
+      "pace25": -7.695002335357315,
+      "done25": 527,
+      "pace50": 1.0400153302092319,
+      "done50": 1160,
+      "pace75": -3.1959494869237326,
+      "done75": 1527
+    },
+    {
+      "epoch": 410,
+      "end": "2024-02-02T15:35:11Z",
+      "actual": 7.333505241141647,
+      "none": 0.0,
+      "mean": 2.474615134193365,
+      "last": -3.8991892737021194,
+      "price": 1.8695168620731515,
+      "pace25": 3.0030732667853055,
+      "done25": 653,
+      "pace50": 8.64427841230988,
+      "done50": 1157,
+      "pace75": 7.967950144669489,
+      "done75": 1617
+    },
+    {
+      "epoch": 411,
+      "end": "2024-02-15T14:07:00Z",
+      "actual": 8.242325430967634,
+      "none": 0.0,
+      "mean": 2.6365781377583075,
+      "last": 7.333505241141647,
+      "price": 2.5727858816763085,
+      "pace25": 10.973978157831965,
+      "done25": 535,
+      "pace50": 10.493582109302624,
+      "done50": 1169,
+      "pace75": 9.86331401982059,
+      "done75": 1637
+    },
+    {
+      "epoch": 412,
+      "end": "2024-03-01T00:45:00Z",
+      "actual": -2.9049409375994872,
+      "none": 0.0,
+      "mean": 2.81740869560377,
+      "last": 8.242325430967634,
+      "price": 3.368229272333545,
+      "pace25": -6.644801574286641,
+      "done25": 593,
+      "pace50": -3.7321011335833987,
+      "done50": 1166,
+      "pace75": -2.592065717886327,
+      "done75": 1600
+    },
+    {
+      "epoch": 413,
+      "end": "2024-03-14T06:21:45Z",
+      "actual": 5.792834160837734,
+      "none": 0.0,
+      "mean": 2.6385852695661676,
+      "last": -2.9049409375994872,
+      "price": 2.473069204692804,
+      "pace25": -1.9925269301784176,
+      "done25": 560,
+      "pace50": 4.35944035962641,
+      "done50": 1047,
+      "pace75": 6.302619109749896,
+      "done75": 1677
+    },
+    {
+      "epoch": 414,
+      "end": "2024-03-28T09:47:19Z",
+      "actual": -0.9778871328980254,
+      "none": 0.0,
+      "mean": 2.7341685693016693,
+      "last": 5.792834160837734,
+      "price": 2.778691181719929,
+      "pace25": -3.2561139345304357,
+      "done25": 520,
+      "pace50": -2.1087042425548597,
+      "done50": 1090,
+      "pace75": 0.4028629812723672,
+      "done75": 1551
+    },
+    {
+      "epoch": 415,
+      "end": "2024-04-10T21:09:57Z",
+      "actual": 3.923588833366898,
+      "none": 0.0,
+      "mean": 2.6249904604134433,
+      "last": -0.9778871328980254,
+      "price": 2.542373744858853,
+      "pace25": 1.7251290132985542,
+      "done25": 525,
+      "pace50": 0.9101430094033525,
+      "done50": 1103,
+      "pace75": 3.4040445241019235,
+      "done75": 1576
+    },
+    {
+      "epoch": 416,
+      "end": "2024-04-24T14:45:00Z",
+      "actual": 1.985948388267711,
+      "none": 0.0,
+      "mean": 2.662093271069256,
+      "last": 3.923588833366898,
+      "price": 2.592173152602344,
+      "pace25": 2.036506770054647,
+      "done25": 604,
+      "pace50": 2.344707139691904,
+      "done50": 1047,
+      "pace75": 0.8053596203602353,
+      "done75": 1613
+    },
+    {
+      "epoch": 417,
+      "end": "2024-05-09T10:53:32Z",
+      "actual": -5.624971827811587,
+      "none": 0.0,
+      "mean": 2.6433114687692134,
+      "last": 1.985948388267711,
+      "price": 2.5868543555784487,
+      "pace25": -0.26785808814965284,
+      "done25": 628,
+      "pace50": -2.9343850865078513,
+      "done50": 1032,
+      "pace75": -3.2389923677162424,
+      "done75": 1586
+    },
+    {
+      "epoch": 418,
+      "end": "2024-05-23T06:05:42Z",
+      "actual": 1.4830198345897605,
+      "none": 0.0,
+      "mean": 2.419844352645408,
+      "last": -5.624971827811587,
+      "price": 2.1947743092862626,
+      "pace25": 2.6491477039955136,
+      "done25": 522,
+      "pace50": 0.2671024681250911,
+      "done50": 1088,
+      "pace75": 0.6082676905619477,
+      "done75": 1525
+    },
+    {
+      "epoch": 419,
+      "end": "2024-06-06T08:58:56Z",
+      "actual": -0.7878589841339045,
+      "none": 0.0,
+      "mean": 2.3951910758544694,
+      "last": 1.4830198345897605,
+      "price": 2.412982251392091,
+      "pace25": 13.786830674801088,
+      "done25": 613,
+      "pace50": 1.4462828466006439,
+      "done50": 1130,
+      "pace75": 0.8231628120543899,
+      "done75": 1559
+    },
+    {
+      "epoch": 420,
+      "end": "2024-06-20T09:14:26Z",
+      "actual": -0.0494436455843128,
+      "none": 0.0,
+      "mean": 2.3135744076496394,
+      "last": -0.7878589841339045,
+      "price": 2.1892855879737745,
+      "pace25": 7.082093067219475,
+      "done25": 557,
+      "pace50": 1.0970394961542063,
+      "done50": 1110,
+      "pace75": 0.33761810914247903,
+      "done75": 1535
+    },
+    {
+      "epoch": 421,
+      "end": "2024-07-05T03:10:02Z",
+      "actual": -4.995582753345262,
+      "none": 0.0,
+      "mean": 2.254498956318791,
+      "last": -0.0494436455843128,
+      "price": 2.0577374475753873,
+      "pace25": -4.131717301440785,
+      "done25": 637,
+      "pace50": -7.693710949970345,
+      "done50": 1012,
+      "pace75": -6.180354190131554,
+      "done75": 1566
+    },
+    {
+      "epoch": 422,
+      "end": "2024-07-18T16:54:04Z",
+      "actual": 3.2109275617588695,
+      "none": 0.0,
+      "mean": 2.077667695107473,
+      "last": -4.995582753345262,
+      "price": 1.4535969679615632,
+      "pace25": 2.1806928174215923,
+      "done25": 569,
+      "pace50": 1.4612838517022775,
+      "done50": 1149,
+      "pace75": 3.708831438536686,
+      "done75": 1623
+    },
+    {
+      "epoch": 423,
+      "end": "2024-07-31T09:13:24Z",
+      "actual": 10.5045858031791,
+      "none": 0.0,
+      "mean": 2.104650072884887,
+      "last": 3.2109275617588695,
+      "price": 2.0676240852369188,
+      "pace25": 10.489456320046209,
+      "done25": 523,
+      "pace50": 11.687202185872847,
+      "done50": 1011,
+      "pace75": 10.440174301057482,
+      "done75": 1636
+    },
+    {
+      "epoch": 424,
+      "end": "2024-08-14T23:54:15Z",
+      "actual": -4.185700426670181,
+      "none": 0.0,
+      "mean": 2.2999974154498686,
+      "last": 10.5045858031791,
+      "price": 2.1590083147707246,
+      "pace25": -4.837669426340785,
+      "done25": 632,
+      "pace50": -4.2276645231905885,
+      "done50": 1050,
+      "pace75": -4.309274340343395,
+      "done75": 1599
+    },
+    {
+      "epoch": 425,
+      "end": "2024-08-28T14:13:33Z",
+      "actual": 2.9931464657978024,
+      "none": 0.0,
+      "mean": 2.152595191765322,
+      "last": -4.185700426670181,
+      "price": 1.6462152786602169,
+      "pace25": 5.703283234381384,
+      "done25": 608,
+      "pace50": 2.859698377599451,
+      "done50": 1035,
+      "pace75": 5.16249065396186,
+      "done75": 1512
+    },
+    {
+      "epoch": 426,
+      "end": "2024-09-11T02:55:52Z",
+      "actual": 3.5764523843015983,
+      "none": 0.0,
+      "mean": 2.1712741089660437,
+      "last": 2.9931464657978024,
+      "price": 1.9292439098896654,
+      "pace25": -0.8144568054055279,
+      "done25": 629,
+      "pace50": 2.843040813485964,
+      "done50": 1096,
+      "pace75": 3.772839429227104,
+      "done75": 1554
+    },
+    {
+      "epoch": 427,
+      "end": "2024-09-25T19:39:08Z",
+      "actual": -4.604619955909128,
+      "none": 0.0,
+      "mean": 2.2018214627776866,
+      "last": 3.5764523843015983,
+      "price": 1.9430700331469553,
+      "pace25": -8.651487778322819,
+      "done25": 509,
+      "pace50": -5.265574233648806,
+      "done50": 1073,
+      "pace75": -5.742804429483606,
+      "done75": 1611
+    },
+    {
+      "epoch": 428,
+      "end": "2024-10-09T06:22:11Z",
+      "actual": 4.123315219289747,
+      "none": 0.0,
+      "mean": 2.057003560252435,
+      "last": -4.604619955909128,
+      "price": 2.268469277754489,
+      "pace25": -3.474743111568912,
+      "done25": 581,
+      "pace50": -0.3473330817829079,
+      "done50": 1030,
+      "pace75": 3.107297843442547,
+      "done75": 1660
+    },
+    {
+      "epoch": 429,
+      "end": "2024-10-22T18:03:14Z",
+      "actual": 3.9360399983402905,
+      "none": 0.0,
+      "mean": 2.100051719815712,
+      "last": 4.123315219289747,
+      "price": 1.7536384678702561,
+      "pace25": -1.146465194930102,
+      "done25": 531,
+      "pace50": -0.5598942905180926,
+      "done50": 1105,
+      "pace75": 1.6487456743206952,
+      "done75": 1571
+    },
+    {
+      "epoch": 430,
+      "end": "2024-11-04T22:20:10Z",
+      "actual": 6.244351870219789,
+      "none": 0.0,
+      "mean": 2.13752086835703,
+      "last": 3.9360399983402905,
+      "price": 2.2534168459591437,
+      "pace25": 3.66845715500399,
+      "done25": 634,
+      "pace50": 7.458275966284944,
+      "done50": 1120,
+      "pace75": 8.56744130289977,
+      "done75": 1600
+    },
+    {
+      "epoch": 431,
+      "end": "2024-11-18T20:21:36Z",
+      "actual": 0.6321533138141655,
+      "none": 0.0,
+      "mean": 2.2196574883942852,
+      "last": 6.244351870219789,
+      "price": 2.0028437497990974,
+      "pace25": 2.2172715281596034,
+      "done25": 598,
+      "pace50": 0.4720183952686696,
+      "done50": 1021,
+      "pace75": -0.6870921469353974,
+      "done75": 1582
+    },
+    {
+      "epoch": 432,
+      "end": "2024-12-02T15:25:57Z",
+      "actual": 1.5937399651845041,
+      "none": 0.0,
+      "mean": 2.188529955559381,
+      "last": 0.6321533138141655,
+      "price": 3.1989566437654506,
+      "pace25": 7.181556260517286,
+      "done25": 638,
+      "pace50": 4.918394103566803,
+      "done50": 1079,
+      "pace75": 0.5495754884971227,
+      "done75": 1614
+    },
+    {
+      "epoch": 433,
+      "end": "2024-12-16T01:18:59Z",
+      "actual": 4.429396745461189,
+      "none": 0.0,
+      "mean": 2.17709168651371,
+      "last": 1.5937399651845041,
+      "price": 2.2680604403945352,
+      "pace25": 4.757205508379547,
+      "done25": 506,
+      "pace50": 3.6700325563593594,
+      "done50": 1097,
+      "pace75": 3.3326627774424855,
+      "done75": 1541
+    },
+    {
+      "epoch": 434,
+      "end": "2024-12-29T21:42:15Z",
+      "actual": 1.1605208655699917,
+      "none": 0.0,
+      "mean": 2.2195880083806436,
+      "last": 4.429396745461189,
+      "price": 2.2940654063746706,
+      "pace25": -0.691695254976421,
+      "done25": 564,
+      "pace50": 1.5143812040038895,
+      "done50": 1015,
+      "pace75": -0.5079298606286087,
+      "done75": 1568
+    },
+    {
+      "epoch": 435,
+      "end": "2025-01-12T19:53:26Z",
+      "actual": 0.6101467585578835,
+      "none": 0.0,
+      "mean": 2.19997565388415,
+      "last": 1.1605208655699917,
+      "price": 1.7562687471038096,
+      "pace25": 2.910126288499293,
+      "done25": 606,
+      "pace50": 3.3732940870410344,
+      "done50": 1053,
+      "pace75": -0.026918237418849245,
+      "done75": 1597
+    },
+    {
+      "epoch": 436,
+      "end": "2025-01-27T03:19:31Z",
+      "actual": -2.1244300666924065,
+      "none": 0.0,
+      "mean": 2.1710696739691273,
+      "last": 0.6101467585578835,
+      "price": 1.9456813448448063,
+      "pace25": -2.7149006115143037,
+      "done25": 582,
+      "pace50": -1.9674322635642394,
+      "done50": 1012,
+      "pace75": -1.5563589326876737,
+      "done75": 1583
+    },
+    {
+      "epoch": 437,
+      "end": "2025-02-09T09:32:33Z",
+      "actual": 5.6073378142522445,
+      "none": 0.0,
+      "mean": 2.0943643214573138,
+      "last": -2.1244300666924065,
+      "price": 2.2363145955081793,
+      "pace25": 3.6334685726108873,
+      "done25": 576,
+      "pace50": 7.0603025264609265,
+      "done50": 1056,
+      "pace75": 4.198093646091072,
+      "done75": 1629
+    },
+    {
+      "epoch": 438,
+      "end": "2025-02-23T20:29:25Z",
+      "actual": -3.152254050457637,
+      "none": 0.0,
+      "mean": 2.155995435365997,
+      "last": 5.6073378142522445,
+      "price": 1.5522279688167289,
+      "pace25": -2.948523474231546,
+      "done25": 643,
+      "pace50": 1.1947877669592044,
+      "done50": 1106,
+      "pace75": -1.893199863923456,
+      "done75": 1639
+    },
+    {
+      "epoch": 439,
+      "end": "2025-03-09T15:45:29Z",
+      "actual": 1.4299523957174376,
+      "none": 0.0,
+      "mean": 2.0644738925069688,
+      "last": -3.152254050457637,
+      "price": 1.8307654852425341,
+      "pace25": 1.8690038819286547,
+      "done25": 604,
+      "pace50": 0.33933529249403627,
+      "done50": 1030,
+      "pace75": 1.595189914443984,
+      "done75": 1630
+    },
+    {
+      "epoch": 440,
+      "end": "2025-03-23T11:13:54Z",
+      "actual": 1.4338044845704,
+      "none": 0.0,
+      "mean": 2.0537192908664683,
+      "last": 1.4299523957174376,
+      "price": 1.1620143493399357,
+      "pace25": 4.9225076905852205,
+      "done25": 656,
+      "pace50": 1.7716150287485188,
+      "done50": 1075,
+      "pace75": 1.1013370973322223,
+      "done75": 1651
+    },
+    {
+      "epoch": 441,
+      "end": "2025-04-05T13:49:53Z",
+      "actual": 6.812987030096251,
+      "none": 0.0,
+      "mean": 2.0433873774282003,
+      "last": 1.4338044845704,
+      "price": 1.6657505047053742,
+      "pace25": 6.584183773986374,
+      "done25": 541,
+      "pace50": 3.4565500947505656,
+      "done50": 1121,
+      "pace75": 3.9506981714087175,
+      "done75": 1576
+    },
+    {
+      "epoch": 442,
+      "end": "2025-04-19T09:08:00Z",
+      "actual": 1.4209745734403922,
+      "none": 0.0,
+      "mean": 2.12157753566866,
+      "last": 6.812987030096251,
+      "price": 1.9106026919285257,
+      "pace25": -1.077159815344031,
+      "done25": 630,
+      "pace50": -0.27503882350740083,
+      "done50": 1066,
+      "pace75": 2.0234767281850585,
+      "done75": 1531
+    },
+    {
+      "epoch": 443,
+      "end": "2025-05-03T20:50:40Z",
+      "actual": -3.3417064335113156,
+      "none": 0.0,
+      "mean": 2.1102774878907846,
+      "last": 1.4209745734403922,
+      "price": 1.9517366134892222,
+      "pace25": -8.431609388391315,
+      "done25": 609,
+      "pace50": -6.197624342949515,
+      "done50": 1027,
+      "pace75": -5.50766965736319,
+      "done75": 1581
+    },
+    {
+      "epoch": 444,
+      "end": "2025-05-17T13:58:59Z",
+      "actual": 2.134212695795523,
+      "none": 0.0,
+      "mean": 2.023738060566942,
+      "last": -3.3417064335113156,
+      "price": 2.5591536935100403,
+      "pace25": 5.237498844236721,
+      "done25": 626,
+      "pace50": 4.856565971849669,
+      "done50": 1075,
+      "pace75": 2.5245287178921716,
+      "done75": 1643
+    },
+    {
+      "epoch": 445,
+      "end": "2025-05-30T23:56:44Z",
+      "actual": 4.37604978384778,
+      "none": 0.0,
+      "mean": 2.025464226742389,
+      "last": 2.134212695795523,
+      "price": 2.1627681787074042,
+      "pace25": 1.8702453335712743,
+      "done25": 647,
+      "pace50": 2.332040789258083,
+      "done50": 1093,
+      "pace75": 2.5764154278129947,
+      "done75": 1538
+    },
+    {
+      "epoch": 446,
+      "end": "2025-06-14T01:32:34Z",
+      "actual": -0.4495490803432145,
+      "none": 0.0,
+      "mean": 2.061627081467087,
+      "last": 4.37604978384778,
+      "price": 1.9423188050732558,
+      "pace25": -0.8651870713851761,
+      "done25": 571,
+      "pace50": -3.6926509148328845,
+      "done50": 1108,
+      "pace75": -0.8879054836764766,
+      "done75": 1570
+    },
+    {
+      "epoch": 447,
+      "end": "2025-06-29T04:56:14Z",
+      "actual": -7.477903600096358,
+      "none": 0.0,
+      "mean": 2.0235789578032946,
+      "last": -0.4495490803432145,
+      "price": 1.9193686546985407,
+      "pace25": -4.677971297281536,
+      "done25": 539,
+      "pace50": -3.8974906567004752,
+      "done50": 1098,
+      "pace75": -8.372652850677142,
+      "done75": 1572
+    },
+    {
+      "epoch": 448,
+      "end": "2025-07-12T04:36:30Z",
+      "actual": 7.962433087359511,
+      "none": 0.0,
+      "mean": 1.8817657852973297,
+      "last": -7.477903600096358,
+      "price": 1.7605869379753867,
+      "pace25": 5.089390060447774,
+      "done25": 574,
+      "pace50": 6.431923442627974,
+      "done50": 1041,
+      "pace75": 6.767638715826152,
+      "done75": 1658
+    },
+    {
+      "epoch": 449,
+      "end": "2025-07-26T01:09:37Z",
+      "actual": 1.068201629976051,
+      "none": 0.0,
+      "mean": 1.9711873632688324,
+      "last": 7.962433087359511,
+      "price": 2.268916154814483,
+      "pace25": 2.2496136626007024,
+      "done25": 558,
+      "pace50": -1.16010106401907,
+      "done50": 1111,
+      "pace75": 0.4167940651099933,
+      "done75": 1560
+    },
+    {
+      "epoch": 450,
+      "end": "2025-08-08T20:33:50Z",
+      "actual": 1.4223064238852112,
+      "none": 0.0,
+      "mean": 1.958100613510966,
+      "last": 1.068201629976051,
+      "price": 1.747518210434463,
+      "pace25": -5.240260559927911,
+      "done25": 538,
+      "pace50": -1.5796825470886455,
+      "done50": 1125,
+      "pace75": 0.7937481234644217,
+      "done75": 1589
+    },
+    {
+      "epoch": 451,
+      "end": "2025-08-22T20:12:05Z",
+      "actual": 0.20390226753383978,
+      "none": 0.0,
+      "mean": 1.9504464108020265,
+      "last": 1.4223064238852112,
+      "price": 1.7002496585153495,
+      "pace25": -7.801913808758809,
+      "done25": 550,
+      "pace50": -1.5254733859934033,
+      "done50": 1154,
+      "pace75": -0.5127276926005564,
+      "done75": 1594
+    },
+    {
+      "epoch": 452,
+      "end": "2025-09-05T05:08:25Z",
+      "actual": 4.888787279860751,
+      "none": 0.0,
+      "mean": 1.925847197516559,
+      "last": 0.20390226753383978,
+      "price": 1.4790501294121499,
+      "pace25": 4.104965521865966,
+      "done25": 621,
+      "pace50": 6.256004192017706,
+      "done50": 1095,
+      "pace75": 5.69759730537216,
+      "done75": 1546
+    },
+    {
+      "epoch": 453,
+      "end": "2025-09-18T14:40:31Z",
+      "actual": 4.633002037162792,
+      "none": 0.0,
+      "mean": 1.9669991431046734,
+      "last": 4.888787279860751,
+      "price": 1.6965624557279855,
+      "pace25": 4.541180375020737,
+      "done25": 567,
+      "pace50": 7.9241663779700655,
+      "done50": 1054,
+      "pace75": 5.0466623586013615,
+      "done75": 1631
+    },
+    {
+      "epoch": 454,
+      "end": "2025-10-01T19:51:54Z",
+      "actual": 5.969319334052936,
+      "none": 0.0,
+      "mean": 2.0035197306945105,
+      "last": 4.633002037162792,
+      "price": 2.019239976443259,
+      "pace25": 11.642034046715889,
+      "done25": 544,
+      "pace50": 6.558560141576031,
+      "done50": 1132,
+      "pace75": 5.960383036081596,
+      "done75": 1584
+    },
+    {
+      "epoch": 455,
+      "end": "2025-10-16T05:23:52Z",
+      "actual": -2.7336573105647632,
+      "none": 0.0,
+      "mean": 2.057111617226381,
+      "last": 5.969319334052936,
+      "price": 1.7565282954377617,
+      "pace25": -7.24885448727377,
+      "done25": 557,
+      "pace50": -7.56961712884221,
+      "done50": 1086,
+      "pace75": -5.1248019865564824,
+      "done75": 1662
+    },
+    {
+      "epoch": 456,
+      "end": "2025-10-29T10:09:19Z",
+      "actual": 6.309452340889621,
+      "none": 0.0,
+      "mean": 1.9932346981891658,
+      "last": -2.7336573105647632,
+      "price": 1.4405647440635447,
+      "pace25": 5.935456136579975,
+      "done25": 575,
+      "pace50": 5.495634309193642,
+      "done50": 1027,
+      "pace75": 6.758925874041677,
+      "done75": 1655
+    },
+    {
+      "epoch": 457,
+      "end": "2025-11-12T18:25:00Z",
+      "actual": -2.373247923923938,
+      "none": 0.0,
+      "mean": 2.050027035593119,
+      "last": 6.309452340889621,
+      "price": 1.880132488289001,
+      "pace25": -1.0324512453578683,
+      "done25": 509,
+      "pace50": -1.433116639006804,
+      "done50": 1075,
+      "pace75": -2.850538134766356,
+      "done75": 1618
+    },
+    {
+      "epoch": 458,
+      "end": "2025-11-27T01:11:43Z",
+      "actual": -1.9505957005957142,
+      "none": 0.0,
+      "mean": 1.992581906248742,
+      "last": -2.373247923923938,
+      "price": 1.3977640585048121,
+      "pace25": 3.7434647362502904,
+      "done25": 632,
+      "pace50": -1.4530709470654268,
+      "done50": 1026,
+      "pace75": -1.509507454796688,
+      "done75": 1593
+    },
+    {
+      "epoch": 459,
+      "end": "2025-12-11T03:47:21Z",
+      "actual": -0.7407169368703781,
+      "none": 0.0,
+      "mean": 1.9420283471866333,
+      "last": -1.9505957005957142,
+      "price": 1.1475111034234544,
+      "pace25": 4.83759846847982,
+      "done25": 596,
+      "pace50": -2.138962673004341,
+      "done50": 1120,
+      "pace75": -0.8938796789097037,
+      "done75": 1562
+    },
+    {
+      "epoch": 460,
+      "end": "2025-12-25T03:39:13Z",
+      "actual": 0.04259731074336415,
+      "none": 0.0,
+      "mean": 1.9080695461226207,
+      "last": -0.7407169368703781,
+      "price": 1.835249386697689,
+      "pace25": 0.2207026303411741,
+      "done25": 554,
+      "pace50": -0.983809035559835,
+      "done50": 1117,
+      "pace75": -0.848057820473247,
+      "done75": 1547
+    },
+    {
+      "epoch": 461,
+      "end": "2026-01-08T07:53:56Z",
+      "actual": -1.2045609744477326,
+      "none": 0.0,
+      "mean": 1.8847511431803796,
+      "last": 0.04259731074336415,
+      "price": 1.4281687725868215,
+      "pace25": 1.0661057909613136,
+      "done25": 559,
+      "pace50": -1.2425795509015236,
+      "done50": 1116,
+      "pace75": -0.10309872503376782,
+      "done75": 1560
+    },
+    {
+      "epoch": 462,
+      "end": "2026-01-22T19:29:30Z",
+      "actual": -3.2801112058306714,
+      "none": 0.0,
+      "mean": 1.846611487407193,
+      "last": -1.2045609744477326,
+      "price": 1.9235101380819428,
+      "pace25": -3.324063038008218,
+      "done25": 511,
+      "pace50": -4.549273069907899,
+      "done50": 1051,
+      "pace75": -3.571906885382514,
+      "done75": 1620
+    },
+    {
+      "epoch": 463,
+      "end": "2026-02-07T13:42:47Z",
+      "actual": -11.155310525525675,
+      "none": 0.0,
+      "mean": 1.7840904789530727,
+      "last": -3.2801112058306714,
+      "price": 1.487881497552745,
+      "pace25": -15.869556163318565,
+      "done25": 505,
+      "pace50": -14.272862774842787,
+      "done50": 1134,
+      "pace75": -13.372799761270526,
+      "done75": 1645
+    },
+    {
+      "epoch": 464,
+      "end": "2026-02-19T18:49:12Z",
+      "actual": 14.725199026200176,
+      "none": 0.0,
+      "mean": 1.6281940813087505,
+      "last": -11.155310525525675,
+      "price": -0.14525947997783506,
+      "pace25": 10.307536329841183,
+      "done25": 544,
+      "pace50": 11.234625065085059,
+      "done50": 1029,
+      "pace75": 15.471625813963197,
+      "done75": 1567
+    },
+    {
+      "epoch": 465,
+      "end": "2026-03-05T17:25:14Z",
+      "actual": 0.4458248152225508,
+      "none": 0.0,
+      "mean": 1.7841108068431724,
+      "last": 14.725199026200176,
+      "price": 1.6195404446535089,
+      "pace25": -1.5803292765493637,
+      "done25": 596,
+      "pace50": 1.7512053073634126,
+      "done50": 1057,
+      "pace75": 0.686309923112649,
+      "done75": 1626
+    },
+    {
+      "epoch": 466,
+      "end": "2026-03-20T21:43:52Z",
+      "actual": -7.755688205812572,
+      "none": 0.0,
+      "mean": 1.7683662657652828,
+      "last": 0.4458248152225508,
+      "price": 1.776015683353527,
+      "pace25": -4.097008314301731,
+      "done25": 590,
+      "pace50": -6.2067035196977205,
+      "done50": 1117,
+      "pace75": -8.22132128478833,
+      "done75": 1622
+    },
+    {
+      "epoch": 467,
+      "end": "2026-04-03T09:23:53Z",
+      "actual": 3.8669579629350137,
+      "none": 0.0,
+      "mean": 1.657621446328331,
+      "last": -7.755688205812572,
+      "price": 1.5831733046006657,
+      "pace25": 2.0622955482861416,
+      "done25": 598,
+      "pace50": 4.813264570074249,
+      "done50": 1068,
+      "pace75": 4.764778292627803,
+      "done75": 1522
+    },
+    {
+      "epoch": 468,
+      "end": "2026-04-17T17:50:09Z",
+      "actual": -2.426474371696763,
+      "none": 0.0,
+      "mean": 1.6830161189330055,
+      "last": 3.8669579629350137,
+      "price": 1.6181597888247556,
+      "pace25": -5.639520861805614,
+      "done25": 626,
+      "pace50": -4.54778406872316,
+      "done50": 1043,
+      "pace75": -2.3034177850057014,
+      "done75": 1633
+    },
+    {
+      "epoch": 469,
+      "end": "2026-05-02T01:50:54Z",
+      "actual": -2.30308514305414,
+      "none": 0.0,
+      "mean": 1.6363173633576673,
+      "last": -2.426474371696763,
+      "price": 1.577477937628379,
+      "pace25": -0.31948881789136685,
+      "done25": 611,
+      "pace50": -3.1186477456577433,
+      "done50": 1012,
+      "pace75": -2.5816681088722815,
+      "done75": 1578
+    },
+    {
+      "epoch": 470,
+      "end": "2026-05-15T15:56:31Z",
+      "actual": 3.1214591988625306,
+      "none": 0.0,
+      "mean": 1.5920544138474222,
+      "last": -2.30308514305414,
+      "price": 1.5148333984123892,
+      "pace25": 1.874502681452861,
+      "done25": 574,
+      "pace50": 3.002109716970658,
+      "done50": 1175,
+      "pace75": 3.3076689828902106,
+      "done75": 1624
+    },
+    {
+      "epoch": 471,
+      "end": "2026-05-29T10:20:44Z",
+      "actual": 1.7190077664198222,
+      "none": 0.0,
+      "mean": 1.6090478003475903,
+      "last": 3.1214591988625306,
+      "price": 1.5132912656107314,
+      "pace25": -1.2670198187224035,
+      "done25": 616,
+      "pace50": -0.4123428051629019,
+      "done50": 1051,
+      "pace75": 1.1438449372908055,
+      "done75": 1650
+    },
+    {
+      "epoch": 472,
+      "end": "2026-06-14T00:12:40Z",
+      "actual": -10.09136409506196,
+      "none": 0.0,
+      "mean": 1.6102561516231093,
+      "last": 1.7190077664198222,
+      "price": 1.582894094297471,
+      "pace25": -7.6579032106753875,
+      "done25": 607,
+      "pace50": -9.700935008720535,
+      "done50": 1114,
+      "pace75": -11.10521427623723,
+      "done75": 1608
+    },
+    {
+      "epoch": 473,
+      "end": "2026-06-27T01:58:06Z",
+      "actual": 7.15343193462703,
+      "none": 0.0,
+      "mean": 1.4830646272026196,
+      "last": -10.09136409506196,
+      "price": 1.191836775468213,
+      "pace25": 2.458956881855645,
+      "done25": 588,
+      "pace50": 5.3228308867406815,
+      "done50": 1059,
+      "pace75": 5.880470548950578,
+      "done75": 1522
+    },
+    {
+      "epoch": 474,
+      "end": "2026-07-11T19:42:17Z",
+      "actual": -5.004377710216268,
+      "none": 0.0,
+      "mean": 1.5440363186803014,
+      "last": 7.15343193462703,
+      "price": 1.4544012238268975,
+      "pace25": -1.2525152243092585,
+      "done25": 557,
+      "pace50": -0.3227518875939972,
+      "done50": 1136,
+      "pace75": -3.359410952600095,
+      "done75": 1519
+    },
+    {
+      "epoch": 475,
+      "end": "2026-07-25T22:39:14Z",
+      "actual": -0.738373525305891,
+      "none": 0.0,
+      "mean": 1.474372339649487,
+      "last": -5.004377710216268,
+      "price": 1.4453109639131465,
+      "pace25": 2.5154563685231057,
+      "done25": 616,
+      "pace50": -0.3204905909317324,
+      "done50": 1030,
+      "pace75": -0.9264064689959994,
+      "done75": 1594
+    },
+    {
+      "epoch": 476,
+      "end": "2026-08-08T19:33:48Z",
+      "actual": 0.9889358055576558,
+      "none": 0.0,
+      "mean": 1.4510802779131144,
+      "last": -0.738373525305891,
+      "price": 1.3678514338742254,
+      "pace25": -4.69633383708673,
+      "done25": 556,
+      "pace50": 1.4518448476252388,
+      "done50": 1030,
+      "pace75": 1.0596484608370371,
+      "done75": 1607
+    },
+    {
+      "epoch": 477,
+      "end": "2026-08-23T00:04:05Z",
+      "actual": -1.312190963341897,
+      "none": 0.0,
+      "mean": 1.4462662729927445,
+      "last": 0.9889358055576558,
+      "price": 1.3715805013151938,
+      "pace25": -5.015470964956458,
+      "done25": 572,
+      "pace50": -2.1664523738169517,
+      "done50": 1012,
+      "pace75": -0.42571165903313446,
+      "done75": 1603
+    },
+    {
+      "epoch": 478,
+      "end": "2026-09-05T20:28:52Z",
+      "actual": 1.3065347465005095,
+      "none": 0.0,
+      "mean": 1.4178285695253772,
+      "last": -1.312190963341897,
+      "price": 1.4485996628144513,
+      "pace25": -0.26026655487432215,
+      "done25": 571,
+      "pace50": 0.9873446055054691,
+      "done50": 1158,
+      "pace75": 0.47020985564916185,
+      "done75": 1589
+    },
+    {
+      "epoch": 479,
+      "end": "2026-09-19T07:07:07Z",
+      "actual": 4.163398081310388,
+      "none": 0.0,
+      "mean": 1.4166929182700214,
+      "last": 1.3065347465005095,
+      "price": 1.3452614527618723,
+      "pace25": 4.675329774970494,
+      "done25": 622,
+      "pace50": 4.385012878039296,
+      "done50": 1074,
+      "pace75": 5.340060729207097,
+      "done75": 1538
+    },
+    {
+      "epoch": 480,
+      "end": "2026-10-03T07:15:20Z",
+      "actual": -0.03093703234717804,
+      "none": 0.0,
+      "mean": 1.4444374148663888,
+      "last": 4.163398081310388,
+      "price": 1.3733354457183942,
+      "pace25": -1.590204266309725,
+      "done25": 522,
+      "pace50": -2.5963767777966495,
+      "done50": 1079,
+      "pace75": 0.5227311811907498,
+      "done75": 1549
+    },
+    {
+      "epoch": 481,
+      "end": "2026-10-16T12:29:18Z",
+      "actual": 5.9236848322270275,
+      "none": 0.0,
+      "mean": 1.4296836703942533,
+      "last": -0.03093703234717804,
+      "price": 1.3774245291254434,
+      "pace25": 5.233486798834908,
+      "done25": 560,
+      "pace50": 4.155854705290385,
+      "done50": 1154,
+      "pace75": 5.516054673549542,
+      "done75": 1625
+    },
+    {
+      "epoch": 482,
+      "end": "2026-10-29T18:59:30Z",
+      "actual": 5.539201492777424,
+      "none": 0.0,
+      "mean": 1.4741787314024983,
+      "last": 5.9236848322270275,
+      "price": 1.3660811125790033,
+      "pace25": 3.6721376968405606,
+      "done25": 519,
+      "pace50": 5.782858277020231,
+      "done50": 1137,
+      "pace75": 6.092768771660895,
+      "done75": 1601
+    },
+    {
+      "epoch": 483,
+      "end": "2026-11-14T04:59:43Z",
+      "actual": -9.126656385443543,
+      "none": 0.0,
+      "mean": 1.5140318957297036,
+      "last": 5.539201492777424,
+      "price": 1.4360693869512686,
+      "pace25": -2.563622651480546,
+      "done25": 590,
+      "pace50": -3.426074959760861,
+      "done50": 1141,
+      "pace75": -7.089634023108038,
+      "done75": 1632
+    },
+    {
+      "epoch": 484,
+      "end": "2026-11-27T05:16:31Z",
+      "actual": 7.613714123911608,
+      "none": 0.0,
+      "mean": 1.4107242425144295,
+      "last": -9.126656385443543,
+      "price": 1.2307412175556038,
+      "pace25": 10.849663590573178,
+      "done25": 603,
+      "pace50": 8.305279754548955,
+      "done50": 1059,
+      "pace75": 9.961572568726007,
+      "done75": 1550
+    }
+  ],
+  "E": [
+    {
+      "period": "primary",
+      "model": "none",
+      "n": 21,
+      "mae": 4.54078558184914,
+      "mae_none": 4.54078558184914,
+      "rmse": 5.86920940933197,
+      "sign": 0.0,
+      "gain": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "period": "primary",
+      "model": "mean",
+      "n": 21,
+      "mae": 4.52127449278733,
+      "mae_none": 4.54078558184914,
+      "rmse": 5.881796827473763,
+      "sign": 0.5714285714285714,
+      "gain": 0.004296853200864925,
+      "p": 0.6586432456970215,
+      "better": true,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "period": "primary",
+      "model": "last",
+      "n": 21,
+      "mae": 8.102406469557968,
+      "mae_none": 4.54078558184914,
+      "rmse": 10.514772946164424,
+      "sign": 0.2857142857142857,
+      "gain": -0.7843622702524597,
+      "p": 0.9990706443786621,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "period": "primary",
+      "model": "price",
+      "n": 21,
+      "mae": 4.6175123559669355,
+      "mae_none": 4.54078558184914,
+      "rmse": 6.089057401180798,
+      "sign": 0.5238095238095238,
+      "gain": -0.016897246684471234,
+      "p": 0.7840442657470703,
+      "better": false,
+      "holm": 1.0,
+      "useful": false
+    },
+    {
+      "period": "primary",
+      "model": "pace25",
+      "n": 21,
+      "mae": 2.8977718682008615,
+      "mae_none": 4.54078558184914,
+      "rmse": 3.28277605479996,
+      "sign": 0.7619047619047619,
+      "gain": 0.3618346834556314,
+      "p": 0.032324790954589844,
+      "better": true,
+      "holm": 0.12929916381835938,
+      "useful": false
+    },
+    {
+      "period": "primary",
+      "model": "pace50",
+      "n": 21,
+      "mae": 1.553638385431162,
+      "mae_none": 4.54078558184914,
+      "rmse": 2.1418367768711177,
+      "sign": 0.9523809523809523,
+      "gain": 0.6578481063625834,
+      "p": 0.00021314620971679688,
+      "better": true,
+      "holm": 0.0010657310485839844,
+      "useful": true
+    },
+    {
+      "period": "primary",
+      "model": "pace75",
+      "n": 21,
+      "mae": 0.7858626045109789,
+      "mae_none": 4.54078558184914,
+      "rmse": 0.9952645329020328,
+      "sign": 0.9523809523809523,
+      "gain": 0.8269324568743559,
+      "p": 3.337860107421875e-06,
+      "better": true,
+      "holm": 2.002716064453125e-05,
+      "useful": true
+    },
+    {
+      "period": "second",
+      "model": "none",
+      "n": 56,
+      "mae": 3.5207189443674514,
+      "mae_none": 3.5207189443674514,
+      "rmse": 4.369549974875064,
+      "sign": 0.0,
+      "gain": 0.0,
+      "p": null,
+      "better": false
+    },
+    {
+      "period": "second",
+      "model": "mean",
+      "n": 56,
+      "mae": 3.5122439388878286,
+      "mae_none": 3.5207189443674514,
+      "rmse": 4.377624871915566,
+      "sign": 0.625,
+      "gain": 0.002407180355359362,
+      "p": 0.5712101124170494,
+      "better": true
+    },
+    {
+      "period": "second",
+      "model": "last",
+      "n": 56,
+      "mae": 4.980060817798005,
+      "mae_none": 3.5207189443674514,
+      "rmse": 6.202390937084399,
+      "sign": 0.5178571428571429,
+      "gain": -0.4145010994885723,
+      "p": 0.9966992874987443,
+      "better": false
+    },
+    {
+      "period": "second",
+      "model": "price",
+      "n": 56,
+      "mae": 3.489355535011204,
+      "mae_none": 3.5207189443674514,
+      "rmse": 4.343955665424933,
+      "sign": 0.625,
+      "gain": 0.008908240007747148,
+      "p": 0.49023835669248883,
+      "better": true
+    },
+    {
+      "period": "second",
+      "model": "pace25",
+      "n": 56,
+      "mae": 3.045939567656181,
+      "mae_none": 3.5207189443674514,
+      "rmse": 4.087892003547517,
+      "sign": 0.7678571428571429,
+      "gain": 0.13485296162899807,
+      "p": 0.12007335732166474,
+      "better": true
+    },
+    {
+      "period": "second",
+      "model": "pace50",
+      "n": 56,
+      "mae": 1.8673567996049614,
+      "mae_none": 3.5207189443674514,
+      "rmse": 2.283847689104658,
+      "sign": 0.7857142857142857,
+      "gain": 0.46960923916053765,
+      "p": 9.975721994979442e-05,
+      "better": true
+    },
+    {
+      "period": "second",
+      "model": "pace75",
+      "n": 56,
+      "mae": 1.008198944067384,
+      "mae_none": 3.5207189443674514,
+      "rmse": 1.2340837145942318,
+      "sign": 0.8392857142857143,
+      "gain": 0.7136383335340272,
+      "p": 3.660876376561642e-09,
+      "better": true
+    }
+  ],
+  "F": {
+    "resampled returns": {
+      "pinball": 2400.6856781412966,
+      "coverage": 1.0,
+      "median_rmse": 9435.862949903281,
+      "end": [
+        33097.0288506088,
+        66541.130432578,
+        137010.65602281847
+      ]
+    },
+    "coupled model": {
+      "pinball": 10374.910110586125,
+      "coverage": 0.6198630136986302,
+      "median_rmse": 44698.3666540554,
+      "end": [
+        4243.139839349269,
+        10340.139506071777,
+        25219.406278792478
+      ]
+    }
+  },
+  "F_bands": [
+    [
+      64924.71156097974,
+      67407.03638088904,
+      70272.28120214146
+    ],
+    [
+      63824.672735263244,
+      67444.97845614693,
+      71243.575973987
+    ],
+    [
+      63175.287101756985,
+      67386.91462047408,
+      72546.75962060847
+    ],
+    [
+      62346.881918790474,
+      67238.7239523494,
+      73443.60255953374
+    ],
+    [
+      61991.4496136497,
+      67244.24136164931,
+      74194.22262100935
+    ],
+    [
+      61684.83491883642,
+      67260.90017875464,
+      74870.63680537962
+    ],
+    [
+      61275.6196348641,
+      67225.01931137749,
+      75627.20077812343
+    ],
+    [
+      60791.07085023338,
+      67256.58759920378,
+      76804.88406364401
+    ],
+    [
+      60562.621752796076,
+      67232.31933284775,
+      77259.05730449909
+    ],
+    [
+      60136.13172692636,
+      67212.92240419518,
+      77836.84895359706
+    ],
+    [
+      59986.09892284932,
+      67100.29943593792,
+      78803.37326126778
+    ],
+    [
+      59516.702519451814,
+      67235.76818642789,
+      79680.29019226448
+    ],
+    [
+      59089.2275068074,
+      67102.19633531033,
+      80401.90899032934
+    ],
+    [
+      58636.543336207505,
+      66899.26919839672,
+      80830.03940693331
+    ],
+    [
+      58620.86980466405,
+      66998.28491631453,
+      80965.33261297083
+    ],
+    [
+      58293.698968285484,
+      66836.00650184194,
+      81114.15117927441
+    ],
+    [
+      58157.32166648544,
+      66728.288468986,
+      81776.85954172171
+    ],
+    [
+      57978.972079949875,
+      66735.94519225981,
+      81719.69320238728
+    ],
+    [
+      57745.20430880351,
+      66698.01739923311,
+      82135.72092429314
+    ],
+    [
+      57342.643896443726,
+      66501.37692964339,
+      83201.87069603227
+    ],
+    [
+      57054.64690655804,
+      66654.42466054599,
+      83649.28460154036
+    ],
+    [
+      56863.75771149891,
+      66721.0834751126,
+      83805.93961952765
+    ],
+    [
+      56635.35481432331,
+      66800.2204178474,
+      84156.73470644448
+    ],
+    [
+      56285.49692097668,
+      66848.83532839481,
+      84315.3104477389
+    ],
+    [
+      56052.60514060431,
+      66845.6477828309,
+      84440.43197332126
+    ],
+    [
+      55771.28256718094,
+      66840.63796616609,
+      84817.03394074587
+    ],
+    [
+      55497.161359029385,
+      66876.76476080225,
+      85059.26217006681
+    ],
+    [
+      55273.58506203266,
+      66884.57969859426,
+      85412.52147449595
+    ],
+    [
+      54972.38116698907,
+      66882.10082415676,
+      85605.08314486616
+    ],
+    [
+      54836.77917808586,
+      66811.93516478744,
+      86078.9865926708
+    ],
+    [
+      54648.26633167687,
+      66860.2473368556,
+      86411.06978334486
+    ],
+    [
+      54381.54443984289,
+      66885.0953026901,
+      86594.97451529435
+    ],
+    [
+      54127.965962673814,
+      66817.29897684994,
+      86640.11884038319
+    ],
+    [
+      53806.80317665766,
+      66817.48839470262,
+      87113.0952936373
+    ],
+    [
+      53672.41207091052,
+      66827.08213355821,
+      87385.41169324607
+    ],
+    [
+      53489.22514472487,
+      66805.36350538298,
+      87782.13048368965
+    ],
+    [
+      53307.487305186376,
+      66810.75737895498,
+      88056.32580698284
+    ],
+    [
+      53102.70290232933,
+      66772.124166951,
+      88220.3466883087
+    ],
+    [
+      52959.01724330162,
+      66732.08608734506,
+      88445.11515205367
+    ],
+    [
+      52862.79489559514,
+      66730.41042579881,
+      88723.16544686674
+    ],
+    [
+      52554.91373970012,
+      66712.30469129838,
+      88869.63675666321
+    ],
+    [
+      52545.92691054198,
+      66744.40070670593,
+      89166.57499562514
+    ],
+    [
+      52289.01975090454,
+      66762.69541422944,
+      89258.62458140528
+    ],
+    [
+      52197.441548049035,
+      66808.21296428175,
+      89724.67372813268
+    ],
+    [
+      51979.05314298176,
+      66836.23033161552,
+      89828.25641185566
+    ],
+    [
+      51850.65491815227,
+      66859.18638333413,
+      90116.66115855885
+    ],
+    [
+      51723.50417953664,
+      66903.4966093271,
+      90495.58473704179
+    ],
+    [
+      51470.04931767015,
+      66892.7551836421,
+      90690.49520145114
+    ],
+    [
+      51385.01772343416,
+      66900.31093864568,
+      90886.55453717857
+    ],
+    [
+      51184.91721463771,
+      66864.83970648184,
+      91194.60302524241
+    ],
+    [
+      50988.32732809289,
+      66879.72034829024,
+      91558.69624075144
+    ],
+    [
+      50869.354170833714,
+      66878.04554625724,
+      91677.27433027196
+    ],
+    [
+      50689.10467725782,
+      66805.73887183817,
+      91825.7090384047
+    ],
+    [
+      50554.473379100484,
+      66786.35477500145,
+      92279.20152873942
+    ],
+    [
+      50401.55863232762,
+      66840.58208491583,
+      92438.02816140869
+    ],
+    [
+      50252.54622712286,
+      66886.2459219053,
+      92898.97913259099
+    ],
+    [
+      50188.30310428378,
+      66860.41327025,
+      93136.03683099906
+    ],
+    [
+      49984.84872787115,
+      66751.25860523578,
+      93101.58560013938
+    ],
+    [
+      49897.11504755741,
+      66713.1112707784,
+      93360.02865345277
+    ],
+    [
+      49777.86737149767,
+      66728.44805864843,
+      93753.45150930337
+    ],
+    [
+      49606.3540416262,
+      66832.704682623,
+      93893.25390963478
+    ],
+    [
+      49449.35109265056,
+      66778.16283623182,
+      94004.95802306637
+    ],
+    [
+      49246.85511270249,
+      66863.75975829108,
+      94519.35964125396
+    ],
+    [
+      49157.317967368355,
+      66877.89859158859,
+      94551.8739872535
+    ],
+    [
+      49118.71264704437,
+      66920.66790825863,
+      94926.94783533759
+    ],
+    [
+      48935.9314629578,
+      66963.78365916651,
+      95157.62868310553
+    ],
+    [
+      48756.6182879392,
+      66994.17192848389,
+      95460.46383305862
+    ],
+    [
+      48541.62933556651,
+      66905.06657721092,
+      95734.97227689109
+    ],
+    [
+      48480.06149308419,
+      66947.86039992726,
+      96005.48993160152
+    ],
+    [
+      48359.88514428972,
+      66941.79251127195,
+      96276.86100261215
+    ],
+    [
+      48166.18112020958,
+      66856.39794296361,
+      96499.06247323134
+    ],
+    [
+      48146.924621882215,
+      66898.97735524703,
+      96834.66627336631
+    ],
+    [
+      48091.3871444304,
+      66879.09971440781,
+      96910.68341508856
+    ],
+    [
+      47941.428851105535,
+      66893.89172955844,
+      97217.55142489934
+    ],
+    [
+      47735.712915630356,
+      66886.7541054921,
+      97442.19399288815
+    ],
+    [
+      47603.95445117602,
+      66897.79485509591,
+      97490.62658261815
+    ],
+    [
+      47508.87302756988,
+      66865.59541877937,
+      97873.67999709888
+    ],
+    [
+      47350.551632393566,
+      66881.55435822079,
+      98091.77248613219
+    ],
+    [
+      47275.833392597226,
+      66845.39486319761,
+      98276.8683164734
+    ],
+    [
+      47029.68584682163,
+      66819.80636049443,
+      98501.09908070337
+    ],
+    [
+      46999.47688181555,
+      66871.55204114925,
+      98548.61838494723
+    ],
+    [
+      46912.58853440303,
+      66897.4705169831,
+      98762.36409087684
+    ],
+    [
+      46828.18029905785,
+      66917.23181206931,
+      98788.41103941058
+    ],
+    [
+      46758.2554815981,
+      66861.48848646237,
+      98921.44901654252
+    ],
+    [
+      46549.63146589071,
+      66871.75007126015,
+      99301.11949570001
+    ],
+    [
+      46518.13687610139,
+      66763.02771655288,
+      99644.22073082099
+    ],
+    [
+      46399.64850358693,
+      66808.35107381106,
+      99741.70468635866
+    ],
+    [
+      46247.23198606951,
+      66777.2665129154,
+      99998.17510913435
+    ],
+    [
+      46098.162394158695,
+      66738.76808654773,
+      100147.81032306403
+    ],
+    [
+      46076.014012918,
+      66817.00046846115,
+      100189.96235665998
+    ],
+    [
+      46037.7390811844,
+      66877.40990081248,
+      100536.89687340488
+    ],
+    [
+      45877.77600097274,
+      66867.67260857097,
+      100816.847774392
+    ],
+    [
+      45667.811320658635,
+      66859.80178887802,
+      100924.03313207284
+    ],
+    [
+      45538.37792949883,
+      66873.50637136247,
+      101138.99496550966
+    ],
+    [
+      45377.87378997664,
+      66798.27815037967,
+      101353.95933940927
+    ],
+    [
+      45330.15440285744,
+      66807.40775519983,
+      101496.32473768387
+    ],
+    [
+      45155.266440782565,
+      66763.64683784085,
+      101500.36725194809
+    ],
+    [
+      45076.926959737844,
+      66710.51690186447,
+      101845.20836208953
+    ],
+    [
+      44960.68377369047,
+      66680.96531164632,
+      102109.13578546411
+    ],
+    [
+      45081.52229633446,
+      66697.49438454393,
+      102311.89987601958
+    ],
+    [
+      44846.86250793328,
+      66670.66914296086,
+      102304.74742006899
+    ],
+    [
+      44794.91827900926,
+      66761.798832937,
+      102557.71361335988
+    ],
+    [
+      44737.626908065475,
+      66801.27444249936,
+      102775.6770591468
+    ],
+    [
+      44642.43495924466,
+      66872.8054320235,
+      102810.01080801777
+    ],
+    [
+      44523.00219762867,
+      66813.65052052737,
+      103029.10645591584
+    ],
+    [
+      44425.23999007071,
+      66800.55028509742,
+      103319.39618111224
+    ],
+    [
+      44425.38857193024,
+      66779.5357619656,
+      103759.3325308365
+    ],
+    [
+      44372.8655040029,
+      66766.65588311714,
+      104175.45291747374
+    ],
+    [
+      44286.729396272654,
+      66717.4101118469,
+      104357.13711122311
+    ],
+    [
+      44210.44658373146,
+      66762.39313564877,
+      104667.55162068733
+    ],
+    [
+      44095.21694989931,
+      66766.21573226224,
+      104861.50433606803
+    ],
+    [
+      43993.64576516364,
+      66722.13869102688,
+      105295.59508171254
+    ],
+    [
+      43969.8313865734,
+      66671.7766164597,
+      105388.9591614796
+    ],
+    [
+      43738.470090092735,
+      66727.14394828054,
+      105417.60494566169
+    ],
+    [
+      43544.14094112851,
+      66772.6167337945,
+      105521.16600078327
+    ],
+    [
+      43530.939762719405,
+      66763.33838637783,
+      105633.5744244125
+    ],
+    [
+      43390.146759801224,
+      66790.88010133822,
+      105823.04717078012
+    ],
+    [
+      43395.40849976631,
+      66766.66350486543,
+      105924.39931689539
+    ],
+    [
+      43202.86327240311,
+      66752.72291300063,
+      105976.32639832688
+    ],
+    [
+      43180.00119245769,
+      66743.43989540111,
+      106459.8208005491
+    ],
+    [
+      43105.03227844638,
+      66680.13386023481,
+      106779.00002944493
+    ],
+    [
+      43025.14563037878,
+      66721.56472556197,
+      106987.34111934068
+    ],
+    [
+      42899.99986814071,
+      66748.88388613124,
+      107258.90694826614
+    ],
+    [
+      42831.641933296334,
+      66745.40900897176,
+      107320.41319668457
+    ],
+    [
+      42806.19169768784,
+      66778.59417955465,
+      107389.33036651833
+    ],
+    [
+      42707.03224279613,
+      66794.42467888095,
+      107528.7416970309
+    ],
+    [
+      42579.780155301996,
+      66879.30713596524,
+      107732.92800858372
+    ],
+    [
+      42431.398861789385,
+      66834.97799870466,
+      108029.2399000525
+    ],
+    [
+      42293.8980966107,
+      66739.49401867746,
+      108225.38292038512
+    ],
+    [
+      42277.543637572926,
+      66807.44412036125,
+      108309.71651435988
+    ],
+    [
+      42259.49477568717,
+      66793.74401226723,
+      108538.4579599479
+    ],
+    [
+      42155.4177430606,
+      66771.65210584275,
+      108930.96390964321
+    ],
+    [
+      42073.58574149327,
+      66774.6839318752,
+      108848.27509058091
+    ],
+    [
+      42013.894247739496,
+      66759.60639574986,
+      108817.45353657927
+    ],
+    [
+      41903.4378026865,
+      66794.98328425227,
+      109170.95696268853
+    ],
+    [
+      41785.349345068425,
+      66724.06380825482,
+      109297.61109746696
+    ],
+    [
+      41657.5009284621,
+      66753.59334530539,
+      109545.75319544855
+    ],
+    [
+      41518.49260323621,
+      66733.16758041609,
+      109882.09253863695
+    ],
+    [
+      41519.98044396329,
+      66728.84035473055,
+      110063.41564864213
+    ],
+    [
+      41461.80481753169,
+      66715.13762922345,
+      110378.78620465567
+    ],
+    [
+      41434.656979541,
+      66759.98888108239,
+      110603.47948704641
+    ],
+    [
+      41337.43085784452,
+      66784.36649722418,
+      110911.39219787915
+    ],
+    [
+      41141.931274113755,
+      66725.0141787234,
+      110852.1843026458
+    ],
+    [
+      41218.48628662276,
+      66781.65236638235,
+      110841.34978377642
+    ],
+    [
+      41101.12646142602,
+      66799.94163293597,
+      111152.42879901484
+    ],
+    [
+      41084.9563999229,
+      66746.3335873668,
+      111284.27833500098
+    ],
+    [
+      40962.87371137851,
+      66687.68452519666,
+      111705.49939356958
+    ],
+    [
+      40908.50117029057,
+      66661.44064615421,
+      111753.04646051493
+    ],
+    [
+      40862.3948328405,
+      66671.61137031387,
+      112131.11907304631
+    ],
+    [
+      40681.61732681063,
+      66645.18926957063,
+      112013.50660218287
+    ],
+    [
+      40718.990926089435,
+      66668.54875631054,
+      112632.98747714073
+    ],
+    [
+      40665.78830231058,
+      66787.38233377559,
+      112502.64927343975
+    ],
+    [
+      40621.768284601225,
+      66626.24677514841,
+      112740.61656893186
+    ],
+    [
+      40572.008902306465,
+      66694.1745261588,
+      113022.9221094038
+    ],
+    [
+      40423.31904703962,
+      66638.26277533786,
+      113188.75243604429
+    ],
+    [
+      40362.144684993305,
+      66677.09079500542,
+      113362.04326481608
+    ],
+    [
+      40250.34171479848,
+      66637.00178657296,
+      113395.37135384079
+    ],
+    [
+      40274.91475812932,
+      66677.20767952554,
+      113569.81814308792
+    ],
+    [
+      40268.85226776757,
+      66676.73993460865,
+      113536.4561674094
+    ],
+    [
+      40179.127213574095,
+      66709.89073465398,
+      113937.5972109462
+    ],
+    [
+      40065.49440524286,
+      66635.20930881336,
+      114236.33539684184
+    ],
+    [
+      40007.02455547209,
+      66692.15777574676,
+      114389.77137732386
+    ],
+    [
+      39957.91646291669,
+      66737.39340633679,
+      114640.10231982353
+    ],
+    [
+      39808.704798639454,
+      66735.25986273981,
+      114864.14484861692
+    ],
+    [
+      39815.46725974758,
+      66715.09040237841,
+      114993.91692729483
+    ],
+    [
+      39766.69399424108,
+      66758.13389160979,
+      114839.79277170979
+    ],
+    [
+      39822.72763489245,
+      66722.76206254937,
+      115173.66673556474
+    ],
+    [
+      39760.27973693121,
+      66730.25278254326,
+      115247.8945469373
+    ],
+    [
+      39730.749658708635,
+      66689.89910159203,
+      115443.0219918347
+    ],
+    [
+      39640.534648495,
+      66786.2881541184,
+      115708.13515120569
+    ],
+    [
+      39532.7992823275,
+      66637.56402008774,
+      115979.92027815635
+    ],
+    [
+      39610.13066149018,
+      66697.60271104053,
+      116186.1254207539
+    ],
+    [
+      39506.89337557553,
+      66773.53203433302,
+      116324.68940142283
+    ],
+    [
+      39461.14535642937,
+      66668.7314277761,
+      116503.7070106324
+    ],
+    [
+      39330.96095907964,
+      66675.8953906209,
+      116863.89635999885
+    ],
+    [
+      39281.79172651135,
+      66629.61255736755,
+      117097.18598371113
+    ],
+    [
+      39170.21163318134,
+      66717.84198328837,
+      117202.49711417325
+    ],
+    [
+      39131.87134721894,
+      66725.27963060435,
+      117252.35438147806
+    ],
+    [
+      39014.73193455634,
+      66772.0464683388,
+      117692.70116119427
+    ],
+    [
+      38948.66892529418,
+      66653.05652007286,
+      117942.88534201046
+    ],
+    [
+      38925.4289661128,
+      66630.06596265735,
+      117893.90573590304
+    ],
+    [
+      38814.682393924035,
+      66693.81429058898,
+      117833.527345081
+    ],
+    [
+      38810.451713327566,
+      66653.13839687467,
+      118641.73917230924
+    ],
+    [
+      38717.742717324254,
+      66696.69147923656,
+      118748.38811474152
+    ],
+    [
+      38771.71524899342,
+      66629.42144006374,
+      118475.8168214491
+    ],
+    [
+      38720.73513032434,
+      66728.70820080476,
+      119120.26533219326
+    ],
+    [
+      38718.61575299956,
+      66675.2691041881,
+      119413.83962034054
+    ],
+    [
+      38532.579954782625,
+      66600.27135782194,
+      119686.34185786887
+    ],
+    [
+      38462.578311588535,
+      66586.16217301892,
+      119925.52635876452
+    ],
+    [
+      38370.738448856144,
+      66598.9646336373,
+      120010.29174114516
+    ],
+    [
+      38274.88499603985,
+      66580.68963909853,
+      120026.94160492493
+    ],
+    [
+      38269.478568572275,
+      66595.33578521358,
+      120519.56413858238
+    ],
+    [
+      38289.13906703747,
+      66559.31582721058,
+      120502.58381072455
+    ],
+    [
+      38150.95164958027,
+      66578.80191570359,
+      120559.52187208965
+    ],
+    [
+      38103.34905760215,
+      66596.32297058913,
+      120665.74128847782
+    ],
+    [
+      38137.49089627255,
+      66583.68008365948,
+      120745.959078583
+    ],
+    [
+      38084.585870844836,
+      66564.27865584755,
+      121131.8821434844
+    ],
+    [
+      38012.359640961906,
+      66471.69325652179,
+      121387.50028057893
+    ],
+    [
+      38053.012376819235,
+      66433.80123765343,
+      121566.30895635356
+    ],
+    [
+      37902.47768438387,
+      66440.38773884576,
+      121817.27684049055
+    ],
+    [
+      37845.81055930181,
+      66569.35940518073,
+      122136.37581782113
+    ],
+    [
+      37833.999955382715,
+      66531.34555136407,
+      122073.53275275993
+    ],
+    [
+      37897.520197945916,
+      66722.458503917,
+      121989.5354532207
+    ],
+    [
+      37793.98077411385,
+      66628.14315957435,
+      122083.82754483497
+    ],
+    [
+      37743.014469342954,
+      66712.85888230852,
+      122250.26574339352
+    ],
+    [
+      37712.958152981075,
+      66744.60430289064,
+      122534.48833200177
+    ],
+    [
+      37678.80345525491,
+      66689.82039551545,
+      122839.40908738945
+    ],
+    [
+      37574.290842547256,
+      66673.31479043097,
+      123071.44838916294
+    ],
+    [
+      37365.0480116344,
+      66680.37859952606,
+      123276.75352734915
+    ],
+    [
+      37378.55726863978,
+      66742.16207684731,
+      123272.4298501262
+    ],
+    [
+      37267.65015619556,
+      66672.8516916181,
+      123480.25167322152
+    ],
+    [
+      37176.99665174869,
+      66730.20674010098,
+      123370.60083025855
+    ],
+    [
+      37088.96035111978,
+      66750.25290181383,
+      123664.58639286594
+    ],
+    [
+      37084.05236812222,
+      66701.68793540553,
+      123655.91320390563
+    ],
+    [
+      36997.70764492963,
+      66710.10345400311,
+      123879.70335065901
+    ],
+    [
+      36946.17607775204,
+      66660.73364738157,
+      124063.47596344852
+    ],
+    [
+      36879.98379554586,
+      66669.74585296639,
+      124527.70603273496
+    ],
+    [
+      36777.12875433764,
+      66631.05372800161,
+      124653.83531154391
+    ],
+    [
+      36689.522498752674,
+      66636.424447864,
+      124864.36837370147
+    ],
+    [
+      36672.77432829453,
+      66608.18361671465,
+      125180.95040026325
+    ],
+    [
+      36671.68883485923,
+      66613.62937926479,
+      126040.46342639142
+    ],
+    [
+      36722.422733150415,
+      66621.32574964581,
+      126108.35274072993
+    ],
+    [
+      36596.281811353336,
+      66705.17535340636,
+      125948.0102530948
+    ],
+    [
+      36570.711284416444,
+      66711.8420310855,
+      126576.21075629929
+    ],
+    [
+      36577.922826046284,
+      66648.63420425296,
+      126503.46928403208
+    ],
+    [
+      36561.5410627187,
+      66678.73377666165,
+      126665.67869922522
+    ],
+    [
+      36457.36173881537,
+      66594.16112797163,
+      126780.19254559092
+    ],
+    [
+      36400.47153070598,
+      66587.56778731289,
+      127067.20166377499
+    ],
+    [
+      36368.2098605423,
+      66620.99156777973,
+      127257.90914044883
+    ],
+    [
+      36263.36015108464,
+      66618.82259993927,
+      127357.37146457408
+    ],
+    [
+      36257.17382731892,
+      66733.20624364422,
+      127384.21248130502
+    ],
+    [
+      36174.45375015619,
+      66631.59940134204,
+      127603.41875303446
+    ],
+    [
+      36119.38914546363,
+      66632.12990935019,
+      128078.7158595316
+    ],
+    [
+      36081.9683519217,
+      66550.83726088799,
+      127993.53621957701
+    ],
+    [
+      35951.63599212231,
+      66549.78560080938,
+      128155.53864102352
+    ],
+    [
+      36009.664744227215,
+      66555.2016585008,
+      128390.47973242149
+    ],
+    [
+      35882.12464070039,
+      66477.6904698747,
+      128795.35248801243
+    ],
+    [
+      35875.231591933654,
+      66521.07848543432,
+      128758.0472962385
+    ],
+    [
+      35747.89496141826,
+      66497.0657413707,
+      128880.02202043823
+    ],
+    [
+      35714.2977093272,
+      66546.46159343875,
+      128761.26563537939
+    ],
+    [
+      35626.64643631048,
+      66577.07733550902,
+      128730.4956825231
+    ],
+    [
+      35546.502536159685,
+      66593.76091025141,
+      128932.11870193273
+    ],
+    [
+      35514.34529880973,
+      66485.14611230102,
+      128747.39422626155
+    ],
+    [
+      35511.2338285886,
+      66547.84456210182,
+      129204.5100117921
+    ],
+    [
+      35445.65603831346,
+      66460.87247669675,
+      129185.79137490844
+    ],
+    [
+      35440.06240325787,
+      66441.99371854503,
+      129142.3318620759
+    ],
+    [
+      35348.68062508488,
+      66438.4935024284,
+      129051.52986492832
+    ],
+    [
+      35276.17710433784,
+      66406.80792257334,
+      129517.38699995706
+    ],
+    [
+      35225.03077018438,
+      66449.05867571908,
+      129456.52522600425
+    ],
+    [
+      35053.25047292931,
+      66455.26591371966,
+      130287.36186332056
+    ],
+    [
+      35023.529188418295,
+      66548.63260706567,
+      130159.7088077787
+    ],
+    [
+      34982.221492033976,
+      66611.92502120922,
+      130517.10816677134
+    ],
+    [
+      35004.47580722498,
+      66562.77280515664,
+      130525.32861940417
+    ],
+    [
+      34933.415347202616,
+      66538.00628436092,
+      130514.23380360397
+    ],
+    [
+      34881.39769952696,
+      66486.04154933896,
+      130766.00504372224
+    ],
+    [
+      34949.22970958784,
+      66506.02805218298,
+      131587.95506618754
+    ],
+    [
+      34895.855841046134,
+      66408.90644724574,
+      131502.14493863683
+    ],
+    [
+      34851.73211633613,
+      66419.31674413748,
+      131320.60437090305
+    ],
+    [
+      34835.41045363239,
+      66327.93730530093,
+      131610.72470851577
+    ],
+    [
+      34712.66437988849,
+      66313.6664516629,
+      131878.08247727065
+    ],
+    [
+      34721.070408534266,
+      66385.10228005695,
+      132035.19270348098
+    ],
+    [
+      34728.0318946001,
+      66389.55560860835,
+      132542.92144464422
+    ],
+    [
+      34666.60995546594,
+      66480.85865017904,
+      132520.96868903365
+    ],
+    [
+      34614.84577825348,
+      66494.48382441481,
+      132338.15393389665
+    ],
+    [
+      34480.881165492305,
+      66540.46366446473,
+      132654.55613077927
+    ],
+    [
+      34489.45747631768,
+      66572.27849555372,
+      133409.97499662175
+    ],
+    [
+      34443.337192803425,
+      66563.21518605728,
+      133716.58849161217
+    ],
+    [
+      34457.813970427684,
+      66526.99026049017,
+      133692.8640423904
+    ],
+    [
+      34398.69587877544,
+      66571.31258283318,
+      133768.41686311289
+    ],
+    [
+      34277.15925067471,
+      66620.94657403443,
+      133706.39218674507
+    ],
+    [
+      34191.10995451678,
+      66583.82888236747,
+      133653.39200233208
+    ],
+    [
+      34299.05459688137,
+      66614.55723137989,
+      133681.54837721938
+    ],
+    [
+      34257.51110729208,
+      66606.82956772938,
+      134250.5279031339
+    ],
+    [
+      34181.12014371616,
+      66618.33453734142,
+      134015.81704051595
+    ],
+    [
+      34174.56116817467,
+      66501.91132717153,
+      134432.52187187143
+    ],
+    [
+      33981.156877307,
+      66532.61658243864,
+      134175.94930128017
+    ],
+    [
+      33977.65211795907,
+      66545.0200886762,
+      134003.65063234145
+    ],
+    [
+      33845.24183411745,
+      66493.44035710998,
+      134256.99488381128
+    ],
+    [
+      33770.436400210274,
+      66464.6631850658,
+      134627.31544576515
+    ],
+    [
+      33661.90432429059,
+      66466.37228228543,
+      134517.77820427198
+    ],
+    [
+      33627.9132191782,
+      66443.49932067434,
+      134589.1119086505
+    ],
+    [
+      33598.34149686876,
+      66510.38270043377,
+      135114.99600336768
+    ],
+    [
+      33590.35591303536,
+      66519.64117107203,
+      135127.57907866072
+    ],
+    [
+      33555.493757150616,
+      66422.30152375576,
+      135378.28292548892
+    ],
+    [
+      33429.47964273951,
+      66398.00398415164,
+      135432.77366162313
+    ],
+    [
+      33344.18212129722,
+      66458.18365824502,
+      136008.6187308955
+    ],
+    [
+      33359.577575856,
+      66501.171098097,
+      136670.9119991764
+    ],
+    [
+      33324.15106030286,
+      66525.93859444039,
+      136964.78558145146
+    ],
+    [
+      33346.817349475714,
+      66606.1468074154,
+      137187.12186317515
+    ],
+    [
+      33291.36471346198,
+      66654.17662309762,
+      137108.78815960846
+    ],
+    [
+      33181.44372552641,
+      66593.83051180204,
+      137333.24619771825
+    ],
+    [
+      33097.0288506088,
+      66541.130432578,
+      137010.65602281847
+    ]
+  ]
+}

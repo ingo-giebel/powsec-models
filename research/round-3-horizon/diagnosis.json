@@ -1,0 +1,892 @@
+{
+  "swing 1 d": {
+    "rules": {
+      "last day": {
+        "gain_percent": 88.0962,
+        "p_newey_west": 0.120459,
+        "p_bootstrap": 0.0815
+      },
+      "7-day mean": {
+        "gain_percent": 21.3076,
+        "p_newey_west": 2.07983e-13,
+        "p_bootstrap": 0.0001
+      },
+      "30-day mean": {
+        "gain_percent": 23.3237,
+        "p_newey_west": 1.99314e-16,
+        "p_bootstrap": 0.0001
+      },
+      "all days": {
+        "gain_percent": 41.5082,
+        "p_newey_west": 2.23079e-39,
+        "p_bootstrap": 0.0001
+      },
+      "7-day mean, weekday": {
+        "gain_percent": 20.8896,
+        "p_newey_west": 8.29138e-14,
+        "p_bootstrap": 0.0001
+      },
+      "30-day mean, weekday": {
+        "gain_percent": 23.7506,
+        "p_newey_west": 4.41988e-15,
+        "p_bootstrap": 0.0001
+      },
+      "all days, weekday": {
+        "gain_percent": 40.863,
+        "p_newey_west": 7.21581e-39,
+        "p_bootstrap": 0.0001
+      }
+    },
+    "largest_days": {
+      "ETH": {
+        "2023-08-16": {
+          "last day": 83.033,
+          "7-day mean": 135.103,
+          "30-day mean": 60.226,
+          "all days": 1.087,
+          "7-day mean, weekday": 121.978,
+          "30-day mean, weekday": 54.193,
+          "all days, weekday": 0.879,
+          "model": 42.707
+        },
+        "2018-11-13": {
+          "last day": 107.353,
+          "7-day mean": 46.798,
+          "30-day mean": 17.664,
+          "all days": 1.22,
+          "7-day mean, weekday": 42.026,
+          "30-day mean, weekday": 15.716,
+          "all days, weekday": 0.993,
+          "model": 23.156
+        },
+        "2021-09-06": {
+          "last day": 80.782,
+          "7-day mean": 15.718,
+          "30-day mean": 15.623,
+          "all days": 4.578,
+          "7-day mean, weekday": 14.03,
+          "30-day mean, weekday": 13.944,
+          "all days, weekday": 3.984,
+          "model": 18.651
+        }
+      },
+      "LTC": {
+        "2025-10-09": {
+          "last day": 40.626,
+          "7-day mean": 124.378,
+          "30-day mean": 187.852,
+          "all days": 45.772,
+          "7-day mean, weekday": 110.998,
+          "30-day mean, weekday": 167.858,
+          "all days, weekday": 40.63,
+          "model": 72.295
+        },
+        "2019-04-01": {
+          "last day": 114.329,
+          "7-day mean": 48.944,
+          "30-day mean": 6.57,
+          "all days": 0.611,
+          "7-day mean, weekday": 43.312,
+          "30-day mean, weekday": 5.633,
+          "all days, weekday": 0.452,
+          "model": 20.851
+        },
+        "2019-02-07": {
+          "last day": 93.608,
+          "7-day mean": 15.484,
+          "30-day mean": 8.263,
+          "all days": 1.615,
+          "7-day mean, weekday": 13.505,
+          "30-day mean, weekday": 7.116,
+          "all days, weekday": 1.298,
+          "model": 13.057
+        }
+      },
+      "XRP": {
+        "2025-10-09": {
+          "last day": 361.68,
+          "7-day mean": 288.521,
+          "30-day mean": 214.298,
+          "all days": 25.639,
+          "7-day mean, weekday": 295.126,
+          "30-day mean, weekday": 219.229,
+          "all days, weekday": 26.291,
+          "model": 176.436
+        },
+        "2026-08-21": {
+          "last day": 16.072,
+          "7-day mean": 24.727,
+          "30-day mean": 94.17,
+          "all days": 17.326,
+          "7-day mean, weekday": 38.022,
+          "30-day mean, weekday": 140.691,
+          "all days, weekday": 26.997,
+          "model": 44.578
+        },
+        "2023-01-01": {
+          "last day": 130.965,
+          "7-day mean": 18.731,
+          "30-day mean": 18.477,
+          "all days": 0.321,
+          "7-day mean, weekday": 19.719,
+          "30-day mean, weekday": 19.454,
+          "all days, weekday": 0.369,
+          "model": 18.99
+        }
+      },
+      "BCH": {
+        "2019-04-01": {
+          "last day": 126.745,
+          "7-day mean": 30.788,
+          "30-day mean": 16.047,
+          "all days": 2.465,
+          "7-day mean, weekday": 27.624,
+          "30-day mean, weekday": 14.295,
+          "all days, weekday": 2.092,
+          "model": 25.247
+        },
+        "2023-06-09": {
+          "last day": 96.526,
+          "7-day mean": 26.998,
+          "30-day mean": 48.076,
+          "all days": 2.308,
+          "7-day mean, weekday": 35.225,
+          "30-day mean, weekday": 62.116,
+          "all days, weekday": 3.388,
+          "model": 42.765
+        },
+        "2021-12-03": {
+          "last day": 20.799,
+          "7-day mean": 61.448,
+          "30-day mean": 47.375,
+          "all days": 15.366,
+          "7-day mean, weekday": 88.895,
+          "30-day mean, weekday": 68.852,
+          "all days, weekday": 23.079,
+          "model": 39.714
+        }
+      },
+      "ETC": {
+        "2026-12-04": {
+          "last day": 75009.3,
+          "7-day mean": 3.891,
+          "30-day mean": 2.8,
+          "all days": 0.423,
+          "7-day mean, weekday": 5.178,
+          "30-day mean, weekday": 3.802,
+          "all days, weekday": 0.71,
+          "model": 97.782
+        },
+        "2023-06-09": {
+          "last day": 139.157,
+          "7-day mean": 50.073,
+          "30-day mean": 76.373,
+          "all days": 5.308,
+          "7-day mean, weekday": 64.437,
+          "30-day mean, weekday": 97.812,
+          "all days, weekday": 7.31,
+          "model": 75.088
+        },
+        "2020-09-20": {
+          "last day": 93.268,
+          "7-day mean": 16.489,
+          "30-day mean": 8.289,
+          "all days": 9.747,
+          "7-day mean, weekday": 14.848,
+          "30-day mean, weekday": 7.386,
+          "all days, weekday": 8.71,
+          "model": 14.84
+        }
+      },
+      "XLM": {
+        "2023-07-12": {
+          "last day": 535.761,
+          "7-day mean": 349.812,
+          "30-day mean": 150.571,
+          "all days": 43.037,
+          "7-day mean, weekday": 312.704,
+          "30-day mean, weekday": 134.338,
+          "all days, weekday": 38.149,
+          "model": 216.936
+        },
+        "2024-06-06": {
+          "last day": 87.008,
+          "7-day mean": 50.472,
+          "30-day mean": 21.509,
+          "all days": 1.081,
+          "7-day mean, weekday": 44.37,
+          "30-day mean, weekday": 18.74,
+          "all days, weekday": 0.834,
+          "model": 27.455
+        },
+        "2024-04-11": {
+          "last day": 69.724,
+          "7-day mean": 29.556,
+          "30-day mean": 8.984,
+          "all days": 4.036,
+          "7-day mean, weekday": 25.769,
+          "30-day mean, weekday": 7.671,
+          "all days, weekday": 3.358,
+          "model": 21.338
+        }
+      }
+    }
+  },
+  "swing 7 d": {
+    "rules": {
+      "last day": {
+        "gain_percent": 85.4131,
+        "p_newey_west": 0.0146372,
+        "p_bootstrap": 0.0246
+      },
+      "7-day mean": {
+        "gain_percent": 36.8943,
+        "p_newey_west": 2.90778e-11,
+        "p_bootstrap": 0.0001
+      },
+      "30-day mean": {
+        "gain_percent": 21.9878,
+        "p_newey_west": 1.16351e-05,
+        "p_bootstrap": 0.0003
+      },
+      "all days": {
+        "gain_percent": 39.0556,
+        "p_newey_west": 5.29813e-25,
+        "p_bootstrap": 0.0001
+      }
+    },
+    "largest_days": {
+      "ETH": {
+        "2023-08-12": {
+          "last day": 206.131,
+          "7-day mean": 10.829,
+          "30-day mean": 4.433,
+          "all days": 0.172,
+          "model": 3.975
+        },
+        "2026-08-15": {
+          "last day": 121.554,
+          "7-day mean": 6.928,
+          "30-day mean": 3.531,
+          "all days": 0.021,
+          "model": 3.202
+        },
+        "2026-01-24": {
+          "last day": 71.96,
+          "7-day mean": 1.013,
+          "30-day mean": 2.479,
+          "all days": 0.002,
+          "model": 1.936
+        }
+      },
+      "LTC": {
+        "2017-12-05": {
+          "last day": 400.526,
+          "7-day mean": 1.608,
+          "30-day mean": 6.498,
+          "all days": 5.24,
+          "model": 3.042
+        },
+        "2019-03-31": {
+          "last day": 155.903,
+          "7-day mean": 27.486,
+          "30-day mean": 4.674,
+          "all days": 0.328,
+          "model": 8.052
+        },
+        "2019-04-01": {
+          "last day": 94.846,
+          "7-day mean": 40.295,
+          "30-day mean": 5.135,
+          "all days": 0.373,
+          "model": 9.454
+        }
+      },
+      "XRP": {
+        "2026-08-15": {
+          "last day": 416.684,
+          "7-day mean": 65.076,
+          "30-day mean": 51.808,
+          "all days": 1.456,
+          "model": 35.243
+        },
+        "2026-08-16": {
+          "last day": 325.186,
+          "7-day mean": 69.434,
+          "30-day mean": 54.15,
+          "all days": 1.507,
+          "model": 34.653
+        },
+        "2026-08-18": {
+          "last day": 124.89,
+          "7-day mean": 124.91,
+          "30-day mean": 55.224,
+          "all days": 1.616,
+          "model": 35.419
+        }
+      },
+      "BCH": {
+        "2023-06-03": {
+          "last day": 145.777,
+          "7-day mean": 24.064,
+          "30-day mean": 3.014,
+          "all days": 0.012,
+          "model": 4.708
+        },
+        "2023-01-07": {
+          "last day": 90.528,
+          "7-day mean": 4.119,
+          "30-day mean": 3.416,
+          "all days": 0.12,
+          "model": 1.581
+        },
+        "2019-04-01": {
+          "last day": 87.906,
+          "7-day mean": 20.692,
+          "30-day mean": 10.475,
+          "all days": 1.31,
+          "model": 8.378
+        }
+      },
+      "ETC": {
+        "2026-12-04": {
+          "last day": 21271.0,
+          "7-day mean": 0.273,
+          "30-day mean": 0.116,
+          "all days": 0.092,
+          "model": 2.966
+        },
+        "2023-08-12": {
+          "last day": 142.203,
+          "7-day mean": 8.523,
+          "30-day mean": 3.051,
+          "all days": 0.049,
+          "model": 2.283
+        },
+        "2020-11-15": {
+          "last day": 73.485,
+          "7-day mean": 8.435,
+          "30-day mean": 4.267,
+          "all days": 0.957,
+          "model": 3.427
+        }
+      },
+      "XLM": {
+        "2023-07-09": {
+          "last day": 256.071,
+          "7-day mean": 40.864,
+          "30-day mean": 17.805,
+          "all days": 4.817,
+          "model": 25.607
+        },
+        "2023-07-11": {
+          "last day": 111.048,
+          "7-day mean": 45.164,
+          "30-day mean": 22.119,
+          "all days": 4.968,
+          "model": 22.989
+        },
+        "2023-07-12": {
+          "last day": 94.424,
+          "7-day mean": 60.516,
+          "30-day mean": 24.488,
+          "all days": 5.647,
+          "model": 25.127
+        }
+      }
+    }
+  },
+  "fall 10% 7 d": {
+    "rules": {
+      "past frequency": {
+        "gain_percent": 4.87844,
+        "p_newey_west": 0.000174319,
+        "p_bootstrap": 0.0018
+      },
+      "last 365 days": {
+        "gain_percent": 2.73149,
+        "p_newey_west": 0.0314141,
+        "p_bootstrap": 0.0501
+      }
+    },
+    "largest_days": {
+      "ETH": {
+        "2023-08-16": {
+          "past frequency": 0.433,
+          "last 365 days": 0.689,
+          "model": 0.871
+        },
+        "2023-08-15": {
+          "past frequency": 0.432,
+          "last 365 days": 0.689,
+          "model": 0.867
+        },
+        "2023-08-14": {
+          "past frequency": 0.432,
+          "last 365 days": 0.689,
+          "model": 0.86
+        }
+      },
+      "LTC": {
+        "2026-05-31": {
+          "past frequency": 0.432,
+          "last 365 days": 0.576,
+          "model": 0.795
+        },
+        "2026-05-30": {
+          "past frequency": 0.432,
+          "last 365 days": 0.572,
+          "model": 0.79
+        },
+        "2024-06-06": {
+          "past frequency": 0.41,
+          "last 365 days": 0.644,
+          "model": 0.778
+        }
+      },
+      "XRP": {
+        "2026-05-31": {
+          "past frequency": 0.405,
+          "last 365 days": 0.568,
+          "model": 0.712
+        },
+        "2024-06-06": {
+          "past frequency": 0.381,
+          "last 365 days": 0.601,
+          "model": 0.71
+        },
+        "2026-05-30": {
+          "past frequency": 0.405,
+          "last 365 days": 0.564,
+          "model": 0.709
+        }
+      },
+      "BCH": {
+        "2026-05-14": {
+          "past frequency": 0.42,
+          "last 365 days": 0.662,
+          "model": 0.79
+        },
+        "2026-05-15": {
+          "past frequency": 0.42,
+          "last 365 days": 0.662,
+          "model": 0.787
+        },
+        "2026-05-13": {
+          "past frequency": 0.419,
+          "last 365 days": 0.662,
+          "model": 0.784
+        }
+      },
+      "ETC": {
+        "2020-03-30": {
+          "past frequency": 0.124,
+          "last 365 days": 0.135,
+          "model": 0.797
+        },
+        "2020-03-29": {
+          "past frequency": 0.125,
+          "last 365 days": 0.135,
+          "model": 0.784
+        },
+        "2020-03-28": {
+          "past frequency": 0.125,
+          "last 365 days": 0.135,
+          "model": 0.761
+        }
+      },
+      "XLM": {
+        "2023-06-04": {
+          "past frequency": 0.396,
+          "last 365 days": 0.662,
+          "model": 0.827
+        },
+        "2023-06-03": {
+          "past frequency": 0.396,
+          "last 365 days": 0.662,
+          "model": 0.825
+        },
+        "2024-06-06": {
+          "past frequency": 0.442,
+          "last 365 days": 0.653,
+          "model": 0.809
+        }
+      }
+    }
+  },
+  "candles": {
+    "ETH": {
+      "at_floor": [],
+      "smallest": [
+        [
+          "2023-08-12",
+          8.22247e-06
+        ],
+        [
+          "2023-09-09",
+          1.13704e-05
+        ],
+        [
+          "2018-10-27",
+          1.48909e-05
+        ]
+      ],
+      "log": [
+        [
+          "2016-08-02",
+          "wider",
+          [
+            10.9,
+            11.31,
+            6.68,
+            8.78
+          ],
+          [
+            10.98,
+            11.198,
+            9.9,
+            10.165
+          ],
+          "bitfinex"
+        ],
+        [
+          "2017-04-15",
+          "wider",
+          [
+            47.19,
+            74.98,
+            46.78,
+            48.94
+          ],
+          [
+            48.5,
+            50.477,
+            47.95,
+            49.707
+          ],
+          "bitfinex"
+        ],
+        [
+          "2017-06-21",
+          "wider",
+          [
+            350.94,
+            352,
+            0.1,
+            325.41
+          ],
+          [
+            344.15,
+            348.5,
+            287.11,
+            321.66
+          ],
+          "bitfinex"
+        ]
+      ]
+    },
+    "LTC": {
+      "at_floor": [
+        "2017-06-17"
+      ],
+      "smallest": [
+        [
+          "2017-06-17",
+          1e-07
+        ],
+        [
+          "2016-10-10",
+          1.95319e-05
+        ],
+        [
+          "2016-09-22",
+          2.56881e-05
+        ]
+      ],
+      "log": [
+        [
+          "2016-09-21",
+          "wider",
+          [
+            3.81,
+            6.72,
+            3.61,
+            3.82
+          ],
+          [
+            3.793,
+            3.81,
+            3.7151,
+            3.8011
+          ],
+          "bitfinex"
+        ],
+        [
+          "2016-09-22",
+          "wider",
+          [
+            3.76,
+            5.05,
+            3.76,
+            3.79
+          ],
+          [
+            3.78,
+            3.7875,
+            3.7501,
+            3.7506
+          ],
+          "bitfinex"
+        ],
+        [
+          "2017-05-03",
+          "wider",
+          [
+            16.23,
+            36,
+            15.99,
+            22.01
+          ],
+          [
+            17.192,
+            26.5,
+            17.05,
+            23.001
+          ],
+          "bitfinex"
+        ],
+        [
+          "2017-06-17",
+          "wider",
+          [
+            33.89,
+            49,
+            33.61,
+            46.01
+          ],
+          [
+            30.0,
+            30.0,
+            30.0,
+            30.0
+          ],
+          "second"
+        ]
+      ]
+    },
+    "XRP": {
+      "at_floor": [],
+      "smallest": [
+        [
+          "2023-09-09",
+          1.82214e-05
+        ],
+        [
+          "2022-12-10",
+          2.39265e-05
+        ],
+        [
+          "2022-12-24",
+          3.21994e-05
+        ]
+      ],
+      "log": [
+        [
+          "2023-07-13",
+          "wider",
+          [
+            0.47097,
+            0.94799,
+            0.46926,
+            0.81605
+          ],
+          [
+            0.89,
+            0.95,
+            0.779,
+            0.8177
+          ],
+          "second"
+        ]
+      ]
+    },
+    "BCH": {
+      "at_floor": [],
+      "smallest": [
+        [
+          "2023-06-03",
+          2.12903e-05
+        ],
+        [
+          "2023-01-07",
+          2.45117e-05
+        ],
+        [
+          "2026-04-25",
+          2.6014e-05
+        ]
+      ],
+      "log": [
+        [
+          "2023-06-10",
+          "wider",
+          [
+            110.73,
+            152.0,
+            91.0,
+            103.69
+          ],
+          [
+            110.84,
+            111.01,
+            90.77,
+            103.65
+          ],
+          "second"
+        ]
+      ]
+    },
+    "ETC": {
+      "at_floor": [
+        "2026-12-04"
+      ],
+      "smallest": [
+        [
+          "2026-12-04",
+          1e-07
+        ],
+        [
+          "2023-08-12",
+          2.13604e-05
+        ],
+        [
+          "2019-01-27",
+          2.39728e-05
+        ]
+      ],
+      "log": [
+        [
+          "2019-04-07",
+          "wider",
+          [
+            6,
+            14,
+            5.983,
+            8.8
+          ],
+          [
+            6.0518,
+            8.0842,
+            6.0518,
+            7.7443
+          ],
+          "bitfinex"
+        ],
+        [
+          "2021-01-10",
+          "wider",
+          [
+            7.862,
+            15,
+            7.862,
+            11.646
+          ],
+          [
+            7.7865,
+            9.5,
+            7.7641,
+            8.8697
+          ],
+          "bitfinex"
+        ],
+        [
+          "2021-05-05",
+          "wider",
+          [
+            69.596,
+            149.75,
+            68.075,
+            101.854
+          ],
+          [
+            69.672,
+            99,
+            68.162,
+            94.149
+          ],
+          "bitfinex"
+        ],
+        [
+          "2025-10-10",
+          "wider",
+          [
+            19.2,
+            20.6,
+            11.94,
+            14.7
+          ],
+          [
+            19.483,
+            20.0243,
+            18.6647,
+            18.6647
+          ],
+          "second"
+        ],
+        [
+          "2026-12-04",
+          "wider",
+          [
+            5.325,
+            5.397,
+            4.13,
+            4.451
+          ],
+          [
+            5.0083,
+            5.0083,
+            5.0083,
+            5.0083
+          ],
+          "second"
+        ]
+      ]
+    },
+    "XLM": {
+      "at_floor": [],
+      "smallest": [
+        [
+          "2024-06-01",
+          3.12693e-05
+        ],
+        [
+          "2026-05-03",
+          4.27395e-05
+        ],
+        [
+          "2024-10-12",
+          4.60106e-05
+        ]
+      ],
+      "log": [
+        [
+          "2019-09-18",
+          "wider",
+          [
+            0.063547,
+            0.126,
+            0.0635,
+            0.082876
+          ],
+          [
+            0.064482,
+            0.0899,
+            0.064482,
+            0.0835
+          ],
+          "bitfinex"
+        ]
+      ]
+    }
+  }
+}

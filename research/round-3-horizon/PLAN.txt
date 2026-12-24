@@ -1,0 +1,84 @@
+# Round 3b protocol: reach of the forecasts, and unchanged models on other networks
+
+Written on 2026-12-23 before any new series was downloaded or viewed. Until now I read only catalogs (which series exist, first and last day in Coin Metrics, list of trading pairs, HTTP status of the Litecoin explorer), no values.
+Code under test: `programs/python/forecast.py` version 1.1.1 at b0d2f33, copied byte for byte; the copy's SHA-256 is recorded.
+
+## What has been seen before
+- Bitcoin prices, fees, block counts and adjustments 2011 to 2026-12-22 were used in rounds 1, 2 and both rebuilds. Part 1 therefore DESCRIBES. It confirms nothing.
+- No forecast of ours was ever scored on the coins of Part 2. But the years are the same years, the coins move with Bitcoin, and I know from general knowledge that volatility clusters in all coins. "No earlier round has seen it" is true of the series, not of the market history. Round 3a, running in parallel, may use Ether returns for another question.
+
+# Part 1. Reach (Bitcoin, descriptive)
+**Question and reason.** Volatility and fees revert slowly to their mean, so a model of recent values should lose its lead over simple averages as the horizon grows. Where?
+
+**Data.** Frozen local files of earlier rounds: Coinbase (swing, range; one candle repaired as in forecast.py), Bitstamp since 2011 and Coin Metrics (falls, fees), block counts and adjustments.
+**Horizons.** h = 1, 2, 3, 5, 7, 10, 14, 21, 30, 45, 60 days. Refit as in forecast.py: daily; falls every 7 days.
+**Fixed form.** The one-day models contain weekday terms (fees also block count and swing) that the seven-day models do not. To change only the horizon, the curve uses the SEVEN-DAY form at every h. The published one-day form is shown at h = 1 as a separate point.
+
+| Target | Model | Loss | Simple rules (same list at every h) |
+|---|---|---|---|
+| Swing: mean Garman-Klass variance of the next h days | regression on last day, week, month, recent losses | QLIKE | last day; 7-, 30-, 90-day mean; all days |
+| Range: 5% and 95% quantile of the h-day log return | square root of h times the h-day swing forecast, times past standardized quantiles | pinball | all past returns; last 365 days |
+| Fall A: a low within h days at least 10% below today's close | logit on swings of week, month, quarter | Brier | past frequency; last 365 days |
+| Fall B: the same with threshold 10% x sqrt(h/7) | same | Brier | same |
+| Fees: log of the mean daily fees of the next h days | regression on last day, week, month | squared error | last day; 7-, 30-, 90-day mean |
+| Difficulty: next change | published model | absolute error, points | no change; known part; pace |
+
+The 90-day means and the 365-day quantiles are stricter than the published lists; results with the published lists only are given too.
+**Periods.** 2016-07-01 to 2022-12-31 and 2023-01-01 to 2026-12-22. All horizons use the SAME origins, namely those whose 60-day target ends inside the period, so that horizons and not days are compared.
+**Difficulty.** Not a fixed horizon. Lead = blocks left / 144, rounded up (1 to 14 days at the target pace), known when the forecast is made. The realized number of days depends on the outcome and would bias the comparison; it is shown only as a second view. Each epoch counts once per lead. Periods by adjustment date.
+**Gain** = 1 - loss of model / loss of the best simple rule at that horizon.
+**Intervals.** Pointwise 95%: circular moving-block bootstrap of the origins, block length max(28, 2h) days, 4,999 draws, percentile. Simultaneous 95% over the 11 horizons: common blocks of 120 days for all horizons, bootstrap standard errors and the 95% quantile of the largest absolute t over horizons. Difficulty: blocks of 4 epochs, band over the 14 leads. With 12 to 19 blocks of 120 days the simultaneous band is likely too narrow; I measure its true coverage in a small simulation and report it.
+**Reading rule, fixed now.** At a horizon the gain is SHOWN if the lower simultaneous limit is above 0 against every rule; ABSENT if the upper simultaneous limit is below 2%; otherwise OPEN. The end is "measurable" in a period only if a horizon with SHOWN is followed by a horizon with ABSENT and none later is SHOWN. Otherwise the answer is "not measurable", together with the last horizon SHOWN. No statement such as "the limit is h" from a mere loss of significance.
+Also given: difference in gain between h = 7 and h = 14, 30, 60 with interval; plain units (percentage points, BTC per day, coverage and width).
+
+# Part 2. Unchanged models on other networks
+**Hypotheses.** H1 swings cluster in every traded coin, so the regression beats averages. H2 the range and move models use only the swing forecast, so they carry over if H1 holds, though a fixed 4% is a common event for these coins. H3 falls of 10% follow turbulent weeks. H4 fee demand persists where block space is scarce (Ether); on chains with nearly empty blocks I expect less or nothing. H5 the difficulty model rests on the statistics of block discovery, which are the same for Litecoin.
+
+**Coins, fixed now** (the longest daily USD histories on Coinbase or Bitstamp that also have Coin Metrics fees):
+
+| Coin | Exchange | Candles from | Second exchange |
+|---|---|---|---|
+| Ether ETH | Coinbase | 2016-06-01 | Bitstamp |
+| Litecoin LTC | Coinbase | 2016-09-01 | Bitstamp |
+| XRP | Bitstamp | 2017-02-01 | Coinbase |
+| Bitcoin Cash BCH | Bitstamp | 2018-01-01 | Coinbase |
+| Ethereum Classic ETC | Coinbase | 2018-09-01 | Bitstamp |
+| Stellar XLM | Coinbase | 2019-04-01 | Bitstamp |
+
+If an exchange has no candle on that date, the first day of the next month with candles is used. Last day 2026-12-22. No coin is dropped after the fact; a coin that cannot be computed is reported. Kraken is not used: its public interface returns only 720 days.
+**Survivorship:** all six still trade today.
+
+**Candle check, fixed now.** (I know from general knowledge that Ether printed about 0.10 USD on Coinbase on 2017-06-21; such a print destroyed the first Bitcoin run.) A candle is replaced by that of the second exchange if ln(high/low) exceeds the second exchange's by more than 0.25. Where the second exchange has no candle, Bitfinex serves as reference. Missing days: second exchange, then Bitfinex, else the previous candle. Every replacement is listed. Results without replacement are reported as well; the repaired run decides.
+
+**Models.** The functions of forecast.py are called unchanged: `volatility`, `price_range`, `large_move`, `fall_risk`, `fee_forecasts`, `difficulty`, with their own simple rules, thresholds 4% and 10%, refit rhythm as in `evaluate`. Only the arrays differ.
+**Scoring starts.** Swing, range, move: day 347 after the first candle (as for Bitcoin: 2015-07-20 to 2016-07-01). Falls and fees: day 500, the first day for which `evaluate` makes these forecasts. To 2026-12-22.
+**Fees.** Coin Metrics community FeeTotNtv and BlkCnt for the same six coins, from the coin's first candle day (the one-day model needs the swing). A day with zero fees would make the logarithm fail; then the coin is reported as not computable. Fee rules to my knowledge: Ether base fee (EIP-1559) from 2021-08-05, end of mining 2022-09-15, cheaper data for second layers from 2024-03-13; Stellar smart-contract fees from 2024-02; no change of fee rule known to me for LTC, BCH, ETC, XRP in the period. Ether is also shown before and after 2021-08-05. XRP and XLM are not mined; proof-of-work coins (LTC, BCH, ETC, ETH until 2022-09-14) are shown separately.
+**Litecoin difficulty.** Adjustments: litecoinspace.org `mining/difficulty-adjustments/all`; if incomplete, headers at every 2,016th height from the same explorer. Daily counts: Coin Metrics LTC BlkCnt, anchored at the last block before 2016-01-01. Data from 2013-01-01, scored adjustments from 2016-07-01 to 2026-12-22, as for Bitcoin. The code has 600 seconds built in. Instead of editing it, all Litecoin times are multiplied by 4 (150 s x 4 = 600 s); forecasts in percent are unaffected by the unit of time. Known handicap: an epoch lasts about 3.5 days, so the model's mid-epoch snapshot (block 1,001 to 1,300 at a daily close) exists in only about half of the epochs. This is left as it is.
+
+**Availability of inputs.** Candles: seconds after midnight UTC. Fees, counts, heights: known to anyone with a node at midnight; Coin Metrics publishes them some hours later, and may revise. The main run uses day t for forecasts from t+1 on, like forecast.py. Registered sensitivity: fees and counts known only up to day t-1 (one day more lead for model and rules).
+
+**Primary claims: 8, one per target.** swing 1 d, swing 7 d, range 1 d, move 4% 1 d, fall 10% 7 d, fees 1 d, fees 7 d, Litecoin difficulty.
+**Test.** Per day, average the loss difference (rule minus model) over all coins scored that day; this gives one series, so common movement of the coins on a day cannot inflate the evidence. p = the largest over all simple rules of the larger of (a) `p_better` of forecast.py (Newey-West, lag at least 7) and (b) a circular block bootstrap of the centered mean, 28-day blocks, 9,999 draws. Difficulty: mean per epoch; (a) Wilcoxon signed rank as in forecast.py, (b) bootstrap with blocks of 8 epochs (about 28 days). Holm over the 8 claims.
+**Pass** = pooled gain above 0 against the best simple rule AND Holm p < 0.05. Everything else fails. For a failure: smallest gain that would have been found with 80% power.
+**Also reported, no claims:** every coin (gain, unadjusted p, plain units); pooled gain against the best rule of each coin; weight per coin-day instead of per day; calendar years; second exchange (ETH, LTC, BCH, XLM; swing, range, move) from the first day of the month after its first candle.
+
+**How much is independent evidence?** (1) mean correlation of the daily loss differences between coins and with Bitcoin's for the same target and day; effective number of coins N / (1 + (N-1) x mean correlation). (2) Regression of the pooled loss difference on Bitcoin's: the intercept is the part of the gain not explained by Bitcoin having the same good days. (3) A sentence on what the coins cannot show: they share calendar, crises and trading venues.
+
+# Both parts
+**Look-ahead test.** All inputs after a cut day are replaced by nonsense; every forecast up to that day must stay bit-identical, for all functions, coins and two cut days. As a control, corrupting earlier data must change forecasts.
+**Replication check before new data.** The pipeline must reproduce the published Bitcoin numbers in `forecasts/evaluation.json`.
+**One run decides.** Its output is kept as `first-run.json`. Later changes are amendments with reason and both results.
+
+# Corrections before any new data was loaded (2026-12-23, 21:05)
+**C1. Wrong version copied.** The repository's working copy was being edited while I worked. My first copy of `forecast.py` was an uncommitted version 1.1.2, not 1.1.1 at b0d2f33 as stated above. A dry run on Bitcoin data revealed it. The models are the same; 1.1.2 adds two simple rules for the range and the 4% move (last 365 days, with and without weekday). From here on `forecast.py` is the file of commit b0d2f33. The verdict of Part 2 uses its rules, as registered. The two stricter rules are reported as a second view and do not enter the verdict. Part 1 was run once with the wrong copy; this touches only the separate point "published one-day range", which was compared with four rules instead of two. Part 1 is run again and both outputs are kept.
+**C2. Data shown so far.** Part 1 (Bitcoin only) had been computed before this correction. No series of Part 2 had been downloaded.
+
+# Amendment after the first run of Part 2 (2026-12-23, 21:15)
+**A1. A flat reference candle is no reference.** Written after seeing `first-run.json`, in which both swing claims failed. The candle check took the second exchange's candle without asking whether anything had traded there. On 2026-12-04 it replaced a real Coinbase candle of Ethereum Classic (high 5.397, low 4.13) by a Bitstamp candle with open = high = low = close = 5.0083. The variance fell to the program's floor of 1e-7, and the rule "last day" got a loss of 75,009 on the next day (usual size: about 1). That one day made up 85% of the summed advantage over this rule and its standard error so large that the test against this rule failed (p = 0.12); against each of the six other rules p was 0.0001. The same happened to Litecoin on 2017-06-17, before scoring.
+Change: a reference candle with high = low is skipped; Bitfinex is asked next; if that fails too, the original candle stays. Nothing else changes: models, coins, dates, tests, family of 8.
+**Standing of the results.** The first run is the registered verdict. The amended run is a correction made in knowledge of the result and is reported next to it under its own name.
+
+# Amendment A2 (2026-12-23 21:17), requested by the project lead
+**Reason.** For Bitcoin since 2023 the 4% move forecast has no gain over a rule that looks only at the last 365 days. Every probability and range target is therefore reported twice: against the registered rules, and against these plus "last 365 days" and, one day ahead, "last 365 days, weekday type".
+**What was known when this was written.** All runs were finished. The pooled one-day results against the stricter rules had been registered as a second view in C1 and seen (range 4.6%, move 5.3%). Not yet seen: single coins, the split at 2023-01-01, and Holm over the 8 claims with the stricter p-values.
+**Added now:** these three, on the data of the amended run A1 and also of the first run (SKIP_FLAT=0) for the pooled values; Bitcoin with the same code for comparison. Falls had the 365-day rule from the start. The registered verdict does not change. Models unchanged.

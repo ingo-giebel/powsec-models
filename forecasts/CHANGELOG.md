@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.10.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261224-003
+
+```yaml
+id: "CHG-20261224-003"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "forecasts/README.md"
+breaking: false
+```
+
+Links the programs and the register behind the tests, which are now in the directory `research`. No forecast or result changed.
 
 ## CHG-20261224-002
 

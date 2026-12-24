@@ -1,0 +1,73 @@
+{
+  "switch_after_blocks": 100,
+  "development_epochs": 100,
+  "development_scores": {
+    "100": 4.78863,
+    "200": 4.90092,
+    "300": 5.1314,
+    "400": 5.38559,
+    "500": 5.61641,
+    "600": 5.85536,
+    "700": 6.11994,
+    "800": 6.33774,
+    "900": 6.59972,
+    "1000": 6.81378,
+    "1100": 7.02302,
+    "1200": 7.22196,
+    "1300": 7.37014,
+    "1400": 7.55817,
+    "1500": 7.69275,
+    "1600": 7.82011,
+    "1700": 7.92025,
+    "1800": 7.99218,
+    "1900": 8.04302
+  },
+  "Bitcoin 2016-07 to 2022-12": {
+    "epochs": 174,
+    "mean_error": {
+      "known part": 3.39707,
+      "pace": 3.66245,
+      "switch": 2.94879,
+      "model": 2.71349
+    },
+    "gain_over_switch_percent": 7.97966,
+    "p_wilcoxon": 3.80911e-05,
+    "p_bootstrap": 0.0028
+  },
+  "Bitcoin 2023-01 to 2026-12": {
+    "epochs": 105,
+    "mean_error": {
+      "known part": 2.2854,
+      "pace": 3.97347,
+      "switch": 2.46904,
+      "model": 2.12016
+    },
+    "gain_over_switch_percent": 14.1303,
+    "p_wilcoxon": 1.09667e-08,
+    "p_bootstrap": 0.0001
+  },
+  "Bitcoin all": {
+    "epochs": 279,
+    "mean_error": {
+      "known part": 2.9787,
+      "pace": 3.7795,
+      "switch": 2.76824,
+      "model": 2.49019
+    },
+    "gain_over_switch_percent": 10.0442,
+    "p_wilcoxon": 3.61866e-11,
+    "p_bootstrap": 0.0001
+  },
+  "Litecoin 2016-07 to 2026-12": {
+    "epochs": 1099,
+    "mean_error": {
+      "known part": 2.24154,
+      "pace": 3.19166,
+      "switch": 2.41884,
+      "model": 2.06779
+    },
+    "gain_over_switch_percent": 14.5131,
+    "p_wilcoxon": 4.97696e-51,
+    "p_bootstrap": 0.0001
+  }
+}

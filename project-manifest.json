@@ -90,6 +90,11 @@
       "path": "forecasts",
       "purpose": "Daily forecasts published before the outcome, their rules, scores and the evaluation on earlier years",
       "governing": "forecasts/README.md"
+    },
+    {
+      "path": "research",
+      "purpose": "Plans, programs, results and register of the forecast tests up to December 23, 2026, published as they ran",
+      "governing": "research/README.md"
     }
   ],
   "schema_fixtures": [

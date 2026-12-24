@@ -1,0 +1,11 @@
+market     volatility 1 d  gain  17.0924 published  17.0924  p 0.0001373 / 0.0001373  n 2374 / 2374
+market     volatility 7 d  gain  25.0299 published  25.0299  p 0.001838 / 0.001838  n 2368 / 2368
+market     range 1 d       gain   3.7151 published   3.7151  p 0.02017 / 0.02017  n 2374 / 2374
+market     move 1 d        gain   7.1559 published   7.1559  p 7.92e-06 / 7.92e-06  n 2374 / 2374
+network    fees 1 d        gain  33.0064 published  33.0064  p 4.368e-20 / 4.368e-20  n 2912 / 2912
+network    fees 7 d        gain  17.8150 published  17.8150  p 1.224e-05 / 1.224e-05  n 2906 / 2906
+network    fall 7 d        gain   5.4423 published   5.4424  p 0.000665 / 0.000665  n 2906 / 2906
+difficulty                 gain  20.1227 published  20.1227  p 0.00271 / 0.00271  n 174 / 174
+swing form, largest difference 0.0
+fee form 0.0
+fall form 0.0

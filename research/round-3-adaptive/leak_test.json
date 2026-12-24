@@ -1,0 +1,50 @@
+{
+  "BTC coinbase 2019-06-30": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "BTC coinbase 2022-12-31": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "BTC coinbase 2025-03-15": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "BTC bitstamp 2019-06-30": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "BTC bitstamp 2022-12-31": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "BTC bitstamp 2025-03-15": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "ETH 2019-06-30": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "ETH 2022-12-31": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "ETH 2025-03-15": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "LTC 2019-06-30": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "LTC 2022-12-31": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  },
+  "LTC 2025-03-15": {
+    "largest_change_up_to_cut": 0.0,
+    "later_forecasts_changed": true
+  }
+}

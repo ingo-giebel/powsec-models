@@ -1,0 +1,186 @@
+{
+  "coinbase 2016-07..2022-12 range": {
+    "n": 2356,
+    "old_gain": 3.82,
+    "old_p": 0.01797,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 3.17,
+    "new_p": 0.03748
+  },
+  "coinbase 2016-07..2022-12 move": {
+    "n": 2356,
+    "old_gain": 7.25,
+    "old_p": 1e-05,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 6.05,
+    "new_p": 3e-05
+  },
+  "coinbase 2016-07..2022-12 coverage": {
+    "all days": 88.5,
+    "all days, weekday": 89.1,
+    "last 365 days": 89.3,
+    "last 365 days, weekday": 88.8,
+    "model": 91.0
+  },
+  "coinbase 2025-01..2026-02 range": {
+    "n": 412,
+    "old_gain": 17.47,
+    "old_p": 0.0,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 2.45,
+    "new_p": 0.29095
+  },
+  "coinbase 2025-01..2026-02 move": {
+    "n": 412,
+    "old_gain": 12.07,
+    "old_p": 1e-05,
+    "new_best": "last 365 days, weekday",
+    "new_gain": -0.38,
+    "new_p": 0.55658
+  },
+  "coinbase 2025-01..2026-02 coverage": {
+    "all days": 97.3,
+    "all days, weekday": 97.6,
+    "last 365 days": 91.7,
+    "last 365 days, weekday": 91.3,
+    "model": 91.7
+  },
+  "coinbase 2026-02..12 range": {
+    "n": 292,
+    "old_gain": 17.78,
+    "old_p": 0.00083,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 8.57,
+    "new_p": 0.14486
+  },
+  "coinbase 2026-02..12 move": {
+    "n": 292,
+    "old_gain": 14.23,
+    "old_p": 0.00387,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 6.37,
+    "new_p": 0.19028
+  },
+  "coinbase 2026-02..12 coverage": {
+    "all days": 95.9,
+    "all days, weekday": 96.6,
+    "last 365 days": 89.7,
+    "last 365 days, weekday": 88.7,
+    "model": 91.4
+  },
+  "coinbase 2023-01..2026-12-22 range": {
+    "n": 1451,
+    "old_gain": 13.22,
+    "old_p": 0.0,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 3.64,
+    "new_p": 0.08813
+  },
+  "coinbase 2023-01..2026-12-22 move": {
+    "n": 1451,
+    "old_gain": 8.44,
+    "old_p": 0.0,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 0.23,
+    "new_p": 0.45255
+  },
+  "coinbase 2023-01..2026-12-22 coverage": {
+    "all days": 96.3,
+    "all days, weekday": 96.6,
+    "last 365 days": 90.3,
+    "last 365 days, weekday": 89.6,
+    "model": 91.4
+  },
+  "bitstamp 2016-07..2022-12 range": {
+    "n": 2356,
+    "old_gain": 4.45,
+    "old_p": 0.00847,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 4.04,
+    "new_p": 0.01176
+  },
+  "bitstamp 2016-07..2022-12 move": {
+    "n": 2356,
+    "old_gain": 7.24,
+    "old_p": 0.0,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 6.07,
+    "new_p": 1e-05
+  },
+  "bitstamp 2016-07..2022-12 coverage": {
+    "all days": 88.6,
+    "all days, weekday": 88.9,
+    "last 365 days": 89.1,
+    "last 365 days, weekday": 88.8,
+    "model": 90.8
+  },
+  "bitstamp 2025-01..2026-02 range": {
+    "n": 412,
+    "old_gain": 17.35,
+    "old_p": 0.0,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 2.89,
+    "new_p": 0.25625
+  },
+  "bitstamp 2025-01..2026-02 move": {
+    "n": 412,
+    "old_gain": 12.85,
+    "old_p": 0.0,
+    "new_best": "last 365 days, weekday",
+    "new_gain": -0.3,
+    "new_p": 0.5438
+  },
+  "bitstamp 2025-01..2026-02 coverage": {
+    "all days": 97.1,
+    "all days, weekday": 97.6,
+    "last 365 days": 91.7,
+    "last 365 days, weekday": 91.0,
+    "model": 91.5
+  },
+  "bitstamp 2026-02..12 range": {
+    "n": 292,
+    "old_gain": 17.5,
+    "old_p": 0.00117,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 8.57,
+    "new_p": 0.14239
+  },
+  "bitstamp 2026-02..12 move": {
+    "n": 292,
+    "old_gain": 14.8,
+    "old_p": 0.00364,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 6.42,
+    "new_p": 0.19449
+  },
+  "bitstamp 2026-02..12 coverage": {
+    "all days": 95.9,
+    "all days, weekday": 96.6,
+    "last 365 days": 89.7,
+    "last 365 days, weekday": 88.7,
+    "model": 90.8
+  },
+  "bitstamp 2023-01..2026-12-22 range": {
+    "n": 1451,
+    "old_gain": 13.21,
+    "old_p": 0.0,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 3.87,
+    "new_p": 0.07153
+  },
+  "bitstamp 2023-01..2026-12-22 move": {
+    "n": 1451,
+    "old_gain": 9.21,
+    "old_p": 0.0,
+    "new_best": "last 365 days, weekday",
+    "new_gain": 0.64,
+    "new_p": 0.37167
+  },
+  "bitstamp 2023-01..2026-12-22 coverage": {
+    "all days": 96.1,
+    "all days, weekday": 96.6,
+    "last 365 days": 90.3,
+    "last 365 days, weekday": 89.5,
+    "model": 90.9
+  }
+}

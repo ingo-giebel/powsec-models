@@ -1,0 +1,37 @@
+leakage test: forecasts checked 23636 changed by later data 0 | control, later origins that did change 7598
+records released after their own day end: {'chain': 0, 'flow': 0, 'mnav': 0, 'spot': 0}
+
+volatility, h period model n qlike gain p (raw)
+1 2025-2026 pooled HAR 693 0.4575 vs 30-day mean 20.6% p=0.0009
+1 2025-2026 pooled EWMA 693 0.536 vs 30-day mean 6.9% p=0.0964
+1 2025-2026 pooled GARCH 693 0.5283 vs 30-day mean 8.3% p=0.1386
+1 2024 HAR 376 0.4757 vs 30-day mean 14.2% p=0.0024
+1 2024 EWMA 376 0.5206 vs 30-day mean 6.2% p=0.0847
+1 2024 GARCH 376 0.5219 vs 30-day mean 5.9% p=0.2337
+1 2024-2026 HAR 1070 0.4638 vs 30-day mean 18.4% p=0.0000
+1 2024-2026 EWMA 1070 0.5307 vs 30-day mean 6.6% p=0.0405
+1 2024-2026 GARCH 1070 0.5262 vs 30-day mean 7.4% p=0.0966
+7 2025-2026 pooled HAR 687 0.2117 vs 30-day mean 26.7% p=0.0264
+7 2025-2026 pooled EWMA 687 0.2669 vs 30-day mean 7.6% p=0.2791
+7 2025-2026 pooled GARCH 687 0.2559 vs 30-day mean 11.5% p=0.2757
+7 2024 HAR 370 0.1752 vs 30-day mean 18.0% p=0.0477
+7 2024 EWMA 370 0.2006 vs 30-day mean 6.1% p=0.3059
+7 2024 GARCH 370 0.2005 vs 30-day mean 6.2% p=0.3463
+7 2024-2026 HAR 1064 0.1977 vs 30-day mean 24.2% p=0.0094
+7 2024-2026 EWMA 1064 0.2423 vs 30-day mean 7.2% p=0.2339
+7 2024-2026 GARCH 1064 0.235 vs 30-day mean 10.0% p=0.2444
+30 2025-2026 pooled HAR 664 0.1546 vs expanding mean 6.8% p=0.2624
+30 2025-2026 pooled EWMA 664 0.2647 vs expanding mean -59.6% p=0.9315
+30 2025-2026 pooled GARCH 664 0.1607 vs expanding mean 3.1% p=0.0170
+30 2024 HAR 347 0.1262 vs expanding mean 2.3% p=0.3329
+30 2024 EWMA 347 0.1727 vs expanding mean -33.6% p=0.8879
+30 2024 GARCH 347 0.1249 vs expanding mean 3.3% p=0.1419
+30 2024-2026 HAR 1041 0.1417 vs expanding mean 5.3% p=0.2401
+30 2024-2026 EWMA 1041 0.2283 vs expanding mean -52.6% p=0.9650
+30 2024-2026 GARCH 1041 0.1449 vs expanding mean 3.2% p=0.0079
+primary 25 n 21 MAE none 4.54 known-part 3.80 pace 2.90
+primary 50 n 21 MAE none 4.54 known-part 2.60 pace 1.55
+primary 75 n 21 MAE none 4.54 known-part 1.01 pace 0.79
+second 25 n 56 MAE none 3.52 known-part 2.80 pace 3.05
+second 50 n 56 MAE none 3.52 known-part 2.02 pace 1.87
+second 75 n 56 MAE none 3.52 known-part 1.04 pace 1.01

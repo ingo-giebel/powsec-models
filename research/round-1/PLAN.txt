@@ -1,0 +1,27 @@
+# New forecast models: development rules
+
+Written on December 23, 2026 before any of the candidates below was run. The earlier comparison (`../forecast-study`) is known: price level not predictable with its models, HAR modestly better for volatility, block pace good for the next difficulty.
+
+## Split
+- Development: origins and targets up to 2024-12-31 only. Every choice between candidates is made here.
+- Validation: origins 2025-01-01 to 2026-02-16, targets up to 2026-02-17.
+- Test: origins from 2026-02-17, targets up to 2026-12-06.
+Validation and test were seen by the earlier study for other models, so this remains retrospective. The proof is the live test that starts with the first sealed forecast.
+- Development scores start at 2023-07-01 (volatility) or with epoch 393 (difficulty); models are refitted at every origin on all earlier data.
+
+## Targets, benchmarks and candidates
+**D. Next difficulty change, forecast at every daily close within an epoch.** Benchmarks: no change; known part only (rest at 600 s); block pace. Candidate D1: Gamma-Poisson. The unknown block interval of the epoch has a gamma prior around 600 s; its strength k (in blocks) is estimated from past epochs as 1/(variance of the relative interval minus 1/2016). Forecast of the remaining time: (elapsed + 600 k)/(blocks + k) per block. D2: D1 with the prior centred on the pace of the last 1,008 blocks of the previous epoch relative to the new difficulty. Loss: absolute error in points. Intervals: 90% from the negative-binomial predictive distribution. Choice between D1 and D2 by development loss.
+**V. Volatility (Garman-Klass) for the next 1 and 7 days.** Benchmarks: best of last day, 7-day mean, 30-day mean, expanding mean, and the same means scaled with weekday factors. Candidates: V1 HAR; V2 HAR + weekday (Saturday, Sunday, Monday dummies of the target day; for 7 days unnecessary and omitted); V3 V2 + negative-return terms (last day, 7 days); V4 V3 + ETF trading (absolute 5-session net flow relative to its own 60-session mean, from 2024); V5 mean of the logs of V2 and V3 and the weekday-scaled 30-day mean. Loss QLIKE. Choice by development loss.
+**R. 90% range of the return for the next 1 and 7 days.** Benchmarks: expanding historical quantiles, also by weekday type (weekend or not) for one day. Candidate: chosen volatility model times past standardized quantiles. Loss: pinball at 5% and 95%; coverage.
+**L. Large move tomorrow (absolute return of at least 4%).** Benchmarks: expanding base rate, also by weekday type. Candidate: logit on the log forecast of the chosen volatility model. Loss: Brier; AUC.
+**P. Direction and size of the price change over 1 and 7 days.** New ideas beyond the earlier study: P1 time-series momentum sign (28 days, position +1/0); P2 stock-market spillover (last session return of the AI index and miner basket) on the next day; P3 overnight and weekend carry-over (weekend return to Monday); P4 futures basis change; P5 ridge on all of these. Loss: squared error against no change; hit rate.
+**H. Hashrate, mean of the next 30 days relative to the last 30.** Benchmark: no change; mean growth. Candidate: H1 regression on hashprice level against its 180-day mean and past growth. Loss: absolute error.
+
+## Success
+A model is called suitable if, against the best benchmark of the list, its loss is lower in validation AND test, and the one-sided Diebold-Mariano (daily) or Wilcoxon (epoch) test is below 0.05 in both after Holm correction over the final candidates (one per target and horizon). "Promising" if lower in both but not significant in both. Everything else is unsuitable. All candidates are reported.
+
+## Two further targets (added before the first run)
+**M. Miner revenue per unit of mining power (price divided by difficulty) 7 and 14 days ahead.** The price part is taken as unpredictable, the difficulty part is not. Benchmark: no change; block pace in place of the chosen D model. Candidate: minus the expected difficulty change times the probability that the adjustment falls within the horizon, both from the chosen D model. Loss: squared error of the log change.
+**F. Net fund flow of the next session, in BTC.** Benchmarks: zero, last session, mean of 5, mean of 20 sessions. Candidates: F1 regression on the last flow, the 5-session mean, the price return of the last session day and the return since then (weekend, holiday); F2 the same on the last 120 sessions only. Development scores from 2024-07-01. Loss: squared error; sign hit rate.
+
+Tests use the largest p-value over all benchmarks of a target (the model must beat each of them).

@@ -1,0 +1,170 @@
+{
+  "coinbase swing 1 2016-2022": [
+    {
+      "count": 2355,
+      "best_simple_rule": "7-day mean, weekday",
+      "error_reduction_percent": 17.400975715017296,
+      "p_value": 0.00011874586654339667
+    },
+    {
+      "count": 2355,
+      "best_simple_rule": "7-day mean, weekday",
+      "error_reduction_percent": 17.400975715017296,
+      "p_value": 0.00011874586654339667
+    }
+  ],
+  "coinbase swing 1 2023-2026": [
+    {
+      "count": 1451,
+      "best_simple_rule": "7-day mean, weekday",
+      "error_reduction_percent": 16.75633024341644,
+      "p_value": 0.0010042466081231626
+    },
+    {
+      "count": 1451,
+      "best_simple_rule": "7-day mean, weekday",
+      "error_reduction_percent": 16.75633024341644,
+      "p_value": 0.004152137436436321
+    }
+  ],
+  "coinbase swing 7 2016-2022": [
+    {
+      "count": 2349,
+      "best_simple_rule": "30-day mean",
+      "error_reduction_percent": 24.74449802611919,
+      "p_value": 0.00226685090581927
+    },
+    {
+      "count": 2349,
+      "best_simple_rule": "30-day mean",
+      "error_reduction_percent": 24.74449802611919,
+      "p_value": 0.007281846428466402
+    }
+  ],
+  "coinbase swing 7 2023-2026": [
+    {
+      "count": 1445,
+      "best_simple_rule": "30-day mean",
+      "error_reduction_percent": 15.529809011880358,
+      "p_value": 0.06986501938606797
+    },
+    {
+      "count": 1445,
+      "best_simple_rule": "90-day mean",
+      "error_reduction_percent": 14.995033910398814,
+      "p_value": 0.08651177572713155
+    }
+  ],
+  "bitstamp swing 1 2016-2022": [
+    {
+      "count": 2355,
+      "best_simple_rule": "7-day mean, weekday",
+      "error_reduction_percent": 18.099607438527176,
+      "p_value": 5.3004705294604006e-05
+    },
+    {
+      "count": 2355,
+      "best_simple_rule": "7-day mean, weekday",
+      "error_reduction_percent": 18.099607438527176,
+      "p_value": 5.3004705294604006e-05
+    }
+  ],
+  "bitstamp swing 1 2023-2026": [
+    {
+      "count": 1451,
+      "best_simple_rule": "7-day mean, weekday",
+      "error_reduction_percent": 15.462709693043152,
+      "p_value": 4.201469804751315e-08
+    },
+    {
+      "count": 1451,
+      "best_simple_rule": "7-day mean, weekday",
+      "error_reduction_percent": 15.462709693043152,
+      "p_value": 0.0008027158573666333
+    }
+  ],
+  "bitstamp swing 7 2016-2022": [
+    {
+      "count": 2349,
+      "best_simple_rule": "30-day mean",
+      "error_reduction_percent": 22.127965254209148,
+      "p_value": 0.0069389024098955535
+    },
+    {
+      "count": 2349,
+      "best_simple_rule": "30-day mean",
+      "error_reduction_percent": 22.127965254209148,
+      "p_value": 0.021575720881260304
+    }
+  ],
+  "bitstamp swing 7 2023-2026": [
+    {
+      "count": 1445,
+      "best_simple_rule": "30-day mean",
+      "error_reduction_percent": 15.926375735101795,
+      "p_value": 0.051694603811117255
+    },
+    {
+      "count": 1445,
+      "best_simple_rule": "30-day mean",
+      "error_reduction_percent": 15.926375735101795,
+      "p_value": 0.051694603811117255
+    }
+  ],
+  "fees 1 2019-2022": [
+    {
+      "count": 1461,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 48.46072872921692,
+      "p_value": 3.6403038882599655e-25
+    },
+    {
+      "count": 1461,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 48.46072872921692,
+      "p_value": 3.927750823474274e-21
+    }
+  ],
+  "fees 1 2023-2026": [
+    {
+      "count": 1451,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 21.02398650659525,
+      "p_value": 1.822837616777444e-08
+    },
+    {
+      "count": 1451,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 21.02398650659525,
+      "p_value": 1.822837616777444e-08
+    }
+  ],
+  "fees 7 2019-2022": [
+    {
+      "count": 1461,
+      "best_simple_rule": "7-day mean",
+      "error_reduction_percent": 15.331645634586955,
+      "p_value": 8.040296659679292e-06
+    },
+    {
+      "count": 1461,
+      "best_simple_rule": "7-day mean",
+      "error_reduction_percent": 15.331645634586955,
+      "p_value": 8.040296659679292e-06
+    }
+  ],
+  "fees 7 2023-2026": [
+    {
+      "count": 1445,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 9.956671893416779,
+      "p_value": 0.030374644049191768
+    },
+    {
+      "count": 1445,
+      "best_simple_rule": "last day",
+      "error_reduction_percent": 9.956671893416779,
+      "p_value": 0.030374644049191768
+    }
+  ]
+}

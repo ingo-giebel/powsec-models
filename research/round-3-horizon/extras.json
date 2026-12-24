@@ -1,0 +1,241 @@
+{
+  "litecoin": {
+    "epochs": 1099,
+    "share_model_better_than_known_part_percent": 48.6806,
+    "median_advantage_points": -0.0403884,
+    "mean_advantage_points": 0.173755,
+    "wilcoxon_per_rule": {
+      "no change": 6.98147e-65,
+      "known part": 0.0666692,
+      "pace": 1.36038e-76
+    },
+    "share_with_snapshot_in_previous_epoch_percent": 53.4122,
+    "gain_with_snapshot_percent": 12.255,
+    "gain_without_percent": 2.01904,
+    "closes_per_epoch": 3.47953
+  },
+  "fees": {
+    "ETH": {
+      "1": {
+        "mean_log_error": {
+          "last day": 0.000355031,
+          "7-day mean": 0.0555638,
+          "30-day mean": 0.103329,
+          "same weekday": 0.00299209,
+          "model": 0.00671446
+        },
+        "mean_abs_log_error": {
+          "last day": 0.249358,
+          "7-day mean": 0.298775,
+          "30-day mean": 0.390044,
+          "same weekday": 0.354203,
+          "model": 0.209525
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 0.313593
+      },
+      "7": {
+        "mean_log_error": {
+          "last day": -0.0524362,
+          "7-day mean": 0.00256041,
+          "30-day mean": 0.048885,
+          "model": -0.00206039
+        },
+        "mean_abs_log_error": {
+          "last day": 0.299646,
+          "7-day mean": 0.287894,
+          "30-day mean": 0.35208,
+          "model": 0.261429
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 0.385448
+      }
+    },
+    "LTC": {
+      "1": {
+        "mean_log_error": {
+          "last day": 0.000920951,
+          "7-day mean": 0.0123061,
+          "30-day mean": 0.0319671,
+          "same weekday": 0.00679545,
+          "model": 0.0107931
+        },
+        "mean_abs_log_error": {
+          "last day": 0.102318,
+          "7-day mean": 0.102864,
+          "30-day mean": 0.126994,
+          "same weekday": 0.125655,
+          "model": 0.0863205
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 0.465611
+      },
+      "7": {
+        "mean_log_error": {
+          "last day": -0.00481553,
+          "7-day mean": 0.00664361,
+          "30-day mean": 0.0263218,
+          "model": 0.0260904
+        },
+        "mean_abs_log_error": {
+          "last day": 0.102211,
+          "7-day mean": 0.0876309,
+          "30-day mean": 0.108069,
+          "model": 0.086995
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 0.575734
+      }
+    },
+    "XRP": {
+      "1": {
+        "mean_log_error": {
+          "last day": -0.000168768,
+          "7-day mean": 0.0581027,
+          "30-day mean": 0.11858,
+          "same weekday": 0.00160066,
+          "model": -0.0251055
+        },
+        "mean_abs_log_error": {
+          "last day": 0.242975,
+          "7-day mean": 0.277684,
+          "30-day mean": 0.356697,
+          "same weekday": 0.328386,
+          "model": 0.235378
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 0.868854
+      },
+      "7": {
+        "mean_log_error": {
+          "last day": -0.0572496,
+          "7-day mean": 0.00123223,
+          "30-day mean": 0.0613401,
+          "model": 0.0489995
+        },
+        "mean_abs_log_error": {
+          "last day": 0.277735,
+          "7-day mean": 0.270222,
+          "30-day mean": 0.335106,
+          "model": 0.270635
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 0.706352
+      }
+    },
+    "BCH": {
+      "1": {
+        "mean_log_error": {
+          "last day": 0.000508005,
+          "7-day mean": 0.0721915,
+          "30-day mean": 0.0949732,
+          "same weekday": 0.00318143,
+          "model": 0.0249237
+        },
+        "mean_abs_log_error": {
+          "last day": 0.323265,
+          "7-day mean": 0.302426,
+          "30-day mean": 0.329699,
+          "same weekday": 0.323106,
+          "model": 0.270269
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 0.216643
+      },
+      "7": {
+        "mean_log_error": {
+          "last day": -0.0688355,
+          "7-day mean": 0.00305595,
+          "30-day mean": 0.0259196,
+          "model": 0.0089186
+        },
+        "mean_abs_log_error": {
+          "last day": 0.305342,
+          "7-day mean": 0.189504,
+          "30-day mean": 0.206923,
+          "model": 0.189248
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 0.148772
+      }
+    },
+    "ETC": {
+      "1": {
+        "mean_log_error": {
+          "last day": 0.000576847,
+          "7-day mean": 0.0684735,
+          "30-day mean": 0.169063,
+          "same weekday": 0.00501809,
+          "model": 0.147018
+        },
+        "mean_abs_log_error": {
+          "last day": 0.233156,
+          "7-day mean": 0.278376,
+          "30-day mean": 0.371301,
+          "same weekday": 0.29559,
+          "model": 0.275648
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 4.48045
+      },
+      "7": {
+        "mean_log_error": {
+          "last day": -0.0626693,
+          "7-day mean": 0.0055739,
+          "30-day mean": 0.106184,
+          "model": 0.189143
+        },
+        "mean_abs_log_error": {
+          "last day": 0.278543,
+          "7-day mean": 0.261479,
+          "30-day mean": 0.341,
+          "model": 0.332332
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 1.34026
+      }
+    },
+    "XLM": {
+      "1": {
+        "mean_log_error": {
+          "last day": -0.00227308,
+          "7-day mean": 0.0394892,
+          "30-day mean": 0.0540736,
+          "same weekday": -0.0167044,
+          "model": -0.027431
+        },
+        "mean_abs_log_error": {
+          "last day": 0.253048,
+          "7-day mean": 0.280327,
+          "30-day mean": 0.358651,
+          "same weekday": 0.385019,
+          "model": 0.243452
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 0.471433
+      },
+      "7": {
+        "mean_log_error": {
+          "last day": -0.0585553,
+          "7-day mean": -0.0167738,
+          "30-day mean": -0.00195579,
+          "model": -0.0329538
+        },
+        "mean_abs_log_error": {
+          "last day": 0.278795,
+          "7-day mean": 0.250179,
+          "30-day mean": 0.316645,
+          "model": 0.238887
+        },
+        "share_of_squared_advantage_from_top_1_percent_days": 0.363846
+      }
+    }
+  },
+  "persistence": {
+    "swing": {
+      "lag1": 0.0548117,
+      "variance_inflation_60_lags": 1.29816
+    },
+    "range": {
+      "lag1": 0.0561628,
+      "variance_inflation_60_lags": 0.995168
+    },
+    "fall A": {
+      "lag1": 0.0385419,
+      "variance_inflation_60_lags": 1.34316
+    },
+    "fees": {
+      "lag1": -0.0594029,
+      "variance_inflation_60_lags": 1.32874
+    }
+  }
+}

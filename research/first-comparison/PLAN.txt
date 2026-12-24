@@ -1,0 +1,24 @@
+# Forecast comparison: what can be predicted about Bitcoin, and by which models?
+
+Written before any result of this comparison was computed. Changes after the first run are listed at the end, with the reason.
+
+## Status of the evidence
+Retrospective. The coupled model's test period (Feb 18 - Dec 6, 2026) was already inspected in earlier analyses, so a good result here is a candidate that still needs a prospective test. To limit hindsight, all models are textbook specifications with fixed settings; nothing is tuned on the test periods, and every model that is run is reported.
+
+## Data
+Repository `data/` at 2d18b32: BTC open/high/low/close and chain statistics (daily, 2023-01-01 to 2026-12-06), epochs, spot ETF flows and CME (from 2024-01-11), Strategy mNAV.
+
+## Rules for all tests
+- Origin t = daily close (23:59:59 UTC). Only records with `as_of_utc` up to that time are used; the last available value is carried forward on days without a session.
+- Expanding training window; a training pair enters only if its target was fully realised by t. Coefficients are refitted at every origin (GARCH: every 30 days).
+- Primary period: origins from 2026-02-17, targets up to 2026-12-06. Second period (stability check): origins 2025-01-12 to 2026-02-16, targets up to 2026-02-17.
+- Horizons 1, 7 and 30 days. Overlapping losses: Newey-West standard errors with lag max(h-1, 7) and the Harvey-Leybourne-Newbold correction.
+- One-sided tests "better than the benchmark"; Holm correction within each family. "Useful" requires: lower loss than the BEST simple benchmark in BOTH periods, and Holm p < 0.05 in the primary period.
+
+## Families
+**A. Price (h-day log return).** Benchmark: no change. Models: historical mean; own past returns (7 and 30 days); network (log hashprice, 30-day change of 7-day mean hashrate); capital flows (5-session ETF net flow, CME basis, 5-session change of CME open interest, log mNAV); equal-weight average of these four. Loss: squared error; Clark-West test; direction hit rate.
+**B. Volatility (mean daily Garman-Klass variance over the next h days).** Benchmarks: last day; mean of last 30 days; expanding mean. Models: HAR in logs (1, 7, 30 days, with half-variance correction); EWMA 0.94; GARCH(1,1) (normal quasi-likelihood). EWMA and GARCH use returns and are rescaled by the training ratio of mean Garman-Klass variance to mean squared return. Loss: QLIKE; squared error of the log as a second view.
+**C. Risk bands (5% and 95% quantile of the h-day return, h = 1, 7).** Benchmarks: expanding historical quantiles; normal with expanding variance and zero mean. Model: HAR volatility times the quantiles of past standardised returns. Loss: mean pinball; coverage of the 90% band.
+**D. Large moves within 7 days.** Events: return <= -10%; absolute return >= 10%. Benchmark: expanding base rate. Models: logit on the HAR volatility forecast; logit on capital flows and network variables. Loss: Brier score; AUC.
+**E. Next difficulty change.** Benchmark: no change. At the start of an epoch: mean change; last change; regression on the 14-day price change. At the first daily close with at least 25%, 50% and 75% of the blocks found: pace of the blocks so far, applied to the remaining blocks. Loss: absolute error in percentage points; one-sided Wilcoxon signed-rank test, Holm-corrected. Periods: epochs ending after 2026-02-17, and epochs ending 2024-01-01 to 2026-02-17.
+**F. Fixed origin, same task as the coupled model.** From Feb 17, 2026 only: 5/50/95% price bands for the next 292 days from resampled daily returns since 2023 (blocks of 20 days, demeaned, 20,000 paths). Compared with the coupled model by mean pinball loss and band coverage.

@@ -1,0 +1,134 @@
+{
+  "BTC": {
+    "2019-04-21": {
+      "series": 103,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 103,
+      "models": 23,
+      "models_changed_in_control": 23
+    },
+    "2024-09-03": {
+      "series": 103,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 103,
+      "models": 23,
+      "models_changed_in_control": 23
+    }
+  },
+  "ETH": {
+    "2021-09-11": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    },
+    "2025-05-23": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    }
+  },
+  "LTC": {
+    "2021-10-27": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    },
+    "2025-06-06": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    }
+  },
+  "XRP": {
+    "2022-01-12": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    },
+    "2025-06-29": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    }
+  },
+  "BCH": {
+    "2022-06-28": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    },
+    "2025-08-18": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    }
+  },
+  "ETC": {
+    "2022-10-27": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    },
+    "2025-09-23": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    }
+  },
+  "XLM": {
+    "2023-02-10": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    },
+    "2025-10-25": {
+      "series": 35,
+      "identical_up_to_cut": true,
+      "changed_after_cut": 35,
+      "models": 7,
+      "models_changed_in_control": 7
+    }
+  },
+  "BTC difficulty": {
+    "2019-11-06": {
+      "rows": 1234,
+      "identical_up_to_cut": true
+    },
+    "2024-10-10": {
+      "rows": 3034,
+      "identical_up_to_cut": true
+    }
+  },
+  "LTC difficulty": {
+    "2019-11-06": {
+      "rows": 1222,
+      "identical_up_to_cut": true
+    },
+    "2024-10-10": {
+      "rows": 3021,
+      "identical_up_to_cut": true
+    }
+  }
+}

@@ -1,0 +1,17 @@
+D {'count': 174, 'best_simple_rule': 'known part', 'mean_error_points': {'no change': 5.756704846368355, 'known part': 3.3970729045235437, 'pace': 3.6624535003025165, 'model': 2.7134900279871914}, 'error_reduction_percent': np.float64(20.122702566262063), 'p_value': 0.0027102625156570984, 'coverage_percent': 79.80607082630692}
+transition issue: epoch 465 started 2026-02-19 18:54:35
+eligible dawn rows when max epoch=465 0
+test period before test start: ['2026-02-07', '2026-02-08', '2026-02-09', '2026-02-10', '2026-02-11', '2026-02-12', '2026-02-13', '2026-02-14', '2026-02-15', '2026-02-16']
+late validation origin dates: ['2024-12-29', '2024-12-30', '2024-12-31']
+coinbase-to-now1 1826 0.0
+coinbase-to-nowR 1826 0.0
+coinbase-to-nowL 1826 0.0
+coinbase-to-now7 1826 0.0
+bitstamp-daily1 1826 0.0
+bitstamp-dailyR 1826 0.0
+bitstamp-dailyL 1826 0.0
+bitstamp-daily7 1826 0.0
+F1 912 0.0
+F7 912 0.0
+S 912 0.0
+D 1836 0.0

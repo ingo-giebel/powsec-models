@@ -1,0 +1,1212 @@
+{
+  "range 1 d": {
+    "pooled": {
+      "registered": {
+        "all": {
+          "days": 3509,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 7.15405,
+          "p_newey_west": 8.78605e-11,
+          "smallest_gain_found_with_80_percent_power": 3.73212,
+          "p_bootstrap": 0.0001,
+          "p": 0.0001
+        },
+        "before 2023": {
+          "days": 2058,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 4.28846,
+          "p_newey_west": 0.00237808,
+          "smallest_gain_found_with_80_percent_power": 5.06587,
+          "p_bootstrap": 0.0038,
+          "p": 0.0038
+        },
+        "since 2023": {
+          "days": 1451,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 13.0881,
+          "p_newey_west": 1.21913e-22,
+          "smallest_gain_found_with_80_percent_power": 4.42034,
+          "p_bootstrap": 0.0001,
+          "p": 0.0001
+        }
+      },
+      "with_one_year_rules": {
+        "all": {
+          "days": 3509,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 4.56224,
+          "p_newey_west": 3.87675e-05,
+          "smallest_gain_found_with_80_percent_power": 3.84995,
+          "p_bootstrap": 0.0005,
+          "p": 0.0005
+        },
+        "before 2023": {
+          "days": 2058,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 3.68596,
+          "p_newey_west": 0.00897947,
+          "smallest_gain_found_with_80_percent_power": 5.19583,
+          "p_bootstrap": 0.0144,
+          "p": 0.0144
+        },
+        "since 2023": {
+          "days": 1451,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 6.50216,
+          "p_newey_west": 5.89797e-06,
+          "smallest_gain_found_with_80_percent_power": 4.5537,
+          "p_bootstrap": 0.0004,
+          "p": 0.0004
+        }
+      }
+    },
+    "coins": {
+      "ETH": {
+        "registered": {
+          "all": {
+            "days": 3509,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 5.76305,
+            "p_newey_west": 7.88305e-07,
+            "smallest_gain_found_with_80_percent_power": 4.00081
+          },
+          "before 2023": {
+            "days": 2058,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 1.97511,
+            "p_newey_west": 0.0974182,
+            "smallest_gain_found_with_80_percent_power": 5.08468
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 13.5979,
+            "p_newey_west": 2.72042e-14,
+            "smallest_gain_found_with_80_percent_power": 5.97568
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 3509,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 1.85982,
+            "p_newey_west": 0.0874443,
+            "smallest_gain_found_with_80_percent_power": 4.57623
+          },
+          "before 2023": {
+            "days": 2058,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 1.10714,
+            "p_newey_west": 0.261914,
+            "smallest_gain_found_with_80_percent_power": 5.79738
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 3.58185,
+            "p_newey_west": 0.0458096,
+            "smallest_gain_found_with_80_percent_power": 7.08329
+          }
+        }
+      },
+      "LTC": {
+        "registered": {
+          "all": {
+            "days": 3417,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 7.21812,
+            "p_newey_west": 4.23213e-06,
+            "smallest_gain_found_with_80_percent_power": 5.40375
+          },
+          "before 2023": {
+            "days": 1966,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 2.68874,
+            "p_newey_west": 0.119283,
+            "smallest_gain_found_with_80_percent_power": 7.6139
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 15.6756,
+            "p_newey_west": 1.4188e-19,
+            "smallest_gain_found_with_80_percent_power": 5.72719
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 3417,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 4.47253,
+            "p_newey_west": 0.00212026,
+            "smallest_gain_found_with_80_percent_power": 5.21841
+          },
+          "before 2023": {
+            "days": 1966,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 2.68874,
+            "p_newey_west": 0.119283,
+            "smallest_gain_found_with_80_percent_power": 7.6139
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 6.34283,
+            "p_newey_west": 8.87171e-05,
+            "smallest_gain_found_with_80_percent_power": 5.26816
+          }
+        }
+      },
+      "XRP": {
+        "registered": {
+          "all": {
+            "days": 3264,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 13.8179,
+            "p_newey_west": 5.0848e-21,
+            "smallest_gain_found_with_80_percent_power": 4.90927
+          },
+          "before 2023": {
+            "days": 1813,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 12.1261,
+            "p_newey_west": 8.56906e-10,
+            "smallest_gain_found_with_80_percent_power": 6.68684
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 16.7723,
+            "p_newey_west": 1.06131e-16,
+            "smallest_gain_found_with_80_percent_power": 6.73516
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 3264,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 8.72548,
+            "p_newey_west": 4.66301e-07,
+            "smallest_gain_found_with_80_percent_power": 5.71457
+          },
+          "before 2023": {
+            "days": 1813,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 9.54791,
+            "p_newey_west": 3.28153e-05,
+            "smallest_gain_found_with_80_percent_power": 7.60127
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 7.16927,
+            "p_newey_west": 0.00158007,
+            "smallest_gain_found_with_80_percent_power": 8.03016
+          }
+        }
+      },
+      "BCH": {
+        "registered": {
+          "all": {
+            "days": 2930,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 6.94998,
+            "p_newey_west": 8.24695e-08,
+            "smallest_gain_found_with_80_percent_power": 4.42174
+          },
+          "before 2023": {
+            "days": 1479,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 4.58809,
+            "p_newey_west": 0.007749,
+            "smallest_gain_found_with_80_percent_power": 6.32019
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 10.2056,
+            "p_newey_west": 3.18045e-09,
+            "smallest_gain_found_with_80_percent_power": 5.83164
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 2930,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 5.40402,
+            "p_newey_west": 0.000146899,
+            "smallest_gain_found_with_80_percent_power": 4.89119
+          },
+          "before 2023": {
+            "days": 1479,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 4.58809,
+            "p_newey_west": 0.012876,
+            "smallest_gain_found_with_80_percent_power": 6.32019
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 6.56874,
+            "p_newey_west": 0.00106995,
+            "smallest_gain_found_with_80_percent_power": 6.93128
+          }
+        }
+      },
+      "ETC": {
+        "registered": {
+          "all": {
+            "days": 2687,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 8.64548,
+            "p_newey_west": 2.48835e-05,
+            "smallest_gain_found_with_80_percent_power": 7.10373
+          },
+          "before 2023": {
+            "days": 1236,
+            "best_simple_rule": "all days",
+            "gain_percent": 7.20448,
+            "p_newey_west": 0.0167022,
+            "smallest_gain_found_with_80_percent_power": 11.2926
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 10.0895,
+            "p_newey_west": 4.33158e-09,
+            "smallest_gain_found_with_80_percent_power": 5.81798
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 2687,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 7.16077,
+            "p_newey_west": 0.000278795,
+            "smallest_gain_found_with_80_percent_power": 6.91854
+          },
+          "before 2023": {
+            "days": 1236,
+            "best_simple_rule": "all days",
+            "gain_percent": 7.20448,
+            "p_newey_west": 0.0167022,
+            "smallest_gain_found_with_80_percent_power": 11.2926
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 4.97745,
+            "p_newey_west": 0.00147542,
+            "smallest_gain_found_with_80_percent_power": 5.57971
+          }
+        }
+      },
+      "XLM": {
+        "registered": {
+          "all": {
+            "days": 2475,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 8.11761,
+            "p_newey_west": 3.68588e-06,
+            "smallest_gain_found_with_80_percent_power": 6.03305
+          },
+          "before 2023": {
+            "days": 1024,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 3.68719,
+            "p_newey_west": 0.0953381,
+            "smallest_gain_found_with_80_percent_power": 9.39839
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 12.1308,
+            "p_newey_west": 6.44435e-08,
+            "smallest_gain_found_with_80_percent_power": 7.63071
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 2475,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 6.59887,
+            "p_newey_west": 0.00111384,
+            "smallest_gain_found_with_80_percent_power": 7.0912
+          },
+          "before 2023": {
+            "days": 1024,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 3.68719,
+            "p_newey_west": 0.0953381,
+            "smallest_gain_found_with_80_percent_power": 9.39839
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 9.04346,
+            "p_newey_west": 0.00397186,
+            "smallest_gain_found_with_80_percent_power": 11.3571
+          }
+        }
+      }
+    },
+    "bitcoin": {
+      "registered": {
+        "all": {
+          "days": 3826,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 6.48401,
+          "p_newey_west": 2.30136e-06,
+          "smallest_gain_found_with_80_percent_power": 4.71796
+        },
+        "before 2023": {
+          "days": 2375,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 3.72723,
+          "p_newey_west": 0.0198498,
+          "smallest_gain_found_with_80_percent_power": 6.04658
+        },
+        "since 2023": {
+          "days": 1451,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 13.2182,
+          "p_newey_west": 1.31245e-11,
+          "smallest_gain_found_with_80_percent_power": 6.56734
+        }
+      },
+      "with_one_year_rules": {
+        "all": {
+          "days": 3826,
+          "best_simple_rule": "last 365 days, weekday",
+          "gain_percent": 3.22643,
+          "p_newey_west": 0.014802,
+          "smallest_gain_found_with_80_percent_power": 4.95031
+        },
+        "before 2023": {
+          "days": 2375,
+          "best_simple_rule": "last 365 days, weekday",
+          "gain_percent": 3.07429,
+          "p_newey_west": 0.0413173,
+          "smallest_gain_found_with_80_percent_power": 5.91124
+        },
+        "since 2023": {
+          "days": 1451,
+          "best_simple_rule": "last 365 days, weekday",
+          "gain_percent": 3.63632,
+          "p_newey_west": 0.0881283,
+          "smallest_gain_found_with_80_percent_power": 8.97147
+        }
+      }
+    }
+  },
+  "move 4% 1 d": {
+    "pooled": {
+      "registered": {
+        "all": {
+          "days": 3509,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 7.86655,
+          "p_newey_west": 2.54554e-21,
+          "smallest_gain_found_with_80_percent_power": 2.77422,
+          "p_bootstrap": 0.0001,
+          "p": 0.0001
+        },
+        "before 2023": {
+          "days": 2058,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 6.13028,
+          "p_newey_west": 1.67953e-08,
+          "smallest_gain_found_with_80_percent_power": 3.69235,
+          "p_bootstrap": 0.0001,
+          "p": 0.0001
+        },
+        "since 2023": {
+          "days": 1451,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 11.2579,
+          "p_newey_west": 2.82176e-22,
+          "smallest_gain_found_with_80_percent_power": 3.83718,
+          "p_bootstrap": 0.0001,
+          "p": 0.0001
+        }
+      },
+      "with_one_year_rules": {
+        "all": {
+          "days": 3509,
+          "best_simple_rule": "last 365 days, weekday",
+          "gain_percent": 5.36739,
+          "p_newey_west": 2.67242e-10,
+          "smallest_gain_found_with_80_percent_power": 2.87832,
+          "p_bootstrap": 0.0001,
+          "p": 0.0001
+        },
+        "before 2023": {
+          "days": 2058,
+          "best_simple_rule": "last 365 days, weekday",
+          "gain_percent": 5.52844,
+          "p_newey_west": 5.65152e-07,
+          "smallest_gain_found_with_80_percent_power": 3.78048,
+          "p_bootstrap": 0.0001,
+          "p": 0.0001
+        },
+        "since 2023": {
+          "days": 1451,
+          "best_simple_rule": "last 365 days, weekday",
+          "gain_percent": 5.03289,
+          "p_newey_west": 1.78806e-05,
+          "smallest_gain_found_with_80_percent_power": 4.05206,
+          "p_bootstrap": 0.0029,
+          "p": 0.0029
+        }
+      }
+    },
+    "coins": {
+      "ETH": {
+        "registered": {
+          "all": {
+            "days": 3509,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 6.67098,
+            "p_newey_west": 5.07736e-12,
+            "smallest_gain_found_with_80_percent_power": 3.26241
+          },
+          "before 2023": {
+            "days": 2058,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 4.49775,
+            "p_newey_west": 0.000134612,
+            "smallest_gain_found_with_80_percent_power": 4.1144
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 11.1173,
+            "p_newey_west": 6.12836e-13,
+            "smallest_gain_found_with_80_percent_power": 5.17887
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 3509,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 3.24263,
+            "p_newey_west": 0.000533739,
+            "smallest_gain_found_with_80_percent_power": 3.30601
+          },
+          "before 2023": {
+            "days": 2058,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 4.30794,
+            "p_newey_west": 0.000402604,
+            "smallest_gain_found_with_80_percent_power": 4.28552
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 0.815272,
+            "p_newey_west": 0.274623,
+            "smallest_gain_found_with_80_percent_power": 4.54322
+          }
+        }
+      },
+      "LTC": {
+        "registered": {
+          "all": {
+            "days": 3417,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 6.9349,
+            "p_newey_west": 2.10399e-12,
+            "smallest_gain_found_with_80_percent_power": 3.32921
+          },
+          "before 2023": {
+            "days": 1966,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 3.78369,
+            "p_newey_west": 0.00140173,
+            "smallest_gain_found_with_80_percent_power": 4.22144
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 12.8166,
+            "p_newey_west": 2.11503e-16,
+            "smallest_gain_found_with_80_percent_power": 5.20054
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 3417,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 3.61184,
+            "p_newey_west": 0.000166775,
+            "smallest_gain_found_with_80_percent_power": 3.35785
+          },
+          "before 2023": {
+            "days": 1966,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 3.38237,
+            "p_newey_west": 0.00472045,
+            "smallest_gain_found_with_80_percent_power": 4.34604
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 4.08111,
+            "p_newey_west": 0.0035832,
+            "smallest_gain_found_with_80_percent_power": 5.05916
+          }
+        }
+      },
+      "XRP": {
+        "registered": {
+          "all": {
+            "days": 3264,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 11.9105,
+            "p_newey_west": 1.34288e-21,
+            "smallest_gain_found_with_80_percent_power": 4.16821
+          },
+          "before 2023": {
+            "days": 1813,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 10.9531,
+            "p_newey_west": 1.93307e-12,
+            "smallest_gain_found_with_80_percent_power": 5.23165
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 13.496,
+            "p_newey_west": 4.08571e-11,
+            "smallest_gain_found_with_80_percent_power": 6.88224
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 3264,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 7.97917,
+            "p_newey_west": 2.38895e-09,
+            "smallest_gain_found_with_80_percent_power": 4.53804
+          },
+          "before 2023": {
+            "days": 1813,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 9.44983,
+            "p_newey_west": 4.96252e-09,
+            "smallest_gain_found_with_80_percent_power": 5.47803
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 5.35885,
+            "p_newey_west": 0.0115442,
+            "smallest_gain_found_with_80_percent_power": 7.86533
+          }
+        }
+      },
+      "BCH": {
+        "registered": {
+          "all": {
+            "days": 2930,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 7.31328,
+            "p_newey_west": 1.0303e-14,
+            "smallest_gain_found_with_80_percent_power": 3.17694
+          },
+          "before 2023": {
+            "days": 1479,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 5.95718,
+            "p_newey_west": 9.0715e-07,
+            "smallest_gain_found_with_80_percent_power": 4.14958
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 9.02269,
+            "p_newey_west": 4.65284e-10,
+            "smallest_gain_found_with_80_percent_power": 4.88815
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 2930,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 5.01118,
+            "p_newey_west": 4.08676e-07,
+            "smallest_gain_found_with_80_percent_power": 3.38559
+          },
+          "before 2023": {
+            "days": 1479,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 5.22706,
+            "p_newey_west": 2.53212e-05,
+            "smallest_gain_found_with_80_percent_power": 4.29289
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 4.7284,
+            "p_newey_west": 0.00181635,
+            "smallest_gain_found_with_80_percent_power": 5.41824
+          }
+        }
+      },
+      "ETC": {
+        "registered": {
+          "all": {
+            "days": 2687,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 6.66524,
+            "p_newey_west": 2.22028e-08,
+            "smallest_gain_found_with_80_percent_power": 4.05477
+          },
+          "before 2023": {
+            "days": 1236,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 5.72205,
+            "p_newey_west": 0.00133363,
+            "smallest_gain_found_with_80_percent_power": 6.34597
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 7.72566,
+            "p_newey_west": 5.2952e-08,
+            "smallest_gain_found_with_80_percent_power": 4.8266
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 2687,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 6.10076,
+            "p_newey_west": 4.35594e-07,
+            "smallest_gain_found_with_80_percent_power": 4.13135
+          },
+          "before 2023": {
+            "days": 1236,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 5.72205,
+            "p_newey_west": 0.00133363,
+            "smallest_gain_found_with_80_percent_power": 6.34597
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 5.8424,
+            "p_newey_west": 2.09604e-05,
+            "smallest_gain_found_with_80_percent_power": 4.74614
+          }
+        }
+      },
+      "XLM": {
+        "registered": {
+          "all": {
+            "days": 2475,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 9.66346,
+            "p_newey_west": 9.05947e-13,
+            "smallest_gain_found_with_80_percent_power": 4.55402
+          },
+          "before 2023": {
+            "days": 1024,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 5.68648,
+            "p_newey_west": 0.000674385,
+            "smallest_gain_found_with_80_percent_power": 5.90488
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "all days, weekday",
+            "gain_percent": 13.5719,
+            "p_newey_west": 2.49948e-11,
+            "smallest_gain_found_with_80_percent_power": 6.84235
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 2475,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 6.9175,
+            "p_newey_west": 1.64775e-05,
+            "smallest_gain_found_with_80_percent_power": 5.55213
+          },
+          "before 2023": {
+            "days": 1024,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 5.0221,
+            "p_newey_west": 0.000674385,
+            "smallest_gain_found_with_80_percent_power": 5.18533
+          },
+          "since 2023": {
+            "days": 1451,
+            "best_simple_rule": "last 365 days, weekday",
+            "gain_percent": 8.8679,
+            "p_newey_west": 0.0014377,
+            "smallest_gain_found_with_80_percent_power": 9.91433
+          }
+        }
+      }
+    },
+    "bitcoin": {
+      "registered": {
+        "all": {
+          "days": 3826,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 7.48371,
+          "p_newey_west": 5.71912e-09,
+          "smallest_gain_found_with_80_percent_power": 4.36807
+        },
+        "before 2023": {
+          "days": 2375,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 7.16042,
+          "p_newey_west": 7.81642e-06,
+          "smallest_gain_found_with_80_percent_power": 5.52287
+        },
+        "since 2023": {
+          "days": 1451,
+          "best_simple_rule": "all days, weekday",
+          "gain_percent": 8.4409,
+          "p_newey_west": 2.38459e-07,
+          "smallest_gain_found_with_80_percent_power": 5.57044
+        }
+      },
+      "with_one_year_rules": {
+        "all": {
+          "days": 3826,
+          "best_simple_rule": "last 365 days, weekday",
+          "gain_percent": 4.58888,
+          "p_newey_west": 9.60725e-05,
+          "smallest_gain_found_with_80_percent_power": 4.10467
+        },
+        "before 2023": {
+          "days": 2375,
+          "best_simple_rule": "last 365 days, weekday",
+          "gain_percent": 5.95791,
+          "p_newey_west": 3.08682e-05,
+          "smallest_gain_found_with_80_percent_power": 4.95635
+        },
+        "since 2023": {
+          "days": 1451,
+          "best_simple_rule": "last 365 days, weekday",
+          "gain_percent": 0.228363,
+          "p_newey_west": 0.452547,
+          "smallest_gain_found_with_80_percent_power": 6.39257
+        }
+      }
+    }
+  },
+  "fall 10% 7 d": {
+    "pooled": {
+      "registered": {
+        "all": {
+          "days": 3350,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 2.73149,
+          "p_newey_west": 0.0314141,
+          "smallest_gain_found_with_80_percent_power": 4.89174,
+          "p_bootstrap": 0.0501,
+          "p": 0.0501
+        },
+        "before 2023": {
+          "days": 1905,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 1.93033,
+          "p_newey_west": 0.180519,
+          "smallest_gain_found_with_80_percent_power": 7.03148,
+          "p_bootstrap": 0.205,
+          "p": 0.205
+        },
+        "since 2023": {
+          "days": 1445,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 4.04879,
+          "p_newey_west": 0.0100264,
+          "smallest_gain_found_with_80_percent_power": 5.78168,
+          "p_bootstrap": 0.017,
+          "p": 0.017
+        }
+      },
+      "with_one_year_rules": {
+        "all": {
+          "days": 3350,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 2.73149,
+          "p_newey_west": 0.0314141,
+          "smallest_gain_found_with_80_percent_power": 4.89174,
+          "p_bootstrap": 0.0501,
+          "p": 0.0501
+        },
+        "before 2023": {
+          "days": 1905,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 1.93033,
+          "p_newey_west": 0.180519,
+          "smallest_gain_found_with_80_percent_power": 7.03148,
+          "p_bootstrap": 0.205,
+          "p": 0.205
+        },
+        "since 2023": {
+          "days": 1445,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 4.04879,
+          "p_newey_west": 0.0100264,
+          "smallest_gain_found_with_80_percent_power": 5.78168,
+          "p_bootstrap": 0.017,
+          "p": 0.017
+        }
+      }
+    },
+    "coins": {
+      "ETH": {
+        "registered": {
+          "all": {
+            "days": 3350,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 2.53481,
+            "p_newey_west": 0.0575586,
+            "smallest_gain_found_with_80_percent_power": 5.36045
+          },
+          "before 2023": {
+            "days": 1905,
+            "best_simple_rule": "past frequency",
+            "gain_percent": 1.89675,
+            "p_newey_west": 0.169505,
+            "smallest_gain_found_with_80_percent_power": 5.6259
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 3.23369,
+            "p_newey_west": 0.0609576,
+            "smallest_gain_found_with_80_percent_power": 6.94567
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 3350,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 2.53481,
+            "p_newey_west": 0.0575586,
+            "smallest_gain_found_with_80_percent_power": 5.36045
+          },
+          "before 2023": {
+            "days": 1905,
+            "best_simple_rule": "past frequency",
+            "gain_percent": 1.89675,
+            "p_newey_west": 0.169505,
+            "smallest_gain_found_with_80_percent_power": 5.6259
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 3.23369,
+            "p_newey_west": 0.0609576,
+            "smallest_gain_found_with_80_percent_power": 6.94567
+          }
+        }
+      },
+      "LTC": {
+        "registered": {
+          "all": {
+            "days": 3258,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 3.62572,
+            "p_newey_west": 0.023946,
+            "smallest_gain_found_with_80_percent_power": 6.10554
+          },
+          "before 2023": {
+            "days": 1813,
+            "best_simple_rule": "past frequency",
+            "gain_percent": 2.80807,
+            "p_newey_west": 0.0767418,
+            "smallest_gain_found_with_80_percent_power": 6.54334
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 3.12905,
+            "p_newey_west": 0.0904053,
+            "smallest_gain_found_with_80_percent_power": 7.76895
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 3258,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 3.62572,
+            "p_newey_west": 0.023946,
+            "smallest_gain_found_with_80_percent_power": 6.10554
+          },
+          "before 2023": {
+            "days": 1813,
+            "best_simple_rule": "past frequency",
+            "gain_percent": 2.80807,
+            "p_newey_west": 0.0767418,
+            "smallest_gain_found_with_80_percent_power": 6.54334
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 3.12905,
+            "p_newey_west": 0.0904053,
+            "smallest_gain_found_with_80_percent_power": 7.76895
+          }
+        }
+      },
+      "XRP": {
+        "registered": {
+          "all": {
+            "days": 3105,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 3.99045,
+            "p_newey_west": 0.0154187,
+            "smallest_gain_found_with_80_percent_power": 6.15583
+          },
+          "before 2023": {
+            "days": 1660,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 4.90486,
+            "p_newey_west": 0.0350289,
+            "smallest_gain_found_with_80_percent_power": 9.00024
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 2.67032,
+            "p_newey_west": 0.119396,
+            "smallest_gain_found_with_80_percent_power": 7.53241
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 3105,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 3.99045,
+            "p_newey_west": 0.0154187,
+            "smallest_gain_found_with_80_percent_power": 6.15583
+          },
+          "before 2023": {
+            "days": 1660,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 4.90486,
+            "p_newey_west": 0.0350289,
+            "smallest_gain_found_with_80_percent_power": 9.00024
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 2.67032,
+            "p_newey_west": 0.119396,
+            "smallest_gain_found_with_80_percent_power": 7.53241
+          }
+        }
+      },
+      "BCH": {
+        "registered": {
+          "all": {
+            "days": 2771,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 1.15946,
+            "p_newey_west": 0.260672,
+            "smallest_gain_found_with_80_percent_power": 6.02274
+          },
+          "before 2023": {
+            "days": 1326,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 0.840987,
+            "p_newey_west": 0.38399,
+            "smallest_gain_found_with_80_percent_power": 9.47058
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 1.50138,
+            "p_newey_west": 0.245054,
+            "smallest_gain_found_with_80_percent_power": 7.23011
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 2771,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 1.15946,
+            "p_newey_west": 0.260672,
+            "smallest_gain_found_with_80_percent_power": 6.02274
+          },
+          "before 2023": {
+            "days": 1326,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 0.840987,
+            "p_newey_west": 0.38399,
+            "smallest_gain_found_with_80_percent_power": 9.47058
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 1.50138,
+            "p_newey_west": 0.245054,
+            "smallest_gain_found_with_80_percent_power": 7.23011
+          }
+        }
+      },
+      "ETC": {
+        "registered": {
+          "all": {
+            "days": 2528,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 2.02275,
+            "p_newey_west": 0.168695,
+            "smallest_gain_found_with_80_percent_power": 7.02152
+          },
+          "before 2023": {
+            "days": 1083,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": -2.29963,
+            "p_newey_west": 0.727719,
+            "smallest_gain_found_with_80_percent_power": 12.5934
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "past frequency",
+            "gain_percent": 5.44445,
+            "p_newey_west": 0.0119485,
+            "smallest_gain_found_with_80_percent_power": 8.00426
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 2528,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 2.02275,
+            "p_newey_west": 0.168695,
+            "smallest_gain_found_with_80_percent_power": 7.02152
+          },
+          "before 2023": {
+            "days": 1083,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": -2.29963,
+            "p_newey_west": 0.727719,
+            "smallest_gain_found_with_80_percent_power": 12.5934
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "past frequency",
+            "gain_percent": 5.44445,
+            "p_newey_west": 0.0119485,
+            "smallest_gain_found_with_80_percent_power": 8.00426
+          }
+        }
+      },
+      "XLM": {
+        "registered": {
+          "all": {
+            "days": 2316,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 6.78515,
+            "p_newey_west": 0.00126925,
+            "smallest_gain_found_with_80_percent_power": 7.47655
+          },
+          "before 2023": {
+            "days": 871,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 5.49753,
+            "p_newey_west": 0.0457052,
+            "smallest_gain_found_with_80_percent_power": 10.7825
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 7.76356,
+            "p_newey_west": 0.0061111,
+            "smallest_gain_found_with_80_percent_power": 10.2871
+          }
+        },
+        "with_one_year_rules": {
+          "all": {
+            "days": 2316,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 6.78515,
+            "p_newey_west": 0.00126925,
+            "smallest_gain_found_with_80_percent_power": 7.47655
+          },
+          "before 2023": {
+            "days": 871,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 5.49753,
+            "p_newey_west": 0.0457052,
+            "smallest_gain_found_with_80_percent_power": 10.7825
+          },
+          "since 2023": {
+            "days": 1445,
+            "best_simple_rule": "last 365 days",
+            "gain_percent": 7.76356,
+            "p_newey_west": 0.0061111,
+            "smallest_gain_found_with_80_percent_power": 10.2871
+          }
+        }
+      }
+    },
+    "bitcoin": {
+      "registered": {
+        "all": {
+          "days": 3820,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 5.60872,
+          "p_newey_west": 0.000748657,
+          "smallest_gain_found_with_80_percent_power": 5.88432
+        },
+        "before 2023": {
+          "days": 2375,
+          "best_simple_rule": "past frequency",
+          "gain_percent": 5.62644,
+          "p_newey_west": 0.00248302,
+          "smallest_gain_found_with_80_percent_power": 6.17155
+        },
+        "since 2023": {
+          "days": 1445,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 3.11347,
+          "p_newey_west": 0.0232448,
+          "smallest_gain_found_with_80_percent_power": 5.1942
+        }
+      },
+      "with_one_year_rules": {
+        "all": {
+          "days": 3820,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 5.60872,
+          "p_newey_west": 0.000748657,
+          "smallest_gain_found_with_80_percent_power": 5.88432
+        },
+        "before 2023": {
+          "days": 2375,
+          "best_simple_rule": "past frequency",
+          "gain_percent": 5.62644,
+          "p_newey_west": 0.00248302,
+          "smallest_gain_found_with_80_percent_power": 6.17155
+        },
+        "since 2023": {
+          "days": 1445,
+          "best_simple_rule": "last 365 days",
+          "gain_percent": 3.11347,
+          "p_newey_west": 0.0232448,
+          "smallest_gain_found_with_80_percent_power": 5.1942
+        }
+      }
+    }
+  },
+  "holm_over_8_with_stricter_rules": {
+    "swing 1 d": 0.1503,
+    "swing 7 d": 0.0984,
+    "range 1 d": 0.003,
+    "move 4% 1 d": 0.0008,
+    "fall 10% 7 d": 0.1503,
+    "fees 1 d": 0.0008,
+    "fees 7 d": 0.0055,
+    "Litecoin difficulty": 0.1503
+  }
+}

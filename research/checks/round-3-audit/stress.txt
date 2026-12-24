@@ -1,0 +1,36 @@
+span 1 H2 False False full [7.21884e+00 8.28557e+00 1.00000e-04] min [5.909 7.328] maxp 0.0004 drop 2026
+CB 1 U1 False False full [ 1.870375e+01 -2.708750e+00  9.900000e-03] min [ 17.491 -11.478] maxp 0.1144729163880344 drop 2020
+CB 1 U2 False False full [4.418794e+01 4.435609e+01 1.000000e-04] min [37.993 38.769] maxp 0.0001 drop 2019
+CB 7 U1 False False full [1.559802e+01 1.824069e+01 1.000000e-04] min [14.456 16.421] maxp 0.0006 drop 2020
+CB 7 U2 False False full [1.890101e+01 1.928393e+01 1.000000e-04] min [17.81  17.725] maxp 0.0001 drop 2019
+BS 1 U1 False False full [1.755933e+01 1.130406e+01 1.000000e-04] min [16.877  4.201] maxp 0.0001 drop 2019
+BS 1 U2 False False full [4.460056e+01 5.151538e+01 1.000000e-04] min [42.564 47.614] maxp 0.0001 drop 2019
+BS 7 U1 False False full [1.495336e+01 1.357528e+01 1.000000e-04] min [14.434 11.928] maxp 0.0004 drop 2020
+BS 7 U2 False False full [1.939033e+01 1.518783e+01 1.000000e-04] min [18.215 14.188] maxp 0.0002 drop 2020
+span 1 H2 False True full [7.21884e+00 8.28557e+00 2.00000e-04] min [5.909 7.328] maxp 0.0004 drop 2026
+CB 1 U1 False True full [ 18.70375 -13.42483   0.2229 ] min [ 17.016 -27.833] maxp 0.6449835329243312 drop 2021
+CB 1 U2 False True full [4.418794e+01 3.855050e+01 1.000000e-04] min [37.993 32.642] maxp 0.0001 drop 2019
+CB 7 U1 False True full [1.559802e+01 1.824069e+01 1.000000e-04] min [14.456 16.421] maxp 0.0006 drop 2020
+CB 7 U2 False True full [1.890101e+01 1.928393e+01 1.000000e-04] min [17.81  17.725] maxp 0.0001 drop 2019
+BS 1 U1 False True full [ 1.755933e+01 -2.366300e-01  1.540000e-02] min [  9.878 -19.586] maxp 0.3326 drop 2021
+BS 1 U2 False True full [4.460056e+01 4.520679e+01 1.000000e-04] min [40.831 34.607] maxp 0.0001 drop 2019
+BS 7 U1 False True full [1.495336e+01 1.357528e+01 1.000000e-04] min [14.434 11.928] maxp 0.0018 drop 2021
+BS 7 U2 False True full [1.939033e+01 1.518783e+01 1.000000e-04] min [18.215 14.188] maxp 0.0008 drop 2021
+span 1 H2 True False full [1.020402e+01 1.062879e+01 1.000000e-04] min [10.204 10.629] maxp 0.0001 drop 2019
+CB 1 U1 True False full [ 1.88293e+01 -2.61654e+00  9.30000e-03] min [18.829 -2.617] maxp 0.0093 drop 2019
+CB 1 U2 True False full [4.535020e+01 5.253713e+01 1.000000e-04] min [45.35  52.537] maxp 0.0001 drop 2019
+CB 7 U1 True False full [1.639539e+01 1.832034e+01 1.000000e-04] min [16.395 18.32 ] maxp 0.0001 drop 2019
+CB 7 U2 True False full [1.993740e+01 1.911051e+01 1.000000e-04] min [19.937 19.111] maxp 0.0001 drop 2019
+BS 1 U1 True False full [1.807146e+01 1.105222e+01 1.000000e-04] min [18.071 11.052] maxp 0.0001 drop 2019
+BS 1 U2 True False full [4.483605e+01 5.415700e+01 1.000000e-04] min [44.836 54.157] maxp 0.0001 drop 2019
+BS 7 U1 True False full [1.335304e+01 1.429443e+01 6.000000e-04] min [13.353 14.294] maxp 0.0006 drop 2019
+BS 7 U2 True False full [1.987467e+01 1.642780e+01 1.000000e-04] min [19.875 16.428] maxp 0.0001 drop 2019
+span 1 H2 True True full [1.020402e+01 1.062879e+01 1.000000e-04] min [10.204 10.629] maxp 0.0001 drop 2019
+CB 1 U1 True True full [ 18.8293  -13.32301   0.2199 ] min [ 18.829 -13.323] maxp 0.2199 drop 2019
+CB 1 U2 True True full [4.535020e+01 4.758511e+01 1.000000e-04] min [45.35  47.585] maxp 0.0001 drop 2019
+CB 7 U1 True True full [1.639539e+01 1.832034e+01 1.000000e-04] min [16.395 18.32 ] maxp 0.0001 drop 2019
+CB 7 U2 True True full [1.993740e+01 1.911051e+01 1.000000e-04] min [19.937 19.111] maxp 0.0001 drop 2019
+BS 1 U1 True True full [ 1.807146e+01 -5.212400e-01  1.390000e-02] min [18.071 -0.521] maxp 0.0139 drop 2019
+BS 1 U2 True True full [4.483605e+01 4.819213e+01 1.000000e-04] min [44.836 48.192] maxp 0.0001 drop 2019
+BS 7 U1 True True full [1.335304e+01 1.429443e+01 6.000000e-04] min [13.353 14.294] maxp 0.0006 drop 2019
+BS 7 U2 True True full [1.987467e+01 1.642780e+01 1.000000e-04] min [19.875 16.428] maxp 0.0001 drop 2019

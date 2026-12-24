@@ -1,0 +1,563 @@
+{
+  "note": "amendment 2, computed after run 1; run 1 stays the decisive record",
+  "direction_1d": [
+    {
+      "cand": "K1",
+      "A": {
+        "n": 1095,
+        "brier": {
+          "model": 0.25059217805483697,
+          "half": 0.25,
+          "past": 0.24994116461974858,
+          "last365": 0.24973732938834722,
+          "last365_weekday": 0.2505737323117943,
+          "hindsight": 0.24974458414128145
+        },
+        "gain_vs_best_constant": -0.003422991142667531,
+        "gain_run1": -0.003422991142667531,
+        "best": "last365"
+      },
+      "B": {
+        "n": 1451,
+        "brier": {
+          "model": 0.2505739387259042,
+          "half": 0.25,
+          "past": 0.25053025967413495,
+          "last365": 0.25060471557330544,
+          "last365_weekday": 0.25118704337833425,
+          "hindsight": 0.24999988125777464
+        },
+        "gain_vs_best_constant": -0.0022962309631566757,
+        "gain_run1": -0.0022962309631566757,
+        "best": "hindsight"
+      },
+      "lower_both_run1": false,
+      "lower_both_amended": false,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "cand": "K2",
+      "A": {
+        "n": 1095,
+        "brier": {
+          "model": 0.2501979008471335,
+          "half": 0.25,
+          "past": 0.24994116461974858,
+          "last365": 0.24973732938834722,
+          "last365_weekday": 0.2505737323117943,
+          "hindsight": 0.24974458414128145
+        },
+        "gain_vs_best_constant": -0.0018442235284341635,
+        "gain_run1": -0.0018442235284341635,
+        "best": "last365"
+      },
+      "B": {
+        "n": 1451,
+        "brier": {
+          "model": 0.25089380011752327,
+          "half": 0.25,
+          "past": 0.25053025967413495,
+          "last365": 0.25060471557330544,
+          "last365_weekday": 0.25118704337833425,
+          "hindsight": 0.24999988125777464
+        },
+        "gain_vs_best_constant": -0.003575677137329869,
+        "gain_run1": -0.003575677137329869,
+        "best": "hindsight"
+      },
+      "lower_both_run1": false,
+      "lower_both_amended": false,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "cand": "K3",
+      "A": {
+        "n": 1095,
+        "brier": {
+          "model": 0.24998644701082978,
+          "half": 0.25,
+          "past": 0.24994116461974858,
+          "last365": 0.24973732938834722,
+          "last365_weekday": 0.2505737323117943,
+          "hindsight": 0.24974458414128145
+        },
+        "gain_vs_best_constant": -0.0009975185651769358,
+        "gain_run1": -0.0009975185651769358,
+        "best": "last365"
+      },
+      "B": {
+        "n": 1451,
+        "brier": {
+          "model": 0.25052027374666747,
+          "half": 0.25,
+          "past": 0.25053025967413495,
+          "last365": 0.25060471557330544,
+          "last365_weekday": 0.25118704337833425,
+          "hindsight": 0.24999988125777464
+        },
+        "gain_vs_best_constant": -0.002081570944252764,
+        "gain_run1": -0.002081570944252764,
+        "best": "hindsight"
+      },
+      "lower_both_run1": false,
+      "lower_both_amended": false,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "cand": "K4",
+      "A": {
+        "n": 954,
+        "brier": {
+          "model": 0.25036406289681107,
+          "half": 0.25,
+          "past": 0.250194026119559,
+          "last365": 0.24968985413856304,
+          "last365_weekday": 0.2502131274269142,
+          "hindsight": 0.2498670499145164
+        },
+        "gain_vs_best_constant": -0.0027001848376020376,
+        "gain_run1": -0.0027001848376020376,
+        "best": "last365"
+      },
+      "B": {
+        "n": 1451,
+        "brier": {
+          "model": 0.2505475620032585,
+          "half": 0.25,
+          "past": 0.25053025967413495,
+          "last365": 0.25060471557330544,
+          "last365_weekday": 0.25118704337833425,
+          "hindsight": 0.24999988125777464
+        },
+        "gain_vs_best_constant": -0.0021907240224612323,
+        "gain_run1": -0.0021907240224612323,
+        "best": "hindsight"
+      },
+      "lower_both_run1": false,
+      "lower_both_amended": false,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "cand": "K5",
+      "A": {
+        "n": 1095,
+        "brier": {
+          "model": 0.24992232054469593,
+          "half": 0.25,
+          "past": 0.24994116461974858,
+          "last365": 0.24973732938834722,
+          "last365_weekday": 0.2505737323117943,
+          "hindsight": 0.24974458414128145
+        },
+        "gain_vs_best_constant": -0.0007407429109689279,
+        "gain_run1": -0.0007407429109689279,
+        "best": "last365"
+      },
+      "B": {
+        "n": 1451,
+        "brier": {
+          "model": 0.25039092704356314,
+          "half": 0.25,
+          "past": 0.25053025967413495,
+          "last365": 0.25060471557330544,
+          "last365_weekday": 0.25118704337833425,
+          "hindsight": 0.24999988125777464
+        },
+        "gain_vs_best_constant": -0.001564183886092696,
+        "gain_run1": -0.001564183886092696,
+        "best": "hindsight"
+      },
+      "lower_both_run1": false,
+      "lower_both_amended": false,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "cand": "K6",
+      "A": {
+        "n": 1095,
+        "brier": {
+          "model": 0.2500993083159732,
+          "half": 0.25,
+          "past": 0.24994116461974858,
+          "last365": 0.24973732938834722,
+          "last365_weekday": 0.2505737323117943,
+          "hindsight": 0.24974458414128145
+        },
+        "gain_vs_best_constant": -0.001449438610209075,
+        "gain_run1": -0.001449438610209075,
+        "best": "last365"
+      },
+      "B": {
+        "n": 1451,
+        "brier": {
+          "model": 0.25056466908125274,
+          "half": 0.25,
+          "past": 0.25053025967413495,
+          "last365": 0.25060471557330544,
+          "last365_weekday": 0.25118704337833425,
+          "hindsight": 0.24999988125777464
+        },
+        "gain_vs_best_constant": -0.002259152366939521,
+        "gain_run1": -0.002259152366939521,
+        "best": "hindsight"
+      },
+      "lower_both_run1": false,
+      "lower_both_amended": false,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "cand": "K7",
+      "A": {
+        "n": 730,
+        "brier": {
+          "model": 0.2503097426820487,
+          "half": 0.25,
+          "past": 0.2501859033762008,
+          "last365": 0.25065989404062033,
+          "last365_weekday": 0.25119856028081766,
+          "hindsight": 0.24990805029086133
+        },
+        "gain_vs_best_constant": -0.0016073607501632114,
+        "gain_run1": -0.0016073607501632114,
+        "best": "hindsight"
+      },
+      "B": {
+        "n": 720,
+        "brier": {
+          "model": 0.2509852979647629,
+          "half": 0.25,
+          "past": 0.25091179724885126,
+          "last365": 0.2505812013927983,
+          "last365_weekday": 0.2511796707997751,
+          "hindsight": 0.2499054783950617
+        },
+        "gain_vs_best_constant": -0.004320911956936513,
+        "gain_run1": -0.004320911956936513,
+        "best": "hindsight"
+      },
+      "lower_both_run1": false,
+      "lower_both_amended": false,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "cand": "K8",
+      "A": {
+        "n": 1095,
+        "brier": {
+          "model": 0.24995848955557182,
+          "half": 0.25,
+          "past": 0.24994116461974858,
+          "last365": 0.24973732938834722,
+          "last365_weekday": 0.2505737323117943,
+          "hindsight": 0.24974458414128145
+        },
+        "gain_vs_best_constant": -0.0008855711229325269,
+        "gain_run1": -0.0008855711229325269,
+        "best": "last365"
+      },
+      "B": {
+        "n": 1451,
+        "brier": {
+          "model": 0.25047505855227153,
+          "half": 0.25,
+          "past": 0.25053025967413495,
+          "last365": 0.25060471557330544,
+          "last365_weekday": 0.25118704337833425,
+          "hindsight": 0.24999988125777464
+        },
+        "gain_vs_best_constant": -0.001900710080765755,
+        "gain_run1": -0.001900710080765755,
+        "best": "hindsight"
+      },
+      "lower_both_run1": false,
+      "lower_both_amended": false,
+      "pass_run1": false,
+      "pass_amended": false
+    }
+  ],
+  "targets": [
+    {
+      "target": "T1 span tomorrow",
+      "cand": "H1",
+      "holm_run1": 1.0,
+      "holm_amended": 1.0,
+      "pass_run1": false,
+      "gain_amended": {
+        "dev": 0.10242059243340895,
+        "A": 0.03971230128841108,
+        "B": -0.007525786767217824
+      },
+      "best_rule_amended": {
+        "dev": "7-day median",
+        "A": "30-day median, weekday",
+        "B": "30-day median, weekday"
+      },
+      "loss_amended": {
+        "dev": 2.193519713323167,
+        "A": 2.1406502819493256,
+        "B": 1.4196343208178919
+      },
+      "best_rule_loss_amended": {
+        "dev": 2.443816886652929,
+        "A": 2.229175990509324,
+        "B": 1.409030259536066
+      },
+      "pooled_amended": {
+        "loss": 1.7297334871332573,
+        "best_rule": "30-day median, weekday",
+        "best_rule_loss": 1.761763792692279,
+        "gain": 0.018180817253642068
+      },
+      "p_amended": 0.1629,
+      "p_against": "30-day median, weekday",
+      "rules": {
+        "dev": {
+          "last day": 2.632930489648236,
+          "7-day mean": 2.476837916311733,
+          "7-day median": 2.443816886652929,
+          "30-day mean": 2.69801867036067,
+          "30-day median": 2.5416374823828085,
+          "all-days median": 2.9850975157926274,
+          "30-day median, weekday": 2.555828592596495,
+          "last 365 days median": 2.9383646219594923,
+          "last 365 days median, weekday type": 2.933060334889315,
+          "H1": 2.193519713323167,
+          "H2": 2.259551605425638
+        },
+        "A": {
+          "last day": 2.7453725557391238,
+          "7-day mean": 2.2980836421395576,
+          "7-day median": 2.2530957586635862,
+          "30-day mean": 2.4510253089087284,
+          "30-day median": 2.323145682282371,
+          "all-days median": 2.5660884665437287,
+          "30-day median, weekday": 2.229175990509324,
+          "last 365 days median": 2.5362428934646752,
+          "last 365 days median, weekday type": 2.447827913997677,
+          "H1": 2.1406502819493256,
+          "H2": 2.0682554020641652
+        },
+        "B": {
+          "last day": 1.8167401586336336,
+          "7-day mean": 1.5291011751568024,
+          "7-day median": 1.5320181676535451,
+          "30-day mean": 1.5551844470438394,
+          "30-day median": 1.5360952943439825,
+          "all-days median": 1.8002205154711117,
+          "30-day median, weekday": 1.409030259536066,
+          "last 365 days median": 1.6150098783888849,
+          "last 365 days median, weekday type": 1.4637490135674702,
+          "H1": 1.4196343208178919,
+          "H2": 1.2922840247612621
+        }
+      },
+      "n": {
+        "dev": 2190,
+        "A": 1095,
+        "B": 1451
+      },
+      "pass_amended": false
+    },
+    {
+      "target": "T1 span tomorrow",
+      "cand": "H2",
+      "holm_run1": 0.0016,
+      "holm_amended": 0.0026000000000000003,
+      "pass_run1": true,
+      "gain_amended": {
+        "dev": 0.07540060887281208,
+        "A": 0.07218837325104666,
+        "B": 0.08285573285930947
+      },
+      "best_rule_amended": {
+        "dev": "7-day median",
+        "A": "30-day median, weekday",
+        "B": "30-day median, weekday"
+      },
+      "loss_amended": {
+        "dev": 2.259551605425638,
+        "A": 2.0682554020641652,
+        "B": 1.2922840247612621
+      },
+      "best_rule_loss_amended": {
+        "dev": 2.443816886652929,
+        "A": 2.229175990509324,
+        "B": 1.409030259536066
+      },
+      "pooled_amended": {
+        "loss": 1.6260187687308925,
+        "best_rule": "30-day median, weekday",
+        "best_rule_loss": 1.761763792692279,
+        "gain": 0.0770506378462601
+      },
+      "p_amended": 0.0002,
+      "p_against": "last 365 days median, weekday type",
+      "rules": {
+        "dev": {
+          "last day": 2.632930489648236,
+          "7-day mean": 2.476837916311733,
+          "7-day median": 2.443816886652929,
+          "30-day mean": 2.69801867036067,
+          "30-day median": 2.5416374823828085,
+          "all-days median": 2.9850975157926274,
+          "30-day median, weekday": 2.555828592596495,
+          "last 365 days median": 2.9383646219594923,
+          "last 365 days median, weekday type": 2.933060334889315,
+          "H1": 2.193519713323167,
+          "H2": 2.259551605425638
+        },
+        "A": {
+          "last day": 2.7453725557391238,
+          "7-day mean": 2.2980836421395576,
+          "7-day median": 2.2530957586635862,
+          "30-day mean": 2.4510253089087284,
+          "30-day median": 2.323145682282371,
+          "all-days median": 2.5660884665437287,
+          "30-day median, weekday": 2.229175990509324,
+          "last 365 days median": 2.5362428934646752,
+          "last 365 days median, weekday type": 2.447827913997677,
+          "H1": 2.1406502819493256,
+          "H2": 2.0682554020641652
+        },
+        "B": {
+          "last day": 1.8167401586336336,
+          "7-day mean": 1.5291011751568024,
+          "7-day median": 1.5320181676535451,
+          "30-day mean": 1.5551844470438394,
+          "30-day median": 1.5360952943439825,
+          "all-days median": 1.8002205154711117,
+          "30-day median, weekday": 1.409030259536066,
+          "last 365 days median": 1.6150098783888849,
+          "last 365 days median, weekday type": 1.4637490135674702,
+          "H1": 1.4196343208178919,
+          "H2": 1.2922840247612621
+        }
+      },
+      "n": {
+        "dev": 2190,
+        "A": 1095,
+        "B": 1451
+      },
+      "pass_amended": true
+    },
+    {
+      "target": "T2 largest fall in 30 days",
+      "cand": "Q1",
+      "holm_run1": 1.0,
+      "holm_amended": 1.0,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "target": "T2 largest fall in 30 days",
+      "cand": "Q2",
+      "holm_run1": 1.0,
+      "holm_amended": 1.0,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "target": "T4 miner revenue 14 days, BTC",
+      "cand": "M1",
+      "holm_run1": 1.0,
+      "holm_amended": 1.0,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "target": "T4 miner revenue 14 days, BTC",
+      "cand": "M2",
+      "holm_run1": 0.108,
+      "holm_amended": 0.108,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "target": "T4 miner revenue 14 days, BTC",
+      "cand": "M3",
+      "holm_run1": 0.108,
+      "holm_amended": 0.108,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "target": "T4 miner revenue 14 days, USD",
+      "cand": "M1",
+      "holm_run1": 1.0,
+      "holm_amended": 1.0,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "target": "T4 miner revenue 14 days, USD",
+      "cand": "M2",
+      "holm_run1": 0.10779999999999999,
+      "holm_amended": 0.10779999999999999,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "target": "T4 miner revenue 14 days, USD",
+      "cand": "M3",
+      "holm_run1": 0.1032,
+      "holm_amended": 0.1032,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "target": "T5 volume, 1 day(s)",
+      "cand": "U1",
+      "holm_run1": 0.10779999999999999,
+      "holm_amended": 0.10779999999999999,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "target": "T5 volume, 1 day(s)",
+      "cand": "U2",
+      "holm_run1": 0.0016,
+      "holm_amended": 0.0016,
+      "pass_run1": true,
+      "pass_amended": true
+    },
+    {
+      "target": "T5 volume, 7 day(s)",
+      "cand": "U1",
+      "holm_run1": 0.0016,
+      "holm_amended": 0.0016,
+      "pass_run1": true,
+      "pass_amended": true
+    },
+    {
+      "target": "T5 volume, 7 day(s)",
+      "cand": "U2",
+      "holm_run1": 0.0016,
+      "holm_amended": 0.0016,
+      "pass_run1": true,
+      "pass_amended": true
+    },
+    {
+      "target": "T3 difficulty change after the next",
+      "cand": "A1",
+      "holm_run1": 1.0,
+      "holm_amended": 1.0,
+      "pass_run1": false,
+      "pass_amended": false
+    },
+    {
+      "target": "T3 difficulty change after the next",
+      "cand": "A2",
+      "holm_run1": 1.0,
+      "holm_amended": 1.0,
+      "pass_run1": false,
+      "pass_amended": false
+    }
+  ]
+}

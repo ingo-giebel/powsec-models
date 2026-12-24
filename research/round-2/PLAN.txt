@@ -1,0 +1,20 @@
+# Model search, round 2: one small model for each part of the network
+
+Written before any of these series was downloaded or viewed for this purpose (only the catalog of available series was read).
+Idea: the coupled model failed as a whole. Each part of it asks a question that a small model may answer from history alone.
+
+Data: Coin Metrics community series (daily, from 2010) and Bitstamp daily candles (from August 2011).
+Periods: development = targets up to 2018-12-31, scored from 2014-01-01; confirmation = origins 2019-01-01 to 2022-12-31 (A) and 2023-01-01 to 2026-12-22 (B). Choices between candidates use development only. Every model is refitted on all earlier data (daily; logistic models weekly).
+
+| Target | Horizon | Simple rules | Candidates |
+|---|---|---|---|
+| F Total fees per day (log of the mean) | 1, 7, 30 days | last day; 7-day mean; 30-day mean; same weekday last week (1 day) | F1 last day, week, month; F2 + weekday (1 day only) + blocks of the last day; F3 F2 + price swing of the last week |
+| G Mining power, 30-day mean ahead against last 30-day mean (log) | 30, 90 days | no change; mean growth so far; growth of the last period continues | G1 past growth (30, 90 days); G2 G1 + price change (90, 180 days); G3 G2 + miner revenue per hash against its yearly mean |
+| S Low at least 10% (7 days) or 20% (30 days) below today's close at some point | 7, 30 days | past frequency; frequency of the last 365 days | S1 logit on the swings of week, month, quarter; S2 S1 + price against its 200-day mean; S3 S2 + MVRV + net flow to exchanges (7 days) |
+| V Swing | 30 days | 30-day, 90-day, all-days mean | V1 last day, week, month, quarter |
+| R 90% range of the return | 7, 30 days | quantiles of all past returns; of the last 365 days | R1 swing forecast times past standardized quantiles (the 7-day model of round 1; V1 for 30 days) |
+| P Return | 30, 90 days | no change; past mean | P1 price against its 200-day mean; P2 MVRV; P3 net exchange flow (30 days); P4 growth of active addresses; P5 mean of P1 to P4 |
+
+Losses: squared error of logs (F, G, P), Brier (S), QLIKE (V), pinball (R). Test: largest one-sided Diebold-Mariano p over all rules, pooled over A and B, Newey-West with lag h-1 (at least 7); Holm over the 12 target-horizon pairs.
+Confirmed: lower loss than every rule in A and in B, and Holm p < 0.05. All candidates are reported.
+Faulty candles: a day whose Garman-Klass variance is above 1 is checked against Coinbase and replaced if the exchanges disagree; every replacement is listed.
