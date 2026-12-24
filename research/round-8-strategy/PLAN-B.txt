@@ -1,0 +1,5 @@
+# Round 8, second wave of networks (written 19:14 CET, AFTER the results of the first wave were seen: exploratory)
+Seen: no combination beat the rhythm alone; its nine runs lost in 9 of 9 for all six designs. Diagnosis so far: networks trained on 2012 to 2019 give forecasts that are far too big (squared error 68% above "drift only" for the network trained once), and their weights (1,441) face about 95 independent months. Two designs that answer exactly this:
+7. **TRUST:** network of design 6 (all inputs -> 16 -> 1), but trained anew every January from 2016 on, so that it has a record of its own; every month a regression without constant and with weights not below zero learns from finished forecasts how much of the rhythm and how much of the network to use.
+8. **SMALL REST:** design 1 with 12 state inputs, 4 units (57 weights) and ten times the weight decay.
+Same judge: later trades 0 to 5 days, nine runs, against the rhythm alone. No further wave today, whatever comes out.

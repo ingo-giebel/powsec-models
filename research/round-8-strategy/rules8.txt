@@ -1,0 +1,50 @@
+Halving clock                                  3400726 fall -53% changes    4 grid 1.21 to 4.54 above BTC 15/15 hit 0.441 p 0.154 adv 3.59 p 0.001 later [3.4, 3.29, 3.13, 3.21, 3.17, 3.26]
+Best of the last year                          1325967 fall -57% changes    6 grid 0.33 to 1.33 above BTC 1/3 hit 0.384 p 0.336 adv 2.53 p 0.264 later [1.33, 1.39, 1.41, 1.49, 1.59, 1.51]
+Buy the dip                                    1230983 fall -58% changes    6 grid 0.44 to 1.23 above BTC 2/3 hit 0.425 p 0.011 adv 2.08 p 0.322 later [1.23, 1.23, 1.45, 1.36, 1.4, 1.31]
+Market value against purchase value            1012504 fall -65% changes    2 grid 0.68 to 1.01 above BTC 3/3 hit 0.423 p 0.207 adv 2.23 p 0.352 later [1.01, 1.05, 1.12, 1.25, 1.11, 1.14]
+Sell in May                                     803596 fall -61% changes   14 grid 0.80 to 0.80 above BTC 1/1 hit 0.394 p 0.220 adv 1.40 p 0.371 later [0.8, 0.85, 0.76, 0.79, 0.72, 0.67]
+Sell after a fall                               785432 fall -58% changes   28 grid 0.36 to 1.37 above BTC 9/16 hit 0.374 p 0.599 adv 1.70 p 0.325 later [0.79, 0.57, 0.61, 0.52, 0.56, 0.54]
+Two averages cross                              778697 fall -58% changes    8 grid 0.41 to 1.33 above BTC 2/3 hit 0.360 p 0.645 adv 1.89 p 0.336 later [0.78, 0.77, 0.96, 1.01, 0.8, 0.77]
+Price above its average                         705954 fall -68% changes   52 grid 0.63 to 1.45 above BTC 5/6 hit 0.384 p 0.414 adv 1.95 p 0.328 later [0.71, 0.81, 1.02, 0.77, 0.82, 1.25]
+Mayer multiple                                  686570 fall -77% changes    2 grid 0.67 to 0.84 above BTC 2/3 hit 0.448 p 0.129 adv 2.11 p 0.369 later [0.69, 0.73, 0.75, 0.85, 0.86, 0.8]
+Bitcoin held                                    679308 fall -77% changes    0 
+Half and half, rebalanced monthly               514787 fall -54% changes    0 
+Bitcoin in 12 monthly parts                     488775 fall -77% changes    0 
+Half Bitcoin, half shares, never rebalanced     450913 fall -69% changes    0 
+Fear and greed                                  406082 fall -70% changes    8 grid 0.24 to 0.71 above BTC 1/3 hit 0.403 p 0.453 adv 1.06 p 0.674 later [0.41, 0.44, 0.41, 0.49, 0.55, 0.46]
+Bitcoin in 24 monthly parts                     298550 fall -77% changes    0 
+10% Bitcoin, 90% shares                         275390 fall -35% changes    0 
+Bitcoin in 48 monthly parts                     239863 fall -66% changes    0 
+World shares held                               222175 fall -34% changes    0 
+60% shares, 40% bills                           178691 fall -21% changes    0 
+Treasury bills held                             121072 fall -0% changes    0 
+{
+"every month": {
+"median": 223948.77093217938,
+"p95": 860458.9181151326,
+"p99": 1456545.702126781,
+"best": 5211849.751358528,
+"above_bitcoin": 0.0873,
+"above_baseline": 0.0038,
+"above_trees": 0.0002
+},
+"every 6 months": {
+"median": 247745.87370451546,
+"p95": 1244019.769881476,
+"p99": 2162570.44292687,
+"best": 7478563.512992203,
+"above_bitcoin": 0.1569,
+"above_baseline": 0.017,
+"above_trees": 0.0008
+},
+"every year": {
+"median": 242917.9367023029,
+"p95": 1266921.9881376445,
+"p99": 2347224.5216122544,
+"best": 5749939.497083672,
+"above_bitcoin": 0.1665,
+"above_baseline": 0.0185,
+"above_trees": 0.0011
+}
+}
+{'(12, 9)': 1209424.4073136249, '(12, 12)': 1951701.1441706554, '(12, 15)': 2975298.640249853, '(15, 9)': 1618409.9973221142, '(15, 12)': 2467208.1987457336, '(15, 15)': 2782047.696784337, '(18, 9)': 3015871.7580617294, '(18, 12)': 3400726.003820022, '(18, 15)': 4540780.302913053, '(21, 9)': 1865653.2261405054, '(21, 12)': 2491092.023235339, '(21, 15)': 2103163.8384701777, '(24, 9)': 1543672.5559974716, '(24, 12)': 1303282.3628876437, '(24, 15)': 1252234.4329888055}

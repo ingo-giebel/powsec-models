@@ -15,8 +15,8 @@ directory with that structure. The checks of other people's work use one more pa
 
     uv run --project programs/python --locked --with statsmodels==0.15.0 python research/run.py start
 
-The networks of rounds 4 and 5 also need PyTorch and an Apple graphics chip, those of the third strategy
-test PyTorch and openpyxl; the risk models need a C compiler, the economic data the program pdftotext.
+The networks of rounds 4 and 5 also need PyTorch and an Apple graphics chip, those of the third and
+fourth strategy test PyTorch, the third also openpyxl; the risk models need a C compiler, the economic data the program pdftotext.
 Without them, everything else still works.
 """
 
@@ -49,6 +49,7 @@ UNITS = f"{READ_4}/statistics"
 NETWORKS_5, VALUE_5 = "round5/neural", "round5/value"
 MEMORY_5, SECOND_5 = "round5/short-memory", "round5/lead-check"
 STRATEGY_5, STRATEGY_6, STRATEGY_7 = "round5/strategy", "round6", "round7"
+STRATEGY_8 = "round8"
 STRATEGY_AUDIT, CORRECTION = "round5/strategy-audit", "round5/audit-fold"
 FITS = ["scripts/run_nets.py", "real"]
 TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
@@ -243,6 +244,16 @@ NETWORKS = {
     "check-strategy-correction-coins": (CORRECTION, ["coins_outside.py"], "coins_outside.log", {}),
     "check-strategy-audit-coins": (STRATEGY_AUDIT, ["coins.py"], "coins.txt", {}),
     "check-strategy-audit-counts": (STRATEGY_AUDIT, ["counts.py"], "counts.txt", {}),
+    "round-8-strategy-networks": (STRATEGY_8, ["code/nets8.py"], None, {}),
+    "round-8-strategy-networks-2022": (STRATEGY_8, ["code/nets8.py", "cut7.pkl", "z7cut.pkl", "wavebcut.pkl", "nets8cut.pkl"], None, {}),
+    "round-8-strategy-crude-rules": (STRATEGY_8, ["code/rules8.py"], "rules8.log", {}),
+    "round-8-strategy-settings": (STRATEGY_8, ["code/grid8.py"], "grid8.log", {}),
+    "round-8-strategy-combinations": (STRATEGY_8, ["code/comb8.py"], "comb8.log", {}),
+    "round-8-strategy-daily-calls": (STRATEGY_8, ["code/daily8.py"], "daily8.log", {}),
+    "round-8-strategy-second-wave": (STRATEGY_8, ["code/nets8b.py"], "nets8b.log", {}),
+    "round-8-strategy-swing-networks": (STRATEGY_8, ["code/swing8.py"], "swing8.log", {}),
+    "round-8-strategy-figures": (STRATEGY_8, ["code/export8.py"], None, {}),
+    "check-round-8-daily-calls": (f"{STRATEGY_8}/check", ["recalc.py"], None, {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),
@@ -305,6 +316,7 @@ SEALS = (
     ("round-5-strategy/PLAN-CHECKS.txt", None, "6717dbbc276ddf2d572aa74b07d4a074f8a31658672d234d3e4fbeedd6160f11"),
     ("round-6-strategy/PLAN-B.txt", None, "ee389a8be07613c9a544eca53e89f8ad7a7ca9c1d56487cbea9b7e907817be75"),
     ("round-7-strategy/PLAN-B.txt", None, "9e47e5a0d5abf4c9725230e449a4b1929e1cf862a1f10ce74d8d6c5f589be510"),
+    ("round-8-strategy/PLAN-B.txt", None, "fc12417e0decaa6b478715e35abe0e5830383d156f81da2e3b5937b14748574a"),
 )  # fmt: skip
 CORRECTED = "btc-spot-and-ai-index-daily-2023-2026"
 

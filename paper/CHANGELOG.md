@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.36.0"
+version: "0.37.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-013
+
+```yaml
+id: "CHG-20261224-013"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+Rewrites the abstract, which now shows what $100,000 became, and the section on trading strategies: daily calls against chance, crude rules, other settings, combined networks and reasons. Adds the purpose to each section, an outlook, and appendices on terms, on trading instructions and on all neural networks. Repairs a macro that left pages nearly empty.
 
 ## CHG-20261224-012
 

@@ -16,6 +16,7 @@ from matplotlib.patches import Rectangle
 
 ROOT = Path(__file__).resolve().parents[2]
 PAPER = ROOT / "paper/figures"
+ROUND_8 = ROOT / "research/round-8-strategy"
 INK = "#163045"
 BLUE = "#0069a6"
 RED = "#b64613"
@@ -23,6 +24,7 @@ TEAL = "#007564"
 PALE = "#e8f3f8"
 GRAY = "#496174"
 GRID = "#cedce4"
+PURPLE = "#7b4a9c"
 # Display metadata from the paper and the frozen February scenario; see README.
 CUTOFF = "2026-02-17"
 DAY = 86400
@@ -1415,7 +1417,7 @@ def others(s):
 
 def strategies(s):
     """What $100,000 became with trading strategies and by holding."""
-    source = ROOT / "research/checks/strategy-correction/curves.json"
+    source = ROUND_8 / "curves8.json"
     doc = json.loads(source.read_bytes())
     days = [date.fromisoformat(d) for d in doc["dates"]]
     fig, a = chart(3.3)
@@ -1425,14 +1427,19 @@ def strategies(s):
     ]:
         a.axvspan(first, last, color=PALE, lw=0, zorder=-2)
         a.text(
-            first + (last - first) / 2, 6.3e6, label, size=8, color=GRAY, ha="center"
+            first + (last - first) / 2, 8.3e6, label, size=8, color=GRAY, ha="center"
         )
     looks = {
-        "All data and the halving": (RED, "-", 1.2),
-        "Learned four-year rhythm": (BLUE, "-", 1.06),
-        "Chosen on 2016 to 2019": (TEAL, "-", 0.86),
+        "All data and the halving": (RED, "-", 1.85),
+        "Halving clock": (PURPLE, "-", 1.25),
+        "Learned four-year rhythm": (BLUE, "-", 0.97),
+        "Chosen on 2016 to 2019": (TEAL, "-", 0.83),
         "Bitcoin held": (INK, "--", 1),
         "World shares held": (GRAY, "--", 1),
+    }
+    words = {
+        "Halving clock": "Halving clock, a crude rule",
+        "Chosen on 2016 to 2019": "Average of nine models",
     }
     for name, (color, style, shift) in looks.items():
         value = doc["values"][name]
@@ -1442,7 +1449,7 @@ def strategies(s):
         a.text(
             days[-1] + timedelta(days=35),
             end * shift,
-            f"{name}\n{money}",
+            f"{words.get(name, name)}\n{money}",
             color=color,
             size=8,
             va="center",
@@ -1450,7 +1457,7 @@ def strategies(s):
             bbox={"facecolor": "white", "lw": 0, "pad": 0.5},
         )
     a.set_yscale("log")
-    a.set_ylim(6e4, 8.5e6)
+    a.set_ylim(6e4, 1.1e7)
     a.set_yticks([1e5, 1e6], ["$100,000", "$1 million"])
     a.set_yticks(
         [2e5, 5e5, 2e6, 5e6],
@@ -1461,6 +1468,437 @@ def strategies(s):
     a.grid(axis="y", which="minor", color=GRID, lw=0.6)
     a.set_xlim(days[0], days[-1] + timedelta(days=880))
     a.set_xticks([date(y, 1, 1) for y in range(2020, 2027)], range(2020, 2027))
+    return fig
+
+
+def result(name):
+    return json.loads((ROUND_8 / f"{name}.json").read_bytes())
+
+
+def amount(value):
+    if value < 1e6:
+        return f"${value / 1e3:.0f},000"
+    return f"${value / 1e6:.1f} million"
+
+
+def dollars(a, low, high):
+    """Logarithmic money axis along x."""
+    a.set_xscale("log")
+    a.set_xlim(low, high)
+    ticks = [2e5, 5e5, 1e6, 2e6, 5e6]
+    words = ["$200,000", "$500,000", "$1 million", "$2 million", "$5 million"]
+    a.set_xticks(ticks, words)
+    a.set_xticks([], minor=True)
+    a.set_xlim(low, high)
+    a.grid(axis="x", color=GRID, lw=0.6)
+    a.grid(visible=False, axis="y")
+
+
+def chance(s):
+    """Daily calls of every strategy against the same calls at other times."""
+    doc = result("chance8")
+    words = {
+        "Average of nine models": "Average of nine models",
+        "Boosted trees, all data and halving": "Trees, all data and halving",
+        "Learned four-year rhythm": "Learned four-year rhythm",
+        "Market stress and credit": "Market stress and credit",
+        "Inputs that kept their sign": "Inputs that kept their sign",
+        "Network trained once": "Network, trained once",
+        "Network trained further": "Network, trained further",
+        "All kinds of data, no halving": "All data, no halving",
+        "Rhythm + network for the rest": "Rhythm + network",
+        "Network that weights seven models": "Network that weights models",
+        "Network with the rhythm, three coins": "Network, three coins",
+        "Halving clock (crude rule)": "Halving clock, a crude rule",
+        "Price above its 200-day average (crude rule)": "200-day average, a crude rule",
+    }
+    fig, axs = plt.subplots(1, 2, figsize=(6.5, 4.1), layout="constrained", sharey=True)
+    for a, key_, low, high, scale, title in [
+        (axs[0], "hit", "hit_low", "hit_high", 100, "Right calls, % of days"),
+        (axs[1], "advantage", "adv_low", "adv_high", 1, "Advantage in 30 days, points"),
+    ]:
+        for i, name in enumerate(words):
+            row = doc["models"][name]
+            crude = "crude" in name
+            y = -i - 0.6 * crude
+            a.plot(
+                [scale * row[low], scale * row[high]],
+                [y, y],
+                color=GRID,
+                lw=7,
+                solid_capstyle="butt",
+            )
+            a.plot(scale * row[key_], y, "o", color=PURPLE if crude else BLUE, ms=5)
+        held = scale * doc["always_bitcoin"][key_]
+        a.axvline(held, color=INK, lw=1, ls="--", zorder=0)
+        a.set_title(title, size=9, loc="left", color=INK)
+        a.tick_params(length=0, pad=4)
+    axs[0].text(44.4, 0.95, "always Bitcoin", size=8, color=INK, ha="left", va="center")
+    axs[0].set_xlim(29, 51)
+    axs[0].set_ylim(-13.4, 1.4)
+    axs[0].set_yticks(
+        [-i - 0.6 * ("crude" in name) for i, name in enumerate(words)], words.values()
+    )
+    return fig
+
+
+def crude(s):
+    """Money of crude rules next to the strategies, with neighboring settings."""
+    doc, ours = result("rules8")["rules"], result("chance8")["models"]
+    rows = [
+        ("Boosted trees, all data and halving", None, RED),
+        ("Halving clock", "out 18 to 30 months after a halving", PURPLE),
+        ("Learned four-year rhythm", None, RED),
+        ("Average of nine models", None, RED),
+        ("Best of the last year", "Bitcoin, shares or bills", PURPLE),
+        ("Buy the dip", "buy at half the high, sell at a new one", PURPLE),
+        ("Market value against purchase value", "sell above 3.5, buy below 1", PURPLE),
+        ("Sell in May", "buy in November", PURPLE),
+        ("Sell after a fall", "20% down: out; 20% up: in", PURPLE),
+        ("Two averages cross", "50 and 200 days", PURPLE),
+        ("Price above its average", "200 days", PURPLE),
+        ("Mayer multiple", "sell at 2.4 times the average", PURPLE),
+        ("Bitcoin held", None, INK),
+        ("Half and half, rebalanced monthly", "Bitcoin and shares", INK),
+        ("Fear and greed", "buy below 20, sell above 80", PURPLE),
+        ("World shares held", None, INK),
+    ]
+    fig, a = plt.subplots(figsize=(6.5, 4.9), layout="constrained")
+    labels = []
+    for i, (name, words, color) in enumerate(rows):
+        row = ours[name] if name in ours else doc[name]
+        if "low" in row and row.get("settings", 1) > 1:
+            a.plot([row["low"], row["high"]], [-i, -i], color=GRID, lw=7, zorder=1)
+        a.plot(row["final"], -i, "o", color=color, ms=5.5, zorder=3)
+        title = "Trees, all data and halving" if name.startswith("Boosted") else name
+        labels.append(f"{title}\n{words}" if words else title)
+    a.axvline(result("rules8")["bitcoin"], color=INK, lw=1, ls="--", zorder=0)
+    a.set_yticks([-i for i in range(len(rows))], labels, size=8, linespacing=1.15)
+    a.set_ylim(-len(rows) + 0.4, 0.6)
+    dollars(a, 1.7e5, 7e6)
+    a.tick_params(length=0, pad=4)
+    return fig
+
+
+def settings(s):
+    """End values of 75 settings of the rule for each of five models."""
+    doc = result("grid8")
+    words = {
+        "Learned four-year rhythm": "Learned four-year rhythm",
+        "Inputs that kept their sign": "Inputs that kept their sign",
+        "Market stress and credit": "Market stress and credit",
+        "Boosted trees, all data and halving": "Trees, 88 inputs and halving",
+        "Momentum of the price": "Past returns of Bitcoin",
+    }
+    fig, a = plt.subplots(figsize=(6.5, 2.9), layout="constrained")
+    rng = np.random.default_rng(1)
+    for i, name in enumerate(words):
+        cells = [c for c in doc["cells"] if c["model"] == name]
+        value = [c["final"] for c in cells]
+        a.plot(
+            value,
+            -i + rng.uniform(-0.24, 0.24, len(value)),
+            "o",
+            color=BLUE,
+            alpha=0.35,
+            mew=0,
+            ms=4.5,
+        )
+        ours = next(
+            c["final"]
+            for c in cells
+            if (c["horizon"], c["threshold"], c["every"]) == (30, 0.5, 1)
+        )
+        a.plot(ours, -i, "D", color=RED, ms=6, mec="white")
+    a.axvline(result("rules8")["bitcoin"], color=INK, lw=1, ls="--", zorder=0)
+    a.text(6.6e5, 0.62, "Bitcoin held", size=8, ha="right", va="center")
+    a.set_yticks([-i for i in range(len(words))], words.values())
+    a.set_ylim(-4.5, 0.85)
+    dollars(a, 2e5, 6e6)
+    a.tick_params(length=0, pad=4)
+    return fig
+
+
+def chain(a, y, boxes, height=5.4, size=7.5):
+    """Boxes from left to right, joined by arrows; each is (x, width, text, color)."""
+    for i, (x, w, text, color) in enumerate(boxes):
+        face = {RED: "#fff0e8", TEAL: "#e4f3ef", PURPLE: "#f2ebf7"}.get(color, PALE)
+        a.add_patch(Rectangle((x, y), w, height, facecolor=face, lw=0))
+        a.plot([x, x], [y, y + height], color=color, lw=1.6, solid_capstyle="butt")
+        a.text(x + 0.9, y + height / 2, text, size=size, va="center", linespacing=1.25)
+        if i:
+            left = boxes[i - 1][0] + boxes[i - 1][1]
+            arrow(a, left + 0.3, y + height / 2, x - 0.3, y + height / 2)
+
+
+def designs(s):
+    """Networks of the strategies, alone and joined with statistical models."""
+    doc = result("comb8")["models"] | result("comb8b")
+    fig, a = panel(8.3, "Networks in the strategies: from the inputs to the forecast")
+    all_, state = "88 inputs\nof the day", "12 inputs on\nthe economy"
+    wave = "Learned rhythm\n(statistics)"
+    rows = [
+        (
+            "1",
+            "Network alone",
+            "NET",
+            1526,
+            [all_, "16 units\ntanh", "6 outputs"],
+            None,
+            "",
+        ),
+        (
+            "2",
+            "Average of both",
+            "AVERAGE",
+            1526,
+            [all_, "16 units\ntanh", "6 outputs"],
+            wave,
+            "mean of\nboth",
+        ),
+        (
+            "3",
+            "Network for the rest",
+            "RESIDUAL",
+            1441,
+            [all_, "16 units\ntanh", "1 output:\nthe rest"],
+            wave,
+            "sum of\nboth",
+        ),
+        (
+            "4",
+            "Very small network for the rest",
+            "SMALL REST",
+            57,
+            [state, "4 units\ntanh", "1 output:\nthe rest"],
+            wave,
+            "sum of\nboth",
+        ),
+        (
+            "5",
+            "Learned trust",
+            "TRUST",
+            1441,
+            [all_, "16 units\ntanh", "1 output"],
+            wave,
+            "2 weights,\nmonthly",
+        ),
+        (
+            "6",
+            "Weights for seven models",
+            "GATE",
+            167,
+            [state, "8 units\ntanh", "7 weights\n(softmax)"],
+            "7 statistical\nmodels",
+            "weighted\nmean",
+        ),
+        (
+            "7",
+            "Rhythm inside, three coins",
+            "THREE COINS",
+            3491,
+            ["88 inputs +\nrhythm (2)", "32, then 16\nunits, tanh", "3 outputs"],
+            None,
+            "",
+        ),
+        (
+            "8",
+            "Network names the asset",
+            "CLASSIFIER",
+            1507,
+            ["88 inputs +\nrhythm (2)", "16 units\ntanh", "3 chances\n(softmax)"],
+            None,
+            "",
+        ),
+        (
+            "9",
+            "Features for a regression",
+            "FEATURES",
+            1441,
+            [all_, "16 units,\nfixed in 2019", "16 features"],
+            wave,
+            "regression,\nmonthly",
+        ),
+    ]
+    heads = [(1, "Design"), (73.5, "$100,000 became"), (91.5, "Weights")]
+    for x, text in heads:
+        a.text(x, 92.4, text, size=8, color=GRAY, va="center")
+    for i, (number, title, key_, weights, parts, partner, join) in enumerate(rows):
+        top = 90 - 10 * i
+        a.plot([0, 100], [top + 0.4, top + 0.4], color=GRID, lw=0.6)
+        a.text(1, top - 1.2, f"{number}  {title}", size=8.5, weight="bold", va="center")
+        boxes = [(1, 14, parts[0], BLUE), (18, 13.5, parts[1], BLUE)]
+        boxes += [(34.5, 12.5, parts[2], BLUE)]
+        y = top - 8.6
+        if partner:
+            boxes += [(66 - 16, 11.5, join, RED)]
+            chain(a, y, boxes)
+            a.add_patch(Rectangle((62.8, y), 11, 5.4, facecolor="#e4f3ef", lw=0))
+            a.plot([73.8, 73.8], [y, y + 5.4], color=TEAL, lw=1.6)
+            a.text(
+                63.2,
+                y + 2.7,
+                partner.replace(" (", "\n(")
+                .replace("Learned rhythm", "Learned\nrhythm")
+                .replace("\n(statistics)", ""),
+                size=7.5,
+                va="center",
+                linespacing=1.2,
+            )
+            arrow(a, 62.6, y + 2.7, 61.8, y + 2.7)
+        else:
+            chain(a, y, boxes)
+        row = doc[key_]
+        a.text(
+            75.5,
+            y + 3.6,
+            amount(row["final"]),
+            size=9,
+            weight="bold",
+            va="center",
+            color=RED,
+        )
+        better = row.get("runs_better_than_rhythm")
+        a.text(75.5, y + 0.9, f"{better} of 9 runs better", size=7.5, va="center")
+        a.text(91.5, y + 3.6, f"{weights:,}", size=9, va="center")
+    return fig
+
+
+def swingnets(s):
+    """Networks for the size of price swings, with their exact layers."""
+    doc = result("swing8")
+    fig, a = panel(8.3, "Networks for price swings: from the inputs to the forecast")
+    rows = [
+        (
+            "Dense network",
+            "N1-a",
+            "599",
+            ["12 inputs", "16 units", "16 units", "7 corrections"],
+        ),
+        (
+            "Convolution over days",
+            "N2-b",
+            "4,999",
+            [
+                "64 days x\n30 values",
+                "5 layers, 16\nchannels",
+                "+ 12 inputs:\n16 units",
+                "7 corrections",
+            ],
+        ),
+        (
+            "The same, six coins",
+            "N3",
+            "5,095",
+            [
+                "64 days x\n30 values",
+                "5 layers, 16\nchannels",
+                "+ 18 inputs:\n16 units",
+                "7 corrections",
+            ],
+        ),
+        (
+            "Recurrent network (GRU)",
+            "gru-16",
+            "2,968",
+            [
+                "64 days x\n30 values",
+                "GRU with\n16 units",
+                "+ 16 inputs:\n16 units",
+                "4 swings",
+            ],
+        ),
+        (
+            "Transformer",
+            "patch-60",
+            "27,720",
+            [
+                "60 days in\n240 pieces",
+                "2 layers, 32\nwide, 4 heads",
+                "+ 16 inputs:\n32 units",
+                "4 swings",
+            ],
+        ),
+        (
+            "Convolution that starts as HAR",
+            "harconv-4",
+            "1,292",
+            [
+                "30 days x\n144 steps",
+                "4 filters: day,\nweek, month",
+                "+ 16 inputs:\n16 units",
+                "4 swings",
+            ],
+        ),
+        (
+            "Residual network",
+            "mlp-32",
+            "28,008",
+            [
+                "3 time scales,\n720 values",
+                "+ 16 inputs:\n32 units",
+                "2 residual\nblocks",
+                "4 swings",
+            ],
+        ),
+        (
+            "Image network",
+            "img-s",
+            "2,580",
+            [
+                "picture 30 x\n144, 2 layers",
+                "3 layers: 4, 8,\n16 channels",
+                "+ 16 inputs:\n16 units",
+                "4 swings",
+            ],
+        ),
+        (
+            "Network with running correction",
+            "level-32",
+            "3,324",
+            [
+                "16 inputs +\n13 past errors",
+                "32 units",
+                "1 residual\nblock",
+                "4 swings,\ncorrected",
+            ],
+        ),
+        (
+            "Network that weights nine models",
+            "gate-16",
+            "884",
+            ["16 inputs", "16 units", "36 weights\n(softmax)", "mean of nine\nmodels"],
+        ),
+        (
+            "Large network, 17 coins",
+            "pooled-large",
+            "1,418,184",
+            [
+                "64 days x\n30 values",
+                "2 GRU layers,\n384 units",
+                "+ 16 inputs:\n128 units",
+                "4 swings",
+            ],
+        ),
+    ]
+    for x, text in [(1, "Design"), (73.5, "$100,000 became"), (90.5, "Weights")]:
+        a.text(x, 93, text, size=8, color=GRAY, va="center")
+    for i, (title, key_, weights, parts) in enumerate(rows):
+        top = 91 - 8.25 * i
+        a.plot([0, 100], [top + 0.3, top + 0.3], color=GRID, lw=0.6)
+        a.text(1, top - 1.2, title, size=8.5, weight="bold", va="center")
+        y = top - 7.3
+        chain(a, y, [(1 + 18.4 * j, 15, t, BLUE) for j, t in enumerate(parts)], 4.7)
+        a.text(
+            75.5,
+            y + 2.4,
+            amount(doc[key_]["rhythm"]),
+            size=9,
+            weight="bold",
+            va="center",
+            color=RED,
+        )
+        a.text(90.5, y + 2.4, weights, size=9, va="center")
     return fig
 
 
@@ -1493,6 +1931,11 @@ PLOTS = [
     causes,
     others,
     strategies,
+    chance,
+    crude,
+    settings,
+    designs,
+    swingnets,
 ]
 
 

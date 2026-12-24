@@ -1,0 +1,500 @@
+{
+ "first": "2019-12-31",
+ "last": "2026-11-23",
+ "days": 1734,
+ "right_call_shares": {
+  "Bitcoin": 0.43944636678200694,
+  "World shares": 0.2606689734717416,
+  "Treasury bills": 0.22837370242214533,
+  "no call": 0.07151095732410612
+ },
+ "models": {
+  "Average of nine models": {
+   "days": 1734,
+   "hit": 0.41637831603229525,
+   "chance_hit": 0.38921374463408936,
+   "p_hit": 0.2798110979929162,
+   "advantage": 3.0498238255524837,
+   "chance_advantage": 1.2873113559659748,
+   "p_advantage": 0.0808736717827627,
+   "die_hit": 0.30954541522491347,
+   "p_die_hit": 7.440818902283577e-23,
+   "die_advantage": -0.0030167423860442528,
+   "p_die_advantage": 2.784585022998224e-45,
+   "months": 83,
+   "p_month_hit": 0.3096725818545364,
+   "p_month_advantage": 0.02749312671832042,
+   "money": 1896251.1444789108,
+   "changes": 15,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1255,
+     "right": 0.4852589641434263,
+     "usual": 0.43944636678200694,
+     "p_right": 0.11983471074380166,
+     "advantage": 3.7475585482033704,
+     "p_advantage": 0.09327036599763873,
+     "episodes": 5
+    },
+    "World shares": {
+     "days": 469,
+     "right": 0.24093816631130063,
+     "usual": 0.2606689734717416,
+     "p_right": 0.5472255017709563,
+     "advantage": 1.2179394516914694,
+     "p_advantage": 0.09031877213695395,
+     "episodes": 7
+    },
+    "Treasury bills": {
+     "days": 10,
+     "right": 0.0,
+     "usual": 0.22837370242214533,
+     "p_right": 1.0,
+     "advantage": 1.399493266947762,
+     "p_advantage": 0.31936245572609206,
+     "episodes": 4
+    }
+   },
+   "holm_hit": 1.0,
+   "holm_advantage": 0.6534828807556081
+  },
+  "Boosted trees, all data and halving": {
+   "days": 1734,
+   "hit": 0.42214532871972316,
+   "chance_hit": 0.36531112914225145,
+   "p_hit": 0.050177095631641085,
+   "advantage": 3.336104715046484,
+   "chance_advantage": 0.9248736159369285,
+   "p_advantage": 0.011216056670602124,
+   "die_hit": 0.30941176470588233,
+   "p_die_hit": 3.5062929773492006e-25,
+   "die_advantage": -0.005753141918491824,
+   "p_die_advantage": 5.792619910615039e-51,
+   "months": 83,
+   "p_month_hit": 0.1329667583104224,
+   "p_month_advantage": 0.005498625343664084,
+   "money": 3828586.6358824754,
+   "changes": 38,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1026,
+     "right": 0.5224171539961013,
+     "usual": 0.43944636678200694,
+     "p_right": 0.01770956316410862,
+     "advantage": 4.892826153420996,
+     "p_advantage": 0.0070838252656434475,
+     "episodes": 20
+    },
+    "World shares": {
+     "days": 708,
+     "right": 0.2768361581920904,
+     "usual": 0.2606689734717416,
+     "p_right": 0.43860684769775676,
+     "advantage": 1.0801778848596904,
+     "p_advantage": 0.020070838252656435,
+     "episodes": 19
+    }
+   },
+   "holm_hit": 0.551948051948052,
+   "holm_advantage": 0.12337662337662336
+  },
+  "Learned four-year rhythm": {
+   "days": 1734,
+   "hit": 0.4186851211072664,
+   "chance_hit": 0.36962327406901746,
+   "p_hit": 0.2296340023612751,
+   "advantage": 3.2655601890319823,
+   "chance_advantage": 0.989757875529627,
+   "p_advantage": 0.08028335301062574,
+   "die_hit": 0.3091893021914648,
+   "p_die_hit": 9.022792560782422e-24,
+   "die_advantage": -0.009102666697513025,
+   "p_die_advantage": 8.348660428213208e-53,
+   "months": 83,
+   "p_month_hit": 0.14371407148212947,
+   "p_month_advantage": 0.007998000499875032,
+   "money": 2717461.427176857,
+   "changes": 3,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1067,
+     "right": 0.5051546391752577,
+     "usual": 0.43944636678200694,
+     "p_right": 0.17591499409681227,
+     "advantage": 4.659096515864742,
+     "p_advantage": 0.06139315230224321,
+     "episodes": 2
+    },
+    "World shares": {
+     "days": 667,
+     "right": 0.280359820089955,
+     "usual": 0.2606689734717416,
+     "p_right": 0.3358913813459268,
+     "advantage": 1.036319918071631,
+     "p_advantage": 0.10861865407319952,
+     "episodes": 2
+    }
+   },
+   "holm_hit": 1.0,
+   "holm_advantage": 0.6534828807556081
+  },
+  "Market stress and credit": {
+   "days": 1734,
+   "hit": 0.4117647058823529,
+   "chance_hit": 0.39047683282339724,
+   "p_hit": 0.24203069657615112,
+   "advantage": 2.5781676508703084,
+   "chance_advantage": 1.318653151566298,
+   "p_advantage": 0.03778040141676505,
+   "die_hit": 0.3094850057670127,
+   "p_die_hit": 4.43095889841085e-21,
+   "die_advantage": 0.004091179944943014,
+   "p_die_advantage": 3.832846326389454e-32,
+   "months": 83,
+   "p_month_hit": 0.41989502624343916,
+   "p_month_advantage": 0.08172956760809798,
+   "money": 2581941.149771626,
+   "changes": 59,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1263,
+     "right": 0.4742676167854315,
+     "usual": 0.43944636678200694,
+     "p_right": 0.049586776859504134,
+     "advantage": 3.2498343391993507,
+     "p_advantage": 0.04073199527744982,
+     "episodes": 30
+    },
+    "World shares": {
+     "days": 471,
+     "right": 0.24416135881104034,
+     "usual": 0.2606689734717416,
+     "p_right": 0.5436835891381346,
+     "advantage": 0.7770741745230046,
+     "p_advantage": 0.03128689492325856,
+     "episodes": 30
+    }
+   },
+   "holm_hit": 1.0,
+   "holm_advantage": 0.3778040141676505
+  },
+  "Inputs that kept their sign": {
+   "days": 1734,
+   "hit": 0.41118800461361016,
+   "chance_hit": 0.3823859831274854,
+   "p_hit": 0.1717827626918536,
+   "advantage": 2.4772696491528867,
+   "chance_advantage": 1.192529253899534,
+   "p_advantage": 0.08028335301062574,
+   "die_hit": 0.30989100346020765,
+   "p_die_hit": 7.293770825928104e-21,
+   "die_advantage": 0.005772987213188405,
+   "p_die_advantage": 1.9028494734143722e-30,
+   "months": 83,
+   "p_month_hit": 0.3089227693076731,
+   "p_month_advantage": 0.09522619345163709,
+   "money": 1868585.8491514316,
+   "changes": 37,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1186,
+     "right": 0.4856661045531197,
+     "usual": 0.43944636678200694,
+     "p_right": 0.05371900826446281,
+     "advantage": 3.297799336334327,
+     "p_advantage": 0.10271546635182999,
+     "episodes": 19
+    },
+    "World shares": {
+     "days": 548,
+     "right": 0.25,
+     "usual": 0.2606689734717416,
+     "p_right": 0.5301062573789846,
+     "advantage": 0.7014517495229816,
+     "p_advantage": 0.0590318772136954,
+     "episodes": 19
+    }
+   },
+   "holm_hit": 1.0,
+   "holm_advantage": 0.6534828807556081
+  },
+  "Network trained once": {
+   "days": 1734,
+   "hit": 0.40369088811995385,
+   "chance_hit": 0.3912827839172221,
+   "p_hit": 0.3630460448642267,
+   "advantage": 2.2241447466419646,
+   "chance_advantage": 1.3056186753791752,
+   "p_advantage": 0.19480519480519481,
+   "die_hit": 0.3091688292964244,
+   "p_die_hit": 3.6952888143604376e-18,
+   "die_advantage": -0.0037162520941473646,
+   "p_die_advantage": 2.7495941981501884e-24,
+   "months": 83,
+   "p_month_hit": 0.4746313421644589,
+   "p_month_advantage": 0.1702074481379655,
+   "money": 2544096.4206039454,
+   "changes": 49,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1295,
+     "right": 0.45714285714285713,
+     "usual": 0.43944636678200694,
+     "p_right": 0.256788665879575,
+     "advantage": 2.753733438677505,
+     "p_advantage": 0.2514757969303424,
+     "episodes": 13
+    },
+    "World shares": {
+     "days": 303,
+     "right": 0.19141914191419143,
+     "usual": 0.2606689734717416,
+     "p_right": 0.8648170011806375,
+     "advantage": 0.37314261217804995,
+     "p_advantage": 0.23022432113341204,
+     "episodes": 19
+    },
+    "Treasury bills": {
+     "days": 136,
+     "right": 0.36764705882352944,
+     "usual": 0.22837370242214533,
+     "p_right": 0.0743801652892562,
+     "advantage": 1.3052939419106462,
+     "p_advantage": 0.08795749704840614,
+     "episodes": 18
+    }
+   },
+   "holm_hit": 1.0,
+   "holm_advantage": 0.7225501770956316
+  },
+  "Network trained further": {
+   "days": 1734,
+   "hit": 0.37139561707035756,
+   "chance_hit": 0.36975714506642793,
+   "p_hit": 0.512987012987013,
+   "advantage": 1.7802906835520316,
+   "chance_advantage": 0.9541012629973535,
+   "p_advantage": 0.2485242030696576,
+   "die_hit": 0.30967301038062284,
+   "p_die_hit": 8.112938744529832e-09,
+   "die_advantage": 0.0007364738157071624,
+   "p_die_advantage": 2.633377251026264e-16,
+   "months": 83,
+   "p_month_hit": 0.5636090977255686,
+   "p_month_advantage": 0.24893776555861036,
+   "money": 1307341.2569636535,
+   "changes": 99,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1104,
+     "right": 0.45742753623188404,
+     "usual": 0.43944636678200694,
+     "p_right": 0.2892561983471074,
+     "advantage": 2.7774345819901938,
+     "p_advantage": 0.269185360094451,
+     "episodes": 29
+    },
+    "World shares": {
+     "days": 380,
+     "right": 0.1868421052631579,
+     "usual": 0.2606689734717416,
+     "p_right": 0.8907910271546635,
+     "advantage": -0.8531183469214103,
+     "p_advantage": 0.6233766233766234,
+     "episodes": 35
+    },
+    "Treasury bills": {
+     "days": 250,
+     "right": 0.272,
+     "usual": 0.22837370242214533,
+     "p_right": 0.29634002361275086,
+     "advantage": 1.379684954368737,
+     "p_advantage": 0.06434474616292798,
+     "episodes": 36
+    }
+   },
+   "holm_hit": 1.0,
+   "holm_advantage": 0.7225501770956316
+  },
+  "All kinds of data, no halving": {
+   "days": 1734,
+   "hit": 0.40484429065743943,
+   "chance_hit": 0.41119311419366394,
+   "p_hit": 0.5903187721369539,
+   "advantage": 2.09415981517909,
+   "chance_advantage": 1.6399035933462731,
+   "p_advantage": 0.3087367178276269,
+   "die_hit": 0.3094207035755479,
+   "p_die_hit": 1.4612879395175273e-18,
+   "die_advantage": -0.004146536955991155,
+   "p_die_advantage": 2.049825917421419e-22,
+   "months": 83,
+   "p_month_hit": 0.7330667333166708,
+   "p_month_advantage": 0.23869032741814547,
+   "money": 1012646.5045470548,
+   "changes": 7,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1461,
+     "right": 0.44969199178644764,
+     "usual": 0.43944636678200694,
+     "p_right": 0.29515938606847697,
+     "advantage": 2.4551870954036095,
+     "p_advantage": 0.3022432113341204,
+     "episodes": 4
+    },
+    "World shares": {
+     "days": 273,
+     "right": 0.16483516483516483,
+     "usual": 0.2606689734717416,
+     "p_right": 0.9273907910271547,
+     "advantage": 0.1620687660654543,
+     "p_advantage": 0.3234946871310508,
+     "episodes": 3
+    }
+   },
+   "holm_hit": 1.0,
+   "holm_advantage": 0.7225501770956316
+  },
+  "Rhythm + network for the rest": {
+   "days": 1734,
+   "hit": 0.4371395617070358,
+   "chance_hit": 0.41048220128884044,
+   "p_hit": 0.1334120425029516,
+   "advantage": 2.413621688426205,
+   "chance_advantage": 1.6324976803573596,
+   "p_advantage": 0.1806375442739079,
+   "die_hit": 0.309570645905421,
+   "p_die_hit": 8.550427678633506e-32,
+   "die_advantage": 0.001863015057042852,
+   "p_die_advantage": 1.7103954923327148e-28,
+   "months": 83,
+   "p_month_hit": 0.22419395151212196,
+   "p_month_advantage": 0.1284678830292427,
+   "money": 1500317.2707737535,
+   "changes": 34,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1458,
+     "right": 0.46021947873799723,
+     "usual": 0.43944636678200694,
+     "p_right": 0.16233766233766234,
+     "advantage": 2.7524316715329706,
+     "p_advantage": 0.1617473435655254,
+     "episodes": 18
+    },
+    "World shares": {
+     "days": 276,
+     "right": 0.31521739130434784,
+     "usual": 0.2606689734717416,
+     "p_right": 0.2827626918536009,
+     "advantage": 0.6238211254926369,
+     "p_advantage": 0.22077922077922077,
+     "episodes": 17
+    }
+   },
+   "holm_hit": 1.0,
+   "holm_advantage": 0.7225501770956316
+  },
+  "Network that weights seven models": {
+   "days": 1734,
+   "hit": 0.4209919261822376,
+   "chance_hit": 0.4049478448131972,
+   "p_hit": 0.33943329397874855,
+   "advantage": 2.8141493162929057,
+   "chance_advantage": 1.5379663141567224,
+   "p_advantage": 0.09681227863046045,
+   "die_hit": 0.30939374279123416,
+   "p_die_hit": 1.0467028617129326e-24,
+   "die_advantage": -0.0034434395669902394,
+   "p_die_advantage": 4.840904609253341e-38,
+   "months": 83,
+   "p_month_hit": 0.3894026493376656,
+   "p_month_advantage": 0.053236690827293175,
+   "money": 1930500.765319648,
+   "changes": 7,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1403,
+     "right": 0.4682822523164647,
+     "usual": 0.43944636678200694,
+     "p_right": 0.16351829988193625,
+     "advantage": 3.173820640012623,
+     "p_advantage": 0.08441558441558442,
+     "episodes": 4
+    },
+    "World shares": {
+     "days": 331,
+     "right": 0.22054380664652568,
+     "usual": 0.2606689734717416,
+     "p_right": 0.6735537190082644,
+     "advantage": 1.2896210166591786,
+     "p_advantage": 0.13636363636363635,
+     "episodes": 4
+    }
+   },
+   "holm_hit": 1.0,
+   "holm_advantage": 0.6534828807556081
+  },
+  "Network with the rhythm, three coins": {
+   "days": 1734,
+   "hit": 0.4463667820069204,
+   "chance_hit": 0.39321216134555,
+   "p_hit": 0.0602125147579693,
+   "advantage": 3.0110710805272696,
+   "chance_advantage": 1.3596079900810163,
+   "p_advantage": 0.07260920897284534,
+   "die_hit": 0.3094959630911188,
+   "p_die_hit": 2.8684144595775966e-36,
+   "die_advantage": -0.00040412032687461977,
+   "p_die_advantage": 7.476090049228496e-43,
+   "months": 83,
+   "p_month_hit": 0.12671832041989503,
+   "p_month_advantage": 0.02699325168707823,
+   "money": 1858794.6590703535,
+   "changes": 51,
+   "by_call": {
+    "Bitcoin": {
+     "days": 1293,
+     "right": 0.48491879350348027,
+     "usual": 0.43944636678200694,
+     "p_right": 0.09149940968122787,
+     "advantage": 3.5298701536964914,
+     "p_advantage": 0.09327036599763873,
+     "episodes": 25
+    },
+    "World shares": {
+     "days": 441,
+     "right": 0.3333333333333333,
+     "usual": 0.2606689734717416,
+     "p_right": 0.12987012987012986,
+     "advantage": 1.489966314976695,
+     "p_advantage": 0.045454545454545456,
+     "episodes": 24
+    }
+   },
+   "holm_hit": 0.602125147579693,
+   "holm_advantage": 0.6534828807556081
+  },
+  "Bitcoin held": {
+   "days": 1734,
+   "hit": 0.43944636678200694,
+   "advantage": 2.085891519192439,
+   "money": 679308.3573487038,
+   "die_hit": 0.30954541522491347,
+   "p_die_hit": 6.955695318160968e-33,
+   "die_advantage": -0.0030167423860442528,
+   "p_die_advantage": 3.1342873439277026e-22
+  },
+  "World shares held": {
+   "days": 1734,
+   "hit": 0.2606689734717416,
+   "advantage": -0.6318720812702296,
+   "money": 222174.7160525999,
+   "die_hit": 0.30954541522491347,
+   "p_die_hit": 0.9999966435771371,
+   "die_advantage": -0.0030167423860442528,
+   "p_die_advantage": 0.9982254244546486
+  }
+ }
+}

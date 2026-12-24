@@ -12,7 +12,7 @@ parent: "README.md"
 ---
 # PoW Security Models overview of all strategies
 
-This document lists every strategy we tested on December 24, 2026, including every failure. The program [strategies.py](strategies.py) writes it from the result files; nobody edits it by hand.
+This document lists every strategy of our first three tests on December 24, 2026, including every failure. The [fourth test](round-8-strategy/README.md) compares daily calls with chance and with crude rules and adds combined networks. The program [strategies.py](strategies.py) writes it from the result files; nobody edits it by hand.
 
 ## 1. How to read it
 

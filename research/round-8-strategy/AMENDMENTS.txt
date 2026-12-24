@@ -1,0 +1,10 @@
+# Changes and additions after the plan (written 2026-12-24, 19:20 CET)
+1. Start dates: 59 monthly starts from January 2020 to December 2024, not 84; later starts would leave less than two years.
+2. MONTHLY test: 4,000 draws per start day instead of 20,000.
+3. Part B, trees: one training run with all 88 inputs of round 7 and the corrected halving cycle, because nine runs for each of five horizons would take too long. It is NOT the leading model of round 6 (48 inputs, mean of nine runs), and at our setting it ends far lower. The horizon of the share forecast is scaled from 30 days, not fitted again.
+4. Design 6 (average) and the network alone use the nine stored runs of round 7 (first run and eight repeats), 20 members each. The new designs have 10 members per run.
+5. Second wave of networks: PLAN-B.md, written after the results of the first.
+6. Swing networks: the first version matched the level of each network separately; since the large network has no forecasts before 2020, all now share one factor, taken from the published seven-day model on 2017 to 2019. Values changed by up to 0.6 million, which shows how little single end values mean.
+7. "Sell after a fall": the high and the low start again at the close of the signal, not of the trade. The second program found 904,605 USD with the other reading (785,432 with ours). No conclusion changes.
+8. A new small program, `programs/python/trade_signal.py`, repeats the learned rhythm from daily public prices alone (Bitcoin at midnight UTC instead of 16:00 New York; shares: average of past 30-day returns). It ends at 2.32 instead of 2.72 million: another measure of how rough the numbers are.
+Check: all values of Part A, three crude rules and the random strategies were recalculated from two tables by a second program of an agent of another model family (`check/`): every number equal, apart from point 7 and the random draws.

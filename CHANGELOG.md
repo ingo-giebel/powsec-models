@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.102.0"
+version: "0.103.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-014
+
+```yaml
+id: "CHG-20261224-014"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "paper"
+  - "programs/python"
+  - "research"
+breaking: false
+```
+
+The paper now leads with the purpose of each question. It tests every daily call of the trading strategies against chance, compares them with crude rules, varies the numbers of the rule, gives reasons for the results and an outlook, and explains terms, networks and the use of the software in three new appendices. `trade_signal.py` turns the learned rhythm into an instruction. No published forecast changed.
 
 ## CHG-20261224-013
 

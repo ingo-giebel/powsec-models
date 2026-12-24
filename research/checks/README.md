@@ -2,7 +2,7 @@
 title: "PoW Security Models checks of the forecast research"
 document_type: "readme"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -46,6 +46,8 @@ This directory holds programs that try to refute the results: second implementat
 
 **Strategy tests, correction.** The [correction](strategy-correction/README.md) trains these models again without that date. The lead over holding Bitcoin gets smaller, but remains. Most of it comes from two falls.
 
+**Strategy tests, daily calls.** A [second program](round-8-second-program/README.md) recalculated end values, daily calls and p-values of eight strategies from the stored forecasts and prices. All numbers agree.
+
 **Simulation, warning signals.** A second program first used only the text of the paper (`recount-stage-text.py`) and did not reach the numbers of the combined signal, because the text left out some rules. After reading the source, it reproduced all 15 rows of the table (`recount.py`). The paper now states these rules.
 
 **Simulation, cause of the collapse.** The simulation was run again with single parts switched off. Two kinds of sales cause the collapse together: withdrawals from funds and forced sales by leveraged traders. This explains the simulation, not the market. The program `channels.py` writes the settings, `no-stock-returns.patch` changes the simulation program for one variant, and `analyze.py`, `ch_table.py` and `bench.py` make the tables. They expect a copy of this repository as working directory and the output of `powsec-cli backtest`, so `run.py` does not repeat them.
@@ -69,6 +71,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-4-second-program](round-4-second-program) | Second program for each part of round 4, one correction over all 63 tests, and the linear correction found afterward |
 | [round-4-audit](round-4-audit) | Audit programs for networks, typical day, risk models, economic data and corrections, and the later review of the follow-up and of the paper's data file, with their output |
 | [round-5-second-program](round-5-second-program) | Second program for the networks and for the value of a better forecast, with its output |
+| [round-8-second-program](round-8-second-program/README.md) | Second program for the daily calls of the strategies |
 | [strategy-audit](strategy-audit/README.md) | Audit of the strategy tests, with its output |
 | [strategy-correction](strategy-correction/README.md) | Corrected halving input, effect of rounding, origin of the lead, data of the paper's figure |
 | [plain-units](plain-units) | Swings and fees in plain units, one-year rules for swings and fees, the first choice of swing model, and the count of tests |

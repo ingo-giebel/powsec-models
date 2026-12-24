@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -87,6 +87,16 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-27-others.svg](study-27-others.svg) | Study plate 27: others (SVG) |
 | [study-28-strategies.pdf](study-28-strategies.pdf) | Study plate 28: strategies (PDF) |
 | [study-28-strategies.svg](study-28-strategies.svg) | Study plate 28: strategies (SVG) |
+| [study-29-chance.pdf](study-29-chance.pdf) | Study plate 29: daily calls against chance (PDF) |
+| [study-29-chance.svg](study-29-chance.svg) | Study plate 29: daily calls against chance (SVG) |
+| [study-30-crude.pdf](study-30-crude.pdf) | Study plate 30: crude rules (PDF) |
+| [study-30-crude.svg](study-30-crude.svg) | Study plate 30: crude rules (SVG) |
+| [study-31-settings.pdf](study-31-settings.pdf) | Study plate 31: settings of the rule (PDF) |
+| [study-31-settings.svg](study-31-settings.svg) | Study plate 31: settings of the rule (SVG) |
+| [study-32-designs.pdf](study-32-designs.pdf) | Study plate 32: networks in the strategies (PDF) |
+| [study-32-designs.svg](study-32-designs.svg) | Study plate 32: networks in the strategies (SVG) |
+| [study-33-swingnets.pdf](study-33-swingnets.pdf) | Study plate 33: networks for price swings (PDF) |
+| [study-33-swingnets.svg](study-33-swingnets.svg) | Study plate 33: networks for price swings (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -198,7 +208,27 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.23 Strategies
 
-**In hindsight, strategies based on forecasts ended far above holding bitcoin.** Each line shows what $100,000 of January 2, 2020 became, on a logarithmic scale, with trading costs and without taxes. The shaded spans mark the two falls that made most of the lead. All years were known when the models were built, so the plate describes the past and proves no skill. The curves come from [curves.json](../../research/checks/strategy-correction/curves.json).
+**In hindsight, strategies based on forecasts ended far above holding bitcoin.** Each line shows what $100,000 of January 2, 2020 became, on a logarithmic scale, with trading costs and without taxes. The shaded spans mark the two falls that made most of the lead. All years were known when the models were built, so the plate describes the past and proves no skill. The halving clock is a crude calendar rule: out of bitcoin from 18 to 30 months after each halving. The curves come from [curves8.json](../../research/round-8-strategy/curves8.json).
+
+### 3.24 Chance
+
+**No strategy calls reliably better than chance.** Dots show the share of right daily calls and the advantage of the called asset over the average of three. Bars show the middle 90% of the same calls moved in time. A dot inside its bar is what chance would often give.
+
+### 3.25 Crude rules
+
+**One rule without a model beats most strategies.** Dots show the end value of $100,000 with the usual numbers of each rule, bars the range when these numbers are varied.
+
+### 3.26 Settings
+
+**The learned rhythm hardly depends on our numbers, the other models do.** Each dot is one of 75 settings of horizon, required lead and frequency of decisions; the red one is ours.
+
+### 3.27 Networks in the strategies
+
+**Every design is drawn with its exact layers.** Blue marks the network, green the statistical partner, red the place where they meet. The amount is the end value of $100,000.
+
+### 3.28 Networks for price swings
+
+**These networks forecast the size of a move, not its direction.** The amount shows the strategy with the learned rhythm and the swing forecast of the network.
 
 ## 4. Numerical provenance
 
@@ -227,7 +257,12 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 25 | `forecast-models.json`, entry `reach` | Error reduction in percent against the best simple rule at each horizon, with the 95% band over all horizons; parts outside the scale are cut off. |
 | 26 | `collapse-causes.json` | Median final price (`q50`) of six versions of the coupled model; the bar uses the first run, the line the lowest and highest of six runs. |
 | 27 | `other-models.json` | Error reduction in percent over both test periods (`gain`), Bitstamp prices; 59 of 63 tests. Left out: two loss limits (another unit), the difficulty drop (outside the scale) and the slow days. Diamonds: entry `hindsight`, for the direction measured against the best constant guess, like the triangles. |
-| 28 | [curves.json](../../research/checks/strategy-correction/curves.json) | Value of $100,000 in dollars, every fifth trading day and the last one, for three strategies and two assets. The strategies with the halving use the corrected input. |
+| 28 | [curves8.json](../../research/round-8-strategy/curves8.json) | Value of $100,000 in dollars, every fifth trading day and the last one, for three strategies, a crude rule and two assets. The strategies with the halving use the corrected input. |
+| 29 | [chance8.json](../../research/round-8-strategy/chance8.json) | Right calls in percent of 1,734 days and advantage in points; bars from the 5% to the 95% quantile of the moved calls. |
+| 30 | [rules8.json](../../research/round-8-strategy/rules8.json), `chance8.json` | End value with the usual numbers; bars from the lowest to the highest end value of the neighboring numbers. |
+| 31 | [grid8.json](../../research/round-8-strategy/grid8.json) | End value of 75 settings for each of five models; vertical spread is random. |
+| 32 | [comb8.json](../../research/round-8-strategy/comb8.json), `comb8b.json` | Layers and weights from the programs; end value of the mean of nine runs; runs better than the learned rhythm. |
+| 33 | [swing8.json](../../research/round-8-strategy/swing8.json) | Layers and weights from the programs of rounds 4 and 5; end value with the learned rhythm. |
 
 ## 5. Original figure assessment
 

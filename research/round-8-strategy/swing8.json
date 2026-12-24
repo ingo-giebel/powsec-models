@@ -1,0 +1,250 @@
+{
+ "N1-a": {
+  "rhythm": 2484819.4481305215,
+  "rhythm days changed": 19,
+  "stress": 1763419.1674826597,
+  "stress days changed": 46,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "N2-b": {
+  "rhythm": 2538143.685562359,
+  "rhythm days changed": 18,
+  "stress": 1708092.926912663,
+  "stress days changed": 44,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "N3": {
+  "rhythm": 2618261.001313522,
+  "rhythm days changed": 19,
+  "stress": 1931954.5973387354,
+  "stress days changed": 40,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "gru-16": {
+  "rhythm": 2538143.685562359,
+  "rhythm days changed": 18,
+  "stress": 2035468.1215271135,
+  "stress days changed": 52,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "gru-64": {
+  "rhythm": 2538143.685562359,
+  "rhythm days changed": 18,
+  "stress": 1875287.6461523382,
+  "stress days changed": 63,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "patch-60": {
+  "rhythm": 2653422.4527522996,
+  "rhythm days changed": 23,
+  "stress": 2056517.9469395708,
+  "stress days changed": 57,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "patch-90": {
+  "rhythm": 2563253.567303093,
+  "rhythm days changed": 20,
+  "stress": 1915040.264899373,
+  "stress days changed": 49,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "harconv-1": {
+  "rhythm": 3221965.5866859015,
+  "rhythm days changed": 19,
+  "stress": 1901463.4765043503,
+  "stress days changed": 60,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "harconv-4": {
+  "rhythm": 2618261.001313522,
+  "rhythm days changed": 19,
+  "stress": 1666310.2538771632,
+  "stress days changed": 61,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "harconv-8": {
+  "rhythm": 2693184.308481682,
+  "rhythm days changed": 21,
+  "stress": 1702537.2212901355,
+  "stress days changed": 62,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "mlp-32": {
+  "rhythm": 2618261.001313522,
+  "rhythm days changed": 19,
+  "stress": 1869540.6574074689,
+  "stress days changed": 52,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "mlp-128": {
+  "rhythm": 2618261.001313522,
+  "rhythm days changed": 19,
+  "stress": 1869540.6574074689,
+  "stress days changed": 52,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "img-s": {
+  "rhythm": 2538143.685562359,
+  "rhythm days changed": 18,
+  "stress": 1818648.5881965577,
+  "stress days changed": 54,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "img-m": {
+  "rhythm": 2538143.685562359,
+  "rhythm days changed": 18,
+  "stress": 1948779.3948298148,
+  "stress days changed": 51,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "level-32": {
+  "rhythm": 2610442.7628665753,
+  "rhythm days changed": 19,
+  "stress": 1687284.7861470517,
+  "stress days changed": 59,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "gate-16": {
+  "rhythm": 2507934.245338479,
+  "rhythm days changed": 17,
+  "stress": 1669271.1195830193,
+  "stress days changed": 36,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "pooled-large": {
+  "rhythm": 2618261.001313522,
+  "rhythm days changed": 19,
+  "stress": 1973454.9564173066,
+  "stress days changed": 52,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "large-solo": {
+  "rhythm": 2710364.911482643,
+  "rhythm days changed": 22,
+  "stress": 1843470.5751317765,
+  "stress days changed": 54,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "arch 1": {
+  "rhythm": 2538143.685562359,
+  "rhythm days changed": 18,
+  "stress": 1940513.125417301,
+  "stress days changed": 60,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "arch 2": {
+  "rhythm": 2636602.799589937,
+  "rhythm days changed": 22,
+  "stress": 2000562.8287689402,
+  "stress days changed": 55,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "arch 3": {
+  "rhythm": 2618261.001313522,
+  "rhythm days changed": 19,
+  "stress": 1613647.7353324108,
+  "stress days changed": 58,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "arch 4": {
+  "rhythm": 2618261.001313522,
+  "rhythm days changed": 19,
+  "stress": 1869540.6574074689,
+  "stress days changed": 52,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "arch 5": {
+  "rhythm": 2538143.685562359,
+  "rhythm days changed": 18,
+  "stress": 1900930.3987788996,
+  "stress days changed": 52,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "C1": {
+  "rhythm": 2618261.001313522,
+  "rhythm days changed": 19,
+  "stress": 1864426.4394900738,
+  "stress days changed": 53,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "C2": {
+  "rhythm": 2618261.001313522,
+  "rhythm days changed": 19,
+  "stress": 2057749.8847945516,
+  "stress days changed": 54,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "C4": {
+  "rhythm": 2507934.245338479,
+  "rhythm days changed": 17,
+  "stress": 1669271.1195830193,
+  "stress days changed": 36,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "C5": {
+  "rhythm": 2688709.315728819,
+  "rhythm days changed": 8,
+  "stress": 1786261.388416063,
+  "stress days changed": 48,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "stat average (9)": {
+  "rhythm": 2538143.685562359,
+  "rhythm days changed": 18,
+  "stress": 1896569.2731060025,
+  "stress days changed": 47,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "published formula": {
+  "rhythm": 2538143.685562359,
+  "rhythm days changed": 18,
+  "stress": 1963761.8617805387,
+  "stress days changed": 54,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "HAR-RV": {
+  "rhythm": 3205567.8827258754,
+  "rhythm days changed": 25,
+  "stress": 1703375.7646713308,
+  "stress days changed": 58,
+  "alone": 679308.3573487038,
+  "complete": true
+ },
+ "30-day mean": {
+  "rhythm": 2557458.939403114,
+  "rhythm days changed": 31,
+  "stress": 1600492.9566138475,
+  "stress days changed": 38,
+  "alone": 679308.3573487038,
+  "complete": true
+ }
+}

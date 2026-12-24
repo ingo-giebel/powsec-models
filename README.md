@@ -2,7 +2,7 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.11.1"
+version: "0.11.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -16,7 +16,7 @@ parent: "README.md"
 
 PoW Security Models (`powsec-models`) is an open-source quantitative risk and Monte Carlo simulation framework analyzing systemic vulnerabilities and stabilization mechanics in Bitcoin's Proof-of-Work (`PoW`) security model.
 
-**Main results so far:** Our large simulation predicted a collapse that did not happen. None of 19 models predicted the price. Eight small models for price risk, difficulty and total fees beat simple rules on past data; three of them also passed four further checks on Bitcoin. Five of the eight passed only at the second attempt, and in percentage points, the forecasts of price swings have shown no gain since 2023. Neural networks, small and large, their mixtures with statistical models, further risk models and economic data did not reliably improve on them. In a simple trading rule, a better forecast of the swings did not reliably earn more. In hindsight, several [trading strategies](research/STRATEGIES.md) ended far above holding Bitcoin, mostly because of two falls; we do not count this as skill and now test eleven of them with play money. The draft [paper](paper/README.md) explains the tests, and [daily forecasts](forecasts/README.md) test the eight models on new data.
+**Main results so far:** Our large simulation predicted a collapse that did not happen. None of 19 models predicted the price. Eight small models for price risk, difficulty and total fees beat simple rules on past data; three of them also passed four further checks on Bitcoin. Five of the eight passed only at the second attempt, and in percentage points, the forecasts of price swings have shown no gain since 2023. Neural networks, small and large, their mixtures with statistical models, further risk models and economic data did not reliably improve on them. In a simple trading rule, a better forecast of the swings did not reliably earn more. In hindsight, several [trading strategies](research/STRATEGIES.md) ended far above holding Bitcoin, mostly because of two falls. Their single daily calls were not reliably better than chance, and a crude calendar rule did as well as most of them. We do not count this as skill and now test eleven of them with play money. The program [trade_signal.py](programs/python/trade_signal.py) shows what one of them would do today. The draft [paper](paper/README.md) explains the tests, and [daily forecasts](forecasts/README.md) test the eight models on new data.
 
 ## 1. Released baselines and work toward `v2.1.0`
 

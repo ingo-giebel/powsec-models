@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.22.0"
+version: "0.23.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261224-007
+
+```yaml
+id: "CHG-20261224-007"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+Adds `trade_signal.py`, which prints a trading instruction from public prices, with its tests, and the plates `chance`, `crude`, `settings`, `designs` and `swingnets`. The plate `strategies` reads `research/round-8-strategy/curves8.json`.
 
 ## CHG-20261224-006
 

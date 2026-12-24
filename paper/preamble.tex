@@ -19,8 +19,20 @@
 % Leave spare space at the page end instead of stretching gaps around figures
 \AtBeginDocument{\raggedbottom\setlength{\intextsep}{12pt}}
 \usepackage{needspace}
+% Start a new page only if the space is really missing. The original macro also
+% offers a break where the space suffices, which left pages nearly empty.
+\makeatletter
+\renewcommand{\needspace}[1]{\par\penalty0\begingroup
+  \setlength{\dimen@}{#1}\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
+  \ifdim\pagetotal>\z@\ifdim\dimen@>\dimen@ii\break\fi\fi\endgroup}
+\makeatother
 
 % The running head repeats the title; do not print it again below the title
 \makeatletter
 \AtBeginDocument{\patchcmd{\@maketitle}{\textsc{\runninghead}\\}{}{}{\PackageError{preamble}{Title patch failed}{}}}
+% Less space around title and date, so that the figure of the abstract fits on the first page
+\AtBeginDocument{\patchcmd{\@maketitle}{\vskip 0.4in \@minus 0.1in}{\vskip 0.02in}{}{\PackageError{preamble}{Title space failed}{}}}
+\AtBeginDocument{\patchcmd{\@maketitle}{\vskip 0.2in}{\vskip 0.04in}{}{\PackageError{preamble}{Title space failed}{}}}
+\AtBeginDocument{\renewcommand{\@toptitlebar}{\hrule height 2\p@\vskip 0.12in\vskip -\parskip}}
+\AtBeginDocument{\renewcommand{\@bottomtitlebar}{\vskip 0.14in\vskip -\parskip\hrule height 2\p@\vskip 0.05in}}
 \makeatother

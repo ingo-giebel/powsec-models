@@ -1,0 +1,34 @@
+usual size of the variance over 7 days 0.0008362193240051523 one-day 0.000631739902985718
+network 4 takes {'relative_loss_2017_2019': {'N1': {'S1': 0.9472036537934476, 'S7': 0.9509075975926478, 'Q1': 0.9930794030225114, 'F7': 0.9847134951297384}, 'N2': {'S1': 0.9536489311511716, 'S7': 0.9420343659079237, 'Q1': 0.9916214907338253, 'F7': 0.9723803531243822}, 'N3': {'S1': 0.9807234431619032, 'S7': 0.9734281843122752, 'Q1': 1.000154748080259, 'F7': 0.9798604511724804}}, 'chosen': {'S1': 'N1', 'S7': 'N2', 'Q1': 'N2', 'F7': 'N2', 'M1': 'N1', 'M7': 'N2'}}
+N1-a                     {'rhythm': 2484819.4481305215, 'rhythm days changed': 19, 'stress': 1763419.1674826597, 'stress days changed': 46, 'alone': 679308.3573487038} True
+N2-b                     {'rhythm': 2538143.685562359, 'rhythm days changed': 18, 'stress': 1708092.926912663, 'stress days changed': 44, 'alone': 679308.3573487038} True
+N3                       {'rhythm': 2618261.001313522, 'rhythm days changed': 19, 'stress': 1931954.5973387354, 'stress days changed': 40, 'alone': 679308.3573487038} True
+gru-16                   {'rhythm': 2538143.685562359, 'rhythm days changed': 18, 'stress': 2035468.1215271135, 'stress days changed': 52, 'alone': 679308.3573487038} True
+gru-64                   {'rhythm': 2538143.685562359, 'rhythm days changed': 18, 'stress': 1875287.6461523382, 'stress days changed': 63, 'alone': 679308.3573487038} True
+patch-60                 {'rhythm': 2653422.4527522996, 'rhythm days changed': 23, 'stress': 2056517.9469395708, 'stress days changed': 57, 'alone': 679308.3573487038} True
+patch-90                 {'rhythm': 2563253.567303093, 'rhythm days changed': 20, 'stress': 1915040.264899373, 'stress days changed': 49, 'alone': 679308.3573487038} True
+harconv-1                {'rhythm': 3221965.5866859015, 'rhythm days changed': 19, 'stress': 1901463.4765043503, 'stress days changed': 60, 'alone': 679308.3573487038} True
+harconv-4                {'rhythm': 2618261.001313522, 'rhythm days changed': 19, 'stress': 1666310.2538771632, 'stress days changed': 61, 'alone': 679308.3573487038} True
+harconv-8                {'rhythm': 2693184.308481682, 'rhythm days changed': 21, 'stress': 1702537.2212901355, 'stress days changed': 62, 'alone': 679308.3573487038} True
+mlp-32                   {'rhythm': 2618261.001313522, 'rhythm days changed': 19, 'stress': 1869540.6574074689, 'stress days changed': 52, 'alone': 679308.3573487038} True
+mlp-128                  {'rhythm': 2618261.001313522, 'rhythm days changed': 19, 'stress': 1869540.6574074689, 'stress days changed': 52, 'alone': 679308.3573487038} True
+img-s                    {'rhythm': 2538143.685562359, 'rhythm days changed': 18, 'stress': 1818648.5881965577, 'stress days changed': 54, 'alone': 679308.3573487038} True
+img-m                    {'rhythm': 2538143.685562359, 'rhythm days changed': 18, 'stress': 1948779.3948298148, 'stress days changed': 51, 'alone': 679308.3573487038} True
+level-32                 {'rhythm': 2610442.7628665753, 'rhythm days changed': 19, 'stress': 1687284.7861470517, 'stress days changed': 59, 'alone': 679308.3573487038} True
+gate-16                  {'rhythm': 2507934.245338479, 'rhythm days changed': 17, 'stress': 1669271.1195830193, 'stress days changed': 36, 'alone': 679308.3573487038} True
+pooled-large             {'rhythm': 2618261.001313522, 'rhythm days changed': 19, 'stress': 1973454.9564173066, 'stress days changed': 52, 'alone': 679308.3573487038} True
+large-solo               {'rhythm': 2710364.911482643, 'rhythm days changed': 22, 'stress': 1843470.5751317765, 'stress days changed': 54, 'alone': 679308.3573487038} True
+arch 1                   {'rhythm': 2538143.685562359, 'rhythm days changed': 18, 'stress': 1940513.125417301, 'stress days changed': 60, 'alone': 679308.3573487038} True
+arch 2                   {'rhythm': 2636602.799589937, 'rhythm days changed': 22, 'stress': 2000562.8287689402, 'stress days changed': 55, 'alone': 679308.3573487038} True
+arch 3                   {'rhythm': 2618261.001313522, 'rhythm days changed': 19, 'stress': 1613647.7353324108, 'stress days changed': 58, 'alone': 679308.3573487038} True
+arch 4                   {'rhythm': 2618261.001313522, 'rhythm days changed': 19, 'stress': 1869540.6574074689, 'stress days changed': 52, 'alone': 679308.3573487038} True
+arch 5                   {'rhythm': 2538143.685562359, 'rhythm days changed': 18, 'stress': 1900930.3987788996, 'stress days changed': 52, 'alone': 679308.3573487038} True
+C1                       {'rhythm': 2618261.001313522, 'rhythm days changed': 19, 'stress': 1864426.4394900738, 'stress days changed': 53, 'alone': 679308.3573487038} True
+C2                       {'rhythm': 2618261.001313522, 'rhythm days changed': 19, 'stress': 2057749.8847945516, 'stress days changed': 54, 'alone': 679308.3573487038} True
+C4                       {'rhythm': 2507934.245338479, 'rhythm days changed': 17, 'stress': 1669271.1195830193, 'stress days changed': 36, 'alone': 679308.3573487038} True
+C5                       {'rhythm': 2688709.315728819, 'rhythm days changed': 8, 'stress': 1786261.388416063, 'stress days changed': 48, 'alone': 679308.3573487038} True
+stat average (9)         {'rhythm': 2538143.685562359, 'rhythm days changed': 18, 'stress': 1896569.2731060025, 'stress days changed': 47, 'alone': 679308.3573487038} True
+published formula        {'rhythm': 2538143.685562359, 'rhythm days changed': 18, 'stress': 1963761.8617805387, 'stress days changed': 54, 'alone': 679308.3573487038} True
+HAR-RV                   {'rhythm': 3205567.8827258754, 'rhythm days changed': 25, 'stress': 1703375.7646713308, 'stress days changed': 58, 'alone': 679308.3573487038} True
+30-day mean              {'rhythm': 2557458.939403114, 'rhythm days changed': 31, 'stress': 1600492.9566138475, 'stress days changed': 38, 'alone': 679308.3573487038} True
+usual swing {'rhythm': 2717461, 'stress': 2581941}

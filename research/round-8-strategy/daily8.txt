@@ -1,0 +1,39 @@
+{'Bitcoin': 0.43944636678200694, 'World shares': 0.2606689734717416, 'Treasury bills': 0.22837370242214533, 'no call': 0.07151095732410612} 1734 2019-12-31 2026-11-23
+Average of nine models                   1896251 hit 0.416 chance 0.389 p 0.280 holm 1.00 | adv +3.05 (chance +1.29) p 0.081 holm 0.65 | die p 7.4e-23 2.8e-45 | month p 0.310 0.027
+       Bitcoin {'days': 1255, 'right': 0.485, 'usual': 0.439, 'p_right': 0.12, 'advantage': 3.748, 'p_advantage': 0.093, 'episodes': 5}
+       World shares {'days': 469, 'right': 0.241, 'usual': 0.261, 'p_right': 0.547, 'advantage': 1.218, 'p_advantage': 0.09, 'episodes': 7}
+       Treasury bills {'days': 10, 'right': 0.0, 'usual': 0.228, 'p_right': 1.0, 'advantage': 1.399, 'p_advantage': 0.319, 'episodes': 4}
+Boosted trees, all data and halving      3828587 hit 0.422 chance 0.365 p 0.050 holm 0.55 | adv +3.34 (chance +0.92) p 0.011 holm 0.12 | die p 3.5e-25 5.8e-51 | month p 0.133 0.005
+       Bitcoin {'days': 1026, 'right': 0.522, 'usual': 0.439, 'p_right': 0.018, 'advantage': 4.893, 'p_advantage': 0.007, 'episodes': 20}
+       World shares {'days': 708, 'right': 0.277, 'usual': 0.261, 'p_right': 0.439, 'advantage': 1.08, 'p_advantage': 0.02, 'episodes': 19}
+Learned four-year rhythm                 2717461 hit 0.419 chance 0.370 p 0.230 holm 1.00 | adv +3.27 (chance +0.99) p 0.080 holm 0.65 | die p 9.0e-24 8.3e-53 | month p 0.144 0.008
+       Bitcoin {'days': 1067, 'right': 0.505, 'usual': 0.439, 'p_right': 0.176, 'advantage': 4.659, 'p_advantage': 0.061, 'episodes': 2}
+       World shares {'days': 667, 'right': 0.28, 'usual': 0.261, 'p_right': 0.336, 'advantage': 1.036, 'p_advantage': 0.109, 'episodes': 2}
+Market stress and credit                 2581941 hit 0.412 chance 0.390 p 0.242 holm 1.00 | adv +2.58 (chance +1.32) p 0.038 holm 0.38 | die p 4.4e-21 3.8e-32 | month p 0.420 0.082
+       Bitcoin {'days': 1263, 'right': 0.474, 'usual': 0.439, 'p_right': 0.05, 'advantage': 3.25, 'p_advantage': 0.041, 'episodes': 30}
+       World shares {'days': 471, 'right': 0.244, 'usual': 0.261, 'p_right': 0.544, 'advantage': 0.777, 'p_advantage': 0.031, 'episodes': 30}
+Inputs that kept their sign              1868586 hit 0.411 chance 0.382 p 0.172 holm 1.00 | adv +2.48 (chance +1.19) p 0.080 holm 0.65 | die p 7.3e-21 1.9e-30 | month p 0.309 0.095
+       Bitcoin {'days': 1186, 'right': 0.486, 'usual': 0.439, 'p_right': 0.054, 'advantage': 3.298, 'p_advantage': 0.103, 'episodes': 19}
+       World shares {'days': 548, 'right': 0.25, 'usual': 0.261, 'p_right': 0.53, 'advantage': 0.701, 'p_advantage': 0.059, 'episodes': 19}
+Network trained once                     2544096 hit 0.404 chance 0.391 p 0.363 holm 1.00 | adv +2.22 (chance +1.31) p 0.195 holm 0.72 | die p 3.7e-18 2.7e-24 | month p 0.475 0.170
+       Bitcoin {'days': 1295, 'right': 0.457, 'usual': 0.439, 'p_right': 0.257, 'advantage': 2.754, 'p_advantage': 0.251, 'episodes': 13}
+       World shares {'days': 303, 'right': 0.191, 'usual': 0.261, 'p_right': 0.865, 'advantage': 0.373, 'p_advantage': 0.23, 'episodes': 19}
+       Treasury bills {'days': 136, 'right': 0.368, 'usual': 0.228, 'p_right': 0.074, 'advantage': 1.305, 'p_advantage': 0.088, 'episodes': 18}
+Network trained further                  1307341 hit 0.371 chance 0.370 p 0.513 holm 1.00 | adv +1.78 (chance +0.95) p 0.249 holm 0.72 | die p 8.1e-09 2.6e-16 | month p 0.564 0.249
+       Bitcoin {'days': 1104, 'right': 0.457, 'usual': 0.439, 'p_right': 0.289, 'advantage': 2.777, 'p_advantage': 0.269, 'episodes': 29}
+       World shares {'days': 380, 'right': 0.187, 'usual': 0.261, 'p_right': 0.891, 'advantage': -0.853, 'p_advantage': 0.623, 'episodes': 35}
+       Treasury bills {'days': 250, 'right': 0.272, 'usual': 0.228, 'p_right': 0.296, 'advantage': 1.38, 'p_advantage': 0.064, 'episodes': 36}
+All kinds of data, no halving            1012647 hit 0.405 chance 0.411 p 0.590 holm 1.00 | adv +2.09 (chance +1.64) p 0.309 holm 0.72 | die p 1.5e-18 2.0e-22 | month p 0.733 0.239
+       Bitcoin {'days': 1461, 'right': 0.45, 'usual': 0.439, 'p_right': 0.295, 'advantage': 2.455, 'p_advantage': 0.302, 'episodes': 4}
+       World shares {'days': 273, 'right': 0.165, 'usual': 0.261, 'p_right': 0.927, 'advantage': 0.162, 'p_advantage': 0.323, 'episodes': 3}
+Rhythm + network for the rest            1500317 hit 0.437 chance 0.410 p 0.133 holm 1.00 | adv +2.41 (chance +1.63) p 0.181 holm 0.72 | die p 8.6e-32 1.7e-28 | month p 0.224 0.128
+       Bitcoin {'days': 1458, 'right': 0.46, 'usual': 0.439, 'p_right': 0.162, 'advantage': 2.752, 'p_advantage': 0.162, 'episodes': 18}
+       World shares {'days': 276, 'right': 0.315, 'usual': 0.261, 'p_right': 0.283, 'advantage': 0.624, 'p_advantage': 0.221, 'episodes': 17}
+Network that weights seven models        1930501 hit 0.421 chance 0.405 p 0.339 holm 1.00 | adv +2.81 (chance +1.54) p 0.097 holm 0.65 | die p 1.0e-24 4.8e-38 | month p 0.389 0.053
+       Bitcoin {'days': 1403, 'right': 0.468, 'usual': 0.439, 'p_right': 0.164, 'advantage': 3.174, 'p_advantage': 0.084, 'episodes': 4}
+       World shares {'days': 331, 'right': 0.221, 'usual': 0.261, 'p_right': 0.674, 'advantage': 1.29, 'p_advantage': 0.136, 'episodes': 4}
+Network with the rhythm, three coins     1858795 hit 0.446 chance 0.393 p 0.060 holm 0.60 | adv +3.01 (chance +1.36) p 0.073 holm 0.65 | die p 2.9e-36 7.5e-43 | month p 0.127 0.027
+       Bitcoin {'days': 1293, 'right': 0.485, 'usual': 0.439, 'p_right': 0.091, 'advantage': 3.53, 'p_advantage': 0.093, 'episodes': 25}
+       World shares {'days': 441, 'right': 0.333, 'usual': 0.261, 'p_right': 0.13, 'advantage': 1.49, 'p_advantage': 0.045, 'episodes': 24}
+Bitcoin held                              679308 hit 0.439 chance 0.000 p 9.000 holm 9.00 | adv +2.09 (chance +0.00) p 9.000 holm 9.00 | die p 7.0e-33 3.1e-22 | month p 9.000 9.000
+World shares held                         222175 hit 0.261 chance 0.000 p 9.000 holm 9.00 | adv -0.63 (chance +0.00) p 9.000 holm 9.00 | die p 1.0e+00 1.0e+00 | month p 9.000 9.000

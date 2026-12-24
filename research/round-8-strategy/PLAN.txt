@@ -1,0 +1,49 @@
+# Round 8: is a daily call better than chance, do crude rules do as well, do networks add anything? (plan, 2026-12-24, before any result of this round)
+Commission of 2026-12-24. **All years from 2012 to 2026 are known to us. The end values of the earlier models are known too. Nothing here proves skill; only the live record can.** Rule, costs, start (2020-01-02), 100,000 USD, end (2026-12-23) as in rounds 5 to 7. Halving inputs only in the corrected form (1,461 days for every cycle, `round5/audit-fold/`).
+
+## Part A: the central statistic
+**One call per trading day.** The rule turns two forecasts for the next 30 days (Bitcoin b, MSCI World m) into one of three calls: Treasury bills if b < 0 and m < 0; else Bitcoin if b - m >= 50% of |m|; else MSCI World if m - b >= 50% of |m|; else no new call (the last one stays).
+**When is a call right?** If the same rule, fed with the returns that really followed, gives the same call. Days on which the true returns give no call count as wrong for everybody. Only days whose 30 days are over by 2026-12-23 count.
+**Measures.** (1) Hit rate. (2) Advantage in money: 30-day return of the called asset minus the mean of the three assets, in points. Both for all calls and for each kind of call.
+**Chance, three opponents.**
+- DIE: a new throw every day, each asset 1/3. Reported because the question was pure chance; its p-value treats all days as independent and is far too small. Shown only to explain why.
+- MONTHLY: one call every 30 days, so that the outcomes do not overlap; hits against the hit rate expected from the model's own mix of calls; exact permutation of the months (20,000 draws); median p over the 21 possible start days.
+- **SAME HABITS (this one decides):** the model's own series of calls, shifted in a circle against the outcomes by 21 to T-21 days. Keeps how often each asset is called and how long a call lasts; destroys only the timing. p = share of shifts that are at least as good.
+Holm correction over the models of the table. Models of the table, fixed now: average of nine (baseline), trees on all data + halving, learned rhythm, market stress, indicators that kept their sign, network frozen, network trained further, planned mix without halving, and the three new combinations of Part C named PRIMARY there.
+**Limits known now:** the models were built with knowledge of these years, so even a small p is not evidence of skill. With 3 to 100 changes of asset in seven years the number of independent cases is small.
+
+## Part B: how arbitrary are the parameters?
+Everything is refitted where the horizon changes. Horizon 7, 14, 30, 60, 90 days; threshold 0, 25, 50, 100, 200% relative; decision every 1, 5, 21 trading days: 75 settings per model. Models that can be refitted for each horizon with one code: rhythm, stress (ridge), all data trees (one seed), indicators that kept their sign, momentum (ridge on past returns). Reported: end value and p (same habits) of every setting, share of settings above holding Bitcoin, and the rank of our setting (30 days, 50%, daily). Further: 84 monthly start dates 2020 to 2024 (at least two years to the end), trade 0 to 5 days late, costs x 0, 1, 2.5, 5, without Treasury bills, S&P 500 / Nasdaq 100 / gold instead of the MSCI World.
+
+## Part C: networks joined with statistical models
+All trained by walking forward, only on finished outcomes, first training at the end of 2019, output: direction of Bitcoin over 30 days in units of its swing, forecast = drift + swing x direction, same rule. Nine seeds each, mean of the nine forecasts. The statistical partner is the learned rhythm (period only from past prices).
+1. **RESIDUAL (PRIMARY 1):** the rhythm forecasts first, a network (all inputs -> 16 tanh -> 1) learns what is left over; sum of both.
+2. **GATE (PRIMARY 2):** seven statistical experts (rhythm, stress, rates, money supply, dollar, momentum of Bitcoin's price, no change) and a network (economic state: 12 inputs -> 8 tanh -> 7 softmax) that sets their weights each day, starting from equal weights.
+3. **RHYTHM INSIDE, THREE COINS (PRIMARY 3):** one network trained on Bitcoin, ether and litecoin with the rhythm (sine and cosine) among the inputs, 32 + 16 units.
+4. CLASSIFIER: a network with three outputs (probability that each asset is the right call), trained on the calls themselves (cross entropy), rhythm among the inputs, 16 units; holds the most probable asset.
+5. NEURAL FEATURES + RIDGE: hidden layer of the network frozen in 2019, its 16 features + rhythm go into a ridge regression refitted every month.
+6. SIMPLE AVERAGE of rhythm and frozen network (exists in round 7 as committee; here nine seeds).
+**Question for each:** is the pair better than its statistical partner alone (rhythm)? Judge: end value averaged over trades 0 to 5 days late, and hit rate. A network that does not beat its partner adds nothing, whatever its end value.
+Swing networks of rounds 4 and 5 do not say up or down. For the appendix, their swing forecast (seven days, scaled to 30) replaces the usual swing in forecast = drift + swing x direction with the rhythm as direction; reported as what it is: a test of the size, not of the direction.
+
+## Part D: crude rules
+Fixed now, each with its usual numbers and, for honesty, with a small grid of neighbours. Asset outside Bitcoin: MSCI World (as our rule) unless said otherwise; decision at the close of t, trade at t+1, same costs.
+| Rule | Usual numbers | Grid |
+|---|---|---|
+| Hold: Bitcoin; MSCI World; Treasury bills; 50:50; 60:40 (shares:bills); 10% Bitcoin + 90% shares, rebalanced monthly | | |
+| Buy in equal monthly parts (Bitcoin; rest in bills) | 24 months | 12, 24, 48 |
+| Price above its average | 200 days | 50, 100, 150, 200, 250, 300 |
+| Two averages cross | 50 / 200 | 20/100, 50/200, 100/300 |
+| Best of the last year (dual momentum: Bitcoin or shares, bills if both fell) | 12 months, monthly decision | 3, 6, 12 |
+| Sell after a fall, buy back after a rise | -20% from the high, +20% from the low | 10, 20, 30, 40% |
+| Buy the dip: buy at half of the high, sell at a new high | -50% | 30, 50, 70% |
+| Price against its 200-day average (Mayer multiple): sell above, buy below | 2.4 / 1.0 | 2.0, 2.4, 2.8 |
+| Market value against purchase value (MVRV): sell above, buy below | 3.5 / 1.0 | 3.0, 3.5, 4.0 |
+| Fear and Greed Index: buy below, sell above | 20 / 80 | 10/90, 20/80, 25/75 |
+| Sell in May, buy in November | | |
+| Halving clock: leave Bitcoin 18 months after a halving, return 12 months later | 18 / 12 | leave 12, 15, 18, 21, 24; stay out 9, 12, 15 |
+| Chance: 10,000 strategies that change the asset at random, on average every 1, 6 or 12 months | | |
+**Question:** which rules beat the baseline (1,896,251) and the best corrected model (3,828,587)? Count rules with the usual numbers; show the grid as range. The halving clock is popular today; how popular it was before 2020 is not established, so it counts as hindsight.
+
+## Afterwards
+Independent recalculation of Part A by an agent of another model family. Then the paper: strategy and figure in the abstract, purpose first in every section, reasons, outlook, glossary, networks one by one, instructions for the software.

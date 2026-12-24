@@ -2,7 +2,7 @@
 title: "PoW Security Models plans of the forecast tests"
 document_type: "evidence"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -26,7 +26,7 @@ This document lists the plans of the forecast tests with their hashes and times,
 
 **In round 5, all prices but those of the 16 extra coins had been used before.** The plan of the networks was logged a few seconds before the run that decides. By then, the prices of the extra coins had been downloaded, but no model had used them. The plan on the value of a forecast was logged ten seconds before its run, the plan on shorter memory 15 seconds.
 
-**The strategy tests used only known years.** The plan of the first one was logged about two minutes before its choice and four minutes before its result, the plans of the other two half a minute before their first results. The programs and the data on which these plans rest existed before. In the third test, the program for the inputs was extended after the first results, to add another coin; the logged version was not kept. The plans of its second wave and of the checks of the first test were not logged.
+**The strategy tests used only known years.** The plan of the first one was logged about two minutes before its choice and four minutes before its result, the plans of the other two half a minute before their first results. The programs and the data on which these plans rest existed before. In the third test, the program for the inputs was extended after the first results, to add another coin; the logged version was not kept. The plan of the fourth test was logged about one minute before its first result; the end values of the earlier models were known by then. The plans of the second wave of the third test and of the checks of the first test were not logged.
 
 ## 2. Plans
 
@@ -69,5 +69,7 @@ Table 1 lists the plans. All times are Central European Time on December 23, 202
 | Its [second wave](round-6-strategy/PLAN-B.txt), written after the first results | `ee389a8be07613c9a544eca53e89f8ad7a7ca9c1d56487cbea9b7e907817be75` | 14:44:24 | 14:54:19 | Nothing |
 | [Strategy test 3](round-7-strategy/PLAN.txt) | `c9f4a37b6e9b0e0214e7aa9d3ed88b26923fa168c3b1e91fa348c2bf03328557` | 15:42:45 | 15:43:11 | Lines 2 and 30: a name and a reference removed |
 | Its [second wave](round-7-strategy/PLAN-B.txt), written after the first results | `9e47e5a0d5abf4c9725230e449a4b1929e1cf862a1f10ce74d8d6c5f589be510` | Not logged; file date 15:47:57 | 15:50:09 | Nothing |
+| [Strategy test 4](round-8-strategy/PLAN.txt) | `4b670e5bef4b948fbbd69e7f3c7788494d3faf46ae37d7eec5511264a819c819` | 19:05:06 | 19:06 | Lines 2 and 9: a name and a reference removed |
+| Its [second wave](round-8-strategy/PLAN-B.txt), written after the first results | `fc12417e0decaa6b478715e35abe0e5830383d156f81da2e3b5937b14748574a` | 19:10:18 | 19:10:32 | Nothing |
 
 The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1, 3, 4 and 5 and of the strategy tests; the one of round 1 also covers round 2. The logs of the networks of round 4, of the value of a forecast and of the first strategy test use UTC, one hour behind the times above. They also list the hashes of programs, data and results.

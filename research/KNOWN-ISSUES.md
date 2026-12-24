@@ -2,7 +2,7 @@
 title: "PoW Security Models known issues of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -197,3 +197,7 @@ An audit rebuilt the three tests and found the errors in entries 80 and 93. Tabl
 | 92 | The nine repeats of the networks share one history. | "Nine of nine" is one observation, not nine. Without extra delay, further training was better in only four of nine runs on ether. |
 | 93 | In the live record, a decision stored too late could still have counted. | Repaired on December 24, 2026, before the first trade. The first decision was stored in time. |
 | 94 | Taxes, the effect of one's own orders on the price, and the safekeeping of coins are left out. | Real results would be lower. |
+| 95 | In the fourth test, chance is pictured by moving the calls of a strategy in a circle against the calendar. | This keeps habits and destroys timing, but dates are not fully interchangeable, and the end is joined to the beginning. The p-values are approximate. |
+| 96 | A call counts as right only if the rule, fed with the true returns, gives the same call. | A strategy that leaves Bitcoin before a fall but buys shares instead of Treasury bills counts as wrong. The advantage in money does not have this weakness. |
+| 97 | The halving clock was chosen in December 2026, when the peaks of 2021 and 2025 were known. | Its $3.4 million is hindsight, like the results of our models. |
+| 98 | In the test of settings, the trees use 88 inputs and one training run, the leading trees 48 inputs and nine runs. | At our setting, they end at $1.0 instead of 3.8 million. |

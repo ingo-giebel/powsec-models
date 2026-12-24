@@ -1,0 +1,10 @@
+files that end on 2022-12-30: largest difference of any forecast 0.0028682428419806727 over 45 fits
+Learned four-year rhythm alone            2717461 later [2.72, 2.77, 2.81, 2.78, 2.75, 2.78] mean 2.77 runs 2.72-2.72 better than rhythm None changes 3 fall -53% hit 0.419 (0.370) p 0.230 adv 3.27 p 0.080 corr 0.29 err +8.2% now M
+Network trained once, nine runs           2191558 later [2.19, 1.9, 1.83, 1.69, 1.11, 0.97] mean 1.62 runs 1.89-2.22 better than rhythm 0 changes 24 fall -65% hit 0.418 (0.397) p 0.235 adv 2.46 p 0.137 corr 0.12 err -67.6% now B
+Network trained further, nine runs        1360477 later [1.36, 1.61, 2.06, 1.44, 1.22, 1.06] mean 1.46 runs 1.19-2.18 better than rhythm 0 changes 50 fall -52% hit 0.413 (0.379) p 0.164 adv 2.26 p 0.156 corr 0.13 err -16.1% now B
+Average of rhythm and network             1903703 later [1.9, 1.51, 1.41, 1.11, 1.07, 0.85] mean 1.31 runs 1.32-1.93 better than rhythm 0 changes 12 fall -65% hit 0.416 (0.405) p 0.283 adv 2.35 p 0.225 corr 0.20 err -11.4% now B
+Rhythm + network for the rest             1500317 later [1.5, 1.32, 1.17, 0.67, 1.0, 1.19] mean 1.14 runs 0.88-1.96 better than rhythm 0 changes 34 fall -64% hit 0.437 (0.410) p 0.133 adv 2.41 p 0.181 corr 0.21 err -22.1% now B
+Network that weights seven models         1930501 later [1.93, 1.72, 1.65, 1.52, 1.53, 1.56] mean 1.65 runs 1.70-2.28 better than rhythm 0 changes 7 fall -56% hit 0.421 (0.405) p 0.339 adv 2.81 p 0.097 corr 0.23 err +2.9% now M
+Network with the rhythm, three coins      1858795 later [1.86, 1.87, 1.77, 1.5, 1.36, 1.63] mean 1.66 runs 1.35-3.35 better than rhythm 0 changes 51 fall -67% hit 0.446 (0.393) p 0.060 adv 3.01 p 0.073 corr 0.26 err -2.8% now M
+Network that names the asset              2122764 later [2.12, 1.12, 0.92, 0.79, 1.12, 1.17] mean 1.21 runs 0.94-2.70 better than rhythm 0 changes 81 fall -53% hit 0.441 (0.398) p 0.069 adv 2.70 p 0.018 corr 0.00 err +0.0% now B
+Network features + monthly regression     2291401 later [2.29, 1.69, 1.45, 1.47, 1.13, 1.29] mean 1.55 runs 1.73-3.38 better than rhythm 0 changes 34 fall -67% hit 0.416 (0.390) p 0.210 adv 2.29 p 0.155 corr 0.18 err -12.7% now B
