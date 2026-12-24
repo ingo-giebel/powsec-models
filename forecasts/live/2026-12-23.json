@@ -1,0 +1,155 @@
+{
+  "model_version": "1.2.0",
+  "issued_utc": "2026-12-24T00:20:28+00:00",
+  "data_through": "2026-12-23",
+  "input_sha256": "38d0ad6593cde93d0c18388584b6098047d0b1a1c130b0c52e377ef2f872542f",
+  "price_usd": 47002.9,
+  "next_day": {
+    "date": "2026-12-24",
+    "daily_volatility_percent": 4.0553,
+    "range_90_usd": [
+      44184.1,
+      50213.7
+    ],
+    "probability_move_4_percent": 0.219442,
+    "fees_btc": 3.03932,
+    "coinbase_volume_btc": 13227.9,
+    "coinbase_volume_range_90_btc": [
+      7307.81,
+      26241.3
+    ],
+    "high_low_span_percent": 5.15125,
+    "high_low_span_range_90_percent": [
+      2.4901,
+      15.359
+    ]
+  },
+  "next_7_days": {
+    "daily_volatility_percent": 4.16655,
+    "probability_fall_10_percent": 0.197979,
+    "fees_btc_per_day": 3.04852,
+    "coinbase_volume_btc_per_day": 13874.0,
+    "coinbase_volume_range_90_btc_per_day": [
+      8946.67,
+      26635.7
+    ]
+  },
+  "next_difficulty": {
+    "epoch": 486,
+    "blocks_known": 1587,
+    "change_percent": -5.67409,
+    "range_90_percent": [
+      -7.45934,
+      -3.92353
+    ],
+    "expected_utc": "2026-12-27T03:29+00:00"
+  },
+  "for_scoring": {
+    "variance_1": {
+      "last day": 0.000752775,
+      "7-day mean": 0.00129869,
+      "30-day mean": 0.00228774,
+      "all days": 0.00148599,
+      "7-day mean, weekday": 0.00146894,
+      "30-day mean, weekday": 0.00258765,
+      "all days, weekday": 0.0016808,
+      "model": 0.00164455
+    },
+    "variance_7": {
+      "last day": 0.000752775,
+      "7-day mean": 0.00129869,
+      "30-day mean": 0.00228774,
+      "all days": 0.00148599,
+      "model": 0.00173601
+    },
+    "range_1": {
+      "all days": [
+        -0.0552627,
+        0.0545393
+      ],
+      "all days, weekday": [
+        -0.0588839,
+        0.0595257
+      ],
+      "last 365 days": [
+        -0.0397884,
+        0.0394464
+      ],
+      "last 365 days, weekday": [
+        -0.0400724,
+        0.044989
+      ],
+      "model": [
+        -0.0618442,
+        0.0660792
+      ]
+    },
+    "move_1": {
+      "all days": 0.172496,
+      "all days, weekday": 0.196177,
+      "last 365 days": 0.0958904,
+      "last 365 days, weekday": 0.114943,
+      "model": 0.219442
+    },
+    "log_fees_1": {
+      "last day": 0.996623,
+      "7-day mean": 1.01808,
+      "30-day mean": 1.28122,
+      "same weekday": 1.30954,
+      "model": 1.11163
+    },
+    "log_fees_7": {
+      "last day": 0.996623,
+      "7-day mean": 1.01808,
+      "30-day mean": 1.28122,
+      "model": 1.11466
+    },
+    "fall_7": {
+      "past frequency": 0.222321,
+      "last 365 days": 0.131507,
+      "model": 0.197979
+    },
+    "difficulty": {
+      "no change": 0.0,
+      "known part": -4.60568,
+      "pace": -5.77875,
+      "model": -5.67409
+    },
+    "log_volume_1": {
+      "last day": 9.38091,
+      "7-day mean": 9.38191,
+      "30-day mean": 9.88107,
+      "same weekday": 9.66538,
+      "last 365 days, mean": 9.12294,
+      "last 365 days, mean, weekday": 9.28238,
+      "last 365 days, median": 8.93022,
+      "last 365 days, median, weekday": 9.10952,
+      "last 365 days, mean of logs": 8.89115,
+      "last 365 days, mean of logs, weekday": 9.14352,
+      "model": 9.49008
+    },
+    "log_volume_7": {
+      "last day": 9.38091,
+      "7-day mean": 9.38191,
+      "30-day mean": 9.88107,
+      "last 365 days, mean": 9.11772,
+      "last 365 days, median": 8.92363,
+      "last 365 days, mean of logs": 9.00752,
+      "model": 9.53777
+    },
+    "log_span_1": {
+      "last day": 1.45307,
+      "7-day mean": 1.68712,
+      "7-day median": 1.48733,
+      "30-day mean": 1.85217,
+      "30-day median": 1.60804,
+      "all days, median": 1.35904,
+      "30-day median, weekday": 1.69467,
+      "last 365 days, median": 1.09835,
+      "last 365 days, median, weekday": 1.22246,
+      "model": 1.61402
+    }
+  },
+  "not_available": {},
+  "volume_sha256": "842163b25119fcdbb999ae452cfdbbbe364b691c1b3cce615c6301d9c6d9ea57"
+}
