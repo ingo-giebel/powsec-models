@@ -1,0 +1,12 @@
+# Round 7, second wave (written after seeing the first wave: EXPLORATORY, no verdict)
+**Seen:** all results of 34 to 36 models on three coins. Bitcoin's learned rhythm helps ether and litecoin too. As many "reliable" inputs as chance gives, but the dollar is reliable for all three coins. The network that keeps learning is worse than the frozen one on Bitcoin and litecoin.
+**Eight models, each run once on three coins, all reported:**
+1. RELIABLE ALL COINS: like RELIABLE (four parts of the own past), and the sign must agree with the whole past of every other coin that has 500 days
+2. DOLLAR: ridge on dollar, 2-year yield, gap to Japan (chosen AFTER seeing the table of indicators: hindsight)
+3. RHYTHM B + RELIABLE ALL (mean direction; rhythm of Bitcoin for all coins)
+4. RHYTHM B + DOLLAR (mean direction)
+5. EITHER ALARM: the lower of RHYTHM B and DOLLAR
+6. NET COMMITTEE: mean of the networks frozen, keeps learning, similar times, from scratch
+7. RHYTHM B + NET COMMITTEE
+8. TREES THREE COINS: trees trained on all three coins together, with Bitcoin's rhythm
+**Checks:** (a) eight further runs of the four ways of training (other seeds, other update days) on three coins; (b) chance count for "reliable for all three coins" with a common shift; (c) no use of later data: everything again with files that end on 2022-12-30, positions must be equal; (d) one score over all: geometric mean of the lead over holding, over three coins and trades 0 to 5 days late.

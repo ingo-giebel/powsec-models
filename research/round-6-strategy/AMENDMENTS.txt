@@ -1,0 +1,7 @@
+# Amendments
+1. Before any result (14:32 CET): reverse repo was already in millions, a wrong factor removed; the vote of the EXPERTS uses returns up to the day before the trade only.
+2. Before any result: in BASELINE PLUS the inputs need full history since August 2012, so stablecoins stay out there; the other groups enter as listed.
+3. Second wave, after its results (15:0x CET): checks on the leading model BAG BOOSTING cal: groups left out, only some groups, two further sets of nine seeds and refit days, files cut in 2022 and 2025, money by a second program. No new candidate comes from this.
+4. Added after the checks on the leading model: is the four-year period visible in the data up to 2019? CYCLE with other period lengths (1.5 to 8 years), choice by fit to the past only, each January.
+5. Added after period6.py: the leading model with the period learned from the past (chosen each January) instead of the halving dates; two sets of nine seeds. Last run of this round.
+6. The entry above was not the last run: luck tests for the simple model with the learned rhythm (shifts and 300 shuffled worlds, period chosen again in each world), and the figure.

@@ -160,3 +160,81 @@ round5/neural/data/binance/TRXUSDT-1h.npz,1313882,c3f723a77333b1dbe6d26bcfaff6a4
 round5/neural/data/binance/VENUSDT-1h.npz,20618,c37217b13f77ea11f8a84d4b0fb0c38ba3ef172d6f67bc62e69a29e4823fcfec,Binance,2018-06-22,2018-10-19,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
 round5/neural/data/binance/XLMUSDT-1h.npz,1245158,90db6cbf6e09bc66101ea59d1b173662d17eca4efa5dd10b4e49ca6fef02bc9d,Binance,2018-05-31,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
 round5/neural/data/binance/XRPUSDT-1h.npz,1374750,c048ab4f4496aebc16b459736b7a4c7b4808cef75642a386286c357566ea31a2,Binance,2018-05-04,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/strategy/data/y_SPY.json,473348,2b6d67ab623891949d615d1b0cf194199419235ed33ea2421920238b6ab90e06,Yahoo Finance,2010-01-04,2026-12-23,2026-12-24T12:22Z,round-5-strategy/fetch.py
+round5/strategy/data/y_QQQ.json,470484,600ff2574844d26aa09f9af23498ed907ceaa59ae8e6000acd3b8114993705e5,Yahoo Finance,2010-01-04,2026-12-23,2026-12-24T12:22Z,round-5-strategy/fetch.py
+round5/strategy/data/y_ACWI.json,462486,071094f60fd2228bd9487984b942196be38e2187ec6115bf5d3a3977fae5fde1,Yahoo Finance,2010-01-04,2026-12-23,2026-12-24T12:22Z,round-5-strategy/fetch.py
+round5/strategy/data/y_URTH.json,399090,63911c2e1ad2e9ef4ae756aeb60f95459a57d9a8df103426afd412374802311e,Yahoo Finance,2012-01-12,2026-12-23,2026-12-24T12:22Z,round-5-strategy/fetch.py
+round5/strategy/data/y_BIL.json,456684,4cbb1fd03c593eff4540e3d4d0d332f4e5f46d4139edbe87d4216ee4d8d8fc8d,Yahoo Finance,2010-01-04,2026-12-23,2026-12-24T12:22Z,round-5-strategy/fetch.py
+round5/strategy/data/y_GLD.json,471207,ceaa83a35ff9a1d01c60fec652cc27a6bc5b8accd0f65e4fc75f04ab7f2a0a21,Yahoo Finance,2010-01-04,2026-12-23,2026-12-24T12:22Z,round-5-strategy/fetch.py
+round5/strategy/data/y_IEF.json,473897,623dd0c3783ee754caf9b3fdb21b8dcaee700b8c3b94f8617003ed479becdd00,Yahoo Finance,2010-01-04,2026-12-23,2026-12-24T12:23Z,round-5-strategy/fetch.py
+round5/strategy/data/y_5EVIX.json,451046,7ecd7425b61c5a6c213ffefce68c9bbe4c534a41ae041e16d05126d3ce4976ea,Yahoo Finance,2010-01-04,2026-12-24,2026-12-24T12:23Z,round-5-strategy/fetch.py
+round5/strategy/data/y_5E990100-USD-STRD.json,429656,b87a1e5b818ea963c92ce19701cd8e76d50b073550d8c0ec72871eb7e0bbb965,Yahoo Finance,2010-01-04,2026-12-24,2026-12-24T12:22Z,round-5-strategy/fetch.py
+round5/strategy/data/btc-1h-tail.json,14660,50c31d0da3d55134fdfc30be5732cda90403f1e5436a987d36da2eccb4866713,Bitstamp,2026-12-20,2026-12-24,2026-12-24T12:24Z,round-5-strategy/fetch.py
+round6/data/y_HYG.json,492239,0a64ca49f99af79f7d874ceac19b8070435104d5282aac3c1338d0663e8ba7fa,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_IEF.json,501011,a1b2b470a761954a2db814c61d1292e9071850c1580970fedab1f77bc72f0408,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_VIX3M.json,470617,7e0ea73141151bacff3f697805610e8a0151823bd72b9cfb514ca98f2285be9c,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_XLY.json,498414,cfaad716c22e17c9be25c3013fc8513fcf38683c8fa2581caea4f195619a0424,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_XLP.json,494705,65c771e0f18b3c8db113da15f08f3a9c27e3c46799950ba61967ece4ccee43f4,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_IWM.json,502866,b2cd8428a5ff7369d6baf12c85a824214f0cdb444f296ec11da46c3562602071,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_SPY.json,501014,5b695d2b408db1a1b537b62e8b4f70f4f1d914309d3c26e2060da3fb92469187,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/y_EEM.json,498940,b4471afa8cfa2cb3c719d8bc7398ef530e0ebbecdef13c4dc769ae7f7fff6a33,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_KRE.json,496279,2806ca180b9f3e7c9049e79f3e9e8a9c4f08f322eebfe28d3bc28dd7e30f117c,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_SMH.json,495773,86e49946bb5103a3d3de7ecfcbe77f3448cb2118cf0339e05326518241915c0a,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/y_VIX.json,477370,9232ce924772ced20bf6197a2a67873aa31ab44589fe74c2ff23aa0edcfef910,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/y_GLD.json,497931,f53691ca96e4778077f6fd43da8e3c9740deb7bb2ea223ddbebbf527132f90a0,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/y_DXY.json,495717,718306cb4f75ea80b167dd382460dd9a88d39b4c34ce29cd6656704aa92cded5,Yahoo Finance,2009-01-02,2026-12-24,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_COPPER.json,483095,16677c5c64e811a26c5485275ff3a8b2b2162460316d3b01402dfac1e6218969,Yahoo Finance,2009-01-02,2026-12-24,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_MOVE.json,439511,f7c834197d4a6f7e9617ab623998282e6654063bdffedb0c398d3cab6aea76a7,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:24Z,round-6-strategy/fetch.py
+round6/data/y_MSTR.json,493687,d33c1ed9f4118f6f9b90599b233b2891776142f5a4015cbd1a10a8a46f7e695c,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/y_SKEW.json,469283,dfb5ba9c6f625d8d8f540f2467e11c627b2fa3b5e23baac1106275657670aaec,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/y_JPY.json,492049,58f76222244a99b320c3bdf9adfcbbb926664a29a572ded0b836f46c7cee6cab,Yahoo Finance,2008-12-31,2026-12-23,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/stable.json,1417624,d9d65a1ea1c83751de03e85790e7be4a6f03decfa2021909701397e0a4ce7302,DefiLlama,2017-11-29,2026-12-24,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/fng.json,306232,3ad4c0dba019843dadbd7e9e46dcc832bea21a2c6b9f6de743558a33e6394389,Alternative.me,2018-02-01,2026-12-24,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/wiki_Bitcoin.json,605407,abfd3d9b5c5ca1e06beedac209a36fecceca2327e1b9711f5a12438b05765de5,Wikimedia,2015-07-01,2026-12-23,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/wiki_Recession.json,609474,72099909f16da04db3917779ec68999a67daccb2a92f4a798755ba7d513e9158,Wikimedia,2015-07-01,2026-12-23,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/ecb_m3.csv,105164,76ebe910d6e7e7d620415d7e39a0db4435069b98e8be2db0f7d6b7cbd2af69c2,European Central Bank,2010-01,2026-10,2026-12-24T13:25Z,round-6-strategy/fetch.py
+round6/data/ecb_assets.csv,266696,a4f72eacef3861e4c082d87110467f2fec2064d417ceb5c9ecac5e8cd09da800,European Central Bank,2010-W01,2026-W51,2026-12-24T13:26Z,round-6-strategy/fetch.py
+round6/data/h6.zip,1447466,6ec7304300f16d42c5c40581cc4662db944e6a76095954f559e8ca676bde049b,Federal Reserve Board,1959-01-31,2026-11-30,2026-12-24T13:26Z,round-6-strategy/fetch.py
+round6/data/funding_00.json,112173,9614a223d9b82f8a63cda51aa7daab0c1bccb2b0efb9126408f6bc38f7ed39d1,Binance,2019-09-10,2020-08-08,2026-12-24T13:26Z,round-6-strategy/fetch.py
+round6/data/funding_01.json,112088,f1bacf6688fa743ee3fb9fa273c392ba3ede10edceb8d075c4ceab58ee69c064,Binance,2020-08-08,2021-07-07,2026-12-24T13:27Z,round-6-strategy/fetch.py
+round6/data/funding_02.json,112157,2d15f9245377dcf3ede23df4603cf941bce69c96869abb09f6adc1d2b9a3ef65,Binance,2021-07-08,2022-06-06,2026-12-24T13:27Z,round-6-strategy/fetch.py
+round6/data/funding_03.json,112158,38a33078583c79d1a3fff4fe6d323a27a9a9699cb035ebefc66259f4babf0cb9,Binance,2022-06-06,2023-05-05,2026-12-24T13:27Z,round-6-strategy/fetch.py
+round6/data/funding_04.json,118577,e761a9a69f1ecbb5dd340e748a5043f7d3c237daf1baedf1f522aed266bfe6a8,Binance,2023-05-05,2024-04-02,2026-12-24T13:27Z,round-6-strategy/fetch.py
+round6/data/funding_05.json,126186,e885113e5d11a9718c0a0c3e8c0ccdde1337b8fc6dbf73e569dcd7527f638c96,Binance,2024-04-03,2025-03-02,2026-12-24T13:27Z,round-6-strategy/fetch.py
+round6/data/funding_06.json,126698,6ea7daa165872961bacd58d58128834ff801437bc1075a34b0809ca2d4d8d05a,Binance,2025-03-02,2026-01-29,2026-12-24T13:27Z,round-6-strategy/fetch.py
+round6/data/funding_07.json,124610,34ce44be3f99eea7bd3756026fbb3cb23a8318c5563dccfeb74a66b5a2cb16b9,Binance,2026-01-29,2026-12-24,2026-12-24T13:27Z,round-6-strategy/fetch.py
+round7/data/y_XLE.json,501956,0c265ba6261f4368b19f45b5c6d81fbb57612759b070bd4d11f21970ba337d4d,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_XLU.json,503837,6ecd9a9959c3b70aef43df043b4b050375f0ff49b2e02a42ddf3cb0253b8f3a1,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_NVDA.json,519212,bdc210025d387565ddf69c953886629fb9431401a3cbc8759e1c7ea7f3116d60,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_IGV.json,497803,382de2f805b36ee958ceb8ef4fe7795c82fecad69fc5c5730c922060533ab079,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_MARA.json,386725,2c34686228ccdb4c5a5912b6ca41e6fdc7401427612209f98cba6b0b544d79a5,Yahoo Finance,2012-05-04,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_RIOT.json,291414,bdd858ed774d50967b2d32a44183f867602f42e8c7ac4689a27056dfc49f9734,Yahoo Finance,2016-03-31,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_GBTC.json,324469,896c1bb97f62f3c8f51fca8aa3fd06932115e54cc7fd0f7b5a2994a3cf202732,Yahoo Finance,2015-05-11,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_VVIX.json,458415,6dd104d2be54a3ce59d2c0679e2a2066acad0cb94aecd5ba70f91f0a47e6ec71,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_OVX.json,464765,b26f923156d8ec970935d984df5a6fd5b0ca737ec1b78ded5c4a51be00a900e6,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_GVZ.json,470464,99c5bf03072fa9f28bdc076d73111ead8e5ff768742a2731444123f084805796,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_OIL.json,479078,0b7d0abe0550414f3911bdeccae8187df83ccbe0a5d1c266f6b9d412f16a9b87,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_NATGAS.json,495931,664b02962e9066e830216f2515eaebfad8e8371112265bd0e7f61e14c690451d,Yahoo Finance,2009-01-02,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_AUDJPY.json,478170,a27a9207eb7d5b1db3d6cddb6cfd22bb02f08e8e7ac5851e32053c8cf20e3214,Yahoo Finance,2008-12-31,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_MXNJPY.json,482729,50b475178a0540a99ff870eea97892be586c2842c0232bf9fa348223747d233e,Yahoo Finance,2008-12-31,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/y_USDT.json,390985,d6e0adfd6273a4259dfcbaeadb15c66e50aff0edd8da1ccee624dc3139da6bc0,Yahoo Finance,2017-11-08,2026-12-23,2026-12-24T14:36Z,round-7-strategy/fetch7.py
+round7/data/cm_eth.json,2292832,b57ce3894f754d9cbac55548f28e9c8e3a85d0a45a158ff229f3e9876d8773d2,Coin Metrics,2015-08-08,2026-12-22,2026-12-24T14:40Z,round-7-strategy/fetch7.py
+round7/data/cm_ltc.json,1599378,6da553a3eed3adfc23994473a7812603631aa87383d9ea0a2afa4527fb0e13d3,Coin Metrics,2013-04-01,2026-12-22,2026-12-24T14:40Z,round-7-strategy/fetch7.py
+round7/data/cm_xrp.json,1043430,04d1a6680810a7e01c1f3298a5b05a195df58f0cfc4475be3f2a4cd050f5c45a,Coin Metrics,2014-08-15,2026-12-22,2026-12-24T14:40Z,round-7-strategy/fetch7.py
+round7/data/wiki_Artificial_intelligence.json,672963,efd7132c4e3c7e60b659084cb553a93d97adda62d522ad40c72ae7ac3d7c73a1,Wikimedia,2015-07-01,2026-12-23,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/wiki_Quantum_computing.json,645910,e67eb538d2beed4f3aaf5c8135a0e7a999bdd11f4c70a716972e8ffbf7b44126,Wikimedia,2015-07-01,2026-12-23,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/wiki_Mt._Gox.json,600301,ab65c72253bde55280e5b52dca1cd27a649d5df5fa7d35ee283b1e2e5e289d04,Wikimedia,2015-07-01,2026-12-23,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/wiki_Tether_(cryptocurrency).json,526868,ac1565485d9d2c700d1b247bbab4843b07f9f35cb14148bbd19a9fba1fa7c07b,Wikimedia,2017-12-05,2026-12-23,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/wiki_Ponzi_scheme.json,624968,760a70e4be43b93c312a6bbcc4b584bf648b47cc29c31e042b58b81d1790ea36,Wikimedia,2015-07-01,2026-12-23,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/wiki_Ethereum.json,607583,36d16f52b0207d234284844bbd99eb427c146d91903a257e8aa9139fb3d76c65,Wikimedia,2015-07-01,2026-12-23,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/wiki_Litecoin.json,604471,05bc9ccebb9f8050d08b6e8254501c491797926afb7450847633186c2cf44af9,Wikimedia,2015-07-01,2026-12-23,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/jgb_all.csv,1199564,85710e5037db557a8e1a81455f477c0e07738e3b041c7dda6d7c8248eda15908,Ministry of Finance Japan,1974-09-24,2026-11-30,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/jgb_now.csv,1945,064b8973c78aa572218bca04441e941455f31f21792d0eb2b96bdb3f916cce1a,Ministry of Finance Japan,2026-12-01,2026-12-23,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/cot_yen.json,3332786,4a4f9ee60071149e233270358a8741f63bb42833d4222a3d67c1fa368d47d47e,Commodity Futures Trading Commission,2006-06-13,2026-12-21,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/hacks.json,861469,272b6199a6c7f40274918920f186d7657b9cb5db7939d0042184bc3ae9f7385b,DefiLlama,2011-06-19,2026-12-22,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/xlsx/gpr.xlsx,1487657,1d3d399a22e86ddc25b8c1a77c39f999c1885fa21e4fba87ecd5341ce05ba592,Caldara and Iacoviello,1985-01-01,2026-12-21,2026-12-24T14:37Z,round-7-strategy/fetch7.py
+round7/data/xlsx/ie_data.xlsx,920987,8389b80775f2b1bfc680e1b97050fd2d484a42ffb34770bce89220628f01b520,Shiller,1871-01,2026-12,2026-12-24T14:38Z,round-7-strategy/fetch7b.py
+round7/data/dfa.zip,904574,94a3b1a4510c0d525d34a959f995f9274dff377e7129087937c6a5cfa4aae4b8,Federal Reserve Board,1989-Q3,2026-Q3,2026-12-24T14:38Z,round-7-strategy/fetch7b.py
+round7/data/epu.csv,251619,87b27d2281144cd5f5fac1a260e6309b997468eb4d3be5cb504e506dd7e30841,Economic Policy Uncertainty,1985-01-01,2026-12-23,2026-12-24T14:38Z,round-7-strategy/fetch7b.py
+round7/data/bls_post_2009.json,37464,1af1f663acd86c5095c58cd6e5159b4ef68ab1c555251ccb20caa864db88fa34,Bureau of Labor Statistics,2009-01,2017-12,2026-12-24T14:39Z,round-7-strategy/fetch7c.py
+round7/data/bls_post_2018.json,37615,e17736d0762fddf7d0a52bf5ebf9f56a59456ca7ed534f25cfe83969d0f9ad39,Bureau of Labor Statistics,2018-01,2026-11,2026-12-24T14:39Z,round-7-strategy/fetch7c.py

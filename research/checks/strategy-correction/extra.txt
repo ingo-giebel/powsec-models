@@ -1,0 +1,11 @@
+largest difference of the input 8.874845303097345e-15
+baseline 2280495 with other rounding 2750268 days changed 7
+rhythm as built 2697930 {2016: 3.5, 2017: 3.75, 2018: 4.25, 2019: 4.0, 2020: 3.75, 2021: 4.0, 2022: 3.75, 2023: 3.75, 2024: 3.75, 2025: 3.75, 2026: 3.75}
+rhythm strict December 2697930 {2016: 3.5, 2017: 3.75, 2018: 4.25, 2019: 4.0, 2020: 3.75, 2021: 4.0, 2022: 3.75, 2023: 3.75, 2024: 3.75, 2025: 3.75, 2026: 3.75}
+trees, 1,461 days: position days changed since 2016 150 since 2020 70
+BAG WITH CALENDAR mean of nine 1358941 | single run 1110138
+BAG NO CALENDAR mean of nine 1012647 | single run 1142552
+baseline corrected 1896251 factor against Bitcoin per year {2020: 0.8, 2021: 1.0, 2022: 2.44, 2023: 1.0, 2024: 1.0, 2025: 1.16, 2026: 1.23}
+   without 2022 and without the time since October 2025: 0.8
+trees corrected 3828587 factor against Bitcoin per year {2020: 0.86, 2021: 1.28, 2022: 2.4, 2023: 1.04, 2024: 1.13, 2025: 1.27, 2026: 1.44}
+   without 2022 and without the time since October 2025: 1.25

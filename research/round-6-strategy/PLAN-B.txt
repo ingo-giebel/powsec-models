@@ -1,0 +1,9 @@
+# Round 6, second wave (written 2026-12-24 after seeing the first wave: EXPLORATORY, no verdict)
+**Seen:** all 26 results, nine refits, leave-one-out, 200 shuffled worlds. Economic groups left Bitcoin in time in 2022 and mostly not in 2026, when stress was low; the calendar model caught both. Averages of groups rarely trade (7 to 13 times), because averaging shrinks the forecast. Several results change a lot when a trade comes one day later.
+**Ideas, each from one of these observations, all run once, all reported (16):**
+1. BAG: mean forecast of nine refit days and seeds instead of one, against luck of the refit day: RISK, CYCLE, PLUS ridge, NO CALENDAR, WITH CALENDAR, BOOSTING cal, MONEY no cal, MONEY cal (8)
+2. SCALED: size of the averaged direction corrected by its own past record (slope at least 0, at most 5, prior 1 with the weight of 250 days): ECONOMY, NO CALENDAR, WITH CALENDAR (3)
+3. TWO ALARMS: the lower of two directions counts, so one alarm is enough. (a) RISK and CYCLE; (b) without calendar: ECONOMY scaled and Bitcoin's own data (CHAIN, ATTN, PRICE) scaled (2)
+4. MAJORITY of RISK, CYCLE and PLUS ridge, each bagged (1)
+5. SLOW: decision every 5 trading days, RISK and PLUS ridge, bagged (2)
+**Checks:** luck by shifts, largest value over all 42 models of both waves; trades 1, 2, 5 days later (mean over the delays 0 to 5 is the fairer number); money of 2016 to 2019; the same positions applied to ether, litecoin and XRP against holding that coin (not independent of Bitcoin, but another price); does money in 2016 to 2019 say anything about money since 2020?

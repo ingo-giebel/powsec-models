@@ -1,0 +1,9 @@
+ok    line in time: accepted, nothing void
+ok    changes are reported (10 of 11)
+ok    second run on the same day adds nothing
+ok    decisions follow the rule from the logged state
+ok    line after the close: void, named in the next line, reported once
+ok    a void line gives no state: models start from their own past
+ok    empty log
+e Nachtraining': 'B', 'Netz mit Nachtraining': 'B'} {} not refreshed: none | on disk 2026-12-24T15:50:04+00:00 | in time
+MAIN OK

@@ -1,0 +1,30 @@
+positions that differ when the files end in 2019: none
+best buy and hold: BTC 679308 {'BTC': 679308, 'MSCI': 222175, 'SPY': 249318, 'QQQ': 326211, 'ACWI': 211572, 'GLD': 230041, 'TBILL': 121072, '50:50': 450742}
+baseline round 5 2280495
+development 2016 to 2019: Bitcoin held 1641710
+CYCLE                  3599780  vs best   +504%  fall -53%  trades   3  share [0.61, 0.39, 0.0]  luck 0.015 holm 0.32 max 0.06  dev   1028865
+PLUS ridge             3564427  vs best   +498%  fall -41%  trades 118  share [0.61, 0.25, 0.14]  luck 0.001 holm 0.03 max 0.06  dev   1019354
+RISK                   2220552  vs best   +266%  fall -53%  trades  59  share [0.72, 0.28, 0.0]  luck 0.004 holm 0.09 max 0.20  dev   1450582
+MONEY cal              2067348  vs best   +240%  fall -49%  trades  54  share [0.73, 0.27, 0.0]  luck 0.026 holm 0.53 max 0.23  dev   1221623
+PLUS forest            2042815  vs best   +235%  fall -55%  trades  85  share [0.61, 0.28, 0.11]  luck 0.061 holm 1.00 max 0.23  dev   2418164
+BOOSTING cal           1892359  vs best   +209%  fall -51%  trades  66  share [0.56, 0.44, 0.0]  luck 0.034 holm 0.61 max 0.28  dev    713860
+PLUS average           1784519  vs best   +191%  fall -53%  trades  26  share [0.7, 0.29, 0.0]  luck 0.082 holm 1.00 max 0.31  dev   3236591
+MONEY no cal           1556374  vs best   +151%  fall -60%  trades  62  share [0.74, 0.26, 0.0]  luck 0.030 holm 0.58 max 0.38  dev   2353625
+PLUS boosting          1525943  vs best   +146%  fall -49%  trades 124  share [0.54, 0.35, 0.11]  luck 0.067 holm 1.00 max 0.39  dev    795779
+FOREST cal             1467205  vs best   +136%  fall -62%  trades  28  share [0.63, 0.37, 0.0]  luck 0.138 holm 1.00 max 0.42  dev   2107342
+PLUS network           1413348  vs best   +127%  fall -66%  trades  40  share [0.79, 0.19, 0.02]  luck 0.022 holm 0.47 max 0.44  dev    990936
+EXPERTS cal            1212942  vs best    +92%  fall -58%  trades  21  share [0.77, 0.23, 0.0]  luck 0.088 holm 1.00 max 0.54  dev   1694571
+NO CALENDAR            1142552  vs best    +80%  fall -63%  trades   7  share [0.84, 0.16, 0.0]  luck 0.126 holm 0.25 max 0.57  dev   2795761
+WITH CALENDAR          1110138  vs best    +74%  fall -61%  trades   9  share [0.84, 0.16, 0.0]  luck 0.133 holm 0.25 max 0.58  dev   2838928
+RATES                  1068186  vs best    +67%  fall -56%  trades  45  share [0.68, 0.32, 0.0]  luck 0.100 holm 1.00 max 0.60  dev   1781319
+ECONOMY                1065461  vs best    +67%  fall -61%  trades  13  share [0.79, 0.21, 0.0]  luck 0.152 holm 1.00 max 0.60  dev   1969221
+LIQ                     953373  vs best    +47%  fall -69%  trades  18  share [0.86, 0.14, 0.0]  luck 0.162 holm 1.00 max 0.67  dev   2174209
+ATTN                    944064  vs best    +46%  fall -63%  trades  12  share [0.88, 0.12, 0.0]  luck 0.186 holm 1.00 max 0.68  dev   3963914
+SIGNS                   913183  vs best    +40%  fall -59%  trades  47  share [0.54, 0.46, 0.0]  luck 0.093 holm 1.00 max 0.70  dev   4868642
+EXPERTS no cal          884274  vs best    +35%  fall -63%  trades  21  share [0.8, 0.2, 0.0]  luck 0.225 holm 1.00 max 0.71  dev   2768804
+CHAIN                   856677  vs best    +31%  fall -61%  trades  38  share [0.64, 0.36, 0.0]  luck 0.158 holm 1.00 max 0.74  dev   1248634
+BOOSTING no cal         768483  vs best    +15%  fall -62%  trades 114  share [0.62, 0.38, 0.0]  luck 0.107 holm 1.00 max 0.80  dev   1459906
+GROWTH                  734519  vs best    +10%  fall -64%  trades  59  share [0.66, 0.34, 0.0]  luck 0.196 holm 1.00 max 0.82  dev   1514092
+PRICE                   695470  vs best     +3%  fall -70%  trades  15  share [0.81, 0.19, 0.0]  luck 0.328 holm 1.00 max 0.84  dev   2802519
+RULE 200 days           564799  vs best    -20%  fall -71%  trades  76  share [0.66, 0.17, 0.17]  luck 0.377 holm 1.00 max 0.91  dev   2314254
+FOREST no cal           440124  vs best    -41%  fall -63%  trades  71  share [0.61, 0.39, 0.0]  luck 0.421 holm 1.00 max 0.96  dev   1469889

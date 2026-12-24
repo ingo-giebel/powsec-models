@@ -1,0 +1,17 @@
+matrix max diff 0.0
+float phase max delta, outcome 8.874845303097345e-15 (np.float64(2750267.7786868103), 14)
+False cycle 2.7755575615628914e-17
+False ridge 2.7755575615628914e-17
+False forest 1.6653345369377348e-16
+False boosting 5.551115123125783e-17
+False network 1.3877787807814457e-17
+annualized phase fixed? False (np.float64(2280494.6552675157), 16) 0
+True cycle 0.06717061593655584
+True ridge 0.04661824335834375
+True forest 0.124830251044107
+True boosting 0.31232909535533004
+True network 0.027492466945983313
+annualized phase fixed? True (np.float64(1896251.144478914), 15) 72
+world 0 (np.float64(335318.03461097117), 'momentum', (0.1, 21, False), np.float64(204544.62060361207)) {'final': 204544.62060360995, 'blend': -0.9272148932544118, 'btc': -0.9619909329447413, 'setting': ['points', 0.1, 21], 'model': 'momentum'}
+world 99 (np.float64(5252174.434022358), 'ridge', (0.2, 1, False), np.float64(9980811.214238621)) {'final': 9980811.214238634, 'blend': 0.5305510799133747, 'btc': -0.22741385222911464, 'setting': ['points', 0.2, 1], 'model': 'ridge'}
+world 199 (np.float64(996671.0474754007), 'boosting', (0, 21, False), np.float64(7367309.972913451)) {'final': 7367309.972913448, 'blend': -0.032395741167864, 'btc': -0.5122306169576275, 'setting': ['points', 0.0, 21], 'model': 'boosting'}

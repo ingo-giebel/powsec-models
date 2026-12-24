@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.4.1"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,13 +12,15 @@ parent: "../README.md"
 ---
 # PoW Security Models forecast research
 
-This content area holds the plans, programs and results behind the forecast claims of the [paper](../paper/README.md) and of the [live forecasts](../forecasts/README.md). It shows what we tested and what failed. The programs are published as they ran, weaknesses included.
+This content area holds the plans, programs and results behind the forecast claims of the [paper](../paper/README.md) and of the [live forecasts](../forecasts/README.md), and the tests of trading strategies. It shows what we tested and what failed. The programs are published as they ran, weaknesses included.
 
 ## 1. What we tested
 
 There were six stages. The first comparison tried standard models on 2025 and 2026. Round 1 chose own models on 2023 and 2024, missed its first criterion and then tested them on 2016 to 2022. Round 2 asked one question for each part of the network. Round 3 tested the direction of the price, new targets, the horizon, other cryptocurrencies and versions that adapt to calmer years. Round 4 asked whether neural networks, other risk models or data on the world economy do better than our published models. A follow-up tried one lead from round 4 on five other coins. Round 5 tried other and larger networks and mixtures with statistical models, and asked what a better forecast is worth in money. A second follow-up tried whether the models should forget old years.
 
-Eight forecasts from rounds 1 and 2 passed their main test, and three of these passed all four further checks on Bitcoin. In round 3, two forecasts of trading volume and one of the daily span passed as well. These eleven are published daily. In round 4, none of 63 tests was better than what we already had; nine beat the simple rules only. Outside the 63, seven of eight side tests of the networks on the typical day met the rule, but only two of these gains are confirmed ([KNOWN-ISSUES](KNOWN-ISSUES.md)). The follow-up failed in both of its tests. In round 5, one of 30 tests met its rule: an average of networks and statistical models for seven days. The statistical models alone do as well, and with one correction over the whole round the gain is not significant, so we do not count it. The second follow-up failed as well. No model predicted the size or the direction of the price change. The [register](REGISTER.md) lists these tests with their results. One test is not included yet: a complete strategy that switches between bitcoin, stocks and Treasury bills. We ran it on December 24, 2026, and it is still being checked.
+Eight forecasts from rounds 1 and 2 passed their main test, and three of these passed all four further checks on Bitcoin. In round 3, two forecasts of trading volume and one of the daily span passed as well. These eleven are published daily. In round 4, none of 63 tests was better than what we already had; nine beat the simple rules only. Outside the 63, seven of eight side tests of the networks on the typical day met the rule, but only two of these gains are confirmed ([KNOWN-ISSUES](KNOWN-ISSUES.md)). The follow-up failed in both of its tests. In round 5, one of 30 tests met its rule: an average of networks and statistical models for seven days. The statistical models alone do as well, and with one correction over the whole round the gain is not significant, so we do not count it. The second follow-up failed as well. No model predicted the size or the direction of the price change. The [register](REGISTER.md) lists these tests with their results.
+
+**We also tested complete trading strategies.** They hold Bitcoin, world shares or US Treasury bills. In hindsight, $100,000 of January 2, 2020 became $1.9 million with the strategy chosen on earlier years and $3.8 million with the one that we picked after the results; holding Bitcoin gave $0.68 million. We do not call this skill: we knew all these years, two falls made most of the lead, and none of the five main tests was significant at the 5% level. The first version also contained an error, which we [corrected](checks/strategy-correction/README.md). The [overview](STRATEGIES.md) lists every strategy with its result, including those that failed. From December 28, 2026, eleven of them run as a [live record](strategy-live/README.md) with play money.
 
 ## 2. What you can verify, and what not
 
@@ -32,13 +34,14 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 ## 3. Run it again
 
-Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of rounds 4 and 5 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names the programs that it could not try, except the one that needs `beautifulsoup4`, because that one stops earlier for lack of data.
+Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of rounds 4 and 5 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the third strategy test PyTorch and `openpyxl`, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names the programs that it could not try, except the one that needs `beautifulsoup4`, because that one stops earlier for lack of data.
 
 ```sh
 export UV_PROJECT_ENVIRONMENT="$PWD/scratch/research-venv"
 export PYTHONDONTWRITEBYTECODE=1
 research() { uv run --project programs/python --locked --with statsmodels==0.15.0 python research/run.py "$@"; }
 python3 research/register.py --check
+python3 research/strategies.py --check
 research verify
 research start
 research prepare scratch/research-work
@@ -55,11 +58,13 @@ On December 24, 2026, we did the same for round 4 and for the checks added with 
 
 For round 5, we did the same on that day, again on one machine and with the stored data. We repeated all 558 fits of the networks and their comparison models, and every one gave exactly the same forecasts as before. All result files agree: for the value of a better forecast, the networks, the follow-up on shorter memory and the second programs. Only run times differ, and one text output lacks a line of a program warning. No download was repeated.
 
+We repeated the three strategy tests, their audit and their correction on that day as well, again from this published version, on one machine and with the stored data. All result files agree to the last digit, those of the networks included. Two text outputs differ: one original holds the output of two steps, and in the other, a rounding error of 0.0000000000000003 has another size. The new download program for the first strategy test gave the same prices as before, apart from differences below 0.0002%; no other download was repeated.
+
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 360 files, 215 are unchanged to the byte. In 70 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 69 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, or removed blanks at line ends, warnings with a local path and one line with a run time. Six files are outputs that had not been kept; we wrote them again with the published programs.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 481 files, 299 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 82 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 20 files are outputs that had not been kept; we wrote them again with the published programs.
 
-One program is new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) replaces a download program that was not kept.
+Two programs are new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) and [fetch.py](round-5-strategy/fetch.py) replace download programs that were not kept.
 
 We left out raw data, trained networks, forecasts of single days, working notes, drafts of reports, test runs on artificial data, drawings and files that a published program can write again.
 
@@ -90,9 +95,15 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-5-networks](round-5-networks/README.md) | Eight kinds of neural network and their mixtures with statistical models |
 | [round-5-value](round-5-value/README.md) | What a forecast with a 5% lower error is worth |
 | [round-5-memory](round-5-memory/README.md) | Follow-up: do the models get better if they forget old years? |
+| [round-5-strategy](round-5-strategy/README.md) | Strategy test 1: prices and the halving |
+| [round-6-strategy](round-6-strategy/README.md) | Strategy test 2: economic data and a rhythm learned from prices |
+| [round-7-strategy](round-7-strategy/README.md) | Strategy test 3: indicators, networks trained further, other coins |
+| [strategy-live](strategy-live/README.md) | Live record of eleven frozen strategies with play money |
+| [STRATEGIES](STRATEGIES.md) | Every strategy with its result, written by a program |
 | [checks](checks/README.md) | Second programs, stress tests, audits and checks of the simulation |
 | [register.json](register.json) | The register with all fields |
 | [register.py](register.py) | Program that writes the register from the result files |
+| [strategies.py](strategies.py) | Program that writes the overview of all strategies from the result files |
 | [run.py](run.py) | Checks the published files and runs the programs again |
 | [provenance.csv](provenance.csv) | Origin, hashes and changes of every file |
 | [inputs.csv](inputs.csv) | Source, period, size and hash of every data file we used |

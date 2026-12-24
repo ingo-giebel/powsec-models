@@ -1,0 +1,32 @@
+PRIMARY                    2280495     2280495   16  16 ok
+mean                        679308      679308    0   0 ok
+trend                       630893      630893   20  20 ok
+momentum                    576395      576395    5   5 ok
+power law                   679308      679308    0   0 ok
+cycle                       430220      430220    1   1 ok
+published risk              300006      300006    8   8 ok
+ridge                      2107100     2107100    9   9 ok
+forest                     3964184     3964184   13  13 ok
+boosting                   4669226     4669226   31  31 ok
+network                     679308      679308    0   0 ok
+average                    2280495     2280495   16  16 ok
+literal mean                222175      222175    0   0 ok
+literal trend               222175      222175    0   0 ok
+literal momentum            225822      225822   12  12 ok
+literal power law           222175      222175    0   0 ok
+literal cycle               222175      222175    0   0 ok
+literal published risk      222175      222175    0   0 ok
+literal ridge               202886      202886    4   4 ok
+literal forest              106964      106964   25  25 ok
+literal boosting            330247      330247   79  79 ok
+literal network             222175      222175    0   0 ok
+literal average             233814      233814    8   8 ok
+hold BTC 679308 679308 6926.12 47144.0
+hold MSCI 222175 222175 89.21395111083984 198.30999755859375
+hold TBILL 121072 121072 75.37825775146484 91.27999877929688
+2020-03-16 mean forecast [0.0677 0.0078] difference 0.0
+2021-04-15 mean forecast [0.0775 0.0095] difference 0.0
+2022-06-15 mean forecast [0.063  0.0083] difference 0.0
+2024-03-01 mean forecast [0.0575 0.0086] difference 0.0002215509065989288
+2026-10-01 mean forecast [0.0501 0.0095] difference 0.0
+PROBLEMS 1

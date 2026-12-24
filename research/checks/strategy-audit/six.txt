@@ -1,0 +1,17 @@
+period 2016 3.5 3.5 same-close labels 0
+period 2017 3.75 3.75 same-close labels 0
+period 2018 4.25 4.25 same-close labels 0
+period 2019 4.0 4.0 same-close labels 1
+period 2020 3.75 3.75 same-close labels 1
+period 2021 4.0 4.0 same-close labels 0
+period 2022 3.75 3.75 same-close labels 0
+period 2023 3.75 3.75 same-close labels 0
+period 2024 3.75 3.75 same-close labels 0
+period 2025 3.75 3.75 same-close labels 1
+period 2026 3.75 3.75 same-close labels 3
+rhythm difference 0 (np.float64(2697930.4780138144), 3)
+rhythm difference 0 (np.float64(2697930.4780138144), 3)
+phase max diff 0.0
+drift diff 0.0
+trees False 0.0 0 (np.float64(4032859.5095358826), 36)
+trees True 0.15151487676104866 150 (np.float64(3828586.63588246), 38)

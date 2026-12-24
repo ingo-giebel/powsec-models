@@ -2,7 +2,7 @@
 title: "PoW Security Models checks of the forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models checks of the forecast research changelog
 
 This changelog records intentional changes to this part of the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261224-005
+
+```yaml
+id: "CHG-20261224-005"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research/checks"
+breaking: false
+```
+
+Adds the audit of the strategy tests and the correction of their halving input.
 
 ## CHG-20261224-004
 

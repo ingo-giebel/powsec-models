@@ -1,0 +1,18 @@
+look-ahead 4.484711290568544e-05
+HOLD {'BTC': 679308, 'MSCI': 222175, 'TBILL': 121072, 'SPY': 249318, 'QQQ': 326211, 'ACWI': 211572, 'GLD': 230041, 'BLEND': 450742}
+PRIMARY        average | 50% relative | every 1             2280495 blend +522% btc +276% fall -58% trades  16 luck 0.055 holm nan
+mean           mean | 0 points | every 1                     679308 blend +65% btc +0% fall -77% trades   0 luck 1.000 holm 1.00
+trend          trend | 0 points | every 5                    630893 blend +51% btc -8% fall -68% trades  20 luck 0.393 holm 1.00
+momentum       momentum | 2 points | every 21                576395 blend +36% btc -18% fall -78% trades   5 luck 0.678 holm 1.00
+power law      power law | 0 points | every 1                679308 blend +65% btc +0% fall -77% trades   0 luck 1.000 holm 1.00
+cycle          cycle | 20 points | every 1                   430220 blend -6% btc -43% fall -77% trades   1 luck 0.818 holm 1.00
+published risk published risk | 2 points | every 21          300006 blend -43% btc -65% fall -81% trades   8 luck 0.956 holm 1.00
+ridge          ridge | 5 points | every 1                   2107100 blend +472% btc +246% fall -59% trades   9 luck 0.075 holm 0.60
+forest         forest | 2 points | every 21                 3964184 blend +1002% btc +567% fall -53% trades  13 luck 0.006 holm 0.06
+boosting       boosting | 10 points | every 5               4669226 blend +1203% btc +689% fall -53% trades  31 luck 0.001 holm 0.01
+network        network | 0 points | every 1                  679308 blend +65% btc +0% fall -77% trades   0 luck 1.000 holm 1.00
+average        average | 50% relative | every 1             2280495 blend +522% btc +276% fall -58% trades  16 luck 0.055 holm 0.49
+adaptive       chosen each January                          4186166 blend +1065% btc +605% fall -53% trades   6 luck 0.001 holm 0.01
+LITERAL {'mean': (222175, 0), 'trend': (222175, 0), 'momentum': (225822, 12), 'power law': (222175, 0), 'cycle': (222175, 0), 'published risk': (222175, 0), 'ridge': (202886, 4), 'forest': (106964, 25), 'boosting': (330247, 79), 'network': (222175, 0), 'average': (233814, 8)}
+HINDSIGHT boosting | 5 points | every 5 6425870.376249168 0.0005837711617046118 0.008756567425569177
+COUNTS {'BLEND': {'20': 142, '100': 73}, 'BTC': {'20': 73, '100': 63}, 'MSCI': {'20': 170, '100': 160}} 231

@@ -1,0 +1,7058 @@
+{
+  "first": "2020-01-02",
+  "last": "2026-12-23",
+  "lookahead_max_difference": 4.4847113e-05,
+  "hold": {
+    "BTC": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152
+    },
+    "MSCI": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492
+    },
+    "TBILL": {
+      "final": 121071.71,
+      "gain": 21071.706,
+      "cagr": 0.027868789,
+      "maxfall": -0.0020849893,
+      "vol": 0.0025290797
+    },
+    "SPY": {
+      "final": 249318.45,
+      "gain": 149318.45,
+      "cagr": 0.14034132,
+      "maxfall": -0.33717247,
+      "vol": 0.20137231
+    },
+    "QQQ": {
+      "final": 326211.22,
+      "gain": 226211.22,
+      "cagr": 0.18527001,
+      "maxfall": -0.35118736,
+      "vol": 0.25209679
+    },
+    "ACWI": {
+      "final": 211571.59,
+      "gain": 111571.59,
+      "cagr": 0.11374471,
+      "maxfall": -0.33525016,
+      "vol": 0.19194084
+    },
+    "GLD": {
+      "final": 230041.23,
+      "gain": 130041.23,
+      "cagr": 0.12722563,
+      "maxfall": -0.34892116,
+      "vol": 0.18876822
+    },
+    "BLEND": {
+      "final": 450741.54,
+      "gain": 350741.54,
+      "cagr": 0.24166495,
+      "maxfall": -0.6903333,
+      "vol": 0.47449055
+    }
+  },
+  "family": {
+    "PRIMARY": {
+      "final": 2280494.7,
+      "gain": 2180494.7,
+      "cagr": 0.56755042,
+      "maxfall": -0.57877739,
+      "vol": 0.51790928,
+      "trades": 16,
+      "share": [
+        0.74158585,
+        0.25270964,
+        0.0057045066
+      ],
+      "vs_BLEND": 5.2168133,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.763962,
+      "verdict_BTC": "target",
+      "vs_MSCI": 16.847348,
+      "verdict_MSCI": "target",
+      "setting": "average | 50% relative | every 1",
+      "luck_p": 0.054874489,
+      "luck_median": 490740.65,
+      "vs_blend": {
+        "ratio": 5.0594287,
+        "interval": [
+          1.3957908,
+          18.434097
+        ],
+        "p": 0.0074
+      },
+      "vs_btc": {
+        "ratio": 3.3570832,
+        "interval": [
+          0.86935938,
+          15.084506
+        ],
+        "p": 0.0554
+      }
+    },
+    "mean": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target",
+      "setting": "mean | 0 points | every 1",
+      "luck_p": 1.0,
+      "luck_median": 679308.36,
+      "vs_blend": {
+        "ratio": 1.5070907,
+        "interval": [
+          0.73234014,
+          3.0635719
+        ],
+        "p": 0.1196
+      },
+      "vs_btc": {
+        "ratio": 1.0,
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "p": 0.332
+      },
+      "luck_holm": 1.0
+    },
+    "trend": {
+      "final": 630893.0,
+      "gain": 530893.0,
+      "cagr": 0.30315623,
+      "maxfall": -0.68499416,
+      "vol": 0.48567286,
+      "trades": 20,
+      "share": [
+        0.69024529,
+        0.30975471,
+        0.0
+      ],
+      "vs_BLEND": 0.51363026,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.083574407,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.345359,
+      "verdict_MSCI": "target",
+      "setting": "trend | 0 points | every 5",
+      "luck_p": 0.39287799,
+      "luck_median": 444984.22,
+      "vs_blend": {
+        "ratio": 1.399678,
+        "interval": [
+          0.3345361,
+          7.0655605
+        ],
+        "p": 0.3734
+      },
+      "vs_btc": {
+        "ratio": 0.92872846,
+        "interval": [
+          0.18298412,
+          6.1667212
+        ],
+        "p": 0.5844
+      },
+      "luck_holm": 1.0
+    },
+    "momentum": {
+      "final": 576395.45,
+      "gain": 476395.45,
+      "cagr": 0.28634153,
+      "maxfall": -0.78176474,
+      "vol": 0.57190975,
+      "trades": 5,
+      "share": [
+        0.97033657,
+        0.029663434,
+        0.0
+      ],
+      "vs_BLEND": 0.35825217,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.17764788,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.8992966,
+      "verdict_MSCI": "target",
+      "setting": "momentum | 2 points | every 21",
+      "luck_p": 0.67834209,
+      "luck_median": 647270.09,
+      "vs_blend": {
+        "ratio": 1.2787716,
+        "interval": [
+          0.52966528,
+          2.6733333
+        ],
+        "p": 0.1998
+      },
+      "vs_btc": {
+        "ratio": 0.84850341,
+        "interval": [
+          0.52209635,
+          1.0650775
+        ],
+        "p": 0.745
+      },
+      "luck_holm": 1.0
+    },
+    "power law": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target",
+      "setting": "power law | 0 points | every 1",
+      "luck_p": 1.0,
+      "luck_median": 679308.36,
+      "vs_blend": {
+        "ratio": 1.5070907,
+        "interval": [
+          0.73234014,
+          3.0635719
+        ],
+        "p": 0.1196
+      },
+      "vs_btc": {
+        "ratio": 1.0,
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "p": 0.332
+      },
+      "luck_holm": 1.0
+    },
+    "cycle": {
+      "final": 430219.63,
+      "gain": 330219.63,
+      "cagr": 0.23337525,
+      "maxfall": -0.76595146,
+      "vol": 0.555004,
+      "trades": 1,
+      "share": [
+        0.90701654,
+        0.092983457,
+        0.0
+      ],
+      "vs_BLEND": -0.058510068,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.42997607,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.7028475,
+      "verdict_MSCI": "target",
+      "setting": "cycle | 20 points | every 1",
+      "luck_p": 0.8178634,
+      "luck_median": 612612.12,
+      "vs_blend": {
+        "ratio": 0.95447078,
+        "interval": [
+          0.57620924,
+          2.6072389
+        ],
+        "p": 0.7382
+      },
+      "vs_btc": {
+        "ratio": 0.63332008,
+        "interval": [
+          0.52816172,
+          1.0511606
+        ],
+        "p": 0.998
+      },
+      "luck_holm": 1.0
+    },
+    "published risk": {
+      "final": 300006.46,
+      "gain": 200006.46,
+      "cagr": 0.17108718,
+      "maxfall": -0.80842446,
+      "vol": 0.56666964,
+      "trades": 8,
+      "share": [
+        0.92812322,
+        0.071876783,
+        0.0
+      ],
+      "vs_BLEND": -0.42976112,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.65474957,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.63705279,
+      "verdict_MSCI": "valuable",
+      "setting": "published risk | 2 points | every 21",
+      "luck_p": 0.95563339,
+      "luck_median": 624932.97,
+      "vs_blend": {
+        "ratio": 0.66558423,
+        "interval": [
+          0.24960096,
+          1.6046035
+        ],
+        "p": 0.7644
+      },
+      "vs_btc": {
+        "ratio": 0.44163517,
+        "interval": [
+          0.17977582,
+          0.88706356
+        ],
+        "p": 0.9634
+      },
+      "luck_holm": 1.0
+    },
+    "ridge": {
+      "final": 2107100.2,
+      "gain": 2007100.2,
+      "cagr": 0.54983144,
+      "maxfall": -0.59113925,
+      "vol": 0.49968212,
+      "trades": 9,
+      "share": [
+        0.70564746,
+        0.27723902,
+        0.01711352
+      ],
+      "vs_BLEND": 4.7224481,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.4646492,
+      "verdict_BTC": "target",
+      "vs_MSCI": 15.428115,
+      "verdict_MSCI": "target",
+      "setting": "ridge | 5 points | every 1",
+      "luck_p": 0.07530648,
+      "luck_median": 501503.93,
+      "vs_blend": {
+        "ratio": 4.6747417,
+        "interval": [
+          0.96839717,
+          12.603023
+        ],
+        "p": 0.004
+      },
+      "vs_btc": {
+        "ratio": 3.1018318,
+        "interval": [
+          0.55276095,
+          10.747092
+        ],
+        "p": 0.0338
+      },
+      "luck_holm": 0.60245184
+    },
+    "forest": {
+      "final": 3964183.7,
+      "gain": 3864183.7,
+      "cagr": 0.69722845,
+      "maxfall": -0.53057587,
+      "vol": 0.47607896,
+      "trades": 13,
+      "share": [
+        0.62863662,
+        0.33542499,
+        0.035938391
+      ],
+      "vs_BLEND": 10.017183,
+      "verdict_BLEND": "target",
+      "vs_BTC": 5.67034,
+      "verdict_BTC": "target",
+      "vs_MSCI": 30.628342,
+      "verdict_MSCI": "target",
+      "setting": "forest | 2 points | every 21",
+      "luck_p": 0.0064214828,
+      "luck_median": 403198.02,
+      "vs_blend": {
+        "ratio": 8.7948046,
+        "interval": [
+          1.8219265,
+          27.567533
+        ],
+        "p": 0.0006
+      },
+      "vs_btc": {
+        "ratio": 5.8356175,
+        "interval": [
+          0.96519804,
+          26.108457
+        ],
+        "p": 0.0122
+      },
+      "luck_holm": 0.064214828
+    },
+    "boosting": {
+      "final": 4669226.0,
+      "gain": 4569226.0,
+      "cagr": 0.7376404,
+      "maxfall": -0.53057587,
+      "vol": 0.50707535,
+      "trades": 31,
+      "share": [
+        0.67484313,
+        0.23673702,
+        0.088419852
+      ],
+      "vs_BLEND": 12.027331,
+      "verdict_BLEND": "target",
+      "vs_BTC": 6.8873815,
+      "verdict_BTC": "target",
+      "vs_MSCI": 36.399113,
+      "verdict_MSCI": "target",
+      "setting": "boosting | 10 points | every 5",
+      "luck_p": 0.00058377116,
+      "luck_median": 366899.96,
+      "vs_blend": {
+        "ratio": 10.358988,
+        "interval": [
+          2.2513214,
+          27.618962
+        ],
+        "p": 0.0002
+      },
+      "vs_btc": {
+        "ratio": 6.8735,
+        "interval": [
+          1.3812728,
+          23.859662
+        ],
+        "p": 0.0026
+      },
+      "luck_holm": 0.0070052539
+    },
+    "network": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target",
+      "setting": "network | 0 points | every 1",
+      "luck_p": 1.0,
+      "luck_median": 679308.36,
+      "vs_blend": {
+        "ratio": 1.5070907,
+        "interval": [
+          0.73234014,
+          3.0635719
+        ],
+        "p": 0.1196
+      },
+      "vs_btc": {
+        "ratio": 1.0,
+        "interval": [
+          1.0,
+          1.0
+        ],
+        "p": 0.332
+      },
+      "luck_holm": 1.0
+    },
+    "average": {
+      "final": 2280494.7,
+      "gain": 2180494.7,
+      "cagr": 0.56755042,
+      "maxfall": -0.57877739,
+      "vol": 0.51790928,
+      "trades": 16,
+      "share": [
+        0.74158585,
+        0.25270964,
+        0.0057045066
+      ],
+      "vs_BLEND": 5.2168133,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.763962,
+      "verdict_BTC": "target",
+      "vs_MSCI": 16.847348,
+      "verdict_MSCI": "target",
+      "setting": "average | 50% relative | every 1",
+      "luck_p": 0.054874489,
+      "luck_median": 490740.65,
+      "vs_blend": {
+        "ratio": 5.0594287,
+        "interval": [
+          1.3957908,
+          18.434097
+        ],
+        "p": 0.0074
+      },
+      "vs_btc": {
+        "ratio": 3.3570832,
+        "interval": [
+          0.86935938,
+          15.084506
+        ],
+        "p": 0.0554
+      },
+      "luck_holm": 0.4938704
+    },
+    "adaptive": {
+      "final": 4186166.1,
+      "gain": 4086166.1,
+      "cagr": 0.71057412,
+      "maxfall": -0.53057587,
+      "vol": 0.50536739,
+      "trades": 6,
+      "share": [
+        0.69994295,
+        0.28807758,
+        0.011979464
+      ],
+      "vs_BLEND": 10.650078,
+      "verdict_BLEND": "target",
+      "vs_BTC": 6.0535252,
+      "verdict_BTC": "target",
+      "vs_MSCI": 32.445268,
+      "verdict_MSCI": "target",
+      "setting": "chosen each January",
+      "chosen": {
+        "2020": "average | 50% relative | every 1",
+        "2021": "average | 50% relative | every 1",
+        "2022": "forest | 2 points | every 21",
+        "2023": "forest | 2 points | every 21",
+        "2024": "forest | 2 points | every 21",
+        "2025": "forest | 2 points | every 21",
+        "2026": "forest | 2 points | every 21"
+      },
+      "luck_p": 0.00058377116,
+      "luck_median": 499898.99,
+      "vs_blend": {
+        "ratio": 9.2872872,
+        "interval": [
+          2.17921,
+          25.518891
+        ],
+        "p": 0.0004
+      },
+      "vs_btc": {
+        "ratio": 6.1623945,
+        "interval": [
+          1.2646011,
+          22.611073
+        ],
+        "p": 0.0058
+      },
+      "luck_holm": 0.0070052539
+    }
+  },
+  "literal": {
+    "mean": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "trend": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "momentum": {
+      "final": 225821.84,
+      "gain": 125821.84,
+      "cagr": 0.12422986,
+      "maxfall": -0.34009016,
+      "vol": 0.19371349,
+      "trades": 12,
+      "share": [
+        0.0,
+        0.99600685,
+        0.0039931546
+      ],
+      "vs_BLEND": -0.64126906,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78280679,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.029851726,
+      "verdict_MSCI": "no"
+    },
+    "power law": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "cycle": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "published risk": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "ridge": {
+      "final": 202886.0,
+      "gain": 102886.0,
+      "cagr": 0.10705343,
+      "maxfall": -0.34009016,
+      "vol": 0.19119585,
+      "trades": 4,
+      "share": [
+        0.0,
+        0.98288648,
+        0.01711352
+      ],
+      "vs_BLEND": -0.70666149,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.82239856,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.15787814,
+      "verdict_MSCI": "no"
+    },
+    "forest": {
+      "final": 106963.52,
+      "gain": 6963.5184,
+      "cagr": 0.0097241259,
+      "maxfall": -0.77510948,
+      "vol": 0.51254456,
+      "trades": 25,
+      "share": [
+        0.80205362,
+        0.17969196,
+        0.018254421
+      ],
+      "vs_BLEND": -0.9801463,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.9879796,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.94300361,
+      "verdict_MSCI": "no"
+    },
+    "boosting": {
+      "final": 330246.81,
+      "gain": 230246.81,
+      "cagr": 0.1873668,
+      "maxfall": -0.71954658,
+      "vol": 0.52949582,
+      "trades": 79,
+      "share": [
+        0.79691957,
+        0.12150599,
+        0.081574444
+      ],
+      "vs_BLEND": -0.3435428,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.60254879,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.88457001,
+      "verdict_MSCI": "valuable"
+    },
+    "network": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "average": {
+      "final": 233813.85,
+      "gain": 133813.85,
+      "cagr": 0.12986462,
+      "maxfall": -0.34009016,
+      "vol": 0.19326166,
+      "trades": 8,
+      "share": [
+        0.0,
+        0.99429549,
+        0.0057045066
+      ],
+      "vs_BLEND": -0.61848303,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.76901101,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.095266302,
+      "verdict_MSCI": "no"
+    }
+  },
+  "literal_start_btc": {
+    "mean": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "trend": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "momentum": {
+      "final": 613531.36,
+      "gain": 513531.36,
+      "cagr": 0.29793918,
+      "maxfall": -0.76595146,
+      "vol": 0.57869909,
+      "trades": 12,
+      "share": [
+        0.99600685,
+        0.0,
+        0.0039931546
+      ],
+      "vs_BLEND": 0.46413044,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.11354402,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.203254,
+      "verdict_MSCI": "target"
+    },
+    "power law": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "cycle": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "published risk": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "ridge": {
+      "final": 759480.77,
+      "gain": 659480.77,
+      "cagr": 0.3383738,
+      "maxfall": -0.7252553,
+      "vol": 0.57332051,
+      "trades": 4,
+      "share": [
+        0.98288648,
+        0.0,
+        0.01711352
+      ],
+      "vs_BLEND": 0.88024712,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 0.13839332,
+      "verdict_BTC": "no",
+      "vs_MSCI": 4.3978498,
+      "verdict_MSCI": "target"
+    },
+    "forest": {
+      "final": 735168.86,
+      "gain": 635168.86,
+      "cagr": 0.33212885,
+      "maxfall": -0.77510948,
+      "vol": 0.5779797,
+      "trades": 24,
+      "share": [
+        0.98174558,
+        0.0,
+        0.018254421
+      ],
+      "vs_BLEND": 0.81093138,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 0.096426192,
+      "verdict_BTC": "no",
+      "vs_MSCI": 4.1988568,
+      "verdict_MSCI": "target"
+    },
+    "boosting": {
+      "final": 663269.14,
+      "gain": 563269.14,
+      "cagr": 0.31256505,
+      "maxfall": -0.71954658,
+      "vol": 0.56077259,
+      "trades": 78,
+      "share": [
+        0.91842556,
+        0.0,
+        0.081574444
+      ],
+      "vs_BLEND": 0.60593794,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.027686837,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.6103577,
+      "verdict_MSCI": "target"
+    },
+    "network": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "average": {
+      "final": 770148.81,
+      "gain": 670148.81,
+      "cagr": 0.34106018,
+      "maxfall": -0.73055132,
+      "vol": 0.57867361,
+      "trades": 8,
+      "share": [
+        0.99429549,
+        0.0,
+        0.0057045066
+      ],
+      "vs_BLEND": 0.91066282,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 0.15680847,
+      "verdict_BTC": "no",
+      "vs_MSCI": 4.4851678,
+      "verdict_MSCI": "target"
+    }
+  },
+  "hindsight": {
+    "final": 6425870.4,
+    "gain": 6325870.4,
+    "cagr": 0.81926794,
+    "maxfall": -0.53057587,
+    "vol": 0.47190398,
+    "trades": 31,
+    "share": [
+      0.6092413,
+      0.30233885,
+      0.088419852
+    ],
+    "vs_BLEND": 17.035704,
+    "verdict_BLEND": "target",
+    "vs_BTC": 9.9196947,
+    "verdict_BTC": "target",
+    "vs_MSCI": 50.777246,
+    "verdict_MSCI": "target",
+    "setting": "boosting | 5 points | every 5",
+    "luck_p": 0.00058377116,
+    "luck_p_max": 0.0087565674
+  },
+  "counts": {
+    "BLEND": {
+      "20": 142,
+      "100": 73
+    },
+    "BTC": {
+      "20": 73,
+      "100": 63
+    },
+    "MSCI": {
+      "20": 170,
+      "100": 160
+    },
+    "n": 231
+  },
+  "forecasts": {
+    "mean": {
+      "largest": 0.068150995,
+      "smallest": 0.037591443,
+      "hit": 0.5135603,
+      "corr": 0.092979434,
+      "r2_btc": 0.0,
+      "r2_msci": 0.0,
+      "both_negative": 0.0
+    },
+    "trend": {
+      "largest": 0.11334114,
+      "smallest": -0.032702652,
+      "hit": 0.5152914,
+      "corr": 0.12481337,
+      "r2_btc": -0.022836986,
+      "r2_msci": -0.0052966047,
+      "both_negative": 0.0
+    },
+    "momentum": {
+      "largest": 0.19471093,
+      "smallest": -0.10883776,
+      "hit": 0.50663589,
+      "corr": 0.14311642,
+      "r2_btc": 0.019166794,
+      "r2_msci": -0.0084687523,
+      "both_negative": 0.0039931546
+    },
+    "power law": {
+      "largest": 0.088650319,
+      "smallest": 0.035739851,
+      "hit": 0.5135603,
+      "corr": 0.012873247,
+      "r2_btc": -0.0073555868,
+      "r2_msci": 0.0,
+      "both_negative": 0.0
+    },
+    "cycle": {
+      "largest": 0.20494848,
+      "smallest": -0.083827005,
+      "hit": 0.54702827,
+      "corr": 0.28342567,
+      "r2_btc": 0.02701429,
+      "r2_msci": 0.0,
+      "both_negative": 0.0
+    },
+    "published risk": {
+      "largest": 0.19938084,
+      "smallest": -0.068845216,
+      "hit": 0.50548182,
+      "corr": -0.0059128102,
+      "r2_btc": -0.028746629,
+      "r2_msci": 0.0,
+      "both_negative": 0.0
+    },
+    "ridge": {
+      "largest": 0.29584215,
+      "smallest": -0.18176158,
+      "hit": 0.53375649,
+      "corr": 0.26967532,
+      "r2_btc": 0.028255393,
+      "r2_msci": -0.010956287,
+      "both_negative": 0.01711352
+    },
+    "forest": {
+      "largest": 0.52642989,
+      "smallest": -0.17315615,
+      "hit": 0.57645701,
+      "corr": 0.17377814,
+      "r2_btc": -0.23067717,
+      "r2_msci": -0.059892537,
+      "both_negative": 0.018254421
+    },
+    "boosting": {
+      "largest": 0.89904425,
+      "smallest": -0.18361317,
+      "hit": 0.60819388,
+      "corr": 0.13412206,
+      "r2_btc": -0.75542191,
+      "r2_msci": -0.14427485,
+      "both_negative": 0.081574444
+    },
+    "network": {
+      "largest": 0.11919887,
+      "smallest": 0.013596699,
+      "hit": 0.5135603,
+      "corr": -0.092311005,
+      "r2_btc": -0.025697182,
+      "r2_msci": 0.00092169063,
+      "both_negative": 0.0
+    },
+    "average": {
+      "largest": 0.21855754,
+      "smallest": -0.051491612,
+      "hit": 0.55799192,
+      "corr": 0.21968845,
+      "r2_btc": 0.040781518,
+      "r2_msci": -0.0030474282,
+      "both_negative": 0.0057045066
+    }
+  },
+  "events": {
+    "0.05": {
+      "since2012": {
+        "days": 1570,
+        "below": 1244,
+        "n": 3738
+      },
+      "test": {
+        "days": 644,
+        "below": 587,
+        "n": 1733
+      }
+    },
+    "0.1": {
+      "since2012": {
+        "days": 1189,
+        "below": 819,
+        "n": 3738
+      },
+      "test": {
+        "days": 461,
+        "below": 336,
+        "n": 1733
+      }
+    },
+    "0.2": {
+      "since2012": {
+        "days": 764,
+        "below": 341,
+        "n": 3738
+      },
+      "test": {
+        "days": 254,
+        "below": 144,
+        "n": 1733
+      }
+    },
+    "0.3": {
+      "since2012": {
+        "days": 470,
+        "below": 96,
+        "n": 3738
+      },
+      "test": {
+        "days": 132,
+        "below": 21,
+        "n": 1733
+      }
+    },
+    "0.5": {
+      "since2012": {
+        "days": 209,
+        "below": 1,
+        "n": 3738
+      },
+      "test": {
+        "days": 23,
+        "below": 0,
+        "n": 1733
+      }
+    }
+  },
+  "episodes": [
+    [
+      "2012-07-05",
+      "2012-07-17",
+      0.63984086
+    ],
+    [
+      "2013-01-02",
+      "2013-04-16",
+      2.6102505
+    ],
+    [
+      "2013-09-23",
+      "2013-11-15",
+      4.4203297
+    ],
+    [
+      "2014-05-06",
+      "2014-05-06",
+      0.51364105
+    ],
+    [
+      "2015-10-05",
+      "2015-10-09",
+      0.92168514
+    ],
+    [
+      "2016-05-16",
+      "2016-05-25",
+      0.71033465
+    ],
+    [
+      "2017-04-18",
+      "2017-05-12",
+      0.94738039
+    ],
+    [
+      "2017-07-13",
+      "2017-08-04",
+      1.0182329
+    ],
+    [
+      "2017-09-14",
+      "2017-11-30",
+      1.4736388
+    ],
+    [
+      "2019-04-15",
+      "2019-05-03",
+      0.73721467
+    ],
+    [
+      "2020-12-01",
+      "2020-12-18",
+      1.1226275
+    ],
+    [
+      "2021-01-20",
+      "2021-01-26",
+      0.72093871
+    ],
+    [
+      "2021-07-20",
+      "2021-07-23",
+      0.54930481
+    ],
+    [
+      "2024-02-05",
+      "2024-02-07",
+      0.542386
+    ]
+  ],
+  "skill": {
+    "0.5": {
+      "median": 359155.12,
+      "q10": 127775.63,
+      "q90": 937709.64,
+      "blend20": 0.314,
+      "blend100": 0.145,
+      "btc20": 0.146,
+      "btc100": 0.0535
+    },
+    "0.55": {
+      "median": 615350.41,
+      "q10": 223680.59,
+      "q90": 1634794.8,
+      "blend20": 0.593,
+      "blend100": 0.369,
+      "btc20": 0.3745,
+      "btc100": 0.1715
+    },
+    "0.6": {
+      "median": 1044635.0,
+      "q10": 385080.7,
+      "q90": 2551983.0,
+      "blend20": 0.817,
+      "blend100": 0.6405,
+      "btc20": 0.6445,
+      "btc100": 0.406
+    },
+    "0.65": {
+      "median": 1774773.9,
+      "q10": 665054.46,
+      "q90": 4428236.7,
+      "blend20": 0.946,
+      "blend100": 0.8565,
+      "btc20": 0.86,
+      "btc100": 0.6765
+    },
+    "0.7": {
+      "median": 3196566.5,
+      "q10": 1295568.6,
+      "q90": 7942709.0,
+      "blend20": 0.994,
+      "blend100": 0.972,
+      "btc20": 0.9725,
+      "btc100": 0.905
+    },
+    "0.75": {
+      "median": 5552397.7,
+      "q10": 2308173.0,
+      "q90": 12535173.0,
+      "blend20": 0.9995,
+      "blend100": 0.9955,
+      "btc20": 0.9955,
+      "btc100": 0.9795
+    },
+    "0.8": {
+      "median": 9574295.8,
+      "q10": 4309710.9,
+      "q90": 19856345.0,
+      "blend20": 1.0,
+      "blend100": 1.0,
+      "btc20": 1.0,
+      "btc100": 0.999
+    },
+    "0.9": {
+      "median": 29384007.0,
+      "q10": 14896373.0,
+      "q90": 50188242.0,
+      "blend20": 1.0,
+      "blend100": 1.0,
+      "btc20": 1.0,
+      "btc100": 1.0
+    },
+    "1.0": {
+      "median": 84487277.0,
+      "q10": 84487277.0,
+      "q90": 84487277.0,
+      "blend20": 1.0,
+      "blend100": 1.0,
+      "btc20": 1.0,
+      "btc100": 1.0
+    }
+  },
+  "foresight": {
+    "0": {
+      "final": 426083540.0,
+      "gain": 425983540.0,
+      "cagr": 2.3247027,
+      "maxfall": -0.26693399,
+      "vol": 0.41883052,
+      "trades": 230,
+      "share": [
+        0.46776954,
+        0.306332,
+        0.22589846
+      ],
+      "vs_BLEND": 1213.5227,
+      "verdict_BLEND": "target",
+      "vs_BTC": 734.33126,
+      "verdict_BTC": "target",
+      "vs_MSCI": 3485.6751,
+      "verdict_MSCI": "target"
+    },
+    "0.1": {
+      "final": 362122010.0,
+      "gain": 362022010.0,
+      "cagr": 2.2478659,
+      "maxfall": -0.19679586,
+      "vol": 0.42566453,
+      "trades": 160,
+      "share": [
+        0.50028523,
+        0.27381631,
+        0.22589846
+      ],
+      "vs_BLEND": 1031.1618,
+      "verdict_BLEND": "target",
+      "vs_BTC": 623.92109,
+      "verdict_BTC": "target",
+      "vs_MSCI": 2962.15,
+      "verdict_MSCI": "target"
+    },
+    "0.2": {
+      "final": 93934654.0,
+      "gain": 93834654.0,
+      "cagr": 1.675188,
+      "maxfall": -0.198851,
+      "vol": 0.42241652,
+      "trades": 136,
+      "share": [
+        0.50998289,
+        0.26411865,
+        0.22589846
+      ],
+      "vs_BLEND": 266.5322,
+      "verdict_BLEND": "target",
+      "vs_BTC": 160.97704,
+      "verdict_BTC": "target",
+      "vs_MSCI": 767.03661,
+      "verdict_MSCI": "target"
+    },
+    "0.5": {
+      "final": 5154322.2,
+      "gain": 5054322.2,
+      "cagr": 0.76250666,
+      "maxfall": -0.52167931,
+      "vol": 0.48923601,
+      "trades": 131,
+      "share": [
+        0.67142042,
+        0.10268112,
+        0.22589846
+      ],
+      "vs_BLEND": 13.41039,
+      "verdict_BLEND": "target",
+      "vs_BTC": 7.7247527,
+      "verdict_BTC": "target",
+      "vs_MSCI": 40.369625,
+      "verdict_MSCI": "target"
+    }
+  },
+  "cost": {
+    "0": 2344360.3,
+    "1": 2280494.7,
+    "2": 2218279.1,
+    "5": 2041133.8
+  },
+  "starts": {
+    "2020-01-01": {
+      "btc": 579308.36,
+      "msci": 122174.72,
+      "blend": 350741.54,
+      "PRIMARY": 2180494.7,
+      "mean": 579308.36,
+      "trend": 530893.0,
+      "momentum": 476395.45,
+      "power law": 579308.36,
+      "cycle": 330219.63,
+      "published risk": 200006.46,
+      "ridge": 2007100.2,
+      "forest": 3864183.7,
+      "boosting": 4569226.0,
+      "network": 579308.36,
+      "average": 2180494.7
+    },
+    "2020-02-01": {
+      "btc": 405842.89,
+      "msci": 125046.28,
+      "blend": 265444.59,
+      "PRIMARY": 1598156.7,
+      "mean": 405842.89,
+      "trend": 1202665.7,
+      "momentum": 329209.42,
+      "power law": 405842.89,
+      "cycle": 335780.13,
+      "published risk": 123398.01,
+      "ridge": 1469039.6,
+      "forest": 2851905.6,
+      "boosting": 3291853.1,
+      "network": 405842.89,
+      "average": 1598156.7
+    },
+    "2020-03-01": {
+      "btc": 428946.2,
+      "msci": 137188.15,
+      "blend": 283067.18,
+      "PRIMARY": 1675716.4,
+      "mean": 428946.2,
+      "trend": 594197.63,
+      "momentum": 344445.49,
+      "power law": 428946.2,
+      "cycle": 359291.67,
+      "published risk": 365977.78,
+      "ridge": 1472296.9,
+      "forest": 2611174.0,
+      "boosting": 3277395.4,
+      "network": 428946.2,
+      "average": 1675716.4
+    },
+    "2020-04-01": {
+      "btc": 656897.17,
+      "msci": 197218.42,
+      "blend": 427057.79,
+      "PRIMARY": 2440966.7,
+      "mean": 656897.17,
+      "trend": 1192521.8,
+      "momentum": 508800.04,
+      "power law": 656897.17,
+      "cycle": 475534.42,
+      "published risk": 309640.01,
+      "ridge": 2034899.3,
+      "forest": 2730461.7,
+      "boosting": 7393358.6,
+      "network": 656897.17,
+      "average": 2440966.7
+    },
+    "2020-05-01": {
+      "btc": 438359.49,
+      "msci": 162843.83,
+      "blend": 300601.66,
+      "PRIMARY": 1707317.6,
+      "mean": 438359.49,
+      "trend": 1339704.0,
+      "momentum": 438928.5,
+      "power law": 438359.49,
+      "cycle": 408971.39,
+      "published risk": 192534.28,
+      "ridge": 1371955.0,
+      "forest": 2403106.6,
+      "boosting": 3003502.9,
+      "network": 438359.49,
+      "average": 1707317.6
+    },
+    "2020-06-01": {
+      "btc": 391123.32,
+      "msci": 141250.81,
+      "blend": 266187.06,
+      "PRIMARY": 1548741.8,
+      "mean": 391123.32,
+      "trend": 1213383.0,
+      "momentum": 343533.1,
+      "power law": 391123.32,
+      "cycle": 367158.61,
+      "published risk": 343185.79,
+      "ridge": 1242804.3,
+      "forest": 2657612.1,
+      "boosting": 2751396.0,
+      "network": 391123.32,
+      "average": 1548741.8
+    },
+    "2020-07-01": {
+      "btc": 408877.14,
+      "msci": 136251.08,
+      "blend": 272564.11,
+      "PRIMARY": 1608342.9,
+      "mean": 408877.14,
+      "trend": 899679.53,
+      "momentum": 409414.99,
+      "power law": 408877.14,
+      "cycle": 357477.14,
+      "published risk": 163200.8,
+      "ridge": 1291345.9,
+      "forest": 2152110.9,
+      "boosting": 3257517.8,
+      "network": 408877.14,
+      "average": 1608342.9
+    },
+    "2020-08-01": {
+      "btc": 312183.1,
+      "msci": 124086.63,
+      "blend": 218134.87,
+      "PRIMARY": 1283733.0,
+      "mean": 312183.1,
+      "trend": 763897.71,
+      "momentum": 311240.34,
+      "power law": 312183.1,
+      "cycle": 333921.86,
+      "published risk": 101650.72,
+      "ridge": 1026970.0,
+      "forest": 2575996.1,
+      "boosting": 4264696.0,
+      "network": 312183.1,
+      "average": 1283733.0
+    },
+    "2020-09-01": {
+      "btc": 293175.6,
+      "msci": 110814.98,
+      "blend": 201995.29,
+      "PRIMARY": 1219923.2,
+      "mean": 293175.6,
+      "trend": 951447.02,
+      "momentum": 292276.31,
+      "power law": 293175.6,
+      "cycle": 293175.6,
+      "published risk": 92351.753,
+      "ridge": 975000.64,
+      "forest": 2452594.6,
+      "boosting": 2124941.6,
+      "network": 293175.6,
+      "average": 1219923.2
+    },
+    "2020-10-01": {
+      "btc": 343009.28,
+      "msci": 118626.07,
+      "blend": 230817.68,
+      "PRIMARY": 1387219.0,
+      "mean": 343009.28,
+      "trend": 698887.15,
+      "momentum": 341996.01,
+      "power law": 343009.28,
+      "cycle": 343009.28,
+      "published risk": 116731.69,
+      "ridge": 1111253.3,
+      "forest": 2776127.4,
+      "boosting": 2340113.6,
+      "network": 343009.28,
+      "average": 1387219.0
+    },
+    "2020-11-01": {
+      "btc": 244106.72,
+      "msci": 124155.48,
+      "blend": 184131.1,
+      "PRIMARY": 1055194.9,
+      "mean": 244106.72,
+      "trend": 925015.36,
+      "momentum": 251175.65,
+      "power law": 244106.72,
+      "cycle": 124155.48,
+      "published risk": 75091.651,
+      "ridge": 840839.02,
+      "forest": 2656164.4,
+      "boosting": 2095866.0,
+      "network": 244106.72,
+      "average": 1055194.9
+    },
+    "2020-12-01": {
+      "btc": 147254.37,
+      "msci": 98792.469,
+      "blend": 123023.42,
+      "PRIMARY": 730053.47,
+      "mean": 147254.37,
+      "trend": 636514.31,
+      "momentum": 146688.84,
+      "power law": 147254.37,
+      "cycle": 98792.469,
+      "published risk": 20963.282,
+      "ridge": 576030.26,
+      "forest": 1505237.4,
+      "boosting": 1477817.1,
+      "network": 147254.37,
+      "average": 730053.47
+    },
+    "2021-01-01": {
+      "btc": 50513.948,
+      "msci": 94693.943,
+      "blend": 72603.945,
+      "PRIMARY": 405287.84,
+      "mean": 50513.948,
+      "trend": 302510.84,
+      "momentum": 53605.932,
+      "power law": 50513.948,
+      "cycle": 94693.943,
+      "published risk": -23414.063,
+      "ridge": 311527.55,
+      "forest": 1105559.7,
+      "boosting": 751743.46,
+      "network": 50513.948,
+      "average": 405287.84
+    },
+    "2021-02-01": {
+      "btc": 39084.578,
+      "msci": 92044.558,
+      "blend": 65564.568,
+      "PRIMARY": 366918.5,
+      "mean": 39084.578,
+      "trend": 191508.43,
+      "momentum": 39231.581,
+      "power law": 39084.578,
+      "cycle": 92044.558,
+      "published risk": -50932.825,
+      "ridge": 280277.95,
+      "forest": 515539.33,
+      "boosting": 1410887.9,
+      "network": 39084.578,
+      "average": 366918.5
+    },
+    "2021-03-01": {
+      "btc": -3167.1592,
+      "msci": 85948.728,
+      "blend": 41390.784,
+      "PRIMARY": 225075.9,
+      "mean": -3167.1592,
+      "trend": 188442.92,
+      "momentum": -11337.373,
+      "power law": -3167.1592,
+      "cycle": 85948.728,
+      "published risk": -13816.389,
+      "ridge": 164755.41,
+      "forest": 284287.56,
+      "boosting": 517924.42,
+      "network": -3167.1592,
+      "average": 225075.9
+    },
+    "2021-04-01": {
+      "btc": -20119.294,
+      "msci": 81446.72,
+      "blend": 30663.713,
+      "PRIMARY": 168166.17,
+      "mean": -20119.294,
+      "trend": 44050.412,
+      "momentum": -20034.865,
+      "power law": -20119.294,
+      "cycle": 81446.72,
+      "published risk": -53640.561,
+      "ridge": 118405.75,
+      "forest": 253523.86,
+      "boosting": 342934.24,
+      "network": -20119.294,
+      "average": 168166.17
+    },
+    "2021-05-01": {
+      "btc": -18302.005,
+      "msci": 74904.927,
+      "blend": 28301.461,
+      "PRIMARY": 174266.96,
+      "mean": -18302.005,
+      "trend": 60494.167,
+      "momentum": -18215.656,
+      "power law": -18302.005,
+      "cycle": 74904.927,
+      "published risk": -55267.261,
+      "ridge": 123374.48,
+      "forest": 261566.54,
+      "boosting": 413987.62,
+      "network": -18302.005,
+      "average": 174266.96
+    },
+    "2021-06-01": {
+      "btc": 30822.323,
+      "msci": 72859.976,
+      "blend": 51841.149,
+      "PRIMARY": 339181.42,
+      "mean": 30822.323,
+      "trend": 156997.98,
+      "momentum": 23836.441,
+      "power law": 30822.323,
+      "cycle": 72859.976,
+      "published risk": -21956.407,
+      "ridge": 257687.71,
+      "forest": 590681.82,
+      "boosting": 723044.11,
+      "network": 30822.323,
+      "average": 339181.42
+    },
+    "2021-07-01": {
+      "btc": 42058.567,
+      "msci": 69703.31,
+      "blend": 55880.938,
+      "PRIMARY": 376902.42,
+      "mean": 42058.567,
+      "trend": 197741.63,
+      "momentum": 24836.196,
+      "power law": 42058.567,
+      "cycle": 69703.31,
+      "published risk": -21905.502,
+      "ridge": 288409.28,
+      "forest": 528701.15,
+      "boosting": 1443194.6,
+      "network": 42058.567,
+      "average": 376902.42
+    },
+    "2021-08-01": {
+      "btc": 20057.271,
+      "msci": 67112.301,
+      "blend": 43584.786,
+      "PRIMARY": 303042.24,
+      "mean": 20057.271,
+      "trend": 221850.25,
+      "momentum": 5502.2122,
+      "power law": 20057.271,
+      "cycle": 67112.301,
+      "published risk": -23097.839,
+      "ridge": 228254.46,
+      "forest": 431331.17,
+      "boosting": 579392.15,
+      "network": 20057.271,
+      "average": 303042.24
+    },
+    "2021-09-01": {
+      "btc": -2309.7359,
+      "msci": 62797.3,
+      "blend": 30243.782,
+      "PRIMARY": 227954.34,
+      "mean": -2309.7359,
+      "trend": 143864.81,
+      "momentum": -2533.1774,
+      "power law": -2309.7359,
+      "cycle": 62797.3,
+      "published risk": -40279.644,
+      "ridge": 167099.73,
+      "forest": 534229.71,
+      "boosting": 430694.87,
+      "network": -2309.7359,
+      "average": 227954.34
+    },
+    "2021-10-01": {
+      "btc": -2074.1223,
+      "msci": 69130.934,
+      "blend": 33528.406,
+      "PRIMARY": 228745.32,
+      "mean": -2074.1223,
+      "trend": 254471.07,
+      "momentum": -2298.1027,
+      "power law": -2074.1223,
+      "cycle": 69130.934,
+      "published risk": -40135.608,
+      "ridge": 136206.82,
+      "forest": 538310.06,
+      "boosting": 401509.28,
+      "network": -2074.1223,
+      "average": 228745.32
+    },
+    "2021-11-01": {
+      "btc": -23491.925,
+      "msci": 60423.334,
+      "blend": 18465.705,
+      "PRIMARY": 156843.97,
+      "mean": -23491.925,
+      "trend": 60353.858,
+      "momentum": -23666.917,
+      "power law": -23491.925,
+      "cycle": 60423.334,
+      "published risk": -53228.814,
+      "ridge": 109184.47,
+      "forest": 506052.96,
+      "boosting": 711967.36,
+      "network": -23491.925,
+      "average": 156843.97
+    },
+    "2021-12-01": {
+      "btc": -17125.497,
+      "msci": 66441.55,
+      "blend": 24658.027,
+      "PRIMARY": 178216.6,
+      "mean": -17125.497,
+      "trend": 122170.47,
+      "momentum": -17315.051,
+      "power law": -17125.497,
+      "cycle": 66441.55,
+      "published risk": -49336.867,
+      "ridge": 240535.35,
+      "forest": 559117.98,
+      "boosting": 534760.07,
+      "network": -17125.497,
+      "average": 178216.6
+    },
+    "2022-01-01": {
+      "btc": 2428.0093,
+      "msci": 57275.738,
+      "blend": 29851.874,
+      "PRIMARY": 243859.35,
+      "mean": 2428.0093,
+      "trend": 207113.02,
+      "momentum": 4532.1712,
+      "power law": 2428.0093,
+      "cycle": 57275.738,
+      "published risk": -36628.679,
+      "ridge": 221782.32,
+      "forest": 535671.07,
+      "boosting": 533090.12,
+      "network": 2428.0093,
+      "average": 243859.35
+    },
+    "2022-02-01": {
+      "btc": 21916.914,
+      "msci": 65396.604,
+      "blend": 43656.759,
+      "PRIMARY": 326560.89,
+      "mean": 21916.914,
+      "trend": 222970.67,
+      "momentum": 6262.1039,
+      "power law": 21916.914,
+      "cycle": 65396.604,
+      "published risk": -25469.324,
+      "ridge": 238397.42,
+      "forest": 554979.94,
+      "boosting": 565779.46,
+      "network": 21916.914,
+      "average": 326560.89
+    },
+    "2022-03-01": {
+      "btc": 6682.4722,
+      "msci": 74586.812,
+      "blend": 40634.642,
+      "PRIMARY": 357445.2,
+      "mean": 6682.4722,
+      "trend": 245702.43,
+      "momentum": -3655.1381,
+      "power law": 6682.4722,
+      "cycle": 74586.812,
+      "published risk": -18698.589,
+      "ridge": 257200.36,
+      "forest": 559767.16,
+      "boosting": 559012.8,
+      "network": 6682.4722,
+      "average": 357445.2
+    },
+    "2022-04-01": {
+      "btc": 1405.3335,
+      "msci": 66115.662,
+      "blend": 33760.498,
+      "PRIMARY": 335249.44,
+      "mean": 1405.3335,
+      "trend": 125405.53,
+      "momentum": 1173.3947,
+      "power law": 1405.3335,
+      "cycle": 66115.662,
+      "published risk": -38008.535,
+      "ridge": 239868.59,
+      "forest": 557827.45,
+      "boosting": 740778.54,
+      "network": 1405.3335,
+      "average": 335249.44
+    },
+    "2022-05-01": {
+      "btc": 22064.467,
+      "msci": 81579.777,
+      "blend": 51822.122,
+      "PRIMARY": 375767.88,
+      "mean": 22064.467,
+      "trend": 164299.63,
+      "momentum": 97783.238,
+      "power law": 22064.467,
+      "cycle": 81579.777,
+      "published risk": -7633.4053,
+      "ridge": 271507.79,
+      "forest": 595451.05,
+      "boosting": 819048.68,
+      "network": 22064.467,
+      "average": 375767.88
+    },
+    "2022-06-01": {
+      "btc": 56286.257,
+      "msci": 82867.777,
+      "blend": 69577.017,
+      "PRIMARY": 379142.65,
+      "mean": 56286.257,
+      "trend": 245321.99,
+      "momentum": 99186.174,
+      "power law": 56286.257,
+      "cycle": 82867.777,
+      "published risk": 18262.339,
+      "ridge": 274143.01,
+      "forest": 600384.09,
+      "boosting": 597404.96,
+      "network": 56286.257,
+      "average": 379142.65
+    },
+    "2022-07-01": {
+      "btc": 143037.3,
+      "msci": 96862.475,
+      "blend": 119949.89,
+      "PRIMARY": 415810.98,
+      "mean": 143037.3,
+      "trend": 351751.92,
+      "momentum": 114429.7,
+      "power law": 143037.3,
+      "cycle": 96862.475,
+      "published risk": 83907.145,
+      "ridge": 302775.82,
+      "forest": 653983.82,
+      "boosting": 643096.74,
+      "network": 143037.3,
+      "average": 415810.98
+    },
+    "2022-08-01": {
+      "btc": 104821.68,
+      "msci": 83861.178,
+      "blend": 94341.431,
+      "PRIMARY": 381745.52,
+      "mean": 104821.68,
+      "trend": 321917.08,
+      "momentum": 109282.58,
+      "power law": 104821.68,
+      "cycle": 83861.178,
+      "published risk": 61908.437,
+      "ridge": 276175.49,
+      "forest": 594815.19,
+      "boosting": 594020.75,
+      "network": 104821.68,
+      "average": 381745.52
+    },
+    "2022-09-01": {
+      "btc": 136763.85,
+      "msci": 92923.807,
+      "blend": 114843.83,
+      "PRIMARY": 405491.04,
+      "mean": 136763.85,
+      "trend": 180811.51,
+      "momentum": 140355.08,
+      "power law": 136763.85,
+      "cycle": 92923.807,
+      "published risk": 36948.28,
+      "ridge": 294717.4,
+      "forest": 663989.22,
+      "boosting": 822440.67,
+      "network": 136763.85,
+      "average": 405491.04
+    },
+    "2022-10-01": {
+      "btc": 140798.98,
+      "msci": 107167.0,
+      "blend": 123982.99,
+      "PRIMARY": 442810.47,
+      "mean": 140798.98,
+      "trend": 291207.91,
+      "momentum": 158100.04,
+      "power law": 140798.98,
+      "cycle": 107167.0,
+      "published risk": 47206.077,
+      "ridge": 323858.63,
+      "forest": 720393.07,
+      "boosting": 525959.8,
+      "network": 140798.98,
+      "average": 442810.47
+    },
+    "2022-11-01": {
+      "btc": 130128.21,
+      "msci": 97448.808,
+      "blend": 113788.51,
+      "PRIMARY": 417916.12,
+      "mean": 130128.21,
+      "trend": 353097.42,
+      "momentum": 146238.76,
+      "power law": 130128.21,
+      "cycle": 97448.808,
+      "published risk": 83164.766,
+      "ridge": 316460.68,
+      "forest": 681908.48,
+      "boosting": 563933.3,
+      "network": 130128.21,
+      "average": 417916.12
+    },
+    "2022-12-01": {
+      "btc": 178219.57,
+      "msci": 83162.667,
+      "blend": 130691.12,
+      "PRIMARY": 358537.0,
+      "mean": 178219.57,
+      "trend": 298765.34,
+      "momentum": 186507.51,
+      "power law": 178219.57,
+      "cycle": 83162.667,
+      "published risk": 70082.167,
+      "ridge": 315097.66,
+      "forest": 625334.55,
+      "boosting": 628740.4,
+      "network": 178219.57,
+      "average": 358537.0
+    },
+    "2023-01-01": {
+      "btc": 182462.1,
+      "msci": 93024.875,
+      "blend": 137743.49,
+      "PRIMARY": 365529.16,
+      "mean": 182462.1,
+      "trend": 365784.27,
+      "momentum": 202236.38,
+      "power law": 182462.1,
+      "cycle": 93024.875,
+      "published risk": 73368.505,
+      "ridge": 332470.3,
+      "forest": 665154.42,
+      "boosting": 716891.22,
+      "network": 182462.1,
+      "average": 365529.16
+    },
+    "2023-02-01": {
+      "btc": 99642.347,
+      "msci": 78103.939,
+      "blend": 88873.143,
+      "PRIMARY": 229032.94,
+      "mean": 99642.347,
+      "trend": 327475.82,
+      "momentum": 96986.273,
+      "power law": 99642.347,
+      "cycle": 78103.939,
+      "published risk": 99642.347,
+      "ridge": 299040.09,
+      "forest": 419285.28,
+      "boosting": 464292.02,
+      "network": 99642.347,
+      "average": 229032.94
+    },
+    "2023-03-01": {
+      "btc": 100989.84,
+      "msci": 85004.039,
+      "blend": 92996.94,
+      "PRIMARY": 231253.76,
+      "mean": 100989.84,
+      "trend": 290474.57,
+      "momentum": 108322.36,
+      "power law": 100989.84,
+      "cycle": 85004.039,
+      "published risk": 100989.84,
+      "ridge": 246165.0,
+      "forest": 373434.05,
+      "boosting": 413153.08,
+      "network": 100989.84,
+      "average": 231253.76
+    },
+    "2023-04-01": {
+      "btc": 67448.616,
+      "msci": 78134.066,
+      "blend": 72791.341,
+      "PRIMARY": 175974.06,
+      "mean": 67448.616,
+      "trend": 216335.16,
+      "momentum": 65220.852,
+      "power law": 67448.616,
+      "cycle": 78134.066,
+      "published risk": 67448.616,
+      "ridge": 231953.88,
+      "forest": 335546.88,
+      "boosting": 250546.35,
+      "network": 67448.616,
+      "average": 175974.06
+    },
+    "2023-05-01": {
+      "btc": 69115.819,
+      "msci": 75975.692,
+      "blend": 72545.756,
+      "PRIMARY": 178721.8,
+      "mean": 69115.819,
+      "trend": 194463.24,
+      "momentum": 75285.504,
+      "power law": 69115.819,
+      "cycle": 75975.692,
+      "published risk": 69115.819,
+      "ridge": 235258.98,
+      "forest": 298354.4,
+      "boosting": 451427.91,
+      "network": 69115.819,
+      "average": 178721.8
+    },
+    "2023-06-01": {
+      "btc": 75120.825,
+      "msci": 75447.899,
+      "blend": 75284.362,
+      "PRIMARY": 188618.72,
+      "mean": 75120.825,
+      "trend": 253293.05,
+      "momentum": 78934.855,
+      "power law": 75120.825,
+      "cycle": 75447.899,
+      "published risk": 57859.942,
+      "ridge": 247163.44,
+      "forest": 348351.46,
+      "boosting": 339395.28,
+      "network": 75120.825,
+      "average": 188618.72
+    },
+    "2023-07-01": {
+      "btc": 50520.545,
+      "msci": 67123.534,
+      "blend": 58822.04,
+      "PRIMARY": 148074.71,
+      "mean": 50520.545,
+      "trend": 192424.95,
+      "momentum": 53798.795,
+      "power law": 50520.545,
+      "cycle": 67123.534,
+      "published risk": 50520.545,
+      "ridge": 198395.29,
+      "forest": 285368.82,
+      "boosting": 311750.56,
+      "network": 50520.545,
+      "average": 148074.71
+    },
+    "2023-08-01": {
+      "btc": 60809.734,
+      "msci": 63060.102,
+      "blend": 61934.918,
+      "PRIMARY": 165032.44,
+      "mean": 60809.734,
+      "trend": 212414.35,
+      "momentum": 66676.397,
+      "power law": 60809.734,
+      "cycle": 63060.102,
+      "published risk": 64048.161,
+      "ridge": 218792.81,
+      "forest": 278789.31,
+      "boosting": 339896.75,
+      "network": 60809.734,
+      "average": 165032.44
+    },
+    "2023-09-01": {
+      "btc": 83630.13,
+      "msci": 65650.2,
+      "blend": 74640.165,
+      "PRIMARY": 202643.01,
+      "mean": 83630.13,
+      "trend": 246904.43,
+      "momentum": 81187.086,
+      "power law": 83630.13,
+      "cycle": 65650.2,
+      "published risk": 83630.13,
+      "ridge": 264032.48,
+      "forest": 377636.26,
+      "boosting": 150915.94,
+      "network": 83630.13,
+      "average": 202643.01
+    },
+    "2023-10-01": {
+      "btc": 68184.851,
+      "msci": 74521.1,
+      "blend": 71352.975,
+      "PRIMARY": 177187.46,
+      "mean": 68184.851,
+      "trend": 217726.02,
+      "momentum": 71847.819,
+      "power law": 68184.851,
+      "cycle": 74521.1,
+      "published risk": 68184.851,
+      "ridge": 175210.52,
+      "forest": 330593.69,
+      "boosting": 164352.99,
+      "network": 68184.851,
+      "average": 177187.46
+    },
+    "2023-11-01": {
+      "btc": 36080.15,
+      "msci": 76276.369,
+      "blend": 56178.26,
+      "PRIMARY": 124275.32,
+      "mean": 36080.15,
+      "trend": 164370.76,
+      "momentum": 34269.718,
+      "power law": 36080.15,
+      "cycle": 76276.369,
+      "published risk": 36080.15,
+      "ridge": 177978.49,
+      "forest": 253955.06,
+      "boosting": 234276.65,
+      "network": 36080.15,
+      "average": 124275.32
+    },
+    "2023-12-01": {
+      "btc": 21368.498,
+      "msci": 61983.668,
+      "blend": 41676.083,
+      "PRIMARY": 100028.87,
+      "mean": 21368.498,
+      "trend": 159875.22,
+      "momentum": 19753.792,
+      "power law": 21368.498,
+      "cycle": 61983.668,
+      "published risk": 21368.498,
+      "ridge": 140603.62,
+      "forest": 215688.91,
+      "boosting": 229910.11,
+      "network": 21368.498,
+      "average": 100028.87
+    },
+    "2024-01-01": {
+      "btc": 5031.0563,
+      "msci": 56825.531,
+      "blend": 30928.294,
+      "PRIMARY": 73102.939,
+      "mean": 5031.0563,
+      "trend": 124893.35,
+      "momentum": 7318.5718,
+      "power law": 5031.0563,
+      "cycle": 56825.531,
+      "published risk": 5031.0563,
+      "ridge": 108215.91,
+      "forest": 168904.78,
+      "boosting": 115504.12,
+      "network": 5031.0563,
+      "average": 73102.939
+    },
+    "2024-02-01": {
+      "btc": 9417.9349,
+      "msci": 52389.335,
+      "blend": 30903.635,
+      "PRIMARY": 80333.006,
+      "mean": 9417.9349,
+      "trend": 90517.716,
+      "momentum": 11800.994,
+      "power law": 9417.9349,
+      "cycle": 52389.335,
+      "published risk": 9417.9349,
+      "ridge": 116912.56,
+      "forest": 180136.25,
+      "boosting": 168793.78,
+      "network": 9417.9349,
+      "average": 80333.006
+    },
+    "2024-03-01": {
+      "btc": -25416.179,
+      "msci": 46155.55,
+      "blend": 10369.686,
+      "PRIMARY": 22922.487,
+      "mean": -25416.179,
+      "trend": 29864.81,
+      "momentum": -22695.211,
+      "power law": -25416.179,
+      "cycle": 46155.55,
+      "published risk": -25416.179,
+      "ridge": 47856.635,
+      "forest": 75683.112,
+      "boosting": 116126.47,
+      "network": -25416.179,
+      "average": 22922.487
+    },
+    "2024-04-01": {
+      "btc": -32509.414,
+      "msci": 43161.621,
+      "blend": 5326.1034,
+      "PRIMARY": 11232.041,
+      "mean": -32509.414,
+      "trend": 17514.119,
+      "momentum": -25595.97,
+      "power law": -32509.414,
+      "cycle": 43161.621,
+      "published risk": -32509.414,
+      "ridge": 33794.846,
+      "forest": 68501.942,
+      "boosting": 81785.37,
+      "network": -32509.414,
+      "average": 11232.041
+    },
+    "2024-05-01": {
+      "btc": -17301.404,
+      "msci": 49255.801,
+      "blend": 15977.198,
+      "PRIMARY": 36296.543,
+      "mean": -17301.404,
+      "trend": 66838.179,
+      "momentum": -24213.425,
+      "power law": -17301.404,
+      "cycle": 49255.801,
+      "published risk": -17301.404,
+      "ridge": 63943.545,
+      "forest": 72232.813,
+      "boosting": 114899.84,
+      "network": -17301.404,
+      "average": 36296.543
+    },
+    "2024-06-01": {
+      "btc": -31995.329,
+      "msci": 41632.584,
+      "blend": 4818.6279,
+      "PRIMARY": 12079.311,
+      "mean": -31995.329,
+      "trend": 45612.157,
+      "momentum": -30514.226,
+      "power law": -31995.329,
+      "cycle": 41632.584,
+      "published risk": -31995.329,
+      "ridge": 34813.981,
+      "forest": 57028.43,
+      "boosting": 95206.355,
+      "network": -31995.329,
+      "average": 12079.311
+    },
+    "2024-07-01": {
+      "btc": -25530.687,
+      "msci": 38826.472,
+      "blend": 6647.8925,
+      "PRIMARY": 22733.765,
+      "mean": -25530.687,
+      "trend": 44675.833,
+      "momentum": -17902.371,
+      "power law": -25530.687,
+      "cycle": 38826.472,
+      "published risk": -25530.687,
+      "ridge": 47629.631,
+      "forest": 85925.544,
+      "boosting": 86909.332,
+      "network": -25530.687,
+      "average": 22733.765
+    },
+    "2024-08-01": {
+      "btc": -25776.22,
+      "msci": 39297.692,
+      "blend": 6760.7361,
+      "PRIMARY": 22329.099,
+      "mean": -25776.22,
+      "trend": 29237.909,
+      "momentum": -23068.387,
+      "power law": -25776.22,
+      "cycle": 39297.692,
+      "published risk": -25776.22,
+      "ridge": 47142.881,
+      "forest": 74835.031,
+      "boosting": 102935.25,
+      "network": -25776.22,
+      "average": 22329.099
+    },
+    "2024-09-01": {
+      "btc": -18909.167,
+      "msci": 35884.647,
+      "blend": 8487.7396,
+      "PRIMARY": 33646.77,
+      "mean": -18909.167,
+      "trend": 63594.638,
+      "momentum": -17143.056,
+      "power law": -18909.167,
+      "cycle": 35884.647,
+      "published risk": -18909.167,
+      "ridge": 60756.28,
+      "forest": 87245.462,
+      "boosting": 58541.1,
+      "network": -18909.167,
+      "average": 33646.77
+    },
+    "2024-10-01": {
+      "btc": -23732.028,
+      "msci": 31867.742,
+      "blend": 4067.8571,
+      "PRIMARY": 25698.156,
+      "mean": -23732.028,
+      "trend": 53864.881,
+      "momentum": -20949.619,
+      "power law": -23732.028,
+      "cycle": 31867.742,
+      "published risk": -34283.721,
+      "ridge": 51195.333,
+      "forest": 54795.506,
+      "boosting": 53854.445,
+      "network": -23732.028,
+      "average": 25698.156
+    },
+    "2024-11-01": {
+      "btc": -32010.069,
+      "msci": 32944.213,
+      "blend": 467.0717,
+      "PRIMARY": 12055.017,
+      "mean": -32010.069,
+      "trend": 28233.972,
+      "momentum": -32914.618,
+      "power law": -32010.069,
+      "cycle": 32944.213,
+      "published risk": -32010.069,
+      "ridge": 34784.759,
+      "forest": 21389.394,
+      "boosting": 42550.048,
+      "network": -32010.069,
+      "average": 12055.017
+    },
+    "2024-12-01": {
+      "btc": -50828.539,
+      "msci": 27019.121,
+      "blend": -11904.709,
+      "PRIMARY": -18959.928,
+      "mean": -50828.539,
+      "trend": -7259.0363,
+      "momentum": -49757.614,
+      "power law": -50828.539,
+      "cycle": 27019.121,
+      "published risk": -50828.539,
+      "ridge": -2521.3972,
+      "forest": 13540.983,
+      "boosting": 34439.698,
+      "network": -50828.539,
+      "average": -18959.928
+    },
+    "2025-01-01": {
+      "btc": -51604.904,
+      "msci": 31314.224,
+      "blend": -10145.34,
+      "PRIMARY": -20239.465,
+      "mean": -51604.904,
+      "trend": -9436.5085,
+      "momentum": -50550.887,
+      "power law": -51604.904,
+      "cycle": 31314.224,
+      "published risk": -51604.904,
+      "ridge": -4060.4803,
+      "forest": 11748.292,
+      "boosting": 30038.705,
+      "network": -51604.904,
+      "average": -20239.465
+    },
+    "2025-02-01": {
+      "btc": -53511.405,
+      "msci": 27878.328,
+      "blend": -12816.539,
+      "PRIMARY": -23381.592,
+      "mean": -53511.405,
+      "trend": -13004.213,
+      "momentum": -51815.408,
+      "power law": -53511.405,
+      "cycle": 27878.328,
+      "published risk": -53511.405,
+      "ridge": -7839.9705,
+      "forest": 9504.4589,
+      "boosting": 24915.895,
+      "network": -53511.405,
+      "average": -23381.592
+    },
+    "2025-03-01": {
+      "btc": -45285.943,
+      "msci": 28750.846,
+      "blend": -8267.5486,
+      "PRIMARY": -9825.1088,
+      "mean": -45285.943,
+      "trend": 3194.7054,
+      "momentum": -32723.68,
+      "power law": -45285.943,
+      "cycle": 28750.846,
+      "published risk": -45285.943,
+      "ridge": 8466.3702,
+      "forest": 4688.9918,
+      "boosting": 44780.704,
+      "network": -45285.943,
+      "average": -9825.1088
+    },
+    "2025-04-01": {
+      "btc": -44633.719,
+      "msci": 32682.08,
+      "blend": -5975.8196,
+      "PRIMARY": -8750.1707,
+      "mean": -44633.719,
+      "trend": 3608.9228,
+      "momentum": -30600.106,
+      "power law": -44633.719,
+      "cycle": 32682.08,
+      "published risk": -44633.719,
+      "ridge": -6490.8396,
+      "forest": 5936.9466,
+      "boosting": 48770.437,
+      "network": -44633.719,
+      "average": -8750.1707
+    },
+    "2025-05-01": {
+      "btc": -51289.756,
+      "msci": 31670.545,
+      "blend": -9809.6053,
+      "PRIMARY": -19720.065,
+      "mean": -51289.756,
+      "trend": -1730.7565,
+      "momentum": -38943.239,
+      "power law": -51289.756,
+      "cycle": 31670.545,
+      "published risk": -51289.756,
+      "ridge": -7203.7297,
+      "forest": -6798.6066,
+      "boosting": 37161.294,
+      "network": -51289.756,
+      "average": -19720.065
+    },
+    "2025-06-01": {
+      "btc": -54961.699,
+      "msci": 23928.059,
+      "blend": -15516.82,
+      "PRIMARY": -25771.837,
+      "mean": -54961.699,
+      "trend": -12501.492,
+      "momentum": -43545.904,
+      "power law": -54961.699,
+      "cycle": 23928.059,
+      "published risk": -54961.699,
+      "ridge": -13441.752,
+      "forest": -13824.443,
+      "boosting": 3012.4994,
+      "network": -54961.699,
+      "average": -25771.837
+    },
+    "2025-07-01": {
+      "btc": -55367.156,
+      "msci": 19563.79,
+      "blend": -17901.683,
+      "PRIMARY": -26440.077,
+      "mean": -55367.156,
+      "trend": -13289.199,
+      "momentum": -43121.8,
+      "power law": -55367.156,
+      "cycle": 19563.79,
+      "published risk": -59282.561,
+      "ridge": -11518.853,
+      "forest": -12427.258,
+      "boosting": -615.20398,
+      "network": -55367.156,
+      "average": -26440.077
+    },
+    "2025-08-01": {
+      "btc": -58459.035,
+      "msci": 19698.236,
+      "blend": -19380.4,
+      "PRIMARY": -31535.84,
+      "mean": -58459.035,
+      "trend": -21650.708,
+      "momentum": -47929.706,
+      "power law": -58459.035,
+      "cycle": 19698.236,
+      "published risk": -58459.035,
+      "ridge": -17648.263,
+      "forest": -20516.19,
+      "boosting": 13577.158,
+      "network": -58459.035,
+      "average": -31535.84
+    },
+    "2025-09-01": {
+      "btc": -57539.81,
+      "msci": 15864.883,
+      "blend": -20837.463,
+      "PRIMARY": -30020.854,
+      "mean": -57539.81,
+      "trend": -20542.712,
+      "momentum": -46777.486,
+      "power law": -57539.81,
+      "cycle": 15864.883,
+      "published risk": -57539.81,
+      "ridge": -15825.97,
+      "forest": -18757.359,
+      "boosting": 14091.481,
+      "network": -57539.81,
+      "average": -30020.854
+    },
+    "2025-10-01": {
+      "btc": -59957.692,
+      "msci": 10902.701,
+      "blend": -24527.495,
+      "PRIMARY": -34005.794,
+      "mean": -59957.692,
+      "trend": -19217.664,
+      "momentum": -49808.225,
+      "power law": -59957.692,
+      "cycle": 10902.701,
+      "published risk": -55317.691,
+      "ridge": 10902.701,
+      "forest": -14076.685,
+      "boosting": 10285.595,
+      "network": -59957.692,
+      "average": -34005.794
+    },
+    "2025-11-01": {
+      "btc": -55872.83,
+      "msci": 9107.7625,
+      "blend": -23382.534,
+      "PRIMARY": -27273.485,
+      "mean": -55872.83,
+      "trend": -16772.937,
+      "momentum": -54262.983,
+      "power law": -55872.83,
+      "cycle": 9107.7625,
+      "published risk": -55872.83,
+      "ridge": 9107.7625,
+      "forest": 4359.1119,
+      "boosting": 8617.867,
+      "network": -55872.83,
+      "average": -27273.485
+    },
+    "2025-12-01": {
+      "btc": -44980.106,
+      "msci": 9420.6224,
+      "blend": -17779.742,
+      "PRIMARY": -22715.687,
+      "mean": -44980.106,
+      "trend": -3713.2952,
+      "momentum": -31779.316,
+      "power law": -44980.106,
+      "cycle": 9420.6224,
+      "published risk": -44980.106,
+      "ridge": 9420.6224,
+      "forest": -15224.945,
+      "boosting": 12186.501,
+      "network": -44980.106,
+      "average": -22715.687
+    }
+  },
+  "all": {
+    "mean | 0 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 0 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 0 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 2 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 2 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 2 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 5 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 5 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 5 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 10 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "mean | 10 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "mean | 10 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "mean | 20 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "mean | 20 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "mean | 20 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "mean | 50 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "mean | 50 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "mean | 50 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "trend | 0 points | every 1": {
+      "final": 867565.8,
+      "gain": 767565.8,
+      "cagr": 0.36421971,
+      "maxfall": -0.57834425,
+      "vol": 0.48043055,
+      "trades": 36,
+      "share": [
+        0.68682259,
+        0.31317741,
+        0.0
+      ],
+      "vs_BLEND": 1.1884086,
+      "verdict_BLEND": "target",
+      "vs_BTC": 0.32496933,
+      "verdict_BTC": "valuable",
+      "vs_MSCI": 5.2825258,
+      "verdict_MSCI": "target"
+    },
+    "trend | 0 points | every 5": {
+      "final": 630893.0,
+      "gain": 530893.0,
+      "cagr": 0.30315623,
+      "maxfall": -0.68499416,
+      "vol": 0.48567286,
+      "trades": 20,
+      "share": [
+        0.69024529,
+        0.30975471,
+        0.0
+      ],
+      "vs_BLEND": 0.51363026,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.083574407,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.345359,
+      "verdict_MSCI": "target"
+    },
+    "trend | 0 points | every 21": {
+      "final": 925748.71,
+      "gain": 825748.71,
+      "cagr": 0.37700917,
+      "maxfall": -0.55612234,
+      "vol": 0.49786985,
+      "trades": 10,
+      "share": [
+        0.70678836,
+        0.29321164,
+        0.0
+      ],
+      "vs_BLEND": 1.3542941,
+      "verdict_BLEND": "target",
+      "vs_BTC": 0.42540445,
+      "verdict_BTC": "valuable",
+      "vs_MSCI": 5.7587529,
+      "verdict_MSCI": "target"
+    },
+    "trend | 2 points | every 1": {
+      "final": 701035.71,
+      "gain": 601035.71,
+      "cagr": 0.3230558,
+      "maxfall": -0.67913543,
+      "vol": 0.49828629,
+      "trades": 24,
+      "share": [
+        0.72960639,
+        0.27039361,
+        0.0
+      ],
+      "vs_BLEND": 0.71361429,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 0.037505675,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.919477,
+      "verdict_MSCI": "target"
+    },
+    "trend | 2 points | every 5": {
+      "final": 752897.5,
+      "gain": 652897.5,
+      "cagr": 0.33669987,
+      "maxfall": -0.64598247,
+      "vol": 0.51070818,
+      "trades": 14,
+      "share": [
+        0.73302909,
+        0.26697091,
+        0.0
+      ],
+      "vs_BLEND": 0.86147757,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 0.12702932,
+      "verdict_BTC": "no",
+      "vs_MSCI": 4.3439658,
+      "verdict_MSCI": "target"
+    },
+    "trend | 2 points | every 21": {
+      "final": 551067.31,
+      "gain": 451067.31,
+      "cagr": 0.27805873,
+      "maxfall": -0.73577445,
+      "vol": 0.52157279,
+      "trades": 10,
+      "share": [
+        0.75470622,
+        0.24529378,
+        0.0
+      ],
+      "vs_BLEND": 0.28603903,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.22136924,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.6919857,
+      "verdict_MSCI": "target"
+    },
+    "trend | 5 points | every 1": {
+      "final": 583228.94,
+      "gain": 483228.94,
+      "cagr": 0.28852277,
+      "maxfall": -0.76595146,
+      "vol": 0.57957862,
+      "trades": 1,
+      "share": [
+        0.9977182,
+        0.0022818026,
+        0.0
+      ],
+      "vs_BLEND": 0.37773515,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.16585194,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.9552287,
+      "verdict_MSCI": "target"
+    },
+    "trend | 5 points | every 5": {
+      "final": 545575.38,
+      "gain": 445575.38,
+      "cagr": 0.27621986,
+      "maxfall": -0.76595146,
+      "vol": 0.57879193,
+      "trades": 1,
+      "share": [
+        0.99429549,
+        0.0057045066,
+        0.0
+      ],
+      "vs_BLEND": 0.27038099,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.23084938,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.6470343,
+      "verdict_MSCI": "target"
+    },
+    "trend | 5 points | every 21": {
+      "final": 498889.14,
+      "gain": 398889.14,
+      "cagr": 0.25991304,
+      "maxfall": -0.76595146,
+      "vol": 0.57795613,
+      "trades": 1,
+      "share": [
+        0.98802054,
+        0.011979464,
+        0.0
+      ],
+      "vs_BLEND": 0.13727373,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.31143901,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.2649074,
+      "verdict_MSCI": "target"
+    },
+    "trend | 10 points | every 1": {
+      "final": 583228.94,
+      "gain": 483228.94,
+      "cagr": 0.28852277,
+      "maxfall": -0.76595146,
+      "vol": 0.57957862,
+      "trades": 1,
+      "share": [
+        0.9977182,
+        0.0022818026,
+        0.0
+      ],
+      "vs_BLEND": 0.37773515,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.16585194,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.9552287,
+      "verdict_MSCI": "target"
+    },
+    "trend | 10 points | every 5": {
+      "final": 545575.38,
+      "gain": 445575.38,
+      "cagr": 0.27621986,
+      "maxfall": -0.76595146,
+      "vol": 0.57879193,
+      "trades": 1,
+      "share": [
+        0.99429549,
+        0.0057045066,
+        0.0
+      ],
+      "vs_BLEND": 0.27038099,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.23084938,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.6470343,
+      "verdict_MSCI": "target"
+    },
+    "trend | 10 points | every 21": {
+      "final": 498889.14,
+      "gain": 398889.14,
+      "cagr": 0.25991304,
+      "maxfall": -0.76595146,
+      "vol": 0.57795613,
+      "trades": 1,
+      "share": [
+        0.98802054,
+        0.011979464,
+        0.0
+      ],
+      "vs_BLEND": 0.13727373,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.31143901,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.2649074,
+      "verdict_MSCI": "target"
+    },
+    "trend | 20 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "trend | 20 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "trend | 20 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "trend | 50 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "trend | 50 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "trend | 50 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "momentum | 0 points | every 1": {
+      "final": 984413.33,
+      "gain": 884413.33,
+      "cagr": 0.38922569,
+      "maxfall": -0.74914602,
+      "vol": 0.54364468,
+      "trades": 74,
+      "share": [
+        0.90131204,
+        0.094694809,
+        0.0039931546
+      ],
+      "vs_BLEND": 1.5215529,
+      "verdict_BLEND": "target",
+      "vs_BTC": 0.5266711,
+      "verdict_BTC": "valuable",
+      "vs_MSCI": 6.2389227,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 0 points | every 5": {
+      "final": 624086.52,
+      "gain": 524086.52,
+      "cagr": 0.30112576,
+      "maxfall": -0.79338044,
+      "vol": 0.55235747,
+      "trades": 29,
+      "share": [
+        0.90416429,
+        0.092983457,
+        0.0028522533
+      ],
+      "vs_BLEND": 0.49422427,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.095323745,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.2896479,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 0 points | every 21": {
+      "final": 665070.57,
+      "gain": 565070.57,
+      "cagr": 0.31307693,
+      "maxfall": -0.7059847,
+      "vol": 0.55923282,
+      "trades": 11,
+      "share": [
+        0.92241871,
+        0.077581289,
+        0.0
+      ],
+      "vs_BLEND": 0.61107401,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.024577209,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.6251024,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 2 points | every 1": {
+      "final": 805458.37,
+      "gain": 705458.37,
+      "cagr": 0.34973008,
+      "maxfall": -0.7719308,
+      "vol": 0.5588115,
+      "trades": 23,
+      "share": [
+        0.92298916,
+        0.073017684,
+        0.0039931546
+      ],
+      "vs_BLEND": 1.011334,
+      "verdict_BLEND": "target",
+      "vs_BTC": 0.2177597,
+      "verdict_BTC": "valuable",
+      "vs_MSCI": 4.7741765,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 2 points | every 5": {
+      "final": 529953.08,
+      "gain": 429953.08,
+      "cagr": 0.27090097,
+      "maxfall": -0.81537444,
+      "vol": 0.56134735,
+      "trades": 11,
+      "share": [
+        0.94124358,
+        0.055904164,
+        0.0028522533
+      ],
+      "vs_BLEND": 0.2258402,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.25781655,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.5191657,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 2 points | every 21": {
+      "final": 576395.45,
+      "gain": 476395.45,
+      "cagr": 0.28634153,
+      "maxfall": -0.78176474,
+      "vol": 0.57190975,
+      "trades": 5,
+      "share": [
+        0.97033657,
+        0.029663434,
+        0.0
+      ],
+      "vs_BLEND": 0.35825217,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.17764788,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.8992966,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 5 points | every 1": {
+      "final": 437235.06,
+      "gain": 337235.06,
+      "cagr": 0.23624646,
+      "maxfall": -0.80442049,
+      "vol": 0.57048169,
+      "trades": 17,
+      "share": [
+        0.96976612,
+        0.02624073,
+        0.0039931546
+      ],
+      "vs_BLEND": -0.038508346,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.41786605,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.7602688,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 5 points | every 5": {
+      "final": 411820.91,
+      "gain": 311820.91,
+      "cagr": 0.22565015,
+      "maxfall": -0.80821141,
+      "vol": 0.56844601,
+      "trades": 7,
+      "share": [
+        0.96406161,
+        0.033086138,
+        0.0028522533
+      ],
+      "vs_BLEND": -0.11096669,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.46173587,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.552254,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 5 points | every 21": {
+      "final": 677754.61,
+      "gain": 577754.61,
+      "cagr": 0.31664784,
+      "maxfall": -0.78176474,
+      "vol": 0.57536293,
+      "trades": 3,
+      "share": [
+        0.98231603,
+        0.01768397,
+        0.0
+      ],
+      "vs_BLEND": 0.6472375,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.0026820676,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7289213,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 10 points | every 1": {
+      "final": 342672.48,
+      "gain": 242672.48,
+      "cagr": 0.19368791,
+      "maxfall": -0.76595146,
+      "vol": 0.56578455,
+      "trades": 15,
+      "share": [
+        0.95094124,
+        0.045065602,
+        0.0039931546
+      ],
+      "vs_BLEND": -0.30811593,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.58109963,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.98627417,
+      "verdict_MSCI": "valuable"
+    },
+    "momentum | 10 points | every 5": {
+      "final": 406492.52,
+      "gain": 306492.52,
+      "cagr": 0.22335775,
+      "maxfall": -0.79630393,
+      "vol": 0.57614957,
+      "trades": 3,
+      "share": [
+        0.98573873,
+        0.011409013,
+        0.0028522533
+      ],
+      "vs_BLEND": -0.12615848,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.47093372,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.5086411,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 10 points | every 21": {
+      "final": 498889.14,
+      "gain": 398889.14,
+      "cagr": 0.25991304,
+      "maxfall": -0.76595146,
+      "vol": 0.57795613,
+      "trades": 1,
+      "share": [
+        0.98802054,
+        0.011979464,
+        0.0
+      ],
+      "vs_BLEND": 0.13727373,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.31143901,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.2649074,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 20 points | every 1": {
+      "final": 225821.84,
+      "gain": 125821.84,
+      "cagr": 0.12422986,
+      "maxfall": -0.34009016,
+      "vol": 0.19371349,
+      "trades": 12,
+      "share": [
+        0.0,
+        0.99600685,
+        0.0039931546
+      ],
+      "vs_BLEND": -0.64126906,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78280679,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.029851726,
+      "verdict_MSCI": "no"
+    },
+    "momentum | 20 points | every 5": {
+      "final": 220795.4,
+      "gain": 120795.4,
+      "cagr": 0.12059787,
+      "maxfall": -0.34009016,
+      "vol": 0.19385796,
+      "trades": 2,
+      "share": [
+        0.0,
+        0.99714775,
+        0.0028522533
+      ],
+      "vs_BLEND": -0.65559995,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.79148341,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.011289687,
+      "verdict_MSCI": "no"
+    },
+    "momentum | 20 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "momentum | 50 points | every 1": {
+      "final": 225821.84,
+      "gain": 125821.84,
+      "cagr": 0.12422986,
+      "maxfall": -0.34009016,
+      "vol": 0.19371349,
+      "trades": 12,
+      "share": [
+        0.0,
+        0.99600685,
+        0.0039931546
+      ],
+      "vs_BLEND": -0.64126906,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78280679,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.029851726,
+      "verdict_MSCI": "no"
+    },
+    "momentum | 50 points | every 5": {
+      "final": 220795.4,
+      "gain": 120795.4,
+      "cagr": 0.12059787,
+      "maxfall": -0.34009016,
+      "vol": 0.19385796,
+      "trades": 2,
+      "share": [
+        0.0,
+        0.99714775,
+        0.0028522533
+      ],
+      "vs_BLEND": -0.65559995,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.79148341,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.011289687,
+      "verdict_MSCI": "no"
+    },
+    "momentum | 50 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "power law | 0 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 0 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 0 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 2 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 2 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 2 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 5 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 5 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 5 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 10 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "power law | 10 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "power law | 10 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "power law | 20 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "power law | 20 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "power law | 20 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "power law | 50 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "power law | 50 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "power law | 50 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "cycle | 0 points | every 1": {
+      "final": 2542006.1,
+      "gain": 2442006.1,
+      "cagr": 0.59220559,
+      "maxfall": -0.53057587,
+      "vol": 0.48720793,
+      "trades": 3,
+      "share": [
+        0.64004564,
+        0.35995436,
+        0.0
+      ],
+      "vs_BLEND": 5.9624093,
+      "verdict_BLEND": "target",
+      "vs_BTC": 3.2153822,
+      "verdict_BTC": "target",
+      "vs_MSCI": 18.987819,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 0 points | every 5": {
+      "final": 2377163.8,
+      "gain": 2277163.8,
+      "cagr": 0.57693359,
+      "maxfall": -0.53057587,
+      "vol": 0.48754097,
+      "trades": 3,
+      "share": [
+        0.64175699,
+        0.35824301,
+        0.0
+      ],
+      "vs_BLEND": 5.492427,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.930832,
+      "verdict_BTC": "target",
+      "vs_MSCI": 17.638585,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 0 points | every 21": {
+      "final": 2030860.1,
+      "gain": 1930860.1,
+      "cagr": 0.54164246,
+      "maxfall": -0.55577712,
+      "vol": 0.49273953,
+      "trades": 3,
+      "share": [
+        0.65887051,
+        0.34112949,
+        0.0
+      ],
+      "vs_BLEND": 4.5050797,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.3330438,
+      "verdict_BTC": "target",
+      "vs_MSCI": 14.804089,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 2 points | every 1": {
+      "final": 1582268.3,
+      "gain": 1482268.3,
+      "cagr": 0.48730758,
+      "maxfall": -0.5709095,
+      "vol": 0.49102116,
+      "trades": 3,
+      "share": [
+        0.6520251,
+        0.3479749,
+        0.0
+      ],
+      "vs_BLEND": 3.2260984,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.5586861,
+      "verdict_BTC": "target",
+      "vs_MSCI": 11.132365,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 2 points | every 5": {
+      "final": 1952510.3,
+      "gain": 1852510.3,
+      "cagr": 0.5329479,
+      "maxfall": -0.53057587,
+      "vol": 0.4942479,
+      "trades": 3,
+      "share": [
+        0.653166,
+        0.346834,
+        0.0
+      ],
+      "vs_BLEND": 4.2816965,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.1977967,
+      "verdict_BTC": "target",
+      "vs_MSCI": 14.162796,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 2 points | every 21": {
+      "final": 1963460.3,
+      "gain": 1863460.3,
+      "cagr": 0.53418079,
+      "maxfall": -0.53057587,
+      "vol": 0.49770216,
+      "trades": 3,
+      "share": [
+        0.67084997,
+        0.32915003,
+        0.0
+      ],
+      "vs_BLEND": 4.312916,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.2166985,
+      "verdict_BTC": "target",
+      "vs_MSCI": 14.252422,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 5 points | every 1": {
+      "final": 1668883.3,
+      "gain": 1568883.3,
+      "cagr": 0.49874618,
+      "maxfall": -0.53057587,
+      "vol": 0.51014107,
+      "trades": 3,
+      "share": [
+        0.6925271,
+        0.3074729,
+        0.0
+      ],
+      "vs_BLEND": 3.4730467,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.7082006,
+      "verdict_BTC": "target",
+      "vs_MSCI": 11.841309,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 5 points | every 5": {
+      "final": 1695546.9,
+      "gain": 1595546.9,
+      "cagr": 0.5021651,
+      "maxfall": -0.53057587,
+      "vol": 0.51010688,
+      "trades": 3,
+      "share": [
+        0.69309755,
+        0.30690245,
+        0.0
+      ],
+      "vs_BLEND": 3.5490674,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.7542273,
+      "verdict_BTC": "target",
+      "vs_MSCI": 12.059551,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 5 points | every 21": {
+      "final": 1778611.6,
+      "gain": 1678611.6,
+      "cagr": 0.51252867,
+      "maxfall": -0.53057587,
+      "vol": 0.51152962,
+      "trades": 3,
+      "share": [
+        0.70678836,
+        0.29321164,
+        0.0
+      ],
+      "vs_BLEND": 3.7858933,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.8976132,
+      "verdict_BTC": "target",
+      "vs_MSCI": 12.739435,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 10 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 10 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 10 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 20 points | every 1": {
+      "final": 430219.63,
+      "gain": 330219.63,
+      "cagr": 0.23337525,
+      "maxfall": -0.76595146,
+      "vol": 0.555004,
+      "trades": 1,
+      "share": [
+        0.90701654,
+        0.092983457,
+        0.0
+      ],
+      "vs_BLEND": -0.058510068,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.42997607,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.7028475,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 20 points | every 5": {
+      "final": 435750.55,
+      "gain": 335750.55,
+      "cagr": 0.2356422,
+      "maxfall": -0.76595146,
+      "vol": 0.55492656,
+      "trades": 1,
+      "share": [
+        0.90587564,
+        0.094124358,
+        0.0
+      ],
+      "vs_BLEND": -0.042740847,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.42042862,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.7481181,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 20 points | every 21": {
+      "final": 413947.55,
+      "gain": 313947.55,
+      "cagr": 0.226558,
+      "maxfall": -0.76595146,
+      "vol": 0.55483338,
+      "trades": 1,
+      "share": [
+        0.90416429,
+        0.09583571,
+        0.0
+      ],
+      "vs_BLEND": -0.10490341,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.45806486,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.5696606,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 50 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "cycle | 50 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "cycle | 50 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "published risk | 0 points | every 1": {
+      "final": 181788.47,
+      "gain": 81788.466,
+      "cagr": 0.089716645,
+      "maxfall": -0.82263022,
+      "vol": 0.54299599,
+      "trades": 102,
+      "share": [
+        0.89503708,
+        0.10496292,
+        0.0
+      ],
+      "vs_BLEND": -0.76681272,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.85881704,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.33056144,
+      "verdict_MSCI": "no"
+    },
+    "published risk | 0 points | every 5": {
+      "final": 293362.78,
+      "gain": 193362.78,
+      "cagr": 0.16732325,
+      "maxfall": -0.79102146,
+      "vol": 0.54809994,
+      "trades": 36,
+      "share": [
+        0.89731888,
+        0.10268112,
+        0.0
+      ],
+      "vs_BLEND": -0.44870294,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.66621787,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.58267424,
+      "verdict_MSCI": "valuable"
+    },
+    "published risk | 0 points | every 21": {
+      "final": 307619.43,
+      "gain": 207619.43,
+      "cagr": 0.17531348,
+      "maxfall": -0.81333475,
+      "vol": 0.55320798,
+      "trades": 10,
+      "share": [
+        0.90416429,
+        0.09583571,
+        0.0
+      ],
+      "vs_BLEND": -0.40805576,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.64160808,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.69936497,
+      "verdict_MSCI": "valuable"
+    },
+    "published risk | 2 points | every 1": {
+      "final": 189817.51,
+      "gain": 89817.508,
+      "cagr": 0.096508066,
+      "maxfall": -0.81845474,
+      "vol": 0.54846589,
+      "trades": 20,
+      "share": [
+        0.9087279,
+        0.091272105,
+        0.0
+      ],
+      "vs_BLEND": -0.7439211,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.84495734,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.26484373,
+      "verdict_MSCI": "no"
+    },
+    "published risk | 2 points | every 5": {
+      "final": 313032.84,
+      "gain": 213032.84,
+      "cagr": 0.17826456,
+      "maxfall": -0.77800869,
+      "vol": 0.54629985,
+      "trades": 16,
+      "share": [
+        0.89731888,
+        0.10268112,
+        0.0
+      ],
+      "vs_BLEND": -0.39262157,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.63226347,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.74367373,
+      "verdict_MSCI": "valuable"
+    },
+    "published risk | 2 points | every 21": {
+      "final": 300006.46,
+      "gain": 200006.46,
+      "cagr": 0.17108718,
+      "maxfall": -0.80842446,
+      "vol": 0.56666964,
+      "trades": 8,
+      "share": [
+        0.92812322,
+        0.071876783,
+        0.0
+      ],
+      "vs_BLEND": -0.42976112,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.65474957,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.63705279,
+      "verdict_MSCI": "valuable"
+    },
+    "published risk | 5 points | every 1": {
+      "final": 261519.22,
+      "gain": 161519.22,
+      "cagr": 0.14820024,
+      "maxfall": -0.77405207,
+      "vol": 0.55649315,
+      "trades": 7,
+      "share": [
+        0.89503708,
+        0.10496292,
+        0.0
+      ],
+      "vs_BLEND": -0.53949219,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.72118611,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.32203471,
+      "verdict_MSCI": "valuable"
+    },
+    "published risk | 5 points | every 5": {
+      "final": 332436.47,
+      "gain": 232436.47,
+      "cagr": 0.18849533,
+      "maxfall": -0.7807502,
+      "vol": 0.56616262,
+      "trades": 5,
+      "share": [
+        0.92869367,
+        0.071306332,
+        0.0
+      ],
+      "vs_BLEND": -0.33729985,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.598769,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.9024924,
+      "verdict_MSCI": "valuable"
+    },
+    "published risk | 5 points | every 21": {
+      "final": 405061.58,
+      "gain": 305061.58,
+      "cagr": 0.22273774,
+      "maxfall": -0.76595146,
+      "vol": 0.57236388,
+      "trades": 3,
+      "share": [
+        0.95208214,
+        0.047917855,
+        0.0
+      ],
+      "vs_BLEND": -0.13023824,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.47340381,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.4969289,
+      "verdict_MSCI": "target"
+    },
+    "published risk | 10 points | every 1": {
+      "final": 511923.12,
+      "gain": 411923.12,
+      "cagr": 0.26459282,
+      "maxfall": -0.76595146,
+      "vol": 0.57538815,
+      "trades": 1,
+      "share": [
+        0.97375927,
+        0.02624073,
+        0.0
+      ],
+      "vs_BLEND": 0.17443495,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.2889398,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.3715906,
+      "verdict_MSCI": "target"
+    },
+    "published risk | 10 points | every 5": {
+      "final": 672786.63,
+      "gain": 572786.63,
+      "cagr": 0.31525609,
+      "maxfall": -0.76595146,
+      "vol": 0.57046964,
+      "trades": 1,
+      "share": [
+        0.97147747,
+        0.028522533,
+        0.0
+      ],
+      "vs_BLEND": 0.63307327,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.011257788,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.6882583,
+      "verdict_MSCI": "target"
+    },
+    "published risk | 10 points | every 21": {
+      "final": 93282.99,
+      "gain": -6717.0101,
+      "cagr": -0.0099457426,
+      "maxfall": -0.58705903,
+      "vol": 0.26303182,
+      "trades": 1,
+      "share": [
+        0.16143754,
+        0.83856246,
+        0.0
+      ],
+      "vs_BLEND": -1.0191509,
+      "verdict_BLEND": "no",
+      "vs_BTC": -1.0115949,
+      "verdict_BTC": "no",
+      "vs_MSCI": -1.0549787,
+      "verdict_MSCI": "no"
+    },
+    "published risk | 20 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "published risk | 20 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "published risk | 20 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "published risk | 50 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "published risk | 50 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "published risk | 50 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "ridge | 0 points | every 1": {
+      "final": 2136804.6,
+      "gain": 2036804.6,
+      "cagr": 0.55295343,
+      "maxfall": -0.58654285,
+      "vol": 0.48762959,
+      "trades": 53,
+      "share": [
+        0.68397034,
+        0.29891614,
+        0.01711352
+      ],
+      "vs_BLEND": 4.8071382,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.5159247,
+      "verdict_BTC": "target",
+      "vs_MSCI": 15.671245,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 0 points | every 5": {
+      "final": 2721063.7,
+      "gain": 2621063.7,
+      "cagr": 0.60786213,
+      "maxfall": -0.55320535,
+      "vol": 0.49358673,
+      "trades": 19,
+      "share": [
+        0.68454079,
+        0.29834569,
+        0.01711352
+      ],
+      "vs_BLEND": 6.4729209,
+      "verdict_BLEND": "target",
+      "vs_BTC": 3.5244708,
+      "verdict_BTC": "target",
+      "vs_MSCI": 20.453406,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 0 points | every 21": {
+      "final": 1771472.7,
+      "gain": 1671472.7,
+      "cagr": 0.51165446,
+      "maxfall": -0.60971228,
+      "vol": 0.50459018,
+      "trades": 11,
+      "share": [
+        0.70678836,
+        0.26925271,
+        0.023958928
+      ],
+      "vs_BLEND": 3.7655397,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.8852902,
+      "verdict_BTC": "target",
+      "vs_MSCI": 12.681004,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 2 points | every 1": {
+      "final": 2975577.7,
+      "gain": 2875577.7,
+      "cagr": 0.62866262,
+      "maxfall": -0.55756153,
+      "vol": 0.49462282,
+      "trades": 13,
+      "share": [
+        0.67826583,
+        0.30462065,
+        0.01711352
+      ],
+      "vs_BLEND": 7.1985663,
+      "verdict_BLEND": "target",
+      "vs_BTC": 3.9638119,
+      "verdict_BTC": "target",
+      "vs_MSCI": 22.536603,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 2 points | every 5": {
+      "final": 1654002.5,
+      "gain": 1554002.5,
+      "cagr": 0.49681772,
+      "maxfall": -0.59095477,
+      "vol": 0.50370529,
+      "trades": 9,
+      "share": [
+        0.69880205,
+        0.28408443,
+        0.01711352
+      ],
+      "vs_BLEND": 3.4306201,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.6825135,
+      "verdict_BTC": "target",
+      "vs_MSCI": 11.71951,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 2 points | every 21": {
+      "final": 1341858.4,
+      "gain": 1241858.4,
+      "cagr": 0.45248567,
+      "maxfall": -0.56011839,
+      "vol": 0.51257509,
+      "trades": 7,
+      "share": [
+        0.71876783,
+        0.25727325,
+        0.023958928
+      ],
+      "vs_BLEND": 2.5406653,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.1436915,
+      "verdict_BTC": "target",
+      "vs_MSCI": 9.1646104,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 5 points | every 1": {
+      "final": 2107100.2,
+      "gain": 2007100.2,
+      "cagr": 0.54983144,
+      "maxfall": -0.59113925,
+      "vol": 0.49968212,
+      "trades": 9,
+      "share": [
+        0.70564746,
+        0.27723902,
+        0.01711352
+      ],
+      "vs_BLEND": 4.7224481,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.4646492,
+      "verdict_BTC": "target",
+      "vs_MSCI": 15.428115,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 5 points | every 5": {
+      "final": 1294562.0,
+      "gain": 1194562.0,
+      "cagr": 0.44501257,
+      "maxfall": -0.57051879,
+      "vol": 0.50244137,
+      "trades": 7,
+      "share": [
+        0.70165431,
+        0.28123217,
+        0.01711352
+      ],
+      "vs_BLEND": 2.4058185,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.0620486,
+      "verdict_BTC": "target",
+      "vs_MSCI": 8.7774896,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 5 points | every 21": {
+      "final": 1280130.2,
+      "gain": 1180130.2,
+      "cagr": 0.44268571,
+      "maxfall": -0.53057587,
+      "vol": 0.50617274,
+      "trades": 7,
+      "share": [
+        0.70678836,
+        0.26925271,
+        0.023958928
+      ],
+      "vs_BLEND": 2.3646718,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.0371365,
+      "verdict_BTC": "target",
+      "vs_MSCI": 8.659365,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 10 points | every 1": {
+      "final": 789015.02,
+      "gain": 689015.02,
+      "cagr": 0.34573394,
+      "maxfall": -0.6512276,
+      "vol": 0.51611844,
+      "trades": 8,
+      "share": [
+        0.79863092,
+        0.18425556,
+        0.01711352
+      ],
+      "vs_BLEND": 0.9644523,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 0.18937524,
+      "verdict_BTC": "no",
+      "vs_MSCI": 4.6395876,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 10 points | every 5": {
+      "final": 572333.81,
+      "gain": 472333.81,
+      "cagr": 0.28503454,
+      "maxfall": -0.6512276,
+      "vol": 0.51394431,
+      "trades": 6,
+      "share": [
+        0.78893326,
+        0.19395322,
+        0.01711352
+      ],
+      "vs_BLEND": 0.346672,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.18465908,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.866052,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 10 points | every 21": {
+      "final": 891543.26,
+      "gain": 791543.26,
+      "cagr": 0.36957671,
+      "maxfall": -0.6512276,
+      "vol": 0.52311347,
+      "trades": 6,
+      "share": [
+        0.82030804,
+        0.15573303,
+        0.023958928
+      ],
+      "vs_BLEND": 1.2567708,
+      "verdict_BLEND": "target",
+      "vs_BTC": 0.36635913,
+      "verdict_BTC": "valuable",
+      "vs_MSCI": 5.4787813,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 20 points | every 1": {
+      "final": 503340.55,
+      "gain": 403340.55,
+      "cagr": 0.26152294,
+      "maxfall": -0.7252553,
+      "vol": 0.55123514,
+      "trades": 5,
+      "share": [
+        0.92241871,
+        0.06046777,
+        0.01711352
+      ],
+      "vs_BLEND": 0.14996518,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.30375499,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.3013423,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 20 points | every 5": {
+      "final": 552963.38,
+      "gain": 452963.38,
+      "cagr": 0.27868995,
+      "maxfall": -0.72079487,
+      "vol": 0.55158329,
+      "trades": 3,
+      "share": [
+        0.92013691,
+        0.062749572,
+        0.01711352
+      ],
+      "vs_BLEND": 0.29144494,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.21809624,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.7075051,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 20 points | every 21": {
+      "final": 605644.49,
+      "gain": 505644.49,
+      "cagr": 0.29552737,
+      "maxfall": -0.72079487,
+      "vol": 0.55080057,
+      "trades": 3,
+      "share": [
+        0.90416429,
+        0.071876783,
+        0.023958928
+      ],
+      "vs_BLEND": 0.44164417,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.1271583,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.1387,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 50 points | every 1": {
+      "final": 202886.0,
+      "gain": 102886.0,
+      "cagr": 0.10705343,
+      "maxfall": -0.34009016,
+      "vol": 0.19119585,
+      "trades": 4,
+      "share": [
+        0.0,
+        0.98288648,
+        0.01711352
+      ],
+      "vs_BLEND": -0.70666149,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.82239856,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.15787814,
+      "verdict_MSCI": "no"
+    },
+    "ridge | 50 points | every 5": {
+      "final": 210734.16,
+      "gain": 110734.16,
+      "cagr": 0.11310992,
+      "maxfall": -0.34009016,
+      "vol": 0.19119375,
+      "trades": 2,
+      "share": [
+        0.0,
+        0.98288648,
+        0.01711352
+      ],
+      "vs_BLEND": -0.68428558,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.80885109,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.093640951,
+      "verdict_MSCI": "no"
+    },
+    "ridge | 50 points | every 21": {
+      "final": 218370.18,
+      "gain": 118370.18,
+      "cagr": 0.11882007,
+      "maxfall": -0.34009016,
+      "vol": 0.19062145,
+      "trades": 2,
+      "share": [
+        0.0,
+        0.97604107,
+        0.023958928
+      ],
+      "vs_BLEND": -0.66251452,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.79566983,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.031140163,
+      "verdict_MSCI": "no"
+    },
+    "forest | 0 points | every 1": {
+      "final": 3551503.6,
+      "gain": 3451503.6,
+      "cagr": 0.67061851,
+      "maxfall": -0.53057587,
+      "vol": 0.47753679,
+      "trades": 57,
+      "share": [
+        0.63434113,
+        0.34740445,
+        0.018254421
+      ],
+      "vs_BLEND": 8.8405897,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.957973,
+      "verdict_BTC": "target",
+      "vs_MSCI": 27.250555,
+      "verdict_MSCI": "target"
+    },
+    "forest | 0 points | every 5": {
+      "final": 3250547.1,
+      "gain": 3150547.1,
+      "cagr": 0.64948789,
+      "maxfall": -0.53057587,
+      "vol": 0.47802544,
+      "trades": 25,
+      "share": [
+        0.63491158,
+        0.34227039,
+        0.022818026
+      ],
+      "vs_BLEND": 7.982532,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.438463,
+      "verdict_BTC": "target",
+      "vs_MSCI": 24.787227,
+      "verdict_MSCI": "target"
+    },
+    "forest | 0 points | every 21": {
+      "final": 3741898.2,
+      "gain": 3641898.2,
+      "cagr": 0.6832072,
+      "maxfall": -0.53057587,
+      "vol": 0.474209,
+      "trades": 15,
+      "share": [
+        0.62863662,
+        0.33542499,
+        0.035938391
+      ],
+      "vs_BLEND": 9.3834244,
+      "verdict_BLEND": "target",
+      "vs_BTC": 5.2866316,
+      "verdict_BTC": "target",
+      "vs_MSCI": 28.808936,
+      "verdict_MSCI": "target"
+    },
+    "forest | 2 points | every 1": {
+      "final": 3029274.1,
+      "gain": 2929274.1,
+      "cagr": 0.63285531,
+      "maxfall": -0.53057587,
+      "vol": 0.48110577,
+      "trades": 31,
+      "share": [
+        0.6486024,
+        0.33314318,
+        0.018254421
+      ],
+      "vs_BLEND": 7.3516602,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.0565024,
+      "verdict_BTC": "target",
+      "vs_MSCI": 22.976107,
+      "verdict_MSCI": "target"
+    },
+    "forest | 2 points | every 5": {
+      "final": 3704438.1,
+      "gain": 3604438.1,
+      "cagr": 0.68077442,
+      "maxfall": -0.53057587,
+      "vol": 0.47748986,
+      "trades": 19,
+      "share": [
+        0.64346834,
+        0.33371363,
+        0.022818026
+      ],
+      "vs_BLEND": 9.2766218,
+      "verdict_BLEND": "target",
+      "vs_BTC": 5.2219681,
+      "verdict_BTC": "target",
+      "vs_MSCI": 28.502325,
+      "verdict_MSCI": "target"
+    },
+    "forest | 2 points | every 21": {
+      "final": 3964183.7,
+      "gain": 3864183.7,
+      "cagr": 0.69722845,
+      "maxfall": -0.53057587,
+      "vol": 0.47607896,
+      "trades": 13,
+      "share": [
+        0.62863662,
+        0.33542499,
+        0.035938391
+      ],
+      "vs_BLEND": 10.017183,
+      "verdict_BLEND": "target",
+      "vs_BTC": 5.67034,
+      "verdict_BTC": "target",
+      "vs_MSCI": 30.628342,
+      "verdict_MSCI": "target"
+    },
+    "forest | 5 points | every 1": {
+      "final": 3563451.4,
+      "gain": 3463451.4,
+      "cagr": 0.67142528,
+      "maxfall": -0.53057587,
+      "vol": 0.4953994,
+      "trades": 30,
+      "share": [
+        0.66514546,
+        0.31660011,
+        0.018254421
+      ],
+      "vs_BLEND": 8.8746542,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.9785973,
+      "verdict_BTC": "target",
+      "vs_MSCI": 27.348348,
+      "verdict_MSCI": "target"
+    },
+    "forest | 5 points | every 5": {
+      "final": 2764236.4,
+      "gain": 2664236.4,
+      "cagr": 0.61150469,
+      "maxfall": -0.53057587,
+      "vol": 0.49742637,
+      "trades": 18,
+      "share": [
+        0.67199087,
+        0.3051911,
+        0.022818026
+      ],
+      "vs_BLEND": 6.5960106,
+      "verdict_BLEND": "target",
+      "vs_BTC": 3.5989953,
+      "verdict_BTC": "target",
+      "vs_MSCI": 20.806774,
+      "verdict_MSCI": "target"
+    },
+    "forest | 5 points | every 21": {
+      "final": 3634896.7,
+      "gain": 3534896.7,
+      "cagr": 0.67620179,
+      "maxfall": -0.55577712,
+      "vol": 0.50814033,
+      "trades": 9,
+      "share": [
+        0.70051341,
+        0.2635482,
+        0.035938391
+      ],
+      "vs_BLEND": 9.0783522,
+      "verdict_BLEND": "target",
+      "vs_BTC": 5.101926,
+      "verdict_BTC": "target",
+      "vs_MSCI": 27.933128,
+      "verdict_MSCI": "target"
+    },
+    "forest | 10 points | every 1": {
+      "final": 3155387.6,
+      "gain": 3055387.6,
+      "cagr": 0.64245762,
+      "maxfall": -0.53057587,
+      "vol": 0.50726419,
+      "trades": 27,
+      "share": [
+        0.69766115,
+        0.28408443,
+        0.018254421
+      ],
+      "vs_BLEND": 7.7112226,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.2741991,
+      "verdict_BTC": "target",
+      "vs_MSCI": 24.008346,
+      "verdict_MSCI": "target"
+    },
+    "forest | 10 points | every 5": {
+      "final": 2581905.8,
+      "gain": 2481905.8,
+      "cagr": 0.59577429,
+      "maxfall": -0.53057587,
+      "vol": 0.51168423,
+      "trades": 15,
+      "share": [
+        0.70165431,
+        0.27552767,
+        0.022818026
+      ],
+      "vs_BLEND": 6.0761672,
+      "verdict_BLEND": "target",
+      "vs_BTC": 3.2842568,
+      "verdict_BTC": "target",
+      "vs_MSCI": 19.314398,
+      "verdict_MSCI": "target"
+    },
+    "forest | 10 points | every 21": {
+      "final": 2588551.5,
+      "gain": 2488551.5,
+      "cagr": 0.59636411,
+      "maxfall": -0.53057587,
+      "vol": 0.50676465,
+      "trades": 9,
+      "share": [
+        0.70678836,
+        0.25727325,
+        0.035938391
+      ],
+      "vs_BLEND": 6.0951149,
+      "verdict_BLEND": "target",
+      "vs_BTC": 3.2957287,
+      "verdict_BTC": "target",
+      "vs_MSCI": 19.368793,
+      "verdict_MSCI": "target"
+    },
+    "forest | 20 points | every 1": {
+      "final": 443314.38,
+      "gain": 343314.38,
+      "cagr": 0.23870283,
+      "maxfall": -0.77510948,
+      "vol": 0.55315482,
+      "trades": 25,
+      "share": [
+        0.89560753,
+        0.086138049,
+        0.018254421
+      ],
+      "vs_BLEND": -0.021175573,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.40737195,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.8100281,
+      "verdict_MSCI": "target"
+    },
+    "forest | 20 points | every 5": {
+      "final": 482887.51,
+      "gain": 382887.51,
+      "cagr": 0.25402241,
+      "maxfall": -0.76008393,
+      "vol": 0.55143467,
+      "trades": 13,
+      "share": [
+        0.88876212,
+        0.088419852,
+        0.022818026
+      ],
+      "vs_BLEND": 0.091651449,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.33906096,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.1339341,
+      "verdict_MSCI": "target"
+    },
+    "forest | 20 points | every 21": {
+      "final": 572557.68,
+      "gain": 472557.68,
+      "cagr": 0.28510679,
+      "maxfall": -0.76595146,
+      "vol": 0.53559794,
+      "trades": 7,
+      "share": [
+        0.83228751,
+        0.1317741,
+        0.035938391
+      ],
+      "vs_BLEND": 0.34731029,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.18427263,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.8678844,
+      "verdict_MSCI": "target"
+    },
+    "forest | 50 points | every 1": {
+      "final": 106963.52,
+      "gain": 6963.5184,
+      "cagr": 0.0097241259,
+      "maxfall": -0.77510948,
+      "vol": 0.51254456,
+      "trades": 25,
+      "share": [
+        0.80205362,
+        0.17969196,
+        0.018254421
+      ],
+      "vs_BLEND": -0.9801463,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.9879796,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.94300361,
+      "verdict_MSCI": "no"
+    },
+    "forest | 50 points | every 5": {
+      "final": 114988.56,
+      "gain": 14988.562,
+      "cagr": 0.020279877,
+      "maxfall": -0.76008393,
+      "vol": 0.51107114,
+      "trades": 13,
+      "share": [
+        0.79749002,
+        0.17969196,
+        0.022818026
+      ],
+      "vs_BLEND": -0.95726608,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.9741268,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.87731863,
+      "verdict_MSCI": "no"
+    },
+    "forest | 50 points | every 21": {
+      "final": 204988.98,
+      "gain": 104988.98,
+      "cagr": 0.10869572,
+      "maxfall": -0.76595146,
+      "vol": 0.50454314,
+      "trades": 7,
+      "share": [
+        0.78436965,
+        0.17969196,
+        0.035938391
+      ],
+      "vs_BLEND": -0.70066569,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.81876841,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.14066527,
+      "verdict_MSCI": "no"
+    },
+    "boosting | 0 points | every 1": {
+      "final": 3665737.1,
+      "gain": 3565737.1,
+      "cagr": 0.67823883,
+      "maxfall": -0.53057587,
+      "vol": 0.46987147,
+      "trades": 128,
+      "share": [
+        0.60239589,
+        0.31602966,
+        0.081574444
+      ],
+      "vs_BLEND": 9.1662812,
+      "verdict_BLEND": "target",
+      "vs_BTC": 5.1551625,
+      "verdict_BTC": "target",
+      "vs_MSCI": 28.185557,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 0 points | every 5": {
+      "final": 3293089.8,
+      "gain": 3193089.8,
+      "cagr": 0.65257403,
+      "maxfall": -0.53057587,
+      "vol": 0.47145059,
+      "trades": 43,
+      "share": [
+        0.60638905,
+        0.3051911,
+        0.088419852
+      ],
+      "vs_BLEND": 8.1038256,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.5119001,
+      "verdict_BTC": "target",
+      "vs_MSCI": 25.135438,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 0 points | every 21": {
+      "final": 4778586.9,
+      "gain": 4678586.9,
+      "cagr": 0.74343311,
+      "maxfall": -0.53057587,
+      "vol": 0.46898257,
+      "trades": 17,
+      "share": [
+        0.6046777,
+        0.28750713,
+        0.10781517
+      ],
+      "vs_BLEND": 12.33913,
+      "verdict_BLEND": "target",
+      "vs_BTC": 7.0761598,
+      "verdict_BTC": "target",
+      "vs_MSCI": 37.294232,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 2 points | every 1": {
+      "final": 3541811.9,
+      "gain": 3441811.9,
+      "cagr": 0.66996238,
+      "maxfall": -0.53057587,
+      "vol": 0.46526272,
+      "trades": 101,
+      "share": [
+        0.59669139,
+        0.32173417,
+        0.081574444
+      ],
+      "vs_BLEND": 8.8129577,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.9412432,
+      "verdict_BTC": "target",
+      "vs_MSCI": 27.171229,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 2 points | every 5": {
+      "final": 2912378.4,
+      "gain": 2812378.4,
+      "cagr": 0.62364411,
+      "maxfall": -0.53057587,
+      "vol": 0.46806453,
+      "trades": 38,
+      "share": [
+        0.60638905,
+        0.3051911,
+        0.088419852
+      ],
+      "vs_BLEND": 7.0183784,
+      "verdict_BLEND": "target",
+      "vs_BTC": 3.8547174,
+      "verdict_BTC": "target",
+      "vs_MSCI": 22.019316,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 2 points | every 21": {
+      "final": 5014422.0,
+      "gain": 4914422.0,
+      "cagr": 0.75554842,
+      "maxfall": -0.53057587,
+      "vol": 0.47496988,
+      "trades": 16,
+      "share": [
+        0.62863662,
+        0.2635482,
+        0.10781517
+      ],
+      "vs_BLEND": 13.01152,
+      "verdict_BLEND": "target",
+      "vs_BTC": 7.4832575,
+      "verdict_BTC": "target",
+      "vs_MSCI": 39.224542,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 5 points | every 1": {
+      "final": 4702259.1,
+      "gain": 4602259.1,
+      "cagr": 0.73940226,
+      "maxfall": -0.53057587,
+      "vol": 0.47052622,
+      "trades": 86,
+      "share": [
+        0.612664,
+        0.30576155,
+        0.081574444
+      ],
+      "vs_BLEND": 12.121511,
+      "verdict_BLEND": "target",
+      "vs_BTC": 6.9444031,
+      "verdict_BTC": "target",
+      "vs_MSCI": 36.669489,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 5 points | every 5": {
+      "final": 6425870.4,
+      "gain": 6325870.4,
+      "cagr": 0.81926794,
+      "maxfall": -0.53057587,
+      "vol": 0.47190398,
+      "trades": 31,
+      "share": [
+        0.6092413,
+        0.30233885,
+        0.088419852
+      ],
+      "vs_BLEND": 17.035704,
+      "verdict_BLEND": "target",
+      "vs_BTC": 9.9196947,
+      "verdict_BTC": "target",
+      "vs_MSCI": 50.777246,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 5 points | every 21": {
+      "final": 3327316.2,
+      "gain": 3227316.2,
+      "cagr": 0.65503221,
+      "maxfall": -0.53057587,
+      "vol": 0.48487279,
+      "trades": 14,
+      "share": [
+        0.65259555,
+        0.23958928,
+        0.10781517
+      ],
+      "vs_BLEND": 8.2014085,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.5709815,
+      "verdict_BTC": "target",
+      "vs_MSCI": 25.415581,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 10 points | every 1": {
+      "final": 6358524.4,
+      "gain": 6258524.4,
+      "cagr": 0.81651464,
+      "maxfall": -0.53057587,
+      "vol": 0.48643014,
+      "trades": 83,
+      "share": [
+        0.63491158,
+        0.28351398,
+        0.081574444
+      ],
+      "vs_BLEND": 16.843693,
+      "verdict_BLEND": "target",
+      "vs_BTC": 9.8034422,
+      "verdict_BTC": "target",
+      "vs_MSCI": 50.226019,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 10 points | every 5": {
+      "final": 4669226.0,
+      "gain": 4569226.0,
+      "cagr": 0.7376404,
+      "maxfall": -0.53057587,
+      "vol": 0.50707535,
+      "trades": 31,
+      "share": [
+        0.67484313,
+        0.23673702,
+        0.088419852
+      ],
+      "vs_BLEND": 12.027331,
+      "verdict_BLEND": "target",
+      "vs_BTC": 6.8873815,
+      "verdict_BTC": "target",
+      "vs_MSCI": 36.399113,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 10 points | every 21": {
+      "final": 4590113.1,
+      "gain": 4490113.1,
+      "cagr": 0.73337703,
+      "maxfall": -0.53057587,
+      "vol": 0.50999965,
+      "trades": 12,
+      "share": [
+        0.70678836,
+        0.18539646,
+        0.10781517
+      ],
+      "vs_BLEND": 11.801772,
+      "verdict_BLEND": "target",
+      "vs_BTC": 6.750817,
+      "verdict_BTC": "target",
+      "vs_MSCI": 35.751574,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 20 points | every 1": {
+      "final": 663269.14,
+      "gain": 563269.14,
+      "cagr": 0.31256505,
+      "maxfall": -0.71954658,
+      "vol": 0.56077259,
+      "trades": 78,
+      "share": [
+        0.91842556,
+        0.0,
+        0.081574444
+      ],
+      "vs_BLEND": 0.60593794,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.027686837,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.6103577,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 20 points | every 5": {
+      "final": 835278.42,
+      "gain": 735278.42,
+      "cagr": 0.35680217,
+      "maxfall": -0.71950977,
+      "vol": 0.56197619,
+      "trades": 26,
+      "share": [
+        0.91158015,
+        0.0,
+        0.088419852
+      ],
+      "vs_BLEND": 1.096354,
+      "verdict_BLEND": "target",
+      "vs_BTC": 0.26923496,
+      "verdict_BTC": "valuable",
+      "vs_MSCI": 5.0182536,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 20 points | every 21": {
+      "final": 1084195.9,
+      "gain": 984195.87,
+      "cagr": 0.40864134,
+      "maxfall": -0.71950977,
+      "vol": 0.55341926,
+      "trades": 10,
+      "share": [
+        0.89218483,
+        0.0,
+        0.10781517
+      ],
+      "vs_BLEND": 1.8060431,
+      "verdict_BLEND": "target",
+      "vs_BTC": 0.69891536,
+      "verdict_BTC": "valuable",
+      "vs_MSCI": 7.0556428,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 50 points | every 1": {
+      "final": 330246.81,
+      "gain": 230246.81,
+      "cagr": 0.1873668,
+      "maxfall": -0.71954658,
+      "vol": 0.52949582,
+      "trades": 79,
+      "share": [
+        0.79691957,
+        0.12150599,
+        0.081574444
+      ],
+      "vs_BLEND": -0.3435428,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.60254879,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.88457001,
+      "verdict_MSCI": "valuable"
+    },
+    "boosting | 50 points | every 5": {
+      "final": 271817.02,
+      "gain": 171817.02,
+      "cagr": 0.15459272,
+      "maxfall": -0.71950977,
+      "vol": 0.52175525,
+      "trades": 27,
+      "share": [
+        0.77467199,
+        0.13690816,
+        0.088419852
+      ],
+      "vs_BLEND": -0.5101321,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.70341008,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.40632223,
+      "verdict_MSCI": "valuable"
+    },
+    "boosting | 50 points | every 21": {
+      "final": 440600.58,
+      "gain": 340600.58,
+      "cagr": 0.2376099,
+      "maxfall": -0.71950977,
+      "vol": 0.5170893,
+      "trades": 11,
+      "share": [
+        0.76041072,
+        0.1317741,
+        0.10781517
+      ],
+      "vs_BLEND": -0.02891291,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.41205651,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.7878156,
+      "verdict_MSCI": "target"
+    },
+    "network | 0 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 0 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 0 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 2 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 2 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 2 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 5 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 5 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 5 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 10 points | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 10 points | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 10 points | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 20 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "network | 20 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "network | 20 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "network | 50 points | every 1": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "network | 50 points | every 5": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "network | 50 points | every 21": {
+      "final": 222174.72,
+      "gain": 122174.72,
+      "cagr": 0.12160152,
+      "maxfall": -0.34009016,
+      "vol": 0.19386492,
+      "trades": 0,
+      "share": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "vs_BLEND": -0.65166739,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78910245,
+      "verdict_BTC": "no",
+      "vs_MSCI": -6.9082304e-15,
+      "verdict_MSCI": "no"
+    },
+    "average | 0 points | every 1": {
+      "final": 1971675.8,
+      "gain": 1871675.8,
+      "cagr": 0.53510194,
+      "maxfall": -0.53270328,
+      "vol": 0.51634214,
+      "trades": 40,
+      "share": [
+        0.73474044,
+        0.25955505,
+        0.0057045066
+      ],
+      "vs_BLEND": 4.3363392,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.23088,
+      "verdict_BTC": "target",
+      "vs_MSCI": 14.319666,
+      "verdict_MSCI": "target"
+    },
+    "average | 0 points | every 5": {
+      "final": 2384688.7,
+      "gain": 2284688.7,
+      "cagr": 0.5776502,
+      "maxfall": -0.53057587,
+      "vol": 0.51542529,
+      "trades": 12,
+      "share": [
+        0.73188819,
+        0.2624073,
+        0.0057045066
+      ],
+      "vs_BLEND": 5.5138813,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.9438215,
+      "verdict_BTC": "target",
+      "vs_MSCI": 17.700176,
+      "verdict_MSCI": "target"
+    },
+    "average | 0 points | every 21": {
+      "final": 1750758.7,
+      "gain": 1650758.7,
+      "cagr": 0.50910067,
+      "maxfall": -0.55577712,
+      "vol": 0.51872684,
+      "trades": 5,
+      "share": [
+        0.74843126,
+        0.23958928,
+        0.011979464
+      ],
+      "vs_BLEND": 3.706482,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.8495338,
+      "verdict_BTC": "target",
+      "vs_MSCI": 12.511459,
+      "verdict_MSCI": "target"
+    },
+    "average | 2 points | every 1": {
+      "final": 3088993.9,
+      "gain": 2988993.9,
+      "cagr": 0.63744421,
+      "maxfall": -0.53057587,
+      "vol": 0.52202831,
+      "trades": 12,
+      "share": [
+        0.75869937,
+        0.23559612,
+        0.0057045066
+      ],
+      "vs_BLEND": 7.5219274,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.1595905,
+      "verdict_BTC": "target",
+      "vs_MSCI": 23.464914,
+      "verdict_MSCI": "target"
+    },
+    "average | 2 points | every 5": {
+      "final": 3024693.7,
+      "gain": 2924693.7,
+      "cagr": 0.63250015,
+      "maxfall": -0.53057587,
+      "vol": 0.52295966,
+      "trades": 8,
+      "share": [
+        0.75755847,
+        0.23673702,
+        0.0057045066
+      ],
+      "vs_BLEND": 7.338601,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.0485958,
+      "verdict_BTC": "target",
+      "vs_MSCI": 22.938617,
+      "verdict_MSCI": "target"
+    },
+    "average | 2 points | every 21": {
+      "final": 1640766.0,
+      "gain": 1540766.0,
+      "cagr": 0.49508983,
+      "maxfall": -0.55619713,
+      "vol": 0.53152554,
+      "trades": 5,
+      "share": [
+        0.77866515,
+        0.20935539,
+        0.011979464
+      ],
+      "vs_BLEND": 3.3928814,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.6596647,
+      "verdict_BTC": "target",
+      "vs_MSCI": 11.611169,
+      "verdict_MSCI": "target"
+    },
+    "average | 5 points | every 1": {
+      "final": 688904.61,
+      "gain": 588904.61,
+      "cagr": 0.31973993,
+      "maxfall": -0.72079487,
+      "vol": 0.57114114,
+      "trades": 10,
+      "share": [
+        0.9549344,
+        0.039361095,
+        0.0057045066
+      ],
+      "vs_BLEND": 0.6790273,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 0.016565024,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.820184,
+      "verdict_MSCI": "target"
+    },
+    "average | 5 points | every 5": {
+      "final": 677508.74,
+      "gain": 577508.74,
+      "cagr": 0.31657917,
+      "maxfall": -0.72079487,
+      "vol": 0.57079691,
+      "trades": 6,
+      "share": [
+        0.95151169,
+        0.042783799,
+        0.0057045066
+      ],
+      "vs_BLEND": 0.6465365,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.0031064862,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7269088,
+      "verdict_MSCI": "target"
+    },
+    "average | 5 points | every 21": {
+      "final": 820343.71,
+      "gain": 720343.71,
+      "cagr": 0.35328779,
+      "maxfall": -0.72079487,
+      "vol": 0.57366981,
+      "trades": 2,
+      "share": [
+        0.98802054,
+        0.0,
+        0.011979464
+      ],
+      "vs_BLEND": 1.0537736,
+      "verdict_BLEND": "target",
+      "vs_BTC": 0.24345471,
+      "verdict_BTC": "valuable",
+      "vs_MSCI": 4.896013,
+      "verdict_MSCI": "target"
+    },
+    "average | 10 points | every 1": {
+      "final": 661221.19,
+      "gain": 561221.19,
+      "cagr": 0.31198168,
+      "maxfall": -0.73055132,
+      "vol": 0.57740858,
+      "trades": 9,
+      "share": [
+        0.99201369,
+        0.0022818026,
+        0.0057045066
+      ],
+      "vs_BLEND": 0.60009902,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.031222006,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.5935952,
+      "verdict_MSCI": "target"
+    },
+    "average | 10 points | every 5": {
+      "final": 674902.82,
+      "gain": 574902.82,
+      "cagr": 0.31585,
+      "maxfall": -0.72079487,
+      "vol": 0.57449122,
+      "trades": 5,
+      "share": [
+        0.98859099,
+        0.0057045066,
+        0.0057045066
+      ],
+      "vs_BLEND": 0.63910674,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.0076048282,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7055793,
+      "verdict_MSCI": "target"
+    },
+    "average | 10 points | every 21": {
+      "final": 493018.66,
+      "gain": 393018.66,
+      "cagr": 0.257771,
+      "maxfall": -0.72079487,
+      "vol": 0.54907883,
+      "trades": 3,
+      "share": [
+        0.90416429,
+        0.083856246,
+        0.011979464
+      ],
+      "vs_BLEND": 0.12053641,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.3215726,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.2168576,
+      "verdict_MSCI": "target"
+    },
+    "average | 20 points | every 1": {
+      "final": 212349.36,
+      "gain": 112349.36,
+      "cagr": 0.11433236,
+      "maxfall": -0.73055132,
+      "vol": 0.53814604,
+      "trades": 9,
+      "share": [
+        0.85111238,
+        0.14318311,
+        0.0057045066
+      ],
+      "vs_BLEND": -0.67968048,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.80606294,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.080420537,
+      "verdict_MSCI": "no"
+    },
+    "average | 20 points | every 5": {
+      "final": 186269.9,
+      "gain": 86269.896,
+      "cagr": 0.093538235,
+      "maxfall": -0.72079487,
+      "vol": 0.53363775,
+      "trades": 5,
+      "share": [
+        0.84883058,
+        0.14546492,
+        0.0057045066
+      ],
+      "vs_BLEND": -0.7540357,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.85108122,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.29388093,
+      "verdict_MSCI": "no"
+    },
+    "average | 20 points | every 21": {
+      "final": 223387.85,
+      "gain": 123387.85,
+      "cagr": 0.12247985,
+      "maxfall": -0.72079487,
+      "vol": 0.53270831,
+      "trades": 3,
+      "share": [
+        0.84426697,
+        0.14375357,
+        0.011979464
+      ],
+      "vs_BLEND": -0.64820863,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.78700834,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.0099294725,
+      "verdict_MSCI": "no"
+    },
+    "average | 50 points | every 1": {
+      "final": 233813.85,
+      "gain": 133813.85,
+      "cagr": 0.12986462,
+      "maxfall": -0.34009016,
+      "vol": 0.19326166,
+      "trades": 8,
+      "share": [
+        0.0,
+        0.99429549,
+        0.0057045066
+      ],
+      "vs_BLEND": -0.61848303,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.76901101,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.095266302,
+      "verdict_MSCI": "no"
+    },
+    "average | 50 points | every 5": {
+      "final": 216827.12,
+      "gain": 116827.12,
+      "cagr": 0.11768013,
+      "maxfall": -0.34009016,
+      "vol": 0.193353,
+      "trades": 4,
+      "share": [
+        0.0,
+        0.99429549,
+        0.0057045066
+      ],
+      "vs_BLEND": -0.66691392,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.79833344,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.043770039,
+      "verdict_MSCI": "no"
+    },
+    "average | 50 points | every 21": {
+      "final": 206486.97,
+      "gain": 106486.97,
+      "cagr": 0.10985679,
+      "maxfall": -0.34009016,
+      "vol": 0.19155993,
+      "trades": 2,
+      "share": [
+        0.0,
+        0.98802054,
+        0.011979464
+      ],
+      "vs_BLEND": -0.69639474,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.81618257,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.12840416,
+      "verdict_MSCI": "no"
+    },
+    "mean | 50% relative | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 50% relative | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "mean | 50% relative | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "trend | 50% relative | every 1": {
+      "final": 867565.8,
+      "gain": 767565.8,
+      "cagr": 0.36421971,
+      "maxfall": -0.57834425,
+      "vol": 0.48043055,
+      "trades": 36,
+      "share": [
+        0.68682259,
+        0.31317741,
+        0.0
+      ],
+      "vs_BLEND": 1.1884086,
+      "verdict_BLEND": "target",
+      "vs_BTC": 0.32496933,
+      "verdict_BTC": "valuable",
+      "vs_MSCI": 5.2825258,
+      "verdict_MSCI": "target"
+    },
+    "trend | 50% relative | every 5": {
+      "final": 630893.0,
+      "gain": 530893.0,
+      "cagr": 0.30315623,
+      "maxfall": -0.68499416,
+      "vol": 0.48567286,
+      "trades": 20,
+      "share": [
+        0.69024529,
+        0.30975471,
+        0.0
+      ],
+      "vs_BLEND": 0.51363026,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.083574407,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.345359,
+      "verdict_MSCI": "target"
+    },
+    "trend | 50% relative | every 21": {
+      "final": 925748.71,
+      "gain": 825748.71,
+      "cagr": 0.37700917,
+      "maxfall": -0.55612234,
+      "vol": 0.49786985,
+      "trades": 10,
+      "share": [
+        0.70678836,
+        0.29321164,
+        0.0
+      ],
+      "vs_BLEND": 1.3542941,
+      "verdict_BLEND": "target",
+      "vs_BTC": 0.42540445,
+      "verdict_BTC": "valuable",
+      "vs_MSCI": 5.7587529,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 50% relative | every 1": {
+      "final": 605382.5,
+      "gain": 505382.5,
+      "cagr": 0.29544679,
+      "maxfall": -0.7957376,
+      "vol": 0.55463755,
+      "trades": 36,
+      "share": [
+        0.91500285,
+        0.081003993,
+        0.0039931546
+      ],
+      "vs_BLEND": 0.4408972,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.12761055,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.1365555,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 50% relative | every 5": {
+      "final": 478356.0,
+      "gain": 378356.0,
+      "cagr": 0.25232388,
+      "maxfall": -0.83045915,
+      "vol": 0.55794269,
+      "trades": 19,
+      "share": [
+        0.91842556,
+        0.078722191,
+        0.0028522533
+      ],
+      "vs_BLEND": 0.07873166,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.34688324,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.0968437,
+      "verdict_MSCI": "target"
+    },
+    "momentum | 50% relative | every 21": {
+      "final": 569988.99,
+      "gain": 469988.99,
+      "cagr": 0.28427639,
+      "maxfall": -0.78176474,
+      "vol": 0.5674393,
+      "trades": 9,
+      "share": [
+        0.94637764,
+        0.053622362,
+        0.0
+      ],
+      "vs_BLEND": 0.33998668,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": -0.1887067,
+      "verdict_BTC": "no",
+      "vs_MSCI": 2.8468597,
+      "verdict_MSCI": "target"
+    },
+    "power law | 50% relative | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 50% relative | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "power law | 50% relative | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 50% relative | every 1": {
+      "final": 2055496.6,
+      "gain": 1955496.6,
+      "cagr": 0.54431704,
+      "maxfall": -0.53148992,
+      "vol": 0.48835712,
+      "trades": 3,
+      "share": [
+        0.64346834,
+        0.35653166,
+        0.0
+      ],
+      "vs_BLEND": 4.5753207,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.3755711,
+      "verdict_BTC": "target",
+      "vs_MSCI": 15.005739,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 50% relative | every 5": {
+      "final": 2012992.0,
+      "gain": 1912992.0,
+      "cagr": 0.53968522,
+      "maxfall": -0.53183639,
+      "vol": 0.4884871,
+      "trades": 3,
+      "share": [
+        0.64460924,
+        0.35539076,
+        0.0
+      ],
+      "vs_BLEND": 4.4541358,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.3021998,
+      "verdict_BTC": "target",
+      "vs_MSCI": 14.657838,
+      "verdict_MSCI": "target"
+    },
+    "cycle | 50% relative | every 21": {
+      "final": 2030860.1,
+      "gain": 1930860.1,
+      "cagr": 0.54164246,
+      "maxfall": -0.55577712,
+      "vol": 0.49273953,
+      "trades": 3,
+      "share": [
+        0.65887051,
+        0.34112949,
+        0.0
+      ],
+      "vs_BLEND": 4.5050797,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.3330438,
+      "verdict_BTC": "target",
+      "vs_MSCI": 14.804089,
+      "verdict_MSCI": "target"
+    },
+    "published risk | 50% relative | every 1": {
+      "final": 210025.53,
+      "gain": 110025.53,
+      "cagr": 0.11257107,
+      "maxfall": -0.8212625,
+      "vol": 0.54828777,
+      "trades": 56,
+      "share": [
+        0.90131204,
+        0.098687963,
+        0.0
+      ],
+      "vs_BLEND": -0.68630595,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.81007432,
+      "verdict_BTC": "no",
+      "vs_MSCI": -0.099441052,
+      "verdict_MSCI": "no"
+    },
+    "published risk | 50% relative | every 5": {
+      "final": 351391.63,
+      "gain": 251391.63,
+      "cagr": 0.19800729,
+      "maxfall": -0.76595146,
+      "vol": 0.55929425,
+      "trades": 22,
+      "share": [
+        0.92298916,
+        0.077010839,
+        0.0
+      ],
+      "vs_BLEND": -0.28325675,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.56604868,
+      "verdict_BTC": "no",
+      "vs_MSCI": 1.0576404,
+      "verdict_MSCI": "target"
+    },
+    "published risk | 50% relative | every 21": {
+      "final": 307619.43,
+      "gain": 207619.43,
+      "cagr": 0.17531348,
+      "maxfall": -0.81333475,
+      "vol": 0.55320798,
+      "trades": 10,
+      "share": [
+        0.90416429,
+        0.09583571,
+        0.0
+      ],
+      "vs_BLEND": -0.40805576,
+      "verdict_BLEND": "no",
+      "vs_BTC": -0.64160808,
+      "verdict_BTC": "no",
+      "vs_MSCI": 0.69936497,
+      "verdict_MSCI": "valuable"
+    },
+    "ridge | 50% relative | every 1": {
+      "final": 2185593.4,
+      "gain": 2085593.4,
+      "cagr": 0.55800151,
+      "maxfall": -0.55297443,
+      "vol": 0.48741853,
+      "trades": 25,
+      "share": [
+        0.68282944,
+        0.30005705,
+        0.01711352
+      ],
+      "vs_BLEND": 4.9462401,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.6001438,
+      "verdict_BTC": "target",
+      "vs_MSCI": 16.070581,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 50% relative | every 5": {
+      "final": 2173461.6,
+      "gain": 2073461.6,
+      "cagr": 0.55675534,
+      "maxfall": -0.57630577,
+      "vol": 0.49981456,
+      "trades": 15,
+      "share": [
+        0.68739304,
+        0.29549344,
+        0.01711352
+      ],
+      "vs_BLEND": 4.9116512,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.579202,
+      "verdict_BTC": "target",
+      "vs_MSCI": 15.971283,
+      "verdict_MSCI": "target"
+    },
+    "ridge | 50% relative | every 21": {
+      "final": 1771472.7,
+      "gain": 1671472.7,
+      "cagr": 0.51165446,
+      "maxfall": -0.60971228,
+      "vol": 0.50459018,
+      "trades": 11,
+      "share": [
+        0.70678836,
+        0.26925271,
+        0.023958928
+      ],
+      "vs_BLEND": 3.7655397,
+      "verdict_BLEND": "target",
+      "vs_BTC": 1.8852902,
+      "verdict_BTC": "target",
+      "vs_MSCI": 12.681004,
+      "verdict_MSCI": "target"
+    },
+    "forest | 50% relative | every 1": {
+      "final": 3129494.3,
+      "gain": 3029494.3,
+      "cagr": 0.64051325,
+      "maxfall": -0.53057587,
+      "vol": 0.47767399,
+      "trades": 41,
+      "share": [
+        0.63034797,
+        0.3513976,
+        0.018254421
+      ],
+      "vs_BLEND": 7.6373982,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.2295022,
+      "verdict_BTC": "target",
+      "vs_MSCI": 23.79641,
+      "verdict_MSCI": "target"
+    },
+    "forest | 50% relative | every 5": {
+      "final": 3114598.2,
+      "gain": 3014598.2,
+      "cagr": 0.63938843,
+      "maxfall": -0.53057587,
+      "vol": 0.47855178,
+      "trades": 23,
+      "share": [
+        0.63776383,
+        0.33941814,
+        0.022818026
+      ],
+      "vs_BLEND": 7.5949278,
+      "verdict_BLEND": "target",
+      "vs_BTC": 4.2037885,
+      "verdict_BTC": "target",
+      "vs_MSCI": 23.674485,
+      "verdict_MSCI": "target"
+    },
+    "forest | 50% relative | every 21": {
+      "final": 3741898.2,
+      "gain": 3641898.2,
+      "cagr": 0.6832072,
+      "maxfall": -0.53057587,
+      "vol": 0.474209,
+      "trades": 15,
+      "share": [
+        0.62863662,
+        0.33542499,
+        0.035938391
+      ],
+      "vs_BLEND": 9.3834244,
+      "verdict_BLEND": "target",
+      "vs_BTC": 5.2866316,
+      "verdict_BTC": "target",
+      "vs_MSCI": 28.808936,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 50% relative | every 1": {
+      "final": 2746126.1,
+      "gain": 2646126.1,
+      "cagr": 0.60998266,
+      "maxfall": -0.53057587,
+      "vol": 0.46392516,
+      "trades": 102,
+      "share": [
+        0.59155733,
+        0.32686823,
+        0.081574444
+      ],
+      "vs_BLEND": 6.5443761,
+      "verdict_BLEND": "target",
+      "vs_BTC": 3.5677333,
+      "verdict_BTC": "target",
+      "vs_MSCI": 20.658541,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 50% relative | every 5": {
+      "final": 2831188.1,
+      "gain": 2731188.1,
+      "cagr": 0.61705831,
+      "maxfall": -0.53057587,
+      "vol": 0.46694398,
+      "trades": 39,
+      "share": [
+        0.59498003,
+        0.31660011,
+        0.088419852
+      ],
+      "vs_BLEND": 6.7868966,
+      "verdict_BLEND": "target",
+      "vs_BTC": 3.714567,
+      "verdict_BTC": "target",
+      "vs_MSCI": 21.354773,
+      "verdict_MSCI": "target"
+    },
+    "boosting | 50% relative | every 21": {
+      "final": 4104820.7,
+      "gain": 4004820.7,
+      "cagr": 0.70575555,
+      "maxfall": -0.53057587,
+      "vol": 0.46477164,
+      "trades": 15,
+      "share": [
+        0.59269823,
+        0.29948659,
+        0.10781517
+      ],
+      "vs_BLEND": 10.418154,
+      "verdict_BLEND": "target",
+      "vs_BTC": 5.9131071,
+      "verdict_BTC": "target",
+      "vs_MSCI": 31.779456,
+      "verdict_MSCI": "target"
+    },
+    "network | 50% relative | every 1": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 50% relative | every 5": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "network | 50% relative | every 21": {
+      "final": 679308.36,
+      "gain": 579308.36,
+      "cagr": 0.31708132,
+      "maxfall": -0.76595146,
+      "vol": 0.58084152,
+      "trades": 0,
+      "share": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "vs_BLEND": 0.65166739,
+      "verdict_BLEND": "valuable",
+      "vs_BTC": 1.0047785e-15,
+      "verdict_BTC": "no",
+      "vs_MSCI": 3.7416387,
+      "verdict_MSCI": "target"
+    },
+    "average | 50% relative | every 1": {
+      "final": 2280494.7,
+      "gain": 2180494.7,
+      "cagr": 0.56755042,
+      "maxfall": -0.57877739,
+      "vol": 0.51790928,
+      "trades": 16,
+      "share": [
+        0.74158585,
+        0.25270964,
+        0.0057045066
+      ],
+      "vs_BLEND": 5.2168133,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.763962,
+      "verdict_BTC": "target",
+      "vs_MSCI": 16.847348,
+      "verdict_MSCI": "target"
+    },
+    "average | 50% relative | every 5": {
+      "final": 2222388.8,
+      "gain": 2122388.8,
+      "cagr": 0.56174521,
+      "maxfall": -0.53057587,
+      "vol": 0.52445448,
+      "trades": 8,
+      "share": [
+        0.75470622,
+        0.23958928,
+        0.0057045066
+      ],
+      "vs_BLEND": 5.0511476,
+      "verdict_BLEND": "target",
+      "vs_BTC": 2.6636599,
+      "verdict_BTC": "target",
+      "vs_MSCI": 16.371752,
+      "verdict_MSCI": "target"
+    },
+    "average | 50% relative | every 21": {
+      "final": 2881851.4,
+      "gain": 2781851.4,
+      "cagr": 0.62118656,
+      "maxfall": -0.53057587,
+      "vol": 0.51950411,
+      "trades": 5,
+      "share": [
+        0.74843126,
+        0.23958928,
+        0.011979464
+      ],
+      "vs_BLEND": 6.931343,
+      "verdict_BLEND": "target",
+      "vs_BTC": 3.8020219,
+      "verdict_BTC": "target",
+      "vs_MSCI": 21.769453,
+      "verdict_MSCI": "target"
+    }
+  }
+}

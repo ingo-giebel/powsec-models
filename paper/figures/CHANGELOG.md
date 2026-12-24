@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.21.0"
+version: "0.22.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261224-005
+
+```yaml
+id: "CHG-20261224-005"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Adds study plate 28: what five strategies and holding bitcoin or world shares made of $100,000.
 
 ## CHG-20261224-004
 

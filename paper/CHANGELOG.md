@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.35.0"
+version: "0.36.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-012
+
+```yaml
+id: "CHG-20261224-012"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+A new section reports what trading strategies would have earned in hindsight, with one figure and one table: several ended far above holding bitcoin, mostly because of two falls. Abstract, introduction, limitations, conclusions and the table of sources mention them. The published models stay as they are.
 
 ## CHG-20261224-011
 

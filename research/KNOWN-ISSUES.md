@@ -2,7 +2,7 @@
 title: "PoW Security Models known issues of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -173,3 +173,27 @@ A second program checked this round and found the error in entry 67. It changed 
 | 77 | Artificial forecasts with the same error can earn different amounts. | At a cost of 0.50% per trade, two forecasts for one day with a 5% lower error earned 1.1 points more and 1.6 points less than ours. The 0.6 points in the text are an example, not a rule. |
 | 78 | The exploratory part on option prices was not calculated a second time. | Its program is published, its result is not. |
 | 79 | The follow-up on shorter memory uses code of the second program. | An error in the shared part would affect both. The full formula agrees with the published forecasts. |
+
+## 10. Strategy tests
+
+An audit rebuilt the three tests and found the errors in entries 80 and 93. Table 10 lists the known weaknesses.
+
+**Table 10.** Strategy tests. `No.` numbers the entry, `Weakness` states it, and `Effect` says what it changes.
+
+| No. | Weakness | Effect |
+|---:|---|---|
+| 80 | The models with the halving used the date of the *next* halving, which nobody knew at the time. | The baseline ends at $1.90 instead of 2.28 million, the best trees at $3.83 instead of 4.03 million. The files of the first two tests still contain the error; the [correction](checks/strategy-correction/README.md) does not. |
+| 81 | The setting was chosen with this error. | With each of three corrected inputs, another setting leads on 2016 to 2019, by 2% to 6%. Choosing again gives $1.56 to 3.24 million. |
+| 82 | End values react to tiny changes. | Rounding one input differently moves the baseline, before the correction, from $2.28 to 2.75 million. Read end values as rough sizes. |
+| 83 | Every year was known when the models were built. We tried 231 settings in the first test, 42 models in the second and more than 40 in the third. | Some strategies would look good by luck alone. Only the [live record](strategy-live/README.md) avoids this. |
+| 84 | Economic data are used in today's version, with the usual release delays. Many were revised later; the list of thefts was compiled later. | Models with such data may look better than they could have been. We cannot say by how much. |
+| 85 | Most of the lead over holding comes from 2022 and the time since October 2025. | On all other days, the baseline and the learned rhythm trail Bitcoin (0.8 and 0.6 times its growth), trees and market stress lead (1.2 and 1.4 times). |
+| 86 | The tests against chance shift or shuffle positions and prices. With few trades and models built on the same history, they do not show skill. The shuffled worlds of the first test also use fewer models and smaller forests. | We report their p-values, but do not count them as evidence. |
+| 87 | Our look-ahead test cut off prices, not dates written into the program. | It missed entry 80. In two other cases, a window of 30 days ended on a weekend or a holiday; there, the forecast differs by up to 0.0002, without use of later prices. |
+| 88 | On about 13 short trading days, the funds close at 13:00 New York time. The program takes Bitcoin's price at 16:00 on these days too. | No trade of the baseline fell on such a day. |
+| 89 | Each January, the learned rhythm takes its period from outcomes known at the close at which it also trades. | With outcomes known one trading day earlier, all periods and the end value stay the same. |
+| 90 | The plan says that after Treasury bills, the strategy returns to the asset held before. The program keeps updating this asset in the meantime. | No result changes in any of the 231 settings. |
+| 91 | "Better by 50%" can be read in several ways. | Other readings give between $0.23 and 2.36 million for the baseline, before the correction. |
+| 92 | The nine repeats of the networks share one history. | "Nine of nine" is one observation, not nine. Without extra delay, further training was better in only four of nine runs on ether. |
+| 93 | In the live record, a decision stored too late could still have counted. | Repaired on December 24, 2026, before the first trade. The first decision was stored in time. |
+| 94 | Taxes, the effect of one's own orders on the price, and the safekeeping of coins are left out. | Real results would be lower. |

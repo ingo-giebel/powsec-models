@@ -1,0 +1,98 @@
+files end on 2022-12-30: 130 position series compared, different days: none
+
+BTC hold 679308
+RELIABLE ALL COINS           2353021 x 3.5 fall -53% trades  37 luck 0.019 now M late [np.float64(2.35), np.float64(1.9), np.float64(1.59), np.float64(1.64), np.float64(1.38), np.float64(1.1)]
+DOLLAR                       1868391 x 2.8 fall -53% trades  37 luck 0.029 now M late [np.float64(1.87), np.float64(1.77), np.float64(2.63), np.float64(2.55), np.float64(2.4), np.float64(2.96)]
+RHYTHM B + RELIABLE ALL      2321007 x 3.4 fall -56% trades   9 luck 0.051 now M late [np.float64(2.32), np.float64(2.11), np.float64(1.9), np.float64(1.91), np.float64(2.26), np.float64(2.35)]
+RHYTHM B + DOLLAR            2940096 x 4.3 fall -53% trades  11 luck 0.005 now M late [np.float64(2.94), np.float64(2.53), np.float64(2.93), np.float64(2.91), np.float64(2.59), np.float64(3.02)]
+EITHER ALARM                 2385566 x 3.5 fall -53% trades  23 luck 0.047 now M late [np.float64(2.39), np.float64(2.37), np.float64(3.18), np.float64(3.5), np.float64(3.3), np.float64(3.87)]
+NET COMMITTEE                3139605 x 4.6 fall -57% trades  28 luck 0.001 now B late [np.float64(3.14), np.float64(3.04), np.float64(3.04), np.float64(2.59), np.float64(1.94), np.float64(1.6)]
+RHYTHM B + NET COMMITTEE     2333487 x 3.4 fall -52% trades  16 luck 0.022 now B late [np.float64(2.33), np.float64(2.31), np.float64(1.86), np.float64(1.52), np.float64(1.37), np.float64(1.44)]
+TREES THREE COINS            1709191 x 2.5 fall -62% trades  34 luck 0.074 now B late [np.float64(1.71), np.float64(1.97), np.float64(1.72), np.float64(2.4), np.float64(2.43), np.float64(1.94)]
+
+ETH hold 1216630
+RELIABLE ALL COINS           1002222 x 0.8 fall -79% trades  46 luck 0.354 now M late [np.float64(1.0), np.float64(0.92), np.float64(1.49), np.float64(1.4), np.float64(1.37), np.float64(2.1)]
+DOLLAR                       4389393 x 3.6 fall -62% trades  31 luck 0.037 now M late [np.float64(4.39), np.float64(4.45), np.float64(5.0), np.float64(5.14), np.float64(4.65), np.float64(7.28)]
+RHYTHM B + RELIABLE ALL      3765544 x 3.1 fall -64% trades  13 luck 0.120 now M late [np.float64(3.77), np.float64(3.56), np.float64(3.22), np.float64(3.84), np.float64(3.06), np.float64(3.21)]
+RHYTHM B + DOLLAR            3868253 x 3.2 fall -64% trades   9 luck 0.075 now M late [np.float64(3.87), np.float64(3.53), np.float64(3.5), np.float64(3.78), np.float64(4.61), np.float64(4.32)]
+EITHER ALARM                 4628014 x 3.8 fall -62% trades  17 luck 0.032 now M late [np.float64(4.63), np.float64(5.04), np.float64(5.25), np.float64(5.21), np.float64(5.39), np.float64(6.87)]
+NET COMMITTEE                 837093 x 0.7 fall -79% trades  56 luck 0.304 now M late [np.float64(0.84), np.float64(0.69), np.float64(1.07), np.float64(1.22), np.float64(1.4), np.float64(1.49)]
+RHYTHM B + NET COMMITTEE      986430 x 0.8 fall -79% trades  32 luck 0.344 now M late [np.float64(0.99), np.float64(1.04), np.float64(1.39), np.float64(1.33), np.float64(1.7), np.float64(2.2)]
+TREES THREE COINS            6323449 x 5.2 fall -59% trades  38 luck 0.013 now B late [np.float64(6.32), np.float64(6.24), np.float64(7.3), np.float64(9.76), np.float64(8.48), np.float64(9.26)]
+
+LTC hold 107864
+RELIABLE ALL COINS            274360 x 2.5 fall -75% trades  49 luck 0.167 now M late [np.float64(0.27), np.float64(0.26), np.float64(0.2), np.float64(0.2), np.float64(0.23), np.float64(0.19)]
+DOLLAR                        124489 x 1.2 fall -86% trades  43 luck 0.508 now M late [np.float64(0.12), np.float64(0.1), np.float64(0.07), np.float64(0.12), np.float64(0.11), np.float64(0.19)]
+RHYTHM B + RELIABLE ALL       345535 x 3.2 fall -77% trades   9 luck 0.163 now M late [np.float64(0.35), np.float64(0.34), np.float64(0.32), np.float64(0.26), np.float64(0.22), np.float64(0.22)]
+RHYTHM B + DOLLAR             535525 x 5.0 fall -73% trades  13 luck 0.061 now M late [np.float64(0.54), np.float64(0.6), np.float64(0.6), np.float64(0.5), np.float64(0.44), np.float64(0.41)]
+EITHER ALARM                  188480 x 1.7 fall -83% trades  33 luck 0.413 now M late [np.float64(0.19), np.float64(0.2), np.float64(0.18), np.float64(0.25), np.float64(0.24), np.float64(0.46)]
+NET COMMITTEE                 349574 x 3.2 fall -71% trades  54 luck 0.112 now B late [np.float64(0.35), np.float64(0.48), np.float64(0.3), np.float64(0.39), np.float64(0.21), np.float64(0.33)]
+RHYTHM B + NET COMMITTEE      381935 x 3.5 fall -71% trades  44 luck 0.099 now B late [np.float64(0.38), np.float64(0.31), np.float64(0.23), np.float64(0.25), np.float64(0.26), np.float64(0.2)]
+TREES THREE COINS             558236 x 5.2 fall -78% trades  47 luck 0.058 now M late [np.float64(0.56), np.float64(0.45), np.float64(0.54), np.float64(0.49), np.float64(0.48), np.float64(0.49)]
+
+SCORE: lead over holding, geometric mean over trades 0 to 5 days late; last column over the three coins
+                           btc   eth   ltc   all
+TREES THREE COINS         2.96  6.39  4.64  4.44
+RHYTHM B + DOLLAR         4.14  3.22  4.74  3.98
+RHYTHM B                  4.07  3.52  3.20  3.58
+EITHER ALARM              4.49  4.40  2.20  3.52
+RHYTHM B + RELIABLE ALL   3.14  2.82  2.59  2.84
+RHYTHM                    4.07  1.49  2.91  2.60
+DOLLAR                    3.42  4.17  1.06  2.47
+AI                        1.89  1.17  6.80  2.47
+LIQ                       1.65  2.25  3.21  2.28
+NET COMMITTEE             3.65  0.89  3.07  2.15
+TOGETHER                  3.48  0.67  3.68  2.05
+RISK                      2.25  0.91  3.86  1.99
+NET 4 units               1.33  1.11  5.26  1.98
+RHYTHM B + NET COMMITTEE  2.59  1.14  2.47  1.94
+RELIABLE                  2.33  1.31  2.12  1.87
+NET three coins           0.97  2.70  2.47  1.86
+NET from scratch          1.86  1.30  2.48  1.82
+JOBS                      0.79  1.49  4.90  1.80
+RELIABLE ALL COINS        2.38  1.09  2.06  1.75
+NET frozen                1.71  0.37  6.76  1.63
+ECONOMY 7                 1.38  1.56  1.75  1.56
+CARRY                     1.77  1.22  1.66  1.53
+NET similar times         1.35  0.99  2.46  1.49
+TREES no calendar         1.40  1.45  1.22  1.35
+BOTH                      1.19  1.34  1.54  1.35
+NET keeps learning        1.46  0.47  3.56  1.35
+TREES rhythm              1.41  1.35  1.16  1.30
+RATES                     2.08  0.70  1.41  1.27
+UNCERTAINTY               1.12  0.29  6.09  1.25
+GROWTH                    1.06  1.05  1.73  1.24
+ATTN                      1.33  0.90  1.59  1.24
+ALTCOINS                  1.00  1.00  1.22  1.07
+NET 64+32                 1.43  0.44  1.86  1.05
+VALUE                     0.61  2.14  0.69  0.97
+OWN 7                     1.09  0.80  0.89  0.92
+CHAIN                     1.08  0.38  1.69  0.88
+ENERGY                    0.70  0.96  1.01  0.88
+PRICE                     1.01  0.90  0.71  0.86
+CSTOCKS                   0.89  0.40  0.87  0.67
+WEALTH                    0.22  0.96  0.67  0.53
+NET recurrent             0.81  0.15  0.67  0.43
+SECURITY                  0.41  0.11  0.34  0.25
+round 6 BOOSTING cal      5.96   NaN   NaN   NaN
+round 6 RISK              2.25   NaN   NaN   NaN
+TREES rhythm of Bitcoin    NaN  2.55  1.15   NaN
+
+NETWORKS, nine runs each (first run + eight): end value today's rule, factor against holding; median [min, max] and geometric mean incl. delays
+NET frozen           btc  3.56 [3.09, 3.75]  above holding 9 of 9 | with delays 1.75
+NET frozen           eth  0.31 [0.20, 0.61]  above holding 0 of 9 | with delays 0.37
+NET frozen           ltc 11.05 [7.00, 15.69]  above holding 9 of 9 | with delays 8.01
+NET keeps learning   btc  2.14 [1.83, 3.00]  above holding 9 of 9 | with delays 1.34
+NET keeps learning   eth  0.36 [0.26, 0.54]  above holding 0 of 9 | with delays 0.46
+NET keeps learning   ltc  2.08 [1.36, 2.86]  above holding 9 of 9 | with delays 2.65
+NET similar times    btc  2.00 [1.44, 3.01]  above holding 9 of 9 | with delays 1.25
+NET similar times    eth  0.43 [0.19, 1.58]  above holding 1 of 9 | with delays 0.47
+NET similar times    ltc  3.75 [2.12, 4.99]  above holding 9 of 9 | with delays 2.04
+NET from scratch     btc  2.80 [1.97, 3.30]  above holding 9 of 9 | with delays 1.64
+NET from scratch     eth  0.34 [0.19, 2.08]  above holding 3 of 9 | with delays 0.46
+NET from scratch     ltc  2.52 [1.58, 3.16]  above holding 9 of 9 | with delays 2.43
+keeps learning against frozen, better in {'btc': '0 of 9', 'eth': '9 of 9', 'ltc': '0 of 9'}
+
+reliable for all three coins: (2, ['RATES.dollar', 'CYCLE.cos']) | by chance on average 0.77 | share of shifts with as many 0.19601328903654486
+inputs in RELIABLE ALL COINS (Bitcoin), last refit: ('2026-12-09', ['+LIQ.net', '+LIQ.global60', '-RATES.dollar', '-RATES.two', '+GROWTH.kre', '+VALUE.ecy', '+VALUE.ecy12', '-CARRY.gap63', '+CARRY.cot', '+JOBS.sahm', '+JOBS.u12', '-UNCERTAINTY.goldvix', '+UNCERTAINTY.skew', '+ATTN.wiki', '+PRICE.b_mom21', '+PRICE.b_d200', '+SECURITY.tetherwiki'])
+how often kept since 2020: [('+JOBS.sahm', 75), ('+GROWTH.eem', 74), ('+PRICE.b_high', 74), ('+LIQ.global60', 72), ('-RATES.dollar', 71), ('-UNCERTAINTY.goldvix', 58), ('-UNCERTAINTY.oilvix', 56), ('+ATTN.wiki', 51), ('-CHAIN.netflow', 50), ('+ENERGY.hashoil', 49), ('+LIQ.net', 48), ('+PRICE.b_mom21', 45), ('-RISK.move', 44), ('-CARRY.gap63', 44)] of 84

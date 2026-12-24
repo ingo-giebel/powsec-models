@@ -1,0 +1,25 @@
+# Strategy test: Bitcoin, MSCI World or Treasury bills (commission of 2026-12-24)
+
+Written before any forecast or strategy result was computed. Seen before writing: the data checks (fund against official index returns, last prices) and all results of rounds 1 to 5. No year is unseen; the test is a test on known history.
+
+**Rule (from the commission).** Start with 100,000 USD. A model forecasts the 30-day return of Bitcoin and of the MSCI World. If Bitcoin is forecast to beat the MSCI World by at least the threshold: everything into Bitcoin. If it is forecast to lag by at least the threshold: everything into the MSCI World. Both forecasts below zero: Treasury bills. No trigger: keep the present asset; after Treasury bills, return to the asset held before. Start in the MSCI World.
+
+**Two readings of "50%".** `points`: the forecast returns differ by at least 50 percentage points in 30 days (literal, default). `relative`: they differ by at least 50% of the size of the MSCI forecast. Both are run, with smaller thresholds of 0, 2, 5, 10 and 20 points.
+
+**Data.** Bitcoin: Bitstamp BTC/USD, hourly, taken at 16:00 New York time. MSCI World: iShares MSCI World ETF (URTH) with dividends, checked against the official net returns by calendar year. Treasury bills: SPDR 1-3 Month T-Bill ETF (BIL) with dividends. Further indexes: SPY, QQQ, ACWI, GLD. US trading days only.
+
+**Timing.** A forecast uses prices up to the close of day t. Models learn only from 30-day outcomes finished by day t. The trade happens at the close of day t+1. Cost per side: Bitcoin 0.20% (0.18% commission of a cheap broker plus 0.02% spread), MSCI fund 0.05%, T-bill fund 0.02%. No taxes.
+
+**Start date.** 2020-01-02: the test periods of this project have begun in 2020 since round 1, so the date was not chosen for this strategy; eight years of data come before it; it covers two rises and two deep falls. Because the result depends on it, all monthly starts from 2020-01 to 2025-12 are reported too.
+
+**Models (12).** mean (past average), trend (200-day average), momentum (21, 63, 252 days), power law (distance from the long-term trend in log time), cycle (time since halving), published risk models (7-day swing and 10% fall), ridge regression, random forest, boosted trees, neural network (average of five), average of the nine fitted models, and "adaptive" (each January the configuration with the most money so far). All give log returns; expanding training data; refit every 21 trading days (trees and networks 63). Settings are fixed in `models.py`, none is tuned.
+
+**Selection.** 11 models x 7 thresholds x 3 decision intervals = 231 settings, plus adaptive. The choice uses 2016 to 2019 only, with files cut at 2019-12-31. PRIMARY: the one setting with the most money at the end of 2019. SECONDARY: the best setting of each model, and adaptive. LITERAL: threshold 50 points, daily, every model.
+
+**Verdict (commission).** Gain G against benchmark gain B, B = weighted buy and hold of Bitcoin and MSCI World (50:50, not rebalanced). Valuable: G at least 20% above B (if B is a loss: at least 20% smaller loss). Target: at least 100% above B. Also reported against each of the two alone.
+
+**Luck.** (1) The same positions shifted in time by every possible offset of at least 21 days, wrapped around: same holdings and same number of trades, timing destroyed. p = share of shifts that do as well. Holm over the secondary family. (2) For the best setting in hindsight the largest value over all settings per shift. (3) Moving blocks of 63 days for the difference in log growth against B, and against Bitcoin.
+
+**What a forecast would need.** Artificial forecasts that name the better of the two assets with a hit rate of 50 to 100% every 21 trading days, 2,000 runs each: median money and the share that reaches +20% and +100%. Perfect foresight at each threshold.
+
+**Look-ahead proof.** Forecasts from files cut at 2019-12-31 must equal those of the full run up to that date.

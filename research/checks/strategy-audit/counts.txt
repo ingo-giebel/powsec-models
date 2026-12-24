@@ -1,0 +1,13 @@
+keeps wins gm, no extra delay btc (2, 9, 6) 0 0
+btc 10 84 ['RATES.dollar', 'RATES.two', 'CHAIN.perUser', 'ATTN.wiki', 'PRICE.power', 'CYCLE.cos', 'VALUE.ecy', 'CARRY.gap63', 'JOBS.temp12', 'CSTOCKS.gbtc']
+avg 10.3
+eligible range 83 84
+keeps wins gm, no extra delay eth (2, 9, 6) 9 4
+eth 10 83 ['LIQ.net', 'RATES.dollar', 'GROWTH.eem', 'ATTN.recession', 'CYCLE.cos', 'VALUE.ecy', 'ENERGY.xle63', 'AI.nvda252', 'AI.igv63', 'UNCERTAINTY.goldvix']
+avg 10.325
+eligible range 58 83
+keeps wins gm, no extra delay ltc (2, 9, 6) 0 0
+ltc 8 83 ['LIQ.global60', 'RATES.dollar', 'RATES.two', 'RISK.credit', 'CYCLE.cos', 'CARRY.gap63', 'CARRY.yen63', 'JOBS.sahm']
+avg 5.125
+eligible range 79 83
+joint Index(['RATES.dollar', 'CYCLE.cos'], dtype='str') 0.77 0.19601328903654486

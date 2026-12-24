@@ -1,0 +1,4 @@
+learned rhythm {'final': np.float64(2697930.478013809), 'gain': np.float64(2597930.478013809), 'cagr': np.float64(0.6058899233925146), 'maxfall': np.float64(-0.5305758703102486), 'vol': np.float64(0.48452035418662986), 'trades': 3, 'share': [0.6081003993154592, 0.39189960068454077, 0.0]} luck by shifts 0.03619381202568593 holds now M
+[('2022-01-03', 'M', 323, 0.31), ('2025-07-15', 'M', 364, 1.08)]
+money 2016 to 2019 1448336 Bitcoin held 1641710
+shuffled worlds: median 539245, 95% 1893434, as good 0.020, 20% above holding 37%, 100% above 18%

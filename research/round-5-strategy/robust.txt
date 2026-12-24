@@ -1,0 +1,28 @@
+variant 0 [] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'cycle': '0.43M -43%', 'ridge': '2.11M +246%', 'forest': '3.96M +567%', 'boosting': '4.67M +689%', 'average': '3.42M +473%', 'chosen': '3.42M +473%'} average
+variant 0 ['sin', 'cos'] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'ridge': '0.64M -7%', 'forest': '0.27M -70%', 'boosting': '0.51M -29%', 'average': '0.55M -22%', 'chosen': '0.55M -22%'} average
+variant 0 ['power'] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'cycle': '0.43M -43%', 'ridge': '2.25M +271%', 'forest': '2.25M +272%', 'boosting': '2.96M +394%', 'average': '2.67M +344%', 'chosen': '2.67M +344%'} average
+variant 0 ['sin', 'cos', 'power'] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'ridge': '0.73M +8%', 'forest': '0.36M -56%', 'boosting': '0.45M -40%', 'average': '0.78M +17%', 'chosen': '0.78M +17%'} average
+seed 1 [] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'cycle': '0.41M -46%', 'ridge': '2.18M +258%', 'forest': '3.19M +434%', 'boosting': '3.47M +482%', 'average': '2.97M +395%', 'chosen': '2.97M +395%'} average
+seed 2 [] {'trend': '0.63M -8%', 'momentum': '0.66M -3%', 'cycle': '2.46M +307%', 'ridge': '1.58M +156%', 'forest': '3.11M +419%', 'boosting': '1.08M +70%', 'average': '2.86M +376%', 'chosen': '2.86M +376%'} average
+seed 3 [] {'trend': '0.63M -8%', 'momentum': '0.66M -3%', 'cycle': '0.43M -43%', 'ridge': '2.20M +263%', 'forest': '2.83M +371%', 'boosting': '0.94M +45%', 'average': '2.86M +376%', 'chosen': '2.86M +376%'} average
+seed 4 [] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'cycle': '0.42M -45%', 'ridge': '2.14M +252%', 'forest': '3.76M +532%', 'boosting': '1.42M +129%', 'average': '4.48M +657%', 'chosen': '4.48M +657%'} average
+seed 5 [] {'trend': '0.63M -8%', 'momentum': '0.66M -3%', 'cycle': '2.48M +310%', 'ridge': '1.63M +164%', 'forest': '4.31M +628%', 'boosting': '1.04M +63%', 'average': '3.47M +481%', 'chosen': '3.47M +481%'} average
+seed 6 [] {'trend': '0.63M -8%', 'momentum': '0.66M -3%', 'cycle': '2.38M +293%', 'ridge': '2.15M +254%', 'forest': '3.96M +566%', 'boosting': '4.53M +664%', 'average': '4.42M +645%', 'chosen': '4.42M +645%'} average
+seed 7 [] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'cycle': '0.44M -42%', 'ridge': '2.15M +254%', 'forest': '4.65M +686%', 'boosting': '4.33M +631%', 'average': '2.70M +350%', 'chosen': '4.65M +686%'} forest
+seed 8 [] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'cycle': '2.39M +296%', 'ridge': '1.92M +215%', 'forest': '4.17M +602%', 'boosting': '2.76M +359%', 'average': '3.07M +413%', 'chosen': '4.17M +602%'} forest
+seed 1 ['sin', 'cos'] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'ridge': '0.71M +5%', 'forest': '0.82M +25%', 'boosting': '0.28M -68%', 'average': '0.70M +4%', 'chosen': '0.71M +5%'} ridge
+seed 2 ['sin', 'cos'] {'trend': '0.63M -8%', 'momentum': '0.66M -3%', 'ridge': '0.78M +17%', 'forest': '1.22M +93%', 'boosting': '0.31M -63%', 'average': '1.03M +60%', 'chosen': '0.78M +17%'} ridge
+seed 3 ['sin', 'cos'] {'trend': '0.63M -8%', 'momentum': '0.66M -3%', 'ridge': '0.79M +19%', 'forest': '0.68M -0%', 'boosting': '1.03M +61%', 'average': '0.62M -10%', 'chosen': '0.79M +19%'} ridge
+seed 4 ['sin', 'cos'] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'ridge': '0.71M +5%', 'forest': '1.08M +68%', 'boosting': '0.46M -39%', 'average': '0.90M +37%', 'chosen': '0.71M +5%'} ridge
+seed 5 ['sin', 'cos'] {'trend': '0.63M -8%', 'momentum': '0.66M -3%', 'ridge': '0.80M +21%', 'forest': '0.92M +42%', 'boosting': '0.55M -23%', 'average': '0.85M +30%', 'chosen': '0.80M +21%'} ridge
+seed 6 ['sin', 'cos'] {'trend': '0.63M -8%', 'momentum': '0.66M -3%', 'ridge': '0.77M +16%', 'forest': '0.91M +39%', 'boosting': '0.60M -14%', 'average': '0.88M +34%', 'chosen': '0.77M +16%'} ridge
+seed 7 ['sin', 'cos'] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'ridge': '0.79M +19%', 'forest': '0.94M +45%', 'boosting': '0.75M +12%', 'average': '0.82M +24%', 'chosen': '0.79M +19%'} ridge
+seed 8 ['sin', 'cos'] {'trend': '0.63M -8%', 'momentum': '0.58M -18%', 'ridge': '0.71M +5%', 'forest': '1.17M +85%', 'boosting': '0.40M -48%', 'average': '0.94M +46%', 'chosen': '0.71M +5%'} ridge
+placebo trend      blend>=20% 64% >=100% 8% | btc>=20% 10% >=100% 7% >=276% 2% >=689% 0.0% | both>=100% 4%
+placebo momentum   blend>=20% 42% >=100% 18% | btc>=20% 16% >=100% 6% >=276% 2% >=689% 2.0% | both>=100% 5%
+placebo cycle      blend>=20% 54% >=100% 8% | btc>=20% 8% >=100% 4% >=276% 2% >=689% 0.5% | both>=100% 4%
+placebo ridge      blend>=20% 32% >=100% 14% | btc>=20% 14% >=100% 8% >=276% 2% >=689% 0.0% | both>=100% 6%
+placebo forest     blend>=20% 29% >=100% 14% | btc>=20% 16% >=100% 8% >=276% 3% >=689% 0.5% | both>=100% 6%
+placebo boosting   blend>=20% 29% >=100% 14% | btc>=20% 14% >=100% 6% >=276% 2% >=689% 0.5% | both>=100% 6%
+placebo average    blend>=20% 52% >=100% 16% | btc>=20% 14% >=100% 5% >=276% 1% >=689% 0.0% | both>=100% 4%
+placebo chosen     blend>=20% 40% >=100% 16% | btc>=20% 16% >=100% 5% >=276% 2% >=689% 1.0% | both>=100% 4%

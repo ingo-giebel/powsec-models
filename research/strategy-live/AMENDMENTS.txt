@@ -1,0 +1,8 @@
+# Amendments to the live record (all before the first trade on 2026-12-28)
+1. 2026-12-24, 16:35 CET, after the audit. Models, settings and the one logged line are unchanged; `before-audit/` holds the earlier program.
+   - A decision of day D belongs to ONE session, the first US trading day after D. Before, a decision that came too late could trade at the next close.
+   - Short sessions: 13:00 New York on the day after Thanksgiving, December 24 and July 3 (checked against the NYSE calendar for 2026 to 2028 and 33 short sessions since 2012). Before, only December 24 was known.
+   - The time that counts is taken after the line is safely on disk (`receipts.jsonl`). A line without receipt does not count. The receipt of the first line was added at 16:33:35 CET; its session, December 24, closes at 19:00 CET.
+   - A void decision does not change the state of a model either. Exception: LEARNED RHYTHM works out its state from past prices every day, so after a missed day it switches one session later, never backdated.
+   - Changed lines in `log.jsonl` stop the program.
+   Limits: unscheduled early closes are not known to the program; the times come from this computer, no outside witness.

@@ -1,0 +1,7 @@
+RISK.stress unequal 0 max delta 0.0
+RISK.stress21 unequal 0 max delta 0.0
+LIQ.m3 unequal 0 max delta 0.0
+LIQ.ecb unequal 0 max delta 0.0
+LIQ.m2 unequal 0 max delta 0.0
+RATES.dollar unequal 0 max delta 0.0
+CHAIN.mvrv unequal 0 max delta 0.0

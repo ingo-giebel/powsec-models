@@ -1,0 +1,13 @@
+hold BTC 1641710 MSCI 156761
+PRIMARY average | 50% relative | every 1 2672869
+mean | 0 points | every 1                            1641710
+trend | 0 points | every 5                           2365462
+momentum | 2 points | every 21                       1813668
+power law | 0 points | every 1                       1641710
+cycle | 20 points | every 1                          1729812
+published risk | 2 points | every 21                 1822646
+ridge | 5 points | every 1                           1530682
+forest | 2 points | every 21                         2485191
+boosting | 10 points | every 5                       1029813
+network | 0 points | every 1                         2164239
+average | 50% relative | every 1                     2672869

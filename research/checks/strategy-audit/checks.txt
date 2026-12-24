@@ -1,0 +1,26 @@
+raw diff [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+dev differences [('mean', np.float64(4.484711290568544e-05)), ('trend', np.float64(0.0)), ('momentum', np.float64(0.0)), ('power law', np.float64(1.338500190595747e-05)), ('cycle', np.float64(1.338500190595747e-05)), ('published risk', np.float64(1.338500190595747e-05)), ('ridge', np.float64(0.0)), ('forest', np.float64(1.3877787807814457e-16)), ('boosting', np.float64(0.0)), ('network', np.float64(0.0)), ('average', np.float64(4.433767477491583e-06))]
+2019-12-31 DatetimeIndex(['2019-12-02'], dtype='datetime64[us]', freq=None) [0.0681669  0.00873266] [0.0681669  0.00873266] [-4.48471129e-05  1.33850019e-05]
+2024-03-01 DatetimeIndex(['2024-02-01', '2024-02-02'], dtype='datetime64[us]', freq=None) [0.0577462  0.00865442] [0.0577462  0.00865442] [2.21550907e-04 1.96952569e-05]
+shift 1713 94 0.05487448920023351 counts (array([15, 16]), array([  15, 1697]))
+early 13 (np.float64(2280494.6552675157), 16)
+rule
+mean memory days 0 simple vs log 0 money 679308 679308 half-day switches 0
+trend memory days 0 simple vs log 0 money 867566 867566 half-day switches 0
+momentum memory days 0 simple vs log 0 money 605382 605382 half-day switches 0
+power law memory days 0 simple vs log 0 money 679308 679308 half-day switches 0
+cycle memory days 0 simple vs log 0 money 2055497 2055497 half-day switches 0
+published risk memory days 0 simple vs log 0 money 210026 210026 half-day switches 0
+ridge memory days 0 simple vs log 0 money 2185593 2185593 half-day switches 0
+forest memory days 0 simple vs log 0 money 3129494 3129494 half-day switches 0
+boosting memory days 0 simple vs log 0 money 2746126 2746126 half-day switches 1
+network memory days 0 simple vs log 0 money 679308 679308 half-day switches 0
+average memory days 0 simple vs log 0 money 2280495 2280495 half-day switches 0
+sensitivity [('threshold_first', 2166973), ('symmetric', 2355807), ('gross', 233814), ('points', 233814)]
+sensitivity [('threshold_first', 2166973), ('symmetric', 2355807), ('gross', 233814), ('points', 233814)]
+initial MSCI (np.float64(2139980.213893568), 17)
+lag two (np.float64(2083862.1292033843), 16)
+placebos 200 [[81 31  6]
+ [32 10  4]] losses [6 0]
+42 max 4032859.5095358826 89 (42, 1713)
+adaptive {'2020': 'average | 50% relative | every 1', '2021': 'average | 50% relative | every 1', '2022': 'forest | 2 points | every 21', '2023': 'forest | 2 points | every 21', '2024': 'forest | 2 points | every 21', '2025': 'forest | 2 points | every 21', '2026': 'forest | 2 points | every 21'}

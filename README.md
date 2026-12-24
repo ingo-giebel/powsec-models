@@ -2,7 +2,7 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.11.0"
+version: "0.11.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -16,7 +16,7 @@ parent: "README.md"
 
 PoW Security Models (`powsec-models`) is an open-source quantitative risk and Monte Carlo simulation framework analyzing systemic vulnerabilities and stabilization mechanics in Bitcoin's Proof-of-Work (`PoW`) security model.
 
-**Main results so far:** Our large simulation predicted a collapse that did not happen. None of 19 models predicted the price. Eight small models for price risk, difficulty and total fees beat simple rules on past data; three of them also passed four further checks on Bitcoin. Five of the eight passed only at the second attempt, and in percentage points, the forecasts of price swings have shown no gain since 2023. Neural networks, small and large, their mixtures with statistical models, further risk models and economic data did not reliably improve on them. In a simple trading rule, a better forecast of the swings did not reliably earn more. The draft [paper](paper/README.md) explains the tests, and [daily forecasts](forecasts/README.md) test the eight models on new data.
+**Main results so far:** Our large simulation predicted a collapse that did not happen. None of 19 models predicted the price. Eight small models for price risk, difficulty and total fees beat simple rules on past data; three of them also passed four further checks on Bitcoin. Five of the eight passed only at the second attempt, and in percentage points, the forecasts of price swings have shown no gain since 2023. Neural networks, small and large, their mixtures with statistical models, further risk models and economic data did not reliably improve on them. In a simple trading rule, a better forecast of the swings did not reliably earn more. In hindsight, several [trading strategies](research/STRATEGIES.md) ended far above holding Bitcoin, mostly because of two falls; we do not count this as skill and now test eleven of them with play money. The draft [paper](paper/README.md) explains the tests, and [daily forecasts](forecasts/README.md) test the eight models on new data.
 
 ## 1. Released baselines and work toward `v2.1.0`
 
@@ -51,7 +51,7 @@ Table 1 maps every non-hidden root entry of this repository to its responsibilit
 | [literature](literature/README.md) | Normative external specification and tooling reference entries |
 | [open-items](open-items/README.md) | Tracked project open issues, risks, and pending design decisions |
 | [forecasts](forecasts/README.md) | Daily forecasts published before the outcome, their rules, scores, and evaluation |
-| [research](research/README.md) | Plans, programs, results, and register of the forecast tests up to December 24, 2026, including all failures |
+| [research](research/README.md) | Plans, programs, results, and register of the forecast tests up to December 24, 2026, and of the trading strategies, including all failures |
 | [paper](paper/README.md) | Manuscript sources, bibliography, and generated vector figures for the `v2.1.0` follow-up study |
 | [programs](programs/README.md) | Executable code roots (`programs/rust` simulation and backtest workspace and `programs/shell` validation lanes) |
 | [project-manifest.json](project-manifest.json) | Machine-readable Project Scaffolder `2.0.1` manifest, modules, and content areas |

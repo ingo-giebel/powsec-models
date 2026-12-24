@@ -2,7 +2,7 @@
 title: "PoW Security Models data sources of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -27,20 +27,30 @@ Table 1 lists the sources. The first comparison and the development of round 1 u
 | Source | What we used | Files | Retrieved | Interface |
 |---|---|---:|---|---|
 | Coinbase Exchange | Daily prices and volume of Bitcoin and six other coins | 12 | 23 | [Candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles) |
-| Bitstamp | Daily prices of Bitcoin and six other coins; for rounds 4 and 5, prices of Bitcoin and five other coins by the hour and of Bitcoin by five minutes | 20 | 23 | [OHLC data](https://www.bitstamp.net/api/) |
+| Bitstamp | Daily prices of Bitcoin and six other coins; for rounds 4 and 5 and the strategy tests, prices of Bitcoin and five other coins by the hour and of Bitcoin by five minutes | 21 | 23, 24 | [OHLC data](https://www.bitstamp.net/api/) |
 | Bitfinex | Daily prices of six other coins, as a third reference | 8 | 23 | [Candles](https://docs.bitfinex.com/reference/rest-public-candles) |
-| Binance | Prices of 16 other coins by the hour, in the dollar token USDT, only to train the large network of round 5 | 16 | 24 | [Public archive](https://data.binance.vision/), [description](https://github.com/binance/binance-public-data) |
-| Coin Metrics | Fees, block counts, mining power, exchange flows, supply and further daily series | 13 | 23 | [Community data](https://docs.coinmetrics.io/access-our-data/api) |
+| Binance | Prices of 16 other coins by the hour, in the dollar token USDT, only to train the large network of round 5; funding rate of its Bitcoin future | 24 | 24 | [Public archive](https://data.binance.vision/), [description](https://github.com/binance/binance-public-data) |
+| Coin Metrics | Fees, block counts, mining power, exchange flows, supply and further daily series | 16 | 23, 24 | [Community data](https://docs.coinmetrics.io/access-our-data/api) |
 | mempool.space | Difficulty adjustments and one block height | 4 | 23 | [REST](https://mempool.space/docs/api/rest) |
 | litecoinspace.org | The same for Litecoin | 2 | 23 | [Site](https://litecoinspace.org/) |
 | Deribit | Index of the swings expected by option traders (DVOL) | 2 | 23 | [Documentation](https://docs.deribit.com/) |
 | Bybit | Funding rates of two futures contracts | 2 | 23 | [Funding rates](https://bybit-exchange.github.io/docs/v5/market/history-fund-rate) |
 | US Treasury | Yields for two and ten years, real yield for ten years, cash balance of the government | 34 | 24 | [Yields](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve), [cash balance](https://fiscaldata.treasury.gov/api-documentation/) |
-| Federal Reserve Board | Balance sheet and dates of the interest-rate meetings | 12 | 24 | [Data download](https://www.federalreserve.gov/datadownload/), [meetings](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |
+| Federal Reserve Board | Balance sheet and dates of the interest-rate meetings; money supply M2; distribution of household wealth | 14 | 24 | [Data download](https://www.federalreserve.gov/datadownload/), [meetings](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |
 | Federal Reserve Bank of New York | Reverse repurchase operations | 14 | 24 | [Markets data](https://markets.newyorkfed.org/static/docs/markets-api.html) |
 | Office of Management and Budget | Yearly calendar of statistical releases | 16 | 24 | [Address in the program](round-4-global/fetch.py) |
 | Office of Financial Research | Financial Stress Index and the list of its revisions | 2 | 24 | [Index](https://www.financialresearch.gov/financial-stress-index/) |
-| European Central Bank | Reference rate of the euro in dollars | 1 | 24 | [Data portal](https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A) |
+| European Central Bank | Reference rate of the euro in dollars; money supply M3 of the euro area; balance sheet of the euro system | 3 | 24 | [Data portal](https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A) |
+| Yahoo Finance | Strategy tests: daily prices of funds, shares, currencies, raw materials and volatility indices; funds with dividends | 42 | 24 | [Charts](https://finance.yahoo.com/) |
+| Wikimedia | Strategy tests: daily views of nine English Wikipedia articles | 9 | 24 | [Pageviews](https://wikimedia.org/api/rest_v1/) |
+| DefiLlama | Strategy tests: supply of dollar tokens; list of thefts | 2 | 24 | [Stablecoins](https://defillama.com/stablecoins), [hacks](https://defillama.com/hacks) |
+| Alternative.me | Strategy tests: Fear and Greed Index | 1 | 24 | [Index](https://alternative.me/crypto/fear-and-greed-index/) |
+| Bureau of Labor Statistics | Strategy tests: unemployment rate, payrolls, temporary jobs, electricity price | 2 | 24 | [Public data interface](https://www.bls.gov/developers/) |
+| Ministry of Finance Japan | Strategy tests: yields of Japanese government bonds | 2 | 24 | [Interest rates](https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/) |
+| Commodity Futures Trading Commission | Strategy tests: positions in yen futures | 1 | 24 | [Public reporting](https://publicreporting.cftc.gov/) |
+| Shiller | Strategy tests: yield of US shares above that of bonds, from long-run earnings | 1 | 24 | [Online data](https://shillerdata.com/) |
+| Economic Policy Uncertainty | Strategy tests: daily index for the United States | 1 | 24 | [Index](https://www.policyuncertainty.com/) |
+| Caldara and Iacoviello | Strategy tests: daily index of geopolitical risk | 1 | 24 | [Index](https://www.matteoiacoviello.com/gpr.htm) |
 
 The exact address, period and time step of every request are in the download programs, which `inputs.csv` names for each file. The daily forecasts load their data each day after midnight UTC with [forecast.py](../programs/python/forecast.py), and each published file states when it was made.
 
@@ -61,11 +71,15 @@ Table 2 says where similar data can be found, for a repetition of our tests with
 | Swings expected by option traders | We know of no index with the same definition | |
 | Economic data | The publishers in Table 1 are the original sources | They revise their series. |
 
-We compared only the prices of Coinbase and Bitstamp ourselves. Our tests on both exchanges are in the [register](REGISTER.md).
+For the strategy tests, prices of funds and shares are also available from [Stooq](https://stooq.com/) and from the stock exchanges, currency rates from central banks. Prices with dividends can differ a little between providers.
 
-## 4. Sources examined for round 4 and left out
+We compared only the prices of Coinbase and Bitstamp ourselves, and the world share fund with the official yearly returns of its index. Our tests on both exchanges are in the [register](REGISTER.md).
+
+## 4. Sources examined and left out
 
 The tests of rounds 4 and 5 took their prices only from Bitstamp, so their numbers must not be mixed with those from Coinbase. Table 3 lists sources that it left out for reasons of method or access.
+
+In the strategy tests, three kinds of data are missing because the servers refused the download: the volume of news (GDELT), weekly claims for unemployment benefits and the balance sheet of the Bank of Japan (both from FRED). Some indices that round 4 left out for reasons of method are used there, with their present values; [KNOWN-ISSUES](KNOWN-ISSUES.md), entry 84, says what that means.
 
 **Table 3.** Sources left out in round 4. `Source` names the data, and `Reason` says why we did not use them.
 
@@ -79,7 +93,7 @@ The tests of rounds 4 and 5 took their prices only from Bitstamp, so their numbe
 
 ## 5. Files
 
-The list [inputs.csv](inputs.csv) holds 161 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Four files are copies of earlier ones.
+The list [inputs.csv](inputs.csv) holds 239 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Four files are copies of earlier ones. Two tables of the strategy tests are Excel files that we converted from an older format.
 
 ## 6. What differs in a new download
 
@@ -90,4 +104,5 @@ A new download will rarely have the same hash, for these reasons:
 - Coin Metrics corrects old values.
 - Exchanges correct old prices.
 - Official publishers revise their series; the file of the current year grows every business day.
+- Yahoo Finance recalculates prices with dividends after every payout, so old values change in the last digits.
 - The files of round 4 with prices are compressed archives; the same prices can give another hash.

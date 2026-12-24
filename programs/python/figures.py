@@ -1413,6 +1413,57 @@ def others(s):
     return fig
 
 
+def strategies(s):
+    """What $100,000 became with trading strategies and by holding."""
+    source = ROOT / "research/checks/strategy-correction/curves.json"
+    doc = json.loads(source.read_bytes())
+    days = [date.fromisoformat(d) for d in doc["dates"]]
+    fig, a = chart(3.3)
+    for first, last, label in [
+        (date(2022, 1, 1), date(2022, 12, 31), "First fall"),
+        (date(2025, 10, 1), days[-1], "Second fall"),
+    ]:
+        a.axvspan(first, last, color=PALE, lw=0, zorder=-2)
+        a.text(
+            first + (last - first) / 2, 6.3e6, label, size=8, color=GRAY, ha="center"
+        )
+    looks = {
+        "All data and the halving": (RED, "-", 1.2),
+        "Learned four-year rhythm": (BLUE, "-", 1.06),
+        "Chosen on 2016 to 2019": (TEAL, "-", 0.86),
+        "Bitcoin held": (INK, "--", 1),
+        "World shares held": (GRAY, "--", 1),
+    }
+    for name, (color, style, shift) in looks.items():
+        value = doc["values"][name]
+        a.plot(days, value, style, color=color, lw=1.5)
+        end = doc["final"][name]
+        money = f"${end / 1e6:.1f} million" if end >= 1e6 else f"${end / 1e3:.0f},000"
+        a.text(
+            days[-1] + timedelta(days=35),
+            end * shift,
+            f"{name}\n{money}",
+            color=color,
+            size=8,
+            va="center",
+            linespacing=1.25,
+            bbox={"facecolor": "white", "lw": 0, "pad": 0.5},
+        )
+    a.set_yscale("log")
+    a.set_ylim(6e4, 8.5e6)
+    a.set_yticks([1e5, 1e6], ["$100,000", "$1 million"])
+    a.set_yticks(
+        [2e5, 5e5, 2e6, 5e6],
+        ["$200,000", "$500,000", "$2 million", "$5 million"],
+        minor=True,
+    )
+    a.tick_params(which="minor", length=0, pad=5)
+    a.grid(axis="y", which="minor", color=GRID, lw=0.6)
+    a.set_xlim(days[0], days[-1] + timedelta(days=880))
+    a.set_xticks([date(y, 1, 1) for y in range(2020, 2027)], range(2020, 2027))
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -1441,6 +1492,7 @@ PLOTS = [
     reach,
     causes,
     others,
+    strategies,
 ]
 
 

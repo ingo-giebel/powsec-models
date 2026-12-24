@@ -1,0 +1,1 @@
+done 27 nan {('btc', 'MONEY NET'): 2104, ('btc', 'NET three coins'): 2104, ('btc', 'NET recurrent'): 2104, ('btc', 'NET 4 units'): 2104, ('btc', 'NET 64+32'): 2104, ('btc', 'NET from scratch'): 2104, ('btc', 'NET similar times'): 2104, ('btc', 'NET keeps learning'): 2104, ('btc', 'NET frozen'): 2104}

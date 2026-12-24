@@ -1,0 +1,25 @@
+ok    engine and book agree: Baseline 72708.15 72708.15
+ok    engine and book agree: Alle Daten + Halving-Termine 80581.73 80581.73
+ok    engine and book agree: Börsenstress 61528.04 61528.04
+ok    engine and book agree: Geplant ohne Kalender 46681.39 46681.39
+ok    engine and book agree: Geplant mit Kalender 49651.83 49651.83
+ok    engine and book agree: Gelernter Rhythmus 132457.82 132457.82
+ok    engine and book agree: Rhythmus + Dollar 94854.08 94854.08
+ok    engine and book agree: Bäume aus drei Währungen 87348.43 87348.43
+ok    engine and book agree: Vier Netze gemittelt 55997.86 55997.86
+ok    engine and book agree: Netz ohne Nachtraining 45038.30 45038.30
+ok    engine and book agree: Netz mit Nachtraining 46542.47 46542.47
+ok    the test contains switches (73)
+ok    Black Friday, on disk 12:59: trades that day
+ok    Black Friday, on disk 14:00: void, also on the next session
+ok    exactly at the close: void
+ok    no line for a day: keeps what it holds, trades one session later with the next line
+ok    a line without receipt is void
+ok    a void line is not part of the state
+ok    state before the start is taken over
+ok    short sessions 2012 to 2026 (33)
+ok    short sessions 2026-12-24 to 2028 ['2026-12-24', '2027-11-26', '2028-07-03', '2028-11-24']
+ok    two lines, both with receipt
+ok    a changed line is noticed
+ok    real log: 1 line(s), receipts ['2026-12-24T15:33:35+00:00'], in time for the next session
+BOOKS OK

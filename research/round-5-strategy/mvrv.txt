@@ -1,0 +1,9 @@
+last value 2026-12-22
+trend      first run 0.63M btc -8% | all [np.float64(0.63), np.float64(0.63), np.float64(0.63), np.float64(0.63), np.float64(0.63), np.float64(0.63), np.float64(0.63), np.float64(0.63), np.float64(0.63)] | median vs btc -8%
+momentum   first run 0.58M btc -18% | all [np.float64(0.58), np.float64(0.58), np.float64(0.66), np.float64(0.66), np.float64(0.58), np.float64(0.66), np.float64(0.66), np.float64(0.58), np.float64(0.58)] | median vs btc -18%
+mvrv       first run 0.68M btc +0% | all [np.float64(0.68), np.float64(0.68), np.float64(0.68), np.float64(0.68), np.float64(0.68), np.float64(0.68), np.float64(0.68), np.float64(0.6), np.float64(0.68)] | median vs btc +0%
+ridge      first run 1.13M btc +78% | all [np.float64(1.13), np.float64(0.66), np.float64(0.82), np.float64(0.62), np.float64(0.66), np.float64(0.82), np.float64(0.82), np.float64(0.56), np.float64(0.66)] | median vs btc -3%
+forest     first run 0.53M btc -26% | all [np.float64(0.53), np.float64(1.81), np.float64(1.43), np.float64(0.76), np.float64(1.2), np.float64(1.08), np.float64(1.61), np.float64(0.91), np.float64(1.66)] | median vs btc +90%
+boosting   first run 0.35M btc -57% | all [np.float64(0.35), np.float64(0.25), np.float64(0.26), np.float64(0.27), np.float64(0.94), np.float64(0.5), np.float64(0.97), np.float64(0.33), np.float64(0.7)] | median vs btc -57%
+average    first run 0.80M btc +21% | all [np.float64(0.8), np.float64(0.77), np.float64(0.88), np.float64(0.86), np.float64(0.85), np.float64(1.29), np.float64(1.29), np.float64(1.29), np.float64(0.92)] | median vs btc +35%
+chosen     first run 0.80M btc +21% | all [np.float64(0.8), np.float64(0.66), np.float64(0.82), np.float64(0.62), np.float64(0.66), np.float64(0.82), np.float64(0.82), np.float64(0.56), np.float64(0.66)] | median vs btc -3%

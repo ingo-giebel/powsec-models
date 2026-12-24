@@ -1,0 +1,11 @@
+Baseline                       2759 days, different: 9 | next: BB
+Alle Daten + Halving-Termine   2759 days, different: 0 | next: BB
+Börsenstress                   2759 days, different: 0 | next: MM
+Geplant ohne Kalender          2759 days, different: 0 | next: MM
+Geplant mit Kalender           2759 days, different: 0 | next: MM
+Gelernter Rhythmus             2759 days, different: 0 | next: MM
+Rhythmus + Dollar              1753 days, different: 0 | next: MM
+Bäume aus drei Währungen       1753 days, different: 1 | next: BB
+Vier Netze gemittelt           1753 days, different: 0 | next: BB
+Netz mit Nachtraining          1753 days, different: 1 | next: BB
+Netz ohne Nachtraining         1753 days, different: 0 | next: BB

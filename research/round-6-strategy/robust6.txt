@@ -1,0 +1,95 @@
+NINE REFIT DAYS AND SEEDS, million USD
+                  min   50%   max  plan  above_btc  double_btc
+CYCLE            3.55  3.60  3.66  3.60          9           9
+PLUS ridge       2.67  3.49  4.95  3.56          9           9
+RISK             2.06  2.99  3.10  2.22          9           9
+PLUS forest      2.00  2.78  3.70  2.04          9           9
+BOOSTING cal     1.89  2.78  4.44  1.89          9           9
+PLUS boosting    1.53  2.29  3.69  1.53          9           9
+FOREST cal       1.28  2.10  3.72  1.47          9           9
+MONEY cal        1.22  2.01  2.54  2.07          9           8
+PLUS network     1.41  1.98  3.36  1.41          9           9
+PLUS average     1.21  1.69  2.01  1.78          9           8
+EXPERTS cal      0.90  1.18  1.41  1.21          9           2
+WITH CALENDAR    1.02  1.11  1.28  1.11          9           1
+MONEY no cal     0.87  1.10  1.56  1.56          9           2
+RATES            0.94  1.08  1.13  1.07          9           0
+NO CALENDAR      0.87  1.08  1.16  1.14          9           0
+ECONOMY          0.95  1.07  1.13  1.07          9           0
+ATTN             0.91  0.94  0.97  0.94          9           0
+LIQ              0.90  0.94  0.98  0.95          9           0
+SIGNS            0.91  0.91  1.00  0.91          9           0
+EXPERTS no cal   0.65  0.84  0.97  0.88          8           0
+BOOSTING no cal  0.47  0.75  1.07  0.77          5           0
+CHAIN            0.64  0.74  0.86  0.86          8           0
+GROWTH           0.64  0.73  0.82  0.73          7           0
+PRICE            0.68  0.70  0.79  0.70          9           0
+RULE 200 days    0.56  0.56  0.56  0.56          0           0
+FOREST no cal    0.27  0.44  0.68  0.44          0           0
+LEAVE ONE GROUP OUT
+        ECONOMY  NO CALENDAR  WITH CALENDAR  SIGNS  MONEY no cal  MONEY cal
+LIQ        1.11         0.75           0.77   2.05          1.02       1.74
+RATES      0.93         1.08           0.98   1.08          0.60       0.85
+RISK       0.99         1.02           1.09   0.77          0.77       1.04
+GROWTH     1.27         1.16           1.09   1.34          1.36       1.82
+CHAIN      1.07         0.94           1.13   1.48          0.71       0.99
+ATTN       1.07         1.00           1.11   0.87          1.54       2.02
+PRICE      1.07         0.92           1.18   1.12          1.16       1.43
+CYCLE      1.07         1.14           0.79   0.91          1.56       1.56
+LEAVE ONE INPUT OUT, own group / NO CALENDAR / MONEY no cal
+LIQ.net             0.83  0.96  1.66
+LIQ.ecb             0.94  1.11  1.40
+LIQ.m2              0.79  1.14  1.04
+LIQ.m3              0.84  1.29  1.52
+LIQ.global60        0.43  0.85  1.11
+LIQ.stable          1.21  1.01  1.60
+RATES.dollar        2.08  1.26  0.96
+RATES.real          1.69  1.14  0.90
+RATES.two           0.83  1.30  0.71
+RATES.slope         1.25  1.14  1.64
+RATES.infl          2.28  0.85  1.58
+RISK.stress         1.12  1.06  1.44
+RISK.stress21       1.80  1.11  1.56
+RISK.credit         1.21  1.05  1.06
+RISK.term           2.60  1.14  1.43
+RISK.move           0.34  0.93  1.44
+RISK.cyclical       1.02  0.99  1.57
+GROWTH.cugold63     0.72  1.01  1.28
+GROWTH.cugold252    0.93  0.85  1.42
+GROWTH.iwm          0.98  0.86  1.28
+GROWTH.eem          0.52  1.14  1.37
+GROWTH.kre          0.67  0.90  1.47
+GROWTH.smh          0.69  0.95  1.26
+CHAIN.mvrv          0.79  1.01  1.50
+CHAIN.miners        0.62  1.14  1.55
+CHAIN.hash          0.65  0.96  1.18
+CHAIN.active        1.12  1.14  1.43
+CHAIN.perUser       0.49  0.95  0.93
+CHAIN.netflow       0.45  0.92  1.61
+ATTN.wiki           0.83  0.99  1.17
+ATTN.recession      0.52  0.96  1.42
+ATTN.greed          0.86  0.96  1.39
+ATTN.funding        0.92  1.13  1.67
+PRICE.b_mom21       0.44  1.01  1.38
+PRICE.b_mom63       0.64  1.01  1.49
+PRICE.b_mom252      0.90  1.14  1.41
+PRICE.b_d200        0.95  1.14  1.60
+PRICE.b_high        1.43  0.97  0.90
+PRICE.b_vol         0.84  1.14  1.54
+PRICE.power         0.63  1.01  0.75
+CYCLE.sin           2.57  1.14  1.56
+CYCLE.cos           0.47  1.14  1.56
+WORLDS 200 hold 679308 679308
+LIQ             real  0.95  world median  0.62  share of worlds as good 0.259  above holding by 20% 34% by 100% 16%
+RATES           real  1.07  world median  0.47  share of worlds as good 0.075  above holding by 20% 14% by 100% 2%
+RISK            real  2.22  world median  0.43  share of worlds as good 0.025  above holding by 20% 22% by 100% 9%
+GROWTH          real  0.73  world median  0.52  share of worlds as good 0.289  above holding by 20% 26% by 100% 10%
+PRICE           real  0.70  world median  0.70  share of worlds as good 0.507  above holding by 20% 41% by 100% 12%
+CYCLE           real  3.60  world median  0.68  share of worlds as good 0.005  above holding by 20% 20% by 100% 8%
+ECONOMY         real  1.07  world median  0.63  share of worlds as good 0.139  above holding by 20% 29% by 100% 8%
+NO CALENDAR     real  1.14  world median  0.68  share of worlds as good 0.060  above holding by 20% 20% by 100% 5%
+WITH CALENDAR   real  1.11  world median  0.68  share of worlds as good 0.070  above holding by 20% 18% by 100% 4%
+MONEY no cal    real  1.56  world median  0.38  share of worlds as good 0.055  above holding by 20% 20% by 100% 8%
+MONEY cal       real  2.07  world median  0.32  share of worlds as good 0.020  above holding by 20% 16% by 100% 8%
+best of 11 in a world: median 1.22, 95% 3.53
+mean of the 11 models: real 1.47, worlds median 0.59, share as good 0.015

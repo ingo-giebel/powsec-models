@@ -1,0 +1,38 @@
+old mode against round 5, largest difference cycle 1.734723475976807e-18
+old mode against round 5, largest difference ridge 6.938893903907228e-18
+old mode against round 5, largest difference forest 3.3306690738754696e-16
+old mode against round 5, largest difference boosting 3.469446951953614e-18
+old mode against round 5, largest difference network 3.469446951953614e-18
+old best settings of 2016 to 2019: [(('average', 'relative', 0.5, 1), 2672869), (('average', 'points', 0.02, 1), 2655237), (('average', 'points', 0.0, 21), 2564929)] | frozen setting 2672869
+baseline (frozen setting)         old         2280495 vs BTC  +276% fall -58% trades  16 luck 0.055 days changed    0 now B late [np.float64(2.28), np.float64(2.08), np.float64(2.39), np.float64(2.59), np.float64(2.78), np.float64(2.32)]
+round 5, choice made again        old         2280495 vs BTC  +276% fall -58% trades  16 luck 0.055 days changed    0 now B late [np.float64(2.28), np.float64(2.08), np.float64(2.39), np.float64(2.59), np.float64(2.78), np.float64(2.32)]
+round 5, boosting alone           old         2746126 vs BTC  +357% fall -53% trades 102 luck 0.012 days changed    0 now B late [np.float64(2.75), np.float64(2.17), np.float64(2.51), np.float64(2.69), np.float64(2.41), np.float64(2.69)]
+old mode against round 6, largest difference [0.0, 0.0, 2.7755575615628914e-17]
+all data + halving (trees)        old         4032860 vs BTC  +579% fall -52% trades  36 luck 0.001 days changed    0 now B late [np.float64(4.03), np.float64(4.32), np.float64(4.18), np.float64(3.4), np.float64(4.38), np.float64(4.07)]
+cycle, ridge, mean of 9           old         3599780 vs BTC  +504% fall -53% trades   3 luck 0.015 days changed    0 now M late [np.float64(3.6), np.float64(3.44), np.float64(3.5), np.float64(3.67), np.float64(3.7), np.float64(3.46)]
+planned with calendar             old         1358941 vs BTC  +117% fall -61% trades   7 luck 0.065 days changed    0 now M late [np.float64(1.36), np.float64(1.13), np.float64(1.18), np.float64(1.12), np.float64(1.33), np.float64(1.28)]
+old single runs of the trees, million: [np.float64(1.89), np.float64(2.14), np.float64(2.62), np.float64(2.65), np.float64(2.78), np.float64(3.33), np.float64(3.99), np.float64(4.14), np.float64(4.44)]
+fixed best settings of 2016 to 2019: [(('forest', 'points', 0.0, 5), 3285300), (('average', 'relative', 0.5, 1), 3231039), (('average', 'points', 0.0, 1), 3222355)] | frozen setting 3231039
+baseline (frozen setting)         fixed       1896251 vs BTC  +210% fall -53% trades  15 luck 0.099 days changed   72 now B late [np.float64(1.9), np.float64(1.65), np.float64(2.08), np.float64(2.22), np.float64(2.31), np.float64(1.94)]
+round 5, choice made again        fixed       2561405 vs BTC  +325% fall -53% trades  20 luck 0.022 days changed  274 now B late [np.float64(2.56), np.float64(2.34), np.float64(2.62), np.float64(3.0), np.float64(2.89), np.float64(2.55)]
+round 5, boosting alone           fixed       1891587 vs BTC  +209% fall -53% trades 122 luck 0.053 days changed  144 now B late [np.float64(1.89), np.float64(1.31), np.float64(1.83), np.float64(1.62), np.float64(1.75), np.float64(1.39)]
+all data + halving (trees)        fixed       3828587 vs BTC  +544% fall -52% trades  38 luck 0.004 days changed   70 now B late [np.float64(3.83), np.float64(4.83), np.float64(3.55), np.float64(3.12), np.float64(3.21), np.float64(3.97)]
+cycle, ridge, mean of 9           fixed       3160599 vs BTC  +428% fall -53% trades   3 luck 0.023 days changed   52 now M late [np.float64(3.16), np.float64(3.46), np.float64(3.5), np.float64(3.4), np.float64(3.29), np.float64(3.36)]
+planned with calendar             fixed       1039170 vs BTC   +62% fall -63% trades   7 luck 0.161 days changed    4 now M late [np.float64(1.04), np.float64(0.96), np.float64(0.93), np.float64(1.18), np.float64(1.23), np.float64(1.29)]
+fixed single runs of the trees, million: [np.float64(2.07), np.float64(2.47), np.float64(2.61), np.float64(2.61), np.float64(3.27), np.float64(3.29), np.float64(3.37), np.float64(3.38), np.float64(3.47)]
+live best settings of 2016 to 2019: [(('average', 'points', 0.02, 1), 2655237), (('average', 'points', 0.0, 1), 2622755), (('average', 'points', 0.0, 21), 2564929)] | frozen setting 2506980
+baseline (frozen setting)         live        2145211 vs BTC  +253% fall -53% trades  16 luck 0.060 days changed   35 now B late [np.float64(2.15), np.float64(2.05), np.float64(2.82), np.float64(3.08), np.float64(3.39), np.float64(3.06)]
+round 5, choice made again        live        3242077 vs BTC  +442% fall -53% trades  12 luck 0.010 days changed   99 now B late [np.float64(3.24), np.float64(3.02), np.float64(2.8), np.float64(2.73), np.float64(2.64), np.float64(2.43)]
+round 5, boosting alone           live        3873454 vs BTC  +551% fall -53% trades  93 luck 0.001 days changed   46 now B late [np.float64(3.87), np.float64(2.31), np.float64(2.79), np.float64(2.7), np.float64(2.24), np.float64(2.35)]
+all data + halving (trees)        live        3708868 vs BTC  +523% fall -52% trades  38 luck 0.001 days changed   17 now B late [np.float64(3.71), np.float64(4.1), np.float64(3.92), np.float64(3.54), np.float64(4.18), np.float64(3.76)]
+cycle, ridge, mean of 9           live        4265754 vs BTC  +619% fall -53% trades   3 luck 0.004 days changed   19 now M late [np.float64(4.27), np.float64(4.12), np.float64(3.95), np.float64(4.1), np.float64(3.81), np.float64(3.17)]
+planned with calendar             live        1358941 vs BTC  +117% fall -61% trades   7 luck 0.065 days changed    0 now M late [np.float64(1.36), np.float64(1.13), np.float64(1.18), np.float64(1.12), np.float64(1.33), np.float64(1.28)]
+live single runs of the trees, million: [np.float64(1.94), np.float64(2.81), np.float64(2.82), np.float64(2.83), np.float64(3.13), np.float64(3.47), np.float64(3.88), np.float64(4.06), np.float64(5.2)]
+blocks best settings of 2016 to 2019: [(('average', 'points', 0.0, 21), 2564929), (('average', 'relative', 0.5, 21), 2564929), (('average', 'points', 0.02, 1), 2553828)] | frozen setting 2473404
+baseline (frozen setting)         blocks      2133980 vs BTC  +251% fall -55% trades  14 luck 0.071 days changed   37 now B late [np.float64(2.13), np.float64(1.97), np.float64(2.0), np.float64(1.99), np.float64(1.93), np.float64(1.88)]
+round 5, choice made again        blocks      1560775 vs BTC  +152% fall -63% trades   6 luck 0.146 days changed   85 now B late [np.float64(1.56), np.float64(1.68), np.float64(1.98), np.float64(2.06), np.float64(2.15), np.float64(2.09)]
+round 5, boosting alone           blocks      4093409 vs BTC  +589% fall -53% trades 116 luck 0.001 days changed   71 now B late [np.float64(4.09), np.float64(2.7), np.float64(3.06), np.float64(2.8), np.float64(3.36), np.float64(3.31)]
+all data + halving (trees)        blocks      4340256 vs BTC  +632% fall -52% trades  28 luck 0.001 days changed   29 now B late [np.float64(4.34), np.float64(4.81), np.float64(4.04), np.float64(3.84), np.float64(3.95), np.float64(3.54)]
+cycle, ridge, mean of 9           blocks      4091989 vs BTC  +589% fall -53% trades   3 luck 0.008 days changed   16 now M late [np.float64(4.09), np.float64(3.75), np.float64(3.58), np.float64(3.62), np.float64(3.7), np.float64(3.5)]
+planned with calendar             blocks      1105294 vs BTC   +74% fall -61% trades   7 luck 0.132 days changed    3 now M late [np.float64(1.11), np.float64(0.98), np.float64(0.94), np.float64(1.11), np.float64(1.26), np.float64(1.32)]
+blocks single runs of the trees, million: [np.float64(2.16), np.float64(2.49), np.float64(2.52), np.float64(2.79), np.float64(2.93), np.float64(3.1), np.float64(3.69), np.float64(4.21), np.float64(4.8)]

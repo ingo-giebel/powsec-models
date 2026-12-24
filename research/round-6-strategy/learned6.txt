@@ -1,0 +1,4 @@
+period per year {2015: 3.5, 2016: 3.5, 2017: 3.75, 2018: 4.25, 2019: 4.0, 2020: 3.75, 2021: 4.0, 2022: 3.75, 2023: 3.75, 2024: 3.75, 2025: 3.75, 2026: 3.75}
+all inputs, learned rhythm          1198726 fall -65% trades 66 delays [np.float64(1.2), np.float64(1.1), np.float64(1.21), np.float64(1.26), np.float64(0.82), np.float64(1.21)] mean 1.13 luck 0.145 holds now B
+same, other seeds                   1165844 fall -60% trades 82 delays [np.float64(1.17), np.float64(0.86), np.float64(1.02), np.float64(0.98), np.float64(0.66), np.float64(0.9)] mean 0.93 luck 0.136 holds now B
+only learned rhythm, same trees     1992139 fall -54% trades 11 delays [np.float64(1.99), np.float64(1.87), np.float64(2.32), np.float64(2.05), np.float64(1.81), np.float64(1.54)] mean 1.93 luck 0.064 holds now B

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -85,6 +85,8 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-26-causes.svg](study-26-causes.svg) | Study plate 26: causes (SVG) |
 | [study-27-others.pdf](study-27-others.pdf) | Study plate 27: others (PDF) |
 | [study-27-others.svg](study-27-others.svg) | Study plate 27: others (SVG) |
+| [study-28-strategies.pdf](study-28-strategies.pdf) | Study plate 28: strategies (PDF) |
+| [study-28-strategies.svg](study-28-strategies.svg) | Study plate 28: strategies (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -194,6 +196,10 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 **More data and other methods did not reliably beat what we had.** Each colored mark is one test of a neural network, another risk model or a set of economic data on 2020 to December 2026. None passed. Triangles use today's versions of the economic series with the usual release delays. Diamonds are separate fits that also see the values of the coming days, which is possible only in hindsight; they do not show when information arrives.
 
+### 3.23 Strategies
+
+**In hindsight, strategies based on forecasts ended far above holding bitcoin.** Each line shows what $100,000 of January 2, 2020 became, on a logarithmic scale, with trading costs and without taxes. The shaded spans mark the two falls that made most of the lead. All years were known when the models were built, so the plate describes the past and proves no skill. The curves come from [curves.json](../../research/checks/strategy-correction/curves.json).
+
 ## 4. Numerical provenance
 
 Table 2 identifies every data source. The [inputs](inputs/) directory holds the original report manifest and only the four files the renderer consumes. The manifest also lists files not copied here. The renderer verifies each consumed file against its entry. Repository observations come from [data](../../data/README.md). Static labels and diagram parameters describe the frozen study, not additional fitted inputs.
@@ -221,6 +227,7 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 25 | `forecast-models.json`, entry `reach` | Error reduction in percent against the best simple rule at each horizon, with the 95% band over all horizons; parts outside the scale are cut off. |
 | 26 | `collapse-causes.json` | Median final price (`q50`) of six versions of the coupled model; the bar uses the first run, the line the lowest and highest of six runs. |
 | 27 | `other-models.json` | Error reduction in percent over both test periods (`gain`), Bitstamp prices; 59 of 63 tests. Left out: two loss limits (another unit), the difficulty drop (outside the scale) and the slow days. Diamonds: entry `hindsight`, for the direction measured against the best constant guess, like the triangles. |
+| 28 | [curves.json](../../research/checks/strategy-correction/curves.json) | Value of $100,000 in dollars, every fifth trading day and the last one, for three strategies and two assets. The strategies with the halving use the corrected input. |
 
 ## 5. Original figure assessment
 

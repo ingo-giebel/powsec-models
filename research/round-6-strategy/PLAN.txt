@@ -1,0 +1,51 @@
+# Round 6: strategy models with public economic data (commission of 2026-12-24)
+
+Written before any forecast or money result with the new data was computed. Seen before writing: coverage of the raw files, all results of rounds 1 to 5, including the strategy test of round 5 (baseline 2,280,495 USD). **No year is unseen.** 2020 to 2026 is a test on known history; the design is made by someone who knows that Bitcoin fell in 2022 and 2026. Only a live record from now on can remove that.
+
+## Decisions by the author
+- Baseline: the frozen choice of round 5, 2,280,495 USD. Start 2020-01-02 stays.
+- "50% better" is always relative to the comparison: `relative`, 0.50, decision every day. This is now fixed and no longer chosen.
+- Judged against the BEST buy and hold of Bitcoin, MSCI World, 50:50, S&P 500, Nasdaq 100, ACWI, gold and Treasury bills over the same days (best in hindsight, the strictest version). Gain at least 20% above: valuable. 50%: very valuable. 100%: target.
+- Hope: 5,000,000 USD.
+
+## Engine
+Unchanged from round 5 (`round5/strategy/engine.py`): costs, one day between forecast and trade, Treasury bills when both forecasts are negative.
+
+## Inputs and when they are known
+A value counts on trading day t only if it was public before the trade at the close of t+1; the delays below are applied before the close of t. Never revised: market prices. Revised later, vintages not used, so a small advantage of hindsight is possible: M2, M3, Fed and ECB weeks, Coin Metrics, OFR stress index.
+
+| Group | Inputs (expected sign for Bitcoin) | Delay |
+|---|---|---|
+| LIQ | Fed assets minus Treasury account minus reverse repo, 13-week change (+); ECB assets, 13 weeks (+); US M2, 12 months (+); euro M3, 12 months (+); M2 plus M3 in USD, 13-week change, 60 days earlier (+); stablecoins, 13 weeks (+) | Fed 3 days, Treasury account 2, reverse repo 1, ECB 6, M2 and M3 32 days after month end, stablecoins 2 |
+| RATES | dollar index, 63 days (-); 10-year real yield, 63 days (-); 2-year yield, 63 days (-); 10 minus 2 years (+); expected inflation, 63 days (+) | 1 day |
+| RISK | OFR stress level (-) and 21-day change (-); high-yield against government bonds, 63 days (+); VIX over 3-month VIX (-); MOVE against its year (-); cyclical against defensive shares, 63 days (+) | stress 4 days, MOVE 1, others 0 |
+| GROWTH | copper over gold, 63 and 252 days (+); small caps, emerging markets, regional banks, chips against S&P 500, 63 days (+) | copper 1, others 0 |
+| CHAIN | market value over realised value (-); miners' income against its year (-); hash rate 30 over 60 days (+); active addresses 28 over 365 days (+); price against addresses (-); net flow to exchanges, 28 days (-) | 2 days |
+| ATTN | Wikipedia views of Bitcoin, 7 over 365 days (-); of Recession, 28 over 365 (-); fear and greed, 30-day mean (-); funding rate, 30-day mean (-) | 2 days |
+| PRICE | the price inputs of round 5 incl. long-term trend, without calendar | 0 |
+| CYCLE | time since the halving (sine, cosine) | 0 |
+
+A column joins once it has 500 training days; before that, and on missing days, it is neutral (zero after scaling).
+
+## Forecast = expected swing x direction
+r = drift + s x z. s: size of the swings (exponentially weighted, half-life 30 days). z: direction, a forecast of the 30-day log return after subtracting the drift and dividing by s. Drift of Bitcoin: from the long-term trend in log time, which slows down as Bitcoin ages (not the past average, which is dominated by the years before 2014). Drift of the MSCI World: past average. No other constant. Outcomes clipped at 3. Training on all finished outcomes, refit every 21 trading days (trees 63). Penalty fixed (0.3 n for ridge). Nothing is tuned.
+
+## Models (all with the same rule)
+1. LIQ, RATES, RISK, GROWTH, CHAIN, ATTN, PRICE, CYCLE: ridge on one group each (8)
+2. ECONOMY: mean direction of LIQ, RATES, RISK, GROWTH
+3. **PRIMARY A, NO CALENDAR:** mean direction of the seven groups without CYCLE
+4. **PRIMARY B, WITH CALENDAR:** mean direction of all eight
+5. SIGNS: mean of all inputs, each with its expected sign, one slope at least zero (no calendar)
+6. FOREST and BOOSTING on all inputs, without and with calendar (4)
+7. MONEY: a rule trained directly on return after costs (weight between Bitcoin and MSCI World, penalty on trading), without and with calendar (2)
+8. EXPERTS: weighted vote of models 1 to 7, weights from their money in the past (half-life one year), without and with calendar (2)
+9. BASELINE PLUS: the round 5 pipeline with the inputs of LIQ, RATES, RISK, GROWTH, CHAIN added to ridge, forest, boosting, network and the average (5)
+10. RULE: Bitcoin above its 200-day average, otherwise MSCI World above its own, otherwise Treasury bills
+
+26 tests. Nothing is chosen on 2020 to 2026. For information, the best model of 2016 to 2019 is named.
+
+## Luck
+Same shift test as in round 5 (positions moved by every offset of at least 21 days). Two primaries: Holm over 2. All others: Holm over the rest. In addition the largest value over all 26 for each shift, which is what "the best model we found" has to be measured against.
+
+## Afterwards, whatever comes out
+Money per calendar year; dates of all exits; every monthly start; other seeds and refit days; leaving out each group; trading 5 days later; and for each input group why it helped or not (link in 2016 to 2019 against 2020 to 2022 and 2023 to 2026).

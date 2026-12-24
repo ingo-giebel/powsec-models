@@ -1,0 +1,104 @@
+eth hourly prices from 2017-08-16 filled from daily: 509 | gap at the seam 0.0257
+ltc hourly prices from 2017-06-16 filled from daily: 1061 | gap at the seam 0.0268
+missing ['news', 'newstheft', 'newsquantum', 'newsban']
+(2861, 90)
+LIQ.net                from 2011-08-19 nan after    0 last 2022-12-30 mean    0.017 sd   0.068 now    0.011
+LIQ.ecb                from 2011-08-19 nan after    0 last 2022-12-30 mean    0.033 sd   0.061 now   -0.095
+LIQ.m2                 from 2011-08-19 nan after    0 last 2022-12-30 mean    0.078 sd   0.047 now    0.014
+LIQ.m3                 from 2011-08-19 nan after    0 last 2022-12-30 mean    0.047 sd   0.023 now    0.050
+LIQ.global60           from 2011-08-19 nan after    0 last 2022-12-30 mean    0.011 sd   0.025 now   -0.005
+LIQ.stable             from 2018-03-02 nan after    0 last 2022-12-30 mean    0.558 sd   1.123 now   -0.089
+RATES.dollar           from 2011-11-17 nan after    0 last 2022-12-30 mean    0.008 sd   0.033 now   -0.078
+RATES.real             from 2011-11-17 nan after    0 last 2022-12-30 mean    0.031 sd   0.350 now   -0.010
+RATES.two              from 2011-11-17 nan after    0 last 2022-12-30 mean    0.093 sd   0.401 now    0.180
+RATES.slope            from 2011-08-19 nan after    0 last 2022-12-30 mean    1.047 sd   0.726 now   -0.510
+RATES.infl             from 2011-11-17 nan after    0 last 2022-12-30 mean    0.008 sd   0.244 now    0.080
+RISK.stress            from 2011-08-19 nan after    0 last 2022-12-30 mean   -1.387 sd   2.300 now    0.786
+RISK.stress21          from 2011-09-20 nan after    0 last 2022-12-30 mean   -0.029 sd   1.383 now   -0.269
+RISK.credit            from 2011-11-17 nan after    0 last 2022-12-30 mean    0.007 sd   0.045 now    0.043
+RISK.term              from 2011-08-19 nan after    0 last 2022-12-30 mean   -0.118 sd   0.084 now   -0.114
+RISK.move              from 2012-08-17 nan after    0 last 2022-12-30 mean    0.024 sd   0.221 now    0.018
+RISK.cyclical          from 2011-11-17 nan after    0 last 2022-12-30 mean    0.007 sd   0.070 now   -0.213
+GROWTH.cugold63        from 2011-11-17 nan after    0 last 2022-12-30 mean    0.001 sd   0.107 now    0.013
+GROWTH.cugold252       from 2012-08-20 nan after    0 last 2022-12-30 mean    0.007 sd   0.221 now   -0.141
+GROWTH.iwm             from 2011-11-17 nan after    0 last 2022-12-30 mean   -0.006 sd   0.050 now   -0.013
+GROWTH.eem             from 2011-11-17 nan after    0 last 2022-12-30 mean   -0.027 sd   0.063 now    0.025
+GROWTH.kre             from 2011-11-17 nan after    0 last 2022-12-30 mean   -0.002 sd   0.093 now   -0.068
+GROWTH.smh             from 2011-11-17 nan after    0 last 2022-12-30 mean    0.015 sd   0.062 now    0.030
+CHAIN.mvrv             from 2011-08-19 nan after    0 last 2022-12-30 mean    0.455 sd   0.433 now   -0.183
+CHAIN.miners           from 2011-08-19 nan after    0 last 2022-12-30 mean    0.121 sd   0.596 now   -0.648
+CHAIN.hash             from 2011-08-19 nan after    0 last 2022-12-30 mean    0.055 sd   0.079 now   -0.022
+CHAIN.active           from 2011-08-19 nan after    0 last 2022-12-30 mean    0.153 sd   0.206 now   -0.018
+CHAIN.perUser          from 2011-08-19 nan after    0 last 2022-12-30 mean    0.577 sd   0.874 now    0.705
+CHAIN.netflow          from 2011-08-19 nan after    0 last 2022-12-30 mean    0.000 sd   0.000 now   -0.000
+ATTN.wiki              from 2016-07-01 nan after    0 last 2022-12-30 mean   -0.136 sd   0.593 now   -0.398
+ATTN.recession         from 2016-07-01 nan after    0 last 2022-12-30 mean   -0.036 sd   0.601 now   -0.935
+ATTN.greed             from 2018-03-05 nan after    0 last 2022-12-30 mean   42.129 sd  19.825 now   27.467
+ATTN.funding           from 2019-10-11 nan after    0 last 2022-12-30 mean    0.000 sd   0.000 now    0.000
+PRICE.b_mom21          from 2011-09-20 nan after    0 last 2022-12-30 mean    0.056 sd   0.284 now   -0.032
+PRICE.b_mom63          from 2011-11-17 nan after    0 last 2022-12-30 mean    0.185 sd   0.549 now   -0.163
+PRICE.b_mom252         from 2012-08-20 nan after    0 last 2022-12-30 mean    0.822 sd   1.203 now   -1.048
+PRICE.b_d200           from 2012-06-05 nan after    0 last 2022-12-30 mean    0.312 sd   0.574 now   -0.357
+PRICE.b_high           from 2012-08-17 nan after    0 last 2022-12-30 mean   -0.505 sd   0.416 now   -1.064
+PRICE.b_vol            from 2011-09-20 nan after    0 last 2022-12-30 mean   -3.249 sd   0.540 now   -4.241
+PRICE.power            from 2011-08-19 nan after    0 last 2022-12-30 mean    0.018 sd   0.752 now   -0.918
+CYCLE.sin              from 2011-08-19 nan after    0 last 2022-12-30 mean    0.002 sd   0.707 now   -0.872
+CYCLE.cos              from 2011-08-19 nan after    0 last 2022-12-30 mean   -0.001 sd   0.707 now   -0.489
+MSCI.m_mom63           from 2011-11-17 nan after    0 last 2022-12-30 mean    0.023 sd   0.068 now    0.096
+MSCI.m_mom252          from 2012-08-20 nan after    0 last 2022-12-30 mean    0.099 sd   0.123 now   -0.200
+MSCI.m_d200            from 2012-06-05 nan after    0 last 2022-12-30 mean    0.036 sd   0.065 now   -0.021
+MSCI.m_high            from 2012-08-17 nan after    0 last 2022-12-30 mean   -0.048 sd   0.063 now   -0.203
+MSCI.m_vol             from 2011-09-20 nan after    0 last 2022-12-30 mean   -4.760 sd   0.505 now   -4.525
+VALUE.ecy              from 2011-08-19 nan after    0 last 2022-12-30 mean    0.036 sd   0.010 now    0.022
+VALUE.ecy12            from 2011-08-19 nan after    0 last 2022-12-30 mean   -0.001 sd   0.010 now   -0.009
+CARRY.gap              from 2011-08-19 nan after    0 last 2022-12-30 mean    1.136 sd   1.060 now    4.301
+CARRY.gap63            from 2011-11-17 nan after    0 last 2022-12-30 mean    0.097 sd   0.391 now    0.091
+CARRY.yen63            from 2011-11-17 nan after    0 last 2022-12-30 mean    0.014 sd   0.048 now   -0.083
+CARRY.yenvol           from 2011-09-20 nan after    0 last 2022-12-30 mean   -5.337 sd   0.409 now   -4.443
+CARRY.aud63            from 2011-11-17 nan after    0 last 2022-12-30 mean    0.004 sd   0.057 now   -0.044
+CARRY.mxn63            from 2011-11-17 nan after    0 last 2022-12-30 mean    0.005 sd   0.075 now   -0.050
+CARRY.cot              from 2011-08-19 nan after    0 last 2022-12-30 mean   -0.124 sd   0.199 now   -0.101
+ENERGY.oil63           from 2011-11-17 nan after    0 last 2022-12-30 mean   -0.001 sd   0.234 now   -0.035
+ENERGY.oil252          from 2012-08-20 nan after    0 last 2022-12-30 mean   -0.001 sd   0.395 now    0.024
+ENERGY.gas63           from 2011-11-17 nan after    0 last 2022-12-30 mean    0.011 sd   0.215 now   -0.411
+ENERGY.xle63           from 2011-11-17 nan after    0 last 2022-12-30 mean   -0.016 sd   0.120 now    0.132
+ENERGY.xlu63           from 2011-11-17 nan after    0 last 2022-12-30 mean   -0.007 sd   0.067 now    0.009
+ENERGY.power12         from 2011-08-19 nan after    0 last 2022-12-30 mean    0.017 sd   0.036 now    0.138
+ENERGY.hashoil         from 2012-08-17 nan after    0 last 2022-12-30 mean   -0.509 sd   0.788 now   -0.463
+JOBS.sahm              from 2011-08-19 nan after    0 last 2022-12-30 mean    0.448 sd   1.548 now    0.033
+JOBS.u12               from 2011-08-19 nan after    0 last 2022-12-30 mean   -0.493 sd   2.257 now   -0.500
+JOBS.temp12            from 2011-08-19 nan after    0 last 2022-12-30 mean    0.029 sd   0.092 now   -0.005
+JOBS.pay3              from 2011-08-19 nan after    0 last 2022-12-30 mean    0.003 sd   0.021 now    0.006
+WEALTH.top             from 2011-08-19 nan after    0 last 2022-12-30 mean    0.115 sd   0.482 now   -1.000
+WEALTH.bottom          from 2011-08-19 nan after    0 last 2022-12-30 mean    0.185 sd   0.143 now    0.300
+AI.nvda63              from 2011-11-17 nan after    0 last 2022-12-30 mean    0.055 sd   0.180 now    0.113
+AI.nvda252             from 2012-08-20 nan after    0 last 2022-12-30 mean    0.260 sd   0.446 now   -0.501
+AI.igv63               from 2011-11-17 nan after    0 last 2022-12-30 mean    0.004 sd   0.059 now   -0.050
+AI.wiki                from 2016-04-19 nan after    0 last 2022-12-30 mean    0.065 sd   0.171 now    0.046
+SECURITY.hacks         from 2012-06-19 nan after    0 last 2022-12-30 mean   -0.886 sd   1.590 now   -1.692
+SECURITY.tether        from 2017-11-15 nan after    0 last 2022-12-30 mean    0.006 sd   0.009 now    0.000
+SECURITY.quantum       from 2016-04-19 nan after    0 last 2022-12-30 mean   -0.016 sd   0.205 now    0.065
+SECURITY.gox           from 2016-04-19 nan after    0 last 2022-12-30 mean   -0.049 sd   0.574 now   -0.212
+SECURITY.tetherwiki    from 2018-09-24 nan after    0 last 2022-12-30 mean    0.030 sd   0.442 now   -0.200
+SECURITY.ponzi         from 2016-04-19 nan after    0 last 2022-12-30 mean   -0.056 sd   0.262 now   -0.052
+UNCERTAINTY.policy     from 2011-08-19 nan after    0 last 2022-12-30 mean   -0.043 sd   0.316 now   -0.022
+UNCERTAINTY.geo        from 2011-08-19 nan after    0 last 2022-12-30 mean   -0.003 sd   0.203 now   -0.438
+UNCERTAINTY.oilvix     from 2012-06-05 nan after    0 last 2022-12-30 mean    0.016 sd   0.310 now   -0.182
+UNCERTAINTY.goldvix    from 2012-06-05 nan after    0 last 2022-12-30 mean   -0.010 sd   0.219 now   -0.109
+UNCERTAINTY.vvix       from 2012-06-05 nan after    0 last 2022-12-30 mean   -0.003 sd   0.140 now   -0.264
+UNCERTAINTY.skew       from 2012-06-05 nan after    0 last 2022-12-30 mean   -0.000 sd   0.067 now   -0.093
+CSTOCKS.mstr           from 2011-11-17 nan after    0 last 2022-12-30 mean   -0.173 sd   0.533 now   -0.242
+CSTOCKS.miners         from 2016-06-29 nan after    0 last 2022-12-30 mean   -0.156 sd   0.527 now   -0.771
+CSTOCKS.gbtc           from 2015-08-10 nan after    0 last 2022-12-30 mean   -0.031 sd   0.161 now   -0.156
+ALTCOINS.eth           from 2015-11-06 nan after    0 last 2022-12-30 mean    0.106 sd   0.597 now    0.051
+ALTCOINS.ltc           from 2013-07-01 nan after    0 last 2022-12-30 mean   -0.053 sd   0.414 now    0.400
+eth 2015-08-10 {Timestamp('2022-12-30 00:00:00'): 1196.5} {'CHAIN.mvrv': '2015-08-10', 'CHAIN.miners': '2016-02-08', 'CHAIN.hash': '2015-09-08', 'CHAIN.active': '2016-02-08', 'CHAIN.perUser': '2015-08-10', 'CHAIN.netflow': '2015-08-24', 'PRICE.b_mom21': '2015-09-09', 'PRICE.b_mom63': '2015-11-06', 'PRICE.b_mom252': '2016-08-09', 'PRICE.b_d200': '2016-05-24', 'PRICE.b_high': '2016-08-08', 'PRICE.b_vol': '2015-09-09', 'PRICE.power': '2016-02-25'}
+ltc 2013-04-02 {Timestamp('2022-12-30 00:00:00'): 68.23} {'CHAIN.mvrv': '2013-04-03', 'CHAIN.miners': '2013-10-01', 'CHAIN.hash': '2013-05-02', 'CHAIN.active': '2013-10-01', 'CHAIN.perUser': '2013-04-03', 'CHAIN.netflow': 'None', 'PRICE.b_mom21': '2013-05-01', 'PRICE.b_mom63': '2013-07-01', 'PRICE.b_mom252': '2014-04-01', 'PRICE.b_d200': '2014-01-14', 'PRICE.b_high': '2014-03-31', 'PRICE.b_vol': '2013-05-01', 'PRICE.power': '2013-10-21'}
+done {'btc': 24, 'eth': 26, 'ltc': 26}
+('btc', 'RHYTHM') {2015: 3.5, 2016: 3.5, 2017: 3.75, 2018: 4.25, 2019: 4.0, 2020: 3.75, 2021: 4.0, 2022: 3.75}
+('eth', 'RHYTHM') {2015: None, 2016: None, 2017: None, 2018: 1.5, 2019: 4.25, 2020: 1.75, 2021: 4.25, 2022: 4.0}
+('eth', 'RHYTHM of Bitcoin') {2015: 3.5, 2016: 3.5, 2017: 3.75, 2018: 4.25, 2019: 4.0, 2020: 3.75, 2021: 4.0, 2022: 3.75}
+('ltc', 'RHYTHM') {2015: None, 2016: 3.0, 2017: 2.0, 2018: 1.75, 2019: 2.0, 2020: 1.75, 2021: 1.75, 2022: 1.75}
+('ltc', 'RHYTHM of Bitcoin') {2015: 3.5, 2016: 3.5, 2017: 3.75, 2018: 4.25, 2019: 4.0, 2020: 3.75, 2021: 4.0, 2022: 3.75}
+done 27 nan {('btc', 'MONEY NET'): 2104, ('btc', 'NET three coins'): 2104, ('btc', 'NET recurrent'): 2104, ('btc', 'NET 4 units'): 2104, ('btc', 'NET 64+32'): 2104, ('btc', 'NET from scratch'): 2104, ('btc', 'NET similar times'): 2104, ('btc', 'NET keeps learning'): 2104, ('btc', 'NET frozen'): 2104}
+done 15

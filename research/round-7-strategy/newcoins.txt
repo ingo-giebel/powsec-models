@@ -1,0 +1,69 @@
+eth hourly prices from 2017-08-16 filled from daily: 509 | gap at the seam 0.0224
+ltc hourly prices from 2017-06-16 filled from daily: 1061 | gap at the seam 0.0229
+xrp hourly prices from 2017-01-03 filled from daily: 599 | gap at the seam 0.0217
+trees as before: {'btc': True, 'eth': True, 'ltc': True}
+
+XRP, OWN DATA, not looked at before; hold 416490
+RHYTHM B                          xrp  end   1882447  x 4.52  with delays x 3.06  late [np.float64(1.88), np.float64(1.62), np.float64(0.99), np.float64(1.18), np.float64(1.21), np.float64(1.0)]
+DOLLAR                            xrp  end    763904  x 1.83  with delays x 1.62  late [np.float64(0.76), np.float64(0.83), np.float64(0.94), np.float64(0.8), np.float64(0.49), np.float64(0.41)]
+RHYTHM B + DOLLAR                 xrp  end   1215899  x 2.92  with delays x 3.39  late [np.float64(1.22), np.float64(1.22), np.float64(1.5), np.float64(1.54), np.float64(1.49), np.float64(1.56)]
+TREES THREE COINS                 xrp  end   1149289  x 2.76  with delays x 3.64  late [np.float64(1.15), np.float64(3.07), np.float64(2.2), np.float64(2.11), np.float64(0.74), np.float64(1.0)]
+
+BITCOIN'S POSITIONS ON OTHER COINS
+eth hold 1216630 from 2020-01-02
+  RHYTHM B                        eth  end   4646717  x 3.82  with delays x 4.21  late [np.float64(4.65), np.float64(5.17), np.float64(5.08), np.float64(5.22), np.float64(5.31), np.float64(5.31)]
+  RHYTHM B + DOLLAR               eth  end   6858031  x 5.64  with delays x 5.24  late [np.float64(6.86), np.float64(6.23), np.float64(6.97), np.float64(6.61), np.float64(5.15), np.float64(6.61)]
+  TREES THREE COINS               eth  end   2386971  x 1.96  with delays x 2.32  late [np.float64(2.39), np.float64(2.84), np.float64(2.53), np.float64(3.57), np.float64(2.87), np.float64(2.89)]
+ltc hold 107864 from 2020-01-02
+  RHYTHM B                        ltc  end    375081  x 3.48  with delays x 3.91  late [np.float64(0.38), np.float64(0.4), np.float64(0.42), np.float64(0.43), np.float64(0.45), np.float64(0.45)]
+  RHYTHM B + DOLLAR               ltc  end    451872  x 4.19  with delays x 3.80  late [np.float64(0.45), np.float64(0.39), np.float64(0.48), np.float64(0.5), np.float64(0.35), np.float64(0.32)]
+  TREES THREE COINS               ltc  end    195531  x 1.81  with delays x 2.36  late [np.float64(0.2), np.float64(0.22), np.float64(0.28), np.float64(0.48), np.float64(0.23), np.float64(0.21)]
+xrp hold 416490 from 2020-01-02
+  RHYTHM B                        xrp  end   2573025  x 6.18  with delays x 7.31  late [np.float64(2.57), np.float64(2.8), np.float64(3.12), np.float64(3.37), np.float64(3.24), np.float64(3.24)]
+  RHYTHM B + DOLLAR               xrp  end   2390850  x 5.74  with delays x 3.73  late [np.float64(2.39), np.float64(1.36), np.float64(1.53), np.float64(2.13), np.float64(1.08), np.float64(1.23)]
+  TREES THREE COINS               xrp  end   1354254  x 3.25  with delays x 3.23  late [np.float64(1.35), np.float64(1.14), np.float64(1.18), np.float64(2.23), np.float64(1.35), np.float64(1.08)]
+bch hold 95107 from 2020-01-02
+  RHYTHM B                        bch  end    861281  x 9.06  with delays x 9.24  late [np.float64(0.86), np.float64(0.89), np.float64(0.88), np.float64(0.92), np.float64(0.87), np.float64(0.86)]
+  RHYTHM B + DOLLAR               bch  end   1043318  x10.97  with delays x11.01  late [np.float64(1.04), np.float64(0.94), np.float64(1.2), np.float64(1.21), np.float64(0.94), np.float64(1.0)]
+  TREES THREE COINS               bch  end    301417  x 3.17  with delays x 3.07  late [np.float64(0.3), np.float64(0.31), np.float64(0.21), np.float64(0.35), np.float64(0.3), np.float64(0.3)]
+xlm hold 175013 from 2020-05-28
+  RHYTHM B                        xlm  end   1937065  x11.07  with delays x11.70  late [np.float64(1.94), np.float64(2.05), np.float64(2.12), np.float64(2.09), np.float64(2.03), np.float64(2.05)]
+  RHYTHM B + DOLLAR               xlm  end   1162878  x 6.64  with delays x 4.75  late [np.float64(1.16), np.float64(0.61), np.float64(0.83), np.float64(1.24), np.float64(0.69), np.float64(0.65)]
+  TREES THREE COINS               xlm  end    579020  x 3.31  with delays x 3.82  late [np.float64(0.58), np.float64(0.63), np.float64(0.67), np.float64(1.06), np.float64(0.58), np.float64(0.6)]
+
+OTHER REFIT DAYS, RHYTHM B + DOLLAR, nine:
+btc [np.float64(4.04), np.float64(4.14), np.float64(4.14), np.float64(4.17), np.float64(4.33), np.float64(4.33), np.float64(4.34), np.float64(4.34), np.float64(4.34)]
+eth [np.float64(2.83), np.float64(3.17), np.float64(3.18), np.float64(3.43), np.float64(3.81), np.float64(4.15), np.float64(4.38), np.float64(4.4), np.float64(4.67)]
+ltc [np.float64(3.31), np.float64(3.32), np.float64(3.33), np.float64(3.77), np.float64(4.78), np.float64(4.87), np.float64(4.91), np.float64(4.96), np.float64(5.29)]
+xrp [np.float64(2.8), np.float64(2.8), np.float64(2.86), np.float64(2.92), np.float64(3.07), np.float64(3.09), np.float64(3.13), np.float64(3.33), np.float64(3.39)]
+OTHER SEEDS, TREES THREE COINS, four sets:
+btc [np.float64(1.71), np.float64(1.39), np.float64(1.56), np.float64(2.3)] with delays x [2.96, 2.94, 3.59, 3.21]
+eth [np.float64(6.32), np.float64(5.77), np.float64(5.76), np.float64(7.52)] with delays x [6.39, 5.65, 5.7, 6.29]
+ltc [np.float64(0.56), np.float64(0.55), np.float64(0.48), np.float64(0.52)] with delays x [4.64, 4.04, 4.8, 4.38]
+xrp [np.float64(1.15), np.float64(0.69), np.float64(0.77), np.float64(0.82)] with delays x [3.64, 2.82, 2.92, 2.84]
+RHYTHM B TOGETHER WITH EACH GROUP, factor with delays: Bitcoin, ether, litecoin, all
+  DOLLAR         [4.14, 3.22, 4.74] 3.98
+  AI             [4.1, 4.71, 3.05] 3.89
+  LIQ            [2.39, 4.83, 4.96] 3.85
+  RATES          [4.91, 2.75, 3.42] 3.59
+  rhythm alone   [4.07, 3.52, 3.2] 3.58
+  UNCERTAINTY    [2.81, 2.12, 5.28] 3.16
+  CARRY          [3.87, 2.46, 3.25] 3.14
+  CSTOCKS        [3.17, 3.2, 2.75] 3.03
+  VALUE          [3.82, 2.55, 2.7] 2.97
+  JOBS           [3.99, 2.93, 2.03] 2.87
+  WEALTH         [3.51, 1.32, 4.85] 2.82
+  ALTCOINS       [2.2, 3.6, 2.64] 2.75
+  CHAIN          [3.24, 2.77, 2.0] 2.62
+  ENERGY         [1.93, 5.45, 1.44] 2.47
+  RISK           [1.94, 2.02, 3.19] 2.32
+  PRICE          [2.41, 3.7, 1.32] 2.28
+  SECURITY       [2.04, 1.68, 2.25] 1.97
+  ATTN           [2.83, 1.5, 1.34] 1.79
+  GROWTH         [1.98, 1.51, 1.76] 1.74
+
+WHEN THE MODELS LEFT EACH COIN (RHYTHM B + DOLLAR)
+btc [('2021-12-07', '2021-12-31', 'coin -9%'), ('2022-01-04', '2022-12-15', 'coin -62%'), ('2023-03-09', '2023-03-15', 'coin +21%'), ('2023-07-10', '2023-07-12', 'coin -2%'), ('2024-12-20', '2025-01-08', 'coin -3%'), ('2025-11-24', 'today', 'coin -47%')]
+eth [('2020-04-03', '2020-05-05', 'coin +43%'), ('2022-01-24', '2022-12-23', 'coin -51%'), ('2023-03-08', '2023-03-15', 'coin +6%'), ('2025-08-01', '2025-08-05', 'coin +2%'), ('2025-11-03', 'today', 'coin -57%')]
+ltc [('2021-12-07', '2021-12-28', 'coin -8%'), ('2022-01-04', '2022-12-02', 'coin -48%'), ('2024-12-17', '2025-01-08', 'coin -21%'), ('2025-01-15', '2025-01-21', 'coin +14%'), ('2025-11-06', '2026-01-28', 'coin -20%'), ('2026-03-05', '2026-08-21', 'coin -8%'), ('2026-10-05', 'today', 'coin -39%')]
+xrp [('2020-03-03', '2020-06-01', 'coin -12%'), ('2022-06-03', '2022-12-27', 'coin -4%'), ('2023-07-14', '2023-08-18', 'coin -29%'), ('2026-02-09', 'today', 'coin -46%')]

@@ -15,8 +15,9 @@ directory with that structure. The checks of other people's work use one more pa
 
     uv run --project programs/python --locked --with statsmodels==0.15.0 python research/run.py start
 
-The networks of rounds 4 and 5 also need PyTorch and an Apple graphics chip; the risk models need a C
-compiler, the economic data the program pdftotext. Without them, everything else still works.
+The networks of rounds 4 and 5 also need PyTorch and an Apple graphics chip, those of the third strategy
+test PyTorch and openpyxl; the risk models need a C compiler, the economic data the program pdftotext.
+Without them, everything else still works.
 """
 
 import argparse
@@ -47,6 +48,8 @@ READ_4 = "m4-revision/independent-read-4"
 UNITS = f"{READ_4}/statistics"
 NETWORKS_5, VALUE_5 = "round5/neural", "round5/value"
 MEMORY_5, SECOND_5 = "round5/short-memory", "round5/lead-check"
+STRATEGY_5, STRATEGY_6, STRATEGY_7 = "round5/strategy", "round6", "round7"
+STRATEGY_AUDIT, CORRECTION = "round5/strategy-audit", "round5/audit-fold"
 FITS = ["scripts/run_nets.py", "real"]
 TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
 COIN_YEARS = "--years=2019,2020,2021,2022,2023,2024,2025,2026"
@@ -139,6 +142,30 @@ OFFLINE = {
     "check-round-5-value-tests": (SECOND_5, ["check_value3.py"], "check_value3.log", {}),
     "check-round-5-value-grid": (SECOND_5, ["check_value4.py"], "check_value4.log", {}),
     "check-round-5-value-holding-period": (SECOND_5, ["hurdle_by_horizon.py"], "hurdle.log", {}),
+    "round-5-strategy-rehearsal": (STRATEGY_5, ["unit.py"], None, {}),
+    "round-5-strategy-forecasts-2019": (STRATEGY_5, ["models.py", "2019-12-31", "dev.pkl"], None, {}),
+    "round-5-strategy-choice": (STRATEGY_5, ["run.py", "dev"], "dev.log", {}),
+    "round-5-strategy-forecasts": (STRATEGY_5, ["models.py", "2026-12-24", "full.pkl"], None, {}),
+    "round-5-strategy": (STRATEGY_5, ["run.py", "test"], "test-first-run.log", {}),
+    "check-round-5-strategy": (STRATEGY_5, ["check.py"], "check.log", {}),
+    "round-5-strategy-checks": (STRATEGY_5, ["robust.py", "200"], "robust.log", {}),
+    "round-5-strategy-without-cycle": (STRATEGY_5, ["nocycle.py"], "nocycle.log", {}),
+    "round-5-strategy-market-value": (STRATEGY_5, ["mvrv.py"], "mvrv.log", {}),
+    "round-6-strategy-inputs": (STRATEGY_6, ["code/unit6.py"], None, {}),
+    "round-6-strategy-forecasts": (STRATEGY_6, ["code/run6.py", "forecasts"], None, {}),
+    "round-6-strategy": (STRATEGY_6, ["code/run6.py", "evaluate"], "run6.log", {}),
+    "round-6-strategy-checks": (STRATEGY_6, ["code/robust6.py", "200"], "robust6.log", {}),
+    "round-6-strategy-years": (STRATEGY_6, ["code/dates6.py"], "dates6.log", {}),
+    "round-6-strategy-second-wave": (STRATEGY_6, ["code/wave2.py"], "wave2.log", {}),
+    "round-6-strategy-leading-model": (STRATEGY_6, ["code/lead6.py"], "lead6.log", {}),
+    "round-6-strategy-period": (STRATEGY_6, ["code/period6.py"], "period6.log", {}),
+    "round-6-strategy-learned-period": (STRATEGY_6, ["code/learned6.py"], "learned6.log", {}),
+    "round-6-strategy-rhythm": (STRATEGY_6, ["code/rhythm6.py"], "rhythm6.log", {}),
+    "check-strategy-correction-fits": (CORRECTION, ["causal.py"], None, {}),
+    "check-strategy-correction": (CORRECTION, ["evaluate.py"], "evaluate.log", {}),
+    "check-strategy-correction-details": (CORRECTION, ["extra.py"], "extra.log", {}),
+    "check-strategy-correction-curves": (CORRECTION, ["curves.py"], None, {}),
+    **{f"check-strategy-audit-{name}": (STRATEGY_AUDIT, [f"{name}.py"], f"{name}.txt", {}) for name in ("alignment", "checks", "clocks", "fits", "sensitivity", "six")},
 }  # fmt: skip
 # These need PyTorch, or stored corrections of the networks that only a run with PyTorch leaves.
 NETWORKS = {
@@ -200,6 +227,22 @@ NETWORKS = {
     "check-round-5-networks-index": (SECOND_5, ["check_neural3.py"], "check_neural3.log", {}),
     "check-round-5-networks-errors": (SECOND_5, ["check_neural4.py"], "check_neural4.log", {}),
     "round-5-memory": (MEMORY_5, ["run.py", "real"], "run1.log", {}),
+    "round-7-strategy-inputs": (STRATEGY_7, ["code/m7.py", "2026-12-23", "full7.pkl"], None, {}),
+    "round-7-strategy-indicators": (STRATEGY_7, ["code/ind7.py"], "ind7.log", {}),
+    "round-7-strategy-models": (STRATEGY_7, ["code/run7.py", "full7.pkl", "z7.pkl"], "run7.log", {}),
+    "round-7-strategy-networks": (STRATEGY_7, ["code/net7.py", "full7.pkl", "net7.pkl"], "net7.log", {}),
+    "round-7-strategy": (STRATEGY_7, ["code/eval7.py"], "eval7.log", {}),
+    "round-7-strategy-inputs-2022": (STRATEGY_7, ["code/m7.py", "2022-12-30", "cut7.pkl"], "cut7.log", {}),
+    "round-7-strategy-models-2022": (STRATEGY_7, ["code/run7.py", "cut7.pkl", "z7cut.pkl"], None, {}),
+    "round-7-strategy-networks-2022": (STRATEGY_7, ["code/net7.py", "cut7.pkl", "net7cut.pkl"], None, {}),
+    "round-7-strategy-second-wave-2022": (STRATEGY_7, ["code/waveb.py", "cut7.pkl", "wavebcut.pkl"], None, {}),
+    "round-7-strategy-second-wave-models": (STRATEGY_7, ["code/waveb.py", "full7.pkl", "waveb.pkl", "repeats"], "waveb.log", {}),
+    "round-7-strategy-second-wave": (STRATEGY_7, ["code/evalb.py"], "evalb.log", {}),
+    "round-7-strategy-years": (STRATEGY_7, ["code/years.py"], "years.log", {}),
+    "round-7-strategy-new-coins": (STRATEGY_7, ["code/newcoins.py"], "newcoins.log", {}),
+    "check-strategy-correction-coins": (CORRECTION, ["coins_outside.py"], "coins_outside.log", {}),
+    "check-strategy-audit-coins": (STRATEGY_AUDIT, ["coins.py"], "coins.txt", {}),
+    "check-strategy-audit-counts": (STRATEGY_AUDIT, ["counts.py"], "counts.txt", {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),
@@ -213,6 +256,11 @@ NETWORK = {
     "round-4-fetch": ("round4/shared-data", ["fetch.py"], "fetch.log", {}),
     "round-4-global-fetch": (GLOBAL, ["scripts/fetch.py", "data"], None, {}),
     "round-5-networks-fetch": (NETWORKS_5, ["scripts/fetch_binance.py"], None, {}),
+    "round-5-strategy-fetch": (STRATEGY_5, ["fetch.py", "data"], None, {}),
+    "round-6-strategy-fetch": (STRATEGY_6, ["code/fetch.py", "data"], None, {}),
+    "round-7-strategy-fetch": (STRATEGY_7, ["code/fetch7.py", "data"], None, {}),
+    "round-7-strategy-fetch-more": (STRATEGY_7, ["code/fetch7b.py", "data"], None, {}),
+    "round-7-strategy-fetch-jobs": (STRATEGY_7, ["code/fetch7c.py", "data"], None, {}),
 }  # fmt: skip
 STEPS = OFFLINE | NETWORKS | NETWORK
 # A program without data must stop at a missing file, argument or connection, never earlier.
@@ -232,7 +280,7 @@ NEEDS = {
     "libfast": "needs a C compiler",
 }
 # Files that a program reads besides downloaded data.
-LAID_OUT = (".py", ".c", "reasons.json")
+LAID_OUT = (".py", ".c", "reasons.json", "config.json")
 # Plans grew only at the end, so an earlier logged hash belongs to the first bytes of the file.
 SEALS = (
     ("first-comparison/PLAN.txt", None, "5014ec7bef231e46358c1705f0bc520789278282744101f707c711e8bccbbe08"),
@@ -254,6 +302,9 @@ SEALS = (
     ("round-4-global/PLAN.txt", None, "6d091a78e704e95c38dd68c0f5e1af2af81b0964135be95fe8568c7313d3376a"),
     ("round-5-networks/AMENDMENTS.txt", None, "abf95e8cc5e48030ad73e045af5daeac02d56f9dc905ab0eb2ae5542d0d08424"),
     ("round-5-memory/run.py", None, "33f04d267b6b2ed5e7793cafc5cee11f62c98d184e16507501b0d8a61f5906d2"),
+    ("round-5-strategy/PLAN-CHECKS.txt", None, "6717dbbc276ddf2d572aa74b07d4a074f8a31658672d234d3e4fbeedd6160f11"),
+    ("round-6-strategy/PLAN-B.txt", None, "ee389a8be07613c9a544eca53e89f8ad7a7ca9c1d56487cbea9b7e907817be75"),
+    ("round-7-strategy/PLAN-B.txt", None, "9e47e5a0d5abf4c9725230e449a4b1929e1cf862a1f10ce74d8d6c5f589be510"),
 )  # fmt: skip
 CORRECTED = "btc-spot-and-ai-index-daily-2023-2026"
 
@@ -294,6 +345,8 @@ def verify():
         "inputs.csv",
         "provenance.csv",
         "round-1/fetch_bitstamp.py",
+        "round-5-strategy/fetch.py",
+        "strategies.py",
     }
     for path in sorted(HERE.rglob("*")):
         name = path.relative_to(HERE).as_posix()
@@ -346,6 +399,9 @@ def prepare(work, inputs=None, results=False):
     (work / FM / "fetch_bitstamp.py").write_bytes(
         (HERE / "round-1/fetch_bitstamp.py").read_bytes()
     )
+    (work / STRATEGY_5 / "fetch.py").write_bytes(
+        (HERE / "round-5-strategy/fetch.py").read_bytes()
+    )
     for folder in (
         "history",
         "round3-direction/data",
@@ -360,9 +416,13 @@ def prepare(work, inputs=None, results=False):
         f"{NETWORKS_5}/out",
         f"{NETWORKS_5}/logs",
         f"{NETWORKS_5}/data/binance",
+        f"{STRATEGY_5}/data",
+        f"{STRATEGY_6}/data",
+        f"{STRATEGY_7}/data/xlsx",
     ):
         (work / folder).mkdir(parents=True, exist_ok=True)
     link(REPOSITORY, work / "repository")
+    link(REPOSITORY, work / "live/root/repository")
     # The first comparison read the price file under its old name; r2 corrects one day.
     for path in sorted((REPOSITORY / "data").glob("*-2026.json")):
         source = (

@@ -1,0 +1,43 @@
+# Round 7: reliable indicators, networks that keep learning, other coins (plan, 2026-12-24, before any result)
+Commission of 2026-12-24. Live record approved (separate folder `live/`).
+**All years from 2012 to 2026 are known to us. Nothing here is a proof; only the live record can be one.** Rule of trading, costs, start (2020-01-02), 100,000 USD, end (2026-12-23) and the threshold (50% relative) stay as in round 6. Judge: the best buy and hold.
+
+## New inputs (known at the close of trading day t; delay in brackets)
+| Group | Inputs |
+|---|---|
+| VALUE, prices against interest | Shiller excess CAPE yield, level and 12-month change [month end + 5 days; earnings estimated, small hindsight] |
+| CARRY | US minus Japan 2-year yield, level and 63 days [1]; yen per dollar 63 days and its 21-day swing [1]; Australian dollar and peso in yen, 63 days [1]; net yen position of leveraged funds over open interest [6] |
+| ENERGY | oil 63 and 252 days, gas 63 days [1]; energy shares and utilities against S&P 500, 63 days [0]; US electricity price, 12 months [month end + 20]; miners' income per hash against oil, against its year [2] |
+| JOBS | unemployment rate: 3-month mean minus the lowest of the year before, and 12-month change; temporary jobs 12 months; payrolls 3 months [month end + 10; the reports delayed by the shutdown of 2025 at their real dates; payrolls and temporary jobs revised later] |
+| WEALTH | share of the top 1% in net worth and of the bottom 50%, 4-quarter change [quarter end + 90; revised later] |
+| AI | Nvidia against S&P 500, 63 and 252 days, software against S&P 500 [0]; Wikipedia views of Artificial intelligence, 28 over 365 days [2]; news share of "AI bubble" [3] |
+| SECURITY | money stolen in hacks, 30 over 365 days [2; list compiled later]; Wikipedia views of Quantum computing, Mt. Gox, Tether, Ponzi scheme against their year [2]; distance of Tether from 1 dollar [1]; news share of thefts, quantum computers, bans [3] |
+| UNCERTAINTY | US policy uncertainty and geopolitical risk, 28 over 365 days [10]; VIX of oil, gold and VIX against their year; SKEW [0 to 1] |
+| CRYPTO STOCKS | Strategy (MSTR), miners (Marathon, Riot), Bitcoin trust (GBTC) against Bitcoin, 63 days [0] |
+| ALTCOINS | ether and litecoin against Bitcoin, 63 days [0] |
+News shares start in 2017, so they join late. A missing file means the input is left out, and the report says so. Round 6 inputs stay (48).
+
+## Part A: which indicators are reliable?
+Outcome: 30-day log return of the coin minus that of the MSCI World, divided by the expected swing. For each input: Spearman correlation in 2012 to 2015, 2016 to 2019, 2020 to 2022, 2023 to 2026 (outcomes end inside the period). RELIABLE = same sign in all periods in which it exists (at least three) AND at least 0.05 in size each time. Reported for Bitcoin, ether (three periods), litecoin (three to four). Chance: the same count with outcomes shifted in a circle (200 shifts of at least 250 days): how many indicators would look reliable without any link? Common: the correlation between the coins of the vectors of relations, and which inputs are reliable for all.
+Also descriptive: value of each input in the 30 days before the great falls of Bitcoin (2013-12, 2017-12, 2021-04, 2021-11, 2025-10).
+
+## Part B: models, each for Bitcoin, ether and litecoin with the same code, inputs of the coin instead of Bitcoin's
+Drift of all coins: Bitcoin's (one estimate, the others are too young). Training from 2011/12 (Bitcoin), 2013 (litecoin), 2015 (ether) on, only finished outcomes.
+1. **PRIMARY 1, RELIABLE:** at each refit (21 days) split the past into four equal parts, keep inputs with the same sign of relation in all four, average them with their sign, one slope at least zero. No calendar.
+2. Ten new groups, ridge each; ECONOMY 7: mean of the directions of all economic groups old and new (LIQ, RATES, RISK, GROWTH, VALUE, CARRY, ENERGY, JOBS, WEALTH, AI, UNCERTAINTY); OWN 7: mean of CHAIN, ATTN, PRICE, SECURITY, CRYPTO STOCKS, ALTCOINS; BOTH: mean of the two.
+3. TREES (boosted, mean of nine seeds and refit days): all inputs without calendar; with learned rhythm (period from the coin's own past; for ether and litecoin also Bitcoin's).
+4. RHYTHM: learned rhythm alone, as in round 6 (own; Bitcoin's).
+5. **Networks (the author's proposal: trained once, then kept in training by fixed rules).** One hidden layer, 16 units, tanh, dropout 0.2 on inputs, weight decay; input: all inputs without calendar; output: direction of the coin and of the MSCI World over 30, 60 and 90 days (six outputs, the 30-day ones decide); mean of 20 seeds. Start training on everything known on 2019-12-31, 300 steps, rate 0.003. Then:
+   - FROZEN: never touched again
+   - **PRIMARY 2, KEEPS LEARNING:** every 21 trading days 20 steps at rate 0.0005; each step half from the last 252 finished days, half from all earlier days; pull towards the start weights (0.01)
+   - SIMILAR TIMES: the same, but the days are drawn by how similar the economy was to that of the last 21 days (distance of the economic inputs, nearest tenth of all days)
+   - FROM SCRATCH: trained anew each January on everything
+   Before 2020 (for the record only) no network trades.
+6. MONEY NET: same network and KEEPS LEARNING rule, but three outputs (shares of coin, MSCI World, Treasury bills), trained directly on growth after costs with a penalty on trading; holds the largest share.
+7. Shapes, all with KEEPS LEARNING: 64+32 units; 4 units; recurrent network (GRU, 16 units) over the last 26 weeks; one network for all three coins together.
+8. TOGETHER: mean direction of RELIABLE, KEEPS LEARNING and learned rhythm.
+**Tests:** the two primaries on Bitcoin against shifted positions (Holm over 2). Everything else: shift test and the largest value over all models. Every model also with trades one to five days later. Ether and litecoin fell and rose with Bitcoin, so they are a second look, not an independent proof.
+**Common features of the coins:** share of days with the same position; dates of the great exits; factor against holding the coin; do models that win on one coin win on the others (rank correlation)?
+
+## Afterwards
+Report with what worked, what did not and why. No model is added to the frozen list for its money alone. For the live record a round 7 candidate may join before the first trade on 2026-12-28, named as such.

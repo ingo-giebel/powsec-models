@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.101.0"
+version: "0.102.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-013
+
+```yaml
+id: "CHG-20261224-013"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "paper"
+  - "programs/python"
+  - "research"
+breaking: false
+```
+
+Paper, `README.md` and `VISION.html` report what trading strategies based on forecasts would have earned, and why this proves no skill. `research` holds three strategy tests with an audit and a correction, an overview of every strategy, and the setup of a live record with play money. No published forecast changed.
 
 ## CHG-20261224-012
 

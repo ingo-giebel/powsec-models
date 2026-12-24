@@ -1,0 +1,3 @@
+# Amendments
+1. Before any result: `MLPRegressor` needs the layer sizes as a named argument. Crash on the first development run, no forecast stored.
+2. After the test run: number of threads of the forest made a setting (JOBS), for the parallel checks. No effect on results.
