@@ -1,5 +1,5 @@
 {
- "note": "Percent of the error saved on 2020 to December 22, 2026, Bitstamp prices. The gain is measured against the published model, for loss limits, difficulty drops and slow days against the present approach, for the price against no change or the past frequency. Loss limits: hundredths of the FZ0 score instead of percent. p is the largest one-sided p-value over all opponents, p_corrected_63 the same after Holm's correction for all 63 tests. Hindsight uses the economic values of the target days themselves; it is a description, not a forecast.",
+ "note": "Percent of the error saved on 2020 to December 22, 2026, Bitstamp prices. The gain is measured against the published model, for loss limits, difficulty drops and slow days against the present approach, for price and direction against the best constant guess of the period. Loss limits: hundredths of the FZ0 score instead of percent. p is the largest one-sided p-value over all opponents, p_corrected_63 the same after Holm's correction for all 63 tests. The entry hindsight holds separate fits: with the usual release delays (as_published, but today's versions of the series), without delay, and with the values of the target days themselves. The last describes the past, it is no forecast.",
  "names": {
   "S1": "Swing, 1 day",
   "S7": "Swing, 7 days",
@@ -92,7 +92,7 @@
    "gain": 1.64,
    "gain_against_best_rule": 3.66,
    "p": 0.0118,
-   "p_corrected_63": 0.6962
+   "p_corrected_63": 0.6947
   },
   {
    "group": "networks",
@@ -136,7 +136,7 @@
    "gain": 1.89,
    "gain_against_best_rule": 3.91,
    "p": 0.0075,
-   "p_corrected_63": 0.4725
+   "p_corrected_63": 0.4729
   },
   {
    "group": "networks",
@@ -158,7 +158,7 @@
    "gain": 1.98,
    "gain_against_best_rule": 16.21,
    "p": 0.0095,
-   "p_corrected_63": 0.589
+   "p_corrected_63": 0.5911
   },
   {
    "group": "networks",
@@ -202,7 +202,7 @@
    "gain": 2.39,
    "gain_against_best_rule": 16.57,
    "p": 0.0096,
-   "p_corrected_63": 0.589
+   "p_corrected_63": 0.5911
   },
   {
    "group": "risk models",
@@ -257,7 +257,7 @@
    "gain": 52.42,
    "gain_against_best_rule": 35.91,
    "p": 0.014,
-   "p_corrected_63": 0.812
+   "p_corrected_63": 0.8143
   },
   {
    "group": "risk models",
@@ -782,19 +782,19 @@
   },
   "D1": {
    "as_published": {
-    "2020-2022": -0.18,
-    "2023-2026": -0.02,
-    "both": -0.08
+    "2020-2022": -0.26,
+    "2023-2026": -0.23,
+    "both": -0.2
    },
    "no_delay": {
-    "2020-2022": -0.27,
-    "2023-2026": -0.02,
-    "both": -0.13
+    "2020-2022": -0.35,
+    "2023-2026": -0.23,
+    "both": -0.24
    },
    "hindsight": {
-    "2020-2022": -0.23,
-    "2023-2026": 1.1,
-    "both": 0.53
+    "2020-2022": -0.31,
+    "2023-2026": 0.89,
+    "both": 0.42
    }
   },
   "C7": {
@@ -816,19 +816,19 @@
   },
   "D7": {
    "as_published": {
-    "2020-2022": 0.14,
-    "2023-2026": 0.4,
-    "both": 0.29
+    "2020-2022": -0.08,
+    "2023-2026": 0.02,
+    "both": 0.03
    },
    "no_delay": {
-    "2020-2022": 0.33,
-    "2023-2026": 0.19,
-    "both": 0.25
+    "2020-2022": 0.1,
+    "2023-2026": -0.19,
+    "both": -0.01
    },
    "hindsight": {
-    "2020-2022": 4.98,
-    "2023-2026": 3.92,
-    "both": 4.38
+    "2020-2022": 4.77,
+    "2023-2026": 3.55,
+    "both": 4.12
    }
   },
   "C30": {
@@ -850,19 +850,19 @@
   },
   "D30": {
    "as_published": {
-    "2020-2022": -0.28,
+    "2020-2022": -1.97,
     "2023-2026": -0.31,
-    "both": -0.3
+    "both": -0.47
    },
    "no_delay": {
-    "2020-2022": -0.18,
+    "2020-2022": -1.87,
     "2023-2026": -0.34,
-    "both": -0.27
+    "both": -0.44
    },
    "hindsight": {
-    "2020-2022": 15.11,
+    "2020-2022": 13.68,
     "2023-2026": 2.86,
-    "both": 8.19
+    "both": 8.03
    }
   }
  }

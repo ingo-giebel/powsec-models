@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.19.0"
+version: "0.20.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261224-003
+
+```yaml
+id: "CHG-20261224-003"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Corrects plate 27 and `other-models.json`: the direction with values of the coming days is measured against the best constant guess, like the tests, and the p-values are corrected before rounding. New legend and caption.
 
 ## CHG-20261224-002
 

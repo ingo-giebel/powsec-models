@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.30.0"
+version: "0.31.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-007
+
+```yaml
+id: "CHG-20261224-007"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Corrects the account of the fourth round of forecast tests after a review. Figure 13 now measures direction with values of the coming days against the same guess as the tests (0.4%, 4.1% and 8.0% instead of 0.5%, 4.4% and 8.2%), and its caption no longer suggests that it shows when information arrives. The appendix states that two networks also failed the check with shuffled outcomes for typical swings over seven days, so only two of seven such gains count as confirmed. The loss of the linear correction on other coins for one day is 2.1%, not 2.2%. No verdict changes.
 
 ## CHG-20261224-006
 

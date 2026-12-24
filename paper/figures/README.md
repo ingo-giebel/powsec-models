@@ -192,7 +192,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.22 Others
 
-**More data and other methods did not reliably beat what we had.** Each colored mark is one test of a neural network, another risk model or a set of economic data on 2020 to December 2026. None passed. Diamonds show what the economic data would add if their values for the coming days were already known, which is impossible.
+**More data and other methods did not reliably beat what we had.** Each colored mark is one test of a neural network, another risk model or a set of economic data on 2020 to December 2026. None passed. Triangles use today's versions of the economic series with the usual release delays. Diamonds are separate fits that also see the values of the coming days, which nobody can know; they do not show when information arrives.
 
 ## 4. Numerical provenance
 
@@ -220,7 +220,7 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 19 | Plates 1, 4, 5, 13, 15, 17 | Peak-to-low close, final difficulty change, low-date hashrate and alert counts. Compare net flow ranks to same and following session returns. |
 | 25 | `forecast-models.json`, entry `reach` | Error reduction in percent against the best simple rule at each horizon, with the 95% band over all horizons; parts outside the scale are cut off. |
 | 26 | `collapse-causes.json` | Median final price (`q50`) of six versions of the coupled model; the bar uses the first run, the line the lowest and highest of six runs. |
-| 27 | `other-models.json` | Error reduction in percent over both test periods (`gain`), Bitstamp prices; 59 of 63 tests. Left out: two loss limits (another unit), the difficulty drop (outside the scale) and the slow days. Diamonds: entry `hindsight`. |
+| 27 | `other-models.json` | Error reduction in percent over both test periods (`gain`), Bitstamp prices; 59 of 63 tests. Left out: two loss limits (another unit), the difficulty drop (outside the scale) and the slow days. Diamonds: entry `hindsight`, for the direction measured against the best constant guess, like the triangles. |
 
 ## 5. Original figure assessment
 

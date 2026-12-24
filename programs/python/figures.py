@@ -1367,13 +1367,13 @@ def causes(s):
 def others(s):
     """Networks, other risk models and economic data against the published models."""
     doc = json.loads((PAPER / "inputs/other-models.json").read_bytes())
-    fig, a = plt.subplots(figsize=(6.5, 4.2), layout="constrained")
+    fig, a = plt.subplots(figsize=(6.5, 3.9), layout="constrained")
     a.axvline(0, color=INK, lw=1)
     left, right, y, ticks, names = -5.2, 12.6, 0, [], []
     looks = {
         "networks": (BLUE, "o", "Neural networks"),
         "risk models": (TEAL, "s", "Other risk models"),
-        "economic data": (RED, "^", "Economic data, as published"),
+        "economic data": (RED, "^", "Economic data, past values"),
     }
     for title, targets in [
         ("Risk, against our published models", ["S1", "S7", "Q1", "F7"]),
@@ -1399,7 +1399,7 @@ def others(s):
         y += 0.25
     for color, mark, label in looks.values():
         a.plot([], [], mark, color=color, ms=6, alpha=0.75, mew=0, label=label)
-    label = "The same, known in advance"
+    label = "Economic data, coming days"
     a.plot([], [], "D", color=GRAY, mfc="white", mew=1.4, ms=6, label=label)
     a.set_yticks(ticks, names)
     a.set_ylim(y - 0.6, -1.5)
