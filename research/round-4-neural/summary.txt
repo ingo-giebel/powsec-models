@@ -1,0 +1,34 @@
+N1 S1: vs rule A +15.19 B +15.07 A+B +15.12 | vs present A +2.07 B -0.47 A+B +0.71 | p rules 0.0001 p present 0.3405 | holm better 1.000 rules 0.002 | detectable 4.26% | useful, not better
+N1 S7: vs rule A +26.73 B +7.69 A+B +21.55 | vs present A +5.27 B -9.79 A+B -1.42 | p rules 0.0181 p present 0.6882 | holm better 1.000 rules 0.120 | detectable 7.56% | failed
+N1 Q1: vs rule A +1.92 B +4.70 A+B +3.21 | vs present A +1.43 B +0.86 A+B +1.17 | p rules 0.0172 p present 0.0428 | holm better 0.514 rules 0.120 | detectable 1.38% | failed
+N1 F7: vs rule A +2.22 B +2.87 A+B +3.45 | vs present A -1.07 B -0.25 A+B -0.71 | p rules 0.0595 p present 0.8390 | holm better 1.000 rules 0.151 | detectable 1.78% | failed
+N1 M1: vs rule A +9.15 B +10.59 A+B +9.80 | vs present A +0.63 B +2.57 A+B +1.51 | p rules 0.0001 p present 0.0621 | holm better nan rules nan | detectable 2.44% | useful, not better
+N1 M7: vs rule A +16.32 B +15.43 A+B +15.95 | vs present A +2.43 B +4.89 A+B +3.48 | p rules 0.0003 p present 0.0002 | holm better nan rules nan | detectable 2.34% | better
+N2 S1: vs rule A +13.35 B +18.08 A+B +15.92 | vs present A -0.05 B +3.10 A+B +1.64 | p rules 0.0001 p present 0.0909 | holm better 1.000 rules 0.002 | detectable 2.93% | useful, not better
+N2 S7: vs rule A +21.67 B +11.21 A+B +20.18 | vs present A -1.27 B -5.61 A+B -3.20 | p rules 0.0110 p present 0.9347 | holm better 1.000 rules 0.099 | detectable 5.78% | failed
+N2 Q1: vs rule A +1.82 B +5.81 A+B +3.66 | vs present A +1.33 B +2.01 A+B +1.64 | p rules 0.0118 p present 0.0002 | holm better 0.165 rules 0.099 | detectable 0.98% | failed
+N2 F7: vs rule A +2.95 B +2.12 A+B +3.53 | vs present A -0.31 B -1.03 A+B -0.62 | p rules 0.0512 p present 0.8755 | holm better 1.000 rules 0.151 | detectable 1.45% | failed
+N2 M1: vs rule A +9.11 B +11.10 A+B +10.01 | vs present A +0.59 B +3.13 A+B +1.75 | p rules 0.0001 p present 0.0001 | holm better nan rules nan | detectable 1.06% | better
+N2 M7: vs rule A +15.83 B +14.91 A+B +15.44 | vs present A +1.86 B +4.31 A+B +2.90 | p rules 0.0002 p present 0.0001 | holm better nan rules nan | detectable 1.87% | better
+N3 S1: vs rule A +15.83 B +16.12 A+B +15.99 | vs present A +2.82 B +0.78 A+B +1.72 | p rules 0.0001 p present 0.1084 | holm better 1.000 rules 0.002 | detectable 3.46% | useful, not better
+N3 S7: vs rule A +24.16 B +13.29 A+B +22.41 | vs present A +1.95 B -3.14 A+B -0.31 | p rules 0.0059 p present 0.5473 | holm better 1.000 rules 0.071 | detectable 6.51% | failed
+N3 Q1: vs rule A +3.19 B +4.74 A+B +3.91 | vs present A +2.71 B +0.90 A+B +1.89 | p rules 0.0075 p present 0.0002 | holm better 0.120 rules 0.075 | detectable 1.05% | failed
+N3 F7: vs rule A +4.54 B +2.85 A+B +4.74 | vs present A +1.33 B -0.27 A+B +0.63 | p rules 0.0324 p present 0.2338 | holm better 1.000 rules 0.151 | detectable 1.89% | failed
+N3 M1: vs rule A +10.01 B +9.49 A+B +9.77 | vs present A +1.58 B +1.38 A+B +1.49 | p rules 0.0001 p present 0.0003 | holm better nan rules nan | detectable 1.06% | better
+N3 M7: vs rule A +17.76 B +16.19 A+B +17.10 | vs present A +4.12 B +5.75 A+B +4.81 | p rules 0.0001 p present 0.0001 | holm better nan rules nan | detectable 2.30% | better
+N4 S1: vs rule A +15.31 B +16.97 A+B +16.21 | vs present A +2.21 B +1.78 A+B +1.98 | p rules 0.0001 p present 0.0095 | holm better 0.143 rules 0.002 | detectable 2.10% | useful, not better
+N4 S7: vs rule A +23.15 B +15.68 A+B +22.83 | vs present A +0.65 B -0.29 A+B +0.23 | p rules 0.0064 p present 0.4515 | holm better 1.000 rules 0.071 | detectable 3.00% | failed
+N4 Q1: vs rule A +1.31 B +5.09 A+B +3.06 | vs present A +0.82 B +1.26 A+B +1.02 | p rules 0.0303 p present 0.0001 | holm better 0.394 rules 0.151 | detectable 0.50% | failed
+N4 F7: vs rule A +3.30 B +2.73 A+B +3.99 | vs present A +0.05 B -0.40 A+B -0.15 | p rules 0.0323 p present 0.7214 | holm better 1.000 rules 0.151 | detectable 0.72% | failed
+N4 M1: vs rule A +9.60 B +10.10 A+B +9.82 | vs present A +1.13 B +2.04 A+B +1.54 | p rules 0.0001 p present 0.0001 | holm better nan rules nan | detectable 0.63% | better
+N4 M7: vs rule A +15.34 B +14.00 A+B +14.78 | vs present A +1.29 B +3.28 A+B +2.14 | p rules 0.0002 p present 0.0001 | holm better nan rules nan | detectable 0.98% | better
+control N1+linear: S1 +0.30% (p 0.406) S7 -2.61% (p 0.853) Q1 +0.34% (p 0.427) F7 -0.44% (p 0.795) M1 +1.57% (p 0.001) M7 +2.84% (p 0.000) zero epochs 0.27
+control N1+share25: S1 +0.41% (p 0.428) S7 -0.30% (p 0.577) Q1 +1.30% (p 0.008) F7 -0.97% (p 0.947) M1 +1.56% (p 0.010) M7 +2.35% (p 0.030) zero epochs 0.19
+control N1+share50: S1 +0.72% (p 0.341) S7 +3.55% (p 0.154) Q1 +1.79% (p 0.001) F7 -0.57% (p 0.953) M1 +1.51% (p 0.001) M7 +3.48% (p 0.000) zero epochs 0.13
+control N1+shuffled: S1 -4.31% (p 1.000) S7 -12.87% (p 0.999) Q1 +0.57% (p 0.065) F7 -1.69% (p 0.997) M1 -0.39% (p 0.990) M7 +0.29% (p 0.292) zero epochs 0.00
+control N2+linear: S1 +2.55% (p 0.014) S7 -0.63% (p 0.607) Q1 +1.36% (p 0.000) F7 -0.33% (p 0.758) M1 +1.53% (p 0.000) M7 +2.74% (p 0.000) zero epochs 0.20
+control N2+share25: S1 +2.25% (p 0.010) S7 +0.92% (p 0.416) Q1 +1.05% (p 0.002) F7 -0.01% (p 0.515) M1 +0.88% (p 0.087) M7 +2.52% (p 0.010) zero epochs 0.29
+control N2+share50: S1 +3.14% (p 0.002) S7 +1.72% (p 0.258) Q1 +1.65% (p 0.001) F7 -0.72% (p 0.990) M1 +1.61% (p 0.001) M7 +3.86% (p 0.000) zero epochs 0.23
+control N2+shuffled: S1 -1.96% (p 0.990) S7 -8.95% (p 0.998) Q1 +0.95% (p 0.000) F7 -0.47% (p 0.955) M1 -0.11% (p 0.884) M7 +1.07% (p 0.001) zero epochs 0.04
+control N3+shuffled: S1 -1.98% (p 0.991) S7 -5.28% (p 0.997) Q1 +0.74% (p 0.002) F7 -0.18% (p 0.869) M1 -0.10% (p 0.745) M7 +2.19% (p 0.000) zero epochs 0.04
+control N3+solo: S1 +1.33% (p 0.144) S7 -3.47% (p 0.950) Q1 +1.63% (p 0.001) F7 -0.50% (p 0.826) M1 +1.84% (p 0.000) M7 +2.95% (p 0.000) zero epochs 0.17

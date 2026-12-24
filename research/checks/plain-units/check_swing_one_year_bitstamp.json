@@ -1,0 +1,399 @@
+{
+  "source": "bitstamp",
+  "h=1": {
+    "published_rules": [
+      {
+        "period": "2016-07-01..2022-12-31",
+        "n": 2374,
+        "best": "7-day mean, weekday",
+        "gain_pct": 17.88,
+        "p": 5.9482307676757e-05,
+        "loss_model": 0.580343,
+        "loss_best_rule": 0.7067,
+        "loss": {
+          "last day": 1.122251,
+          "7-day mean": 0.733558,
+          "30-day mean": 0.774581,
+          "expanding mean": 0.919168,
+          "7-day mean, weekday": 0.7067,
+          "30-day mean, weekday": 0.755914,
+          "expanding mean, weekday": 0.90997,
+          "V3 +falls": 0.580343
+        }
+      },
+      {
+        "period": "2023-01-01..2026-12-22",
+        "n": 1451,
+        "best": "7-day mean, weekday",
+        "gain_pct": 15.46,
+        "p": 4.201469804751329e-08,
+        "loss_model": 0.415434,
+        "loss_best_rule": 0.491421,
+        "loss": {
+          "last day": 1.088831,
+          "7-day mean": 0.558962,
+          "30-day mean": 0.57971,
+          "expanding mean": 0.918025,
+          "7-day mean, weekday": 0.491421,
+          "30-day mean, weekday": 0.52414,
+          "expanding mean, weekday": 0.888064,
+          "V3 +falls": 0.415434
+        }
+      },
+      {
+        "period": "2025-01-01..2026-02-17",
+        "n": 412,
+        "best": "7-day mean, weekday",
+        "gain_pct": 15.59,
+        "p": 0.0004645460193962438,
+        "loss_model": 0.394549,
+        "loss_best_rule": 0.467444,
+        "loss": {
+          "last day": 1.075618,
+          "7-day mean": 0.528807,
+          "30-day mean": 0.597835,
+          "expanding mean": 0.961912,
+          "7-day mean, weekday": 0.467444,
+          "30-day mean, weekday": 0.549072,
+          "expanding mean, weekday": 0.931198,
+          "V3 +falls": 0.394549
+        }
+      },
+      {
+        "period": "2026-02-17..2026-12-06",
+        "n": 292,
+        "best": "7-day mean, weekday",
+        "gain_pct": 16.89,
+        "p": 0.009748240446695824,
+        "loss_model": 0.368545,
+        "loss_best_rule": 0.443453,
+        "loss": {
+          "last day": 0.899042,
+          "7-day mean": 0.501447,
+          "30-day mean": 0.532287,
+          "expanding mean": 0.930394,
+          "7-day mean, weekday": 0.443453,
+          "30-day mean, weekday": 0.493492,
+          "expanding mean, weekday": 0.909021,
+          "V3 +falls": 0.368545
+        }
+      }
+    ],
+    "with_one_year_rules": [
+      {
+        "period": "2016-07-01..2022-12-31",
+        "n": 2356,
+        "best": "7-day mean, weekday",
+        "gain_pct": 18.1,
+        "p": 5.306299303752708e-05,
+        "loss_model": 0.579703,
+        "loss_best_rule": 0.707808,
+        "loss": {
+          "last day": 1.121469,
+          "7-day mean": 0.734979,
+          "30-day mean": 0.773214,
+          "expanding mean": 0.921391,
+          "7-day mean, weekday": 0.707808,
+          "30-day mean, weekday": 0.754443,
+          "expanding mean, weekday": 0.912049,
+          "90-day mean": 0.84121,
+          "365-day mean": 0.894451,
+          "365-day mean, weekday": 0.881457,
+          "365-day same weekday type": 0.891115,
+          "V3 +falls": 0.579703
+        }
+      },
+      {
+        "period": "2023-01-01..2026-12-22",
+        "n": 1451,
+        "best": "7-day mean, weekday",
+        "gain_pct": 15.46,
+        "p": 0.00020793582965365165,
+        "loss_model": 0.415434,
+        "loss_best_rule": 0.491421,
+        "loss": {
+          "last day": 1.088831,
+          "7-day mean": 0.558962,
+          "30-day mean": 0.57971,
+          "expanding mean": 0.918025,
+          "7-day mean, weekday": 0.491421,
+          "30-day mean, weekday": 0.52414,
+          "expanding mean, weekday": 0.888064,
+          "90-day mean": 0.618531,
+          "365-day mean": 0.642959,
+          "365-day mean, weekday": 0.594332,
+          "365-day same weekday type": 0.57661,
+          "V3 +falls": 0.415434
+        }
+      },
+      {
+        "period": "2025-01-01..2026-02-17",
+        "n": 412,
+        "best": "7-day mean, weekday",
+        "gain_pct": 15.59,
+        "p": 0.005050568368608252,
+        "loss_model": 0.394549,
+        "loss_best_rule": 0.467444,
+        "loss": {
+          "last day": 1.075618,
+          "7-day mean": 0.528807,
+          "30-day mean": 0.597835,
+          "expanding mean": 0.961912,
+          "7-day mean, weekday": 0.467444,
+          "30-day mean, weekday": 0.549072,
+          "expanding mean, weekday": 0.931198,
+          "90-day mean": 0.618091,
+          "365-day mean": 0.666018,
+          "365-day mean, weekday": 0.620889,
+          "365-day same weekday type": 0.614245,
+          "V3 +falls": 0.394549
+        }
+      },
+      {
+        "period": "2026-02-17..2026-12-06",
+        "n": 292,
+        "best": "7-day mean, weekday",
+        "gain_pct": 16.89,
+        "p": 0.03437765480155594,
+        "loss_model": 0.368545,
+        "loss_best_rule": 0.443453,
+        "loss": {
+          "last day": 0.899042,
+          "7-day mean": 0.501447,
+          "30-day mean": 0.532287,
+          "expanding mean": 0.930394,
+          "7-day mean, weekday": 0.443453,
+          "30-day mean, weekday": 0.493492,
+          "expanding mean, weekday": 0.909021,
+          "90-day mean": 0.661424,
+          "365-day mean": 0.660111,
+          "365-day mean, weekday": 0.634109,
+          "365-day same weekday type": 0.648149,
+          "V3 +falls": 0.368545
+        }
+      }
+    ]
+  },
+  "plain_units_h1": {
+    "2016-07-01..2022-12-31": {
+      "mean_daily_vol_points": 3.521,
+      "mean_miss_points": {
+        "7-day mean, weekday": 1.532,
+        "30-day mean": 1.738,
+        "90-day mean": 1.901,
+        "365-day mean": 2.082,
+        "365-day mean, weekday": 2.069,
+        "365-day same weekday type": 2.073,
+        "V3 +falls": 1.445
+      },
+      "bias_points": {
+        "7-day mean, weekday": 0.311,
+        "30-day mean": 0.548,
+        "90-day mean": 0.69,
+        "365-day mean": 0.807,
+        "365-day mean, weekday": 0.794,
+        "365-day same weekday type": 0.789,
+        "V3 +falls": 0.406
+      }
+    },
+    "2023-01-01..2026-12-22": {
+      "mean_daily_vol_points": 2.217,
+      "mean_miss_points": {
+        "7-day mean, weekday": 0.87,
+        "30-day mean": 0.97,
+        "90-day mean": 1.015,
+        "365-day mean": 1.096,
+        "365-day mean, weekday": 1.045,
+        "365-day same weekday type": 0.993,
+        "V3 +falls": 0.867
+      },
+      "bias_points": {
+        "7-day mean, weekday": 0.181,
+        "30-day mean": 0.238,
+        "90-day mean": 0.263,
+        "365-day mean": 0.41,
+        "365-day mean, weekday": 0.4,
+        "365-day same weekday type": 0.356,
+        "V3 +falls": 0.338
+      }
+    }
+  },
+  "h=7": {
+    "published_rules": [
+      {
+        "period": "2016-07-01..2022-12-31",
+        "n": 2368,
+        "best": "30-day mean",
+        "gain_pct": 22.55,
+        "p": 0.0055968226834046024,
+        "loss_model": 0.441246,
+        "loss_best_rule": 0.569749,
+        "loss": {
+          "last day": 1.603052,
+          "7-day mean": 0.723273,
+          "30-day mean": 0.569749,
+          "expanding mean": 0.590236,
+          "V3 +falls": 0.441246
+        }
+      },
+      {
+        "period": "2023-01-01..2026-12-22",
+        "n": 1445,
+        "best": "30-day mean",
+        "gain_pct": 15.93,
+        "p": 0.051694603811117276,
+        "loss_model": 0.212899,
+        "loss_best_rule": 0.25323,
+        "loss": {
+          "last day": 1.546239,
+          "7-day mean": 0.275706,
+          "30-day mean": 0.25323,
+          "expanding mean": 0.546712,
+          "V3 +falls": 0.212899
+        }
+      },
+      {
+        "period": "2025-01-01..2026-02-17",
+        "n": 406,
+        "best": "7-day mean",
+        "gain_pct": 22.05,
+        "p": 0.12754294484664605,
+        "loss_model": 0.22034,
+        "loss_best_rule": 0.282651,
+        "loss": {
+          "last day": 1.396265,
+          "7-day mean": 0.282651,
+          "30-day mean": 0.296705,
+          "expanding mean": 0.60338,
+          "V3 +falls": 0.22034
+        }
+      },
+      {
+        "period": "2026-02-17..2026-12-06",
+        "n": 286,
+        "best": "30-day mean",
+        "gain_pct": 12.15,
+        "p": 0.2681365113872206,
+        "loss_model": 0.205655,
+        "loss_best_rule": 0.234109,
+        "loss": {
+          "last day": 1.477493,
+          "7-day mean": 0.241151,
+          "30-day mean": 0.234109,
+          "expanding mean": 0.584556,
+          "V3 +falls": 0.205655
+        }
+      }
+    ],
+    "with_one_year_rules": [
+      {
+        "period": "2016-07-01..2022-12-31",
+        "n": 2350,
+        "best": "30-day mean",
+        "gain_pct": 22.2,
+        "p": 0.021303576495978884,
+        "loss_model": 0.441399,
+        "loss_best_rule": 0.567328,
+        "loss": {
+          "last day": 1.611573,
+          "7-day mean": 0.72604,
+          "30-day mean": 0.567328,
+          "expanding mean": 0.591219,
+          "90-day mean": 0.57565,
+          "365-day mean": 0.573756,
+          "365-day mean, weekday": 0.573756,
+          "V3 +falls": 0.441399
+        }
+      },
+      {
+        "period": "2023-01-01..2026-12-22",
+        "n": 1445,
+        "best": "30-day mean",
+        "gain_pct": 15.93,
+        "p": 0.051694603811117276,
+        "loss_model": 0.212899,
+        "loss_best_rule": 0.25323,
+        "loss": {
+          "last day": 1.546239,
+          "7-day mean": 0.275706,
+          "30-day mean": 0.25323,
+          "expanding mean": 0.546712,
+          "90-day mean": 0.266601,
+          "365-day mean": 0.274759,
+          "365-day mean, weekday": 0.274759,
+          "V3 +falls": 0.212899
+        }
+      },
+      {
+        "period": "2025-01-01..2026-02-17",
+        "n": 406,
+        "best": "90-day mean",
+        "gain_pct": 20.49,
+        "p": 0.12754294484664605,
+        "loss_model": 0.22034,
+        "loss_best_rule": 0.277131,
+        "loss": {
+          "last day": 1.396265,
+          "7-day mean": 0.282651,
+          "30-day mean": 0.296705,
+          "expanding mean": 0.60338,
+          "90-day mean": 0.277131,
+          "365-day mean": 0.311909,
+          "365-day mean, weekday": 0.311909,
+          "V3 +falls": 0.22034
+        }
+      },
+      {
+        "period": "2026-02-17..2026-12-06",
+        "n": 286,
+        "best": "30-day mean",
+        "gain_pct": 12.15,
+        "p": 0.2681365113872206,
+        "loss_model": 0.205655,
+        "loss_best_rule": 0.234109,
+        "loss": {
+          "last day": 1.477493,
+          "7-day mean": 0.241151,
+          "30-day mean": 0.234109,
+          "expanding mean": 0.584556,
+          "90-day mean": 0.279527,
+          "365-day mean": 0.250493,
+          "365-day mean, weekday": 0.250493,
+          "V3 +falls": 0.205655
+        }
+      }
+    ]
+  },
+  "plain_units_h7": {
+    "2016-07-01..2022-12-31": {
+      "mean_daily_vol_points": 3.845,
+      "mean_miss_points": {
+        "30-day mean": 1.437,
+        "90-day mean": 1.55,
+        "365-day mean": 1.73,
+        "V3 +falls": 1.342
+      },
+      "bias_points": {
+        "30-day mean": 0.23,
+        "90-day mean": 0.37,
+        "365-day mean": 0.482,
+        "V3 +falls": 0.333
+      }
+    },
+    "2023-01-01..2026-12-22": {
+      "mean_daily_vol_points": 2.416,
+      "mean_miss_points": {
+        "30-day mean": 0.652,
+        "90-day mean": 0.695,
+        "365-day mean": 0.755,
+        "V3 +falls": 0.771
+      },
+      "bias_points": {
+        "30-day mean": 0.028,
+        "90-day mean": 0.06,
+        "365-day mean": 0.211,
+        "V3 +falls": 0.433
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "2019-01-01..2026-12-22": {
+    "count": 2906,
+    "best_simple_rule": "past frequency",
+    "error_reduction_percent": 8.36285997064804,
+    "p_value": 3.514577901396912e-06,
+    "with_one_year_rules": {
+      "count": 2906,
+      "best_simple_rule": "last 365 days",
+      "error_reduction_percent": 5.44234506951764,
+      "p_value": 0.0006649682902002493
+    }
+  },
+  "2019-01-01..2022-12-31": {
+    "count": 1461,
+    "best_simple_rule": "past frequency",
+    "error_reduction_percent": 4.853851091785599,
+    "p_value": 0.009574055628860776,
+    "with_one_year_rules": {
+      "count": 1461,
+      "best_simple_rule": "past frequency",
+      "error_reduction_percent": 4.853851091785599,
+      "p_value": 0.009574055628860776
+    }
+  },
+  "2023-01-01..2026-12-22": {
+    "count": 1445,
+    "best_simple_rule": "past frequency",
+    "error_reduction_percent": 13.644369915887234,
+    "p_value": 4.071434657545726e-05,
+    "with_one_year_rules": {
+      "count": 1445,
+      "best_simple_rule": "last 365 days",
+      "error_reduction_percent": 3.113474372256475,
+      "p_value": 0.023244791701661115
+    }
+  }
+}

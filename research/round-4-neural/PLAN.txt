@@ -1,0 +1,166 @@
+# Round 4, lane N: can a locally trained neural network assess Bitcoin price risk better than our present models?
+
+Written on 2026-12-24 for the project lead, before any price file was opened in this lane. Until the hash of this file was recorded, the code ran on simulated prices only (`scripts/data.py`, function `simulate`). `../ROUND4-COMMON.md` and `BRIEF.md` are binding; this plan fills in what they leave open.
+
+## 1. Question, hypotheses and what I expect
+
+Does a small neural network forecast the four shared targets better than the published models of `forecast.py` 1.2.0 and than every simple rule?
+
+- **N1, same inputs.** A network on the inputs of the published models can only add curvature and interactions. Published gains of networks over the plain regression for Bitcoin are 1% to 2% at seven days and often negative at one day. I expect no gain that this test can see.
+- **N2, sequence.** The published models see one candle per day. The hours of a day carry more: the last hours before midnight say more about tomorrow than the first, and 24 hourly returns measure a day's swing with less noise than one high and one low. I expect a gain for the one-day swing if anywhere. Control (a) decides whether such a gain belongs to the inputs or to the network.
+- **N3, more data.** Five more coins give up to four times as many training days. They move with Bitcoin, so the gain in information is smaller than the count suggests. I expect N3 to be steadier than N2, not clearly better.
+- **N4, combination.** Half of the best network's correction. It can only pass if that network carries a signal.
+
+My honest expectation is that most of the 16 tests fail. A well-measured failure answers the question.
+
+## 2. What has already been looked at
+
+- Bitcoin prices from 2011 to 2026-12-22 were used by every earlier round. No period is unseen, and nothing here is a confirmation on new data. New evidence can only come from a live test.
+- I have read `forecasts/README.md`, `forecast.py`, the paper sections "What Failed", "What Passed" and "How solid are these results?", and the round 3 plan and report on adaptive forecasts. I therefore know that since 2023 the swing forecasts show no gain in percentage points, that the stated level is too high in calm years, and that Saturdays have become quieter. Two choices below were made with that knowledge: the networks correct the published forecast instead of replacing it, and they have outputs aimed at the typical day.
+- In this lane I have seen no price value. I read `shared-data/fetch.log` (counts and gaps only) and `forecasts/evaluation.json` (published results). The speed test of the lead used simulated data.
+- I have not read the directories of the other two lanes and will not before my run is finished.
+
+## 3. Data
+
+- **Bitstamp only.** Terms, read on 2026-12-24 at https://www.bitstamp.net/api/ (section "Commercial Use of Bitstamp's Exchange Data"): "Bitstamp allows the incorporation and redistribution of our exchange data for commercial purposes. This includes the right to create ratios, calculations, new original works, statistics, and similar, based on the exchange data." The same section asks companies with commercial purposes to sign a licence agreement; this is non-commercial research.
+- Bitcoin, daily: `../../forecast-models/round2/bitstamp.json`, candles from 2011-08-18, unchanged, including the high of 15.00 USD on 2011-11-25. If the file ends before 2026-12-22, the missing days come from the hourly file. I report on how many days the file differs from the hourly bars; the file counts.
+- Hourly bars of Bitcoin (from 2012-01-01), Ether, Litecoin, XRP, Bitcoin Cash and Stellar, and 5-minute bars of Bitcoin: `../shared-data/*.npz`. Daily candles of the five other coins are built from their hourly bars (UTC days with all 24 bars). I do not open the daily files of round 3 for these coins. Ethereum Classic has no hourly file and is left out.
+- No file with `coinbase`, `dvol`, `funding` or `bitfinex` in its name is opened. No FRED data.
+- Nothing is replaced. Every day with a Garman-Klass variance above 0.1 is listed, for all six coins. A sensitivity run repeats the final fits with a high of 2.75 USD on 2011-11-25; it never changes a verdict.
+- Exchange candles are known minutes after midnight UTC. No input has a longer delay.
+
+## 4. Targets and losses
+
+As in `ROUND4-COMMON.md`, section 4, on Bitstamp BTC/USD; origin is the close of day t.
+
+| | Target | Loss for the verdict |
+|---|---|---|
+| S1 | Garman-Klass variance of day t+1 (floor 1e-7, as in `forecast.py`) | QLIKE |
+| S7 | mean Garman-Klass variance of days t+1 to t+7 | QLIKE |
+| Q1 | 5% and 95% quantile of the log return of day t+1 | mean pinball loss |
+| F7 | lowest low of days t+1 to t+7 at least 10% below close t | Brier |
+
+Plain units, reported next to it: S1 and S7, mean and median absolute miss in percentage points of daily volatility; Q1, coverage and mean width; F7, observed frequency per fifth of days.
+
+**Aimed at the typical day (M1, M7).** Forecast of the median of the volatility (square root of the S1 or S7 target), loss: absolute error in percentage points. These are 8 further tests (4 candidates times 2). They are reported with raw p values and a verdict by the same rule, outside the family of 16.
+
+**Secondary, never for a verdict.** The S1 and S7 forecasts scored with QLIKE against the 5-minute realized variance. Every forecast (candidate, published model, rules) is multiplied by the same factor: mean realized variance over mean Garman-Klass variance of the 365 days up to the origin.
+
+## 5. Opponents
+
+**Published model**, from the unchanged copy `scripts/forecast_published.py` (SHA-256 `fae8128a…`, equal to `programs/python/forecast.py` at commit `6a5016e`), refitted every day, fed with Bitstamp candles as `forecast.py evaluate` does it: the swing and range models see the days from 2015-07-20, the fall model the days from 2011-08-18.
+
+**Simple rules**, all count for the verdict:
+
+- S1: last day; means of 7 days, 30 days and all days, each also in the weekday version of `forecast.py`; means of 90 and 365 days. Nine rules.
+- S7: last day; means of 7, 30, 90, 365 days and all days. Six rules.
+- Q1: range of all days and of the last 365 days, each with and without weekday type. Four rules.
+- F7: past frequency of all finished outcomes and of the last 365 days. Two rules.
+- M1: last day; medians of the daily volatility over 7, 30, 90, 365 days and all days; the 7-day, 30-day and all-days median times the weekday factor (median of that weekday type over median of all days, past only). M7: last day; volatility of the last 7 days; medians of the past 7-day volatilities ending in the last 30, 90, 365 days and in all days. The published model aimed at the median is its regression without the half-variance term.
+
+## 6. Candidates
+
+Each network has seven outputs, one correction per forecast of the published model. With all corrections at zero the forecasts are exactly the published ones. The last layer starts at zero, so a network without information stays there.
+
+| Output | Forecast |
+|---|---|
+| S1, S7 | published variance forecast times exp(correction) |
+| Q1, two outputs | published quantile plus correction times the published one-day volatility forecast |
+| F7 | logit of the published probability (clipped to 0.0001 … 0.9999) plus correction |
+| M1, M7 | published median forecast times exp(correction) |
+
+Corrections are bounded to ±3 by 3·tanh(x/3).
+
+**Static inputs (12), the inputs of the published models:** log variance of the last day; logs of the 7-, 30- and 90-day mean variance; three flags for tomorrow being Saturday, Sunday or Monday; today's loss (the return if negative, else 0) and the sum of losses over 7 days; the logs of the published S1 and S7 forecasts and the logit of the published F7 forecast.
+
+**N1.** Feed-forward: 12 inputs, two hidden layers, SiLU, dropout, 7 outputs.
+
+**N2.** Temporal convolution over the last L days. 30 values per day: log Garman-Klass variance; log return; log of the sum of the 24 squared hourly returns (floor 1e-8); log of the high-low span (floor 1e-4); log of the day's volume over the mean of the 30 days before (clipped to 0.001 … 1000); the 24 values log(|hourly return| + 0.0001); a flag for Saturday or Sunday. Layers: one 1x1 convolution to C channels, five causal convolutions of width 3 with dilations 1, 2, 4, 8, 16 and skip connections, SiLU, dropout. The state at the last day joins the 12 static inputs in a hidden layer of the given width, then 7 outputs. Bitcoin only. No GRU.
+
+**N3.** N2 with the configuration chosen for N2, trained on all six coins. Per coin and origin, the level is the mean log variance of all days of that coin up to the origin (at least 250). It is subtracted from every log variance (and half of it from the logs of span and hourly returns), and returns and losses are divided by exp(level/2). Six flags mark the coin. The published models are run on each coin from its first full day; a coin enters with its 501st day. Early stopping and all scores use Bitcoin only. N3 is not tuned.
+
+**N4.** For each target, the network among N1, N2, N3 with the lowest loss on the development years; N4 is the mean of its forecast and the published one in logs (S1, S7), logits (F7) or quantiles (Q1). This equals half of the correction. M1 and M7 follow the choice for S1 and S7.
+
+### Training, the same for all
+
+- **Refit** on January 1 of every year Y, for the origins of that year, with the days up to December 31 of Y−1. An outcome that is not complete by then is masked. A training case is an origin with all inputs and all four published forecasts; for Bitcoin that is from 2016-03-26 (day 251 of the published range model).
+- **Ten seeds** are ten networks trained side by side in one batched model. They share no weight; each has its own start values, batches and dropout. Master seed 20261224 + Y. The forecast is made from the mean of the ten corrections.
+- **Loss:** sum over the six targets of the mean loss divided by the mean loss of the published model on the same training cases. Training versions: QLIKE; pinball loss divided by the published volatility forecast; log loss for the fall; absolute error of the volatility divided by the published volatility forecast.
+- **Optimizer:** AdamW, rate 0.001, batches of 256 cases drawn with replacement, 25 steps per epoch, at most 80 epochs. Inputs are standardized with the mean and deviation of the training cases.
+- **Early stopping, then refit.** Stage 1 trains on the first 85% of the Bitcoin training days (outcomes that reach into the rest are masked) and watches the last 15%: the score is the mean over the six targets of loss over published loss, in the verdict losses. Per network, the epoch with the lowest score counts; an epoch must beat the best so far by 0.0001. Training stops when no network has improved for 10 epochs. A network that never beats the published model gets zero epochs. Stage 2 trains new networks on all training days for that number of epochs. With zero epochs the correction is zero.
+
+### Configurations (10, all listed; at most 12 allowed)
+
+| | Kind | Hidden width | Channels C | Days L | Dropout | Weight decay |
+|---|---|---:|---:|---:|---:|---:|
+| N1-a | feed-forward | 16 | | | 0.1 | 0.01 |
+| N1-b | feed-forward | 16 | | | 0.3 | 0.1 |
+| N1-c | feed-forward | 64 | | | 0.1 | 0.01 |
+| N1-d | feed-forward | 64 | | | 0.3 | 0.1 |
+| N2-a | convolution | 16 | 16 | 64 | 0.1 | 0.01 |
+| N2-b | convolution | 16 | 16 | 64 | 0.3 | 0.1 |
+| N2-c | convolution | 32 | 32 | 64 | 0.3 | 0.1 |
+| N2-d | convolution | 8 | 8 | 64 | 0.1 | 0.01 |
+| N2-e | convolution | 16 | 16 | 90 | 0.1 | 0.01 |
+| N2-f | convolution | 16 | 16 | 64 | 0.5 | 0.1 |
+
+**Choice:** refits on January 1 of 2017, 2018 and 2019; score = mean over S1, S7, Q1, F7 of loss over published loss on origins from 2017-01-01 with targets up to 2019-12-31. The lowest score wins, for N1 and for N2. 2016 cannot be scored, because no network can be trained before the published forecasts exist. After the choice everything is frozen.
+
+## 7. Periods, test and verdict
+
+- Development: targets up to 2019-12-31. Test A: origins from 2020-01-01, targets up to 2022-12-31. Test B: origins from 2023-01-01, targets up to 2026-12-22.
+- Test on A+B, one-sided, of the mean loss difference (opponent minus candidate): Newey-West with lag max(2(h−1), 7), small-sample factor and t distribution as in `forecast.py`; and a moving-block bootstrap of the centered differences (blocks of 28 days, 9,999 draws, seed 20261224). The larger p counts. Against several opponents the largest p counts.
+- **Family: 4 candidates × 4 targets = 16 tests, Holm.** Raw p values are stated for every test.
+- **Better:** lower loss than the published model and than every rule in A and in B, and Holm p < 0.05 for the largest p over the published model and all rules.
+- **Useful, not better:** lower loss than every rule in A and in B and Holm p < 0.05 over the rules, but not better.
+- **Failed:** everything else.
+- For every result: the smallest true gain that the test finds with 80% probability, (z + 0.84) times the Newey-West standard error, at one-sided 5% and at the strictest Holm level 0.05/16, against the published model and against the best rule. A measured gain below it is "not shown", never "shown to be absent".
+- Gains against "the best simple rule" use the rule with the lowest loss in the same period.
+
+## 8. Controls
+
+- **(a) Linear:** N2 with every SiLU replaced by the identity, same inputs and training (`N2+linear`); the same for N1. A gain of N2 is credited to the network only if N2 has the lower loss in A and in B and p < 0.05 on A+B against the linear version (same test, raw p); otherwise to the inputs.
+- **(b) Shuffled targets:** for N1, N2 and N3. Within each coin and each tenth of the published fall probability, the surprises of the training days (variance over published forecast, return over published volatility, fall or no fall) are passed to other days at random. The network then has nothing to learn. Passed if no target shows a gain against the published model with raw p < 0.05. If it fails, a verdict "better" or "useful" of that candidate is reported as not confirmed.
+- **Seeds:** spread of the gain against the published model over the ten single networks, and for how many of them the verdict would differ (Holm recomputed with that network in place of the mean).
+- **Look-ahead:** all prices after 2019-12-31, 2021-06-30 and 2024-03-15 are replaced by nonsense. Inputs, published forecasts and rules up to the day, the training cases of the refit of that year and the inputs of its forecasts up to the day must be identical bit by bit, for all six coins. The 2021 refit of N2 is repeated on the corrupted data; I report the largest difference of its corrections up to the day (the graphics chip does not promise bit-identical training).
+- **Reproduction:** the published model and rules must give the Bitstamp figures of `forecasts/evaluation.json` for 2023-01 to 2026-12 (swing one day 15.46%, seven days 15.93%, range 3.87% against the one-year rules, fall 3.11% with the weekly refit of that test). A difference is reported, not repaired.
+
+## 9. If a network fails: checks that are run in any case
+
+- Learning curve: N1 and N2 trained on the latest 25% and 50% of the training days, against 100%.
+- Gain in calm and in wild months (months of A+B split at the median of their mean variance).
+- Comparison with control (a).
+- Agreement with the published model: mean absolute correction, and the share of networks that early stopping left at zero epochs.
+- N3 on Bitcoin alone (`N3+solo`), to separate the effect of more data from the effect of the scaling.
+
+A reason is called measured only if one of these checks shows it; otherwise it is marked as a guess.
+
+## 10. Practical record
+
+Training seconds, parameters per network and training cases for every refit; the time of one daily forecast. All on this Mac, GPU via MPS, at most 4 CPU threads.
+
+## 11. Order of the run
+
+1. Hash this file. Then load the prices once and prepare them (`data.get("real")`).
+2. Reproduction and look-ahead checks.
+3. `run_all.py real`: ten configurations on 2017 to 2019, choice, N3 on 2017 to 2019, choice for N4, final fits 2020 to 2026, controls, verdict. One run decides. Its output is copied to `run1/` and kept.
+4. Sensitivity without the 2011 record.
+5. Anything changed afterwards is an amendment with reason and both results.
+
+## 12. Rehearsal on simulated prices (before this file was hashed)
+
+The whole run was rehearsed on simulated prices of six coins (`out/sim-planted`). Their variance has a fast hourly component that a daily candle cannot show.
+
+- N2 and N3 gained 5.0% and 6.1% on S1 against the published model (p 0.0001 each); N1 gained nothing. So the method can find an effect of this size.
+- Shuffled targets showed no gain in any of 18 comparisons (smallest raw p 0.095).
+- The look-ahead test found every compared array identical, and the repeated fit differed by exactly 0.
+- With the 280 to 1,000 training days of the development refits, most N2 networks stayed at zero epochs, and the ten configurations differed by 0.1% or less. The choice between N2 configurations will therefore be close to arbitrary. I keep the rule, because tuning is limited to the development years.
+- I tried a second stopping rule on the simulation (one stopping epoch for all ten networks, from the score of their mean forecast). Its results lay within the noise of the first (S1 gain of N2 4.1% instead of 5.0%). I keep the rule per network, because each seed is then a complete procedure of its own. The code keeps the other rule behind a switch that the deciding run does not use.
+
+## 13. Known differences from the brief
+
+- Development scoring covers 2017 to 2019, not 2016 (see section 6).
+- Temporal convolution only, no GRU; N3 takes the configuration of N2 untuned. Ten configurations in total.
+- The ten seeds are ten members of one batched model, not ten separate runs.
+- Other coins: daily candles from the hourly Bitstamp bars, five coins without Ethereum Classic.
+- Networks train only on days for which the published forecasts exist (Bitcoin from 2016-03-26). This keeps the fallback exact and gives N1 the same history as the published swing models, but it is little data: about 1,380 days at the first test refit and about 3,570 at the last.

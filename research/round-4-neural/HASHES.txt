@@ -1,0 +1,44 @@
+# Hashes recorded before any price file was opened in this lane
+2026-12-24T00:28:35Z
+cfc73dbac9f28860eb2067906cd7908687c63a37bb58ff407ec1d12815d4c229  PROTOCOL.md
+3c37c7fb86090b52ef90f4919a5c629cebd6d0069ec1fd29b4058e501483eb21  BRIEF.md
+ff49003de04dacc6e724bb811ea388337e5a5dcb47a76611531e29a53967486c  ../ROUND4-COMMON.md
+a0d8ce27b8f7acc126aaac1add321c676a9e466bf1c006ea7e2565d750a616e2  scripts/core.py
+b462ee69c4e50245c42d59662eb51cae8211d492ee78570dc40fe7acdda9b874  scripts/data.py
+bd4521f2bad485d1b4aaf17a58519a6e7dffced2a6bcfa9d33a8e3552063b98d  scripts/evaluate.py
+fae8128a73318ac55786a9ffcf1912af6a8e8863ca4bbc60dae9ab1f6ce05a3a  scripts/forecast_published.py
+c1d1df3f7c628f952a35d96b36e730c805c1ce39f95f53b2beb7761ebe852c3d  scripts/leak.py
+825fc65e3b08813087665fe43c630708bcef971d01e910d09e39d2922f95524d  scripts/nets.py
+e2907ae9284d0cbfdbc12ca43647495c8cd2ee230dd48d92698661380ba7ae1d  scripts/reproduce.py
+93d8586114bbbafabe4f7c01a46c1321e9e456217dc9f2437b5382203ec69f3b  scripts/run_all.py
+ac9b3ddd18953996da30f7cb2f457d4ed8f8f5ccaa13416d914b080c5bf4b21b  scripts/train.py
+2026-12-24T00:31:43Z deciding run started
+9f42975f1eb54387630f3a50dc9385f0154a0963d7f4486da877972f8fecd748  data.py
+c1d1df3f7c628f952a35d96b36e730c805c1ce39f95f53b2beb7761ebe852c3d  leak.py
+2026-12-24T00:40:14Z deciding run finished, copied to run1
+595264928970d4175d1a1186eb3e9119a052f107acdb9ee85d9c10a05df0a5d4  ../run1/results.json
+115903a3542ccf906b273de8e0ce1368070c511cf66e7af67625685fe3641a55  ../run1/summary.txt
+
+# After the deciding run
+Code changed after the protocol hash: data.py (drops the unfinished day 2026-12-23, before any result); nets.py and train.py (diagnostics added after the result: +constant, +pertarget, +shuffledplain); posthoc.py and report.py are new. evaluate.py, core.py, run_all.py, leak.py and reproduce.py are unchanged since the protocol hash. The main path was re-run for N2-b 2022-2023 and N2+shuffled 2023 and differs from run1 by exactly 0.
+2026-12-24T01:06:44Z final files
+b0d270c8862a966b5da14e3afcd462bbf36ef393fdd6b31de5d68f63f0510dae  REPORT.md
+2cd63bcaf2d929339c04932e2152915472b34a5c9d441b19f7581b92e95a0e03  results.json
+241aefd7322517300deb31b2b93bd9f38d64c3e7974e79230be4085e5bd460b0  failures.json
+632ffb0bc90894ce6bd399325ff2dc54f656b6a6cb690108305f229aa0a208d4  reasons.json
+38cf8b25be65928540ca126bbd14345df893637c74e75972339052f7d099decc  data/SOURCES.txt
+a0d8ce27b8f7acc126aaac1add321c676a9e466bf1c006ea7e2565d750a616e2  scripts/core.py
+9f42975f1eb54387630f3a50dc9385f0154a0963d7f4486da877972f8fecd748  scripts/data.py
+bd4521f2bad485d1b4aaf17a58519a6e7dffced2a6bcfa9d33a8e3552063b98d  scripts/evaluate.py
+fae8128a73318ac55786a9ffcf1912af6a8e8863ca4bbc60dae9ab1f6ce05a3a  scripts/forecast_published.py
+c1d1df3f7c628f952a35d96b36e730c805c1ce39f95f53b2beb7761ebe852c3d  scripts/leak.py
+55d79a4b6ea051c4e7a245240ba55e4d114e2fc6124d7a9c27264c7fbb86fa0b  scripts/nets.py
+799e9a0e829ef01cb22ab30144a49868978f2479770f2d0b486ea7fcca48b818  scripts/posthoc.py
+a569dc852bb3baa60e035b830e556ec2927cc368c61d94d358825f060d0d2caa  scripts/report.py
+e2907ae9284d0cbfdbc12ca43647495c8cd2ee230dd48d92698661380ba7ae1d  scripts/reproduce.py
+93d8586114bbbafabe4f7c01a46c1321e9e456217dc9f2437b5382203ec69f3b  scripts/run_all.py
+9273af429ded6398912155dbd1041bacf80f132f8869b1f9d6a1d43da0e6ed5d  scripts/train.py
+5049812dce9f0b5d163c852cad06c4fd0bb5064ba202bfc8c83ff4f6ed308410  out/real/posthoc.json
+1b9f84ef2b05071848883884c405ba495ed777f51412816e50c4f7d139321dbb  out/leak-real.json
+7af9615be29113d6c41bc707a76efe85305a00950b1abe89f583d82805977690  out/reproduce-real.json
+bf47fb1a1f070e66a1b0095d21ace599dcb674023c4a1e5ad352aca7d5970938  out/real-no2011/results.json

@@ -1,0 +1,4830 @@
+{
+  "chosen": {
+    "N1": "N1-a",
+    "N2": "N2-b",
+    "N4": {
+      "S1": "N1",
+      "S7": "N2",
+      "Q1": "N2",
+      "F7": "N2",
+      "M1": "N1",
+      "M7": "N2"
+    }
+  },
+  "candidates": {
+    "N1": {
+      "S1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.462749,
+            "present": 0.472115,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.545125,
+            "gain_vs_present_percent": 1.98371,
+            "gain_vs_best_rule_percent": 15.1113
+          },
+          "B": {
+            "candidate": 0.418692,
+            "present": 0.415434,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.491421,
+            "gain_vs_present_percent": -0.784254,
+            "gain_vs_best_rule_percent": 14.7997
+          },
+          "A+B": {
+            "candidate": 0.43764,
+            "present": 0.439812,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.514518,
+            "gain_vs_present_percent": 0.493647,
+            "gain_vs_best_rule_percent": 14.9417
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 2.14744e-47,
+            "p_bootstrap": 0.0001,
+            "se": 0.0388518,
+            "t": 14.7135,
+            "p": 0.0001
+          },
+          "7-day mean": {
+            "p_newey_west": 2.29394e-10,
+            "p_bootstrap": 0.0001,
+            "se": 0.0205788,
+            "t": 6.25707,
+            "p": 0.0001
+          },
+          "30-day mean": {
+            "p_newey_west": 3.48458e-12,
+            "p_bootstrap": 0.0001,
+            "se": 0.0272928,
+            "t": 6.89078,
+            "p": 0.0001
+          },
+          "all days": {
+            "p_newey_west": 1.93958e-33,
+            "p_bootstrap": 0.0001,
+            "se": 0.0342935,
+            "t": 12.1654,
+            "p": 0.0001
+          },
+          "7-day mean, weekday": {
+            "p_newey_west": 8.60505e-06,
+            "p_bootstrap": 0.0001,
+            "se": 0.0178478,
+            "t": 4.30655,
+            "p": 0.0001
+          },
+          "30-day mean, weekday": {
+            "p_newey_west": 6.09478e-09,
+            "p_bootstrap": 0.0001,
+            "se": 0.0257444,
+            "t": 5.71583,
+            "p": 0.0001
+          },
+          "all days, weekday": {
+            "p_newey_west": 9.61912e-32,
+            "p_bootstrap": 0.0001,
+            "se": 0.0331989,
+            "t": 11.8239,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.387174,
+            "p_bootstrap": 0.3853,
+            "se": 0.00757072,
+            "t": 0.286722,
+            "p": 0.387174
+          },
+          "90-day mean": {
+            "p_newey_west": 2.84343e-08,
+            "p_bootstrap": 0.0001,
+            "se": 0.0428796,
+            "t": 5.44467,
+            "p": 0.0001
+          },
+          "365-day mean": {
+            "p_newey_west": 1.00577e-12,
+            "p_bootstrap": 0.0001,
+            "se": 0.036122,
+            "t": 7.0687,
+            "p": 0.0001
+          }
+        },
+        "p_rules": 0.0001,
+        "p_present": 0.387174,
+        "p_better": 0.387174,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": false,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 4.28011,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 6.15555,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 8.6252,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 12.4046,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.43365,
+              "present": 1.38296,
+              "best_rule": 1.41482,
+              "best_rule_name": "7-day mean, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 1.14139,
+              "present": 1.05189,
+              "best_rule": 0.953399,
+              "best_rule_name": "7-day mean, weekday"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.903302,
+              "present": 0.866722,
+              "best_rule": 0.870091,
+              "best_rule_name": "7-day mean, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.763121,
+              "present": 0.728309,
+              "best_rule": 0.6797,
+              "best_rule_name": "7-day mean, weekday"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": -2.32198,
+          "wild": 3.08181
+        },
+        "holm_p_better": 1.0,
+        "holm_p_rules": 0.0016,
+        "verdict": "useful, not better"
+      },
+      "S7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.334842,
+            "present": 0.353684,
+            "best_rule": "all days",
+            "best_rule_loss": 0.457282,
+            "gain_vs_present_percent": 5.3273,
+            "gain_vs_best_rule_percent": 26.7755
+          },
+          "B": {
+            "candidate": 0.234411,
+            "present": 0.212899,
+            "best_rule": "30-day mean",
+            "best_rule_loss": 0.25323,
+            "gain_vs_present_percent": -10.1043,
+            "gain_vs_best_rule_percent": 7.43136
+          },
+          "A+B": {
+            "candidate": 0.277572,
+            "present": 0.273402,
+            "best_rule": "365-day mean",
+            "best_rule_loss": 0.353471,
+            "gain_vs_present_percent": -1.5251,
+            "gain_vs_best_rule_percent": 21.4724
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 3.301e-24,
+            "p_bootstrap": 0.0001,
+            "se": 0.106529,
+            "t": 10.1855,
+            "p": 0.0001
+          },
+          "7-day mean": {
+            "p_newey_west": 0.00727321,
+            "p_bootstrap": 0.0139,
+            "se": 0.0439818,
+            "t": 2.44516,
+            "p": 0.0139
+          },
+          "30-day mean": {
+            "p_newey_west": 0.00511951,
+            "p_bootstrap": 0.0104,
+            "se": 0.0301364,
+            "t": 2.56958,
+            "p": 0.0104
+          },
+          "all days": {
+            "p_newey_west": 2.65313e-20,
+            "p_bootstrap": 0.0001,
+            "se": 0.0249181,
+            "t": 9.23485,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.68669,
+            "p_bootstrap": 0.6955,
+            "se": 0.00854787,
+            "t": -0.48655,
+            "p": 0.6955
+          },
+          "90-day mean": {
+            "p_newey_west": 0.00829745,
+            "p_bootstrap": 0.019,
+            "se": 0.037441,
+            "t": 2.39716,
+            "p": 0.019
+          },
+          "365-day mean": {
+            "p_newey_west": 0.000717062,
+            "p_bootstrap": 0.0014,
+            "se": 0.0237227,
+            "t": 3.19121,
+            "p": 0.0014
+          }
+        },
+        "p_rules": 0.019,
+        "p_present": 0.6955,
+        "p_better": 0.6955,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": false,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 7.77392,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 11.1803,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 16.6876,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 23.9998,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.28312,
+              "present": 1.28128,
+              "best_rule": 1.24351,
+              "best_rule_name": "7-day mean"
+            },
+            "median_miss_points": {
+              "candidate": 1.13924,
+              "present": 1.05482,
+              "best_rule": 0.709388,
+              "best_rule_name": "7-day mean"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.836255,
+              "present": 0.77104,
+              "best_rule": 0.651607,
+              "best_rule_name": "30-day mean"
+            },
+            "median_miss_points": {
+              "candidate": 0.773991,
+              "present": 0.699821,
+              "best_rule": 0.451932,
+              "best_rule_name": "7-day mean"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": -18.3411,
+          "wild": 9.05544
+        },
+        "holm_p_better": 1.0,
+        "holm_p_rules": 0.133,
+        "verdict": "failed"
+      },
+      "Q1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.00439255,
+            "present": 0.00444893,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.0044711,
+            "gain_vs_present_percent": 1.26742,
+            "gain_vs_best_rule_percent": 1.75695
+          },
+          "B": {
+            "candidate": 0.00276299,
+            "present": 0.00278789,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.00290025,
+            "gain_vs_present_percent": 0.893332,
+            "gain_vs_best_rule_percent": 4.73286
+          },
+          "A+B": {
+            "candidate": 0.00346384,
+            "present": 0.00350228,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.00357585,
+            "gain_vs_present_percent": 1.09771,
+            "gain_vs_best_rule_percent": 3.13253
+          }
+        },
+        "tests": {
+          "all days": {
+            "p_newey_west": 3.64908e-16,
+            "p_bootstrap": 0.0001,
+            "se": 4.7252e-05,
+            "t": 8.11805,
+            "p": 0.0001
+          },
+          "all days, weekday": {
+            "p_newey_west": 2.68815e-10,
+            "p_bootstrap": 0.0001,
+            "se": 4.96124e-05,
+            "t": 6.2319,
+            "p": 0.0001
+          },
+          "last 365 days": {
+            "p_newey_west": 3.22877e-05,
+            "p_bootstrap": 0.0002,
+            "se": 4.67101e-05,
+            "t": 4.0021,
+            "p": 0.0002
+          },
+          "last 365 days, weekday": {
+            "p_newey_west": 0.0192038,
+            "p_bootstrap": 0.0158,
+            "se": 5.4062e-05,
+            "t": 2.07155,
+            "p": 0.0192038
+          },
+          "model": {
+            "p_newey_west": 0.0252557,
+            "p_bootstrap": 0.0575,
+            "se": 1.96457e-05,
+            "t": 1.95653,
+            "p": 0.0575
+          }
+        },
+        "p_rules": 0.0192038,
+        "p_present": 0.0575,
+        "p_better": 0.0575,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 1.39476,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 2.00591,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 3.75921,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 5.40641,
+        "plain_units": {
+          "A": {
+            "candidate": {
+              "coverage_percent": 90.2283,
+              "mean_width_points": 12.3206
+            },
+            "present": {
+              "coverage_percent": 90.9589,
+              "mean_width_points": 12.8122
+            }
+          },
+          "B": {
+            "candidate": {
+              "coverage_percent": 90.2826,
+              "mean_width_points": 8.0548
+            },
+            "present": {
+              "coverage_percent": 90.9028,
+              "mean_width_points": 8.19072
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 1.0155,
+          "wild": 1.14436
+        },
+        "holm_p_better": 0.69,
+        "holm_p_rules": 0.133,
+        "verdict": "failed"
+      },
+      "F7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.17597,
+            "present": 0.174352,
+            "best_rule": "past frequency",
+            "best_rule_loss": 0.180106,
+            "gain_vs_present_percent": -0.928167,
+            "gain_vs_best_rule_percent": 2.29666
+          },
+          "B": {
+            "candidate": 0.101735,
+            "present": 0.101323,
+            "best_rule": "last 365 days",
+            "best_rule_loss": 0.104658,
+            "gain_vs_present_percent": -0.407136,
+            "gain_vs_best_rule_percent": 2.79265
+          },
+          "A+B": {
+            "candidate": 0.133638,
+            "present": 0.132707,
+            "best_rule": "last 365 days",
+            "best_rule_loss": 0.138421,
+            "gain_vs_present_percent": -0.701318,
+            "gain_vs_best_rule_percent": 3.45537
+          }
+        },
+        "tests": {
+          "past frequency": {
+            "p_newey_west": 0.000809471,
+            "p_bootstrap": 0.0016,
+            "se": 0.00338884,
+            "t": 3.15588,
+            "p": 0.0016
+          },
+          "last 365 days": {
+            "p_newey_west": 0.0554655,
+            "p_bootstrap": 0.0671,
+            "se": 0.00299181,
+            "t": 1.59458,
+            "p": 0.0671
+          },
+          "model": {
+            "p_newey_west": 0.857497,
+            "p_bootstrap": 0.8387,
+            "se": 0.000868097,
+            "t": -1.06937,
+            "p": 0.857497
+          }
+        },
+        "p_rules": 0.0671,
+        "p_present": 0.857497,
+        "p_better": 0.857497,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": false,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 1.62651,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 2.33921,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 5.37424,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 7.7291,
+        "plain_units": {
+          "A": {
+            "candidate": {
+              "observed_percent_per_fifth": [
+                10.5505,
+                26.6055,
+                23.8532,
+                21.1009,
+                34.5622
+              ],
+              "stated_percent_per_fifth": [
+                12.975,
+                18.486,
+                22.259,
+                28.1902,
+                40.3487
+              ]
+            },
+            "present": {
+              "observed_percent_per_fifth": [
+                11.0092,
+                27.0642,
+                22.9358,
+                20.6422,
+                35.023
+              ],
+              "stated_percent_per_fifth": [
+                12.9123,
+                17.8449,
+                21.1566,
+                27.0322,
+                37.3553
+              ]
+            }
+          },
+          "B": {
+            "candidate": {
+              "observed_percent_per_fifth": [
+                7.95848,
+                10.3806,
+                12.4567,
+                12.4567,
+                14.1869
+              ],
+              "stated_percent_per_fifth": [
+                6.74396,
+                9.76655,
+                12.0625,
+                14.2746,
+                19.2263
+              ]
+            },
+            "present": {
+              "observed_percent_per_fifth": [
+                8.3045,
+                11.4187,
+                12.1107,
+                9.34256,
+                16.263
+              ],
+              "stated_percent_per_fifth": [
+                6.95821,
+                9.73717,
+                11.6563,
+                13.55,
+                18.1032
+              ]
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": -1.38311,
+          "wild": -0.521281
+        },
+        "holm_p_better": 1.0,
+        "holm_p_rules": 0.155,
+        "verdict": "failed"
+      },
+      "M1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 1.17332,
+            "present": 1.17675,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 1.28704,
+            "gain_vs_present_percent": 0.291725,
+            "gain_vs_best_rule_percent": 8.83619
+          },
+          "B": {
+            "candidate": 0.719456,
+            "present": 0.738499,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 0.804702,
+            "gain_vs_present_percent": 2.57866,
+            "gain_vs_best_rule_percent": 10.5935
+          },
+          "A+B": {
+            "candidate": 0.914655,
+            "present": 0.926985,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 1.01215,
+            "gain_vs_present_percent": 1.33006,
+            "gain_vs_best_rule_percent": 9.63244
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 3.53455e-98,
+            "p_bootstrap": 0.0001,
+            "se": 0.0163769,
+            "t": 21.9417,
+            "p": 0.0001
+          },
+          "7-day median": {
+            "p_newey_west": 1.5565e-30,
+            "p_bootstrap": 0.0001,
+            "se": 0.0140183,
+            "t": 11.5749,
+            "p": 0.0001
+          },
+          "30-day median": {
+            "p_newey_west": 3.26161e-24,
+            "p_bootstrap": 0.0001,
+            "se": 0.0184036,
+            "t": 10.1863,
+            "p": 0.0001
+          },
+          "90-day median": {
+            "p_newey_west": 2.06237e-25,
+            "p_bootstrap": 0.0001,
+            "se": 0.0223304,
+            "t": 10.4623,
+            "p": 0.0001
+          },
+          "365-day median": {
+            "p_newey_west": 2.23254e-26,
+            "p_bootstrap": 0.0001,
+            "se": 0.0258603,
+            "t": 10.68,
+            "p": 0.0001
+          },
+          "all days, median": {
+            "p_newey_west": 3.6434e-32,
+            "p_bootstrap": 0.0001,
+            "se": 0.0287178,
+            "t": 11.9096,
+            "p": 0.0001
+          },
+          "7-day median, weekday": {
+            "p_newey_west": 1.1082e-12,
+            "p_bootstrap": 0.0001,
+            "se": 0.0138166,
+            "t": 7.05497,
+            "p": 0.0001
+          },
+          "30-day median, weekday": {
+            "p_newey_west": 1.32538e-11,
+            "p_bootstrap": 0.0001,
+            "se": 0.0187553,
+            "t": 6.69462,
+            "p": 0.0001
+          },
+          "all days, median, weekday": {
+            "p_newey_west": 1.49362e-22,
+            "p_bootstrap": 0.0001,
+            "se": 0.0295216,
+            "t": 9.79229,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.123546,
+            "p_bootstrap": 0.133,
+            "se": 0.0106478,
+            "t": 1.15771,
+            "p": 0.133
+          }
+        },
+        "p_rules": 0.0001,
+        "p_present": 0.133,
+        "p_better": 0.133,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 2.85609,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 4.10756,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 3.39422,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 4.88149,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.17332,
+              "present": 1.17675,
+              "best_rule": 1.28704,
+              "best_rule_name": "7-day median, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.721025,
+              "present": 0.761691,
+              "best_rule": 0.758802,
+              "best_rule_name": "7-day median, weekday"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.719456,
+              "present": 0.738499,
+              "best_rule": 0.804702,
+              "best_rule_name": "7-day median, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.487872,
+              "present": 0.542424,
+              "best_rule": 0.570415,
+              "best_rule_name": "30-day median, weekday"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 3.54332,
+          "wild": 0.132053
+        },
+        "verdict_outside_family": "useful, not better"
+      },
+      "M7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 1.03076,
+            "present": 1.05452,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 1.22954,
+            "gain_vs_present_percent": 2.25332,
+            "gain_vs_best_rule_percent": 16.167
+          },
+          "B": {
+            "candidate": 0.564845,
+            "present": 0.59348,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 0.667402,
+            "gain_vs_present_percent": 4.82485,
+            "gain_vs_best_rule_percent": 15.3667
+          },
+          "A+B": {
+            "candidate": 0.765074,
+            "present": 0.791614,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 0.908983,
+            "gain_vs_present_percent": 3.35269,
+            "gain_vs_best_rule_percent": 15.8319
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 7.01926e-83,
+            "p_bootstrap": 0.0001,
+            "se": 0.02161,
+            "t": 19.9784,
+            "p": 0.0001
+          },
+          "last 7 days": {
+            "p_newey_west": 9.59927e-09,
+            "p_bootstrap": 0.0001,
+            "se": 0.0265559,
+            "t": 5.63719,
+            "p": 0.0001
+          },
+          "30-day median of weeks": {
+            "p_newey_west": 5.8013e-08,
+            "p_bootstrap": 0.0001,
+            "se": 0.0270071,
+            "t": 5.3149,
+            "p": 0.0001
+          },
+          "90-day median of weeks": {
+            "p_newey_west": 7.59765e-06,
+            "p_bootstrap": 0.0003,
+            "se": 0.0335572,
+            "t": 4.33427,
+            "p": 0.0003
+          },
+          "365-day median of weeks": {
+            "p_newey_west": 3.01148e-07,
+            "p_bootstrap": 0.0002,
+            "se": 0.0348134,
+            "t": 5.00327,
+            "p": 0.0002
+          },
+          "all days, median of weeks": {
+            "p_newey_west": 4.91353e-13,
+            "p_bootstrap": 0.0001,
+            "se": 0.0418524,
+            "t": 7.16959,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.000133938,
+            "p_bootstrap": 0.0002,
+            "se": 0.00725333,
+            "t": 3.64968,
+            "p": 0.0002
+          }
+        },
+        "p_rules": 0.0003,
+        "p_present": 0.0002,
+        "p_better": 0.0003,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 2.27828,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 3.27658,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 7.38764,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 10.6247,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.03076,
+              "present": 1.05452,
+              "best_rule": 1.22954,
+              "best_rule_name": "30-day median of weeks"
+            },
+            "median_miss_points": {
+              "candidate": 0.645538,
+              "present": 0.676598,
+              "best_rule": 0.709388,
+              "best_rule_name": "last 7 days"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.564845,
+              "present": 0.59348,
+              "best_rule": 0.667402,
+              "best_rule_name": "30-day median of weeks"
+            },
+            "median_miss_points": {
+              "candidate": 0.405574,
+              "present": 0.454436,
+              "best_rule": 0.447576,
+              "best_rule_name": "30-day median of weeks"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 8.08962,
+          "wild": 1.13836
+        },
+        "verdict_outside_family": "better"
+      },
+      "realized_variance_secondary": {
+        "S1": {
+          "cases": 2546,
+          "best_rule": "7-day mean, weekday",
+          "gain_vs_present_percent": -2.75666,
+          "p_vs_present": 0.907626,
+          "smallest_detectable_gain_vs_present_percent": 5.16572,
+          "gain_vs_best_rule_percent": 20.1991,
+          "p_vs_best_rule": 0.0001,
+          "smallest_detectable_gain_vs_best_rule_percent": 11.7181
+        },
+        "S7": {
+          "cases": 2534,
+          "best_rule": "30-day mean",
+          "gain_vs_present_percent": -3.30321,
+          "p_vs_present": 0.822978,
+          "smallest_detectable_gain_vs_present_percent": 8.83795,
+          "gain_vs_best_rule_percent": 22.1682,
+          "p_vs_best_rule": 0.0175,
+          "smallest_detectable_gain_vs_best_rule_percent": 23.0847
+        }
+      },
+      "mean_absolute_correction": {
+        "S1": 0.172151,
+        "S7": 0.140743,
+        "Q1": 0.173042,
+        "F7": 0.110111,
+        "M1": 0.064666,
+        "M7": 0.0443119
+      },
+      "zero_epoch_share": 0.257143
+    },
+    "N2": {
+      "S1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.472583,
+            "present": 0.472115,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.545125,
+            "gain_vs_present_percent": -0.0992883,
+            "gain_vs_best_rule_percent": 13.3073
+          },
+          "B": {
+            "candidate": 0.402429,
+            "present": 0.415434,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.491421,
+            "gain_vs_present_percent": 3.13043,
+            "gain_vs_best_rule_percent": 18.1091
+          },
+          "A+B": {
+            "candidate": 0.432601,
+            "present": 0.439812,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.514518,
+            "gain_vs_present_percent": 1.63935,
+            "gain_vs_best_rule_percent": 15.9211
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 1.62663e-49,
+            "p_bootstrap": 0.0001,
+            "se": 0.0382711,
+            "t": 15.0684,
+            "p": 0.0001
+          },
+          "7-day mean": {
+            "p_newey_west": 8.18979e-14,
+            "p_bootstrap": 0.0001,
+            "se": 0.0180427,
+            "t": 7.41577,
+            "p": 0.0001
+          },
+          "30-day mean": {
+            "p_newey_west": 3.02844e-14,
+            "p_bootstrap": 0.0001,
+            "se": 0.0255793,
+            "t": 7.54934,
+            "p": 0.0001
+          },
+          "all days": {
+            "p_newey_west": 1.53254e-35,
+            "p_bootstrap": 0.0001,
+            "se": 0.0335703,
+            "t": 12.5776,
+            "p": 0.0001
+          },
+          "7-day mean, weekday": {
+            "p_newey_west": 7.83282e-08,
+            "p_bootstrap": 0.0001,
+            "se": 0.0155726,
+            "t": 5.25928,
+            "p": 0.0001
+          },
+          "30-day mean, weekday": {
+            "p_newey_west": 2.6287e-10,
+            "p_bootstrap": 0.0001,
+            "se": 0.024407,
+            "t": 6.23545,
+            "p": 0.0001
+          },
+          "all days, weekday": {
+            "p_newey_west": 1.23791e-33,
+            "p_bootstrap": 0.0001,
+            "se": 0.0325772,
+            "t": 12.2041,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.0736646,
+            "p_bootstrap": 0.0857,
+            "se": 0.00497329,
+            "t": 1.44947,
+            "p": 0.0857
+          },
+          "90-day mean": {
+            "p_newey_west": 6.26214e-09,
+            "p_bootstrap": 0.0001,
+            "se": 0.0417608,
+            "t": 5.71116,
+            "p": 0.0001
+          },
+          "365-day mean": {
+            "p_newey_west": 2.09204e-13,
+            "p_bootstrap": 0.0001,
+            "se": 0.0357274,
+            "t": 7.28778,
+            "p": 0.0001
+          }
+        },
+        "p_rules": 0.0001,
+        "p_present": 0.0857,
+        "p_better": 0.0857,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": false,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 2.81165,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 4.04365,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 7.52566,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 10.8232,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.43348,
+              "present": 1.38296,
+              "best_rule": 1.41482,
+              "best_rule_name": "7-day mean, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 1.16738,
+              "present": 1.05189,
+              "best_rule": 0.953399,
+              "best_rule_name": "7-day mean, weekday"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.864586,
+              "present": 0.866722,
+              "best_rule": 0.870091,
+              "best_rule_name": "7-day mean, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.733106,
+              "present": 0.728309,
+              "best_rule": 0.6797,
+              "best_rule_name": "7-day mean, weekday"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 1.47203,
+          "wild": 1.79316
+        },
+        "holm_p_better": 0.857,
+        "holm_p_rules": 0.0016,
+        "verdict": "useful, not better"
+      },
+      "S7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.358832,
+            "present": 0.353684,
+            "best_rule": "all days",
+            "best_rule_loss": 0.457282,
+            "gain_vs_present_percent": -1.45561,
+            "gain_vs_best_rule_percent": 21.5292
+          },
+          "B": {
+            "candidate": 0.224527,
+            "present": 0.212899,
+            "best_rule": "30-day mean",
+            "best_rule_loss": 0.25323,
+            "gain_vs_present_percent": -5.46166,
+            "gain_vs_best_rule_percent": 11.3346
+          },
+          "A+B": {
+            "candidate": 0.282246,
+            "present": 0.273402,
+            "best_rule": "365-day mean",
+            "best_rule_loss": 0.353471,
+            "gain_vs_present_percent": -3.2345,
+            "gain_vs_best_rule_percent": 20.1503
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 5.65428e-25,
+            "p_bootstrap": 0.0001,
+            "se": 0.104258,
+            "t": 10.3628,
+            "p": 0.0001
+          },
+          "7-day mean": {
+            "p_newey_west": 0.00344441,
+            "p_bootstrap": 0.0066,
+            "se": 0.0380423,
+            "t": 2.70439,
+            "p": 0.0066
+          },
+          "30-day mean": {
+            "p_newey_west": 0.00250058,
+            "p_bootstrap": 0.0037,
+            "se": 0.0259044,
+            "t": 2.80942,
+            "p": 0.0037
+          },
+          "all days": {
+            "p_newey_west": 1.10783e-15,
+            "p_bootstrap": 0.0001,
+            "se": 0.0282563,
+            "t": 7.97888,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.919111,
+            "p_bootstrap": 0.939,
+            "se": 0.00630252,
+            "t": -1.39952,
+            "p": 0.939
+          },
+          "90-day mean": {
+            "p_newey_west": 0.00455785,
+            "p_bootstrap": 0.0112,
+            "se": 0.0326055,
+            "t": 2.60969,
+            "p": 0.0112
+          },
+          "365-day mean": {
+            "p_newey_west": 0.00203069,
+            "p_bootstrap": 0.0025,
+            "se": 0.024702,
+            "t": 2.87598,
+            "p": 0.0025
+          }
+        },
+        "p_rules": 0.0112,
+        "p_present": 0.939,
+        "p_better": 0.939,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": false,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 5.73187,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 8.24344,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 17.3765,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 24.9905,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.33625,
+              "present": 1.28128,
+              "best_rule": 1.24351,
+              "best_rule_name": "7-day mean"
+            },
+            "median_miss_points": {
+              "candidate": 1.13749,
+              "present": 1.05482,
+              "best_rule": 0.709388,
+              "best_rule_name": "7-day mean"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.789341,
+              "present": 0.77104,
+              "best_rule": 0.651607,
+              "best_rule_name": "30-day mean"
+            },
+            "median_miss_points": {
+              "candidate": 0.725451,
+              "present": 0.699821,
+              "best_rule": 0.451932,
+              "best_rule_name": "7-day mean"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": -11.4498,
+          "wild": 1.93451
+        },
+        "holm_p_better": 1.0,
+        "holm_p_rules": 0.1008,
+        "verdict": "failed"
+      },
+      "Q1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.00438738,
+            "present": 0.00444893,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.0044711,
+            "gain_vs_present_percent": 1.38367,
+            "gain_vs_best_rule_percent": 1.87262
+          },
+          "B": {
+            "candidate": 0.002739,
+            "present": 0.00278789,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.00290025,
+            "gain_vs_present_percent": 1.75383,
+            "gain_vs_best_rule_percent": 5.56002
+          },
+          "A+B": {
+            "candidate": 0.00344794,
+            "present": 0.00350228,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.00357585,
+            "gain_vs_present_percent": 1.5516,
+            "gain_vs_best_rule_percent": 3.57708
+          }
+        },
+        "tests": {
+          "all days": {
+            "p_newey_west": 2.2518e-15,
+            "p_bootstrap": 0.0001,
+            "se": 5.06423e-05,
+            "t": 7.88841,
+            "p": 0.0001
+          },
+          "all days, weekday": {
+            "p_newey_west": 8.07261e-10,
+            "p_bootstrap": 0.0001,
+            "se": 5.36892e-05,
+            "t": 6.05472,
+            "p": 0.0001
+          },
+          "last 365 days": {
+            "p_newey_west": 2.6268e-05,
+            "p_bootstrap": 0.0001,
+            "se": 5.00701e-05,
+            "t": 4.05095,
+            "p": 0.0001
+          },
+          "last 365 days, weekday": {
+            "p_newey_west": 0.0138482,
+            "p_bootstrap": 0.0123,
+            "se": 5.80553e-05,
+            "t": 2.20283,
+            "p": 0.0138482
+          },
+          "model": {
+            "p_newey_west": 3.40625e-05,
+            "p_bootstrap": 0.0003,
+            "se": 1.36189e-05,
+            "t": 3.98935,
+            "p": 0.0003
+          }
+        },
+        "p_rules": 0.0138482,
+        "p_present": 0.0003,
+        "p_better": 0.0138482,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 0.966888,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 1.39056,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 4.03689,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 5.80576,
+        "plain_units": {
+          "A": {
+            "candidate": {
+              "coverage_percent": 90.9589,
+              "mean_width_points": 12.5072
+            },
+            "present": {
+              "coverage_percent": 90.9589,
+              "mean_width_points": 12.8122
+            }
+          },
+          "B": {
+            "candidate": {
+              "coverage_percent": 90.3515,
+              "mean_width_points": 7.87904
+            },
+            "present": {
+              "coverage_percent": 90.9028,
+              "mean_width_points": 8.19072
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 1.55555,
+          "wild": 1.54936
+        },
+        "holm_p_better": 0.203445,
+        "holm_p_rules": 0.110785,
+        "verdict": "failed"
+      },
+      "F7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.174727,
+            "present": 0.174352,
+            "best_rule": "past frequency",
+            "best_rule_loss": 0.180106,
+            "gain_vs_present_percent": -0.215015,
+            "gain_vs_best_rule_percent": 2.98702
+          },
+          "B": {
+            "candidate": 0.102243,
+            "present": 0.101323,
+            "best_rule": "last 365 days",
+            "best_rule_loss": 0.104658,
+            "gain_vs_present_percent": -0.908663,
+            "gain_vs_best_rule_percent": 2.3071
+          },
+          "A+B": {
+            "candidate": 0.133393,
+            "present": 0.132707,
+            "best_rule": "last 365 days",
+            "best_rule_loss": 0.138421,
+            "gain_vs_present_percent": -0.517019,
+            "gain_vs_best_rule_percent": 3.63206
+          }
+        },
+        "tests": {
+          "past frequency": {
+            "p_newey_west": 0.000782906,
+            "p_bootstrap": 0.0019,
+            "se": 0.00345545,
+            "t": 3.16564,
+            "p": 0.0019
+          },
+          "last 365 days": {
+            "p_newey_west": 0.040693,
+            "p_bootstrap": 0.0542,
+            "se": 0.00287636,
+            "t": 1.74339,
+            "p": 0.0542
+          },
+          "model": {
+            "p_newey_west": 0.824041,
+            "p_bootstrap": 0.8465,
+            "se": 0.000735047,
+            "t": -0.931045,
+            "p": 0.8465
+          }
+        },
+        "p_rules": 0.0542,
+        "p_present": 0.8465,
+        "p_better": 0.8465,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": false,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 1.37722,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 1.98069,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 5.16685,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 7.43085,
+        "plain_units": {
+          "A": {
+            "candidate": {
+              "observed_percent_per_fifth": [
+                11.0092,
+                28.4404,
+                22.0183,
+                17.4312,
+                37.788
+              ],
+              "stated_percent_per_fifth": [
+                13.168,
+                19.0881,
+                22.8273,
+                29.3567,
+                39.9525
+              ]
+            },
+            "present": {
+              "observed_percent_per_fifth": [
+                11.0092,
+                27.0642,
+                22.9358,
+                20.6422,
+                35.023
+              ],
+              "stated_percent_per_fifth": [
+                12.9123,
+                17.8449,
+                21.1566,
+                27.0322,
+                37.3553
+              ]
+            }
+          },
+          "B": {
+            "candidate": {
+              "observed_percent_per_fifth": [
+                10.3806,
+                9.68858,
+                11.7647,
+                11.0727,
+                14.5329
+              ],
+              "stated_percent_per_fifth": [
+                6.28449,
+                9.06188,
+                11.1768,
+                13.4257,
+                18.6345
+              ]
+            },
+            "present": {
+              "observed_percent_per_fifth": [
+                8.3045,
+                11.4187,
+                12.1107,
+                9.34256,
+                16.263
+              ],
+              "stated_percent_per_fifth": [
+                6.95821,
+                9.73717,
+                11.6563,
+                13.55,
+                18.1032
+              ]
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": -1.14261,
+          "wild": -0.351823
+        },
+        "holm_p_better": 1.0,
+        "holm_p_rules": 0.155,
+        "verdict": "failed"
+      },
+      "M1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 1.16982,
+            "present": 1.17675,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 1.28704,
+            "gain_vs_present_percent": 0.588759,
+            "gain_vs_best_rule_percent": 9.10777
+          },
+          "B": {
+            "candidate": 0.715224,
+            "present": 0.738499,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 0.804702,
+            "gain_vs_present_percent": 3.15169,
+            "gain_vs_best_rule_percent": 11.1194
+          },
+          "A+B": {
+            "candidate": 0.91074,
+            "present": 0.926985,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 1.01215,
+            "gain_vs_present_percent": 1.75241,
+            "gain_vs_best_rule_percent": 10.0192
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 9.32974e-85,
+            "p_bootstrap": 0.0001,
+            "se": 0.017962,
+            "t": 20.2233,
+            "p": 0.0001
+          },
+          "7-day median": {
+            "p_newey_west": 6.43264e-25,
+            "p_bootstrap": 0.0001,
+            "se": 0.0160565,
+            "t": 10.3494,
+            "p": 0.0001
+          },
+          "30-day median": {
+            "p_newey_west": 1.12128e-19,
+            "p_bootstrap": 0.0001,
+            "se": 0.0210915,
+            "t": 9.07372,
+            "p": 0.0001
+          },
+          "90-day median": {
+            "p_newey_west": 1.34002e-20,
+            "p_bootstrap": 0.0001,
+            "se": 0.0255154,
+            "t": 9.30978,
+            "p": 0.0001
+          },
+          "365-day median": {
+            "p_newey_west": 7.21525e-23,
+            "p_bootstrap": 0.0001,
+            "se": 0.0283839,
+            "t": 9.86835,
+            "p": 0.0001
+          },
+          "all days, median": {
+            "p_newey_west": 1.55978e-28,
+            "p_bootstrap": 0.0001,
+            "se": 0.0310195,
+            "t": 11.1521,
+            "p": 0.0001
+          },
+          "7-day median, weekday": {
+            "p_newey_west": 1.97383e-10,
+            "p_bootstrap": 0.0001,
+            "se": 0.0161427,
+            "t": 6.28083,
+            "p": 0.0001
+          },
+          "30-day median, weekday": {
+            "p_newey_west": 9.51584e-10,
+            "p_bootstrap": 0.0001,
+            "se": 0.0214794,
+            "t": 6.0278,
+            "p": 0.0001
+          },
+          "all days, median, weekday": {
+            "p_newey_west": 3.19675e-20,
+            "p_bootstrap": 0.0001,
+            "se": 0.0317998,
+            "t": 9.21384,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 2.52321e-05,
+            "p_bootstrap": 0.0001,
+            "se": 0.00399993,
+            "t": 4.06042,
+            "p": 0.0001
+          }
+        },
+        "p_rules": 0.0001,
+        "p_present": 0.0001,
+        "p_better": 0.0001,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 1.07291,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 1.54304,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 3.96567,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 5.70333,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.16982,
+              "present": 1.17675,
+              "best_rule": 1.28704,
+              "best_rule_name": "7-day median, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.746359,
+              "present": 0.761691,
+              "best_rule": 0.758802,
+              "best_rule_name": "7-day median, weekday"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.715224,
+              "present": 0.738499,
+              "best_rule": 0.804702,
+              "best_rule_name": "7-day median, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.479699,
+              "present": 0.542424,
+              "best_rule": 0.570415,
+              "best_rule_name": "30-day median, weekday"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 2.7401,
+          "wild": 1.21779
+        },
+        "verdict_outside_family": "better"
+      },
+      "M7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 1.03441,
+            "present": 1.05452,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 1.22954,
+            "gain_vs_present_percent": 1.90711,
+            "gain_vs_best_rule_percent": 15.87
+          },
+          "B": {
+            "candidate": 0.568316,
+            "present": 0.59348,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 0.667402,
+            "gain_vs_present_percent": 4.24005,
+            "gain_vs_best_rule_percent": 14.8466
+          },
+          "A+B": {
+            "candidate": 0.768622,
+            "present": 0.791614,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 0.908983,
+            "gain_vs_present_percent": 2.90448,
+            "gain_vs_best_rule_percent": 15.4415
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 3.58647e-78,
+            "p_bootstrap": 0.0001,
+            "se": 0.0221353,
+            "t": 19.3444,
+            "p": 0.0001
+          },
+          "last 7 days": {
+            "p_newey_west": 1.24591e-08,
+            "p_bootstrap": 0.0001,
+            "se": 0.0261398,
+            "t": 5.59153,
+            "p": 0.0001
+          },
+          "30-day median of weeks": {
+            "p_newey_west": 1.74535e-07,
+            "p_bootstrap": 0.0001,
+            "se": 0.027406,
+            "t": 5.10841,
+            "p": 0.0001
+          },
+          "90-day median of weeks": {
+            "p_newey_west": 8.55249e-06,
+            "p_bootstrap": 0.0002,
+            "se": 0.0329406,
+            "t": 4.30796,
+            "p": 0.0002
+          },
+          "365-day median of weeks": {
+            "p_newey_west": 2.31378e-07,
+            "p_bootstrap": 0.0001,
+            "se": 0.0337616,
+            "t": 5.05432,
+            "p": 0.0001
+          },
+          "all days, median of weeks": {
+            "p_newey_west": 1.79189e-13,
+            "p_bootstrap": 0.0001,
+            "se": 0.0405686,
+            "t": 7.30924,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 4.74642e-05,
+            "p_bootstrap": 0.0001,
+            "se": 0.0058661,
+            "t": 3.90947,
+            "p": 0.0001
+          }
+        },
+        "p_rules": 0.0002,
+        "p_present": 0.0001,
+        "p_better": 0.0002,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 1.84255,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 2.64992,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 7.49676,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 10.7817,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.03441,
+              "present": 1.05452,
+              "best_rule": 1.22954,
+              "best_rule_name": "30-day median of weeks"
+            },
+            "median_miss_points": {
+              "candidate": 0.631802,
+              "present": 0.676598,
+              "best_rule": 0.709388,
+              "best_rule_name": "last 7 days"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.568316,
+              "present": 0.59348,
+              "best_rule": 0.667402,
+              "best_rule_name": "30-day median of weeks"
+            },
+            "median_miss_points": {
+              "candidate": 0.425272,
+              "present": 0.454436,
+              "best_rule": 0.447576,
+              "best_rule_name": "30-day median of weeks"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 5.58574,
+          "wild": 1.6511
+        },
+        "verdict_outside_family": "better"
+      },
+      "realized_variance_secondary": {
+        "S1": {
+          "cases": 2546,
+          "best_rule": "7-day mean, weekday",
+          "gain_vs_present_percent": 0.161481,
+          "p_vs_present": 0.4751,
+          "smallest_detectable_gain_vs_present_percent": 4.08377,
+          "gain_vs_best_rule_percent": 22.4653,
+          "p_vs_best_rule": 0.0001,
+          "smallest_detectable_gain_vs_best_rule_percent": 10.6383
+        },
+        "S7": {
+          "cases": 2534,
+          "best_rule": "30-day mean",
+          "gain_vs_present_percent": -4.57262,
+          "p_vs_present": 0.9744,
+          "smallest_detectable_gain_vs_present_percent": 6.26991,
+          "gain_vs_best_rule_percent": 21.2118,
+          "p_vs_best_rule": 0.0072,
+          "smallest_detectable_gain_vs_best_rule_percent": 19.3522
+        }
+      },
+      "mean_absolute_correction": {
+        "S1": 0.152828,
+        "S7": 0.15763,
+        "Q1": 0.120985,
+        "F7": 0.128251,
+        "M1": 0.0637918,
+        "M7": 0.0549919
+      },
+      "zero_epoch_share": 0.185714
+    },
+    "N3": {
+      "S1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.454647,
+            "present": 0.472115,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.545125,
+            "gain_vs_present_percent": 3.69985,
+            "gain_vs_best_rule_percent": 16.5976
+          },
+          "B": {
+            "candidate": 0.412193,
+            "present": 0.415434,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.491421,
+            "gain_vs_present_percent": 0.780162,
+            "gain_vs_best_rule_percent": 16.1222
+          },
+          "A+B": {
+            "candidate": 0.430452,
+            "present": 0.439812,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.514518,
+            "gain_vs_present_percent": 2.12811,
+            "gain_vs_best_rule_percent": 16.3388
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 2.52483e-49,
+            "p_bootstrap": 0.0001,
+            "se": 0.0384946,
+            "t": 15.0368,
+            "p": 0.0001
+          },
+          "7-day mean": {
+            "p_newey_west": 1.25409e-12,
+            "p_bootstrap": 0.0001,
+            "se": 0.0193182,
+            "t": 7.03741,
+            "p": 0.0001
+          },
+          "30-day mean": {
+            "p_newey_west": 1.20862e-13,
+            "p_bootstrap": 0.0001,
+            "se": 0.0265189,
+            "t": 7.36291,
+            "p": 0.0001
+          },
+          "all days": {
+            "p_newey_west": 6.55699e-39,
+            "p_bootstrap": 0.0001,
+            "se": 0.0321146,
+            "t": 13.2146,
+            "p": 0.0001
+          },
+          "7-day mean, weekday": {
+            "p_newey_west": 5.8101e-07,
+            "p_bootstrap": 0.0001,
+            "se": 0.0172452,
+            "t": 4.8738,
+            "p": 0.0001
+          },
+          "30-day mean, weekday": {
+            "p_newey_west": 9.04261e-10,
+            "p_bootstrap": 0.0001,
+            "se": 0.0255689,
+            "t": 6.03616,
+            "p": 0.0001
+          },
+          "all days, weekday": {
+            "p_newey_west": 6.1442e-37,
+            "p_bootstrap": 0.0001,
+            "se": 0.0311191,
+            "t": 12.845,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.0608743,
+            "p_bootstrap": 0.0592,
+            "se": 0.00604514,
+            "t": 1.54799,
+            "p": 0.0608743
+          },
+          "90-day mean": {
+            "p_newey_west": 5.68319e-09,
+            "p_bootstrap": 0.0001,
+            "se": 0.0420143,
+            "t": 5.72786,
+            "p": 0.0001
+          },
+          "365-day mean": {
+            "p_newey_west": 7.76731e-14,
+            "p_bootstrap": 0.0001,
+            "se": 0.0353664,
+            "t": 7.42294,
+            "p": 0.0001
+          }
+        },
+        "p_rules": 0.0001,
+        "p_present": 0.0608743,
+        "p_better": 0.0608743,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 3.41762,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 4.91514,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 8.33398,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 11.9857,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.42568,
+              "present": 1.38296,
+              "best_rule": 1.41482,
+              "best_rule_name": "7-day mean, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 1.18554,
+              "present": 1.05189,
+              "best_rule": 0.953399,
+              "best_rule_name": "7-day mean, weekday"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.893329,
+              "present": 0.866722,
+              "best_rule": 0.870091,
+              "best_rule_name": "7-day mean, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.793436,
+              "present": 0.728309,
+              "best_rule": 0.6797,
+              "best_rule_name": "7-day mean, weekday"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": -1.59536,
+          "wild": 5.55078
+        },
+        "holm_p_better": 0.69,
+        "holm_p_rules": 0.0016,
+        "verdict": "useful, not better"
+      },
+      "S7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.343019,
+            "present": 0.353684,
+            "best_rule": "all days",
+            "best_rule_loss": 0.457282,
+            "gain_vs_present_percent": 3.01554,
+            "gain_vs_best_rule_percent": 24.9874
+          },
+          "B": {
+            "candidate": 0.219075,
+            "present": 0.212899,
+            "best_rule": "30-day mean",
+            "best_rule_loss": 0.25323,
+            "gain_vs_present_percent": -2.90065,
+            "gain_vs_best_rule_percent": 13.4877
+          },
+          "A+B": {
+            "candidate": 0.27234,
+            "present": 0.273402,
+            "best_rule": "365-day mean",
+            "best_rule_loss": 0.353471,
+            "gain_vs_present_percent": 0.388449,
+            "gain_vs_best_rule_percent": 22.9525
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 3.06103e-25,
+            "p_bootstrap": 0.0001,
+            "se": 0.104595,
+            "t": 10.4238,
+            "p": 0.0001
+          },
+          "7-day mean": {
+            "p_newey_west": 0.00150502,
+            "p_bootstrap": 0.0037,
+            "se": 0.037972,
+            "t": 2.96958,
+            "p": 0.0037
+          },
+          "30-day mean": {
+            "p_newey_west": 0.00085685,
+            "p_bootstrap": 0.0018,
+            "se": 0.0263304,
+            "t": 3.13918,
+            "p": 0.0018
+          },
+          "all days": {
+            "p_newey_west": 7.44138e-17,
+            "p_bootstrap": 0.0001,
+            "se": 0.0283051,
+            "t": 8.31415,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.437531,
+            "p_bootstrap": 0.44,
+            "se": 0.00673652,
+            "t": 0.157248,
+            "p": 0.44
+          },
+          "90-day mean": {
+            "p_newey_west": 0.00187225,
+            "p_bootstrap": 0.0058,
+            "se": 0.0327302,
+            "t": 2.90161,
+            "p": 0.0058
+          },
+          "365-day mean": {
+            "p_newey_west": 0.000968174,
+            "p_bootstrap": 0.0021,
+            "se": 0.0260781,
+            "t": 3.10307,
+            "p": 0.0021
+          }
+        },
+        "p_rules": 0.0058,
+        "p_present": 0.44,
+        "p_better": 0.44,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": false,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 6.12657,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 8.8111,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 18.3446,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 26.3827,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.30504,
+              "present": 1.28128,
+              "best_rule": 1.24351,
+              "best_rule_name": "7-day mean"
+            },
+            "median_miss_points": {
+              "candidate": 1.0714,
+              "present": 1.05482,
+              "best_rule": 0.709388,
+              "best_rule_name": "7-day mean"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.797211,
+              "present": 0.77104,
+              "best_rule": 0.651607,
+              "best_rule_name": "30-day mean"
+            },
+            "median_miss_points": {
+              "candidate": 0.738939,
+              "present": 0.699821,
+              "best_rule": 0.451932,
+              "best_rule_name": "7-day mean"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": -8.74394,
+          "wild": 6.13451
+        },
+        "holm_p_better": 1.0,
+        "holm_p_rules": 0.0696,
+        "verdict": "failed"
+      },
+      "Q1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.00432292,
+            "present": 0.00444893,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.0044711,
+            "gain_vs_present_percent": 2.83242,
+            "gain_vs_best_rule_percent": 3.31419
+          },
+          "B": {
+            "candidate": 0.00276305,
+            "present": 0.00278789,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.00290025,
+            "gain_vs_present_percent": 0.890915,
+            "gain_vs_best_rule_percent": 4.73053
+          },
+          "A+B": {
+            "candidate": 0.00343393,
+            "present": 0.00350228,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.00357585,
+            "gain_vs_present_percent": 1.95163,
+            "gain_vs_best_rule_percent": 3.96888
+          }
+        },
+        "tests": {
+          "all days": {
+            "p_newey_west": 9.5583e-19,
+            "p_bootstrap": 0.0001,
+            "se": 4.68297e-05,
+            "t": 8.82977,
+            "p": 0.0001
+          },
+          "all days, weekday": {
+            "p_newey_west": 7.93563e-12,
+            "p_bootstrap": 0.0001,
+            "se": 5.00816e-05,
+            "t": 6.77056,
+            "p": 0.0001
+          },
+          "last 365 days": {
+            "p_newey_west": 5.23353e-06,
+            "p_bootstrap": 0.0001,
+            "se": 4.91014e-05,
+            "t": 4.41615,
+            "p": 0.0001
+          },
+          "last 365 days, weekday": {
+            "p_newey_west": 0.0066493,
+            "p_bootstrap": 0.0066,
+            "se": 5.7275e-05,
+            "t": 2.47741,
+            "p": 0.0066493
+          },
+          "model": {
+            "p_newey_west": 2.16815e-06,
+            "p_bootstrap": 0.0002,
+            "se": 1.48414e-05,
+            "t": 4.60457,
+            "p": 0.0002
+          }
+        },
+        "p_rules": 0.0066493,
+        "p_present": 0.0002,
+        "p_better": 0.0066493,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 1.05368,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 1.51537,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 3.98262,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 5.72772,
+        "plain_units": {
+          "A": {
+            "candidate": {
+              "coverage_percent": 90.8676,
+              "mean_width_points": 12.2719
+            },
+            "present": {
+              "coverage_percent": 90.9589,
+              "mean_width_points": 12.8122
+            }
+          },
+          "B": {
+            "candidate": {
+              "coverage_percent": 90.9717,
+              "mean_width_points": 8.19844
+            },
+            "present": {
+              "coverage_percent": 90.9028,
+              "mean_width_points": 8.19072
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 0.533338,
+          "wild": 2.75645
+        },
+        "holm_p_better": 0.106389,
+        "holm_p_rules": 0.0715,
+        "verdict": "failed"
+      },
+      "F7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.171704,
+            "present": 0.174352,
+            "best_rule": "past frequency",
+            "best_rule_loss": 0.180106,
+            "gain_vs_present_percent": 1.51867,
+            "gain_vs_best_rule_percent": 4.66531
+          },
+          "B": {
+            "candidate": 0.101673,
+            "present": 0.101323,
+            "best_rule": "last 365 days",
+            "best_rule_loss": 0.104658,
+            "gain_vs_present_percent": -0.34576,
+            "gain_vs_best_rule_percent": 2.85207
+          },
+          "A+B": {
+            "candidate": 0.131769,
+            "present": 0.132707,
+            "best_rule": "last 365 days",
+            "best_rule_loss": 0.138421,
+            "gain_vs_present_percent": 0.706923,
+            "gain_vs_best_rule_percent": 4.80548
+          }
+        },
+        "tests": {
+          "past frequency": {
+            "p_newey_west": 0.000232134,
+            "p_bootstrap": 0.0007,
+            "se": 0.00358295,
+            "t": 3.50515,
+            "p": 0.0007
+          },
+          "last 365 days": {
+            "p_newey_west": 0.0196483,
+            "p_bootstrap": 0.031,
+            "se": 0.00321741,
+            "t": 2.06214,
+            "p": 0.031
+          },
+          "model": {
+            "p_newey_west": 0.154206,
+            "p_bootstrap": 0.1798,
+            "se": 0.000918498,
+            "t": 1.01876,
+            "p": 0.1798
+          }
+        },
+        "p_rules": 0.031,
+        "p_present": 0.1798,
+        "p_better": 0.1798,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": false,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 1.72095,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 2.47502,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 5.77947,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 8.3119,
+        "plain_units": {
+          "A": {
+            "candidate": {
+              "observed_percent_per_fifth": [
+                12.3853,
+                22.0183,
+                23.3945,
+                17.8899,
+                41.0138
+              ],
+              "stated_percent_per_fifth": [
+                12.8056,
+                18.6002,
+                22.9635,
+                28.8083,
+                41.9544
+              ]
+            },
+            "present": {
+              "observed_percent_per_fifth": [
+                11.0092,
+                27.0642,
+                22.9358,
+                20.6422,
+                35.023
+              ],
+              "stated_percent_per_fifth": [
+                12.9123,
+                17.8449,
+                21.1566,
+                27.0322,
+                37.3553
+              ]
+            }
+          },
+          "B": {
+            "candidate": {
+              "observed_percent_per_fifth": [
+                8.65052,
+                12.8028,
+                11.0727,
+                9.68858,
+                15.2249
+              ],
+              "stated_percent_per_fifth": [
+                6.81344,
+                9.21423,
+                11.1961,
+                13.0107,
+                17.4718
+              ]
+            },
+            "present": {
+              "observed_percent_per_fifth": [
+                8.3045,
+                11.4187,
+                12.1107,
+                9.34256,
+                16.263
+              ],
+              "stated_percent_per_fifth": [
+                6.95821,
+                9.73717,
+                11.6563,
+                13.55,
+                18.1032
+              ]
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": -0.473789,
+          "wild": 1.01871
+        },
+        "holm_p_better": 1.0,
+        "holm_p_rules": 0.155,
+        "verdict": "failed"
+      },
+      "M1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 1.15729,
+            "present": 1.17675,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 1.28704,
+            "gain_vs_present_percent": 1.65393,
+            "gain_vs_best_rule_percent": 10.0817
+          },
+          "B": {
+            "candidate": 0.728666,
+            "present": 0.738499,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 0.804702,
+            "gain_vs_present_percent": 1.33144,
+            "gain_vs_best_rule_percent": 9.44889
+          },
+          "A+B": {
+            "candidate": 0.91301,
+            "present": 0.926985,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 1.01215,
+            "gain_vs_present_percent": 1.50751,
+            "gain_vs_best_rule_percent": 9.79495
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 1.14834e-78,
+            "p_bootstrap": 0.0001,
+            "se": 0.0185992,
+            "t": 19.4085,
+            "p": 0.0001
+          },
+          "7-day median": {
+            "p_newey_west": 2.8877e-23,
+            "p_bootstrap": 0.0001,
+            "se": 0.0164509,
+            "t": 9.96332,
+            "p": 0.0001
+          },
+          "30-day median": {
+            "p_newey_west": 1.06344e-18,
+            "p_bootstrap": 0.0001,
+            "se": 0.0214471,
+            "t": 8.81746,
+            "p": 0.0001
+          },
+          "90-day median": {
+            "p_newey_west": 9.26405e-20,
+            "p_bootstrap": 0.0001,
+            "se": 0.0258679,
+            "t": 9.09517,
+            "p": 0.0001
+          },
+          "365-day median": {
+            "p_newey_west": 5.011e-22,
+            "p_bootstrap": 0.0001,
+            "se": 0.0287475,
+            "t": 9.66457,
+            "p": 0.0001
+          },
+          "all days, median": {
+            "p_newey_west": 9.55968e-28,
+            "p_bootstrap": 0.0001,
+            "se": 0.0312939,
+            "t": 10.9818,
+            "p": 0.0001
+          },
+          "7-day median, weekday": {
+            "p_newey_west": 2.11621e-09,
+            "p_bootstrap": 0.0001,
+            "se": 0.0168131,
+            "t": 5.8954,
+            "p": 0.0001
+          },
+          "30-day median, weekday": {
+            "p_newey_west": 3.83416e-09,
+            "p_bootstrap": 0.0001,
+            "se": 0.0219501,
+            "t": 5.79514,
+            "p": 0.0001
+          },
+          "all days, median, weekday": {
+            "p_newey_west": 1.55247e-19,
+            "p_bootstrap": 0.0001,
+            "se": 0.0321707,
+            "t": 9.03707,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.000227803,
+            "p_bootstrap": 0.0005,
+            "se": 0.00398032,
+            "t": 3.51017,
+            "p": 0.0005
+          }
+        },
+        "p_rules": 0.0001,
+        "p_present": 0.0005,
+        "p_better": 0.0005,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 1.06765,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 1.53547,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 4.13036,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 5.94018,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.15729,
+              "present": 1.17675,
+              "best_rule": 1.28704,
+              "best_rule_name": "7-day median, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.745828,
+              "present": 0.761691,
+              "best_rule": 0.758802,
+              "best_rule_name": "7-day median, weekday"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.728666,
+              "present": 0.738499,
+              "best_rule": 0.804702,
+              "best_rule_name": "7-day median, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.509893,
+              "present": 0.542424,
+              "best_rule": 0.570415,
+              "best_rule_name": "30-day median, weekday"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 1.48129,
+          "wild": 1.5217
+        },
+        "verdict_outside_family": "better"
+      },
+      "M7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 1.00693,
+            "present": 1.05452,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 1.22954,
+            "gain_vs_present_percent": 4.51335,
+            "gain_vs_best_rule_percent": 18.1053
+          },
+          "B": {
+            "candidate": 0.558502,
+            "present": 0.59348,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 0.667402,
+            "gain_vs_present_percent": 5.89356,
+            "gain_vs_best_rule_percent": 16.317
+          },
+          "A+B": {
+            "candidate": 0.751215,
+            "present": 0.791614,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 0.908983,
+            "gain_vs_present_percent": 5.10342,
+            "gain_vs_best_rule_percent": 17.3565
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 8.74441e-84,
+            "p_bootstrap": 0.0001,
+            "se": 0.0221686,
+            "t": 20.0985,
+            "p": 0.0001
+          },
+          "last 7 days": {
+            "p_newey_west": 6.95382e-10,
+            "p_bootstrap": 0.0001,
+            "se": 0.0268992,
+            "t": 6.07914,
+            "p": 0.0001
+          },
+          "30-day median of weeks": {
+            "p_newey_west": 2.41052e-08,
+            "p_bootstrap": 0.0001,
+            "se": 0.0287452,
+            "t": 5.47442,
+            "p": 0.0001
+          },
+          "90-day median of weeks": {
+            "p_newey_west": 1.26203e-06,
+            "p_bootstrap": 0.0001,
+            "se": 0.0337653,
+            "t": 4.71695,
+            "p": 0.0001
+          },
+          "365-day median of weeks": {
+            "p_newey_west": 2.4785e-08,
+            "p_bootstrap": 0.0001,
+            "se": 0.0343736,
+            "t": 5.46943,
+            "p": 0.0001
+          },
+          "all days, median of weeks": {
+            "p_newey_west": 2.28205e-14,
+            "p_bootstrap": 0.0001,
+            "se": 0.041371,
+            "t": 7.58714,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 1.46648e-08,
+            "p_bootstrap": 0.0001,
+            "se": 0.00724376,
+            "t": 5.56282,
+            "p": 0.0001
+          }
+        },
+        "p_rules": 0.0001,
+        "p_present": 0.0001,
+        "p_better": 0.0001,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 2.27528,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 3.27225,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 7.86311,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 11.3085,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.00693,
+              "present": 1.05452,
+              "best_rule": 1.22954,
+              "best_rule_name": "30-day median of weeks"
+            },
+            "median_miss_points": {
+              "candidate": 0.632934,
+              "present": 0.676598,
+              "best_rule": 0.709388,
+              "best_rule_name": "last 7 days"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.558502,
+              "present": 0.59348,
+              "best_rule": 0.667402,
+              "best_rule_name": "30-day median of weeks"
+            },
+            "median_miss_points": {
+              "candidate": 0.40025,
+              "present": 0.454436,
+              "best_rule": 0.447576,
+              "best_rule_name": "30-day median of weeks"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 7.60672,
+          "wild": 3.93322
+        },
+        "verdict_outside_family": "better"
+      },
+      "realized_variance_secondary": {
+        "S1": {
+          "cases": 2546,
+          "best_rule": "7-day mean, weekday",
+          "gain_vs_present_percent": 1.51791,
+          "p_vs_present": 0.253881,
+          "smallest_detectable_gain_vs_present_percent": 5.69655,
+          "gain_vs_best_rule_percent": 23.5187,
+          "p_vs_best_rule": 0.0001,
+          "smallest_detectable_gain_vs_best_rule_percent": 12.1023
+        },
+        "S7": {
+          "cases": 2534,
+          "best_rule": "30-day mean",
+          "gain_vs_present_percent": -0.0136387,
+          "p_vs_present": 0.502042,
+          "smallest_detectable_gain_vs_present_percent": 6.6075,
+          "gain_vs_best_rule_percent": 24.6467,
+          "p_vs_best_rule": 0.0015,
+          "smallest_detectable_gain_vs_best_rule_percent": 19.3702
+        }
+      },
+      "mean_absolute_correction": {
+        "S1": 0.142878,
+        "S7": 0.152133,
+        "Q1": 0.108676,
+        "F7": 0.137114,
+        "M1": 0.0517231,
+        "M7": 0.0632757
+      },
+      "zero_epoch_share": 0.0142857
+    },
+    "N4": {
+      "S1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.461878,
+            "present": 0.472115,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.545125,
+            "gain_vs_present_percent": 2.1683,
+            "gain_vs_best_rule_percent": 15.2712
+          },
+          "B": {
+            "candidate": 0.40878,
+            "present": 0.415434,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.491421,
+            "gain_vs_present_percent": 1.60164,
+            "gain_vs_best_rule_percent": 16.8167
+          },
+          "A+B": {
+            "candidate": 0.431617,
+            "present": 0.439812,
+            "best_rule": "7-day mean, weekday",
+            "best_rule_loss": 0.514518,
+            "gain_vs_present_percent": 1.86325,
+            "gain_vs_best_rule_percent": 16.1124
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 8.65138e-52,
+            "p_bootstrap": 0.0001,
+            "se": 0.0374102,
+            "t": 15.4415,
+            "p": 0.0001
+          },
+          "7-day mean": {
+            "p_newey_west": 3.54181e-14,
+            "p_bootstrap": 0.0001,
+            "se": 0.0179034,
+            "t": 7.52846,
+            "p": 0.0001
+          },
+          "30-day mean": {
+            "p_newey_west": 4.43066e-14,
+            "p_bootstrap": 0.0001,
+            "se": 0.025884,
+            "t": 7.49851,
+            "p": 0.0001
+          },
+          "all days": {
+            "p_newey_west": 5.32154e-35,
+            "p_bootstrap": 0.0001,
+            "se": 0.0339314,
+            "t": 12.4727,
+            "p": 0.0001
+          },
+          "7-day mean, weekday": {
+            "p_newey_west": 4.55897e-08,
+            "p_bootstrap": 0.0001,
+            "se": 0.0154665,
+            "t": 5.35903,
+            "p": 0.0001
+          },
+          "30-day mean, weekday": {
+            "p_newey_west": 3.58895e-10,
+            "p_bootstrap": 0.0001,
+            "se": 0.0247622,
+            "t": 6.18578,
+            "p": 0.0001
+          },
+          "all days, weekday": {
+            "p_newey_west": 4.30055e-33,
+            "p_bootstrap": 0.0001,
+            "se": 0.0329487,
+            "t": 12.0964,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.013563,
+            "p_bootstrap": 0.01,
+            "se": 0.00370568,
+            "t": 2.21098,
+            "p": 0.013563
+          },
+          "90-day mean": {
+            "p_newey_west": 7.43835e-09,
+            "p_bootstrap": 0.0001,
+            "se": 0.0421527,
+            "t": 5.68143,
+            "p": 0.0001
+          },
+          "365-day mean": {
+            "p_newey_west": 2.67397e-13,
+            "p_bootstrap": 0.0001,
+            "se": 0.0360298,
+            "t": 7.25394,
+            "p": 0.0001
+          }
+        },
+        "p_rules": 0.0001,
+        "p_present": 0.013563,
+        "p_better": 0.013563,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 2.09501,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 3.01299,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 7.47436,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 10.7495,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.39775,
+              "present": 1.38296,
+              "best_rule": 1.41482,
+              "best_rule_name": "7-day mean, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 1.09636,
+              "present": 1.05189,
+              "best_rule": 0.953399,
+              "best_rule_name": "7-day mean, weekday"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.87633,
+              "present": 0.866722,
+              "best_rule": 0.870091,
+              "best_rule_name": "7-day mean, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.737647,
+              "present": 0.728309,
+              "best_rule": 0.6797,
+              "best_rule_name": "7-day mean, weekday"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 1.00232,
+          "wild": 2.65463
+        },
+        "holm_p_better": 0.203445,
+        "holm_p_rules": 0.0016,
+        "verdict": "useful, not better"
+      },
+      "S7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.351421,
+            "present": 0.353684,
+            "best_rule": "all days",
+            "best_rule_loss": 0.457282,
+            "gain_vs_present_percent": 0.63981,
+            "gain_vs_best_rule_percent": 23.1499
+          },
+          "B": {
+            "candidate": 0.213734,
+            "present": 0.212899,
+            "best_rule": "30-day mean",
+            "best_rule_loss": 0.25323,
+            "gain_vs_present_percent": -0.391894,
+            "gain_vs_best_rule_percent": 15.5969
+          },
+          "A+B": {
+            "candidate": 0.272906,
+            "present": 0.273402,
+            "best_rule": "365-day mean",
+            "best_rule_loss": 0.353471,
+            "gain_vs_present_percent": 0.181681,
+            "gain_vs_best_rule_percent": 22.7926
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 1.74063e-25,
+            "p_bootstrap": 0.0001,
+            "se": 0.103984,
+            "t": 10.4796,
+            "p": 0.0001
+          },
+          "7-day mean": {
+            "p_newey_west": 0.00146212,
+            "p_bootstrap": 0.0045,
+            "se": 0.0376691,
+            "t": 2.97849,
+            "p": 0.0045
+          },
+          "30-day mean": {
+            "p_newey_west": 0.000570463,
+            "p_bootstrap": 0.0011,
+            "se": 0.025205,
+            "t": 3.25697,
+            "p": 0.0011
+          },
+          "all days": {
+            "p_newey_west": 1.42105e-16,
+            "p_bootstrap": 0.0001,
+            "se": 0.0285088,
+            "t": 8.23498,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 0.43996,
+            "p_bootstrap": 0.4681,
+            "se": 0.00327923,
+            "t": 0.151086,
+            "p": 0.4681
+          },
+          "90-day mean": {
+            "p_newey_west": 0.00218176,
+            "p_bootstrap": 0.0065,
+            "se": 0.0330881,
+            "t": 2.85318,
+            "p": 0.0065
+          },
+          "365-day mean": {
+            "p_newey_west": 0.000741566,
+            "p_bootstrap": 0.0007,
+            "se": 0.0252585,
+            "t": 3.18145,
+            "p": 0.000741566
+          }
+        },
+        "p_rules": 0.0065,
+        "p_present": 0.4681,
+        "p_better": 0.4681,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": false,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 2.98231,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 4.28909,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 17.768,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 25.5535,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.29665,
+              "present": 1.28128,
+              "best_rule": 1.24351,
+              "best_rule_name": "7-day mean"
+            },
+            "median_miss_points": {
+              "candidate": 1.09965,
+              "present": 1.05482,
+              "best_rule": 0.709388,
+              "best_rule_name": "7-day mean"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.772107,
+              "present": 0.77104,
+              "best_rule": 0.651607,
+              "best_rule_name": "30-day mean"
+            },
+            "median_miss_points": {
+              "candidate": 0.698195,
+              "present": 0.699821,
+              "best_rule": 0.451932,
+              "best_rule_name": "7-day mean"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": -3.30822,
+          "wild": 2.37751
+        },
+        "holm_p_better": 1.0,
+        "holm_p_rules": 0.0715,
+        "verdict": "failed"
+      },
+      "Q1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.00441108,
+            "present": 0.00444893,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.0044711,
+            "gain_vs_present_percent": 0.850751,
+            "gain_vs_best_rule_percent": 1.34235
+          },
+          "B": {
+            "candidate": 0.00275632,
+            "present": 0.00278789,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.00290025,
+            "gain_vs_present_percent": 1.13251,
+            "gain_vs_best_rule_percent": 4.96277
+          },
+          "A+B": {
+            "candidate": 0.00346801,
+            "present": 0.00350228,
+            "best_rule": "last 365 days, weekday",
+            "best_rule_loss": 0.00357585,
+            "gain_vs_present_percent": 0.978575,
+            "gain_vs_best_rule_percent": 3.01584
+          }
+        },
+        "tests": {
+          "all days": {
+            "p_newey_west": 3.29644e-14,
+            "p_bootstrap": 0.0001,
+            "se": 5.03343e-05,
+            "t": 7.53804,
+            "p": 0.0001
+          },
+          "all days, weekday": {
+            "p_newey_west": 5.51356e-09,
+            "p_bootstrap": 0.0001,
+            "se": 5.32015e-05,
+            "t": 5.73307,
+            "p": 0.0001
+          },
+          "last 365 days": {
+            "p_newey_west": 0.000146737,
+            "p_bootstrap": 0.0002,
+            "se": 5.04043e-05,
+            "t": 3.62602,
+            "p": 0.0002
+          },
+          "last 365 days, weekday": {
+            "p_newey_west": 0.0324056,
+            "p_bootstrap": 0.0227,
+            "se": 5.83649e-05,
+            "t": 1.84736,
+            "p": 0.0324056
+          },
+          "model": {
+            "p_newey_west": 5.4024e-07,
+            "p_bootstrap": 0.0002,
+            "se": 7.00977e-06,
+            "t": 4.88828,
+            "p": 0.0002
+          }
+        },
+        "p_rules": 0.0324056,
+        "p_present": 0.0002,
+        "p_better": 0.0324056,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 0.497665,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 0.71573,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 4.05841,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 5.83671,
+        "plain_units": {
+          "A": {
+            "candidate": {
+              "coverage_percent": 91.0502,
+              "mean_width_points": 12.6597
+            },
+            "present": {
+              "coverage_percent": 90.9589,
+              "mean_width_points": 12.8122
+            }
+          },
+          "B": {
+            "candidate": {
+              "coverage_percent": 90.5582,
+              "mean_width_points": 8.03488
+            },
+            "present": {
+              "coverage_percent": 90.9028,
+              "mean_width_points": 8.19072
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 0.89899,
+          "wild": 1.02374
+        },
+        "holm_p_better": 0.421273,
+        "holm_p_rules": 0.155,
+        "verdict": "failed"
+      },
+      "F7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 0.174227,
+            "present": 0.174352,
+            "best_rule": "past frequency",
+            "best_rule_loss": 0.180106,
+            "gain_vs_present_percent": 0.0713772,
+            "gain_vs_best_rule_percent": 3.26427
+          },
+          "B": {
+            "candidate": 0.101687,
+            "present": 0.101323,
+            "best_rule": "last 365 days",
+            "best_rule_loss": 0.104658,
+            "gain_vs_present_percent": -0.359668,
+            "gain_vs_best_rule_percent": 2.8386
+          },
+          "A+B": {
+            "candidate": 0.132862,
+            "present": 0.132707,
+            "best_rule": "last 365 days",
+            "best_rule_loss": 0.138421,
+            "gain_vs_present_percent": -0.116293,
+            "gain_vs_best_rule_percent": 4.01625
+          }
+        },
+        "tests": {
+          "past frequency": {
+            "p_newey_west": 0.000403504,
+            "p_bootstrap": 0.0013,
+            "se": 0.0034191,
+            "t": 3.35443,
+            "p": 0.0013
+          },
+          "last 365 days": {
+            "p_newey_west": 0.0261091,
+            "p_bootstrap": 0.0379,
+            "se": 0.00285498,
+            "t": 1.94225,
+            "p": 0.0379
+          },
+          "model": {
+            "p_newey_west": 0.663585,
+            "p_bootstrap": 0.6956,
+            "se": 0.000364498,
+            "t": -0.422317,
+            "p": 0.6956
+          }
+        },
+        "p_rules": 0.0379,
+        "p_present": 0.6956,
+        "p_better": 0.6956,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": false,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 0.682943,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 0.982193,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 5.12843,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 7.37559,
+        "plain_units": {
+          "A": {
+            "candidate": {
+              "observed_percent_per_fifth": [
+                10.5505,
+                29.3578,
+                21.5596,
+                18.8073,
+                36.4055
+              ],
+              "stated_percent_per_fifth": [
+                13.0935,
+                18.5241,
+                21.9774,
+                28.1585,
+                38.4261
+              ]
+            },
+            "present": {
+              "observed_percent_per_fifth": [
+                11.0092,
+                27.0642,
+                22.9358,
+                20.6422,
+                35.023
+              ],
+              "stated_percent_per_fifth": [
+                12.9123,
+                17.8449,
+                21.1566,
+                27.0322,
+                37.3553
+              ]
+            }
+          },
+          "B": {
+            "candidate": {
+              "observed_percent_per_fifth": [
+                8.99654,
+                11.0727,
+                12.1107,
+                7.95848,
+                17.301
+              ],
+              "stated_percent_per_fifth": [
+                6.66158,
+                9.45133,
+                11.4496,
+                13.4309,
+                18.1515
+              ]
+            },
+            "present": {
+              "observed_percent_per_fifth": [
+                8.3045,
+                11.4187,
+                12.1107,
+                9.34256,
+                16.263
+              ],
+              "stated_percent_per_fifth": [
+                6.95821,
+                9.73717,
+                11.6563,
+                13.55,
+                18.1032
+              ]
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": -0.358858,
+          "wild": -0.0522403
+        },
+        "holm_p_better": 1.0,
+        "holm_p_rules": 0.155,
+        "verdict": "failed"
+      },
+      "M1": {
+        "cases": {
+          "A": 1095,
+          "B": 1451,
+          "A+B": 2546
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 1.16464,
+            "present": 1.17675,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 1.28704,
+            "gain_vs_present_percent": 1.02925,
+            "gain_vs_best_rule_percent": 9.51051
+          },
+          "B": {
+            "candidate": 0.723426,
+            "present": 0.738499,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 0.804702,
+            "gain_vs_present_percent": 2.04095,
+            "gain_vs_best_rule_percent": 10.1
+          },
+          "A+B": {
+            "candidate": 0.913186,
+            "present": 0.926985,
+            "best_rule": "7-day median, weekday",
+            "best_rule_loss": 1.01215,
+            "gain_vs_present_percent": 1.4886,
+            "gain_vs_best_rule_percent": 9.77763
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 1.01605e-89,
+            "p_bootstrap": 0.0001,
+            "se": 0.0172881,
+            "t": 20.8703,
+            "p": 0.0001
+          },
+          "7-day median": {
+            "p_newey_west": 5.74692e-25,
+            "p_bootstrap": 0.0001,
+            "se": 0.0158031,
+            "t": 10.3606,
+            "p": 0.0001
+          },
+          "30-day median": {
+            "p_newey_west": 2.83345e-19,
+            "p_bootstrap": 0.0001,
+            "se": 0.0210653,
+            "t": 8.96893,
+            "p": 0.0001
+          },
+          "90-day median": {
+            "p_newey_west": 2.09105e-20,
+            "p_bootstrap": 0.0001,
+            "se": 0.0253863,
+            "t": 9.26079,
+            "p": 0.0001
+          },
+          "365-day median": {
+            "p_newey_west": 7.8363e-23,
+            "p_bootstrap": 0.0001,
+            "se": 0.0281607,
+            "t": 9.85974,
+            "p": 0.0001
+          },
+          "all days, median": {
+            "p_newey_west": 1.55201e-28,
+            "p_bootstrap": 0.0001,
+            "se": 0.0307989,
+            "t": 11.1526,
+            "p": 0.0001
+          },
+          "7-day median, weekday": {
+            "p_newey_west": 3.23473e-10,
+            "p_bootstrap": 0.0001,
+            "se": 0.0159527,
+            "t": 6.2024,
+            "p": 0.0001
+          },
+          "30-day median, weekday": {
+            "p_newey_west": 2.09683e-09,
+            "p_bootstrap": 0.0001,
+            "se": 0.0215415,
+            "t": 5.89694,
+            "p": 0.0001
+          },
+          "all days, median, weekday": {
+            "p_newey_west": 4.17105e-20,
+            "p_bootstrap": 0.0001,
+            "se": 0.0316359,
+            "t": 9.1843,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 1.44057e-07,
+            "p_bootstrap": 0.0001,
+            "se": 0.00268157,
+            "t": 5.14487,
+            "p": 0.0001
+          }
+        },
+        "p_rules": 0.0001,
+        "p_present": 0.0001,
+        "p_better": 0.0001,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 0.719285,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 1.03446,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 3.91897,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 5.63618,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.16464,
+              "present": 1.17675,
+              "best_rule": 1.28704,
+              "best_rule_name": "7-day median, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.7401,
+              "present": 0.761691,
+              "best_rule": 0.758802,
+              "best_rule_name": "7-day median, weekday"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.723426,
+              "present": 0.738499,
+              "best_rule": 0.804702,
+              "best_rule_name": "7-day median, weekday"
+            },
+            "median_miss_points": {
+              "candidate": 0.509207,
+              "present": 0.542424,
+              "best_rule": 0.570415,
+              "best_rule_name": "30-day median, weekday"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 2.43243,
+          "wild": 0.977708
+        },
+        "verdict_outside_family": "better"
+      },
+      "M7": {
+        "cases": {
+          "A": 1089,
+          "B": 1445,
+          "A+B": 2534
+        },
+        "mean_loss": {
+          "A": {
+            "candidate": 1.04029,
+            "present": 1.05452,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 1.22954,
+            "gain_vs_present_percent": 1.34971,
+            "gain_vs_best_rule_percent": 15.392
+          },
+          "B": {
+            "candidate": 0.574846,
+            "present": 0.59348,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 0.667402,
+            "gain_vs_present_percent": 3.13977,
+            "gain_vs_best_rule_percent": 13.8682
+          },
+          "A+B": {
+            "candidate": 0.774871,
+            "present": 0.791614,
+            "best_rule": "30-day median of weeks",
+            "best_rule_loss": 0.908983,
+            "gain_vs_present_percent": 2.11499,
+            "gain_vs_best_rule_percent": 14.754
+          }
+        },
+        "tests": {
+          "last day": {
+            "p_newey_west": 1.67129e-77,
+            "p_bootstrap": 0.0001,
+            "se": 0.0219164,
+            "t": 19.2532,
+            "p": 0.0001
+          },
+          "last 7 days": {
+            "p_newey_west": 2.52378e-08,
+            "p_bootstrap": 0.0001,
+            "se": 0.0255989,
+            "t": 5.46618,
+            "p": 0.0001
+          },
+          "30-day median of weeks": {
+            "p_newey_west": 5.08005e-07,
+            "p_bootstrap": 0.0001,
+            "se": 0.0272964,
+            "t": 4.90055,
+            "p": 0.0001
+          },
+          "90-day median of weeks": {
+            "p_newey_west": 1.6659e-05,
+            "p_bootstrap": 0.0002,
+            "se": 0.0326374,
+            "t": 4.15699,
+            "p": 0.0002
+          },
+          "365-day median of weeks": {
+            "p_newey_west": 5.06436e-07,
+            "p_bootstrap": 0.0002,
+            "se": 0.0335447,
+            "t": 4.90116,
+            "p": 0.0002
+          },
+          "all days, median of weeks": {
+            "p_newey_west": 2.42297e-13,
+            "p_bootstrap": 0.0001,
+            "se": 0.0399425,
+            "t": 7.26773,
+            "p": 0.0001
+          },
+          "model": {
+            "p_newey_west": 2.55312e-08,
+            "p_bootstrap": 0.0001,
+            "se": 0.00305624,
+            "t": 5.46411,
+            "p": 0.0001
+          }
+        },
+        "p_rules": 0.0002,
+        "p_present": 0.0001,
+        "p_better": 0.0002,
+        "beats_rules_in_A_and_B": true,
+        "beats_present_in_A_and_B": true,
+        "smallest_detectable_gain_vs_present_percent_5_percent": 0.959969,
+        "smallest_detectable_gain_vs_present_percent_holm_strictest": 1.38061,
+        "smallest_detectable_gain_vs_best_rule_percent_5_percent": 7.46678,
+        "smallest_detectable_gain_vs_best_rule_percent_holm_strictest": 10.7385,
+        "plain_units": {
+          "A": {
+            "mean_miss_points": {
+              "candidate": 1.04029,
+              "present": 1.05452,
+              "best_rule": 1.22954,
+              "best_rule_name": "30-day median of weeks"
+            },
+            "median_miss_points": {
+              "candidate": 0.644004,
+              "present": 0.676598,
+              "best_rule": 0.709388,
+              "best_rule_name": "last 7 days"
+            }
+          },
+          "B": {
+            "mean_miss_points": {
+              "candidate": 0.574846,
+              "present": 0.59348,
+              "best_rule": 0.667402,
+              "best_rule_name": "30-day median of weeks"
+            },
+            "median_miss_points": {
+              "candidate": 0.433119,
+              "present": 0.454436,
+              "best_rule": 0.447576,
+              "best_rule_name": "30-day median of weeks"
+            }
+          }
+        },
+        "calm_and_wild_months_gain_vs_present_percent": {
+          "calm": 3.99378,
+          "wild": 1.23673
+        },
+        "verdict_outside_family": "better"
+      },
+      "realized_variance_secondary": {
+        "S1": {
+          "cases": 2546,
+          "best_rule": "7-day mean, weekday",
+          "gain_vs_present_percent": 1.20241,
+          "p_vs_present": 0.133508,
+          "smallest_detectable_gain_vs_present_percent": 2.69245,
+          "gain_vs_best_rule_percent": 23.2737,
+          "p_vs_best_rule": 0.0001,
+          "smallest_detectable_gain_vs_best_rule_percent": 10.425
+        },
+        "S7": {
+          "cases": 2534,
+          "best_rule": "30-day mean",
+          "gain_vs_present_percent": -0.326187,
+          "p_vs_present": 0.6103,
+          "smallest_detectable_gain_vs_present_percent": 3.28477,
+          "gain_vs_best_rule_percent": 24.4112,
+          "p_vs_best_rule": 0.0017,
+          "smallest_detectable_gain_vs_best_rule_percent": 18.8295
+        }
+      },
+      "mean_absolute_correction": {
+        "S1": 0.0860753,
+        "S7": 0.078815,
+        "Q1": 0.0604923,
+        "F7": 0.0641254,
+        "M1": 0.032333,
+        "M7": 0.027496
+      }
+    }
+  },
+  "fits": {
+    "N1": [
+      {
+        "year": 2020,
+        "cases": 1376,
+        "cases_btc": 1376,
+        "first_day": "2016-03-26",
+        "split_day": "2019-06-09",
+        "parameters": 599,
+        "epochs": [
+          80,
+          77,
+          78,
+          80,
+          80,
+          78,
+          80,
+          80,
+          79,
+          78
+        ],
+        "watch_score": [
+          0.94196,
+          0.93908,
+          0.94941,
+          0.94647,
+          0.94119,
+          0.94201,
+          0.94797,
+          0.94179,
+          0.94553,
+          0.95408
+        ],
+        "seconds": 9.82,
+        "forward_seconds": 6e-05
+      },
+      {
+        "year": 2021,
+        "cases": 1742,
+        "cases_btc": 1742,
+        "first_day": "2016-03-26",
+        "split_day": "2020-04-15",
+        "parameters": 599,
+        "epochs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "watch_score": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "seconds": 0.49,
+        "forward_seconds": 7e-05
+      },
+      {
+        "year": 2022,
+        "cases": 2107,
+        "cases_btc": 2107,
+        "first_day": "2016-03-26",
+        "split_day": "2021-02-19",
+        "parameters": 599,
+        "epochs": [
+          38,
+          40,
+          62,
+          22,
+          19,
+          44,
+          56,
+          28,
+          38,
+          26
+        ],
+        "watch_score": [
+          0.96633,
+          0.95771,
+          0.96196,
+          0.96163,
+          0.9611,
+          0.95785,
+          0.95355,
+          0.964,
+          0.96332,
+          0.96348
+        ],
+        "seconds": 6.38,
+        "forward_seconds": 5e-05
+      },
+      {
+        "year": 2023,
+        "cases": 2472,
+        "cases_btc": 2472,
+        "first_day": "2016-03-26",
+        "split_day": "2021-12-26",
+        "parameters": 599,
+        "epochs": [
+          80,
+          73,
+          73,
+          54,
+          80,
+          79,
+          53,
+          77,
+          74,
+          80
+        ],
+        "watch_score": [
+          0.95411,
+          0.95762,
+          0.94691,
+          0.9511,
+          0.95002,
+          0.94454,
+          0.95375,
+          0.95516,
+          0.94842,
+          0.95312
+        ],
+        "seconds": 8.82,
+        "forward_seconds": 5e-05
+      },
+      {
+        "year": 2024,
+        "cases": 2837,
+        "cases_btc": 2837,
+        "first_day": "2016-03-26",
+        "split_day": "2022-11-01",
+        "parameters": 599,
+        "epochs": [
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "watch_score": [
+          0.9978,
+          1.0,
+          1.0,
+          1.0,
+          0.9981,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "seconds": 0.67,
+        "forward_seconds": 5e-05
+      },
+      {
+        "year": 2025,
+        "cases": 3203,
+        "cases_btc": 3203,
+        "first_day": "2016-03-26",
+        "split_day": "2023-09-09",
+        "parameters": 599,
+        "epochs": [
+          70,
+          73,
+          73,
+          64,
+          58,
+          69,
+          69,
+          63,
+          28,
+          49
+        ],
+        "watch_score": [
+          0.95652,
+          0.9644,
+          0.96755,
+          0.96135,
+          0.96197,
+          0.96723,
+          0.96915,
+          0.96048,
+          0.96683,
+          0.96705
+        ],
+        "seconds": 8.97,
+        "forward_seconds": 5e-05
+      },
+      {
+        "year": 2026,
+        "cases": 3568,
+        "cases_btc": 3568,
+        "first_day": "2016-03-26",
+        "split_day": "2024-07-15",
+        "parameters": 599,
+        "epochs": [
+          77,
+          69,
+          80,
+          70,
+          64,
+          78,
+          77,
+          74,
+          71,
+          70
+        ],
+        "watch_score": [
+          0.96113,
+          0.96062,
+          0.96202,
+          0.97292,
+          0.9597,
+          0.96015,
+          0.96645,
+          0.96007,
+          0.95871,
+          0.9515
+        ],
+        "seconds": 9.81,
+        "forward_seconds": 6e-05
+      }
+    ],
+    "N2": [
+      {
+        "year": 2020,
+        "cases": 1376,
+        "cases_btc": 1376,
+        "first_day": "2016-03-26",
+        "split_day": "2019-06-09",
+        "parameters": 4999,
+        "epochs": [
+          7,
+          7,
+          6,
+          8,
+          4,
+          8,
+          4,
+          7,
+          1,
+          7
+        ],
+        "watch_score": [
+          0.98175,
+          0.98488,
+          0.97206,
+          0.95464,
+          0.98121,
+          0.96288,
+          0.97848,
+          0.97899,
+          0.98954,
+          0.95082
+        ],
+        "seconds": 5.42,
+        "forward_seconds": 0.00016
+      },
+      {
+        "year": 2021,
+        "cases": 1742,
+        "cases_btc": 1742,
+        "first_day": "2016-03-26",
+        "split_day": "2020-04-15",
+        "parameters": 4999,
+        "epochs": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "watch_score": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "seconds": 1.46,
+        "forward_seconds": 0.00019
+      },
+      {
+        "year": 2022,
+        "cases": 2107,
+        "cases_btc": 2107,
+        "first_day": "2016-03-26",
+        "split_day": "2021-02-19",
+        "parameters": 4999,
+        "epochs": [
+          8,
+          4,
+          5,
+          7,
+          7,
+          5,
+          5,
+          6,
+          5,
+          7
+        ],
+        "watch_score": [
+          0.96281,
+          0.98095,
+          0.98724,
+          0.95557,
+          0.96487,
+          0.97142,
+          0.9794,
+          0.97554,
+          0.97247,
+          0.98277
+        ],
+        "seconds": 3.65,
+        "forward_seconds": 0.00025
+      },
+      {
+        "year": 2023,
+        "cases": 2472,
+        "cases_btc": 2472,
+        "first_day": "2016-03-26",
+        "split_day": "2021-12-26",
+        "parameters": 4999,
+        "epochs": [
+          7,
+          4,
+          4,
+          12,
+          4,
+          6,
+          6,
+          4,
+          6,
+          5
+        ],
+        "watch_score": [
+          0.97619,
+          0.9858,
+          0.98564,
+          0.96129,
+          0.97756,
+          0.97759,
+          0.97442,
+          0.99123,
+          0.9669,
+          0.98549
+        ],
+        "seconds": 5.31,
+        "forward_seconds": 0.0003
+      },
+      {
+        "year": 2024,
+        "cases": 2837,
+        "cases_btc": 2837,
+        "first_day": "2016-03-26",
+        "split_day": "2022-11-01",
+        "parameters": 4999,
+        "epochs": [
+          11,
+          7,
+          0,
+          17,
+          10,
+          9,
+          13,
+          11,
+          5,
+          9
+        ],
+        "watch_score": [
+          0.96486,
+          0.9752,
+          1.0,
+          0.96739,
+          0.98999,
+          0.98157,
+          0.95469,
+          0.97211,
+          0.9894,
+          0.9738
+        ],
+        "seconds": 6.55,
+        "forward_seconds": 0.00022
+      },
+      {
+        "year": 2025,
+        "cases": 3203,
+        "cases_btc": 3203,
+        "first_day": "2016-03-26",
+        "split_day": "2023-09-09",
+        "parameters": 4999,
+        "epochs": [
+          4,
+          8,
+          7,
+          4,
+          1,
+          11,
+          5,
+          9,
+          9,
+          12
+        ],
+        "watch_score": [
+          0.99577,
+          0.99301,
+          0.98815,
+          0.99447,
+          0.99537,
+          0.9777,
+          0.9872,
+          0.96978,
+          0.98346,
+          0.97761
+        ],
+        "seconds": 5.21,
+        "forward_seconds": 0.00025
+      },
+      {
+        "year": 2026,
+        "cases": 3568,
+        "cases_btc": 3568,
+        "first_day": "2016-03-26",
+        "split_day": "2024-07-15",
+        "parameters": 4999,
+        "epochs": [
+          16,
+          25,
+          13,
+          0,
+          15,
+          22,
+          35,
+          18,
+          0,
+          15
+        ],
+        "watch_score": [
+          0.98466,
+          0.99421,
+          0.99297,
+          1.0,
+          0.95716,
+          0.97909,
+          0.97358,
+          0.94931,
+          1.0,
+          0.99431
+        ],
+        "seconds": 11.41,
+        "forward_seconds": 0.00026
+      }
+    ],
+    "N3": [
+      {
+        "year": 2020,
+        "cases": 3023,
+        "cases_btc": 1376,
+        "first_day": "2016-03-26",
+        "split_day": "2019-06-09",
+        "parameters": 5095,
+        "epochs": [
+          13,
+          9,
+          12,
+          7,
+          13,
+          5,
+          18,
+          7,
+          11,
+          19
+        ],
+        "watch_score": [
+          0.95708,
+          0.96345,
+          0.91735,
+          0.97168,
+          0.9726,
+          0.96767,
+          0.95772,
+          0.93616,
+          0.96775,
+          0.94919
+        ],
+        "seconds": 14.53,
+        "forward_seconds": 0.00018
+      },
+      {
+        "year": 2021,
+        "cases": 4853,
+        "cases_btc": 1742,
+        "first_day": "2016-03-26",
+        "split_day": "2020-04-15",
+        "parameters": 5095,
+        "epochs": [
+          2,
+          7,
+          6,
+          8,
+          5,
+          5,
+          11,
+          6,
+          11,
+          5
+        ],
+        "watch_score": [
+          0.97762,
+          0.95539,
+          0.98471,
+          0.98297,
+          0.96443,
+          0.97013,
+          0.97286,
+          0.98423,
+          0.98536,
+          0.97713
+        ],
+        "seconds": 8.12,
+        "forward_seconds": 0.00025
+      },
+      {
+        "year": 2022,
+        "cases": 6760,
+        "cases_btc": 2107,
+        "first_day": "2016-03-26",
+        "split_day": "2021-02-19",
+        "parameters": 5095,
+        "epochs": [
+          10,
+          12,
+          9,
+          8,
+          10,
+          13,
+          13,
+          14,
+          11,
+          9
+        ],
+        "watch_score": [
+          0.91985,
+          0.95776,
+          0.95341,
+          0.94355,
+          0.95647,
+          0.9624,
+          0.93984,
+          0.94446,
+          0.93813,
+          0.94308
+        ],
+        "seconds": 11.06,
+        "forward_seconds": 0.00038
+      },
+      {
+        "year": 2023,
+        "cases": 8950,
+        "cases_btc": 2472,
+        "first_day": "2016-03-26",
+        "split_day": "2021-12-26",
+        "parameters": 5095,
+        "epochs": [
+          13,
+          10,
+          1,
+          11,
+          12,
+          3,
+          5,
+          10,
+          4,
+          14
+        ],
+        "watch_score": [
+          0.97927,
+          0.99072,
+          0.99536,
+          0.9841,
+          0.98135,
+          0.99237,
+          0.9896,
+          0.98535,
+          0.99444,
+          0.99319
+        ],
+        "seconds": 12.81,
+        "forward_seconds": 0.00036
+      },
+      {
+        "year": 2024,
+        "cases": 11140,
+        "cases_btc": 2837,
+        "first_day": "2016-03-26",
+        "split_day": "2022-11-01",
+        "parameters": 5095,
+        "epochs": [
+          10,
+          5,
+          1,
+          8,
+          29,
+          24,
+          3,
+          3,
+          2,
+          18
+        ],
+        "watch_score": [
+          0.97282,
+          0.96675,
+          0.98744,
+          0.9673,
+          0.99423,
+          0.98905,
+          0.97455,
+          0.98128,
+          0.98346,
+          0.97086
+        ],
+        "seconds": 20.87,
+        "forward_seconds": 0.0004
+      },
+      {
+        "year": 2025,
+        "cases": 13336,
+        "cases_btc": 3203,
+        "first_day": "2016-03-26",
+        "split_day": "2023-09-09",
+        "parameters": 5095,
+        "epochs": [
+          1,
+          6,
+          6,
+          3,
+          2,
+          6,
+          2,
+          6,
+          1,
+          5
+        ],
+        "watch_score": [
+          0.99453,
+          0.99448,
+          0.98493,
+          0.99098,
+          0.99,
+          0.98332,
+          0.98758,
+          0.97255,
+          0.99727,
+          0.99192
+        ],
+        "seconds": 6.83,
+        "forward_seconds": 0.00045
+      },
+      {
+        "year": 2026,
+        "cases": 15526,
+        "cases_btc": 3568,
+        "first_day": "2016-03-26",
+        "split_day": "2024-07-15",
+        "parameters": 5095,
+        "epochs": [
+          3,
+          2,
+          1,
+          1,
+          3,
+          2,
+          2,
+          1,
+          2,
+          0
+        ],
+        "watch_score": [
+          0.99259,
+          0.99307,
+          0.99964,
+          0.99629,
+          0.98672,
+          0.9941,
+          0.99482,
+          0.99833,
+          0.98587,
+          1.0
+        ],
+        "seconds": 5.7,
+        "forward_seconds": 0.00027
+      }
+    ]
+  },
+  "single_members": {
+    "N1": {
+      "S1": {
+        "gain_vs_present_percent": [
+          -0.553732,
+          -0.0870126,
+          1.02017,
+          -0.164064,
+          0.9163,
+          0.471306,
+          0.38303,
+          -0.28068,
+          -0.0762569,
+          -0.812608
+        ],
+        "verdict": [
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": -0.812608,
+          "max": 1.02017,
+          "sd": 0.60264
+        }
+      },
+      "S7": {
+        "gain_vs_present_percent": [
+          0.12519,
+          -2.98703,
+          -1.67057,
+          -2.04964,
+          -1.39318,
+          -1.43424,
+          -2.75556,
+          -2.73848,
+          -2.7906,
+          -2.97904
+        ],
+        "verdict": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": -2.98703,
+          "max": 0.12519,
+          "sd": 0.996908
+        }
+      },
+      "Q1": {
+        "gain_vs_present_percent": [
+          1.21488,
+          0.513406,
+          0.669444,
+          0.321095,
+          0.861498,
+          0.883375,
+          0.901127,
+          1.59087,
+          0.875724,
+          0.844626
+        ],
+        "verdict": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": 0.321095,
+          "max": 1.59087,
+          "sd": 0.351048
+        }
+      },
+      "F7": {
+        "gain_vs_present_percent": [
+          -0.41378,
+          -1.05004,
+          -0.822592,
+          -0.839528,
+          -1.05061,
+          -1.05231,
+          -0.517239,
+          -1.01754,
+          -0.630459,
+          -1.20844
+        ],
+        "verdict": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": -1.20844,
+          "max": -0.41378,
+          "sd": 0.263895
+        }
+      }
+    },
+    "N2": {
+      "S1": {
+        "gain_vs_present_percent": [
+          -0.184051,
+          -1.64753,
+          -2.01099,
+          -1.4441,
+          -1.09164,
+          -1.86716,
+          1.13805,
+          -1.37681,
+          1.84683,
+          -0.966113
+        ],
+        "verdict": [
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": -2.01099,
+          "max": 1.84683,
+          "sd": 1.30424
+        }
+      },
+      "S7": {
+        "gain_vs_present_percent": [
+          -7.22717,
+          -8.00422,
+          -7.17079,
+          -6.28871,
+          -7.46563,
+          -11.3879,
+          -1.26397,
+          -9.16168,
+          -4.32824,
+          -8.77284
+        ],
+        "verdict": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": -11.3879,
+          "max": -1.26397,
+          "sd": 2.765
+        }
+      },
+      "Q1": {
+        "gain_vs_present_percent": [
+          0.225158,
+          1.12934,
+          1.15917,
+          -0.148488,
+          1.13561,
+          0.471402,
+          1.11579,
+          1.13106,
+          1.43638,
+          0.342131
+        ],
+        "verdict": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": -0.148488,
+          "max": 1.43638,
+          "sd": 0.52832
+        }
+      },
+      "F7": {
+        "gain_vs_present_percent": [
+          -0.547053,
+          -1.06051,
+          -0.660751,
+          -1.29836,
+          -1.11988,
+          -1.43901,
+          -1.04121,
+          -0.811502,
+          -0.00747606,
+          -1.05679
+        ],
+        "verdict": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": -1.43901,
+          "max": -0.00747606,
+          "sd": 0.415521
+        }
+      }
+    },
+    "N3": {
+      "S1": {
+        "gain_vs_present_percent": [
+          0.608921,
+          0.747931,
+          -0.109695,
+          2.00719,
+          1.23853,
+          -0.576381,
+          -0.915287,
+          -0.250384,
+          1.23059,
+          -1.59366
+        ],
+        "verdict": [
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better",
+          "useful, not better"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": -1.59366,
+          "max": 2.00719,
+          "sd": 1.11662
+        }
+      },
+      "S7": {
+        "gain_vs_present_percent": [
+          -2.50867,
+          -4.18584,
+          -1.97121,
+          -1.45146,
+          -3.31274,
+          -5.95811,
+          -3.83584,
+          -0.752397,
+          -1.14009,
+          -4.58651
+        ],
+        "verdict": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": -5.95811,
+          "max": -0.752397,
+          "sd": 1.68885
+        }
+      },
+      "Q1": {
+        "gain_vs_present_percent": [
+          1.13901,
+          2.08072,
+          1.48496,
+          1.88949,
+          1.95406,
+          2.08128,
+          1.21721,
+          1.48102,
+          1.74888,
+          1.29886
+        ],
+        "verdict": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": 1.13901,
+          "max": 2.08128,
+          "sd": 0.358558
+        }
+      },
+      "F7": {
+        "gain_vs_present_percent": [
+          -0.173045,
+          0.525705,
+          0.63203,
+          0.370184,
+          -0.987784,
+          0.396298,
+          0.460113,
+          1.27966,
+          0.0766093,
+          -0.666505
+        ],
+        "verdict": [
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed",
+          "failed"
+        ],
+        "members_with_other_verdict": 0,
+        "spread": {
+          "min": -0.987784,
+          "max": 1.27966,
+          "sd": 0.659027
+        }
+      }
+    }
+  },
+  "controls": {},
+  "present_and_rules": {
+    "S1": {
+      "A": {
+        "last day": 0.904146,
+        "7-day mean": 0.576323,
+        "30-day mean": 0.686749,
+        "all days": 0.771291,
+        "7-day mean, weekday": 0.545125,
+        "30-day mean, weekday": 0.665228,
+        "all days, weekday": 0.753656,
+        "model": 0.472115,
+        "90-day mean": 0.74088,
+        "365-day mean": 0.75937
+      },
+      "B": {
+        "last day": 1.08883,
+        "7-day mean": 0.558962,
+        "30-day mean": 0.57971,
+        "all days": 0.918025,
+        "7-day mean, weekday": 0.491421,
+        "30-day mean, weekday": 0.52414,
+        "all days, weekday": 0.888064,
+        "model": 0.415434,
+        "90-day mean": 0.618531,
+        "365-day mean": 0.642959
+      }
+    },
+    "S7": {
+      "A": {
+        "last day": 1.1255,
+        "7-day mean": 0.530933,
+        "30-day mean": 0.490526,
+        "all days": 0.457282,
+        "model": 0.353684,
+        "90-day mean": 0.50151,
+        "365-day mean": 0.457914
+      },
+      "B": {
+        "last day": 1.54624,
+        "7-day mean": 0.275706,
+        "30-day mean": 0.25323,
+        "all days": 0.546712,
+        "model": 0.212899,
+        "90-day mean": 0.266601,
+        "365-day mean": 0.274759
+      }
+    },
+    "Q1": {
+      "A": {
+        "all days": 0.00459627,
+        "all days, weekday": 0.00451638,
+        "last 365 days": 0.00455875,
+        "last 365 days, weekday": 0.0044711,
+        "model": 0.00444893
+      },
+      "B": {
+        "all days": 0.00328245,
+        "all days, weekday": 0.00321214,
+        "last 365 days": 0.00296563,
+        "last 365 days, weekday": 0.00290025,
+        "model": 0.00278789
+      }
+    },
+    "F7": {
+      "A": {
+        "past frequency": 0.180106,
+        "last 365 days": 0.183221,
+        "model": 0.174352
+      },
+      "B": {
+        "past frequency": 0.117421,
+        "last 365 days": 0.104658,
+        "model": 0.101323
+      }
+    },
+    "M1": {
+      "A": {
+        "last day": 1.5733,
+        "7-day median": 1.3314,
+        "30-day median": 1.37895,
+        "90-day median": 1.437,
+        "365-day median": 1.52032,
+        "all days, median": 1.5299,
+        "7-day median, weekday": 1.28704,
+        "30-day median, weekday": 1.33431,
+        "all days, median, weekday": 1.49655,
+        "model": 1.17675
+      },
+      "B": {
+        "last day": 1.04824,
+        "7-day median": 0.884927,
+        "30-day median": 0.893275,
+        "90-day median": 0.930484,
+        "365-day median": 0.942295,
+        "all days, median": 1.0506,
+        "7-day median, weekday": 0.804702,
+        "30-day median, weekday": 0.818321,
+        "all days, median, weekday": 0.982866,
+        "model": 0.738499
+      }
+    },
+    "M7": {
+      "A": {
+        "last day": 1.51905,
+        "last 7 days": 1.24351,
+        "30-day median of weeks": 1.22954,
+        "90-day median of weeks": 1.23191,
+        "365-day median of weeks": 1.28958,
+        "all days, median of weeks": 1.27052,
+        "model": 1.05452
+      },
+      "B": {
+        "last day": 0.955903,
+        "last 7 days": 0.667705,
+        "30-day median of weeks": 0.667402,
+        "90-day median of weeks": 0.668965,
+        "365-day median of weeks": 0.67602,
+        "all days, median of weeks": 0.911705,
+        "model": 0.59348
+      }
+    }
+  },
+  "wild_days": {
+    "btc": [
+      {
+        "day": "2011-09-01",
+        "garman_klass": 0.105163
+      },
+      {
+        "day": "2012-01-31",
+        "garman_klass": 0.119366
+      },
+      {
+        "day": "2013-04-10",
+        "garman_klass": 0.811375
+      },
+      {
+        "day": "2013-04-11",
+        "garman_klass": 0.642986
+      },
+      {
+        "day": "2013-04-12",
+        "garman_klass": 0.379817
+      },
+      {
+        "day": "2013-04-15",
+        "garman_klass": 0.111521
+      },
+      {
+        "day": "2013-04-16",
+        "garman_klass": 0.121685
+      },
+      {
+        "day": "2013-04-17",
+        "garman_klass": 0.10544
+      },
+      {
+        "day": "2013-11-19",
+        "garman_klass": 0.220335
+      },
+      {
+        "day": "2013-12-18",
+        "garman_klass": 0.140261
+      }
+    ],
+    "eth": [
+      {
+        "day": "2020-03-13",
+        "garman_klass": 0.117414
+      },
+      {
+        "day": "2021-05-19",
+        "garman_klass": 0.1524
+      }
+    ],
+    "ltc": [
+      {
+        "day": "2017-06-19",
+        "garman_klass": 0.761371
+      },
+      {
+        "day": "2017-09-15",
+        "garman_klass": 0.122232
+      },
+      {
+        "day": "2017-12-22",
+        "garman_klass": 0.158145
+      },
+      {
+        "day": "2020-03-13",
+        "garman_klass": 0.110149
+      },
+      {
+        "day": "2020-06-09",
+        "garman_klass": 0.362767
+      },
+      {
+        "day": "2021-05-19",
+        "garman_klass": 0.169854
+      },
+      {
+        "day": "2025-10-10",
+        "garman_klass": 0.176785
+      }
+    ],
+    "xrp": [
+      {
+        "day": "2017-01-27",
+        "garman_klass": 0.298877
+      },
+      {
+        "day": "2017-04-02",
+        "garman_klass": 2.07026
+      },
+      {
+        "day": "2017-04-03",
+        "garman_klass": 0.247753
+      },
+      {
+        "day": "2017-05-08",
+        "garman_klass": 0.199536
+      },
+      {
+        "day": "2017-05-09",
+        "garman_klass": 0.172613
+      },
+      {
+        "day": "2017-05-27",
+        "garman_klass": 0.255547
+      },
+      {
+        "day": "2017-12-12",
+        "garman_klass": 0.13447
+      },
+      {
+        "day": "2017-12-22",
+        "garman_klass": 0.192327
+      },
+      {
+        "day": "2018-01-16",
+        "garman_klass": 0.172913
+      },
+      {
+        "day": "2018-01-17",
+        "garman_klass": 0.105789
+      },
+      {
+        "day": "2018-09-21",
+        "garman_klass": 0.152025
+      },
+      {
+        "day": "2020-12-23",
+        "garman_klass": 0.175226
+      },
+      {
+        "day": "2021-01-30",
+        "garman_klass": 0.113635
+      },
+      {
+        "day": "2021-02-01",
+        "garman_klass": 0.243669
+      },
+      {
+        "day": "2023-07-13",
+        "garman_klass": 0.130517
+      },
+      {
+        "day": "2025-02-03",
+        "garman_klass": 0.102719
+      },
+      {
+        "day": "2025-10-10",
+        "garman_klass": 0.160798
+      },
+      {
+        "day": "2026-08-22",
+        "garman_klass": 0.107797
+      }
+    ],
+    "bch": [
+      {
+        "day": "2017-12-05",
+        "garman_klass": 2.12661
+      },
+      {
+        "day": "2017-12-22",
+        "garman_klass": 0.157984
+      },
+      {
+        "day": "2018-12-20",
+        "garman_klass": 0.107309
+      },
+      {
+        "day": "2020-03-13",
+        "garman_klass": 0.101198
+      },
+      {
+        "day": "2021-05-19",
+        "garman_klass": 0.250474
+      },
+      {
+        "day": "2023-06-10",
+        "garman_klass": 0.129821
+      }
+    ],
+    "xlm": [
+      {
+        "day": "2021-01-06",
+        "garman_klass": 0.134017
+      },
+      {
+        "day": "2021-05-19",
+        "garman_klass": 0.251752
+      },
+      {
+        "day": "2023-07-13",
+        "garman_klass": 0.182392
+      }
+    ]
+  },
+  "daily_file_check": {
+    "days_in_both": 5470,
+    "days_that_differ_from_hourly": 147,
+    "examples": [
+      "2012-01-03",
+      "2012-01-04",
+      "2012-01-05",
+      "2012-01-07",
+      "2012-01-08",
+      "2012-01-09",
+      "2012-01-10",
+      "2012-01-12",
+      "2012-01-13",
+      "2012-01-15"
+    ]
+  }
+}

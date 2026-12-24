@@ -1,0 +1,335 @@
+{
+ "plan": "PLAN.md",
+ "tests": {
+  "1 day": {
+   "first_day": "2021-01-01",
+   "last_day": "2026-12-21",
+   "days": 2181,
+   "gain_of_uncorrected_loss_percent": {
+    "uncorrected": {
+     "to 2022": -3.98,
+     "since 2023": -0.85,
+     "both": -2.15
+    },
+    "last day": {
+     "to 2022": 24.28,
+     "since 2023": 28.05,
+     "both": 26.49
+    },
+    "7-day median": {
+     "to 2022": 10.04,
+     "since 2023": 10.52,
+     "both": 10.33
+    },
+    "30-day median": {
+     "to 2022": 11.39,
+     "since 2023": 13.23,
+     "both": 12.46
+    },
+    "90-day median": {
+     "to 2022": 16.69,
+     "since 2023": 18.99,
+     "both": 18.04
+    },
+    "365-day median": {
+     "to 2022": 26.46,
+     "since 2023": 20.73,
+     "both": 23.1
+    },
+    "all days, median": {
+     "to 2022": 24.86,
+     "since 2023": 36.25,
+     "both": 31.54
+    },
+    "7-day median, weekday": {
+     "to 2022": 7.8,
+     "since 2023": 7.05,
+     "both": 7.36
+    },
+    "30-day median, weekday": {
+     "to 2022": 9.37,
+     "since 2023": 9.56,
+     "both": 9.48
+    },
+    "all days, median, weekday": {
+     "to 2022": 22.58,
+     "since 2023": 33.19,
+     "both": 28.81
+    },
+    "bitcoin coefficients": {
+     "to 2022": -1.46,
+     "since 2023": -5.78,
+     "both": -3.99
+    }
+   },
+   "p": {
+    "uncorrected": 0.9999,
+    "last day": 0.0001,
+    "7-day median": 0.0001,
+    "30-day median": 0.0001,
+    "90-day median": 0.0001,
+    "365-day median": 0.0001,
+    "all days, median": 0.0001,
+    "7-day median, weekday": 0.0001,
+    "30-day median, weekday": 0.0001,
+    "all days, median, weekday": 0.0001
+   },
+   "largest_p": 0.9998627618167789,
+   "lower_loss_everywhere": false,
+   "smallest_detectable_gain_percent": 1.46,
+   "p_bitcoin_coefficients": 1.0,
+   "without_one_coin": {
+    "eth": -2.21,
+    "ltc": -1.99,
+    "xrp": -2.35,
+    "bch": -2.51,
+    "xlm": -1.67
+   },
+   "coins": {
+    "eth": {
+     "first_day": "2021-01-01",
+     "days": 2181,
+     "training_days_first_fit": 732,
+     "average_miss_points": {
+      "uncorrected": 1.149,
+      "corrected": 1.176,
+      "best rule (7-day median, weekday)": 1.288
+     },
+     "gain_percent": {
+      "to 2022": -3.18,
+      "since 2023": -1.66,
+      "both": -2.32
+     },
+     "p_uncorrected": 0.9998938011205755
+    },
+    "ltc": {
+     "first_day": "2021-01-01",
+     "days": 2181,
+     "training_days_first_fit": 793,
+     "average_miss_points": {
+      "uncorrected": 1.381,
+      "corrected": 1.411,
+      "best rule (7-day median, weekday)": 1.476
+     },
+     "gain_percent": {
+      "to 2022": -5.58,
+      "since 2023": 0.19,
+      "both": -2.2
+     },
+     "p_uncorrected": 0.9924382233243504
+    },
+    "xrp": {
+     "first_day": "2021-01-01",
+     "days": 2181,
+     "training_days_first_fit": 960,
+     "average_miss_points": {
+      "uncorrected": 1.633,
+      "corrected": 1.653,
+      "best rule (7-day median, weekday)": 1.796
+     },
+     "gain_percent": {
+      "to 2022": -4.19,
+      "since 2023": 1.01,
+      "both": -1.21
+     },
+     "p_uncorrected": 0.9204153480667652
+    },
+    "bch": {
+     "first_day": "2022-01-01",
+     "days": 1816,
+     "training_days_first_fit": 987,
+     "average_miss_points": {
+      "uncorrected": 1.379,
+      "corrected": 1.372,
+      "best rule (7-day median, weekday)": 1.48
+     },
+     "gain_percent": {
+      "to 2022": 1.37,
+      "since 2023": 0.33,
+      "both": 0.54
+     },
+     "p_uncorrected": 0.08170846803025651
+    },
+    "xlm": {
+     "first_day": "2024-01-01",
+     "days": 1086,
+     "training_days_first_fit": 811,
+     "average_miss_points": {
+      "uncorrected": 1.385,
+      "corrected": 1.448,
+      "best rule (7-day median, weekday)": 1.544
+     },
+     "gain_percent": {
+      "since 2023": -4.57,
+      "both": -4.57
+     },
+     "p_uncorrected": 0.9952474709285297
+    }
+   },
+   "p_corrected_2": 1,
+   "verdict": "failed"
+  },
+  "7 days": {
+   "first_day": "2021-01-01",
+   "last_day": "2026-12-15",
+   "days": 2175,
+   "gain_of_uncorrected_loss_percent": {
+    "uncorrected": {
+     "to 2022": -4.15,
+     "since 2023": -4.95,
+     "both": -4.62
+    },
+    "last day": {
+     "to 2022": 32.47,
+     "since 2023": 35.79,
+     "both": 34.42
+    },
+    "last 7 days": {
+     "to 2022": 18.56,
+     "since 2023": 10.97,
+     "both": 14.1
+    },
+    "30-day median of weeks": {
+     "to 2022": 4.35,
+     "since 2023": 6.87,
+     "both": 5.83
+    },
+    "90-day median of weeks": {
+     "to 2022": 6.85,
+     "since 2023": 5.94,
+     "both": 6.31
+    },
+    "365-day median of weeks": {
+     "to 2022": 21.84,
+     "since 2023": 6.0,
+     "both": 12.54
+    },
+    "all days, median of weeks": {
+     "to 2022": 17.47,
+     "since 2023": 31.21,
+     "both": 25.53
+    },
+    "bitcoin coefficients": {
+     "to 2022": -9.17,
+     "since 2023": -12.85,
+     "both": -11.33
+    }
+   },
+   "p": {
+    "uncorrected": 0.9937,
+    "last day": 0.0001,
+    "last 7 days": 0.0007,
+    "30-day median of weeks": 0.0531,
+    "90-day median of weeks": 0.0785,
+    "365-day median of weeks": 0.0008,
+    "all days, median of weeks": 0.0001
+   },
+   "largest_p": 0.9937426344285435,
+   "lower_loss_everywhere": false,
+   "smallest_detectable_gain_percent": 4.58,
+   "p_bitcoin_coefficients": 0.9999492416136259,
+   "without_one_coin": {
+    "eth": -0.89,
+    "ltc": -6.4,
+    "xrp": -6.08,
+    "bch": -5.67,
+    "xlm": -3.97
+   },
+   "coins": {
+    "eth": {
+     "first_day": "2022-01-01",
+     "days": 1810,
+     "training_days_first_fit": 1091,
+     "average_miss_points": {
+      "uncorrected": 0.909,
+      "corrected": 1.066,
+      "best rule (90-day median of weeks)": 0.941
+     },
+     "gain_percent": {
+      "to 2022": -5.66,
+      "since 2023": -21.58,
+      "both": -17.31
+     },
+     "p_uncorrected": 0.999964748119014
+    },
+    "ltc": {
+     "first_day": "2021-01-01",
+     "days": 2175,
+     "training_days_first_fit": 787,
+     "average_miss_points": {
+      "uncorrected": 1.283,
+      "corrected": 1.289,
+      "best rule (30-day median of weeks)": 1.409
+     },
+     "gain_percent": {
+      "to 2022": -3.07,
+      "since 2023": 1.35,
+      "both": -0.46
+     },
+     "p_uncorrected": 0.6615
+    },
+    "xrp": {
+     "first_day": "2021-01-01",
+     "days": 2175,
+     "training_days_first_fit": 954,
+     "average_miss_points": {
+      "uncorrected": 1.624,
+      "corrected": 1.589,
+      "best rule (90-day median of weeks)": 1.723
+     },
+     "gain_percent": {
+      "to 2022": -3.63,
+      "since 2023": 6.24,
+      "both": 2.15
+     },
+     "p_uncorrected": 0.2568
+    },
+    "bch": {
+     "first_day": "2022-01-01",
+     "days": 1810,
+     "training_days_first_fit": 981,
+     "average_miss_points": {
+      "uncorrected": 1.215,
+      "corrected": 1.217,
+      "best rule (365-day median of weeks)": 1.285
+     },
+     "gain_percent": {
+      "to 2022": 2.94,
+      "since 2023": -1.03,
+      "both": -0.18
+     },
+     "p_uncorrected": 0.5710264849534359
+    },
+    "xlm": {
+     "first_day": "2024-01-01",
+     "days": 1080,
+     "training_days_first_fit": 805,
+     "average_miss_points": {
+      "uncorrected": 1.359,
+      "corrected": 1.416,
+      "best rule (last 7 days)": 1.593
+     },
+     "gain_percent": {
+      "since 2023": -4.21,
+      "both": -4.21
+     },
+     "p_uncorrected": 0.8404141057051113
+    }
+   },
+   "p_corrected_2": 1,
+   "verdict": "failed"
+  }
+ },
+ "own_uncorrected_forecast_largest_relative_difference": {
+  "eth 1": 1.474376176702208e-13,
+  "ltc 1": 1.865174681370263e-13,
+  "xrp 1": 2.8765878568037806e-13,
+  "bch 1": 3.4650060598551136e-13,
+  "xlm 1": 1.8829382497642655e-13,
+  "eth 7": 3.019806626980426e-14,
+  "ltc 7": 3.497202527569243e-14,
+  "xrp 7": 5.861977570020827e-14,
+  "bch 7": 3.452793606584237e-14,
+  "xlm 7": 7.016609515630989e-14
+ }
+}

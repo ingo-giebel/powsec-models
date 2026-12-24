@@ -1,0 +1,22 @@
+leverage rule: open interest 420,000 BTC, trigger 0.08, band 0.12
+a jump alone triggers the rule if its log size is below -0.0834: probability 0.48 per jump
+hourly sale that puts depth at its floor: 1.06 bn USD = 15,713 BTC at 67,467
+
+jump -0.10: drawdown 0.0952, forced sale 49,853 BTC = 3.04 bn USD
+  step  1 h, depth link on : depth factor 0.12, permanent -0.264 log (-23%), temporary -0.148; close 40,435
+  step 24 h, depth link on : depth factor 0.78, permanent -0.041 log (-4%), temporary -0.064; close 54,954
+  step  1 h, depth link off: depth factor 1.00, permanent -0.032 log (-3%), temporary -0.037; close 56,980
+
+jump -0.14: drawdown 0.1306, forced sale 144,596 BTC = 8.48 bn USD
+  step  1 h, depth link on : depth factor 0.12, permanent -0.736 log (-52%), temporary -0.288; close 21,069
+  step 24 h, depth link on : depth factor 0.49, permanent -0.179 log (-16%), temporary -0.168; close 41,451
+  step  1 h, depth link off: depth factor 1.00, permanent -0.088 log (-8%), temporary -0.072; close 49,939
+
+jump -0.20: drawdown 0.1813, forced sale 239,389 BTC = 13.22 bn USD
+  step  1 h, depth link on : depth factor 0.12, permanent -1.148 log (-68%), temporary -0.384; close 11,940
+  step 24 h, depth link on : depth factor 0.33, permanent -0.415 log (-34%), temporary -0.290; close 27,307
+  step  1 h, depth link off: depth factor 1.00, permanent -0.138 log (-13%), temporary -0.097; close 43,691
+
+fund rule: a fall of 10% (log -0.105) over 10 days withdraws 11,550 BTC per day = 0.91% of opening holdings per day
+  permanent impact of that day's sale, depth unchanged, 55% lit: -0.0045 log per day
+  selling all opening fund holdings at unchanged depth and price, fully lit: -0.89 log

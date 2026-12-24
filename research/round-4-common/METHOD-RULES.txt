@@ -1,0 +1,17 @@
+# Common rules for round 3 (2026-12-23)
+Project: PoW Security Models, a research project on Bitcoin mining, prices and network security. Repository (READ ONLY for you): powsec-models (main, b0d2f33 or later). Never write, stage, commit or run formatters there. No worktrees.
+Read first: forecasts/README.md and programs/python/forecast.py in the repository; then in forecast-models/: PROTOCOL.md, PROTOCOL-CONFIRMATION.md, round2/PROTOCOL-2.md, round2/results2.json, rebuild2/REPORT.md, fm.py; then ../forecast-study/PROTOCOL.md; then ../m4-revision/independent-read-3/report/REPORT.md, findings 1 to 11 (what an independent reader found wrong with our testing; do not repeat those mistakes).
+
+Method, binding:
+1. Write PROTOCOL.md BEFORE you download or view any new series: hypothesis with a reason, target, data source, simple rules to beat, candidates, periods, loss, test, correction for the number of tests, pass rule. Append its SHA-256 and the time to HASHES.txt. Then load data and run.
+2. State plainly which years and series earlier rounds have already looked at. Bitcoin daily prices 2011 to 2026-12 are NOT untouched. Never call them unseen.
+3. Choice between candidates on development years only. One run decides. Keep the output of the first run. Every later change is an amendment with reason and both results. No search until something passes.
+4. Report every candidate, also the failures. Give gains in plain units next to the loss.
+5. No look-ahead: state for each input when it was really available (publication delay), and lag it accordingly. Prove it with a perturbation test (corrupt all inputs after day t, forecasts up to t must not change).
+6. If something fails, say how small an effect the test could have detected.
+7. A null result is a good result if it is well measured. Do not dress it up.
+
+Practical: Python is python3.14 (numpy, pandas, scipy, scikit-learn installed; do not install anything). Network: only public read-only market and chain data APIs without login; generic User-Agent "research-script/1.0"; never send names, mail addresses or project names. Put scripts into files, no inline heredoc for long runs. Money, accounts, messages, publishing: not part of this. Write only inside your own output directory.
+Result: REPORT.md (at most 3 pages: answer first, then table, then method, amendments, limits), results.json, PROTOCOL.md, HASHES.txt, scripts, raw data files. Final reply at most 350 words: what passed, what failed, the three most important numbers, amendments, what you did not check.
+
+8. (added 2026-12-23, about 21:00 CET) Simple rules for every probability, frequency or range target include "last 365 days" and, for one day ahead, "last 365 days, same weekday type". Protocol already hashed: dated amendment, report both.

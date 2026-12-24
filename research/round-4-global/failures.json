@@ -1,0 +1,1056 @@
+{
+  "family": 40,
+  "passed": 0,
+  "rows": [
+    {
+      "target": "S1",
+      "target_name": "swing, 1 day",
+      "candidate": "G1",
+      "candidate_name": "financial stress",
+      "gain_vs_best_rule_percent": {
+        "A": -4.23,
+        "B": -12.4,
+        "AB": -8.5
+      },
+      "gain_vs_present_model_percent": {
+        "A": -6.28,
+        "B": 0.67,
+        "AB": -2.4
+      },
+      "p_raw_all_opponents": 0.9739,
+      "p_raw_rules_only": 0.9739,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 6.12,
+        "at_holm_bound": 9.51
+      },
+      "verdict": "failed",
+      "reason": "No stable link: the yearly coefficient of the stress level is positive in 6 of 11 years. Almost all of the loss falls on spring 2020; without it the gain is +0.7%, not significant.",
+      "reason_basis": "measured (yearly coefficients; spring 2020 left out)"
+    },
+    {
+      "target": "S1",
+      "target_name": "swing, 1 day",
+      "candidate": "G2",
+      "candidate_name": "rates and dollar",
+      "gain_vs_best_rule_percent": {
+        "A": 1.5,
+        "B": -16.71,
+        "AB": -8.02
+      },
+      "gain_vs_present_model_percent": {
+        "A": -0.44,
+        "B": -3.15,
+        "AB": -1.95
+      },
+      "p_raw_all_opponents": 0.9811296091883999,
+      "p_raw_rules_only": 0.9627,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 2.41,
+        "at_holm_bound": 3.75
+      },
+      "verdict": "failed",
+      "reason": "Moves in yields and the dollar say nothing stable about later swings: positive coefficient in 4 of 11 years (2-year), 5 of 11 (10-year), 7 of 11 (dollar).",
+      "reason_basis": "measured (yearly coefficients)"
+    },
+    {
+      "target": "S1",
+      "target_name": "swing, 1 day",
+      "candidate": "G3",
+      "candidate_name": "calendar",
+      "gain_vs_best_rule_percent": {
+        "A": 2.04,
+        "B": -13.31,
+        "AB": -5.99
+      },
+      "gain_vs_present_model_percent": {
+        "A": 0.11,
+        "B": -0.14,
+        "AB": -0.03
+      },
+      "p_raw_all_opponents": 0.8964,
+      "p_raw_rules_only": 0.8964,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 0.21,
+        "at_holm_bound": 0.32
+      },
+      "verdict": "failed",
+      "reason": "The extra swing on event days does not last: on FOMC days -23% (2016-2019), +30% (2020-2022), +3% (since 2023).",
+      "reason_basis": "measured (event days)"
+    },
+    {
+      "target": "S1",
+      "target_name": "swing, 1 day",
+      "candidate": "G4",
+      "candidate_name": "all, shrunk",
+      "gain_vs_best_rule_percent": {
+        "A": 2.58,
+        "B": -12.96,
+        "AB": -5.54
+      },
+      "gain_vs_present_model_percent": {
+        "A": 0.66,
+        "B": 0.17,
+        "AB": 0.39
+      },
+      "p_raw_all_opponents": 0.8800371020303365,
+      "p_raw_rules_only": 0.8800371020303365,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 0.56,
+        "at_holm_bound": 0.87
+      },
+      "verdict": "failed",
+      "reason": "Shrinkage keeps the damage small, but there is no stable signal to keep.",
+      "reason_basis": "measured (yearly coefficients), link to this result is a guess"
+    },
+    {
+      "target": "S7",
+      "target_name": "swing, 7 days",
+      "candidate": "G1",
+      "candidate_name": "financial stress",
+      "gain_vs_best_rule_percent": {
+        "A": 26.07,
+        "B": 3.0,
+        "AB": 19.21
+      },
+      "gain_vs_present_model_percent": {
+        "A": 3.29,
+        "B": -0.41,
+        "AB": 1.51
+      },
+      "p_raw_all_opponents": 0.1202,
+      "p_raw_rules_only": 0.0379,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 3.03,
+        "at_holm_bound": 4.71
+      },
+      "verdict": "failed",
+      "reason": "The yearly coefficient of the stress level changes its sign (positive in 6 of 11 years), and values without publication delay do not help either.",
+      "reason_basis": "measured (yearly coefficients; hindsight ladder, step b)"
+    },
+    {
+      "target": "S7",
+      "target_name": "swing, 7 days",
+      "candidate": "G2",
+      "candidate_name": "rates and dollar",
+      "gain_vs_best_rule_percent": {
+        "A": 18.57,
+        "B": 9.48,
+        "AB": 17.69
+      },
+      "gain_vs_present_model_percent": {
+        "A": -6.51,
+        "B": 6.3,
+        "AB": -0.35
+      },
+      "p_raw_all_opponents": 0.6077,
+      "p_raw_rules_only": 0.0145,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 0.5800000000000001,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 10.17,
+        "at_holm_bound": 15.82
+      },
+      "verdict": "failed",
+      "reason": "Moves in yields and the dollar say nothing stable about later swings: positive coefficient in 4 of 11 years (2-year), 5 of 11 (10-year), 7 of 11 (dollar).",
+      "reason_basis": "measured (yearly coefficients)"
+    },
+    {
+      "target": "S7",
+      "target_name": "swing, 7 days",
+      "candidate": "G3",
+      "candidate_name": "calendar",
+      "gain_vs_best_rule_percent": {
+        "A": 23.66,
+        "B": 3.46,
+        "AB": 18.06
+      },
+      "gain_vs_present_model_percent": {
+        "A": 0.14,
+        "B": 0.07,
+        "AB": 0.11
+      },
+      "p_raw_all_opponents": 0.34570730546679707,
+      "p_raw_rules_only": 0.0384,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 0.66,
+        "at_holm_bound": 1.03
+      },
+      "verdict": "failed",
+      "reason": "The extra swing on event days does not last: on FOMC days -23% (2016-2019), +30% (2020-2022), +3% (since 2023).",
+      "reason_basis": "measured (event days)"
+    },
+    {
+      "target": "S7",
+      "target_name": "swing, 7 days",
+      "candidate": "G4",
+      "candidate_name": "all, shrunk",
+      "gain_vs_best_rule_percent": {
+        "A": 23.42,
+        "B": 4.12,
+        "AB": 18.2
+      },
+      "gain_vs_present_model_percent": {
+        "A": -0.18,
+        "B": 0.76,
+        "AB": 0.27
+      },
+      "p_raw_all_opponents": 0.2385,
+      "p_raw_rules_only": 0.0337,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 0.84,
+        "at_holm_bound": 1.31
+      },
+      "verdict": "failed",
+      "reason": "Shrinkage keeps the damage small, but there is no stable signal to keep.",
+      "reason_basis": "measured (yearly coefficients), link to this result is a guess"
+    },
+    {
+      "target": "Q1",
+      "target_name": "90% range, 1 day",
+      "candidate": "G1",
+      "candidate_name": "financial stress",
+      "gain_vs_best_rule_percent": {
+        "A": -3.24,
+        "B": 2.73,
+        "AB": -0.48
+      },
+      "gain_vs_present_model_percent": {
+        "A": -4.4,
+        "B": -0.07,
+        "AB": -2.41
+      },
+      "p_raw_all_opponents": 0.9971216535651124,
+      "p_raw_rules_only": 0.6015899031007756,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 3.03,
+        "at_holm_bound": 4.71
+      },
+      "verdict": "failed",
+      "reason": "No stable link: the yearly coefficient of the stress level is positive in 6 of 11 years. More than half of the loss falls on spring 2020; without it the gain is -1.0%, not significant.",
+      "reason_basis": "measured (yearly coefficients; spring 2020 left out)"
+    },
+    {
+      "target": "Q1",
+      "target_name": "90% range, 1 day",
+      "candidate": "G2",
+      "candidate_name": "rates and dollar",
+      "gain_vs_best_rule_percent": {
+        "A": 0.16,
+        "B": 2.88,
+        "AB": 1.42
+      },
+      "gain_vs_present_model_percent": {
+        "A": -0.95,
+        "B": 0.08,
+        "AB": -0.48
+      },
+      "p_raw_all_opponents": 0.9689353350095191,
+      "p_raw_rules_only": 0.19811129412738526,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 0.64,
+        "at_holm_bound": 1.0
+      },
+      "verdict": "failed",
+      "reason": "Moves in yields and the dollar say nothing stable about later swings: positive coefficient in 4 of 11 years (2-year), 5 of 11 (10-year), 7 of 11 (dollar).",
+      "reason_basis": "measured (yearly coefficients)"
+    },
+    {
+      "target": "Q1",
+      "target_name": "90% range, 1 day",
+      "candidate": "G3",
+      "candidate_name": "calendar",
+      "gain_vs_best_rule_percent": {
+        "A": 1.24,
+        "B": 2.79,
+        "AB": 1.96
+      },
+      "gain_vs_present_model_percent": {
+        "A": 0.14,
+        "B": -0.01,
+        "AB": 0.07
+      },
+      "p_raw_all_opponents": 0.1946666097793752,
+      "p_raw_rules_only": 0.12092768532071388,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 0.2,
+        "at_holm_bound": 0.31
+      },
+      "verdict": "failed",
+      "reason": "The extra swing on event days does not last: on FOMC days -23% (2016-2019), +30% (2020-2022), +3% (since 2023).",
+      "reason_basis": "measured (event days)"
+    },
+    {
+      "target": "Q1",
+      "target_name": "90% range, 1 day",
+      "candidate": "G4",
+      "candidate_name": "all, shrunk",
+      "gain_vs_best_rule_percent": {
+        "A": 0.96,
+        "B": 2.8,
+        "AB": 1.81
+      },
+      "gain_vs_present_model_percent": {
+        "A": -0.14,
+        "B": -0.0,
+        "AB": -0.08
+      },
+      "p_raw_all_opponents": 0.8448313440445797,
+      "p_raw_rules_only": 0.13804337007854406,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 0.19,
+        "at_holm_bound": 0.3
+      },
+      "verdict": "failed",
+      "reason": "Shrinkage keeps the damage small, but there is no stable signal to keep.",
+      "reason_basis": "measured (yearly coefficients), link to this result is a guess"
+    },
+    {
+      "target": "F7",
+      "target_name": "fall of 10% in 7 days",
+      "candidate": "G1",
+      "candidate_name": "financial stress",
+      "gain_vs_best_rule_percent": {
+        "A": 2.81,
+        "B": 3.33,
+        "AB": 3.97
+      },
+      "gain_vs_present_model_percent": {
+        "A": -0.46,
+        "B": 0.23,
+        "AB": -0.16
+      },
+      "p_raw_all_opponents": 0.6255,
+      "p_raw_rules_only": 0.0682,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 2.5,
+        "at_holm_bound": 3.89
+      },
+      "verdict": "failed",
+      "reason": "The yearly coefficient of the stress level changes its sign (positive in 6 of 11 years), and values without publication delay do not help either.",
+      "reason_basis": "measured (yearly coefficients; hindsight ladder, step b)"
+    },
+    {
+      "target": "F7",
+      "target_name": "fall of 10% in 7 days",
+      "candidate": "G2",
+      "candidate_name": "rates and dollar",
+      "gain_vs_best_rule_percent": {
+        "A": 2.62,
+        "B": 1.88,
+        "AB": 3.24
+      },
+      "gain_vs_present_model_percent": {
+        "A": -0.66,
+        "B": -1.27,
+        "AB": -0.93
+      },
+      "p_raw_all_opponents": 0.909196066221764,
+      "p_raw_rules_only": 0.0376,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 1.72,
+        "at_holm_bound": 2.68
+      },
+      "verdict": "failed",
+      "reason": "Moves in yields and the dollar say nothing stable about later swings: positive coefficient in 4 of 11 years (2-year), 5 of 11 (10-year), 7 of 11 (dollar).",
+      "reason_basis": "measured (yearly coefficients)"
+    },
+    {
+      "target": "F7",
+      "target_name": "fall of 10% in 7 days",
+      "candidate": "G3",
+      "candidate_name": "calendar",
+      "gain_vs_best_rule_percent": {
+        "A": 2.86,
+        "B": 2.58,
+        "AB": 3.68
+      },
+      "gain_vs_present_model_percent": {
+        "A": -0.41,
+        "B": -0.56,
+        "AB": -0.47
+      },
+      "p_raw_all_opponents": 0.8849,
+      "p_raw_rules_only": 0.0528,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 1.01,
+        "at_holm_bound": 1.57
+      },
+      "verdict": "failed",
+      "reason": "The extra swing on event days does not last: on FOMC days -23% (2016-2019), +30% (2020-2022), +3% (since 2023).",
+      "reason_basis": "measured (event days)"
+    },
+    {
+      "target": "F7",
+      "target_name": "fall of 10% in 7 days",
+      "candidate": "G4",
+      "candidate_name": "all, shrunk",
+      "gain_vs_best_rule_percent": {
+        "A": 3.36,
+        "B": 2.62,
+        "AB": 3.98
+      },
+      "gain_vs_present_model_percent": {
+        "A": 0.11,
+        "B": -0.51,
+        "AB": -0.16
+      },
+      "p_raw_all_opponents": 0.7121,
+      "p_raw_rules_only": 0.0383,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "present model",
+        "at_5_percent": 0.78,
+        "at_holm_bound": 1.22
+      },
+      "verdict": "failed",
+      "reason": "Shrinkage keeps the damage small, but there is no stable signal to keep.",
+      "reason_basis": "measured (yearly coefficients), link to this result is a guess"
+    },
+    {
+      "target": "C1",
+      "target_name": "price change, 1 day",
+      "candidate": "P1",
+      "candidate_name": "liquidity",
+      "gain_vs_best_rule_percent": {
+        "A": 0.32,
+        "B": -0.08,
+        "AB": 0.19
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.217,
+      "p_raw_rules_only": 0.217,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "past mean",
+        "at_5_percent": 0.78,
+        "at_holm_bound": 1.21
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11 years).",
+      "reason_basis": "measured (yearly slopes)"
+    },
+    {
+      "target": "C1",
+      "target_name": "price change, 1 day",
+      "candidate": "P2",
+      "candidate_name": "real yield and dollar",
+      "gain_vs_best_rule_percent": {
+        "A": -0.04,
+        "B": -0.19,
+        "AB": -0.09
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.8937614266442993,
+      "p_raw_rules_only": 0.8937614266442993,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "no change",
+        "at_5_percent": 0.2,
+        "at_holm_bound": 0.32
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 7 of 11, 6 of 11 years); without publication delay the gain is -0.2% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "C1",
+      "target_name": "price change, 1 day",
+      "candidate": "P3",
+      "candidate_name": "stress change",
+      "gain_vs_best_rule_percent": {
+        "A": 0.04,
+        "B": -0.13,
+        "AB": -0.02
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.5741,
+      "p_raw_rules_only": 0.5741,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "no change",
+        "at_5_percent": 0.31,
+        "at_holm_bound": 0.47
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 4 of 11 years); without publication delay the gain is -0.2% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "C1",
+      "target_name": "price change, 1 day",
+      "candidate": "P4",
+      "candidate_name": "all, shrunk",
+      "gain_vs_best_rule_percent": {
+        "A": 0.26,
+        "B": -0.18,
+        "AB": 0.11
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.2855,
+      "p_raw_rules_only": 0.2855,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "past mean",
+        "at_5_percent": 0.75,
+        "at_holm_bound": 1.17
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11, 7 of 11, 6 of 11, 4 of 11 years); without publication delay the gain is -0.2% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "D1",
+      "target_name": "direction, 1 day",
+      "candidate": "P1",
+      "candidate_name": "liquidity",
+      "gain_vs_best_rule_percent": {
+        "A": 0.13,
+        "B": -0.23,
+        "AB": -0.03
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.5645,
+      "p_raw_rules_only": 0.5645,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "one half",
+        "at_5_percent": 0.53,
+        "at_holm_bound": 0.83
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11 years).",
+      "reason_basis": "measured (yearly slopes)"
+    },
+    {
+      "target": "D1",
+      "target_name": "direction, 1 day",
+      "candidate": "P2",
+      "candidate_name": "real yield and dollar",
+      "gain_vs_best_rule_percent": {
+        "A": -0.26,
+        "B": -0.22,
+        "AB": -0.19
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.8898158737422481,
+      "p_raw_rules_only": 0.8898158737422481,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "past frequency",
+        "at_5_percent": 0.16,
+        "at_holm_bound": 0.26
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 7 of 11, 6 of 11 years); without publication delay the gain is -0.1% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "D1",
+      "target_name": "direction, 1 day",
+      "candidate": "P3",
+      "candidate_name": "stress change",
+      "gain_vs_best_rule_percent": {
+        "A": -0.07,
+        "B": -0.22,
+        "AB": -0.11
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.7043678120070198,
+      "p_raw_rules_only": 0.7043678120070198,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "one half",
+        "at_5_percent": 0.5,
+        "at_holm_bound": 0.78
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 4 of 11 years); without publication delay the gain is -0.1% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "D1",
+      "target_name": "direction, 1 day",
+      "candidate": "P4",
+      "candidate_name": "all, shrunk",
+      "gain_vs_best_rule_percent": {
+        "A": -0.02,
+        "B": -0.2,
+        "AB": -0.08
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.6531514643868965,
+      "p_raw_rules_only": 0.6531514643868965,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "one half",
+        "at_5_percent": 0.49,
+        "at_holm_bound": 0.76
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11, 7 of 11, 6 of 11, 4 of 11 years); without publication delay the gain is -0.1% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "C7",
+      "target_name": "price change, 7 days",
+      "candidate": "P1",
+      "candidate_name": "liquidity",
+      "gain_vs_best_rule_percent": {
+        "A": 2.04,
+        "B": -0.77,
+        "AB": 1.04
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.2279,
+      "p_raw_rules_only": 0.2279,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "past mean",
+        "at_5_percent": 5.06,
+        "at_holm_bound": 7.87
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11 years).",
+      "reason_basis": "measured (yearly slopes)"
+    },
+    {
+      "target": "C7",
+      "target_name": "price change, 7 days",
+      "candidate": "P2",
+      "candidate_name": "real yield and dollar",
+      "gain_vs_best_rule_percent": {
+        "A": -0.81,
+        "B": -0.66,
+        "AB": -0.75
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.9293861449743764,
+      "p_raw_rules_only": 0.9293861449743764,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "no change",
+        "at_5_percent": 1.34,
+        "at_holm_bound": 2.08
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 7 of 11, 6 of 11 years); without publication delay the gain is -0.7% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "C7",
+      "target_name": "price change, 7 days",
+      "candidate": "P3",
+      "candidate_name": "stress change",
+      "gain_vs_best_rule_percent": {
+        "A": 0.29,
+        "B": 0.22,
+        "AB": 0.26
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.36274436574470004,
+      "p_raw_rules_only": 0.36274436574470004,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "no change",
+        "at_5_percent": 1.87,
+        "at_holm_bound": 2.9
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 4 of 11 years); without publication delay the gain is -0.7% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "C7",
+      "target_name": "price change, 7 days",
+      "candidate": "P4",
+      "candidate_name": "all, shrunk",
+      "gain_vs_best_rule_percent": {
+        "A": 0.92,
+        "B": -0.45,
+        "AB": 0.43
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.3223,
+      "p_raw_rules_only": 0.3223,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "past mean",
+        "at_5_percent": 4.98,
+        "at_holm_bound": 7.74
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11, 7 of 11, 6 of 11, 4 of 11 years); without publication delay the gain is -0.7% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "D7",
+      "target_name": "direction, 7 days",
+      "candidate": "P1",
+      "candidate_name": "liquidity",
+      "gain_vs_best_rule_percent": {
+        "A": 0.44,
+        "B": -0.18,
+        "AB": 0.14
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.43802442383570117,
+      "p_raw_rules_only": 0.43802442383570117,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "one half",
+        "at_5_percent": 2.34,
+        "at_holm_bound": 3.64
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11 years).",
+      "reason_basis": "measured (yearly slopes)"
+    },
+    {
+      "target": "D7",
+      "target_name": "direction, 7 days",
+      "candidate": "P2",
+      "candidate_name": "real yield and dollar",
+      "gain_vs_best_rule_percent": {
+        "A": 0.13,
+        "B": -0.23,
+        "AB": -0.02
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.5097950304767663,
+      "p_raw_rules_only": 0.5097950304767663,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "one half",
+        "at_5_percent": 2.52,
+        "at_holm_bound": 3.91
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 7 of 11, 6 of 11 years); without publication delay the gain is +0.3% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "D7",
+      "target_name": "direction, 7 days",
+      "candidate": "P3",
+      "candidate_name": "stress change",
+      "gain_vs_best_rule_percent": {
+        "A": -0.36,
+        "B": -0.1,
+        "AB": -0.16
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.5671657336229663,
+      "p_raw_rules_only": 0.5671657336229663,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "one half",
+        "at_5_percent": 2.51,
+        "at_holm_bound": 3.91
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 4 of 11 years); without publication delay the gain is +0.3% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "D7",
+      "target_name": "direction, 7 days",
+      "candidate": "P4",
+      "candidate_name": "all, shrunk",
+      "gain_vs_best_rule_percent": {
+        "A": 0.26,
+        "B": 0.21,
+        "AB": 0.28
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.38666673563080844,
+      "p_raw_rules_only": 0.38666673563080844,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "one half",
+        "at_5_percent": 2.48,
+        "at_holm_bound": 3.86
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11, 7 of 11, 6 of 11, 4 of 11 years); without publication delay the gain is +0.3% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "C30",
+      "target_name": "price change, 30 days",
+      "candidate": "P1",
+      "candidate_name": "liquidity",
+      "gain_vs_best_rule_percent": {
+        "A": 3.7,
+        "B": -1.49,
+        "AB": 1.82
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.24656117615726195,
+      "p_raw_rules_only": 0.24656117615726195,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "past mean",
+        "at_5_percent": 18.62,
+        "at_holm_bound": 28.94
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11 years).",
+      "reason_basis": "measured (yearly slopes)"
+    },
+    {
+      "target": "C30",
+      "target_name": "price change, 30 days",
+      "candidate": "P2",
+      "candidate_name": "real yield and dollar",
+      "gain_vs_best_rule_percent": {
+        "A": -0.55,
+        "B": -3.93,
+        "AB": -1.77
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.8955176299906307,
+      "p_raw_rules_only": 0.8955176299906307,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "no change",
+        "at_5_percent": 3.5,
+        "at_holm_bound": 5.44
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 7 of 11, 6 of 11 years); without publication delay the gain is -1.6% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "C30",
+      "target_name": "price change, 30 days",
+      "candidate": "P3",
+      "candidate_name": "stress change",
+      "gain_vs_best_rule_percent": {
+        "A": 0.06,
+        "B": 0.1,
+        "AB": 0.07
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.42854853507791907,
+      "p_raw_rules_only": 0.42854853507791907,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "no change",
+        "at_5_percent": 1.02,
+        "at_holm_bound": 1.58
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 4 of 11 years); without publication delay the gain is -1.6% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "C30",
+      "target_name": "price change, 30 days",
+      "candidate": "P4",
+      "candidate_name": "all, shrunk",
+      "gain_vs_best_rule_percent": {
+        "A": 1.46,
+        "B": -1.95,
+        "AB": 0.23
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.4348346275643366,
+      "p_raw_rules_only": 0.4348346275643366,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "no change",
+        "at_5_percent": 3.43,
+        "at_holm_bound": 5.34
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11, 7 of 11, 6 of 11, 4 of 11 years); without publication delay the gain is -1.6% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "D30",
+      "target_name": "direction, 30 days",
+      "candidate": "P1",
+      "candidate_name": "liquidity",
+      "gain_vs_best_rule_percent": {
+        "A": -1.13,
+        "B": 0.26,
+        "AB": 0.21
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.5019,
+      "p_raw_rules_only": 0.5019,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "one half",
+        "at_5_percent": 6.68,
+        "at_holm_bound": 10.39
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11 years).",
+      "reason_basis": "measured (yearly slopes)"
+    },
+    {
+      "target": "D30",
+      "target_name": "direction, 30 days",
+      "candidate": "P2",
+      "candidate_name": "real yield and dollar",
+      "gain_vs_best_rule_percent": {
+        "A": -1.9,
+        "B": -0.41,
+        "AB": -0.5
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.8943319399649827,
+      "p_raw_rules_only": 0.8943319399649827,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "past frequency",
+        "at_5_percent": 0.65,
+        "at_holm_bound": 1.0
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 7 of 11, 6 of 11 years); without publication delay the gain is -0.3% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "D30",
+      "target_name": "direction, 30 days",
+      "candidate": "P3",
+      "candidate_name": "stress change",
+      "gain_vs_best_rule_percent": {
+        "A": -1.75,
+        "B": 0.1,
+        "AB": -0.14
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.5499,
+      "p_raw_rules_only": 0.5499,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "one half",
+        "at_5_percent": 6.79,
+        "at_holm_bound": 10.55
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 4 of 11 years); without publication delay the gain is -0.3% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    },
+    {
+      "target": "D30",
+      "target_name": "direction, 30 days",
+      "candidate": "P4",
+      "candidate_name": "all, shrunk",
+      "gain_vs_best_rule_percent": {
+        "A": -1.44,
+        "B": -0.13,
+        "AB": -0.14
+      },
+      "gain_vs_present_model_percent": null,
+      "p_raw_all_opponents": 0.5451,
+      "p_raw_rules_only": 0.5451,
+      "p_holm40_all_opponents": 1.0,
+      "p_holm40_rules_only": 1.0,
+      "smallest_detectable_gain_percent": {
+        "against": "one half",
+        "at_5_percent": 6.72,
+        "at_holm_bound": 10.45
+      },
+      "verdict": "failed",
+      "reason": "The slope on the later 7-day return changes its sign (positive in 6 of 11, 7 of 11, 6 of 11, 4 of 11 years); without publication delay the gain is -0.3% for real yield, dollar and stress together.",
+      "reason_basis": "measured (yearly slopes; hindsight ladder, step b)"
+    }
+  ],
+  "not_run": [
+    {
+      "attempt": "Inflation and jobs dates from the statistics office BLS; oil price from EIA",
+      "cause": "HTTP 403, not worked around. Dates taken from the yearly OMB schedule instead"
+    },
+    {
+      "attempt": "Series from FRED or ALFRED, among them vintages",
+      "cause": "terms forbid use for training a system"
+    },
+    {
+      "attempt": "VIX from Cboe",
+      "cause": "terms could not be read"
+    },
+    {
+      "attempt": "Daily policy uncertainty and geopolitical risk",
+      "cause": "terms allow use, but recent values are revised and the current file does not show what was known at the time"
+    },
+    {
+      "attempt": "Fed broad dollar index",
+      "cause": "old values are recalculated and it appears weekly; the ECB rate of the euro was used"
+    },
+    {
+      "attempt": "ECB stress index CISS (euro area, US, China)",
+      "cause": "second measure of the same thing; left out to keep the family at 40"
+    }
+  ]
+}

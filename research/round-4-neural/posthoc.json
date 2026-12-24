@@ -1,0 +1,301 @@
+{
+  "published_model_against_rules": {
+    "S1": {
+      "A": {
+        "best_rule": "7-day mean, weekday",
+        "gain_percent": 13.3933
+      },
+      "B": {
+        "best_rule": "7-day mean, weekday",
+        "gain_percent": 15.4627
+      },
+      "A+B": {
+        "best_rule": "7-day mean, weekday",
+        "gain_percent": 14.5197
+      },
+      "p_rules": 0.0001,
+      "hardest_rule": "last day",
+      "lower_than_every_rule_in_A_and_B": true
+    },
+    "S7": {
+      "A": {
+        "best_rule": "all days",
+        "gain_percent": 22.6551
+      },
+      "B": {
+        "best_rule": "30-day mean",
+        "gain_percent": 15.9264
+      },
+      "A+B": {
+        "best_rule": "365-day mean",
+        "gain_percent": 22.6521
+      },
+      "p_rules": 0.0078,
+      "hardest_rule": "90-day mean",
+      "lower_than_every_rule_in_A_and_B": true
+    },
+    "Q1": {
+      "A": {
+        "best_rule": "last 365 days, weekday",
+        "gain_percent": 0.495815
+      },
+      "B": {
+        "best_rule": "last 365 days, weekday",
+        "gain_percent": 3.87413
+      },
+      "A+B": {
+        "best_rule": "last 365 days, weekday",
+        "gain_percent": 2.0574
+      },
+      "p_rules": 0.102706,
+      "hardest_rule": "last 365 days, weekday",
+      "lower_than_every_rule_in_A_and_B": true
+    },
+    "F7": {
+      "A": {
+        "best_rule": "past frequency",
+        "gain_percent": 3.25478
+      },
+      "B": {
+        "best_rule": "last 365 days",
+        "gain_percent": 3.1148
+      },
+      "A+B": {
+        "best_rule": "last 365 days",
+        "gain_percent": 4.13003
+      },
+      "p_rules": 0.0279,
+      "hardest_rule": "last 365 days",
+      "lower_than_every_rule_in_A_and_B": true
+    },
+    "M1": {
+      "A": {
+        "best_rule": "7-day median, weekday",
+        "gain_percent": 8.56946
+      },
+      "B": {
+        "best_rule": "7-day median, weekday",
+        "gain_percent": 8.22699
+      },
+      "A+B": {
+        "best_rule": "7-day median, weekday",
+        "gain_percent": 8.41429
+      },
+      "p_rules": 0.0003,
+      "hardest_rule": "7-day median, weekday",
+      "lower_than_every_rule_in_A_and_B": true
+    },
+    "M7": {
+      "A": {
+        "best_rule": "30-day median of weeks",
+        "gain_percent": 14.2344
+      },
+      "B": {
+        "best_rule": "30-day median of weeks",
+        "gain_percent": 11.0762
+      },
+      "A+B": {
+        "best_rule": "30-day median of weeks",
+        "gain_percent": 12.9121
+      },
+      "p_rules": 0.0012,
+      "hardest_rule": "90-day median of weeks",
+      "lower_than_every_rule_in_A_and_B": true
+    }
+  },
+  "level_of_published_forecasts": {
+    "2017-2019": {
+      "S1_mean_outcome_over_forecast": 1.25111,
+      "S7_mean_outcome_over_forecast": 1.18648,
+      "Q1_coverage_percent": 90.585,
+      "Q1_mean_width_points": 14.7438,
+      "M1_share_of_days_below_forecast": 0.484461,
+      "M7_share_of_days_below_forecast": 0.487132,
+      "F7_stated_percent": 24.5229,
+      "F7_observed_percent": 31.0662
+    },
+    "A": {
+      "S1_mean_outcome_over_forecast": 1.04593,
+      "S7_mean_outcome_over_forecast": 1.03341,
+      "Q1_coverage_percent": 90.9589,
+      "Q1_mean_width_points": 12.8122,
+      "M1_share_of_days_below_forecast": 0.509589,
+      "M7_share_of_days_below_forecast": 0.55831,
+      "F7_stated_percent": 22.9426,
+      "F7_observed_percent": 23.3242
+    },
+    "B": {
+      "S1_mean_outcome_over_forecast": 0.925688,
+      "S7_mean_outcome_over_forecast": 0.822408,
+      "Q1_coverage_percent": 90.9028,
+      "Q1_mean_width_points": 8.19072,
+      "M1_share_of_days_below_forecast": 0.521709,
+      "M7_share_of_days_below_forecast": 0.626298,
+      "F7_stated_percent": 12.3505,
+      "F7_observed_percent": 11.4879
+    }
+  },
+  "mean_correction_per_year": {
+    "N1": {
+      "2020": {
+        "S1": 0.0976777,
+        "S7": 0.0502296,
+        "F7": 0.0766115
+      },
+      "2021": {
+        "S1": 0.0,
+        "S7": 0.0,
+        "F7": 0.0
+      },
+      "2022": {
+        "S1": 0.171364,
+        "S7": 0.140366,
+        "F7": 0.0915446
+      },
+      "2023": {
+        "S1": 0.1733,
+        "S7": 0.278601,
+        "F7": 0.110996
+      },
+      "2024": {
+        "S1": 0.00598851,
+        "S7": 0.00545692,
+        "F7": 0.00495227
+      },
+      "2025": {
+        "S1": 0.0439406,
+        "S7": 0.061517,
+        "F7": -0.118446
+      },
+      "2026": {
+        "S1": 0.024503,
+        "S7": 0.0210842,
+        "F7": -0.0372656
+      }
+    },
+    "N2": {
+      "2020": {
+        "S1": 0.0564998,
+        "S7": 0.0483855,
+        "F7": 0.114606
+      },
+      "2021": {
+        "S1": 0.0,
+        "S7": 0.0,
+        "F7": 0.0
+      },
+      "2022": {
+        "S1": 0.172597,
+        "S7": 0.19197,
+        "F7": 0.137133
+      },
+      "2023": {
+        "S1": 0.0788211,
+        "S7": 0.123607,
+        "F7": -0.0514359
+      },
+      "2024": {
+        "S1": 0.0129014,
+        "S7": -0.0232251,
+        "F7": -0.0528189
+      },
+      "2025": {
+        "S1": 0.0664088,
+        "S7": 0.0651973,
+        "F7": -0.0326263
+      },
+      "2026": {
+        "S1": -0.0694288,
+        "S7": -0.0807336,
+        "F7": -0.131567
+      }
+    },
+    "N3": {
+      "2020": {
+        "S1": 0.00884361,
+        "S7": -0.0353388,
+        "F7": 0.0940014
+      },
+      "2021": {
+        "S1": 0.0604501,
+        "S7": 0.0844138,
+        "F7": 0.141998
+      },
+      "2022": {
+        "S1": 0.198129,
+        "S7": 0.183351,
+        "F7": 0.0858318
+      },
+      "2023": {
+        "S1": 0.139958,
+        "S7": 0.0870238,
+        "F7": -0.0513341
+      },
+      "2024": {
+        "S1": 0.0521948,
+        "S7": 0.0291646,
+        "F7": -0.0367465
+      },
+      "2025": {
+        "S1": 0.0894687,
+        "S7": 0.0777445,
+        "F7": -0.0340771
+      },
+      "2026": {
+        "S1": 0.0254553,
+        "S7": 0.0111229,
+        "F7": -0.0465175
+      }
+    }
+  },
+  "S7_in_B_where_the_loss_comes_from": {
+    "N1": {
+      "excess_loss_sum_in_B": 30.1301,
+      "of_which_worst_20_origins": 10.2196,
+      "worst_origins": [
+        "2026-12-02",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-01-30",
+        "2026-11-27",
+        "2026-02-02",
+        "2023-08-17",
+        "2023-07-24"
+      ],
+      "mean_correction_there": 0.323604,
+      "mean_outcome_over_published_forecast_there": 1.63275
+    },
+    "N2": {
+      "excess_loss_sum_in_B": 17.2593,
+      "of_which_worst_20_origins": 13.2996,
+      "worst_origins": [
+        "2026-11-27",
+        "2026-12-02",
+        "2026-11-29",
+        "2026-11-30",
+        "2026-12-01",
+        "2026-08-16",
+        "2023-03-09",
+        "2026-01-29"
+      ],
+      "mean_correction_there": -0.144263,
+      "mean_outcome_over_published_forecast_there": 2.47467
+    },
+    "N3": {
+      "excess_loss_sum_in_B": 9.65901,
+      "of_which_worst_20_origins": 6.49344,
+      "worst_origins": [
+        "2023-01-01",
+        "2023-03-07",
+        "2023-01-03",
+        "2023-03-09",
+        "2023-01-02",
+        "2023-12-05",
+        "2023-08-20",
+        "2023-09-20"
+      ],
+      "mean_correction_there": 0.377738,
+      "mean_outcome_over_published_forecast_there": 0.73135
+    }
+  }
+}

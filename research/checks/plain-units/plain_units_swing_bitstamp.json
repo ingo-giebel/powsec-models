@@ -1,0 +1,605 @@
+{
+  "source": "bitstamp",
+  "swing_1_day": {
+    "2016-2022": {
+      "n": 2374,
+      "mean_vol_points": 3.521,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        1.532
+      ],
+      "mae_model": 1.445,
+      "mae_gain_pct": 5.69,
+      "qlike_best_rule": [
+        "7-day mean, weekday",
+        0.7067
+      ],
+      "qlike_model": 0.5803,
+      "qlike_gain_pct": 17.88,
+      "p_mae_model_vs_mae_best_rule": 0.0014958684972923805,
+      "p_mae_model_vs_qlike_best_rule": 0.0014958684972923805,
+      "bias_model": 0.406,
+      "bias_best_rule": 0.311,
+      "median_miss_model": 1.068,
+      "median_miss_best_rule": 1.001,
+      "mae_fixed_comparator": 1.532
+    },
+    "2023-2026": {
+      "n": 1451,
+      "mean_vol_points": 2.217,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        0.87
+      ],
+      "mae_model": 0.867,
+      "mae_gain_pct": 0.39,
+      "qlike_best_rule": [
+        "7-day mean, weekday",
+        0.4914
+      ],
+      "qlike_model": 0.4154,
+      "qlike_gain_pct": 15.46,
+      "p_mae_model_vs_mae_best_rule": 0.40089471105168223,
+      "p_mae_model_vs_qlike_best_rule": 0.40089471105168223,
+      "bias_model": 0.338,
+      "bias_best_rule": 0.181,
+      "median_miss_model": 0.728,
+      "median_miss_best_rule": 0.68,
+      "mae_fixed_comparator": 0.87
+    },
+    "2016": {
+      "n": 365,
+      "mean_vol_points": 1.855,
+      "mae_best_rule": [
+        "last day",
+        0.943
+      ],
+      "mae_model": 0.965,
+      "mae_gain_pct": -2.3,
+      "qlike_best_rule": [
+        "7-day mean",
+        0.9483
+      ],
+      "qlike_model": 0.7274,
+      "qlike_gain_pct": 23.29,
+      "p_mae_model_vs_mae_best_rule": 0.7161284111069991,
+      "p_mae_model_vs_qlike_best_rule": 0.3575948518675144,
+      "bias_model": 0.338,
+      "bias_best_rule": -0.001,
+      "median_miss_model": 0.707,
+      "median_miss_best_rule": 0.525,
+      "mae_fixed_comparator": 0.995
+    },
+    "2017": {
+      "n": 364,
+      "mean_vol_points": 4.551,
+      "mae_best_rule": [
+        "last day",
+        1.993
+      ],
+      "mae_model": 1.82,
+      "mae_gain_pct": 8.68,
+      "qlike_best_rule": [
+        "7-day mean, weekday",
+        0.8172
+      ],
+      "qlike_model": 0.6778,
+      "qlike_gain_pct": 17.06,
+      "p_mae_model_vs_mae_best_rule": 0.004116648806185501,
+      "p_mae_model_vs_qlike_best_rule": 7.584509421474479e-05,
+      "bias_model": 0.157,
+      "bias_best_rule": -0.014,
+      "median_miss_model": 1.321,
+      "median_miss_best_rule": 1.207,
+      "mae_fixed_comparator": 2.232
+    },
+    "2018": {
+      "n": 364,
+      "mean_vol_points": 3.946,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        1.52
+      ],
+      "mae_model": 1.456,
+      "mae_gain_pct": 4.21,
+      "qlike_best_rule": [
+        "30-day mean, weekday",
+        0.6259
+      ],
+      "qlike_model": 0.5959,
+      "qlike_gain_pct": 4.8,
+      "p_mae_model_vs_mae_best_rule": 0.20980621509185957,
+      "p_mae_model_vs_qlike_best_rule": 0.005016806782762809,
+      "bias_model": 0.474,
+      "bias_best_rule": 0.306,
+      "median_miss_model": 1.12,
+      "median_miss_best_rule": 1.059,
+      "mae_fixed_comparator": 1.52
+    },
+    "2019": {
+      "n": 364,
+      "mean_vol_points": 3.199,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        1.498
+      ],
+      "mae_model": 1.514,
+      "mae_gain_pct": -1.06,
+      "qlike_best_rule": [
+        "expanding mean, weekday",
+        0.7842
+      ],
+      "qlike_model": 0.6654,
+      "qlike_gain_pct": 15.15,
+      "p_mae_model_vs_mae_best_rule": 0.6308470188470129,
+      "p_mae_model_vs_qlike_best_rule": 4.458324131073594e-07,
+      "bias_model": 0.489,
+      "bias_best_rule": 0.344,
+      "median_miss_model": 1.193,
+      "median_miss_best_rule": 1.053,
+      "mae_fixed_comparator": 1.498
+    },
+    "2020": {
+      "n": 365,
+      "mean_vol_points": 3.151,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        1.381
+      ],
+      "mae_model": 1.312,
+      "mae_gain_pct": 5.03,
+      "qlike_best_rule": [
+        "7-day mean, weekday",
+        0.5932
+      ],
+      "qlike_model": 0.4872,
+      "qlike_gain_pct": 17.87,
+      "p_mae_model_vs_mae_best_rule": 0.1838468207489371,
+      "p_mae_model_vs_qlike_best_rule": 0.1838468207489371,
+      "bias_model": 0.436,
+      "bias_best_rule": 0.273,
+      "median_miss_model": 1.0,
+      "median_miss_best_rule": 0.963,
+      "mae_fixed_comparator": 1.381
+    },
+    "2021": {
+      "n": 364,
+      "mean_vol_points": 4.346,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        1.632
+      ],
+      "mae_model": 1.62,
+      "mae_gain_pct": 0.77,
+      "qlike_best_rule": [
+        "7-day mean, weekday",
+        0.4966
+      ],
+      "qlike_model": 0.4498,
+      "qlike_gain_pct": 9.43,
+      "p_mae_model_vs_mae_best_rule": 0.4143406161898737,
+      "p_mae_model_vs_qlike_best_rule": 0.4143406161898737,
+      "bias_model": 0.439,
+      "bias_best_rule": 0.323,
+      "median_miss_model": 1.199,
+      "median_miss_best_rule": 1.073,
+      "mae_fixed_comparator": 1.632
+    },
+    "2022": {
+      "n": 364,
+      "mean_vol_points": 2.915,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        1.231
+      ],
+      "mae_model": 1.215,
+      "mae_gain_pct": 1.24,
+      "qlike_best_rule": [
+        "7-day mean, weekday",
+        0.5461
+      ],
+      "qlike_model": 0.4788,
+      "qlike_gain_pct": 12.32,
+      "p_mae_model_vs_mae_best_rule": 0.3789096623101299,
+      "p_mae_model_vs_qlike_best_rule": 0.3789096623101299,
+      "bias_model": 0.446,
+      "bias_best_rule": 0.27,
+      "median_miss_model": 0.945,
+      "median_miss_best_rule": 0.886,
+      "mae_fixed_comparator": 1.231
+    },
+    "2023": {
+      "n": 364,
+      "mean_vol_points": 2.016,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        0.837
+      ],
+      "mae_model": 0.875,
+      "mae_gain_pct": -4.57,
+      "qlike_best_rule": [
+        "30-day mean, weekday",
+        0.5749
+      ],
+      "qlike_model": 0.506,
+      "qlike_gain_pct": 11.97,
+      "p_mae_model_vs_mae_best_rule": 0.979701904213131,
+      "p_mae_model_vs_qlike_best_rule": 0.5319035097961109,
+      "bias_model": 0.344,
+      "bias_best_rule": 0.182,
+      "median_miss_model": 0.772,
+      "median_miss_best_rule": 0.714,
+      "mae_fixed_comparator": 0.837
+    },
+    "2024": {
+      "n": 365,
+      "mean_vol_points": 2.549,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        0.979
+      ],
+      "mae_model": 0.963,
+      "mae_gain_pct": 1.67,
+      "qlike_best_rule": [
+        "7-day mean, weekday",
+        0.4724
+      ],
+      "qlike_model": 0.3915,
+      "qlike_gain_pct": 17.12,
+      "p_mae_model_vs_mae_best_rule": 0.22082340948454887,
+      "p_mae_model_vs_qlike_best_rule": 0.22082340948454887,
+      "bias_model": 0.36,
+      "bias_best_rule": 0.217,
+      "median_miss_model": 0.815,
+      "median_miss_best_rule": 0.778,
+      "mae_fixed_comparator": 0.979
+    },
+    "2025": {
+      "n": 364,
+      "mean_vol_points": 2.078,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        0.804
+      ],
+      "mae_model": 0.798,
+      "mae_gain_pct": 0.7,
+      "qlike_best_rule": [
+        "7-day mean, weekday",
+        0.4465
+      ],
+      "qlike_model": 0.3755,
+      "qlike_gain_pct": 15.91,
+      "p_mae_model_vs_mae_best_rule": 0.3997934171800127,
+      "p_mae_model_vs_qlike_best_rule": 0.3997934171800127,
+      "bias_model": 0.34,
+      "bias_best_rule": 0.175,
+      "median_miss_model": 0.69,
+      "median_miss_best_rule": 0.629,
+      "mae_fixed_comparator": 0.804
+    },
+    "2026": {
+      "n": 355,
+      "mean_vol_points": 2.233,
+      "mae_best_rule": [
+        "7-day mean, weekday",
+        0.861
+      ],
+      "mae_model": 0.827,
+      "mae_gain_pct": 3.87,
+      "qlike_best_rule": [
+        "7-day mean, weekday",
+        0.4683
+      ],
+      "qlike_model": 0.3865,
+      "qlike_gain_pct": 17.46,
+      "p_mae_model_vs_mae_best_rule": 0.2014151999950951,
+      "p_mae_model_vs_qlike_best_rule": 0.2014151999950951,
+      "bias_model": 0.3,
+      "bias_best_rule": 0.145,
+      "median_miss_model": 0.679,
+      "median_miss_best_rule": 0.594,
+      "mae_fixed_comparator": 0.861
+    }
+  },
+  "swing_7_days": {
+    "2016-2022": {
+      "n": 2368,
+      "mean_vol_points": 3.845,
+      "mae_best_rule": [
+        "7-day mean",
+        1.394
+      ],
+      "mae_model": 1.342,
+      "mae_gain_pct": 3.69,
+      "qlike_best_rule": [
+        "30-day mean",
+        0.5697
+      ],
+      "qlike_model": 0.4412,
+      "qlike_gain_pct": 22.55,
+      "p_mae_model_vs_mae_best_rule": 0.08939954259185853,
+      "p_mae_model_vs_qlike_best_rule": 0.012132344295557353,
+      "bias_model": 0.333,
+      "bias_best_rule": 0.007,
+      "median_miss_model": 1.064,
+      "median_miss_best_rule": 0.84,
+      "mae_fixed_comparator": 1.437
+    },
+    "2023-2026": {
+      "n": 1445,
+      "mean_vol_points": 2.416,
+      "mae_best_rule": [
+        "30-day mean",
+        0.652
+      ],
+      "mae_model": 0.771,
+      "mae_gain_pct": -18.33,
+      "qlike_best_rule": [
+        "30-day mean",
+        0.2532
+      ],
+      "qlike_model": 0.2129,
+      "qlike_gain_pct": 15.93,
+      "p_mae_model_vs_mae_best_rule": 0.9999974520405792,
+      "p_mae_model_vs_qlike_best_rule": 0.9999974520405792,
+      "bias_model": 0.433,
+      "bias_best_rule": 0.028,
+      "median_miss_model": 0.7,
+      "median_miss_best_rule": 0.491,
+      "mae_fixed_comparator": 0.652
+    },
+    "2016": {
+      "n": 359,
+      "mean_vol_points": 2.08,
+      "mae_best_rule": [
+        "7-day mean",
+        0.947
+      ],
+      "mae_model": 0.996,
+      "mae_gain_pct": -5.2,
+      "qlike_best_rule": [
+        "30-day mean",
+        0.7654
+      ],
+      "qlike_model": 0.7519,
+      "qlike_gain_pct": 1.76,
+      "p_mae_model_vs_mae_best_rule": 0.7414034975139436,
+      "p_mae_model_vs_qlike_best_rule": 0.12414213712452941,
+      "bias_model": 0.364,
+      "bias_best_rule": -0.012,
+      "median_miss_model": 0.748,
+      "median_miss_best_rule": 0.551,
+      "mae_fixed_comparator": 1.113
+    },
+    "2017": {
+      "n": 358,
+      "mean_vol_points": 4.965,
+      "mae_best_rule": [
+        "expanding mean",
+        1.935
+      ],
+      "mae_model": 1.647,
+      "mae_gain_pct": 14.89,
+      "qlike_best_rule": [
+        "30-day mean",
+        0.6819
+      ],
+      "qlike_model": 0.4409,
+      "qlike_gain_pct": 35.33,
+      "p_mae_model_vs_mae_best_rule": 0.02716270815276994,
+      "p_mae_model_vs_qlike_best_rule": 0.011327143122517142,
+      "bias_model": -0.114,
+      "bias_best_rule": -1.446,
+      "median_miss_model": 1.254,
+      "median_miss_best_rule": 1.208,
+      "mae_fixed_comparator": 1.94
+    },
+    "2018": {
+      "n": 358,
+      "mean_vol_points": 4.199,
+      "mae_best_rule": [
+        "30-day mean",
+        1.322
+      ],
+      "mae_model": 1.343,
+      "mae_gain_pct": -1.59,
+      "qlike_best_rule": [
+        "30-day mean",
+        0.4669
+      ],
+      "qlike_model": 0.4251,
+      "qlike_gain_pct": 8.96,
+      "p_mae_model_vs_mae_best_rule": 0.5745901538532259,
+      "p_mae_model_vs_qlike_best_rule": 0.5745901538532259,
+      "bias_model": 0.307,
+      "bias_best_rule": 0.395,
+      "median_miss_model": 1.046,
+      "median_miss_best_rule": 0.888,
+      "mae_fixed_comparator": 1.322
+    },
+    "2019": {
+      "n": 358,
+      "mean_vol_points": 3.552,
+      "mae_best_rule": [
+        "30-day mean",
+        1.308
+      ],
+      "mae_model": 1.36,
+      "mae_gain_pct": -4.04,
+      "qlike_best_rule": [
+        "expanding mean",
+        0.4126
+      ],
+      "qlike_model": 0.4193,
+      "qlike_gain_pct": -1.64,
+      "p_mae_model_vs_mae_best_rule": 0.7278955842563724,
+      "p_mae_model_vs_qlike_best_rule": 0.042122312587098615,
+      "bias_model": 0.509,
+      "bias_best_rule": 0.254,
+      "median_miss_model": 1.14,
+      "median_miss_best_rule": 0.973,
+      "mae_fixed_comparator": 1.308
+    },
+    "2020": {
+      "n": 359,
+      "mean_vol_points": 3.461,
+      "mae_best_rule": [
+        "7-day mean",
+        1.154
+      ],
+      "mae_model": 1.27,
+      "mae_gain_pct": -10.0,
+      "qlike_best_rule": [
+        "expanding mean",
+        0.5623
+      ],
+      "qlike_model": 0.476,
+      "qlike_gain_pct": 15.35,
+      "p_mae_model_vs_mae_best_rule": 0.9237890825044925,
+      "p_mae_model_vs_qlike_best_rule": 0.0032208559542975536,
+      "bias_model": 0.388,
+      "bias_best_rule": -0.042,
+      "median_miss_model": 0.93,
+      "median_miss_best_rule": 0.668,
+      "mae_fixed_comparator": 1.372
+    },
+    "2021": {
+      "n": 358,
+      "mean_vol_points": 4.65,
+      "mae_best_rule": [
+        "expanding mean",
+        1.472
+      ],
+      "mae_model": 1.443,
+      "mae_gain_pct": 1.99,
+      "qlike_best_rule": [
+        "7-day mean",
+        0.354
+      ],
+      "qlike_model": 0.2651,
+      "qlike_gain_pct": 25.12,
+      "p_mae_model_vs_mae_best_rule": 0.40809076970002495,
+      "p_mae_model_vs_qlike_best_rule": 0.26231120689072246,
+      "bias_model": 0.368,
+      "bias_best_rule": -0.261,
+      "median_miss_model": 1.24,
+      "median_miss_best_rule": 1.185,
+      "mae_fixed_comparator": 1.575
+    },
+    "2022": {
+      "n": 358,
+      "mean_vol_points": 3.19,
+      "mae_best_rule": [
+        "7-day mean",
+        1.066
+      ],
+      "mae_model": 1.133,
+      "mae_gain_pct": -6.34,
+      "qlike_best_rule": [
+        "expanding mean",
+        0.415
+      ],
+      "qlike_model": 0.3239,
+      "qlike_gain_pct": 21.96,
+      "p_mae_model_vs_mae_best_rule": 0.812619922386111,
+      "p_mae_model_vs_qlike_best_rule": 7.133784272490281e-05,
+      "bias_model": 0.503,
+      "bias_best_rule": 0.041,
+      "median_miss_model": 1.015,
+      "median_miss_best_rule": 0.654,
+      "mae_fixed_comparator": 1.121
+    },
+    "2023": {
+      "n": 358,
+      "mean_vol_points": 2.231,
+      "mae_best_rule": [
+        "30-day mean",
+        0.589
+      ],
+      "mae_model": 0.761,
+      "mae_gain_pct": -29.13,
+      "qlike_best_rule": [
+        "30-day mean",
+        0.2421
+      ],
+      "qlike_model": 0.2242,
+      "qlike_gain_pct": 7.41,
+      "p_mae_model_vs_mae_best_rule": 0.9986994021185596,
+      "p_mae_model_vs_qlike_best_rule": 0.9986994021185596,
+      "bias_model": 0.504,
+      "bias_best_rule": 0.007,
+      "median_miss_model": 0.726,
+      "median_miss_best_rule": 0.494,
+      "mae_fixed_comparator": 0.589
+    },
+    "2024": {
+      "n": 359,
+      "mean_vol_points": 2.774,
+      "mae_best_rule": [
+        "30-day mean",
+        0.705
+      ],
+      "mae_model": 0.816,
+      "mae_gain_pct": -15.83,
+      "qlike_best_rule": [
+        "30-day mean",
+        0.2047
+      ],
+      "qlike_model": 0.1776,
+      "qlike_gain_pct": 13.27,
+      "p_mae_model_vs_mae_best_rule": 0.9812068443362136,
+      "p_mae_model_vs_qlike_best_rule": 0.9812068443362136,
+      "bias_model": 0.443,
+      "bias_best_rule": 0.05,
+      "median_miss_model": 0.78,
+      "median_miss_best_rule": 0.575,
+      "mae_fixed_comparator": 0.705
+    },
+    "2025": {
+      "n": 358,
+      "mean_vol_points": 2.264,
+      "mae_best_rule": [
+        "30-day mean",
+        0.607
+      ],
+      "mae_model": 0.701,
+      "mae_gain_pct": -15.52,
+      "qlike_best_rule": [
+        "30-day mean",
+        0.2133
+      ],
+      "qlike_model": 0.2016,
+      "qlike_gain_pct": 5.51,
+      "p_mae_model_vs_mae_best_rule": 0.9669395433336172,
+      "p_mae_model_vs_qlike_best_rule": 0.9669395433336172,
+      "bias_model": 0.451,
+      "bias_best_rule": 0.081,
+      "median_miss_model": 0.634,
+      "median_miss_best_rule": 0.45,
+      "mae_fixed_comparator": 0.607
+    },
+    "2026": {
+      "n": 349,
+      "mean_vol_points": 2.409,
+      "mae_best_rule": [
+        "30-day mean",
+        0.699
+      ],
+      "mae_model": 0.811,
+      "mae_gain_pct": -15.95,
+      "qlike_best_rule": [
+        "7-day mean",
+        0.3341
+      ],
+      "qlike_model": 0.2515,
+      "qlike_gain_pct": 24.71,
+      "p_mae_model_vs_mae_best_rule": 0.9841925624798917,
+      "p_mae_model_vs_qlike_best_rule": 0.9235155186765713,
+      "bias_model": 0.327,
+      "bias_best_rule": -0.051,
+      "median_miss_model": 0.675,
+      "median_miss_best_rule": 0.443,
+      "mae_fixed_comparator": 0.699
+    }
+  }
+}

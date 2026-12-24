@@ -1,0 +1,10 @@
+# Amendments to PROTOCOL.md
+
+## Before the real run (code tried on simulated data only)
+1. **FZ0 gains are differences, not percentages.** The FZ0 loss contains a logarithm and can be negative or near zero, so a gain "in percent of the loss" has no meaning. For V5 and V1, gains and detectable gains are 100 times the difference in FZ0. Ranks, signs, p values and verdicts do not depend on this. The pinball loss of the limit is reported next to it.
+2. **First 17 development days of S1 and S7 are dropped** (July 1 to 17, 2016): the 365-day average does not exist yet when prices start on 2015-07-20. All losses are compared on the same days. Tests A and B lose no day.
+3. **Details the protocol left open:** quantiles of GJR surprises are updated daily, the Pareto tail every 28 days; the tail-mean factor of CAViaR is at least 1; the seven-day state regression uses the predicted state probabilities as weights.
+
+## After the deciding run (no verdict changed)
+4. **Disclosure, not a change:** the rule "ten minutes for every missing block, read as yes/no" for D5 was already in the hashed code, but not named in PROTOCOL.md. It never entered the verdict. It is reported because it does better than the chosen model since 2023.
+5. **Follow-up checks** in `scripts/followup.py` and `followup.json` were written after I had seen the results: p values for the miss in points, gain per year, D5 against the ten-minute rule, present model against the rules for V5, V1 and F7, B7 without May to July 2021, comparison of daily and 5-minute candles. Their p values are raw and count as exploration.

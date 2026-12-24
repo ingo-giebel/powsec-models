@@ -1,0 +1,64 @@
+days 2011-08-18 2026-12-22 5606 variance above 0.1: [('2011-09-01', 0.105), ('2011-11-25', 1.602), ('2012-01-31', 0.119), ('2013-04-10', 0.811), ('2013-04-11', 0.643), ('2013-04-12', 0.38), ('2013-04-15', 0.112), ('2013-04-16', 0.122), ('2013-04-17', 0.105), ('2013-11-19', 0.22), ('2013-12-18', 0.14)]
+forecasts 26 s
+family 40
+
+S1  n {'dev': 1460, 'A': 1095, 'B': 1451, 'AB': 2546} dropped {'dev': 0, 'A': 0, 'B': 0, 'AB': 0}  best rule {'dev': '30-day mean', 'A': '7-day mean, weekday', 'B': '7-day mean, weekday', 'AB': '7-day mean, weekday'}  present vs best rule % {'dev': 7.33, 'A': 1.93, 'B': -13.15, 'AB': -5.96}
+  G1 vs rule   +5.88   -4.23  -12.40   -8.50 p 0.9739 | vs present   -1.57   -6.28   +0.67   -2.40 p_all 0.9739 Holm 1.000/1.000 mde [6.12, 9.51] failed
+  G2 vs rule   +1.89   +1.50  -16.71   -8.02 p 0.9627 | vs present   -5.88   -0.44   -3.15   -1.95 p_all 0.9811 Holm 1.000/1.000 mde [2.41, 3.75] failed
+  G3 vs rule   +7.31   +2.04  -13.31   -5.99 p 0.8964 | vs present   -0.03   +0.11   -0.14   -0.03 p_all 0.8964 Holm 1.000/1.000 mde [0.21, 0.32] failed
+  G4 vs rule   +7.25   +2.58  -12.96   -5.54 p 0.8800 | vs present   -0.09   +0.66   +0.17   +0.39 p_all 0.8800 Holm 1.000/1.000 mde [0.56, 0.87] failed
+
+S7  n {'dev': 1454, 'A': 1089, 'B': 1445, 'AB': 2534} dropped {'dev': 0, 'A': 0, 'B': 0, 'AB': 0}  best rule {'dev': '30-day mean', 'A': '365-day mean', 'B': '30-day mean', 'AB': '365-day mean'}  present vs best rule % {'dev': 24.98, 'A': 23.55, 'B': 3.39, 'AB': 17.97}
+  G1 vs rule  +24.84  +26.07   +3.00  +19.21 p 0.0379 | vs present   -0.19   +3.29   -0.41   +1.51 p_all 0.1202 Holm 1.000/1.000 mde [3.03, 4.71] failed
+  G2 vs rule  +26.05  +18.57   +9.48  +17.69 p 0.0145 | vs present   +1.42   -6.51   +6.30   -0.35 p_all 0.6077 Holm 1.000/0.580 mde [10.17, 15.82] failed
+  G3 vs rule  +24.98  +23.66   +3.46  +18.06 p 0.0384 | vs present   -0.01   +0.14   +0.07   +0.11 p_all 0.3457 Holm 1.000/1.000 mde [0.66, 1.03] failed
+  G4 vs rule  +25.18  +23.42   +4.12  +18.20 p 0.0337 | vs present   +0.27   -0.18   +0.76   +0.27 p_all 0.2385 Holm 1.000/1.000 mde [0.84, 1.31] failed
+
+Q1  n {'dev': 1460, 'A': 1095, 'B': 1451, 'AB': 2546} dropped {'dev': 0, 'A': 0, 'B': 0, 'AB': 0}  best rule {'dev': 'last 365 days', 'A': 'last 365 days, weekday', 'B': 'last 365 days, weekday', 'AB': 'last 365 days, weekday'}  present vs best rule % {'dev': 2.84, 'A': 1.1, 'B': 2.8, 'AB': 1.89}
+  G1 vs rule   +4.00   -3.24   +2.73   -0.48 p 0.6016 | vs present   +1.20   -4.40   -0.07   -2.41 p_all 0.9971 Holm 1.000/1.000 mde [3.03, 4.71] failed
+  G2 vs rule   +3.80   +0.16   +2.88   +1.42 p 0.1981 | vs present   +1.00   -0.95   +0.08   -0.48 p_all 0.9689 Holm 1.000/1.000 mde [0.64, 1.0] failed
+  G3 vs rule   +2.62   +1.24   +2.79   +1.96 p 0.1209 | vs present   -0.23   +0.14   -0.01   +0.07 p_all 0.1947 Holm 1.000/1.000 mde [0.2, 0.31] failed
+  G4 vs rule   +2.93   +0.96   +2.80   +1.81 p 0.1380 | vs present   +0.10   -0.14   -0.00   -0.08 p_all 0.8448 Holm 1.000/1.000 mde [0.19, 0.3] failed
+
+F7  n {'dev': 1454, 'A': 1089, 'B': 1445, 'AB': 2534} dropped {'dev': 0, 'A': 0, 'B': 0, 'AB': 0}  best rule {'dev': 'last 365 days', 'A': 'past frequency', 'B': 'last 365 days', 'AB': 'last 365 days'}  present vs best rule % {'dev': 7.33, 'A': 3.25, 'B': 3.11, 'AB': 4.13}
+  G1 vs rule   +9.03   +2.81   +3.33   +3.97 p 0.0682 | vs present   +1.83   -0.46   +0.23   -0.16 p_all 0.6255 Holm 1.000/1.000 mde [2.5, 3.89] failed
+  G2 vs rule   +7.42   +2.62   +1.88   +3.24 p 0.0376 | vs present   +0.10   -0.66   -1.27   -0.93 p_all 0.9092 Holm 1.000/1.000 mde [1.72, 2.68] failed
+  G3 vs rule   +6.71   +2.86   +2.58   +3.68 p 0.0528 | vs present   -0.68   -0.41   -0.56   -0.47 p_all 0.8849 Holm 1.000/1.000 mde [1.01, 1.57] failed
+  G4 vs rule   +7.39   +3.36   +2.62   +3.98 p 0.0383 | vs present   +0.06   +0.11   -0.51   -0.16 p_all 0.7121 Holm 1.000/1.000 mde [0.78, 1.22] failed
+
+C1  n {'dev': 1460, 'A': 1095, 'B': 1451, 'AB': 2546} dropped {'dev': 0, 'A': 0, 'B': 0, 'AB': 0}  best rule {'dev': 'past mean', 'A': 'no change', 'B': 'no change', 'AB': 'no change'}
+  P1 vs rule   -0.63   +0.32   -0.08   +0.19 p 0.2170 | vs present                               - p_all 0.2170 Holm 1.000/1.000 mde [0.78, 1.21] failed
+  P2 vs rule   -0.28   -0.04   -0.19   -0.09 p 0.8938 | vs present                               - p_all 0.8938 Holm 1.000/1.000 mde [0.2, 0.32] failed
+  P3 vs rule   -0.23   +0.04   -0.13   -0.02 p 0.5741 | vs present                               - p_all 0.5741 Holm 1.000/1.000 mde [0.31, 0.47] failed
+  P4 vs rule   -0.47   +0.26   -0.18   +0.11 p 0.2855 | vs present                               - p_all 0.2855 Holm 1.000/1.000 mde [0.75, 1.17] failed
+
+D1  n {'dev': 1460, 'A': 1095, 'B': 1451, 'AB': 2546} dropped {'dev': 0, 'A': 0, 'B': 0, 'AB': 0}  best rule {'dev': 'last 365 days', 'A': 'last 365 days', 'B': 'one half', 'AB': 'one half'}
+  P1 vs rule   -0.47   +0.13   -0.23   -0.03 p 0.5645 | vs present                               - p_all 0.5645 Holm 1.000/1.000 mde [0.53, 0.83] failed
+  P2 vs rule   -0.27   -0.26   -0.22   -0.19 p 0.8898 | vs present                               - p_all 0.8898 Holm 1.000/1.000 mde [0.16, 0.26] failed
+  P3 vs rule   -0.39   -0.07   -0.22   -0.11 p 0.7044 | vs present                               - p_all 0.7044 Holm 1.000/1.000 mde [0.5, 0.78] failed
+  P4 vs rule   -0.46   -0.02   -0.20   -0.08 p 0.6532 | vs present                               - p_all 0.6532 Holm 1.000/1.000 mde [0.49, 0.76] failed
+
+C7  n {'dev': 1454, 'A': 1089, 'B': 1445, 'AB': 2534} dropped {'dev': 0, 'A': 0, 'B': 0, 'AB': 0}  best rule {'dev': 'past mean', 'A': 'no change', 'B': 'no change', 'AB': 'no change'}
+  P1 vs rule   -2.57   +2.04   -0.77   +1.04 p 0.2279 | vs present                               - p_all 0.2279 Holm 1.000/1.000 mde [5.06, 7.87] failed
+  P2 vs rule   -1.34   -0.81   -0.66   -0.75 p 0.9294 | vs present                               - p_all 0.9294 Holm 1.000/1.000 mde [1.34, 2.08] failed
+  P3 vs rule   -1.48   +0.29   +0.22   +0.26 p 0.3627 | vs present                               - p_all 0.3627 Holm 1.000/1.000 mde [1.87, 2.9] failed
+  P4 vs rule   -2.77   +0.92   -0.45   +0.43 p 0.3223 | vs present                               - p_all 0.3223 Holm 1.000/1.000 mde [4.98, 7.74] failed
+
+D7  n {'dev': 1454, 'A': 1089, 'B': 1445, 'AB': 2534} dropped {'dev': 0, 'A': 0, 'B': 0, 'AB': 0}  best rule {'dev': 'last 365 days', 'A': 'last 365 days', 'B': 'one half', 'AB': 'one half'}
+  P1 vs rule   -0.61   +0.44   -0.18   +0.14 p 0.4380 | vs present                               - p_all 0.4380 Holm 1.000/1.000 mde [2.34, 3.64] failed
+  P2 vs rule   -0.39   +0.13   -0.23   -0.02 p 0.5098 | vs present                               - p_all 0.5098 Holm 1.000/1.000 mde [2.52, 3.91] failed
+  P3 vs rule   -0.47   -0.36   -0.10   -0.16 p 0.5672 | vs present                               - p_all 0.5672 Holm 1.000/1.000 mde [2.51, 3.91] failed
+  P4 vs rule   -0.68   +0.26   +0.21   +0.28 p 0.3867 | vs present                               - p_all 0.3867 Holm 1.000/1.000 mde [2.48, 3.86] failed
+
+C30  n {'dev': 1431, 'A': 1066, 'B': 1422, 'AB': 2488} dropped {'dev': 0, 'A': 0, 'B': 0, 'AB': 0}  best rule {'dev': 'past mean', 'A': 'no change', 'B': 'no change', 'AB': 'no change'}
+  P1 vs rule   -5.52   +3.70   -1.49   +1.82 p 0.2466 | vs present                               - p_all 0.2466 Holm 1.000/1.000 mde [18.62, 28.94] failed
+  P2 vs rule   -3.51   -0.55   -3.93   -1.77 p 0.8955 | vs present                               - p_all 0.8955 Holm 1.000/1.000 mde [3.5, 5.44] failed
+  P3 vs rule   -4.85   +0.06   +0.10   +0.07 p 0.4285 | vs present                               - p_all 0.4285 Holm 1.000/1.000 mde [1.02, 1.58] failed
+  P4 vs rule   -4.81   +1.46   -1.95   +0.23 p 0.4348 | vs present                               - p_all 0.4348 Holm 1.000/1.000 mde [3.43, 5.34] failed
+
+D30  n {'dev': 1431, 'A': 1066, 'B': 1422, 'AB': 2488} dropped {'dev': 0, 'A': 0, 'B': 0, 'AB': 0}  best rule {'dev': 'past frequency', 'A': 'one half', 'B': 'past frequency', 'AB': 'one half'}
+  P1 vs rule   -0.05   -1.13   +0.26   +0.21 p 0.5019 | vs present                               - p_all 0.5019 Holm 1.000/1.000 mde [6.68, 10.39] failed
+  P2 vs rule   +0.14   -1.90   -0.41   -0.50 p 0.8943 | vs present                               - p_all 0.8943 Holm 1.000/1.000 mde [0.65, 1.0] failed
+  P3 vs rule   -0.07   -1.75   +0.10   -0.14 p 0.5499 | vs present                               - p_all 0.5499 Holm 1.000/1.000 mde [6.79, 10.55] failed
+  P4 vs rule   -0.21   -1.44   -0.13   -0.14 p 0.5451 | vs present                               - p_all 0.5451 Holm 1.000/1.000 mde [6.72, 10.45] failed
+done 26 s

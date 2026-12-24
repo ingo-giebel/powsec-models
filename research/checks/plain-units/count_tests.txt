@@ -1,0 +1,43 @@
+round 0 first comparison, family A                                          p-values   30  in a registered correction family   15
+round 0 first comparison, family B                                          p-values   18  in a registered correction family    9
+round 0 first comparison, family C                                          p-values    4  in a registered correction family    2
+round 0 first comparison, family D                                          p-values    8  in a registered correction family    4
+round 0 first comparison, family E                                          p-values   12  in a registered correction family    6
+round 0 fixed-origin comparison F                                           p-values    1  in a registered correction family    1
+round 1 first plan, validation + test (all candidates)                      p-values   56  in a registered correction family   56
+round 1 confirmation 2016-2022, all candidates run                          p-values   16  in a registered correction family    7
+round 2, candidates on 2019-2026                                            p-values   34  in a registered correction family   12
+round 3a direction and other targets (Holm families as registered)          p-values   64  in a registered correction family   64
+round 3b unchanged models on six coins (claims as registered)               p-values    8  in a registered correction family    8
+round 3c adaptive versions (targets as registered, 15 versions compared)    p-values   15  in a registered correction family    3
+TOTAL p-values computed for verdicts: 266  tests inside the registered correction families: 187
+
+== correction as published (Holm within 7 or 12 tests)
+  Swing, 1 day           raw 0.000137  Holm 0.000824  PASS
+  Swing, 7 days          raw 0.00184  Holm 0.00735  PASS
+  Price range, 1 day     raw 0.0202  Holm 0.0403  PASS
+  Move of 4%, 1 day      raw 7.92e-06  Holm 5.54e-05  PASS
+  Next difficulty        raw 0.00271  Holm 0.00813  PASS
+  Fall of 10%, 7 days    raw 0.000665  Holm 0.00665  PASS
+  Fees, 1 day            raw 4.37e-20  Holm 5.24e-19  PASS
+  Fees, 7 days           raw 1.22e-05  Holm 0.000135  PASS
+
+== ONE correction over all registered families
+  Swing, 1 day           raw 0.000137  Bonferroni 0.0257  Holm (best case) 0.0253  PASS
+  Swing, 7 days          raw 0.00184  Bonferroni 0.344  Holm (best case) 0.335  FAIL
+  Price range, 1 day     raw 0.0202  Bonferroni 1  Holm (best case) 1  FAIL
+  Move of 4%, 1 day      raw 7.92e-06  Bonferroni 0.00148  Holm (best case) 0.00147  PASS
+  Next difficulty        raw 0.00271  Bonferroni 0.507  Holm (best case) 0.491  FAIL
+  Fall of 10%, 7 days    raw 0.000665  Bonferroni 0.124  Holm (best case) 0.122  FAIL
+  Fees, 1 day            raw 4.37e-20  Bonferroni 8.17e-18  Holm (best case) 8.17e-18  PASS
+  Fees, 7 days           raw 1.22e-05  Bonferroni 0.00229  Holm (best case) 0.00226  PASS
+
+== ONE correction over every p-value computed
+  Swing, 1 day           raw 0.000137  Bonferroni 0.0365  Holm (best case) 0.0361  PASS
+  Swing, 7 days          raw 0.00184  Bonferroni 0.489  Holm (best case) 0.48  FAIL
+  Price range, 1 day     raw 0.0202  Bonferroni 1  Holm (best case) 1  FAIL
+  Move of 4%, 1 day      raw 7.92e-06  Bonferroni 0.00211  Holm (best case) 0.0021  PASS
+  Next difficulty        raw 0.00271  Bonferroni 0.721  Holm (best case) 0.705  FAIL
+  Fall of 10%, 7 days    raw 0.000665  Bonferroni 0.177  Holm (best case) 0.174  FAIL
+  Fees, 1 day            raw 4.37e-20  Bonferroni 1.16e-17  Holm (best case) 1.16e-17  PASS
+  Fees, 7 days           raw 1.22e-05  Bonferroni 0.00325  Holm (best case) 0.00323  PASS

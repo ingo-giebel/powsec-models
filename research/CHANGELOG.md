@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261224-002
+
+```yaml
+id: "CHG-20261224-002"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research"
+breaking: false
+```
+
+Adds round 4 with its plans, programs, results and failures, its follow-up on five other coins, its second program and its audit, the later checks of December 23, 2026 and the checks of the simulation. The register now lists the 63 tests of round 4 with both opponents and the two tests of the follow-up. No earlier result changed.
 
 ## CHG-20261224-001
 

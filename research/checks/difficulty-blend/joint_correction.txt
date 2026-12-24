@@ -1,0 +1,13 @@
+== 3 second group 12 {'F fees 1': 0.0, 'F fees 7': 0.00013, 'F fees 30': 0.10562, 'G mining power 30': 1.0, 'G mining power 90': 1.0, 'S fall 10% 7': 0.00665, 'S fall 20% 30': 1.0, 'V swing 30': 1.0, 'R range 7': 1.0, 'R range 30': 1.0, 'P return 30': 1.0, 'P return 90': 1.0}
+coinbase joint Holm 19 {'swing1': 0.0022, 'V5': 0.0048, 'swing7': 0.0239, 'D2': 0.0325, 'range': 0.2017, 'move': 0.0001, 'P1': 1.0, 'F fees 1': 0.0, 'F fees 7': 0.0002, 'S fall 10% 7': 0.0093}
+bitstamp joint Holm 19 {'swing1': 0.001, 'V5': 0.0028, 'swing7': 0.0672, 'D2': 0.0352, 'range': 0.1071, 'move': 0.0, 'P1': 1.0, 'F fees 1': 0.0, 'F fees 7': 0.0002, 'S fall 10% 7': 0.0093}
+== 2 single coins: gain, p
+swing 1 d {'ETH': (18.493, 0.0), 'LTC': (18.0887, 0.0), 'XRP': (25.302, 0.0), 'BCH': (18.1396, 0.0), 'ETC': (13.3799, 0.1537), 'XLM': (18.6187, 0.0024)}
+swing 7 d {'ETH': (16.4401, 0.0007), 'LTC': (25.0655, 0.0018), 'XRP': (25.7727, 0.0018), 'BCH': (24.3349, 0.0), 'ETC': (18.3185, 0.1297), 'XLM': (28.9848, 0.0017)}
+range 1 d {'ETH': (5.763, 0.0), 'LTC': (7.2181, 0.0), 'XRP': (13.8179, 0.0), 'BCH': (6.95, 0.0), 'ETC': (8.6455, 0.0), 'XLM': (8.1176, 0.0)}
+move 4% 1 d {'ETH': (6.671, 0.0), 'LTC': (6.9349, 0.0), 'XRP': (11.9105, 0.0), 'BCH': (7.3133, 0.0), 'ETC': (6.6652, 0.0), 'XLM': (9.6635, 0.0)}
+fall 10% 7 d {'ETH': (2.5348, 0.0576), 'LTC': (3.6257, 0.0239), 'XRP': (3.9905, 0.0154), 'BCH': (1.1595, 0.2607), 'ETC': (2.0227, 0.1687), 'XLM': (6.7851, 0.0013)}
+fees 1 d {'ETH': (27.3394, 0.0), 'LTC': (24.2139, 0.0), 'XRP': (15.8376, 0.0018), 'BCH': (18.2768, 0.0), 'ETC': (3.4992, 0.2163), 'XLM': (13.6976, 0.0)}
+fees 7 d {'ETH': (19.9151, 0.0), 'LTC': (9.554, 0.0125), 'XRP': (18.5498, 0.0112), 'BCH': (9.448, 0.0243), 'ETC': (11.1469, 0.1221), 'XLM': (12.1329, 0.0078)}
+{"days": 3356, "best_simple_rule": "last day", "gain_percent": 27.3394, "p_newey_west": 7.62229e-24, "smallest_gain_found_with_80_percent_power": 7.03312, "first_day": "2017-10-14", "plain": {"median miss %, last day": 16.7337, "median miss %, 7-day mean": 21.4458, "median miss %, 30-day mean": 30.7469, "median miss %, same weekday": 24.3144, "median miss %, model": 14.6484}}
+== 5

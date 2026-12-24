@@ -2,7 +2,7 @@
 title: "PoW Security Models known issues of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -23,7 +23,7 @@ These points concern the whole search. Table 1 lists the known weaknesses.
 | No. | Weakness | Effect |
 |---:|---|---|
 | 1 | The plans were not public before the runs. | The order of plan and run rests on our records alone ([PLANS](PLANS.md)). |
-| 2 | The p-values are corrected within a family of tests, not across all rounds. | Taken together, the chance of a false pass is higher than each corrected p-value says. |
+| 2 | The p-values are corrected within a family of tests, not across all rounds. For round 4, the register adds one correction over its 63 tests. | Taken together, the chance of a false pass is higher than each corrected p-value says. |
 | 3 | Most Bitcoin years were used more than once. | Only the ranking of candidates was kept apart from the test years. The plans say what had been seen. |
 | 4 | The data are those published in December 2026. We did not check when a value first appeared or whether it was revised. | Unknown. Forecasts made in advance avoid this. |
 | 5 | Fees and block counts of a day are used right after midnight. Coin Metrics publishes them some hours later. | A node operator knows them in time. With one day of delay, the fee gains on the six other coins fall from 22% and 15% to 20% and 12%. |
@@ -92,3 +92,62 @@ Two further programs and an audit checked this round. Table 5 lists the known we
 | 32 | An adaptive version can pass through the results of Ether and Litecoin, even if its gain on Bitcoin is not significant. | This is the case for the 4% move (p = 0.17) and the 10% fall (p = 0.12). |
 | 33 | The tests of the adaptive versions on Ether and Litecoin overlap with the years of the choice. | From 2023 on, the 10% fall misses (corrected p = 0.066). The other two still pass. |
 | 34 | The files of raw candles behind single repaired days are not published. | The results of the horizon part name each repaired day with its values. For the adaptive versions, the download program writes this list again. |
+
+## 6. Round 4
+
+A second program and an audit checked this round. Neither changed a verdict. Table 6 lists the known weaknesses.
+
+**Table 6.** Round 4. `No.` numbers the entry, `Weakness` states it, and `Effect` says what it changes.
+
+| No. | Weakness | Effect |
+|---:|---|---|
+| 35 | Control (b) of the networks was built wrongly for this kind of model. It trains them on shuffled outcomes, where nothing should be left to learn. But shuffling keeps the average error of the published forecast, and a network can learn that. | The second and third network gained for the range (+0.9% and +0.7%) and for the typical swing over seven days (+1.1% and +2.2%), although nothing was to be learned. By the rule of the plan, the gains of both networks are therefore not confirmed, among them the verdict “useful” for the one-day swing. The gain does not show that later data leaked in; the look-ahead test found no change. |
+| 36 | The working summary of the network part did not mention that seven of the eight tests on the typical day met the rule for “better”. | The verdicts stand in [failures.json](round-4-neural/failures.json) and in the [register](REGISTER.md). Never read “no network was better” without this addition, nor the seven without the next entry. |
+| 37 | Of these seven, five rest on networks that failed the control with shuffled outcomes: the second and the third network for one and seven days, and the fourth, which is half of the second, for seven days. | By the rule of the plan, these five are not confirmed. Only two stand: the first network for seven days and the fourth for one day. The register marks the five. |
+| 38 | One reason in [failures.json](round-4-neural/failures.json) is only half true. It explains the gain for the typical day by the fit to the absolute error. | The published formula, fitted that way, gains 2.4% to 2.5% for seven days, but only 0.0% to 0.3% for one day. For one day, only a linear correction of the published forecast does as well (2.3% to 2.8%), and that correction failed on five other coins. |
+| 39 | Some reasons for the networks go too far. “Curvature adds nothing” was not shown, and 20 days do not explain the whole loss of the second network for seven days. | The first network was 0.4% better than its linear version (p = 0.37); such a small gain is below what the test can see. Without all forecasts from November 15, 2026 on, the second network is still 3.8% worse since 2023. |
+| 40 | The plans of the networks and of the risk models leave out one simple rule for the 10% fall that the common plan asks for: the last 365 days with the same type of weekday. | None on the verdicts. One more rule can only make a pass harder, and all five tests of the 10% fall there failed without it. |
+| 41 | The plan of the risk models does not say whether the loss limit at 1% is chosen on Bitcoin or on six coins. | Both ways choose the same candidate and the same parts of it. |
+| 42 | Some reasons in [failures.json](round-4-risk/failures.json) call two loss limits “equal”. | This means only that no difference was shown. Differences of up to 5 to 10 hundredths of the score could have been missed. |
+| 43 | For the difficulty drop, the plan promises a comparison with the block pace plus pure chance. The program made it, but the working summary left it out. | The candidate is better than this opponent too (+32%, raw p = 0.0001). Against another rule, ten minutes for every missing block, it is 5.6% worse since 2023. This rule was in the program but not in the plan, so it did not count. |
+| 44 | Only 18 of 182 epochs since 2020 had a difficulty drop of 5% or more. | The verdict “useful” hangs on few cases: corrected p = 0.042. It is lost with one correction over both questions (0.11) or over all 63 tests. |
+| 45 | The share of slow days that chance explains assumes constant mining power. | The 59% to 71% since 2023 are a calculation under this assumption, not a measured cause. |
+| 46 | For economic data, the reasons were measured on one target for risk (tomorrow's swing) and one for the price (the change over seven days), and then written next to all others. | For the other targets, “measured” in [failures.json](round-4-global/failures.json) means “measured on a related target”. |
+| 47 | The words “real but too late” in [diagnosis.json](round-4-global/diagnosis.json) are too strong for some targets. They come from a reading fixed in the plan. | They hold for the 10% fall and for the price change over seven days. For the seven-day swing, the gain from values known in hindsight (+7.7%) turns into a loss (−3.7%) if the data start in 2015. For the price over 30 days, the periods disagree. |
+| 48 | For the direction of the price, the fits with values known in hindsight were compared with past frequency, but the tests with the best constant guess of each period. | Against one half, the gains in hindsight are 0.42%, 4.12% and 8.03% for 1, 7 and 30 days instead of the 0.53%, 4.38% and 8.19% in [diagnosis.json](round-4-global/diagnosis.json). The paper uses the first three. |
+| 49 | The fits with values known in hindsight combine other inputs than any single test. | They are no experiment on timing. The distance between such a fit and a test does not measure what faster data would bring. |
+| 50 | Values known in hindsight describe the past. They are neither a forecast nor an upper bound for what economic data could add. | A model that learns such links from earlier years can even lose with them (one-day swing: −3.4%). And stocks, interest rates and Bitcoin may react to the same news. |
+| 51 | The economic part learns from August 2011 on, the published swing model from July 2015. | The start matters more than any economic series. The present one-day model on Bitstamp data loses 13% to the best simple rule since 2023 with the early data and wins 15% without them. With data from 2015, the economic series still show no reliable gain for swings and range; the other targets were not repeated. |
+| 52 | The economic series are today's versions, not those of the time. The stress index before the end of 2017 was calculated afterward. | Repeating the test with the replaced values of the stress index changed no conclusion. Revisions of the other series were not checked. |
+| 53 | The calendar is the one printed the year before. Government shutdowns moved some releases. | Those days are wrong in the input, as they would have been a year ahead. |
+| 54 | In two of three parts, the first data were opened within a minute of the logged plan: after one second for the economic data and after 44 seconds for the networks. | The order rests on our own log. The programs were finished before; the plans say what was rehearsed on artificial data. |
+| 55 | The smallest p-value that the bootstrap can give is 0.0001. | With one correction over about 250 tests, no result can fall below 0.025. |
+| 56 | All prices of round 4 come from Bitstamp. Much of the earlier work uses Coinbase. | The numbers of round 4 must not be mixed with those of other rounds in one comparison. The five-minute data differ from the daily data on 307 days, most of them in 2012 and 2013. |
+| 57 | Later sections of [results.json](round-4-neural/results.json) and of `failures.json` for the networks were put together by a program that was not kept. | The deciding numbers stand in the file of the first run, which the published program writes again. |
+
+## 7. Follow-up on other coins
+
+These entries concern the two tests of the linear correction on five other coins. Table 7 lists the known weaknesses.
+
+**Table 7.** Follow-up on other coins. `No.` numbers the entry, `Weakness` states it, and `Effect` says what it changes.
+
+| No. | Weakness | Effect |
+|---:|---|---|
+| 58 | The run was started three times. The first two starts stopped with a program error within seconds. The two crash reports that the log names are not published. | Both stopped in a check that recalculates the forecast without the correction, before any result. The log keeps the hash of each version of the program, but only the last version was kept. A later review rebuilt the first version from its hash: it differs from the last one only in this check. The second version could not be rebuilt. |
+| 59 | The five coins are not five independent cases. They move with Bitcoin and with each other, and their prices were used in earlier rounds. | A pass would have been weak evidence. The failure does not depend on this. |
+| 60 | The coins enter at different times: three in January 2021, Bitcoin Cash in January 2022 and Stellar in January 2024; Ether enters the seven-day test in January 2022. Each day counts the average of the coins that take part. | Early days rest on fewer coins. Without Ether, the loss for seven days shrinks from 4.6% to 0.9%; no choice of four coins gives a gain. |
+| 61 | The follow-up keeps the forecasts whose outcome reaches from 2022 into 2023: one for one day, seven for seven days. The tests on Bitcoin leave them out. | Small. In the review's own calculation without them, the losses round to the same 2.1% and 4.6%, and both tests fail. |
+| 62 | The test could only have found gains above about 1.5% for one day and 4.6% for seven, before correction. | A small gain on other coins is not ruled out, but none was measured. |
+
+## 8. Later checks
+
+These entries concern the checks added on December 24, 2026. Table 8 lists the known weaknesses.
+
+**Table 8.** Later checks. `No.` numbers the entry, `Weakness` states it, and `Effect` says what it changes.
+
+| No. | Weakness | Effect |
+|---:|---|---|
+| 63 | The program for the simple blend of the difficulty forecast and two related programs were kept, but not their output. | The published outputs were written on December 24, 2026 by the published programs. The two comparisons with the blend agree with the numbers in the paper. The blend read the stored data instead of a new download. |
+| 64 | The audit read the printed calendars as text. The program that made this text was not kept. | The published version uses `pdftotext` and gives the same numbers. |
+| 65 | The runs that explain the simulated collapse need the simulation program itself and, for one variant, a changed copy of it. | `run.py` cannot repeat them. The settings, seeds and results stand in the [paper's data](../paper/figures/inputs/collapse-causes.json), the change of the program in [no-stock-returns.patch](checks/simulation/no-stock-returns.patch). |
+| 66 | The forced-sale example calculates a single step from the opening state with the formulas of the simulation. It is not a result of the simulation. | It shows why one sale can halve the simulated price within an hour. It says nothing about the real market. |

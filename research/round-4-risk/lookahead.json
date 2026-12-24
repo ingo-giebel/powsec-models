@@ -1,0 +1,23 @@
+{
+  "2019-03-15": {
+    "series": 118,
+    "compared": 317876,
+    "not_identical": [],
+    "largest_relative_difference": 0.0,
+    "later_values_present": 6605
+  },
+  "2021-06-30": {
+    "series": 150,
+    "compared": 543960,
+    "not_identical": [],
+    "largest_relative_difference": 0.0,
+    "later_values_present": 9151
+  },
+  "2024-08-04": {
+    "series": 166,
+    "compared": 853018,
+    "not_identical": [],
+    "largest_relative_difference": 0.0,
+    "later_values_present": 10445
+  }
+}

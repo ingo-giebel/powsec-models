@@ -1,0 +1,91 @@
+{
+  "dates": {
+    "2019-12-31": {
+      "inputs, forecasts and rules up to the day: btc": true,
+      "negative control, next day's outcome differs: btc": true,
+      "inputs, forecasts and rules up to the day: eth": true,
+      "negative control, next day's outcome differs: eth": true,
+      "inputs, forecasts and rules up to the day: ltc": true,
+      "negative control, next day's outcome differs: ltc": true,
+      "inputs, forecasts and rules up to the day: xrp": true,
+      "negative control, next day's outcome differs: xrp": true,
+      "inputs, forecasts and rules up to the day: bch": true,
+      "negative control, next day's outcome differs: bch": true,
+      "training cases of the 2020 fit and inputs of its forecasts up to the day: N1": true,
+      "cases compared: N1": [
+        1376,
+        0
+      ],
+      "training cases of the 2020 fit and inputs of its forecasts up to the day: N2": true,
+      "cases compared: N2": [
+        1376,
+        0
+      ],
+      "training cases of the 2020 fit and inputs of its forecasts up to the day: N3": true,
+      "cases compared: N3": [
+        3023,
+        0
+      ]
+    },
+    "2021-06-30": {
+      "inputs, forecasts and rules up to the day: btc": true,
+      "negative control, next day's outcome differs: btc": true,
+      "inputs, forecasts and rules up to the day: eth": true,
+      "negative control, next day's outcome differs: eth": true,
+      "inputs, forecasts and rules up to the day: ltc": true,
+      "negative control, next day's outcome differs: ltc": true,
+      "inputs, forecasts and rules up to the day: xrp": true,
+      "negative control, next day's outcome differs: xrp": true,
+      "inputs, forecasts and rules up to the day: bch": true,
+      "negative control, next day's outcome differs: bch": true,
+      "inputs, forecasts and rules up to the day: xlm": true,
+      "negative control, next day's outcome differs: xlm": true,
+      "training cases of the 2021 fit and inputs of its forecasts up to the day: N1": true,
+      "cases compared: N1": [
+        1742,
+        181
+      ],
+      "training cases of the 2021 fit and inputs of its forecasts up to the day: N2": true,
+      "cases compared: N2": [
+        1742,
+        181
+      ],
+      "training cases of the 2021 fit and inputs of its forecasts up to the day: N3": true,
+      "cases compared: N3": [
+        4853,
+        181
+      ],
+      "refit and forecasts repeated, largest difference": 0.0
+    },
+    "2024-03-15": {
+      "inputs, forecasts and rules up to the day: btc": true,
+      "negative control, next day's outcome differs: btc": true,
+      "inputs, forecasts and rules up to the day: eth": true,
+      "negative control, next day's outcome differs: eth": true,
+      "inputs, forecasts and rules up to the day: ltc": true,
+      "negative control, next day's outcome differs: ltc": true,
+      "inputs, forecasts and rules up to the day: xrp": true,
+      "negative control, next day's outcome differs: xrp": true,
+      "inputs, forecasts and rules up to the day: bch": true,
+      "negative control, next day's outcome differs: bch": true,
+      "inputs, forecasts and rules up to the day: xlm": true,
+      "negative control, next day's outcome differs: xlm": true,
+      "training cases of the 2024 fit and inputs of its forecasts up to the day: N1": true,
+      "cases compared: N1": [
+        2837,
+        75
+      ],
+      "training cases of the 2024 fit and inputs of its forecasts up to the day: N2": true,
+      "cases compared: N2": [
+        2837,
+        75
+      ],
+      "training cases of the 2024 fit and inputs of its forecasts up to the day: N3": true,
+      "cases compared: N3": [
+        11140,
+        75
+      ]
+    }
+  },
+  "all_identical": true
+}

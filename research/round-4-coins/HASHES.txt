@@ -1,0 +1,23 @@
+78d34968845df0c67302204e116479d12b910fc3753b844176f8ba68b82bcbe8  PLAN.md
+Thu Dec 24 05:00:10 CET 2026
+f95fe26e0e7dea2dcda798d6d7bdce41895e6f0a94236c0cc617380eae255b2e  run.py
+Thu Dec 24 05:00:38 CET 2026
+start of the deciding run
+d524505fe531cb939d935ac8e97e2321880925dca5cff99764ce5729ac55e66e  run1.log
+Thu Dec 24 05:00:42 CET 2026
+first start crashed in own_median (a check, log taken twice) before any result; one line fixed, crash.log kept
+cd1f1c210254b0e951e01238324b4ef6556370747138b2efc1de1388959f15c9  run.py
+Thu Dec 24 05:00:55 CET 2026
+start of the deciding run
+113b6255b5b23a57f99a55a11f162380354cb310de8bf094332e1a8762f2b4ef  run1.log
+Thu Dec 24 05:00:58 CET 2026
+second start crashed in the same check (my comment cut the line) before any result; comment removed, crash2.log kept
+3555afd86b70f44673cda28f690b0f8187645a518f4c2d3b68534f902e409253  run.py
+Thu Dec 24 05:01:08 CET 2026
+start of the deciding run
+87c141b8d5bbe5d6a1287f3a1f703941c1760799bd4e25e4cd89c0ab586b80b8  results.json
+b8e63804c88b79fff142b4f1cd0111acda129bde5f152a734eae956866a5bee7  run1.log
+Thu Dec 24 05:01:14 CET 2026
+Thu Dec 24 05:01:39 CET 2026
+ef81c8748efdd745823aaeefbcb28bd0406225076cd8bc272a20b63052ae4e14  sanity.py
+b178517d7b21a70bf2123f1909df99ce32eb838df7f164fe54ea1a0fff1fc28c  sanity.log

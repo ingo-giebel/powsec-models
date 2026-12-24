@@ -1,0 +1,26 @@
+D5 0.0008991201679080713 0.0073888640262549515
+scale 1 GARCH 9.403589018575076e-14
+scale 1 GJR 9.736655925962623e-14
+scale 1 Realized GARCH 8.104628079763643e-14
+scale 7 GARCH 5.551115123125783e-15
+scale 7 GJR 6.217248937900877e-15
+scale 7 Realized GARCH 5.440092820663267e-15
+btc V5 rule [0. 0.] forecast [0.00031747 0.00055421]
+development [-2.37698 -2.37372 -2.39182 -2.40816 -2.42596]
+gain vs present and 4 rules 3 [ 0.53  18.368 16.266 10.389  9.339] p 0.0012
+gain vs present and 4 rules 4 [ 0.535 18.373 16.27  10.393  9.344] p 0.0012
+development [-2.37698 -2.37372 -2.39182 -2.40816 -2.42596]
+gain vs present and 4 rules 3 [ 0.53  18.368 16.266 10.389  9.339] p 0.0012
+gain vs present and 4 rules 4 [ 0.535 18.373 16.27  10.393  9.344] p 0.0012
+btc V1 rule [0. 0.] forecast [0.00020771 0.0016082 ]
+eth V1 rule [0. 0.] forecast [0.0119818  0.01512497]
+bch V1 rule [0. 0.] forecast [0.00072248 0.0025794 ]
+ltc V1 rule [2.77555756e-17 0.00000000e+00] forecast [0.00136713 0.00308512]
+xrp V1 rule [1.38777878e-17 0.00000000e+00] forecast [0.01814219 0.02372961]
+xlm V1 rule [2.77555756e-17 2.77555756e-17] forecast [0.01129474 0.01368547]
+development [-1.8446  -1.8428  -1.90164 -2.01662 -2.01611]
+gain vs present and 4 rules 3 [ 2.582 23.059 20.352 16.218 21.605] p 0.0224
+gain vs present and 4 rules 4 [ 3.386 23.863 21.156 17.022 22.409] p 0.0204
+development [-1.80602 -1.80243 -1.85905 -1.92548 -1.93838]
+gain vs present and 4 rules 3 [-8.732 16.51  13.465 13.211 17.036] p 0.0028
+gain vs present and 4 rules 4 [-10.433  14.809  11.765  11.511  15.335] p 0.0039

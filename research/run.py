@@ -2,15 +2,21 @@
 
     run.py verify                          compare every file with the hashes in provenance.csv
     run.py start                           show that every program starts without any data
-    run.py prepare WORK [--inputs DIR]     lay out programs and downloaded data as they were
+    run.py prepare WORK [--inputs DIR] [--results]
+                                           lay out programs and downloaded data as they were,
+                                           with --results also the published results
     run.py list                            show the steps
-    run.py step WORK NAME [NAME ...]       run steps ("offline" runs all that need no network)
+    run.py step WORK NAME [NAME ...]       run steps ("offline" runs all that need no network,
+                                           "networks" those that need PyTorch)
     run.py compare WORK                    compare new results with the published ones
 
 The programs keep their original form, so they expect their original folders. WORK is a new
 directory with that structure. The checks of other people's work use one more package:
 
     uv run --project programs/python --locked --with statsmodels==0.15.0 python research/run.py start
+
+The networks of round 4 also need PyTorch and an Apple graphics chip; the risk models need a C
+compiler, the economic data the program pdftotext. Without them, everything else still works.
 """
 
 import argparse
@@ -18,6 +24,8 @@ import csv
 import hashlib
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -32,6 +40,11 @@ DIRECTION, HORIZON, ADAPTIVE = (
     f"{FM}/round3-{n}" for n in ("direction", "horizon", "adaptive")
 )
 AUDIT = f"{FM}/rebuild3-b"
+NEURAL, RISK, GLOBAL = (f"round4/{n}" for n in ("neural", "risk", "global"))
+SECOND, AUDIT_4 = "round4/second-program", "round4/audit"
+COINS, REVIEW_4 = "round4/followup-coins", "round4/review"
+READ_4 = "m4-revision/independent-read-4"
+UNITS = f"{READ_4}/statistics"
 FIRST_RUN = {"SKIP_FLAT": "0"}
 
 # name: (folder, arguments, file for the printed output, extra environment)
@@ -81,6 +94,64 @@ OFFLINE = {
     "check-round-3-audit-bands": (AUDIT, ["bands.py"], "bands.log", {}),
     "check-round-3-audit-stress": (AUDIT, ["stress.py"], "stress.log", {}),
     "check-round-3-audit-candles": (AUDIT, ["candles.py"], "candle.log", {}),
+    "check-fall-one-year": (f"{READ_4}/outsider", ["fall_one_year.py"], None, {}),
+    "check-swing-one-year-coinbase": (UNITS, ["scripts/check_swing_one_year.py", "coinbase"], None, {}),
+    "check-swing-one-year-bitstamp": (UNITS, ["scripts/check_swing_one_year.py", "bitstamp"], None, {}),
+    "check-fees-one-year": (UNITS, ["scripts/check_fees_one_year.py"], "out/check_fees_one_year.txt", {}),
+    "check-first-choice-move": (UNITS, ["scripts/check_first_choice_move.py"], "out/check_first_choice_move.txt", {}),
+    "check-count-tests": (UNITS, ["scripts/count_tests.py"], "out/count_tests.txt", {}),
+    "check-plain-units-swing-coinbase": (UNITS, ["scripts/plain_units_swing.py", "coinbase"], "out/plain_units_swing_coinbase.txt", {}),
+    "check-plain-units-swing-bitstamp": (UNITS, ["scripts/plain_units_swing.py", "bitstamp"], "out/plain_units_swing_bitstamp.txt", {}),
+    "check-plain-units": (f"{UNITS}/fold", ["plain_units.py"], "plain_units.txt", {}),
+    "check-plain-units-second": (f"{UNITS}/fold", ["verify.py"], "verify.txt", {}),
+    "check-plain-units-second-fees": (f"{UNITS}/fold", ["verify2.py"], "verify2.txt", {}),
+    "check-main-tests": (f"{READ_4}/referee", ["main_tests.py"], "main_tests.txt", {}),
+    "check-joint-correction": (f"{READ_4}/referee", ["joint_correction.py"], "joint_correction.txt", {}),
+    "check-warning-recount": ("simulation", ["recount.py"], "recount-output.txt", {}),
+    "check-warning-recount-text": ("simulation", ["recount-stage-text.py", "--stage", "text"], "first-result-output.txt", {}),
+    "check-forced-sale": ("simulation", ["impact_example.py", "../repository"], "impact_example.txt", {}),
+    "round-4-risk": (RISK, ["scripts/run.py", "real"], "run1.log", {}),
+    "round-4-risk-without-record": (RISK, ["scripts/run.py", "record"], "record.log", {}),
+    "round-4-risk-follow-up": (RISK, ["scripts/followup.py"], None, {}),
+    "round-4-risk-look-ahead": (RISK, ["scripts/run.py", "leak-real"], None, {}),
+    "round-4-risk-failures": (RISK, ["scripts/failures.py"], None, {}),
+    "round-4-global": (GLOBAL, ["scripts/run.py", "results-run1.json"], "run1.log", {}),
+    "round-4-global-look-ahead": (GLOBAL, ["scripts/checks.py", "checks.json"], None, {}),
+    "round-4-global-diagnosis": (GLOBAL, ["scripts/diag.py", "diagnosis.json"], "diagnosis.log", {}),
+    "round-4-global-follow-up": (GLOBAL, ["scripts/posthoc.py"], "posthoc.log", {}),
+    "round-4-global-failures": (GLOBAL, ["scripts/deliver.py"], None, {}),
+    "check-round-4-risk": (SECOND, ["check_risk.py"], "check_risk.txt", {}),
+    "check-round-4-global": (SECOND, ["check_global.py"], "check_global.txt", {}),
+}  # fmt: skip
+# These need PyTorch, or stored corrections of the networks that only a run with PyTorch leaves.
+NETWORKS = {
+    "round-4-networks-look-ahead": (NEURAL, ["scripts/leak.py", "real"], None, {}),
+    "round-4-networks": (NEURAL, ["scripts/run_all.py", "real"], None, {}),
+    "round-4-networks-without-record": (NEURAL, ["scripts/run_all.py", "real-no2011", "--final-only"], None, {}),
+    "round-4-networks-reproduction": (NEURAL, ["scripts/reproduce.py", "real"], None, {}),
+    "round-4-networks-follow-up": (NEURAL, ["scripts/posthoc.py", "real", "out/real/posthoc.json"], None, {}),
+    "round-4-networks-report": (NEURAL, ["scripts/report.py", "out/real", "reasons.json"], None, {}),
+    "round-4-coins-power": (SECOND, ["../followup-coins/power.py"], "../followup-coins/power.log", {}),
+    "round-4-coins": (COINS, ["run.py", "../neural/out/prep-real.pkl", "results.json"], "run1.log", {}),
+    "round-4-coins-sanity": (COINS, ["sanity.py"], "sanity.log", {}),
+    "check-round-4-networks": (SECOND, ["check_neural.py"], "check_neural.txt", {}),
+    "check-round-4-all": (SECOND, ["check_all.py"], "check_all.txt", {}),
+    "check-round-4-median": (SECOND, ["explore_median.py"], "explore_median.txt", {}),
+    "check-round-4-median-inputs": (SECOND, ["explore_median2.py"], "explore_median2.txt", {}),
+    "check-round-4-audit-base": (AUDIT_4, ["base.py"], "base.txt", {}),
+    "check-round-4-audit-fit": (AUDIT_4, ["fit.py"], "fit.txt", {}),
+    "check-round-4-audit-score": (AUDIT_4, ["score.py"], "score.txt", {}),
+    "check-round-4-audit-median": (AUDIT_4, ["median.py"], "median.txt", {}),
+    "check-round-4-audit-paired": (AUDIT_4, ["paired.py"], "paired.txt", {}),
+    "check-round-4-audit-sensitivity": (AUDIT_4, ["sensitivity.py"], "sensitivity.txt", {}),
+    "check-round-4-audit-risk": (AUDIT_4, ["risk.py"], "risk.txt", {}),
+    "check-round-4-audit-regimes": (AUDIT_4, ["hmm.py"], "hmm.txt", {}),
+    "check-round-4-audit-macro": (AUDIT_4, ["macro.py"], "macro.txt", {}),
+    "check-round-4-audit-verify": (AUDIT_4, ["verify.py"], "verify.txt", {}),
+    "check-round-4-review": (REVIEW_4, ["alignment.py"], "independent.txt", {}),
+    "check-round-4-review-match": (REVIEW_4, ["match.py"], "match.txt", {}),
+    "check-round-4-review-figures": (REVIEW_4, ["figures.py"], "figures.txt", {}),
+    "check-round-4-review-validate": (REVIEW_4, ["validate.py"], "validate.txt", {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),
@@ -90,8 +161,11 @@ NETWORK = {
     "round-3-direction-fetch": (DIRECTION, ["scripts/fetch.py", "data", ".."], None, {}),
     "round-3-networks-fetch": (HORIZON, ["scripts/fetch.py"], None, {}),
     "round-3-adaptive-fetch": (ADAPTIVE, ["scripts/fetch.py"], None, {}),
+    "check-difficulty-blend": (f"{READ_4}/referee", ["blend.py"], "blend.txt", {}),
+    "round-4-fetch": ("round4/shared-data", ["fetch.py"], "fetch.log", {}),
+    "round-4-global-fetch": (GLOBAL, ["scripts/fetch.py", "data"], None, {}),
 }  # fmt: skip
-STEPS = OFFLINE | NETWORK
+STEPS = OFFLINE | NETWORKS | NETWORK
 # A program without data must stop at a missing file, argument or connection, never earlier.
 STOPS = (
     "FileNotFoundError",
@@ -99,7 +173,17 @@ STOPS = (
     "IndexError",
     "KeyError: 'height'",
     "ValueError: not enough values",
+    "urlopen error",
+    "returned non-zero exit status 128",  # git without the full history
 )
+# Packages and tools that only a few programs need. A program that stops there did not start.
+NEEDS = {
+    "No module named 'torch'": "needs torch",
+    "No module named 'bs4'": "needs beautifulsoup4",
+    "libfast": "needs a C compiler",
+}
+# Files that a program reads besides downloaded data.
+LAID_OUT = (".py", ".c", "reasons.json")
 # Plans grew only at the end, so an earlier logged hash belongs to the first bytes of the file.
 SEALS = (
     ("first-comparison/PLAN.txt", None, "5014ec7bef231e46358c1705f0bc520789278282744101f707c711e8bccbbe08"),
@@ -112,6 +196,13 @@ SEALS = (
     ("round-3-horizon/PLAN.txt", 10702, "64659845a96ba099d61aa38b2f7b34c89ba3290eceed5baef82132b180fd4c7b"),
     ("round-3-horizon/PLAN.txt", 11658, "986a2ab61c1e2d7a43532c4a95bc4e047c99834124dee4588ef6486b570411f9"),
     ("round-3-horizon/PLAN.txt", 12861, "41b7bfdb9c5756492cded52dd79c644e9e460a5f602bad3c5d0efd24e42446bd"),
+    ("round-4-coins/PLAN.txt", None, "78d34968845df0c67302204e116479d12b910fc3753b844176f8ba68b82bcbe8"),
+    ("round-4-risk/PLAN.txt", None, "78c3c28ff5957537fade7bf6718bcbad071c3679e788f51e871109ae98e8c04d"),
+    ("round-4-risk/AMENDMENTS.txt", 915, "2169e381239df2daecce7155fd0537240f1930466a7a005134ba80ea3ceb31db"),
+    ("round-4-risk/AMENDMENTS.txt", None, "ce453724caba87387e4fd050c29ef9991e34700468ddde2a1617a953b5a4c0c2"),
+    ("round-4-global/PLAN.txt", 14815, "81a90e1f05a434c4672d7889cf45ae80d6ea91e22ecf9c3353e5d31413b57a97"),
+    ("round-4-global/PLAN.txt", 15457, "e74d357fc1cf18ccc9a9ed2e371aa569b584f727068fc9a8ff42660c543c610d"),
+    ("round-4-global/PLAN.txt", None, "6d091a78e704e95c38dd68c0f5e1af2af81b0964135be95fe8568c7313d3376a"),
 )  # fmt: skip
 CORRECTED = "btc-spot-and-ai-index-daily-2023-2026"
 
@@ -178,7 +269,15 @@ def link(target, path):
     path.symlink_to(target)
 
 
-def prepare(work, inputs=None):
+def compile_risk_models(work):
+    """The recursions of the risk models are written in C. Without a compiler only they fail."""
+    compiler, folder = shutil.which("cc"), work / RISK / "scripts"
+    if compiler:
+        command = [compiler, "-O2", "-shared", "-fPIC", "-o", "libfast.dylib", "fast.c", "-lm"]  # fmt: skip
+        subprocess.run(command, cwd=folder, check=True)
+
+
+def prepare(work, inputs=None, results=False):
     """Original folders with the programs, links to this repository and, if given, the data."""
     if work.exists() and any(work.iterdir()):
         raise SystemExit(f"{work} is not empty")
@@ -186,8 +285,12 @@ def prepare(work, inputs=None):
         for name in filter(None, row["work_path"].split(";")):
             path = work / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            if path.suffix == ".py":
+            if path.name.endswith(LAID_OUT):
                 path.write_bytes((HERE / row["file"]).read_bytes())
+            elif results:
+                path.write_bytes((HERE / row["file"]).read_bytes())
+                os.utime(path, (0, 0))  # compare() must not count a copy as a result
+    compile_risk_models(work)
     (work / FM / "fetch_bitstamp.py").write_bytes(
         (HERE / "round-1/fetch_bitstamp.py").read_bytes()
     )
@@ -198,6 +301,8 @@ def prepare(work, inputs=None):
         "round3-adaptive/data",
     ):
         (work / FM / folder).mkdir(parents=True, exist_ok=True)
+    for folder in (f"{RISK}/data", f"{GLOBAL}/data", f"{NEURAL}/out"):
+        (work / folder).mkdir(parents=True, exist_ok=True)
     link(REPOSITORY, work / "repository")
     # The first comparison read the price file under its old name; r2 corrects one day.
     for path in sorted((REPOSITORY / "data").glob("*-2026.json")):
@@ -244,15 +349,49 @@ def both_runs(work):
     (work / HORIZON / "results.json").write_text(json.dumps(runs))
 
 
+def keep_first_run(work):
+    """The checks read the first output of the networks from its own folder."""
+    shutil.copytree(
+        work / NEURAL / "out/real", work / NEURAL / "run1", dirs_exist_ok=True
+    )
+
+
+def release_dates(work):
+    """The audit read the printed schedules as text. This version of the text is a new one."""
+    for path in sorted((work / GLOBAL / "data/omb").glob("*.pdf")):
+        target = work / AUDIT_4 / f"{path.stem}.txt"
+        subprocess.run(["pdftotext", "-raw", str(path), str(target)], check=True)
+
+
+def final_files(work):
+    """The review read two files of the networks that no published program writes as a whole."""
+    for name in ("results.json", "failures.json"):
+        shutil.copy(HERE / "round-4-neural" / name, work / NEURAL / name)
+
+
+def drop_copy(path):
+    """The deciding run refuses to start if a result exists, even a copied one."""
+    if path.exists() and path.stat().st_mtime == 0:
+        path.unlink()
+
+
 def step(work, names):
     if names == ["offline"]:
         names = list(OFFLINE)
+    if names == ["networks"]:
+        names = list(NETWORKS)
     for name in names:
         folder, arguments, output, extra = STEPS[name]
         if name == "check-price-record-2011":
             price_record(work)
         if name == "check-round-3-audit-corrections":
             both_runs(work)
+        if name == "check-round-4-audit-macro":
+            release_dates(work)
+        if name.startswith("check-round-4-review"):
+            final_files(work)
+        if name == "round-4-risk":
+            drop_copy(work / RISK / "results.json")
         run = subprocess.run(
             [sys.executable, "-B", *arguments],
             cwd=work / folder,
@@ -266,6 +405,8 @@ def step(work, names):
         if run.returncode:
             print(run.stderr[-1500:])
             return True
+        if name == "round-4-networks":
+            keep_first_run(work)
     return False
 
 
@@ -273,25 +414,46 @@ def lines(text):
     return [line.rstrip() for line in text.rstrip().splitlines()]
 
 
+def untimed(line):
+    """Without run times, local paths and the way in which numpy prints a number."""
+    line = re.sub(r"np\.float64\(([^()]*)\)", r"\1", line)
+    line = re.sub(r"(seconds\W+)[\d.e-]+", r"\1", line)
+    line = re.sub(r"\S*/(\w+\.py:\d+)", r"\1", line)
+    return re.sub(r"\d+(\.\d+)? ?s\b", "", line)
+
+
+def without_times(value):
+    """Results of the networks also hold run times, which differ in every run."""
+    if isinstance(value, dict):
+        return {k: without_times(v) for k, v in value.items() if "seconds" not in k}
+    return [without_times(v) for v in value] if isinstance(value, list) else value
+
+
 def compare(work):
     """Every published result that has a counterpart in WORK."""
     differ = False
     for row in table("provenance.csv"):
         path = work / row["work_path"].split(";")[0]
-        if not row["work_path"] or path.suffix == ".py":
+        if not row["work_path"] or path.name.endswith(LAID_OUT):
             continue
         published = HERE / row["file"]
         if not path.exists():
             state = "not computed"
+        elif path.stat().st_mtime == 0:
+            state = "copied, not computed"
         elif path.suffix == ".json":
-            same = json.loads(path.read_text()) == json.loads(published.read_text())
-            state = "identical" if same else "DIFFERENT"
+            new, old = (json.loads(p.read_text()) for p in (path, published))
+            state = "identical" if new == old else "DIFFERENT"
+            if new != old and without_times(new) == without_times(old):
+                state = "identical, except run times"
         else:
             new, old = lines(path.read_text()), lines(published.read_text())
             rest = iter(new)
             state = "identical" if new == old else "DIFFERENT"
             if new != old and all(line in rest for line in old):
                 state = "identical, with extra lines"
+            if new != old and [*map(untimed, new)] == [*map(untimed, old)]:
+                state = "identical, except times, paths or number format"
         differ |= state == "DIFFERENT"
         print(f"{row['file']}: {state}")
     return differ
@@ -299,7 +461,7 @@ def compare(work):
 
 def start():
     """Run every program without data and without a network connection."""
-    bad = 0
+    bad, lacking = 0, 0
     closed = {f"{k}_proxy": "http://127.0.0.1:9" for k in ("http", "https")}
     with tempfile.TemporaryDirectory() as name:
         work = Path(name) / "work"
@@ -308,10 +470,16 @@ def start():
         for row in programs:
             path = work / row["work_path"].split(";")[0]
             guarded = "__name__" in path.read_text()
-            command = ["-c", f"import {path.stem}"] if guarded else [path.name]
+            load = f"import importlib; importlib.import_module({path.stem!r})"
+            command = ["-c", load] if guarded else [path.name]
             folder = path.parent
             if not guarded and folder.name in ("scripts", "round2"):
                 folder, command = folder.parent, [f"{folder.name}/{path.name}"]
+            if (
+                row["file"] == "round-4-common/fetch.py"
+            ):  # it waits minutes before it gives up
+                hurry = "import runpy, time; time.sleep = lambda s: None; "
+                command = ["-c", f"{hurry}runpy.run_path({path.name!r})"]
             run = subprocess.run(
                 [sys.executable, "-B", *command],
                 cwd=folder,
@@ -323,6 +491,11 @@ def start():
             )
             last = (run.stderr.strip().splitlines() or [""])[-1]
             good = run.returncode == 0 or any(s in last for s in STOPS)
+            needs = next((v for k, v in NEEDS.items() if k in last), None)
+            if not good and needs:
+                lacking += 1
+                print(needs, row["file"], sep=" - ")
+                continue
             bad += not good
             reason = "imported" if guarded else last[:70] or "ran"
             print(
@@ -331,7 +504,9 @@ def start():
                 "-",
                 reason if good else last,
             )
-    print(f"{len(programs) - bad} of {len(programs)} programs start")
+    print(f"{len(programs) - bad - lacking} of {len(programs)} programs start")
+    if lacking:
+        print(f"{lacking} could not be tried, because a package or tool is missing")
     return bool(bad)
 
 
@@ -345,8 +520,9 @@ def main():
     for name in ("prepare", "step", "compare"):
         commands.add_parser(name).add_argument("work", type=Path)
     commands.choices["prepare"].add_argument("--inputs", type=Path)
+    commands.choices["prepare"].add_argument("--results", action="store_true")
     commands.choices["step"].add_argument(
-        "names", nargs="+", choices=["offline", *STEPS]
+        "names", nargs="+", choices=["offline", "networks", *STEPS]
     )
     a = parser.parse_args()
     if a.command == "verify":
@@ -355,10 +531,11 @@ def main():
         return start()
     if a.command == "list":
         for name in STEPS:
-            print(name, "(network)" if name in NETWORK else "")
+            remark = "(network)" if name in NETWORK else ""
+            print(name, "(needs PyTorch)" if name in NETWORKS else remark)
         return False
     if a.command == "prepare":
-        return prepare(a.work, a.inputs)
+        return prepare(a.work, a.inputs, a.results)
     return step(a.work, a.names) if a.command == "step" else compare(a.work)
 
 

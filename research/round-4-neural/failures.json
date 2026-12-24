@@ -1,0 +1,1584 @@
+{
+  "rows": [
+    {
+      "candidate": "N1",
+      "target": "S1",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 15.1884,
+        "B": 15.0673,
+        "A+B": 15.1225
+      },
+      "best_rule": {
+        "A": "7-day mean, weekday",
+        "B": "7-day mean, weekday",
+        "A+B": "7-day mean, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 2.07271,
+        "B": -0.467789,
+        "A+B": 0.705098
+      },
+      "raw_p_rules": 0.0001,
+      "raw_p_present": 0.340516,
+      "raw_p_better": 0.340516,
+      "holm_p_better": 1.0,
+      "holm_p_rules": 0.0016,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 4.26382,
+        "strictest_holm_level": 6.13213
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 8.62125,
+        "strictest_holm_level": 12.3989
+      },
+      "verdict": "useful, not better",
+      "reason": "It beats every simple rule only because it contains the published model. Against that model the gain is 0.7% (A +2.1%, B -0.5%), far below the 4.3% this test can detect. Curvature on the same inputs adds nothing: the linear version does as well (N1 against it +0.4%, p 0.37).",
+      "reason_basis": "measured",
+      "check": "control (a), smallest detectable gain"
+    },
+    {
+      "candidate": "N1",
+      "target": "S7",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 26.7298,
+        "B": 7.69224,
+        "A+B": 21.5536
+      },
+      "best_rule": {
+        "A": "all days",
+        "B": "30-day mean",
+        "A+B": "365-day mean"
+      },
+      "gain_vs_present_percent": {
+        "A": 5.26829,
+        "B": -9.79396,
+        "A+B": -1.42013
+      },
+      "raw_p_rules": 0.0181,
+      "raw_p_present": 0.6882,
+      "raw_p_better": 0.6882,
+      "holm_p_better": 1.0,
+      "holm_p_rules": 0.120056,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 7.55645,
+        "strictest_holm_level": 10.8675
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 16.6552,
+        "strictest_holm_level": 23.9531
+      },
+      "verdict": "failed",
+      "reason": "Worse than the published model since 2023 (-9.8%). In the training years the published forecast was too low (outcome over forecast 1.19 in 2017-2019), so the network learned to raise it (mean correction +0.28 in 2023); since 2023 the published forecast is too high (0.82). The loss sits in calm months (-17.9%), wild months gain (+9.0%).",
+      "reason_basis": "measured",
+      "check": "level of the published forecasts per period, mean correction per year, calm and wild months (posthoc.json, results.json)"
+    },
+    {
+      "candidate": "N1",
+      "target": "Q1",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 1.92169,
+        "B": 4.69967,
+        "A+B": 3.20577
+      },
+      "best_rule": {
+        "A": "last 365 days, weekday",
+        "B": "last 365 days, weekday",
+        "A+B": "last 365 days, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 1.43298,
+        "B": 0.858809,
+        "A+B": 1.1725
+      },
+      "raw_p_rules": 0.0171508,
+      "raw_p_present": 0.0428,
+      "raw_p_better": 0.0428,
+      "holm_p_better": 0.5136,
+      "holm_p_rules": 0.120056,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 1.38368,
+        "strictest_holm_level": 1.98997
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 3.76338,
+        "strictest_holm_level": 5.4124
+      },
+      "verdict": "failed",
+      "reason": "1.2% better than the published model (raw p 0.043), not significant after correction. No candidate can clear the rules here: the published model itself beats the one-year weekday rule by only 0.5% in A and has raw p 0.10 against it.",
+      "reason_basis": "measured",
+      "check": "published model against rules (posthoc.json)"
+    },
+    {
+      "candidate": "N1",
+      "target": "F7",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 2.22145,
+        "B": 2.87078,
+        "A+B": 3.447
+      },
+      "best_rule": {
+        "A": "past frequency",
+        "B": "last 365 days",
+        "A+B": "last 365 days"
+      },
+      "gain_vs_present_percent": {
+        "A": -1.0681,
+        "B": -0.251865,
+        "A+B": -0.712449
+      },
+      "raw_p_rules": 0.0595,
+      "raw_p_present": 0.83904,
+      "raw_p_better": 0.83904,
+      "holm_p_better": 1.0,
+      "holm_p_rules": 0.151391,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 1.78351,
+        "strictest_holm_level": 2.565
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 5.18426,
+        "strictest_holm_level": 7.45588
+      },
+      "verdict": "failed",
+      "reason": "No gain (-0.7%). Curvature finds nothing in the three swing averages that the logistic regression misses; why not, was not measured.",
+      "reason_basis": "guess",
+      "check": "none beyond the comparison itself"
+    },
+    {
+      "candidate": "N1",
+      "target": "M1",
+      "in_family_of_16": false,
+      "gain_vs_best_rule_percent": {
+        "A": 9.14598,
+        "B": 10.5862,
+        "A+B": 9.79855
+      },
+      "best_rule": {
+        "A": "7-day median, weekday",
+        "B": "7-day median, weekday",
+        "A+B": "7-day median, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 0.630558,
+        "B": 2.5707,
+        "A+B": 1.51144
+      },
+      "raw_p_rules": 0.0001,
+      "raw_p_present": 0.0621485,
+      "raw_p_better": 0.0621485,
+      "holm_p_better": null,
+      "holm_p_rules": null,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 2.44387,
+        "strictest_holm_level": 3.51472
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 3.42308,
+        "strictest_holm_level": 4.923
+      },
+      "verdict": "useful, not better",
+      "reason": "Outside the family. 1.5% better than the published model aimed at the median (raw p 0.06).",
+      "reason_basis": "measured",
+      "check": "control (a)"
+    },
+    {
+      "candidate": "N1",
+      "target": "M7",
+      "in_family_of_16": false,
+      "gain_vs_best_rule_percent": {
+        "A": 16.3188,
+        "B": 15.4279,
+        "A+B": 15.9458
+      },
+      "best_rule": {
+        "A": "30-day median of weeks",
+        "B": "30-day median of weeks",
+        "A+B": "30-day median of weeks"
+      },
+      "gain_vs_present_percent": {
+        "A": 2.43039,
+        "B": 4.89377,
+        "A+B": 3.48353
+      },
+      "raw_p_rules": 0.0003,
+      "raw_p_present": 0.0002,
+      "raw_p_better": 0.0003,
+      "holm_p_better": null,
+      "holm_p_rules": null,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 2.33519,
+        "strictest_holm_level": 3.35842
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 7.41424,
+        "strictest_holm_level": 10.663
+      },
+      "verdict": "better",
+      "reason": "Outside the family. 3.5% better than the published model aimed at the median (raw p 0.0002), but the linear version gains 2.8%: the gain comes from fitting to the absolute error, not from the network.",
+      "reason_basis": "measured",
+      "check": "control (a)"
+    },
+    {
+      "candidate": "N2",
+      "target": "S1",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 13.3498,
+        "B": 18.0794,
+        "A+B": 15.9243
+      },
+      "best_rule": {
+        "A": "7-day mean, weekday",
+        "B": "7-day mean, weekday",
+        "A+B": "7-day mean, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": -0.050202,
+        "B": 3.09528,
+        "A+B": 1.64309
+      },
+      "raw_p_rules": 0.0001,
+      "raw_p_present": 0.0909,
+      "raw_p_better": 0.0909,
+      "holm_p_better": 0.9999,
+      "holm_p_rules": 0.0016,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 2.92878,
+        "strictest_holm_level": 4.2121
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 7.57017,
+        "strictest_holm_level": 10.8872
+      },
+      "verdict": "useful, not better",
+      "reason": "1.6% better than the published model (A -0.05%, B +3.1%, raw p 0.09), below the 2.9% the test can detect. If the hourly inputs help, the network is not needed for it: the linear version gains 2.6% (raw p 0.014) and N2 is 0.9% worse than it. By the rule of the protocol the verdict is not confirmed, because the shuffled control showed gains for Q1 and M7.",
+      "reason_basis": "measured",
+      "check": "control (a), control (b), smallest detectable gain"
+    },
+    {
+      "candidate": "N2",
+      "target": "S7",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 21.6715,
+        "B": 11.2096,
+        "A+B": 20.1783
+      },
+      "best_rule": {
+        "A": "all days",
+        "B": "30-day mean",
+        "A+B": "365-day mean"
+      },
+      "gain_vs_present_percent": {
+        "A": -1.27162,
+        "B": -5.61024,
+        "A+B": -3.19819
+      },
+      "raw_p_rules": 0.011,
+      "raw_p_present": 0.9347,
+      "raw_p_better": 0.9347,
+      "holm_p_better": 1.0,
+      "holm_p_rules": 0.099,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 5.7835,
+        "strictest_holm_level": 8.31769
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 17.3109,
+        "strictest_holm_level": 24.8961
+      },
+      "verdict": "failed",
+      "reason": "3.2% worse than the published model. 77% of the extra loss since 2023 comes from 20 origins, most of them in late November 2026, where N2 had lowered the forecast before a turbulent week. Single networks range from -11.1% to -1.8%. More history does not help: trained on the latest half of the days only, the same network gains 1.7%.",
+      "reason_basis": "measured",
+      "check": "worst origins (posthoc.json), spread of seeds, learning curve"
+    },
+    {
+      "candidate": "N2",
+      "target": "Q1",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 1.81623,
+        "B": 5.81022,
+        "A+B": 3.6624
+      },
+      "best_rule": {
+        "A": "last 365 days, weekday",
+        "B": "last 365 days, weekday",
+        "A+B": "last 365 days, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 1.32699,
+        "B": 2.01411,
+        "A+B": 1.63871
+      },
+      "raw_p_rules": 0.0117741,
+      "raw_p_present": 0.0002,
+      "raw_p_better": 0.0117741,
+      "holm_p_better": 0.164837,
+      "holm_p_rules": 0.099,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 0.975721,
+        "strictest_holm_level": 1.40326
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 4.01833,
+        "strictest_holm_level": 5.77907
+      },
+      "verdict": "failed",
+      "reason": "1.6% better than the published model (raw p 0.0002), but against the rules the raw p is 0.012 and Holm 0.10, so it is not even 'useful'. The gain is not the network's: the linear version gains 1.4% (N2 against it +0.3%, p 0.08).",
+      "reason_basis": "measured",
+      "check": "control (a), control (b)"
+    },
+    {
+      "candidate": "N2",
+      "target": "F7",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 2.95499,
+        "B": 2.11683,
+        "A+B": 3.53211
+      },
+      "best_rule": {
+        "A": "past frequency",
+        "B": "last 365 days",
+        "A+B": "last 365 days"
+      },
+      "gain_vs_present_percent": {
+        "A": -0.309872,
+        "B": -1.03005,
+        "A+B": -0.623668
+      },
+      "raw_p_rules": 0.0512,
+      "raw_p_present": 0.8755,
+      "raw_p_better": 0.8755,
+      "holm_p_better": 1.0,
+      "holm_p_rules": 0.151391,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 1.44955,
+        "strictest_holm_level": 2.08471
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 4.95661,
+        "strictest_holm_level": 7.12848
+      },
+      "verdict": "failed",
+      "reason": "No gain (-0.6%); the safest fifth of days since 2023 saw more falls (10.4%) than with the published model (7.3%). Sixty-four days of hourly detail carry nothing visible about a 10% fall within a week.",
+      "reason_basis": "measured",
+      "check": "frequency per fifth of days"
+    },
+    {
+      "candidate": "N2",
+      "target": "M1",
+      "in_family_of_16": false,
+      "gain_vs_best_rule_percent": {
+        "A": 9.11288,
+        "B": 11.1014,
+        "A+B": 10.0139
+      },
+      "best_rule": {
+        "A": "7-day median, weekday",
+        "B": "7-day median, weekday",
+        "A+B": "7-day median, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 0.594354,
+        "B": 3.13207,
+        "A+B": 1.74656
+      },
+      "raw_p_rules": 0.0001,
+      "raw_p_present": 0.0001,
+      "raw_p_better": 0.0001,
+      "holm_p_better": null,
+      "holm_p_rules": null,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 1.06206,
+        "strictest_holm_level": 1.52743
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 3.97586,
+        "strictest_holm_level": 5.71799
+      },
+      "verdict": "better",
+      "reason": "Outside the family. 1.75% better (raw p 0.0001); the linear version gains 1.5%, N2 against it +0.2% (p 0.14). Not the network's gain.",
+      "reason_basis": "measured",
+      "check": "control (a)"
+    },
+    {
+      "candidate": "N2",
+      "target": "M7",
+      "in_family_of_16": false,
+      "gain_vs_best_rule_percent": {
+        "A": 15.8276,
+        "B": 14.9056,
+        "A+B": 15.4416
+      },
+      "best_rule": {
+        "A": "30-day median of weeks",
+        "B": "30-day median of weeks",
+        "A+B": "30-day median of weeks"
+      },
+      "gain_vs_present_percent": {
+        "A": 1.85766,
+        "B": 4.30634,
+        "A+B": 2.90451
+      },
+      "raw_p_rules": 0.0002,
+      "raw_p_present": 0.0001,
+      "raw_p_better": 0.0002,
+      "holm_p_better": null,
+      "holm_p_rules": null,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 1.86867,
+        "strictest_holm_level": 2.68748
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 7.47183,
+        "strictest_holm_level": 10.7458
+      },
+      "verdict": "better",
+      "reason": "Outside the family. 2.9% better (raw p 0.0001); the linear version gains 2.7%. Not the network's gain.",
+      "reason_basis": "measured",
+      "check": "control (a)"
+    },
+    {
+      "candidate": "N3",
+      "target": "S1",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 15.8327,
+        "B": 16.12,
+        "A+B": 15.9891
+      },
+      "best_rule": {
+        "A": "7-day mean, weekday",
+        "B": "7-day mean, weekday",
+        "A+B": "7-day mean, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 2.8167,
+        "B": 0.777528,
+        "A+B": 1.71896
+      },
+      "raw_p_rules": 0.0001,
+      "raw_p_present": 0.108373,
+      "raw_p_better": 0.108373,
+      "holm_p_better": 1.0,
+      "holm_p_rules": 0.0016,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 3.45868,
+        "strictest_holm_level": 4.9742
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 8.28919,
+        "strictest_holm_level": 11.9213
+      },
+      "verdict": "useful, not better",
+      "reason": "1.7% better than the published model (A +2.8%, B +0.8%, raw p 0.11), below the 3.5% the test can detect. Five more coins do not change the picture: against the same network on Bitcoin alone the difference is +0.4% (p 0.37). Verdict not confirmed, as for N2.",
+      "reason_basis": "measured",
+      "check": "N3 on Bitcoin alone, control (b), smallest detectable gain"
+    },
+    {
+      "candidate": "N3",
+      "target": "S7",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 24.1603,
+        "B": 13.2867,
+        "A+B": 22.4105
+      },
+      "best_rule": {
+        "A": "all days",
+        "B": "30-day mean",
+        "A+B": "365-day mean"
+      },
+      "gain_vs_present_percent": {
+        "A": 1.94607,
+        "B": -3.13972,
+        "A+B": -0.312281
+      },
+      "raw_p_rules": 0.0059,
+      "raw_p_present": 0.547328,
+      "raw_p_better": 0.547328,
+      "holm_p_better": 1.0,
+      "holm_p_rules": 0.0708,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 6.51237,
+        "strictest_holm_level": 9.36594
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 18.3899,
+        "strictest_holm_level": 26.4479
+      },
+      "verdict": "failed",
+      "reason": "No gain (-0.3%; A +2.0%, B -3.1%). More coins help a little (3.1% better than the same network on Bitcoin alone, raw p 0.044), but the level learned in earlier years still does not fit 2023 to 2026 (calm months -9.4%).",
+      "reason_basis": "measured",
+      "check": "N3 on Bitcoin alone, calm and wild months"
+    },
+    {
+      "candidate": "N3",
+      "target": "Q1",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 3.19319,
+        "B": 4.73675,
+        "A+B": 3.90668
+      },
+      "best_rule": {
+        "A": "last 365 days, weekday",
+        "B": "last 365 days, weekday",
+        "A+B": "last 365 days, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 2.71082,
+        "B": 0.89738,
+        "A+B": 1.88813
+      },
+      "raw_p_rules": 0.00750611,
+      "raw_p_present": 0.0002,
+      "raw_p_better": 0.00750611,
+      "holm_p_better": 0.120098,
+      "holm_p_rules": 0.0750611,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 1.04604,
+        "strictest_holm_level": 1.50439
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 3.99055,
+        "strictest_holm_level": 5.73912
+      },
+      "verdict": "failed",
+      "reason": "1.9% better than the published model (raw p 0.0002). Against the rules raw p 0.0075, Holm 0.075: it narrowly misses 'useful'. The published model alone has raw p 0.10 against the one-year weekday rule.",
+      "reason_basis": "measured",
+      "check": "published model against rules (posthoc.json)"
+    },
+    {
+      "candidate": "N3",
+      "target": "F7",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 4.5382,
+        "B": 2.85447,
+        "A+B": 4.73544
+      },
+      "best_rule": {
+        "A": "past frequency",
+        "B": "last 365 days",
+        "A+B": "last 365 days"
+      },
+      "gain_vs_present_percent": {
+        "A": 1.3266,
+        "B": -0.268702,
+        "A+B": 0.631494
+      },
+      "raw_p_rules": 0.0324,
+      "raw_p_present": 0.2338,
+      "raw_p_better": 0.2338,
+      "holm_p_better": 1.0,
+      "holm_p_rules": 0.151391,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 1.88553,
+        "strictest_holm_level": 2.71173
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 5.70811,
+        "strictest_holm_level": 8.20926
+      },
+      "verdict": "failed",
+      "reason": "0.6% better than the published model (raw p 0.23), below the 1.9% the test can detect: not shown.",
+      "reason_basis": "measured",
+      "check": "smallest detectable gain"
+    },
+    {
+      "candidate": "N3",
+      "target": "M1",
+      "in_family_of_16": false,
+      "gain_vs_best_rule_percent": {
+        "A": 10.0095,
+        "B": 9.49095,
+        "A+B": 9.77455
+      },
+      "best_rule": {
+        "A": "7-day median, weekday",
+        "B": "7-day median, weekday",
+        "A+B": "7-day median, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 1.57503,
+        "B": 1.37726,
+        "A+B": 1.48524
+      },
+      "raw_p_rules": 0.0001,
+      "raw_p_present": 0.0003,
+      "raw_p_better": 0.0003,
+      "holm_p_better": null,
+      "holm_p_rules": null,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 1.06096,
+        "strictest_holm_level": 1.52585
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 4.12399,
+        "strictest_holm_level": 5.93103
+      },
+      "verdict": "better",
+      "reason": "Outside the family. 1.5% better (raw p 0.0003).",
+      "reason_basis": "measured",
+      "check": "none beyond the comparison"
+    },
+    {
+      "candidate": "N3",
+      "target": "M7",
+      "in_family_of_16": false,
+      "gain_vs_best_rule_percent": {
+        "A": 17.7638,
+        "B": 16.1883,
+        "A+B": 17.1041
+      },
+      "best_rule": {
+        "A": "30-day median of weeks",
+        "B": "30-day median of weeks",
+        "A+B": "30-day median of weeks"
+      },
+      "gain_vs_present_percent": {
+        "A": 4.11518,
+        "B": 5.74883,
+        "A+B": 4.81359
+      },
+      "raw_p_rules": 0.0001,
+      "raw_p_present": 0.0001,
+      "raw_p_better": 0.0001,
+      "holm_p_better": null,
+      "holm_p_rules": null,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 2.30346,
+        "strictest_holm_level": 3.31278
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 7.8566,
+        "strictest_holm_level": 11.2992
+      },
+      "verdict": "better",
+      "reason": "Outside the family. 4.8% better (raw p 0.0001), 1.9% better than the same network on Bitcoin alone (raw p 0.013). The largest gain of the lane, found on a target that was added because earlier rounds had shown this gap.",
+      "reason_basis": "measured",
+      "check": "N3 on Bitcoin alone"
+    },
+    {
+      "candidate": "N4",
+      "target": "S1",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 15.3062,
+        "B": 16.9682,
+        "A+B": 16.2109
+      },
+      "best_rule": {
+        "A": "7-day mean, weekday",
+        "B": "7-day mean, weekday",
+        "A+B": "7-day mean, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 2.20869,
+        "B": 1.78091,
+        "A+B": 1.97841
+      },
+      "raw_p_rules": 0.0001,
+      "raw_p_present": 0.00953459,
+      "raw_p_better": 0.00953459,
+      "holm_p_better": 0.143019,
+      "holm_p_rules": 0.0016,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 2.09675,
+        "strictest_holm_level": 3.0155
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 7.47805,
+        "strictest_holm_level": 10.7548
+      },
+      "verdict": "useful, not better",
+      "reason": "The closest miss: 2.0% better than the published model in A (+2.2%) and in B (+1.8%), raw p 0.0095, Holm 0.14. The test can detect 2.1% at the 5% level, but 3.0% at the level that 16 tests require. Not shown, not ruled out.",
+      "reason_basis": "measured",
+      "check": "smallest detectable gain"
+    },
+    {
+      "candidate": "N4",
+      "target": "S7",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 23.1545,
+        "B": 15.679,
+        "A+B": 22.8286
+      },
+      "best_rule": {
+        "A": "all days",
+        "B": "30-day mean",
+        "A+B": "365-day mean"
+      },
+      "gain_vs_present_percent": {
+        "A": 0.645652,
+        "B": -0.294262,
+        "A+B": 0.228282
+      },
+      "raw_p_rules": 0.0064,
+      "raw_p_present": 0.4515,
+      "raw_p_better": 0.4515,
+      "holm_p_better": 1.0,
+      "holm_p_rules": 0.0708,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 3.00237,
+        "strictest_holm_level": 4.31793
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 17.7389,
+        "strictest_holm_level": 25.5116
+      },
+      "verdict": "failed",
+      "reason": "Half of N2's correction: +0.2% against the published model (B -0.3%). Halving removes the damage, no gain is left.",
+      "reason_basis": "measured",
+      "check": "comparison with N2"
+    },
+    {
+      "candidate": "N4",
+      "target": "Q1",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 1.31035,
+        "B": 5.0877,
+        "A+B": 3.05638
+      },
+      "best_rule": {
+        "A": "last 365 days, weekday",
+        "B": "last 365 days, weekday",
+        "A+B": "last 365 days, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 0.818589,
+        "B": 1.26248,
+        "A+B": 1.01997
+      },
+      "raw_p_rules": 0.0302782,
+      "raw_p_present": 0.0001,
+      "raw_p_better": 0.0302782,
+      "holm_p_better": 0.393616,
+      "holm_p_rules": 0.151391,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 0.500342,
+        "strictest_holm_level": 0.71958
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 4.04682,
+        "strictest_holm_level": 5.82004
+      },
+      "verdict": "failed",
+      "reason": "1.0% better than the published model (raw p 0.0001), but the raw p against the rules is 0.030 and Holm 0.15. Half a correction keeps half the gain.",
+      "reason_basis": "measured",
+      "check": "comparison with N2"
+    },
+    {
+      "candidate": "N4",
+      "target": "F7",
+      "in_family_of_16": true,
+      "gain_vs_best_rule_percent": {
+        "A": 3.30297,
+        "B": 2.72531,
+        "A+B": 3.98904
+      },
+      "best_rule": {
+        "A": "past frequency",
+        "B": "last 365 days",
+        "A+B": "last 365 days"
+      },
+      "gain_vs_present_percent": {
+        "A": 0.0498137,
+        "B": -0.402015,
+        "A+B": -0.147057
+      },
+      "raw_p_rules": 0.0323,
+      "raw_p_present": 0.7214,
+      "raw_p_better": 0.7214,
+      "holm_p_better": 1.0,
+      "holm_p_rules": 0.151391,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 0.723186,
+        "strictest_holm_level": 1.04007
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 4.90005,
+        "strictest_holm_level": 7.04713
+      },
+      "verdict": "failed",
+      "reason": "No gain (-0.15%).",
+      "reason_basis": "measured",
+      "check": "comparison with N2"
+    },
+    {
+      "candidate": "N4",
+      "target": "M1",
+      "in_family_of_16": false,
+      "gain_vs_best_rule_percent": {
+        "A": 9.59959,
+        "B": 10.095,
+        "A+B": 9.82407
+      },
+      "best_rule": {
+        "A": "7-day median, weekday",
+        "B": "7-day median, weekday",
+        "A+B": "7-day median, weekday"
+      },
+      "gain_vs_present_percent": {
+        "A": 1.12668,
+        "B": 2.03549,
+        "A+B": 1.53931
+      },
+      "raw_p_rules": 0.0001,
+      "raw_p_present": 0.0001,
+      "raw_p_better": 0.0001,
+      "holm_p_better": null,
+      "holm_p_rules": null,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 0.629236,
+        "strictest_holm_level": 0.904952
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 3.99285,
+        "strictest_holm_level": 5.74242
+      },
+      "verdict": "better",
+      "reason": "Outside the family. Half of N1's correction: 1.5% better (raw p 0.0001).",
+      "reason_basis": "measured",
+      "check": "comparison with N1"
+    },
+    {
+      "candidate": "N4",
+      "target": "M7",
+      "in_family_of_16": false,
+      "gain_vs_best_rule_percent": {
+        "A": 15.3387,
+        "B": 13.995,
+        "A+B": 14.7761
+      },
+      "best_rule": {
+        "A": "30-day median of weeks",
+        "B": "30-day median of weeks",
+        "A+B": "30-day median of weeks"
+      },
+      "gain_vs_present_percent": {
+        "A": 1.28766,
+        "B": 3.28235,
+        "A+B": 2.14042
+      },
+      "raw_p_rules": 0.0002,
+      "raw_p_present": 0.0001,
+      "raw_p_better": 0.0002,
+      "holm_p_better": null,
+      "holm_p_rules": null,
+      "smallest_detectable_gain_vs_present_percent": {
+        "one_sided_5_percent": 0.976507,
+        "strictest_holm_level": 1.40439
+      },
+      "smallest_detectable_gain_vs_best_rule_percent": {
+        "one_sided_5_percent": 7.45197,
+        "strictest_holm_level": 10.7172
+      },
+      "verdict": "better",
+      "reason": "Outside the family. Half of N2's correction: 2.1% better (raw p 0.0001).",
+      "reason_basis": "measured",
+      "check": "comparison with N2"
+    }
+  ],
+  "not_run": [
+    {
+      "attempt": "GRU as the sequence model",
+      "cause": "Left out in the protocol to stay within the configuration limit; only the temporal convolution was run."
+    },
+    {
+      "attempt": "Ethereum Classic as a sixth other coin",
+      "cause": "No hourly Bitstamp file in the shared data."
+    },
+    {
+      "attempt": "Development scoring of 2016",
+      "cause": "The published range forecast exists only from 2016-03-26, so no network can be trained before 2017-01-01."
+    },
+    {
+      "attempt": "Three of four N1 configurations",
+      "cause": "Run and rejected on the development years: with 281 training days at the 2017 refit, early stopping on 42 days let them train for 19 to 76 epochs (median of ten networks) where the chosen one stopped after 3, and their seven-day loss in 2017 was 5 to 8 times that of the published model."
+    },
+    {
+      "attempt": "Networks trained on 5-minute realized variance",
+      "cause": "Not planned. Realized variance was used only to score the same forecasts (secondary): no gain against the published model, N1 -2.6%, N2 +0.05%, N3 +0.8% for one day."
+    },
+    {
+      "attempt": "Training on days before 2016-03-26",
+      "cause": "Not planned: the networks correct the published forecasts, which do not exist earlier. The learning curve gives no sign that more history would help."
+    }
+  ],
+  "controls": {
+    "N1+constant": {
+      "S1": {
+        "gain_vs_present_percent_A+B": -0.0721824,
+        "raw_p_vs_present": 0.661744,
+        "candidate_gain_vs_control_percent_A+B": 0.776719,
+        "raw_p_candidate_better": 0.3204
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -0.222439,
+        "raw_p_vs_present": 0.607749,
+        "candidate_gain_vs_control_percent_A+B": -1.19503,
+        "raw_p_candidate_better": 0.7
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 0.0508698,
+        "raw_p_vs_present": 0.0596,
+        "candidate_gain_vs_control_percent_A+B": 1.1222,
+        "raw_p_candidate_better": 0.0498
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.1249,
+        "raw_p_vs_present": 0.9245,
+        "candidate_gain_vs_control_percent_A+B": -0.586817,
+        "raw_p_candidate_better": 0.806663
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": -0.0436356,
+        "raw_p_vs_present": 0.9764,
+        "candidate_gain_vs_control_percent_A+B": 1.5544,
+        "raw_p_candidate_better": 0.0561597
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 0.513302,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": 2.98555,
+        "raw_p_candidate_better": 0.000687716
+      },
+      "planned": false
+    },
+    "N1+linear": {
+      "S1": {
+        "gain_vs_present_percent_A+B": 0.297921,
+        "raw_p_vs_present": 0.406397,
+        "candidate_gain_vs_control_percent_A+B": 0.408393,
+        "raw_p_candidate_better": 0.3669
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -2.60743,
+        "raw_p_vs_present": 0.8533,
+        "candidate_gain_vs_control_percent_A+B": 1.15714,
+        "raw_p_candidate_better": 0.1903
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 0.338295,
+        "raw_p_vs_present": 0.4275,
+        "candidate_gain_vs_control_percent_A+B": 0.837036,
+        "raw_p_candidate_better": 0.220328
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.442477,
+        "raw_p_vs_present": 0.795418,
+        "candidate_gain_vs_control_percent_A+B": -0.268783,
+        "raw_p_candidate_better": 0.8183
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 1.56598,
+        "raw_p_vs_present": 0.0006,
+        "candidate_gain_vs_control_percent_A+B": -0.0554005,
+        "raw_p_candidate_better": 0.5869
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 2.84271,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": 0.659565,
+        "raw_p_candidate_better": 0.187
+      },
+      "planned": true
+    },
+    "N1+pertarget": {
+      "S1": {
+        "gain_vs_present_percent_A+B": 1.79077,
+        "raw_p_vs_present": 0.159276,
+        "candidate_gain_vs_control_percent_A+B": -1.10546,
+        "raw_p_candidate_better": 0.993161
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -1.31167,
+        "raw_p_vs_present": 0.669136,
+        "candidate_gain_vs_control_percent_A+B": -0.107049,
+        "raw_p_candidate_better": 0.7602
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 2.86522,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": -1.74265,
+        "raw_p_candidate_better": 0.988745
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.434182,
+        "raw_p_vs_present": 0.777368,
+        "candidate_gain_vs_control_percent_A+B": -0.277064,
+        "raw_p_candidate_better": 0.93196
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 3.09481,
+        "raw_p_vs_present": 0.000976947,
+        "candidate_gain_vs_control_percent_A+B": -1.63393,
+        "raw_p_candidate_better": 1.0
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 4.72442,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": -1.30243,
+        "raw_p_candidate_better": 0.9849
+      },
+      "planned": false
+    },
+    "N1+share25": {
+      "S1": {
+        "gain_vs_present_percent_A+B": 0.405946,
+        "raw_p_vs_present": 0.4283,
+        "candidate_gain_vs_control_percent_A+B": 0.300371,
+        "raw_p_candidate_better": 0.4276
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -0.301158,
+        "raw_p_vs_present": 0.5769,
+        "candidate_gain_vs_control_percent_A+B": -1.11561,
+        "raw_p_candidate_better": 0.598738
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 1.29572,
+        "raw_p_vs_present": 0.00839276,
+        "candidate_gain_vs_control_percent_A+B": -0.124844,
+        "raw_p_candidate_better": 0.6815
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.972379,
+        "raw_p_vs_present": 0.946553,
+        "candidate_gain_vs_control_percent_A+B": 0.257427,
+        "raw_p_candidate_better": 0.3973
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 1.56211,
+        "raw_p_vs_present": 0.00970061,
+        "candidate_gain_vs_control_percent_A+B": -0.0514658,
+        "raw_p_candidate_better": 0.5733
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 2.34765,
+        "raw_p_vs_present": 0.0299635,
+        "candidate_gain_vs_control_percent_A+B": 1.16319,
+        "raw_p_candidate_better": 0.2666
+      },
+      "planned": true
+    },
+    "N1+share50": {
+      "S1": {
+        "gain_vs_present_percent_A+B": 0.721274,
+        "raw_p_vs_present": 0.3409,
+        "candidate_gain_vs_control_percent_A+B": -0.0162937,
+        "raw_p_candidate_better": 0.507877
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": 3.55026,
+        "raw_p_vs_present": 0.1544,
+        "candidate_gain_vs_control_percent_A+B": -5.15334,
+        "raw_p_candidate_better": 0.989647
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 1.79065,
+        "raw_p_vs_present": 0.0013,
+        "candidate_gain_vs_control_percent_A+B": -0.629421,
+        "raw_p_candidate_better": 0.856761
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.566466,
+        "raw_p_vs_present": 0.9528,
+        "candidate_gain_vs_control_percent_A+B": -0.14516,
+        "raw_p_candidate_better": 0.589006
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 1.51059,
+        "raw_p_vs_present": 0.000952253,
+        "candidate_gain_vs_control_percent_A+B": 0.000863447,
+        "raw_p_candidate_better": 0.5606
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 3.48031,
+        "raw_p_vs_present": 0.0003,
+        "candidate_gain_vs_control_percent_A+B": 0.00333805,
+        "raw_p_candidate_better": 0.5869
+      },
+      "planned": true
+    },
+    "N1+shuffled": {
+      "S1": {
+        "gain_vs_present_percent_A+B": -4.3093,
+        "raw_p_vs_present": 0.99996,
+        "candidate_gain_vs_control_percent_A+B": 4.80724,
+        "raw_p_candidate_better": 0.00161795
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -12.8737,
+        "raw_p_vs_present": 0.999326,
+        "candidate_gain_vs_control_percent_A+B": 10.1473,
+        "raw_p_candidate_better": 0.0001
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 0.566142,
+        "raw_p_vs_present": 0.0653,
+        "candidate_gain_vs_control_percent_A+B": 0.609809,
+        "raw_p_candidate_better": 0.2448
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -1.69412,
+        "raw_p_vs_present": 0.996965,
+        "candidate_gain_vs_control_percent_A+B": 0.965319,
+        "raw_p_candidate_better": 0.103738
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": -0.389261,
+        "raw_p_vs_present": 0.990167,
+        "candidate_gain_vs_control_percent_A+B": 1.89334,
+        "raw_p_candidate_better": 0.0287397
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 0.29025,
+        "raw_p_vs_present": 0.2918,
+        "candidate_gain_vs_control_percent_A+B": 3.20258,
+        "raw_p_candidate_better": 0.0025
+      },
+      "planned": true
+    },
+    "N1+shuffledplain": {
+      "S1": {
+        "gain_vs_present_percent_A+B": -2.20332,
+        "raw_p_vs_present": 0.997,
+        "candidate_gain_vs_control_percent_A+B": 2.84572,
+        "raw_p_candidate_better": 0.0390251
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -6.45962,
+        "raw_p_vs_present": 1.0,
+        "candidate_gain_vs_control_percent_A+B": 4.73371,
+        "raw_p_candidate_better": 0.0145
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 0.476964,
+        "raw_p_vs_present": 0.0120264,
+        "candidate_gain_vs_control_percent_A+B": 0.698868,
+        "raw_p_candidate_better": 0.1813
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -6.18713,
+        "raw_p_vs_present": 0.999156,
+        "candidate_gain_vs_control_percent_A+B": 5.15569,
+        "raw_p_candidate_better": 0.0099
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 0.0278069,
+        "raw_p_vs_present": 0.411792,
+        "candidate_gain_vs_control_percent_A+B": 1.48405,
+        "raw_p_candidate_better": 0.0597306
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 1.57663,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": 1.93744,
+        "raw_p_candidate_better": 0.02
+      },
+      "planned": false
+    },
+    "N2+linear": {
+      "S1": {
+        "gain_vs_present_percent_A+B": 2.54626,
+        "raw_p_vs_present": 0.0143,
+        "candidate_gain_vs_control_percent_A+B": -0.926767,
+        "raw_p_candidate_better": 0.9352
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -0.632964,
+        "raw_p_vs_present": 0.6065,
+        "candidate_gain_vs_control_percent_A+B": -2.54909,
+        "raw_p_candidate_better": 0.8828
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 1.36314,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": 0.279387,
+        "raw_p_candidate_better": 0.0769693
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.327683,
+        "raw_p_vs_present": 0.7579,
+        "candidate_gain_vs_control_percent_A+B": -0.295018,
+        "raw_p_candidate_better": 0.9022
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 1.53031,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": 0.219607,
+        "raw_p_candidate_better": 0.142742
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 2.74332,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": 0.165746,
+        "raw_p_candidate_better": 0.324131
+      },
+      "planned": true
+    },
+    "N2+pertarget": {
+      "S1": {
+        "gain_vs_present_percent_A+B": 1.45846,
+        "raw_p_vs_present": 0.1413,
+        "candidate_gain_vs_control_percent_A+B": 0.187365,
+        "raw_p_candidate_better": 0.3566
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": 0.648705,
+        "raw_p_vs_present": 0.3823,
+        "candidate_gain_vs_control_percent_A+B": -3.87201,
+        "raw_p_candidate_better": 0.998427
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 2.39583,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": -0.7757,
+        "raw_p_candidate_better": 0.929861
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.151921,
+        "raw_p_vs_present": 0.586601,
+        "candidate_gain_vs_control_percent_A+B": -0.471031,
+        "raw_p_candidate_better": 0.9478
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 2.177,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": -0.440022,
+        "raw_p_candidate_better": 0.903824
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 4.27882,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": -1.43573,
+        "raw_p_candidate_better": 0.999398
+      },
+      "planned": false
+    },
+    "N2+share25": {
+      "S1": {
+        "gain_vs_present_percent_A+B": 2.25052,
+        "raw_p_vs_present": 0.00961671,
+        "candidate_gain_vs_control_percent_A+B": -0.62141,
+        "raw_p_candidate_better": 0.748
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": 0.920696,
+        "raw_p_vs_present": 0.4162,
+        "candidate_gain_vs_control_percent_A+B": -4.15716,
+        "raw_p_candidate_better": 0.9361
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 1.05109,
+        "raw_p_vs_present": 0.0021342,
+        "candidate_gain_vs_control_percent_A+B": 0.593866,
+        "raw_p_candidate_better": 0.0611
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.0148107,
+        "raw_p_vs_present": 0.5154,
+        "candidate_gain_vs_control_percent_A+B": -0.608767,
+        "raw_p_candidate_better": 0.8485
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 0.877512,
+        "raw_p_vs_present": 0.0868976,
+        "candidate_gain_vs_control_percent_A+B": 0.876739,
+        "raw_p_candidate_better": 0.0859
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 2.52237,
+        "raw_p_vs_present": 0.00972009,
+        "candidate_gain_vs_control_percent_A+B": 0.392037,
+        "raw_p_candidate_better": 0.4005
+      },
+      "planned": true
+    },
+    "N2+share50": {
+      "S1": {
+        "gain_vs_present_percent_A+B": 3.13867,
+        "raw_p_vs_present": 0.00202034,
+        "candidate_gain_vs_control_percent_A+B": -1.54404,
+        "raw_p_candidate_better": 0.9837
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": 1.71834,
+        "raw_p_vs_present": 0.2582,
+        "candidate_gain_vs_control_percent_A+B": -5.00249,
+        "raw_p_candidate_better": 0.9963
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 1.65267,
+        "raw_p_vs_present": 0.0005,
+        "candidate_gain_vs_control_percent_A+B": -0.0141903,
+        "raw_p_candidate_better": 0.5892
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.719651,
+        "raw_p_vs_present": 0.9897,
+        "candidate_gain_vs_control_percent_A+B": 0.0952973,
+        "raw_p_candidate_better": 0.4337
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 1.61415,
+        "raw_p_vs_present": 0.000666011,
+        "candidate_gain_vs_control_percent_A+B": 0.134575,
+        "raw_p_candidate_better": 0.3837
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 3.85821,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": -0.991972,
+        "raw_p_candidate_better": 0.9281
+      },
+      "planned": true
+    },
+    "N2+shuffled": {
+      "S1": {
+        "gain_vs_present_percent_A+B": -1.96485,
+        "raw_p_vs_present": 0.99029,
+        "candidate_gain_vs_control_percent_A+B": 3.53842,
+        "raw_p_candidate_better": 0.0029
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -8.95461,
+        "raw_p_vs_present": 0.998046,
+        "candidate_gain_vs_control_percent_A+B": 5.28332,
+        "raw_p_candidate_better": 0.0604
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 0.94927,
+        "raw_p_vs_present": 0.0004,
+        "candidate_gain_vs_control_percent_A+B": 0.696052,
+        "raw_p_candidate_better": 0.062
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.467076,
+        "raw_p_vs_present": 0.95493,
+        "candidate_gain_vs_control_percent_A+B": -0.155864,
+        "raw_p_candidate_better": 0.6392
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": -0.108714,
+        "raw_p_vs_present": 0.883549,
+        "candidate_gain_vs_control_percent_A+B": 1.85326,
+        "raw_p_candidate_better": 0.0001
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 1.06758,
+        "raw_p_vs_present": 0.0008,
+        "candidate_gain_vs_control_percent_A+B": 1.85676,
+        "raw_p_candidate_better": 0.0071
+      },
+      "planned": true
+    },
+    "N2+shuffledplain": {
+      "S1": {
+        "gain_vs_present_percent_A+B": -1.62082,
+        "raw_p_vs_present": 0.9975,
+        "candidate_gain_vs_control_percent_A+B": 3.21186,
+        "raw_p_candidate_better": 0.0017
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -4.37689,
+        "raw_p_vs_present": 0.9999,
+        "candidate_gain_vs_control_percent_A+B": 1.12927,
+        "raw_p_candidate_better": 0.3783
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 0.239262,
+        "raw_p_vs_present": 0.0517,
+        "candidate_gain_vs_control_percent_A+B": 1.40281,
+        "raw_p_candidate_better": 0.0005
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -2.72771,
+        "raw_p_vs_present": 0.996564,
+        "candidate_gain_vs_control_percent_A+B": 2.04817,
+        "raw_p_candidate_better": 0.0687
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": -0.0208178,
+        "raw_p_vs_present": 0.6022,
+        "candidate_gain_vs_control_percent_A+B": 1.76701,
+        "raw_p_candidate_better": 0.0001
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 1.37404,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": 1.5518,
+        "raw_p_candidate_better": 0.0185
+      },
+      "planned": false
+    },
+    "N3+pertarget": {
+      "S1": {
+        "gain_vs_present_percent_A+B": 2.18128,
+        "raw_p_vs_present": 0.0547,
+        "candidate_gain_vs_control_percent_A+B": -0.47263,
+        "raw_p_candidate_better": 0.766007
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": 1.54099,
+        "raw_p_vs_present": 0.2628,
+        "candidate_gain_vs_control_percent_A+B": -1.88228,
+        "raw_p_candidate_better": 0.997286
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 2.36674,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": -0.490216,
+        "raw_p_candidate_better": 0.959986
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": 0.445933,
+        "raw_p_vs_present": 0.2067,
+        "candidate_gain_vs_control_percent_A+B": 0.186393,
+        "raw_p_candidate_better": 0.3872
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 2.26001,
+        "raw_p_vs_present": 0.0002,
+        "candidate_gain_vs_control_percent_A+B": -0.792694,
+        "raw_p_candidate_better": 0.999416
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 4.6916,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": 0.127999,
+        "raw_p_candidate_better": 0.3062
+      },
+      "planned": false
+    },
+    "N3+shuffled": {
+      "S1": {
+        "gain_vs_present_percent_A+B": -1.97853,
+        "raw_p_vs_present": 0.990804,
+        "candidate_gain_vs_control_percent_A+B": 3.62575,
+        "raw_p_candidate_better": 0.0003
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -5.28197,
+        "raw_p_vs_present": 0.99698,
+        "candidate_gain_vs_control_percent_A+B": 4.72036,
+        "raw_p_candidate_better": 0.0241
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 0.744166,
+        "raw_p_vs_present": 0.0017,
+        "candidate_gain_vs_control_percent_A+B": 1.15254,
+        "raw_p_candidate_better": 0.0011
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.184426,
+        "raw_p_vs_present": 0.868811,
+        "candidate_gain_vs_control_percent_A+B": 0.814418,
+        "raw_p_candidate_better": 0.1856
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": -0.102553,
+        "raw_p_vs_present": 0.7447,
+        "candidate_gain_vs_control_percent_A+B": 1.58616,
+        "raw_p_candidate_better": 0.000129922
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 2.18822,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": 2.6841,
+        "raw_p_candidate_better": 0.0056
+      },
+      "planned": true
+    },
+    "N3+shuffledplain": {
+      "S1": {
+        "gain_vs_present_percent_A+B": -1.20349,
+        "raw_p_vs_present": 0.9668,
+        "candidate_gain_vs_control_percent_A+B": 2.8877,
+        "raw_p_candidate_better": 0.0041
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -3.5846,
+        "raw_p_vs_present": 0.9996,
+        "candidate_gain_vs_control_percent_A+B": 3.15908,
+        "raw_p_candidate_better": 0.1109
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 0.450072,
+        "raw_p_vs_present": 0.0043,
+        "candidate_gain_vs_control_percent_A+B": 1.44456,
+        "raw_p_candidate_better": 0.0007
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -2.90422,
+        "raw_p_vs_present": 0.989259,
+        "candidate_gain_vs_control_percent_A+B": 3.43593,
+        "raw_p_candidate_better": 0.0341
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 0.0431301,
+        "raw_p_vs_present": 0.3907,
+        "candidate_gain_vs_control_percent_A+B": 1.44273,
+        "raw_p_candidate_better": 0.000208792
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 2.3807,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": 2.49222,
+        "raw_p_candidate_better": 0.0057
+      },
+      "planned": false
+    },
+    "N3+solo": {
+      "S1": {
+        "gain_vs_present_percent_A+B": 1.32715,
+        "raw_p_vs_present": 0.1437,
+        "candidate_gain_vs_control_percent_A+B": 0.397081,
+        "raw_p_candidate_better": 0.367214
+      },
+      "S7": {
+        "gain_vs_present_percent_A+B": -3.4711,
+        "raw_p_vs_present": 0.9503,
+        "candidate_gain_vs_control_percent_A+B": 3.05285,
+        "raw_p_candidate_better": 0.0439346
+      },
+      "Q1": {
+        "gain_vs_present_percent_A+B": 1.63205,
+        "raw_p_vs_present": 0.0005,
+        "candidate_gain_vs_control_percent_A+B": 0.260328,
+        "raw_p_candidate_better": 0.2579
+      },
+      "F7": {
+        "gain_vs_present_percent_A+B": -0.501508,
+        "raw_p_vs_present": 0.8259,
+        "candidate_gain_vs_control_percent_A+B": 1.12735,
+        "raw_p_candidate_better": 0.0638
+      },
+      "M1": {
+        "gain_vs_present_percent_A+B": 1.84099,
+        "raw_p_vs_present": 0.0001,
+        "candidate_gain_vs_control_percent_A+B": -0.362429,
+        "raw_p_candidate_better": 0.811594
+      },
+      "M7": {
+        "gain_vs_present_percent_A+B": 2.95423,
+        "raw_p_vs_present": 0.0002,
+        "candidate_gain_vs_control_percent_A+B": 1.91596,
+        "raw_p_candidate_better": 0.0131
+      },
+      "planned": true
+    }
+  },
+  "note": "One row per candidate and target. Rows with in_family_of_16 false (M1, M7) are reported with raw p only. N2 S1 and N3 S1: verdict not confirmed by the rule of the protocol (control b)."
+}

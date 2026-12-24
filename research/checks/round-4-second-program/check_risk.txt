@@ -1,0 +1,35 @@
+S1             rows 9  n [1095, 1451, 2546]  largest deviation: gain 4.9e-05, p 0.0032
+S7             rows 9  n [1089, 1445, 2534]  largest deviation: gain 5e-05, p 0.0047
+own HAR-RV, 1 day(s): largest relative difference by first training row [(29, 4.227729277772596e-13), (30, 0.0006380662994016628), (90, 0.028773099821769232)]
+own HAR-RV, 7 day(s): largest relative difference by first training row [(29, 2.6645352591003757e-13), (30, 0.0014581716176056414), (90, 0.02950110654714666)]
+own 7-day rule: 0  own 30-day rule: 0  own 90-day rule: 0  own 365-day rule: 0
+bch own daily returns differ by at most 0; eth own daily returns differ by at most 0; ltc own daily returns differ by at most 0; xlm own daily returns differ by at most 0; xrp own daily returns differ by at most 0;
+V5             rows 4  n [1095, 1451, 2546]  largest deviation: gain 4.8e-06, p 0.003
+V5 six coins   rows 4  n [1095, 1451, 2546]  largest deviation: gain 4.7e-06, p 0.001
+   development loss, Bitcoin {'GJR, past surprises': -2.377, 'GJR, extreme-value tail': -2.3737, 'CAViaR': -2.3918, 'Average': -2.4082} | six coins {'GJR, past surprises': -2.2915, 'GJR, extreme-value tail': -2.2877, 'CAViaR': -2.3032, 'Average': -2.3136}
+   present model: hits since 2023 67 (expected 72.5, Kupiec p 0.498); since 2020 121 (expected 127)
+   CAViaR: hits since 2023 64 (expected 72.5, Kupiec p 0.294); since 2020 115 (expected 127)
+   Average: hits since 2023 60 (expected 72.5, Kupiec p 0.12); since 2020 114 (expected 127)
+   present model against the best rule, Bitcoin: +8.8, p over all rules 0.018
+   present model against the best rule, six coins: +12.5, p over all rules 0.0002
+V1             rows 4  n [1095, 1451, 2546]  largest deviation: gain 4.1e-05, p 0.0074
+V1 six coins   rows 4  n [1095, 1451, 2546]  largest deviation: gain 4.1e-05, p 0.0034
+   development loss, Bitcoin {'GJR, past surprises': -1.8446, 'GJR, extreme-value tail': -1.8428, 'CAViaR': -1.9016, 'Average': -2.0166} | six coins {'GJR, past surprises': -1.806, 'GJR, extreme-value tail': -1.8024, 'CAViaR': -1.859, 'Average': -1.9255}
+   present model: hits since 2023 7 (expected 14.5, Kupiec p 0.0276); since 2020 17 (expected 25)
+   CAViaR: hits since 2023 4 (expected 14.5, Kupiec p 0.00102); since 2020 13 (expected 25)
+   Average: hits since 2023 8 (expected 14.5, Kupiec p 0.0605); since 2020 21 (expected 25)
+   present model against the best rule, Bitcoin: +13.6, p over all rules 0.056
+   present model against the best rule, six coins: +21.9, p over all rules 0.0016
+own F7 events differ on 0 days
+F7             rows 4  n [1089, 1445, 2534]  largest deviation: gain 4.9e-06, p 0.0019
+B7             rows 3  n [1089, 1445, 2534]  largest deviation: gain 3.7e-05, p 0.0076
+   chance alone 3.86%, with adjustments 4.65%; observed {'A': '12.1%, share 32% to 38%', 'B': '6.6%, share 59% to 71%', 'AB': '9.0%, share 43% to 52%'}
+D5             rows 2  n [78, 104, 182]  largest deviation: gain 4.5e-05, p 2.5e-08
+   drops {'A': '10 of 78', 'B': '8 of 104', 'AB': '18 of 182'} | gain over the ten-minute rule {'A': '+13.0%', 'B': '-5.6%', 'AB': '+3.9%'} p 0.37
+S1: HAR two regimes    raw rules 0.0001 present 0.0096 | Holm useful 0.001 (lane 0.001) better 0.067 (lane 0.067) | lane verdict useful, not better
+S7: Average            raw rules 0.0057 present 0.0121 | Holm useful 0.023 (lane 0.029) better 0.073 (lane 0.067) | lane verdict useful, not better
+V5: Average            raw rules 0.0012 present 0.3940 | Holm useful 0.007 (lane 0.008) better 1.000 (lane 1.000) | lane verdict useful, not better
+V1: Average            raw rules 0.0016 present 0.9876 | Holm useful 0.008 (lane 0.013) better 1.000 (lane 1.000) | lane verdict useful, not better
+F7: Self-exciting      raw rules 0.0347 present 0.4324 | Holm useful 0.069 (lane 0.071) better 1.000 (lane 1.000) | lane verdict failed
+D5: Past surprises     raw rules 0.0140 present 0.0001 | Holm useful 0.042 (lane 0.042) better 0.073 (lane 0.070) | lane verdict useful, not better
+B7: Power of 14 days   raw rules 0.0985 present 0.0836 | Holm useful 0.099 (lane 0.096) better 0.394 (lane 0.384) | lane verdict failed

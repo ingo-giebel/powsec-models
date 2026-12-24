@@ -1,0 +1,4 @@
+M1 A+B gain 2.77%  z 4.10  days 2546  days for 80% power at one-sided 5%: 937  chance to pass with 187 days 0.30
+M1 since 2023 gain 3.33%  z 2.91  days 1451  days for 80% power at one-sided 5%: 1059  chance to pass with 187 days 0.27
+M7 A+B gain 3.53%  z 3.16  days 2534  days for 80% power at one-sided 5%: 1565  chance to pass with 187 days 0.22
+M7 since 2023 gain 7.17%  z 4.32  days 1445  days for 80% power at one-sided 5%: 480  chance to pass with 187 days 0.46

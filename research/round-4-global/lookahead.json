@@ -1,0 +1,10 @@
+{
+  "largest relative difference to forecast.py, 1 d": 9.849898674474389e-13,
+  "largest relative difference to forecast.py, 7 d": 5.339062525422378e-13,
+  "largest difference to forecast.py, fall": 0.00023044181386044915,
+  "series that change after 2020-03-12": 76,
+  "series that change after 2022-11-08": 76,
+  "series that change after 2025-04-03": 76,
+  "numbers compared": 1111019,
+  "numbers changed before the cut": []
+}

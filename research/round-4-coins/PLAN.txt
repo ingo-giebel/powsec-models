@@ -1,0 +1,31 @@
+# Follow-up to round 4: does the linear correction also help on other coins?
+
+Written by the project lead on 2026-12-24, before the correction was fitted to or scored on any coin other than Bitcoin.
+
+## Why
+After round 4 we found that a yearly refitted linear correction of the typical-day swing forecast lowers its average miss on Bitcoin (2.8% for one day, 3.5% for seven). We found it after the tests, on years we knew. New days alone would need years to decide (`power.log`). Other coins are the quickest independent check.
+
+## What was seen before
+- The dates from which all inputs exist for each coin. No forecast error of a corrected or uncorrected typical-day forecast on any of these coins.
+- The prices of these coins were used in round 3 (the unchanged published models, other targets) and as extra training data of one network in round 4. That network gained on Bitcoin's seven-day swing.
+- The coins move with Bitcoin. For price risk, six coins counted like about two independent cases.
+
+## Data
+Bitstamp, daily candles built from hourly bars: Ether, Litecoin, XRP, Bitcoin Cash, Stellar, to 2026-12-22. The arrays prepared in the neural lane are used (`neural/out/prep-real.pkl`): the 12 inputs, the uncorrected forecasts and the simple rules, all aimed at the typical day. The uncorrected forecasts are recomputed with own code as a check. Nothing is cleaned or replaced.
+
+## Forecasts
+- **Uncorrected (opponent 1):** the published swing regression aimed at the median, refitted daily for each coin.
+- **Corrected (the only candidate):** exactly as for Bitcoin: median regression of log(actual / uncorrected) on the 12 standardized inputs with a constant, refitted each January 1 on all earlier days of the same coin whose outcome is known. Inputs without variation are left out. A coin takes part from the first January 1 with at least 730 training days.
+- **Simple rules (opponents 2 and more):** the 9 rules for one day and the 6 for seven days of round 4, aimed at the median.
+
+## Test
+- Loss: absolute error of the volatility, divided by the coin's mean loss of the uncorrected forecast on its test days. For each day, the mean over all coins that take part. This gives one series per horizon.
+- Periods: from the first origin to 2022-12-31, and 2023-01-01 to 2026-12-22.
+- p: one-sided, the larger of Newey-West (lag 7 for one day, 12 for seven) and a moving-block bootstrap (28 days, 9,999 draws, seed 20261224).
+- **Two tests**, one per horizon. **Passed:** lower loss than the uncorrected forecast and than every simple rule in both periods, and p < 0.05 on both periods together after Holm's correction for two tests, the largest p over all opponents counting. Otherwise **failed**.
+
+## Reported without a verdict
+Each coin alone; the correction with Bitcoin's coefficients instead of the coin's own; the result without one coin at a time; the smallest gain the test would find with 80% probability.
+
+## What follows
+Passed: the paper says that the lead also holds on five other coins; it stays a lead, because the coins move with Bitcoin. Failed: the paper says so, and the lead is dropped. In both cases, the published models stay as they are. One run decides.

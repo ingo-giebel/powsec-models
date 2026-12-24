@@ -2,6 +2,7 @@
 
 register.py          write register.json and REGISTER.md
 register.py --check  fail if the committed files differ from a fresh build
+register.py --round-4  print the corrections over all tests of round 4
 """
 
 import ast
@@ -20,6 +21,7 @@ ROWS = []
 # What the kinds mean; the order is that of the summary table.
 KINDS = {
     "test": "belongs to a family whose p-values are corrected together",
+    "side test": "planned with a verdict, but outside the family that is corrected together",
     "candidate": "computed and reported, but not the choice that was tested",
     "repeat": "a test repeated after a correction of data or rules; the first run stays",
     "check": "follow-up or stress test, written after the result was known",
@@ -50,7 +52,7 @@ def result(period, n=None, gain=None, p=None, corrected=None, rule=None):
 def add(
     source, round_, kind, question, horizon, candidate, rule, main, verdict, **more
 ):
-    """more: run, family_size, other_periods, edge_points, remark."""
+    """more: run, family_size, other_periods, edge_points, remark, extra (further fields)."""
     if isinstance(verdict, bool):
         words = (
             ("significant", "not significant")
@@ -79,6 +81,7 @@ def add(
             "remark": more.get("remark", ""),
             "source": source,
         }
+        | more.get("extra", {})
     )
 
 
@@ -787,6 +790,300 @@ def stress_volume_and_span():
         )  # fmt: skip
 
 
+# --- later checks of December 23, 2026 ----------------------------------------
+
+
+def fall_one_year():
+    source = "checks/one-year-rules/fall-one-year.json"
+    for period, v in load(source).items():
+        new = v["with_one_year_rules"]
+        add(
+            source, "rounds 1 and 2, one-year rules", "check",
+            "fall of 10% or more within the horizon", "7 days", "published model",
+            new["best_simple_rule"],
+            result(period.replace("..", " to "), new["count"], new["error_reduction_percent"] / 100, new["p_value"]),
+            "reported", remark=f"without one-year rules {v['error_reduction_percent']:.2f}%, p = {v['p_value']:.2g}",
+        )  # fmt: skip
+
+
+# --- round 4 ------------------------------------------------------------------
+
+ROUND_4 = {
+    "S1": ("price swing", "1 day"),
+    "S7": ("price swing", "7 days"),
+    "Q1": ("90% range of the price change", "1 day"),
+    "F7": ("fall of 10% or more within the horizon", "7 days"),
+    "M1": ("price swing of a typical day", "1 day"),
+    "M7": ("price swing of a typical day", "7 days"),
+    "V5": ("loss limit at 5% with the mean loss beyond it", "1 day"),
+    "V1": ("loss limit at 1% with the mean loss beyond it, six coins", "1 day"),
+    "D5": ("difficulty falls by 5% or more", "next adjustment"),
+    "B7": ("a day with fewer than 115 blocks within the horizon", "7 days"),
+    "C1": ("size of the price change", "1 day"),
+    "C7": ("size of the price change", "7 days"),
+    "C30": ("size of the price change", "30 days"),
+    "D1": ("direction of the price, all days", "1 day"),
+    "D7": ("direction of the price, all days", "7 days"),
+    "D30": ("direction of the price, all days", "30 days"),
+}
+CANDIDATES_4 = {
+    "N1": "N1 network on the inputs of the published models",
+    "N2": "N2 network on 64 days with their hours",
+    "N3": "N3 as N2, trained on six coins",
+    "N4": "N4 half the correction of the best network",
+    "G1": "G1 financial stress",
+    "G2": "G2 interest rates and dollar",
+    "G3": "G3 calendar of announcements",
+    "G4": "G4 all signals, shrunk",
+    "P1": "P1 liquidity",
+    "P2": "P2 real interest rate and dollar",
+    "P3": "P3 change of stress",
+    "P4": "P4 all signals, shrunk",
+}
+A_4, B_4 = "2020 to 2022", "2023 to December 22, 2026"
+AB_4 = "2020 to December 22, 2026"
+NOT_CONFIRMED = "gain not confirmed by the rule of the plan: this network failed the control with shuffled outcomes for the range and for the typical swing over seven days"
+BUILT_ON_N2 = "gain not confirmed: this is half the correction of N2, which failed the control with shuffled outcomes"
+UNCONFIRMED = (
+    "N N2 S1",
+    "N N3 S1",
+    "N N2 M1",
+    "N N2 M7",
+    "N N3 M1",
+    "N N3 M7",
+    "N N4 M7",
+)
+TYPICAL = "planned with a verdict, but outside the family of 16; a linear correction found afterward does as well on Bitcoin, but failed on five other coins"
+
+
+def round_4_row(
+    lane,
+    code,
+    target,
+    name,
+    kind,
+    source,
+    rule,
+    n,
+    gains,
+    published,
+    p,
+    verdict,
+    **more,
+):
+    """gains and published: (both periods, 2020-2022, since 2023); p: (rules, published, better)."""
+    question, horizon = ROUND_4[target]
+    unit = "hundredths of the FZ0 score" if target in ("V5", "V1") else "percent"
+    share = [None] * 3 if unit != "percent" else [x / 100 for x in gains]
+    fields = {
+        "code": f"{lane} {code} {target}",
+        "gain_unit": unit,
+        "gains_over_simple_rule": [number(x) for x in gains],
+        "gains_over_published_model": published and [number(x) for x in published],
+        "p_against_simple_rules": number(p[0]),
+        "p_against_published_model": number(p[1]),
+        "p_better": number(p[2]),
+    }
+    part = {"N": "networks", "R": "risk models", "G": "economic data"}[lane]
+    add(
+        source, f"round 4, {part}", kind, question, horizon, name, rule,
+        result(AB_4, n[0], share[0], p[0]), verdict, extra=fields,
+        other_periods=[result(A_4, n[1], share[1]), result(B_4, n[2], share[2])], **more,
+    )  # fmt: skip
+
+
+def round_4_networks():
+    source = "round-4-neural/results-first-run.json"
+    keys = ("A+B", "A", "B")
+    for code, targets in load(source)["candidates"].items():
+        for target in ("S1", "S7", "Q1", "F7", "M1", "M7"):
+            r = targets[target]
+            loss, main = r["mean_loss"], "verdict" in r
+            remark = "" if main else TYPICAL
+            if f"N {code} {target}" in UNCONFIRMED:
+                reason = BUILT_ON_N2 if code == "N4" else NOT_CONFIRMED
+                remark = "; ".join(filter(None, (remark, reason)))
+            round_4_row(
+                "N", code, target, CANDIDATES_4[code], "test" if main else "side test",
+                source, loss["A+B"]["best_rule"], [r["cases"][k] for k in keys],
+                [loss[k]["gain_vs_best_rule_percent"] for k in keys],
+                [loss[k]["gain_vs_present_percent"] for k in keys],
+                (r["p_rules"], r["p_present"], r["p_better"]),
+                r["verdict"] if main else r["verdict_outside_family"],
+                remark=remark, family_size=16 if main else None,
+            )  # fmt: skip
+
+
+def round_4_risk():
+    source = "round-4-risk/results.json"
+    data, keys = load(source), ("AB", "A", "B")
+    for target, verdict in data["verdicts"].items():
+        part = data[target]["six_coins"] if target == "V1" else data[target]
+        for name, r in part["candidates"].items():
+            picked = name == verdict["candidate"]
+            round_4_row(
+                "R", name, target, name, "test" if picked else "candidate", source,
+                part["best_rule"]["AB"], [part["n"][k] for k in keys],
+                [r["gain_rule"][k] for k in keys], [r["gain_present"][k] for k in keys],
+                (r["p_rules"], r["p_present"], r["p_better"]),
+                verdict["verdict"] if picked else "not chosen",
+                remark="chosen on the years up to 2019" if picked else "",
+                family_size=len(data["verdicts"]) if picked else None,
+            )  # fmt: skip
+
+
+def round_4_economy():
+    source = "round-4-global/results-first-run.json"
+    keys = ("AB", "A", "B")
+    for target, e in load(source)["tests"].items():
+        for code, r in e["models"].items():
+            published = "gain_present" in r
+            round_4_row(
+                "G", code, target, CANDIDATES_4[code], "test", source, e["best_rule"]["AB"],
+                [e["n"][k] for k in keys], [r["gain_rule"][k] for k in keys],
+                [r["gain_present"][k] for k in keys] if published else None,
+                (r["p_rules"], r["test_present"]["p"] if published else None, r["p_all"]),
+                r["verdict"], family_size=40,
+                remark="" if published else "there is no published model for the price",
+            )  # fmt: skip
+
+
+def stored_corrections():
+    """Corrected p-values as the programs of round 4 wrote them, to compare with ours."""
+    out = {}
+    for code, targets in load("round-4-neural/results-first-run.json")[
+        "candidates"
+    ].items():
+        for target in ("S1", "S7", "Q1", "F7"):
+            r = targets[target]
+            out[f"N {code} {target}"] = r["holm_p_better"], r["holm_p_rules"]
+    for target, v in load("round-4-risk/results.json")["verdicts"].items():
+        out[f"R {v['candidate']} {target}"] = v["holm_better"], v["holm_useful"]
+    for target, e in load("round-4-global/results-first-run.json")["tests"].items():
+        for code, r in e["models"].items():
+            out[f"G {code} {target}"] = r["holm_all"], r["holm_rules"]
+    return out
+
+
+def of_round_4(kind):
+    return [r for r in ROWS if r["round"].startswith("round 4") and r["kind"] == kind]
+
+
+def correct_round_4():
+    """Both questions, corrected within each part and over all tests of the round."""
+    rows, stored = of_round_4("test"), stored_corrections()
+    if len(rows) != 63:
+        raise SystemExit(f"round 4 has {len(rows)} tests, not 63")
+    fields = (
+        ("p_better", "p_better_corrected"),
+        ("p_against_simple_rules", "p_against_simple_rules_corrected"),
+    )
+    for k, (raw, name) in enumerate(fields):
+        whole = holm({r["code"]: r[raw] for r in rows})
+        for part in {r["round"] for r in rows}:
+            mine = [r for r in rows if r["round"] == part]
+            corrected = holm({r["code"]: r[raw] for r in mine})
+            for r in mine:
+                r[f"{name}_in_part"] = number(corrected[r["code"]])
+                r[f"{name}_over_63"] = number(whole[r["code"]])
+                if abs(corrected[r["code"]] - stored[r["code"]][k]) > 2e-4:
+                    raise SystemExit(f"{r['code']}: correction differs from the result")
+    for r in rows:
+        r["p_corrected"] = r["p_against_simple_rules_corrected_in_part"]
+
+
+def other_coins():
+    """The follow-up: the linear correction on five coins, two tests with their own correction."""
+    source = "round-4-coins/results.json"
+    round_ = "follow-up to round 4, other coins"
+    name, base = "linear correction", "published model aimed at the typical day"
+    tests = load(source)["tests"]
+    corrected = holm({k: v["largest_p"] for k, v in tests.items()})
+    for (horizon, r), target in zip(tests.items(), ("M1", "M7"), strict=True):
+        question = ROUND_4[target][0]
+        gains_ = r["gain_of_uncorrected_loss_percent"]
+        rules = [k for k in r["p"] if k != "uncorrected"]
+        best = min(rules, key=lambda k: gains_[k]["both"])
+        periods = {"to 2022": "2021 to 2022", "since 2023": B_4}
+        if corrected[horizon] != r["p_corrected_2"]:
+            raise SystemExit("the correction of the follow-up differs from the result")
+
+        def three(key, table=gains_):
+            return [table[key][k] for k in ("both", "to 2022", "since 2023")]
+
+        add(
+            source, round_, "test", f"{question}, five coins", horizon, name, best,
+            result("2021 to December 2026", r["days"], None, r["largest_p"], corrected[horizon]),
+            r["verdict"] == "passed", family_size=len(tests),
+            other_periods=[result(v, None) for v in periods.values()],
+            remark="found on Bitcoin after the tests of round 4; this plan was written before it was tried on other coins",
+            extra={
+                "gain_unit": "percent of the error without the correction",
+                "gains_over_simple_rule": three(best),
+                "gains_over_published_model": three("uncorrected"),
+                "p_against_simple_rules": number(max(r["p"][k] for k in rules)),
+                "p_against_published_model": number(r["p"]["uncorrected"]),
+                "p_better": number(r["largest_p"]),
+            },
+        )  # fmt: skip
+        for coin, v in r["coins"].items():
+            add(
+                source, round_, "check", f"{question}, {coin.upper()}", horizon, name, base,
+                result(f"{v['first_day']} to December 2026", v["days"], v["gain_percent"]["both"] / 100, v["p_uncorrected"]),
+                "reported", remark="single coin, not corrected; here the opponent is the published model",
+            )  # fmt: skip
+        add(
+            source, round_, "check", f"{question}, five coins", horizon,
+            "linear correction with the coefficients of Bitcoin", base,
+            result("2021 to December 2026", r["days"], gains_["bitcoin coefficients"]["both"] / 100, r["p_bitcoin_coefficients"]),
+            "reported", remark="planned without a verdict; here the opponent is the published model",
+        )  # fmt: skip
+
+
+def linear_correction():
+    """Found after the results: a linear correction of the published forecast of a typical day."""
+    source = "checks/round-4-second-program/explore_median2.txt"
+    pattern = re.compile(
+        r"^(M\d) (.+?)\s+\{'A': (\S+), 'B': (\S+), 'A\+B': (\S+)\} p (\S+)", re.M
+    )
+    for target, inputs, a, b, both, p in pattern.findall((HERE / source).read_text()):
+        question, horizon = ROUND_4[target]
+        add(
+            source, "round 4, second program", "check", question, horizon,
+            f"linear correction, {inputs}", "published model aimed at the typical day",
+            result(AB_4, None, float(both) / 100, float(p)), "reported",
+            other_periods=[result(A_4, None, float(a) / 100), result(B_4, None, float(b) / 100)],
+            remark="found after the results; here the opponent is the published model",
+        )  # fmt: skip
+
+
+def print_round_4():
+    """The same lines as checks/round-4-second-program/check_all.txt, from the register."""
+    tests, side = of_round_4("test"), of_round_4("side test")
+    better = {r["code"]: r["p_better"] for r in tests}
+    useful = {r["code"]: r["p_against_simple_rules"] for r in tests}
+    typical = {r["code"]: r["p_better"] for r in side}
+
+    def show(p, corrected, names):
+        return [(k, f"raw {p[k]:.4f}", f"Holm {corrected[k]:.3f}") for k in names]
+
+    # Earlier tests count as tests with p = 1, which is the mildest case for round 4.
+    earlier = {f"earlier {i}": 1.0 for i in range(190)}
+    print("tests", len(better), len(useful))
+    for name, p in (("better", better), ("useful", useful)):
+        for more in ({}, earlier):
+            h = holm(p | more)
+            order = sorted(p, key=p.get)
+            low = [k for k in order if h[k] < 0.05]
+            print(
+                f"{name}, {len(h)} tests: smallest {show(p, h, order[:8])} | below 0.05: {low}"
+            )
+    for more in ({}, earlier):
+        h = holm(better | typical | more)
+        order = sorted(typical, key=typical.get)
+        print(f"with the 8 typical-day tests, {len(h)}: {show(typical, h, order)}")
+
+
 # --- output -------------------------------------------------------------------
 
 
@@ -815,6 +1112,38 @@ def gains(r):
     return text or "–"
 
 
+def triple(r, name):
+    """Gain over both periods, then 2020 to 2022, then since 2023."""
+    values = r[name]
+    if values is None:
+        return "–"
+    if r["gain_unit"].startswith("percent"):
+        return " / ".join(percent(x) for x in values)
+    return " / ".join(f"{x:+.1f}".replace("-", "−") for x in values)
+
+
+def fine(r, name):
+    """As triple(), with the two decimals that the result file of the follow-up holds."""
+    return " / ".join(f"{x:+.2f}%".replace("-", "−") for x in r[name])
+
+
+def line_4(r):
+    """One test of round 4. The published model is the opponent that decides."""
+    star = "\\*" if r["code"] in UNCONFIRMED else ""
+    p = [r["p_against_simple_rules"], r["p_against_published_model"], r["p_better"]]
+    if r["kind"] == "test":
+        p += [r["p_better_corrected_in_part"], r["p_better_corrected_over_63"]]
+    cells = [
+        f"{r['question']}, {r['horizon']}: {r['candidate']}",
+        triple(r, "gains_over_simple_rule"),
+        triple(r, "gains_over_published_model"),
+        " / ".join(small(x) for x in p[:2]),
+        " / ".join(small(x) for x in p[2:]),
+        r["verdict"] + star,
+    ]
+    return "| " + " | ".join(cells) + " |"
+
+
 def line(r, rule=True):
     first = f"{r['question']}, {r['horizon']}: {r['candidate']}"
     p = f"{small(r['p'])} / {small(r['p_corrected'])}"
@@ -822,6 +1151,12 @@ def line(r, rule=True):
 
 
 HEAD = "| {} | {} | Gain | p / corrected | Verdict |\n|---|---|---|---|---|"
+HEAD_4 = "| Test | Against the best simple rule | Against the published model | p: rules / published | {} | Verdict |\n|---|---|---|---|---|---|"
+PARTS_4 = (
+    ("round 4, networks", "Four neural networks that correct the published forecasts, for four questions. N4 contains N1 for the one-day swing and N2 for the others. The corrections are for 16 and for 63 tests. The star marks two verdicts that the plan calls not confirmed, because a control failed ([KNOWN-ISSUES](KNOWN-ISSUES.md))."),
+    ("round 4, risk models", "One candidate per question, chosen on the years up to 2019; the others are in the JSON file. The corrections are for 7 and for 63 tests. For the two loss limits, the gain is a difference of the score in hundredths, not a percentage. “Published model” means our present approach. For the loss limits, it is the swing forecast combined with past surprises. For difficulty, it is the block pace read as yes or no; for slow days, it is chance at 144 blocks a day."),
+    ("round 4, economic data", "Four sets of data for the four questions of the networks, and four sets for the price. We publish no model for the price, so the price is compared with constant guesses only. The corrections are for 40 and for 63 tests."),
+)  # fmt: skip
 SECTIONS = (
     ("first comparison", FIXED, "repeat", "Gains: February 17 to December 6, 2026, then the earlier period. The numbers use the corrected price of November 13, 2026, as the paper does. The first run gave the same verdicts; its rows are in the JSON file. The p-values are corrected within each question: 15 tests of the price change, nine of swings, two of ranges, four of large moves and six of difficulty. The comparison of price bands from one starting day has no test; it is in the JSON file only."),
     ("round 1, development", FIRST, "test", "One candidate per target, chosen on 2023 and 2024. Gains: February 17 to December 6, 2026, then January 2025 to February 17, 2026. p is that of the last period. The plan asked for significance in both periods. The program did not correct its p-values; the correction for 12 tests was added for this register."),
@@ -846,13 +1181,24 @@ def overview():
     def count(rows):
         return len(rows), sum(r["verdict"] == "passed" for r in rows)
 
+    def better(rows):
+        useful = sum(r["verdict"] == "useful, not better" for r in rows)
+        words = f"none; {useful} “useful, not better”" if useful else "none"
+        return len(rows), sum(r["verdict"] == "better" for r in rows), words
+
     size = "size of the price change"
     models = {
         (r["round"], r["candidate"])
         for r in ROWS
         if r["question"] == size
         and r["run"] == FIRST
-        and r["round"] in ("first comparison", "round 1, development", "round 2")
+        and r["round"]
+        in (
+            "first comparison",
+            "round 1, development",
+            "round 2",
+            "round 4, economic data",
+        )
     }
     both = {}
     for run in ("day of the $0.06 trades replaced", "Bitstamp data"):
@@ -872,11 +1218,13 @@ def overview():
         ("Round 3, other networks, first run", *count(pick("round 3, other networks", FIRST, "test")), "fees, range, 4% move"),
         ("Round 3, other networks, corrected", *count([r for r in pick("round 3, other networks", "flat reference records skipped", "repeat")]), "also both swings; corrected with the result known"),
         ("Round 3, adaptive versions", *count(pick("round 3, adaptive versions", FIRST, "test")), "better than the simple rules, not reliably than the present model"),
+        *((part[0].upper() + part[1:], *better(pick(part, FIRST, "test"))) for part, _ in PARTS_4),
+        ("Follow-up to round 4, other coins", *count(pick("follow-up to round 4, other coins", FIRST, "test")), "none; the linear correction made the forecasts worse"),
     ]  # fmt: skip
     runs = [
         r for r in ROWS if r["question"] == size and r["kind"] in ("test", "repeat")
     ]
-    if any(r["verdict"] == "passed" for r in runs):
+    if any(r["verdict"] in ("passed", "better") for r in runs):
         raise SystemExit(
             "a model for the size of the price change passed; correct the text"
         )
@@ -891,6 +1239,74 @@ def overview():
     if first != fixed:
         raise SystemExit("the corrected price changed a verdict; correct the text")
     return out, len(models)
+
+
+def round_4_text(number_):
+    """The section on round 4: what "better" means, three tables and the tests outside."""
+    tests, side = of_round_4("test"), of_round_4("side test")
+    verdicts = Counter(r["verdict"] for r in tests)
+    lowest = min(tests, key=lambda r: r["p_better_corrected_over_63"])
+    kept = [r for r in tests if r["p_against_simple_rules_corrected_over_63"] < 0.05]
+    if {r["question"] for r in kept} != {"price swing"} or any(
+        r["horizon"] != "1 day" for r in kept
+    ):
+        raise SystemExit("the useful tests over all 63 changed; correct the text")
+    text = [
+        "",
+        f"## {number_}. Round 4",
+        "",
+        f"**{verdicts['better']} of {len(tests)} tests are “better”.** In this round, the simple rules are not enough: the published model is the opponent that decides. “Better” means a lower error than the published model and than every simple rule, in 2020 to 2022 and since 2023, and significance after correction. “Useful, not better” means the same against the simple rules only. “Failed” is everything else. The result: {verdicts['better']} better, {verdicts['useful, not better']} useful, {verdicts['failed']} failed.",
+        "",
+        f"With one correction over all {len(tests)} tests, the smallest p-value for “better” is {lowest['p_better_corrected_over_63']:.2f}. Then only {len(kept)} tests are still useful, all for the one-day swing. All networks contain the published model, so beating the simple rules is not their own merit.",
+        "",
+        "All prices are from Bitstamp. Every cell with three gains gives 2020 to December 22, 2026, then 2020 to 2022, then the time since 2023.",
+    ]
+    for k, (part, words) in enumerate(PARTS_4, 1):
+        rows = [r for r in tests if r["round"] == part]
+        text += [
+            "",
+            f"### {number_}.{k}. {part.split(', ')[1].capitalize()}",
+            "",
+            f"{words} Table {number_ + k - 1} shows the result.",
+            "",
+            f"**Table {number_ + k - 1}.** Round 4, {part.split(', ')[1]}. `Test` names question, horizon and candidate, the next two columns give the gains, then come the p-values against each opponent, and for “better” the raw p-value and both corrections.",
+            "",
+            HEAD_4.format("p for “better”: raw / corrected in this part / over 63"),
+            *map(line_4, rows),
+        ]
+    seven = sum(r["verdict"] == "better" for r in side)
+    unconfirmed = sum(
+        r["verdict"] == "better" and r["code"] in UNCONFIRMED for r in side
+    )
+    if (seven, unconfirmed) != (7, 5):
+        raise SystemExit("the tests of the typical day changed; correct the text")
+    text += [
+        "",
+        f"### {number_}.4. The typical day, outside the count",
+        "",
+        f"The networks were also asked to forecast the swing of a typical day instead of the average swing. The plan gave these {len(side)} tests a verdict but kept them out of the family of 16. {seven} of them met the numerical rule for “better”. Three facts limit this. First, by the rule of the plan, only {seven - unconfirmed} of the {seven} stand: N1 for seven days and N4 for one day. The other {unconfirmed}, marked with a star, are not confirmed, because N2 and N3 failed the control with shuffled outcomes, for the range and for the typical swing over seven days, and N4 is half of N2 for seven days. Second, a plain linear correction, found afterward, does as well on Bitcoin ([explore_median2.txt](checks/round-4-second-program/explore_median2.txt)), but it failed on five other coins (section {number_}.5). Third, since 2023 the gain is only 0.01 to 0.03 percentage points of daily swing. Table {number_ + 3} shows the tests.",
+        "",
+        f"**Table {number_ + 3}.** Round 4, the typical day. Columns as before; the p-values are not corrected.",
+        "",
+        HEAD_4.format("p for “better”, not corrected"),
+        *map(line_4, side),
+        "",
+        f"### {number_}.5. Follow-up: the linear correction on other coins",
+        "",
+        "This follow-up belongs neither to the 63 tests nor to their correction. The linear correction had been found on Bitcoin after the tests. So a new plan tried it on Ether, Litecoin, XRP, Bitcoin Cash and Stellar, each with coefficients from its own past. **Both tests failed.** The corrected forecast had a lower error than the simple rules, but so does the forecast without the correction. Compared with that, the correction raised the error in both periods. "
+        f"Table {number_ + 4} shows the tests.",
+        "",
+        f"**Table {number_ + 4}.** Follow-up on five coins. The gains cover 2021 to December 2026, then 2021 to 2022, then the time since 2023, all in percent of the error without the correction. The p-values are corrected for these two tests.",
+        "",
+        "| Test | Against the best simple rule | Against no correction | p: rules / no correction | p for “better”: raw / corrected | Verdict |",
+        "|---|---|---|---|---|---|",
+        *(
+            f"| {r['question']}, {r['horizon']}: {r['candidate']} | {fine(r, 'gains_over_simple_rule')} | {fine(r, 'gains_over_published_model')} | {small(r['p_against_simple_rules'])} / {small(r['p_against_published_model'])} | {small(r['p_better'])} / {small(r['p_corrected'])} | {r['verdict']} |"
+            for r in ROWS
+            if r["round"] == "follow-up to round 4, other coins" and r["kind"] == "test"
+        ),
+    ]
+    return text
 
 
 def markdown():
@@ -915,7 +1331,7 @@ def markdown():
         "",
         "## 1. How to read it",
         "",
-        "A gain is the reduction in error against the best simple rule of the same period; a negative gain means that the simple rule was better. The first p-value is the chance of such a gain if the model were no better than one of the rules. The second is corrected for the number of tests in its family with Holm's method. No correction covers all rounds together. The development of round 1 and all later work used years that we had already seen in part. A dash means that the result files hold no value.",
+        "A gain is the reduction in error against the best simple rule of the same period; a negative gain means that the simple rule was better. The first p-value is the chance of such a gain if the model were no better than one of the rules. The second is corrected for the number of tests in its family with Holm's method. No correction covers all rounds together. Round 4 has two kinds of opponents and therefore its own section. The development of round 1 and all later work used years that we had already seen in part. A dash means that the result files hold no value.",
         "",
         "Table 1 counts the entries by kind.",
         "",
@@ -929,7 +1345,7 @@ def markdown():
         "",
         f"Table 2 gives the result of each group. In all rounds together, {models} models for the size of the price change were tested; none passed.",
         "",
-        "**Table 2.** Tests and passes. `Tests` counts the entries whose p-values were corrected, `Passed` those that met the rule of their plan.",
+        "**Table 2.** Tests and passes. `Tests` counts the entries whose p-values were corrected, `Passed` those that met the rule of their plan; in round 4, this rule is “better”.",
         "",
         "| Group | Tests | Passed | What passed |",
         "|---|---:|---:|---|",
@@ -956,10 +1372,11 @@ def markdown():
             HEAD.format("Test", middle),
             *(line(r, bool(run)) for r in chosen),
         ]
-    k = len(SECTIONS) + 3
+    text += round_4_text(len(SECTIONS) + 3)
+    section, k = len(SECTIONS) + 4, len(SECTIONS) + 8
     text += [
         "",
-        f"## {k}. Horizon",
+        f"## {section}. Horizon",
         "",
         "Here only the horizon changes, from one to 60 days, and for difficulty the number of days before the adjustment. These years had been used before, so this part describes and does not test. A gain is shown if the 95% band over all horizons stays above zero against every rule. The band is somewhat too narrow; see [KNOWN-ISSUES](KNOWN-ISSUES.md). "
         + f"Table {k} lists the horizons.",
@@ -984,7 +1401,7 @@ def markdown():
     k += 1
     text += [
         "",
-        f"## {k}. Checks after the results",
+        f"## {section + 1}. Checks after the results",
         "",
         "These entries were computed after the results were known. They can weaken a result but not turn a failure into a pass. "
         + f"Table {k} counts them; the single entries are in the JSON file.",
@@ -1013,9 +1430,13 @@ def main():
     for part in (
         first_comparison, fixed_origin, development, confirmation, later_periods, round_2, direction,
         new_targets, networks, reach, adaptive, stress_rounds_1_and_2, one_year_rules,
-        stress_volume_and_span,
+        stress_volume_and_span, fall_one_year, round_4_networks, round_4_risk, round_4_economy,
+        correct_round_4, linear_correction, other_coins,
     ):  # fmt: skip
         part()
+    if "--round-4" in sys.argv[1:]:
+        print_round_4()
+        return False
     for k, r in enumerate(ROWS, 1):
         ROWS[k - 1] = {"id": f"T{k:04d}"} | r
     head = {

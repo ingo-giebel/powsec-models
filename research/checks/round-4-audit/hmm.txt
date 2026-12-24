@@ -1,0 +1,4 @@
+1 [np.float64(-0.489), np.float64(4.868), np.float64(2.395)] 0.0109
+1 [np.float64(-0.498), np.float64(4.874), np.float64(2.394)] 0.0114
+7 [np.float64(8.265), np.float64(6.542), np.float64(7.5)] 0.0013
+7 [np.float64(8.283), np.float64(6.591), np.float64(7.532)] 0.0006

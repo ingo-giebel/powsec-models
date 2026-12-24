@@ -2,7 +2,7 @@
 title: "PoW Security Models plans of the forecast tests"
 document_type: "evidence"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -22,9 +22,11 @@ This document lists the plans of the forecast tests with their hashes and times,
 
 **In round 2, the program was finished after the download.** The plan was logged at 20:00:46. The data arrived by 20:00:54, and the program was last saved at 20:00:58.
 
+**In round 4, the plans were logged seconds before the data.** The first economic file arrived one second after the first version of that plan was logged, the prepared prices of the networks 44 seconds after theirs. All programs that decided were logged before their run. One program of the networks was changed in between: it now drops an unfinished day.
+
 ## 2. Plans
 
-Table 1 lists the plans. All times are Central European Time on December 23, 2026. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
+Table 1 lists the plans. All times are Central European Time on December 23, 2026, and for round 4 on December 24. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
 
 **Table 1.** Plans and times. `Plan` links the text, `SHA-256` is the hash of the original, `Logged` the time in our log, `First results` the time of the first result file under this version, and `Changed` what differs in the published text.
 
@@ -43,5 +45,14 @@ Table 1 lists the plans. All times are Central European Time on December 23, 202
 | The same with amendment A1, first 12,861 bytes | `41b7bfdb9c5756492cded52dd79c644e9e460a5f602bad3c5d0efd24e42446bd` | 21:12:51 | 21:14:24 | Nothing |
 | The same with amendment A2 | `86e18c00ef8e5a455981fe36e87d6365786edcdf647b36d5bf18298a45716147` | 21:17:37 | 21:18:49 | Line 81: a name became a role |
 | [Round 3, adaptive versions](round-3-adaptive/PLAN.txt) | `6e1dcd631df44626abd2612f00f841182b1a74f26978e073c906f92ac09f6a2d` | 20:59:58 | 21:05:01 | Line 11: a role was renamed |
+| [Round 4, common plan](round-4-common/PLAN.txt) | `ff49003de04dacc6e724bb811ea388337e5a5dcb47a76611531e29a53967486c` | 00:55:18 | No run | Lines 2, 7 and 44: a name, a reference and local paths removed |
+| [Round 4, networks](round-4-neural/PLAN.txt) | `cfc73dbac9f28860eb2067906cd7908687c63a37bb58ff407ec1d12815d4c229` | 01:28:35 | 01:40:14 | Line 3: a name became a role |
+| [Round 4, risk models](round-4-risk/PLAN.txt) | `78c3c28ff5957537fade7bf6718bcbad071c3679e788f51e871109ae98e8c04d` | 01:00:28 | 01:12:09 | Nothing |
+| Its [amendments](round-4-risk/AMENDMENTS.txt), first 915 bytes: three details fixed before the run | `2169e381239df2daecce7155fd0537240f1930466a7a005134ba80ea3ceb31db` | 01:11:19 | 01:12:09 | Nothing |
+| The same with two notes written after the run | `ce453724caba87387e4fd050c29ef9991e34700468ddde2a1617a953b5a4c0c2` | 01:16:46 | No further run | Nothing |
+| [Round 4, economic data](round-4-global/PLAN.txt), first 14,815 bytes | `81a90e1f05a434c4672d7889cf45ae80d6ea91e22ecf9c3353e5d31413b57a97` | 01:00:50 | No run | Nothing |
+| The same with amendment 1, first 15,457 bytes | `e74d357fc1cf18ccc9a9ed2e371aa569b584f727068fc9a8ff42660c543c610d` | 01:04:18 | 01:10:49 | Nothing |
+| The same with amendment 2, written after the run | `6d091a78e704e95c38dd68c0f5e1af2af81b0964135be95fe8568c7313d3376a` | 01:15:29 | 01:16 | Nothing |
+| [Follow-up on other coins](round-4-coins/PLAN.txt) | `78d34968845df0c67302204e116479d12b910fc3753b844176f8ba68b82bcbe8` | 05:00:10 | 05:01:14 | Nothing |
 
-The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1 and 3; the one of round 1 also covers round 2. They also list the hashes of programs, data and results.
+The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1, 3 and 4; the one of round 1 also covers round 2. The log of the networks uses UTC, one hour behind the times above. They also list the hashes of programs, data and results.

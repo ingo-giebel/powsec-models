@@ -1,0 +1,18 @@
+1 N1-a gain A/B/AB [0.63 2.57 1.51] max omit p 0.3316 vs12 p 0.8613
+1 N2-b gain A/B/AB [0.59 3.13 1.75] max omit p 0.002 vs12 p 0.9503
+1 N3 gain A/B/AB [1.58 1.38 1.49] max omit p 0.002 vs12 p 0.9703
+1 N4 gain A/B/AB [1.13 2.04 1.54] max omit p 0.0001 vs12 p 0.974
+1 1444 gain A/B/AB [1.42 2.94 2.11] max omit p 0.0186 vs12 p 0.9991
+1 1682 gain A/B/AB [2.3  3.33 2.77] max omit p 0.0039 vs12 p -
+1 paired1682 gain A/B/AB [1.11 2.54 1.76] max omit p 0.2254 vs12 p 0.8348
+1 1963 gain A/B/AB [2.47 3.21 2.81] max omit p 0.0093 vs12 p 0.4476
+1 paired1963 gain A/B/AB [-0.03  2.84  1.27] max omit p 0.285 vs12 p 0.9273
+7 N1-a gain A/B/AB [2.43 4.89 3.48] max omit p 0.0022 vs12 p 0.5391
+7 N2-b gain A/B/AB [1.86 4.31 2.9 ] max omit p 0.0024 vs12 p 0.702
+7 N3 gain A/B/AB [4.12 5.75 4.81] max omit p 0.0002 vs12 p 0.1629
+7 N4 gain A/B/AB [1.29 3.28 2.14] max omit p 0.0001 vs12 p 0.9064
+7 1444 gain A/B/AB [1.38 7.06 3.81] max omit p 0.0024 vs12 p 0.1457
+7 1682 gain A/B/AB [0.8  7.17 3.52] max omit p 0.0075 vs12 p -
+7 paired1682 gain A/B/AB [2.48 4.57 3.38] max omit p 0.0053 vs12 p 0.5555
+7 1963 gain A/B/AB [3.43 4.85 4.03] max omit p 0.035 vs12 p 0.3231
+7 paired1963 gain A/B/AB [  1.9  -14.84  -5.26] max omit p 0.9921 vs12 p 0.9975

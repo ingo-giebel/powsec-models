@@ -1,0 +1,26 @@
+diff --git a/programs/rust/powsec-core/src/ablation.rs b/programs/rust/powsec-core/src/ablation.rs
+index 8c815c0..2a2cb79 100644
+--- a/programs/rust/powsec-core/src/ablation.rs
++++ b/programs/rust/powsec-core/src/ablation.rs
+@@ -2762,7 +2762,7 @@ fn run_regime2_path_coalitions(
+ 
+     for (day_idx, slot) in schedule.iter().enumerate() {
+         let day_start_step = (day_idx as u64) * k_u64;
+-        if slot.ai_market_open {
++        if slot.ai_market_open && std::env::var_os("EXP_NO_COND").is_none() {
+             let observed_y = slot
+                 .observed_ai_log_return
+                 .ok_or(AblationError::PathSimulation {
+diff --git a/programs/rust/powsec-core/src/hindcast.rs b/programs/rust/powsec-core/src/hindcast.rs
+index 73c4e5b..63896e4 100644
+--- a/programs/rust/powsec-core/src/hindcast.rs
++++ b/programs/rust/powsec-core/src/hindcast.rs
+@@ -3094,7 +3094,7 @@ fn run_single_hindcast_path(
+             Ok(())
+         };
+ 
+-        if slot.ai_market_open {
++        if slot.ai_market_open && std::env::var_os("EXP_NO_COND").is_none() {
+             let observed_y = slot.observed_ai_log_return.ok_or(PathFailure {
+                 path_index,
+                 step_index: Some(day_start_step),

@@ -1,0 +1,92 @@
+# Lane R protocol: which other risk models suit us?
+
+Written on 2026-12-24 before any 5-minute or hourly price was opened and before any candidate below was run on real data. `../ROUND4-COMMON.md` is binding; this file fixes the details. Of the shared data I have seen only `fetch.log` (number of bars, first and last date).
+
+## 1. Hypotheses, with reasons
+- **Realized measures.** 288 returns per day measure a day's swing with less noise than four prices. Less noise in the inputs should give better forecasts (S1, S7).
+- **Up and down parts, jumps, noise correction.** Falls raise later swings more than rises; jumps fade faster; a noisy day deserves less weight.
+- **GARCH family.** The standard for stocks. I expect it to lose on S1 and S7, because it sees only daily returns. For loss limits its conditional tail may help.
+- **Extreme-value tail.** Smooths the few most extreme surprises. Should matter at 1%, not at 5%.
+- **CAViaR.** Models the limit directly, without a variance.
+- **Two regimes.** Calm and wild markets may follow different equations.
+- **Self-exciting falls.** A large fall raises the chance of the next one for some days.
+- **Network (D5, B7).** The gamma model of the block pace gives a full distribution. It should beat a yes/no from the pace (D5) and a fixed Poisson process (B7), because mining power varies.
+
+## 2. What has been looked at before
+Bitcoin daily prices 2011 to 2026-12, block counts and adjustments since 2013: used by every earlier round. Daily prices of the other coins: used in round 3. Nothing here is unseen; a pass is not a confirmation. The present swing model was chosen knowing 2025 and 2026. I know the published results, among them that the difficulty range is too narrow (80% to 87% instead of 90%) and that the swing models show no gain in points since 2023.
+
+## 3. Data
+- Bitcoin daily: `forecast-models/round2/bitstamp.json`, 2011-08-18 to 2026-12-22. 5-minute: `shared-data/btc-5min.npz`. Check: the daily candle built from 5-minute bars must match the daily file; deviations are counted.
+- Other coins (V5, V1 only): daily candles built from `shared-data/{eth,ltc,xrp,bch,xlm}-1h.npz`, from the first complete UTC day.
+- Blocks: `blkcnt-to-now.json`, `adjustments.json`, `anchor.json`. Source terms: Bitstamp as in the common plan. No other source, so no further terms to quote.
+- Nothing is cleaned or replaced. Variances are floored at 1e-7 as in `forecast.py`. The Bitstamp high of 15.00 on 2011-11-25 stays; the whole run is repeated with 2.75. All days with a Garman-Klass variance above 0.1 are listed.
+- Availability: exchange bars and block counts are known within minutes after midnight UTC, inside the two-hour limit of the live test. Outcomes over seven days enter training only when all seven days are over.
+- `forecast.py` 1.2.0 is copied to `scripts/` unchanged; rules and present models are computed with its own functions.
+
+## 4. Periods
+Development: price targets with origins from 2016-07-01 (first year of the published test), D5 and B7 from 2015-01-01, always with targets up to 2019-12-31. Test A: origins from 2020-01-01, targets up to 2022-12-31. Test B: origins from 2023-01-01, targets up to 2026-12-22. D5: an epoch belongs to a period if it starts and ends inside it.
+
+Training starts: swing regressions 2015-07-20, exactly as the published model, so that only the inputs differ. GARCH, GJR, Realized GARCH, CAViaR 2012-01-01, because tails and slow parameters need long samples. F7: 2011-08-18 (boosting: first day with all inputs, 2012). Coins: first day. All windows grow. Regressions and the logistic model are refitted daily; everything fitted by numerical search every 28 days, counted from the start of the series, with filters running on daily.
+
+## 5. Price candidates
+Log regressions share one frame, that of the published model: log of the mean Garman-Klass variance of the target days on the inputs, weekday of the target (S1 only: Saturday, Sunday, Monday), loss of the last day and of the last seven days; forecast = exp(fit + half the error variance). This brings 5-minute inputs to the Garman-Klass scale with past data only. RV = sum of squared 5-minute log returns (first bar against the last close of the day before).
+
+**S1 and S7**
+1. `HAR-RV`: log RV of 1, 7, 30 days instead of the Garman-Klass terms.
+2. `HAR up/down`: log of the down part and of the up part of RV for 1 and 7 days, log RV of 30 days.
+3. `HAR jumps`: C = min(RV, bipower variation); log C of 1, 7, 30 days and log(RV/C) of 1, 7, 30 days.
+4. `HARQ`: HAR-RV plus q and q × log RV of the last day, q = sqrt(RQ)/RV, RQ = 288/3 × sum of fourth powers.
+5. `GARCH`: GARCH(1,1), zero mean, Student t, daily returns.
+6. `GJR`: the same with a separate effect of falls.
+7. `Realized GARCH`: log-linear version (Hansen, Huang, Shek 2012) with RV, Student t returns.
+8. `HAR two regimes`: HAR-RV with two hidden Markov states. Intercept, the three swing slopes and the error variance switch; weekday and loss terms are common. Fitted by EM. S1: forecast mixes both states by their predicted probability. S7: same states, weighted regression for the seven-day target.
+9. `Average`: geometric mean of 1 to 8 (my addition; averaging helped in round 3).
+
+For 5 to 7, returns are divided by a weekday factor (Monday to Friday, Saturday, Sunday; mean absolute return, past days), RV by the matching factor of its mean log. Their variance is brought to the Garman-Klass scale by the mean of outcome / forecast over all earlier known forecasts since 2015-07-20, for S1 separately by the three types of day.
+
+**V5 and V1** (5% and 1% quantile of tomorrow's log return and the mean return beyond it)
+1. `GJR, past surprises`: GJR as above; quantile and tail mean of all past surprises times the forecast.
+2. `GJR, extreme-value tail`: the same with a generalized Pareto distribution fitted by maximum likelihood to the worst 10% of surprises (shape between -0.5 and 0.9).
+3. `CAViaR`, asymmetric slope, on returns divided by the weekday factor, separate fit per level; tail mean = quantile times the mean ratio of return to quantile on past exceedances.
+4. `Average`: mean of quantile and tail mean of the best of 1 to 3 on development years and of the one-year rule (V5: with weekday type; V1: without, because 1% of about 104 weekend days is a single day).
+
+**F7**
+1. `Paths, GJR`: 5,000 simulated seven-day paths per origin; each day draws one past day's pair of close and low surprise; the variance follows GJR.
+2. `Best swing model`: the S7 candidate chosen on development years; share of all past seven-day stretches whose lowest low, divided by the swing forecast of that time, would mean a fall of 10% at today's swing forecast. Whole real weeks take the place of simulated ones, because the regressions have no daily path of their own.
+3. `Self-exciting`: P = 1 - exp(-(m + a S)); S = sum over past days with a low at least 5% below the previous close, each counted by size / 5% and fading exponentially; m, a, and the half-life (3, 7, 15, 30, 60 or 120 days) by maximum likelihood.
+4. `Boosting`: 100 trees with four leaves, learning rate 0.05, at least 100 days per leaf, ridge 1; inputs: log Garman-Klass mean of 7, 30, 90 days, log RV of 1, 7, 30 days, share of the down part of 1 and 7 days, log(RV/C) of 7 days, loss of 1 and 7 days.
+
+## 6. Network candidates
+**D5** (next change -5% or lower; every daily close inside an epoch)
+1. `Published distribution`: remaining time = blocks left × expected interval × F distribution of the published model.
+2. `Past surprises`: same centre and width, but the shape from the standardized log errors of all finished epochs at a similar stage (share of blocks known within ±0.1), at least 50 forecasts, otherwise candidate 1. Reason: the published range is known to be too narrow.
+
+**B7** (at least one of the next seven UTC days with fewer than 115 blocks). Mining power = blocks of a day times their difficulty. Three candidates: pace of the last 7, 14 or 28 days. For each, over the last 730 days (at least 365): mean m of later / recent power, variance of the common level error (covariance between different days of the same window) and variance of the daily part (rest, minus Poisson noise). 4,000 paths per origin: gamma level × gamma day × Poisson blocks; when the epoch ends inside the window, difficulty changes by the simulated time of the epoch, within a factor of four, and the rest of that day runs at the new difficulty.
+
+## 7. Opponents
+| | Simple rules | Present model |
+|---|---|---|
+| S1 | last day; mean of 7, 30, 90, 365 and all days; the same (except last day) with weekday factor | swing model, from 2015-07-20 |
+| S7 | last day; mean of 7, 30, 90, 365 and all days | the same |
+| V5, V1 | past quantile and tail mean: all days since 2015-07-20, last 365 days, each with and without weekday type | swing model × past surprises (as the published range) |
+| F7 | past frequency; last 365 days | published model |
+| D5 | frequency of all finished epochs since 2013; last 26 epochs | pace alone as yes/no |
+| B7 | past frequency; last 365 days | Poisson, 144 blocks a day |
+
+A yes/no opponent is weak under the Brier score. Therefore D5 also reports, outside the verdict, the pace with pure chance added (published model without history).
+
+## 8. Losses, tests, verdict
+QLIKE (S1, S7), FZ0 (V5, V1), Brier (F7, D5, B7; D5 averaged per epoch). Verdicts as in the common plan. Per target, the candidate with the lowest mean loss on development years is the only one tested.
+- One-sided p = larger of Newey-West (lag 12 for seven days, else 7; small-sample factor of `forecast.py`) and moving-block bootstrap (28 days; for D5 two epochs; 9,999 draws, seed 20261224, centred).
+- p "better" = largest over present model and all rules. p "useful" = largest over all rules. Holm over the seven targets, for each of the two questions; 14 in one family is given as a sensitivity.
+- **V1:** for power, the test series is the mean loss difference per day over all six coins with at least 500 days of history. Lower loss is required in A and B for this mean AND for Bitcoin alone. p for Bitcoin alone is reported. V5 is judged on Bitcoin; six coins are reported.
+- Smallest detectable gain (80%): (z + 0.84) × larger standard error / opponent's loss, at one-sided 5% and at 0.05/7.
+- Exceedances: count, Kupiec, Christoffersen (independence and joint), A, B, A+B.
+
+**Outside the verdict, fixed now:** (a) typical day: every S1 and S7 forecast, rule and present model times the median of all its earlier ratios outcome / forecast; absolute error of volatility in points; raw p. (b) RV instead of Garman-Klass as outcome; every forecast times the mean of its earlier ratios. (c) Average and median miss in points. (d) Reasons for failures: QLIKE after the best constant factor in hindsight (level or ranking?), correlation of logs, gain without the five days that help most and that hurt most; for F7 observed frequency per fifth and area under the curve. (e) B7: share due to chance = Poisson probability / observed frequency, and the same with constant power but real adjustments. (f) How many other coins break their 5% limit on days on which Bitcoin does (for the note on copulas).
+
+## 9. Checks
+- All code is tried on simulated prices and blocks first. Then one run on real data decides; its first output is kept.
+- Perturbation: all inputs after 2019-03-15, 2021-06-30 and 2024-08-04 replaced by nonsense; every forecast up to that day must be bit-identical (tolerance reported if not).
+- Present models and rules computed here must equal `forecast.py`.
+- Every later change is an amendment with date, reason and both results.

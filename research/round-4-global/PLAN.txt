@@ -1,0 +1,116 @@
+# Lane G protocol: do global economic data improve our Bitcoin forecasts?
+
+Written on 2026-12-24, before any value of an economic series was loaded into a program or viewed. `../ROUND4-COMMON.md` and `BRIEF.md` are binding. Seen so far: terms, field names, first and last dates, the text (not the numbers) of the OFR revision list, and the pages of the publishers. The code is developed on simulated data. One run on real data decides.
+
+## 1. What is not untouched
+Bitcoin prices of 2011 to 2026-12 were used by every earlier round, and the present models were chosen with knowledge of 2016 to 2026. The economic series are new to this project, but I know from general knowledge that Bitcoin and stocks moved together from 2020 on and that March 2020 was a common shock. No result here is a confirmation on new data.
+
+## 2. Sources, terms and publication delay
+The origin of a forecast is 24:00 UTC of day t, which is 19:00 or 20:00 in New York. `Usable` gives the first origin at which a value dated d may enter.
+
+| Series | Terms (quote, page) | Published | Usable | Revisions |
+|---|---|---|---|---|
+| OFR Financial Stress Index, total (`fsi.csv`) | "No copyright may be claimed for any work on this website that was created by a federal employee in the course of his or her duties. However, credit is requested" (financialresearch.gov/legal-notices/) | "The FSI publishes with data that is current from two business days prior." | end of the second US business day after d | "the OFR FSI's past values are not re-estimated each time" (Working Paper 17-04). Replaced after the fact: 2017-10-02 to 2018-05-17, 2018-08-30, 2018-11-01, 2022-01-01 to 2023-06-26. Values before the launch in late 2017 are a backcast. The publisher's list gives the replaced values |
+| Treasury par yields, 2 and 10 years; par real yield, 10 years | US government work; the pages for policies, privacy and legal notices (home.treasury.gov/subfooter/) contain no restriction on use of the data | "usually available ... by 6:00 PM Eastern Time each trading day, but may be delayed" (yield curve methodology page) = 22:00 or 23:00 UTC | same day d. Sensitivity: one day later | method changed on 2021-12-06; the page does not say that older values were replaced |
+| ECB reference rate USD per EUR | "users of this website may make free use of the information obtained directly from it", with the ECB cited and changes stated (ecb.europa.eu, disclaimer) | about 16:00 CET on day d | same day d | none known |
+| Fed total assets, Wednesday level (H.4.1) | "information on Board's website is in the public domain and may be copied and distributed without permission" (federalreserve.gov/disclaimer.htm) | "typically published on Thursday afternoon around 4:30 p.m." | d + 2 calendar days (Friday; covers Thursday holidays) | rare, not checked |
+| Treasury cash (Daily Treasury Statement, operating cash balance: Federal Reserve Account until 2021-09-30, then Treasury General Account; from 2022-04-18 the line "TGA Closing Balance") | "The data is offered free, without restriction, and available to copy, adapt, redistribute, or otherwise use for non-commercial or commercial purposes." (fiscaldata.treasury.gov/api-documentation/) | next business day | end of the next US business day | none known |
+| New York Fed reverse repo, total accepted per day | "You may: Access the Content, manually or through an automated process ... Modify and create derivative works from the Content." (newyorkfed.org/privacy/termsofuse) | early afternoon of day d | same day d | none known. Starts 2013-09-23; before that, and on business days without an operation, zero |
+| FOMC meetings | Federal Reserve Board, as above | about a year ahead | always | see below |
+| Days of the consumer price index and of the employment report | yearly "Schedule of Release Dates for Principal Federal Economic Indicators", US Office of Management and Budget, whitehouse.gov and the official archives of earlier administrations: "government-produced materials appearing on this site are not copyright protected" (whitehouse.gov/copyright/) | autumn of the year before | always | the schedule is used as printed. Government shutdowns (October 2013, October and November 2025, early 2026) moved some releases; those days are wrong in our input, as they would have been a year ahead |
+| Bitstamp prices | "Bitstamp allows the incorporation and redistribution of our exchange data ... This includes the right to create ratios, calculations, new original works, statistics" (bitstamp.net/api/) | at once | same day | |
+
+US business day = a date with a value in the Treasury yield file. If a source has no value for a day, the last usable value stays in force.
+
+**Read and not used.** Fed broad dollar index (weekly publication, index weights change, old values are recalculated): the ECB rate serves as "dollar". Daily economic policy uncertainty ("each day we update the data from the previous 30 days") and geopolitical risk ("preliminary and subject to revisions"): values as of then are not in the current file. ECB stress index CISS: a second measure of the same thing would only enlarge the family. **Not available:** BLS and EIA (HTTP 403), Cboe (terms not readable). **Forbidden:** FRED, ALFRED.
+
+**FOMC rule.** Decision day = last day of a regular meeting on the Board's calendar pages. Conference calls and unscheduled meetings are never an input. The meeting of 2020-03-17/18 was cancelled on 2020-03-15; origins up to 2020-03-14 still expect it, later ones do not.
+
+## 3. Signals
+All use only values usable at origin t. "Observation" = business-day value of the series. Changes over k observations compare the last usable value with the one k observations before.
+
+| Signal | Formula | Expected sign |
+|---|---|---|
+| s1 stress level | FSI | risk + |
+| s2 stress change | FSI minus FSI 5 observations before | risk +, price − |
+| s3 2-year moves | ln(1 + mean of the last 5 absolute daily changes in basis points) | risk + |
+| s4 10-year moves | the same for the 10-year yield | risk + |
+| s5 dollar moves | ln(1 + mean of the last 5 absolute daily log changes of USD per EUR in basis points) | risk + |
+| s6 FOMC | one day: 1 if day t+1 is a decision day; seven days: number of decision days in t+1..t+7 | risk + |
+| s7 inflation | the same for the consumer price index | risk + |
+| s8 jobs | the same for the employment report | risk + |
+| p1 liquidity | L = Fed assets − Treasury cash − reverse repo (last usable values); ln L(t) − ln L(t−28) | price + |
+| p2 real yield | 10-year real yield minus its value 20 observations before | price − |
+| p3 dollar | 100 × log change of USD per EUR over 20 observations (up = weaker dollar) | price + |
+| p4 stress | = s2 | price − |
+
+## 4. Risk candidates (16 tests)
+Targets S1, S7, Q1, F7 as in the common plan, on the daily Bitstamp candles of `round2/bitstamp.json` from 2011-08-18 (Garman-Klass variance floored at 1e-7, as in `forecast.py`).
+
+**Present model** = the functions of `forecast.py` 1.2.0 on Bitstamp data, refitted every day.
+
+| | Added columns |
+|---|---|
+| G1 | s1, s2 |
+| G2 | s3, s4, s5 |
+| G3 | s6, s7, s8 |
+| G4 | s1 to s8 with a penalty |
+
+- **S1, S7:** the regression of the log variance of the present model plus the added columns, least squares on all known pairs, forecast exp(fit + half the residual variance). First forecast as in the present model (day 120).
+- **G4 for S1, S7:** ridge on the added columns only, standardized on the training days; penalty = κ × number of training days, κ from {0.01, 0.1, 1, 10}. Each day the κ with the lowest mean QLIKE over all earlier own forecasts with known outcome is used; before 365 of these exist, κ = 10. There is no κ = infinity, so G4 never equals the present model exactly.
+- **Q1:** the range model of `forecast.py` with the variance forecast S1 of the candidate in place of the present one.
+- **F7:** the logistic regression of `forecast.py` (logs of the 7-, 30- and 90-day variance, penalty 1 on standardized slopes) plus the added columns, standardized, with the same penalty 1. G4: penalty κ × number of training days × mean of e(1−e) on the added columns, e = past frequency; κ chosen as above by the Brier score.
+
+**Simple rules.** S1: last day; averages of 7, 30, 90, 365 and all days; those of 7, 30 and all days with the weekday factor. S7: the same without weekday. Q1: all days and last 365 days, each with and without weekday type. F7: all past days and last 365 days (finished outcomes), and the last 365 days with the weekday type of tomorrow.
+
+**Version for the typical day (reported, no verdict).** Every model and every rule is multiplied by the median of outcome/forecast over all its earlier known pairs (at least 365). Loss: absolute error of the daily volatility in percentage points.
+
+**Secondary target (no verdict).** S1 and S7 with 5-minute realized variance (sum of squared 5-minute log returns, `shared-data/btc-5min.npz`, from 2012) in place of Garman-Klass in inputs and outcome, floor 1e-7.
+
+## 5. Price candidates (24 tests)
+Target: Bitstamp close, h = 1, 7, 30 days. Signals are standardized with their own mean and standard deviation of all earlier days since 2011-08-18 (at least 180), clipped at ±4. P1 = p1; P2 = p2, p3; P3 = p4; P4 = all four.
+
+- **Change.** y = log return over h days. Forecast = β'z, without a constant: the question is whether the signals improve on "no change". β minimizes sum((y − m − β'z)²)/(h s²) + β'β/(τ² s²), m and s = mean and standard deviation of the known y, τ = 0.1: a signal one standard deviation from normal moves the forecast by about a tenth of the usual h-day swing. Refit every day, at least 365 pairs. Loss: squared error. Must beat: no change; mean of all past changes.
+- **Direction.** Model form and constants of `round3-direction/PROTOCOL.md`, section 2: p = sigmoid(logit(b) + β'z), b = past frequency, prior 0.1, factor 1/h, refit every 7 days, at least 365 pairs. Loss: Brier. Must beat: 0.5; past frequency; frequency of the last 365 days; for h = 1 also the last 365 days with the same weekday type. In A and in B also below the frequency of the half itself, known only in hindsight.
+- **P4** in both questions: τ from {0.02, 0.05, 0.1}, chosen each day by the lowest past loss of its own forecasts (0.02 before 365 exist).
+- The project publishes no price model. For the verdict, the constants take the place of the present model, so "useful, not better" cannot occur here.
+- **Reported, no verdict:** the forecast with past mean added (m + β'z); the statistic mean of (y−b)(p−b) and its counterpart for the change, which do not charge the candidate for the noise of its fitted numbers; hit rate against the better of always-up and always-down.
+
+## 6. Periods, tests, verdict
+Periods, verdict words and test exactly as in the common plan, section 6: development up to 2019-12-31, A, B; one-sided; p = the larger of Newey-West (lag max(2(h−1), 7), Student t with n−1 degrees of freedom and the small-sample factor of `fm.py`) and moving-block bootstrap (28 days, 9,999 draws, seed 20261224); for h = 30 the block is 60 days. Largest p over all opponents. A and B are joined in time order.
+
+**Family: 40 tests** (16 + 12 + 12). Holm is run twice over the same 40: with p against present model and rules ("better"), and with p against the rules only ("useful"). Raw p values are stated.
+
+**Smallest detectable gain:** (1.645 + 0.842) × standard error, and (3.023 + 0.842) × standard error at the Holm bound 5%/40, in percent of the loss of the opponent with the largest p; standard error = the larger of Newey-West and bootstrap.
+
+**Rolling window (no verdict):** every candidate and the present model fitted on the last 1,461 days only.
+
+**Odd records:** the Bitstamp high of 15.00 USD on 2011-11-25 stays; the result is repeated with that high set to the larger of open and close. All days with Garman-Klass variance above 0.1 are listed.
+
+**No look-ahead proof:** at 2020-03-12, 2022-11-08 and 2025-04-03 all prices after the day and all economic values first usable after the day are replaced by noise. Every forecast with an origin up to that day must be bit-identical. The calendar is known in advance and exempt.
+
+**Stress index as first published (no verdict):** G1 and P3 repeated with the old values from the publisher's revision list.
+
+## 7. Diagnoses (no verdict)
+1. **Hindsight ladder** for S1, S7, F7, change and direction, all with the same expanding-window fitting as the verdict:
+   a. *lagged*: the candidate with G1 + G2 signals (risk) or P2 + P3 (price), as usable;
+   b. *no delay*: the same with every value usable on its own date;
+   c. *perfect hindsight*: b plus what happens in the target window t+1..t+h itself: change of FSI and its absolute value, absolute changes of the 2- and 10-year yield and of USD per EUR (risk); change of FSI, of the 10-year real yield and of USD per EUR (price). A day without trading has change zero.
+   Also c with stress only and with yields and dollar only. Reading, fixed now: if c gains less than 5% QLIKE against the present model in A+B, global data hardly matter for that target. If c gains at least 5% and at least three times as much as a, the information is real but arrives too late. Otherwise: mixed. For price, the measure is the share of squared error removed, with the same 5%. c is no forecast; stocks, yields and Bitcoin may react to the same news or to each other.
+2. **Already in the price:** R² of each risk signal on the inputs of the present model (logs of 1-, 7-, 30-day variance, loss of 1 and 7 days, weekday), 2016 to 2026; then the partial correlation of the signal with the log variance of tomorrow, before and after these inputs. For price signals: R² on Bitcoin's returns of the last 1, 7 and 28 days.
+3. **Stability:** per calendar year 2016 to 2026, the coefficient of each signal (in standard deviations of 2016 to 2026), added alone to the inputs of the present model, on tomorrow's log variance, with a 95% interval (Newey-West, lag 7). Price: the slope of the 7-day return on each signal (lag 12).
+4. **Event days:** log Garman-Klass variance of the day minus the mean over the same weekday 7 and 14 days before and after, leaving out other days of the same event type. Mean per year and over all years with a 95% t interval, for FOMC, inflation and jobs days; the same with 5-minute realized variance. The months of moved releases (2013-10, 2025-10 to 2026-02) are left out for inflation and jobs.
+
+## 8. Expectation, stated before the run
+None of the 24 price tests passes. For risk, G3 has the best chance for one day (the days are known, the extra swing plausible), G1 and G2 add little because Bitcoin's own swings already reflect common stress. Hindsight helps from 2020 on, more in A than in B.
+
+## Amendment 1 (2026-12-24, before any economic value was viewed and before any run)
+1. **Hindsight for price change and direction** (diagnosis 1, version c) uses τ = 1 instead of 0.1 for the columns of the target window. With τ = 0.1, the prior would halve a real link at 30 days and hide what the diagnosis is meant to measure. Lagged signals keep 0.1. No verdict is affected.
+2. **Last day.** `round2/bitstamp.json` also holds an unfinished candle for 2026-12-23. It is dropped; the last target day is 2026-12-22 as in the common plan.
+3. **First forecasts.** F7: from day 365. Price: signals need 180 earlier days and 365 known pairs.
+
+## Amendment 2 (2026-12-24, AFTER the deciding run and the diagnoses; no verdict changes)
+Follow-up checks, written with all results known. The first run stays the decisive record.
+1. **Start in 2015.** The published swing and range models learn from 2015-07-20, this lane from 2011-08-18. In the first run, the present one-day swing model on Bitstamp data was worse than the best simple rule since 2023. S1, S7, Q1 and the hindsight ladder for S1 and S7 are repeated with data from 2015-07-20.
+2. **Links fitted inside each period.** The hindsight ladder learns from earlier years. If a link appeared only in 2020, it is learned late. So: ten blocks in time order within A and within B, each predicted from the other nine (gap of h days), for log variance and price change, with (i) the inputs of the present model, (ii) plus the lagged signals, (iii) plus what happens in the target window. Measure: share of squared error removed.
+3. **Where the loss comes from.** Share of the loss difference between candidate and present model that falls on 2020-02-15 to 2020-04-30, and the gain without these origins.

@@ -16,7 +16,7 @@ This document lists the forecast tests behind the paper, including every failure
 
 ## 1. How to read it
 
-A gain is the reduction in error against the best simple rule of the same period; a negative gain means that the simple rule was better. The first p-value is the chance of such a gain if the model were no better than one of the rules. The second is corrected for the number of tests in its family with Holm's method. No correction covers all rounds together. The development of round 1 and all later work used years that we had already seen in part. A dash means that the result files hold no value.
+A gain is the reduction in error against the best simple rule of the same period; a negative gain means that the simple rule was better. The first p-value is the chance of such a gain if the model were no better than one of the rules. The second is corrected for the number of tests in its family with Holm's method. No correction covers all rounds together. Round 4 has two kinds of opponents and therefore its own section. The development of round 1 and all later work used years that we had already seen in part. A dash means that the result files hold no value.
 
 Table 1 counts the entries by kind.
 
@@ -24,17 +24,18 @@ Table 1 counts the entries by kind.
 
 | Kind | Entries | Meaning |
 |---|---:|---|
-| test | 142 | belongs to a family whose p-values are corrected together |
-| candidate | 80 | computed and reported, but not the choice that was tested |
+| test | 207 | belongs to a family whose p-values are corrected together |
+| side test | 8 | planned with a verdict, but outside the family that is corrected together |
+| candidate | 108 | computed and reported, but not the choice that was tested |
 | repeat | 86 | a test repeated after a correction of data or rules; the first run stays |
-| check | 518 | follow-up or stress test, written after the result was known |
+| check | 541 | follow-up or stress test, written after the result was known |
 | description | 140 | a comparison without a test, most of them gains by horizon |
 
 ## 2. Totals
 
-Table 2 gives the result of each group. In all rounds together, 15 models for the size of the price change were tested; none passed.
+Table 2 gives the result of each group. In all rounds together, 19 models for the size of the price change were tested; none passed.
 
-**Table 2.** Tests and passes. `Tests` counts the entries whose p-values were corrected, `Passed` those that met the rule of their plan.
+**Table 2.** Tests and passes. `Tests` counts the entries whose p-values were corrected, `Passed` those that met the rule of their plan; in round 4, this rule is “better”.
 
 | Group | Tests | Passed | What passed |
 |---|---:|---:|---|
@@ -48,6 +49,10 @@ Table 2 gives the result of each group. In all rounds together, 15 models for th
 | Round 3, other networks, first run | 8 | 4 | fees, range, 4% move |
 | Round 3, other networks, corrected | 8 | 6 | also both swings; corrected with the result known |
 | Round 3, adaptive versions | 3 | 3 | better than the simple rules, not reliably than the present model |
+| Round 4, networks | 16 | 0 | none; 4 “useful, not better” |
+| Round 4, risk models | 7 | 0 | none; 5 “useful, not better” |
+| Round 4, economic data | 40 | 0 | none |
+| Follow-up to round 4, other coins | 2 | 0 | none; the linear correction made the forecasts worse |
 
 ## 3. First comparison
 
@@ -291,11 +296,137 @@ One of five versions per target, chosen on Bitcoin 2016 to 2022. Gains: Bitcoin,
 | 90% range of the price change, 1 day: adaptive, 5 average, two years | last 365 days, weekday | +4.4% / +6.4% / +4.0% / +4.7% | < 0.001 / < 0.001 | passed |
 | fall of 10% or more within the horizon, 7 days: adaptive, 1 window | last 365 days | +2.5% / +6.0% / +1.8% / +3.2% | 0.022 / 0.022 | passed |
 
-## 11. Horizon
+## 11. Round 4
 
-Here only the horizon changes, from one to 60 days, and for difficulty the number of days before the adjustment. These years had been used before, so this part describes and does not test. A gain is shown if the 95% band over all horizons stays above zero against every rule. The band is somewhat too narrow; see [KNOWN-ISSUES](KNOWN-ISSUES.md). Table 11 lists the horizons.
+**0 of 63 tests are “better”.** In this round, the simple rules are not enough: the published model is the opponent that decides. “Better” means a lower error than the published model and than every simple rule, in 2020 to 2022 and since 2023, and significance after correction. “Useful, not better” means the same against the simple rules only. “Failed” is everything else. The result: 0 better, 9 useful, 54 failed.
 
-**Table 11.** Horizons with a visible gain. `Forecast` names the question, `Period` the years, `Shown` the horizons in days with a gain, and `Range of gains` the lowest and highest gain over all horizons.
+With one correction over all 63 tests, the smallest p-value for “better” is 0.47. Then only 5 tests are still useful, all for the one-day swing. All networks contain the published model, so beating the simple rules is not their own merit.
+
+All prices are from Bitstamp. Every cell with three gains gives 2020 to December 22, 2026, then 2020 to 2022, then the time since 2023.
+
+### 11.1. Networks
+
+Four neural networks that correct the published forecasts, for four questions. N4 contains N1 for the one-day swing and N2 for the others. The corrections are for 16 and for 63 tests. The star marks two verdicts that the plan calls not confirmed, because a control failed ([KNOWN-ISSUES](KNOWN-ISSUES.md)). Table 11 shows the result.
+
+**Table 11.** Round 4, networks. `Test` names question, horizon and candidate, the next two columns give the gains, then come the p-values against each opponent, and for “better” the raw p-value and both corrections.
+
+| Test | Against the best simple rule | Against the published model | p: rules / published | p for “better”: raw / corrected in this part / over 63 | Verdict |
+|---|---|---|---|---|---|
+| price swing, 1 day: N1 network on the inputs of the published models | +15.1% / +15.2% / +15.1% | +0.7% / +2.1% / −0.5% | < 0.001 / 0.34 | 0.34 / 1.00 / 1.00 | useful, not better |
+| price swing, 7 days: N1 network on the inputs of the published models | +21.6% / +26.7% / +7.7% | −1.4% / +5.3% / −9.8% | 0.018 / 0.69 | 0.69 / 1.00 / 1.00 | failed |
+| 90% range of the price change, 1 day: N1 network on the inputs of the published models | +3.2% / +1.9% / +4.7% | +1.2% / +1.4% / +0.9% | 0.017 / 0.043 | 0.043 / 0.51 / 1.00 | failed |
+| fall of 10% or more within the horizon, 7 days: N1 network on the inputs of the published models | +3.4% / +2.2% / +2.9% | −0.7% / −1.1% / −0.3% | 0.059 / 0.84 | 0.84 / 1.00 / 1.00 | failed |
+| price swing, 1 day: N2 network on 64 days with their hours | +15.9% / +13.3% / +18.1% | +1.6% / −0.1% / +3.1% | < 0.001 / 0.091 | 0.091 / 1.00 / 1.00 | useful, not better\* |
+| price swing, 7 days: N2 network on 64 days with their hours | +20.2% / +21.7% / +11.2% | −3.2% / −1.3% / −5.6% | 0.011 / 0.93 | 0.93 / 1.00 / 1.00 | failed |
+| 90% range of the price change, 1 day: N2 network on 64 days with their hours | +3.7% / +1.8% / +5.8% | +1.6% / +1.3% / +2.0% | 0.012 / < 0.001 | 0.012 / 0.16 / 0.69 | failed |
+| fall of 10% or more within the horizon, 7 days: N2 network on 64 days with their hours | +3.5% / +3.0% / +2.1% | −0.6% / −0.3% / −1.0% | 0.051 / 0.88 | 0.88 / 1.00 / 1.00 | failed |
+| price swing, 1 day: N3 as N2, trained on six coins | +16.0% / +15.8% / +16.1% | +1.7% / +2.8% / +0.8% | < 0.001 / 0.11 | 0.11 / 1.00 / 1.00 | useful, not better\* |
+| price swing, 7 days: N3 as N2, trained on six coins | +22.4% / +24.2% / +13.3% | −0.3% / +1.9% / −3.1% | 0.006 / 0.55 | 0.55 / 1.00 / 1.00 | failed |
+| 90% range of the price change, 1 day: N3 as N2, trained on six coins | +3.9% / +3.2% / +4.7% | +1.9% / +2.7% / +0.9% | 0.008 / < 0.001 | 0.008 / 0.12 / 0.47 | failed |
+| fall of 10% or more within the horizon, 7 days: N3 as N2, trained on six coins | +4.7% / +4.5% / +2.9% | +0.6% / +1.3% / −0.3% | 0.032 / 0.23 | 0.23 / 1.00 / 1.00 | failed |
+| price swing, 1 day: N4 half the correction of the best network | +16.2% / +15.3% / +17.0% | +2.0% / +2.2% / +1.8% | < 0.001 / 0.010 | 0.010 / 0.14 / 0.59 | useful, not better |
+| price swing, 7 days: N4 half the correction of the best network | +22.8% / +23.2% / +15.7% | +0.2% / +0.6% / −0.3% | 0.006 / 0.45 | 0.45 / 1.00 / 1.00 | failed |
+| 90% range of the price change, 1 day: N4 half the correction of the best network | +3.1% / +1.3% / +5.1% | +1.0% / +0.8% / +1.3% | 0.030 / < 0.001 | 0.030 / 0.39 / 1.00 | failed |
+| fall of 10% or more within the horizon, 7 days: N4 half the correction of the best network | +4.0% / +3.3% / +2.7% | −0.1% / +0.0% / −0.4% | 0.032 / 0.72 | 0.72 / 1.00 / 1.00 | failed |
+
+### 11.2. Risk models
+
+One candidate per question, chosen on the years up to 2019; the others are in the JSON file. The corrections are for 7 and for 63 tests. For the two loss limits, the gain is a difference of the score in hundredths, not a percentage. “Published model” means our present approach. For the loss limits, it is the swing forecast combined with past surprises. For difficulty, it is the block pace read as yes or no; for slow days, it is chance at 144 blocks a day. Table 12 shows the result.
+
+**Table 12.** Round 4, risk models. `Test` names question, horizon and candidate, the next two columns give the gains, then come the p-values against each opponent, and for “better” the raw p-value and both corrections.
+
+| Test | Against the best simple rule | Against the published model | p: rules / published | p for “better”: raw / corrected in this part / over 63 | Verdict |
+|---|---|---|---|---|---|
+| price swing, 1 day: HAR two regimes | +16.6% / +13.0% / +19.6% | +2.4% / −0.5% / +4.9% | < 0.001 / 0.010 | 0.010 / 0.067 / 0.59 | useful, not better |
+| price swing, 7 days: Average | +29.1% / +32.4% / +18.5% | +8.3% / +12.6% / +3.0% | 0.007 / 0.011 | 0.011 / 0.067 / 0.64 | useful, not better |
+| loss limit at 5% with the mean loss beyond it, 1 day: Average | +9.3 / +5.7 / +9.7 | +0.5 / +1.8 / −0.4 | 0.001 / 0.39 | 0.39 / 1.00 / 1.00 | useful, not better |
+| loss limit at 1% with the mean loss beyond it, six coins, 1 day: Average | +13.2 / +3.1 / +10.4 | −8.7 / −11.3 / −6.8 | 0.003 / 0.99 | 0.99 / 1.00 / 1.00 | useful, not better |
+| fall of 10% or more within the horizon, 7 days: Self-exciting | +4.3% / +2.1% / +4.9% | +0.2% / −1.2% / +1.9% | 0.035 / 0.43 | 0.43 / 1.00 / 1.00 | failed |
+| difficulty falls by 5% or more, next adjustment: Past surprises | +35.9% / +46.6% / +20.3% | +52.4% / +41.0% / +59.2% | 0.014 / < 0.001 | 0.014 / 0.070 / 0.81 | useful, not better |
+| a day with fewer than 115 blocks within the horizon, 7 days: Power of 14 days | +7.4% / +13.6% / −1.0% | +8.3% / +14.4% / −0.0% | 0.096 / 0.084 | 0.096 / 0.38 / 1.00 | failed |
+
+### 11.3. Economic data
+
+Four sets of data for the four questions of the networks, and four sets for the price. We publish no model for the price, so the price is compared with constant guesses only. The corrections are for 40 and for 63 tests. Table 13 shows the result.
+
+**Table 13.** Round 4, economic data. `Test` names question, horizon and candidate, the next two columns give the gains, then come the p-values against each opponent, and for “better” the raw p-value and both corrections.
+
+| Test | Against the best simple rule | Against the published model | p: rules / published | p for “better”: raw / corrected in this part / over 63 | Verdict |
+|---|---|---|---|---|---|
+| price swing, 1 day: G1 financial stress | −8.5% / −4.2% / −12.4% | −2.4% / −6.3% / +0.7% | 0.97 / 0.89 | 0.97 / 1.00 / 1.00 | failed |
+| price swing, 1 day: G2 interest rates and dollar | −8.0% / +1.5% / −16.7% | −1.9% / −0.4% / −3.1% | 0.96 / 0.98 | 0.98 / 1.00 / 1.00 | failed |
+| price swing, 1 day: G3 calendar of announcements | −6.0% / +2.0% / −13.3% | −0.0% / +0.1% / −0.1% | 0.90 / 0.65 | 0.90 / 1.00 / 1.00 | failed |
+| price swing, 1 day: G4 all signals, shrunk | −5.5% / +2.6% / −13.0% | +0.4% / +0.7% / +0.2% | 0.88 / 0.048 | 0.88 / 1.00 / 1.00 | failed |
+| price swing, 7 days: G1 financial stress | +19.2% / +26.1% / +3.0% | +1.5% / +3.3% / −0.4% | 0.038 / 0.12 | 0.12 / 1.00 / 1.00 | failed |
+| price swing, 7 days: G2 interest rates and dollar | +17.7% / +18.6% / +9.5% | −0.3% / −6.5% / +6.3% | 0.015 / 0.61 | 0.61 / 1.00 / 1.00 | failed |
+| price swing, 7 days: G3 calendar of announcements | +18.1% / +23.7% / +3.5% | +0.1% / +0.1% / +0.1% | 0.038 / 0.35 | 0.35 / 1.00 / 1.00 | failed |
+| price swing, 7 days: G4 all signals, shrunk | +18.2% / +23.4% / +4.1% | +0.3% / −0.2% / +0.8% | 0.034 / 0.24 | 0.24 / 1.00 / 1.00 | failed |
+| 90% range of the price change, 1 day: G1 financial stress | −0.5% / −3.2% / +2.7% | −2.4% / −4.4% / −0.1% | 0.60 / 1.00 | 1.00 / 1.00 / 1.00 | failed |
+| 90% range of the price change, 1 day: G2 interest rates and dollar | +1.4% / +0.2% / +2.9% | −0.5% / −1.0% / +0.1% | 0.20 / 0.97 | 0.97 / 1.00 / 1.00 | failed |
+| 90% range of the price change, 1 day: G3 calendar of announcements | +2.0% / +1.2% / +2.8% | +0.1% / +0.1% / −0.0% | 0.12 / 0.19 | 0.19 / 1.00 / 1.00 | failed |
+| 90% range of the price change, 1 day: G4 all signals, shrunk | +1.8% / +1.0% / +2.8% | −0.1% / −0.1% / −0.0% | 0.14 / 0.84 | 0.84 / 1.00 / 1.00 | failed |
+| fall of 10% or more within the horizon, 7 days: G1 financial stress | +4.0% / +2.8% / +3.3% | −0.2% / −0.5% / +0.2% | 0.068 / 0.63 | 0.63 / 1.00 / 1.00 | failed |
+| fall of 10% or more within the horizon, 7 days: G2 interest rates and dollar | +3.2% / +2.6% / +1.9% | −0.9% / −0.7% / −1.3% | 0.038 / 0.91 | 0.91 / 1.00 / 1.00 | failed |
+| fall of 10% or more within the horizon, 7 days: G3 calendar of announcements | +3.7% / +2.9% / +2.6% | −0.5% / −0.4% / −0.6% | 0.053 / 0.88 | 0.88 / 1.00 / 1.00 | failed |
+| fall of 10% or more within the horizon, 7 days: G4 all signals, shrunk | +4.0% / +3.4% / +2.6% | −0.2% / +0.1% / −0.5% | 0.038 / 0.71 | 0.71 / 1.00 / 1.00 | failed |
+| size of the price change, 1 day: P1 liquidity | +0.2% / +0.3% / −0.1% | – | 0.22 / – | 0.22 / 1.00 / 1.00 | failed |
+| size of the price change, 1 day: P2 real interest rate and dollar | −0.1% / −0.0% / −0.2% | – | 0.89 / – | 0.89 / 1.00 / 1.00 | failed |
+| size of the price change, 1 day: P3 change of stress | −0.0% / +0.0% / −0.1% | – | 0.57 / – | 0.57 / 1.00 / 1.00 | failed |
+| size of the price change, 1 day: P4 all signals, shrunk | +0.1% / +0.3% / −0.2% | – | 0.29 / – | 0.29 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 1 day: P1 liquidity | −0.0% / +0.1% / −0.2% | – | 0.56 / – | 0.56 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 1 day: P2 real interest rate and dollar | −0.2% / −0.3% / −0.2% | – | 0.89 / – | 0.89 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 1 day: P3 change of stress | −0.1% / −0.1% / −0.2% | – | 0.70 / – | 0.70 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 1 day: P4 all signals, shrunk | −0.1% / −0.0% / −0.2% | – | 0.65 / – | 0.65 / 1.00 / 1.00 | failed |
+| size of the price change, 7 days: P1 liquidity | +1.0% / +2.0% / −0.8% | – | 0.23 / – | 0.23 / 1.00 / 1.00 | failed |
+| size of the price change, 7 days: P2 real interest rate and dollar | −0.8% / −0.8% / −0.7% | – | 0.93 / – | 0.93 / 1.00 / 1.00 | failed |
+| size of the price change, 7 days: P3 change of stress | +0.3% / +0.3% / +0.2% | – | 0.36 / – | 0.36 / 1.00 / 1.00 | failed |
+| size of the price change, 7 days: P4 all signals, shrunk | +0.4% / +0.9% / −0.5% | – | 0.32 / – | 0.32 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 7 days: P1 liquidity | +0.1% / +0.4% / −0.2% | – | 0.44 / – | 0.44 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 7 days: P2 real interest rate and dollar | −0.0% / +0.1% / −0.2% | – | 0.51 / – | 0.51 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 7 days: P3 change of stress | −0.2% / −0.4% / −0.1% | – | 0.57 / – | 0.57 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 7 days: P4 all signals, shrunk | +0.3% / +0.3% / +0.2% | – | 0.39 / – | 0.39 / 1.00 / 1.00 | failed |
+| size of the price change, 30 days: P1 liquidity | +1.8% / +3.7% / −1.5% | – | 0.25 / – | 0.25 / 1.00 / 1.00 | failed |
+| size of the price change, 30 days: P2 real interest rate and dollar | −1.8% / −0.5% / −3.9% | – | 0.90 / – | 0.90 / 1.00 / 1.00 | failed |
+| size of the price change, 30 days: P3 change of stress | +0.1% / +0.1% / +0.1% | – | 0.43 / – | 0.43 / 1.00 / 1.00 | failed |
+| size of the price change, 30 days: P4 all signals, shrunk | +0.2% / +1.5% / −2.0% | – | 0.43 / – | 0.43 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 30 days: P1 liquidity | +0.2% / −1.1% / +0.3% | – | 0.50 / – | 0.50 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 30 days: P2 real interest rate and dollar | −0.5% / −1.9% / −0.4% | – | 0.89 / – | 0.89 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 30 days: P3 change of stress | −0.1% / −1.7% / +0.1% | – | 0.55 / – | 0.55 / 1.00 / 1.00 | failed |
+| direction of the price, all days, 30 days: P4 all signals, shrunk | −0.1% / −1.4% / −0.1% | – | 0.55 / – | 0.55 / 1.00 / 1.00 | failed |
+
+### 11.4. The typical day, outside the count
+
+The networks were also asked to forecast the swing of a typical day instead of the average swing. The plan gave these 8 tests a verdict but kept them out of the family of 16. 7 of them met the numerical rule for “better”. Three facts limit this. First, by the rule of the plan, only 2 of the 7 stand: N1 for seven days and N4 for one day. The other 5, marked with a star, are not confirmed, because N2 and N3 failed the control with shuffled outcomes, for the range and for the typical swing over seven days, and N4 is half of N2 for seven days. Second, a plain linear correction, found afterward, does as well on Bitcoin ([explore_median2.txt](checks/round-4-second-program/explore_median2.txt)), but it failed on five other coins (section 11.5). Third, since 2023 the gain is only 0.01 to 0.03 percentage points of daily swing. Table 14 shows the tests.
+
+**Table 14.** Round 4, the typical day. Columns as before; the p-values are not corrected.
+
+| Test | Against the best simple rule | Against the published model | p: rules / published | p for “better”, not corrected | Verdict |
+|---|---|---|---|---|---|
+| price swing of a typical day, 1 day: N1 network on the inputs of the published models | +9.8% / +9.1% / +10.6% | +1.5% / +0.6% / +2.6% | < 0.001 / 0.062 | 0.062 | useful, not better |
+| price swing of a typical day, 7 days: N1 network on the inputs of the published models | +15.9% / +16.3% / +15.4% | +3.5% / +2.4% / +4.9% | < 0.001 / < 0.001 | < 0.001 | better |
+| price swing of a typical day, 1 day: N2 network on 64 days with their hours | +10.0% / +9.1% / +11.1% | +1.7% / +0.6% / +3.1% | < 0.001 / < 0.001 | < 0.001 | better\* |
+| price swing of a typical day, 7 days: N2 network on 64 days with their hours | +15.4% / +15.8% / +14.9% | +2.9% / +1.9% / +4.3% | < 0.001 / < 0.001 | < 0.001 | better\* |
+| price swing of a typical day, 1 day: N3 as N2, trained on six coins | +9.8% / +10.0% / +9.5% | +1.5% / +1.6% / +1.4% | < 0.001 / < 0.001 | < 0.001 | better\* |
+| price swing of a typical day, 7 days: N3 as N2, trained on six coins | +17.1% / +17.8% / +16.2% | +4.8% / +4.1% / +5.7% | < 0.001 / < 0.001 | < 0.001 | better\* |
+| price swing of a typical day, 1 day: N4 half the correction of the best network | +9.8% / +9.6% / +10.1% | +1.5% / +1.1% / +2.0% | < 0.001 / < 0.001 | < 0.001 | better |
+| price swing of a typical day, 7 days: N4 half the correction of the best network | +14.8% / +15.3% / +14.0% | +2.1% / +1.3% / +3.3% | < 0.001 / < 0.001 | < 0.001 | better\* |
+
+### 11.5. Follow-up: the linear correction on other coins
+
+This follow-up belongs neither to the 63 tests nor to their correction. The linear correction had been found on Bitcoin after the tests. So a new plan tried it on Ether, Litecoin, XRP, Bitcoin Cash and Stellar, each with coefficients from its own past. **Both tests failed.** The corrected forecast had a lower error than the simple rules, but so does the forecast without the correction. Compared with that, the correction raised the error in both periods. Table 15 shows the tests.
+
+**Table 15.** Follow-up on five coins. The gains cover 2021 to December 2026, then 2021 to 2022, then the time since 2023, all in percent of the error without the correction. The p-values are corrected for these two tests.
+
+| Test | Against the best simple rule | Against no correction | p: rules / no correction | p for “better”: raw / corrected | Verdict |
+|---|---|---|---|---|---|
+| price swing of a typical day, five coins, 1 day: linear correction | +7.36% / +7.80% / +7.05% | −2.15% / −3.98% / −0.85% | < 0.001 / 1.00 | 1.00 / 1.00 | failed |
+| price swing of a typical day, five coins, 7 days: linear correction | +5.83% / +4.35% / +6.87% | −4.62% / −4.15% / −4.95% | 0.079 / 0.99 | 0.99 / 1.00 | failed |
+
+## 12. Horizon
+
+Here only the horizon changes, from one to 60 days, and for difficulty the number of days before the adjustment. These years had been used before, so this part describes and does not test. A gain is shown if the 95% band over all horizons stays above zero against every rule. The band is somewhat too narrow; see [KNOWN-ISSUES](KNOWN-ISSUES.md). Table 16 lists the horizons.
+
+**Table 16.** Horizons with a visible gain. `Forecast` names the question, `Period` the years, `Shown` the horizons in days with a gain, and `Range of gains` the lowest and highest gain over all horizons.
 
 | Forecast | Period | Shown | Range of gains |
 |---|---|---|---|
@@ -312,11 +443,11 @@ Here only the horizon changes, from one to 60 days, and for difficulty the numbe
 | next difficulty change | 2016-07 to 2022-12 | 11 | −4.9% to +13.0% |
 | next difficulty change | 2023-01 to 2026-12 | none | −16.1% to +13.6% |
 
-## 12. Checks after the results
+## 13. Checks after the results
 
-These entries were computed after the results were known. They can weaken a result but not turn a failure into a pass. Table 12 counts them; the single entries are in the JSON file.
+These entries were computed after the results were known. They can weaken a result but not turn a failure into a pass. Table 17 counts them; the single entries are in the JSON file.
 
-**Table 12.** Follow-up checks. `Check` names the group and file, `Entries` their number, and `Not significant` those with a corrected p of 0.05 or more or, if none was corrected, with p of 0.05 or more.
+**Table 17.** Follow-up checks. `Check` names the group and file, `Entries` their number, and `Not significant` those with a corrected p of 0.05 or more or, if none was corrected, with p of 0.05 or more.
 
 | Check | Entries | Not significant |
 |---|---:|---:|
@@ -331,3 +462,6 @@ These entries were computed after the results were known. They can weaken a resu
 | rounds 1 and 2, one-year rules ([year_benchmark.json](checks/one-year-rules/year_benchmark.json)) | 16 | 12 |
 | rounds 1 and 2, one-year rules ([year_benchmark2.json](checks/one-year-rules/year_benchmark2.json)) | 12 | 2 |
 | round 3, audit ([stress.txt](checks/round-3-audit/stress.txt)) | 36 | 2 |
+| rounds 1 and 2, one-year rules ([fall-one-year.json](checks/one-year-rules/fall-one-year.json)) | 3 | 0 |
+| round 4, second program ([explore_median2.txt](checks/round-4-second-program/explore_median2.txt)) | 8 | 0 |
+| follow-up to round 4, other coins ([results.json](round-4-coins/results.json)) | 12 | 12 |

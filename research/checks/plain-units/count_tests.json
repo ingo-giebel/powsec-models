@@ -1,0 +1,129 @@
+{
+  "rows": [
+    [
+      "round 0 first comparison, family A",
+      30,
+      15
+    ],
+    [
+      "round 0 first comparison, family B",
+      18,
+      9
+    ],
+    [
+      "round 0 first comparison, family C",
+      4,
+      2
+    ],
+    [
+      "round 0 first comparison, family D",
+      8,
+      4
+    ],
+    [
+      "round 0 first comparison, family E",
+      12,
+      6
+    ],
+    [
+      "round 0 fixed-origin comparison F",
+      1,
+      1
+    ],
+    [
+      "round 1 first plan, validation + test (all candidates)",
+      56,
+      56
+    ],
+    [
+      "round 1 confirmation 2016-2022, all candidates run",
+      16,
+      7
+    ],
+    [
+      "round 2, candidates on 2019-2026",
+      34,
+      12
+    ],
+    [
+      "round 3a direction and other targets (Holm families as registered)",
+      64,
+      64
+    ],
+    [
+      "round 3b unchanged models on six coins (claims as registered)",
+      8,
+      8
+    ],
+    [
+      "round 3c adaptive versions (targets as registered, 15 versions compared)",
+      15,
+      3
+    ]
+  ],
+  "total": 266,
+  "families": 187,
+  "raw": {
+    "Swing, 1 day": 0.000137334,
+    "Swing, 7 days": 0.00183809,
+    "Price range, 1 day": 0.0201731,
+    "Move of 4%, 1 day": 7.91959e-06,
+    "Next difficulty": 0.00271026,
+    "Fall of 10%, 7 days": 0.000664968,
+    "Fees, 1 day": 4.36826e-20,
+    "Fees, 7 days": 1.22354e-05
+  },
+  "results": {
+    "published": {
+      "Swing, 1 day": 0.000824004792806283,
+      "Swing, 7 days": 0.007352361205121027,
+      "Price range, 1 day": 0.04034620945828995,
+      "Move of 4%, 1 day": 5.5437127008016346e-05,
+      "Next difficulty": 0.008130787546971295,
+      "Fees, 1 day": 5.241908318978786e-19,
+      "Fees, 7 days": 0.0001345896441719182,
+      "Fees": 0.10562008454870084,
+      "Fall of 10%, 7 days": 0.006649682902002493
+    },
+    "bonferroni_families": {
+      "Fees, 1 day": 8.1686462e-18,
+      "Move of 4%, 1 day": 0.00148096333,
+      "Fees, 7 days": 0.0022880198,
+      "Swing, 1 day": 0.025681458,
+      "Fall of 10%, 7 days": 0.124349016,
+      "Swing, 7 days": 0.34372283,
+      "Next difficulty": 0.50681862,
+      "Price range, 1 day": 1
+    },
+    "holm_best_case_families": {
+      "Fees, 1 day": 8.1686462e-18,
+      "Move of 4%, 1 day": 0.0014730437400000001,
+      "Fees, 7 days": 0.002263549,
+      "Swing, 1 day": 0.025269456,
+      "Fall of 10%, 7 days": 0.12168914400000001,
+      "Swing, 7 days": 0.33453237999999996,
+      "Next difficulty": 0.49055706,
+      "Price range, 1 day": 1
+    },
+    "bonferroni_all": {
+      "Fees, 1 day": 1.16195716e-17,
+      "Move of 4%, 1 day": 0.0021066109400000002,
+      "Fees, 7 days": 0.0032546164,
+      "Swing, 1 day": 0.036530844,
+      "Fall of 10%, 7 days": 0.176881488,
+      "Swing, 7 days": 0.48893193999999995,
+      "Next difficulty": 0.72092916,
+      "Price range, 1 day": 1
+    },
+    "holm_best_case_all": {
+      "Fees, 1 day": 1.16195716e-17,
+      "Move of 4%, 1 day": 0.00209869135,
+      "Fees, 7 days": 0.0032301456,
+      "Swing, 1 day": 0.036118842,
+      "Fall of 10%, 7 days": 0.17422161600000002,
+      "Swing, 7 days": 0.47974149,
+      "Next difficulty": 0.7046676,
+      "Price range, 1 day": 1
+    }
+  }
+}

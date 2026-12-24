@@ -1,0 +1,148 @@
+{
+  "N1:S1": {
+    "reason": "It beats every simple rule only because it contains the published model. Against that model the gain is 0.7% (A +2.1%, B -0.5%), far below the 4.3% this test can detect. Curvature on the same inputs adds nothing: the linear version does as well (N1 against it +0.4%, p 0.37).",
+    "basis": "measured",
+    "check": "control (a), smallest detectable gain"
+  },
+  "N1:S7": {
+    "reason": "Worse than the published model since 2023 (-9.8%). In the training years the published forecast was too low (outcome over forecast 1.19 in 2017-2019), so the network learned to raise it (mean correction +0.28 in 2023); since 2023 the published forecast is too high (0.82). The loss sits in calm months (-17.9%), wild months gain (+9.0%).",
+    "basis": "measured",
+    "check": "level of the published forecasts per period, mean correction per year, calm and wild months (posthoc.json, results.json)"
+  },
+  "N1:Q1": {
+    "reason": "1.2% better than the published model (raw p 0.043), not significant after correction. No candidate can clear the rules here: the published model itself beats the one-year weekday rule by only 0.5% in A and has raw p 0.10 against it.",
+    "basis": "measured",
+    "check": "published model against rules (posthoc.json)"
+  },
+  "N1:F7": {
+    "reason": "No gain (-0.7%). Curvature finds nothing in the three swing averages that the logistic regression misses; why not, was not measured.",
+    "basis": "guess",
+    "check": "none beyond the comparison itself"
+  },
+  "N2:S1": {
+    "reason": "1.6% better than the published model (A -0.05%, B +3.1%, raw p 0.09), below the 2.9% the test can detect. If the hourly inputs help, the network is not needed for it: the linear version gains 2.6% (raw p 0.014) and N2 is 0.9% worse than it. By the rule of the protocol the verdict is not confirmed, because the shuffled control showed gains for Q1 and M7.",
+    "basis": "measured",
+    "check": "control (a), control (b), smallest detectable gain"
+  },
+  "N2:S7": {
+    "reason": "3.2% worse than the published model. 77% of the extra loss since 2023 comes from 20 origins, most of them in late November 2026, where N2 had lowered the forecast before a turbulent week. Single networks range from -11.1% to -1.8%. More history does not help: trained on the latest half of the days only, the same network gains 1.7%.",
+    "basis": "measured",
+    "check": "worst origins (posthoc.json), spread of seeds, learning curve"
+  },
+  "N2:Q1": {
+    "reason": "1.6% better than the published model (raw p 0.0002), but against the rules the raw p is 0.012 and Holm 0.10, so it is not even 'useful'. The gain is not the network's: the linear version gains 1.4% (N2 against it +0.3%, p 0.08).",
+    "basis": "measured",
+    "check": "control (a), control (b)"
+  },
+  "N2:F7": {
+    "reason": "No gain (-0.6%); the safest fifth of days since 2023 saw more falls (10.4%) than with the published model (7.3%). Sixty-four days of hourly detail carry nothing visible about a 10% fall within a week.",
+    "basis": "measured",
+    "check": "frequency per fifth of days"
+  },
+  "N3:S1": {
+    "reason": "1.7% better than the published model (A +2.8%, B +0.8%, raw p 0.11), below the 3.5% the test can detect. Five more coins do not change the picture: against the same network on Bitcoin alone the difference is +0.4% (p 0.37). Verdict not confirmed, as for N2.",
+    "basis": "measured",
+    "check": "N3 on Bitcoin alone, control (b), smallest detectable gain"
+  },
+  "N3:S7": {
+    "reason": "No gain (-0.3%; A +2.0%, B -3.1%). More coins help a little (3.1% better than the same network on Bitcoin alone, raw p 0.044), but the level learned in earlier years still does not fit 2023 to 2026 (calm months -9.4%).",
+    "basis": "measured",
+    "check": "N3 on Bitcoin alone, calm and wild months"
+  },
+  "N3:Q1": {
+    "reason": "1.9% better than the published model (raw p 0.0002). Against the rules raw p 0.0075, Holm 0.075: it narrowly misses 'useful'. The published model alone has raw p 0.10 against the one-year weekday rule.",
+    "basis": "measured",
+    "check": "published model against rules (posthoc.json)"
+  },
+  "N3:F7": {
+    "reason": "0.6% better than the published model (raw p 0.23), below the 1.9% the test can detect: not shown.",
+    "basis": "measured",
+    "check": "smallest detectable gain"
+  },
+  "N4:S1": {
+    "reason": "The closest miss: 2.0% better than the published model in A (+2.2%) and in B (+1.8%), raw p 0.0095, Holm 0.14. The test can detect 2.1% at the 5% level, but 3.0% at the level that 16 tests require. Not shown, not ruled out.",
+    "basis": "measured",
+    "check": "smallest detectable gain"
+  },
+  "N4:S7": {
+    "reason": "Half of N2's correction: +0.2% against the published model (B -0.3%). Halving removes the damage, no gain is left.",
+    "basis": "measured",
+    "check": "comparison with N2"
+  },
+  "N4:Q1": {
+    "reason": "1.0% better than the published model (raw p 0.0001), but the raw p against the rules is 0.030 and Holm 0.15. Half a correction keeps half the gain.",
+    "basis": "measured",
+    "check": "comparison with N2"
+  },
+  "N4:F7": {
+    "reason": "No gain (-0.15%).",
+    "basis": "measured",
+    "check": "comparison with N2"
+  },
+  "N1:M1": {
+    "reason": "Outside the family. 1.5% better than the published model aimed at the median (raw p 0.06).",
+    "basis": "measured",
+    "check": "control (a)"
+  },
+  "N1:M7": {
+    "reason": "Outside the family. 3.5% better than the published model aimed at the median (raw p 0.0002), but the linear version gains 2.8%: the gain comes from fitting to the absolute error, not from the network.",
+    "basis": "measured",
+    "check": "control (a)"
+  },
+  "N2:M1": {
+    "reason": "Outside the family. 1.75% better (raw p 0.0001); the linear version gains 1.5%, N2 against it +0.2% (p 0.14). Not the network's gain.",
+    "basis": "measured",
+    "check": "control (a)"
+  },
+  "N2:M7": {
+    "reason": "Outside the family. 2.9% better (raw p 0.0001); the linear version gains 2.7%. Not the network's gain.",
+    "basis": "measured",
+    "check": "control (a)"
+  },
+  "N3:M1": {
+    "reason": "Outside the family. 1.5% better (raw p 0.0003).",
+    "basis": "measured",
+    "check": "none beyond the comparison"
+  },
+  "N3:M7": {
+    "reason": "Outside the family. 4.8% better (raw p 0.0001), 1.9% better than the same network on Bitcoin alone (raw p 0.013). The largest gain of the lane, found on a target that was added because earlier rounds had shown this gap.",
+    "basis": "measured",
+    "check": "N3 on Bitcoin alone"
+  },
+  "N4:M1": {
+    "reason": "Outside the family. Half of N1's correction: 1.5% better (raw p 0.0001).",
+    "basis": "measured",
+    "check": "comparison with N1"
+  },
+  "N4:M7": {
+    "reason": "Outside the family. Half of N2's correction: 2.1% better (raw p 0.0001).",
+    "basis": "measured",
+    "check": "comparison with N2"
+  },
+  "not_run": [
+    {
+      "attempt": "GRU as the sequence model",
+      "cause": "Left out in the protocol to stay within the configuration limit; only the temporal convolution was run."
+    },
+    {
+      "attempt": "Ethereum Classic as a sixth other coin",
+      "cause": "No hourly Bitstamp file in the shared data."
+    },
+    {
+      "attempt": "Development scoring of 2016",
+      "cause": "The published range forecast exists only from 2016-03-26, so no network can be trained before 2017-01-01."
+    },
+    {
+      "attempt": "Three of four N1 configurations",
+      "cause": "Run and rejected on the development years: with 281 training days at the 2017 refit, early stopping on 42 days let them train for 19 to 76 epochs (median of ten networks) where the chosen one stopped after 3, and their seven-day loss in 2017 was 5 to 8 times that of the published model."
+    },
+    {
+      "attempt": "Networks trained on 5-minute realized variance",
+      "cause": "Not planned. Realized variance was used only to score the same forecasts (secondary): no gain against the published model, N1 -2.6%, N2 +0.05%, N3 +0.8% for one day."
+    },
+    {
+      "attempt": "Training on days before 2016-03-26",
+      "cause": "Not planned: the networks correct the published forecasts, which do not exist earlier. The learning curve gives no sign that more history would help."
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "S1": {
+    "cases": [
+      1451,
+      1451
+    ],
+    "best_rule": [
+      "7-day mean, weekday",
+      "7-day mean, weekday"
+    ],
+    "gain_percent": [
+      15.4627,
+      15.4627
+    ]
+  },
+  "S7": {
+    "cases": [
+      1445,
+      1445
+    ],
+    "best_rule": [
+      "30-day mean",
+      "30-day mean"
+    ],
+    "gain_percent": [
+      15.9264,
+      15.9264
+    ]
+  },
+  "Q1": {
+    "cases": [
+      1451,
+      1451
+    ],
+    "best_rule": [
+      "last 365 days, weekday",
+      "last 365 days, weekday"
+    ],
+    "gain_percent": [
+      3.87413,
+      3.87413
+    ]
+  },
+  "F7": {
+    "cases": [
+      1445,
+      1445
+    ],
+    "gain_percent_daily_refit": [
+      3.1148,
+      3.11347
+    ],
+    "gain_percent_weekly_refit": [
+      3.11347,
+      3.11347
+    ]
+  },
+  "wild_days": {
+    "btc": [
+      {
+        "day": "2011-09-01",
+        "garman_klass": 0.105163
+      },
+      {
+        "day": "2011-11-25",
+        "garman_klass": 1.60169
+      },
+      {
+        "day": "2012-01-31",
+        "garman_klass": 0.119366
+      },
+      {
+        "day": "2013-04-10",
+        "garman_klass": 0.811375
+      },
+      {
+        "day": "2013-04-11",
+        "garman_klass": 0.642986
+      },
+      {
+        "day": "2013-04-12",
+        "garman_klass": 0.379817
+      },
+      {
+        "day": "2013-04-15",
+        "garman_klass": 0.111521
+      },
+      {
+        "day": "2013-04-16",
+        "garman_klass": 0.121685
+      },
+      {
+        "day": "2013-04-17",
+        "garman_klass": 0.10544
+      },
+      {
+        "day": "2013-11-19",
+        "garman_klass": 0.220335
+      },
+      {
+        "day": "2013-12-18",
+        "garman_klass": 0.140261
+      }
+    ],
+    "eth": [
+      {
+        "day": "2020-03-13",
+        "garman_klass": 0.117414
+      },
+      {
+        "day": "2021-05-19",
+        "garman_klass": 0.1524
+      }
+    ],
+    "ltc": [
+      {
+        "day": "2017-06-19",
+        "garman_klass": 0.761371
+      },
+      {
+        "day": "2017-09-15",
+        "garman_klass": 0.122232
+      },
+      {
+        "day": "2017-12-22",
+        "garman_klass": 0.158145
+      },
+      {
+        "day": "2020-03-13",
+        "garman_klass": 0.110149
+      },
+      {
+        "day": "2020-06-09",
+        "garman_klass": 0.362767
+      },
+      {
+        "day": "2021-05-19",
+        "garman_klass": 0.169854
+      },
+      {
+        "day": "2025-10-10",
+        "garman_klass": 0.176785
+      }
+    ],
+    "xrp": [
+      {
+        "day": "2017-01-27",
+        "garman_klass": 0.298877
+      },
+      {
+        "day": "2017-04-02",
+        "garman_klass": 2.07026
+      },
+      {
+        "day": "2017-04-03",
+        "garman_klass": 0.247753
+      },
+      {
+        "day": "2017-05-08",
+        "garman_klass": 0.199536
+      },
+      {
+        "day": "2017-05-09",
+        "garman_klass": 0.172613
+      },
+      {
+        "day": "2017-05-27",
+        "garman_klass": 0.255547
+      },
+      {
+        "day": "2017-12-12",
+        "garman_klass": 0.13447
+      },
+      {
+        "day": "2017-12-22",
+        "garman_klass": 0.192327
+      },
+      {
+        "day": "2018-01-16",
+        "garman_klass": 0.172913
+      },
+      {
+        "day": "2018-01-17",
+        "garman_klass": 0.105789
+      },
+      {
+        "day": "2018-09-21",
+        "garman_klass": 0.152025
+      },
+      {
+        "day": "2020-12-23",
+        "garman_klass": 0.175226
+      },
+      {
+        "day": "2021-01-30",
+        "garman_klass": 0.113635
+      },
+      {
+        "day": "2021-02-01",
+        "garman_klass": 0.243669
+      },
+      {
+        "day": "2023-07-13",
+        "garman_klass": 0.130517
+      },
+      {
+        "day": "2025-02-03",
+        "garman_klass": 0.102719
+      },
+      {
+        "day": "2025-10-10",
+        "garman_klass": 0.160798
+      },
+      {
+        "day": "2026-08-22",
+        "garman_klass": 0.107797
+      }
+    ],
+    "bch": [
+      {
+        "day": "2017-12-05",
+        "garman_klass": 2.12661
+      },
+      {
+        "day": "2017-12-22",
+        "garman_klass": 0.157984
+      },
+      {
+        "day": "2018-12-20",
+        "garman_klass": 0.107309
+      },
+      {
+        "day": "2020-03-13",
+        "garman_klass": 0.101198
+      },
+      {
+        "day": "2021-05-19",
+        "garman_klass": 0.250474
+      },
+      {
+        "day": "2023-06-10",
+        "garman_klass": 0.129821
+      }
+    ],
+    "xlm": [
+      {
+        "day": "2021-01-06",
+        "garman_klass": 0.134017
+      },
+      {
+        "day": "2021-05-19",
+        "garman_klass": 0.251752
+      },
+      {
+        "day": "2023-07-13",
+        "garman_klass": 0.182392
+      }
+    ]
+  },
+  "daily_file_check": {
+    "days_in_both": 5470,
+    "days_that_differ_from_hourly": 147,
+    "examples": [
+      "2012-01-03",
+      "2012-01-04",
+      "2012-01-05",
+      "2012-01-07",
+      "2012-01-08",
+      "2012-01-09",
+      "2012-01-10",
+      "2012-01-12",
+      "2012-01-13",
+      "2012-01-15"
+    ]
+  },
+  "seconds_published_swing_and_range_models_one_day": 0.00198412,
+  "seconds_one_pass_of_ten_networks": {
+    "N1 cpu": 0.000109062,
+    "N1 mps": 0.000343876,
+    "N2 cpu": 0.000434403,
+    "N2 mps": 0.00043014
+  },
+  "days": 5606
+}

@@ -1,0 +1,4 @@
+4% move on V3 +falls (Brier)       n 2374 best base rate, weekday     gain   7.16%  p 7.9e-06
+90% range on V3 +falls (pinball)   n 2374 best history, weekday       gain   3.72%  p 0.02
+4% move on V5 average (Brier)      n 2374 best base rate, weekday     gain   8.21%  p 6.3e-07
+90% range on V5 average (pinball)  n 2374 best history, weekday       gain   6.20%  p 0.00023

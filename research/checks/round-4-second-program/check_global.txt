@@ -1,0 +1,24 @@
+units: assets 6749679.0 cash 905768.0 reverse repo 1415.0 | last dates 2026-12-21 2026-12-23 2026-12-23 2026-12-23 2026-12-16 2026-12-22 2026-12-23
+S1 G1 against present: A -6.28 B +0.67 A+B -2.40 p 0.892 | difference to lane: gain 1.7e-09, p 0.000
+S1 G2 against present: A -0.44 B -3.15 A+B -1.95 p 0.981 | difference to lane: gain 1.0e-10, p 0.000
+S7 G1 against present: A +3.29 B -0.41 A+B +1.51 p 0.128 | difference to lane: gain 6.1e-12, p 0.007
+S7 G2 against present: A -6.51 B +6.30 A+B -0.35 p 0.601 | difference to lane: gain 1.0e-11, p 0.007
+C1 P1 against the best constant: A +0.32 B -0.08 A+B +0.19 p 0.209 | difference to lane: gain 0.0e+00, p 0.008
+C1 P2 against the best constant: A -0.04 B -0.19 A+B -0.09 p 0.894 | difference to lane: gain 0.0e+00, p 0.000
+C1 P3 against the best constant: A +0.04 B -0.13 A+B -0.02 p 0.579 | difference to lane: gain 0.0e+00, p 0.005
+   hindsight: A +1.97 B +2.30 A+B +2.08 | lane +1.97 +2.30 +2.08
+C7 P1 against the best constant: A +2.04 B -0.77 A+B +1.04 p 0.217 | difference to lane: gain 2.2e-14, p 0.011
+C7 P2 against the best constant: A -0.81 B -0.66 A+B -0.75 p 0.929 | difference to lane: gain 2.2e-14, p 0.000
+C7 P3 against the best constant: A +0.29 B +0.22 A+B +0.26 p 0.363 | difference to lane: gain 1.1e-14, p 0.000
+   hindsight: A +8.87 B +4.33 A+B +7.25 | lane +8.87 +4.33 +7.25
+C30 P1 against the best constant: A +3.70 B -1.49 A+B +1.82 p 0.247 | difference to lane: gain 0.0e+00, p 0.000
+C30 P2 against the best constant: A -0.55 B -3.93 A+B -1.77 p 0.896 | difference to lane: gain 2.2e-14, p 0.000
+C30 P3 against the best constant: A +0.06 B +0.10 A+B +0.07 p 0.429 | difference to lane: gain 2.2e-14, p 0.000
+   hindsight: A +15.10 B +4.12 A+B +11.13 | lane +15.10 +4.12 +11.13
+one-day swing model, A: loss with data from 2011 0.5420, from 2015 0.4721 (+12.9%), plain 7-day average 0.5763
+one-day swing model, B: loss with data from 2011 0.5172, from 2015 0.4154 (+19.7%), plain 7-day average 0.5590
+largest difference over the 13 rebuilt tests: gain 1.7e-09 points, p 0.011
+FOMC days per year {2016: 8, 2017: 8, 2018: 8, 2019: 8, 2020: 7, 2021: 8, 2022: 8, 2023: 8, 2024: 8, 2025: 8, 2026: 8}
+FOMC 2016-2019: n 32, swing -23.4% (-37.7 to -5.7) | lane [32, -23.4, -37.7, -5.7]
+FOMC 2020-2022: n 23, swing +30.3% (+9.4 to +55.3) | lane [23, 30.3, 9.4, 55.3]
+FOMC 2023-2026: n 32, swing +2.9% (-10.5 to +18.3) | lane [32, 2.9, -10.5, 18.3]

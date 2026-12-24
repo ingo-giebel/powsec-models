@@ -2,6 +2,7 @@
   "description": "Every forecast test behind the paper. Written by register.py.",
   "kinds": {
     "test": "belongs to a family whose p-values are corrected together",
+    "side test": "planned with a verdict, but outside the family that is corrected together",
     "candidate": "computed and reported, but not the choice that was tested",
     "repeat": "a test repeated after a correction of data or rules; the first run stays",
     "check": "follow-up or stress test, written after the result was known",
@@ -24675,6 +24676,5914 @@
       ],
       "remark": "trained on four years only; one-year rules added",
       "source": "checks/round-3-audit/stress.txt"
+    },
+    {
+      "id": "T0967",
+      "round": "rounds 1 and 2, one-year rules",
+      "run": "first run",
+      "kind": "check",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "published model",
+      "simple_rule": "last 365 days",
+      "period": "2019-01-01 to 2026-12-22",
+      "n": 2906,
+      "gain_percent": 5.44235,
+      "edge_points": null,
+      "p": 0.000664968,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "without one-year rules 8.36%, p = 3.5e-06",
+      "source": "checks/one-year-rules/fall-one-year.json"
+    },
+    {
+      "id": "T0968",
+      "round": "rounds 1 and 2, one-year rules",
+      "run": "first run",
+      "kind": "check",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "published model",
+      "simple_rule": "past frequency",
+      "period": "2019-01-01 to 2022-12-31",
+      "n": 1461,
+      "gain_percent": 4.85385,
+      "edge_points": null,
+      "p": 0.00957406,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "without one-year rules 4.85%, p = 0.0096",
+      "source": "checks/one-year-rules/fall-one-year.json"
+    },
+    {
+      "id": "T0969",
+      "round": "rounds 1 and 2, one-year rules",
+      "run": "first run",
+      "kind": "check",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "published model",
+      "simple_rule": "last 365 days",
+      "period": "2023-01-01 to 2026-12-22",
+      "n": 1445,
+      "gain_percent": 3.11347,
+      "edge_points": null,
+      "p": 0.0232448,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "without one-year rules 13.64%, p = 4.1e-05",
+      "source": "checks/one-year-rules/fall-one-year.json"
+    },
+    {
+      "id": "T0970",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "N1 network on the inputs of the published models",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 15.1225,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": 0.0016,
+      "family_size": 16,
+      "verdict": "useful, not better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 15.1884,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 15.0673,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N1 S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        15.1225,
+        15.1884,
+        15.0673
+      ],
+      "gains_over_published_model": [
+        0.705098,
+        2.07271,
+        -0.467789
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.340516,
+      "p_better": 0.340516,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.0016,
+      "p_against_simple_rules_corrected_over_63": 0.0063
+    },
+    {
+      "id": "T0971",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "N1 network on the inputs of the published models",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 21.5536,
+      "edge_points": null,
+      "p": 0.0181,
+      "p_corrected": 0.120056,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 26.7298,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 7.69224,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N1 S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        21.5536,
+        26.7298,
+        7.69224
+      ],
+      "gains_over_published_model": [
+        -1.42013,
+        5.26829,
+        -9.79396
+      ],
+      "p_against_simple_rules": 0.0181,
+      "p_against_published_model": 0.6882,
+      "p_better": 0.6882,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.120056,
+      "p_against_simple_rules_corrected_over_63": 0.8507
+    },
+    {
+      "id": "T0972",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "90% range of the price change",
+      "horizon": "1 day",
+      "candidate": "N1 network on the inputs of the published models",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 3.20577,
+      "edge_points": null,
+      "p": 0.0171508,
+      "p_corrected": 0.120056,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 1.92169,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 4.69967,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N1 Q1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.20577,
+        1.92169,
+        4.69967
+      ],
+      "gains_over_published_model": [
+        1.1725,
+        1.43298,
+        0.858809
+      ],
+      "p_against_simple_rules": 0.0171508,
+      "p_against_published_model": 0.0428,
+      "p_better": 0.0428,
+      "p_better_corrected_in_part": 0.5136,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.120056,
+      "p_against_simple_rules_corrected_over_63": 0.823238
+    },
+    {
+      "id": "T0973",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "N1 network on the inputs of the published models",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 3.447,
+      "edge_points": null,
+      "p": 0.0595,
+      "p_corrected": 0.151391,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 2.22145,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 2.87078,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N1 F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.447,
+        2.22145,
+        2.87078
+      ],
+      "gains_over_published_model": [
+        -0.712449,
+        -1.0681,
+        -0.251865
+      ],
+      "p_against_simple_rules": 0.0595,
+      "p_against_published_model": 0.83904,
+      "p_better": 0.83904,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.151391,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T0974",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "side test",
+      "question": "price swing of a typical day",
+      "horizon": "1 day",
+      "candidate": "N1 network on the inputs of the published models",
+      "simple_rule": "7-day median, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 9.79855,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "useful, not better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 9.14598,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 10.5862,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "planned with a verdict, but outside the family of 16; a linear correction found afterward does as well on Bitcoin, but failed on five other coins",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N1 M1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        9.79855,
+        9.14598,
+        10.5862
+      ],
+      "gains_over_published_model": [
+        1.51144,
+        0.630558,
+        2.5707
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.0621485,
+      "p_better": 0.0621485
+    },
+    {
+      "id": "T0975",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "side test",
+      "question": "price swing of a typical day",
+      "horizon": "7 days",
+      "candidate": "N1 network on the inputs of the published models",
+      "simple_rule": "30-day median of weeks",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 15.9458,
+      "edge_points": null,
+      "p": 0.0003,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 16.3188,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 15.4279,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "planned with a verdict, but outside the family of 16; a linear correction found afterward does as well on Bitcoin, but failed on five other coins",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N1 M7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        15.9458,
+        16.3188,
+        15.4279
+      ],
+      "gains_over_published_model": [
+        3.48353,
+        2.43039,
+        4.89377
+      ],
+      "p_against_simple_rules": 0.0003,
+      "p_against_published_model": 0.0002,
+      "p_better": 0.0003
+    },
+    {
+      "id": "T0976",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "N2 network on 64 days with their hours",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 15.9243,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": 0.0016,
+      "family_size": 16,
+      "verdict": "useful, not better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 13.3498,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 18.0794,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "gain not confirmed by the rule of the plan: this network failed the control with shuffled outcomes for the range and for the typical swing over seven days",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N2 S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        15.9243,
+        13.3498,
+        18.0794
+      ],
+      "gains_over_published_model": [
+        1.64309,
+        -0.050202,
+        3.09528
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.0909,
+      "p_better": 0.0909,
+      "p_better_corrected_in_part": 0.9999,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.0016,
+      "p_against_simple_rules_corrected_over_63": 0.0063
+    },
+    {
+      "id": "T0977",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "N2 network on 64 days with their hours",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 20.1783,
+      "edge_points": null,
+      "p": 0.011,
+      "p_corrected": 0.099,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 21.6715,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 11.2096,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N2 S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        20.1783,
+        21.6715,
+        11.2096
+      ],
+      "gains_over_published_model": [
+        -3.19819,
+        -1.27162,
+        -5.61024
+      ],
+      "p_against_simple_rules": 0.011,
+      "p_against_published_model": 0.9347,
+      "p_better": 0.9347,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.099,
+      "p_against_simple_rules_corrected_over_63": 0.572
+    },
+    {
+      "id": "T0978",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "90% range of the price change",
+      "horizon": "1 day",
+      "candidate": "N2 network on 64 days with their hours",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 3.6624,
+      "edge_points": null,
+      "p": 0.0117741,
+      "p_corrected": 0.099,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 1.81623,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 5.81022,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N2 Q1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.6624,
+        1.81623,
+        5.81022
+      ],
+      "gains_over_published_model": [
+        1.63871,
+        1.32699,
+        2.01411
+      ],
+      "p_against_simple_rules": 0.0117741,
+      "p_against_published_model": 0.0002,
+      "p_better": 0.0117741,
+      "p_better_corrected_in_part": 0.164837,
+      "p_better_corrected_over_63": 0.694672,
+      "p_against_simple_rules_corrected_in_part": 0.099,
+      "p_against_simple_rules_corrected_over_63": 0.600479
+    },
+    {
+      "id": "T0979",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "N2 network on 64 days with their hours",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 3.53211,
+      "edge_points": null,
+      "p": 0.0512,
+      "p_corrected": 0.151391,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 2.95499,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 2.11683,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N2 F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.53211,
+        2.95499,
+        2.11683
+      ],
+      "gains_over_published_model": [
+        -0.623668,
+        -0.309872,
+        -1.03005
+      ],
+      "p_against_simple_rules": 0.0512,
+      "p_against_published_model": 0.8755,
+      "p_better": 0.8755,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.151391,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T0980",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "side test",
+      "question": "price swing of a typical day",
+      "horizon": "1 day",
+      "candidate": "N2 network on 64 days with their hours",
+      "simple_rule": "7-day median, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 10.0139,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 9.11288,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 11.1014,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "planned with a verdict, but outside the family of 16; a linear correction found afterward does as well on Bitcoin, but failed on five other coins; gain not confirmed by the rule of the plan: this network failed the control with shuffled outcomes for the range and for the typical swing over seven days",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N2 M1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        10.0139,
+        9.11288,
+        11.1014
+      ],
+      "gains_over_published_model": [
+        1.74656,
+        0.594354,
+        3.13207
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.0001,
+      "p_better": 0.0001
+    },
+    {
+      "id": "T0981",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "side test",
+      "question": "price swing of a typical day",
+      "horizon": "7 days",
+      "candidate": "N2 network on 64 days with their hours",
+      "simple_rule": "30-day median of weeks",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 15.4416,
+      "edge_points": null,
+      "p": 0.0002,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 15.8276,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 14.9056,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "planned with a verdict, but outside the family of 16; a linear correction found afterward does as well on Bitcoin, but failed on five other coins; gain not confirmed by the rule of the plan: this network failed the control with shuffled outcomes for the range and for the typical swing over seven days",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N2 M7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        15.4416,
+        15.8276,
+        14.9056
+      ],
+      "gains_over_published_model": [
+        2.90451,
+        1.85766,
+        4.30634
+      ],
+      "p_against_simple_rules": 0.0002,
+      "p_against_published_model": 0.0001,
+      "p_better": 0.0002
+    },
+    {
+      "id": "T0982",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "N3 as N2, trained on six coins",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 15.9891,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": 0.0016,
+      "family_size": 16,
+      "verdict": "useful, not better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 15.8327,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 16.12,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "gain not confirmed by the rule of the plan: this network failed the control with shuffled outcomes for the range and for the typical swing over seven days",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N3 S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        15.9891,
+        15.8327,
+        16.12
+      ],
+      "gains_over_published_model": [
+        1.71896,
+        2.8167,
+        0.777528
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.108373,
+      "p_better": 0.108373,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.0016,
+      "p_against_simple_rules_corrected_over_63": 0.0063
+    },
+    {
+      "id": "T0983",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "N3 as N2, trained on six coins",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 22.4105,
+      "edge_points": null,
+      "p": 0.0059,
+      "p_corrected": 0.0708,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 24.1603,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 13.2867,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N3 S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        22.4105,
+        24.1603,
+        13.2867
+      ],
+      "gains_over_published_model": [
+        -0.312281,
+        1.94607,
+        -3.13972
+      ],
+      "p_against_simple_rules": 0.0059,
+      "p_against_published_model": 0.547328,
+      "p_better": 0.547328,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.0708,
+      "p_against_simple_rules_corrected_over_63": 0.3304
+    },
+    {
+      "id": "T0984",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "90% range of the price change",
+      "horizon": "1 day",
+      "candidate": "N3 as N2, trained on six coins",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 3.90668,
+      "edge_points": null,
+      "p": 0.00750611,
+      "p_corrected": 0.0750611,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 3.19319,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 4.73675,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N3 Q1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.90668,
+        3.19319,
+        4.73675
+      ],
+      "gains_over_published_model": [
+        1.88813,
+        2.71082,
+        0.89738
+      ],
+      "p_against_simple_rules": 0.00750611,
+      "p_against_published_model": 0.0002,
+      "p_better": 0.00750611,
+      "p_better_corrected_in_part": 0.120098,
+      "p_better_corrected_over_63": 0.472885,
+      "p_against_simple_rules_corrected_in_part": 0.0750611,
+      "p_against_simple_rules_corrected_over_63": 0.397824
+    },
+    {
+      "id": "T0985",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "N3 as N2, trained on six coins",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 4.73544,
+      "edge_points": null,
+      "p": 0.0324,
+      "p_corrected": 0.151391,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 4.5382,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 2.85447,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N3 F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        4.73544,
+        4.5382,
+        2.85447
+      ],
+      "gains_over_published_model": [
+        0.631494,
+        1.3266,
+        -0.268702
+      ],
+      "p_against_simple_rules": 0.0324,
+      "p_against_published_model": 0.2338,
+      "p_better": 0.2338,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.151391,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T0986",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "side test",
+      "question": "price swing of a typical day",
+      "horizon": "1 day",
+      "candidate": "N3 as N2, trained on six coins",
+      "simple_rule": "7-day median, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 9.77455,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 10.0095,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 9.49095,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "planned with a verdict, but outside the family of 16; a linear correction found afterward does as well on Bitcoin, but failed on five other coins; gain not confirmed by the rule of the plan: this network failed the control with shuffled outcomes for the range and for the typical swing over seven days",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N3 M1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        9.77455,
+        10.0095,
+        9.49095
+      ],
+      "gains_over_published_model": [
+        1.48524,
+        1.57503,
+        1.37726
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.0003,
+      "p_better": 0.0003
+    },
+    {
+      "id": "T0987",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "side test",
+      "question": "price swing of a typical day",
+      "horizon": "7 days",
+      "candidate": "N3 as N2, trained on six coins",
+      "simple_rule": "30-day median of weeks",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 17.1041,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 17.7638,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 16.1883,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "planned with a verdict, but outside the family of 16; a linear correction found afterward does as well on Bitcoin, but failed on five other coins; gain not confirmed by the rule of the plan: this network failed the control with shuffled outcomes for the range and for the typical swing over seven days",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N3 M7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        17.1041,
+        17.7638,
+        16.1883
+      ],
+      "gains_over_published_model": [
+        4.81359,
+        4.11518,
+        5.74883
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.0001,
+      "p_better": 0.0001
+    },
+    {
+      "id": "T0988",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "N4 half the correction of the best network",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 16.2109,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": 0.0016,
+      "family_size": 16,
+      "verdict": "useful, not better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 15.3062,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 16.9682,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N4 S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        16.2109,
+        15.3062,
+        16.9682
+      ],
+      "gains_over_published_model": [
+        1.97841,
+        2.20869,
+        1.78091
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.00953459,
+      "p_better": 0.00953459,
+      "p_better_corrected_in_part": 0.143019,
+      "p_better_corrected_over_63": 0.591145,
+      "p_against_simple_rules_corrected_in_part": 0.0016,
+      "p_against_simple_rules_corrected_over_63": 0.0063
+    },
+    {
+      "id": "T0989",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "N4 half the correction of the best network",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 22.8286,
+      "edge_points": null,
+      "p": 0.0064,
+      "p_corrected": 0.0708,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 23.1545,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 15.679,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N4 S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        22.8286,
+        23.1545,
+        15.679
+      ],
+      "gains_over_published_model": [
+        0.228282,
+        0.645652,
+        -0.294262
+      ],
+      "p_against_simple_rules": 0.0064,
+      "p_against_published_model": 0.4515,
+      "p_better": 0.4515,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.0708,
+      "p_against_simple_rules_corrected_over_63": 0.352
+    },
+    {
+      "id": "T0990",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "90% range of the price change",
+      "horizon": "1 day",
+      "candidate": "N4 half the correction of the best network",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 3.05638,
+      "edge_points": null,
+      "p": 0.0302782,
+      "p_corrected": 0.151391,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 1.31035,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 5.0877,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N4 Q1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.05638,
+        1.31035,
+        5.0877
+      ],
+      "gains_over_published_model": [
+        1.01997,
+        0.818589,
+        1.26248
+      ],
+      "p_against_simple_rules": 0.0302782,
+      "p_against_published_model": 0.0001,
+      "p_better": 0.0302782,
+      "p_better_corrected_in_part": 0.393617,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.151391,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T0991",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "test",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "N4 half the correction of the best network",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 3.98904,
+      "edge_points": null,
+      "p": 0.0323,
+      "p_corrected": 0.151391,
+      "family_size": 16,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 3.30297,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 2.72531,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N4 F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.98904,
+        3.30297,
+        2.72531
+      ],
+      "gains_over_published_model": [
+        -0.147057,
+        0.0498137,
+        -0.402015
+      ],
+      "p_against_simple_rules": 0.0323,
+      "p_against_published_model": 0.7214,
+      "p_better": 0.7214,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.151391,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T0992",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "side test",
+      "question": "price swing of a typical day",
+      "horizon": "1 day",
+      "candidate": "N4 half the correction of the best network",
+      "simple_rule": "7-day median, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 9.82407,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 9.59959,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 10.095,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "planned with a verdict, but outside the family of 16; a linear correction found afterward does as well on Bitcoin, but failed on five other coins",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N4 M1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        9.82407,
+        9.59959,
+        10.095
+      ],
+      "gains_over_published_model": [
+        1.53931,
+        1.12668,
+        2.03549
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.0001,
+      "p_better": 0.0001
+    },
+    {
+      "id": "T0993",
+      "round": "round 4, networks",
+      "run": "first run",
+      "kind": "side test",
+      "question": "price swing of a typical day",
+      "horizon": "7 days",
+      "candidate": "N4 half the correction of the best network",
+      "simple_rule": "30-day median of weeks",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 14.7761,
+      "edge_points": null,
+      "p": 0.0002,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 15.3387,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 13.995,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "planned with a verdict, but outside the family of 16; a linear correction found afterward does as well on Bitcoin, but failed on five other coins; gain not confirmed: this is half the correction of N2, which failed the control with shuffled outcomes",
+      "source": "round-4-neural/results-first-run.json",
+      "code": "N N4 M7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        14.7761,
+        15.3387,
+        13.995
+      ],
+      "gains_over_published_model": [
+        2.14042,
+        1.28766,
+        3.28235
+      ],
+      "p_against_simple_rules": 0.0002,
+      "p_against_published_model": 0.0001,
+      "p_better": 0.0002
+    },
+    {
+      "id": "T0994",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "HAR-RV",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 12.3939,
+      "edge_points": null,
+      "p": 0.0005,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 5.80385,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 17.9105,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R HAR-RV S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        12.3939,
+        5.80385,
+        17.9105
+      ],
+      "gains_over_published_model": [
+        -2.48696,
+        -8.7631,
+        2.89556
+      ],
+      "p_against_simple_rules": 0.0005,
+      "p_against_published_model": 0.8911,
+      "p_better": 0.8911
+    },
+    {
+      "id": "T0995",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "HAR up/down",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 13.0562,
+      "edge_points": null,
+      "p": 0.0004,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 7.03586,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 18.096,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R HAR up/down S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        13.0562,
+        7.03586,
+        18.096
+      ],
+      "gains_over_published_model": [
+        -1.71208,
+        -7.34057,
+        3.115
+      ],
+      "p_against_simple_rules": 0.0004,
+      "p_against_published_model": 0.8305,
+      "p_better": 0.8305
+    },
+    {
+      "id": "T0996",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "HAR jumps",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 14.3852,
+      "edge_points": null,
+      "p": 0.0002,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 9.79828,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 18.2249,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R HAR jumps S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        14.3852,
+        9.79828,
+        18.2249
+      ],
+      "gains_over_published_model": [
+        -0.157441,
+        -4.15095,
+        3.26745
+      ],
+      "p_against_simple_rules": 0.0002,
+      "p_against_published_model": 0.547,
+      "p_better": 0.547
+    },
+    {
+      "id": "T0997",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "HARQ",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 13.1735,
+      "edge_points": null,
+      "p": 0.0004,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 7.03244,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 18.3143,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R HARQ S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        13.1735,
+        7.03244,
+        18.3143
+      ],
+      "gains_over_published_model": [
+        -1.57491,
+        -7.34452,
+        3.3732
+      ],
+      "p_against_simple_rules": 0.0004,
+      "p_against_published_model": 0.7885,
+      "p_better": 0.7885
+    },
+    {
+      "id": "T0998",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "GARCH",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 8.87386,
+      "edge_points": null,
+      "p": 0.0072,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 9.74717,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 8.14279,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R GARCH S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        8.87386,
+        9.74717,
+        8.14279
+      ],
+      "gains_over_published_model": [
+        -6.60489,
+        -4.20997,
+        -8.6588
+      ],
+      "p_against_simple_rules": 0.0072,
+      "p_against_published_model": 0.993453,
+      "p_better": 0.993453
+    },
+    {
+      "id": "T0999",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "GJR",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 7.93034,
+      "edge_points": null,
+      "p": 0.0154853,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 8.89109,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 7.12608,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R GJR S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        7.93034,
+        8.89109,
+        7.12608
+      ],
+      "gains_over_published_model": [
+        -7.70867,
+        -5.19844,
+        -9.86148
+      ],
+      "p_against_simple_rules": 0.0154853,
+      "p_against_published_model": 0.996659,
+      "p_better": 0.996659
+    },
+    {
+      "id": "T1000",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "Realized GARCH",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 1.31452,
+      "edge_points": null,
+      "p": 0.366403,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 6.52698,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -3.04895,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R Realized GARCH S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        1.31452,
+        6.52698,
+        -3.04895
+      ],
+      "gains_over_published_model": [
+        -15.4483,
+        -7.92814,
+        -21.8976
+      ],
+      "p_against_simple_rules": 0.366403,
+      "p_against_published_model": 1.0,
+      "p_better": 1.0
+    },
+    {
+      "id": "T1001",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "HAR two regimes",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 16.5662,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": 0.0007,
+      "family_size": 7,
+      "verdict": "useful, not better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 12.9622,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 19.5833,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "chosen on the years up to 2019",
+      "source": "round-4-risk/results.json",
+      "code": "R HAR two regimes S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        16.5662,
+        12.9622,
+        19.5833
+      ],
+      "gains_over_published_model": [
+        2.39414,
+        -0.497753,
+        4.87426
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.00958197,
+      "p_better": 0.00958197,
+      "p_better_corrected_in_part": 0.0670738,
+      "p_better_corrected_over_63": 0.591145,
+      "p_against_simple_rules_corrected_in_part": 0.0007,
+      "p_against_simple_rules_corrected_over_63": 0.0063
+    },
+    {
+      "id": "T1002",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "Average",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 17.0164,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 15.1403,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 18.587,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R Average S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        17.0164,
+        15.1403,
+        18.587
+      ],
+      "gains_over_published_model": [
+        2.92076,
+        2.01716,
+        3.6957
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.0104611,
+      "p_better": 0.0104611
+    },
+    {
+      "id": "T1003",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "HAR-RV",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 26.7175,
+      "edge_points": null,
+      "p": 0.0034,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 24.143,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 23.8528,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R HAR-RV S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        26.7175,
+        24.143,
+        23.8528
+      ],
+      "gains_over_published_model": [
+        5.25601,
+        1.92375,
+        9.42797
+      ],
+      "p_against_simple_rules": 0.0034,
+      "p_against_published_model": 0.0195442,
+      "p_better": 0.0195442
+    },
+    {
+      "id": "T1004",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "HAR up/down",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 26.3693,
+      "edge_points": null,
+      "p": 0.0033,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 23.5476,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 23.8108,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R HAR up/down S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        26.3693,
+        23.5476,
+        23.8108
+      ],
+      "gains_over_published_model": [
+        4.80588,
+        1.15401,
+        9.378
+      ],
+      "p_against_simple_rules": 0.0033,
+      "p_against_published_model": 0.0372837,
+      "p_better": 0.0372837
+    },
+    {
+      "id": "T1005",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "HAR jumps",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 25.4872,
+      "edge_points": null,
+      "p": 0.0044,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 28.5253,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 14.8773,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R HAR jumps S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        25.4872,
+        28.5253,
+        14.8773
+      ],
+      "gains_over_published_model": [
+        3.66539,
+        7.58967,
+        -1.24778
+      ],
+      "p_against_simple_rules": 0.0044,
+      "p_against_published_model": 0.0831533,
+      "p_better": 0.0831533
+    },
+    {
+      "id": "T1006",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "HARQ",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 26.984,
+      "edge_points": null,
+      "p": 0.0039,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 25.4122,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 22.7779,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R HARQ S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        26.984,
+        25.4122,
+        22.7779
+      ],
+      "gains_over_published_model": [
+        5.60054,
+        3.5647,
+        8.1494
+      ],
+      "p_against_simple_rules": 0.0039,
+      "p_against_published_model": 0.00896763,
+      "p_better": 0.00896763
+    },
+    {
+      "id": "T1007",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "GARCH",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 20.6946,
+      "edge_points": null,
+      "p": 0.0483,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 30.7745,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 0.0849037,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R GARCH S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        20.6946,
+        30.7745,
+        0.0849037
+      ],
+      "gains_over_published_model": [
+        -2.53079,
+        10.4977,
+        -18.8424
+      ],
+      "p_against_simple_rules": 0.0483,
+      "p_against_published_model": 0.642734,
+      "p_better": 0.642734
+    },
+    {
+      "id": "T1008",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "GJR",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 19.7359,
+      "edge_points": null,
+      "p": 0.0497,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 29.9073,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -1.08148,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R GJR S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        19.7359,
+        29.9073,
+        -1.08148
+      ],
+      "gains_over_published_model": [
+        -3.77024,
+        9.3764,
+        -20.2297
+      ],
+      "p_against_simple_rules": 0.0497,
+      "p_against_published_model": 0.718275,
+      "p_better": 0.718275
+    },
+    {
+      "id": "T1009",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "Realized GARCH",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 14.9444,
+      "edge_points": null,
+      "p": 0.0812,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 29.0787,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -11.6826,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R Realized GARCH S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        14.9444,
+        29.0787,
+        -11.6826
+      ],
+      "gains_over_published_model": [
+        -9.96498,
+        8.30517,
+        -32.8391
+      ],
+      "p_against_simple_rules": 0.0812,
+      "p_against_published_model": 0.969139,
+      "p_better": 0.969139
+    },
+    {
+      "id": "T1010",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "HAR two regimes",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 28.4778,
+      "edge_points": null,
+      "p": 0.0046,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 29.0619,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 21.4674,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R HAR two regimes S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        28.4778,
+        29.0619,
+        21.4674
+      ],
+      "gains_over_published_model": [
+        7.53178,
+        8.2835,
+        6.59063
+      ],
+      "p_against_simple_rules": 0.0046,
+      "p_against_published_model": 0.0005,
+      "p_better": 0.0046
+    },
+    {
+      "id": "T1011",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "Average",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 29.0913,
+      "edge_points": null,
+      "p": 0.0072,
+      "p_corrected": 0.0288,
+      "family_size": 7,
+      "verdict": "useful, not better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 32.3677,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 18.4703,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "chosen on the years up to 2019",
+      "source": "round-4-risk/results.json",
+      "code": "R Average S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        29.0913,
+        32.3677,
+        18.4703
+      ],
+      "gains_over_published_model": [
+        8.32495,
+        12.5575,
+        3.02582
+      ],
+      "p_against_simple_rules": 0.0072,
+      "p_against_published_model": 0.0107,
+      "p_better": 0.0107,
+      "p_better_corrected_in_part": 0.0670738,
+      "p_better_corrected_over_63": 0.642,
+      "p_against_simple_rules_corrected_in_part": 0.0288,
+      "p_against_simple_rules_corrected_over_63": 0.3888
+    },
+    {
+      "id": "T1012",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "loss limit at 5% with the mean loss beyond it",
+      "horizon": "1 day",
+      "candidate": "GJR, past surprises",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": null,
+      "edge_points": null,
+      "p": 0.0394017,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R GJR, past surprises V5",
+      "gain_unit": "hundredths of the FZ0 score",
+      "gains_over_simple_rule": [
+        6.68256,
+        3.15539,
+        6.93616
+      ],
+      "gains_over_published_model": [
+        -2.12656,
+        -0.771625,
+        -3.14906
+      ],
+      "p_against_simple_rules": 0.0394017,
+      "p_against_published_model": 0.904,
+      "p_better": 0.904
+    },
+    {
+      "id": "T1013",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "loss limit at 5% with the mean loss beyond it",
+      "horizon": "1 day",
+      "candidate": "GJR, extreme-value tail",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": null,
+      "edge_points": null,
+      "p": 0.0381457,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R GJR, extreme-value tail V5",
+      "gain_unit": "hundredths of the FZ0 score",
+      "gains_over_simple_rule": [
+        6.67898,
+        3.10214,
+        6.97006
+      ],
+      "gains_over_published_model": [
+        -2.13014,
+        -0.824877,
+        -3.11516
+      ],
+      "p_against_simple_rules": 0.0381457,
+      "p_against_published_model": 0.9042,
+      "p_better": 0.9042
+    },
+    {
+      "id": "T1014",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "loss limit at 5% with the mean loss beyond it",
+      "horizon": "1 day",
+      "candidate": "CAViaR",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": null,
+      "edge_points": null,
+      "p": 0.0176,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R CAViaR V5",
+      "gain_unit": "hundredths of the FZ0 score",
+      "gains_over_simple_rule": [
+        8.92392,
+        5.24411,
+        9.29271
+      ],
+      "gains_over_published_model": [
+        0.1148,
+        1.3171,
+        -0.792518
+      ],
+      "p_against_simple_rules": 0.0176,
+      "p_against_published_model": 0.472722,
+      "p_better": 0.472722
+    },
+    {
+      "id": "T1015",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "test",
+      "question": "loss limit at 5% with the mean loss beyond it",
+      "horizon": "1 day",
+      "candidate": "Average",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": null,
+      "edge_points": null,
+      "p": 0.0013,
+      "p_corrected": 0.0078,
+      "family_size": 7,
+      "verdict": "useful, not better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "chosen on the years up to 2019",
+      "source": "round-4-risk/results.json",
+      "code": "R Average V5",
+      "gain_unit": "hundredths of the FZ0 score",
+      "gains_over_simple_rule": [
+        9.33946,
+        5.72522,
+        9.65877
+      ],
+      "gains_over_published_model": [
+        0.530342,
+        1.79821,
+        -0.426457
+      ],
+      "p_against_simple_rules": 0.0013,
+      "p_against_published_model": 0.393952,
+      "p_better": 0.393952,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.0078,
+      "p_against_simple_rules_corrected_over_63": 0.0754
+    },
+    {
+      "id": "T1016",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "loss limit at 1% with the mean loss beyond it, six coins",
+      "horizon": "1 day",
+      "candidate": "GJR, past surprises",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": null,
+      "edge_points": null,
+      "p": 0.0051,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R GJR, past surprises V1",
+      "gain_unit": "hundredths of the FZ0 score",
+      "gains_over_simple_rule": [
+        17.8706,
+        14.8004,
+        9.7253
+      ],
+      "gains_over_published_model": [
+        -4.07247,
+        0.414938,
+        -7.45891
+      ],
+      "p_against_simple_rules": 0.0051,
+      "p_against_published_model": 0.9804,
+      "p_better": 0.9804
+    },
+    {
+      "id": "T1017",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "loss limit at 1% with the mean loss beyond it, six coins",
+      "horizon": "1 day",
+      "candidate": "GJR, extreme-value tail",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": null,
+      "edge_points": null,
+      "p": 0.0052,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R GJR, extreme-value tail V1",
+      "gain_unit": "hundredths of the FZ0 score",
+      "gains_over_simple_rule": [
+        17.5201,
+        14.3944,
+        9.41663
+      ],
+      "gains_over_published_model": [
+        -4.42299,
+        0.00897342,
+        -7.76758
+      ],
+      "p_against_simple_rules": 0.0052,
+      "p_against_published_model": 0.9893,
+      "p_better": 0.9893
+    },
+    {
+      "id": "T1018",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "loss limit at 1% with the mean loss beyond it, six coins",
+      "horizon": "1 day",
+      "candidate": "CAViaR",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": null,
+      "edge_points": null,
+      "p": 0.2649,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R CAViaR V1",
+      "gain_unit": "hundredths of the FZ0 score",
+      "gains_over_simple_rule": [
+        4.68485,
+        -14.223,
+        8.49144
+      ],
+      "gains_over_published_model": [
+        -17.2582,
+        -28.6085,
+        -8.69277
+      ],
+      "p_against_simple_rules": 0.2649,
+      "p_against_published_model": 0.999892,
+      "p_better": 0.999892
+    },
+    {
+      "id": "T1019",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "test",
+      "question": "loss limit at 1% with the mean loss beyond it, six coins",
+      "horizon": "1 day",
+      "candidate": "Average",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": null,
+      "edge_points": null,
+      "p": 0.0027,
+      "p_corrected": 0.0135,
+      "family_size": 7,
+      "verdict": "useful, not better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "chosen on the years up to 2019",
+      "source": "round-4-risk/results.json",
+      "code": "R Average V1",
+      "gain_unit": "hundredths of the FZ0 score",
+      "gains_over_simple_rule": [
+        13.2114,
+        3.07622,
+        10.3976
+      ],
+      "gains_over_published_model": [
+        -8.73169,
+        -11.3092,
+        -6.78657
+      ],
+      "p_against_simple_rules": 0.0027,
+      "p_against_published_model": 0.989,
+      "p_better": 0.989,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.0135,
+      "p_against_simple_rules_corrected_over_63": 0.1539
+    },
+    {
+      "id": "T1020",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "Paths, GJR",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 3.12406,
+      "edge_points": null,
+      "p": 0.1133,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 3.67477,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 0.236906,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R Paths, GJR F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.12406,
+        3.67477,
+        0.236906
+      ],
+      "gains_over_published_model": [
+        -1.0493,
+        0.434119,
+        -2.97042
+      ],
+      "p_against_simple_rules": 0.1133,
+      "p_against_published_model": 0.8029,
+      "p_better": 0.8029
+    },
+    {
+      "id": "T1021",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "Best swing model",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 4.91534,
+      "edge_points": null,
+      "p": 0.02,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 4.94321,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 2.74645,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R Best swing model F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        4.91534,
+        4.94321,
+        2.74645
+      ],
+      "gains_over_published_model": [
+        0.819144,
+        1.74523,
+        -0.380192
+      ],
+      "p_against_simple_rules": 0.02,
+      "p_against_published_model": 0.155937,
+      "p_better": 0.155937
+    },
+    {
+      "id": "T1022",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "test",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "Self-exciting",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 4.27411,
+      "edge_points": null,
+      "p": 0.0354,
+      "p_corrected": 0.0708,
+      "family_size": 7,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 2.12501,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 4.91423,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "chosen on the years up to 2019",
+      "source": "round-4-risk/results.json",
+      "code": "R Self-exciting F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        4.27411,
+        2.12501,
+        4.91423
+      ],
+      "gains_over_published_model": [
+        0.150294,
+        -1.16778,
+        1.85728
+      ],
+      "p_against_simple_rules": 0.0354,
+      "p_against_published_model": 0.432416,
+      "p_better": 0.432416,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.0708,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1023",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "Boosting",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 4.16161,
+      "edge_points": null,
+      "p": 0.0471,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 3.76552,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 2.52566,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R Boosting F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        4.16161,
+        3.76552,
+        2.52566
+      ],
+      "gains_over_published_model": [
+        0.0329494,
+        0.527927,
+        -0.608075
+      ],
+      "p_against_simple_rules": 0.0471,
+      "p_against_published_model": 0.485958,
+      "p_better": 0.485958
+    },
+    {
+      "id": "T1024",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "difficulty falls by 5% or more",
+      "horizon": "next adjustment",
+      "candidate": "Published distribution",
+      "simple_rule": "past frequency",
+      "period": "2020 to December 22, 2026",
+      "n": 182,
+      "gain_percent": 24.1819,
+      "edge_points": null,
+      "p": 0.0915878,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 78,
+          "gain_percent": 39.4577,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 104,
+          "gain_percent": 2.38286,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R Published distribution D5",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        24.1819,
+        39.4577,
+        2.38286
+      ],
+      "gains_over_published_model": [
+        43.7124,
+        33.0362,
+        50.0193
+      ],
+      "p_against_simple_rules": 0.0915878,
+      "p_against_published_model": 0.0001,
+      "p_better": 0.0915878
+    },
+    {
+      "id": "T1025",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "test",
+      "question": "difficulty falls by 5% or more",
+      "horizon": "next adjustment",
+      "candidate": "Past surprises",
+      "simple_rule": "past frequency",
+      "period": "2020 to December 22, 2026",
+      "n": 182,
+      "gain_percent": 35.9063,
+      "edge_points": null,
+      "p": 0.0140393,
+      "p_corrected": 0.0421179,
+      "family_size": 7,
+      "verdict": "useful, not better",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 78,
+          "gain_percent": 46.6453,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 104,
+          "gain_percent": 20.2534,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "chosen on the years up to 2019",
+      "source": "round-4-risk/results.json",
+      "code": "R Past surprises D5",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        35.9063,
+        46.6453,
+        20.2534
+      ],
+      "gains_over_published_model": [
+        52.4166,
+        40.9861,
+        59.1692
+      ],
+      "p_against_simple_rules": 0.0140393,
+      "p_against_published_model": 0.0001,
+      "p_better": 0.0140393,
+      "p_better_corrected_in_part": 0.0701965,
+      "p_better_corrected_over_63": 0.814279,
+      "p_against_simple_rules_corrected_in_part": 0.0421179,
+      "p_against_simple_rules_corrected_over_63": 0.701965
+    },
+    {
+      "id": "T1026",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "a day with fewer than 115 blocks within the horizon",
+      "horizon": "7 days",
+      "candidate": "Power of 7 days",
+      "simple_rule": "past frequency",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 11.7238,
+      "edge_points": null,
+      "p": 0.085,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 24.9057,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -6.39893,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R Power of 7 days B7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        11.7238,
+        24.9057,
+        -6.39893
+      ],
+      "gains_over_published_model": [
+        12.5632,
+        25.6064,
+        -5.36126
+      ],
+      "p_against_simple_rules": 0.085,
+      "p_against_published_model": 0.076,
+      "p_better": 0.085
+    },
+    {
+      "id": "T1027",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "test",
+      "question": "a day with fewer than 115 blocks within the horizon",
+      "horizon": "7 days",
+      "candidate": "Power of 14 days",
+      "simple_rule": "past frequency",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 7.41562,
+      "edge_points": null,
+      "p": 0.0959,
+      "p_corrected": 0.0959,
+      "family_size": 7,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 13.5585,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -1.02968,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "chosen on the years up to 2019",
+      "source": "round-4-risk/results.json",
+      "code": "R Power of 14 days B7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        7.41562,
+        13.5585,
+        -1.02968
+      ],
+      "gains_over_published_model": [
+        8.29593,
+        14.365,
+        -0.044379
+      ],
+      "p_against_simple_rules": 0.0959,
+      "p_against_published_model": 0.0835,
+      "p_better": 0.0959,
+      "p_better_corrected_in_part": 0.3836,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.0959,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1028",
+      "round": "round 4, risk models",
+      "run": "first run",
+      "kind": "candidate",
+      "question": "a day with fewer than 115 blocks within the horizon",
+      "horizon": "7 days",
+      "candidate": "Power of 28 days",
+      "simple_rule": "past frequency",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 3.25592,
+      "edge_points": null,
+      "p": 0.1745,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "not chosen",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 7.1978,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -2.16345,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-risk/results.json",
+      "code": "R Power of 28 days B7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.25592,
+        7.1978,
+        -2.16345
+      ],
+      "gains_over_published_model": [
+        4.17578,
+        8.06366,
+        -1.16709
+      ],
+      "p_against_simple_rules": 0.1745,
+      "p_against_published_model": 0.1379,
+      "p_better": 0.1745
+    },
+    {
+      "id": "T1029",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "G1 financial stress",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -8.49938,
+      "edge_points": null,
+      "p": 0.9739,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": -4.22889,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -12.3957,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G1 S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -8.49938,
+        -4.22889,
+        -12.3957
+      ],
+      "gains_over_published_model": [
+        -2.40016,
+        -6.28107,
+        0.668739
+      ],
+      "p_against_simple_rules": 0.9739,
+      "p_against_published_model": 0.891818,
+      "p_better": 0.9739,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1030",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "G2 interest rates and dollar",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -8.0212,
+      "edge_points": null,
+      "p": 0.9627,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 1.50342,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -16.7114,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G2 S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -8.0212,
+        1.50342,
+        -16.7114
+      ],
+      "gains_over_published_model": [
+        -1.94886,
+        -0.435896,
+        -3.14527
+      ],
+      "p_against_simple_rules": 0.9627,
+      "p_against_published_model": 0.98113,
+      "p_better": 0.98113,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1031",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "G3 calendar of announcements",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -5.987,
+      "edge_points": null,
+      "p": 0.8964,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 2.03842,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -13.3093,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G3 S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -5.987,
+        2.03842,
+        -13.3093
+      ],
+      "gains_over_published_model": [
+        -0.0290137,
+        0.109635,
+        -0.138653
+      ],
+      "p_against_simple_rules": 0.8964,
+      "p_against_published_model": 0.6537,
+      "p_better": 0.8964,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1032",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "1 day",
+      "candidate": "G4 all signals, shrunk",
+      "simple_rule": "7-day mean, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -5.54277,
+      "edge_points": null,
+      "p": 0.880037,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 2.58131,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -12.9551,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G4 S1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -5.54277,
+        2.58131,
+        -12.9551
+      ],
+      "gains_over_published_model": [
+        0.390242,
+        0.663218,
+        0.174381
+      ],
+      "p_against_simple_rules": 0.880037,
+      "p_against_published_model": 0.0476,
+      "p_better": 0.880037,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1033",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "G1 financial stress",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 19.2119,
+      "edge_points": null,
+      "p": 0.0379,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 26.0698,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 2.99746,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G1 S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        19.2119,
+        26.0698,
+        2.99746
+      ],
+      "gains_over_published_model": [
+        1.51242,
+        3.29329,
+        -0.408064
+      ],
+      "p_against_simple_rules": 0.0379,
+      "p_against_published_model": 0.1202,
+      "p_better": 0.1202,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1034",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "G2 interest rates and dollar",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 17.687,
+      "edge_points": null,
+      "p": 0.0145,
+      "p_corrected": 0.58,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 18.5748,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 9.47877,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G2 S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        17.687,
+        18.5748,
+        9.47877
+      ],
+      "gains_over_published_model": [
+        -0.346631,
+        -6.51078,
+        6.30079
+      ],
+      "p_against_simple_rules": 0.0145,
+      "p_against_published_model": 0.6077,
+      "p_better": 0.6077,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 0.58,
+      "p_against_simple_rules_corrected_over_63": 0.7105
+    },
+    {
+      "id": "T1035",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "G3 calendar of announcements",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 18.0579,
+      "edge_points": null,
+      "p": 0.0384,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 23.657,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 3.46083,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G3 S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        18.0579,
+        23.657,
+        3.46083
+      ],
+      "gains_over_published_model": [
+        0.105594,
+        0.137143,
+        0.071571
+      ],
+      "p_against_simple_rules": 0.0384,
+      "p_against_published_model": 0.345707,
+      "p_better": 0.345707,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1036",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing",
+      "horizon": "7 days",
+      "candidate": "G4 all signals, shrunk",
+      "simple_rule": "365-day mean",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 18.1963,
+      "edge_points": null,
+      "p": 0.0337,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 23.4183,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 4.12488,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G4 S7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        18.1963,
+        23.4183,
+        4.12488
+      ],
+      "gains_over_published_model": [
+        0.274299,
+        -0.175106,
+        0.758938
+      ],
+      "p_against_simple_rules": 0.0337,
+      "p_against_published_model": 0.2385,
+      "p_better": 0.2385,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1037",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "90% range of the price change",
+      "horizon": "1 day",
+      "candidate": "G1 financial stress",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -0.480945,
+      "edge_points": null,
+      "p": 0.60159,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": -3.24231,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 2.7316,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G1 Q1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.480945,
+        -3.24231,
+        2.7316
+      ],
+      "gains_over_published_model": [
+        -2.41485,
+        -4.39551,
+        -0.0703808
+      ],
+      "p_against_simple_rules": 0.60159,
+      "p_against_published_model": 0.997122,
+      "p_better": 0.997122,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1038",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "90% range of the price change",
+      "horizon": "1 day",
+      "candidate": "G2 interest rates and dollar",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 1.41951,
+      "edge_points": null,
+      "p": 0.198111,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 0.164712,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 2.87933,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G2 Q1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        1.41951,
+        0.164712,
+        2.87933
+      ],
+      "gains_over_published_model": [
+        -0.477819,
+        -0.950431,
+        0.0816037
+      ],
+      "p_against_simple_rules": 0.198111,
+      "p_against_published_model": 0.968935,
+      "p_better": 0.968935,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1039",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "90% range of the price change",
+      "horizon": "1 day",
+      "candidate": "G3 calendar of announcements",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 1.95615,
+      "edge_points": null,
+      "p": 0.120928,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 1.23984,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 2.78951,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G3 Q1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        1.95615,
+        1.23984,
+        2.78951
+      ],
+      "gains_over_published_model": [
+        0.0691511,
+        0.136701,
+        -0.0108069
+      ],
+      "p_against_simple_rules": 0.120928,
+      "p_against_published_model": 0.194667,
+      "p_better": 0.194667,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1040",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "90% range of the price change",
+      "horizon": "1 day",
+      "candidate": "G4 all signals, shrunk",
+      "simple_rule": "last 365 days, weekday",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 1.8104,
+      "edge_points": null,
+      "p": 0.138043,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 0.96243,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": 2.79692,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G4 Q1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        1.8104,
+        0.96243,
+        2.79692
+      ],
+      "gains_over_published_model": [
+        -0.0794074,
+        -0.143803,
+        -0.00318338
+      ],
+      "p_against_simple_rules": 0.138043,
+      "p_against_published_model": 0.844831,
+      "p_better": 0.844831,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1041",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "G1 financial stress",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 3.97476,
+      "edge_points": null,
+      "p": 0.0682,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 2.80814,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 3.33394,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G1 F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.97476,
+        2.80814,
+        3.33394
+      ],
+      "gains_over_published_model": [
+        -0.161959,
+        -0.461667,
+        0.226181
+      ],
+      "p_against_simple_rules": 0.0682,
+      "p_against_published_model": 0.6255,
+      "p_better": 0.6255,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1042",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "G2 interest rates and dollar",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 3.24149,
+      "edge_points": null,
+      "p": 0.0376,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 2.61745,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 1.88053,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G2 F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.24149,
+        2.61745,
+        1.88053
+      ],
+      "gains_over_published_model": [
+        -0.926818,
+        -0.658772,
+        -1.27395
+      ],
+      "p_against_simple_rules": 0.0376,
+      "p_against_published_model": 0.909196,
+      "p_better": 0.909196,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1043",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "G3 calendar of announcements",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 3.67565,
+      "edge_points": null,
+      "p": 0.0528,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 2.85802,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 2.57551,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G3 F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.67565,
+        2.85802,
+        2.57551
+      ],
+      "gains_over_published_model": [
+        -0.473953,
+        -0.410113,
+        -0.556629
+      ],
+      "p_against_simple_rules": 0.0528,
+      "p_against_published_model": 0.8849,
+      "p_better": 0.8849,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1044",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "fall of 10% or more within the horizon",
+      "horizon": "7 days",
+      "candidate": "G4 all signals, shrunk",
+      "simple_rule": "last 365 days",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 3.9786,
+      "edge_points": null,
+      "p": 0.0383,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 3.36378,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 2.62222,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G G4 F7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        3.9786,
+        3.36378,
+        2.62222
+      ],
+      "gains_over_published_model": [
+        -0.157953,
+        0.112664,
+        -0.508418
+      ],
+      "p_against_simple_rules": 0.0383,
+      "p_against_published_model": 0.7121,
+      "p_better": 0.7121,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1045",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "1 day",
+      "candidate": "P1 liquidity",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 0.186568,
+      "edge_points": null,
+      "p": 0.217,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 0.321942,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -0.0750501,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P1 C1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        0.186568,
+        0.321942,
+        -0.0750501
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.217,
+      "p_against_published_model": null,
+      "p_better": 0.217,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1046",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "1 day",
+      "candidate": "P2 real interest rate and dollar",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -0.0917262,
+      "edge_points": null,
+      "p": 0.893761,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": -0.0416702,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -0.188463,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P2 C1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.0917262,
+        -0.0416702,
+        -0.188463
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.893761,
+      "p_against_published_model": null,
+      "p_better": 0.893761,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1047",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "1 day",
+      "candidate": "P3 change of stress",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -0.0175456,
+      "edge_points": null,
+      "p": 0.5741,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 0.0409078,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -0.130511,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P3 C1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.0175456,
+        0.0409078,
+        -0.130511
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.5741,
+      "p_against_published_model": null,
+      "p_better": 0.5741,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1048",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "1 day",
+      "candidate": "P4 all signals, shrunk",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": 0.1096,
+      "edge_points": null,
+      "p": 0.2855,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 0.258134,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -0.177453,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P4 C1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        0.1096,
+        0.258134,
+        -0.177453
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.2855,
+      "p_against_published_model": null,
+      "p_better": 0.2855,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1049",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "1 day",
+      "candidate": "P1 liquidity",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -0.033964,
+      "edge_points": null,
+      "p": 0.5645,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": 0.125781,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -0.233706,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P1 D1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.033964,
+        0.125781,
+        -0.233706
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.5645,
+      "p_against_published_model": null,
+      "p_better": 0.5645,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1050",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "1 day",
+      "candidate": "P2 real interest rate and dollar",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -0.192134,
+      "edge_points": null,
+      "p": 0.889816,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": -0.26389,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -0.217483,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P2 D1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.192134,
+        -0.26389,
+        -0.217483
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.889816,
+      "p_against_published_model": null,
+      "p_better": 0.889816,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1051",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "1 day",
+      "candidate": "P3 change of stress",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -0.108595,
+      "edge_points": null,
+      "p": 0.704368,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": -0.0664843,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -0.219716,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P3 D1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.108595,
+        -0.0664843,
+        -0.219716
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.704368,
+      "p_against_published_model": null,
+      "p_better": 0.704368,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1052",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "1 day",
+      "candidate": "P4 all signals, shrunk",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2546,
+      "gain_percent": -0.0772482,
+      "edge_points": null,
+      "p": 0.653151,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1095,
+          "gain_percent": -0.0154363,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1451,
+          "gain_percent": -0.203197,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P4 D1",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.0772482,
+        -0.0154363,
+        -0.203197
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.653151,
+      "p_against_published_model": null,
+      "p_better": 0.653151,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1053",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "7 days",
+      "candidate": "P1 liquidity",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 1.03732,
+      "edge_points": null,
+      "p": 0.2279,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 2.03938,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -0.770795,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P1 C7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        1.03732,
+        2.03938,
+        -0.770795
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.2279,
+      "p_against_published_model": null,
+      "p_better": 0.2279,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1054",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "7 days",
+      "candidate": "P2 real interest rate and dollar",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": -0.753735,
+      "edge_points": null,
+      "p": 0.929386,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": -0.807523,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -0.656681,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P2 C7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.753735,
+        -0.807523,
+        -0.656681
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.929386,
+      "p_against_published_model": null,
+      "p_better": 0.929386,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1055",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "7 days",
+      "candidate": "P3 change of stress",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 0.263903,
+      "edge_points": null,
+      "p": 0.362744,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 0.287936,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 0.220539,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P3 C7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        0.263903,
+        0.287936,
+        0.220539
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.362744,
+      "p_against_published_model": null,
+      "p_better": 0.362744,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1056",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "7 days",
+      "candidate": "P4 all signals, shrunk",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 0.431426,
+      "edge_points": null,
+      "p": 0.3223,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 0.92055,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -0.45114,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P4 C7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        0.431426,
+        0.92055,
+        -0.45114
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.3223,
+      "p_against_published_model": null,
+      "p_better": 0.3223,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1057",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "7 days",
+      "candidate": "P1 liquidity",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 0.139031,
+      "edge_points": null,
+      "p": 0.438024,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 0.435924,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -0.176997,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P1 D7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        0.139031,
+        0.435924,
+        -0.176997
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.438024,
+      "p_against_published_model": null,
+      "p_better": 0.438024,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1058",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "7 days",
+      "candidate": "P2 real interest rate and dollar",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": -0.023823,
+      "edge_points": null,
+      "p": 0.509795,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 0.127206,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -0.230209,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P2 D7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.023823,
+        0.127206,
+        -0.230209
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.509795,
+      "p_against_published_model": null,
+      "p_better": 0.509795,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1059",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "7 days",
+      "candidate": "P3 change of stress",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": -0.160232,
+      "edge_points": null,
+      "p": 0.567166,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": -0.364636,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": -0.0992084,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P3 D7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.160232,
+        -0.364636,
+        -0.0992084
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.567166,
+      "p_against_published_model": null,
+      "p_better": 0.567166,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1060",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "7 days",
+      "candidate": "P4 all signals, shrunk",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2534,
+      "gain_percent": 0.280542,
+      "edge_points": null,
+      "p": 0.386667,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1089,
+          "gain_percent": 0.256316,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1445,
+          "gain_percent": 0.206354,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P4 D7",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        0.280542,
+        0.256316,
+        0.206354
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.386667,
+      "p_against_published_model": null,
+      "p_better": 0.386667,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1061",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "30 days",
+      "candidate": "P1 liquidity",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2488,
+      "gain_percent": 1.82375,
+      "edge_points": null,
+      "p": 0.246561,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1066,
+          "gain_percent": 3.70221,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1422,
+          "gain_percent": -1.48629,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P1 C30",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        1.82375,
+        3.70221,
+        -1.48629
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.246561,
+      "p_against_published_model": null,
+      "p_better": 0.246561,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1062",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "30 days",
+      "candidate": "P2 real interest rate and dollar",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2488,
+      "gain_percent": -1.76982,
+      "edge_points": null,
+      "p": 0.895518,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1066,
+          "gain_percent": -0.546069,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1422,
+          "gain_percent": -3.9262,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P2 C30",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -1.76982,
+        -0.546069,
+        -3.9262
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.895518,
+      "p_against_published_model": null,
+      "p_better": 0.895518,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1063",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "30 days",
+      "candidate": "P3 change of stress",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2488,
+      "gain_percent": 0.0737926,
+      "edge_points": null,
+      "p": 0.428549,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1066,
+          "gain_percent": 0.0604388,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1422,
+          "gain_percent": 0.0973234,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P3 C30",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        0.0737926,
+        0.0604388,
+        0.0973234
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.428549,
+      "p_against_published_model": null,
+      "p_better": 0.428549,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1064",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "size of the price change",
+      "horizon": "30 days",
+      "candidate": "P4 all signals, shrunk",
+      "simple_rule": "no change",
+      "period": "2020 to December 22, 2026",
+      "n": 2488,
+      "gain_percent": 0.22652,
+      "edge_points": null,
+      "p": 0.434835,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1066,
+          "gain_percent": 1.46334,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1422,
+          "gain_percent": -1.95288,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P4 C30",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        0.22652,
+        1.46334,
+        -1.95288
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.434835,
+      "p_against_published_model": null,
+      "p_better": 0.434835,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1065",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "30 days",
+      "candidate": "P1 liquidity",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2488,
+      "gain_percent": 0.212451,
+      "edge_points": null,
+      "p": 0.5019,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1066,
+          "gain_percent": -1.13491,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1422,
+          "gain_percent": 0.263093,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P1 D30",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        0.212451,
+        -1.13491,
+        0.263093
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.5019,
+      "p_against_published_model": null,
+      "p_better": 0.5019,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1066",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "30 days",
+      "candidate": "P2 real interest rate and dollar",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2488,
+      "gain_percent": -0.499195,
+      "edge_points": null,
+      "p": 0.894332,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1066,
+          "gain_percent": -1.90068,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1422,
+          "gain_percent": -0.414498,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P2 D30",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.499195,
+        -1.90068,
+        -0.414498
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.894332,
+      "p_against_published_model": null,
+      "p_better": 0.894332,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1067",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "30 days",
+      "candidate": "P3 change of stress",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2488,
+      "gain_percent": -0.140024,
+      "edge_points": null,
+      "p": 0.5499,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1066,
+          "gain_percent": -1.74636,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1422,
+          "gain_percent": 0.103216,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P3 D30",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.140024,
+        -1.74636,
+        0.103216
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.5499,
+      "p_against_published_model": null,
+      "p_better": 0.5499,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1068",
+      "round": "round 4, economic data",
+      "run": "first run",
+      "kind": "test",
+      "question": "direction of the price, all days",
+      "horizon": "30 days",
+      "candidate": "P4 all signals, shrunk",
+      "simple_rule": "one half",
+      "period": "2020 to December 22, 2026",
+      "n": 2488,
+      "gain_percent": -0.141669,
+      "edge_points": null,
+      "p": 0.5451,
+      "p_corrected": 1.0,
+      "family_size": 40,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": 1066,
+          "gain_percent": -1.43798,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": 1422,
+          "gain_percent": -0.133107,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "there is no published model for the price",
+      "source": "round-4-global/results-first-run.json",
+      "code": "G P4 D30",
+      "gain_unit": "percent",
+      "gains_over_simple_rule": [
+        -0.141669,
+        -1.43798,
+        -0.133107
+      ],
+      "gains_over_published_model": null,
+      "p_against_simple_rules": 0.5451,
+      "p_against_published_model": null,
+      "p_better": 0.5451,
+      "p_better_corrected_in_part": 1.0,
+      "p_better_corrected_over_63": 1.0,
+      "p_against_simple_rules_corrected_in_part": 1.0,
+      "p_against_simple_rules_corrected_over_63": 1.0
+    },
+    {
+      "id": "T1069",
+      "round": "round 4, second program",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day",
+      "horizon": "1 day",
+      "candidate": "linear correction, published inputs only",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2020 to December 22, 2026",
+      "n": null,
+      "gain_percent": 2.27,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": null,
+          "gain_percent": 1.36,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": null,
+          "gain_percent": 3.37,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "found after the results; here the opponent is the published model",
+      "source": "checks/round-4-second-program/explore_median2.txt"
+    },
+    {
+      "id": "T1070",
+      "round": "round 4, second program",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day",
+      "horizon": "1 day",
+      "candidate": "linear correction, plus 90-day mean",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2020 to December 22, 2026",
+      "n": null,
+      "gain_percent": 2.41,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": null,
+          "gain_percent": 1.66,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": null,
+          "gain_percent": 3.3,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "found after the results; here the opponent is the published model",
+      "source": "checks/round-4-second-program/explore_median2.txt"
+    },
+    {
+      "id": "T1071",
+      "round": "round 4, second program",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day",
+      "horizon": "1 day",
+      "candidate": "linear correction, all 12 inputs of N1",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2020 to December 22, 2026",
+      "n": null,
+      "gain_percent": 2.77,
+      "edge_points": null,
+      "p": 0.0003,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": null,
+          "gain_percent": 2.31,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": null,
+          "gain_percent": 3.33,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "found after the results; here the opponent is the published model",
+      "source": "checks/round-4-second-program/explore_median2.txt"
+    },
+    {
+      "id": "T1072",
+      "round": "round 4, second program",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day",
+      "horizon": "1 day",
+      "candidate": "linear correction, 12 inputs plus hourly detail",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2020 to December 22, 2026",
+      "n": null,
+      "gain_percent": 2.47,
+      "edge_points": null,
+      "p": 0.0112,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": null,
+          "gain_percent": 1.74,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": null,
+          "gain_percent": 3.35,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "found after the results; here the opponent is the published model",
+      "source": "checks/round-4-second-program/explore_median2.txt"
+    },
+    {
+      "id": "T1073",
+      "round": "round 4, second program",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day",
+      "horizon": "7 days",
+      "candidate": "linear correction, published inputs only",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2020 to December 22, 2026",
+      "n": null,
+      "gain_percent": 2.34,
+      "edge_points": null,
+      "p": 0.0038,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": null,
+          "gain_percent": -0.57,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": null,
+          "gain_percent": 6.25,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "found after the results; here the opponent is the published model",
+      "source": "checks/round-4-second-program/explore_median2.txt"
+    },
+    {
+      "id": "T1074",
+      "round": "round 4, second program",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day",
+      "horizon": "7 days",
+      "candidate": "linear correction, plus 90-day mean",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2020 to December 22, 2026",
+      "n": null,
+      "gain_percent": 2.66,
+      "edge_points": null,
+      "p": 0.0013,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": null,
+          "gain_percent": -0.41,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": null,
+          "gain_percent": 6.77,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "found after the results; here the opponent is the published model",
+      "source": "checks/round-4-second-program/explore_median2.txt"
+    },
+    {
+      "id": "T1075",
+      "round": "round 4, second program",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day",
+      "horizon": "7 days",
+      "candidate": "linear correction, all 12 inputs of N1",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2020 to December 22, 2026",
+      "n": null,
+      "gain_percent": 3.53,
+      "edge_points": null,
+      "p": 0.0008,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": null,
+          "gain_percent": 0.81,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": null,
+          "gain_percent": 7.17,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "found after the results; here the opponent is the published model",
+      "source": "checks/round-4-second-program/explore_median2.txt"
+    },
+    {
+      "id": "T1076",
+      "round": "round 4, second program",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day",
+      "horizon": "7 days",
+      "candidate": "linear correction, 12 inputs plus hourly detail",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2020 to December 22, 2026",
+      "n": null,
+      "gain_percent": 4.34,
+      "edge_points": null,
+      "p": 0.0001,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [
+        {
+          "period": "2020 to 2022",
+          "n": null,
+          "gain_percent": 2.09,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": null,
+          "gain_percent": 7.35,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "found after the results; here the opponent is the published model",
+      "source": "checks/round-4-second-program/explore_median2.txt"
+    },
+    {
+      "id": "T1077",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing of a typical day, five coins",
+      "horizon": "1 day",
+      "candidate": "linear correction",
+      "simple_rule": "7-day median, weekday",
+      "period": "2021 to December 2026",
+      "n": 2181,
+      "gain_percent": null,
+      "edge_points": null,
+      "p": 0.999863,
+      "p_corrected": 1.0,
+      "family_size": 2,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2021 to 2022",
+          "n": null,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": null,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "found on Bitcoin after the tests of round 4; this plan was written before it was tried on other coins",
+      "source": "round-4-coins/results.json",
+      "gain_unit": "percent of the error without the correction",
+      "gains_over_simple_rule": [
+        7.36,
+        7.8,
+        7.05
+      ],
+      "gains_over_published_model": [
+        -2.15,
+        -3.98,
+        -0.85
+      ],
+      "p_against_simple_rules": 0.0001,
+      "p_against_published_model": 0.9999,
+      "p_better": 0.999863
+    },
+    {
+      "id": "T1078",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, ETH",
+      "horizon": "1 day",
+      "candidate": "linear correction",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2021-01-01 to December 2026",
+      "n": 2181,
+      "gain_percent": -2.32,
+      "edge_points": null,
+      "p": 0.999894,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "single coin, not corrected; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1079",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, LTC",
+      "horizon": "1 day",
+      "candidate": "linear correction",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2021-01-01 to December 2026",
+      "n": 2181,
+      "gain_percent": -2.2,
+      "edge_points": null,
+      "p": 0.992438,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "single coin, not corrected; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1080",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, XRP",
+      "horizon": "1 day",
+      "candidate": "linear correction",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2021-01-01 to December 2026",
+      "n": 2181,
+      "gain_percent": -1.21,
+      "edge_points": null,
+      "p": 0.920415,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "single coin, not corrected; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1081",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, BCH",
+      "horizon": "1 day",
+      "candidate": "linear correction",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2022-01-01 to December 2026",
+      "n": 1816,
+      "gain_percent": 0.54,
+      "edge_points": null,
+      "p": 0.0817085,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "single coin, not corrected; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1082",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, XLM",
+      "horizon": "1 day",
+      "candidate": "linear correction",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2024-01-01 to December 2026",
+      "n": 1086,
+      "gain_percent": -4.57,
+      "edge_points": null,
+      "p": 0.995247,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "single coin, not corrected; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1083",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, five coins",
+      "horizon": "1 day",
+      "candidate": "linear correction with the coefficients of Bitcoin",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2021 to December 2026",
+      "n": 2181,
+      "gain_percent": -3.99,
+      "edge_points": null,
+      "p": 1.0,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "planned without a verdict; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1084",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "test",
+      "question": "price swing of a typical day, five coins",
+      "horizon": "7 days",
+      "candidate": "linear correction",
+      "simple_rule": "30-day median of weeks",
+      "period": "2021 to December 2026",
+      "n": 2175,
+      "gain_percent": null,
+      "edge_points": null,
+      "p": 0.993743,
+      "p_corrected": 1.0,
+      "family_size": 2,
+      "verdict": "failed",
+      "other_periods": [
+        {
+          "period": "2021 to 2022",
+          "n": null,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        },
+        {
+          "period": "2023 to December 22, 2026",
+          "n": null,
+          "gain_percent": null,
+          "p": null,
+          "p_corrected": null
+        }
+      ],
+      "remark": "found on Bitcoin after the tests of round 4; this plan was written before it was tried on other coins",
+      "source": "round-4-coins/results.json",
+      "gain_unit": "percent of the error without the correction",
+      "gains_over_simple_rule": [
+        5.83,
+        4.35,
+        6.87
+      ],
+      "gains_over_published_model": [
+        -4.62,
+        -4.15,
+        -4.95
+      ],
+      "p_against_simple_rules": 0.0785,
+      "p_against_published_model": 0.9937,
+      "p_better": 0.993743
+    },
+    {
+      "id": "T1085",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, ETH",
+      "horizon": "7 days",
+      "candidate": "linear correction",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2022-01-01 to December 2026",
+      "n": 1810,
+      "gain_percent": -17.31,
+      "edge_points": null,
+      "p": 0.999965,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "single coin, not corrected; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1086",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, LTC",
+      "horizon": "7 days",
+      "candidate": "linear correction",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2021-01-01 to December 2026",
+      "n": 2175,
+      "gain_percent": -0.46,
+      "edge_points": null,
+      "p": 0.6615,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "single coin, not corrected; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1087",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, XRP",
+      "horizon": "7 days",
+      "candidate": "linear correction",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2021-01-01 to December 2026",
+      "n": 2175,
+      "gain_percent": 2.15,
+      "edge_points": null,
+      "p": 0.2568,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "single coin, not corrected; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1088",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, BCH",
+      "horizon": "7 days",
+      "candidate": "linear correction",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2022-01-01 to December 2026",
+      "n": 1810,
+      "gain_percent": -0.18,
+      "edge_points": null,
+      "p": 0.571026,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "single coin, not corrected; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1089",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, XLM",
+      "horizon": "7 days",
+      "candidate": "linear correction",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2024-01-01 to December 2026",
+      "n": 1080,
+      "gain_percent": -4.21,
+      "edge_points": null,
+      "p": 0.840414,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "single coin, not corrected; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
+    },
+    {
+      "id": "T1090",
+      "round": "follow-up to round 4, other coins",
+      "run": "first run",
+      "kind": "check",
+      "question": "price swing of a typical day, five coins",
+      "horizon": "7 days",
+      "candidate": "linear correction with the coefficients of Bitcoin",
+      "simple_rule": "published model aimed at the typical day",
+      "period": "2021 to December 2026",
+      "n": 2175,
+      "gain_percent": -11.33,
+      "edge_points": null,
+      "p": 0.999949,
+      "p_corrected": null,
+      "family_size": null,
+      "verdict": "reported",
+      "other_periods": [],
+      "remark": "planned without a verdict; here the opponent is the published model",
+      "source": "round-4-coins/results.json"
     }
   ]
 }

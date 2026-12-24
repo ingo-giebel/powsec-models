@@ -2,7 +2,7 @@
 title: "PoW Security Models checks of the forecast research"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models checks of the forecast research
 
-This directory holds programs that try to refute the results: second implementations, stress tests and an audit. All were written after the results they check.
+This directory holds programs that try to refute the results: second implementations, stress tests and audits. It covers the forecast research and also three questions about the large simulation of the paper: its warning signals, the cause of its collapse, and the size of one forced sale. All programs were written after the results they check.
 
 ## 1. What they found
 
@@ -28,6 +28,24 @@ This directory holds programs that try to refute the results: second implementat
 
 **Round 3, audit.** The audit reproduced all 75 corrected p-values, the bands over the horizons and the calibration, and put volume and span through stress tests. It changed no verdict.
 
+**Further one-year rules.** The 10% fall also beats the frequency of the last 365 days, over all years since 2019 (+5.4%) and since 2023 (+3.1%).
+
+**Plain units.** Two programs measured the average miss instead of the error score. For swings, the gain is small from 2016 to 2022. Since 2023 there is none for one day, and for seven days a plain 30-day average is better. The programs also counted the tests of the first comparison and of rounds 1 to 3 and tried one correction over all of them.
+
+**Simple blend for the difficulty.** A plain blend of two simple rules is about as good as the published difficulty model: 2.88 against 2.71 points of average miss from 2016 to 2022 (p = 0.58) and 2.04 against 2.13 since 2023 (p = 0.18). We tried it after the test.
+
+**Round 4, second program.** It rebuilt targets, published forecasts, rules, scores and tests from the raw files. It repeated the scores of all networks and risk models and 13 of the 40 tests of economic data. All verdicts are the same. It did not train networks. It also corrected all 63 tests together (`check_all.py`) and found, after the results, that on Bitcoin a linear correction does as well as the networks for the typical day (`explore_median.py`, `explore_median2.py`). The [follow-up on other coins](../round-4-coins/README.md) then failed.
+
+**Round 4, audit.** The audit trained two of the networks with its own code and rebuilt several risk models and economic signals. The numbers differ a little, because training starts at random and some details are its own; no verdict changed. Three first attempts that stopped with a program error are not included.
+
+**Round 4, review.** A later review rebuilt the follow-up on other coins from its plan (`alignment.py`), then with the same conventions as the first program (`match.py`), and reached the same two failures. It also compared the paper's data file with the results (`figures.py`, `validate.py`). It found that corrected p-values had been computed from rounded ones and that two kinds of fits had been measured against different guesses. The paper was corrected; the output shows the state before.
+
+**Simulation, warning signals.** A second program first used only the text of the paper (`recount-stage-text.py`) and did not reach the numbers of the combined signal, because the text left out some rules. After reading the source, it reproduced all 15 rows of the table (`recount.py`). The paper now states these rules.
+
+**Simulation, cause of the collapse.** The simulation was run again with single parts switched off. Two kinds of sales cause the collapse together: withdrawals from funds and forced sales by leveraged traders. This explains the simulation, not the market. The program `channels.py` writes the settings, `no-stock-returns.patch` changes the simulation program for one variant, and `analyze.py`, `ch_table.py` and `bench.py` make the tables. They expect a copy of this repository as working directory and the output of `powsec-cli backtest`, so `run.py` does not repeat them.
+
+**Simulation, one forced sale.** After a price jump of 13.1%, the rule for leveraged traders sells about 145,000 BTC within one hour and lowers the simulated price by 52% (`impact_example.py`).
+
 ## 2. Contents
 
 Table 1 maps each entry of this directory to its responsibility.
@@ -38,8 +56,13 @@ Table 1 maps each entry of this directory to its responsibility.
 |---|---|
 | [first-comparison](first-comparison) | Second program (`rebuild.py`), its result and the comparison with the first (`compare.py`) |
 | [rounds-1-and-2](rounds-1-and-2) | Second program in two versions, stress tests (`family.py`, `refine.py`), look-ahead test of the public program (`public_check.py`) and their output |
-| [one-year-rules](one-year-rules) | Published models against rules that look back 90 days or one year |
+| [one-year-rules](one-year-rules) | Published models against rules that look back 90 days or one year, also for the 10% fall |
 | [price-record-2011](price-record-2011) | Result of round 2 with one price record corrected |
 | [round-3-second-program](round-3-second-program) | Second program for round 3 (`rebuild.py`), for the price trend (`direction.py`) and for the difficulty gain in hindsight (`difficulty.py`) |
 | [round-3-audit](round-3-audit) | Audit programs for corrections, direction, risk levels, bands, repaired records and stress tests, with their output |
+| [round-4-second-program](round-4-second-program) | Second program for each part of round 4, one correction over all 63 tests, and the linear correction found afterward |
+| [round-4-audit](round-4-audit) | Audit programs for networks, typical day, risk models, economic data and corrections, and the later review of the follow-up and of the paper's data file, with their output |
+| [plain-units](plain-units) | Swings and fees in plain units, one-year rules for swings and fees, the first choice of swing model, and the count of tests |
+| [difficulty-blend](difficulty-blend) | Simple blend for the difficulty (`blend.py`), one correction over rounds 1 and 2 (`joint_correction.py`) and the parts of the swing model (`main_tests.py`) |
+| [simulation](simulation) | Recount of the warning signals, runs that explain the simulated collapse, and the example of one forced sale |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |

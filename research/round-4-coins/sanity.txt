@@ -1,0 +1,2 @@
+1 both 2.77 to 2022 2.31 since 2023 3.33 p 0.0001 | from 2021 3.18 | if training starts two years before the first forecast: 0.35 to 2022 1.77 since 2023 -0.81
+7 both 3.55 to 2022 0.86 since 2023 7.17 p 0.0007 | from 2021 4.32 | if training starts two years before the first forecast: -8.69 to 2022 -0.93 since 2023 -11.68

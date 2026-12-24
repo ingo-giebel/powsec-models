@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -16,9 +16,9 @@ This content area holds the plans, programs and results behind the forecast clai
 
 ## 1. What we tested
 
-There were four stages. The first comparison tried standard models on 2025 and 2026. Round 1 chose own models on 2023 and 2024, missed its first criterion and then tested them on 2016 to 2022. Round 2 asked one question for each part of the network. Round 3 tested the direction of the price, new targets, the horizon, other cryptocurrencies and versions that adapt to calmer years.
+There were five stages. The first comparison tried standard models on 2025 and 2026. Round 1 chose own models on 2023 and 2024, missed its first criterion and then tested them on 2016 to 2022. Round 2 asked one question for each part of the network. Round 3 tested the direction of the price, new targets, the horizon, other cryptocurrencies and versions that adapt to calmer years. Round 4 asked whether neural networks, other risk models or data on the world economy do better than our published models. A follow-up tried one lead from round 4 on five other coins.
 
-Eight forecasts from rounds 1 and 2 passed their main test, and three of these passed every further check. In round 3, two forecasts of trading volume and one of the daily span passed as well. These eleven are published daily. No model predicted the size or the direction of the price change. The [register](REGISTER.md) lists every test up to December 23, 2026 with its result; later checks are not in it yet.
+Eight forecasts from rounds 1 and 2 passed their main test, and three of these passed every further check. In round 3, two forecasts of trading volume and one of the daily span passed as well. These eleven are published daily. In round 4, none of 63 tests was better than what we already had; nine beat the simple rules only. The follow-up failed in both of its tests. No model predicted the size or the direction of the price change. The [register](REGISTER.md) lists every test up to December 24, 2026 with its result.
 
 ## 2. What you can verify, and what not
 
@@ -32,7 +32,7 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 ## 3. Run it again
 
-Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`.
+Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of round 4 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names each program that it could not try.
 
 ```sh
 export UV_PROJECT_ENVIRONMENT="$PWD/scratch/research-venv"
@@ -45,17 +45,19 @@ research prepare scratch/research-work
 research list
 ```
 
-The command `verify` compares every file with its recorded hash. The command `start` shows that every program starts without data. The command `prepare` lays out the original folders, because the programs expect them; with `--inputs DIR` it also copies downloaded data. The command `step` then runs single steps, and `compare` compares the new results with the published ones. The first comparison needs only the data in this repository.
+The command `verify` compares every file with its recorded hash. The command `start` shows that every program starts without data. The command `prepare` lays out the original folders, because the programs expect them; with `--inputs DIR` it also copies downloaded data, and with `--results` the published results, so that a later step runs without the earlier ones. The command `step` then runs single steps, and `compare` compares the new results with the published ones. The first comparison needs only the data in this repository.
 
-In the night of December 23, 2026, we ran every step again from this published version, on one machine and with the data we had used. All 43 result files agree with the published ones, 41 of them exactly. Two text outputs differ by one line each that is not a result: a message about the data and the current block height. A new download for round 1 and for the adaptive versions gave the same data as before. The downloads for the other parts were not repeated.
+In the night of December 23, 2026, we ran every step of the first comparison and of rounds 1 to 3 again from this published version, on one machine and with the data we had used. All 43 result files agree with the published ones, 41 of them exactly. Two text outputs differ by one line each that is not a result: a message about the data and the current block height. A new download for round 1 and for the adaptive versions gave the same data as before. The downloads for the other parts were not repeated.
+
+On December 24, 2026, we did the same for round 4 and for the checks added with it, again on one machine and with the stored data. The runs that decided gave the same results in all three parts, for the networks apart from run times. The follow-up on other coins, the runs after the results, the second programs, the audit with its own networks and the example of a forced sale agree as well; in a few text outputs, a time, a path or the form of a number differs, and in one a line on the state of the repository. No download was repeated, and the runs of the large simulation were not.
 
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Of 113 files, 70 are unchanged to the byte. In 26 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In the other 17 we replaced local paths and three words that named a role or a file, or removed blanks at line ends and one line with a run time.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Of 285 files, 172 are unchanged to the byte. In 55 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 52 others we replaced local paths and a few words that named a person, a reference or a file, or removed blanks at line ends, warnings with a local path and one line with a run time. Six files are outputs that had not been kept; we wrote them again with the published programs.
 
 One program is new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) replaces a download program that was not kept.
 
-We left out raw data, working notes, drafts of reports, test runs on artificial data, drawings and files that a published program can write again.
+We left out raw data, trained networks, working notes, drafts of reports, copies of the terms, test runs on artificial data, drawings and files that a published program can write again.
 
 ## 5. Contents
 
@@ -75,7 +77,12 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-3-direction](round-3-direction/README.md) | Direction of the price and five new targets |
 | [round-3-horizon](round-3-horizon/README.md) | Reach of the forecasts, and the same models on six other cryptocurrencies |
 | [round-3-adaptive](round-3-adaptive/README.md) | Versions that adapt to calmer years |
-| [checks](checks/README.md) | Second programs, stress tests and an audit |
+| [round-4-common](round-4-common/README.md) | Common plan and method rules of round 4, download of its prices |
+| [round-4-neural](round-4-neural/README.md) | Four neural networks against the published models |
+| [round-4-risk](round-4-risk/README.md) | Further kinds of risk models, among them limits for losses |
+| [round-4-global](round-4-global/README.md) | Data on the world economy for risk and price |
+| [round-4-coins](round-4-coins/README.md) | Follow-up: one lead from round 4 on five other coins |
+| [checks](checks/README.md) | Second programs, stress tests, audits and checks of the simulation |
 | [register.json](register.json) | The register with all fields |
 | [register.py](register.py) | Program that writes the register from the result files |
 | [run.py](run.py) | Checks the published files and runs the programs again |

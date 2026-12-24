@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.96.0"
+version: "0.97.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-008
+
+```yaml
+id: "CHG-20261224-008"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - ".typos.toml"
+  - "README.md"
+  - "research"
+breaking: false
+```
+
+Adds the fourth round of forecast tests, its follow-up on other coins, the later checks and the checks of the simulation to [research](research/README.md): plans, programs, results, failures and known weaknesses. The register now holds all planned tests up to December 24, 2026. No result, model or forecast changed.
 
 ## CHG-20261224-007
 

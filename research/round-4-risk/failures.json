@@ -1,0 +1,1346 @@
+{
+  "rows": [
+    {
+      "target": "S1",
+      "candidate": "HAR-RV",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": -0.623478,
+        "A": 5.80385,
+        "B": 17.9105,
+        "AB": 12.3939
+      },
+      "gain_against_present_model": {
+        "dev": -24.4775,
+        "A": -8.7631,
+        "B": 2.89556,
+        "AB": -2.48696
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0005,
+      "raw_p_against_present_model": 0.8911,
+      "raw_p_better": 0.8911,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 5.53786,
+        "at 0.05/7": 7.33107
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 5.10664,
+        "at 0.05/7": 6.76022
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Too low before sudden jumps: outcome averages 1.26 times the forecast in 2020-2022. Without the five worst days the loss to the present model shrinks from -8.8% to -1.6%. A slightly better forecast since 2023 (+2.9%) does not make up for it.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S1",
+      "candidate": "HAR up/down",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": -2.78414,
+        "A": 7.03586,
+        "B": 18.096,
+        "AB": 13.0562
+      },
+      "gain_against_present_model": {
+        "dev": -27.1503,
+        "A": -7.34057,
+        "B": 3.115,
+        "AB": -1.71208
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0004,
+      "raw_p_against_present_model": 0.8305,
+      "raw_p_better": 0.8305,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 5.37114,
+        "at 0.05/7": 7.11037
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 4.61307,
+        "at 0.05/7": 6.10682
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Same weakness as HAR-RV (ratio 1.24 in 2020-2022). Splitting RV into up and down parts changes the loss by about 1.5 points or less in each test period.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S1",
+      "candidate": "HAR jumps",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 2.42889,
+        "A": 9.79828,
+        "B": 18.2249,
+        "AB": 14.3852
+      },
+      "gain_against_present_model": {
+        "dev": -20.7015,
+        "A": -4.15095,
+        "B": 3.26745,
+        "AB": -0.157441
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0002,
+      "raw_p_against_present_model": 0.547,
+      "raw_p_better": 0.547,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 6.02819,
+        "at 0.05/7": 7.98018
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 4.30882,
+        "at 0.05/7": 5.70406
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Best of the four plain RV regressions in 2020-2022, still 4.2% worse than the present model there; nearly equal overall.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S1",
+      "candidate": "HARQ",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": -1.98966,
+        "A": 7.03244,
+        "B": 18.3143,
+        "AB": 13.1735
+      },
+      "gain_against_present_model": {
+        "dev": -26.1675,
+        "A": -7.34452,
+        "B": 3.3732,
+        "AB": -1.57491
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0004,
+      "raw_p_against_present_model": 0.7885,
+      "raw_p_better": 0.7885,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 5.80865,
+        "at 0.05/7": 7.68955
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 5.04831,
+        "at 0.05/7": 6.68301
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Noise correction adds little: within about 1.5 points of HAR-RV in both periods.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S1",
+      "candidate": "GARCH",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 18.3771,
+        "A": 9.74717,
+        "B": 8.14279,
+        "AB": 8.87386
+      },
+      "gain_against_present_model": {
+        "dev": -0.972551,
+        "A": -4.20997,
+        "B": -8.6588,
+        "AB": -6.60489
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0072,
+      "raw_p_against_present_model": 0.993453,
+      "raw_p_better": 0.993453,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 9.00309,
+        "at 0.05/7": 11.9184
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 6.63581,
+        "at 0.05/7": 8.78454
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Level too high since 2023 (outcome is 0.81 of the forecast) and weaker ranking of days (correlation of logs 0.634 against 0.660 in 2020-2022).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S1",
+      "candidate": "GJR",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 16.5831,
+        "A": 8.89109,
+        "B": 7.12608,
+        "AB": 7.93034
+      },
+      "gain_against_present_model": {
+        "dev": -3.19188,
+        "A": -5.19844,
+        "B": -9.86148,
+        "AB": -7.70867
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0154853,
+      "raw_p_against_present_model": 0.996659,
+      "raw_p_better": 0.996659,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 9.13469,
+        "at 0.05/7": 12.0926
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 7.11708,
+        "at 0.05/7": 9.42166
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "As GARCH; the extra effect of falls does not help (1 point worse than GARCH).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S1",
+      "candidate": "Realized GARCH",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 8.92293,
+        "A": 6.52698,
+        "B": -3.04895,
+        "AB": 1.31452
+      },
+      "gain_against_present_model": {
+        "dev": -12.668,
+        "A": -7.92814,
+        "B": -21.8976,
+        "AB": -15.4483
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.366403,
+      "raw_p_against_present_model": 1.0,
+      "raw_p_better": 1.0,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 9.57291,
+        "at 0.05/7": 12.6727
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 7.29969,
+        "at 0.05/7": 9.6634
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Level far too high since 2023: outcome is 0.65 of the forecast, because its scale is learned from all years. With the best constant factor in hindsight it still trails the present model (0.427 against 0.413).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S1",
+      "candidate": "HAR two regimes",
+      "chosen_on_development_years": true,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 19.7274,
+        "A": 12.9622,
+        "B": 19.5833,
+        "AB": 16.5662
+      },
+      "gain_against_present_model": {
+        "dev": 0.697778,
+        "A": -0.497753,
+        "B": 4.87426,
+        "AB": 2.39414
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0001,
+      "raw_p_against_present_model": 0.00958197,
+      "raw_p_better": 0.00958197,
+      "holm_p_better": 0.0670738,
+      "holm_p_useful": 0.0007,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 6.49767,
+        "at 0.05/7": 8.60168
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 2.58443,
+        "at 0.05/7": 3.4213
+      },
+      "verdict": "useful, not better",
+      "reason": "Better than the present model overall (+2.4%) and since 2023 (+4.9%), but 0.5% worse in 2020-2022, and Holm p is 0.067. Against the less noisy 5-minute outcome it is 2.7% worse.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S1",
+      "candidate": "Average",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 18.6403,
+        "A": 15.1403,
+        "B": 18.587,
+        "AB": 17.0164
+      },
+      "gain_against_present_model": {
+        "dev": -0.646957,
+        "A": 2.01716,
+        "B": 3.6957,
+        "AB": 2.92076
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0001,
+      "raw_p_against_present_model": 0.0104611,
+      "raw_p_better": 0.0104611,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 6.79063,
+        "at 0.05/7": 8.9895
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 3.16924,
+        "at 0.05/7": 4.19548
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Beats the present model in both periods (+2.0%, +3.7%, raw p 0.011) but was second on development years, so it is not tested.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S7",
+      "candidate": "HAR-RV",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 1.34229,
+        "A": 24.143,
+        "B": 23.8528,
+        "AB": 26.7175
+      },
+      "gain_against_present_model": {
+        "dev": -21.039,
+        "A": 1.92375,
+        "B": 9.42797,
+        "AB": 5.25601
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0034,
+      "raw_p_against_present_model": 0.0195442,
+      "raw_p_better": 0.0195442,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 19.3472,
+        "at 0.05/7": 25.612
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 6.33085,
+        "at 0.05/7": 8.38083
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Better than the present model in both periods, but 21% worse on development years; January 2017 and November 2018 decide that.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S7",
+      "candidate": "HAR up/down",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 0.811011,
+        "A": 23.5476,
+        "B": 23.8108,
+        "AB": 26.3693
+      },
+      "gain_against_present_model": {
+        "dev": -21.6908,
+        "A": 1.15401,
+        "B": 9.378,
+        "AB": 4.80588
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0033,
+      "raw_p_against_present_model": 0.0372837,
+      "raw_p_better": 0.0372837,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 19.59,
+        "at 0.05/7": 25.9334
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 6.69882,
+        "at 0.05/7": 8.86796
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "As HAR-RV; the split adds nothing at seven days.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S7",
+      "candidate": "HAR jumps",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 4.4841,
+        "A": 28.5253,
+        "B": 14.8773,
+        "AB": 25.4872
+      },
+      "gain_against_present_model": {
+        "dev": -17.1844,
+        "A": 7.58967,
+        "B": -1.24778,
+        "AB": 3.66539
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0044,
+      "raw_p_against_present_model": 0.0831533,
+      "raw_p_better": 0.0831533,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 19.3108,
+        "at 0.05/7": 25.5638
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 6.58249,
+        "at 0.05/7": 8.71396
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Loses since 2023 (-1.2%): level too high (ratio 0.84).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S7",
+      "candidate": "HARQ",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": -0.423278,
+        "A": 25.4122,
+        "B": 22.7779,
+        "AB": 26.984
+      },
+      "gain_against_present_model": {
+        "dev": -23.2051,
+        "A": 3.5647,
+        "B": 8.1494,
+        "AB": 5.60054
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0039,
+      "raw_p_against_present_model": 0.00896763,
+      "raw_p_better": 0.00896763,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 19.1722,
+        "at 0.05/7": 25.3803
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 5.87952,
+        "at 0.05/7": 7.78336
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "As HAR-RV; noise correction changes the loss by less than 2 points.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S7",
+      "candidate": "GARCH",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 13.2707,
+        "A": 30.7745,
+        "B": 0.0849037,
+        "AB": 20.6946
+      },
+      "gain_against_present_model": {
+        "dev": -6.40452,
+        "A": 10.4977,
+        "B": -18.8424,
+        "AB": -2.53079
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0483,
+      "raw_p_against_present_model": 0.642734,
+      "raw_p_better": 0.642734,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 20.0387,
+        "at 0.05/7": 26.5274
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 17.2019,
+        "at 0.05/7": 22.772
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Good in 2020-2022 (+10.5%), 18.8% worse since 2023: level too high (ratio 0.76).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S7",
+      "candidate": "GJR",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 12.9089,
+        "A": 29.9073,
+        "B": -1.08148,
+        "AB": 19.7359
+      },
+      "gain_against_present_model": {
+        "dev": -6.84846,
+        "A": 9.3764,
+        "B": -20.2297,
+        "AB": -3.77024
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0497,
+      "raw_p_against_present_model": 0.718275,
+      "raw_p_better": 0.718275,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 19.4864,
+        "at 0.05/7": 25.7963
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 16.2246,
+        "at 0.05/7": 21.4783
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "As GARCH (ratio 0.76 since 2023).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S7",
+      "candidate": "Realized GARCH",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 12.8671,
+        "A": 29.0787,
+        "B": -11.6826,
+        "AB": 14.9444
+      },
+      "gain_against_present_model": {
+        "dev": -6.89971,
+        "A": 8.30517,
+        "B": -32.8391,
+        "AB": -9.96498
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0812,
+      "raw_p_against_present_model": 0.969139,
+      "raw_p_better": 0.969139,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 18.1191,
+        "at 0.05/7": 23.9862
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 14.5212,
+        "at 0.05/7": 19.2234
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Worst since 2023 (-32.8%): level too high (ratio 0.63). With the right level it would be about as good as the others (0.190 against 0.195).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S7",
+      "candidate": "HAR two regimes",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 17.0185,
+        "A": 29.0619,
+        "B": 21.4674,
+        "AB": 28.4778
+      },
+      "gain_against_present_model": {
+        "dev": -1.80656,
+        "A": 8.2835,
+        "B": 6.59063,
+        "AB": 7.53178
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0046,
+      "raw_p_against_present_model": 0.0005,
+      "raw_p_better": 0.0046,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 17.077,
+        "at 0.05/7": 22.6068
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 4.99431,
+        "at 0.05/7": 6.61152
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Largest gain over the present model with small p (+7.5%, raw p 0.0005), but second on development years (-1.8%), so it is not tested.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "S7",
+      "candidate": "Average",
+      "chosen_on_development_years": true,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 19.1317,
+        "A": 32.3677,
+        "B": 18.4703,
+        "AB": 29.0913
+      },
+      "gain_against_present_model": {
+        "dev": 0.786052,
+        "A": 12.5575,
+        "B": 3.02582,
+        "AB": 8.32495
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0072,
+      "raw_p_against_present_model": 0.0107,
+      "raw_p_better": 0.0107,
+      "holm_p_better": 0.0670738,
+      "holm_p_useful": 0.0288,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 18.0063,
+        "at 0.05/7": 23.8369
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 7.65315,
+        "at 0.05/7": 10.1313
+      },
+      "verdict": "useful, not better",
+      "reason": "Lower loss than the present model in both periods (+12.6%, +3.0%), but Holm p is 0.067. The gain is close to the smallest detectable one (7.7% at 5%, 10.2% at the strictest Holm level). It loses 5.3% in 2025 and 1.9% in 2026.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "V5",
+      "candidate": "GJR, past surprises",
+      "chosen_on_development_years": false,
+      "unit": "hundredths of FZ0",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 9.30475,
+        "A": 3.15539,
+        "B": 6.93616,
+        "AB": 6.68256
+      },
+      "gain_against_present_model": {
+        "dev": -3.25645,
+        "A": -0.771625,
+        "B": -3.14906,
+        "AB": -2.12656
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0394017,
+      "raw_p_against_present_model": 0.904,
+      "raw_p_better": 0.904,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 9.44963,
+        "at 0.05/7": 12.5095
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 4.33046,
+        "at 0.05/7": 5.7327
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Hit rate is right (4.8%), but limits rank days no better than the present model; 2.1 hundredths worse.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "V5",
+      "candidate": "GJR, extreme-value tail",
+      "chosen_on_development_years": false,
+      "unit": "hundredths of FZ0",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 8.9786,
+        "A": 3.10214,
+        "B": 6.97006,
+        "AB": 6.67898
+      },
+      "gain_against_present_model": {
+        "dev": -3.58261,
+        "A": -0.824877,
+        "B": -3.11516,
+        "AB": -2.13014
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0381457,
+      "raw_p_against_present_model": 0.9042,
+      "raw_p_better": 0.9042,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 9.36486,
+        "at 0.05/7": 12.3973
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 4.33635,
+        "at 0.05/7": 5.7405
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "At 5% the fitted tail equals the counted one: difference to past surprises on Bitcoin below 0.2 hundredths.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "V5",
+      "candidate": "CAViaR",
+      "chosen_on_development_years": false,
+      "unit": "hundredths of FZ0",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 10.7889,
+        "A": 5.24411,
+        "B": 9.29271,
+        "AB": 8.92392
+      },
+      "gain_against_present_model": {
+        "dev": -1.77229,
+        "A": 1.3171,
+        "B": -0.792518,
+        "AB": 0.1148
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0176,
+      "raw_p_against_present_model": 0.472722,
+      "raw_p_better": 0.472722,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 10.2787,
+        "at 0.05/7": 13.607
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 4.17098,
+        "at 0.05/7": 5.52158
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Practically equal to the present model (+0.1).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "V5",
+      "candidate": "Average",
+      "chosen_on_development_years": true,
+      "unit": "hundredths of FZ0",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 12.4234,
+        "A": 5.72522,
+        "B": 9.65877,
+        "AB": 9.33946
+      },
+      "gain_against_present_model": {
+        "dev": -0.137825,
+        "A": 1.79821,
+        "B": -0.426457,
+        "AB": 0.530342
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0013,
+      "raw_p_against_present_model": 0.393952,
+      "raw_p_better": 0.393952,
+      "holm_p_better": 1.0,
+      "holm_p_useful": 0.0078,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 7.20937,
+        "at 0.05/7": 9.54383
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 4.90105,
+        "at 0.05/7": 6.48806
+      },
+      "verdict": "useful, not better",
+      "reason": "Equal to the present model on Bitcoin (+0.5, p 0.39) and 3.5 hundredths worse on six coins (one-sided p for a gain 0.99).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "V1",
+      "candidate": "GJR, past surprises",
+      "chosen_on_development_years": false,
+      "unit": "hundredths of FZ0",
+      "series": "six coins",
+      "gain_against_best_rule": {
+        "dev": -2.00354,
+        "A": 14.8004,
+        "B": 9.7253,
+        "AB": 17.8706
+      },
+      "gain_against_present_model": {
+        "dev": 2.22005,
+        "A": 0.414938,
+        "B": -7.45891,
+        "AB": -4.07247
+      },
+      "bitcoin_only": {
+        "gain_rule": {
+          "dev": -6.173,
+          "A": 1.83148,
+          "B": 9.23437,
+          "AB": 12.6571
+        },
+        "gain_present": {
+          "dev": 2.76164,
+          "A": 3.58221,
+          "B": -4.42107,
+          "AB": -0.978968
+        },
+        "p_rules": 0.0676446,
+        "p_present": 0.6249
+      },
+      "raw_p_against_all_rules": 0.0051,
+      "raw_p_against_present_model": 0.9804,
+      "raw_p_better": 0.9804,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 15.221,
+        "at 0.05/7": 20.1498
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 5.20862,
+        "at 0.05/7": 6.89523
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Not better than the present model on Bitcoin (-1.0) and worse on six coins since 2023 (-7.5). Its exceedances come in clusters (independence p 0.009).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "V1",
+      "candidate": "GJR, extreme-value tail",
+      "chosen_on_development_years": false,
+      "unit": "hundredths of FZ0",
+      "series": "six coins",
+      "gain_against_best_rule": {
+        "dev": -2.36295,
+        "A": 14.3944,
+        "B": 9.41663,
+        "AB": 17.5201
+      },
+      "gain_against_present_model": {
+        "dev": 1.86065,
+        "A": 0.00897342,
+        "B": -7.76758,
+        "AB": -4.42299
+      },
+      "bitcoin_only": {
+        "gain_rule": {
+          "dev": -6.35276,
+          "A": 1.42804,
+          "B": 8.65037,
+          "AB": 12.1508
+        },
+        "gain_present": {
+          "dev": 2.58188,
+          "A": 3.17876,
+          "B": -5.00507,
+          "AB": -1.48531
+        },
+        "p_rules": 0.0784919,
+        "p_present": 0.6883
+      },
+      "raw_p_against_all_rules": 0.0052,
+      "raw_p_against_present_model": 0.9893,
+      "raw_p_better": 0.9893,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 14.953,
+        "at 0.05/7": 19.7949
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 4.99206,
+        "at 0.05/7": 6.60853
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "The fitted tail does not help at 1% either: 0.5 hundredths worse than counted surprises on Bitcoin, about 0.3 to 0.4 on six coins.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "V1",
+      "candidate": "CAViaR",
+      "chosen_on_development_years": false,
+      "unit": "hundredths of FZ0",
+      "series": "six coins",
+      "gain_against_best_rule": {
+        "dev": 3.29881,
+        "A": -14.223,
+        "B": 8.49144,
+        "AB": 4.68485
+      },
+      "gain_against_present_model": {
+        "dev": 7.5224,
+        "A": -28.6085,
+        "B": -8.69277,
+        "AB": -17.2582
+      },
+      "bitcoin_only": {
+        "gain_rule": {
+          "dev": -0.469213,
+          "A": 5.94685,
+          "B": 11.994,
+          "AB": 15.9998
+        },
+        "gain_present": {
+          "dev": 8.46543,
+          "A": 7.69757,
+          "B": -1.66144,
+          "AB": 2.36375
+        },
+        "p_rules": 0.03,
+        "p_present": 0.241886
+      },
+      "raw_p_against_all_rules": 0.2649,
+      "raw_p_against_present_model": 0.999892,
+      "raw_p_better": 0.999892,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 17.9406,
+        "at 0.05/7": 23.75
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 14.3392,
+        "at 0.05/7": 18.9824
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Too few exceedances to learn from: 4 instead of 14.5 on Bitcoin since 2023, but 42 instead of 19 on Stellar.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "V1",
+      "candidate": "Average",
+      "chosen_on_development_years": true,
+      "unit": "hundredths of FZ0",
+      "series": "six coins",
+      "gain_against_best_rule": {
+        "dev": 9.94185,
+        "A": 3.07622,
+        "B": 10.3976,
+        "AB": 13.2114
+      },
+      "gain_against_present_model": {
+        "dev": 14.1654,
+        "A": -11.3092,
+        "B": -6.78657,
+        "AB": -8.73169
+      },
+      "bitcoin_only": {
+        "gain_rule": {
+          "dev": 11.0288,
+          "A": 2.12537,
+          "B": 15.2609,
+          "AB": 16.2181
+        },
+        "gain_present": {
+          "dev": 19.9635,
+          "A": 3.87609,
+          "B": 1.60547,
+          "AB": 2.58204
+        },
+        "p_rules": 0.0236,
+        "p_present": 0.266962
+      },
+      "raw_p_against_all_rules": 0.0027,
+      "raw_p_against_present_model": 0.989,
+      "raw_p_better": 0.989,
+      "holm_p_better": 1.0,
+      "holm_p_useful": 0.0135,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 8.1571,
+        "at 0.05/7": 10.7984
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 9.7017,
+        "at 0.05/7": 12.8432
+      },
+      "verdict": "useful, not better",
+      "reason": "2.6 hundredths better than the present model on Bitcoin (not significant), but 8.7 worse on six coins. Both halves are worse than the present model there: CAViaR by 17, the one-year rule by about 22.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "F7",
+      "candidate": "Paths, GJR",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 6.5591,
+        "A": 3.67477,
+        "B": 0.236906,
+        "AB": 3.12406
+      },
+      "gain_against_present_model": {
+        "dev": -0.673245,
+        "A": 0.434119,
+        "B": -2.97042,
+        "AB": -1.0493
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.1133,
+      "raw_p_against_present_model": 0.8029,
+      "raw_p_better": 0.8029,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 6.27826,
+        "at 0.05/7": 8.31123
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 3.25413,
+        "at 0.05/7": 4.30785
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Overstates the risk since 2023: riskiest fifth stated 25%, observed 15%.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "F7",
+      "candidate": "Best swing model",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 6.23488,
+        "A": 4.94321,
+        "B": 2.74645,
+        "AB": 4.91534
+      },
+      "gain_against_present_model": {
+        "dev": -1.02256,
+        "A": 1.74523,
+        "B": -0.380192,
+        "AB": 0.819144
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.02,
+      "raw_p_against_present_model": 0.155937,
+      "raw_p_better": 0.155937,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 5.60482,
+        "at 0.05/7": 7.41971
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 2.01363,
+        "at 0.05/7": 2.66566
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Lowest p against the rules (0.020), but third of four on development years; not tested.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "F7",
+      "candidate": "Self-exciting",
+      "chosen_on_development_years": true,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 8.43637,
+        "A": 2.12501,
+        "B": 4.91423,
+        "AB": 4.27411
+      },
+      "gain_against_present_model": {
+        "dev": 1.34932,
+        "A": -1.16778,
+        "B": 1.85728,
+        "AB": 0.150294
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0354,
+      "raw_p_against_present_model": 0.432416,
+      "raw_p_better": 0.432416,
+      "holm_p_better": 1.0,
+      "holm_p_useful": 0.0708,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 5.6368,
+        "at 0.05/7": 7.46205
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 2.1951,
+        "at 0.05/7": 2.9059
+      },
+      "verdict": "failed",
+      "reason": "Gain over the rules 4.3%, below the detectable 5.6%; ranks days poorly in 2020-2022 (area under the curve 0.58).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "F7",
+      "candidate": "Boosting",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "Bitcoin",
+      "gain_against_best_rule": {
+        "dev": 5.90579,
+        "A": 3.76552,
+        "B": 2.52566,
+        "AB": 4.16161
+      },
+      "gain_against_present_model": {
+        "dev": -1.37711,
+        "A": 0.527927,
+        "B": -0.608075,
+        "AB": 0.0329494
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0471,
+      "raw_p_against_present_model": 0.485958,
+      "raw_p_better": 0.485958,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 5.96632,
+        "at 0.05/7": 7.89828
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 2.32872,
+        "at 0.05/7": 3.08278
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "No gain over the present model (0.0%): the extra 5-minute inputs do not add information for this target.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "D5",
+      "candidate": "Published distribution",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "network",
+      "gain_against_best_rule": {
+        "dev": 26.3494,
+        "A": 39.4577,
+        "B": 2.38286,
+        "AB": 24.1819
+      },
+      "gain_against_present_model": {
+        "dev": 52.9504,
+        "A": 33.0362,
+        "B": 50.0193,
+        "AB": 43.7124
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0915878,
+      "raw_p_against_present_model": 0.0001,
+      "raw_p_better": 0.0915878,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 45.0005,
+        "at 0.05/7": 59.5721
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 14.4076,
+        "at 0.05/7": 19.0729
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Too sure of itself: since 2023 it stated 63% where 16% followed. Beats the pace, but not past frequency (p 0.09).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "D5",
+      "candidate": "Past surprises",
+      "chosen_on_development_years": true,
+      "unit": "percent of the loss",
+      "series": "network",
+      "gain_against_best_rule": {
+        "dev": 37.8152,
+        "A": 46.6453,
+        "B": 20.2534,
+        "AB": 35.9063
+      },
+      "gain_against_present_model": {
+        "dev": 60.2749,
+        "A": 40.9861,
+        "B": 59.1692,
+        "AB": 52.4166
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0140393,
+      "raw_p_against_present_model": 0.0001,
+      "raw_p_better": 0.0140393,
+      "holm_p_better": 0.0701964,
+      "holm_p_useful": 0.0421178,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 40.3254,
+        "at 0.05/7": 53.3832
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 17.6843,
+        "at 0.05/7": 23.4106
+      },
+      "verdict": "useful, not better",
+      "reason": "Beats pace and frequency, misses 'better' only through Holm (0.070). Since 2023 it does not beat a rule outside the plan: ten minutes for every missing block, read as yes/no (-5.6%). Only 18 of 182 epochs had such a fall.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "B7",
+      "candidate": "Power of 7 days",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "network",
+      "gain_against_best_rule": {
+        "dev": 7.07459,
+        "A": 24.9057,
+        "B": -6.39893,
+        "AB": 11.7238
+      },
+      "gain_against_present_model": {
+        "dev": 5.94954,
+        "A": 25.6064,
+        "B": -5.36126,
+        "AB": 12.5632
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.085,
+      "raw_p_against_present_model": 0.076,
+      "raw_p_better": 0.085,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 20.548,
+        "at 0.05/7": 27.2016
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 20.9713,
+        "at 0.05/7": 27.762
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Good in 2020-2022 (+25%), worse than past frequency since 2023 (-6.4%): it overstates the riskiest fifth (21% stated, 14% observed).",
+      "reason_is": "measured"
+    },
+    {
+      "target": "B7",
+      "candidate": "Power of 14 days",
+      "chosen_on_development_years": true,
+      "unit": "percent of the loss",
+      "series": "network",
+      "gain_against_best_rule": {
+        "dev": 7.69207,
+        "A": 13.5585,
+        "B": -1.02968,
+        "AB": 7.41562
+      },
+      "gain_against_present_model": {
+        "dev": 6.57449,
+        "A": 14.365,
+        "B": -0.044379,
+        "AB": 8.29593
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.0959,
+      "raw_p_against_present_model": 0.0835,
+      "raw_p_better": 0.0959,
+      "holm_p_better": 0.3836,
+      "holm_p_useful": 0.0959,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 13.6978,
+        "at 0.05/7": 18.1333
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 14.2856,
+        "at 0.05/7": 18.9114
+      },
+      "verdict": "failed",
+      "reason": "No gain since 2023 (-1.0% against past frequency, 0.0% against Poisson). About 59% to 71% of the observed cases are then expected from chance alone, so little is left to forecast.",
+      "reason_is": "measured"
+    },
+    {
+      "target": "B7",
+      "candidate": "Power of 28 days",
+      "chosen_on_development_years": false,
+      "unit": "percent of the loss",
+      "series": "network",
+      "gain_against_best_rule": {
+        "dev": -2.90663,
+        "A": 7.1978,
+        "B": -2.16345,
+        "AB": 3.25592
+      },
+      "gain_against_present_model": {
+        "dev": -4.15253,
+        "A": 8.06366,
+        "B": -1.16709,
+        "AB": 4.17578
+      },
+      "bitcoin_only": null,
+      "raw_p_against_all_rules": 0.1745,
+      "raw_p_against_present_model": 0.1379,
+      "raw_p_better": 0.1745,
+      "holm_p_better": null,
+      "holm_p_useful": null,
+      "smallest_detectable_gain_against_rule": {
+        "at 5%": 8.54774,
+        "at 0.05/7": 11.3156
+      },
+      "smallest_detectable_gain_against_present": {
+        "at 5%": 9.26727,
+        "at 0.05/7": 12.2681
+      },
+      "verdict": "not chosen, no verdict",
+      "reason": "Too slow: ranks days hardly better than chance (area under the curve 0.58).",
+      "reason_is": "measured"
+    }
+  ],
+  "attempts_not_run_or_unusable": [
+    {
+      "attempt": "Copulas for joint falls of several coins",
+      "status": "not run",
+      "cause": "Not in the assignment; only the overlap of exceedances was measured."
+    },
+    {
+      "attempt": "HEAVY model",
+      "status": "not run",
+      "cause": "The assignment asked for Realized GARCH or HEAVY; Realized GARCH was fixed in the protocol."
+    },
+    {
+      "attempt": "Five-minute measures before 2012 and for the other coins",
+      "status": "not run",
+      "cause": "No such data were loaded; the other coins have hourly bars only."
+    },
+    {
+      "attempt": "CAViaR at 1% for Stellar",
+      "status": "run, unusable",
+      "cause": "42 exceedances instead of 19; 1% of 400 days is four observations at the first fit."
+    }
+  ]
+}

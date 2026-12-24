@@ -1,0 +1,8 @@
+2016-07..2022-12 174 {'no change': 5.757, 'known part': 3.397, 'pace': 3.662, 'model': 2.713, 'blend': 2.879} model beats blend p 0.2878 two-sided 0.5756
+2023-01..2026-12 104 {'no change': 3.819, 'known part': 2.272, 'pace': 4.002, 'model': 2.127, 'blend': 2.044} model beats blend p 0.9113 two-sided 0.1773
+fees 1 all 2912 last day 33.01 p 4.4e-20 x12 5.2e-19 median miss {'last day': 15.8, '7-day mean': 18.5, '30-day mean': 25.7, 'same weekday': 20.8, 'model': 12.1, '90': 33.3, '365': 65.2}
+fees 1 A 1461 last day 48.46 p 3.9e-21 x12 4.7e-20 median miss {'last day': 16.8, '7-day mean': 19.5, '30-day mean': 26.4, 'same weekday': 21.7, 'model': 12.2, '90': 32.2, '365': 58.4}
+fees 1 B 1451 last day 21.02 p 1.8e-08 x12 2.2e-07 median miss {'last day': 14.8, '7-day mean': 17.1, '30-day mean': 24.9, 'same weekday': 19.5, 'model': 11.9, '90': 33.7, '365': 75.5}
+fees 7 all 2906 last day 17.81 p 1.2e-05 x12 0.00015 median miss {'last day': 18.7, '7-day mean': 16.8, '30-day mean': 20.7, 'model': 17.5, '90': 26.9, '365': 65.9}
+fees 7 A 1461 7-day mean 15.33 p 8e-06 x12 9.6e-05 median miss {'last day': 20.1, '7-day mean': 17.6, '30-day mean': 21.3, 'model': 16.7, '90': 27.8, '365': 57.2}
+fees 7 B 1445 last day 9.96 p 0.03 x12 0.36 median miss {'last day': 17.1, '7-day mean': 15.6, '30-day mean': 19.8, 'model': 18.4, '90': 25.9, '365': 76.2}
