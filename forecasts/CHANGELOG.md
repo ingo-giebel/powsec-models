@@ -2,7 +2,7 @@
 title: "PoW Security Models live forecasts changelog"
 document_type: "changelog"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models live forecasts changelog
 
 This changelog records intentional changes to the live forecasts of PoW Security Models and their consequences. The daily forecast files are not listed.
+
+## CHG-20261224-005
+
+```yaml
+id: "CHG-20261224-005"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "forecasts"
+breaking: false
+```
+
+`README.md` states twelve signals for the direction of the price instead of eight and the present end date of the register. No model, rule or forecast changed.
 
 ## CHG-20261224-004
 

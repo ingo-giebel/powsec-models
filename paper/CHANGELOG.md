@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.31.0"
+version: "0.32.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-008
+
+```yaml
+id: "CHG-20261224-008"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Corrects the number of models that failed to predict the price. The fourth round of forecast tests had added four models with economic data for the price change and four for its direction, but the totals still said 15 and eight. They now say 19 and twelve. The section on reproducibility says that `research` holds the fourth round of tests too. No result changes.
 
 ## CHG-20261224-007
 

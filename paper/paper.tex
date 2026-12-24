@@ -264,11 +264,11 @@ closed at \$46,391. Runs after the test trace the collapse to two kinds
 of simulated sales: withdrawals from funds and forced sales by leveraged
 traders. Simple rules were closer in ten of eleven comparisons over this
 one period. The February curve expected difficulty to fall with the
-price; it did not. None of 15 models for the price change had reliably
+price; it did not. None of 19 models for the price change had reliably
 smaller errors than the assumption of no change over 1 to 90 days. None
-of eight signals predicted whether it would rise or fall. Neural
+of twelve signals predicted whether it would rise or fall. Neural
 networks, further risk models and data on the world economy brought no
-reliable improvement in 63 further tests.
+reliable improvement in 63 tests.
 
 \textbf{What passed.} In their main test, eight forecasts beat every
 simple rule set for them: the size of price swings over one and seven
@@ -348,10 +348,10 @@ Our answer has three parts.
   \textbf{Our large model of the whole system failed.} It produced a
   collapse that did not happen (Section~\ref{sec-failed}).
 \item
-  \textbf{None of our models predicted the price.} Over 1 to 90 days, 15
+  \textbf{None of our models predicted the price.} Over 1 to 90 days, 19
   models for the price change were not reliably better than assuming no
-  change. Eight signals did not predict its direction either
-  (Section~\ref{sec-price-direction}).
+  change. Twelve signals did not predict its direction either
+  (Section~\ref{sec-price-direction} and Section~\ref{sec-more}).
 \item
   \textbf{Small models for narrow questions passed.} They forecast how
   strongly the price will move, how likely large moves are, how
@@ -963,8 +963,9 @@ The plain average of the previous year came closest (Appendix
 
 \subsection{No model predicted the price}\label{sec-price-direction}
 
-We tested 15 models for the price change, each against the assumption
-that the price stays where it is (Table~\ref{tbl-price-signals}). The
+We tested 19 models for the price change, each against the assumption
+that the price stays where it is. Table~\ref{tbl-price-signals} lists
+15; the other four use economic data (Section~\ref{sec-more}). The
 measure is the squared error of the forecast change.
 
 \begin{longtable}[]{@{}
@@ -1807,12 +1808,12 @@ Figure~\ref{fig-conclusions} shows which model answers which question.
 \subsection{What it means for the price of
 bitcoin}\label{sec-meaning-price}
 
-\textbf{Do not trust a price target without a test.} None of our 15
+\textbf{Do not trust a price target without a test.} None of our 19
 models reliably beat ``no change'', and neither did our large
-simulation. None of eight signals told us reliably whether the price
-would rise or fall, and data on the world economy brought no reliable
-gain. Whoever names a target should first show that it beats this rule
-on years the model has not seen.
+simulation. None of twelve signals told us reliably whether the price
+would rise or fall. Data on the world economy did not help either.
+Whoever names a target should first show that it beats this rule on
+years the model has not seen.
 
 \textbf{Risk can be stated in advance, within limits.} Calm and
 turbulent phases last for days, and models can recognize them. An honest
@@ -4145,15 +4146,15 @@ and recalculates the errors of the eight forecasts in
 Section~\ref{sec-works} and of those for volume and daily span in
 Section~\ref{sec-volume}, with \(p\)-values before correction. The
 directory \texttt{research} holds the plans, programs and results behind
-the corrected values, the failed candidates, the further checks and the
-tests on direction, horizon and other cryptocurrencies, with a register
-of all these tests. Those of Section~\ref{sec-more} are being added. The
-directory names the raw data files with their hashes but does not
-include them. The directory \texttt{forecasts} holds the rules, the
-results for all test periods and every published forecast. Prices come
-from Coinbase and Bitstamp, volume from Coinbase, block counts and fees
-from Coin Metrics, and difficulty from mempool.space.
-Section~\ref{sec-more-details} names the sources of the economic data.
+the corrected values, the failed candidates, the further checks, the
+tests on direction, horizon and other cryptocurrencies, and those of
+Section~\ref{sec-more}. Its register lists every test. The directory
+names the raw data files with their hashes but does not include them.
+The directory \texttt{forecasts} holds the rules, the results for all
+test periods and every published forecast. Prices come from Coinbase and
+Bitstamp, volume from Coinbase, block counts and fees from Coin Metrics,
+and difficulty from mempool.space. Section~\ref{sec-more-details} names
+the sources of the economic data.
 
 Code, settings, data and the source of this paper are available at
 \href{https://github.com/IngoGiebel/powsec-models}{github.com/IngoGiebel/powsec-models}
