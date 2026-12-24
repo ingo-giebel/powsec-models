@@ -1,0 +1,25 @@
+# Round 10: one general rule, "leave when either warns", other coins, and a test on 98 markets (plan, 2026-12-24, before any result of this round)
+Commission of 2026-12-24. Aim: the best result with a GENERAL model and strategy that need no knowledge of what happened.
+**Known before this plan:** everything in round 9, above all that market stress was out of Bitcoin on all six days before falls of 30% within a week, and the leading model on one. The idea to join them comes from this. The end value of the joint model has not been calculated. In round 6, "one alarm is enough" (stress or halving, with the halving error) ended at 3.80 million. So the test on Bitcoin since 2020 is NOT blind; the tests of Part C are: nobody has looked at them.
+**General means:** no number is chosen for this round. Both parts, the rule (30 days, 50%, daily), the costs and the asset outside Bitcoin stay as they are.
+
+## Part A: the joint model on Bitcoin since 2020
+1. **EITHER ALARM (PRIMARY).** The leading model (rhythm + bubble network) and market stress (ridge, mean of nine) each keep their own series of calls by the rule. Bitcoin is held only if both say Bitcoin. Otherwise the asset of the part that warns (world shares, or bills if it expects shares to fall); if both warn, that of the leading model.
+2. Secondary: STRESS TO BILLS: as 1, but when stress warns, Treasury bills instead of shares.
+**Judge:** BETTER than the leading model only if the mean over trades 0 to 5 days late is higher in at least 8 of 9 runs. Reported whatever comes out: end value, value measures of round 9 (doublings, chimpanzees, timing score, great falls), number of trades, largest fall, joint shift test of the gain, dependence on lead, frequency, costs and start.
+
+## Part B: the other coins in the decision (ether, litecoin, XRP, Bitcoin Cash, Stellar; among the largest of January 2020; chosen in earlier rounds because of their data)
+3. COIN VOTE: the network part is the mean of the chances for Bitcoin and for all coins with at least one year of prices. With and without the stress alarm.
+4. BASKET: when the primary model says Bitcoin, half the money goes into Bitcoin, half in equal parts into the coins with at least one year of prices; back to these shares on the first trading day of each month.
+5. BEST COIN: when the primary model says Bitcoin, the coin with the highest expected surprise is held; a change needs a lead of 50% of the present coin's expected surprise.
+6. The primary model unchanged on each of the five coins (rhythm of Bitcoin, network with the coin's prices, stress).
+
+## Part C: is it general? Tests that nobody has looked at
+7. **BITCOIN 2016 TO 2019:** the same models, same rule, 100,000 USD from 2016-01-04 to 2019-12-31, against holding, shifts and chimpanzees. All models walk forward from 2016, so nothing has to be changed.
+8. **98 MARKETS, 2014 TO 2026:** the same two warnings without rhythm. Network: only the pretraining step, new each January on all outcomes known by then, three runs of five. Stress: the same six inputs, one ridge for all markets (mean surprise of all markets), new every 21 trading days, from 2012 on. A market is held unless a warning says that Treasury bills will be better, by the same rule (lead of at least 50% of the bills' return); costs 0.05% per side. Three versions: network, stress, either. Reported: median doublings against holding, share of markets that do better, change of the largest fall, and p from shifting the calls of all markets together by the same number of days (keeps their common movement). If the warnings are general, "either" beats its own calls at other times on average over all markets (p < 0.05).
+
+## Part D: live record
+The leading model and EITHER ALARM join the live record before its first trade on 2026-12-28, whatever this round finds. The weights of the network are those of January 2026 and stay frozen.
+
+## Afterwards
+Independent recalculation by an agent of another model family. No further design on Bitcoin's end value in this round.

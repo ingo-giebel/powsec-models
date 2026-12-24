@@ -2,7 +2,7 @@
 title: "PoW Security Models live record of the strategies"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,11 +12,11 @@ parent: "../README.md"
 ---
 # PoW Security Models live record of the strategies
 
-This directory holds the setup of a live record: eleven frozen strategies decide after every US trading day, with play money. Only new prices can show whether the lead of the past was real.
+This directory holds the setup of a live record: thirteen frozen strategies decide after every US trading day, with play money. Only new prices can show whether the lead of the past was real.
 
 ## 1. Rules
 
-- **Start:** $100,000 for each strategy at the close of December 28, 2026. The first decision, for December 23, is already in the log.
+- **Start:** $100,000 for each strategy at the close of December 28, 2026. The first decision of eleven strategies, for December 23, is already in the log. Two more joined before the first trade; their first decision is that of December 24.
 - **Decision:** after each US trading day, every strategy names what it holds next: Bitcoin (`B`), world shares (`M`) or US Treasury bills (`T`).
 - **Trade:** at the close of the next US trading day, with the costs of the earlier tests.
 - **No second chance:** a decision counts only for that one day, and only if it was stored before the close. Otherwise it is void, and the strategy keeps what it holds.
@@ -43,6 +43,10 @@ Table 1 lists them. The log uses German names.
 | Vier Netze gemittelt | Average of four ways to train a network | Bitcoin |
 | Netz ohne Nachtraining | Network trained once | Bitcoin |
 | Netz mit Nachtraining | Network trained further every month | Bitcoin |
+| Rhythmus + Blasennetz | Leading model: rhythm and bubble network | World shares |
+| Eine Warnung genügt | Joint model: Bitcoin only if neither the leading model nor market stress warns | World shares |
+
+The last two strategies were added on December 24, 2026, after their results since 2020 were known; [AMENDMENTS.txt](AMENDMENTS.txt) says how. The networks of the leading model keep their weights of January 2026. The file with these weights is not published, because it is binary; [weights10.py](../round-10-strategy/weights10.py) writes it, and [HASHES.txt](HASHES.txt) gives its hash.
 
 The models with the halving assume that the present cycle lasts 1,461 days, until April 20, 2028. For finished cycles they use the true dates, which are known today. The error of the past tests therefore does not exist here.
 
@@ -50,7 +54,7 @@ The models with the halving assume that the present cycle lasts 1,461 days, unti
 
 Each line of the log carries the hash of the line before, and [receipts.jsonl](receipts.jsonl) says when it was stored. These times come from our own computer. The version history of this repository shows when we published a line. We do not publish every day, so between two uploads nobody outside can check the times.
 
-The program is not meant to run elsewhere: it expects the data files of all three tests and refreshes them. If a source corrects old values, the model may see another past; the log therefore counts only decisions as they were stored.
+The program is not meant to run elsewhere: it expects the data files of the strategy tests and refreshes them. If a source corrects old values, the model may see another past; the log therefore counts only decisions as they were stored.
 
 ## 4. Contents
 
@@ -63,6 +67,7 @@ Table 2 maps each entry of this directory to its responsibility.
 | [live.py](live.py) | Loads the data, lets the strategies decide and writes the log |
 | [fetch_live.py](fetch_live.py) | Refreshes the data |
 | [models.py](models.py) | Program of the first test; the last trading day is passed in |
+| [lead10.py](lead10.py) | The leading model and the joint rule |
 | [rhythm6.py](rhythm6.py) | Program of the second test; the years are open-ended |
 | [m7.py](m7.py) | Program of the third test; hourly prices of ether and litecoin are extended |
 | [raw.py](raw.py) | Reader of the economic data of round 4; the years are open-ended |

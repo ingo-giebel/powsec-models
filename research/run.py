@@ -49,7 +49,7 @@ UNITS = f"{READ_4}/statistics"
 NETWORKS_5, VALUE_5 = "round5/neural", "round5/value"
 MEMORY_5, SECOND_5 = "round5/short-memory", "round5/lead-check"
 STRATEGY_5, STRATEGY_6, STRATEGY_7 = "round5/strategy", "round6", "round7"
-STRATEGY_8, STRATEGY_9 = "round8", "round9"
+STRATEGY_8, STRATEGY_9, STRATEGY_10 = "round8", "round9", "round10"
 STRATEGY_AUDIT, CORRECTION = "round5/strategy-audit", "round5/audit-fold"
 FITS = ["scripts/run_nets.py", "real"]
 TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
@@ -264,6 +264,15 @@ NETWORKS = {
     "check-round-9-value": (f"{STRATEGY_9}/check", ["recalc9.py"], None, {}),
     "check-round-9-cut-markets": (f"{STRATEGY_9}/check-cut", ["cutmarkets.py"], None, {}),
     "check-round-9-rhythm": (f"{STRATEGY_9}/check-cut", ["control.py"], "control.txt", {}),
+    "round-10-strategy": (STRATEGY_10, ["code/joint10.py"], "joint10.log", {}),
+    "round-10-strategy-markets": (STRATEGY_10, ["code/general10.py"], "general10.log", {}),
+    "round-10-strategy-falls": (STRATEGY_10, ["code/falls10.py"], "falls10.log", {}),
+    "round-10-strategy-best-coin": (STRATEGY_10, ["code/bestcoin10.py"], None, {}),
+    "round-10-strategy-skill": (STRATEGY_10, ["code/skill10.py"], "skill10.log", {}),
+    "round-10-strategy-figures": (STRATEGY_10, ["code/figdata10.py"], None, {}),
+    "round-10-strategy-weights": (STRATEGY_10, ["code/weights10.py", "networks.npz"], None, {}),
+    "round-10-strategy-export": (STRATEGY_10, ["code/export10.py"], None, {}),
+    "check-round-10": (f"{STRATEGY_10}/check", ["recalc10.py"], None, {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),

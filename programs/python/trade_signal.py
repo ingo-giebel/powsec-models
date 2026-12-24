@@ -1,16 +1,19 @@
 """Turn a forecast into an instruction: buy, sell or hold Bitcoin, world shares or bills.
 
-`today` prints what the leading model of the paper would do now, `history` what it
-would have done since 2020 and what its calls were worth. The model joins a rhythm
-learned from past prices with a small neural network, whose trained weights are read
-from `research/round-9-strategy`. Both commands load public daily prices (Bitstamp,
-Yahoo Finance) and need no account. The past lead of this strategy rests on two price
-falls and was found in hindsight; see the paper.
+`today` prints what the joint model of the paper would do now, `history` what it
+would have done since 2020 and what its calls were worth. The model holds Bitcoin only
+if neither of its two parts warns. The leading model joins a rhythm learned from past
+prices with a small neural network, whose trained weights are read from
+`research/round-9-strategy`. The stress alarm looks at banks, bonds and expected
+volatility. Both commands load public daily data (Bitstamp, Yahoo Finance, Office of
+Financial Research) and need no account. The past lead of this strategy rests on few
+price falls and was found in hindsight; see the paper.
 """
 
 import argparse
 import json
 import urllib.parse
+import urllib.request
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
@@ -43,6 +46,15 @@ WEIGHTS = (
 )
 KERNEL = 0.3  # width that smooths past errors into chances
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/"
+STRESS_INDEX = "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
+STRESS_RUNS = 9  # the alarm is the mean of nine runs whose refits start 9 days apart
+MODELS = ("joint", "leading", "stress", "rhythm")
+TITLES = {
+    "joint": "Joint model",
+    "leading": "Leading model",
+    "stress": "Stress alarm",
+    "rhythm": "Learned rhythm",
+}
 
 
 # --- data -------------------------------------------------------------------
@@ -87,6 +99,40 @@ def load(last):
             "bills": yahoo("BIL", last).reindex(days).ffill(),
         }
     ).dropna()
+
+
+def load_stress(last, days):
+    """The six inputs of the stress alarm, each only from the day it was public."""
+    request = urllib.request.Request(
+        STRESS_INDEX, headers={"User-Agent": "powsec-models"}
+    )
+    with urllib.request.urlopen(request, timeout=60) as reply:
+        index = pd.read_csv(reply, index_col=0, parse_dates=True)["OFR FSI"]
+    index = index[: pd.Timestamp(last)]
+    index.index += pd.Timedelta(days=4)  # published some days later
+
+    def at(series, back=0):
+        moved = series.reindex(days - pd.Timedelta(days=back), method="ffill")
+        return pd.Series(moved.to_numpy(), days)
+
+    def ratio(risky, safe):
+        price = np.log(at(yahoo(risky, last)) / at(yahoo(safe, last)))
+        return price - price.shift(63)
+
+    index = at(index)
+    bonds = np.log(at(yahoo("^MOVE", last), 1))
+    return pd.DataFrame(
+        {
+            "stress index": index,
+            "its change over 21 days": index - index.shift(21),
+            "risky against safe bonds": ratio("HYG", "IEF"),
+            "volatility, 1 against 3 months": np.log(
+                at(yahoo("^VIX", last)) / at(yahoo("^VIX3M", last))
+            ),
+            "volatility of bonds": bonds - bonds.rolling(252).mean(),
+            "cyclical against defensive shares": ratio("XLY", "XLP"),
+        }
+    )
 
 
 # --- model ------------------------------------------------------------------
@@ -169,15 +215,8 @@ def chances(center, errors, edges):
     return np.diff([0, *below, 1])
 
 
-def forecasts(prices, trained=None):
-    """Expected return of Bitcoin and of shares over the next 30 days, for every day.
-
-    Bitcoin: usual growth plus usual swing times the expected surprise. A wave gives
-    the surprise; its length is chosen each January, its height and position every 21
-    days, always from outcomes known by then. With `trained` weights, the wave and the
-    network each give chances of seven outcomes, and their average counts. Shares:
-    average of all past 30-day returns.
-    """
+def surprises(prices):
+    """Usual growth and swing of Bitcoin, its past surprises, and when they are known."""
     n, log = len(prices), np.log(prices[["bitcoin", "shares"]])
     row, over = outcomes(prices)
     future = np.where(over[:, None], log.to_numpy()[row] - log.to_numpy(), np.nan)
@@ -187,6 +226,47 @@ def forecasts(prices, trained=None):
     swing = np.sqrt(squares.to_numpy() * 21)
     with np.errstate(invalid="ignore"):
         surprise = np.clip((future[:, 0] - growth) / swing, -3, 3)
+    return log, future, known, growth, swing, surprise
+
+
+def stress_forecasts(prices, stress):
+    """Expected return of Bitcoin from the six stress inputs alone: a ridge regression.
+
+    Every run refits it each 21 trading days on the outcomes known by then.
+    """
+    n = len(prices)
+    _, _, known, growth, swing, surprise = surprises(prices)
+    usable, x = np.isfinite(surprise), stress.to_numpy(float)
+    center = np.zeros((STRESS_RUNS, n))
+    for run in range(STRESS_RUNS):
+        first = pd.Timestamp(FIRST_FIT) + pd.Timedelta(days=9 * run)
+        for start in range(prices.index.searchsorted(first), n, REFIT):
+            rows = np.flatnonzero((known <= start) & usable)
+            use = np.isfinite(x[rows]).sum(0) >= MIN_DAYS
+            if not use.any():
+                continue
+            past, now = x[rows][:, use], x[start : start + REFIT][:, use]
+            mean, sd = np.nanmean(past, 0), np.nanstd(past, 0) + 1e-9
+            past, now = (
+                np.nan_to_num(np.clip((part - mean) / sd, -4, 4))
+                for part in (past, now)
+            )
+            weights_now = ridge(past, surprise[rows], 0.3)
+            center[run, start : start + REFIT] = now @ weights_now
+    return np.expm1(growth + swing * center.mean(0))
+
+
+def forecasts(prices, trained=None):
+    """Expected return of Bitcoin and of shares over the next 30 days, for every day.
+
+    Bitcoin: usual growth plus usual swing times the expected surprise. A wave gives
+    the surprise; its length is chosen each January, its height and position every 21
+    days, always from outcomes known by then. With `trained` weights, the wave and the
+    network each give chances of seven outcomes, and their average counts. Shares:
+    average of all past 30-day returns.
+    """
+    n = len(prices)
+    log, future, known, growth, swing, surprise = surprises(prices)
     usable = np.isfinite(surprise)
     bitcoin, shares, period = np.full(n, np.nan), np.full(n, np.nan), {}
     center = np.zeros(n)
@@ -251,6 +331,23 @@ def calls(expected, first, threshold=THRESHOLD):
     return np.array(out)
 
 
+def either(leading, stress):
+    """Bitcoin only if both calls say so; otherwise the asset of the part that warns."""
+    return np.where(leading != 0, leading, stress)
+
+
+def decide(prices, stress, first, threshold=THRESHOLD, model="joint"):
+    """Calls from row `first` on, the forecasts of the parts, and the wave length."""
+    expected, period = forecasts(prices, None if model == "rhythm" else weights())
+    parts = {"rhythm" if model == "rhythm" else "leading": expected}
+    if model in ("joint", "stress"):
+        parts["stress"] = np.c_[stress_forecasts(prices, stress), expected[:, 1]]
+    made = {k: calls(v, first, threshold) for k, v in parts.items()}
+    if model == "joint":
+        made["joint"] = either(made["leading"], made["stress"])
+    return made, parts, period
+
+
 def clock(day):
     """Crude rule for comparison: no Bitcoin from 18 to 30 months after a halving."""
     for halving in HALVINGS:
@@ -308,19 +405,24 @@ def instruction(holding, target):
     return f"SELL {NAMES[holding]}. BUY {NAMES[target]}."
 
 
-def weights(model):
-    return None if model == "rhythm" else json.loads(WEIGHTS.read_text())
+def weights():
+    return json.loads(WEIGHTS.read_text())
 
 
-def today(prices, holding, threshold, model="leading"):
-    expected, period = forecasts(prices, weights(model))
+def today(prices, stress, holding, threshold=THRESHOLD, model="joint"):
     first = prices.index.searchsorted(pd.Timestamp("2019-12-31"))
-    target = ASSETS[calls(expected, first, threshold)[-1]]
-    day = prices.index[-1]
-    both = f"Bitcoin {expected[-1, 0]:+.1%}, world shares {expected[-1, 1]:+.1%}"
-    lines = [
-        f"Prices up to the US close of {day.date()}",
-        f"Expected over the next {HORIZON} days: {both}",
+    made, parts, period = decide(prices, stress, first, threshold, model)
+    target, day = ASSETS[made[model][-1]], prices.index[-1]
+    lines = [f"Prices up to the US close of {day.date()}"]
+    lines.append(f"Expected over the next {HORIZON} days:")
+    shares = next(iter(parts.values()))[-1, 1]
+    for name in [k for k in parts if model == "joint" or k == model]:
+        says = NAMES[ASSETS[made[name][-1]]]
+        lines.append(
+            f"  {TITLES[name] + ':':15s} Bitcoin {parts[name][-1, 0]:+.1%}, "
+            f"world shares {shares:+.1%} -> {says}"
+        )
+    lines += [
         f"Length of the wave this year: {period[day.year]} years",
         f"Strategy holds: {NAMES[target]}",
         f"INSTRUCTION for the next US close: {instruction(holding, target)}",
@@ -330,23 +432,29 @@ def today(prices, holding, threshold, model="leading"):
     return "\n".join(lines)
 
 
-def history(prices, start, threshold, model="leading"):
-    expected, _ = forecasts(prices, weights(model))
+def history(prices, stress, start, threshold=THRESHOLD, model="joint"):
     first = prices.index.searchsorted(pd.Timestamp(start))
-    made = calls(expected, first - 1, threshold)  # one day before each trade
+    # The call of the day before the first trade counts as well.
+    paths, _, _ = decide(prices, stress, first - 1, threshold, model)
+    made = paths[model]
     part, held = prices.iloc[first:], made[: len(prices) - first - 1]
     hours = [clock(d) for d in prices.index[first - 1 : len(prices) - 2]]
     lines = [f"$100,000 from {part.index[0].date()} to {part.index[-1].date()}"]
+    others = [k for k in paths if k != model]
     for name, path in (
-        ("Leading model" if model == "leading" else "Learned rhythm", held),
+        *((TITLES[k], paths[k][: len(held)]) for k in [model, *others]),
         ("Halving clock", np.array(hours)),
         ("Bitcoin held", np.zeros(len(held), int)),
         ("World shares held", np.ones(len(held), int)),
         ("Treasury bills held", np.full(len(held), 2)),
     ):
         changes = int(np.count_nonzero(np.diff(path)))
-        value = wealth(part, path)[-1]
-        lines.append(f"  {name:20s} ${value:>12,.0f}   changes {changes}")
+        money = wealth(part, path)
+        fall = (money / np.maximum.accumulate(money) - 1).min()
+        lines.append(
+            f"  {name:20s} ${money[-1]:>12,.0f}   changes {changes:3d}"
+            f"   largest fall {fall:.0%}"
+        )
     lines.append("Calls that changed something:")
     lines += [
         f"  {part.index[i].date()}  {NAMES[ASSETS[held[i]]]}"
@@ -375,26 +483,33 @@ def main():
     for command in (now, past):
         command.add_argument("--threshold", type=float, default=THRESHOLD)
         command.add_argument("--prices", help="read or keep the prices in this file")
-        command.add_argument(
-            "--model", choices=("leading", "rhythm"), default="leading"
-        )
+        command.add_argument("--model", choices=MODELS, default="joint")
     args = parser.parse_args()
     # A day counts once its Bitcoin price at midnight UTC is final.
     last = (datetime.now(UTC) - timedelta(days=1)).date().isoformat()
     try:
         with open(args.prices or "") as file:
             stored = json.load(file)
-        prices = pd.DataFrame(stored["prices"], pd.to_datetime(stored["days"]))
+        days = pd.to_datetime(stored["days"])
+        prices = pd.DataFrame(stored["prices"], days)
+        stress = pd.DataFrame(stored["stress"], days, dtype=float)
     except FileNotFoundError:
         prices = load(last)
+        stress = load_stress(last, prices.index)
         if args.prices:
-            days = [str(d.date()) for d in prices.index]
+            stored = {
+                "days": [str(d.date()) for d in prices.index],
+                "prices": prices.to_dict("list"),
+                "stress": stress.astype(object)
+                .where(stress.notna(), None)
+                .to_dict("list"),
+            }
             with open(args.prices, "w") as file:
-                json.dump({"days": days, "prices": prices.to_dict("list")}, file)
+                json.dump(stored, file)
     if args.command == "today":
-        print(today(prices, args.holding, args.threshold, args.model))
+        print(today(prices, stress, args.holding, args.threshold, args.model))
     else:
-        print(history(prices, args.start, args.threshold, args.model))
+        print(history(prices, stress, args.start, args.threshold, args.model))
 
 
 if __name__ == "__main__":

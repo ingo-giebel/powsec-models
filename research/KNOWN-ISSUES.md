@@ -2,7 +2,7 @@
 title: "PoW Security Models known issues of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.6.1"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -207,3 +207,8 @@ An audit rebuilt the three tests and found the errors in entries 80 and 93. Tabl
 | 102 | The bubble network learned on 98 markets that are still quoted today, with prices adjusted later. | Markets that disappeared are missing. We left out single shares, where this error would be largest. |
 | 103 | For the 98 markets, an outcome covers 21 trading days, for Bitcoin 30 calendar days. | Both are about one month. We did not test the difference. |
 | 104 | In the fifth test, the comparison with files that end on December 30, 2022 did not cut the files of the 98 markets. | We repeated it [with these files cut too](checks/round-9-second-program/README.md). All forecasts are identical. |
+| 105 | The joint model of the sixth test rests on something seen in the same years: market stress was out before both crashes. | Hindsight. Its live record begins with the signal of December 24, 2026. |
+| 106 | The network of the fifth test dated the closes of 18 of its 98 markets in UTC, some one day too early. | No outcome crossed the turn of a year, so no network saw a value too early. The sixth test uses the days of the exchange. |
+| 107 | The five other coins are still traded today. | Coins that failed are missing. Results of the basket and of the best coin are too good. |
+| 108 | In the sixth test, the 98 markets have no costs for rolling futures and no dividends for share indices. | Holding is therefore measured too low for indices and wrongly for some raw materials. This favors the warnings, which still did not help. |
+| 109 | `trade_signal.py` uses other hours and a simpler forecast for shares than the tests. | With it, the joint model ends at $2.6 million, the leading model at $2.7 million; the largest fall is 38% against 55%. |

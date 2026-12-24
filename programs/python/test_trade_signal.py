@@ -1,5 +1,6 @@
 """Contracts of the trade signal: the rule, the costs, no look-ahead, a known wave."""
 
+import io
 import json
 import sys
 
@@ -20,6 +21,17 @@ def prices(days=3600, seed=3, height=0.0):
     shares = np.exp(np.cumsum(0.0003 + rng.normal(0, 0.01, days)))
     bills = np.exp(np.cumsum(np.full(days, 0.0001)))
     return pd.DataFrame({"bitcoin": coin, "shares": shares, "bills": bills}, index)
+
+
+def stress(table, seed=5, height=0.0):
+    """Made-up stress inputs; `height` lets the first one lead the price."""
+    rng = np.random.default_rng(seed)
+    x = rng.normal(0, 1, (len(table), 6))
+    if height:
+        change = np.log(table.bitcoin).diff(20).shift(-21).fillna(0)
+        x[:, 0] += height * change.to_numpy()
+    x[:700, 2] = np.nan  # a series that begins later
+    return pd.DataFrame(x, table.index)
 
 
 @pytest.mark.parametrize(
@@ -63,11 +75,43 @@ def test_later_prices_do_not_change_earlier_forecasts():
     table = prices()
     changed = table.copy()
     changed.iloc[2801:] *= np.array([7.0, 0.2, 3.0])
-    trained = t.weights("leading")
+    trained = t.weights()
     a = t.forecasts(table, trained)[0][:2801]
     b = t.forecasts(changed, trained)[0][:2801]
     assert np.isfinite(a[-1]).all()
     np.testing.assert_allclose(a, b)
+
+
+def test_later_data_do_not_change_earlier_stress_forecasts():
+    table = prices()
+    inputs = stress(table)
+    changed, other = table.copy(), inputs.copy()
+    changed.iloc[2801:] *= np.array([7.0, 0.2, 3.0])
+    other.iloc[2801:] = 9
+    a = t.stress_forecasts(table, inputs)[:2801]
+    b = t.stress_forecasts(changed, other)[:2801]
+    assert np.isfinite(a[-1])
+    np.testing.assert_allclose(a, b)
+
+
+def test_the_alarm_uses_an_input_that_leads_the_price():
+    table = prices()
+    row, over = t.outcomes(table)
+    days = np.flatnonzero(over & (np.arange(len(table)) > 2000))
+    coin = np.log(table.bitcoin.to_numpy())
+    true = coin[row[days]] - coin[days]
+
+    def fit(height):
+        made = t.stress_forecasts(table, stress(table, height=height))
+        return np.corrcoef(made[days], true)[0, 1]
+
+    assert fit(20) > 0.5 > abs(fit(0))
+
+
+def test_either_warning_is_enough():
+    leading = np.array([0, 0, 0, 1, 2, 1])
+    alarm = np.array([0, 1, 2, 0, 0, 2])
+    assert t.either(leading, alarm).tolist() == [0, 1, 2, 1, 2, 1]
 
 
 def test_a_planted_wave_is_found():
@@ -93,15 +137,25 @@ def test_chance_counts_only_finished_days():
 def test_commands(tmp_path, monkeypatch, capsys):
     table = prices(days=3900, height=0.002)
     monkeypatch.setattr(t, "load", lambda last: table)
+    monkeypatch.setattr(t, "load_stress", lambda last, days: stress(table))
     kept = str(tmp_path / "prices.json")
-    for words in (["today", "--holding", "bitcoin"], ["history"]):
-        monkeypatch.setattr(sys, "argv", ["trade_signal.py", *words, "--prices", kept])
-        t.main()
-    text = capsys.readouterr().out
-    assert "INSTRUCTION for the next US close" in text
-    assert "Doublings of the money" in text
-    assert "Right calls, all days alike" in text
-    assert len(json.loads((tmp_path / "prices.json").read_text())["days"]) == 3900
+    outputs = {}
+    for model in t.MODELS:
+        for words in (["today", "--holding", "bitcoin"], ["history"]):
+            line = ["trade_signal.py", *words, "--prices", kept, "--model", model]
+            monkeypatch.setattr(sys, "argv", line)
+            t.main()
+            outputs[model, words[0]] = capsys.readouterr().out
+    for model in t.MODELS:
+        assert "INSTRUCTION for the next US close" in outputs[model, "today"]
+        assert "Doublings of the money" in outputs[model, "history"]
+        assert "Right calls, all days alike" in outputs[model, "history"]
+        assert t.TITLES[model] in outputs[model, "history"]
+    assert "Leading model:" in outputs["joint", "today"]
+    assert "Stress alarm:" in outputs["joint", "today"]
+    kept = json.loads((tmp_path / "prices.json").read_text())
+    assert len(kept["days"]) == 3900
+    assert kept["stress"]["2"][0] is None
 
 
 def test_instruction():
@@ -128,8 +182,24 @@ def test_load(monkeypatch):
     assert table.bitcoin.iloc[-1] == 300
 
 
+def test_load_stress(monkeypatch):
+    days = pd.bdate_range("2019-01-01", periods=500)
+    text = "Date,OFR FSI\n" + "\n".join(f"{d.date()},{i}" for i, d in enumerate(days))
+    monkeypatch.setattr(
+        t.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(text.encode())
+    )
+    level = pd.Series(np.arange(500) + 100.0, days)
+    monkeypatch.setattr(t, "yahoo", lambda symbol, last: level)
+    table = t.load_stress("2021-12-31", days)
+    assert table.shape == (500, 6)
+    friday = days.get_loc(pd.Timestamp("2020-01-17"))
+    # Published four days later: on Friday, the value of Monday is the last known.
+    assert table["stress index"].iloc[friday] == friday - 4
+    assert table["volatility, 1 against 3 months"].abs().max() == 0
+
+
 def test_network_gives_chances():
-    trained = t.weights("leading")
+    trained = t.weights()
     out = t.network(np.zeros((3, 14)), trained["years"]["2026"])
     assert out.shape == (3, 7)
     assert out.sum(1) == pytest.approx(1)

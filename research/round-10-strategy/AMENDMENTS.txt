@@ -1,0 +1,9 @@
+# Round 10: additions after the plan
+1. (21:12) Descriptive, after the first results: the order of coins (BEST COIN) and the calls on the BASKET at other times; comparison with the leading model per year and per start month; days on which each part warns. In the first run, late trades of BEST COIN delayed only the calls, not the choice of the coin; corrected (mean over 0 to 5 days late: before 7.0, now 10.7 million).
+2. (21:20) For the outlook only (`skill10.py`): made-up forecasters with a known correlation with the outcome, and perfect alarms added to the leading model. They show how good a forecast must be and what a better warning would be worth. No model of this paper is changed or chosen by it.
+3. (21:35) Descriptive (`falls10.py`): largest fall of the joint and of the leading model for every run, every delay, every other setting and on the other coins. Reason: the small version for public data (`trade_signal.py`) ends no higher with the alarm, but falls less.
+4. (21:30) After the independent check (`check/REPORT.md`). All values of Part A agree. Corrected in the first program:
+   - 98 markets: days of the exchange instead of UTC days (some Asian and Pacific closes were dated one day too early, a look-ahead); outcomes over 21 sessions of the market itself, used only from the day on which the last market knows them; changes wait for a day on which the market closes; start on January 3, 2014; costs compounded; all shifts; rounding ties in the largest fall no longer count.
+   - Bitcoin 2016 to 2019: class values known at the start of each year instead of those of 2019. No position changes.
+   - Other coins: all shifts instead of every seventh; the coin vote is also compared run by run (0 of 9 instead of 2 of 9).
+   Before: `before-check/`. Not changed: random strategies switch with probability changes/T instead of changes/(T - 1), as in round 9.

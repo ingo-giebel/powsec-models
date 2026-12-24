@@ -18,8 +18,11 @@ def run(on, first):
         return L[-1], o.getvalue(), again.getvalue(), len(L)
 def check(n, c): global ok; ok &= bool(c); print("ok   " if c else "WRONG", n)
 a, t, again, n = run("2026-12-23T06:10:00+00:00", "T"); check("line in time: accepted, nothing void", n == 2 and a["void"] == [] and a["on_disk"]); moved = sum(v != "T" for v in a["decision"].values()); check(f"changes are reported ({moved} of {len(names)})", moved > 5 and t.count("→") == moved); check("second run on the same day adds nothing", "NOTHING NEW" in again)
-def state(k, last): f = x["out"][k][0]; return want[k] if f is None else (lambda b, m: "T" if b < 0 and m < 0 else "B" if b - m >= .5 * abs(m) and b > m else "M" if m - b >= .5 * abs(m) and b < m else last)(*f)
+def state(k, last):
+    if k == live.JOINT: q = state(live.LEAD, last); return q if q != "B" else state(live.STRESS, last)
+    f = x["out"][k][0]; return want[k] if f is None else (lambda b, m: "T" if b < 0 and m < 0 else "B" if b - m >= .5 * abs(m) and b > m else "M" if m - b >= .5 * abs(m) and b < m else last)(*f)
 check("decisions follow the rule from the logged state", all(a["decision"][k] == state(k, "T") for k in names))
+check("the joint model holds Bitcoin only if both parts do", all(y["decision"][live.JOINT] == (y["decision"][live.LEAD] if y["decision"][live.LEAD] != "B" else y["decision"][live.STRESS]) for y in (a, run(None, None)[0], run("2026-12-23T06:10:00+00:00", "B")[0])))
 b, t, _, _ = run("2026-12-23T21:30:00+00:00", "T"); check("line after the close: void, named in the next line, reported once", b["void"] == ["2026-12-22"] and t.count("zählt nicht") == 1); check("a void line gives no state: models start from their own past", b["decision"] == want)
 c, t, _, n = run(None, None); check("empty log", n == 1 and c["previous"] is None and c["decision"] == want and "NOTIFY" not in t); print(t.strip()[-120:])
 print("MAIN OK" if ok else "MAIN WRONG"); raise SystemExit(not ok)

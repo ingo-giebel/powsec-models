@@ -6,3 +6,8 @@
    - A void decision does not change the state of a model either. Exception: LEARNED RHYTHM works out its state from past prices every day, so after a missed day it switches one session later, never backdated.
    - Changed lines in `log.jsonl` stop the program.
    Limits: unscheduled early closes are not known to the program; the times come from this computer, no outside witness.
+2. 2026-12-24, 21:20 CET, before the first trade. Two models added: "Rhythmus + Blasennetz" (the leading model of round 9) and "Eine Warnung genügt" (round 10: Bitcoin only if the leading model AND market stress hold Bitcoin; otherwise what the warning part holds). The eleven older models, their settings and the logged line are unchanged; `before-round10/` holds the earlier programs.
+   - LATE AND NAMED: the leading model was chosen after its result since 2020 was known. The joint model was planned and sealed before it was calculated, but its parts were known. Both count in the live record only from their first line on (signal of December 24).
+   - The 45 networks have the weights of January 2026 (`root/round10/networks.npz`) and are never trained again here. Chances of days before 2026 are stored, those of 2026 and later are calculated; both agree on all days of 2026 so far (difference below 0.001, checked in every replay).
+   - "Eine Warnung genügt" is worked out from the two LOGGED decisions of the same line, not from recalculated ones.
+   - Test: replay of 2026-12-23 gives the positions of rounds 9 and 10 on all 1,753 days since 2020 and the eleven logged decisions and forecasts.

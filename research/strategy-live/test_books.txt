@@ -1,4 +1,4 @@
-ok    engine and book agree: Baseline 72708.15 72708.15
+ok    engine and book agree: Baseline 65740.42 65740.42
 ok    engine and book agree: Alle Daten + Halving-Termine 80581.73 80581.73
 ok    engine and book agree: Börsenstress 61528.04 61528.04
 ok    engine and book agree: Geplant ohne Kalender 46681.39 46681.39
@@ -8,8 +8,10 @@ ok    engine and book agree: Rhythmus + Dollar 94854.08 94854.08
 ok    engine and book agree: Bäume aus drei Währungen 87348.43 87348.43
 ok    engine and book agree: Vier Netze gemittelt 55997.86 55997.86
 ok    engine and book agree: Netz ohne Nachtraining 45038.30 45038.30
-ok    engine and book agree: Netz mit Nachtraining 46542.47 46542.47
-ok    the test contains switches (73)
+ok    engine and book agree: Netz mit Nachtraining 46868.66 46868.66
+ok    engine and book agree: Rhythmus + Blasennetz 116828.21 116828.21
+ok    engine and book agree: Eine Warnung genügt 116828.21 116828.21
+ok    the test contains switches (75)
 ok    Black Friday, on disk 12:59: trades that day
 ok    Black Friday, on disk 14:00: void, also on the next session
 ok    exactly at the close: void

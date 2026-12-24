@@ -8,17 +8,17 @@ author:
     orcid: 0009-0005-4238-000X
 date: "Draft of December 24, 2026"
 abstract: |
-  **Buy, sell or hold?** This is the question of everybody who owns bitcoin. In February 2026, we described how a falling price could endanger the Bitcoin network. We then built a computer simulation of miners, mining pools, fees, investment funds and leveraged traders. It let the price collapse to \$10,340 by December 6; the market closed at \$46,391. This paper explains why that approach failed and proposes a better one.
+  **Buy, sell or hold?** This is the question of everybody who owns bitcoin. In 2026, we built a computer simulation of miners, mining pools, fees, investment funds and leveraged traders. It let the price collapse to \$10,340 by December 6; the market closed at \$46,391. This paper explains why that approach failed and proposes a better one.
 
   **The new approach.** Every trading day, a model compares what bitcoin and world shares will probably return in 30 days, and a decision matrix turns this into an action: buy, sell or hold. We weigh each call by its information value, so that a call before a deep fall counts far more than one on a quiet day.
 
-  **The new model** joins a four-year rhythm learned from past prices with a neural network that studied 98 markets. Since 2020, it made four calls: buy at \$6,926, sell at \$46,267, buy at \$21,386, sell at \$109,241. \$100,000 became \$3.3 million, almost five times as much as by holding bitcoin (Figure \ref{fig-strategies}). It beat 99.8% of 10,000 random strategies, our "chimpanzees".
+  **The new model** has two parts and leaves bitcoin when either of them warns. The first joins a four-year rhythm learned from past prices with a neural network that studied 98 markets; the second watches banks, bonds and expected volatility. Since 2020, \$100,000 became \$4.5 million, almost seven times as much as by holding bitcoin, with a largest fall of 36% instead of 77% (Figure \ref{fig-strategies}). It beat 99.97% of 10,000 random strategies, our "chimpanzees".
 
-  **What is not proven.** All of this is hindsight: we knew the years when we built the models, and two long falls made most of the gain. A calendar rule without any model earned as much (\$3.4 million). And the new model did not foresee sudden crashes. A simple model of market stress did: it was out of bitcoin before both falls of 30% within a week. From December 28, 2026, strategies must prove themselves with play money.
+  **What is not proven.** All of this is hindsight: we knew the years when we built the models. The first part alone made \$3.3 million, a calendar rule without any model \$3.4 million, and on 98 other markets the warnings did not help. From December 28, 2026, the strategies must prove themselves with play money. We also calculate how good forecasts must become, and which data and models could get them there.
 
   \begin{center}
   \includegraphics[width=0.94\linewidth]{figures/study-28-strategies.pdf}
-  \captionof{figure}{What \$100,000 became from January 2, 2020 to December 23, 2026 (logarithmic scale, with trading costs, without taxes). Triangles: the four calls of the new model (blue). Shaded: the range of 90\% of random strategies that change their asset once a year on average. Halving clock: out of bitcoin from 18 to 30 months after each halving.}\label{fig-strategies}
+  \captionof{figure}{What \$100,000 became from January 2, 2020 to December 23, 2026 (logarithmic scale, with trading costs, without taxes). Triangles: the four calls of the leading model, the first part of the joint model. Shaded: the range of 90\% of random strategies that change their asset once a year on average. Halving clock: out of bitcoin from 18 to 30 months after each halving.}\label{fig-strategies}
   \end{center}
 keywords:
   - trading decision
@@ -52,11 +52,13 @@ bibliography: references.bib
 
 1. **A decision matrix.** Two forecasts and the present holding give one action (@sec-decision).
 2. **A fair price for each call.** A correct warning before a fall of 30% is worth far more than a correct call on a quiet day. We measure this value with methods from information theory and from the verification of weather forecasts (@sec-worth).
-3. **New models, trained for this purpose.** The leading one joins a slow rhythm with a small neural network that learned on 98 markets how rises end (@sec-models).
+3. **New models, trained for this purpose.** The leading one joins a slow rhythm with a small neural network that learned on 98 markets how rises end. The *joint model* adds an alarm for sudden trouble (@sec-models).
 
-**What came out.** The leading model turned \$100,000 into \$3.3 million and beat holding bitcoin, 99.8% of the chimpanzees and every earlier network. Four of our 17 strategies beat the chimpanzees even after correction for the number of strategies (@sec-strategy). Models for tomorrow's risk, for fees and for difficulty support the decision (@sec-works).
+**What came out.** The leading model turned \$100,000 into \$3.3 million, the joint model into \$4.5 million; holding bitcoin gave \$0.7 million. The joint model beat 99.97% of the chimpanzees, also after correction for the number of strategies, and more than halved the largest fall (@sec-strategy). Models for tomorrow's risk, for fees and for difficulty support the decision (@sec-works).
 
-**What did not.** The old approach, price targets and large networks failed; @sec-failed says why and what we learned. And no result on past prices can prove that a strategy will work: we knew the past when we built the models (@sec-limits).
+**What did not.** The old approach, price targets and large networks failed; @sec-failed says why and what we learned. The warnings are no general law either: on 98 other markets, they did not help (@sec-general). And no result on past prices can prove that a strategy will work: we knew the past when we built the models (@sec-limits).
+
+**What comes next.** @sec-outlook calculates how good a forecast must be, what a better warning would be worth, and which data and models could deliver it.
 
 For readers who are new to the subject, Appendix [-@sec-app-terms] explains the terms. Appendix [-@sec-app-use] shows how to get today's call from our software. Appendix [-@sec-app-networks] describes all other networks, and Appendix [-@sec-arch] the old models.
 
@@ -134,7 +136,7 @@ We searched scholarly databases, preprint archives and the official sources for 
 
 **All money is always in one asset.** It moves at the close of the next trading day. Each purchase or sale costs 0.20% for bitcoin, 0.05% for shares and 0.02% for bills. The game starts with \$100,000 on January 2, 2020.
 
-**Today's call.** On December 23, 2026, the leading model expects 1.0% from bitcoin and 1.0% from world shares. Neither leads clearly, and the last call was "world shares". So whoever follows it holds shares and does not buy bitcoin yet.
+**Today's call.** On December 23, 2026, the leading model expects 1.0% from bitcoin and 1.0% from world shares. Neither leads clearly, and its last call was "world shares". Market stress expects bitcoin to lose 0.8%. Both parts say "world shares", and so does the joint model: whoever follows it holds shares and does not buy bitcoin yet.
 
 ## The New Models {#sec-models}
 
@@ -198,9 +200,17 @@ Alone, the rhythm turned \$100,000 into \$2.7 million.
 
 **Other attempts.** We tried three more ways to use the bubble network. The *information pool* gives nine experts, among them the rhythm and the network, weights according to the information they gave so far. It was our first choice in the plan and ended at only \$1.3 million: the experts gave almost the same amount of information, so the weights stayed nearly equal, and the few warnings were outvoted. The same pool with a variable share of bitcoin after Kelly's formula ended at \$1.5 million, rhythm, stress and network together at \$2.2 million. Appendix [-@sec-app-networks] describes 20 more networks, each with its architecture and result.
 
+### The joint model: leave when either warns {#sec-joint}
+
+![The joint model (top), the price of bitcoin and what the joint model and its two parts held on every day. Dotted: the two falls of 30% within a week.](figures/study-40-joint.pdf){#fig-joint width=100%}
+
+**Idea.** The leading model looks at the price alone and sees slow turns. Market stress looks at banks, bonds and expected volatility and sees sudden trouble. An investor needs both warnings (@fig-joint).
+
+**Construction.** Each part makes its own call every day by the rule of @sec-decision. The joint model holds bitcoin only if both say "bitcoin". Otherwise, it holds what the warning part names: world shares, or Treasury bills if that part expects shares to fall as well. If both warn, the leading model decides. Nothing is trained or tuned for this step. We wrote the rule, the test and the criterion down before the calculation.
+
 ## Results: What the Calls Were Worth {#sec-strategy}
 
-**What for?** This section answers four questions. How much money did the calls make? Was that information or luck? Would a rule without a model have done as well? And how much depends on our settings?
+**What for?** This section answers six questions. How much money did the calls make? Was that information or luck? Is it better to leave when either part warns? Would a rule without a model have done as well? How much depends on our settings? And do the calls work for other coins, years and markets?
 
 ### Four calls in seven years {#sec-money}
 
@@ -248,8 +258,9 @@ Alone, the rhythm turned \$100,000 into \$2.7 million.
 
 | Strategy | \$100,000 became | Doublings against holding | against itself | $p$ | Beats chimpanzees | corrected $p$ | Timing score | $p$ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Joint model** | \$4,540,000 | 2.7 | 3.7 | 0.006 | 99.97% | 0.008 | 0.20 | 0.054 |
 | Boosted trees, all data and halving | \$3,830,000 | 2.5 | 3.3 | 0.004 | 99.97% | 0.007 | 0.21 | 0.021 |
-| **Rhythm + bubble network** | \$3,250,000 | 2.3 | 2.9 | 0.015 | 99.79% | 0.032 | 0.17 | 0.10 |
+| **Leading model** | \$3,250,000 | 2.3 | 2.9 | 0.015 | 99.79% | 0.032 | 0.17 | 0.10 |
 | Learned rhythm | \$2,700,000 | 2.0 | 2.7 | 0.036 | 99.61% | 0.052 | 0.17 | 0.12 |
 | Market stress and credit | \$2,580,000 | 1.9 | 2.6 | 0.002 | 99.80% | 0.032 | 0.13 | 0.027 |
 | Network trained once | \$2,540,000 | 1.9 | 2.5 | 0.004 | 99.81% | 0.032 | 0.06 | 0.22 |
@@ -262,18 +273,18 @@ Alone, the rhythm turned \$100,000 into \$2.7 million.
 | *Halving clock, no model* | \$3,400,000 | 2.3 | 2.9 | 0.001 | 99.76% | – | 0.19 | 0.022 |
 | *200-day average, no model* | \$706,000 | 0.1 | 0.8 | 0.33 | 90.20% | – | 0.02 | 0.40 |
 
-: Value of the calls, January 2020 to December 2026. "Against itself" compares with the same calls at other times. The corrected $p$ of the chimpanzees allows for 17 strategies (Holm); the other two $p$-values are not corrected. The rhythm was recalculated with a slightly different program (\$2.72 million). The last two rows need no model. {#tbl-value tbl-colwidths="[25,13,10,8,8,11,9,8,8]"}
+: Value of the calls, January 2020 to December 2026. "Against itself" compares with the same calls at other times. The corrected $p$ of the chimpanzees allows for 17 strategies (Holm), that of the joint model for 21; the other two $p$-values are not corrected. The rhythm was recalculated with a slightly different program (\$2.72 million). The last two rows need no model. {#tbl-value tbl-colwidths="[25,13,10,8,8,11,9,8,8]"}
 
-![Money at the end compared with holding bitcoin. Bars: 90% of the 10,000 chimpanzees that change their asset as often as the strategy; the line marks the median. Dots: the strategies. Right: share of chimpanzees with less money.](figures/study-39-worth.pdf){#fig-worth width=94%}
+![Money at the end compared with holding bitcoin. Bars: 90% of the 10,000 chimpanzees that change their asset as often as the strategy; the line marks the median. Dots: the strategies. Right: share of chimpanzees with less money.](figures/study-39-worth.pdf){#fig-worth width=84%}
 
 **Weighed by value, the picture changes** (@tbl-value, @fig-worth):
 
-- **Most models beat the chimpanzees clearly.** The typical chimpanzee ends with a third of what holding bitcoin gives. The leading model beats 99.8% of its chimpanzees. Four strategies pass even after correction for 17: the boosted trees, the leading model, market stress, and the network trained once.
-- **The leading model made 2.3 doublings more than holding bitcoin** and 2.9 more than its own calls at other times ($p = 0.015$, corrected 0.23). Market stress is the only one that passes this harder test after correction (0.03); the trees miss it narrowly (0.06).
-- **The timing score is the strictest test.** The trees reach 0.21, the leading model 0.17. Only trees and market stress are below 5% before correction, none after it.
-- **Perfect foresight is far away.** The leading model caught 24% of the possible gain, the trees 27%.
+- **Most models beat the chimpanzees clearly.** The typical chimpanzee ends with a third of what holding bitcoin gives. The joint model beats 99.97% of its chimpanzees, the leading model 99.8%. Both pass the correction for the number of strategies, and so do the boosted trees, market stress, and the network trained once.
+- **The leading model made 2.3 doublings more than holding bitcoin** and 2.9 more than its own calls at other times ($p = 0.015$, corrected 0.23). The joint model made 2.7 and 3.7 doublings ($p = 0.006$, corrected 0.10). Market stress is the only one that passes this harder test after correction (0.03); the trees miss it narrowly (0.06).
+- **The timing score is the strictest test.** The trees reach 0.21, the joint model 0.20, the leading model 0.17. Only trees and market stress are below 5% before correction, none after it.
+- **Perfect foresight is far away.** The joint model caught 30% of the possible gain, the trees 27%, the leading model 24%.
 
-**Did the network improve the rhythm?** The combination ended higher than the rhythm in all nine training runs, also when trades come up to five days late (on average \$3.2 against 2.8 million). This was our criterion. But both models differ on only 115 days: the combination bought back three months earlier in 2023 and sold two months later in 2025. If both series of calls are moved in time together, chance gives such a gain in 37% of cases. The network is therefore a promising step, not a proven one.
+**Did the network improve the rhythm?** The combination ended higher than the rhythm in all nine training runs, also when trades come up to five days late (on average \$3.2 against 2.8 million). This was our criterion. It holds as well if the rhythm alone is turned into chances in the same way. But both models differ on only 115 days: the combination bought back three months earlier in 2023 and sold two months later in 2025. Shifting both series together gives as much gain in 37% of shifts (39% against the rhythm as probabilities). The network is therefore a promising step, not a proven one.
 
 ### Could the models see the great falls? {#sec-falls}
 
@@ -283,21 +294,54 @@ Alone, the rhythm turned \$100,000 into \$2.7 million.
 \needspace{16\baselineskip}
 ```
 
-| Bitcoin falls by | Days | Separate falls | Leading model | Market stress | Boosted trees | Halving clock |
-|---|---:|---:|---:|---:|---:|---:|
-| 20% within 7 days | 24 | 8 | 58% / 32% | 79% / 27% | 67% / 40% | 50% / 28% |
-| 30% within 7 days | 6 | 2 | 17% / 32% | 100% / 28% | 17% / 41% | 17% / 29% |
-| 20% within 30 days | 206 | 14 | 63% / 28% | 51% / 24% | 73% / 36% | 59% / 25% |
-| 30% within 30 days | 79 | 5 | 51% / 31% | 61% / 26% | 57% / 40% | 34% / 29% |
-| 40% within 30 days | 21 | 3 | 5% / 32% | 57% / 27% | 14% / 41% | 5% / 29% |
+| Bitcoin falls by | Days | Separate falls | Joint model | Leading model | Market stress | Boosted trees | Halving clock |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 20% in 7 days | 24 | 8 | 96% / 46% | 58% / 32% | 79% / 27% | 67% / 40% | 50% / 28% |
+| 30% in 7 days | 6 | 2 | 100% / 46% | 17% / 32% | 100% / 28% | 17% / 41% | 17% / 29% |
+| 20% in 30 days | 206 | 14 | 84% / 41% | 63% / 28% | 51% / 24% | 73% / 36% | 59% / 25% |
+| 30% in 30 days | 79 | 5 | 84% / 44% | 51% / 31% | 61% / 26% | 57% / 40% | 34% / 29% |
+| 40% in 30 days | 21 | 3 | 57% / 46% | 5% / 32% | 57% / 27% | 14% / 41% | 5% / 29% |
 
-: Great falls since 2020. Each cell shows the share of days out of bitcoin: before such a fall / on all other days. Equal numbers mean no foresight. {#tbl-falls tbl-colwidths="[21,8,11,15,15,15,15]"}
+: Great falls since 2020. Each cell shows the share of days out of bitcoin: before such a fall / on all other days. Equal numbers mean no foresight. {#tbl-falls tbl-colwidths="[17,6,9,14,13,14,13,14]"}
 
 - **Slow, deep falls: the leading model helps.** Before falls of 20% within a month, it was out on 63% of days, against 28% otherwise. For 30%, it was 51% against 31%.
 - **Sudden crashes: the leading model fails.** Bitcoin fell by 30% within a week twice, in March 2020 and in June 2022. The leading model was out on only one of the six days before. It looks at the price alone, and these crashes came from the world economy.
 - **Market stress saw both crashes.** This simple model was out of bitcoin on all six days, against 28% of other days ($p = 0.03$). Before falls of 20% within a week, it was out on 79% of days, against 27% ($p = 0.004$, both without correction). When banks, bonds and expected volatility signal trouble, bitcoin is in danger too.
 
-**This is the most useful lead for the next model.** The two warnings complement each other: one sees the slow turn of the wave, the other sudden trouble. Two crashes are not enough for a proof, and we found this only after the test. We therefore did not build the joint model here; it is the first step of our outlook (@sec-outlook).
+**The two warnings complement each other.** One sees the slow turn of the wave, the other sudden trouble. We found this only after the test, and two crashes are not enough for a proof. The joint model puts it to use.
+
+### Is it better to leave when either part warns? {#sec-joint-result}
+
+**The joint model made \$4.5 million, 40% more than the leading model.** It passed the criterion that we had set before: in all nine training runs, it ended higher, on average over trades up to five days late. It was out of bitcoin before every fall of 30% within a week and on 96% of the days before a fall of 20% within a week. The price is more trading and more false alarms: it changed its asset 39 times instead of 3, and it was out on 46% of all other days, against 32%. With so many days out, being out on the six days before the two crashes could also be chance ($p = 0.15$); for falls of 20%, this was rare in the timing test ($p = 0.002$, unadjusted).
+
+```{=latex}
+\needspace{15\baselineskip}
+```
+
+| | Joint model | Leading model | Market stress | Bitcoin |
+|---|---:|---:|---:|---:|
+| \$100,000 became | \$4,543,000 | \$3,252,000 | \$2,582,000 | \$679,000 |
+| Average, trades 0 to 5 days late | \$3,280,000 | \$3,180,000 | – | – |
+| Largest fall | −36% | −53% | −53% | −77% |
+| Changes of asset | 39 | 3 | 59 | 0 |
+| Out before falls of 30% in a week | 6 of 6 days | 1 of 6 | 6 of 6 | – |
+| Gain in 2020 | +339% | +321% | – | +322% |
+| Gain in 2021 | +157% | +57% | – | +57% |
+| Gain from 2022 to 2026 | +303% | +392% | – | +3% |
+
+: The joint model and its two parts, January 2, 2020 to December 23, 2026. {#tbl-joint tbl-colwidths="[36,17,17,16,14]"}
+
+**The smaller fall was more consistent than the extra gain** (@tbl-joint):
+
+- **The largest fall was smaller in every variant.** We compared both models in nine training runs, with trades 0 to 5 days late, and across 15 settings of the rule. The largest fall of the joint model lay between 34% and 49%, that of the leading model between 53% and 56%.
+- **The larger gain comes almost entirely from 2021.** In spring 2021, market stress left bitcoin near \$50,000 to \$60,000 and stayed out while the price fell by half. In 2023 and 2025, its alarms were false and cost 11% and 8%. From only 19 of 60 monthly starts up to December 2024, the joint model ended above the leading one.
+- **It must act fast.** With trades one or two days late, it still leads; from three days on, the leading model earns more. This is no surprise: sudden crashes do not wait.
+- **Chance could explain the gain.** The models differ on 245 days. Moving both series together gives at least as much extra growth in 12.5% of shifts.
+- **The small version for everybody shows the same pattern.** With public data and simpler parts (Appendix [-@sec-app-use]), the joint version ends at \$2.6 million and the leading one at \$2.7 million, but the largest fall is 38% instead of 55%.
+
+**Shares or bills?** If the joint model always moves to Treasury bills when market stress warns, it ends at \$3.4 million, and on average over late trades it is worse than the leading model in all nine runs. On the 245 days on which only market stress warned, world shares gained 36%, bills 1%, and bitcoin lost 11%.
+
+**Our conclusion:** whoever wants to sleep better takes the joint model; whoever wants few trades takes the leading one. That one of them will earn more, the data do not show.
 
 ### Does a rule without a model do as well? {#sec-crude}
 
@@ -305,7 +349,7 @@ Alone, the rhythm turned \$100,000 into \$2.7 million.
 
 ![Crude rules (purple) against our strategies (red) and holding (dark). Dots: the usual numbers of the rule, given below its name. Bars: the range when these numbers are varied. Dashed: holding bitcoin. Outside bitcoin, the crude rules hold world shares, unless stated otherwise.](figures/study-30-crude.pdf){#fig-crude width=92%}
 
-**One crude rule beats most of our models.** The *halving clock* leaves bitcoin 18 months after each halving, when the reward for miners is cut in half, and returns 12 months later. It turns \$100,000 into \$3.4 million with four trades. With 14 other choices of the two numbers, it gives \$1.2 to 4.5 million, always more than holding. Only the boosted trees did better; the leading model earned slightly less. The clock knows no interest rates, no network data and no neural network. But it, too, is hindsight: we knew that the peaks of 2021 and 2025 came about 18 months after a halving.
+**One crude rule beats most of our models.** The *halving clock* leaves bitcoin 18 months after each halving, when the reward for miners is cut in half, and returns 12 months later. It turns \$100,000 into \$3.4 million with four trades. With 14 other choices of the two numbers, it gives \$1.2 to 4.5 million, always more than holding. Only the joint model and the boosted trees did better; the leading model earned slightly less. The clock knows no interest rates, no network data and no neural network. But it, too, is hindsight: we knew that the peaks of 2021 and 2025 came about 18 months after a halving.
 
 **The other nine rules stayed far behind.** With their usual numbers, they ended between \$0.4 and 1.3 million, about as much as our weakest strategies. Buying what rose most in the last year gave \$1.3 million, the 200-day average \$0.7 million, hardly more than holding. Buying in equal monthly parts over two years gave \$0.3 million, less than buying at once.
 
@@ -318,7 +362,7 @@ Alone, the rhythm turned \$100,000 into \$2.7 million.
 ![End values of 75 settings for each of five models. Red: our setting (30 days, 50%, daily). Dashed: holding bitcoin. The trees here use 85 inputs and one training run; the boosted trees of @tbl-value use 42 inputs and the mean of nine runs.](figures/study-31-settings.pdf){#fig-settings width=92%}
 
 - **The lead of 50% hardly matters.** For the learned rhythm, the median end value lies between \$2.5 and 2.7 million for every lead from 0% to 200%. The 50% is arbitrary, but harmless.
-- **The leading model is stable.** With five leads and three frequencies of decisions, all 15 settings end between \$2.1 and 3.7 million; ours is not the best. From each of 60 monthly starts up to December 2024, it at least doubled the result of holding bitcoin. With five times the costs, it still ends at \$3.1 million. For this model, we did not vary the horizon.
+- **The leading model is stable.** With five leads and three frequencies of decisions, all 15 settings end between \$2.1 and 3.7 million; ours is not the best. From each of 60 monthly starts up to December 2024, it at least doubled the result of holding bitcoin. With five times the costs, it still ends at \$3.1 million. For this model, we did not vary the horizon. The joint model ends between \$2.1 and 5.1 million with the same 15 settings.
 - **The rhythm is stable, the older models are not.** All 75 settings of the rhythm end between \$2.2 and 2.9 million. Market stress ranges from \$0.6 to 3.0 million, the trees from \$0.4 to 4.5 million. For the trees, longer horizons did better.
 - **The plain count of right days stays near chance.** Of all 375 settings, only four have a $p$-value below 5% for right calls, all of them with the rhythm; chance alone would give about 19. For the advantage in money, it is 64, but 38 of them belong to the trees, and neighboring settings are almost the same test.
 - **The trees are fragile.** With 85 instead of 42 inputs and one training run, they end at \$1.0 instead of 3.8 million.
@@ -329,23 +373,62 @@ Stable end values do not prove skill either. All settings leave in the same two 
 
 ### Do the calls work for other coins? {#sec-other-coins}
 
-We applied the leading model without any change to five other coins: the rhythm of Bitcoin, and the network with the prices of the coin (@tbl-other).
+We applied the models without any change to five other coins: the rhythm of Bitcoin, the network with the prices of the coin, and market stress as it is (@tbl-other).
 
 ```{=latex}
 \needspace{14\baselineskip}
 ```
 
-| Coin | Rhythm | Rhythm + network | Rhythm, trades late | Rhythm + network, trades late |
+| Coin | Rhythm | Leading model | Joint model | Leading, late | Joint, late | Largest fall, leading | Largest fall, joint |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Ether | 3.6 | 4.1 | 3.4 | 3.6 | 2.0 | −64% | −64% |
+| Litecoin | 4.1 | 3.0 | 11.0 | 2.6 | 7.2 | −79% | −62% |
+| XRP | 5.6 | 6.8 | 6.2 | 6.0 | 4.3 | −71% | −71% |
+| Bitcoin Cash | 7.3 | 8.4 | 25.5 | 7.6 | 20.6 | −78% | −57% |
+| Stellar, from May 2021 | 7.4 | 11.6 | 16.9 | 7.8 | 9.9 | −58% | −58% |
+
+: End value divided by that of holding the coin, from January 2020. "Late" is the average over trades 0 to 5 days late. {#tbl-other tbl-colwidths="[20,10,11,10,12,11,13,13]"}
+
+**Both models beat holding on all five coins,** the leading one by a factor of 3 to 12, the joint one by 3 to 26. The calls of the joint model beat the same calls at other times with $p$ between 0.001 and 0.06. Its largest fall was smaller on two coins and equal on three. **Whether the network helps the rhythm stays open:** without delay, it improves four of the five coins, with late trades only two. And the coins rise and fall together with Bitcoin, so this is not independent evidence.
+
+### Should other coins take part in the decision? {#sec-coins-decision}
+
+**As voters: no.** We let the network judge all coins with at least one year of prices and averaged its chances with those for Bitcoin. The joint model then ends at \$5.1 instead of 4.5 million, but on average over late trades, it is worse in each of the nine runs. By our criterion, the other coins add nothing reliable to the call for Bitcoin.
+
+**As investments: a promising lead, not a result.** We tested two ways to use them whenever the joint model says "bitcoin":
+
+- **Basket:** half of the money in bitcoin, the other half in equal parts in the five coins. This gives \$6.2 million; holding the same basket all the time gives \$0.9 million. The largest fall is 40%, and the calls beat the same calls at other times ($p = 0.001$).
+- **Best coin:** all money in the coin with the highest expected surprise. This gives \$18 million, with falls of up to 62%. But almost all of its lead over bitcoin comes from one coin in one month: Stellar in November 2024. The same order of coins at other times typically gives \$2.4 million, and one in 18 does as well or better ($p = 0.06$).
+
+Both results are too good for another reason. The five coins were among the largest in January 2020 and are still traded today; many others are not. A fair test needs all coins of that time, including those that failed (@sec-outlook).
+
+### Do the warnings work in other years and markets? {#sec-general}
+
+**A general law should also hold where nobody has looked.** We therefore fixed two more tests before we calculated them (@tbl-general).
+
+```{=latex}
+\needspace{20\baselineskip}
+```
+
+| Test | Leading model or network | Market stress | Either warning | Always held |
 |---|---:|---:|---:|---:|
-| Ether | 3.6 | 4.1 | 3.4 | 3.6 |
-| Litecoin | 4.1 | 3.0 | 3.7 | 2.6 |
-| XRP | 5.6 | 6.8 | 6.0 | 6.0 |
-| Bitcoin Cash | 7.3 | 8.4 | 8.0 | 7.6 |
-| Stellar, from May 2021 | 7.4 | 11.6 | 7.5 | 7.8 |
+| **Bitcoin, 2016 to 2019** | | | | |
+| \$100,000 became | \$1.92 million | \$1.47 million | \$1.52 million | \$1.64 million |
+| Largest fall | −65% | −83% | −66% | −83% |
+| $p$ against the calls at other times | 0.13 | 0.33 | 0.25 | – |
+| **98 markets, 2014 to 2026** | | | | |
+| Money against holding, typical market | −15% | −2% | −17% | – |
+| Markets with a gain | 28 of 98 | 45 of 98 | 26 of 98 | – |
+| Largest fall, typical market | −43% | −40% | −41% | −40% |
+| $p$ against the calls at other times | 0.58 | 0.23 | 0.32 | – |
 
-: End value divided by that of holding the coin, from January 2020. "Trades late" is the average over trades 0 to 5 days late. {#tbl-other tbl-colwidths="[28,14,20,17,21]"}
+: Two tests on data that we had not looked at for this purpose. On the 98 markets, the first column shows the network alone, without the rhythm of Bitcoin; outside the market, the money is in Treasury bills. {#tbl-general tbl-colwidths="[34,19,16,16,15]"}
 
-**The model beat holding on all five coins,** by a factor of 3 to 12. **Whether the network helps stays open:** without delay, it improves four of the five coins, with late trades only two. And the coins rise and fall together with Bitcoin, so this is not independent evidence.
+**Bitcoin, 2016 to 2019: a small advantage for the leading model, none for the alarm.** The leading model made \$1.9 million out of \$100,000, holding 1.6 million, with a largest fall of 65% instead of 83%. The joint model ended slightly below holding. In the long fall of 2018, market stress left bitcoin only in December, when most of the loss had already happened.
+
+**98 markets: no advantage.** The network and an alarm trained on all markets together decided every day whether to hold a share index, a currency, a raw material or a fund, or Treasury bills instead. The joint rule beat holding in only 26 markets. The typical drawdown was 41% against 40% for holding.
+
+**What this means.** The two warnings are not a law of all markets. The network learned on 98 markets how rises end, but this knowledge is too weak to earn money there. What works for Bitcoin may belong to Bitcoin: deep falls, long waves, and a sensitivity to stress that we see only since 2020. It may also be luck.
 
 ### Why these results? {#sec-reasons}
 
@@ -361,9 +444,9 @@ We applied the leading model without any change to five other coins: the rhythm 
 
 ### What can be done with it {#sec-use-strategy}
 
-**An investor** gets one clear instruction per day, a reason for it, and a record that can be checked. **A researcher** gets a way to measure what a call is worth, and three opponents that every new model must beat. What nobody gets is a guarantee: whether the four-year rhythm goes on, only new prices can tell.
+**An investor** gets one clear instruction per day, the part that warns, and a record that can be checked. **A researcher** gets a way to measure what a call is worth, and three opponents that every new model must beat. What nobody gets is a guarantee: whether the four-year rhythm goes on, only new prices can tell.
 
-From December 28, 2026, the eleven strategies that existed before the leading model decide after each US trading day, with play money. Models, rules and the first decision are public (`research/strategy-live`). At the start, six hold bitcoin and five world shares. We will judge them after one year at the earliest. Appendix [-@sec-app-use] shows how to get such an instruction for any day.
+From December 28, 2026, thirteen strategies decide after each US trading day, with play money, among them the leading and the joint model. Models, rules and the first decisions are public (`research/strategy-live`). On December 23, six of them held bitcoin and seven world shares. We will judge them after one year at the earliest. Appendix [-@sec-app-use] shows how to get such an instruction for any day.
 
 ## Forecasts That Support the Decision {#sec-works}
 
@@ -450,7 +533,7 @@ Tests on past data can only show so much. We have therefore begun to publish for
 
 **The gains are modest.** In the main test, the one-day swing forecast lowers the average miss from 1.60 to 1.55 percentage points; since 2023, it does not lower it at all. Even the small gain depends on details: in the first version of the second program, the average miss was larger than that of the simple rule (1.74 against 1.61), although the error measure of the test improved. The seven-day fee forecast has the smallest average miss, but its typical miss is no smaller than that of a plain 7-day average. In a simple trading rule, a better swing forecast did not earn more (Appendix [-@sec-more]).
 
-**The strategies were built with hindsight.** We knew the falls when we chose the inputs, and we had tried more than 80 models before the leading one. No $p$-value in @sec-strategy can correct for that. Moving calls in time and random strategies are only approximate pictures of chance. A high value in doublings shows that the calls fitted these seven years, not that they contain information about the next seven. The 98 markets of the network are those that are still quoted today. The strategies leave out taxes and the effect of large orders on the price, and use today's versions of the economic data (@sec-strategy).
+**The strategies were built with hindsight.** We knew the falls when we chose the inputs, and we had tried more than 80 models before the leading one. The joint model rests on something we saw in the same years: that market stress was out before both crashes. No $p$-value in @sec-strategy can correct for that. Moving calls in time and random strategies are only approximate pictures of chance. A high value in doublings shows that the calls fitted these seven years, not that they contain information about the next seven. The 98 markets of the network and the five other coins are those that are still quoted today. The strategies leave out taxes and the effect of large orders on the price, and use today's versions of the economic data (@sec-strategy).
 
 **One price in our data was wrong.** Our data set gave $64,113 as the close of November 13, 2026; the exchanges report about $68,230. We corrected it in a new version of the data and recalculated everything that uses it. The price errors of the coupled model and of the simple rule changed by less than 0.1%, and no conclusion changed. The eight forecasts take their prices directly from the exchanges.
 
@@ -465,10 +548,10 @@ Tests on past data can only show so much. We have therefore begun to publish for
 **What can be achieved with these models today?** @fig-conclusions shows which model answers which question. In short:
 
 - **A holder** can judge how risky tomorrow is and size the position accordingly.
-- **An investor** gets one call per day: buy, sell or hold. The leading model would have earned almost five times as much as holding bitcoin and beaten 99.8% of random strategies. Whether it will do so again, nobody knows; a calendar rule did as well.
+- **An investor** gets one call per day: buy, sell or hold. The joint model would have earned almost seven times as much as holding bitcoin, with half the largest fall, and beaten 99.97% of random strategies. Whether it will do so again, nobody knows. A calendar rule came close, and on other markets the warnings did not help.
 - **A miner** can plan with the next difficulty and the fees of the coming week.
 - **Whoever relies on the network** has one observed case: it withstood a price fall of 50%.
-- **A researcher** learns that small models with one question beat a large simulation, that a network becomes useful once it has learned on many markets, and that calls must be weighed by their value.
+- **A researcher** learns that small models with one question beat a large simulation, that a network becomes useful once it has learned on many markets, that calls must be weighed by their value, and that a warning found on one market must be tested on others.
 
 ### What it means for the price of bitcoin {#sec-meaning-price}
 
@@ -476,7 +559,7 @@ Tests on past data can only show so much. We have therefore begun to publish for
 
 **Risk can be stated in advance, within limits.** Calm and turbulent phases last for days, and models can recognize them. An honest statement about Bitcoin is therefore not "the price will rise" but "tomorrow will probably be calmer, or wilder, than usual". The range of tomorrow's closing price and the chance of a 4% move can be stated as well. But since 2023, simple rules that look back one year have been about as good at both. And for the size of swings over the next seven days, a plain 30-day average has had the smaller average miss since 2023. The daily forecasts must now confirm what the tests on past data show.
 
-**When to leave Bitcoin can be decided by a rule, but not yet with proof.** Strategies that left in 2022 and in 2025 did far better than holding and than random strategies, but so did a calendar rule. Whether any of them will see the next fall, only new prices can show (@sec-strategy).
+**When to leave Bitcoin can be decided by a rule, but not yet with proof.** Strategies that left in 2022 and in 2025 did far better than holding and than random strategies, but so did a calendar rule. An alarm for market stress made the largest fall smaller in every variant we tried. Whether any of them will see the next fall, only new prices can show (@sec-strategy).
 
 **Mining thresholds were not a floor.** In December, the price fell below the level at which all four modeled fleets switch off, and the network's estimated power stayed high. For two fleets, this level is not a cost: their power contracts pay them to switch off. The most efficient fleet still earned more than its electricity cost (Appendix [-@sec-breakeven]).
 
@@ -500,21 +583,82 @@ Tests on past data can only show so much. We have therefore begun to publish for
 4. **Report gains in plain units.** A 17% lower error can mean 0.05 percentage points, or nothing.
 5. **Publish forecasts before the outcome.** This keeps hindsight out of the forecast.
 6. **Test a strategy call by call, and against a crude rule.** Weigh each call by its value (@sec-worth). A high end value alone says little.
+7. **Test a warning where it was not found.** Ours worked on Bitcoin and failed on 98 other markets (@sec-general).
 
 ## Outlook: How the Forecasts Could Become Better {#sec-outlook}
 
-**What for?** The largest gap is the direction of the price. Even a small edge would be worth much: in our tests, a daily trader who is right on 55.3% of days beats holding bitcoin (Appendix [-@sec-more-details]). Our results suggest where to look, and where not.
+**What for?** Our models are a beginning. This section asks four questions. How good must a forecast be? What would better warnings be worth? Which data and models could deliver them? And how would we notice that they work?
 
-1. **Join the leading model with the stress alarm.** The leading model sees slow turns, market stress saw both sudden crashes (@sec-falls). The joint rule is simple: leave bitcoin when either of them warns. *Test:* write the plan first, then compare with the leading model on trades up to five days late, count the false alarms, and let both run side by side on new prices.
-1. **More independent cases instead of larger networks.** One coin offers about twelve separate months a year. The bubble network took the first step and learned on 98 markets. The next steps are more markets with longer histories, among them failed companies, and trading volume and interest rates as further inputs. *Test:* it must beat the learned rhythm on coins and years it has not seen.
-2. **Data from inside the Bitcoin market.** The leading model missed the sudden crashes, and the fall since October 2025 came from Bitcoin itself; no economic series announced it. Borrowed positions, forced sales, option prices, order books and the coins that old holders move could show such stress earlier. *Obstacle:* most of these histories begin after 2018 and contain only two large falls.
-3. **Economic data as first published.** We used today's versions, which were partly revised later. Archives of first releases would show what was really known. News volume, weekly unemployment claims and the balance sheet of the Bank of Japan are also still missing.
-4. **Forecast the danger, not the price.** Swings can be forecast, directions hardly. A next step is a model for the *chance* of a large fall within one to three months, joined with a position that shrinks as the danger grows, instead of moving everything at once.
-5. **Learn the decision itself, with costs and by its value.** A network trained directly on money ended below holding bitcoin, and the one that names the asset traded 81 times and lost much of its lead when trades came later. A higher penalty for each change, and training on many simulated markets, could help. *Test:* fewer trades and the same result when trades come five days late.
-6. **Find out why the four-year rhythm exists.** If it comes from the halving, it should fade as the reward shrinks. If it comes from world liquidity, it should also appear in other markets. Each explanation predicts something else for the years up to 2028.
-7. **Let time decide.** The live record will add about 250 calls a year, but only about twelve separate months. With so few, only a large and lasting edge can be proven within a few years. A record on several coins and markets would help, as far as they do not move together.
+### How good must a forecast be? {#sec-skill}
 
-Steps 1 to 3 address the main weakness of the leading model: sudden crashes.
+![Left: money at the end compared with holding bitcoin, for made-up forecasters with a known correlation between forecast and outcome (line: median, shaded: 90% of 400 cases each). Red: our models. Right: how long a forecaster must be right on one market until chance can be excluded (5% error, 80% power, one independent case per month).](figures/study-41-skill.pdf){#fig-skill width=100%}
+
+**We made up forecasters whose quality we know** and let them use our rule on the same years (@fig-skill). Quality is measured by the correlation between the forecast surprise and the one that followed: 0 is worthless, 1 is perfect.
+
+- **Below 0.15, a forecast is hardly worth anything.** Costs and wrong calls eat it up.
+- **Our leading model reaches 0.30, the trees 0.35.** A forecaster with 0.30 typically doubles the result of holding. Ours did better than that, which suggests that they were also lucky.
+- **From 0.5 on, forecasts become really valuable:** five times the result of holding, and a gain in practically all cases.
+- **A proof takes long.** On one market, a forecaster with 0.30 needs about six years of new prices, one with 0.50 two years. This is the strongest reason for more independent markets.
+
+### What would better warnings be worth? {#sec-alarm-worth}
+
+We gave the leading model a perfect alarm that rings before great falls and never otherwise (@tbl-alarm).
+
+| Perfect alarm for falls of | Additional days out of bitcoin | \$100,000 become |
+|---|---:|---:|
+| none (leading model as it is) | 0 | \$3.3 million |
+| 30% within 7 days | 5 | \$4.9 million |
+| 20% within 7 days | 10 | \$6.4 million |
+| 30% within 30 days | 39 | \$7.5 million |
+| 20% within 30 days | 77 | \$12.2 million |
+| *for comparison: market stress, not perfect* | *245* | *\$4.5 million* |
+
+: What a perfect alarm would add to the leading model, January 2020 to December 2026. {#tbl-alarm tbl-colwidths="[46,28,26]"}
+
+**Few days decide.** A perfect alarm on only ten days would have doubled the money. These days belong to three falls: March 2020, May 2021 and summer 2024. The joint model avoided nine of the ten. But it paid for them with many days on which nothing happened, and it caught less than half of the additional gain. Fewer false alarms are therefore the nearest goal. The table also shows the difficulty: nobody learns a reliable rule from three examples.
+
+### Better data {#sec-better-data}
+
+@tbl-next-data lists the sources that we consider most promising. For this section, we searched for recent studies with the search engine Consensus on December 24, 2026, and checked each cited one at Crossref or arXiv; it is not a systematic review. The number of great falls decides how much a model can learn from them.
+
+```{=latex}
+\needspace{24\baselineskip}
+```
+
+| Source | Begins | Great falls since | What it could show | Obstacle |
+|---|---|---:|---|---|
+| Price of bitcoin (used) | 2011 | 37 | Waves, exhaustion of a rise | Says nothing about causes |
+| Behavior of old holders on the blockchain | 2011 | 37 | Whether long-term owners sell | Our simple versions were weak |
+| Futures of large investors (CME) | 2017 | 20 | Positions, cost of borrowing | Weekly, late |
+| Perpetual futures: open positions, funding, forced sales | 2019 | 15 | Borrowed money that must be sold in a fall | Exchanges differ and disappear |
+| Option prices: expected volatility | 2021 | 13 | What insurance against a fall costs | Short history |
+| Flows of the US spot funds | 2024 | 8 | Purchases and sales of institutions | They mostly follow the price |
+| Economic data as first published | before 2011 | 37 | What was really known on the day | Much work |
+| All coins, including failed ones | 2013 | many, not independent | Many more cases, no survivors' bonus | Prices of dead coins are hard to find |
+
+: Data that could improve the forecasts. A great fall is one of at least 20% within 30 days; days that follow each other count once. {#tbl-next-data tbl-colwidths="[27,9,12,27,25]"}
+
+1. **Borrowed money.** None of our economic signals reliably warned of the fall since October 2025. In a study of ten coins, changes in open positions in Bitcoin futures were the strongest predictor of crashes [@tran-2026-leverage-derivatives]; the balance of buy and sell orders has also been used to estimate the current risk of a crash [@koutmos-2023-nowcasting-crash-risk]. But a study of seven crashes found no measure that gave a reliable alarm before each single one, and price signals stayed silent before crashes that came from news [@garcia-seuma-2026-criticality]. One alarm will not be enough.
+2. **Holders.** Measures of what owners paid for their coins did better than holding over three cycles in a recent study [@grobys-2026-on-chain-cycles]. In our tests, six simple measures from the blockchain added little. Before we use more of them, they must pass our test against the chimpanzees.
+3. **Data as known on the day.** For bonds, economic data lost much of their predictive power when the first published values replaced the revised ones [@ghysels-2018-rearview-mirror]; with better methods, part of it came back [@huang-2023-real-time-macro]. Our stress alarm uses mostly market prices, which are not revised, but its stress index can be. This check comes first, because it could take away a part of our result.
+4. **More coins.** Past returns of other coins help to forecast a coin [@guo-2024-cross-cryptocurrency-return], and a trend measure works across more than 3,000 coins, also after costs [@fieberg-2025-trend-factor-cryptocurrency]. This fits our basket and the search for the best coin (@sec-coins-decision). With five surviving coins, we cannot test it fairly.
+
+### Better models {#sec-better-models}
+
+1. **An alarm of its own for sudden falls.** Today, the stress model forecasts the average return, and the alarm is a by-product. A better model would forecast the *chance* of a fall of 20% within a week, with options and borrowed positions as inputs, and count a missed crash higher than a false alarm. Methods that forecast the whole range of outcomes exist for shares [@barunik-2026-return-distributions].
+2. **Learn from many markets, but let each keep its character.** The evidence is divided. One study finds that a single worldwide model forecasts shares better than one per country [@hellum-2023-how-global-predictability], another that networks do better when each market trains its own [@choi-2025-alpha-go-everywhere]. Our result lies between: learning on 98 markets helped the network for Bitcoin, but not on these markets themselves. The next network should learn on all coins first and get volume, volatility and market stress as inputs, not only prices.
+3. **Large ready-made networks for time series.** They ranked first in most comparisons on five US shares, but beat the rule "no change" reliably in only two cases [@noguer-2026-pretrained-foundation-models]. They are worth a test, with one warning: their training data may already contain the years on which they are tested.
+4. **Position size instead of all or nothing.** Danger can be forecast better than direction (@sec-risk). It suggests holding less when risk is high. For shares, this raised returns for the risk taken [@moreira-2017-volatility-managed], but in real time, simple holding was often better [@cederburg-2020-volatility-managed]. Our own test with a variable share after Kelly's formula failed. The next version should only reduce the position before danger, not try to raise it before gains.
+5. **Understand the rhythm.** Almost everything rests on it (@sec-reasons). One study finds that the four-year cycle has weakened since 2023 and loses its significance once shares and the dollar are taken into account [@blanc-2026-bitcoin-cycles]. If this is right, the rhythm will fail, and the model must notice it early. The next version should therefore reduce the weight of the rhythm when its forecasts get worse, by a rule fixed in advance.
+
+### How we would notice progress {#sec-progress}
+
+- **Fixed plan first.** Every new model gets a written plan and one criterion before the first calculation, as the joint model did.
+- **Compare with the present best.** A new model must beat the joint model on average over trades up to five days late, with fewer false alarms, and on coins that were not used to build it.
+- **New prices.** The live record adds about 250 calls a year, but only about twelve independent months. With @fig-skill, we expect no proof before 2032. A record on many coins could shorten this, as far as they do not move together.
+- **A date for giving up.** A rule that explains every outcome explains nothing. If the leading model has not beaten holding bitcoin by the end of 2030, after about one full wave, the rhythm should count as refuted.
+
+**The order of our next steps:** first, economic data as published on the day, because they could take away a part of our result; second, an alarm built on borrowed positions and option prices; third, all coins including failed ones, for the network and for the basket; fourth, a variable position. Each step stands alone, and each can fail.
 
 ## Use of AI and Role of the Author {#sec-ai}
 
@@ -544,6 +688,8 @@ This appendix explains the terms of this paper for readers who do not work with 
 - **MSCI World:** an index of large and medium-sized companies in about 23 developed countries. We use a fund that follows it, with dividends (URTH).
 - **US Treasury bills:** loans to the US government for up to one year, close to cash. We use a fund of bills with one to three months (BIL).
 - **ETF:** a fund that is traded like a share.
+- **Perpetual future:** a bet on the price without an end date, often with borrowed money. The *funding rate* is what one side pays the other for keeping it open.
+- **Option:** the right to buy or sell at a fixed price; it works like insurance. Its price shows how much movement traders expect.
 - **Return:** the change in value in percent.
 - **Volatility, or swing:** how strongly a price moves up and down, without saying in which direction.
 - **Forced sale (liquidation):** traders with borrowed money must sell when their loss becomes too large.
@@ -556,6 +702,8 @@ This appendix explains the terms of this paper for readers who do not work with 
 - **Model:** a calculation that turns known data into a statement about the future.
 - **Simple rule (benchmark):** a forecast without a model, such as "tomorrow will be like today". A model must beat it to be useful.
 - **Call:** our word for the daily decision of a strategy: bitcoin, world shares or Treasury bills.
+- **Joint model:** our leading model and an alarm for market stress; it holds bitcoin only if neither warns.
+- **False alarm:** a warning that is not followed by a great fall.
 - **Decision matrix:** a table that turns the call and the present holding into an action: buy, sell or hold.
 - **Buy and hold:** buying once and never selling.
 - **Chimpanzee:** a strategy that picks its asset at random. A model that cannot beat it is useless.
@@ -570,6 +718,7 @@ This appendix explains the terms of this paper for readers who do not work with 
 - **Correction for many tests (Holm):** whoever tests 20 useless models finds on average one with a $p$-value below 5%. The correction raises the $p$-values accordingly.
 - **Significant:** the corrected $p$-value is below 5%.
 - **Independent cases:** forecasts for overlapping periods share most of their outcome. A thousand such days may be worth only fifty separate cases.
+- **Correlation:** a number between −1 and 1 that says how closely two series move together. 0 means no connection, 1 perfect agreement.
 - **Percentage points:** the difference between two percentages. From 40% to 44% is 4 points.
 - **Logarithmic scale:** equal distances mean equal factors, so that a doubling always looks the same.
 
@@ -587,7 +736,7 @@ This appendix explains the terms of this paper for readers who do not work with 
 
 ## How to Get a Trading Instruction {#sec-app-use}
 
-**What for?** The strategy can be used, checked and criticized by anyone. The program `programs/python/trade_signal.py` loads public daily prices from Bitstamp and Yahoo Finance, needs no account and answers one question: *what should I hold from the next US close on?* It uses the leading model of this paper: the learned rhythm and the bubble network. The trained weights are included, so nothing has to be trained.
+**What for?** The strategy can be used, checked and criticized by anyone. The program `programs/python/trade_signal.py` loads public daily data from Bitstamp, Yahoo Finance and a US authority, needs no account and answers one question: *what should I hold from the next US close on?* It uses the joint model of this paper: the learned rhythm and the bubble network, and the alarm for market stress, whose stress index comes from the Office of Financial Research. The trained weights are included, so nothing has to be trained.
 
 **Step 1: Install.** Install `git` and `uv`, a manager for Python programs, and fetch the repository:
 
@@ -607,14 +756,18 @@ On December 24, 2026, the answer was:
 
 ```text
 Prices up to the US close of 2026-12-23
-Expected over the next 30 days: Bitcoin +1.3%, world shares +0.9%
+Expected over the next 30 days:
+  Leading model:  Bitcoin +1.3%, world shares +0.9%
+                  -> world shares (MSCI World fund)
+  Stress alarm:   Bitcoin -1.4%, world shares +0.9%
+                  -> world shares (MSCI World fund)
 Length of the wave this year: 3.75 years
 Strategy holds: world shares (MSCI World fund)
 INSTRUCTION for the next US close: SELL Bitcoin. BUY world shares (MSCI World fund).
 For comparison, the halving clock holds: Bitcoin
 ```
 
-**Step 3: Read it.** @tbl-instruction translates the answer into a trade. Run the program after midnight UTC, when the day's Bitcoin price is final, and trade at the next US close. In the past, the strategy changed its asset only about once every two years; on most days, the answer is "hold".
+**Step 3: Read it.** @tbl-instruction translates the answer into a trade. Run the program after midnight UTC, when the day's Bitcoin price is final, and trade at the next US close. In the past, the strategy changed its asset four to five times a year, mostly in times of stress; on most days, the answer is "hold". Whoever wants fewer trades adds `--model leading`, which changed less than once a year.
 
 | You hold | Strategy holds | Instruction |
 |---|---|---|
@@ -634,11 +787,11 @@ uv run --project programs/python --locked \
   python programs/python/trade_signal.py history --start 2020-01-02
 ```
 
-This small version uses only daily prices at midnight UTC, five networks instead of 45, and expects shares to grow as they did on average. From January 2, 2020, it turns \$100,000 into \$2.7 instead of 3.3 million, because it leaves and returns on other days; again, end values are rough. It makes 4.7 doublings, against 2.2 for its own calls at other times ($p = 0.05$). The option `--model rhythm` uses the rhythm without the network (\$2.3 million), `--threshold` changes the lead of 50%.
+This small version uses daily prices at midnight UTC, five networks instead of 45, and expects shares to grow as they did on average. From January 2, 2020, it turns \$100,000 into \$2.6 instead of 4.5 million, because it leaves and returns on other days; end values are rough. Its largest fall is 38%. The leading model alone gives \$2.7 million with a largest fall of 55%. The small joint version makes 4.7 doublings, against 1.8 for its own calls at other times ($p = 0.02$). The option `--model` chooses `joint`, `leading`, `stress` or `rhythm`, and `--threshold` changes the lead of 50%.
 
-**The other strategies.** Eleven frozen strategies decide every trading day. Their decisions are in `research/strategy-live/log.jsonl`: `B` stands for bitcoin, `M` for the MSCI World, `T` for Treasury bills. They need many more data sources, so the program for them is published but not made for other computers.
+**The other strategies.** Thirteen frozen strategies decide every trading day. Their decisions are in `research/strategy-live/log.jsonl`: `B` stands for bitcoin, `M` for the MSCI World, `T` for Treasury bills. They need many more data sources, so the program for them is published but not made for other computers.
 
-**What the instruction is not.** On the day of the example, our older strategies disagreed: six held bitcoin, five world shares. All results so far are hindsight (@sec-limits). We would not trade real money on them before the live record has shown an advantage.
+**What the instruction is not.** On the day of the example, our strategies disagreed: six held bitcoin, seven world shares. All results so far are hindsight (@sec-limits). We would not trade real money on them before the live record has shown an advantage.
 
 ## All Other Neural Networks {#sec-app-networks}
 
@@ -1697,7 +1850,7 @@ and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}
 
 ## Reproducibility {#sec-app-repro}
 
-**Forecast models.** The program `programs/python/forecast.py` makes the forecasts, scores them and recalculates the errors of the eight forecasts in @sec-works and of those for volume and daily span in Appendix [-@sec-volume], with $p$-values before correction. The directory `research` holds the plans, programs and results behind the corrected values, the failed candidates, the further checks, the tests on direction, horizon and other cryptocurrencies, and those of Appendix [-@sec-more]. Its register lists every forecast test reported here, its overview `STRATEGIES.md` the trading strategies of the first three tests. The folder `round-8-strategy` holds the fourth test: every daily call since 2020 (`calls.csv`), the crude rules, the 375 settings and the combined networks. The folder `round-9-strategy` holds the leading model, the value of every daily call (`calls9.csv`) and the weights of the bubble network. The directory `forecasts` holds the rules, the results for all test periods and every published forecast. 
+**Forecast models.** The program `programs/python/forecast.py` makes the forecasts, scores them and recalculates the errors of the eight forecasts in @sec-works and of those for volume and daily span in Appendix [-@sec-volume], with $p$-values before correction. The directory `research` holds the plans, programs and results behind the corrected values, the failed candidates, the further checks, the tests on direction, horizon and other cryptocurrencies, and those of Appendix [-@sec-more]. Its register lists every forecast test reported here, its overview `STRATEGIES.md` the trading strategies of the first three tests. The folder `round-8-strategy` holds the fourth test: every daily call since 2020 (`calls.csv`), the crude rules, the 375 settings and the combined networks. The folder `round-9-strategy` holds the leading model, the value of every daily call (`calls9.csv`) and the weights of the bubble network. The folder `round-10-strategy` holds the joint model, the tests with other coins and on 98 markets, and the calculations of the outlook. The directory `forecasts` holds the rules, the results for all test periods and every published forecast.
 
 **Data of the forecast models.** All of them are publicly available. We downloaded them without an account through the public interfaces of the providers (@tbl-sources). The repository contains the download programs and, for each file, its source, period, time of retrieval, size and hash (`research/inputs.csv`), but not the raw data. The daily forecasts load the latest prices, blocks and fees each day after midnight UTC. Prices from another exchange are a close substitute: the daily closing prices of Coinbase and Bitstamp typically differ by 0.04% from July 2016 to 2022 and by 0.01% since 2023. On single days the gap was larger, at most 6.3% on December 12, 2017. Trading volume differs from exchange to exchange. The sources of the coupled model are listed in `data/README.md`.
 

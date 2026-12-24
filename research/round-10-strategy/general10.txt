@@ -1,0 +1,4 @@
+markets 98 used 98 days 3262 2014-01-02 2026-12-23
+network {'median_doublings': -0.241, 'mean_doublings': -0.276, 'better': 28, 'of': 98, 'out_share': 0.303, 'fall_held': -0.398, 'fall': -0.435, 'smaller_fall': 45, 'mean_against_itself': -0.014, 'p': 0.575} {'currencies': 0.2, 'funds': -0.52, 'raw materials': 0.14, 'share indices': -0.39}
+stress {'median_doublings': -0.029, 'mean_doublings': -0.207, 'better': 45, 'of': 98, 'out_share': 0.365, 'fall_held': -0.398, 'fall': -0.397, 'smaller_fall': 48, 'mean_against_itself': 0.13, 'p': 0.23} {'currencies': -0.27, 'funds': 0.01, 'raw materials': -0.42, 'share indices': 0.02}
+either {'median_doublings': -0.272, 'mean_doublings': -0.389, 'better': 26, 'of': 98, 'out_share': 0.503, 'fall_held': -0.398, 'fall': -0.409, 'smaller_fall': 54, 'mean_against_itself': 0.063, 'p': 0.321} {'currencies': -0.1, 'funds': -0.47, 'raw materials': -0.15, 'share indices': -0.34}

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.39.0"
+version: "0.40.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-016
+
+```yaml
+id: "CHG-20261224-016"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+New sections on the joint model, on other coins in the decision and on other years and markets. The outlook is new: how good a forecast must be, what better warnings are worth, better data, better models, and how to notice progress, with 15 new references. New abstract.
 
 ## CHG-20261224-015
 

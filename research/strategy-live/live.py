@@ -6,10 +6,11 @@ for v in ("OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OPENBLAS_NUM_THREADS"): 
 import warnings; warnings.filterwarnings("ignore")
 import datetime as dt, hashlib, json
 from pathlib import Path
-HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE / "root/round7/code"), str(HERE / "root/round6/code")]
-import numpy as np, pandas as pd, m6, models as M5, engine as e, run6 as r, rhythm6, m7, run7, net7, waveb
+HERE = Path(__file__).resolve().parent; sys.path[:0] = [str(HERE), str(HERE / "root/round7/code"), str(HERE / "root/round6/code"), str(HERE / "root/round10/code")]
+import numpy as np, pandas as pd, m6, models as M5, engine as e, run6 as r, rhythm6, m7, run7, net7, waveb, lead10
 from concurrent.futures import ProcessPoolExecutor
 START = "2026-12-28"; LOG = HERE / "log.jsonl"; RECEIPTS = HERE / "receipts.jsonl"; A = "BMT"; NAME = {"B": "Bitcoin", "M": "MSCI World", "T": "US-Treasuries"}
+LEAD, STRESS, JOINT = "Rhythmus + Blasennetz", "Börsenstress", "Eine Warnung genügt"           # round 10: Bitcoin only if LEAD and STRESS both hold it, otherwise what the warning part holds
 BAGS = {"Alle Daten + Halving-Termine": "BOOSTING cal", "Börsenstress": "RISK", "Geplant ohne Kalender": "NO CALENDAR", "Geplant mit Kalender": "WITH CALENDAR"}
 def last_day():
     t = json.load(open(m6.S5 / "data/y_SPY.json"))["chart"]["result"][0]["timestamp"]; d = pd.to_datetime(t, unit="s", utc=True).tz_convert("America/New_York").normalize(); return max(x for x in d if x + pd.Timedelta(hours=18) <= pd.Timestamp.now(tz="America/New_York")).tz_localize(None)
@@ -21,6 +22,7 @@ def seven(a):
     kind, x, pk = a; D = pd.read_pickle(pk + "7")
     if kind == "trees": return waveb.pooled(D, x)["btc"]
     if kind == "net": return net7.run(D, "btc", x)
+    if kind == "lead": return lead10.surprise(*[D["btc"][i] for i in (0, 2)])
     p, E, drift = D["btc"]; return (run7.rhythm(p, drift)[0] + run7.ridge(p, E[["RATES.dollar", "RATES.two", "CARRY.gap63"]].set_axis(["USD.a", "USD.b", "USD.c"], axis=1), drift, "USD")) / 2
 def decide(day):
     """forecasts and path of every frozen model up to `day`; decision of `day` = asset held from the next close on"""
@@ -31,12 +33,13 @@ def decide(day):
     j0 = r.ix(p, "2016-01-04"); out["Baseline"] = (b[-1], path(b))
     for name, k in BAGS.items(): out[name] = (avg[k][-1], path(avg[k]))
     pos, Ts, z = learned(p, drift, avg["RISK"][:, 1], n); out["Gelernter Rhythmus"] = (z, pos)
-    D, _ = m7.inputs(day); pd.to_pickle(D, pk + "7"); J = [("trees", k, pk) for k in range(9)] + [("net", k, pk) for k in NETS] + [("usd", None, pk)]; sg = m6.swing(p); ms = avg["RISK"][:, 1]; i0 = r.ix(p, "2020-01-02"); y, kn = M5.outcomes(p); bm = np.full(n, np.nan); assert D["btc"][0].index.equals(p.index)
+    D, _ = m7.inputs(day); pd.to_pickle(D, pk + "7"); J = [("trees", k, pk) for k in range(9)] + [("net", k, pk) for k in NETS] + [("usd", None, pk), ("lead", None, pk)]; sg = m6.swing(p); ms = avg["RISK"][:, 1]; i0 = r.ix(p, "2020-01-02"); y, kn = M5.outcomes(p); bm = np.full(n, np.nan); assert D["btc"][0].index.equals(p.index)
     with ProcessPoolExecutor(8) as ex: Q = list(ex.map(seven, J))
     for t in range(300, n): bm[t] = y[kn <= t, 1].mean()
     put = lambda name, z, m: out.__setitem__(name, (np.r_[np.expm1(drift + sg[:, 0] * z)[-1], m[-1]], e.positions(np.c_[np.expm1(drift + sg[:, 0] * z), m], i0, n + 1, .5, "relative", 1)))
-    put("Rhythmus + Dollar", Q[-1], ms); put("Bäume aus drei Währungen", np.mean(Q[:9], 0), ms); N = dict(zip(NETS, Q[9:13])); put("Vier Netze gemittelt", np.mean([v[:, 0] for v in N.values()], 0), ms)
+    put("Rhythmus + Dollar", Q[-2], ms); put("Bäume aus drei Währungen", np.mean(Q[:9], 0), ms); N = dict(zip(NETS, Q[9:13])); put("Vier Netze gemittelt", np.mean([v[:, 0] for v in N.values()], 0), ms)
     for k, name in NETS.items(): name and put(name, N[k][:, 0], np.expm1(bm + sg[:, 1] * N[k][:, 3]))
+    assert Q[-1][1] < 1e-3 or day > "2026-12-23", Q[-1][1]; put(LEAD, Q[-1][0], ms); out[JOINT] = (None, lead10.either(out[LEAD][1], e.positions(avg["RISK"], i0, n + 1, .5, "relative", 1)))
     F = pd.concat([F, D["btc"][1][[c for c in D["btc"][1] if c not in F]]], axis=1); return p, F, out, Ts
 def learned(p, drift, ms, n):
     """rhythm6.rhythm with the decision of the last day: two days are added at the end, their prices are not used"""
@@ -91,6 +94,7 @@ def main():
     if any(b.startswith(("y_SPY", "y_URTH", "y_BIL", "btc-1h", "bitstamp")) for b in bad): sys.exit("price source missing: " + "; ".join(bad))
     p, F, out, Ts = decide(day); dec = {}; ok = list(valid(L, p.index).values()); prev = ok[-1]["decision"] if ok else {}; void = [x["day"] for x in L if not any(x is q for q in ok)]
     for k, (f, path) in out.items():
+        if k == JOINT: dec[k] = dec[LEAD] if dec[LEAD] != "B" else dec[STRESS]; continue          # from the two logged decisions of the same line
         if f is None or k not in prev: dec[k] = A[path[-1]]; continue                         # rhythm: path of its own past; others: rule applied to the logged state
         b, m = f; d = b - m; need = .5 * abs(m); last = next((x["risky"][k] for x in reversed(ok) if k in x.get("risky", {})), prev[k]); risky = "B" if d >= need and d > 0 else "M" if -d >= need and d < 0 else last; dec[k] = "T" if b < 0 and m < 0 else risky; out[k] = (f, path, risky)
     risky = {k: v[2] if len(v) > 2 else next(A[q] for q in v[1][::-1] if q != 2) for k, v in out.items()}

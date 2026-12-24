@@ -1,0 +1,13 @@
+{
+ "days": {
+  "out": 816,
+  "btc": 97,
+  "eth": 303,
+  "ltc": 19,
+  "xrp": 227,
+  "bch": 179,
+  "xlm": 112
+ },
+ "doublings_against_bitcoin": 2.0719329141839546,
+ "stellar_in_november_2024": 2.0499005148238676
+}

@@ -1,9 +1,10 @@
 ok    line in time: accepted, nothing void
-ok    changes are reported (10 of 11)
+ok    changes are reported (10 of 13)
 ok    second run on the same day adds nothing
 ok    decisions follow the rule from the logged state
+ok    the joint model holds Bitcoin only if both parts do
 ok    line after the close: void, named in the next line, reported once
 ok    a void line gives no state: models start from their own past
 ok    empty log
-e Nachtraining': 'B', 'Netz mit Nachtraining': 'B'} {} not refreshed: none | on disk 2026-12-24T15:50:04+00:00 | in time
+netz': 'M', 'Eine Warnung genügt': 'M'} {} not refreshed: none | on disk 2026-12-24T20:49:31+00:00 | LATE, probably void
 MAIN OK

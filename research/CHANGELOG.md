@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261224-012
+
+```yaml
+id: "CHG-20261224-012"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research"
+breaking: false
+```
+
+Adds the sixth strategy test: the joint model of the leading model and market stress, other coins in the decision, Bitcoin from 2016 to 2019, 98 other markets, calculations for the outlook, and a second program. The live record gets two more strategies before its first trade.
 
 ## CHG-20261224-011
 

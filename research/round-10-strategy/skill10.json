@@ -1,0 +1,194 @@
+{
+ "window": [
+  "2019-12-31",
+  "2026-11-23"
+ ],
+ "skill": {
+  "0.0": {
+   "median": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "beats_holding": 0.0,
+   "changes": 0.0,
+   "proven": 0.0,
+   "fall": -0.765951457335037,
+   "months": null
+  },
+  "0.05": {
+   "median": 0.0,
+   "low": -0.36535712273579957,
+   "high": 0.1890589966471166,
+   "beats_holding": 0.32,
+   "changes": 2.0,
+   "proven": 0.0225,
+   "fall": -0.765951457335037,
+   "months": 2472.1486724527217
+  },
+  "0.1": {
+   "median": -0.05775640453452769,
+   "low": -0.9516369522024445,
+   "high": 0.8285730792841756,
+   "beats_holding": 0.4625,
+   "changes": 36.0,
+   "proven": 0.08,
+   "fall": -0.7523732235920618,
+   "months": 617.1916931023239
+  },
+  "0.15": {
+   "median": 0.2112013024569315,
+   "low": -1.0575261729177414,
+   "high": 1.2893836631543991,
+   "beats_holding": 0.6575,
+   "changes": 69.0,
+   "proven": 0.2175,
+   "fall": -0.7047300159814027,
+   "months": 273.67647843612747
+  },
+  "0.2": {
+   "median": 0.38557904531966725,
+   "low": -0.757190999786947,
+   "high": 1.7180005606644828,
+   "beats_holding": 0.7,
+   "changes": 90.5,
+   "proven": 0.35,
+   "fall": -0.6716796080065972,
+   "months": 153.4405370758078
+  },
+  "0.3": {
+   "median": 0.9558013203884161,
+   "low": -0.30517954780668205,
+   "high": 2.231752213895301,
+   "beats_holding": 0.87,
+   "changes": 113.0,
+   "proven": 0.67,
+   "fall": -0.6267635745508713,
+   "months": 67.54097708615392
+  },
+  "0.4": {
+   "median": 1.6859919672655463,
+   "low": 0.4340449616033084,
+   "high": 2.855026676085166,
+   "beats_holding": 0.9925,
+   "changes": 126.0,
+   "proven": 0.9425,
+   "fall": -0.563097930816657,
+   "months": 37.45082531892492
+  },
+  "0.5": {
+   "median": 2.327152018407129,
+   "low": 1.067707467249557,
+   "high": 3.5598865458961897,
+   "beats_holding": 1.0,
+   "changes": 131.0,
+   "proven": 0.9925,
+   "fall": -0.5222442742394466,
+   "months": 23.491933829039986
+  },
+  "0.7": {
+   "median": 3.805638073990937,
+   "low": 2.73775051757291,
+   "high": 4.7995332469353365,
+   "beats_holding": 1.0,
+   "changes": 135.0,
+   "proven": 1.0,
+   "fall": -0.45992535588155486,
+   "months": 11.220015517096696
+  },
+  "1.0": {
+   "median": 6.884554686720601,
+   "low": 6.884554686720601,
+   "high": 6.884554686720601,
+   "beats_holding": 1.0,
+   "changes": 147.0,
+   "proven": 1.0,
+   "fall": -0.29349640472237437,
+   "months": 3.2521737723361865
+  }
+ },
+ "real": {
+  "Rhythm + bubble network": {
+   "correlation": 0.30098425593580924,
+   "p": 0.09031877213695395,
+   "doublings": 1.8718086931757818
+  },
+  "Bubble network alone": {
+   "correlation": 0.19630217374632575,
+   "p": 0.07319952774498228,
+   "doublings": -0.21834408305115713
+  },
+  "Learned four-year rhythm": {
+   "correlation": 0.2914031843857369,
+   "p": 0.09976387249114523,
+   "doublings": 1.612814325301375
+  },
+  "Market stress and credit": {
+   "correlation": 0.09062141467279196,
+   "p": 0.22491145218417946,
+   "doublings": 1.5390108857883542
+  },
+  "Boosted trees, all data and halving": {
+   "correlation": 0.34996969238447584,
+   "p": 0.010035419126328217,
+   "doublings": 2.494673395472415
+  },
+  "Average of nine models": {
+   "correlation": 0.2587272156805148,
+   "p": 0.0885478158205431,
+   "doublings": 1.4810115427099033
+  },
+  "Either alarm": {
+   "correlation": null,
+   "doublings": 2.3541958294226197
+  }
+ },
+ "perfect_alarms": {
+  "20% within 7 days": {
+   "final": 6430240.209161664,
+   "days": 10,
+   "fall": -0.49357640991760854
+  },
+  "30% within 7 days": {
+   "final": 4898789.108455501,
+   "days": 5,
+   "fall": -0.5305758703102488
+  },
+  "20% within 30 days": {
+   "final": 12209627.401426828,
+   "days": 77,
+   "fall": -0.37431292800514304
+  },
+  "30% within 30 days": {
+   "final": 7455080.503559316,
+   "days": 39,
+   "fall": -0.4935764099176084
+  }
+ },
+ "leading": 3251834.704614455,
+ "falls_in_data": {
+  "price": {
+   "first": "2011-08-18",
+   "falls": 37,
+   "months": 184
+  },
+  "Bitcoin futures at the CME": {
+   "first": "2017-12-18",
+   "falls": 20,
+   "months": 108
+  },
+  "perpetual futures at Binance": {
+   "first": "2019-09-10",
+   "falls": 15,
+   "months": 87
+  },
+  "expected volatility from options (DVOL)": {
+   "first": "2021-03-24",
+   "falls": 13,
+   "months": 68
+  },
+  "US spot funds": {
+   "first": "2024-01-11",
+   "falls": 8,
+   "months": 35
+  }
+ }
+}

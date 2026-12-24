@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261224-009
+
+```yaml
+id: "CHG-20261224-009"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+`trade_signal.py` uses the joint model by default: it loads the inputs of the stress alarm, shows what each part says and the largest fall. `--model` chooses `joint`, `leading`, `stress` or `rhythm`. Stored price files need the new inputs. Adds the plates `joint` and `skill`.
 
 ## CHG-20261224-008
 

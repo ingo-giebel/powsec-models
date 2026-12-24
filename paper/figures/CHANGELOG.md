@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261224-008
+
+```yaml
+id: "CHG-20261224-008"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Adds study plates 40 (joint model) and 41 (skill of a forecast). Plate 28 shows the joint and the leading model without the trees and the average of nine, plate 39 has a row for the joint model, plate 19 names it.
 
 ## CHG-20261224-007
 

@@ -1,0 +1,8 @@
+runs 9 smaller fall 9 more money 9 | joint fall [-0.36, -0.36, -0.36, -0.36, -0.36, -0.36, -0.36, -0.36, -0.36] leading [-0.53, -0.53, -0.53, -0.53, -0.53, -0.53, -0.53, -0.53, -0.53]
+days late 6 smaller fall 6 more money 3 | joint fall [-0.36, -0.4, -0.39, -0.39, -0.42, -0.49] leading [-0.53, -0.53, -0.53, -0.53, -0.53, -0.53]
+settings 15 smaller fall 15 more money 13 | joint fall [-0.36, -0.38, -0.34, -0.36, -0.46, -0.34, -0.36, -0.49, -0.34, -0.36, -0.38, -0.34, -0.4, -0.38, -0.4] leading [-0.53, -0.53, -0.56, -0.53, -0.53, -0.56, -0.53, -0.53, -0.56, -0.53, -0.53, -0.56, -0.53, -0.53, -0.53]
+eth {'joint_fall': -0.64, 'leading_fall': -0.64, 'held_fall': -0.79, 'joint': 3.39, 'leading': 4.15}
+ltc {'joint_fall': -0.62, 'leading_fall': -0.79, 'held_fall': -0.91, 'joint': 10.98, 'leading': 3.0}
+xrp {'joint_fall': -0.71, 'leading_fall': -0.71, 'held_fall': -0.83, 'joint': 6.17, 'leading': 6.77}
+bch {'joint_fall': -0.57, 'leading_fall': -0.78, 'held_fall': -0.93, 'joint': 25.51, 'leading': 8.36}
+xlm {'joint_fall': -0.58, 'leading_fall': -0.58, 'held_fall': -0.83, 'joint': 16.92, 'leading': 11.62}

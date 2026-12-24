@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -109,6 +109,10 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-38-classic.svg](study-38-classic.svg) | Study plate 38: three further models (SVG) |
 | [study-39-worth.pdf](study-39-worth.pdf) | Study plate 39: value of the calls (PDF) |
 | [study-39-worth.svg](study-39-worth.svg) | Study plate 39: value of the calls (SVG) |
+| [study-40-joint.pdf](study-40-joint.pdf) | Study plate 40: joint model (PDF) |
+| [study-40-joint.svg](study-40-joint.svg) | Study plate 40: joint model (SVG) |
+| [study-41-skill.pdf](study-41-skill.pdf) | Study plate 41: skill of a forecast (PDF) |
+| [study-41-skill.svg](study-41-skill.svg) | Study plate 41: skill of a forecast (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -220,7 +224,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.23 Strategies
 
-**In hindsight, strategies based on forecasts ended far above holding bitcoin.** Each line shows what $100,000 of January 2, 2020 became, on a logarithmic scale, with trading costs and without taxes. The shaded spans mark the two falls that made most of the lead. All years were known when the models were built, so the plate describes the past and proves no skill. The halving clock is a crude calendar rule: out of bitcoin from 18 to 30 months after each halving. Triangles mark the four calls of the leading model, the shaded band holds 90% of random strategies. The curves come from [curves9.json](../../research/round-9-strategy/curves9.json).
+**In hindsight, strategies based on forecasts ended far above holding bitcoin.** Each line shows what $100,000 of January 2, 2020 became, on a logarithmic scale, with trading costs and without taxes. The shaded spans mark the two falls that made most of the lead. All years were known when the models were built, so the plate describes the past and proves no skill. The halving clock is a crude calendar rule: out of bitcoin from 18 to 30 months after each halving. Triangles mark the four calls of the leading model, the shaded band holds 90% of random strategies. The curves come from [curves10.json](../../research/round-10-strategy/curves10.json).
 
 ### 3.24 Chance
 
@@ -266,6 +270,14 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 **Most models beat most random strategies.** Bars hold 90% of 10,000 random strategies that change their asset as often as the model; the scale counts doublings against holding bitcoin.
 
+### 3.35 Joint model
+
+**Bitcoin only if neither part warns.** The bars show what the joint model and its two parts held on every day; dotted lines mark the two falls of 30% within a week.
+
+### 3.36 Skill of a forecast
+
+**A forecast must be fairly good before it is worth money, and a proof takes years.** The line shows the median of 400 made-up forecasters for each quality, dots our models. The right part gives the time until chance can be excluded.
+
 ## 4. Numerical provenance
 
 Table 2 identifies every data source. The [inputs](inputs/) directory holds the original report manifest and only the four files the renderer consumes. The manifest also lists files not copied here. The renderer verifies each consumed file against its entry. Repository observations come from [data](../../data/README.md). Static labels and diagram parameters describe the frozen study, not additional fitted inputs.
@@ -293,7 +305,7 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 25 | `forecast-models.json`, entry `reach` | Error reduction in percent against the best simple rule at each horizon, with the 95% band over all horizons; parts outside the scale are cut off. |
 | 26 | `collapse-causes.json` | Median final price (`q50`) of six versions of the coupled model; the bar uses the first run, the line the lowest and highest of six runs. |
 | 27 | `other-models.json` | Error reduction in percent over both test periods (`gain`), Bitstamp prices; 59 of 63 tests. Left out: two loss limits (another unit), the difficulty drop (outside the scale) and the slow days. Diamonds: entry `hindsight`, for the direction measured against the best constant guess, like the triangles. |
-| 28 | [curves9.json](../../research/round-9-strategy/curves9.json) | Value of $100,000 in dollars, every fifth trading day and the last one, for three strategies, a crude rule and two assets; 5% to 95% quantile of 4,000 random strategies. The strategies with the halving use the corrected input. |
+| 28 | [curves10.json](../../research/round-10-strategy/curves10.json) | Value of $100,000 in dollars, every fifth trading day and the last one, for the joint and the leading model, a crude rule and two assets; 5% to 95% quantile of 4,000 random strategies. |
 | 29 | [chance8.json](../../research/round-8-strategy/chance8.json) | Right calls in percent of 1,734 days and advantage in points; bars from the 5% to the 95% quantile of the moved calls. |
 | 30 | [rules8.json](../../research/round-8-strategy/rules8.json), `chance8.json` | End value with the usual numbers; bars from the lowest to the highest end value of the neighboring numbers. |
 | 31 | [grid8.json](../../research/round-8-strategy/grid8.json) | End value of 75 settings for each of five models; vertical spread is random. |
@@ -303,6 +315,9 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 35, 36, 38 | Programs of the strategy tests | Layers, weights, inputs and training of the models; end values from `eval9.json`. |
 | 37 | [rhythm9.json](../../research/round-9-strategy/rhythm9.json) | Price in dollars and wave in usual swings, every tenth trading day. |
 | 39 | [chimps9.json](../../research/round-9-strategy/chimps9.json) | Base-2 logarithm of end value over that of holding bitcoin; quantiles of 10,000 random strategies each. |
+| 39 | [timeline10.json](../../research/round-10-strategy/timeline10.json), entry `chimpanzees` | The same for the joint model. |
+| 40 | [timeline10.json](../../research/round-10-strategy/timeline10.json) | Price in dollars, every fifth trading day; asset held between two changes. |
+| 41 | [skill10.json](../../research/round-10-strategy/skill10.json) | Base-2 logarithm of end value over that of holding bitcoin; months until a correlation is significant at 5% with 80% power. |
 
 ## 5. Original figure assessment
 

@@ -1,0 +1,21 @@
+0.0 {'median': 0.0, 'low': 0.0, 'high': 0.0, 'beats_holding': 0.0, 'changes': 0.0, 'proven': 0.0, 'fall': -0.77, 'months': None}
+0.05 {'median': 0.0, 'low': -0.37, 'high': 0.19, 'beats_holding': 0.32, 'changes': 2.0, 'proven': 0.02, 'fall': -0.77, 'months': 2472.15}
+0.1 {'median': -0.06, 'low': -0.95, 'high': 0.83, 'beats_holding': 0.46, 'changes': 36.0, 'proven': 0.08, 'fall': -0.75, 'months': 617.19}
+0.15 {'median': 0.21, 'low': -1.06, 'high': 1.29, 'beats_holding': 0.66, 'changes': 69.0, 'proven': 0.22, 'fall': -0.7, 'months': 273.68}
+0.2 {'median': 0.39, 'low': -0.76, 'high': 1.72, 'beats_holding': 0.7, 'changes': 90.5, 'proven': 0.35, 'fall': -0.67, 'months': 153.44}
+0.3 {'median': 0.96, 'low': -0.31, 'high': 2.23, 'beats_holding': 0.87, 'changes': 113.0, 'proven': 0.67, 'fall': -0.63, 'months': 67.54}
+0.4 {'median': 1.69, 'low': 0.43, 'high': 2.86, 'beats_holding': 0.99, 'changes': 126.0, 'proven': 0.94, 'fall': -0.56, 'months': 37.45}
+0.5 {'median': 2.33, 'low': 1.07, 'high': 3.56, 'beats_holding': 1.0, 'changes': 131.0, 'proven': 0.99, 'fall': -0.52, 'months': 23.49}
+0.7 {'median': 3.81, 'low': 2.74, 'high': 4.8, 'beats_holding': 1.0, 'changes': 135.0, 'proven': 1.0, 'fall': -0.46, 'months': 11.22}
+1.0 {'median': 6.88, 'low': 6.88, 'high': 6.88, 'beats_holding': 1.0, 'changes': 147.0, 'proven': 1.0, 'fall': -0.29, 'months': 3.25}
+Rhythm + bubble network {'correlation': 0.301, 'p': 0.09, 'doublings': 1.872}
+Bubble network alone {'correlation': 0.196, 'p': 0.073, 'doublings': -0.218}
+Learned four-year rhythm {'correlation': 0.291, 'p': 0.1, 'doublings': 1.613}
+Market stress and credit {'correlation': 0.091, 'p': 0.225, 'doublings': 1.539}
+Boosted trees, all data and halving {'correlation': 0.35, 'p': 0.01, 'doublings': 2.495}
+Average of nine models {'correlation': 0.259, 'p': 0.089, 'doublings': 1.481}
+perfect alarm 0.2 7 {'final': 6430240.21, 'days': 10, 'fall': -0.49}
+perfect alarm 0.3 7 {'final': 4898789.11, 'days': 5, 'fall': -0.53}
+perfect alarm 0.2 30 {'final': 12209627.4, 'days': 77, 'fall': -0.37}
+perfect alarm 0.3 30 {'final': 7455080.5, 'days': 39, 'fall': -0.49}
+{'price': {'first': '2011-08-18', 'falls': 37, 'months': 184}, 'Bitcoin futures at the CME': {'first': '2017-12-18', 'falls': 20, 'months': 108}, 'perpetual futures at Binance': {'first': '2019-09-10', 'falls': 15, 'months': 87}, 'expected volatility from options (DVOL)': {'first': '2021-03-24', 'falls': 13, 'months': 68}, 'US spot funds': {'first': '2024-01-11', 'falls': 8, 'months': 35}} 2011-08-19

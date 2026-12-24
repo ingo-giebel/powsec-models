@@ -1,0 +1,61 @@
+{
+ "markets": 98,
+ "first": "2014-01-02",
+ "last": "2026-12-23",
+ "versions": {
+  "network": {
+   "median_doublings": -0.24066017577966478,
+   "mean_doublings": -0.27565295673839624,
+   "better": 28,
+   "of": 98,
+   "out_share": 0.3026126453033696,
+   "fall_held": -0.3981913993253775,
+   "fall": -0.4348264118689925,
+   "smaller_fall": 45,
+   "mean_against_itself": -0.013690581533747914,
+   "p": 0.5754189944134078,
+   "groups": {
+    "currencies": 0.19601245204828613,
+    "funds": -0.5192294964783961,
+    "raw materials": 0.14220019879050408,
+    "share indices": -0.3873256317375037
+   }
+  },
+  "stress": {
+   "median_doublings": -0.029357955398762972,
+   "mean_doublings": -0.20652708540853126,
+   "better": 45,
+   "of": 98,
+   "out_share": 0.3647536881092106,
+   "fall_held": -0.3981913993253775,
+   "fall": -0.3971084118624002,
+   "smaller_fall": 48,
+   "mean_against_itself": 0.12976267652334694,
+   "p": 0.22967101179391683,
+   "groups": {
+    "currencies": -0.27356819833848367,
+    "funds": 0.005865690714884086,
+    "raw materials": -0.42075488903111874,
+    "share indices": 0.019396859466479035
+   }
+  },
+  "either": {
+   "median_doublings": -0.2724990733472049,
+   "mean_doublings": -0.3885673509564446,
+   "better": 26,
+   "of": 98,
+   "out_share": 0.5031719616111312,
+   "fall_held": -0.3981913993253775,
+   "fall": -0.4088831913299342,
+   "smaller_fall": 54,
+   "mean_against_itself": 0.06271662391934285,
+   "p": 0.32122905027932963,
+   "groups": {
+    "currencies": -0.09961097911471574,
+    "funds": -0.4681717862759084,
+    "raw materials": -0.1514573961904161,
+    "share indices": -0.3434011833079432
+   }
+  }
+ }
+}

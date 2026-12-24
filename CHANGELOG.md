@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.106.0"
+version: "0.107.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-018
+
+```yaml
+id: "CHG-20261224-018"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "paper"
+  - "programs/python"
+  - "research"
+breaking: false
+```
+
+The paper presents a joint model that leaves Bitcoin when either the leading model or market stress warns, tests other coins in the decision, other years and 98 other markets, and has a new outlook on better data and models. `trade_signal.py` uses the joint model. The live record of the strategies gets two more models before its first trade. No published forecast changed.
 
 ## CHG-20261224-017
 
