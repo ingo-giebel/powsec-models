@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.20.0"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261224-005
+
+```yaml
+id: "CHG-20261224-005"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+Changes one line of the plate `findings` and one legend entry of the plate `others`.
 
 ## CHG-20261224-004
 

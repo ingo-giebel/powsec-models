@@ -2,17 +2,31 @@
 title: "PoW Security Models programs changelog"
 document_type: "changelog"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-24"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models programs changelog
 
 This changelog records intentional changes to the programs directory of PoW Security Models and their consequences.
+
+## CHG-20261224-001
+
+```yaml
+id: "CHG-20261224-001"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "programs"
+breaking: false
+```
+
+`README.md` names the daily forecasts next to the figures.
 
 ## CHG-20261223-001
 

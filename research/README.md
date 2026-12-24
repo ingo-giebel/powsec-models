@@ -18,7 +18,7 @@ This content area holds the plans, programs and results behind the forecast clai
 
 There were five stages. The first comparison tried standard models on 2025 and 2026. Round 1 chose own models on 2023 and 2024, missed its first criterion and then tested them on 2016 to 2022. Round 2 asked one question for each part of the network. Round 3 tested the direction of the price, new targets, the horizon, other cryptocurrencies and versions that adapt to calmer years. Round 4 asked whether neural networks, other risk models or data on the world economy do better than our published models. A follow-up tried one lead from round 4 on five other coins.
 
-Eight forecasts from rounds 1 and 2 passed their main test, and three of these passed every further check. In round 3, two forecasts of trading volume and one of the daily span passed as well. These eleven are published daily. In round 4, none of 63 tests was better than what we already had; nine beat the simple rules only. The follow-up failed in both of its tests. No model predicted the size or the direction of the price change. The [register](REGISTER.md) lists every test up to December 24, 2026 with its result.
+Eight forecasts from rounds 1 and 2 passed their main test, and three of these passed all four further checks on Bitcoin. In round 3, two forecasts of trading volume and one of the daily span passed as well. These eleven are published daily. In round 4, none of 63 tests was better than what we already had; nine beat the simple rules only. Outside the 63, seven of eight side tests of the networks on the typical day met the rule, but only two of these gains are confirmed ([KNOWN-ISSUES](KNOWN-ISSUES.md)). The follow-up failed in both of its tests. No model predicted the size or the direction of the price change. The [register](REGISTER.md) lists every test up to December 24, 2026 with its result.
 
 ## 2. What you can verify, and what not
 
@@ -32,7 +32,7 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 ## 3. Run it again
 
-Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of round 4 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names each program that it could not try.
+Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of round 4 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names the programs that it could not try, except the one that needs `beautifulsoup4`, because that one stops earlier for lack of data.
 
 ```sh
 export UV_PROJECT_ENVIRONMENT="$PWD/scratch/research-venv"
@@ -43,9 +43,11 @@ research verify
 research start
 research prepare scratch/research-work
 research list
+research step scratch/research-work first-comparison
+research compare scratch/research-work
 ```
 
-The command `verify` compares every file with its recorded hash. The command `start` shows that every program starts without data. The command `prepare` lays out the original folders, because the programs expect them; with `--inputs DIR` it also copies downloaded data, and with `--results` the published results, so that a later step runs without the earlier ones. The command `step` then runs single steps, and `compare` compares the new results with the published ones. The first comparison needs only the data in this repository.
+The command `verify` compares every file with its recorded hash. The command `start` shows that every program starts without data; it takes about five minutes. The command `prepare` lays out the original folders, because the programs expect them; with `--inputs DIR` it also copies downloaded data, and with `--results` the published results, so that a later step runs without the earlier ones. The command `step` then runs single steps, and `compare` compares the new results with the published ones. The first comparison needs only the data in this repository; its step takes a few seconds, and `compare` reports all other results as not computed.
 
 In the night of December 23, 2026, we ran every step of the first comparison and of rounds 1 to 3 again from this published version, on one machine and with the data we had used. All 43 result files agree with the published ones, 41 of them exactly. Two text outputs differ by one line each that is not a result: a message about the data and the current block height. A new download for round 1 and for the adaptive versions gave the same data as before. The downloads for the other parts were not repeated.
 
@@ -53,7 +55,7 @@ On December 24, 2026, we did the same for round 4 and for the checks added with 
 
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Of 285 files, 172 are unchanged to the byte. In 55 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 52 others we replaced local paths and a few words that named a person, a reference or a file, or removed blanks at line ends, warnings with a local path and one line with a run time. Six files are outputs that had not been kept; we wrote them again with the published programs.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 285 files, 172 are unchanged to the byte. In 55 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 52 others we replaced local paths and a few words that named a person, a reference or a file, or removed blanks at line ends, warnings with a local path and one line with a run time. Six files are outputs that had not been kept; we wrote them again with the published programs.
 
 One program is new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) replaces a download program that was not kept.
 

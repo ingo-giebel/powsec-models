@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.32.0"
+version: "0.33.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-009
+
+```yaml
+id: "CHG-20261224-009"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper"
+breaking: false
+```
+
+Shortens the abstract to fewer than 1,920 characters, the limit of arXiv. Corrects Appendix E.4: four sets of economic data met the four risk questions, four others the six price questions. Section 5.6 now names its yardstick and the seven side tests of the networks that met the rule, and Section 5.5 the four further signals for the direction. Figure 19 states that the swing forecasts show no gain in percentage points since 2023.
 
 ## CHG-20261224-008
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.20.0"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261224-004
+
+```yaml
+id: "CHG-20261224-004"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Plate 19 names the limit of the swing forecasts, and plate 27 calls its diamonds possible only in hindsight.
 
 ## CHG-20261224-003
 

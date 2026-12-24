@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models checks of the forecast research
 
-This directory holds programs that try to refute the results: second implementations, stress tests and audits. It covers the forecast research and also three questions about the large simulation of the paper: its warning signals, the cause of its collapse, and the size of one forced sale. All programs were written after the results they check.
+This directory holds programs that try to refute the results: second implementations, stress tests and audits. It covers the forecast research and also three questions about the large simulation of the paper: its warning signals, the cause of its collapse, and the size of one forced sale. All programs were written after the results they check. Start them through `run.py`, as [the research README](../README.md) shows: they expect their original folders and stop with an error elsewhere.
 
 ## 1. What they found
 

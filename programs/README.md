@@ -22,7 +22,7 @@ Table 1 maps each entry of this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
-| [python](python/README.md) | Publication figure helper |
+| [python](python/README.md) | Figures of the paper and the daily forecasts (`forecast.py`) |
 | [rust](rust/README.md) | Language root of the module `rust` |
 | [shell](shell/README.md) | Language root of the module `shell` |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |

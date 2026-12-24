@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.98.0"
+version: "0.99.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,26 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-010
+
+```yaml
+id: "CHG-20261224-010"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "docs/showcase"
+  - "forecasts"
+  - "paper"
+  - "programs"
+  - "research"
+breaking: false
+```
+
+Corrects statements after a review of the fourth round of forecast tests. The repository no longer says that the price cannot be predicted, but that no model we tried worked. `README.md` names the limits of the eight forecasts. The paper describes the 40 tests of economic data correctly, and its abstract is short enough for arXiv. No test, model or forecast changed.
 
 ## CHG-20261224-009
 

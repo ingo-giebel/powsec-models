@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261224-003
+
+```yaml
+id: "CHG-20261224-003"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "research"
+breaking: false
+```
+
+Corrects `README.md`: three forecasts passed all four further checks on Bitcoin, not every further check. Names the side tests of the networks, shows how to run and compare one step, and explains two columns of `provenance.csv`. No program or result changed.
 
 ## CHG-20261224-002
 

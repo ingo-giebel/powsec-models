@@ -248,47 +248,37 @@ Giebel}~\orcidlink{0009-0005-4238-000X}\\\\Independent Researcher\\\\}
 \maketitle
 \begin{abstract}
 \textbf{Question.} Which statements about Bitcoin's security and price
-can a model make in advance, and which can it not?
+can a model make in advance?
 
-\textbf{Methods.} We test three families of models against rules so
-simple that any useful model should beat them. The \emph{February
-models} are stress curves from our earlier study (Giebel 2026). The
-\emph{coupled model} simulates blocks, miners, pools, fees and market
-liquidity together from February to December 2026. The \emph{forecast
-models} are small statistical models for one question each. We chose
-them on some years and tested them on others.
+\textbf{Methods.} We compare three families of models with rules so
+simple that any useful model should beat them: stress curves from our
+February study, a simulation that couples blocks, miners, pools, fees
+and market liquidity, and small statistical forecast models for one
+question each.
 
-\textbf{What failed.} The coupled model simulated a collapse that did
-not happen: its median price on December 6 was \$10,340, the market
-closed at \$46,391. Runs after the test trace the collapse to two kinds
-of simulated sales: withdrawals from funds and forced sales by leveraged
-traders. Simple rules were closer in ten of eleven comparisons over this
-one period. The February curve expected difficulty to fall with the
-price; it did not. None of 19 models for the price change had reliably
-smaller errors than the assumption of no change over 1 to 90 days. None
-of twelve signals predicted whether it would rise or fall. Neural
-networks, further risk models and data on the world economy brought no
-reliable improvement in 63 tests.
+\textbf{What failed.} The simulation produced a collapse that did not
+happen: its median price on December 6, 2026, was \$10,340, the market
+closed at \$46,391. Two kinds of simulated sales cause it: withdrawals
+from funds and forced sales by leveraged traders. Simple rules were
+closer in ten of eleven comparisons. None of 19 models for the price
+change reliably beat the assumption of no change, and none of twelve
+signals predicted the direction. Neural networks, further risk models
+and economic data brought no reliable improvement in 63 tests.
 
 \textbf{What passed.} In their main test, eight forecasts beat every
-simple rule set for them: the size of price swings over one and seven
-days, the range of tomorrow's closing price, the chance of a 4\% move
-tomorrow and of a 10\% fall within a week, the next difficulty change,
-and total transaction fees over one and seven days. Three of them also
-passed four further checks on Bitcoin: the one-day swing and both fee
-forecasts. In percentage points, however, the two swing forecasts gained
-little before 2023 and nothing since. Five of the eight had first missed
-our criterion on 2025 and 2026. They passed on the longer period from
-2016 to 2022, four of them with a different swing model. On six other
-cryptocurrencies taken together, the unchanged models for the price
-range, the 4\% move and fees passed as well. The swing models did so
-only after we had corrected an error in our data cleaning.
+simple rule set for them: price swings over one and seven days, the
+range of tomorrow's closing price, a 4\% move tomorrow, a 10\% fall
+within a week, the next difficulty change, and total fees over one and
+seven days. Three also passed four further checks on Bitcoin: the
+one-day swing and both fee forecasts. But in percentage points, the
+swing forecasts have gained nothing since 2023. Five of the eight had
+first missed our criterion on 2025 and 2026; they passed on 2016 to
+2022, four of them with another swing model.
 
 \textbf{Meaning.} How strongly the price will move can be predicted in
 part; the price itself cannot, at least not with these models. A price
-fall of 50\% did not break the network. From December 24, 2026, all
-eight forecasts are scheduled to appear daily, shortly after midnight
-UTC, together with later ones for trading volume and the daily span.
+fall of 50\% did not break the network. Since December 24, 2026, we
+publish the forecasts daily, before their outcome is known.
 \end{abstract}
 {\bfseries \emph Keywords}
 \def\sep{\textbullet\ }
@@ -1033,7 +1023,8 @@ test, which gives more weight to days with a stronger signal, yields
 result can arise by chance. It deserves one test on new data, no more. A
 small edge could also have escaped us: at one day, the tests could
 reliably detect only edges of roughly 3.5 to 5 points, depending on the
-signal.
+signal. Four more signals, built from economic data, failed as well
+(Section~\ref{sec-more}).
 
 Other forecasts failed as well: mining power 30 and 90 days ahead;
 miners' revenue per unit of mining power over 7 and 14 days; the price
@@ -1089,12 +1080,13 @@ only three days from 2016 to 2022, and none is visible since 2023.
 \subsection{More data and other methods brought no reliable
 gain}\label{sec-more}
 
-Could a neural network, another kind of risk model or data on the world
-economy do better? We asked this in 63 further tests and wrote the plans
-first. To count as better, a candidate needed a lower error than every
-simple rule and than our present model, where we have one, both from
-2020 to 2022 and since 2023, and the gain had to remain significant
-after correction. \textbf{None of the 63 was better}
+The yardstick here is the eight forecasts that passed
+(Section~\ref{sec-works}). In 63 tests, with plans written first, we
+asked whether neural networks, other risk models or data on the world
+economy do better. To count as better, a candidate needed a lower error
+than every simple rule and than our present model, where we have one,
+both from 2020 to 2022 and since 2023, and the gain had to remain
+significant after correction. \textbf{None of the 63 was better}
 (Figure~\ref{fig-others}). The smallest \(p\) after one correction for
 all of them is 0.47. The prices come from Bitstamp, and none of the
 years was new to us.
@@ -1109,11 +1101,12 @@ years was new to us.
 
 \caption{\label{fig-others}Neural networks, other risk models and
 economic data against what we already had. Each colored mark is one
-test; 59 of the 63 are shown. Marks to the right of zero are gains, but
-none passed the test. The triangles use today's versions of the economic
-series, with the usual release delays. The diamonds are separate fits
-that also see stress, interest rates and the dollar of the coming days,
-which nobody can know. They do not show when information arrives.}
+test; 59 of the 63 are shown, the others are in Table~\ref{tbl-more}.
+Marks to the right of zero are gains, but none passed the test. The
+triangles use today's versions of the economic series, with the usual
+release delays. The diamonds are separate fits that also see stress,
+interest rates and the dollar of the coming days, which is possible only
+in hindsight.}
 
 \end{figure}%
 
@@ -1128,15 +1121,16 @@ too high since 2023. A network that has learned to raise it is then
 wrong.
 
 \textbf{Economic data did not help in advance.} We added financial
-stress, interest rates, the dollar, the money that the US central bank
-and Treasury supply or withdraw, and the dates of interest rate
-decisions and of inflation and jobs reports. All 40 tests failed, for
-risk, for the price and for its direction. Faster data would hardly have
-helped: without any release delay, no fit improved by more than about
-one point. Even with the values of the coming days, which nobody can
-have, the error falls by only 6\% for a 10\% drop within a week and by
-7\% for the price change over seven days. For tomorrow's swing, the sign
-depends on the year in which the training data start.
+stress, interest rates and the dollar; for risk also the dates of
+interest rate decisions and of inflation and jobs reports, for the price
+the money that the US central bank and Treasury supply or withdraw. All
+40 tests failed, for risk, for the price and for its direction. Faster
+data would hardly have helped: without any release delay, no fit
+improved by more than about one point. Even with the values of the
+coming days, which nobody can have, the error falls by only 6\% for a
+10\% drop within a week and by 7\% for the price change over seven days.
+For tomorrow's swing, the sign depends on the year in which the training
+data start.
 
 \textbf{Other risk models came closest.} For tomorrow's swing, a
 regression that switches between calm and wild markets had a 2.4\% lower
@@ -1147,13 +1141,13 @@ group (\(p = 0.067\) each). The GARCH models we tried had 9\% to 33\%
 larger errors than ours since 2023.
 
 \textbf{One lead did not hold up.} Our swing forecast can also be aimed
-at the typical day instead of the average (Section~\ref{sec-works}). In
-this form, a simple linear correction, refitted once a year, lowers the
-average miss on Bitcoin by 2.8\% for one day and by 3.5\% for seven. The
-networks gained about as much here, and none was measurably better. But
-we had found it only after the tests. So we wrote a plan and tried it on
-five other coins. There, it made the forecasts worse, by 2.1\% and
-4.6\%. We do not use it.
+at the typical day instead of the average (Section~\ref{sec-works}).
+There, seven of eight side tests of the networks met our rule, but only
+two of these gains are confirmed. A simple linear correction, refitted
+once a year, does as well: on Bitcoin, it lowers the average miss by
+2.8\% for one day and by 3.5\% for seven. We had found it only after the
+tests, so we wrote a plan and tried it on five other coins. There, it
+made the forecasts worse, by 2.1\% and 4.6\%. We do not use it.
 
 \textbf{Smaller gains may exist.} Before correction, a test of the
 networks could reliably detect only gains of about 2\% to 4\% for one
@@ -3259,20 +3253,22 @@ Day under 115 blocks, 7 days & Mining power of the last 14 days & 7.4\%
   power, chance alone would give 4\% to 5\%.
 \end{itemize}
 
-\textbf{Economic data (40 tests).} We combined four sets of data with
-ten questions: the four of the networks, and the price change and its
-direction over 1, 7 and 30 days. The data come from the US Treasury, the
-Federal Reserve, the New York Fed, the Office of Financial Research, the
-US government's calendar of statistical releases and the European
-Central Bank. Each value enters after its usual release delay, but in
-today's version, not as first published. For the price over 30 days, the
-tests could detect only gains of 1\% to 19\%, depending on the data. The
-gains with values of the coming days are neither a forecast nor an upper
-limit: for the seven-day swing, 7.7\% turns into \(-3.7\%\) if the model
-learns from 2015 instead of 2011. Links also came and went: on days with
-a US interest rate decision, the price swung 23\% less than usual from
-2016 to 2019, 30\% more from 2020 to 2022, and about as usual since
-(checked afterward).
+\textbf{Economic data (40 tests).} We tried four sets of data on the
+four risk questions of the networks: stress, interest rates with the
+dollar, the calendar of announcements, and all together. We tried four
+others on the price change and its direction over 1, 7 and 30 days:
+central bank and Treasury money, the real interest rate with the dollar,
+the change in stress, and all together. The data come from the US
+Treasury, the Federal Reserve, the New York Fed, the Office of Financial
+Research, the US release calendar and the European Central Bank. Each
+value enters after its usual release delay, but in today's version, not
+as first published. For the price over 30 days, only gains above 1\% to
+19\% were detectable, depending on the data. The gains with values of
+the coming days are neither a forecast nor an upper limit: for the
+seven-day swing, 7.7\% turns into \(-3.7\%\) if the model learns from
+2015 instead of 2011. Links came and went: on days of US rate decisions,
+the price swung 23\% less than usual from 2016 to 2019, 30\% more until
+2022, and as usual since.
 
 \textbf{The start of the data matters more than any of these series.}
 Since 2023, the one-day swing model has a 13\% higher error than the
@@ -3284,21 +3280,19 @@ reliable gain either.
 \textbf{The linear correction.} This median regression on the 12 inputs
 of the first network gains 2.3\% and 3.3\% on Bitcoin for one day (2020
 to 2022, since 2023) and 0.8\% and 7.2\% for seven, since 2023 only
-about 0.02 and 0.04 percentage points. Seven of eight planned tests of
-the networks on this question, outside the 63, also cleared the
-threshold, but without an advantage over the linear correction. Five of
-the seven rest on the networks that failed the check with shuffled
-outcomes and are not confirmed. If gains and fluctuations stay as they
-were, a test on new Bitcoin days would need about 2.6 and 4.3 years to
-find them with 80\% probability.
+about 0.02 and 0.04 percentage points. The networks show no advantage
+over it. Five of their seven gains rest on the two that failed the check
+with shuffled outcomes and are not confirmed. If gains and fluctuations
+stay as they were, finding them on new days with 80\% probability would
+take about 2.6 and 4.3 years.
 
 \textbf{Its test on other coins (2 tests).} We therefore tried it on
 Ether, Litecoin, XRP, Bitcoin Cash and Stellar from January 2021 on,
 with a plan written before the first fit. Each coin joined once it had
-two years of its own past to learn from, the last in 2024. Daily errors
-were averaged over the coins, each relative to its average miss without
-the correction. Both tests failed: the miss rose by 2.1\% for one day
-(4.0\% until 2022, 0.9\% since) and by 4.6\% for seven (4.1\% and 4.9\%;
+two years of its own past to learn from, the last in 2024. Daily errors,
+relative to each coin's average miss without the correction, were
+averaged. Both tests failed: the miss rose by 2.1\% for one day (4.0\%
+until 2022, 0.9\% since) and by 4.6\% for seven (4.1\% and 4.9\%;
 without Ether, 0.9\% in all). The short history may contribute: learning
 only from 2019 on, the correction gains 0.4\% instead of 3.2\% on the
 same Bitcoin days for one day, and loses 8.7\% instead of gaining 6.4\%

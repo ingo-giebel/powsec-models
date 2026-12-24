@@ -16,7 +16,7 @@ This directory holds the test of whether data on the world economy improve our f
 
 ## 1. Result
 
-Four sets of data entered the four risk forecasts: financial stress, interest rates and the dollar, the calendar of announcements, and all together. Four sets were tried on the price change and its direction over 1, 7 and 30 days. **All 40 tests failed.** The smallest raw p-value is 0.12 for risk and 0.22 for the price.
+Four sets of data entered the four risk forecasts: financial stress, interest rates and the dollar, the calendar of announcements, and all together. Four other sets were tried on the price change and its direction over 1, 7 and 30 days: the money that the US central bank and Treasury supply or withdraw, the real interest rate and the dollar, the change in financial stress, and all together. **All 40 tests failed.** The smallest raw p-value is 0.12 for risk and 0.22 for the price.
 
 ## 2. What the diagnosis shows
 

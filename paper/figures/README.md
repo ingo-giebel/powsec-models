@@ -192,7 +192,7 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 ### 3.22 Others
 
-**More data and other methods did not reliably beat what we had.** Each colored mark is one test of a neural network, another risk model or a set of economic data on 2020 to December 2026. None passed. Triangles use today's versions of the economic series with the usual release delays. Diamonds are separate fits that also see the values of the coming days, which nobody can know; they do not show when information arrives.
+**More data and other methods did not reliably beat what we had.** Each colored mark is one test of a neural network, another risk model or a set of economic data on 2020 to December 2026. None passed. Triangles use today's versions of the economic series with the usual release delays. Diamonds are separate fits that also see the values of the coming days, which is possible only in hindsight; they do not show when information arrives.
 
 ## 4. Numerical provenance
 
