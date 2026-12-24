@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.36.0"
+version: "0.37.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261224-007
+
+```yaml
+id: "CHG-20261224-007"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "docs/showcase"
+breaking: false
+```
+
+M4 names the total of 89 tests after the second series on neural networks and mixtures. Status and reviewed revision are unchanged.
 
 ## CHG-20261224-006
 

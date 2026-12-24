@@ -1,0 +1,799 @@
+{
+  "note": "written after the deciding run; raw p values; exploratory",
+  "implied_volatility_period_B": {
+    "gk1": {
+      "days": 1451,
+      "loss": {
+        "published formula": 0.415434,
+        "HAR + DVOL": 0.374318,
+        "HAR, same window (no DVOL)": 0.398576,
+        "C7": 0.409177,
+        "C3": 0.406479,
+        "C3 recalibrated (no DVOL)": 0.402959,
+        "HAR-RV": 0.403405,
+        "HAR two regimes": 0.395185,
+        "Average of eight": 0.400081,
+        "C4": 0.389538
+      },
+      "HAR + DVOL vs published formula": {
+        "gain_pct": 9.89717,
+        "p": 0.000233478
+      },
+      "HAR, same window (no DVOL) vs published formula": {
+        "gain_pct": 4.05781,
+        "p": 0.0132
+      },
+      "HAR + DVOL vs HAR, same window (no DVOL)": {
+        "gain_pct": 6.08633,
+        "p": 0.0383
+      },
+      "HAR + DVOL vs HAR two regimes": {
+        "gain_pct": 5.28028,
+        "p": 0.028
+      },
+      "HAR + DVOL vs Average of eight": {
+        "gain_pct": 6.43945,
+        "p": 0.0152546
+      },
+      "HAR + DVOL vs C4": {
+        "gain_pct": 3.90721,
+        "p": 0.112626
+      },
+      "HAR + DVOL vs C3": {
+        "gain_pct": 7.91221,
+        "p": 0.00352708
+      },
+      "C7 vs C3 recalibrated (no DVOL)": {
+        "gain_pct": -1.54298,
+        "p": 0.9557
+      }
+    },
+    "gk7": {
+      "days": 1445,
+      "loss": {
+        "published formula": 0.212899,
+        "HAR + DVOL": 0.180307,
+        "HAR, same window (no DVOL)": 0.192319,
+        "C7": 0.18699,
+        "C3": 0.189759,
+        "C3 recalibrated (no DVOL)": 0.195398,
+        "HAR-RV": 0.192827,
+        "HAR two regimes": 0.198868,
+        "Average of eight": 0.206457,
+        "C4": 0.199309
+      },
+      "HAR + DVOL vs published formula": {
+        "gain_pct": 15.3086,
+        "p": 0.00483505
+      },
+      "HAR, same window (no DVOL) vs published formula": {
+        "gain_pct": 9.66682,
+        "p": 0.0001
+      },
+      "HAR + DVOL vs HAR, same window (no DVOL)": {
+        "gain_pct": 6.24554,
+        "p": 0.1929
+      },
+      "HAR + DVOL vs HAR two regimes": {
+        "gain_pct": 9.33309,
+        "p": 0.0541
+      },
+      "HAR + DVOL vs Average of eight": {
+        "gain_pct": 12.666,
+        "p": 0.0075
+      },
+      "HAR + DVOL vs C4": {
+        "gain_pct": 9.53392,
+        "p": 0.0241
+      },
+      "HAR + DVOL vs C3": {
+        "gain_pct": 4.98083,
+        "p": 0.1569
+      },
+      "C7 vs C3 recalibrated (no DVOL)": {
+        "gain_pct": 4.30316,
+        "p": 0.2777
+      }
+    }
+  },
+  "rmse_realized_variance": {
+    "rv1": {
+      "C1": {
+        "rmse_gain_vs_HAR-RV_pct": -18.599,
+        "without_5_largest_error_days_pct": 0.0224022,
+        "period_A_pct": -19.705,
+        "period_B_pct": 0.344335,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "C2": {
+        "rmse_gain_vs_HAR-RV_pct": -18.1645,
+        "without_5_largest_error_days_pct": 0.691391,
+        "period_A_pct": -19.2382,
+        "period_B_pct": 0.17924,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "C3": {
+        "rmse_gain_vs_HAR-RV_pct": -16.3825,
+        "without_5_largest_error_days_pct": 6.24973,
+        "period_A_pct": -17.2634,
+        "period_B_pct": -1.5672,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "C4": {
+        "rmse_gain_vs_HAR-RV_pct": 1.01243,
+        "without_5_largest_error_days_pct": 1.98956,
+        "period_A_pct": 1.05014,
+        "period_B_pct": 0.422783,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "C5": {
+        "rmse_gain_vs_HAR-RV_pct": -14.7975,
+        "without_5_largest_error_days_pct": 2.38813,
+        "period_A_pct": -15.5776,
+        "period_B_pct": -1.78044,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "C6": {
+        "rmse_gain_vs_HAR-RV_pct": -20.4973,
+        "without_5_largest_error_days_pct": 2.97407,
+        "period_A_pct": -21.6056,
+        "period_B_pct": -1.53978,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "ols": {
+        "rmse_gain_vs_HAR-RV_pct": -19.082,
+        "without_5_largest_error_days_pct": 2.93597,
+        "period_A_pct": -20.1954,
+        "period_B_pct": -0.00644193,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "HAR two regimes": {
+        "rmse_gain_vs_HAR-RV_pct": 2.14325,
+        "without_5_largest_error_days_pct": -0.301754,
+        "period_A_pct": 2.35682,
+        "period_B_pct": -1.148,
+        "the_5_days": [
+          "2021-05-18",
+          "2020-03-12",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "Average of eight": {
+        "rmse_gain_vs_HAR-RV_pct": -3.55515,
+        "without_5_largest_error_days_pct": 3.84874,
+        "period_A_pct": -3.53721,
+        "period_B_pct": -3.83611,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "harconv-8": {
+        "rmse_gain_vs_HAR-RV_pct": -19.3126,
+        "without_5_largest_error_days_pct": -2.3275,
+        "period_A_pct": -20.4654,
+        "period_B_pct": 0.504245,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "lin-img": {
+        "rmse_gain_vs_HAR-RV_pct": -18.1028,
+        "without_5_largest_error_days_pct": 3.2453,
+        "period_A_pct": -19.2377,
+        "period_B_pct": 1.39397,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "img-s": {
+        "rmse_gain_vs_HAR-RV_pct": -19.1971,
+        "without_5_largest_error_days_pct": 2.77577,
+        "period_A_pct": -20.2769,
+        "period_B_pct": -0.755713,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      },
+      "img-m": {
+        "rmse_gain_vs_HAR-RV_pct": -20.0383,
+        "without_5_largest_error_days_pct": 1.9104,
+        "period_A_pct": -21.191,
+        "period_B_pct": -0.235427,
+        "the_5_days": [
+          "2020-03-12",
+          "2021-05-18",
+          "2020-03-11",
+          "2021-01-10",
+          "2021-09-06"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.641862
+      }
+    },
+    "rv7": {
+      "C1": {
+        "rmse_gain_vs_HAR-RV_pct": -2.62711,
+        "without_5_largest_error_days_pct": -4.14486,
+        "period_A_pct": -3.21846,
+        "period_B_pct": 6.69496,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "C2": {
+        "rmse_gain_vs_HAR-RV_pct": -4.26782,
+        "without_5_largest_error_days_pct": -7.03523,
+        "period_A_pct": -5.00366,
+        "period_B_pct": 7.47334,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "C3": {
+        "rmse_gain_vs_HAR-RV_pct": -0.899308,
+        "without_5_largest_error_days_pct": -1.4341,
+        "period_A_pct": -1.30551,
+        "period_B_pct": 5.40485,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "C4": {
+        "rmse_gain_vs_HAR-RV_pct": 1.60907,
+        "without_5_largest_error_days_pct": 2.70861,
+        "period_A_pct": 1.60352,
+        "period_B_pct": 1.6924,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "C5": {
+        "rmse_gain_vs_HAR-RV_pct": -14.6698,
+        "without_5_largest_error_days_pct": -24.6077,
+        "period_A_pct": -15.8646,
+        "period_B_pct": 5.04588,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "C6": {
+        "rmse_gain_vs_HAR-RV_pct": -2.49907,
+        "without_5_largest_error_days_pct": -4.54074,
+        "period_A_pct": -3.22127,
+        "period_B_pct": 9.02331,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "ols": {
+        "rmse_gain_vs_HAR-RV_pct": -2.11801,
+        "without_5_largest_error_days_pct": -3.14953,
+        "period_A_pct": -2.73015,
+        "period_B_pct": 7.55255,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "HAR two regimes": {
+        "rmse_gain_vs_HAR-RV_pct": 0.113713,
+        "without_5_largest_error_days_pct": 0.18668,
+        "period_A_pct": 0.119143,
+        "period_B_pct": 0.0322703,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "Average of eight": {
+        "rmse_gain_vs_HAR-RV_pct": 1.00126,
+        "without_5_largest_error_days_pct": 0.499203,
+        "period_A_pct": 1.82434,
+        "period_B_pct": -10.6159,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "harconv-8": {
+        "rmse_gain_vs_HAR-RV_pct": -6.7343,
+        "without_5_largest_error_days_pct": -11.3431,
+        "period_A_pct": -7.62451,
+        "period_B_pct": 7.64791,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "lin-img": {
+        "rmse_gain_vs_HAR-RV_pct": -0.751603,
+        "without_5_largest_error_days_pct": -0.754252,
+        "period_A_pct": -1.23553,
+        "period_B_pct": 6.81097,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "img-s": {
+        "rmse_gain_vs_HAR-RV_pct": -3.32583,
+        "without_5_largest_error_days_pct": -5.1193,
+        "period_A_pct": -3.98639,
+        "period_B_pct": 7.14836,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      },
+      "img-m": {
+        "rmse_gain_vs_HAR-RV_pct": -2.59024,
+        "without_5_largest_error_days_pct": -3.57843,
+        "period_A_pct": -3.20188,
+        "period_B_pct": 7.06957,
+        "the_5_days": [
+          "2020-03-11",
+          "2020-03-10",
+          "2020-03-09",
+          "2020-03-08",
+          "2020-03-07"
+        ],
+        "share_of_HAR-RV_squared_error_in_them": 0.44705
+      }
+    }
+  },
+  "gate_weights": {
+    "models": [
+      "HAR-RV",
+      "HAR two regimes",
+      "HAR up/down",
+      "HAR jumps",
+      "HARQ",
+      "GJR",
+      "Realized GARCH",
+      "30-day mean",
+      "90-day mean"
+    ],
+    "gk1": {
+      "target Mon-Fri": [
+        0.085,
+        0.101,
+        0.075,
+        0.116,
+        0.083,
+        0.226,
+        0.165,
+        0.051,
+        0.098
+      ],
+      "target Saturday": [
+        0.173,
+        0.083,
+        0.153,
+        0.167,
+        0.124,
+        0.207,
+        0.047,
+        0.02,
+        0.024
+      ],
+      "target Sunday": [
+        0.165,
+        0.097,
+        0.127,
+        0.111,
+        0.137,
+        0.204,
+        0.075,
+        0.035,
+        0.049
+      ],
+      "last day calm against its 30-day level (lowest third)": [
+        0.131,
+        0.101,
+        0.1,
+        0.097,
+        0.107,
+        0.191,
+        0.134,
+        0.053,
+        0.085
+      ],
+      "middle third": [
+        0.107,
+        0.104,
+        0.091,
+        0.114,
+        0.095,
+        0.196,
+        0.152,
+        0.051,
+        0.092
+      ],
+      "last day wild (highest third)": [
+        0.088,
+        0.089,
+        0.09,
+        0.157,
+        0.087,
+        0.274,
+        0.121,
+        0.029,
+        0.065
+      ],
+      "sd_of_each_weight_over_days": [
+        0.071,
+        0.046,
+        0.053,
+        0.066,
+        0.052,
+        0.126,
+        0.118,
+        0.025,
+        0.06
+      ]
+    },
+    "gk7": {
+      "target Mon-Fri": [
+        0.099,
+        0.097,
+        0.151,
+        0.117,
+        0.093,
+        0.117,
+        0.181,
+        0.049,
+        0.096
+      ],
+      "target Saturday": [
+        0.098,
+        0.11,
+        0.172,
+        0.145,
+        0.091,
+        0.115,
+        0.163,
+        0.036,
+        0.07
+      ],
+      "target Sunday": [
+        0.093,
+        0.109,
+        0.165,
+        0.124,
+        0.084,
+        0.108,
+        0.199,
+        0.048,
+        0.069
+      ],
+      "last day calm against its 30-day level (lowest third)": [
+        0.096,
+        0.107,
+        0.157,
+        0.126,
+        0.085,
+        0.051,
+        0.226,
+        0.05,
+        0.102
+      ],
+      "middle third": [
+        0.105,
+        0.104,
+        0.157,
+        0.121,
+        0.096,
+        0.089,
+        0.181,
+        0.052,
+        0.095
+      ],
+      "last day wild (highest third)": [
+        0.093,
+        0.091,
+        0.154,
+        0.12,
+        0.094,
+        0.207,
+        0.135,
+        0.039,
+        0.067
+      ],
+      "sd_of_each_weight_over_days": [
+        0.043,
+        0.038,
+        0.087,
+        0.056,
+        0.041,
+        0.148,
+        0.169,
+        0.034,
+        0.064
+      ]
+    },
+    "rv1": {
+      "target Mon-Fri": [
+        0.096,
+        0.088,
+        0.097,
+        0.166,
+        0.195,
+        0.165,
+        0.1,
+        0.045,
+        0.047
+      ],
+      "target Saturday": [
+        0.155,
+        0.063,
+        0.178,
+        0.189,
+        0.284,
+        0.076,
+        0.021,
+        0.018,
+        0.015
+      ],
+      "target Sunday": [
+        0.139,
+        0.055,
+        0.14,
+        0.173,
+        0.327,
+        0.081,
+        0.04,
+        0.022,
+        0.022
+      ],
+      "last day calm against its 30-day level (lowest third)": [
+        0.135,
+        0.078,
+        0.127,
+        0.178,
+        0.23,
+        0.089,
+        0.088,
+        0.034,
+        0.04
+      ],
+      "middle third": [
+        0.114,
+        0.088,
+        0.114,
+        0.174,
+        0.2,
+        0.127,
+        0.093,
+        0.044,
+        0.046
+      ],
+      "last day wild (highest third)": [
+        0.083,
+        0.073,
+        0.104,
+        0.159,
+        0.25,
+        0.205,
+        0.06,
+        0.035,
+        0.032
+      ],
+      "sd_of_each_weight_over_days": [
+        0.048,
+        0.033,
+        0.049,
+        0.06,
+        0.096,
+        0.113,
+        0.101,
+        0.021,
+        0.021
+      ]
+    },
+    "rv7": {
+      "target Mon-Fri": [
+        0.066,
+        0.065,
+        0.123,
+        0.216,
+        0.163,
+        0.093,
+        0.093,
+        0.093,
+        0.089
+      ],
+      "target Saturday": [
+        0.064,
+        0.06,
+        0.125,
+        0.223,
+        0.228,
+        0.082,
+        0.065,
+        0.07,
+        0.084
+      ],
+      "target Sunday": [
+        0.076,
+        0.073,
+        0.132,
+        0.215,
+        0.168,
+        0.089,
+        0.108,
+        0.067,
+        0.07
+      ],
+      "last day calm against its 30-day level (lowest third)": [
+        0.078,
+        0.077,
+        0.133,
+        0.247,
+        0.146,
+        0.044,
+        0.127,
+        0.064,
+        0.084
+      ],
+      "middle third": [
+        0.072,
+        0.07,
+        0.127,
+        0.219,
+        0.162,
+        0.072,
+        0.095,
+        0.09,
+        0.091
+      ],
+      "last day wild (highest third)": [
+        0.051,
+        0.049,
+        0.113,
+        0.184,
+        0.212,
+        0.155,
+        0.051,
+        0.103,
+        0.082
+      ],
+      "sd_of_each_weight_over_days": [
+        0.027,
+        0.027,
+        0.061,
+        0.146,
+        0.072,
+        0.124,
+        0.122,
+        0.065,
+        0.074
+      ]
+    },
+    "largest_single_weight": 0.931368
+  }
+}

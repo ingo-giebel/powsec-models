@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -16,9 +16,9 @@ This content area holds the plans, programs and results behind the forecast clai
 
 ## 1. What we tested
 
-There were five stages. The first comparison tried standard models on 2025 and 2026. Round 1 chose own models on 2023 and 2024, missed its first criterion and then tested them on 2016 to 2022. Round 2 asked one question for each part of the network. Round 3 tested the direction of the price, new targets, the horizon, other cryptocurrencies and versions that adapt to calmer years. Round 4 asked whether neural networks, other risk models or data on the world economy do better than our published models. A follow-up tried one lead from round 4 on five other coins.
+There were six stages. The first comparison tried standard models on 2025 and 2026. Round 1 chose own models on 2023 and 2024, missed its first criterion and then tested them on 2016 to 2022. Round 2 asked one question for each part of the network. Round 3 tested the direction of the price, new targets, the horizon, other cryptocurrencies and versions that adapt to calmer years. Round 4 asked whether neural networks, other risk models or data on the world economy do better than our published models. A follow-up tried one lead from round 4 on five other coins. Round 5 tried other and larger networks and mixtures with statistical models, and asked what a better forecast is worth in money. A second follow-up tried whether the models should forget old years.
 
-Eight forecasts from rounds 1 and 2 passed their main test, and three of these passed all four further checks on Bitcoin. In round 3, two forecasts of trading volume and one of the daily span passed as well. These eleven are published daily. In round 4, none of 63 tests was better than what we already had; nine beat the simple rules only. Outside the 63, seven of eight side tests of the networks on the typical day met the rule, but only two of these gains are confirmed ([KNOWN-ISSUES](KNOWN-ISSUES.md)). The follow-up failed in both of its tests. No model predicted the size or the direction of the price change. The [register](REGISTER.md) lists every test up to December 24, 2026 with its result.
+Eight forecasts from rounds 1 and 2 passed their main test, and three of these passed all four further checks on Bitcoin. In round 3, two forecasts of trading volume and one of the daily span passed as well. These eleven are published daily. In round 4, none of 63 tests was better than what we already had; nine beat the simple rules only. Outside the 63, seven of eight side tests of the networks on the typical day met the rule, but only two of these gains are confirmed ([KNOWN-ISSUES](KNOWN-ISSUES.md)). The follow-up failed in both of its tests. In round 5, one of 30 tests met its rule: an average of networks and statistical models for seven days. The statistical models alone do as well, and with one correction over the whole round the gain is not significant, so we do not count it. The second follow-up failed as well. No model predicted the size or the direction of the price change. The [register](REGISTER.md) lists these tests with their results. One test is not included yet: a complete strategy that switches between bitcoin, stocks and Treasury bills. We ran it on December 24, 2026, and it is still being checked.
 
 ## 2. What you can verify, and what not
 
@@ -32,7 +32,7 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 ## 3. Run it again
 
-Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of round 4 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names the programs that it could not try, except the one that needs `beautifulsoup4`, because that one stops earlier for lack of data.
+Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of rounds 4 and 5 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names the programs that it could not try, except the one that needs `beautifulsoup4`, because that one stops earlier for lack of data.
 
 ```sh
 export UV_PROJECT_ENVIRONMENT="$PWD/scratch/research-venv"
@@ -53,13 +53,15 @@ In the night of December 23, 2026, we ran every step of the first comparison and
 
 On December 24, 2026, we did the same for round 4 and for the checks added with it, again on one machine and with the stored data. The runs that decided gave the same results in all three parts, for the networks apart from run times. The follow-up on other coins, the runs after the results, the second programs, the audit with its own networks and the example of a forced sale agree as well; in a few text outputs, a time, a path or the form of a number differs, and in one a line on the state of the repository. No download was repeated, and the runs of the large simulation were not.
 
+For round 5, we did this on the same day for the value of a better forecast and its checks: all result files are identical. The training of the networks is still being repeated.
+
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 285 files, 172 are unchanged to the byte. In 55 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 52 others we replaced local paths and a few words that named a person, a reference or a file, or removed blanks at line ends, warnings with a local path and one line with a run time. Six files are outputs that had not been kept; we wrote them again with the published programs.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 360 files, 215 are unchanged to the byte. In 70 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 69 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, or removed blanks at line ends, warnings with a local path and one line with a run time. Six files are outputs that had not been kept; we wrote them again with the published programs.
 
 One program is new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) replaces a download program that was not kept.
 
-We left out raw data, trained networks, working notes, drafts of reports, test runs on artificial data, drawings and files that a published program can write again.
+We left out raw data, trained networks, forecasts of single days, working notes, drafts of reports, test runs on artificial data, drawings and files that a published program can write again.
 
 ## 5. Contents
 
@@ -84,6 +86,10 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-4-risk](round-4-risk/README.md) | Further kinds of risk models, among them limits for losses |
 | [round-4-global](round-4-global/README.md) | Data on the world economy for risk and price |
 | [round-4-coins](round-4-coins/README.md) | Follow-up: one lead from round 4 on five other coins |
+| [round-5-common](round-5-common/README.md) | Common plan of round 5 |
+| [round-5-networks](round-5-networks/README.md) | Eight kinds of neural network and their mixtures with statistical models |
+| [round-5-value](round-5-value/README.md) | What a forecast with a 5% lower error is worth |
+| [round-5-memory](round-5-memory/README.md) | Follow-up: do the models get better if they forget old years? |
 | [checks](checks/README.md) | Second programs, stress tests, audits and checks of the simulation |
 | [register.json](register.json) | The register with all fields |
 | [register.py](register.py) | Program that writes the register from the result files |

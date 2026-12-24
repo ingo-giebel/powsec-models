@@ -2,7 +2,7 @@
 title: "PoW Security Models plans of the forecast tests"
 document_type: "evidence"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -24,9 +24,11 @@ This document lists the plans of the forecast tests with their hashes and times,
 
 **In round 4, the plans were logged seconds before the data.** The first economic file arrived one second after the first version of that plan was logged, the prepared prices of the networks 44 seconds after theirs. All programs that decided were logged before their run. One program of the networks was changed in between: it now drops an unfinished day.
 
+**In round 5, all prices but those of the 16 extra coins had been used before.** The plan of the networks was logged a few seconds before the run that decides. By then, the prices of the extra coins had been downloaded, but no model had used them. The plan on the value of a forecast was logged ten seconds before its run, the plan on shorter memory 15 seconds.
+
 ## 2. Plans
 
-Table 1 lists the plans. All times are Central European Time on December 23, 2026, and for round 4 on December 24. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
+Table 1 lists the plans. All times are Central European Time on December 23, 2026, and for rounds 4 and 5 on December 24. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
 
 **Table 1.** Plans and times. `Plan` links the text, `SHA-256` is the hash of the original, `Logged` the time in our log, `First results` the time of the first result file under this version, and `Changed` what differs in the published text.
 
@@ -54,5 +56,10 @@ Table 1 lists the plans. All times are Central European Time on December 23, 202
 | The same with amendment 1, first 15,457 bytes | `e74d357fc1cf18ccc9a9ed2e371aa569b584f727068fc9a8ff42660c543c610d` | 01:04:18 | 01:10:49 | Nothing |
 | The same with amendment 2, written after the run | `6d091a78e704e95c38dd68c0f5e1af2af81b0964135be95fe8568c7313d3376a` | 01:15:29 | 01:16 | Nothing |
 | [Follow-up on other coins](round-4-coins/PLAN.txt) | `78d34968845df0c67302204e116479d12b910fc3753b844176f8ba68b82bcbe8` | 05:00:10 | 05:01:14 | Nothing |
+| [Round 5, common plan](round-5-common/PLAN.txt) | `0a88a46c426f1db11dfc2f82723fba0471ab6d89f4361dfd95a47c7c607200fd` | 11:24:30 | No run | Lines 3, 31 and 35: a name, a reference and local paths removed |
+| [Round 5, networks](round-5-networks/PLAN.txt) | `a2e99e87f39947feb11e84118de4ebb1b474058c6ee708a7d8d9322950b4acab` | 12:16:52 | 13:07:42 | Line 3: a name became a role; line 27: two sentences on terms of use removed |
+| Its [amendments](round-5-networks/AMENDMENTS.txt), written during and after the run | `abf95e8cc5e48030ad73e045af5daeac02d56f9dc905ab0eb2ae5542d0d08424` | 13:44 | No further run | Nothing |
+| [Round 5, value of a better forecast](round-5-value/PLAN.txt) | `6dd4b1a4c557461c5f8367e4036c01d617b16d30edbcc1ff0751d750e6a3df01` | 11:31:46 | 11:31:55 | Lines 29 and 31: words on access and publication removed |
+| [Follow-up on shorter memory](round-5-memory/PLAN.txt) | `a51b11d18a695505de8634b21fad2c17e7923a7b2fd4718f5f44a8ecf7ddbcc5` | 13:47:55 | 13:48:10 | Line 1: a name became a role |
 
-The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1, 3 and 4; the one of round 1 also covers round 2. The log of the networks uses UTC, one hour behind the times above. They also list the hashes of programs, data and results.
+The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1, 3, 4 and 5; the one of round 1 also covers round 2. The logs of the networks of round 4 and of the value of a forecast use UTC, one hour behind the times above. They also list the hashes of programs, data and results.

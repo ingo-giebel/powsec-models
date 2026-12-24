@@ -1,0 +1,71 @@
+gk1 outcome: largest relative difference 0.0e+00 days 3642
+gk7 outcome: largest relative difference 3.1e-13 days 3636
+rv1 outcome: largest relative difference 0.0e+00 days 3642
+rv7 outcome: largest relative difference 2.2e-13 days 3636
+gk1 published model: largest relative difference 1.5e-12
+   round 4 HAR two regimes 0.0e+00
+   round 4 Average 0.0e+00
+gk7 published model: largest relative difference 4.9e-13
+   round 4 HAR two regimes 0.0e+00
+   round 4 Average 0.0e+00
+gk1 C3 rebuilt 0.0e+00 C2 0.0e+00 nine 0.0e+00
+gk7 C3 rebuilt 0.0e+00 C2 0.0e+00 nine 0.0e+00
+rv1 C3 rebuilt 0.0e+00 C2 0.0e+00 nine 0.0e+00
+rv7 C3 rebuilt 0.0e+00 C2 0.0e+00 nine 0.0e+00
+gk1 C1:  +1.1  +0.5  +0.8 p 0.3114 Holm 1.000 lower everywhere True | lane  +0.8 p 0.3134 Holm 1.000 useful, not better opponents 12
+gk1 C2:  +0.2  +1.8  +1.1 p 0.1428 Holm 1.000 lower everywhere True | lane  +1.1 p 0.1414 Holm 1.000 useful, not better opponents 12
+gk1 C3:  +1.6  +2.2  +1.9 p 0.0178 Holm 0.160 lower everywhere True | lane  +1.9 p 0.0196 Holm 0.176 useful, not better opponents 12
+gk1 C4:  +1.2  +6.2  +3.9 p 0.0081 Holm 0.089 lower everywhere True | lane  +3.9 p 0.0072 Holm 0.079 useful, not better opponents 12
+gk1 C5:  -1.0  +1.5  +0.3 p 0.4072 Holm 1.000 lower everywhere False | lane  +0.3 p 0.4040 Holm 1.000 useful, not better opponents 12
+gk1 C6:  -0.5  -3.0  -1.9 p 0.9725 Holm 1.000 lower everywhere False | lane  -1.9 p 0.9700 Holm 1.000 useful, not better opponents 12
+gk7 C1:  -5.3  +5.7  -0.4 p 0.6127 Holm 1.000 lower everywhere False | lane  -0.4 p 0.6049 Holm 1.000 useful, not better opponents 7
+gk7 C2:  -4.3  +9.0  +1.6 p 0.3112 Holm 1.000 lower everywhere False | lane  +1.6 p 0.3051 Holm 1.000 useful, not better opponents 7
+gk7 C3:  +4.5 +10.9  +7.3 p 0.0020 Holm 0.024 lower everywhere True | lane  +7.3 p 0.0021 Holm 0.025 better opponents 7
+gk7 C4:  +8.8  +6.4  +7.7 p 0.0082 Holm 0.089 lower everywhere True | lane  +7.7 p 0.0087 Holm 0.087 useful, not better opponents 7
+gk7 C5: -11.4  +6.2  -3.6 p 0.8505 Holm 1.000 lower everywhere False | lane  -3.6 p 0.8464 Holm 1.000 useful, not better opponents 7
+gk7 C6:  +0.4  +5.2  +2.5 p 0.2670 Holm 1.000 lower everywhere True | lane  +2.5 p 0.2594 Holm 1.000 useful, not better opponents 7
+rv1 C1: +10.3 +23.5 +17.9 p 0.5025 Holm 1.000 lower everywhere False | lane +17.9 p 0.5025 Holm 1.000 useful, not better opponents 13
+rv1 C2: +10.0 +25.7 +19.1 p 0.0969 Holm 1.000 lower everywhere True | lane +19.1 p 0.0970 Holm 1.000 useful, not better opponents 13
+rv1 C3:  +8.4 +22.2 +16.3 p 0.9023 Holm 1.000 lower everywhere False | lane +16.3 p 0.9050 Holm 1.000 useful, not better opponents 13
+rv1 C4:  +8.9 +25.2 +18.3 p 0.4159 Holm 1.000 lower everywhere False | lane +18.3 p 0.4160 Holm 1.000 useful, not better opponents 13
+rv1 C5:  +6.9 +23.1 +16.3 p 0.9662 Holm 1.000 lower everywhere False | lane +16.3 p 0.9661 Holm 1.000 useful, not better opponents 13
+rv1 C6:  +7.4 +22.8 +16.3 p 0.9440 Holm 1.000 lower everywhere False | lane +16.3 p 0.9427 Holm 1.000 useful, not better opponents 13
+rv7 C1:  +2.1 +35.5 +19.5 p 0.4643 Holm 1.000 lower everywhere False | lane +19.5 p 0.4509 Holm 1.000 useful, not better opponents 8
+rv7 C2:  +0.1 +36.2 +18.9 p 0.5623 Holm 1.000 lower everywhere False | lane +18.9 p 0.5492 Holm 1.000 useful, not better opponents 8
+rv7 C3:  +5.9 +34.7 +20.9 p 0.0590 Holm 0.708 lower everywhere False | lane +20.9 p 0.0548 Holm 0.658 useful, not better opponents 8
+rv7 C4:  +8.7 +28.5 +19.0 p 0.5424 Holm 1.000 lower everywhere False | lane +19.0 p 0.5398 Holm 1.000 useful, not better opponents 8
+rv7 C5: -11.1 +32.5 +11.6 p 0.9735 Holm 1.000 lower everywhere False | lane +11.6 p 0.9731 Holm 1.000 useful, not better opponents 8
+rv7 C6:  +3.2 +35.8 +20.3 p 0.3456 Holm 1.000 lower everywhere False | lane +20.3 p 0.3376 Holm 1.000 useful, not better opponents 8
+
+twins (A, B, A+B, p)
+  gk7 C3 vs stat average (9) -2.3 +2.3 -0.3 p 0.6017
+  gk7 C3 vs Average of eight -9.3 +8.1 -1.1 p 0.6478
+  gk7 stat average (9) vs published formula +6.6 +8.8 +7.6 p 0.0001
+  gk7 Average of eight vs published formula +12.6 +3.0 +8.3 p 0.0140
+  gk1 C4 vs gate-const -0.1 +5.7 +3.0 p 0.0002
+  gk1 C4 vs stat average (9) +2.0 +6.2 +4.2 p 0.0001
+  gk1 C4 vs HAR two regimes +1.7 +1.4 +1.5 p 0.1293
+  gk1 C4 vs Average of eight -0.9 +2.6 +1.0 p 0.1850
+  gk7 C4 vs gate-const -1.4 +0.7 -0.4 p 0.6477
+  gk1 harconv-8 vs har10-ols +3.7 +2.3 +3.0 p 0.0098
+  gk7 harconv-8 vs har10-ols +4.0 +8.5 +5.9 p 0.0161
+  gk1 harconv-4 vs har10-ols +3.4 +2.1 +2.7 p 0.0149
+  gk7 harconv-4 vs har10-ols +4.1 +8.1 +5.8 p 0.0151
+  gk1 harconv-8 vs HAR two regimes +2.0 -4.4 -1.4 p 0.8536
+  gk7 harconv-8 vs Average of eight -16.9 +6.9 -5.7 p 0.8955
+  gk1 C6 vs large-solo +0.1 +9.0 +5.1 p 0.1131
+  gk7 C6 vs large-solo +5.0 +31.1 +18.4 p 0.0321
+  gk1 C5 vs C3 -2.7 -0.7 -1.6 p 0.9918
+  gk7 C5 vs C3 -16.6 -5.2 -11.7 p 0.9999
+  gk7 img-s vs lin-img -8.8 -0.1 -5.0 p 0.9979
+  gk7 lin-img vs published formula +2.8 +6.2 +4.3 p 0.0508
+  gk1 gru-16 vs lin-seq -0.4 +1.0 +0.4 p 0.3936
+  gk1 patch-60 vs lin-patch +1.0 -0.0 +0.5 p 0.3327
+  gk1 mlp-32 vs lin-ms +0.4 +0.1 +0.3 p 0.3284
+  gk1 ols vs published formula -0.6 -0.6 -0.6 p 0.7546
+  gk7 ols vs published formula -3.2 +6.2 +1.0 p 0.3913
+  gk1 level-nonet (no online level) vs published formula +0.1 +3.5 +2.0 p 0.1080
+  gk7 level-nonet (no online level) vs published formula -0.9 +6.3 +2.3 p 0.3229
+
+one Holm over round 5: 30 tests; C3 seven days 0.060 ; C4 one day 0.235 ; C7 [0.999456, 0.947347]
+Bonferroni of C3 over 282 tests 0.56

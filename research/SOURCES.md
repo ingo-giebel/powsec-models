@@ -2,7 +2,7 @@
 title: "PoW Security Models data sources of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -27,8 +27,9 @@ Table 1 lists the sources. The first comparison and the development of round 1 u
 | Source | What we used | Files | Retrieved | Interface |
 |---|---|---:|---|---|
 | Coinbase Exchange | Daily prices and volume of Bitcoin and six other coins | 12 | 23 | [Candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles) |
-| Bitstamp | Daily prices of Bitcoin and six other coins; for round 4, prices of Bitcoin and five other coins by the hour and of Bitcoin by five minutes | 20 | 23 | [OHLC data](https://www.bitstamp.net/api/) |
+| Bitstamp | Daily prices of Bitcoin and six other coins; for rounds 4 and 5, prices of Bitcoin and five other coins by the hour and of Bitcoin by five minutes | 20 | 23 | [OHLC data](https://www.bitstamp.net/api/) |
 | Bitfinex | Daily prices of six other coins, as a third reference | 8 | 23 | [Candles](https://docs.bitfinex.com/reference/rest-public-candles) |
+| Binance | Prices of 16 other coins by the hour, in the dollar token USDT, only to train the large network of round 5 | 16 | 24 | [Public archive](https://data.binance.vision/), [description](https://github.com/binance/binance-public-data) |
 | Coin Metrics | Fees, block counts, mining power, exchange flows, supply and further daily series | 13 | 23 | [Community data](https://docs.coinmetrics.io/access-our-data/api) |
 | mempool.space | Difficulty adjustments and one block height | 4 | 23 | [REST](https://mempool.space/docs/api/rest) |
 | litecoinspace.org | The same for Litecoin | 2 | 23 | [Site](https://litecoinspace.org/) |
@@ -64,7 +65,7 @@ We compared only the prices of Coinbase and Bitstamp ourselves. Our tests on bot
 
 ## 4. Sources examined for round 4 and left out
 
-Round 4 took its prices only from Bitstamp, so its numbers must not be mixed with those from Coinbase. Table 3 lists sources that it left out for reasons of method or access.
+The tests of rounds 4 and 5 took their prices only from Bitstamp, so their numbers must not be mixed with those from Coinbase. Table 3 lists sources that it left out for reasons of method or access.
 
 **Table 3.** Sources left out in round 4. `Source` names the data, and `Reason` says why we did not use them.
 
@@ -78,7 +79,7 @@ Round 4 took its prices only from Bitstamp, so its numbers must not be mixed wit
 
 ## 5. Files
 
-The list [inputs.csv](inputs.csv) holds 145 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Four files are copies of earlier ones.
+The list [inputs.csv](inputs.csv) holds 161 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Four files are copies of earlier ones.
 
 ## 6. What differs in a new download
 

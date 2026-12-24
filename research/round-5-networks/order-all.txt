@@ -1,0 +1,26 @@
+#!/bin/zsh
+# The whole run for one data tag. usage: run_all.sh TAG [extra options for run_nets, e.g. --years=.. --E=3]
+# Workers run side by side inside this script; the script itself is the managed background job.
+set -u
+cd "$(dirname "$0")/.."
+PY=python3.14
+TAG=$1; shift
+EXTRA=("$@")
+export OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+mkdir -p logs out/$TAG
+T0=$(date +%s)
+$PY scripts/prep.py $TAG > logs/$TAG-prep.log 2>&1 || { echo "prep failed"; exit 1; }
+echo "prep done $(( $(date +%s) - T0 ))s"
+$PY scripts/run_nets.py $TAG mps patch-60,img-s,img-m $EXTRA > logs/$TAG-mps1.log 2>&1 &
+$PY scripts/run_nets.py $TAG mps2 patch-90 $EXTRA > logs/$TAG-mps2.log 2>&1 &
+for i in 0 1 2 3; do $PY scripts/run_nets.py $TAG cpu$i/4 $EXTRA > logs/$TAG-cpu$i.log 2>&1 & done
+wait
+echo "stage 1 done $(( $(date +%s) - T0 ))s"
+FAM=$($PY scripts/choose_family.py $TAG 2> out/$TAG/family-scores.txt)
+echo "family for the large pooled network: $FAM"; cat out/$TAG/family-scores.txt
+$PY scripts/run_pool.py $TAG $FAM pooled ${=POOL_OPTS:-} > logs/$TAG-pool.log 2>&1 &
+$PY scripts/run_pool.py $TAG $FAM solo ${=POOL_OPTS:-} > logs/$TAG-solo.log 2>&1 &
+wait
+echo "pooled done $(( $(date +%s) - T0 ))s"
+$PY scripts/combine.py $TAG > logs/$TAG-combine.log 2>&1 || echo "combine failed"
+echo "ALL DONE $(( $(date +%s) - T0 ))s"

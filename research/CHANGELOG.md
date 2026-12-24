@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261224-005
+
+```yaml
+id: "CHG-20261224-005"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research"
+breaking: false
+```
+
+Adds round 5: eight kinds of neural network and their mixtures with statistical models, the value of a better forecast, a follow-up on shorter memory, and a second program for all of them. The register lists the 30 tests of the round and the two of the follow-up. Three programs that round 5 shares with round 4 are not copied; `run.py` places them. No earlier result changed.
 
 ## CHG-20261224-004
 

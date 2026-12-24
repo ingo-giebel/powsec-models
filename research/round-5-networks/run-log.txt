@@ -1,0 +1,250 @@
+
+== outcome gk ==
+C1 gk1: useful, not better   vs present A +1.1 B +0.5 A+B +0.8 p 0.3134 p_better 0.3134 Holm 1.000 det 3.4 | vs avg8 -2.2 vs 2reg -1.7 | no gain over the published model shown
+C2 gk1: useful, not better   vs present A +0.2 B +1.8 A+B +1.1 p 0.1414 p_better 0.1414 Holm 1.000 det 2.4 | vs avg8 -1.9 vs 2reg -1.4 | no gain over the published model shown
+C3 gk1: useful, not better   vs present A +1.6 B +2.2 A+B +1.9 p 0.0196 p_better 0.0196 Holm 0.176 det 2.2 | vs avg8 -1.0 vs 2reg -0.5 | gain not due to the network
+C4 gk1: useful, not better   vs present A +1.2 B +6.2 A+B +3.9 p 0.0072 p_better 0.0072 Holm 0.079 det 3.8 | vs avg8 +1.0 vs 2reg +1.5 | gain not due to the network
+C5 gk1: useful, not better   vs present A -1.0 B +1.5 A+B +0.3 p 0.4040 p_better 0.4040 Holm 1.000 det 2.4 | vs avg8 -2.7 vs 2reg -2.1 | no gain over the published model shown
+C6 gk1: useful, not better   vs present A -0.5 B -3.0 A+B -1.9 p 0.9700 p_better 0.9700 Holm 1.000 det 2.8 | vs avg8 -5.0 vs 2reg -4.4 | no gain over the published model shown
+C1 gk7: useful, not better   vs present A -5.3 B +5.7 A+B -0.4 p 0.6049 p_better 0.6049 Holm 1.000 det 6.5 | vs avg8 -9.5 vs 2reg -8.6 | no gain over the published model shown
+C2 gk7: useful, not better   vs present A -4.3 B +9.0 A+B +1.6 p 0.3051 p_better 0.3051 Holm 1.000 det 6.1 | vs avg8 -7.3 vs 2reg -6.4 | no gain over the published model shown
+C3 gk7: better               vs present A +4.5 B +10.9 A+B +7.3 p 0.0001 p_better 0.0021 Holm 0.025 det 3.8 | vs avg8 -1.1 vs 2reg -0.2 | gain not due to the network
+C4 gk7: useful, not better   vs present A +8.8 B +6.4 A+B +7.7 p 0.0087 p_better 0.0087 Holm 0.087 det 7.0 | vs avg8 -0.6 vs 2reg +0.2 | gain not due to the network
+C5 gk7: useful, not better   vs present A -11.4 B +6.2 A+B -3.6 p 0.8464 p_better 0.8464 Holm 1.000 det 8.9 | vs avg8 -13.0 vs 2reg -12.0 | no gain over the published model shown
+C6 gk7: useful, not better   vs present A +0.4 B +5.2 A+B +2.5 p 0.2594 p_better 0.2594 Holm 1.000 det 7.9 | vs avg8 -6.3 vs 2reg -5.4 | no gain over the published model shown
+
+== outcome rv ==
+C1 rv1: useful, not better   vs present A +10.3 B +23.5 A+B +17.9 p 0.0001 p_better 0.5025 Holm 1.000 det 6.4 | vs avg8 +3.6 vs 2reg +2.1 | gain not due to the network
+C2 rv1: useful, not better   vs present A +10.0 B +25.7 A+B +19.1 p 0.0001 p_better 0.0970 Holm 1.000 det 6.9 | vs avg8 +5.0 vs 2reg +3.5 | beats it
+C3 rv1: useful, not better   vs present A +8.4 B +22.2 A+B +16.3 p 0.0001 p_better 0.9050 Holm 1.000 det 5.9 | vs avg8 +1.8 vs 2reg +0.2 | gain not due to the network
+C4 rv1: useful, not better   vs present A +8.9 B +25.2 A+B +18.3 p 0.0001 p_better 0.4160 Holm 1.000 det 4.8 | vs avg8 +4.1 vs 2reg +2.6 | gain not due to the network
+C5 rv1: useful, not better   vs present A +6.9 B +23.1 A+B +16.3 p 0.0001 p_better 0.9661 Holm 1.000 det 8.0 | vs avg8 +1.7 vs 2reg +0.1 | gain not due to the network
+C6 rv1: useful, not better   vs present A +7.4 B +22.8 A+B +16.3 p 0.0001 p_better 0.9427 Holm 1.000 det 6.8 | vs avg8 +1.7 vs 2reg +0.2 | gain not due to the network
+C1 rv7: useful, not better   vs present A +2.1 B +35.5 A+B +19.5 p 0.0006 p_better 0.4509 Holm 1.000 det 14.8 | vs avg8 +3.7 vs 2reg +0.5 | gain not due to the network
+C2 rv7: useful, not better   vs present A +0.1 B +36.2 A+B +18.9 p 0.0011 p_better 0.5492 Holm 1.000 det 15.2 | vs avg8 +3.0 vs 2reg -0.2 | gain not due to the network
+C3 rv7: useful, not better   vs present A +5.9 B +34.7 A+B +20.9 p 0.0001 p_better 0.0548 Holm 0.658 det 11.0 | vs avg8 +5.4 vs 2reg +2.3 | gain not due to the network
+C4 rv7: useful, not better   vs present A +8.7 B +28.5 A+B +19.0 p 0.0001 p_better 0.5398 Holm 1.000 det 8.7 | vs avg8 +3.1 vs 2reg -0.1 | gain not due to the network
+C5 rv7: useful, not better   vs present A -11.1 B +32.5 A+B +11.6 p 0.0792 p_better 0.9731 Holm 1.000 det 18.6 | vs avg8 -5.7 vs 2reg -9.2 | no gain over the published model shown
+C6 rv7: useful, not better   vs present A +3.2 B +35.8 A+B +20.3 p 0.0002 p_better 0.3376 Holm 1.000 det 11.9 | vs avg8 +4.6 vs 2reg +1.4 | gain not due to the network
+C7 gk1 failed {'vs published formula': (1.5, 0.266), 'vs HAR + DVOL': (-9.3, 0.999), 'vs C3': (-0.7, 0.725), 'vs C3 recalibrated (no DVOL)': (-1.5, 0.956), 'vs HAR, same window (no DVOL)': (-2.7, 0.915), 'vs Average of eight': (-2.3, 0.886), 'vs HAR two regimes': (-3.5, 0.995)}
+C7 gk7 failed {'vs published formula': (12.2, 0.036), 'vs HAR + DVOL': (-3.7, 0.947), 'vs C3': (1.5, 0.51), 'vs C3 recalibrated (no DVOL)': (4.3, 0.278), 'vs HAR, same window (no DVOL)': (2.8, 0.435), 'vs Average of eight': (9.4, 0.077), 'vs HAR two regimes': (6.0, 0.261)}
+
+-- gk1: gain vs published A+B (A / B), MCS p --
+  gate-16                                +3.9 (  +1.2 /   +6.2) p 0.007 mcs 1.00 *
+  C4                                     +3.9 (  +1.2 /   +6.2) p 0.007 mcs 1.00 *
+  Average of eight                       +2.9 (  +2.0 /   +3.7) p 0.013 mcs 0.80 *
+  HAR two regimes                        +2.4 (  -0.5 /   +4.9) p 0.011 mcs 0.80 *
+  level-nonet (no online level)          +2.0 (  +0.1 /   +3.5) p 0.108 mcs 0.80 *
+  C3                                     +1.9 (  +1.6 /   +2.2) p 0.020 mcs 0.80 *
+  C2                                     +1.1 (  +0.2 /   +1.8) p 0.141 mcs 0.80 *
+  harconv-8                              +1.0 (  +1.5 /   +0.7) p 0.248 mcs 0.80 *
+  gate-const                             +0.9 (  +1.2 /   +0.6) p 0.287 mcs 0.80 *
+  harconv-4                              +0.8 (  +1.1 /   +0.5) p 0.313 mcs 0.80 *
+  C1                                     +0.8 (  +1.1 /   +0.5) p 0.313 mcs 0.80 *
+  arch 3                                 +0.5 (  +0.4 /   +0.6) p 0.371 mcs 0.80 *
+  level-32 (no online level)             +0.5 (  -3.4 /   +3.8) p 0.424 mcs 0.80 *
+  level-nonet                            +0.5 (  -2.4 /   +3.0) p 0.403 mcs 0.80 *
+  patch-60                               +0.4 (  +0.2 /   +0.5) p 0.411 mcs 0.80 *
+  C5                                     +0.3 (  -1.0 /   +1.5) p 0.404 mcs 0.80 *
+  arch 2                                 +0.2 (  -0.2 /   +0.6) p 0.447 mcs 0.80 *
+  lin-img                                +0.0 (  +0.3 /   -0.2) p 0.513 mcs 0.80 *
+  published formula                      +0.0 (  +0.0 /   +0.0) p 1.000 mcs 0.80 *
+  lin-patch                              -0.1 (  -0.9 /   +0.6) p 0.544 mcs 0.80 *
+  HAR jumps                              -0.2 (  -4.2 /   +3.3) p 0.572 mcs 0.80 *
+  stat average (9)                       -0.4 (  -0.8 /   +0.0) p 0.645 mcs 0.80 *
+  patch-90                               -0.4 (  -0.8 /   -0.1) p 0.639 mcs 0.80 *
+  img-m                                  -0.4 (  -0.4 /   -0.5) p 0.682 mcs 0.71 *
+  arch 5                                 -0.5 (  -0.4 /   -0.6) p 0.711 mcs 0.70 *
+  mlp-32                                 -0.5 (  -0.3 /   -0.7) p 0.744 mcs 0.70 *
+  arch 4                                 -0.6 (  -0.3 /   -0.8) p 0.757 mcs 0.70 *
+  ols                                    -0.6 (  -0.6 /   -0.6) p 0.755 mcs 0.70 *
+  mlp-128                                -0.6 (  -0.3 /   -0.9) p 0.784 mcs 0.70 *
+  arch 1                                 -0.7 (  -0.8 /   -0.5) p 0.767 mcs 0.70 *
+  gru-16                                 -0.7 (  -0.9 /   -0.5) p 0.763 mcs 0.70 *
+  img-s                                  -0.7 (  -0.8 /   -0.7) p 0.785 mcs 0.70 *
+  gru-64                                 -0.8 (  -1.1 /   -0.5) p 0.817 mcs 0.70 *
+  lin-ms                                 -0.8 (  -0.8 /   -0.9) p 0.784 mcs 0.70 *
+  level-32                               -0.8 (  -5.5 /   +3.2) p 0.694 mcs 0.80 *
+  arch 6                                 -0.8 (  -5.5 /   +3.2) p 0.694 mcs 0.80 *
+  lin-seq                                -1.0 (  -0.5 /   -1.5) p 0.771 mcs 0.71 *
+  stat average (9) + online level        -1.4 (  -2.6 /   -0.3) p 0.867 mcs 0.70 *
+  HARQ                                   -1.6 (  -7.3 /   +3.4) p 0.803 mcs 0.74 *
+  published formula + online level       -1.6 (  -2.5 /   -0.9) p 0.998 mcs 0.56 *
+  HAR up/down                            -1.7 (  -7.3 /   +3.1) p 0.842 mcs 0.71 *
+  pooled-large                           -1.9 (  -0.5 /   -3.0) p 0.970 mcs 0.31 *
+  C6                                     -1.9 (  -0.5 /   -3.0) p 0.970 mcs 0.31 *
+  pooled-nofinetune                      -1.9 (  -0.8 /   -2.9) p 0.972 mcs 0.28 *
+  har10-ols                              -2.0 (  -2.3 /   -1.7) p 0.925 mcs 0.51 *
+  HAR-RV                                 -2.5 (  -8.8 /   +2.9) p 0.900 mcs 0.70 *
+  harconv-1                              -2.6 (  -3.3 /   -2.0) p 0.961 mcs 0.28 *
+  GARCH                                  -6.6 (  -4.2 /   -8.7) p 0.994 mcs 0.19 *
+  large-solo                             -7.4 (  -0.7 /  -13.2) p 0.996 mcs 0.56 *
+  GJR                                    -7.7 (  -5.2 /   -9.9) p 0.997 mcs 0.10 *
+  Realized GARCH                        -15.4 (  -7.9 /  -21.9) p 1.000 mcs 0.00
+  30-day mean                           -42.3 ( -45.5 /  -39.5) p 1.000 mcs 0.00
+  90-day mean                           -52.6 ( -56.9 /  -48.9) p 1.000 mcs 0.00
+
+-- gk7: gain vs published A+B (A / B), MCS p --
+  Average of eight                       +8.3 ( +12.6 /   +3.0) p 0.015 mcs 1.00 *
+  gate-const                             +8.1 ( +10.1 /   +5.7) p 0.002 mcs 1.00 *
+  gate-16                                +7.7 (  +8.8 /   +6.4) p 0.009 mcs 1.00 *
+  C4                                     +7.7 (  +8.8 /   +6.4) p 0.009 mcs 1.00 *
+  stat average (9)                       +7.6 (  +6.6 /   +8.8) p 0.000 mcs 1.00 *
+  HAR two regimes                        +7.5 (  +8.3 /   +6.6) p 0.001 mcs 1.00 *
+  C3                                     +7.3 (  +4.5 /  +10.9) p 0.000 mcs 1.00 *
+  HARQ                                   +5.6 (  +3.6 /   +8.1) p 0.009 mcs 0.85 *
+  HAR-RV                                 +5.3 (  +1.9 /   +9.4) p 0.020 mcs 0.85 *
+  HAR up/down                            +4.8 (  +1.2 /   +9.4) p 0.037 mcs 0.83 *
+  lin-img                                +4.3 (  +2.8 /   +6.2) p 0.050 mcs 0.85 *
+  HAR jumps                              +3.7 (  +7.6 /   -1.2) p 0.096 mcs 0.83 *
+  harconv-8                              +3.1 (  -2.2 /   +9.7) p 0.187 mcs 0.83 *
+  harconv-4                              +3.0 (  -2.2 /   +9.4) p 0.178 mcs 0.83 *
+  arch 3                                 +2.9 (  -3.2 /  +10.6) p 0.137 mcs 0.83 *
+  pooled-nofinetune                      +2.7 (  +0.3 /   +5.7) p 0.208 mcs 0.83 *
+  pooled-large                           +2.5 (  +0.4 /   +5.2) p 0.259 mcs 0.83 *
+  C6                                     +2.5 (  +0.4 /   +5.2) p 0.259 mcs 0.83 *
+  level-nonet (no online level)          +2.3 (  -0.9 /   +6.3) p 0.319 mcs 0.83 *
+  C2                                     +1.6 (  -4.3 /   +9.0) p 0.305 mcs 0.78 *
+  ols                                    +1.0 (  -3.2 /   +6.2) p 0.381 mcs 0.76 *
+  patch-90                               +0.5 (  -4.3 /   +6.6) p 0.474 mcs 0.65 *
+  mlp-32                                 +0.4 (  -3.9 /   +5.7) p 0.486 mcs 0.63 *
+  arch 2                                 +0.3 (  -4.0 /   +5.7) p 0.530 mcs 0.65 *
+  arch 4                                 +0.1 (  -4.1 /   +5.5) p 0.527 mcs 0.61 *
+  published formula                      +0.0 (  +0.0 /   +0.0) p 1.000 mcs 0.61 *
+  mlp-128                                -0.2 (  -4.5 /   +5.1) p 0.587 mcs 0.60 *
+  arch 5                                 -0.4 (  -6.0 /   +6.7) p 0.591 mcs 0.78 *
+  C1                                     -0.4 (  -5.3 /   +5.7) p 0.605 mcs 0.61 *
+  img-s                                  -0.5 (  -5.8 /   +6.0) p 0.621 mcs 0.61 *
+  lin-ms                                 -0.8 (  -3.4 /   +2.4) p 0.665 mcs 0.56 *
+  arch 1                                 -0.9 (  -6.4 /   +6.0) p 0.688 mcs 0.52 *
+  stat average (9) + online level        -0.9 (  -6.7 /   +6.4) p 0.678 mcs 0.65 *
+  gru-16                                 -0.9 (  -6.4 /   +6.0) p 0.686 mcs 0.52 *
+  img-m                                  -1.0 (  -7.3 /   +7.0) p 0.631 mcs 0.83 *
+  lin-patch                              -1.4 (  -2.0 /   -0.6) p 0.709 mcs 0.61 *
+  level-32 (no online level)             -1.4 (  -6.4 /   +4.8) p 0.661 mcs 0.83 *
+  lin-seq                                -1.5 (  -2.4 /   -0.4) p 0.751 mcs 0.52 *
+  patch-60                               -1.8 (  -4.4 /   +1.5) p 0.745 mcs 0.56 *
+  gru-64                                 -2.3 (  -9.0 /   +6.0) p 0.783 mcs 0.56 *
+  GARCH                                  -2.5 ( +10.5 /  -18.8) p 0.712 mcs 0.83 *
+  har10-ols                              -3.0 (  -6.5 /   +1.4) p 0.861 mcs 0.52 *
+  harconv-1                              -3.4 (  -6.9 /   +1.0) p 0.901 mcs 0.36 *
+  C5                                     -3.6 ( -11.4 /   +6.2) p 0.846 mcs 0.52 *
+  GJR                                    -3.8 (  +9.4 /  -20.2) p 0.803 mcs 0.78 *
+  level-nonet                            -7.1 ( -14.7 /   +2.3) p 0.961 mcs 0.22 *
+  published formula + online level       -8.4 ( -16.5 /   +1.8) p 0.987 mcs 0.13 *
+  level-32                               -8.7 ( -18.1 /   +3.1) p 0.967 mcs 0.31 *
+  arch 6                                 -8.7 ( -18.1 /   +3.1) p 0.967 mcs 0.31 *
+  Realized GARCH                        -10.0 (  +8.3 /  -32.8) p 0.969 mcs 0.52 *
+  large-solo                            -19.4 (  -4.8 /  -37.7) p 0.995 mcs 0.31 *
+  30-day mean                           -29.9 ( -38.7 /  -18.9) p 1.000 mcs 0.01
+  90-day mean                           -34.4 ( -41.8 /  -25.2) p 0.997 mcs 0.06
+
+-- rv1: gain vs published A+B (A / B), MCS p --
+  level-nonet (no online level)         +20.5 ( +10.8 /  +27.7) p 0.000 mcs 1.00 *
+  lin-img                               +20.4 ( +11.6 /  +26.8) p 0.000 mcs 0.99 *
+  level-nonet                           +19.4 (  +8.2 /  +27.6) p 0.000 mcs 0.99 *
+  patch-60                              +19.3 ( +10.8 /  +25.5) p 0.000 mcs 0.99 *
+  HARQ                                  +19.1 ( +13.3 /  +23.4) p 0.000 mcs 0.99 *
+  arch 2                                +19.1 ( +10.3 /  +25.6) p 0.000 mcs 0.99 *
+  C2                                    +19.1 ( +10.0 /  +25.7) p 0.000 mcs 0.99 *
+  lin-patch                             +19.0 (  +9.2 /  +26.1) p 0.000 mcs 0.99 *
+  HAR jumps                             +18.9 ( +12.9 /  +23.3) p 0.000 mcs 0.99 *
+  lin-seq                               +18.6 (  +9.5 /  +25.3) p 0.000 mcs 0.99 *
+  level-32 (no online level)            +18.5 (  +6.5 /  +27.4) p 0.000 mcs 0.99 *
+  gate-16                               +18.3 (  +8.9 /  +25.2) p 0.000 mcs 0.99 *
+  C4                                    +18.3 (  +8.9 /  +25.2) p 0.000 mcs 0.99 *
+  harconv-8                             +18.3 ( +10.7 /  +23.9) p 0.000 mcs 0.95 *
+  HAR up/down                           +18.2 ( +10.1 /  +24.2) p 0.000 mcs 0.95 *
+  patch-90                              +18.1 (  +8.9 /  +24.9) p 0.000 mcs 0.94 *
+  HAR-RV                                +17.9 (  +9.5 /  +24.1) p 0.000 mcs 0.94 *
+  harconv-4                             +17.9 ( +10.3 /  +23.5) p 0.000 mcs 0.94 *
+  C1                                    +17.9 ( +10.3 /  +23.5) p 0.000 mcs 0.94 *
+  arch 3                                +17.8 ( +10.0 /  +23.5) p 0.000 mcs 0.86 *
+  img-m                                 +17.7 (  +9.6 /  +23.6) p 0.000 mcs 0.79 *
+  lin-ms                                +17.7 (  +9.5 /  +23.6) p 0.000 mcs 0.91 *
+  mlp-32                                +17.6 (  +9.8 /  +23.4) p 0.000 mcs 0.81 *
+  level-32                              +17.6 (  +4.4 /  +27.3) p 0.000 mcs 0.94 *
+  arch 6                                +17.6 (  +4.4 /  +27.3) p 0.000 mcs 0.94 *
+  arch 4                                +17.6 (  +9.7 /  +23.4) p 0.000 mcs 0.81 *
+  ols                                   +17.5 (  +9.4 /  +23.5) p 0.000 mcs 0.81 *
+  mlp-128                               +17.5 (  +9.6 /  +23.3) p 0.000 mcs 0.78 *
+  arch 5                                +17.5 (  +9.5 /  +23.4) p 0.000 mcs 0.61 *
+  img-s                                 +17.2 (  +9.2 /  +23.0) p 0.000 mcs 0.44 *
+  published formula + online level      +16.7 (  +7.8 /  +23.3) p 0.000 mcs 0.81 *
+  gate-const                            +16.7 ( +10.8 /  +21.1) p 0.000 mcs 0.81 *
+  gru-64                                +16.7 (  +7.5 /  +23.5) p 0.000 mcs 0.52 *
+  C3                                    +16.3 (  +8.4 /  +22.2) p 0.000 mcs 0.40 *
+  pooled-large                          +16.3 (  +7.4 /  +22.8) p 0.000 mcs 0.32 *
+  C6                                    +16.3 (  +7.4 /  +22.8) p 0.000 mcs 0.32 *
+  pooled-nofinetune                     +16.3 (  +7.2 /  +22.9) p 0.000 mcs 0.32 *
+  C5                                    +16.3 (  +6.9 /  +23.1) p 0.000 mcs 0.40 *
+  HAR two regimes                       +16.1 (  +7.0 /  +22.9) p 0.000 mcs 0.40 *
+  har10-ols                             +15.1 (  +7.4 /  +20.8) p 0.000 mcs 0.14 *
+  arch 1                                +14.9 (  +3.2 /  +23.6) p 0.000 mcs 0.32 *
+  Average of eight                      +14.8 ( +10.7 /  +17.9) p 0.000 mcs 0.40 *
+  harconv-1                             +14.8 (  +6.6 /  +20.8) p 0.000 mcs 0.10
+  stat average (9) + online level       +13.2 (  +4.2 /  +19.9) p 0.001 mcs 0.01
+  stat average (9)                      +11.6 (  +5.0 /  +16.5) p 0.000 mcs 0.00
+  gru-16                                +11.4 (  -5.3 /  +23.6) p 0.001 mcs 0.14 *
+  large-solo                            +10.0 (  +9.4 /  +10.5) p 0.019 mcs 0.61 *
+  published formula                      +0.0 (  +0.0 /   +0.0) p 1.000 mcs 0.00
+  GARCH                                  -8.7 (  -8.8 /   -8.7) p 1.000 mcs 0.00
+  GJR                                   -10.0 ( -10.2 /   -9.9) p 1.000 mcs 0.00
+  Realized GARCH                        -26.3 ( -18.2 /  -32.2) p 1.000 mcs 0.00
+  30-day mean                           -44.0 ( -62.2 /  -30.5) p 1.000 mcs 0.00
+  90-day mean                           -63.6 ( -90.0 /  -44.2) p 1.000 mcs 0.00
+
+-- rv7: gain vs published A+B (A / B), MCS p --
+  C3                                    +20.9 (  +5.9 /  +34.7) p 0.000 mcs 1.00 *
+  pooled-nofinetune                     +20.6 (  +3.5 /  +36.2) p 0.000 mcs 1.00 *
+  lin-img                               +20.6 (  +5.2 /  +34.6) p 0.000 mcs 1.00 *
+  harconv-8                             +20.4 (  +1.7 /  +37.5) p 0.001 mcs 1.00 *
+  pooled-large                          +20.3 (  +3.2 /  +35.8) p 0.000 mcs 1.00 *
+  C6                                    +20.3 (  +3.2 /  +35.8) p 0.000 mcs 1.00 *
+  ols                                   +19.8 (  +2.3 /  +35.8) p 0.001 mcs 1.00 *
+  mlp-32                                +19.7 (  +2.4 /  +35.5) p 0.001 mcs 1.00 *
+  arch 4                                +19.6 (  +2.3 /  +35.5) p 0.001 mcs 1.00 *
+  mlp-128                               +19.5 (  +2.1 /  +35.5) p 0.001 mcs 1.00 *
+  C1                                    +19.5 (  +2.1 /  +35.5) p 0.001 mcs 1.00 *
+  arch 2                                +19.5 (  +2.5 /  +35.1) p 0.001 mcs 1.00 *
+  harconv-4                             +19.4 (  +0.4 /  +36.8) p 0.001 mcs 1.00 *
+  level-nonet (no online level)         +19.4 (  +3.5 /  +34.0) p 0.003 mcs 1.00 *
+  HARQ                                  +19.3 ( +11.0 /  +26.9) p 0.000 mcs 1.00 *
+  stat average (9)                      +19.2 (  +8.0 /  +29.5) p 0.000 mcs 1.00 *
+  patch-90                              +19.2 (  +2.3 /  +34.7) p 0.001 mcs 1.00 *
+  HAR two regimes                       +19.1 (  +7.9 /  +29.3) p 0.000 mcs 1.00 *
+  arch 3                                +19.1 (  -0.2 /  +36.7) p 0.001 mcs 1.00 *
+  gate-16                               +19.0 (  +8.7 /  +28.5) p 0.000 mcs 1.00 *
+  C4                                    +19.0 (  +8.7 /  +28.5) p 0.000 mcs 1.00 *
+  C2                                    +18.9 (  +0.1 /  +36.2) p 0.001 mcs 1.00 *
+  HAR-RV                                +18.9 (  +7.7 /  +29.2) p 0.000 mcs 1.00 *
+  HAR up/down                           +18.8 (  +7.2 /  +29.3) p 0.000 mcs 1.00 *
+  patch-60                              +18.7 (  +2.2 /  +33.9) p 0.002 mcs 1.00 *
+  lin-ms                                +18.6 (  +2.1 /  +33.7) p 0.002 mcs 1.00 *
+  img-m                                 +18.2 (  -0.3 /  +35.2) p 0.008 mcs 1.00 *
+  arch 5                                +18.2 (  -0.5 /  +35.3) p 0.005 mcs 1.00 *
+  gate-const                            +17.9 (  +8.2 /  +26.7) p 0.000 mcs 0.99 *
+  img-s                                 +17.8 (  -1.3 /  +35.3) p 0.004 mcs 0.96 *
+  lin-patch                             +17.1 (  +1.6 /  +31.3) p 0.004 mcs 0.93 *
+  lin-seq                               +16.9 (  +2.1 /  +30.5) p 0.004 mcs 0.93 *
+  gru-64                                +16.9 (  -3.4 /  +35.5) p 0.002 mcs 0.94 *
+  arch 1                                +16.8 (  -3.6 /  +35.5) p 0.003 mcs 0.81 *
+  Average of eight                      +16.4 ( +12.6 /  +19.9) p 0.000 mcs 0.98 *
+  HAR jumps                             +16.1 ( +10.0 /  +21.6) p 0.000 mcs 0.81 *
+  gru-16                                +15.6 (  -6.1 /  +35.5) p 0.006 mcs 0.49 *
+  level-32 (no online level)            +14.3 (  -3.8 /  +30.8) p 0.041 mcs 0.81 *
+  har10-ols                             +13.5 (  -3.7 /  +29.2) p 0.030 mcs 0.48 *
+  stat average (9) + online level       +13.1 (  -7.9 /  +32.3) p 0.042 mcs 0.49 *
+  harconv-1                             +12.7 (  -4.7 /  +28.7) p 0.031 mcs 0.21 *
+  published formula + online level      +12.0 ( -11.5 /  +33.6) p 0.061 mcs 0.49 *
+  C5                                    +11.6 ( -11.1 /  +32.5) p 0.079 mcs 0.35 *
+  level-nonet                           +10.2 ( -11.5 /  +30.1) p 0.115 mcs 0.15 *
+  level-32                               +7.2 ( -16.9 /  +29.3) p 0.232 mcs 0.15 *
+  arch 6                                 +7.2 ( -16.9 /  +29.3) p 0.232 mcs 0.15 *
+  large-solo                             +3.4 (  +1.7 /   +5.0) p 0.389 mcs 0.49 *
+  published formula                      +0.0 (  +0.0 /   +0.0) p 1.000 mcs 0.05
+  GARCH                                  -2.5 (  +2.9 /   -7.5) p 0.808 mcs 0.15 *
+  GJR                                    -3.2 (  +2.2 /   -8.1) p 0.857 mcs 0.09
+  30-day mean                           -10.6 ( -36.6 /  +13.3) p 0.833 mcs 0.01
+  Realized GARCH                        -13.4 (  +0.1 /  -25.9) p 1.000 mcs 0.02
+  90-day mean                           -18.6 ( -47.5 /   +7.9) p 0.909 mcs 0.03

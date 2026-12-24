@@ -1,0 +1,156 @@
+# Round 5, lane N5: other, larger and own networks, and their combination with statistical models
+
+Written on 2026-12-24 for the project lead, before any candidate of this lane was run on real prices. `../ROUND5-COMMON.md`, `BRIEF.md` and `../../round4/ROUND4-COMMON.md` are binding; this plan fills in what they leave open. Until the hash of this file was recorded, all code ran on simulated prices only (`scripts/prep.py`, function `simulate`).
+
+## 1. Question and what I expect
+
+Can any of eight kinds of network, or a combination of networks with statistical models, forecast the swing of the Bitcoin price over one and seven days (S1, S7) better than the published model, better than every simple rule, and better than the best statistical candidates of round 4?
+
+My honest expectation: no test passes for the Garman-Klass outcome. Round 4 found that a linear model does as well as a network and that the level drifts. The designs with a chance are the ones aimed at the level (6, C5) and the plain averages (C2, C3), because averaging helped in rounds 3 and 4. For realized variance the tests have more power, and a pass of an average is possible there. I expect the large pooled network to be no better than the small ones. A well-measured failure is a result.
+
+## 2. What has already been looked at
+
+- No year is unseen. Bitcoin prices of 2011 to 2026-12-22 were used by every earlier round, and about 252 tests were made before this one. Nothing here is a confirmation.
+- I have read the plans, reports and code of round 4 (neural, risk, audit). I therefore know: the level of 2017 to 2019 does not fit later years; early stopping per target looked better afterwards; two regimes and the average of eight came closest. Design choices made WITH this knowledge: stopping per target, the level-tracking network, the online level correction, training from 2012 instead of 2016.
+- In this lane no real price has been looked at. The Binance files were downloaded while the code was built (`scripts/fetch_binance.py`); the script prints counts, dates and gaps only. `data/binance/fetch-log.json` holds what I saw.
+
+## 3. Data
+
+| Source | Use | Retrieved | Method |
+|---|---|---|---|
+| Bitstamp daily candles of Bitcoin, `../../forecast-models/round2/bitstamp.json`, 2011-08-18 to 2026-12-22 (the unfinished 2026-12-23 is dropped) | outcomes, opponents, inputs | by the lead, earlier rounds | file |
+| Bitstamp 5-minute bars of Bitcoin and hourly bars of Bitcoin, Ether, Litecoin, XRP, Bitcoin Cash, Stellar, `../../round4/shared-data/*.npz` | realized variance, hourly and 10-minute inputs, check on other coins | by the lead, round 4 | file |
+| Binance hourly spot bars of 16 USDT pairs, `data/binance/*.npz` | training of the large pooled network only | 2026-12-24 10:32 UTC | HTTPS GET of the monthly kline files of `data.binance.vision`, no account or key, User-Agent `research-script/1.0` |
+| Deribit implied volatility index, `../../forecast-models/round3-direction/data/btc-dvol-hourly.json`, from 2021-03-24 | C7 only | by the lead, round 3 | file |
+
+- **Rule for the Binance list** (fixed in the script before the download): USDT pairs whose first monthly hourly file is 2018-06 or earlier; names of capital letters and digits only; without BTCUSDT (Bitcoin enters from Bitstamp) and without bases pegged to a currency; at most 30, earliest first. 16 pairs qualify: ETH, BCC, BNB, NEO, LTC, QTUM, ADA, EOS, IOTA, XLM, XRP, ETC, ICX, ONT, TRX, VEN. **Delisted or renamed pairs stay in** and end with their last bar (BCC 2018-11, VEN 2018-10, EOS 2025-05, ICX 2026-09); nothing is dropped for what happened after 2018-06. Months 2017-08 to 2026-11. A first attempt of the download crashed on pair names in other scripts before any file was loaded (`logs/fetch-binance.attempt1-crashed.log`).
+- The archive's own description (https://github.com/binance/binance-public-data, read 2026-12-24): "offers easy access for anyone to download Binance's public market data".
+- Days of a pooled coin with fewer than 24 hourly bars stay in its calendar as unknown; a return across a hole is unknown; unknown values inside an input window are fed as zero after scaling.
+- FRED is not used. Nothing is cleaned or replaced. The Bitstamp high of 15.00 USD on 2011-11-25 stays; it lies before the first training day of every network (2012) and before the first day of the statistical models (2015-07-20), so it cannot change a result. Days with a Garman-Klass variance above 0.1 are listed.
+- A day is a UTC day; an origin is the close of day t; exchange bars are known minutes later. The implied-volatility value of day t is the last hourly value before the close of day t.
+
+## 4. Outcomes, heads and loss
+
+Four heads: `gk1`, `gk7` (Garman-Klass variance of day t+1, mean of days t+1 to t+7; floor 1e-7, as published) and `rv1`, `rv7` (the same for the 5-minute realized variance, sum of 288 squared log returns; floor 1e-7). Loss for every verdict: QLIKE. For realized variance the root mean squared error of the variance is reported as well, against HAR, so that the comparison with Huang and others (2024) is fair.
+
+- **Primary family:** Garman-Klass, 12 tests. **Second family, own Holm correction:** realized variance, 12 tests, where every opponent is fitted to realized variance.
+
+## 5. Opponents
+
+All from the unchanged copies `scripts/forecast.py` (SHA-256 `fae8128a…`, `forecast.py` 1.2.0) and `scripts/models.py` (round 4 risk lane), started on 2015-07-20 as published.
+
+- **Published model:** for Garman-Klass, the published swing regression. For realized variance, the same formula and inputs fitted to realized variance ("published formula").
+- **Simple rules:** last day; means of 7, 30, 90, 365 and all days; for one day also each mean with the weekday factor. 11 rules for one day, 6 for seven days, each computed on the outcome series of the family.
+- **Realized variance only:** HAR-RV fitted to realized variance counts for the verdict like the published formula.
+- **Best statistical candidates of round 4,** for the extra comparison: HAR with two regimes, and the average of eight (HAR-RV, up/down, jumps, HARQ, GARCH, GJR, Realized GARCH, two regimes; geometric mean). For realized variance all are refitted to it (regressions with realized variance as target; GARCH types rescaled to it by their earlier known ratios).
+
+## 6. Stage 1: architectures (exploratory, no verdict)
+
+**Common frame.** Every network gives the log of the variance forecast for the four heads at once:
+
+`log forecast = anchor + linear part + body`, bounded to anchor ± 5.
+
+- The **anchor** is the log of the 30-day mean of the outcome series (the 30-day rule). All inputs are expressed relative to the level `a` = log of the 30-day mean Garman-Klass variance at the origin: log variances minus `a`, returns divided by exp(a/2). This is reversible and makes coins comparable.
+- The **linear part** acts on 16 static inputs: log variance of the last day, logs of the 7-, 90- and 365-day means, all minus `a`; three flags for tomorrow being Saturday, Sunday, Monday; today's loss and the 7-day sum of losses over exp(a/2); logs of the hourly realized variance of 1, 7, 30 days minus `a`; level of the realized series minus `a`; logs of its last day and 7-day mean relative to its own level; change of `a` over 30 days. It is set by **least squares on the training rows before the first training step** (plus half the residual variance), and trained on afterwards.
+- The last layer of the **body** starts at zero. **An untrained network therefore is a linear log regression on the static inputs (`ols`), and that is what every network falls back to without information** (zero epochs). Exceptions are named below.
+- Networks train on all Bitcoin days with complete inputs, from 2012 (first origin 2012-03 to 2012-05, depending on the window). They are not corrections of the published forecast.
+
+| | Architecture | Sizes (parameters per member) | Inputs beyond the static ones | Twin without network | Falls back to |
+|---|---|---|---|---|---|
+| 1 | **Recurrent:** GRU over 64 daily vectors of 30 values (log Garman-Klass, return, log hourly realized variance, log span, relative volume, 24 hourly absolute moves, weekend flag) | `gru-16` (3.0 k), `gru-64` (21 k) | daily sequence with the hourly profile | `lin-seq`: one linear layer on the flattened sequence | `ols` |
+| 2 | **Patch transformer:** pre-norm attention over hourly returns in 6-hour patches (signed and log absolute move), learned positions, mean and last token pooled | `patch-60`: 60 days, 240 patches, width 32, 2 layers, 4 heads (28 k); `patch-90`: 90 days, 360 patches, width 48, 2 layers (59 k; 3 members) | hourly bars | `lin-patch`: linear layer on the flattened patches | `ols` |
+| 3 | **HAR-shaped convolution (own design, after HARNet):** 10-minute squared returns of 30 days. A filter over the 144 slots of a day (weights exp(θ), start θ=0: the plain daily sum), then learned weights over 7 and over 30 days (softmax, start: plain means), then logs, then a linear head set by least squares. Further channels start with random slot weights and zero output weight | `harconv-1`: 1 channel, no hidden layer (217); `harconv-4`: 4 channels, 16 hidden (1.3 k); `harconv-8`: 8 channels, 32 hidden (2.9 k) | 10-minute bars | `har10-ols`: the untrained network | **the HAR model on 10-minute realized variance** with weekday flags and losses: the untrained network IS that model |
+| 4 | **Residual MLP on several time scales** (N-HiTS and TSMixer style): the daily sequence pooled at three rates (last 8 days, 8 blocks of 4 days, 8 blocks of 8 days), residual blocks with layer norm | `mlp-32`: width 32, 2 blocks (28 k); `mlp-128`: width 128, 3 blocks (194 k) | daily sequence | `lin-ms`: linear layer on the pooled values | `ols` |
+| 5 | **Image network:** picture of 30 days by 144 ten-minute slots, 2 channels (log squared move, signed move); three convolution layers with pooling, mean and maximum over the map | `img-s`: 4, 8, 16 channels (2.6 k); `img-m`: 12, 24, 48 channels (17 k; 5 members) | 10-minute bars | `lin-img`: linear layer on the picture averaged to hours | `ols` |
+| 6 | **Level tracking (own design):** MLP on the static inputs and 13 recent errors of the running level (surprise of each of the last 7 days against the 30-day mean before it; means of these surprises over 7, 30, 90 days, for both outcome series). Training days are drawn with weights that halve every 730 days, and the least-squares start uses the same weights. **The final level is corrected online:** forecast times the exponentially weighted mean (half-life 60 days, at least 30 values, limits 0.5 and 2) of the earlier known ratios outcome / forecast of its own out-of-sample forecasts | `level-32`: width 32, 1 block (3.3 k) | level errors | `level-nonet`: the weighted least-squares start with the same online correction; `level-32 (no online level)` | weighted linear regression with online level |
+| 7 | **Gate over statistical models (own design):** a small MLP on the static inputs gives, per head, softmax weights over nine statistical forecasts (HAR-RV, two regimes, up/down, jumps, HARQ, GJR, Realized GARCH, 30-day mean, 90-day mean); forecast = weighted mean of their logs. Penalty 0.02 times the divergence from equal weights. Trains from 2015-11, when the statistical forecasts start | `gate-16`: 16 hidden (0.9 k) | statistical forecasts | `gate-const`: constant learned weights without the state; `stat average (9)`: equal weights | **the equal average of the nine** (all logits zero) |
+| 8 | **Large pooled network:** the strongest family among 1, 2 and 4 in a large version, trained on Bitcoin and the 16 Binance coins together, then fine-tuned on Bitcoin. 3 members | GRU 2 layers of 384 (1.4 M) or patch transformer width 192, 3 layers, 8 heads, 60 days (about 0.9 M) or MLP width 640, 4 blocks (3.8 M) | as its family, hourly data only | `large-solo`: the same large network on Bitcoin alone (does size need data?); `pooled-nofinetune` | pooled linear regression |
+
+**Training of the large network** (3 members; GRU from the library, one per member). Rows of all coins before the cutoff, each row with the same weight. Rate 0.0002 (MLP 0.0001), dropout 0.2, weight decay 0.05, batches of 128 (patch 32, MLP 256), 30 (25) steps per epoch, at most 20 (12) epochs. Stopping on the mean loss over members and heads on the last 15% of Bitcoin's training origins, relative to the untrained model; stop after 6 (4) epochs without improvement and return to the best state. Then fine-tuning on Bitcoin rows at a fifth of the rate, at most 8 epochs, stop after 3. Stage 2 trains a new network on all training origins for the two numbers of epochs found. Its untrained state is the linear regression fitted to all pooled rows. `large-solo` uses the same schedule on Bitcoin alone, without the second phase.
+
+Architecture 3 cannot be pooled, because the other coins have no 10-minute bars here; so the choice for 8 is among 1, 2 and 4. **Rule for the family:** lowest mean over `gk1` and `gk7` of QLIKE(architecture, sizes averaged) over QLIKE(published formula), origins from 2017-01-01 with outcomes complete by 2019-12-31. For pooled coins the realized-variance heads use the hourly realized variance; for Bitcoin the 5-minute one.
+
+**Image network and Huang and others (2024).** A replication attempt in spirit only. I could not read the paper in this lane (the literature lane checks it), so the construction of the picture, the network and the training are mine: a day-by-time-of-day picture from 10-minute returns. Deviations to expect: their picture and network differ; they score RMSE on realized volatility, I train on QLIKE and report both; my refits are yearly and walk forward.
+
+### Training, the same for all of stage 1
+
+- **Refit every January 1** of 2017 to 2026 on all origins before December 31 of the year before; an outcome that is not complete by then is masked. Forecasts for the origins of that calendar year.
+- **Members:** ten networks side by side in one batched model, sharing nothing (own start values, batches, dropout). `img-m` has five members and `patch-90` three, for cost. The forecast of a configuration is the mean of the members' variance forecasts. Seed 20261224 + 1000·year + index of the configuration.
+- **Loss:** sum over the four heads of the mean QLIKE divided by the QLIKE of the untrained model on the training rows.
+- **Optimizer:** AdamW, rate 0.0005 (`mlp-128` 0.0002, linear twins 0.0001, gate 0.001, constant gate 0.01), weight decay 0.02 (linear twins 0.1), dropout 0.1, batches of 256 drawn with replacement (64 for `patch-60` and `img-m`, 32 for `patch-90`, 128 for `img-s`), 20 steps per epoch, gradient norm clipped.
+- **Early stopping per member and per head, then refit** (per head because round 4 pointed to it afterwards). Stage 1 trains on the first 85% of the training origins (outcomes reaching into the rest are masked) and scores the last 15% after every epoch: QLIKE over the QLIKE of the untrained model. The best epoch of each member and head counts; an epoch must improve by 0.0001. At most 50 epochs (30 for patch, 40 for image), stop after 8 (5, 6) epochs without any improvement. Stage 2 trains new networks on all training origins; each member's forecast for a head is taken at its own epoch. **Zero epochs means the untrained model.**
+- Configurations are fixed as listed (`scripts/configs.py`). Nothing is tuned on real data, and no configuration is chosen once: C1 chooses again every year.
+
+## 7. Stage 2: the tests
+
+Procedures, each for one and seven days and for both outcomes:
+
+- **C1** the single network (any size of architectures 1 to 6) with the lowest QLIKE on all origins from 2017 whose outcome was complete before January 1; chosen again every year, per head.
+- **C2** equal average of the six architectures 1 to 6 (geometric mean; sizes of one architecture are averaged first, so each architecture has one vote).
+- **C3** equal average of the six architectures and the nine statistical models of the gate (15 votes, geometric mean).
+- **C4** the gate `gate-16`.
+- **C5** C3 with the online level correction of architecture 6 (half-life 60 days).
+- **C6** the large pooled network, fine-tuned (refits 2020 to 2026 only; see section 13).
+
+**12 tests per outcome, Holm within the outcome.** Verdict as in round 4:
+
+- Periods: A = origins from 2020-01-01 with outcomes up to 2022-12-31; B = origins from 2023-01-01 with outcomes up to 2026-12-22.
+- One-sided test on A+B of the mean loss difference: Newey-West with lag max(2(h−1), 7), small-sample factor and t distribution as in `forecast.py`; and a moving-block bootstrap of the centred differences (28 days, 9,999 draws, seed 20261224). The larger p counts; against several opponents the largest p counts.
+- **Better:** lower loss than the published model and than every rule (for realized variance also than HAR-RV) in A and in B, and Holm p < 0.05. **Useful, not better:** the same against the rules only. **Failed:** everything else.
+- **Against the best statistical candidates of round 4** (two regimes for one day, average of eight for seven days; both are reported for both): a procedure that beats the published model (lower in A and B, raw p < 0.05) but not that candidate is reported as "gain not due to the network".
+- Smallest gain found with 80% probability: (z + 0.84) times the Newey-West standard error over the opponent's loss, at one-sided 5% and at 0.05/12.
+
+**C7, own family of 2 (`gk1`, `gk7`), period B only, clearly marked.** C7 = daily refitted regression of the log outcome on the log of C3 and the log of the implied daily variance (index/100 squared over 365), all days from 2021-03-24 with known outcomes, at least 250. Opponents for the verdict: published model, every rule, and `HAR + DVOL` (HAR-RV inputs, weekday flags, losses and the same implied variance, same window). Reported next to it: C3 itself, C3 recalibrated on the same window without the index, and HAR on the same window without it, so that the effect of the index is separated from the effect of the short window.
+
+**Model confidence set** (Hansen, Lunde and Nason 2011): T_max statistic, moving-block bootstrap (28 days, 2,000 draws), 10% level, on A+B, per head, over all single models (networks, twins, statistical models, rules, published formula) and all combinations with complete forecasts. No ranking is read out of models inside the set.
+
+## 8. Controls
+
+- **Twins** as in the table: each network against its twin and against `ols`; C3 and C2 against `stat average (9)`; C5 against C3 and against the statistical average with the same online correction; gate against constant gate and equal weights; C6 against `large-solo`, `pooled-nofinetune` and the small networks of its family. Raw p, same test.
+- **Shuffled AND recentred targets.** For one configuration per architecture (`gru-16`, `patch-60`, `harconv-4`, `mlp-32`, `img-s`, `level-32` without its online correction; refits 2020 to 2026): the surprise of a training day is outcome over anchor; surprises are handed to other days at random (this removes the day) and divided by their mean (this removes the average surprise, the level). The best forecast is then the anchor itself. **Passed if no head shows a gain against the 30-day rule or against the published formula with raw p < 0.05** on A+B. The gate is controlled by `gate-const` and the equal average instead.
+- **Look-ahead proof** (`scripts/leak.py`), days 2019-12-31, 2021-06-30, 2023-12-31: every value after the day is replaced by nonsense in every input file (Bitcoin daily, hourly, 5-minute; Bitstamp coins; Binance coins; implied volatility). (1) All input arrays, levels, anchors and statistical forecasts up to the day, and all complete outcomes, must be identical bit by bit for all coins; values after the day and incomplete outcomes must differ (negative controls). (2) Online level, and the implied-volatility regression, recomputed with later forecasts and outcomes replaced, must be identical up to the day. (3) One configuration per input path is refitted on the corrupted data on the CPU: chosen epochs and all weights must be equal for the refit after a boundary day, and the forecasts up to the day for the day inside a year. The pooled network is refitted the same way on the GPU with a short schedule (the GPU does not promise identical bits; the largest difference is reported).
+- **Seeds:** spread of the gain against the published formula over the members of every configuration (ten for small networks, five for `img-m`, three for `patch-90` and the large ones).
+- **Outside Bitcoin.** The two procedures among C1 to C5 with the lowest mean of QLIKE over published QLIKE (`gk1`, `gk7`, A+B) on Bitcoin are frozen and run on Ether, Litecoin, XRP, Bitcoin Cash and Stellar (Bitstamp hourly bars): networks `gru-16`, `patch-60` (3 members), `mlp-32`, `level-32` and the gate `gate-16` (5 members), statistical models with realized measures from 24 hourly returns, refits from the first January 1 with 300 training origins. Architectures 3 and 5 need 10-minute bars and are left out there; C6 is not rerun per coin. Reported as gain against the published formula and the best rule with raw p; no verdict.
+
+## 9. Explanations (measured, fixed now)
+
+- Learning curve over training days: `gru-16`, `harconv-4`, `mlp-32`, `level-32`, `img-s` trained on the latest 25% and 50% of the origins, refits 2020 to 2026. Over parameters: the sizes of each architecture and the large network.
+- Gain in calm and in wild months (months of A+B split at the median of their mean outcome).
+- Level error and pattern error: loss after the best constant factor in hindsight per period (pattern) and the rest (level); mean outcome over forecast per period.
+- Correlation of log errors and of loss differences between networks and statistical models, and the spread of the error of single models against averages.
+- Share of the gain from the best 1% of days; gain without the five best and without the five worst days.
+- What the gate learned: mean weights, in high and low level, and how far they move from equal.
+- **Noise ceiling:** (a) the Garman-Klass outcome scored against the 5-minute realized variance of the same days times the best constant, as the loss of a forecaster who knew the realized variance in advance; (b) theory for Brownian motion with constant variance. How much of the published model's loss is noise, and how much is left to gain.
+
+A reason in `failed.md` is marked MEASURED only if one of these checks or a control shows it; otherwise GUESS.
+
+## 10. For lane V and the record
+
+`out/forecasts.npz` with `README`: every out-of-sample forecast from 2017 on (origin date, head, model name, forecast, outcome). `results.json`, `failures.json`, `worked.md`, `failed.md`, `REPORT.md`. Training seconds and parameters per refit.
+
+## 11. Order of the run
+
+1. Hash this file with the time. 2. `scripts/run_all.sh real`: prepare the data once, stage 1 on six workers (two on the GPU, four on the CPU with two threads each), family choice, large pooled network and its solo twin, combination and tests. One run decides; its first output is copied to `run1/` and kept unchanged. 3. `leak.py real`, `run_controls.sh real shuffle`, `curve`, `coins`; `post.py`. 4. Anything changed afterwards is an amendment with reason and both results.
+
+If time runs short, I drop in this order: learning curves over days, `patch-60` on other coins, other coins altogether. No architecture, no twin, no shuffled control and no look-ahead proof is dropped.
+
+## 12. Rehearsal on simulated prices (before this file was hashed)
+
+The whole chain ran on simulated prices of Bitcoin, five further coins, four pooled coins (one delisted, with a hole) and an implied-volatility index (`out/sim`, eight refit years, three members to save time). The simulated variance has a fast hourly component and reacts to large falls.
+
+- **The method finds a planted effect.** C1 to C4 and C6 beat the published formula on the Garman-Klass outcome by 6% to 9% (raw p 0.0001 to 0.005; all "better" there). The test finds 2.5% to 3% for one day and 3% to 6% for seven days with 80% probability.
+- **Most of that gain is in the inputs, not in the networks.** The untrained linear regression on the static inputs (`ols`) alone gains 7.2% for one day; no network is more than 0.5 points above it; the linear twin of the MLP is the best single model (8.3%). The HAR-shaped convolution gains 0.6% to 0.9% over its untrained HAR start (p 0.001 to 0.05). I expect the same picture on real prices.
+- The online level correction costs on simulated prices, where the level does not drift away (C5 seven days: 4.2% against 7.6% for C3). It can only pay where the level does drift.
+- The large networks often stopped at zero epochs of the pooled phase, that is at the pooled linear regression. I lowered their learning rate once for this reason (from 0.0005 to 0.0002 and 0.0001), on simulated prices.
+- Shuffled and recentred targets (three configurations rehearsed): no gain against the 30-day rule, smallest raw p 0.096.
+- Look-ahead: 529 to 624 arrays identical up to each of the three days, all 529 to 624 negative controls differ; refits of seven configurations and of the pooled network on corrupted data (first day only, short schedule): same epochs, weight difference exactly 0.
+- Speed: one yearly refit takes 0.5 to 75 seconds. Two designs were too slow and were changed before this file was hashed: a transformer over 120 days (more than five minutes per refit; now 90 days, three members) and my own GRU cell at 384 units (166 seconds for a fit that stopped at once; now the library GRU). The first image network (first layer at full resolution) needed more than three minutes per refit; its first layer now reads 80 minutes at a step of 40.
+
+## 13. Known differences from the brief
+
+- The large pooled network is refitted for 2020 to 2026 only (the tested years), with 3 members; its family is chosen once on 2017 to 2019 by the rule above, so C6 has no forecasts before 2020.
+- `img-m` has five members and `patch-90` three instead of ten; the second transformer reads 90 days, not 120 (a 120-day version needed more than five minutes per refit in the rehearsal); architecture 6 has one size.
+- The image network is my own construction, not a replication of the paper's network.
+- Rules: the eleven and six rules of the round 4 risk lane (those of `forecast.py` plus 90 and 365 days and their weekday versions).
+- The Bitstamp record of 2011-11-25 needs no sensitivity run here (it precedes every training and scoring day).
+- The published model for realized variance is the published formula refitted to it; there is no published realized-variance forecast.

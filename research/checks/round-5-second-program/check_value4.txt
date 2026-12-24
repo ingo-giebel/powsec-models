@@ -1,0 +1,33 @@
+compound: published <= 0 in 12 of 240 ; 5% turns it positive in 2
+   ('1A', '40/1/0/50', -0.98, 0.75)
+   ('1A', '60/1/5/50', -0.8, 1.26)
+net pooled, published / 30-day / constant / hold-equal-risk gap of published; 30-day minus published [95%]
+1AB band 0 cost 0 26.17 28.35 27.28 -2.64 | 2.18 [-3.56, 8.71] turnover 33.3 / 4.4
+1AB band 0 cost 5 24.50 28.13 27.18 -4.30 | 3.63 [-2.12, 10.14] turnover 33.3 / 4.4
+1AB band 0 cost 10 22.83 27.91 27.08 -5.95 | 5.07 [-0.67, 11.57] turnover 33.3 / 4.4
+1AB band 0 cost 25 17.84 27.25 26.78 -10.93 | 9.41 [3.65, 15.91] turnover 33.3 / 4.4
+1AB band 0 cost 50 9.50 26.15 26.27 -19.21 | 16.65 [10.86, 23.26] turnover 33.3 / 4.4
+1AB band 5 cost 0 26.48 28.54 27.54 -2.32 | 2.07 [-3.85, 8.79] turnover 31.1 / 2.7
+1AB band 5 cost 5 24.92 28.41 27.51 -3.87 | 3.49 [-2.47, 10.25] turnover 31.1 / 2.7
+1AB band 5 cost 10 23.36 28.27 27.49 -5.42 | 4.91 [-1.08, 11.66] turnover 31.1 / 2.7
+1AB band 5 cost 25 18.69 27.86 27.41 -10.06 | 9.17 [3.08, 15.88] turnover 31.1 / 2.7
+1AB band 5 cost 50 10.91 27.18 27.27 -17.80 | 16.26 [10.01, 23.14] turnover 31.1 / 2.7
+7AB band 0 cost 0 24.49 28.17 26.74 -1.87 | 3.67 [-2.86, 9.91] turnover 24.2 / 4.4
+7AB band 0 cost 5 23.28 27.95 26.64 -3.07 | 4.66 [-1.84, 10.92] turnover 24.2 / 4.4
+7AB band 0 cost 10 22.07 27.73 26.54 -4.27 | 5.65 [-0.89, 11.92] turnover 24.2 / 4.4
+7AB band 0 cost 25 18.44 27.07 26.24 -7.87 | 8.62 [2.06, 14.87] turnover 24.2 / 4.4
+7AB band 0 cost 50 12.39 25.97 25.73 -13.88 | 13.57 [7.03, 19.89] turnover 24.2 / 4.4
+7AB band 5 cost 0 24.75 28.40 27.01 -1.50 | 3.66 [-3.10, 10.11] turnover 20.6 / 2.7
+7AB band 5 cost 5 23.71 28.27 26.99 -2.53 | 4.55 [-2.23, 11.03] turnover 20.6 / 2.7
+7AB band 5 cost 10 22.68 28.13 26.96 -3.55 | 5.45 [-1.36, 11.96] turnover 20.6 / 2.7
+7AB band 5 cost 25 19.58 27.72 26.88 -6.62 | 8.13 [1.31, 14.63] turnover 20.6 / 2.7
+7AB band 5 cost 50 14.42 27.03 26.74 -11.74 | 12.61 [5.76, 19.05] turnover 20.6 / 2.7
+30-day mean earns more than published in 120 of 120 pooled settings
+1dev published 56.56 30-day 56.55 constant 68.64 Sharpe 1.34 1.40 1.26 maxfall 61 58 69 hold 83
+7dev published 52.16 30-day 56.92 constant 69.03 Sharpe 1.33 1.41 1.26 maxfall 57 58 69 hold 83
+1A published 21.11 30-day 21.07 constant 31.60 Sharpe 0.52 0.50 0.75 maxfall 61 64 54 hold 77
+1B published 24.13 30-day 33.06 constant 23.67 Sharpe 0.68 0.85 0.79 maxfall 53 59 47 hold 66
+7A published 21.62 30-day 21.79 constant 32.11 Sharpe 0.57 0.52 0.76 maxfall 57 64 54 hold 77
+7B published 22.41 30-day 32.20 constant 22.34 Sharpe 0.67 0.83 0.75 maxfall 52 59 47 hold 66
+1AB fee5 vs published: synthetic5 [0.87, 0.54, 1.29] 30-day [0.55, -5.82, 7.24] RU5 (horizon-free) diff 30-day -0.59
+7AB fee5 vs published: synthetic5 [0.69, 0.33, 1.09] 30-day [-3.72, -11.02, 2.6] RU5 (horizon-free) diff 30-day -1.19

@@ -1,0 +1,10 @@
+# Record, 2026-12-24 UTC
+
+No changes to protocol, decision code, tests or reported estimates after sealing. `HASHES.txt` records the first run. Simulation only: `sim.log` hit a read-only pandas view when corrupting future values. Copied before changing it, then passed simulation (`sim2.log`).
+
+Reporting supplements, not new verdicts:
+
+- `assemble.py` summarizes grid crossings including CAGR and every setting. This inspection was done after seeing the results, not a new test. For July 1–17 2016, preceding the common 365-day window, it also gives a supplementary full-development published vs synthetic comparison (`results.json`, posthoc; column order of `grid.json`). The original common-period calculations remain unchanged.
+- First auxiliary summary attempt stopped **before writing output**: the validation check coded a zero price move as sign 0 instead of the sealed +1 convention (one observation in A). The supplementary July calculation also requested a constant strategy without a full trailing year, generating an empty-slice warning. The reporting check now uses the sealed tie convention and directly constructs only the eligible published and synthetic extension series. No test, grid, threshold or variance result was recalculated or changed. The validation now agrees with the direct moment equations to within 7e−11 per step. No candidate was abandoned.
+- The inherited single-day record sensitivity was evaluated using the stored R4 alternative series: post-2015-only published inputs do not contain the date. All four tests identical to output precision. All 11 GK records >0.1 are listed in `decision.json`.
+- Pooled disjoint-week or daily sign and price-change thresholds treat aligned A+B steps as a single unit-notional return path with one opening; A and B standalone each have one opening. The swing strategies restart in cash at each boundary, including in the pooled accounting. All intervals marginal, no allowance for earlier model selection. No publication of derivatives exploration.

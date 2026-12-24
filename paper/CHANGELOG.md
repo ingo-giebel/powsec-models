@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.34.0"
+version: "0.35.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-011
+
+```yaml
+id: "CHG-20261224-011"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+Section 5.6 and Appendix E report 26 further tests of neural networks and mixtures, the test of what a better forecast of the swings is worth, and the failed follow-up on shorter memory. The table of sources names Binance for the prices of 16 more coins. The published models stay as they are.
 
 ## CHG-20261224-010
 

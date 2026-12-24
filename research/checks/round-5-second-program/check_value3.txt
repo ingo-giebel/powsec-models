@@ -1,0 +1,56 @@
+
+S1: net per year pooled (A/B), QLIKE against published
+  hold                      45.78 ( 56.14/ 37.96) Sharpe  0.76
+  30-day mean               27.91 ( 21.07/ 33.06) Sharpe  0.69 QLIKE  +42.3%
+  constant                  27.08 ( 31.60/ 23.67) Sharpe  0.76
+  365-day mean              26.38 ( 25.10/ 27.35) Sharpe  0.70 QLIKE  +57.6%
+  90-day mean               26.27 ( 22.54/ 29.09) Sharpe  0.66 QLIKE  +52.6%
+  last day                  26.27 ( 24.15/ 27.86) Sharpe  0.60 QLIKE +129.5%
+  30-day mean, weekday      26.05 ( 18.98/ 31.39) Sharpe  0.66 QLIKE  +33.0%
+  7-day mean                25.64 ( 23.51/ 27.24) Sharpe  0.62 QLIKE  +28.8%
+  365-day mean, weekday     24.87 ( 22.70/ 26.50) Sharpe  0.68 QLIKE  +49.4%
+  7-day mean, weekday       24.42 ( 21.99/ 26.26) Sharpe  0.60 QLIKE  +17.0%
+  90-day mean, weekday      24.40 ( 20.53/ 27.31) Sharpe  0.62 QLIKE  +43.1%
+  synthetic5                23.46 ( 22.23/ 24.38) Sharpe  0.62
+  Average                   23.17 ( 22.74/ 23.49) Sharpe  0.61 QLIKE   -2.9%
+  model                     22.83 ( 21.11/ 24.13) Sharpe  0.60 QLIKE   +0.0%
+  HAR two regimes           22.52 ( 21.44/ 23.34) Sharpe  0.58 QLIKE   -2.4%
+  all days                  22.14 ( 26.93/ 18.52) Sharpe  0.74 QLIKE  +94.4%
+  all days, weekday         20.72 ( 24.60/ 17.78) Sharpe  0.70 QLIKE  +88.8%
+  cash                       0.00 (  0.00/  0.00) Sharpe  0.00
+  simple rules earning more than the published forecast: 9 of 11 ; all with worse QLIKE: True
+  smallest one-sided p that a simple rule earns more: 0.069 (30-day mean)
+  TEST synthetic5: max p 0.992 (hold); lane 0.992; without hold 0.922 (30-day mean); against cash 0.061; opponents 17/17; largest difference to lane: p 0.012, gain 0.04 points
+  TEST HAR two regimes: max p 0.995 (hold); lane 0.995; without hold 0.967 (30-day mean); against cash 0.080; opponents 16/16; largest difference to lane: p 0.006, gain 0.00 points
+
+S7: net per year pooled (A/B), QLIKE against published
+  hold                      44.96 ( 57.05/ 35.84) Sharpe  0.74
+  30-day mean               27.73 ( 21.79/ 32.20) Sharpe  0.69 QLIKE  +29.9%
+  constant                  26.54 ( 32.11/ 22.34) Sharpe  0.74
+  last day                  25.89 ( 24.88/ 26.66) Sharpe  0.59 QLIKE +399.4%
+  90-day mean               25.77 ( 23.14/ 27.75) Sharpe  0.64 QLIKE  +34.4%
+  365-day mean              25.63 ( 25.60/ 25.65) Sharpe  0.68 QLIKE  +29.3%
+  7-day mean                25.17 ( 24.24/ 25.87) Sharpe  0.61 QLIKE  +41.0%
+  Average                   23.51 ( 24.36/ 22.86) Sharpe  0.66 QLIKE   -8.3%
+  synthetic5                22.70 ( 22.41/ 22.92) Sharpe  0.64
+  HAR two regimes           22.55 ( 22.86/ 22.32) Sharpe  0.62 QLIKE   -7.5%
+  model                     22.07 ( 21.62/ 22.41) Sharpe  0.62 QLIKE   +0.0%
+  all days                  21.65 ( 27.38/ 17.34) Sharpe  0.72 QLIKE  +85.9%
+  cash                       0.00 (  0.00/  0.00) Sharpe  0.00
+  simple rules earning more than the published forecast: 5 of 6 ; all with worse QLIKE: True
+  smallest one-sided p that a simple rule earns more: 0.050 (30-day mean)
+  TEST synthetic5: max p 0.987 (hold); lane 0.987; without hold 0.942 (30-day mean); against cash 0.067; opponents 12/12; largest difference to lane: p 0.006, gain 0.02 points
+  TEST Average: max p 0.987 (hold); lane 0.987; without hold 0.920 (30-day mean); against cash 0.063; opponents 11/11; largest difference to lane: p 0.005, gain 0.00 points
+
+Thresholds, long/short, pooled and by period
+  step 1 A  n=1095: hits%/R2% at 0,5,10,25,50 bp: 52.92/0.25 53.87/0.44 54.82/0.69 57.68/1.79 62.47/5.03
+  step 1 B  n=1451: hits%/R2% at 0,5,10,25,50 bp: 53.02/0.27 54.47/0.60 55.92/1.06 60.28/3.29 67.59/10.26
+  step 1 AB n=2546: hits%/R2% at 0,5,10,25,50 bp: 52.97/0.25 54.15/0.49 55.33/0.82 58.89/2.37 64.86/7.12
+  step 7 A  n=156: hits%/R2% at 0,5,10,25,50 bp: 57.12/1.69 57.46/1.85 57.79/2.02 58.80/2.58 60.49/3.68
+  step 7 B  n=207: hits%/R2% at 0,5,10,25,50 bp: 57.47/1.81 57.99/2.08 58.52/2.37 60.08/3.34 62.69/5.36
+  step 7 AB n=363: hits%/R2% at 0,5,10,25,50 bp: 57.28/1.67 57.71/1.88 58.13/2.09 59.40/2.81 61.52/4.25
+  largest difference to lane 2.2e-10
+grid: settings where 5% turns loss into gain (arithmetic): 0 of 240
+grid: settings with published net <= 0: 0
+same QLIKE, errors on other side, gain over published at 50 bp: [('1AB', [1.14, -1.63], [-7.44, 7.63]), ('7AB', [0.97, -3.56], [-7.99, 0.73])]
+R2 5%, excess over cash and hold, interval:  [('1A', '10', [145.6, 62.0, 220.6]), ('1A', '25', [90.8, 7.2, 165.6]), ('1B', '10', [83.4, 32.4, 126.3]), ('1B', '25', [28.7, -22.4, 71.5]), ('1AB', '10', [112.1, 65.8, 160.0]), ('1AB', '25', [57.3, 11.0, 105.1]), ('7A', '10', [33.8, -45.1, 93.7]), ('7A', '25', [26.0, -52.8, 85.9]), ('7B', '10', [18.6, -29.4, 54.6]), ('7B', '25', [10.9, -37.1, 46.8]), ('7AB', '10', [26.5, -16.6, 68.6]), ('7AB', '25', [18.7, -24.4, 60.8])]

@@ -1,0 +1,362 @@
+{
+  "units": "returns as fractions, positive favors named candidate",
+  "tests": [
+    {
+      "target": "S1",
+      "candidate": "synthetic5",
+      "verdict": "failed",
+      "reason": "MEASURED: already above zero in A and B; 30-day rule beats it in B.",
+      "QLIKE_gain_pct": {
+        "A": 5,
+        "B": 5,
+        "AB": 5
+      },
+      "raw": 0.9918361878,
+      "holm": 1.0,
+      "published": {
+        "gain": 0.005842260039,
+        "interval": [
+          0.003235914502,
+          0.009124888943
+        ],
+        "NW": 6.061421414e-05,
+        "block": 0.0002,
+        "p": 0.0002,
+        "SE": 0.001517630823,
+        "detect80": 0.003773589041,
+        "detect80_family": 0.00467900759,
+        "periods": {
+          "A": 0.01015579301,
+          "B": 0.002587043911
+        }
+      },
+      "best_rule_name": {
+        "A": "all days",
+        "B": "30-day mean",
+        "AB": "30-day mean"
+      },
+      "best_rule_gain": {
+        "A": -0.04807542137,
+        "B": -0.08672555878,
+        "AB": -0.04489911229
+      },
+      "against_AB_best_rule": {
+        "gain": -0.04489911229,
+        "interval": [
+          -0.1107602628,
+          0.0121385908
+        ],
+        "NW": 0.9248572819,
+        "block": 0.907,
+        "p": 0.9248572819,
+        "SE": 0.03120252087,
+        "detect80": 0.07758506816,
+        "detect80_family": 0.09620049211,
+        "periods": {
+          "A": 0.01052570403,
+          "B": -0.08672555878
+        }
+      },
+      "all_raw_p": {
+        "last day": 0.8441,
+        "7-day mean": 0.8249536756,
+        "30-day mean": 0.9248572819,
+        "all days": 0.4075413283,
+        "7-day mean, weekday": 0.6839,
+        "30-day mean, weekday": 0.8111578159,
+        "all days, weekday": 0.3129544195,
+        "model": 0.0002,
+        "90-day mean": 0.7668979137,
+        "90-day mean, weekday": 0.6020069484,
+        "365-day mean": 0.7597318469,
+        "365-day mean, weekday": 0.6364922759,
+        "HAR two regimes": 0.2072011817,
+        "Average": 0.4194017527,
+        "cash": 0.0637,
+        "constant": 0.7953694387,
+        "hold": 0.9918361878
+      },
+      "all_detect80": {
+        "last day": 0.08733570455,
+        "7-day mean": 0.05965570179,
+        "30-day mean": 0.07758506816,
+        "all days": 0.1430818159,
+        "7-day mean, weekday": 0.05247761731,
+        "30-day mean, weekday": 0.07428950524,
+        "all days, weekday": 0.1455964338,
+        "model": 0.003773589041,
+        "90-day mean": 0.09734344303,
+        "90-day mean, weekday": 0.09405135358,
+        "365-day mean": 0.1072856384,
+        "365-day mean, weekday": 0.1043636632,
+        "HAR two regimes": 0.0286879212,
+        "Average": 0.03027086824,
+        "cash": 0.4080101911,
+        "constant": 0.1122440056,
+        "hold": 0.231422501
+      }
+    },
+    {
+      "target": "S1",
+      "candidate": "HAR two regimes",
+      "verdict": "failed",
+      "reason": "MEASURED: adverse exposure timing (\u22121.43 pp) absorbs cost savings (+0.48 pp) and higher mean exposure (+0.64 pp).",
+      "QLIKE_gain_pct": {
+        "A": -0.4977534489,
+        "B": 4.874263786,
+        "AB": 2.39413661
+      },
+      "raw": 0.9952019621,
+      "holm": 1.0,
+      "published": {
+        "gain": -0.003086424731,
+        "interval": [
+          -0.02390035095,
+          0.02070334121
+        ],
+        "NW": 0.6123345535,
+        "block": 0.6423,
+        "p": 0.6423,
+        "SE": 0.0113083903,
+        "detect80": 0.02811831249,
+        "detect80_family": 0.03486489814,
+        "periods": {
+          "A": 0.003316524156,
+          "B": -0.007918422686
+        }
+      },
+      "best_rule_name": {
+        "A": "all days",
+        "B": "30-day mean",
+        "AB": "30-day mean"
+      },
+      "best_rule_gain": {
+        "A": -0.05491469022,
+        "B": -0.09723102538,
+        "AB": -0.05382779706
+      },
+      "against_AB_best_rule": {
+        "gain": -0.05382779706,
+        "interval": [
+          -0.1141237349,
+          0.0006910192413
+        ],
+        "NW": 0.9670770927,
+        "block": 0.9572,
+        "p": 0.9670770927,
+        "SE": 0.0293039875,
+        "detect80": 0.07286436493,
+        "detect80_family": 0.09034712388,
+        "periods": {
+          "A": 0.003686435179,
+          "B": -0.09723102538
+        }
+      },
+      "all_raw_p": {
+        "last day": 0.898,
+        "7-day mean": 0.9041,
+        "30-day mean": 0.9670770927,
+        "all days": 0.4729930752,
+        "7-day mean, weekday": 0.8101,
+        "30-day mean, weekday": 0.8940281993,
+        "all days, weekday": 0.376883813,
+        "model": 0.6423,
+        "90-day mean": 0.8356559091,
+        "90-day mean, weekday": 0.6917905938,
+        "365-day mean": 0.8209392003,
+        "365-day mean, weekday": 0.7120897125,
+        "Average": 0.8247281329,
+        "cash": 0.0769,
+        "constant": 0.8430406307,
+        "hold": 0.9952019621
+      },
+      "all_detect80": {
+        "last day": 0.09244183309,
+        "7-day mean": 0.06127879046,
+        "30-day mean": 0.07286436493,
+        "all days": 0.1532713501,
+        "7-day mean, weekday": 0.05478080517,
+        "30-day mean, weekday": 0.07028031361,
+        "all days, weekday": 0.1564396713,
+        "model": 0.02811831249,
+        "90-day mean": 0.09678511613,
+        "90-day mean, weekday": 0.09487335974,
+        "365-day mean": 0.1127895813,
+        "365-day mean, weekday": 0.1114582422,
+        "Average": 0.01726940668,
+        "cash": 0.4195444819,
+        "constant": 0.1203164054,
+        "hold": 0.223835474
+      }
+    },
+    {
+      "target": "S7",
+      "candidate": "synthetic5",
+      "verdict": "failed",
+      "reason": "MEASURED: already above zero in A and B; 30-day rule beats it in B.",
+      "QLIKE_gain_pct": {
+        "A": 5,
+        "B": 5,
+        "AB": 5
+      },
+      "raw": 0.9867305632,
+      "holm": 1.0,
+      "published": {
+        "gain": 0.006484388821,
+        "interval": [
+          0.003761690537,
+          0.00918102847
+        ],
+        "NW": 1.067933326e-06,
+        "block": 0.0001,
+        "p": 0.0001,
+        "SE": 0.001372371255,
+        "detect80": 0.003412401127,
+        "detect80_family": 0.004231157818,
+        "periods": {
+          "A": 0.007907796847,
+          "B": 0.00541166125
+        }
+      },
+      "best_rule_name": {
+        "A": "all days",
+        "B": "30-day mean",
+        "AB": "30-day mean"
+      },
+      "best_rule_gain": {
+        "A": -0.0496125973,
+        "B": -0.0925074844,
+        "AB": -0.05006129944
+      },
+      "against_AB_best_rule": {
+        "gain": -0.05006129944,
+        "interval": [
+          -0.1187044739,
+          0.01481103273
+        ],
+        "NW": 0.9418333458,
+        "block": 0.9265,
+        "p": 0.9418333458,
+        "SE": 0.03410301446,
+        "detect80": 0.08479714546,
+        "detect80_family": 0.1051430039,
+        "periods": {
+          "A": 0.006260773352,
+          "B": -0.0925074844
+        }
+      },
+      "all_raw_p": {
+        "last day": 0.8168,
+        "7-day mean": 0.7887046044,
+        "30-day mean": 0.9418333458,
+        "all days": 0.4050958197,
+        "model": 0.0001,
+        "90-day mean": 0.79801244,
+        "365-day mean": 0.8020806947,
+        "HAR two regimes": 0.4340345577,
+        "Average": 0.7534344503,
+        "cash": 0.0656,
+        "constant": 0.8501883192,
+        "hold": 0.9867305632
+      },
+      "all_detect80": {
+        "last day": 0.1077586717,
+        "7-day mean": 0.0759936432,
+        "30-day mean": 0.08479714546,
+        "all days": 0.1140555008,
+        "model": 0.003412401127,
+        "90-day mean": 0.09224683521,
+        "365-day mean": 0.08525493813,
+        "HAR two regimes": 0.02606483121,
+        "Average": 0.02852197807,
+        "cash": 0.3768457618,
+        "constant": 0.09159086826,
+        "hold": 0.252551329
+      }
+    },
+    {
+      "target": "S7",
+      "candidate": "Average",
+      "verdict": "failed",
+      "reason": "MEASURED: 0.77 pp annual trading-cost savings, yet 9.34 pp behind the 30-day rule in B.",
+      "QLIKE_gain_pct": {
+        "A": 12.55751598,
+        "B": 3.02582118,
+        "AB": 8.324954486
+      },
+      "raw": 0.9865173495,
+      "holm": 1.0,
+      "published": {
+        "gain": 0.0143468506,
+        "interval": [
+          -0.005645164413,
+          0.03868093749
+        ],
+        "NW": 0.1060151373,
+        "block": 0.1277,
+        "p": 0.1277,
+        "SE": 0.01149295241,
+        "detect80": 0.02857722617,
+        "detect80_family": 0.03543392157,
+        "periods": {
+          "A": 0.02735875282,
+          "B": 0.004540648862
+        }
+      },
+      "best_rule_name": {
+        "A": "all days",
+        "B": "30-day mean",
+        "AB": "30-day mean"
+      },
+      "best_rule_gain": {
+        "A": -0.03016164133,
+        "B": -0.09337849679,
+        "AB": -0.04219883766
+      },
+      "against_AB_best_rule": {
+        "gain": -0.04219883766,
+        "interval": [
+          -0.1039809472,
+          0.01993425393
+        ],
+        "NW": 0.9198641353,
+        "block": 0.9114,
+        "p": 0.9198641353,
+        "SE": 0.03170034112,
+        "detect80": 0.0788228982,
+        "detect80_family": 0.09773532171,
+        "periods": {
+          "A": 0.02571172932,
+          "B": -0.09337849679
+        }
+      },
+      "all_raw_p": {
+        "last day": 0.7817,
+        "7-day mean": 0.7399,
+        "30-day mean": 0.9198641353,
+        "all days": 0.3415510691,
+        "model": 0.1277,
+        "90-day mean": 0.7376219824,
+        "365-day mean": 0.7288251303,
+        "HAR two regimes": 0.0839,
+        "cash": 0.065,
+        "constant": 0.7976732288,
+        "hold": 0.9865173495
+      },
+      "all_detect80": {
+        "last day": 0.1091325495,
+        "7-day mean": 0.07291808702,
+        "30-day mean": 0.0788228982,
+        "all days": 0.1204792895,
+        "model": 0.02857722617,
+        "90-day mean": 0.0907428985,
+        "365-day mean": 0.09077130858,
+        "HAR two regimes": 0.01630887195,
+        "cash": 0.3850591744,
+        "constant": 0.09487430804,
+        "hold": 0.2454598518
+      }
+    }
+  ],
+  "development_failure": "sim.log read-only view, fixed before sealing; no real crash"
+}

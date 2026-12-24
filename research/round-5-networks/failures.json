@@ -1,0 +1,3255 @@
+{
+  "note": "Gains are reductions of QLIKE in % (A = 2020 to 2022, B = 2023 to 2026-12-22). No year was unseen; nothing here is a confirmation.",
+  "rows": [
+    {
+      "kind": "test",
+      "candidate": "C1",
+      "target": "Garman-Klass, 1 day",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 14.3715,
+        "B": 15.8686,
+        "A+B": 15.1864
+      },
+      "gain_vs_published": {
+        "A": 1.1295,
+        "B": 0.480087,
+        "A+B": 0.779907
+      },
+      "raw_p_vs_published": 0.3134,
+      "largest_raw_p_all_opponents": 0.3134,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 3.36728,
+      "detectable_gain_holm": 4.71319,
+      "gain_vs_two_regimes": -1.65382,
+      "gain_vs_average_of_eight": -2.20527,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "no gain over the published model shown",
+      "reason": "gain of 0.8% is below what twelve tests can show (4.7%; 3.4% for a single test): not shown, not ruled out",
+      "reason_status": "MEASURED (smallest detectable gain; Holm)",
+      "level": "outcome over forecast 0.95 in A and 0.96 in B (published 1.05, 0.93); pattern loss 0.4128 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C2",
+      "target": "Garman-Klass, 1 day",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 13.5509,
+        "B": 16.9876,
+        "A+B": 15.4216
+      },
+      "gain_vs_published": {
+        "A": 0.181953,
+        "B": 1.80384,
+        "A+B": 1.05506
+      },
+      "raw_p_vs_published": 0.1414,
+      "largest_raw_p_all_opponents": 0.1414,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 2.35687,
+      "detectable_gain_holm": 3.29891,
+      "gain_vs_two_regimes": -1.37193,
+      "gain_vs_average_of_eight": -1.92184,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "no gain over the published model shown",
+      "reason": "gain of 1.1% is below what twelve tests can show (3.3%; 2.4% for a single test): not shown, not ruled out",
+      "reason_status": "MEASURED (smallest detectable gain; Holm)",
+      "level": "outcome over forecast 0.95 in A and 0.96 in B (published 1.05, 0.93); pattern loss 0.4073 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C3",
+      "target": "Garman-Klass, 1 day",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 14.8217,
+        "B": 17.2849,
+        "A+B": 16.1625
+      },
+      "gain_vs_published": {
+        "A": 1.64934,
+        "B": 2.15551,
+        "A+B": 1.92182
+      },
+      "raw_p_vs_published": 0.0196,
+      "largest_raw_p_all_opponents": 0.0196,
+      "holm_p": 0.1764,
+      "detectable_gain_5pct": 2.19462,
+      "detectable_gain_holm": 3.07182,
+      "gain_vs_two_regimes": -0.4839,
+      "gain_vs_average_of_eight": -1.029,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "gain of 1.9% is below what twelve tests can show (3.1%; 2.2% for a single test): not shown, not ruled out; gain not due to the network: against the best statistical candidate of round 4 it is -0.5% (p 0.739)",
+      "reason_status": "MEASURED (smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 1.02 in A and 0.94 in B (published 1.05, 0.93); pattern loss 0.4046 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C4",
+      "target": "Garman-Klass, 1 day",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 14.4044,
+        "B": 20.7324,
+        "A+B": 17.8489
+      },
+      "gain_vs_published": {
+        "A": 1.16747,
+        "B": 6.23352,
+        "A+B": 3.89465
+      },
+      "raw_p_vs_published": 0.0072,
+      "largest_raw_p_all_opponents": 0.0072,
+      "holm_p": 0.0792,
+      "detectable_gain_5pct": 3.8329,
+      "detectable_gain_holm": 5.36492,
+      "gain_vs_two_regimes": 1.53732,
+      "gain_vs_average_of_eight": 1.00319,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "gain of 3.9% is below what twelve tests can show (5.4%; 3.8% for a single test): not shown, not ruled out; gain not due to the network: against the best statistical candidate of round 4 it is +1.5% (p 0.129)",
+      "reason_status": "MEASURED (smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 0.98 in A and 0.88 in B (published 1.05, 0.93); pattern loss 0.3821 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C5",
+      "target": "Garman-Klass, 1 day",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 12.5182,
+        "B": 16.7097,
+        "A+B": 14.7997
+      },
+      "gain_vs_published": {
+        "A": -1.01046,
+        "B": 1.47504,
+        "A+B": 0.327546
+      },
+      "raw_p_vs_published": 0.404,
+      "largest_raw_p_all_opponents": 0.404,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 2.43294,
+      "detectable_gain_holm": 3.40539,
+      "gain_vs_two_regimes": -2.11728,
+      "gain_vs_average_of_eight": -2.67124,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "no gain over the published model shown",
+      "reason": "not lower than the published formula in both periods (A -1.0%, B +1.5%); gain of 0.3% is below what twelve tests can show (3.4%; 2.4% for a single test): not shown, not ruled out",
+      "reason_status": "MEASURED (mean loss per period; smallest detectable gain; Holm)",
+      "level": "outcome over forecast 1.00 in A and 1.02 in B (published 1.05, 0.93); pattern loss 0.4091 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C6",
+      "target": "Garman-Klass, 1 day",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 12.922,
+        "B": 12.8953,
+        "A+B": 12.9075
+      },
+      "gain_vs_published": {
+        "A": -0.544163,
+        "B": -3.03704,
+        "A+B": -1.88614
+      },
+      "raw_p_vs_published": 0.97,
+      "largest_raw_p_all_opponents": 0.97,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 2.75175,
+      "detectable_gain_holm": 3.85163,
+      "gain_vs_two_regimes": -4.38526,
+      "gain_vs_average_of_eight": -4.95152,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "no gain over the published model shown",
+      "reason": "loss is higher than that of the published formula (-1.9%)",
+      "reason_status": "MEASURED (mean loss on A+B)",
+      "level": "outcome over forecast 0.91 in A and 1.00 in B (published 1.05, 0.93); pattern loss 0.4280 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C1",
+      "target": "Garman-Klass, 7 days",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 18.5639,
+        "B": 20.7424,
+        "A+B": 22.345
+      },
+      "gain_vs_published": {
+        "A": -5.28948,
+        "B": 5.72839,
+        "A+B": -0.396978
+      },
+      "raw_p_vs_published": 0.6049,
+      "largest_raw_p_all_opponents": 0.6049,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 6.46686,
+      "detectable_gain_holm": 9.05167,
+      "gain_vs_two_regimes": -8.57458,
+      "gain_vs_average_of_eight": -9.51397,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "no gain over the published model shown",
+      "reason": "loss is higher than that of the published formula (-0.4%)",
+      "reason_status": "MEASURED (mean loss on A+B)",
+      "level": "outcome over forecast 1.00 in A and 0.95 in B (published 1.03, 0.82); pattern loss 0.1994 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C2",
+      "target": "Garman-Klass, 7 days",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 19.3567,
+        "B": 23.4621,
+        "A+B": 23.8968
+      },
+      "gain_vs_published": {
+        "A": -4.2645,
+        "B": 8.96325,
+        "A+B": 1.6093
+      },
+      "raw_p_vs_published": 0.3051,
+      "largest_raw_p_all_opponents": 0.3051,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 6.11347,
+      "detectable_gain_holm": 8.55703,
+      "gain_vs_two_regimes": -6.40488,
+      "gain_vs_average_of_eight": -7.3255,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "no gain over the published model shown",
+      "reason": "not lower than the published formula in both periods (A -4.3%, B +9.0%); gain of 1.6% is below what twelve tests can show (8.6%; 6.1% for a single test): not shown, not ruled out",
+      "reason_status": "MEASURED (mean loss per period; smallest detectable gain; Holm)",
+      "level": "outcome over forecast 0.99 in A and 0.99 in B (published 1.03, 0.82); pattern loss 0.1937 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C3",
+      "target": "Garman-Klass, 7 days",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 26.1018,
+        "B": 25.0645,
+        "A+B": 28.3015
+      },
+      "gain_vs_published": {
+        "A": 4.45628,
+        "B": 10.8692,
+        "A+B": 7.30393
+      },
+      "raw_p_vs_published": 0.0001,
+      "largest_raw_p_all_opponents": 0.0021,
+      "holm_p": 0.0252,
+      "detectable_gain_5pct": 3.77871,
+      "detectable_gain_holm": 5.28907,
+      "gain_vs_two_regimes": -0.24641,
+      "gain_vs_average_of_eight": -1.11374,
+      "verdict": "better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "passed; gain not due to the network: against the best statistical candidate of round 4 it is -1.1% (p 0.641)",
+      "reason_status": "MEASURED (comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 1.04 in A and 0.92 in B (published 1.03, 0.82); pattern loss 0.1860 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C4",
+      "target": "Garman-Klass, 7 days",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 29.4854,
+        "B": 21.293,
+        "A+B": 28.6419
+      },
+      "gain_vs_published": {
+        "A": 8.83094,
+        "B": 6.38327,
+        "A+B": 7.74405
+      },
+      "raw_p_vs_published": 0.0087,
+      "largest_raw_p_all_opponents": 0.0087,
+      "holm_p": 0.087,
+      "detectable_gain_5pct": 6.97076,
+      "detectable_gain_holm": 9.75699,
+      "gain_vs_two_regimes": 0.229559,
+      "gain_vs_average_of_eight": -0.633657,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "gain of 7.7% is below what twelve tests can show (9.8%; 7.0% for a single test): not shown, not ruled out; gain not due to the network: against the best statistical candidate of round 4 it is -0.6% (p 0.619)",
+      "reason_status": "MEASURED (smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 0.99 in A and 0.85 in B (published 1.03, 0.82); pattern loss 0.1864 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C5",
+      "target": "Garman-Klass, 7 days",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 13.8076,
+        "B": 21.1792,
+        "A+B": 19.8791
+      },
+      "gain_vs_published": {
+        "A": -11.439,
+        "B": 6.24791,
+        "A+B": -3.58509
+      },
+      "raw_p_vs_published": 0.8464,
+      "largest_raw_p_all_opponents": 0.8464,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 8.89299,
+      "detectable_gain_holm": 12.4475,
+      "gain_vs_two_regimes": -12.0224,
+      "gain_vs_average_of_eight": -12.9916,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "no gain over the published model shown",
+      "reason": "loss is higher than that of the published formula (-3.6%)",
+      "reason_status": "MEASURED (mean loss on A+B)",
+      "level": "outcome over forecast 1.06 in A and 1.05 in B (published 1.03, 0.82); pattern loss 0.1984 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C6",
+      "target": "Garman-Klass, 7 days",
+      "family": "primary",
+      "gain_vs_best_rule": {
+        "A": 22.9639,
+        "B": 20.2739,
+        "A+B": 24.5998
+      },
+      "gain_vs_published": {
+        "A": 0.399287,
+        "B": 5.17103,
+        "A+B": 2.51819
+      },
+      "raw_p_vs_published": 0.2594,
+      "largest_raw_p_all_opponents": 0.2594,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 7.92237,
+      "detectable_gain_holm": 11.089,
+      "gain_vs_two_regimes": -5.42196,
+      "gain_vs_average_of_eight": -6.33408,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "no gain over the published model shown",
+      "reason": "gain of 2.5% is below what twelve tests can show (11.1%; 7.9% for a single test): not shown, not ruled out",
+      "reason_status": "MEASURED (smallest detectable gain; Holm)",
+      "level": "outcome over forecast 0.89 in A and 1.01 in B (published 1.03, 0.82); pattern loss 0.2018 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C1",
+      "target": "realized variance, 1 day",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 20.6959,
+        "B": 21.5282,
+        "A+B": 21.1448
+      },
+      "gain_vs_published": {
+        "A": 10.276,
+        "B": 23.5333,
+        "A+B": 17.9142
+      },
+      "raw_p_vs_published": 0.0001,
+      "largest_raw_p_all_opponents": 0.502469,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 6.38177,
+      "detectable_gain_holm": 8.93257,
+      "gain_vs_two_regimes": 2.11642,
+      "gain_vs_average_of_eight": 3.61048,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "not lower than every rule and HAR-RV in both periods; gain of 17.9% with raw p 0.0001 does not survive the correction or an opponent other than the published formula (largest p 0.502); gain not due to the network: against the best statistical candidate of round 4 it is +2.1% (p 0.094)",
+      "reason_status": "MEASURED (mean loss per period against every opponent; smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 0.92 in A and 0.95 in B (published 0.80, 0.67); pattern loss 0.2313 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C2",
+      "target": "realized variance, 1 day",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 20.4572,
+        "B": 23.7703,
+        "A+B": 22.2441
+      },
+      "gain_vs_published": {
+        "A": 10.0059,
+        "B": 25.7182,
+        "A+B": 19.0586
+      },
+      "raw_p_vs_published": 0.0001,
+      "largest_raw_p_all_opponents": 0.0970255,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 6.93405,
+      "detectable_gain_holm": 9.70559,
+      "gain_vs_two_regimes": 3.481,
+      "gain_vs_average_of_eight": 4.95422,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "beats it",
+      "reason": "gain of 19.1% with raw p 0.0001 does not survive the correction or an opponent other than the published formula (largest p 0.097)",
+      "reason_status": "MEASURED (smallest detectable gain; Holm)",
+      "level": "outcome over forecast 0.95 in A and 0.98 in B (published 0.80, 0.67); pattern loss 0.2255 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C3",
+      "target": "realized variance, 1 day",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 19.0542,
+        "B": 20.1291,
+        "A+B": 19.6339
+      },
+      "gain_vs_published": {
+        "A": 8.41853,
+        "B": 22.17,
+        "A+B": 16.3415
+      },
+      "raw_p_vs_published": 0.0001,
+      "largest_raw_p_all_opponents": 0.905,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 5.85074,
+      "detectable_gain_holm": 8.18929,
+      "gain_vs_two_regimes": 0.240994,
+      "gain_vs_average_of_eight": 1.76367,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "not lower than every rule and HAR-RV in both periods; gain of 16.3% with raw p 0.0001 does not survive the correction or an opponent other than the published formula (largest p 0.905); gain not due to the network: against the best statistical candidate of round 4 it is +0.2% (p 0.427)",
+      "reason_status": "MEASURED (mean loss per period against every opponent; smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 0.93 in A and 0.90 in B (published 0.80, 0.67); pattern loss 0.2306 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C4",
+      "target": "realized variance, 1 day",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 19.4597,
+        "B": 23.2812,
+        "A+B": 21.5208
+      },
+      "gain_vs_published": {
+        "A": 8.8774,
+        "B": 25.2415,
+        "A+B": 18.3056
+      },
+      "raw_p_vs_published": 0.0001,
+      "largest_raw_p_all_opponents": 0.415962,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 4.78744,
+      "detectable_gain_holm": 6.70098,
+      "gain_vs_two_regimes": 2.58314,
+      "gain_vs_average_of_eight": 4.07007,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "not lower than every rule and HAR-RV in both periods; gain of 18.3% with raw p 0.0001 does not survive the correction or an opponent other than the published formula (largest p 0.416); gain not due to the network: against the best statistical candidate of round 4 it is +2.6% (p 0.096)",
+      "reason_status": "MEASURED (mean loss per period against every opponent; smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 0.90 in A and 0.86 in B (published 0.80, 0.67); pattern loss 0.2161 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C5",
+      "target": "realized variance, 1 day",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 17.6977,
+        "B": 21.125,
+        "A+B": 19.5462
+      },
+      "gain_vs_published": {
+        "A": 6.88384,
+        "B": 23.1405,
+        "A+B": 16.2501
+      },
+      "raw_p_vs_published": 0.0001,
+      "largest_raw_p_all_opponents": 0.966141,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 8.03671,
+      "detectable_gain_holm": 11.249,
+      "gain_vs_two_regimes": 0.132052,
+      "gain_vs_average_of_eight": 1.65639,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "not lower than every rule and HAR-RV in both periods; gain of 16.3% with raw p 0.0001 does not survive the correction or an opponent other than the published formula (largest p 0.966); gain not due to the network: against the best statistical candidate of round 4 it is +0.1% (p 0.458)",
+      "reason_status": "MEASURED (mean loss per period against every opponent; smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 1.00 in A and 1.02 in B (published 0.80, 0.67); pattern loss 0.2333 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C6",
+      "target": "realized variance, 1 day",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 18.1798,
+        "B": 20.7714,
+        "A+B": 19.5776
+      },
+      "gain_vs_published": {
+        "A": 7.42927,
+        "B": 22.7959,
+        "A+B": 16.2828
+      },
+      "raw_p_vs_published": 0.0001,
+      "largest_raw_p_all_opponents": 0.9427,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 6.84178,
+      "detectable_gain_holm": 9.57645,
+      "gain_vs_two_regimes": 0.171012,
+      "gain_vs_average_of_eight": 1.69476,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "not lower than every rule and HAR-RV in both periods; gain of 16.3% with raw p 0.0001 does not survive the correction or an opponent other than the published formula (largest p 0.943); gain not due to the network: against the best statistical candidate of round 4 it is +0.2% (p 0.446)",
+      "reason_status": "MEASURED (mean loss per period against every opponent; smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 0.90 in A and 0.99 in B (published 0.80, 0.67); pattern loss 0.2345 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C1",
+      "target": "realized variance, 7 days",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 27.175,
+        "B": 25.5853,
+        "A+B": 27.2235
+      },
+      "gain_vs_published": {
+        "A": 2.12246,
+        "B": 35.4846,
+        "A+B": 19.5333
+      },
+      "raw_p_vs_published": 0.0006,
+      "largest_raw_p_all_opponents": 0.4509,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 14.8198,
+      "detectable_gain_holm": 20.7433,
+      "gain_vs_two_regimes": 0.546152,
+      "gain_vs_average_of_eight": 3.72334,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "not lower than every rule and HAR-RV in both periods; gain of 19.5% is below what twelve tests can show (20.7%; 14.8% for a single test): not shown, not ruled out; gain not due to the network: against the best statistical candidate of round 4 it is +3.7% (p 0.281)",
+      "reason_status": "MEASURED (mean loss per period against every opponent; smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 1.02 in A and 0.99 in B (published 0.84, 0.63); pattern loss 0.1668 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C2",
+      "target": "realized variance, 7 days",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 25.6373,
+        "B": 26.3972,
+        "A+B": 26.662
+      },
+      "gain_vs_published": {
+        "A": 0.0556846,
+        "B": 36.1885,
+        "A+B": 18.9125
+      },
+      "raw_p_vs_published": 0.0011,
+      "largest_raw_p_all_opponents": 0.5492,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 15.2399,
+      "detectable_gain_holm": 21.3313,
+      "gain_vs_two_regimes": -0.221193,
+      "gain_vs_average_of_eight": 2.98051,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "not lower than every rule and HAR-RV in both periods; gain of 18.9% is below what twelve tests can show (21.3%; 15.2% for a single test): not shown, not ruled out; gain not due to the network: against the best statistical candidate of round 4 it is +3.0% (p 0.335)",
+      "reason_status": "MEASURED (mean loss per period against every opponent; smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 1.00 in A and 1.00 in B (published 0.84, 0.63); pattern loss 0.1650 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C3",
+      "target": "realized variance, 7 days",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 30.0109,
+        "B": 24.654,
+        "A+B": 28.4906
+      },
+      "gain_vs_published": {
+        "A": 5.93392,
+        "B": 34.6772,
+        "A+B": 20.9343
+      },
+      "raw_p_vs_published": 0.0001,
+      "largest_raw_p_all_opponents": 0.0548,
+      "holm_p": 0.6576,
+      "detectable_gain_5pct": 10.9769,
+      "detectable_gain_holm": 15.3644,
+      "gain_vs_two_regimes": 2.27769,
+      "gain_vs_average_of_eight": 5.39956,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "not lower than every rule and HAR-RV in both periods; gain of 20.9% with raw p 0.0001 does not survive the correction or an opponent other than the published formula (largest p 0.0548); gain not due to the network: against the best statistical candidate of round 4 it is +5.4% (p 0.0785)",
+      "reason_status": "MEASURED (mean loss per period against every opponent; smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 0.98 in A and 0.88 in B (published 0.84, 0.63); pattern loss 0.1615 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C4",
+      "target": "realized variance, 7 days",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 32.0337,
+        "B": 17.5471,
+        "A+B": 26.7581
+      },
+      "gain_vs_published": {
+        "A": 8.65264,
+        "B": 28.5158,
+        "A+B": 19.0187
+      },
+      "raw_p_vs_published": 0.0001,
+      "largest_raw_p_all_opponents": 0.5398,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 8.67072,
+      "detectable_gain_holm": 12.1364,
+      "gain_vs_two_regimes": -0.089918,
+      "gain_vs_average_of_eight": 3.10759,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "not lower than every rule and HAR-RV in both periods; gain of 19.0% with raw p 0.0001 does not survive the correction or an opponent other than the published formula (largest p 0.54); gain not due to the network: against the best statistical candidate of round 4 it is +3.1% (p 0.138)",
+      "reason_status": "MEASURED (mean loss per period against every opponent; smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 0.95 in A and 0.84 in B (published 0.84, 0.63); pattern loss 0.1713 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C5",
+      "target": "realized variance, 7 days",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 17.332,
+        "B": 22.1347,
+        "A+B": 20.0909
+      },
+      "gain_vs_published": {
+        "A": -11.1066,
+        "B": 32.4931,
+        "A+B": 11.647
+      },
+      "raw_p_vs_published": 0.0792,
+      "largest_raw_p_all_opponents": 0.973135,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 18.6394,
+      "detectable_gain_holm": 26.0895,
+      "gain_vs_two_regimes": -9.20112,
+      "gain_vs_average_of_eight": -5.71254,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "no gain over the published model shown",
+      "reason": "not lower than the published formula in both periods (A -11.1%, B +32.5%); gain of 11.6% is below what twelve tests can show (26.1%; 18.6% for a single test): not shown, not ruled out",
+      "reason_status": "MEASURED (mean loss per period; smallest detectable gain; Holm)",
+      "level": "outcome over forecast 1.06 in A and 1.05 in B (published 0.84, 0.63); pattern loss 0.1734 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C6",
+      "target": "realized variance, 7 days",
+      "family": "second (realized variance)",
+      "gain_vs_best_rule": {
+        "A": 27.9973,
+        "B": 26.0044,
+        "A+B": 27.8729
+      },
+      "gain_vs_published": {
+        "A": 3.22762,
+        "B": 35.848,
+        "A+B": 20.2514
+      },
+      "raw_p_vs_published": 0.0002,
+      "largest_raw_p_all_opponents": 0.3376,
+      "holm_p": 1.0,
+      "detectable_gain_5pct": 11.8642,
+      "detectable_gain_holm": 16.6064,
+      "gain_vs_two_regimes": 1.4336,
+      "gain_vs_average_of_eight": 4.58244,
+      "verdict": "useful, not better",
+      "against_round4_statistics": "gain not due to the network",
+      "reason": "not lower than every rule and HAR-RV in both periods; gain of 20.3% with raw p 0.0002 does not survive the correction or an opponent other than the published formula (largest p 0.338); gain not due to the network: against the best statistical candidate of round 4 it is +4.6% (p 0.15)",
+      "reason_status": "MEASURED (mean loss per period against every opponent; smallest detectable gain; Holm; comparison with two regimes / average of eight)",
+      "level": "outcome over forecast 0.90 in A and 1.03 in B (published 0.84, 0.63); pattern loss 0.1656 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "test",
+      "candidate": "C7 (C3 plus implied volatility)",
+      "target": "Garman-Klass, 1 day",
+      "family": "own family of 2, period B only",
+      "gain_vs_published": {
+        "B": 1.5062
+      },
+      "raw_p_vs_published": 0.2655,
+      "gain_vs_HAR_plus_DVOL": -9.31266,
+      "raw_p_vs_HAR_plus_DVOL": 0.999456,
+      "gain_vs_C3": -0.663614,
+      "gain_vs_C3_recalibrated_without_DVOL": -1.54298,
+      "raw_p_vs_C3_recalibrated_without_DVOL": 0.9557,
+      "largest_raw_p_all_opponents": 0.999456,
+      "holm_p": 1.0,
+      "verdict": "failed",
+      "reason": "not lower than every opponent in B",
+      "reason_status": "MEASURED (verdict rule; comparison with HAR + DVOL and with C3 recalibrated on the same window)"
+    },
+    {
+      "kind": "test",
+      "candidate": "C7 (C3 plus implied volatility)",
+      "target": "Garman-Klass, 7 days",
+      "family": "own family of 2, period B only",
+      "gain_vs_published": {
+        "B": 12.1699
+      },
+      "raw_p_vs_published": 0.0359,
+      "gain_vs_HAR_plus_DVOL": -3.70607,
+      "raw_p_vs_HAR_plus_DVOL": 0.947347,
+      "gain_vs_C3": 1.45935,
+      "gain_vs_C3_recalibrated_without_DVOL": 4.30316,
+      "raw_p_vs_C3_recalibrated_without_DVOL": 0.2777,
+      "largest_raw_p_all_opponents": 0.947347,
+      "holm_p": 1.0,
+      "verdict": "failed",
+      "reason": "not lower than every opponent in B",
+      "reason_status": "MEASURED (verdict rule; comparison with HAR + DVOL and with C3 recalibrated on the same window)"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "ols",
+      "architecture": "fallback",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 68,
+      "seconds_per_refit": 0.2,
+      "gain_vs_published": {
+        "A": -0.619826,
+        "B": -0.566747,
+        "A+B": -0.591252
+      },
+      "raw_p_vs_published": 0.7549,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -0.591252,
+        "sd": 0.0,
+        "min": -0.591252,
+        "max": -0.591252,
+        "of_member_mean": -0.591252
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "worse than the published formula (-0.6%); 100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (mean loss; early stopping record)",
+      "level": "outcome over forecast 0.94 in A and 0.93 in B (published 1.05, 0.93); pattern loss 0.4154 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "ols",
+      "architecture": "fallback",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 68,
+      "seconds_per_refit": 0.2,
+      "gain_vs_published": {
+        "A": -3.21086,
+        "B": 6.23987,
+        "A+B": 0.985748
+      },
+      "raw_p_vs_published": 0.3814,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 0.985748,
+        "sd": 0.0,
+        "min": 0.985748,
+        "max": 0.985748,
+        "of_member_mean": 0.985748
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (early stopping record)",
+      "level": "outcome over forecast 1.01 in A and 0.95 in B (published 1.03, 0.82); pattern loss 0.1986 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "ols",
+      "architecture": "fallback",
+      "target": "realized variance, 1 day",
+      "parameters": 68,
+      "seconds_per_refit": 0.2,
+      "gain_vs_published": {
+        "A": 9.38644,
+        "B": 23.4846,
+        "A+B": 17.5091
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 17.5091,
+        "sd": 0.0,
+        "min": 17.5091,
+        "max": 17.5091,
+        "of_member_mean": 17.5091
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (early stopping record)",
+      "level": "outcome over forecast 0.98 in A and 0.98 in B (published 0.80, 0.67); pattern loss 0.2323 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "ols",
+      "architecture": "fallback",
+      "target": "realized variance, 7 days",
+      "parameters": 68,
+      "seconds_per_refit": 0.2,
+      "gain_vs_published": {
+        "A": 2.34206,
+        "B": 35.7633,
+        "A+B": 19.7838
+      },
+      "raw_p_vs_published": 0.000771727,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 19.7838,
+        "sd": 0.0,
+        "min": 19.7838,
+        "max": 19.7838,
+        "of_member_mean": 19.7838
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (early stopping record)",
+      "level": "outcome over forecast 1.04 in A and 1.00 in B (published 0.84, 0.63); pattern loss 0.1661 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gru-16",
+      "architecture": "recurrent (GRU)",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 2968,
+      "seconds_per_refit": 70.0,
+      "gain_vs_published": {
+        "A": -0.859522,
+        "B": -0.513442,
+        "A+B": -0.673218
+      },
+      "raw_p_vs_published": 0.7628,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.06944,
+        "sd": 0.952368,
+        "min": -2.86168,
+        "max": 0.131521,
+        "of_member_mean": -0.673218
+      },
+      "zero_epoch_share": 0.34500000000000003,
+      "reason": "worse than the published formula (-0.7%); against its twin `lin-seq`: +0.4% (p 0.394), so no gain from the network part is shown; against the linear regression on the static inputs: -0.1% (p 0.583)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.91 in A and 0.94 in B (published 1.05, 0.93); pattern loss 0.4157 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gru-16",
+      "architecture": "recurrent (GRU)",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 2968,
+      "seconds_per_refit": 70.0,
+      "gain_vs_published": {
+        "A": -6.40838,
+        "B": 5.97578,
+        "A+B": -0.909177
+      },
+      "raw_p_vs_published": 0.6863,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.34767,
+        "sd": 1.65866,
+        "min": -4.62158,
+        "max": 0.312599,
+        "of_member_mean": -0.909177
+      },
+      "zero_epoch_share": 0.34500000000000003,
+      "reason": "worse than the published formula (-0.9%); against its twin `lin-seq`: +0.6% (p 0.364), so no gain from the network part is shown; against the linear regression on the static inputs: -1.9% (p 0.998)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.98 in A and 0.96 in B (published 1.03, 0.82); pattern loss 0.1992 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gru-16",
+      "architecture": "recurrent (GRU)",
+      "target": "realized variance, 1 day",
+      "parameters": 2968,
+      "seconds_per_refit": 70.0,
+      "gain_vs_published": {
+        "A": -5.29288,
+        "B": 23.6118,
+        "A+B": 11.3606
+      },
+      "raw_p_vs_published": 0.0012,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 10.6724,
+        "sd": 8.24467,
+        "min": -10.8896,
+        "max": 17.7777,
+        "of_member_mean": 11.3606
+      },
+      "zero_epoch_share": 0.34500000000000003,
+      "reason": "against its twin `lin-seq`: -8.9% (p 0.999), so no gain from the network part is shown; against the linear regression on the static inputs: -7.5% (p 0.997)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.83 in A and 0.97 in B (published 0.80, 0.67); pattern loss 0.2315 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gru-16",
+      "architecture": "recurrent (GRU)",
+      "target": "realized variance, 7 days",
+      "parameters": 2968,
+      "seconds_per_refit": 70.0,
+      "gain_vs_published": {
+        "A": -6.12526,
+        "B": 35.5344,
+        "A+B": 15.6159
+      },
+      "raw_p_vs_published": 0.0057,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 14.6961,
+        "sd": 5.72602,
+        "min": -0.700326,
+        "max": 19.4659,
+        "of_member_mean": 15.6159
+      },
+      "zero_epoch_share": 0.34500000000000003,
+      "reason": "against its twin `lin-seq`: -1.6% (p 0.702), so no gain from the network part is shown; against the linear regression on the static inputs: -5.2% (p 0.996)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.96 in A and 1.00 in B (published 0.84, 0.63); pattern loss 0.1667 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gru-64",
+      "architecture": "recurrent (GRU)",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 21224,
+      "seconds_per_refit": 138.6,
+      "gain_vs_published": {
+        "A": -1.13701,
+        "B": -0.516285,
+        "A+B": -0.80286
+      },
+      "raw_p_vs_published": 0.8173,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.23939,
+        "sd": 0.978589,
+        "min": -3.09899,
+        "max": -0.428113,
+        "of_member_mean": -0.80286
+      },
+      "zero_epoch_share": 0.355,
+      "reason": "worse than the published formula (-0.8%); against its twin `lin-seq`: +0.2% (p 0.432), so no gain from the network part is shown; against the linear regression on the static inputs: -0.2% (p 0.712)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.90 in A and 0.94 in B (published 1.05, 0.93); pattern loss 0.4158 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gru-64",
+      "architecture": "recurrent (GRU)",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 21224,
+      "seconds_per_refit": 138.6,
+      "gain_vs_published": {
+        "A": -8.9844,
+        "B": 6.01344,
+        "A+B": -2.32459
+      },
+      "raw_p_vs_published": 0.7827,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -4.38801,
+        "sd": 4.15729,
+        "min": -11.5364,
+        "max": 0.924877,
+        "of_member_mean": -2.32459
+      },
+      "zero_epoch_share": 0.355,
+      "reason": "worse than the published formula (-2.3%); against its twin `lin-seq`: -0.8% (p 0.601), so no gain from the network part is shown; against the linear regression on the static inputs: -3.3% (p 0.855)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.90 in A and 0.96 in B (published 1.03, 0.82); pattern loss 0.1992 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gru-64",
+      "architecture": "recurrent (GRU)",
+      "target": "realized variance, 1 day",
+      "parameters": 21224,
+      "seconds_per_refit": 138.6,
+      "gain_vs_published": {
+        "A": 7.46491,
+        "B": 23.525,
+        "A+B": 16.718
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.0026,
+        "sd": 1.48113,
+        "min": 13.4496,
+        "max": 17.6881,
+        "of_member_mean": 16.718
+      },
+      "zero_epoch_share": 0.355,
+      "reason": "against its twin `lin-seq`: -2.3% (p 0.987), so no gain from the network part is shown; against the linear regression on the static inputs: -1.0% (p 0.914)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.94 in A and 0.97 in B (published 0.80, 0.67); pattern loss 0.2319 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gru-64",
+      "architecture": "recurrent (GRU)",
+      "target": "realized variance, 7 days",
+      "parameters": 21224,
+      "seconds_per_refit": 138.6,
+      "gain_vs_published": {
+        "A": -3.44404,
+        "B": 35.5346,
+        "A+B": 16.8979
+      },
+      "raw_p_vs_published": 0.0024,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 14.7171,
+        "sd": 3.93029,
+        "min": 10.1315,
+        "max": 20.0658,
+        "of_member_mean": 16.8979
+      },
+      "zero_epoch_share": 0.355,
+      "reason": "against its twin `lin-seq`: -0.1% (p 0.506), so no gain from the network part is shown; against the linear regression on the static inputs: -3.6% (p 0.851)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.92 in A and 1.00 in B (published 0.84, 0.63); pattern loss 0.1667 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-seq",
+      "architecture": "recurrent (GRU)",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 7752,
+      "seconds_per_refit": 22.1,
+      "gain_vs_published": {
+        "A": -0.495319,
+        "B": -1.49063,
+        "A+B": -1.03112
+      },
+      "raw_p_vs_published": 0.7711,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.35274,
+        "sd": 0.472846,
+        "min": -2.02019,
+        "max": -0.4729,
+        "of_member_mean": -1.03112
+      },
+      "zero_epoch_share": 0.2125,
+      "reason": "worse than the published formula (-1.0%); against the linear regression on the static inputs: -0.4% (p 0.668)",
+      "reason_status": "MEASURED (mean loss; ols)",
+      "level": "outcome over forecast 0.98 in A and 0.98 in B (published 1.05, 0.93); pattern loss 0.4215 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-seq",
+      "architecture": "recurrent (GRU)",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 7752,
+      "seconds_per_refit": 22.1,
+      "gain_vs_published": {
+        "A": -2.40576,
+        "B": -0.442223,
+        "A+B": -1.53385
+      },
+      "raw_p_vs_published": 0.7515,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -2.13613,
+        "sd": 0.91103,
+        "min": -3.07752,
+        "max": 0.141893,
+        "of_member_mean": -1.53385
+      },
+      "zero_epoch_share": 0.2125,
+      "reason": "worse than the published formula (-1.5%); against the linear regression on the static inputs: -2.5% (p 0.967)",
+      "reason_status": "MEASURED (mean loss; ols)",
+      "level": "outcome over forecast 1.00 in A and 0.95 in B (published 1.03, 0.82); pattern loss 0.2125 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-seq",
+      "architecture": "recurrent (GRU)",
+      "target": "realized variance, 1 day",
+      "parameters": 7752,
+      "seconds_per_refit": 22.1,
+      "gain_vs_published": {
+        "A": 9.50217,
+        "B": 25.3243,
+        "A+B": 18.6181
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 18.2835,
+        "sd": 0.3812,
+        "min": 17.8076,
+        "max": 18.8995,
+        "of_member_mean": 18.6181
+      },
+      "zero_epoch_share": 0.2125,
+      "reason": "against the linear regression on the static inputs: +1.3% (p 0.0695)",
+      "reason_status": "MEASURED (ols)",
+      "level": "outcome over forecast 1.00 in A and 1.00 in B (published 0.80, 0.67); pattern loss 0.2269 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-seq",
+      "architecture": "recurrent (GRU)",
+      "target": "realized variance, 7 days",
+      "parameters": 7752,
+      "seconds_per_refit": 22.1,
+      "gain_vs_published": {
+        "A": 2.11467,
+        "B": 30.5365,
+        "A+B": 16.9473
+      },
+      "raw_p_vs_published": 0.0039,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.5582,
+        "sd": 0.788936,
+        "min": 15.5831,
+        "max": 18.1508,
+        "of_member_mean": 16.9473
+      },
+      "zero_epoch_share": 0.2125,
+      "reason": "against the linear regression on the static inputs: -3.5% (p 0.941)",
+      "reason_status": "MEASURED (ols)",
+      "level": "outcome over forecast 1.04 in A and 1.00 in B (published 0.84, 0.63); pattern loss 0.1797 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "patch-60",
+      "architecture": "patch transformer",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 27720,
+      "seconds_per_refit": 218.7,
+      "gain_vs_published": {
+        "A": 0.169215,
+        "B": 0.548737,
+        "A+B": 0.373521
+      },
+      "raw_p_vs_published": 0.4108,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -0.825916,
+        "sd": 0.411685,
+        "min": -1.58305,
+        "max": -0.136492,
+        "of_member_mean": 0.373521
+      },
+      "zero_epoch_share": 0.1625,
+      "reason": "against its twin `lin-patch`: +0.5% (p 0.334), so no gain from the network part is shown; against the linear regression on the static inputs: +1.0% (p 0.135)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.94 in A and 1.05 in B (published 1.05, 0.93); pattern loss 0.4121 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "patch-60",
+      "architecture": "patch transformer",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 27720,
+      "seconds_per_refit": 218.7,
+      "gain_vs_published": {
+        "A": -4.35512,
+        "B": 1.47498,
+        "A+B": -1.76625
+      },
+      "raw_p_vs_published": 0.7451,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -4.4415,
+        "sd": 2.92557,
+        "min": -8.93083,
+        "max": 1.98644,
+        "of_member_mean": -1.76625
+      },
+      "zero_epoch_share": 0.1625,
+      "reason": "worse than the published formula (-1.8%); against its twin `lin-patch`: -0.4% (p 0.566), so no gain from the network part is shown; against the linear regression on the static inputs: -2.8% (p 0.894)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.95 in A and 1.08 in B (published 1.03, 0.82); pattern loss 0.2064 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "patch-60",
+      "architecture": "patch transformer",
+      "target": "realized variance, 1 day",
+      "parameters": 27720,
+      "seconds_per_refit": 218.7,
+      "gain_vs_published": {
+        "A": 10.8338,
+        "B": 25.5002,
+        "A+B": 19.2838
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 17.375,
+        "sd": 0.82356,
+        "min": 15.947,
+        "max": 18.4371,
+        "of_member_mean": 19.2838
+      },
+      "zero_epoch_share": 0.1625,
+      "reason": "against its twin `lin-patch`: +0.4% (p 0.39), so no gain from the network part is shown; against the linear regression on the static inputs: +2.2% (p 0.0564)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.97 in A and 1.04 in B (published 0.80, 0.67); pattern loss 0.2254 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "patch-60",
+      "architecture": "patch transformer",
+      "target": "realized variance, 7 days",
+      "parameters": 27720,
+      "seconds_per_refit": 218.7,
+      "gain_vs_published": {
+        "A": 2.16726,
+        "B": 33.8714,
+        "A+B": 18.7128
+      },
+      "raw_p_vs_published": 0.0019,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.5455,
+        "sd": 1.57864,
+        "min": 14.5273,
+        "max": 20.1644,
+        "of_member_mean": 18.7128
+      },
+      "zero_epoch_share": 0.1625,
+      "reason": "against its twin `lin-patch`: +1.9% (p 0.253), so no gain from the network part is shown; against the linear regression on the static inputs: -1.3% (p 0.747)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.99 in A and 1.07 in B (published 0.84, 0.63); pattern loss 0.1689 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "patch-90",
+      "architecture": "patch transformer",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 59256,
+      "seconds_per_refit": 115.4,
+      "gain_vs_published": {
+        "A": -0.8185,
+        "B": -0.0511099,
+        "A+B": -0.405395
+      },
+      "raw_p_vs_published": 0.6387,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.28593,
+        "sd": 0.696132,
+        "min": -2.00429,
+        "max": -0.343766,
+        "of_member_mean": -0.405395
+      },
+      "zero_epoch_share": 0.158325,
+      "reason": "worse than the published formula (-0.4%); against its twin `lin-patch`: -0.3% (p 0.623), so no gain from the network part is shown; against the linear regression on the static inputs: +0.2% (p 0.43)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.97 in A and 1.01 in B (published 1.05, 0.93); pattern loss 0.4155 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "patch-90",
+      "architecture": "patch transformer",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 59256,
+      "seconds_per_refit": 115.4,
+      "gain_vs_published": {
+        "A": -4.33266,
+        "B": 6.6353,
+        "A+B": 0.537678
+      },
+      "raw_p_vs_published": 0.4738,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.68087,
+        "sd": 1.87101,
+        "min": -3.07166,
+        "max": 0.963955,
+        "of_member_mean": 0.537678
+      },
+      "zero_epoch_share": 0.158325,
+      "reason": "against its twin `lin-patch`: +1.9% (p 0.185), so no gain from the network part is shown; against the linear regression on the static inputs: -0.5% (p 0.663)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.97 in A and 1.03 in B (published 1.03, 0.82); pattern loss 0.1984 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "patch-90",
+      "architecture": "patch transformer",
+      "target": "realized variance, 1 day",
+      "parameters": 59256,
+      "seconds_per_refit": 115.4,
+      "gain_vs_published": {
+        "A": 8.93522,
+        "B": 24.9,
+        "A+B": 18.1333
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 17.1986,
+        "sd": 0.166237,
+        "min": 17.0104,
+        "max": 17.4147,
+        "of_member_mean": 18.1333
+      },
+      "zero_epoch_share": 0.158325,
+      "reason": "against its twin `lin-patch`: -1.0% (p 0.855), so no gain from the network part is shown; against the linear regression on the static inputs: +0.8% (p 0.175)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.98 in A and 1.01 in B (published 0.80, 0.67); pattern loss 0.2281 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "patch-90",
+      "architecture": "patch transformer",
+      "target": "realized variance, 7 days",
+      "parameters": 59256,
+      "seconds_per_refit": 115.4,
+      "gain_vs_published": {
+        "A": 2.26065,
+        "B": 34.7184,
+        "A+B": 19.1995
+      },
+      "raw_p_vs_published": 0.0005,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 17.813,
+        "sd": 0.935748,
+        "min": 16.6418,
+        "max": 18.9321,
+        "of_member_mean": 19.1995
+      },
+      "zero_epoch_share": 0.158325,
+      "reason": "against its twin `lin-patch`: +2.5% (p 0.141), so no gain from the network part is shown; against the linear regression on the static inputs: -0.7% (p 0.678)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.98 in A and 1.02 in B (published 0.84, 0.63); pattern loss 0.1687 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-patch",
+      "architecture": "patch transformer",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 11592,
+      "seconds_per_refit": 19.1,
+      "gain_vs_published": {
+        "A": -0.867681,
+        "B": 0.573246,
+        "A+B": -0.0919943
+      },
+      "raw_p_vs_published": 0.5443,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -0.31906,
+        "sd": 0.32952,
+        "min": -0.739047,
+        "max": 0.314791,
+        "of_member_mean": -0.0919943
+      },
+      "zero_epoch_share": 0.325,
+      "reason": "worse than the published formula (-0.1%); against the linear regression on the static inputs: +0.5% (p 0.229)",
+      "reason_status": "MEASURED (mean loss; ols)",
+      "level": "outcome over forecast 0.97 in A and 0.97 in B (published 1.05, 0.93); pattern loss 0.4127 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-patch",
+      "architecture": "patch transformer",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 11592,
+      "seconds_per_refit": 19.1,
+      "gain_vs_published": {
+        "A": -2.00929,
+        "B": -0.638645,
+        "A+B": -1.40065
+      },
+      "raw_p_vs_published": 0.7089,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -2.06785,
+        "sd": 0.9425,
+        "min": -4.00634,
+        "max": -0.82259,
+        "of_member_mean": -1.40065
+      },
+      "zero_epoch_share": 0.325,
+      "reason": "worse than the published formula (-1.4%); against the linear regression on the static inputs: -2.4% (p 0.898)",
+      "reason_status": "MEASURED (mean loss; ols)",
+      "level": "outcome over forecast 0.99 in A and 1.01 in B (published 1.03, 0.82); pattern loss 0.2142 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-patch",
+      "architecture": "patch transformer",
+      "target": "realized variance, 1 day",
+      "parameters": 11592,
+      "seconds_per_refit": 19.1,
+      "gain_vs_published": {
+        "A": 9.19591,
+        "B": 26.1397,
+        "A+B": 18.9581
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 18.6132,
+        "sd": 0.51144,
+        "min": 17.3715,
+        "max": 19.2442,
+        "of_member_mean": 18.9581
+      },
+      "zero_epoch_share": 0.325,
+      "reason": "against the linear regression on the static inputs: +1.8% (p 0.0239)",
+      "reason_status": "MEASURED (ols)",
+      "level": "outcome over forecast 0.99 in A and 1.00 in B (published 0.80, 0.67); pattern loss 0.2244 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-patch",
+      "architecture": "patch transformer",
+      "target": "realized variance, 7 days",
+      "parameters": 11592,
+      "seconds_per_refit": 19.1,
+      "gain_vs_published": {
+        "A": 1.63015,
+        "B": 31.2874,
+        "A+B": 17.1075
+      },
+      "raw_p_vs_published": 0.0043,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.807,
+        "sd": 0.533803,
+        "min": 15.8269,
+        "max": 17.421,
+        "of_member_mean": 17.1075
+      },
+      "zero_epoch_share": 0.325,
+      "reason": "against the linear regression on the static inputs: -3.3% (p 0.963)",
+      "reason_status": "MEASURED (ols)",
+      "level": "outcome over forecast 1.03 in A and 1.04 in B (published 0.84, 0.63); pattern loss 0.1771 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-1",
+      "architecture": "HAR-shaped convolution",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 217,
+      "seconds_per_refit": 37.9,
+      "gain_vs_published": {
+        "A": -3.25855,
+        "B": -1.95344,
+        "A+B": -2.55598
+      },
+      "raw_p_vs_published": 0.961259,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -2.57769,
+        "sd": 0.154267,
+        "min": -2.79868,
+        "max": -2.24881,
+        "of_member_mean": -2.55598
+      },
+      "zero_epoch_share": 0.21749999999999997,
+      "reason": "worse than the published formula (-2.6%); against its twin `har10-ols`: -0.6% (p 0.807), so no gain from the network part is shown; against the linear regression on the static inputs: -2.0% (p 0.946)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.97 in A and 0.92 in B (published 1.05, 0.93); pattern loss 0.4200 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-1",
+      "architecture": "HAR-shaped convolution",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 217,
+      "seconds_per_refit": 37.9,
+      "gain_vs_published": {
+        "A": -6.88202,
+        "B": 1.04205,
+        "A+B": -3.36333
+      },
+      "raw_p_vs_published": 0.9014,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -3.39902,
+        "sd": 0.0839136,
+        "min": -3.54446,
+        "max": -3.26404,
+        "of_member_mean": -3.36333
+      },
+      "zero_epoch_share": 0.21749999999999997,
+      "reason": "worse than the published formula (-3.4%); against its twin `har10-ols`: -0.3% (p 0.658), so no gain from the network part is shown; against the linear regression on the static inputs: -4.4% (p 0.942)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 1.00 in A and 0.94 in B (published 1.03, 0.82); pattern loss 0.2089 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-1",
+      "architecture": "HAR-shaped convolution",
+      "target": "realized variance, 1 day",
+      "parameters": 217,
+      "seconds_per_refit": 37.9,
+      "gain_vs_published": {
+        "A": 6.64711,
+        "B": 20.8288,
+        "A+B": 14.8179
+      },
+      "raw_p_vs_published": 0.0002,
+      "inside_model_confidence_set": false,
+      "seed_spread": {
+        "mean": 14.7824,
+        "sd": 0.104759,
+        "min": 14.5832,
+        "max": 14.9332,
+        "of_member_mean": 14.8179
+      },
+      "zero_epoch_share": 0.21749999999999997,
+      "reason": "against its twin `har10-ols`: -0.3% (p 0.639), so no gain from the network part is shown; against the linear regression on the static inputs: -3.3% (p 0.994)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.94 in A and 0.93 in B (published 0.80, 0.67); pattern loss 0.2383 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-1",
+      "architecture": "HAR-shaped convolution",
+      "target": "realized variance, 7 days",
+      "parameters": 217,
+      "seconds_per_refit": 37.9,
+      "gain_vs_published": {
+        "A": -4.66628,
+        "B": 28.6963,
+        "A+B": 12.7448
+      },
+      "raw_p_vs_published": 0.0306,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 12.7111,
+        "sd": 0.275922,
+        "min": 12.2835,
+        "max": 13.0963,
+        "of_member_mean": 12.7448
+      },
+      "zero_epoch_share": 0.21749999999999997,
+      "reason": "against its twin `har10-ols`: -0.9% (p 0.807), so no gain from the network part is shown; against the linear regression on the static inputs: -8.8% (p 0.999)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 1.02 in A and 0.97 in B (published 0.84, 0.63); pattern loss 0.1840 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-4",
+      "architecture": "HAR-shaped convolution",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 1292,
+      "seconds_per_refit": 125.5,
+      "gain_vs_published": {
+        "A": 1.1295,
+        "B": 0.480087,
+        "A+B": 0.779907
+      },
+      "raw_p_vs_published": 0.3134,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 0.437124,
+        "sd": 0.432033,
+        "min": -0.286119,
+        "max": 1.13319,
+        "of_member_mean": 0.779907
+      },
+      "zero_epoch_share": 0.01,
+      "reason": "against its twin `har10-ols`: +2.7% (p 0.0138); against the linear regression on the static inputs: +1.4% (p 0.0833)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.95 in A and 0.96 in B (published 1.05, 0.93); pattern loss 0.4128 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-4",
+      "architecture": "HAR-shaped convolution",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 1292,
+      "seconds_per_refit": 125.5,
+      "gain_vs_published": {
+        "A": -2.1501,
+        "B": 9.40064,
+        "A+B": 2.97902
+      },
+      "raw_p_vs_published": 0.1783,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 2.32119,
+        "sd": 0.417399,
+        "min": 1.5213,
+        "max": 2.96094,
+        "of_member_mean": 2.97902
+      },
+      "zero_epoch_share": 0.01,
+      "reason": "against its twin `har10-ols`: +5.8% (p 0.0155); against the linear regression on the static inputs: +2.0% (p 0.164)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.98 in A and 1.00 in B (published 1.03, 0.82); pattern loss 0.1929 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-4",
+      "architecture": "HAR-shaped convolution",
+      "target": "realized variance, 1 day",
+      "parameters": 1292,
+      "seconds_per_refit": 125.5,
+      "gain_vs_published": {
+        "A": 10.276,
+        "B": 23.5333,
+        "A+B": 17.9142
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 17.6112,
+        "sd": 0.451146,
+        "min": 17.1043,
+        "max": 18.7649,
+        "of_member_mean": 17.9142
+      },
+      "zero_epoch_share": 0.01,
+      "reason": "against its twin `har10-ols`: +3.3% (p 0.0265); against the linear regression on the static inputs: +0.5% (p 0.363)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.92 in A and 0.95 in B (published 0.80, 0.67); pattern loss 0.2313 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-4",
+      "architecture": "HAR-shaped convolution",
+      "target": "realized variance, 7 days",
+      "parameters": 1292,
+      "seconds_per_refit": 125.5,
+      "gain_vs_published": {
+        "A": 0.432925,
+        "B": 36.8236,
+        "A+B": 19.4243
+      },
+      "raw_p_vs_published": 0.0009,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 18.8684,
+        "sd": 0.581076,
+        "min": 17.6357,
+        "max": 20.0595,
+        "of_member_mean": 19.4243
+      },
+      "zero_epoch_share": 0.01,
+      "reason": "against its twin `har10-ols`: +6.9% (p 0.0214); against the linear regression on the static inputs: -0.4% (p 0.612)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.98 in A and 0.98 in B (published 0.84, 0.63); pattern loss 0.1631 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-8",
+      "architecture": "HAR-shaped convolution",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 2928,
+      "seconds_per_refit": 129.3,
+      "gain_vs_published": {
+        "A": 1.46527,
+        "B": 0.691053,
+        "A+B": 1.04849
+      },
+      "raw_p_vs_published": 0.2484,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 0.708741,
+        "sd": 0.172551,
+        "min": 0.483933,
+        "max": 0.975955,
+        "of_member_mean": 1.04849
+      },
+      "zero_epoch_share": 0.01,
+      "reason": "against its twin `har10-ols`: +3.0% (p 0.0092); against the linear regression on the static inputs: +1.6% (p 0.0441)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.94 in A and 0.98 in B (published 1.05, 0.93); pattern loss 0.4124 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-8",
+      "architecture": "HAR-shaped convolution",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 2928,
+      "seconds_per_refit": 129.3,
+      "gain_vs_published": {
+        "A": -2.21239,
+        "B": 9.73571,
+        "A+B": 3.09318
+      },
+      "raw_p_vs_published": 0.1871,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 2.58864,
+        "sd": 0.382507,
+        "min": 2.06184,
+        "max": 3.22509,
+        "of_member_mean": 3.09318
+      },
+      "zero_epoch_share": 0.01,
+      "reason": "against its twin `har10-ols`: +5.9% (p 0.0159); against the linear regression on the static inputs: +2.1% (p 0.187)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.98 in A and 1.02 in B (published 1.03, 0.82); pattern loss 0.1919 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-8",
+      "architecture": "HAR-shaped convolution",
+      "target": "realized variance, 1 day",
+      "parameters": 2928,
+      "seconds_per_refit": 129.3,
+      "gain_vs_published": {
+        "A": 10.6543,
+        "B": 23.9092,
+        "A+B": 18.2911
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 18.0123,
+        "sd": 0.235191,
+        "min": 17.7002,
+        "max": 18.5461,
+        "of_member_mean": 18.2911
+      },
+      "zero_epoch_share": 0.01,
+      "reason": "against its twin `har10-ols`: +3.8% (p 0.0236); against the linear regression on the static inputs: +0.9% (p 0.266)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.92 in A and 0.96 in B (published 0.80, 0.67); pattern loss 0.2305 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "harconv-8",
+      "architecture": "HAR-shaped convolution",
+      "target": "realized variance, 7 days",
+      "parameters": 2928,
+      "seconds_per_refit": 129.3,
+      "gain_vs_published": {
+        "A": 1.71368,
+        "B": 37.4728,
+        "A+B": 20.3754
+      },
+      "raw_p_vs_published": 0.0006,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 19.6776,
+        "sd": 0.496749,
+        "min": 18.9883,
+        "max": 20.4463,
+        "of_member_mean": 20.3754
+      },
+      "zero_epoch_share": 0.01,
+      "reason": "against its twin `har10-ols`: +8.0% (p 0.0118); against the linear regression on the static inputs: +0.7% (p 0.368)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.99 in A and 0.99 in B (published 0.84, 0.63); pattern loss 0.1617 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "har10-ols",
+      "architecture": "HAR-shaped convolution",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 217,
+      "seconds_per_refit": 0.6,
+      "gain_vs_published": {
+        "A": -2.31692,
+        "B": -1.69363,
+        "A+B": -1.98139
+      },
+      "raw_p_vs_published": 0.924988,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.98139,
+        "sd": 2.22045e-16,
+        "min": -1.98139,
+        "max": -1.98139,
+        "of_member_mean": -1.98139
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "worse than the published formula (-2.0%); 100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (mean loss; early stopping record)",
+      "level": "outcome over forecast 1.00 in A and 0.95 in B (published 1.05, 0.93); pattern loss 0.4212 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "har10-ols",
+      "architecture": "HAR-shaped convolution",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 217,
+      "seconds_per_refit": 0.6,
+      "gain_vs_published": {
+        "A": -6.50881,
+        "B": 1.37099,
+        "A+B": -3.00977
+      },
+      "raw_p_vs_published": 0.8613,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -3.00977,
+        "sd": 0.0,
+        "min": -3.00977,
+        "max": -3.00977,
+        "of_member_mean": -3.00977
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "worse than the published formula (-3.0%); 100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (mean loss; early stopping record)",
+      "level": "outcome over forecast 1.05 in A and 0.96 in B (published 1.03, 0.82); pattern loss 0.2090 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "har10-ols",
+      "architecture": "HAR-shaped convolution",
+      "target": "realized variance, 1 day",
+      "parameters": 217,
+      "seconds_per_refit": 0.6,
+      "gain_vs_published": {
+        "A": 7.41342,
+        "B": 20.7504,
+        "A+B": 15.0975
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 15.0975,
+        "sd": 1.77636e-15,
+        "min": 15.0975,
+        "max": 15.0975,
+        "of_member_mean": 15.0975
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (early stopping record)",
+      "level": "outcome over forecast 0.98 in A and 0.97 in B (published 0.80, 0.67); pattern loss 0.2403 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "har10-ols",
+      "architecture": "HAR-shaped convolution",
+      "target": "realized variance, 7 days",
+      "parameters": 217,
+      "seconds_per_refit": 0.6,
+      "gain_vs_published": {
+        "A": -3.67832,
+        "B": 29.2108,
+        "A+B": 13.4857
+      },
+      "raw_p_vs_published": 0.0299,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 13.4857,
+        "sd": 1.77636e-15,
+        "min": 13.4857,
+        "max": 13.4857,
+        "of_member_mean": 13.4857
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (early stopping record)",
+      "level": "outcome over forecast 1.06 in A and 1.00 in B (published 0.84, 0.63); pattern loss 0.1831 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "mlp-32",
+      "architecture": "residual MLP, several scales",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 28008,
+      "seconds_per_refit": 12.6,
+      "gain_vs_published": {
+        "A": -0.320877,
+        "B": -0.734038,
+        "A+B": -0.543292
+      },
+      "raw_p_vs_published": 0.7438,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -0.701124,
+        "sd": 0.211723,
+        "min": -1.23914,
+        "max": -0.526928,
+        "of_member_mean": -0.543292
+      },
+      "zero_epoch_share": 0.4525,
+      "reason": "worse than the published formula (-0.5%); against its twin `lin-ms`: +0.3% (p 0.328), so no gain from the network part is shown; against the linear regression on the static inputs: +0.0% (p 0.427)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.97 in A and 0.94 in B (published 1.05, 0.93); pattern loss 0.4167 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "mlp-32",
+      "architecture": "residual MLP, several scales",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 28008,
+      "seconds_per_refit": 12.6,
+      "gain_vs_published": {
+        "A": -3.89239,
+        "B": 5.72839,
+        "A+B": 0.379728
+      },
+      "raw_p_vs_published": 0.4863,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -0.0461214,
+        "sd": 0.786454,
+        "min": -1.81712,
+        "max": 1.30104,
+        "of_member_mean": 0.379728
+      },
+      "zero_epoch_share": 0.4525,
+      "reason": "against its twin `lin-ms`: +1.2% (p 0.185), so no gain from the network part is shown; against the linear regression on the static inputs: -0.6% (p 0.935)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 1.00 in A and 0.95 in B (published 1.03, 0.82); pattern loss 0.1994 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "mlp-32",
+      "architecture": "residual MLP, several scales",
+      "target": "realized variance, 1 day",
+      "parameters": 28008,
+      "seconds_per_refit": 12.6,
+      "gain_vs_published": {
+        "A": 9.77714,
+        "B": 23.4091,
+        "A+B": 17.6312
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 17.4271,
+        "sd": 0.272537,
+        "min": 16.9194,
+        "max": 17.8219,
+        "of_member_mean": 17.6312
+      },
+      "zero_epoch_share": 0.4525,
+      "reason": "against its twin `lin-ms`: -0.0% (p 0.514), so no gain from the network part is shown; against the linear regression on the static inputs: +0.1% (p 0.269)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.98 in A and 0.98 in B (published 0.80, 0.67); pattern loss 0.2325 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "mlp-32",
+      "architecture": "residual MLP, several scales",
+      "target": "realized variance, 7 days",
+      "parameters": 28008,
+      "seconds_per_refit": 12.6,
+      "gain_vs_published": {
+        "A": 2.41161,
+        "B": 35.4639,
+        "A+B": 19.6607
+      },
+      "raw_p_vs_published": 0.0005,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 18.9486,
+        "sd": 1.5857,
+        "min": 14.3713,
+        "max": 20.2636,
+        "of_member_mean": 19.6607
+      },
+      "zero_epoch_share": 0.4525,
+      "reason": "against its twin `lin-ms`: +1.4% (p 0.198), so no gain from the network part is shown; against the linear regression on the static inputs: -0.2% (p 0.57)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 1.02 in A and 0.99 in B (published 0.84, 0.63); pattern loss 0.1668 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "mlp-128",
+      "architecture": "residual MLP, several scales",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 193992,
+      "seconds_per_refit": 13.0,
+      "gain_vs_published": {
+        "A": -0.331718,
+        "B": -0.900769,
+        "A+B": -0.638052
+      },
+      "raw_p_vs_published": 0.7837,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -0.860347,
+        "sd": 0.378513,
+        "min": -1.77905,
+        "max": -0.324538,
+        "of_member_mean": -0.638052
+      },
+      "zero_epoch_share": 0.45999999999999996,
+      "reason": "worse than the published formula (-0.6%); against its twin `lin-ms`: +0.2% (p 0.403), so no gain from the network part is shown; against the linear regression on the static inputs: -0.0% (p 0.578)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.95 in A and 0.95 in B (published 1.05, 0.93); pattern loss 0.4177 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "mlp-128",
+      "architecture": "residual MLP, several scales",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 193992,
+      "seconds_per_refit": 13.0,
+      "gain_vs_published": {
+        "A": -4.45203,
+        "B": 5.10706,
+        "A+B": -0.207303
+      },
+      "raw_p_vs_published": 0.5866,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.42736,
+        "sd": 2.36519,
+        "min": -5.66411,
+        "max": 1.25909,
+        "of_member_mean": -0.207303
+      },
+      "zero_epoch_share": 0.45999999999999996,
+      "reason": "worse than the published formula (-0.2%); against its twin `lin-ms`: +0.6% (p 0.334), so no gain from the network part is shown; against the linear regression on the static inputs: -1.2% (p 0.979)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 1.00 in A and 0.95 in B (published 1.03, 0.82); pattern loss 0.2007 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "mlp-128",
+      "architecture": "residual MLP, several scales",
+      "target": "realized variance, 1 day",
+      "parameters": 193992,
+      "seconds_per_refit": 13.0,
+      "gain_vs_published": {
+        "A": 9.56655,
+        "B": 23.341,
+        "A+B": 17.5027
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.9391,
+        "sd": 1.06906,
+        "min": 14.1011,
+        "max": 17.6758,
+        "of_member_mean": 17.5027
+      },
+      "zero_epoch_share": 0.45999999999999996,
+      "reason": "against its twin `lin-ms`: -0.2% (p 0.592), so no gain from the network part is shown; against the linear regression on the static inputs: -0.0% (p 0.515)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.98 in A and 0.98 in B (published 0.80, 0.67); pattern loss 0.2328 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "mlp-128",
+      "architecture": "residual MLP, several scales",
+      "target": "realized variance, 7 days",
+      "parameters": 193992,
+      "seconds_per_refit": 13.0,
+      "gain_vs_published": {
+        "A": 2.12246,
+        "B": 35.4846,
+        "A+B": 19.5333
+      },
+      "raw_p_vs_published": 0.0006,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 18.6531,
+        "sd": 1.53719,
+        "min": 14.9402,
+        "max": 20.1702,
+        "of_member_mean": 19.5333
+      },
+      "zero_epoch_share": 0.45999999999999996,
+      "reason": "against its twin `lin-ms`: +1.2% (p 0.208), so no gain from the network part is shown; against the linear regression on the static inputs: -0.3% (p 0.66)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 1.02 in A and 0.99 in B (published 0.84, 0.63); pattern loss 0.1668 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-ms",
+      "architecture": "residual MLP, several scales",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 3016,
+      "seconds_per_refit": 28.2,
+      "gain_vs_published": {
+        "A": -0.751517,
+        "B": -0.879037,
+        "A+B": -0.820164
+      },
+      "raw_p_vs_published": 0.7841,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.09221,
+        "sd": 0.340841,
+        "min": -1.4958,
+        "max": -0.313487,
+        "of_member_mean": -0.820164
+      },
+      "zero_epoch_share": 0.21000000000000002,
+      "reason": "worse than the published formula (-0.8%); against the linear regression on the static inputs: -0.2% (p 0.664)",
+      "reason_status": "MEASURED (mean loss; ols)",
+      "level": "outcome over forecast 0.98 in A and 0.98 in B (published 1.05, 0.93); pattern loss 0.4190 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-ms",
+      "architecture": "residual MLP, several scales",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 3016,
+      "seconds_per_refit": 28.2,
+      "gain_vs_published": {
+        "A": -3.39404,
+        "B": 2.44741,
+        "A+B": -0.800135
+      },
+      "raw_p_vs_published": 0.6653,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.01727,
+        "sd": 0.774305,
+        "min": -2.68644,
+        "max": -0.179838,
+        "of_member_mean": -0.800135
+      },
+      "zero_epoch_share": 0.21000000000000002,
+      "reason": "worse than the published formula (-0.8%); against the linear regression on the static inputs: -1.8% (p 0.902)",
+      "reason_status": "MEASURED (mean loss; ols)",
+      "level": "outcome over forecast 1.00 in A and 0.94 in B (published 1.03, 0.82); pattern loss 0.2060 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-ms",
+      "architecture": "residual MLP, several scales",
+      "target": "realized variance, 1 day",
+      "parameters": 3016,
+      "seconds_per_refit": 28.2,
+      "gain_vs_published": {
+        "A": 9.53899,
+        "B": 23.6201,
+        "A+B": 17.6518
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 17.427,
+        "sd": 0.351675,
+        "min": 16.4576,
+        "max": 17.7147,
+        "of_member_mean": 17.6518
+      },
+      "zero_epoch_share": 0.21000000000000002,
+      "reason": "against the linear regression on the static inputs: +0.2% (p 0.448)",
+      "reason_status": "MEASURED (ols)",
+      "level": "outcome over forecast 0.99 in A and 1.01 in B (published 0.80, 0.67); pattern loss 0.2321 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-ms",
+      "architecture": "residual MLP, several scales",
+      "target": "realized variance, 7 days",
+      "parameters": 3016,
+      "seconds_per_refit": 28.2,
+      "gain_vs_published": {
+        "A": 2.0546,
+        "B": 33.6635,
+        "A+B": 18.5505
+      },
+      "raw_p_vs_published": 0.0015,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 18.4403,
+        "sd": 0.367359,
+        "min": 17.9555,
+        "max": 19.3196,
+        "of_member_mean": 18.5505
+      },
+      "zero_epoch_share": 0.21000000000000002,
+      "reason": "against the linear regression on the static inputs: -1.5% (p 0.786)",
+      "reason_status": "MEASURED (ols)",
+      "level": "outcome over forecast 1.04 in A and 0.98 in B (published 0.84, 0.63); pattern loss 0.1713 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "img-s",
+      "architecture": "image network",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 2580,
+      "seconds_per_refit": 82.4,
+      "gain_vs_published": {
+        "A": -0.768283,
+        "B": -0.730742,
+        "A+B": -0.748074
+      },
+      "raw_p_vs_published": 0.785346,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.50607,
+        "sd": 0.9845,
+        "min": -3.30896,
+        "max": -0.434851,
+        "of_member_mean": -0.748074
+      },
+      "zero_epoch_share": 0.265,
+      "reason": "worse than the published formula (-0.7%); against its twin `lin-img`: -0.8% (p 0.817), so no gain from the network part is shown; against the linear regression on the static inputs: -0.2% (p 0.629)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.96 in A and 0.93 in B (published 1.05, 0.93); pattern loss 0.4157 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "img-s",
+      "architecture": "image network",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 2580,
+      "seconds_per_refit": 82.4,
+      "gain_vs_published": {
+        "A": -5.78957,
+        "B": 6.03451,
+        "A+B": -0.539074
+      },
+      "raw_p_vs_published": 0.6213,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.8362,
+        "sd": 2.11338,
+        "min": -6.03136,
+        "max": 0.832853,
+        "of_member_mean": -0.539074
+      },
+      "zero_epoch_share": 0.265,
+      "reason": "worse than the published formula (-0.5%); against its twin `lin-img`: -5.0% (p 0.998), so no gain from the network part is shown; against the linear regression on the static inputs: -1.5% (p 0.981)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 1.00 in A and 0.96 in B (published 1.03, 0.82); pattern loss 0.1991 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "img-s",
+      "architecture": "image network",
+      "target": "realized variance, 1 day",
+      "parameters": 2580,
+      "seconds_per_refit": 82.4,
+      "gain_vs_published": {
+        "A": 9.2239,
+        "B": 23.0263,
+        "A+B": 17.1762
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.5045,
+        "sd": 1.06652,
+        "min": 14.0801,
+        "max": 17.9899,
+        "of_member_mean": 17.1762
+      },
+      "zero_epoch_share": 0.265,
+      "reason": "against its twin `lin-img`: -4.0% (p 1), so no gain from the network part is shown; against the linear regression on the static inputs: -0.4% (p 0.724)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.96 in A and 0.95 in B (published 0.80, 0.67); pattern loss 0.2327 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "img-s",
+      "architecture": "image network",
+      "target": "realized variance, 7 days",
+      "parameters": 2580,
+      "seconds_per_refit": 82.4,
+      "gain_vs_published": {
+        "A": -1.31418,
+        "B": 35.2738,
+        "A+B": 17.7802
+      },
+      "raw_p_vs_published": 0.003507,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.7676,
+        "sd": 2.69923,
+        "min": 11.1497,
+        "max": 20.1447,
+        "of_member_mean": 17.7802
+      },
+      "zero_epoch_share": 0.265,
+      "reason": "against its twin `lin-img`: -3.5% (p 0.956), so no gain from the network part is shown; against the linear regression on the static inputs: -2.5% (p 0.994)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 1.03 in A and 0.99 in B (published 0.84, 0.63); pattern loss 0.1673 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "img-m",
+      "architecture": "image network",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 17436,
+      "seconds_per_refit": 38.8,
+      "gain_vs_published": {
+        "A": -0.37269,
+        "B": -0.499068,
+        "A+B": -0.440723
+      },
+      "raw_p_vs_published": 0.682243,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -1.43495,
+        "sd": 0.468651,
+        "min": -2.09041,
+        "max": -0.68422,
+        "of_member_mean": -0.440723
+      },
+      "zero_epoch_share": 0.185,
+      "reason": "worse than the published formula (-0.4%); against its twin `lin-img`: -0.5% (p 0.73), so no gain from the network part is shown; against the linear regression on the static inputs: +0.1% (p 0.327)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 0.96 in A and 0.94 in B (published 1.05, 0.93); pattern loss 0.4156 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "img-m",
+      "architecture": "image network",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 17436,
+      "seconds_per_refit": 38.8,
+      "gain_vs_published": {
+        "A": -7.33714,
+        "B": 6.98007,
+        "A+B": -0.979563
+      },
+      "raw_p_vs_published": 0.6308,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -4.33799,
+        "sd": 3.91467,
+        "min": -10.0817,
+        "max": 0.36851,
+        "of_member_mean": -0.979563
+      },
+      "zero_epoch_share": 0.185,
+      "reason": "worse than the published formula (-1.0%); against its twin `lin-img`: -5.5% (p 0.926), so no gain from the network part is shown; against the linear regression on the static inputs: -2.0% (p 0.748)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 1.06 in A and 0.98 in B (published 1.03, 0.82); pattern loss 0.1979 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "img-m",
+      "architecture": "image network",
+      "target": "realized variance, 1 day",
+      "parameters": 17436,
+      "seconds_per_refit": 38.8,
+      "gain_vs_published": {
+        "A": 9.5986,
+        "B": 23.6265,
+        "A+B": 17.6808
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.8662,
+        "sd": 0.415819,
+        "min": 16.1949,
+        "max": 17.427,
+        "of_member_mean": 17.6808
+      },
+      "zero_epoch_share": 0.185,
+      "reason": "against its twin `lin-img`: -3.4% (p 0.996), so no gain from the network part is shown; against the linear regression on the static inputs: +0.2% (p 0.327)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 0.97 in A and 0.98 in B (published 0.80, 0.67); pattern loss 0.2318 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "img-m",
+      "architecture": "image network",
+      "target": "realized variance, 7 days",
+      "parameters": 17436,
+      "seconds_per_refit": 38.8,
+      "gain_vs_published": {
+        "A": -0.293766,
+        "B": 35.1746,
+        "A+B": 18.2163
+      },
+      "raw_p_vs_published": 0.00754204,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.6279,
+        "sd": 3.13658,
+        "min": 13.2905,
+        "max": 21.8434,
+        "of_member_mean": 18.2163
+      },
+      "zero_epoch_share": 0.185,
+      "reason": "against its twin `lin-img`: -3.0% (p 0.845), so no gain from the network part is shown; against the linear regression on the static inputs: -2.0% (p 0.806)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 1.06 in A and 1.00 in B (published 0.84, 0.63); pattern loss 0.1677 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-img",
+      "architecture": "image network",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 5832,
+      "seconds_per_refit": 125.5,
+      "gain_vs_published": {
+        "A": 0.264681,
+        "B": -0.153125,
+        "A+B": 0.039766
+      },
+      "raw_p_vs_published": 0.5134,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -0.110838,
+        "sd": 0.502368,
+        "min": -1.16384,
+        "max": 0.530193,
+        "of_member_mean": 0.039766
+      },
+      "zero_epoch_share": 0.18250000000000002,
+      "reason": "against the linear regression on the static inputs: +0.6% (p 0.226)",
+      "reason_status": "MEASURED (ols)",
+      "level": "outcome over forecast 0.95 in A and 1.04 in B (published 1.05, 0.93); pattern loss 0.4151 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-img",
+      "architecture": "image network",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 5832,
+      "seconds_per_refit": 125.5,
+      "gain_vs_published": {
+        "A": 2.76736,
+        "B": 6.17283,
+        "A+B": 4.27956
+      },
+      "raw_p_vs_published": 0.0503,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 4.17437,
+        "sd": 0.215667,
+        "min": 3.82619,
+        "max": 4.54095,
+        "of_member_mean": 4.27956
+      },
+      "zero_epoch_share": 0.18250000000000002,
+      "reason": "against the linear regression on the static inputs: +3.3% (p 0.0172)",
+      "reason_status": "MEASURED (ols)",
+      "level": "outcome over forecast 1.04 in A and 1.00 in B (published 1.03, 0.82); pattern loss 0.1998 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-img",
+      "architecture": "image network",
+      "target": "realized variance, 1 day",
+      "parameters": 5832,
+      "seconds_per_refit": 125.5,
+      "gain_vs_published": {
+        "A": 11.6457,
+        "B": 26.8139,
+        "A+B": 20.3849
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 20.2329,
+        "sd": 0.327646,
+        "min": 19.438,
+        "max": 20.7484,
+        "of_member_mean": 20.3849
+      },
+      "zero_epoch_share": 0.18250000000000002,
+      "reason": "against the linear regression on the static inputs: +3.5% (p 0.00353)",
+      "reason_status": "MEASURED (ols)",
+      "level": "outcome over forecast 0.99 in A and 1.02 in B (published 0.80, 0.67); pattern loss 0.2221 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "lin-img",
+      "architecture": "image network",
+      "target": "realized variance, 7 days",
+      "parameters": 5832,
+      "seconds_per_refit": 125.5,
+      "gain_vs_published": {
+        "A": 5.22206,
+        "B": 34.6355,
+        "A+B": 20.5722
+      },
+      "raw_p_vs_published": 0.0003,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 20.3608,
+        "sd": 0.45078,
+        "min": 19.3277,
+        "max": 20.7853,
+        "of_member_mean": 20.5722
+      },
+      "zero_epoch_share": 0.18250000000000002,
+      "reason": "against the linear regression on the static inputs: +1.0% (p 0.264)",
+      "reason_status": "MEASURED (ols)",
+      "level": "outcome over forecast 1.03 in A and 0.99 in B (published 0.84, 0.63); pattern loss 0.1690 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "level-32",
+      "architecture": "level tracking",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 3324,
+      "seconds_per_refit": 7.3,
+      "gain_vs_published": {
+        "A": -5.54375,
+        "B": 3.1847,
+        "A+B": -0.84501
+      },
+      "raw_p_vs_published": 0.6939,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -0.581127,
+        "sd": 0.816296,
+        "min": -1.81792,
+        "max": 1.26603,
+        "of_member_mean": 0.509759
+      },
+      "zero_epoch_share": 0.23500000000000001,
+      "reason": "worse than the published formula (-0.8%); against its twin `level-nonet`: -1.3% (p 0.93), so no gain from the network part is shown; against the linear regression on the static inputs: -0.3% (p 0.574)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 1.00 in A and 1.02 in B (published 1.05, 0.93); pattern loss 0.4020 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "level-32",
+      "architecture": "level tracking",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 3324,
+      "seconds_per_refit": 7.3,
+      "gain_vs_published": {
+        "A": -18.092,
+        "B": 3.13707,
+        "A+B": -8.66518
+      },
+      "raw_p_vs_published": 0.966937,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -3.74151,
+        "sd": 2.37925,
+        "min": -8.14912,
+        "max": -0.44424,
+        "of_member_mean": -1.40911
+      },
+      "zero_epoch_share": 0.23500000000000001,
+      "reason": "worse than the published formula (-8.7%); against its twin `level-nonet`: -1.4% (p 0.819), so no gain from the network part is shown; against the linear regression on the static inputs: -9.7% (p 0.998)",
+      "reason_status": "MEASURED (mean loss; twin; ols)",
+      "level": "outcome over forecast 1.06 in A and 1.05 in B (published 1.03, 0.82); pattern loss 0.2048 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "level-32",
+      "architecture": "level tracking",
+      "target": "realized variance, 1 day",
+      "parameters": 3324,
+      "seconds_per_refit": 7.3,
+      "gain_vs_published": {
+        "A": 4.40119,
+        "B": 27.3341,
+        "A+B": 17.614
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 17.2865,
+        "sd": 0.967097,
+        "min": 16.4102,
+        "max": 19.3528,
+        "of_member_mean": 18.534
+      },
+      "zero_epoch_share": 0.23500000000000001,
+      "reason": "against its twin `level-nonet`: -2.2% (p 0.949), so no gain from the network part is shown; against the linear regression on the static inputs: +0.1% (p 0.504)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 1.00 in A and 1.02 in B (published 0.80, 0.67); pattern loss 0.2206 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "level-32",
+      "architecture": "level tracking",
+      "target": "realized variance, 7 days",
+      "parameters": 3324,
+      "seconds_per_refit": 7.3,
+      "gain_vs_published": {
+        "A": -16.9483,
+        "B": 29.3082,
+        "A+B": 7.19182
+      },
+      "raw_p_vs_published": 0.2318,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 12.895,
+        "sd": 1.62471,
+        "min": 10.4783,
+        "max": 15.2991,
+        "of_member_mean": 14.2689
+      },
+      "zero_epoch_share": 0.23500000000000001,
+      "reason": "against its twin `level-nonet`: -3.4% (p 0.96), so no gain from the network part is shown; against the linear regression on the static inputs: -15.7% (p 1)",
+      "reason_status": "MEASURED (twin; ols)",
+      "level": "outcome over forecast 1.07 in A and 1.05 in B (published 0.84, 0.63); pattern loss 0.1815 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "level-nonet",
+      "architecture": "level tracking",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 120,
+      "seconds_per_refit": 0.0,
+      "gain_vs_published": {
+        "A": -2.42977,
+        "B": 2.96694,
+        "A+B": 0.475412
+      },
+      "raw_p_vs_published": 0.4033,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 1.96003,
+        "sd": 0.0,
+        "min": 1.96003,
+        "max": 1.96003,
+        "of_member_mean": 1.96003
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (early stopping record)",
+      "level": "outcome over forecast 1.01 in A and 1.02 in B (published 1.05, 0.93); pattern loss 0.4029 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "level-nonet",
+      "architecture": "level tracking",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 120,
+      "seconds_per_refit": 0.0,
+      "gain_vs_published": {
+        "A": -14.6851,
+        "B": 2.32323,
+        "A+B": -7.13253
+      },
+      "raw_p_vs_published": 0.961233,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 2.28905,
+        "sd": 4.44089e-16,
+        "min": 2.28905,
+        "max": 2.28905,
+        "of_member_mean": 2.28905
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "worse than the published formula (-7.1%); 100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (mean loss; early stopping record)",
+      "level": "outcome over forecast 1.07 in A and 1.05 in B (published 1.03, 0.82); pattern loss 0.2066 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "level-nonet",
+      "architecture": "level tracking",
+      "target": "realized variance, 1 day",
+      "parameters": 120,
+      "seconds_per_refit": 0.0,
+      "gain_vs_published": {
+        "A": 8.1778,
+        "B": 27.6044,
+        "A+B": 19.3705
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 20.5431,
+        "sd": 3.55271e-15,
+        "min": 20.5431,
+        "max": 20.5431,
+        "of_member_mean": 20.5431
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (early stopping record)",
+      "level": "outcome over forecast 1.00 in A and 1.02 in B (published 0.80, 0.67); pattern loss 0.2198 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "level-nonet",
+      "architecture": "level tracking",
+      "target": "realized variance, 7 days",
+      "parameters": 120,
+      "seconds_per_refit": 0.0,
+      "gain_vs_published": {
+        "A": -11.5005,
+        "B": 30.0857,
+        "A+B": 10.2023
+      },
+      "raw_p_vs_published": 0.1146,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 19.4068,
+        "sd": 0.0,
+        "min": 19.4068,
+        "max": 19.4068,
+        "of_member_mean": 19.4068
+      },
+      "zero_epoch_share": 1.0,
+      "reason": "100% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (early stopping record)",
+      "level": "outcome over forecast 1.07 in A and 1.05 in B (published 0.84, 0.63); pattern loss 0.1795 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gate-16",
+      "architecture": "gate over statistical models",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 884,
+      "seconds_per_refit": 7.7,
+      "gain_vs_published": {
+        "A": 1.16747,
+        "B": 6.23352,
+        "A+B": 3.89465
+      },
+      "raw_p_vs_published": 0.0072,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 3.76475,
+        "sd": 0.309318,
+        "min": 3.23606,
+        "max": 4.19413,
+        "of_member_mean": 3.89465
+      },
+      "zero_epoch_share": 0.18,
+      "reason": "against its twin `gate-const`: +3.0% (p 0.0002)",
+      "reason_status": "MEASURED (twin)",
+      "level": "outcome over forecast 0.98 in A and 0.88 in B (published 1.05, 0.93); pattern loss 0.3821 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gate-16",
+      "architecture": "gate over statistical models",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 884,
+      "seconds_per_refit": 7.7,
+      "gain_vs_published": {
+        "A": 8.83094,
+        "B": 6.38327,
+        "A+B": 7.74405
+      },
+      "raw_p_vs_published": 0.0087,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 7.55619,
+        "sd": 0.448891,
+        "min": 6.90035,
+        "max": 8.31276,
+        "of_member_mean": 7.74405
+      },
+      "zero_epoch_share": 0.18,
+      "reason": "against its twin `gate-const`: -0.4% (p 0.642), so no gain from the network part is shown",
+      "reason_status": "MEASURED (twin)",
+      "level": "outcome over forecast 0.99 in A and 0.85 in B (published 1.03, 0.82); pattern loss 0.1864 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gate-16",
+      "architecture": "gate over statistical models",
+      "target": "realized variance, 1 day",
+      "parameters": 884,
+      "seconds_per_refit": 7.7,
+      "gain_vs_published": {
+        "A": 8.8774,
+        "B": 25.2415,
+        "A+B": 18.3056
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 18.2103,
+        "sd": 0.357808,
+        "min": 17.6308,
+        "max": 18.8227,
+        "of_member_mean": 18.3056
+      },
+      "zero_epoch_share": 0.18,
+      "reason": "against its twin `gate-const`: +1.9% (p 0.026)",
+      "reason_status": "MEASURED (twin)",
+      "level": "outcome over forecast 0.90 in A and 0.86 in B (published 0.80, 0.67); pattern loss 0.2161 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gate-16",
+      "architecture": "gate over statistical models",
+      "target": "realized variance, 7 days",
+      "parameters": 884,
+      "seconds_per_refit": 7.7,
+      "gain_vs_published": {
+        "A": 8.65264,
+        "B": 28.5158,
+        "A+B": 19.0187
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 18.6979,
+        "sd": 0.743621,
+        "min": 17.2983,
+        "max": 19.8594,
+        "of_member_mean": 19.0187
+      },
+      "zero_epoch_share": 0.18,
+      "reason": "against its twin `gate-const`: +1.4% (p 0.182), so no gain from the network part is shown",
+      "reason_status": "MEASURED (twin)",
+      "level": "outcome over forecast 0.95 in A and 0.84 in B (published 0.84, 0.63); pattern loss 0.1713 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gate-const",
+      "architecture": "gate over statistical models",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 36,
+      "seconds_per_refit": 6.8,
+      "gain_vs_published": {
+        "A": 1.24879,
+        "B": 0.576972,
+        "A+B": 0.887135
+      },
+      "raw_p_vs_published": 0.2867,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 0.863632,
+        "sd": 0.147077,
+        "min": 0.709332,
+        "max": 1.1298,
+        "of_member_mean": 0.887135
+      },
+      "zero_epoch_share": 0.2575,
+      "reason": "",
+      "reason_status": "",
+      "level": "outcome over forecast 1.03 in A and 0.87 in B (published 1.05, 0.93); pattern loss 0.4031 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gate-const",
+      "architecture": "gate over statistical models",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 36,
+      "seconds_per_refit": 6.8,
+      "gain_vs_published": {
+        "A": 10.0915,
+        "B": 5.69646,
+        "A+B": 8.13986
+      },
+      "raw_p_vs_published": 0.0015,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 8.00048,
+        "sd": 0.83607,
+        "min": 6.93223,
+        "max": 9.2912,
+        "of_member_mean": 8.13986
+      },
+      "zero_epoch_share": 0.2575,
+      "reason": "",
+      "reason_status": "",
+      "level": "outcome over forecast 1.03 in A and 0.84 in B (published 1.03, 0.82); pattern loss 0.1866 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gate-const",
+      "architecture": "gate over statistical models",
+      "target": "realized variance, 1 day",
+      "parameters": 36,
+      "seconds_per_refit": 6.8,
+      "gain_vs_published": {
+        "A": 10.8346,
+        "B": 21.0635,
+        "A+B": 16.728
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.7181,
+        "sd": 0.0909329,
+        "min": 16.5294,
+        "max": 16.8465,
+        "of_member_mean": 16.728
+      },
+      "zero_epoch_share": 0.2575,
+      "reason": "",
+      "reason_status": "",
+      "level": "outcome over forecast 0.91 in A and 0.84 in B (published 0.80, 0.67); pattern loss 0.2257 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "gate-const",
+      "architecture": "gate over statistical models",
+      "target": "realized variance, 7 days",
+      "parameters": 36,
+      "seconds_per_refit": 6.8,
+      "gain_vs_published": {
+        "A": 8.23647,
+        "B": 26.6782,
+        "A+B": 17.8607
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 17.849,
+        "sd": 0.456341,
+        "min": 17.2735,
+        "max": 18.6237,
+        "of_member_mean": 17.8607
+      },
+      "zero_epoch_share": 0.2575,
+      "reason": "",
+      "reason_status": "",
+      "level": "outcome over forecast 0.96 in A and 0.80 in B (published 0.84, 0.63); pattern loss 0.1653 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "pooled-large",
+      "architecture": "large pooled network",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 1418184,
+      "seconds_per_refit": 65.5,
+      "gain_vs_published": {
+        "A": -0.544163,
+        "B": -3.03704,
+        "A+B": -1.88614
+      },
+      "raw_p_vs_published": 0.97,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -2.00758,
+        "sd": 0.106458,
+        "min": -2.12904,
+        "max": -1.86981,
+        "of_member_mean": -1.88614
+      },
+      "zero_epoch_share": 0.42857142857142855,
+      "reason": "worse than the published formula (-1.9%)",
+      "reason_status": "MEASURED (mean loss)",
+      "level": "outcome over forecast 0.91 in A and 1.00 in B (published 1.05, 0.93); pattern loss 0.4280 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "pooled-large",
+      "architecture": "large pooled network",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 1418184,
+      "seconds_per_refit": 65.5,
+      "gain_vs_published": {
+        "A": 0.399287,
+        "B": 5.17103,
+        "A+B": 2.51819
+      },
+      "raw_p_vs_published": 0.2594,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 2.10979,
+        "sd": 0.801541,
+        "min": 1.03931,
+        "max": 2.96792,
+        "of_member_mean": 2.51819
+      },
+      "zero_epoch_share": 0.42857142857142855,
+      "reason": "",
+      "reason_status": "",
+      "level": "outcome over forecast 0.89 in A and 1.01 in B (published 1.03, 0.82); pattern loss 0.2018 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "pooled-large",
+      "architecture": "large pooled network",
+      "target": "realized variance, 1 day",
+      "parameters": 1418184,
+      "seconds_per_refit": 65.5,
+      "gain_vs_published": {
+        "A": 7.42927,
+        "B": 22.7959,
+        "A+B": 16.2828
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.1396,
+        "sd": 0.198611,
+        "min": 15.8868,
+        "max": 16.372,
+        "of_member_mean": 16.2828
+      },
+      "zero_epoch_share": 0.42857142857142855,
+      "reason": "",
+      "reason_status": "",
+      "level": "outcome over forecast 0.90 in A and 0.99 in B (published 0.80, 0.67); pattern loss 0.2345 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "pooled-large",
+      "architecture": "large pooled network",
+      "target": "realized variance, 7 days",
+      "parameters": 1418184,
+      "seconds_per_refit": 65.5,
+      "gain_vs_published": {
+        "A": 3.22762,
+        "B": 35.848,
+        "A+B": 20.2514
+      },
+      "raw_p_vs_published": 0.0002,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 19.9369,
+        "sd": 0.812626,
+        "min": 18.8954,
+        "max": 20.8783,
+        "of_member_mean": 20.2514
+      },
+      "zero_epoch_share": 0.42857142857142855,
+      "reason": "",
+      "reason_status": "",
+      "level": "outcome over forecast 0.90 in A and 1.03 in B (published 0.84, 0.63); pattern loss 0.1656 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "pooled-nofinetune",
+      "architecture": "large pooled network",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 1418184,
+      "seconds_per_refit": 65.5,
+      "gain_vs_published": {
+        "A": -0.758591,
+        "B": -2.91509,
+        "A+B": -1.91949
+      },
+      "raw_p_vs_published": 0.9715,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -2.0085,
+        "sd": 0.209731,
+        "min": -2.18583,
+        "max": -1.71393,
+        "of_member_mean": -1.91949
+      },
+      "zero_epoch_share": 0.42857142857142855,
+      "reason": "worse than the published formula (-1.9%)",
+      "reason_status": "MEASURED (mean loss)",
+      "level": "outcome over forecast 0.98 in A and 1.01 in B (published 1.05, 0.93); pattern loss 0.4275 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "pooled-nofinetune",
+      "architecture": "large pooled network",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 1418184,
+      "seconds_per_refit": 65.5,
+      "gain_vs_published": {
+        "A": 0.325906,
+        "B": 5.69204,
+        "A+B": 2.70874
+      },
+      "raw_p_vs_published": 0.2079,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 2.42985,
+        "sd": 0.703929,
+        "min": 1.48414,
+        "max": 3.17196,
+        "of_member_mean": 2.70874
+      },
+      "zero_epoch_share": 0.42857142857142855,
+      "reason": "",
+      "reason_status": "",
+      "level": "outcome over forecast 1.00 in A and 1.02 in B (published 1.03, 0.82); pattern loss 0.2005 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "pooled-nofinetune",
+      "architecture": "large pooled network",
+      "target": "realized variance, 1 day",
+      "parameters": 1418184,
+      "seconds_per_refit": 65.5,
+      "gain_vs_published": {
+        "A": 7.24682,
+        "B": 22.896,
+        "A+B": 16.2631
+      },
+      "raw_p_vs_published": 0.0001,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 16.1487,
+        "sd": 0.350917,
+        "min": 15.7625,
+        "max": 16.6117,
+        "of_member_mean": 16.2631
+      },
+      "zero_epoch_share": 0.42857142857142855,
+      "reason": "",
+      "reason_status": "",
+      "level": "outcome over forecast 0.93 in A and 1.00 in B (published 0.80, 0.67); pattern loss 0.2343 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "pooled-nofinetune",
+      "architecture": "large pooled network",
+      "target": "realized variance, 7 days",
+      "parameters": 1418184,
+      "seconds_per_refit": 65.5,
+      "gain_vs_published": {
+        "A": 3.50038,
+        "B": 36.2259,
+        "A+B": 20.579
+      },
+      "raw_p_vs_published": 0.0003,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 20.3372,
+        "sd": 0.69542,
+        "min": 19.4234,
+        "max": 21.109,
+        "of_member_mean": 20.579
+      },
+      "zero_epoch_share": 0.42857142857142855,
+      "reason": "",
+      "reason_status": "",
+      "level": "outcome over forecast 0.98 in A and 1.04 in B (published 0.84, 0.63); pattern loss 0.1643 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "large-solo",
+      "architecture": "large pooled network",
+      "target": "Garman-Klass, 1 day",
+      "parameters": 1418184,
+      "seconds_per_refit": 49.3,
+      "gain_vs_published": {
+        "A": -0.679713,
+        "B": -13.1901,
+        "A+B": -7.41439
+      },
+      "raw_p_vs_published": 0.996318,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -7.26324,
+        "sd": 1.19968,
+        "min": -8.11359,
+        "max": -5.56664,
+        "of_member_mean": -7.41439
+      },
+      "zero_epoch_share": 0.5714285714285714,
+      "reason": "worse than the published formula (-7.4%); 57% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (mean loss; early stopping record)",
+      "level": "outcome over forecast 0.96 in A and 0.90 in B (published 1.05, 0.93); pattern loss 0.4644 in B against 0.4125 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "large-solo",
+      "architecture": "large pooled network",
+      "target": "Garman-Klass, 7 days",
+      "parameters": 1418184,
+      "seconds_per_refit": 49.3,
+      "gain_vs_published": {
+        "A": -4.79743,
+        "B": -37.6871,
+        "A+B": -19.4021
+      },
+      "raw_p_vs_published": 0.995436,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": -18.7312,
+        "sd": 3.08568,
+        "min": -22.6112,
+        "max": -15.0616,
+        "of_member_mean": -19.4021
+      },
+      "zero_epoch_share": 0.5714285714285714,
+      "reason": "worse than the published formula (-19.4%); 57% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (mean loss; early stopping record)",
+      "level": "outcome over forecast 0.98 in A and 0.93 in B (published 1.03, 0.82); pattern loss 0.2905 in B against 0.1950 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "large-solo",
+      "architecture": "large pooled network",
+      "target": "realized variance, 1 day",
+      "parameters": 1418184,
+      "seconds_per_refit": 49.3,
+      "gain_vs_published": {
+        "A": 9.35989,
+        "B": 10.4999,
+        "A+B": 10.0167
+      },
+      "raw_p_vs_published": 0.019,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 10.1424,
+        "sd": 2.02463,
+        "min": 8.25445,
+        "max": 12.9506,
+        "of_member_mean": 10.0167
+      },
+      "zero_epoch_share": 0.5714285714285714,
+      "reason": "57% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (early stopping record)",
+      "level": "outcome over forecast 0.97 in A and 0.93 in B (published 0.80, 0.67); pattern loss 0.2694 in B against 0.2314 for the published formula"
+    },
+    {
+      "kind": "architecture",
+      "candidate": "large-solo",
+      "architecture": "large pooled network",
+      "target": "realized variance, 7 days",
+      "parameters": 1418184,
+      "seconds_per_refit": 49.3,
+      "gain_vs_published": {
+        "A": 1.65761,
+        "B": 5.02334,
+        "A+B": 3.4141
+      },
+      "raw_p_vs_published": 0.3893,
+      "inside_model_confidence_set": true,
+      "seed_spread": {
+        "mean": 3.8417,
+        "sd": 2.92357,
+        "min": -0.176471,
+        "max": 6.69436,
+        "of_member_mean": 3.4141
+      },
+      "zero_epoch_share": 0.5714285714285714,
+      "reason": "57% of members and heads stopped at zero epochs: on the held-out last 15% of the training time the trained network was not better than its untrained start",
+      "reason_status": "MEASURED (early stopping record)",
+      "level": "outcome over forecast 1.01 in A and 0.96 in B (published 0.84, 0.63); pattern loss 0.2448 in B against 0.1652 for the published formula"
+    },
+    {
+      "kind": "attempt",
+      "candidate": "download of the Binance list, first attempt",
+      "outcome": "crashed",
+      "reason": "pair names in other scripts cannot be put into a request line; rule restricted to names of capital letters and digits; no file had been loaded",
+      "reason_status": "MEASURED (logs/fetch-binance.attempt1-crashed.log)"
+    },
+    {
+      "kind": "attempt",
+      "candidate": "patch transformer over 120 days (480 patches)",
+      "outcome": "abandoned before the protocol was hashed",
+      "reason": "more than five minutes per yearly refit on simulated prices; replaced by 90 days with three members",
+      "reason_status": "MEASURED (rehearsal timing)"
+    },
+    {
+      "kind": "attempt",
+      "candidate": "own GRU cell for the large network (2 x 384 units)",
+      "outcome": "abandoned before the protocol was hashed",
+      "reason": "166 seconds for a fit that stopped at once (64 time steps as single operations on the GPU); replaced by the library GRU",
+      "reason_status": "MEASURED (rehearsal timing)"
+    },
+    {
+      "kind": "attempt",
+      "candidate": "image network with a first layer at full 10-minute resolution",
+      "outcome": "abandoned before the protocol was hashed",
+      "reason": "more than three minutes per yearly refit; first layer now reads 80 minutes at a step of 40",
+      "reason_status": "MEASURED (rehearsal timing)"
+    },
+    {
+      "kind": "attempt",
+      "candidate": "large networks at learning rate 0.0005",
+      "outcome": "changed before the protocol was hashed",
+      "reason": "on simulated prices they never improved on their linear start within the patience; rate lowered to 0.0002 and 0.0001",
+      "reason_status": "MEASURED on simulated prices; that the lower rate is right for real prices is a GUESS"
+    },
+    {
+      "kind": "attempt",
+      "candidate": "GRU configurations on CPU workers (deciding run)",
+      "outcome": "stopped after five minutes without a finished refit, moved to the GPU",
+      "reason": "outside load on the Mac (load average about 100, another job's compiler runs); device only, no setting changed; no GRU result existed",
+      "reason_status": "MEASURED (logs/real-cpu1.log empty, process table)"
+    }
+  ]
+}

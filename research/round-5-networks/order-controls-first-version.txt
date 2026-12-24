@@ -1,0 +1,36 @@
+#!/bin/zsh
+# Controls and explanations that need extra fits. usage: run_controls.sh TAG shuffle|curve|coins
+set -u
+cd "$(dirname "$0")/.."
+PY=python3.14
+TAG=$1; WHAT=$2
+export OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+Y=--years=2020,2021,2022,2023,2024,2025,2026
+T0=$(date +%s)
+if [[ $WHAT == shuffle ]]; then
+  $PY scripts/run_nets.py $TAG cpu gru-16,mlp-32,level-32 $Y --shuffle --variant=shuffle > logs/$TAG-shuffle-cpu0.log 2>&1 &
+  $PY scripts/run_nets.py $TAG cpu harconv-4 $Y --shuffle --variant=shuffle > logs/$TAG-shuffle-cpu1.log 2>&1 &
+  $PY scripts/run_nets.py $TAG mps patch-60,img-s $Y --shuffle --variant=shuffle > logs/$TAG-shuffle-mps.log 2>&1 &
+  wait
+  $PY scripts/post.py $TAG shuffle > logs/$TAG-post-shuffle.log 2>&1
+fi
+if [[ $WHAT == curve ]]; then
+  for s in 25 50; do
+    $PY scripts/run_nets.py $TAG cpu gru-16,harconv-4,mlp-32,level-32 $Y --share=0.$s --variant=share$s > logs/$TAG-share$s-cpu.log 2>&1 &
+  done
+  $PY scripts/run_nets.py $TAG mps img-s $Y --share=0.25 --variant=share25 > logs/$TAG-share25-mps.log 2>&1
+  $PY scripts/run_nets.py $TAG mps img-s $Y --share=0.50 --variant=share50 > logs/$TAG-share50-mps.log 2>&1
+  wait
+  $PY scripts/post.py $TAG curve > logs/$TAG-post-curve.log 2>&1
+fi
+if [[ $WHAT == coins ]]; then
+  YC=--years=2019,2020,2021,2022,2023,2024,2025,2026
+  for c in eth ltc xrp bch xlm; do
+    $PY scripts/run_nets.py $TAG cpu ols,gru-16,mlp-32,level-32,gate-16 $YC --coin=$c --E=5 > logs/$TAG-coin-$c.log 2>&1 &
+  done
+  for c in eth ltc xrp bch xlm; do
+    $PY scripts/run_nets.py $TAG mps patch-60 $YC --coin=$c --E=3 > logs/$TAG-coin-$c-mps.log 2>&1
+  done
+  wait
+fi
+echo "CONTROLS $WHAT DONE $(( $(date +%s) - T0 ))s"

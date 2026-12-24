@@ -144,3 +144,19 @@ round4/global/data/treasury/yield_2023.csv,19098,edb7f3904e11dcaa502cdcc03ad9b1b
 round4/global/data/treasury/yield_2024.csv,19098,6775840b76cd7fd41121f61d6f6c60184eca6b2ba49954ec7372c463cbeef34d,US Treasury,2024-01-02,2024-12-31,2026-12-24T00:01Z,round-4-global/fetch.py
 round4/global/data/treasury/yield_2025.csv,20155,cf2fa3da7f160384b63d2ead698532b1d76cd9f789ce4911e2304db85b14e6d5,US Treasury,2025-01-02,2025-12-31,2026-12-24T00:01Z,round-4-global/fetch.py
 round4/global/data/treasury/yield_2026.csv,19955,5d8af37f48dbde974833d672ac9d5c61959897fbbf2ada7d84d2004cca038331,US Treasury,2026-01-02,2026-12-23,2026-12-24T00:01Z,round-4-global/fetch.py
+round5/neural/data/binance/ADAUSDT-1h.npz,1364465,554f979ca92bf7156d98a8cf4a3edad15b830815b566920905bad5d0561cfdf3,Binance,2018-04-17,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/BCCUSDT-1h.npz,177015,d55250d756ae5433b1caaa3de6300c01fe2bd235280425bfc30ae1b04d2614b9,Binance,2017-11-11,2018-11-20,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/BNBUSDT-1h.npz,1443826,e1247864db3225572352c4cfa36cfa4a0bf19ce857936dea858f4006b919ca69,Binance,2017-11-06,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/EOSUSDT-1h.npz,1040284,78e5e9ccadf188cc8aaa7a1931b5f61309533f4989e295745c2ac47c061f31c7,Binance,2018-05-28,2025-05-26,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/ETCUSDT-1h.npz,1222230,385bacc1a032778d4b9b7f684decd44d5d1cdfabc6c725a27d8b6c8788cbc0d4,Binance,2018-06-12,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/ETHUSDT-1h.npz,1567389,6183cac39780acd40a7256044175f4aaa7328df66c435121098c2833006fed9d,Binance,2017-08-17,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/ICXUSDT-1h.npz,1100924,aee543c4105b3eac270356e506ab6c697e7ebeaf739cda66c8cf8e4d28757550,Binance,2018-06-13,2026-09-03,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/IOTAUSDT-1h.npz,1121729,414bf28d1c16eed6beca2e52a0fb2af4a07131c3641176612ca359fed400118b,Binance,2018-05-31,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/LTCUSDT-1h.npz,1346332,b434404e0782f95d95b1fdd86709f0b1949bbb046878f1d88269afae596b322f,Binance,2017-12-13,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/NEOUSDT-1h.npz,1249156,0a36948718953c9982548acb30da76e29746fdc5634ebc86b3a8183c098d6c16,Binance,2017-11-20,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/ONTUSDT-1h.npz,1188118,2e55c42f34889b18e02c9c02859037cfe15555cc88d6a95a996afe0c9e50eea3,Binance,2018-06-08,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/QTUMUSDT-1h.npz,1137640,5bc03f06910740c350645cacc17f9246238706f89cfbf91735bd3642a5223dc2,Binance,2018-03-19,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/TRXUSDT-1h.npz,1313882,c3f723a77333b1dbe6d26bcfaff6a48db294083bc99cd25287ab2e4e3a2473f0,Binance,2018-06-11,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/VENUSDT-1h.npz,20618,c37217b13f77ea11f8a84d4b0fb0c38ba3ef172d6f67bc62e69a29e4823fcfec,Binance,2018-06-22,2018-10-19,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/XLMUSDT-1h.npz,1245158,90db6cbf6e09bc66101ea59d1b173662d17eca4efa5dd10b4e49ca6fef02bc9d,Binance,2018-05-31,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py
+round5/neural/data/binance/XRPUSDT-1h.npz,1374750,c048ab4f4496aebc16b459736b7a4c7b4808cef75642a386286c357566ea31a2,Binance,2018-05-04,2026-11-30,2026-12-24T10:32Z,round-5-networks/fetch_binance.py

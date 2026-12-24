@@ -1,0 +1,15 @@
+#!/bin/zsh
+# Amendment 1 (2026-12-24 12:24 CET, during the deciding run, before any GRU result existed):
+# the two CPU workers that held the GRU configurations were stopped, because under heavy
+# outside load on this Mac the hand-written GRU cell had not finished one refit in five minutes.
+# Their configurations are run here instead: both GRUs on the GPU, the rest on the CPU.
+# Architectures, seeds, training rules and all other settings are unchanged (scripts/configs.py).
+set -u
+cd "$(dirname "$0")/.."
+PY=python3.14
+export OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+$PY scripts/run_nets.py real mps3 gru-16,gru-64 > logs/real-mps3.log 2>&1 &
+$PY scripts/run_nets.py real cpu harconv-1,mlp-32,level-32,level-nonet > logs/real-cpu1b.log 2>&1 &
+$PY scripts/run_nets.py real cpu harconv-4,mlp-128 > logs/real-cpu2b.log 2>&1 &
+wait
+echo "RESUME WORKERS DONE"

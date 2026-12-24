@@ -1,0 +1,55 @@
+# SHA-256 before the first real run. Time: 2026-12-24 12:16:52 CET (2026-12-24T11:16:52Z)
+a2e99e87f39947feb11e84118de4ebb1b474058c6ee708a7d8d9322950b4acab  PROTOCOL.md
+24646b7376e40f8f96d5ff00cfb9dcab81338032866837f2aa85eedf0b6a17bd  BRIEF.md
+0a88a46c426f1db11dfc2f82723fba0471ab6d89f4361dfd95a47c7c607200fd  ../ROUND5-COMMON.md
+c5f2d29988963f20f9197ca6418fd7c0be848fd17561a1fd9898e0663d72bdc5  scripts/choose_family.py
+fbe8516fc8518cf5088ee05d48f85fdb0c7d2140af319ebd376f0b8978532de2  scripts/combine.py
+60a9dcd61498de37732f1b1e0f147e09909ca5d36bfb70a3a3163673afbe79c2  scripts/configs.py
+545fda7e1cb05311e1f0033ea1adddbac7b870a3c8070780fbb0c21b36b2613b  scripts/fetch_binance.py
+fae8128a73318ac55786a9ffcf1912af6a8e8863ca4bbc60dae9ab1f6ce05a3a  scripts/forecast.py
+d5f9e853ac1e922263e89c0b12f174e8f542af21ecc12414ff64805f2619eb34  scripts/leak.py
+394ce9049ae2e5dab5d9c1d182a270e1069d26c737cd2efb17e38eb068fd44a6  scripts/models.py
+b112806add0943fa887128ff0246aaf43a327dc8aa0bd6edd9515396aaaf40dd  scripts/nets.py
+69a769c07fa9c099f8d455b0bf3c3fa79bcd9cfb372de61e1f6f4db5a31852ee  scripts/post.py
+ea3ba07b3ee8a73cc67ee8e2c7bbc3ca9203699e98ab1dabceb4076d5a867d5e  scripts/prep.py
+6c6ccf5db20680f75981fa60559f5c90956e6c494370e3aad76c04ddd4a07fef  scripts/run_nets.py
+cef81d1056d92b47037ebebdf61e8d216af7709a75c10e7b328d17bcba7305a9  scripts/run_pool.py
+2f1e00db1120b311fe11a4cfbd4cc1e50651e409efe2a2d05cf3d01f407567c8  scripts/run_all.sh
+b8b830bf062497846c1cbd3aa3d67f32c98e74e6f4ef79d650bebf8eff85ced8  scripts/run_controls.sh
+6ddde1c63d6eb52717c81e497a1fb20b720ed4ca99c0f8171b8b2840bc4d7f1d  scripts/fast.c
+7d97859a7f6bc67194bbf90386d11f8b226c5b495cf78c6074e988ac9ccb25a1  scripts/libfast.dylib
+468dd774295be9ba553b57672719ff2176fda4d4bd5f991e27c30c00459e4392  data/binance/fetch-log.json
+# No model, test or preparation step of this lane had run on real prices when this was written; out/ held simulated runs only (sim*).
+# fetch_binance.py had downloaded and stored the Binance bars and printed counts, dates and gaps only.
+
+# After the run. Time: 2026-12-24 13:43:29 CET
+# First output of the deciding run (finished 13:07:42 CET), kept read-only:
+85889019b158cdfebc9878b5f054f57f353855ea87dbd1b65fccad6fa20ac998  run1/results.json
+54ce0d3439d9ef74d1153f11da866721164da95e6379b8d30f54a2e6482d81e4  run1/forecasts.npz
+e7dfc7d5d882149719ef3832978687baf0ba9d80af10f2f8b9b6425a044ecee5  run1/real-combine.log
+bd70a4051b5436123076d28e49f2aefef83efd6e41afe0ad978241301131fd85  run1/family-scores.txt
+# Deliverables and scripts written or changed after the hash of the protocol:
+ee44391b23d6850388102ec90ab8df8424e30b0e222906dfdf5644ba2a186f36  REPORT.md
+f86e21cca0b0748d2b0bf4d7e2bd5d5df93ef7708c5f6b85bbf1528eb77a4ba2  worked.md
+01c17f2cc8f93c71ed5a2ad144bbafffeac7092546aa5d018286d1f4438f4ff0  failed.md
+218f4afbdd1f9462b1b074988432e7507ea6ddf671f3ebd6475ffbcf346e50a2  failures.json
+5a405a31153881cab5a866cce7b653e15126ad9663bd9e4b5e67fbdbe49929de  results.json
+31b35a1e2da73f523e19534cc82fa4946c593391b97fd964ba32e4f82d4e202e  AMENDMENTS.md
+54ce0d3439d9ef74d1153f11da866721164da95e6379b8d30f54a2e6482d81e4  out/forecasts.npz
+e825058526b1e8dbef7cb6a1f3a46c7af3ed4f7c17b0832ba62d26d866f47604  out/README
+e63d14dace67aeba0684d7d82c5105733cc06c043839097692d84acdf96be68e  out/leak-real.json
+d2f1a51ae980f11f84c28e7d9274a8c1d6f064eb30d19562f461a7da92082bb8  out/real/post-shuffle.json
+819c52adff261d3b597590404716c4c389cbc07848e4c49f8a67b09c894f3de8  out/real/post-coins.json
+61f6bf83ae328a02ffc052b42f1e9517336060ba937791637883bade4137078e  out/real/post-curve.json
+784fdfb9e1fcfd3688f2938b93e1565331ef7ca636e4f16cadb98140b0ed2ff3  out/real/extra-checks.json
+4d639a9bb86ba8820ac0ea78803464f87586186a41b7e8eb81ea6e8e23a86c3c  out/real/tables.md
+6f16e8bdf4117dafcd1dc88a5b65f5d02a103e98d43c328b9a61251c132a5302  scripts/run_resume.sh
+bcd8df036a3321a0d0442571883ca300c1e3112bc12b5eeb70faea554b25c88e  scripts/run_finish.sh
+f90fceb6d19e22af9005cc67089573bd239995e258afc98968d29c5670f97272  scripts/run_controls.sh
+b8b830bf062497846c1cbd3aa3d67f32c98e74e6f4ef79d650bebf8eff85ced8  scripts/run_controls.hashed-version.sh
+a79ce02fb0d79290707072c22f62681e7781c5d8b76973fc1cce4891c610adc2  scripts/extra.py
+3abe8e720dea918aafb5d092a5366ab78666df3f5c17c24c1078aeb49e92c1c4  scripts/report.py
+f83f8efa5b1cc4d767fd20c3148b517552f58bf2620ae1dc071556ab34c56757  scripts/writeup.py
+2ce3191fe2b5dd1ae9366f1ccdffabf2065fed6feb162c1e1fe550818b7fb61b  scripts/assemble.py
+# PROTOCOL.md and every script hashed above before the run are unchanged, except scripts/run_controls.sh (amendment 2; the hashed version is run_controls.hashed-version.sh).
+# AMENDMENTS.md after item 12 (13:44 CET): abf95e8cc5e48030ad73e045af5daeac02d56f9dc905ab0eb2ae5542d0d08424

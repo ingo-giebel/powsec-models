@@ -15,7 +15,7 @@ directory with that structure. The checks of other people's work use one more pa
 
     uv run --project programs/python --locked --with statsmodels==0.15.0 python research/run.py start
 
-The networks of round 4 also need PyTorch and an Apple graphics chip; the risk models need a C
+The networks of rounds 4 and 5 also need PyTorch and an Apple graphics chip; the risk models need a C
 compiler, the economic data the program pdftotext. Without them, everything else still works.
 """
 
@@ -45,6 +45,13 @@ SECOND, AUDIT_4 = "round4/second-program", "round4/audit"
 COINS, REVIEW_4 = "round4/followup-coins", "round4/review"
 READ_4 = "m4-revision/independent-read-4"
 UNITS = f"{READ_4}/statistics"
+NETWORKS_5, VALUE_5 = "round5/neural", "round5/value"
+MEMORY_5, SECOND_5 = "round5/short-memory", "round5/lead-check"
+FITS = ["scripts/run_nets.py", "real"]
+TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
+COIN_YEARS = "--years=2019,2020,2021,2022,2023,2024,2025,2026"
+ON_CPU = "ols,lin-seq,lin-patch,harconv-1,harconv-4,harconv-8,har10-ols,mlp-32,mlp-128,lin-ms,lin-img,level-32,level-nonet,gate-16,gate-const"
+ON_GPU = "patch-60,patch-90,img-s,img-m,gru-16,gru-64"
 FIRST_RUN = {"SKIP_FLAT": "0"}
 
 # name: (folder, arguments, file for the printed output, extra environment)
@@ -122,6 +129,16 @@ OFFLINE = {
     "round-4-global-failures": (GLOBAL, ["scripts/deliver.py"], None, {}),
     "check-round-4-risk": (SECOND, ["check_risk.py"], "check_risk.txt", {}),
     "check-round-4-global": (SECOND, ["check_global.py"], "check_global.txt", {}),
+    "round-5-value-rehearsal": (VALUE_5, ["unit.py"], "sim2.log", {}),
+    "round-5-value": (VALUE_5, ["swings.py", "real"], "run1.log", {}),
+    "round-5-value-grid": (VALUE_5, ["grid.py"], "grid.log", {}),
+    "round-5-value-thresholds": (VALUE_5, ["thresholds.py"], "thresholds.log", {}),
+    "round-5-value-failures": (VALUE_5, ["assemble.py"], "assemble.log", {}),
+    "check-round-5-value": (SECOND_5, ["check_value.py"], "check_value.log", {}),
+    "check-round-5-value-loss": (SECOND_5, ["check_value2.py"], "check_value2.log", {}),
+    "check-round-5-value-tests": (SECOND_5, ["check_value3.py"], "check_value3.log", {}),
+    "check-round-5-value-grid": (SECOND_5, ["check_value4.py"], "check_value4.log", {}),
+    "check-round-5-value-holding-period": (SECOND_5, ["hurdle_by_horizon.py"], "hurdle.log", {}),
 }  # fmt: skip
 # These need PyTorch, or stored corrections of the networks that only a run with PyTorch leaves.
 NETWORKS = {
@@ -152,6 +169,37 @@ NETWORKS = {
     "check-round-4-review-match": (REVIEW_4, ["match.py"], "match.txt", {}),
     "check-round-4-review-figures": (REVIEW_4, ["figures.py"], "figures.txt", {}),
     "check-round-4-review-validate": (REVIEW_4, ["validate.py"], "validate.txt", {}),
+    "round-5-networks-prepare": (NETWORKS_5, ["scripts/prep.py", "real"], None, {}),
+    "round-5-networks-fit-cpu": (NETWORKS_5, [*FITS, "cpu", ON_CPU], None, {}),
+    "round-5-networks-fit-gpu": (NETWORKS_5, [*FITS, "mps", ON_GPU], None, {}),
+    "round-5-networks-family": (NETWORKS_5, ["scripts/choose_family.py", "real"], None, {}),
+    "round-5-networks-large": (NETWORKS_5, ["scripts/run_pool.py", "real", "1", "pooled"], None, {}),
+    "round-5-networks-large-bitcoin": (NETWORKS_5, ["scripts/run_pool.py", "real", "1", "solo"], None, {}),
+    "round-5-networks": (NETWORKS_5, ["scripts/combine.py", "real"], "logs/real-combine.log", {}),
+    "round-5-networks-look-ahead": (NETWORKS_5, ["scripts/leak.py", "real"], None, {}),
+    "round-5-networks-shuffled-cpu": (NETWORKS_5, [*FITS, "cpu", "harconv-4,mlp-32,level-32", TEST_YEARS, "--shuffle", "--variant=shuffle"], None, {}),
+    "round-5-networks-shuffled-gpu": (NETWORKS_5, [*FITS, "mps", "gru-16,patch-60,img-s", TEST_YEARS, "--shuffle", "--variant=shuffle"], None, {}),
+    "round-5-networks-shuffled": (NETWORKS_5, ["scripts/post.py", "real", "shuffle"], None, {}),
+    **{
+        f"round-5-networks-history-{share}-{chip}": (NETWORKS_5, [*FITS, device, names, TEST_YEARS, f"--share=0.{share}", f"--variant=share{share}"], None, {})
+        for share in (25, 50)
+        for chip, device, names in (("cpu", "cpu", "harconv-4,mlp-32,level-32"), ("gpu", "mps", "gru-16,img-s"))
+    },
+    "round-5-networks-history": (NETWORKS_5, ["scripts/post.py", "real", "curve"], None, {}),
+    **{
+        f"round-5-networks-{coin}-{part}": (NETWORKS_5, [*FITS, device, names, COIN_YEARS, f"--coin={coin}", f"--E={members}"], None, {})
+        for coin in ("eth", "ltc", "xrp", "bch", "xlm")
+        for part, device, names, members in (("cpu", "cpu", "ols,mlp-32,level-32,gate-16", 5), ("gru", "mps", "gru-16", 5), ("patch", "mps", "patch-60", 3))
+    },
+    "round-5-networks-coins": (NETWORKS_5, ["scripts/post.py", "real", "coins", "C4", "C3"], None, {}),
+    "round-5-networks-extra": (NETWORKS_5, ["scripts/extra.py"], None, {}),
+    "round-5-networks-report": (NETWORKS_5, ["scripts/report.py", "real"], None, {}),
+    "round-5-networks-failures": (NETWORKS_5, ["scripts/writeup.py", "real", "failures.json"], None, {}),
+    "check-round-5-networks": (SECOND_5, ["check_neural.py"], "check_neural.log", {}),
+    "check-round-5-networks-history": (SECOND_5, ["check_neural2.py"], "check_neural2.log", {}),
+    "check-round-5-networks-index": (SECOND_5, ["check_neural3.py"], "check_neural3.log", {}),
+    "check-round-5-networks-errors": (SECOND_5, ["check_neural4.py"], "check_neural4.log", {}),
+    "round-5-memory": (MEMORY_5, ["run.py", "real"], "run1.log", {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),
@@ -164,6 +212,7 @@ NETWORK = {
     "check-difficulty-blend": (f"{READ_4}/referee", ["blend.py"], "blend.txt", {}),
     "round-4-fetch": ("round4/shared-data", ["fetch.py"], "fetch.log", {}),
     "round-4-global-fetch": (GLOBAL, ["scripts/fetch.py", "data"], None, {}),
+    "round-5-networks-fetch": (NETWORKS_5, ["scripts/fetch_binance.py"], None, {}),
 }  # fmt: skip
 STEPS = OFFLINE | NETWORKS | NETWORK
 # A program without data must stop at a missing file, argument or connection, never earlier.
@@ -203,6 +252,8 @@ SEALS = (
     ("round-4-global/PLAN.txt", 14815, "81a90e1f05a434c4672d7889cf45ae80d6ea91e22ecf9c3353e5d31413b57a97"),
     ("round-4-global/PLAN.txt", 15457, "e74d357fc1cf18ccc9a9ed2e371aa569b584f727068fc9a8ff42660c543c610d"),
     ("round-4-global/PLAN.txt", None, "6d091a78e704e95c38dd68c0f5e1af2af81b0964135be95fe8568c7313d3376a"),
+    ("round-5-networks/AMENDMENTS.txt", None, "abf95e8cc5e48030ad73e045af5daeac02d56f9dc905ab0eb2ae5542d0d08424"),
+    ("round-5-memory/run.py", None, "33f04d267b6b2ed5e7793cafc5cee11f62c98d184e16507501b0d8a61f5906d2"),
 )  # fmt: skip
 CORRECTED = "btc-spot-and-ai-index-daily-2023-2026"
 
@@ -271,10 +322,11 @@ def link(target, path):
 
 def compile_risk_models(work):
     """The recursions of the risk models are written in C. Without a compiler only they fail."""
-    compiler, folder = shutil.which("cc"), work / RISK / "scripts"
-    if compiler:
-        command = [compiler, "-O2", "-shared", "-fPIC", "-o", "libfast.dylib", "fast.c", "-lm"]  # fmt: skip
-        subprocess.run(command, cwd=folder, check=True)
+    compiler = shutil.which("cc")
+    for folder in (work / part / "scripts" for part in (RISK, NETWORKS_5)):
+        if compiler:
+            command = [compiler, "-O2", "-shared", "-fPIC", "-o", "libfast.dylib", "fast.c", "-lm"]  # fmt: skip
+            subprocess.run(command, cwd=folder, check=True)
 
 
 def prepare(work, inputs=None, results=False):
@@ -301,7 +353,14 @@ def prepare(work, inputs=None, results=False):
         "round3-adaptive/data",
     ):
         (work / FM / folder).mkdir(parents=True, exist_ok=True)
-    for folder in (f"{RISK}/data", f"{GLOBAL}/data", f"{NEURAL}/out"):
+    for folder in (
+        f"{RISK}/data",
+        f"{GLOBAL}/data",
+        f"{NEURAL}/out",
+        f"{NETWORKS_5}/out",
+        f"{NETWORKS_5}/logs",
+        f"{NETWORKS_5}/data/binance",
+    ):
         (work / folder).mkdir(parents=True, exist_ok=True)
     link(REPOSITORY, work / "repository")
     # The first comparison read the price file under its old name; r2 corrects one day.
@@ -356,6 +415,14 @@ def keep_first_run(work):
     )
 
 
+def keep_first_run_5(work):
+    """Later programs of round 5 read the first output of the deciding run."""
+    source, target = work / NETWORKS_5 / "out/real", work / NETWORKS_5 / "run1"
+    target.mkdir(exist_ok=True)
+    for name in ("results.json", "forecasts.npz"):
+        shutil.copy(source / name, target / name)
+
+
 def release_dates(work):
     """The audit read the printed schedules as text. This version of the text is a new one."""
     for path in sorted((work / GLOBAL / "data/omb").glob("*.pdf")):
@@ -392,6 +459,8 @@ def step(work, names):
             final_files(work)
         if name == "round-4-risk":
             drop_copy(work / RISK / "results.json")
+        if name == "round-5-value":
+            drop_copy(work / VALUE_5 / "decision.json")
         run = subprocess.run(
             [sys.executable, "-B", *arguments],
             cwd=work / folder,
@@ -407,6 +476,8 @@ def step(work, names):
             return True
         if name == "round-4-networks":
             keep_first_run(work)
+        if name == "round-5-networks":
+            keep_first_run_5(work)
     return False
 
 

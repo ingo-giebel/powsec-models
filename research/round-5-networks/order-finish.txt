@@ -1,0 +1,33 @@
+#!/bin/zsh
+# Amendment 5 (12:41 CET): the rest of run_all.sh, started only when every stage 1 file exists.
+# The original driver was paused, because it would have gone on to the family choice while the
+# GRU fits that were moved to the GPU (amendment 1) were still running. Same commands as run_all.sh.
+set -u
+cd "$(dirname "$0")/.."
+PY=python3.14
+TAG=real
+export OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2
+T0=$(date +%s)
+while true; do
+  N=$($PY - <<'PYEOF'
+import os, sys
+sys.path.insert(0, "scripts")
+from configs import CONFIGS, YEARS
+print(sum(not os.path.exists(f"out/real/{k}@{y}.npz") for k in CONFIGS for y in YEARS))
+PYEOF
+)
+  [[ $N == 0 ]] && break
+  sleep 15
+done
+echo "stage 1 complete at $(date '+%H:%M:%S') (waited $(( $(date +%s) - T0 ))s)"
+FAM=$($PY scripts/choose_family.py $TAG 2> out/$TAG/family-scores.txt)
+echo "family for the large pooled network: $FAM"; cat out/$TAG/family-scores.txt
+$PY scripts/run_pool.py $TAG $FAM pooled > logs/$TAG-pool.log 2>&1 &
+$PY scripts/run_pool.py $TAG $FAM solo > logs/$TAG-solo.log 2>&1 &
+wait
+echo "pooled done at $(date '+%H:%M:%S')"
+$PY scripts/combine.py $TAG > logs/$TAG-combine.log 2>&1 || echo "combine failed"
+mkdir -p run1
+cp out/$TAG/results.json out/$TAG/forecasts.npz logs/$TAG-combine.log out/$TAG/family-scores.txt run1/ 2>/dev/null
+chmod a-w run1/* 2>/dev/null
+echo "ALL DONE at $(date '+%H:%M:%S')"

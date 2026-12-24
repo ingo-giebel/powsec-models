@@ -1,0 +1,37 @@
+# Common plan for round 5: larger and own neural networks, combinations with statistical models, and the value of a better forecast
+
+Written by the project lead on 2026-12-24, before any candidate of this round was run. Commissioned by the design authority: try other, larger and self-developed networks with different architectures; combine them with statistical models; record what worked, how well, and above all what did not, with explanations; propose the next models. The design authority also states that a forecast improved by 5% or more decides whether speculation pays. That statement is a hypothesis here and gets its own test (lane V).
+
+`../round4/ROUND4-COMMON.md` stays binding (periods, losses, verdict rule, look-ahead proof, smallest detectable gain, null results stated plainly, practical rules). This file adds to it and wins where they differ.
+
+## 1. What round 4 taught us (do not rediscover it)
+- 63 tests, none better than the published models. Closest: regression with two market states for one day (+2.4%) and the average of eight statistical models for seven days (+8.3%), both Holm p 0.067.
+- Networks gained 5% to 6% on 2017 to 2019 and then +0.7% to +2.0% (one day) and -3.2% to +0.2% (seven days). Measured cause for seven days: the LEVEL learned in earlier years does not fit later ones (outcome over published forecast 1.19 in 2017 to 2019, 1.03 in 2020 to 2022, 0.82 since 2023).
+- The choice among configurations rested on 281 to 1,011 training days and was close to arbitrary.
+- A linear version with the same inputs did as well as the network.
+- Shuffling inside groups keeps the average surprise. A control must remove it (shuffle AND recentre), or a level gain looks like a leak.
+- Networks trained only from 2016-03-26, because they corrected the published forecast. That is little data.
+
+## 2. Data
+- Verdicts: Bitstamp only, the files of `../round4/shared-data/` and `../forecast-models/round2/bitstamp.json`.
+- Additional training data for the large network: hourly bars of other coins from the public archive `data.binance.vision` (spot, USDT pairs, from 2017-08). Public download without account or key. At most 30 coins; fix the list by a rule that uses no later knowledge (for example: pairs listed before 2018-07-01) and say how delisted coins are treated.
+- Implied volatility: `../forecast-models/round3-direction/data/btc-dvol-hourly.json` (Deribit index, from 2021-03-24, already used in round 3).
+- FRED stays out, as before. No login, no API key, no paid source. State source, retrieval time and method for every new file.
+
+## 3. What is not untouched
+No year is unseen. Every result of this round is a result on known history. Multiplicity is large: about 252 tests before this round. New evidence comes only from a live test.
+
+## 4. Verdict
+As in round 4 (A = 2020 to 2022, B = 2023 to 2026-12-22; better than the present model AND every simple rule in A and B; Holm within the lane; the larger of Newey-West and block-bootstrap p). In addition, every candidate for S1 and S7 is compared with the best statistical candidates of round 4 (two regimes, average of eight). A network that beats the published model but not the statistical average is reported as "gain not due to the network".
+
+## 5. For the paper and the record
+`failures.json` as in round 4, plus `worked.md` and `failed.md`: one row per architecture and combination with gain, uncertainty, the reason, and whether the reason was MEASURED (which check) or is a GUESS. Attempts that crashed, did not converge or were abandoned belong in it.
+
+## 6. Practical
+- Python `python3.14` (torch 2.16 with MPS, numpy, scipy, pandas, scikit-learn, statsmodels, safetensors). Install nothing. M5 Max, 128 GB. At most 6 CPU threads per process. Only lane N uses the GPU.
+- Nightly forecast job at 01:20 CET must not be disturbed. No Cargo builds.
+- Develop on simulated data, hash `PROTOCOL.md` before the first real run, then one run decides; keep its first output.
+- Long runs: script file, managed background process, poll it.
+- Read-only: the repository and every other directory outside your own lane. No commit, no push, no message to anyone, no publication.
+- Requests to web services carry User-Agent `research-script/1.0` and never a person's name, mail address, project name or path.
+- Deliver `PROTOCOL.md`, `HASHES.txt`, scripts, `results.json`, `failures.json`, `worked.md`, `failed.md`, `REPORT.md` (at most 4 pages, answer first). Final reply at most 400 words: verdicts, the most important numbers, amendments, what was not checked.

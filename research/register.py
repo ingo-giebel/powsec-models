@@ -1084,6 +1084,175 @@ def print_round_4():
         print(f"with the 8 typical-day tests, {len(h)}: {show(typical, h, order)}")
 
 
+# --- round 5 --------------------------------------------------------------------
+
+CANDIDATES_5 = {
+    "C1": "C1 best single network, chosen again every year",
+    "C2": "C2 average of six networks",
+    "C3": "C3 average of six networks and nine statistical models",
+    "C4": "C4 small network that weights nine statistical models",
+    "C5": "C5 like C3, with its level corrected every day",
+    "C6": "C6 large network, trained on 17 coins",
+}
+SWING_5, FINE_5 = "price swing", "price swing, measured from five-minute prices"
+MIX_5, FINE_ROUND_5 = "round 5, swings", "round 5, swings from five-minute prices"
+INDEX_5, VALUE_5 = "round 5, option index", "round 5, value of a better forecast"
+MEMORY_5 = "follow-up to round 5, shorter memory"
+NOT_THE_NETWORKS = "the nine statistical models alone gain 7.6%, so the gain is not due to the networks"
+
+
+def round_5_networks():
+    """24 tests in two families, and two tests with the option index since 2023."""
+    source, keys = "round-5-networks/results-first-run.json", ("A+B", "A", "B")
+    data = load(source)
+    for name, round_, question in (
+        ("gk", MIX_5, SWING_5),
+        ("rv", FINE_ROUND_5, FINE_5),
+    ):
+        rows = data["verdicts"][name]
+        better = holm({(r["procedure"], r["head"]): r["p_better"] for r in rows})
+        useful = holm({(r["procedure"], r["head"]): r["p_rules"] for r in rows})
+        for r in rows:
+            key, published = (r["procedure"], r["head"]), r["vs_present"]
+            if abs(better[key] - r["holm_better"]) > 2e-4:
+                raise SystemExit(f"{key}: correction differs from the result")
+            over_rule = [r["vs_best_rule"][k] for k in keys]
+            extra = {
+                "code": f"{r['procedure']} {r['head']}",
+                "gain_unit": "percent",
+                "gains_over_simple_rule": [number(x) for x in over_rule],
+                "gains_over_published_model": [
+                    number(published["gain"][k]) for k in keys
+                ],
+                "p_against_simple_rules": number(r["p_rules"]),
+                "p_against_published_model": number(published["p"]),
+                "p_better": number(r["p_better"]),
+                "p_better_corrected_in_family": number(better[key]),
+            }
+            if name == "rv":
+                har = r["vs_HAR-RV"]
+                extra["gains_over_regression"] = [number(har["gain"][k]) for k in keys]
+                extra["p_against_regression"] = number(har["p"])
+            horizon = days(int(r["head"][2:]))
+            add(
+                source, round_, "test", question, horizon, CANDIDATES_5[r["procedure"]],
+                r["best_rule"]["A+B"].removeprefix("rule: "),
+                result(AB_4, r["cases"]["A+B"], over_rule[0] / 100, r["p_rules"], useful[key]),
+                r["verdict"], family_size=len(rows), extra=extra,
+                other_periods=[result(w, r["cases"][k], r["vs_best_rule"][k] / 100) for w, k in ((A_4, "A"), (B_4, "B"))],
+                remark=NOT_THE_NETWORKS if r["verdict"] == "better" else "",
+            )  # fmt: skip
+    corrected = holm({r["head"]: r["p_better"] for r in data["C7"]})
+    for r in data["C7"]:
+        rules = {k: v for k, v in r.items() if k.startswith("vs rule: ")}
+        best = min(rules, key=lambda k: rules[k]["gain_B"])
+        largest = max(v["p"] for v in rules.values())
+        add(
+            source, INDEX_5, "test", SWING_5, days(int(r["head"][2:])),
+            "C7 C3 combined with the option index", best.removeprefix("vs rule: "),
+            result(B_4, r["cases"], rules[best]["gain_B"] / 100, largest), r["verdict"],
+            family_size=len(data["C7"]), remark="failed against a regression with the same index",
+            extra={
+                "code": f"C7 {r['head']}",
+                "gain_unit": "percent",
+                "gains_over_published_model": [number(r["vs published formula"]["gain_B"])],
+                "p_against_published_model": number(r["vs published formula"]["p"]),
+                "gains_over_regression": [number(r["vs HAR + DVOL"]["gain_B"])],
+                "p_against_regression": number(r["vs HAR + DVOL"]["p"]),
+                "p_better": number(r["p_better"]),
+                "p_better_corrected_in_family": number(corrected[r["head"]]),
+            },
+        )  # fmt: skip
+
+
+def round_5_value():
+    """Four tests of money: how much bitcoin to hold, decided by a swing forecast."""
+    source = "round-5-value/decision.json"
+    tests = load(source)["tests"]
+    corrected = holm({k: t["raw"] for k, t in enumerate(tests)})
+    names = {
+        "synthetic5": "artificial forecast with a 5% lower error",
+        "HAR two regimes": "regression with two market states",
+        "Average": "average of eight statistical models",
+    }
+    for k, t in enumerate(tests):
+        rule, more = t["best_rule"]["AB"], t["comparisons"]
+        if abs(corrected[k] - t["holm"]) > 1e-9:
+            raise SystemExit(
+                "the correction of the value tests differs from the result"
+            )
+        add(
+            source, VALUE_5, "test", "yearly return of a rule that holds bitcoin by the swing forecast",
+            days(t["h"]), names[t["candidate"]], rule,
+            result(AB_4, None, None, t["raw"], t["holm"]), bool(t["pass"]), family_size=len(tests),
+            remark="simple yearly return after costs of 0.10% per trade; 40% risk target, no borrowing",
+            extra={
+                "code": f"V {t['candidate']} {t['h']}",
+                "gain_unit": "percentage points of yearly return",
+                "net_return_percent": [number(100 * t["net"][x]) for x in ("AB", "A", "B")],
+                "gains_over_simple_rule": [number(100 * more[rule][y]) if y == "gain" else number(100 * more[rule]["periods"][y]) for y in ("gain", "A", "B")],
+                "gains_over_published_model": [number(100 * more["model"][y]) if y == "gain" else number(100 * more["model"]["periods"][y]) for y in ("gain", "A", "B")],
+                "p_against_published_model": number(more["model"]["p"]),
+                "p_against_cash": number(more["cash"]["p"]),
+                "p_better": number(t["raw"]),
+            },
+        )  # fmt: skip
+
+
+def correct_round_5():
+    """One correction over all 30 planned tests of the round."""
+    rows = [r for r in ROWS if r["round"] in (MIX_5, FINE_ROUND_5, INDEX_5, VALUE_5)]
+    if len(rows) != 30:
+        raise SystemExit(f"round 5 has {len(rows)} tests, not 30")
+    whole = holm({r["code"]: r["p_better"] for r in rows})
+    for r in rows:
+        r["p_better_corrected_over_30"] = number(whole[r["code"]])
+
+
+def shorter_memory():
+    """The follow-up: the published formula, but fitted to recent years only."""
+    source = "round-5-memory/run-log.txt"
+    text = (HERE / source).read_text()
+    for head, horizon in (("gk1", "1 day"), ("gk7", "7 days")):
+
+        def find(pattern, head=head):
+            return re.search(pattern.format(head), text, re.M).groups()
+
+        a, b, both, p = map(
+            float, find(r"^BTC {} short: A (\S+) B (\S+) A\+B (\S+) p (\S+)$")
+        )
+        gain, p_coins, positive = map(
+            float, find(r"^five coins together {}: (\S+)% p (\S+), positive (\d) of 5$")
+        )
+        verdict, holm_bitcoin, holm_coins = find(
+            r"^VERDICT {} (\w+) Holm Bitcoin (\S+), coins (\S+)$"
+        )
+        coins = re.findall(rf"^(\w{{3}}) {head}: (\S+)% p (\S+) days (\d+)", text, re.M)
+        name, base = (
+            "published formula, fitted to the last one, two and four years",
+            "published formula, fitted to all years",
+        )
+        add(
+            source, MEMORY_5, "test", f"{SWING_5}, Bitcoin and five coins", horizon, name, base,
+            result("2020 to December 2026", None, None, p_coins, float(holm_coins)), verdict, family_size=2,
+            remark="had to pass on Bitcoin and on the five coins together; p is that of the coins",
+            extra={
+                "gain_unit": "percent of the error of the published formula",
+                "gains_on_bitcoin": [both, a, b],
+                "p_on_bitcoin": p,
+                "p_on_bitcoin_corrected": float(holm_bitcoin),
+                "gain_on_five_coins": gain,
+                "coins_with_a_gain": int(positive),
+            },
+        )  # fmt: skip
+        for coin, g, q, n in coins:
+            add(
+                source, MEMORY_5, "check", f"{SWING_5}, {coin.upper()}", horizon, name, base,
+                result("to December 2026", int(n), float(g) / 100, float(q)), "reported",
+                remark="single coin, not corrected; here the opponent is the published formula",
+            )  # fmt: skip
+
+
 # --- output -------------------------------------------------------------------
 
 
@@ -1169,6 +1338,121 @@ SECTIONS = (
 )  # fmt: skip
 
 
+def line_5(r, regression):
+    """One test of round 5: gains against the opponents, then the p-values."""
+    cells = [f"{r['question']}, {r['horizon']}: {r['candidate']}"]
+    if not regression:
+        cells.append(triple(r, "gains_over_simple_rule"))
+    cells.append(triple(r, "gains_over_published_model"))
+    if regression:
+        cells.append(triple(r, "gains_over_regression"))
+        cells.append(
+            f"{small(r['p_against_published_model'])} / {small(r['p_against_regression'])}"
+        )
+    else:
+        cells.append(
+            f"{small(r['p_against_simple_rules'])} / {small(r['p_against_published_model'])}"
+        )
+    p = (
+        r["p_better"],
+        r["p_better_corrected_in_family"],
+        r["p_better_corrected_over_30"],
+    )
+    return "| " + " | ".join([*cells, " / ".join(map(small, p)), r["verdict"]]) + " |"
+
+
+def round_5_text(number_, table):
+    """The section on round 5 with its five tables."""
+
+    def rows(round_):
+        return [r for r in ROWS if r["round"] == round_ and r["kind"] == "test"]
+
+    passed = [
+        r
+        for part in (MIX_5, FINE_ROUND_5, INDEX_5, VALUE_5)
+        for r in rows(part)
+        if r["verdict"] in ("better", "passed")
+    ]
+    if [r["code"] for r in passed] != ["C3 gk7"] or passed[0][
+        "p_better_corrected_over_30"
+    ] < 0.05:
+        raise SystemExit("the result of round 5 changed; correct the text")
+    whole = passed[0]["p_better_corrected_over_30"]
+    points = lambda values: " / ".join(f"{x:+.1f}".replace("-", "−") for x in values)  # noqa: E731
+    head = "| Test | {} | {} | {} | p for “better”: raw / corrected in this part / over 30 | Verdict |\n|---|---|---|---|---|---|"
+    return [
+        "",
+        f"## {number_}. Round 5",
+        "",
+        f"**One of 30 tests met its rule, and we do not count it as an improvement.** The average of six networks and nine statistical models (C3) had a 7.3% lower error than the published model for seven days. But the nine statistical models alone reach 7.6%, and with one correction over all 30 tests, the gain is not significant (p = {whole:.2f}). The words of the verdicts are those of round 4. All prices are from Bitstamp. Every cell with three gains gives 2020 to December 22, 2026, then 2020 to 2022, then the time since 2023.",
+        "",
+        f"### {number_}.1. Swings",
+        "",
+        f"The published model decides, as in round 4. The corrections are for 12 and for 30 tests. Table {table} shows the result.",
+        "",
+        f"**Table {table}.** Round 5, swings. `Test` names question, horizon and candidate, the next two columns give the gains, then come the p-values against each opponent, and for “better” the raw p-value and both corrections.",
+        "",
+        head.format(
+            "Against the best simple rule",
+            "Against the published model",
+            "p: rules / published",
+        ),
+        *(line_5(r, False) for r in rows(MIX_5)),
+        "",
+        f"### {number_}.2. Swings from five-minute prices",
+        "",
+        f"Here the swing of a day is measured from its five-minute prices, which is more exact. The published formula was fitted to this measure. The stronger opponent is a regression on the same five-minute prices (HAR). No candidate beats it reliably. Table {table + 1} shows the result.",
+        "",
+        f"**Table {table + 1}.** Round 5, swings from five-minute prices. Columns as before, with the regression in place of the simple rules; every candidate beats every simple rule.",
+        "",
+        head.format(
+            "Against the published formula",
+            "Against the regression",
+            "p: published / regression",
+        ),
+        *(line_5(r, True) for r in rows(FINE_ROUND_5)),
+        "",
+        f"### {number_}.3. With the index of option traders",
+        "",
+        f"C7 adds the swings that option traders expect. The index starts in March 2021, so the gains cover 2023 to December 22, 2026 only. Here the opponent is a regression with the same index. Table {table + 2} shows the result.",
+        "",
+        f"**Table {table + 2}.** Round 5, option index. Columns as in Table {table + 1}.",
+        "",
+        head.format(
+            "Against the published model",
+            "Against the regression with the index",
+            "p: published / regression",
+        ),
+        *(line_5(r, True) for r in rows(INDEX_5)),
+        "",
+        f"### {number_}.4. Value of a better forecast",
+        "",
+        f"A rule holds more bitcoin when the forecast swing is small and less when it is large. Does a better forecast earn more than cash, holding bitcoin, a fixed share, the published forecast and every simple rule? **All four tests failed.** Two candidates are artificial: they know part of the outcome, so that their error is exactly 5% lower. Table {table + 3} shows the result.",
+        "",
+        f"**Table {table + 3}.** Round 5, value. All returns are per year after costs of 0.10% per trade, without interest on interest: `Return` in percent, the next two columns in percentage points. `p / corrected` refers to the hardest opponent, which is holding bitcoin.",
+        "",
+        "| Test | Return | Against the published forecast | Against the best simple rule | p / corrected | Verdict |",
+        "|---|---|---|---|---|---|",
+        *(
+            f"| {r['horizon']}: {r['candidate']} | {points(r['net_return_percent'])} | {points(r['gains_over_published_model'])} | {points(r['gains_over_simple_rule'])} ({r['simple_rule']}) | {small(r['p'])} / {small(r['p_corrected'])} | {r['verdict']} |"
+            for r in rows(VALUE_5)
+        ),
+        "",
+        f"### {number_}.5. Follow-up: shorter memory",
+        "",
+        f"This follow-up does not belong to the 30 tests. On Bitcoin, models that learn only from recent years had done better. We saw this after the tests, so a new plan tried it on Bitcoin and on five other coins. **Both tests failed**, because the gain does not carry over to the other coins. Table {table + 4} shows the tests.",
+        "",
+        f"**Table {table + 4}.** Shorter memory: gains against the published formula fitted to all years. For Bitcoin, the three gains cover the periods named above; `Coins` counts those with a gain. The p-values are corrected for the two horizons.",
+        "",
+        "| Horizon | Gain on Bitcoin | p / corrected | Gain on five coins | Coins | p / corrected | Verdict |",
+        "|---|---|---|---|---|---|---|",
+        *(
+            f"| {r['horizon']} | {triple(r, 'gains_on_bitcoin')} | {small(r['p_on_bitcoin'])} / {small(r['p_on_bitcoin_corrected'])} | {percent(r['gain_on_five_coins'])} | {r['coins_with_a_gain']} of 5 | {small(r['p'])} / {small(r['p_corrected'])} | {r['verdict']} |"
+            for r in rows(MEMORY_5)
+        ),
+    ]
+
+
 def overview():
     """Totals that the paper and the forecast README state."""
 
@@ -1220,6 +1504,11 @@ def overview():
         ("Round 3, adaptive versions", *count(pick("round 3, adaptive versions", FIRST, "test")), "better than the simple rules, not reliably than the present model"),
         *((part[0].upper() + part[1:], *better(pick(part, FIRST, "test"))) for part, _ in PARTS_4),
         ("Follow-up to round 4, other coins", *count(pick("follow-up to round 4, other coins", FIRST, "test")), "none; the linear correction made the forecasts worse"),
+        ("Round 5, swings", *better(pick(MIX_5, FIRST, "test"))[:2], "C3 for seven days, but not because of its networks, and not with one correction over the round"),
+        ("Round 5, swings from five-minute prices", *better(pick(FINE_ROUND_5, FIRST, "test"))),
+        ("Round 5, option index", *better(pick(INDEX_5, FIRST, "test"))),
+        ("Round 5, value of a better forecast", *count(pick(VALUE_5, FIRST, "test")), "none; a better swing forecast did not earn reliably more"),
+        ("Follow-up to round 5, shorter memory", *count(pick(MEMORY_5, FIRST, "test")), "none; the gain on Bitcoin did not carry over to other coins"),
     ]  # fmt: skip
     runs = [
         r for r in ROWS if r["question"] == size and r["kind"] in ("test", "repeat")
@@ -1317,7 +1606,7 @@ def markdown():
         'title: "PoW Security Models register of forecast tests"',
         'document_type: "evidence"',
         'status: "current"',
-        'version: "0.1.0"',
+        'version: "0.2.0"',
         'language: "en-US"',
         'author: "Ingo Giebel"',
         'owner: "PoW Security Models"',
@@ -1331,7 +1620,7 @@ def markdown():
         "",
         "## 1. How to read it",
         "",
-        "A gain is the reduction in error against the best simple rule of the same period; a negative gain means that the simple rule was better. The first p-value is the chance of such a gain if the model were no better than one of the rules. The second is corrected for the number of tests in its family with Holm's method. No correction covers all rounds together. Round 4 has two kinds of opponents and therefore its own section. The development of round 1 and all later work used years that we had already seen in part. A dash means that the result files hold no value.",
+        "A gain is the reduction in error against the best simple rule of the same period; a negative gain means that the simple rule was better. The first p-value is the chance of such a gain if the model were no better than one of the rules. The second is corrected for the number of tests in its family with Holm's method. No correction covers all rounds together. Rounds 4 and 5 have two kinds of opponents and therefore their own sections. The development of round 1 and all later work used years that we had already seen in part. A dash means that the result files hold no value.",
         "",
         "Table 1 counts the entries by kind.",
         "",
@@ -1345,7 +1634,7 @@ def markdown():
         "",
         f"Table 2 gives the result of each group. In all rounds together, {models} models for the size of the price change were tested; none passed.",
         "",
-        "**Table 2.** Tests and passes. `Tests` counts the entries whose p-values were corrected, `Passed` those that met the rule of their plan; in round 4, this rule is “better”.",
+        "**Table 2.** Tests and passes. `Tests` counts the entries whose p-values were corrected, `Passed` those that met the rule of their plan; in rounds 4 and 5, this rule is “better” for all forecasts.",
         "",
         "| Group | Tests | Passed | What passed |",
         "|---|---:|---:|---|",
@@ -1373,7 +1662,8 @@ def markdown():
             *(line(r, bool(run)) for r in chosen),
         ]
     text += round_4_text(len(SECTIONS) + 3)
-    section, k = len(SECTIONS) + 4, len(SECTIONS) + 8
+    text += round_5_text(len(SECTIONS) + 4, len(SECTIONS) + 8)
+    section, k = len(SECTIONS) + 5, len(SECTIONS) + 13
     text += [
         "",
         f"## {section}. Horizon",
@@ -1431,7 +1721,8 @@ def main():
         first_comparison, fixed_origin, development, confirmation, later_periods, round_2, direction,
         new_targets, networks, reach, adaptive, stress_rounds_1_and_2, one_year_rules,
         stress_volume_and_span, fall_one_year, round_4_networks, round_4_risk, round_4_economy,
-        correct_round_4, linear_correction, other_coins,
+        correct_round_4, linear_correction, other_coins, round_5_networks, round_5_value,
+        correct_round_5, shorter_memory,
     ):  # fmt: skip
         part()
     if "--round-4" in sys.argv[1:]:

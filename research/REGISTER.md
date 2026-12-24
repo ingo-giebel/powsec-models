@@ -2,7 +2,7 @@
 title: "PoW Security Models register of forecast tests"
 document_type: "evidence"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -16,7 +16,7 @@ This document lists the forecast tests behind the paper, including every failure
 
 ## 1. How to read it
 
-A gain is the reduction in error against the best simple rule of the same period; a negative gain means that the simple rule was better. The first p-value is the chance of such a gain if the model were no better than one of the rules. The second is corrected for the number of tests in its family with Holm's method. No correction covers all rounds together. Round 4 has two kinds of opponents and therefore its own section. The development of round 1 and all later work used years that we had already seen in part. A dash means that the result files hold no value.
+A gain is the reduction in error against the best simple rule of the same period; a negative gain means that the simple rule was better. The first p-value is the chance of such a gain if the model were no better than one of the rules. The second is corrected for the number of tests in its family with Holm's method. No correction covers all rounds together. Rounds 4 and 5 have two kinds of opponents and therefore their own sections. The development of round 1 and all later work used years that we had already seen in part. A dash means that the result files hold no value.
 
 Table 1 counts the entries by kind.
 
@@ -24,18 +24,18 @@ Table 1 counts the entries by kind.
 
 | Kind | Entries | Meaning |
 |---|---:|---|
-| test | 207 | belongs to a family whose p-values are corrected together |
+| test | 239 | belongs to a family whose p-values are corrected together |
 | side test | 8 | planned with a verdict, but outside the family that is corrected together |
 | candidate | 108 | computed and reported, but not the choice that was tested |
 | repeat | 86 | a test repeated after a correction of data or rules; the first run stays |
-| check | 541 | follow-up or stress test, written after the result was known |
+| check | 551 | follow-up or stress test, written after the result was known |
 | description | 140 | a comparison without a test, most of them gains by horizon |
 
 ## 2. Totals
 
 Table 2 gives the result of each group. In all rounds together, 19 models for the size of the price change were tested; none passed.
 
-**Table 2.** Tests and passes. `Tests` counts the entries whose p-values were corrected, `Passed` those that met the rule of their plan; in round 4, this rule is “better”.
+**Table 2.** Tests and passes. `Tests` counts the entries whose p-values were corrected, `Passed` those that met the rule of their plan; in rounds 4 and 5, this rule is “better” for all forecasts.
 
 | Group | Tests | Passed | What passed |
 |---|---:|---:|---|
@@ -53,6 +53,11 @@ Table 2 gives the result of each group. In all rounds together, 19 models for th
 | Round 4, risk models | 7 | 0 | none; 5 “useful, not better” |
 | Round 4, economic data | 40 | 0 | none |
 | Follow-up to round 4, other coins | 2 | 0 | none; the linear correction made the forecasts worse |
+| Round 5, swings | 12 | 1 | C3 for seven days, but not because of its networks, and not with one correction over the round |
+| Round 5, swings from five-minute prices | 12 | 0 | none; 12 “useful, not better” |
+| Round 5, option index | 2 | 0 | none |
+| Round 5, value of a better forecast | 4 | 0 | none; a better swing forecast did not earn reliably more |
+| Follow-up to round 5, shorter memory | 2 | 0 | none; the gain on Bitcoin did not carry over to other coins |
 
 ## 3. First comparison
 
@@ -422,11 +427,92 @@ This follow-up belongs neither to the 63 tests nor to their correction. The line
 | price swing of a typical day, five coins, 1 day: linear correction | +7.36% / +7.80% / +7.05% | −2.15% / −3.98% / −0.85% | < 0.001 / 1.00 | 1.00 / 1.00 | failed |
 | price swing of a typical day, five coins, 7 days: linear correction | +5.83% / +4.35% / +6.87% | −4.62% / −4.15% / −4.95% | 0.079 / 0.99 | 0.99 / 1.00 | failed |
 
-## 12. Horizon
+## 12. Round 5
 
-Here only the horizon changes, from one to 60 days, and for difficulty the number of days before the adjustment. These years had been used before, so this part describes and does not test. A gain is shown if the 95% band over all horizons stays above zero against every rule. The band is somewhat too narrow; see [KNOWN-ISSUES](KNOWN-ISSUES.md). Table 16 lists the horizons.
+**One of 30 tests met its rule, and we do not count it as an improvement.** The average of six networks and nine statistical models (C3) had a 7.3% lower error than the published model for seven days. But the nine statistical models alone reach 7.6%, and with one correction over all 30 tests, the gain is not significant (p = 0.06). The words of the verdicts are those of round 4. All prices are from Bitstamp. Every cell with three gains gives 2020 to December 22, 2026, then 2020 to 2022, then the time since 2023.
 
-**Table 16.** Horizons with a visible gain. `Forecast` names the question, `Period` the years, `Shown` the horizons in days with a gain, and `Range of gains` the lowest and highest gain over all horizons.
+### 12.1. Swings
+
+The published model decides, as in round 4. The corrections are for 12 and for 30 tests. Table 16 shows the result.
+
+**Table 16.** Round 5, swings. `Test` names question, horizon and candidate, the next two columns give the gains, then come the p-values against each opponent, and for “better” the raw p-value and both corrections.
+
+| Test | Against the best simple rule | Against the published model | p: rules / published | p for “better”: raw / corrected in this part / over 30 | Verdict |
+|---|---|---|---|---|---|
+| price swing, 1 day: C1 best single network, chosen again every year | +15.2% / +14.4% / +15.9% | +0.8% / +1.1% / +0.5% | < 0.001 / 0.31 | 0.31 / 1.00 / 1.00 | useful, not better |
+| price swing, 1 day: C2 average of six networks | +15.4% / +13.6% / +17.0% | +1.1% / +0.2% / +1.8% | < 0.001 / 0.14 | 0.14 / 1.00 / 1.00 | useful, not better |
+| price swing, 1 day: C3 average of six networks and nine statistical models | +16.2% / +14.8% / +17.3% | +1.9% / +1.6% / +2.2% | < 0.001 / 0.020 | 0.020 / 0.18 / 0.53 | useful, not better |
+| price swing, 1 day: C4 small network that weights nine statistical models | +17.8% / +14.4% / +20.7% | +3.9% / +1.2% / +6.2% | < 0.001 / 0.007 | 0.007 / 0.079 / 0.21 | useful, not better |
+| price swing, 1 day: C5 like C3, with its level corrected every day | +14.8% / +12.5% / +16.7% | +0.3% / −1.0% / +1.5% | < 0.001 / 0.40 | 0.40 / 1.00 / 1.00 | useful, not better |
+| price swing, 1 day: C6 large network, trained on 17 coins | +12.9% / +12.9% / +12.9% | −1.9% / −0.5% / −3.0% | < 0.001 / 0.97 | 0.97 / 1.00 / 1.00 | useful, not better |
+| price swing, 7 days: C1 best single network, chosen again every year | +22.3% / +18.6% / +20.7% | −0.4% / −5.3% / +5.7% | 0.003 / 0.60 | 0.60 / 1.00 / 1.00 | useful, not better |
+| price swing, 7 days: C2 average of six networks | +23.9% / +19.4% / +23.5% | +1.6% / −4.3% / +9.0% | 0.003 / 0.31 | 0.31 / 1.00 / 1.00 | useful, not better |
+| price swing, 7 days: C3 average of six networks and nine statistical models | +28.3% / +26.1% / +25.1% | +7.3% / +4.5% / +10.9% | 0.002 / < 0.001 | 0.002 / 0.025 / 0.063 | better |
+| price swing, 7 days: C4 small network that weights nine statistical models | +28.6% / +29.5% / +21.3% | +7.7% / +8.8% / +6.4% | 0.004 / 0.009 | 0.009 / 0.087 / 0.24 | useful, not better |
+| price swing, 7 days: C5 like C3, with its level corrected every day | +19.9% / +13.8% / +21.2% | −3.6% / −11.4% / +6.2% | 0.005 / 0.85 | 0.85 / 1.00 / 1.00 | useful, not better |
+| price swing, 7 days: C6 large network, trained on 17 coins | +24.6% / +23.0% / +20.3% | +2.5% / +0.4% / +5.2% | 0.007 / 0.26 | 0.26 / 1.00 / 1.00 | useful, not better |
+
+### 12.2. Swings from five-minute prices
+
+Here the swing of a day is measured from its five-minute prices, which is more exact. The published formula was fitted to this measure. The stronger opponent is a regression on the same five-minute prices (HAR). No candidate beats it reliably. Table 17 shows the result.
+
+**Table 17.** Round 5, swings from five-minute prices. Columns as before, with the regression in place of the simple rules; every candidate beats every simple rule.
+
+| Test | Against the published formula | Against the regression | p: published / regression | p for “better”: raw / corrected in this part / over 30 | Verdict |
+|---|---|---|---|---|---|
+| price swing, measured from five-minute prices, 1 day: C1 best single network, chosen again every year | +17.9% / +10.3% / +23.5% | −0.0% / +0.9% / −0.8% | < 0.001 / 0.50 | 0.50 / 1.00 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 1 day: C2 average of six networks | +19.1% / +10.0% / +25.7% | +1.4% / +0.6% / +2.1% | < 0.001 / 0.097 | 0.097 / 1.00 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 1 day: C3 average of six networks and nine statistical models | +16.3% / +8.4% / +22.2% | −1.9% / −1.2% / −2.6% | < 0.001 / 0.91 | 0.91 / 1.00 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 1 day: C4 small network that weights nine statistical models | +18.3% / +8.9% / +25.2% | +0.5% / −0.7% / +1.5% | < 0.001 / 0.42 | 0.42 / 1.00 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 1 day: C5 like C3, with its level corrected every day | +16.3% / +6.9% / +23.1% | −2.0% / −2.9% / −1.3% | < 0.001 / 0.97 | 0.97 / 1.00 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 1 day: C6 large network, trained on 17 coins | +16.3% / +7.4% / +22.8% | −2.0% / −2.3% / −1.7% | < 0.001 / 0.94 | 0.94 / 1.00 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 7 days: C1 best single network, chosen again every year | +19.5% / +2.1% / +35.5% | +0.8% / −6.0% / +8.9% | < 0.001 / 0.45 | 0.45 / 1.00 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 7 days: C2 average of six networks | +18.9% / +0.1% / +36.2% | +0.0% / −8.2% / +9.9% | 0.001 / 0.55 | 0.55 / 1.00 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 7 days: C3 average of six networks and nine statistical models | +20.9% / +5.9% / +34.7% | +2.5% / −1.9% / +7.7% | < 0.001 / 0.055 | 0.055 / 0.66 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 7 days: C4 small network that weights nine statistical models | +19.0% / +8.7% / +28.5% | +0.1% / +1.1% / −1.0% | < 0.001 / 0.54 | 0.54 / 1.00 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 7 days: C5 like C3, with its level corrected every day | +11.6% / −11.1% / +32.5% | −8.9% / −20.3% / +4.6% | 0.079 / 0.97 | 0.97 / 1.00 / 1.00 | useful, not better |
+| price swing, measured from five-minute prices, 7 days: C6 large network, trained on 17 coins | +20.3% / +3.2% / +35.8% | +1.7% / −4.8% / +9.4% | < 0.001 / 0.34 | 0.34 / 1.00 / 1.00 | useful, not better |
+
+### 12.3. With the index of option traders
+
+C7 adds the swings that option traders expect. The index starts in March 2021, so the gains cover 2023 to December 22, 2026 only. Here the opponent is a regression with the same index. Table 18 shows the result.
+
+**Table 18.** Round 5, option index. Columns as in Table 17.
+
+| Test | Against the published model | Against the regression with the index | p: published / regression | p for “better”: raw / corrected in this part / over 30 | Verdict |
+|---|---|---|---|---|---|
+| price swing, 1 day: C7 C3 combined with the option index | +1.5% | −9.3% | 0.27 / 1.00 | 1.00 / 1.00 / 1.00 | failed |
+| price swing, 7 days: C7 C3 combined with the option index | +12.2% | −3.7% | 0.036 / 0.95 | 0.95 / 1.00 / 1.00 | failed |
+
+### 12.4. Value of a better forecast
+
+A rule holds more bitcoin when the forecast swing is small and less when it is large. Does a better forecast earn more than cash, holding bitcoin, a fixed share, the published forecast and every simple rule? **All four tests failed.** Two candidates are artificial: they know part of the outcome, so that their error is exactly 5% lower. Table 19 shows the result.
+
+**Table 19.** Round 5, value. All returns are per year after costs of 0.10% per trade, without interest on interest: `Return` in percent, the next two columns in percentage points. `p / corrected` refers to the hardest opponent, which is holding bitcoin.
+
+| Test | Return | Against the published forecast | Against the best simple rule | p / corrected | Verdict |
+|---|---|---|---|---|---|
+| 1 day: artificial forecast with a 5% lower error | +23.4 / +22.1 / +24.4 | +0.6 / +1.0 / +0.3 | −4.5 / +1.1 / −8.7 (30-day mean) | 0.99 / 1.00 | failed |
+| 1 day: regression with two market states | +22.5 / +21.4 / +23.3 | −0.3 / +0.3 / −0.8 | −5.4 / +0.4 / −9.7 (30-day mean) | 1.00 / 1.00 | failed |
+| 7 days: artificial forecast with a 5% lower error | +22.7 / +22.4 / +22.9 | +0.6 / +0.8 / +0.5 | −5.0 / +0.6 / −9.3 (30-day mean) | 0.99 / 1.00 | failed |
+| 7 days: average of eight statistical models | +23.5 / +24.4 / +22.9 | +1.4 / +2.7 / +0.5 | −4.2 / +2.6 / −9.3 (30-day mean) | 0.99 / 1.00 | failed |
+
+### 12.5. Follow-up: shorter memory
+
+This follow-up does not belong to the 30 tests. On Bitcoin, models that learn only from recent years had done better. We saw this after the tests, so a new plan tried it on Bitcoin and on five other coins. **Both tests failed**, because the gain does not carry over to the other coins. Table 20 shows the tests.
+
+**Table 20.** Shorter memory: gains against the published formula fitted to all years. For Bitcoin, the three gains cover the periods named above; `Coins` counts those with a gain. The p-values are corrected for the two horizons.
+
+| Horizon | Gain on Bitcoin | p / corrected | Gain on five coins | Coins | p / corrected | Verdict |
+|---|---|---|---|---|---|---|
+| 1 day | +4.4% / +1.8% / +6.6% | 0.013 / 0.026 | −1.5% | 2 of 5 | 0.90 / 1.00 | failed |
+| 7 days | +3.3% / −0.1% / +7.5% | 0.24 / 0.24 | −1.0% | 2 of 5 | 0.73 / 1.00 | failed |
+
+## 13. Horizon
+
+Here only the horizon changes, from one to 60 days, and for difficulty the number of days before the adjustment. These years had been used before, so this part describes and does not test. A gain is shown if the 95% band over all horizons stays above zero against every rule. The band is somewhat too narrow; see [KNOWN-ISSUES](KNOWN-ISSUES.md). Table 21 lists the horizons.
+
+**Table 21.** Horizons with a visible gain. `Forecast` names the question, `Period` the years, `Shown` the horizons in days with a gain, and `Range of gains` the lowest and highest gain over all horizons.
 
 | Forecast | Period | Shown | Range of gains |
 |---|---|---|---|
@@ -443,11 +529,11 @@ Here only the horizon changes, from one to 60 days, and for difficulty the numbe
 | next difficulty change | 2016-07 to 2022-12 | 11 | −4.9% to +13.0% |
 | next difficulty change | 2023-01 to 2026-12 | none | −16.1% to +13.6% |
 
-## 13. Checks after the results
+## 14. Checks after the results
 
-These entries were computed after the results were known. They can weaken a result but not turn a failure into a pass. Table 17 counts them; the single entries are in the JSON file.
+These entries were computed after the results were known. They can weaken a result but not turn a failure into a pass. Table 22 counts them; the single entries are in the JSON file.
 
-**Table 17.** Follow-up checks. `Check` names the group and file, `Entries` their number, and `Not significant` those with a corrected p of 0.05 or more or, if none was corrected, with p of 0.05 or more.
+**Table 22.** Follow-up checks. `Check` names the group and file, `Entries` their number, and `Not significant` those with a corrected p of 0.05 or more or, if none was corrected, with p of 0.05 or more.
 
 | Check | Entries | Not significant |
 |---|---:|---:|
@@ -465,3 +551,4 @@ These entries were computed after the results were known. They can weaken a resu
 | rounds 1 and 2, one-year rules ([fall-one-year.json](checks/one-year-rules/fall-one-year.json)) | 3 | 0 |
 | round 4, second program ([explore_median2.txt](checks/round-4-second-program/explore_median2.txt)) | 8 | 0 |
 | follow-up to round 4, other coins ([results.json](round-4-coins/results.json)) | 12 | 12 |
+| follow-up to round 5, shorter memory ([run-log.txt](round-5-memory/run-log.txt)) | 10 | 10 |

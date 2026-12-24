@@ -1,0 +1,13 @@
+# Short memory: does the published swing formula forecast better when it forgets old days? (project lead, 2026-12-24)
+
+**Why.** My check of lane N5 found that a HAR regression trained only on days since 2021-03-24 is 9.5% (one day) and 11.6% (seven days) better than the published formula since 2023. The start date is an accident (first day of the implied-volatility index). The lane's learning curve (latest half of the days) points the same way. Both were seen on Bitcoin, so Bitcoin cannot confirm the idea; five other coins have not been looked at for it.
+
+**Candidate, fixed now.** Published formula and inputs (log Garman-Klass variance of 1, 7, 30 days, weekday of tomorrow for one day, losses), refitted daily, but on the latest W days only. To avoid choosing W, the candidate is the geometric mean of the forecasts with W = 365, 730 and 1,460 days (as many days as exist, at least 250). Single windows are shown, never chosen.
+
+**Tests.** Loss QLIKE, opponent the same formula on all days. One-sided p: larger of Newey-West and block bootstrap (28 days, 9,999 draws), as in rounds 4 and 5.
+1. Bitcoin, one and seven days, A = 2020 to 2022, B = 2023 to 2026-12-22. Known history, not a confirmation.
+2. Ether, Litecoin, XRP, Bitcoin Cash, Stellar (Bitstamp hourly bars, daily candles built from them), outcomes from 2020-01-01, each coin from its 731st day. Mean over the coins available on a day of the loss difference divided by that coin's mean opponent loss.
+**Passed** for a horizon only if: lower loss in A and in B on Bitcoin with Holm p < 0.05 over the two horizons, AND on the other coins together a gain with Holm p < 0.05 over the two horizons, with at least four of five coins positive. Otherwise failed.
+**Also reported:** loss against two regimes and the average of eight on Bitcoin; money by the rule of lane V (40% target, no borrowing, 0.10% per trade). No verdict from these.
+
+Before the run only the full-history regression is compared with the published forecasts, to prove the code. One run; its output is kept.

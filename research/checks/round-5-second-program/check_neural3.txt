@@ -1,0 +1,22 @@
+gk1
+  har: with index = lane 0.0e+00; without, all days = lane 0.0e+00; without, since 2021-03-24 = lane 6.2e-01; training days at 2022-12-31: 648, 648, 3989
+    lane comparison (index AND short history)  +6.1% p 0.039
+    index alone, same days                      +0.4% p 0.362
+    short history alone                         +5.7% p 0.022
+    short history, no index, vs published       +9.5% p 0.000; vs C4 +3.5% p 0.088
+  C3: with index = lane 0.0e+00; without, all days = lane 0.0e+00; without, since 2021-03-24 = lane 3.2e-01; training days at 2022-12-31: 648, 648, 2191
+    lane comparison (index AND short history)  -1.5% p 0.961
+    index alone, same days                      -0.4% p 0.955
+    short history alone                         -1.2% p 0.927
+    short history, no index, vs published       +1.9% p 0.194; vs C4 -4.7% p 0.970
+gk7
+  har: with index = lane 8.2e-14; without, all days = lane 6.1e-14; without, since 2021-03-24 = lane 2.4e-01; training days at 2022-12-31: 648, 648, 3989
+    lane comparison (index AND short history)  +6.2% p 0.195
+    index alone, same days                      +4.2% p 0.157
+    short history alone                         +2.1% p 0.300
+    short history, no index, vs published       +11.6% p 0.001; vs C4 +5.6% p 0.012
+  C3: with index = lane 6.6e-14; without, all days = lane 5.3e-14; without, since 2021-03-24 = lane 2.6e-01; training days at 2022-12-31: 648, 648, 2191
+    lane comparison (index AND short history)  +4.3% p 0.278
+    index alone, same days                      +0.6% p 0.492
+    short history alone                         +3.7% p 0.167
+    short history, no index, vs published       +11.7% p 0.009; vs C4 +5.6% p 0.072

@@ -2,7 +2,7 @@
 title: "PoW Security Models known issues of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -23,7 +23,7 @@ These points concern the whole search. Table 1 lists the known weaknesses.
 | No. | Weakness | Effect |
 |---:|---|---|
 | 1 | The plans were not public before the runs. | The order of plan and run rests on our records alone ([PLANS](PLANS.md)). |
-| 2 | The p-values are corrected within a family of tests, not across all rounds. For round 4, the register adds one correction over its 63 tests. | Taken together, the chance of a false pass is higher than each corrected p-value says. |
+| 2 | The p-values are corrected within a family of tests, not across all rounds. For rounds 4 and 5, the register adds one correction over the 63 and the 30 tests of each round. | Taken together, the chance of a false pass is higher than each corrected p-value says. |
 | 3 | Most Bitcoin years were used more than once. | Only the ranking of candidates was kept apart from the test years. The plans say what had been seen. |
 | 4 | The data are those published in December 2026. We did not check when a value first appeared or whether it was revised. | Unknown. Forecasts made in advance avoid this. |
 | 5 | Fees and block counts of a day are used right after midnight. Coin Metrics publishes them some hours later. | A node operator knows them in time. With one day of delay, the fee gains on the six other coins fall from 22% and 15% to 20% and 12%. |
@@ -151,3 +151,25 @@ These entries concern the checks added on December 24, 2026. Table 8 lists the k
 | 64 | The audit read the printed calendars as text. The program that made this text was not kept. | The published version uses `pdftotext` and gives the same numbers. |
 | 65 | The runs that explain the simulated collapse need the simulation program itself and, for one variant, a changed copy of it. | `run.py` cannot repeat them. The settings, seeds and results stand in the [paper's data](../paper/figures/inputs/collapse-causes.json), the change of the program in [no-stock-returns.patch](checks/simulation/no-stock-returns.patch). |
 | 66 | The forced-sale example calculates a single step from the opening state with the formulas of the simulation. It is not a result of the simulation. | It shows why one sale can halve the simulated price within an hour. It says nothing about the real market. |
+
+## 9. Round 5
+
+A second program checked this round and found the error in entry 67. It changed no verdict. Table 9 lists the known weaknesses.
+
+**Table 9.** Round 5. `No.` numbers the entry, `Weakness` states it, and `Effect` says what it changes.
+
+| No. | Weakness | Effect |
+|---:|---|---|
+| 67 | The gain from the index of option traders was first given as 6.1% for one day and 6.2% for seven. That comparison was wrong: one regression had learned from March 2021 on (648 days at the end of 2022), the other from all years (3,989 days), although its name says “same window”. | On the same days, the index adds 0.4% for one day (p = 0.36) and 4.2% for seven (p = 0.16) ([check_neural3.txt](checks/round-5-second-program/check_neural3.txt)). The wrong comparison still stands in [results-first-run.json](round-5-networks/results-first-run.json) and [extra-checks.json](round-5-networks/extra-checks.json). It did not decide any verdict. |
+| 68 | The only pass of this round (C3 for seven days) was corrected for the 12 tests of its group. | With one correction over the 30 tests of the round, p rises from 0.025 to 0.063. The nine statistical models in it do as well alone (7.6% against 7.3%). |
+| 69 | For the small weighting network (C4), the gain over fixed weights was reported for the whole period only (3.0% for one day). | It comes from the years since 2023 alone (5.7%; before, −0.1%). |
+| 70 | Models trained on the last half of the days did better on Bitcoin. This was seen after the result. | A [follow-up](round-5-memory/README.md) with its own plan failed on five other coins. Their prices start in 2017 or later, so it does not show whether Bitcoin's own years before 2016 do harm. |
+| 71 | During the run that decides, other work slowed the computer down. Some networks were moved from the processor to the graphics chip, and the order of the steps changed. | The numbers of the two recurrent networks are not those that the processor would have given. No result of theirs existed when they were moved. No setting changed. |
+| 72 | The second program starts from the stored forecasts of the networks. | It confirms the outcomes, the opponents, the mixtures, all 24 gains and all verdicts, but not the training, the look-ahead test, the control with shuffled outcomes or the runs on other coins. |
+| 73 | The image network is our own design, planned without the text of the study by Huang and others (2024) at hand. | It is not a repetition of that study. That we do not see its gain of about 10% for seven days does not refute it. |
+| 74 | For swings from five-minute prices, the mixtures with networks look much worse if the plain squared error counts: 15% to 21% behind the regression for one day. | Five days hold 64% of that error. Without them, the same mixtures are 0.7% to 6.2% better. The verdicts use the error measure of the plan. |
+| 75 | The rule in the value test never lost money: its average return was above zero in all 240 settings. | The test cannot show whether a 5% lower error turns a loss into a gain. With interest on interest, 12 of the 240 settings were at or below zero, and the better forecast turned two of them positive. |
+| 76 | One opponent in the value test, holding bitcoin, takes more risk than the rule. | All four tests also fail without it (p = 0.92 to 0.97, against the 30-day average). |
+| 77 | Artificial forecasts with the same error can earn different amounts. | At a cost of 0.50% per trade, two forecasts for one day with a 5% lower error earned 1.1 points more and 1.6 points less than ours. The 0.6 points in the text are an example, not a rule. |
+| 78 | The exploratory part on option prices was not calculated a second time. | Its program is published, its result is not. |
+| 79 | The follow-up on shorter memory uses code of the second program. | An error in the shared part would affect both. The full formula agrees with the published forecasts. |

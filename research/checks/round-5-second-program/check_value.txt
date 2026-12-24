@@ -1,0 +1,10 @@
+n 1095 1451
+mean |r| 2.1154%  mean r 0.1255% a day; hold per year 45.8%
+0 bp  hits to beat cash 50.00%  to beat cash and hold 52.97%
+5 bp  hits to beat cash 51.18%  to beat cash and hold 54.15%
+10 bp  hits to beat cash 52.36%  to beat cash and hold 55.33%
+25 bp  hits to beat cash 55.92%  to beat cash and hold 58.89%
+50 bp  hits to beat cash 61.87%  to beat cash and hold 64.86%
+p 0.55 simulated net per year at 10 bp 40.8%, hold 45.8%
+p 0.5533 simulated net per year at 10 bp 45.9%, hold 45.8%
+30-day rule: net per year A 21.07 B 33.06 pooled 27.91  Sharpe 0.69

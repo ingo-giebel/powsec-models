@@ -1,0 +1,167 @@
+{
+  "retrieved_utc": "2026-12-24T10:32:08Z",
+  "method": "HTTPS GET of monthly 1h kline zip files, data.binance.vision, no account or key",
+  "rule": "Hourly spot bars of other coins from the public archive data.binance.vision.\n\nRule for the list (fixed before the download, uses no later knowledge):\n  USDT pairs whose first monthly 1h file in the archive is 2018-06 or earlier,\n  without BTCUSDT (Bitcoin enters from Bitstamp) and without pairs whose base is a\n  token pegged to a currency. If more than 30 remain: the 30 with the earliest first\n  month, ties in alphabetical order. A pair that was delisted or renamed later stays\n  in the list and simply ends with its last bar; nothing is dropped for what happened\n  after 2018-06.\nMonths 2017-08 to 2026-11 (the archive has monthly files only for finished months).\nThe script prints counts, dates and gaps only, never a price.\n",
+  "pairs": {
+    "ETHUSDT": {
+      "bars": 81301,
+      "first": "2017-08-17 04:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2017-08",
+      "last_month": "2026-11",
+      "months": 112,
+      "gaps": 29,
+      "missing_bars": 127
+    },
+    "BCCUSDT": {
+      "bars": 8805,
+      "first": "2017-11-11 08:00",
+      "last": "2018-11-20 02:00",
+      "first_month": "2017-11",
+      "last_month": "2018-11",
+      "months": 13,
+      "gaps": 9,
+      "missing_bars": 166
+    },
+    "BNBUSDT": {
+      "bars": 79365,
+      "first": "2017-11-06 03:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2017-11",
+      "last_month": "2026-11",
+      "months": 109,
+      "gaps": 28,
+      "missing_bars": 120
+    },
+    "NEOUSDT": {
+      "bars": 79029,
+      "first": "2017-11-20 03:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2017-11",
+      "last_month": "2026-11",
+      "months": 109,
+      "gaps": 28,
+      "missing_bars": 120
+    },
+    "LTCUSDT": {
+      "bars": 78477,
+      "first": "2017-12-13 03:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2017-12",
+      "last_month": "2026-11",
+      "months": 108,
+      "gaps": 28,
+      "missing_bars": 120
+    },
+    "QTUMUSDT": {
+      "bars": 76201,
+      "first": "2018-03-19 08:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2018-03",
+      "last_month": "2026-11",
+      "months": 105,
+      "gaps": 25,
+      "missing_bars": 87
+    },
+    "ADAUSDT": {
+      "bars": 75509,
+      "first": "2018-04-17 04:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2018-04",
+      "last_month": "2026-11",
+      "months": 104,
+      "gaps": 25,
+      "missing_bars": 87
+    },
+    "EOSUSDT": {
+      "bars": 61231,
+      "first": "2018-05-28 05:00",
+      "last": "2025-05-26 02:00",
+      "first_month": "2018-05",
+      "last_month": "2025-05",
+      "months": 85,
+      "gaps": 25,
+      "missing_bars": 87
+    },
+    "IOTAUSDT": {
+      "bars": 74448,
+      "first": "2018-05-31 09:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2018-05",
+      "last_month": "2026-11",
+      "months": 103,
+      "gaps": 25,
+      "missing_bars": 87
+    },
+    "XLMUSDT": {
+      "bars": 74448,
+      "first": "2018-05-31 09:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2018-05",
+      "last_month": "2026-11",
+      "months": 103,
+      "gaps": 25,
+      "missing_bars": 87
+    },
+    "XRPUSDT": {
+      "bars": 75097,
+      "first": "2018-05-04 08:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2018-05",
+      "last_month": "2026-11",
+      "months": 103,
+      "gaps": 25,
+      "missing_bars": 87
+    },
+    "ETCUSDT": {
+      "bars": 74177,
+      "first": "2018-06-12 02:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2018-06",
+      "last_month": "2026-11",
+      "months": 102,
+      "gaps": 24,
+      "missing_bars": 77
+    },
+    "ICXUSDT": {
+      "bars": 72014,
+      "first": "2018-06-13 08:00",
+      "last": "2026-09-03 02:00",
+      "first_month": "2018-06",
+      "last_month": "2026-09",
+      "months": 100,
+      "gaps": 24,
+      "missing_bars": 77
+    },
+    "ONTUSDT": {
+      "bars": 74268,
+      "first": "2018-06-08 07:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2018-06",
+      "last_month": "2026-11",
+      "months": 102,
+      "gaps": 24,
+      "missing_bars": 77
+    },
+    "TRXUSDT": {
+      "bars": 74182,
+      "first": "2018-06-11 11:00",
+      "last": "2026-11-30 23:00",
+      "first_month": "2018-06",
+      "last_month": "2026-11",
+      "months": 102,
+      "gaps": 25,
+      "missing_bars": 87
+    },
+    "VENUSDT": {
+      "bars": 723,
+      "first": "2018-06-22 08:00",
+      "last": "2018-10-19 09:00",
+      "first_month": "2018-06",
+      "last_month": "2018-10",
+      "months": 3,
+      "gaps": 4,
+      "missing_bars": 2135
+    }
+  }
+}

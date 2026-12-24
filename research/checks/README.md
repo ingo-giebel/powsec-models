@@ -2,7 +2,7 @@
 title: "PoW Security Models checks of the forecast research"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -40,6 +40,8 @@ This directory holds programs that try to refute the results: second implementat
 
 **Round 4, review.** A later review rebuilt the follow-up on other coins from its plan (`alignment.py`), then with the same conventions as the first program (`match.py`), and reached the same two failures. It also compared the paper's data file with the results (`figures.py`, `validate.py`). It found that corrected p-values had been computed from rounded ones and that two kinds of fits had been measured against different guesses. The paper was corrected; the output shows the state before.
 
+**Round 5, second program.** For the networks (`check_neural.py`), it rebuilt outcomes, opponents and mixtures from the raw prices and the stored forecasts. All 24 gains and verdicts are the same. It also found that a reported gain from the index of option traders came from comparing different training years (`check_neural3.py`). For the value of a better forecast (`check_value.py` to `check_value4.py`), it confirmed the four failures and all 30 thresholds. It added two results: a plain 30-day average earned more than the published forecast, and shorter holding periods need higher hit rates (`hurdle_by_horizon.py`).
+
 **Simulation, warning signals.** A second program first used only the text of the paper (`recount-stage-text.py`) and did not reach the numbers of the combined signal, because the text left out some rules. After reading the source, it reproduced all 15 rows of the table (`recount.py`). The paper now states these rules.
 
 **Simulation, cause of the collapse.** The simulation was run again with single parts switched off. Two kinds of sales cause the collapse together: withdrawals from funds and forced sales by leveraged traders. This explains the simulation, not the market. The program `channels.py` writes the settings, `no-stock-returns.patch` changes the simulation program for one variant, and `analyze.py`, `ch_table.py` and `bench.py` make the tables. They expect a copy of this repository as working directory and the output of `powsec-cli backtest`, so `run.py` does not repeat them.
@@ -62,6 +64,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-3-audit](round-3-audit) | Audit programs for corrections, direction, risk levels, bands, repaired records and stress tests, with their output |
 | [round-4-second-program](round-4-second-program) | Second program for each part of round 4, one correction over all 63 tests, and the linear correction found afterward |
 | [round-4-audit](round-4-audit) | Audit programs for networks, typical day, risk models, economic data and corrections, and the later review of the follow-up and of the paper's data file, with their output |
+| [round-5-second-program](round-5-second-program) | Second program for the networks and for the value of a better forecast, with its output |
 | [plain-units](plain-units) | Swings and fees in plain units, one-year rules for swings and fees, the first choice of swing model, and the count of tests |
 | [difficulty-blend](difficulty-blend) | Simple blend for the difficulty (`blend.py`), one correction over rounds 1 and 2 (`joint_correction.py`) and the parts of the swing model (`main_tests.py`) |
 | [simulation](simulation) | Recount of the warning signals, runs that explain the simulated collapse, and the example of one forced sale |

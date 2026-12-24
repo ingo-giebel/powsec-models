@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.100.0"
+version: "0.101.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-012
+
+```yaml
+id: "CHG-20261224-012"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "docs/showcase"
+  - "paper"
+  - "research"
+breaking: false
+```
+
+Paper, `README.md`, `VISION.html` and M4 report a second series of tests: larger and other neural networks and their mixtures with statistical models, the value of a better forecast in money, and a follow-up on shorter memory. `research` holds plans, programs, results and failures. No published model or forecast changed.
 
 ## CHG-20261224-011
 
