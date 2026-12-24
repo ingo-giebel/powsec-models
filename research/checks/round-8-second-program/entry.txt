@@ -1,0 +1,40 @@
+11 ['Average of nine models', 'Boosted trees, all data and halving', 'Learned four-year rhythm', 'Market stress and credit', 'Inputs that kept their sign', 'Network trained once', 'Network trained further', 'All kinds of data, no halving', 'Rhythm + network for the rest', 'Network that weights seven models', 'Network with the rhythm, three coins']
+
+A published: from close t to t+30d: days 1734, always BTC hit 0.4394 adv 2.09
+Average of nine models                   hit 0.4164 p 0.280 holm 1.00 | adv 3.05 (moved 1.29) p 0.0809 holm 0.653
+Boosted trees, all data and halving      hit 0.4221 p 0.050 holm 0.55 | adv 3.34 (moved 0.92) p 0.0112 holm 0.123
+Learned four-year rhythm                 hit 0.4187 p 0.230 holm 1.00 | adv 3.27 (moved 0.99) p 0.0803 holm 0.653
+Market stress and credit                 hit 0.4118 p 0.242 holm 1.00 | adv 2.58 (moved 1.32) p 0.0378 holm 0.378
+Inputs that kept their sign              hit 0.4112 p 0.172 holm 1.00 | adv 2.48 (moved 1.19) p 0.0803 holm 0.653
+Network trained once                     hit 0.4037 p 0.363 holm 1.00 | adv 2.22 (moved 1.31) p 0.1948 holm 0.723
+Network trained further                  hit 0.3714 p 0.513 holm 1.00 | adv 1.78 (moved 0.95) p 0.2485 holm 0.723
+All kinds of data, no halving            hit 0.4048 p 0.590 holm 1.00 | adv 2.09 (moved 1.64) p 0.3087 holm 0.723
+Rhythm + network for the rest            hit 0.4371 p 0.133 holm 1.00 | adv 2.41 (moved 1.63) p 0.1806 holm 0.723
+Network that weights seven models        hit 0.4210 p 0.339 holm 1.00 | adv 2.81 (moved 1.54) p 0.0968 holm 0.653
+Network with the rhythm, three coins     hit 0.4464 p 0.060 holm 0.60 | adv 3.01 (moved 1.36) p 0.0726 holm 0.653
+
+B from close t+1, same end: days 1734, always BTC hit 0.4308 adv 1.96
+Average of nine models                   hit 0.4089 p 0.282 holm 1.00 | adv 2.88 (moved 1.21) p 0.0809 holm 0.659
+Boosted trees, all data and halving      hit 0.4123 p 0.061 holm 0.68 | adv 3.14 (moved 0.87) p 0.0118 holm 0.130
+Learned four-year rhythm                 hit 0.4106 p 0.243 holm 1.00 | adv 3.09 (moved 0.93) p 0.0762 holm 0.659
+Market stress and credit                 hit 0.4031 p 0.257 holm 1.00 | adv 2.45 (moved 1.24) p 0.0372 holm 0.372
+Inputs that kept their sign              hit 0.4031 p 0.185 holm 1.00 | adv 2.34 (moved 1.12) p 0.0838 holm 0.659
+Network trained once                     hit 0.3962 p 0.377 holm 1.00 | adv 2.05 (moved 1.22) p 0.2084 holm 0.808
+Network trained further                  hit 0.3679 p 0.492 holm 1.00 | adv 1.65 (moved 0.90) p 0.2574 holm 0.808
+All kinds of data, no halving            hit 0.3939 p 0.645 holm 1.00 | adv 1.94 (moved 1.54) p 0.3253 holm 0.808
+Rhythm + network for the rest            hit 0.4245 p 0.215 holm 1.00 | adv 2.24 (moved 1.53) p 0.2019 holm 0.808
+Network that weights seven models        hit 0.4112 p 0.354 holm 1.00 | adv 2.64 (moved 1.44) p 0.0992 holm 0.659
+Network with the rhythm, three coins     hit 0.4389 p 0.067 holm 0.68 | adv 2.85 (moved 1.28) p 0.0732 holm 0.659
+
+C from close t+1, 30 days from there: days 1733, always BTC hit 0.4391 adv 2.07
+Average of nine models                   hit 0.4155 p 0.281 holm 1.00 | adv 3.03 (moved 1.28) p 0.0833 holm 0.628
+Boosted trees, all data and halving      hit 0.4189 p 0.062 holm 0.67 | adv 3.30 (moved 0.92) p 0.0118 holm 0.130
+Learned four-year rhythm                 hit 0.4189 p 0.221 holm 1.00 | adv 3.25 (moved 0.99) p 0.0803 holm 0.628
+Market stress and credit                 hit 0.4126 p 0.234 holm 1.00 | adv 2.60 (moved 1.31) p 0.0372 holm 0.372
+Inputs that kept their sign              hit 0.4108 p 0.174 holm 1.00 | adv 2.47 (moved 1.19) p 0.0786 holm 0.628
+Network trained once                     hit 0.4039 p 0.356 holm 1.00 | adv 2.17 (moved 1.30) p 0.2079 holm 0.791
+Network trained further                  hit 0.3681 p 0.545 holm 1.00 | adv 1.75 (moved 0.95) p 0.2552 holm 0.791
+All kinds of data, no halving            hit 0.4033 p 0.608 holm 1.00 | adv 2.07 (moved 1.63) p 0.3154 holm 0.791
+Rhythm + network for the rest            hit 0.4357 p 0.154 holm 1.00 | adv 2.37 (moved 1.62) p 0.1979 holm 0.791
+Network that weights seven models        hit 0.4183 p 0.354 holm 1.00 | adv 2.77 (moved 1.53) p 0.1034 holm 0.628
+Network with the rhythm, three coins     hit 0.4460 p 0.061 holm 0.67 | adv 3.03 (moved 1.35) p 0.0662 holm 0.595

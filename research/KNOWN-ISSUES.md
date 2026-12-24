@@ -2,7 +2,7 @@
 title: "PoW Security Models known issues of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.5.0"
+version: "0.5.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -201,3 +201,4 @@ An audit rebuilt the three tests and found the errors in entries 80 and 93. Tabl
 | 96 | A call counts as right only if the rule, fed with the true returns, gives the same call. | A strategy that leaves Bitcoin before a fall but buys shares instead of Treasury bills counts as wrong. The advantage in money does not have this weakness. |
 | 97 | The halving clock was chosen in December 2026, when the peaks of 2021 and 2025 were known. | Its $3.4 million is hindsight, like the results of our models. |
 | 98 | In the test of settings, the trees use 88 inputs and one training run, the leading trees 48 inputs and nine runs. | At our setting, they end at $1.0 instead of 3.8 million. |
+| 99 | Each daily call is scored from the close at which it is made; the trade follows one close later. | [Scored from the close of the trade](checks/round-8-second-program/README.md), the smallest corrected p-values are 0.67 and 0.13 instead of 0.55 and 0.12. No conclusion changes. |

@@ -254,6 +254,7 @@ NETWORKS = {
     "round-8-strategy-swing-networks": (STRATEGY_8, ["code/swing8.py"], "swing8.log", {}),
     "round-8-strategy-figures": (STRATEGY_8, ["code/export8.py"], None, {}),
     "check-round-8-daily-calls": (f"{STRATEGY_8}/check", ["recalc.py"], None, {}),
+    "check-round-8-trade-close": (f"{STRATEGY_8}/check", ["entry.py"], "entry.txt", {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),

@@ -1980,7 +1980,11 @@ the right call on 44\% of days, world shares on 26\% and Treasury bills
 on 23\%. On the other 7\%, neither bitcoin nor shares led clearly, and
 every call counts as wrong. We also measure the \emph{advantage}: how
 much more the called asset returned over the 30 days than the average of
-the three assets, in percentage points.
+the three assets, in percentage points. Both measures start at the close
+at which the call is made, although the trade follows one close later.
+If they start at the close of the trade, no conclusion changes: the
+smallest corrected \(p\)-values are then 0.67 and 0.13 instead of 0.55
+and 0.12.
 
 \textbf{What is chance?} A die thrown every day would be right on 31\%
 of days. Every strategy beats it with a \(p\)-value below one in a
