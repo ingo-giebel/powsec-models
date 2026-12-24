@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261224-011
+
+```yaml
+id: "CHG-20261224-011"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research"
+breaking: false
+```
+
+Adds two checks of the leading model: market files cut at the end of 2022, and a fairer opponent. Corrects a statement on look-ahead. No conclusion changes.
 
 ## CHG-20261224-010
 

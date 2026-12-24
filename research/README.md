@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.7.0"
+version: "0.7.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -64,7 +64,7 @@ We repeated the three strategy tests, their audit and their correction on that d
 
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 538 files, 354 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 84 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 20 files are outputs that had not been kept; we wrote them again with the published programs.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 542 files, 358 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 84 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 20 files are outputs that had not been kept; we wrote them again with the published programs.
 
 Two programs are new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) and [fetch.py](round-5-strategy/fetch.py) replace download programs that were not kept.
 

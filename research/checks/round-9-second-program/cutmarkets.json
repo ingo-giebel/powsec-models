@@ -1,0 +1,98 @@
+{
+ "my cases equal markets.pkl": true,
+ "markets": 98,
+ "A same markets": {
+  "markets": 98,
+  "dropped": [],
+  "cases": 117409,
+  "last_known": "2022-12-30",
+  "training cases per refit: cut, full, identical": {
+   "2016": [
+    82859,
+    82859,
+    true
+   ],
+   "2017": [
+    87798,
+    87798,
+    true
+   ],
+   "2018": [
+    92713,
+    92713,
+    true
+   ],
+   "2019": [
+    97636,
+    97636,
+    true
+   ],
+   "2020": [
+    102563,
+    102563,
+    true
+   ],
+   "2021": [
+    107531,
+    107531,
+    true
+   ],
+   "2022": [
+    112470,
+    112470,
+    true
+   ]
+  },
+  "days with a forecast": 1762,
+  "largest difference to the published cut test": 0.0,
+  "largest difference to the published full run": 0.0,
+  "largest difference of the class values": 0.0
+ },
+ "B screen on cut files": {
+  "markets": 98,
+  "dropped": [],
+  "cases": 117409,
+  "last_known": "2022-12-30",
+  "training cases per refit: cut, full, identical": {
+   "2016": [
+    82859,
+    82859,
+    true
+   ],
+   "2017": [
+    87798,
+    87798,
+    true
+   ],
+   "2018": [
+    92713,
+    92713,
+    true
+   ],
+   "2019": [
+    97636,
+    97636,
+    true
+   ],
+   "2020": [
+    102563,
+    102563,
+    true
+   ],
+   "2021": [
+    107531,
+    107531,
+    true
+   ],
+   "2022": [
+    112470,
+    112470,
+    true
+   ]
+  },
+  "days with a forecast": 1762,
+  "largest difference to the published cut test": 0.0,
+  "largest difference to the published full run": 0.0,
+  "largest difference of the class values": 0.0
+ }
+}

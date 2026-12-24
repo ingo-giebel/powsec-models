@@ -2,7 +2,7 @@
 title: "PoW Security Models known issues of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.6.0"
+version: "0.6.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -206,3 +206,4 @@ An audit rebuilt the three tests and found the errors in entries 80 and 93. Tabl
 | 101 | The leading model of the fifth test was built after 80 others, and the stress alarm before sudden crashes was found after the results. | Both are hindsight. Only new prices can confirm them. |
 | 102 | The bubble network learned on 98 markets that are still quoted today, with prices adjusted later. | Markets that disappeared are missing. We left out single shares, where this error would be largest. |
 | 103 | For the 98 markets, an outcome covers 21 trading days, for Bitcoin 30 calendar days. | Both are about one month. We did not test the difference. |
+| 104 | In the fifth test, the comparison with files that end on December 30, 2022 did not cut the files of the 98 markets. | We repeated it [with these files cut too](checks/round-9-second-program/README.md). All forecasts are identical. |

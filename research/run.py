@@ -262,6 +262,8 @@ NETWORKS = {
     "round-9-strategy-settings": (STRATEGY_9, ["code/extra9.py"], None, {}),
     "round-9-strategy-figures": (STRATEGY_9, ["code/export9.py"], None, {}),
     "check-round-9-value": (f"{STRATEGY_9}/check", ["recalc9.py"], None, {}),
+    "check-round-9-cut-markets": (f"{STRATEGY_9}/check-cut", ["cutmarkets.py"], None, {}),
+    "check-round-9-rhythm": (f"{STRATEGY_9}/check-cut", ["control.py"], "control.txt", {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),

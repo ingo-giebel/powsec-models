@@ -1,0 +1,4 @@
+rhythm as probabilities: end values with trades 0 to 5 days late [2805318, 2871834, 2895248, 2772782, 2683160, 2744490] mean 2795472
+its calls [('2020-01-02', 'B'), ('2022-01-04', 'M'), ('2023-04-19', 'B'), ('2025-07-15', 'M')]
+leading model: means of the nine runs [3613022, 3151906, 3151906, 3183626, 3151906, 3271386, 3271386, 3134415, 3077728] better than this rhythm 9
+leading model against it: doublings 0.213 days that differ 116 p of the gain, both moved together 0.387
