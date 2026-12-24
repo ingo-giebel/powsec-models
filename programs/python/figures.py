@@ -1364,6 +1364,55 @@ def causes(s):
     return fig
 
 
+def others(s):
+    """Networks, other risk models and economic data against the published models."""
+    doc = json.loads((PAPER / "inputs/other-models.json").read_bytes())
+    fig, a = plt.subplots(figsize=(6.5, 4.2), layout="constrained")
+    a.axvline(0, color=INK, lw=1)
+    left, right, y, ticks, names = -5.2, 12.6, 0, [], []
+    looks = {
+        "networks": (BLUE, "o", "Neural networks"),
+        "risk models": (TEAL, "s", "Other risk models"),
+        "economic data": (RED, "^", "Economic data, as published"),
+    }
+    for title, targets in [
+        ("Risk, against our published models", ["S1", "S7", "Q1", "F7"]),
+        ("Price, against a constant guess", ["C1", "C7", "C30", "D1", "D7", "D30"]),
+    ]:
+        a.text(left + 0.15, y, title, weight="bold", size=9, va="center").set_bbox(
+            {"facecolor": "white", "lw": 0, "pad": 1.5}
+        )
+        y += 1
+        for target in targets:
+            if len(ticks) % 2 == 0:
+                a.axhspan(y - 0.5, y + 0.5, color=PALE, zorder=-2)
+            for q in doc["tests"]:
+                if q["target"] == target:
+                    color, mark, _ = looks[q["group"]]
+                    a.plot(q["gain"], y, mark, color=color, ms=6, alpha=0.75, mew=0)
+            if target in doc["hindsight"]:
+                known = doc["hindsight"][target]["hindsight"]["both"]
+                a.plot(known, y, "D", color=GRAY, mfc="white", mew=1.4, ms=6)
+            ticks.append(y)
+            names.append(doc["names"][target])
+            y += 1
+        y += 0.25
+    for color, mark, label in looks.values():
+        a.plot([], [], mark, color=color, ms=6, alpha=0.75, mew=0, label=label)
+    label = "The same, known in advance"
+    a.plot([], [], "D", color=GRAY, mfc="white", mew=1.4, ms=6, label=label)
+    a.set_yticks(ticks, names)
+    a.set_ylim(y - 0.6, -1.5)
+    a.set_xlim(left, right)
+    a.set_xticks(range(-4, 13, 4), ["−4%", "0", "+4%", "+8%", "+12%"])
+    a.text(-0.25, -0.95, "Worse", size=8, weight="bold", color=RED, ha="right")
+    a.text(0.25, -0.95, "Better", size=8, weight="bold", color=TEAL)
+    a.set_xlabel("Error reduction, 2020 to December 2026")
+    a.tick_params(length=0, pad=5)
+    key(a, 2)
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -1391,6 +1440,7 @@ PLOTS = [
     families,
     reach,
     causes,
+    others,
 ]
 
 

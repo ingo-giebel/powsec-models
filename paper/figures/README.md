@@ -6,7 +6,7 @@ version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-24"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -22,7 +22,7 @@ Table 1 maps each entry of this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
-| [inputs](inputs/) | Read-only subset of the sealed report with its original manifest, and the results of the forecast comparison (`forecast-comparison.json`), of the forecast models (`forecast-models.json`) and of the additional runs of the coupled model (`collapse-causes.json`) |
+| [inputs](inputs/) | Read-only subset of the sealed report with its original manifest, and the results of the forecast comparison (`forecast-comparison.json`), of the forecast models (`forecast-models.json`) of the additional runs of the coupled model (`collapse-causes.json`) and of the tests of networks, other risk models and economic data (`other-models.json`) |
 | [fig1-hindcast-trajectories.svg](fig1-hindcast-trajectories.svg) | Canonical vector SVG of Figure 1: realized vs. Regime 2 hindcast hashrate, difficulty, hashprice, and fee revenue (`2026-02-18`--`2026-12-06`, `M=256` paths) |
 | [fig1-hindcast-trajectories.pdf](fig1-hindcast-trajectories.pdf) | Vector PDF conversion of Figure 1 for XeLaTeX/arXiv manuscript compilation |
 | [fig2-table3-scorecard-comparison.svg](fig2-table3-scorecard-comparison.svg) | Canonical vector SVG of Figure 2: Table 3 `v1.2.0` vs. `v2.0.0` Row 9 RMSE comparison and empirical quantile exceedance rates |
@@ -83,6 +83,8 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-25-reach.svg](study-25-reach.svg) | Study plate 25: reach (SVG) |
 | [study-26-causes.pdf](study-26-causes.pdf) | Study plate 26: causes (PDF) |
 | [study-26-causes.svg](study-26-causes.svg) | Study plate 26: causes (SVG) |
+| [study-27-others.pdf](study-27-others.pdf) | Study plate 27: others (PDF) |
+| [study-27-others.svg](study-27-others.svg) | Study plate 27: others (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -188,6 +190,10 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 **Two kinds of sales cause the simulated collapse together.** Each bar shows the median price on December 6 after one change to the simulation, with the original random numbers. Black lines show the range over six sets of random numbers. The runs were made after the test. They explain the simulation, not the real price.
 
+### 3.22 Others
+
+**More data and other methods did not reliably beat what we had.** Each colored mark is one test of a neural network, another risk model or a set of economic data on 2020 to December 2026. None passed. Diamonds show what the economic data would add if their values for the coming days were already known, which is impossible.
+
 ## 4. Numerical provenance
 
 Table 2 identifies every data source. The [inputs](inputs/) directory holds the original report manifest and only the four files the renderer consumes. The manifest also lists files not copied here. The renderer verifies each consumed file against its entry. Repository observations come from [data](../../data/README.md). Static labels and diagram parameters describe the frozen study, not additional fitted inputs.
@@ -214,6 +220,7 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 19 | Plates 1, 4, 5, 13, 15, 17 | Peak-to-low close, final difficulty change, low-date hashrate and alert counts. Compare net flow ranks to same and following session returns. |
 | 25 | `forecast-models.json`, entry `reach` | Error reduction in percent against the best simple rule at each horizon, with the 95% band over all horizons; parts outside the scale are cut off. |
 | 26 | `collapse-causes.json` | Median final price (`q50`) of six versions of the coupled model; the bar uses the first run, the line the lowest and highest of six runs. |
+| 27 | `other-models.json` | Error reduction in percent over both test periods (`gain`), Bitstamp prices; 59 of 63 tests. Left out: two loss limits (another unit), the difficulty drop (outside the scale) and the slow days. Diamonds: entry `hindsight`. |
 
 ## 5. Original figure assessment
 

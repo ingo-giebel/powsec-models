@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.18.0"
+version: "0.19.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261224-002
+
+```yaml
+id: "CHG-20261224-002"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Adds study plate 27 (networks, other risk models and economic data) and its input file `other-models.json` with the 63 tests and the comparison with values known in advance.
 
 ## CHG-20261224-001
 

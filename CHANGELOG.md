@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.94.0"
+version: "0.95.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-006
+
+```yaml
+id: "CHG-20261224-006"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "docs/showcase"
+  - "forecasts"
+  - "paper"
+breaking: false
+```
+
+Reports a fourth round of forecast tests. Neural networks, further risk models and data on the world economy did not reliably beat our published models in 63 further tests. The paper has a new section and figure; `README.md`, `VISION.html`, the milestone page `M4.html` and the forecast rules say so in one sentence. No model or forecast changed.
 
 ## CHG-20261224-005
 

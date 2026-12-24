@@ -1,0 +1,869 @@
+{
+ "note": "Percent of the error saved on 2020 to December 22, 2026, Bitstamp prices. The gain is measured against the published model, for loss limits, difficulty drops and slow days against the present approach, for the price against no change or the past frequency. Loss limits: hundredths of the FZ0 score instead of percent. p is the largest one-sided p-value over all opponents, p_corrected_63 the same after Holm's correction for all 63 tests. Hindsight uses the economic values of the target days themselves; it is a description, not a forecast.",
+ "names": {
+  "S1": "Swing, 1 day",
+  "S7": "Swing, 7 days",
+  "Q1": "90% range, 1 day",
+  "F7": "Fall of 10%, 7 days",
+  "V5": "Loss limit, 5%",
+  "V1": "Loss limit, 1%, six coins",
+  "D5": "Difficulty drop of 5%",
+  "B7": "Day with fewer than 115 blocks, 7 days",
+  "C1": "Price change, 1 day",
+  "C7": "Price change, 7 days",
+  "C30": "Price change, 30 days",
+  "D1": "Direction, 1 day",
+  "D7": "Direction, 7 days",
+  "D30": "Direction, 30 days"
+ },
+ "tests": [
+  {
+   "group": "networks",
+   "target": "S1",
+   "candidate": "N1",
+   "gain_2020_2022": 2.07,
+   "gain_2023_2026": -0.47,
+   "gain": 0.71,
+   "gain_against_best_rule": 15.12,
+   "p": 0.3405,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "S7",
+   "candidate": "N1",
+   "gain_2020_2022": 5.27,
+   "gain_2023_2026": -9.79,
+   "gain": -1.42,
+   "gain_against_best_rule": 21.55,
+   "p": 0.6882,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "Q1",
+   "candidate": "N1",
+   "gain_2020_2022": 1.43,
+   "gain_2023_2026": 0.86,
+   "gain": 1.17,
+   "gain_against_best_rule": 3.21,
+   "p": 0.0428,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "F7",
+   "candidate": "N1",
+   "gain_2020_2022": -1.07,
+   "gain_2023_2026": -0.25,
+   "gain": -0.71,
+   "gain_against_best_rule": 3.45,
+   "p": 0.839,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "S1",
+   "candidate": "N2",
+   "gain_2020_2022": -0.05,
+   "gain_2023_2026": 3.1,
+   "gain": 1.64,
+   "gain_against_best_rule": 15.92,
+   "p": 0.0909,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "S7",
+   "candidate": "N2",
+   "gain_2020_2022": -1.27,
+   "gain_2023_2026": -5.61,
+   "gain": -3.2,
+   "gain_against_best_rule": 20.18,
+   "p": 0.9347,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "Q1",
+   "candidate": "N2",
+   "gain_2020_2022": 1.33,
+   "gain_2023_2026": 2.01,
+   "gain": 1.64,
+   "gain_against_best_rule": 3.66,
+   "p": 0.0118,
+   "p_corrected_63": 0.6962
+  },
+  {
+   "group": "networks",
+   "target": "F7",
+   "candidate": "N2",
+   "gain_2020_2022": -0.31,
+   "gain_2023_2026": -1.03,
+   "gain": -0.62,
+   "gain_against_best_rule": 3.53,
+   "p": 0.8755,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "S1",
+   "candidate": "N3",
+   "gain_2020_2022": 2.82,
+   "gain_2023_2026": 0.78,
+   "gain": 1.72,
+   "gain_against_best_rule": 15.99,
+   "p": 0.1084,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "S7",
+   "candidate": "N3",
+   "gain_2020_2022": 1.95,
+   "gain_2023_2026": -3.14,
+   "gain": -0.31,
+   "gain_against_best_rule": 22.41,
+   "p": 0.5473,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "Q1",
+   "candidate": "N3",
+   "gain_2020_2022": 2.71,
+   "gain_2023_2026": 0.9,
+   "gain": 1.89,
+   "gain_against_best_rule": 3.91,
+   "p": 0.0075,
+   "p_corrected_63": 0.4725
+  },
+  {
+   "group": "networks",
+   "target": "F7",
+   "candidate": "N3",
+   "gain_2020_2022": 1.33,
+   "gain_2023_2026": -0.27,
+   "gain": 0.63,
+   "gain_against_best_rule": 4.74,
+   "p": 0.2338,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "S1",
+   "candidate": "N4",
+   "gain_2020_2022": 2.21,
+   "gain_2023_2026": 1.78,
+   "gain": 1.98,
+   "gain_against_best_rule": 16.21,
+   "p": 0.0095,
+   "p_corrected_63": 0.589
+  },
+  {
+   "group": "networks",
+   "target": "S7",
+   "candidate": "N4",
+   "gain_2020_2022": 0.65,
+   "gain_2023_2026": -0.29,
+   "gain": 0.23,
+   "gain_against_best_rule": 22.83,
+   "p": 0.4515,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "Q1",
+   "candidate": "N4",
+   "gain_2020_2022": 0.82,
+   "gain_2023_2026": 1.26,
+   "gain": 1.02,
+   "gain_against_best_rule": 3.06,
+   "p": 0.0303,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "networks",
+   "target": "F7",
+   "candidate": "N4",
+   "gain_2020_2022": 0.05,
+   "gain_2023_2026": -0.4,
+   "gain": -0.15,
+   "gain_against_best_rule": 3.99,
+   "p": 0.7214,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "risk models",
+   "target": "S1",
+   "candidate": "HAR two regimes",
+   "gain_2020_2022": -0.5,
+   "gain_2023_2026": 4.87,
+   "gain": 2.39,
+   "gain_against_best_rule": 16.57,
+   "p": 0.0096,
+   "p_corrected_63": 0.589
+  },
+  {
+   "group": "risk models",
+   "target": "S7",
+   "candidate": "Average",
+   "gain_2020_2022": 12.56,
+   "gain_2023_2026": 3.03,
+   "gain": 8.32,
+   "gain_against_best_rule": 29.09,
+   "p": 0.0107,
+   "p_corrected_63": 0.642
+  },
+  {
+   "group": "risk models",
+   "target": "V5",
+   "candidate": "Average",
+   "gain_2020_2022": 1.8,
+   "gain_2023_2026": -0.43,
+   "gain": 0.53,
+   "gain_against_best_rule": 9.34,
+   "p": 0.394,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "risk models",
+   "target": "V1",
+   "candidate": "Average",
+   "gain_2020_2022": -11.31,
+   "gain_2023_2026": -6.79,
+   "gain": -8.73,
+   "gain_against_best_rule": 13.21,
+   "p": 0.989,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "risk models",
+   "target": "F7",
+   "candidate": "Self-exciting",
+   "gain_2020_2022": -1.17,
+   "gain_2023_2026": 1.86,
+   "gain": 0.15,
+   "gain_against_best_rule": 4.27,
+   "p": 0.4324,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "risk models",
+   "target": "D5",
+   "candidate": "Past surprises",
+   "gain_2020_2022": 40.99,
+   "gain_2023_2026": 59.17,
+   "gain": 52.42,
+   "gain_against_best_rule": 35.91,
+   "p": 0.014,
+   "p_corrected_63": 0.812
+  },
+  {
+   "group": "risk models",
+   "target": "B7",
+   "candidate": "Power of 14 days",
+   "gain_2020_2022": 14.37,
+   "gain_2023_2026": -0.04,
+   "gain": 8.3,
+   "gain_against_best_rule": 7.42,
+   "p": 0.0959,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "S1",
+   "candidate": "G1",
+   "gain_2020_2022": -6.28,
+   "gain_2023_2026": 0.67,
+   "gain": -2.4,
+   "gain_against_best_rule": -8.5,
+   "p": 0.9739,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "S1",
+   "candidate": "G2",
+   "gain_2020_2022": -0.44,
+   "gain_2023_2026": -3.15,
+   "gain": -1.95,
+   "gain_against_best_rule": -8.02,
+   "p": 0.9811,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "S1",
+   "candidate": "G3",
+   "gain_2020_2022": 0.11,
+   "gain_2023_2026": -0.14,
+   "gain": -0.03,
+   "gain_against_best_rule": -5.99,
+   "p": 0.8964,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "S1",
+   "candidate": "G4",
+   "gain_2020_2022": 0.66,
+   "gain_2023_2026": 0.17,
+   "gain": 0.39,
+   "gain_against_best_rule": -5.54,
+   "p": 0.88,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "S7",
+   "candidate": "G1",
+   "gain_2020_2022": 3.29,
+   "gain_2023_2026": -0.41,
+   "gain": 1.51,
+   "gain_against_best_rule": 19.21,
+   "p": 0.1202,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "S7",
+   "candidate": "G2",
+   "gain_2020_2022": -6.51,
+   "gain_2023_2026": 6.3,
+   "gain": -0.35,
+   "gain_against_best_rule": 17.69,
+   "p": 0.6077,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "S7",
+   "candidate": "G3",
+   "gain_2020_2022": 0.14,
+   "gain_2023_2026": 0.07,
+   "gain": 0.11,
+   "gain_against_best_rule": 18.06,
+   "p": 0.3457,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "S7",
+   "candidate": "G4",
+   "gain_2020_2022": -0.18,
+   "gain_2023_2026": 0.76,
+   "gain": 0.27,
+   "gain_against_best_rule": 18.2,
+   "p": 0.2385,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "Q1",
+   "candidate": "G1",
+   "gain_2020_2022": -4.4,
+   "gain_2023_2026": -0.07,
+   "gain": -2.41,
+   "gain_against_best_rule": -0.48,
+   "p": 0.9971,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "Q1",
+   "candidate": "G2",
+   "gain_2020_2022": -0.95,
+   "gain_2023_2026": 0.08,
+   "gain": -0.48,
+   "gain_against_best_rule": 1.42,
+   "p": 0.9689,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "Q1",
+   "candidate": "G3",
+   "gain_2020_2022": 0.14,
+   "gain_2023_2026": -0.01,
+   "gain": 0.07,
+   "gain_against_best_rule": 1.96,
+   "p": 0.1947,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "Q1",
+   "candidate": "G4",
+   "gain_2020_2022": -0.14,
+   "gain_2023_2026": -0.0,
+   "gain": -0.08,
+   "gain_against_best_rule": 1.81,
+   "p": 0.8448,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "F7",
+   "candidate": "G1",
+   "gain_2020_2022": -0.46,
+   "gain_2023_2026": 0.23,
+   "gain": -0.16,
+   "gain_against_best_rule": 3.97,
+   "p": 0.6255,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "F7",
+   "candidate": "G2",
+   "gain_2020_2022": -0.66,
+   "gain_2023_2026": -1.27,
+   "gain": -0.93,
+   "gain_against_best_rule": 3.24,
+   "p": 0.9092,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "F7",
+   "candidate": "G3",
+   "gain_2020_2022": -0.41,
+   "gain_2023_2026": -0.56,
+   "gain": -0.47,
+   "gain_against_best_rule": 3.68,
+   "p": 0.8849,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "F7",
+   "candidate": "G4",
+   "gain_2020_2022": 0.11,
+   "gain_2023_2026": -0.51,
+   "gain": -0.16,
+   "gain_against_best_rule": 3.98,
+   "p": 0.7121,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C1",
+   "candidate": "P1",
+   "gain_2020_2022": 0.32,
+   "gain_2023_2026": -0.08,
+   "gain": 0.19,
+   "gain_against_best_rule": 0.19,
+   "p": 0.217,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C1",
+   "candidate": "P2",
+   "gain_2020_2022": -0.04,
+   "gain_2023_2026": -0.19,
+   "gain": -0.09,
+   "gain_against_best_rule": -0.09,
+   "p": 0.8938,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C1",
+   "candidate": "P3",
+   "gain_2020_2022": 0.04,
+   "gain_2023_2026": -0.13,
+   "gain": -0.02,
+   "gain_against_best_rule": -0.02,
+   "p": 0.5741,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C1",
+   "candidate": "P4",
+   "gain_2020_2022": 0.26,
+   "gain_2023_2026": -0.18,
+   "gain": 0.11,
+   "gain_against_best_rule": 0.11,
+   "p": 0.2855,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D1",
+   "candidate": "P1",
+   "gain_2020_2022": 0.13,
+   "gain_2023_2026": -0.23,
+   "gain": -0.03,
+   "gain_against_best_rule": -0.03,
+   "p": 0.5645,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D1",
+   "candidate": "P2",
+   "gain_2020_2022": -0.26,
+   "gain_2023_2026": -0.22,
+   "gain": -0.19,
+   "gain_against_best_rule": -0.19,
+   "p": 0.8898,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D1",
+   "candidate": "P3",
+   "gain_2020_2022": -0.07,
+   "gain_2023_2026": -0.22,
+   "gain": -0.11,
+   "gain_against_best_rule": -0.11,
+   "p": 0.7044,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D1",
+   "candidate": "P4",
+   "gain_2020_2022": -0.02,
+   "gain_2023_2026": -0.2,
+   "gain": -0.08,
+   "gain_against_best_rule": -0.08,
+   "p": 0.6532,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C7",
+   "candidate": "P1",
+   "gain_2020_2022": 2.04,
+   "gain_2023_2026": -0.77,
+   "gain": 1.04,
+   "gain_against_best_rule": 1.04,
+   "p": 0.2279,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C7",
+   "candidate": "P2",
+   "gain_2020_2022": -0.81,
+   "gain_2023_2026": -0.66,
+   "gain": -0.75,
+   "gain_against_best_rule": -0.75,
+   "p": 0.9294,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C7",
+   "candidate": "P3",
+   "gain_2020_2022": 0.29,
+   "gain_2023_2026": 0.22,
+   "gain": 0.26,
+   "gain_against_best_rule": 0.26,
+   "p": 0.3627,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C7",
+   "candidate": "P4",
+   "gain_2020_2022": 0.92,
+   "gain_2023_2026": -0.45,
+   "gain": 0.43,
+   "gain_against_best_rule": 0.43,
+   "p": 0.3223,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D7",
+   "candidate": "P1",
+   "gain_2020_2022": 0.44,
+   "gain_2023_2026": -0.18,
+   "gain": 0.14,
+   "gain_against_best_rule": 0.14,
+   "p": 0.438,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D7",
+   "candidate": "P2",
+   "gain_2020_2022": 0.13,
+   "gain_2023_2026": -0.23,
+   "gain": -0.02,
+   "gain_against_best_rule": -0.02,
+   "p": 0.5098,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D7",
+   "candidate": "P3",
+   "gain_2020_2022": -0.36,
+   "gain_2023_2026": -0.1,
+   "gain": -0.16,
+   "gain_against_best_rule": -0.16,
+   "p": 0.5672,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D7",
+   "candidate": "P4",
+   "gain_2020_2022": 0.26,
+   "gain_2023_2026": 0.21,
+   "gain": 0.28,
+   "gain_against_best_rule": 0.28,
+   "p": 0.3867,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C30",
+   "candidate": "P1",
+   "gain_2020_2022": 3.7,
+   "gain_2023_2026": -1.49,
+   "gain": 1.82,
+   "gain_against_best_rule": 1.82,
+   "p": 0.2466,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C30",
+   "candidate": "P2",
+   "gain_2020_2022": -0.55,
+   "gain_2023_2026": -3.93,
+   "gain": -1.77,
+   "gain_against_best_rule": -1.77,
+   "p": 0.8955,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C30",
+   "candidate": "P3",
+   "gain_2020_2022": 0.06,
+   "gain_2023_2026": 0.1,
+   "gain": 0.07,
+   "gain_against_best_rule": 0.07,
+   "p": 0.4285,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "C30",
+   "candidate": "P4",
+   "gain_2020_2022": 1.46,
+   "gain_2023_2026": -1.95,
+   "gain": 0.23,
+   "gain_against_best_rule": 0.23,
+   "p": 0.4348,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D30",
+   "candidate": "P1",
+   "gain_2020_2022": -1.13,
+   "gain_2023_2026": 0.26,
+   "gain": 0.21,
+   "gain_against_best_rule": 0.21,
+   "p": 0.5019,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D30",
+   "candidate": "P2",
+   "gain_2020_2022": -1.9,
+   "gain_2023_2026": -0.41,
+   "gain": -0.5,
+   "gain_against_best_rule": -0.5,
+   "p": 0.8943,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D30",
+   "candidate": "P3",
+   "gain_2020_2022": -1.75,
+   "gain_2023_2026": 0.1,
+   "gain": -0.14,
+   "gain_against_best_rule": -0.14,
+   "p": 0.5499,
+   "p_corrected_63": 1.0
+  },
+  {
+   "group": "economic data",
+   "target": "D30",
+   "candidate": "P4",
+   "gain_2020_2022": -1.44,
+   "gain_2023_2026": -0.13,
+   "gain": -0.14,
+   "gain_against_best_rule": -0.14,
+   "p": 0.5451,
+   "p_corrected_63": 1.0
+  }
+ ],
+ "hindsight": {
+  "S1": {
+   "as_published": {
+    "2020-2022": -5.24,
+    "2023-2026": -2.62,
+    "both": -3.78
+   },
+   "no_delay": {
+    "2020-2022": -5.45,
+    "2023-2026": -2.99,
+    "both": -4.08
+   },
+   "hindsight": {
+    "2020-2022": -4.25,
+    "2023-2026": -2.66,
+    "both": -3.36
+   }
+  },
+  "S7": {
+   "as_published": {
+    "2020-2022": -0.87,
+    "2023-2026": 6.3,
+    "both": 2.58
+   },
+   "no_delay": {
+    "2020-2022": 1.05,
+    "2023-2026": 6.54,
+    "both": 3.69
+   },
+   "hindsight": {
+    "2020-2022": 4.39,
+    "2023-2026": 11.36,
+    "both": 7.74
+   }
+  },
+  "F7": {
+   "as_published": {
+    "2020-2022": 0.49,
+    "2023-2026": -1.37,
+    "both": -0.32
+   },
+   "no_delay": {
+    "2020-2022": 0.95,
+    "2023-2026": -1.31,
+    "both": -0.04
+   },
+   "hindsight": {
+    "2020-2022": 7.51,
+    "2023-2026": 3.29,
+    "both": 5.67
+   }
+  },
+  "C1": {
+   "as_published": {
+    "2020-2022": -0.01,
+    "2023-2026": -0.32,
+    "both": -0.11
+   },
+   "no_delay": {
+    "2020-2022": -0.22,
+    "2023-2026": -0.21,
+    "both": -0.21
+   },
+   "hindsight": {
+    "2020-2022": 1.97,
+    "2023-2026": 2.3,
+    "both": 2.08
+   }
+  },
+  "D1": {
+   "as_published": {
+    "2020-2022": -0.18,
+    "2023-2026": -0.02,
+    "both": -0.08
+   },
+   "no_delay": {
+    "2020-2022": -0.27,
+    "2023-2026": -0.02,
+    "both": -0.13
+   },
+   "hindsight": {
+    "2020-2022": -0.23,
+    "2023-2026": 1.1,
+    "both": 0.53
+   }
+  },
+  "C7": {
+   "as_published": {
+    "2020-2022": -0.58,
+    "2023-2026": -0.42,
+    "both": -0.52
+   },
+   "no_delay": {
+    "2020-2022": -0.4,
+    "2023-2026": -1.19,
+    "both": -0.69
+   },
+   "hindsight": {
+    "2020-2022": 8.87,
+    "2023-2026": 4.33,
+    "both": 7.25
+   }
+  },
+  "D7": {
+   "as_published": {
+    "2020-2022": 0.14,
+    "2023-2026": 0.4,
+    "both": 0.29
+   },
+   "no_delay": {
+    "2020-2022": 0.33,
+    "2023-2026": 0.19,
+    "both": 0.25
+   },
+   "hindsight": {
+    "2020-2022": 4.98,
+    "2023-2026": 3.92,
+    "both": 4.38
+   }
+  },
+  "C30": {
+   "as_published": {
+    "2020-2022": -0.59,
+    "2023-2026": -3.78,
+    "both": -1.74
+   },
+   "no_delay": {
+    "2020-2022": -0.34,
+    "2023-2026": -3.77,
+    "both": -1.58
+   },
+   "hindsight": {
+    "2020-2022": 15.1,
+    "2023-2026": 4.12,
+    "both": 11.13
+   }
+  },
+  "D30": {
+   "as_published": {
+    "2020-2022": -0.28,
+    "2023-2026": -0.31,
+    "both": -0.3
+   },
+   "no_delay": {
+    "2020-2022": -0.18,
+    "2023-2026": -0.34,
+    "both": -0.27
+   },
+   "hindsight": {
+    "2020-2022": 15.11,
+    "2023-2026": 2.86,
+    "both": 8.19
+   }
+  }
+ }
+}

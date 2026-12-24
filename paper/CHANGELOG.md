@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.28.0"
+version: "0.29.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-005
+
+```yaml
+id: "CHG-20261224-005"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper"
+breaking: false
+```
+
+Adds the fourth round of forecast tests: a section and a figure in the main text, details in the appendix. Neural networks, further risk models and data on the world economy did not reliably beat our published models in 63 further tests. The appendix also names what we found after the tests: a linear correction that helps on typical days and still needs its own test. The sentence on forced sales of 145,000 BTC now gives the fall as 13.1%, says that it is a calculation for the opening state, and the appendix shows the calculation. The section on reproducibility names the published programs. One reference on neural networks for Bitcoin is new.
 
 ## CHG-20261224-004
 
