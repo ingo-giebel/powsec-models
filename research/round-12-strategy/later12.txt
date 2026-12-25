@@ -1,0 +1,9 @@
+MSCI World 1972-01-03 2026-12-24 14077
+largest deviation from the forecasts of the test 2.829690020078601e-07
+MSCI World 1974 to 1989 803 0.091 {'SWING': {'auc': 0.488, 'low': 0.305, 'high': 0.672, 'p_chance': 0.569}, 'PLASTIC': {'auc': 0.734, 'low': 0.54, 'high': 0.886, 'p_chance': 0.01, 'gain_over_swing': 0.246, 'p_gain': 0.027, 'gain_low': -0.006, 'gain_high': 0.487}}
+MSCI World 1990 to 2026 1851 0.15 {'SWING': {'auc': 0.655, 'low': 0.533, 'high': 0.756, 'p_chance': 0.01}, 'PLASTIC': {'auc': 0.64, 'low': 0.509, 'high': 0.753, 'p_chance': 0.017, 'gain_over_swing': -0.015, 'p_gain': 0.619, 'gain_low': -0.086, 'gain_high': 0.06}}
+MSCI World 1974 to 2026 2654 0.132 {'SWING': {'auc': 0.637, 'low': 0.525, 'high': 0.734, 'p_chance': 0.007}, 'PLASTIC': {'auc': 0.665, 'low': 0.554, 'high': 0.753, 'p_chance': 0.001, 'gain_over_swing': 0.028, 'p_gain': 0.269, 'gain_low': -0.06, 'gain_high': 0.128}}
+PLASTIC           share 0.94 | fall -56.2% (held -59.1%, constant -56.6%, other times -56.6%) p 0.5577 | log growth 3.77 (held 3.83, constant 3.76, other 3.76) p 0.3493 | smaller fall 100%, more 100%
+SWING             share 0.94 | fall -50.6% (held -59.1%, constant -56.6%, other times -56.8%) p 0.0482 | log growth 3.56 (held 3.83, constant 3.76, other 3.76) p 0.9841 | smaller fall 100%, more 0%
+coins (2440, 552) weeks 438
+COINS {'coins': 390, 'cases': 54539, 'collapses': 0.4443609160417316, 'bitcoin': {'weeks': 288, 'collapses': 0.1423611111111111, 'auc': {'SWING': 0.675224646983312, 'PLASTIC': 0.6321714229288042}}, 'across_weeks_correlation': {'SWING': 0.28775816800878695, 'PLASTIC': 0.18524379347775494}, 'within_weeks': {'SWING': 0.674317505687086, 'PLASTIC': 0.6501086155521907}} {'SWING': {'auc': 0.653, 'low': 0.599, 'high': 0.704, 'p_chance': 0.0}, 'PLASTIC': {'auc': 0.53, 'low': 0.455, 'high': 0.622, 'p_chance': 0.24, 'gain_over_swing': -0.123, 'p_gain': 1.0, 'gain_low': -0.184, 'gain_high': -0.045}}

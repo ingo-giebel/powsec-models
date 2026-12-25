@@ -340,3 +340,11 @@ round11/data/coins.json,41521802,38d6924e3d381aebcae0b6e613954671485cfc39a176845
 round11/data/metrics.json,1458876,0c3a5603ad1d6739bfe2de74914ccfe82738dc2dc0873fbac83df1b06e7280ac,Binance,2020-09-01,2026-12-23,2026-12-24T21:57Z,round-11-strategy/fetch11.py
 round11/data/margin.json,217355,9c6cc615de74761110efb66360514a924a687d8acaccda32ed29de8cc7d8e778,Bitfinex,2016-11-07,2026-12-23,2026-12-24T23:29Z,round-11-strategy/fetch11.py
 round11/data/dvol.json,88260,21781f8c582ff5e8c3ea38c9fb89f8b16fec4f1952fb0d066707108e8de1780c,Deribit,2021-03-24,2026-12-23,2026-12-24T21:49Z,round-11-strategy/fetch11.py
+round12/data/49_Industry_Portfolios_daily_CSV.zip,4180758,40f34cf571d1f6ae4aed9474ef4445adfdd06a34f6bd826b5830853d50d68353,Kenneth R. French data library,1926-07-01,2026-10-30,2026-12-24T22:37Z,round-12-strategy/fetch12.py
+round12/data/Asia_Pacific_ex_Japan_3_Factors_Daily_CSV.zip,65225,e71c898121e10e125f2d523456ec21ed98aeb3545505b19f32cc71e93c8ff67c,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-12-strategy/fetch12.py
+round12/data/Developed_3_Factors_Daily_CSV.zip,63252,93418b0504e85c338ac1e8b389ed163c82782f83b112283d2dec844d0b961fbb,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-12-strategy/fetch12.py
+round12/data/Europe_3_Factors_Daily_CSV.zip,64969,23542b0392a94b3307081d4f087a8d018cec410c5d623c8939990fb02edfe414,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-12-strategy/fetch12.py
+round12/data/F-F_Research_Data_Factors_daily_CSV.zip,178487,22ddbe90cb8a14084074524f6c5c2b7d64f79ae31c7575143cefc0e68e0199fa,Kenneth R. French data library,1926-07-01,2026-10-30,2026-12-24T22:37Z,round-12-strategy/fetch12.py
+round12/data/Japan_3_Factors_Daily_CSV.zip,66481,7088408ba38e3fb63f685c10c125aa55d4cb5d7afea37a2890f7dad9c9505190,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-12-strategy/fetch12.py
+round12/data/North_America_3_Factors_Daily_CSV.zip,65513,1ecd6fa824f880a5968fd54ec3165b5a2171901cffd8e40a56a6059bd2cc9f71,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-12-strategy/fetch12.py
+round12/data/msci_world.json,1411721,6d4a1f900ef28ee941d3fd16aaefe2672e8dfc68c18608db7b3293821ccec81c,Yahoo Finance,1972-01-03,2026-12-24,2026-12-24T23:01Z,round-12-strategy/later12.py

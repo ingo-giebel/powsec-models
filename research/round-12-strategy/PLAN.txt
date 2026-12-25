@@ -1,0 +1,39 @@
+# Round 12: networks that change their structure, networks with memory and other ways of training, against collapses of shares and coins (plan, 2026-12-24, before any result of this round)
+Commission of 2026-12-24. Aim: recognize threatening collapses of shares (MSCI World) and coins. Not only feed-forward networks; also networks whose neurons and connections disappear and grow during training; prior art; creative ideas.
+
+**Known before this plan:** round 11: the shape of the price alone did not announce great falls on 483 coins; on 98 markets it was no better than today's swing. For this plan I looked at the new share data only up to 1959: 17% of days were followed by a fall of 10% within 63 sessions (1930s 40%, 1950s 3%). Nothing after 1959 has been calculated. I know the history of crashes as everybody does.
+**What is new:** (1) 100 years instead of 14: daily returns of 49 US industries and the US market from July 1926 to October 2026 (data library of Kenneth French), five regions since July 1990, among them all developed markets ("World", close to MSCI World). (2) Inputs on the INNER STRUCTURE of the market, not only on the price: correlations, absorption, turbulence, breadth, banks against the market. (3) Ten ways to learn.
+**Prior art:** dynamic sparse training (Mocanu et al. 2018; Evci et al. 2020; survey Hoefler et al. 2021), growing networks (Fahlman/Lebiere 1990; Radhakrishnan et al. 2025), neuroevolution of topologies (Stanley/Miikkulainen 2002), continual learning with replaced neurons (Dohare et al. 2024), reservoir computing (Jaeger/Haas 2004), recurrent networks for crises (Tölö 2020), graph networks for crashes (Neela 2025), absorption ratio and turbulence (Kritzman/Li 2010; Kritzman et al. 2011).
+
+## Target
+COLLAPSE: within the next 63 sessions (three months) a close at least 10% below today's. One case per week (every fifth session) and series.
+
+## Inputs, all from prices, all known at the close
+13 of the series itself (returns, distance from highs, swing in three forms, share of falls in the swing, skew, days since the high) and 14 of the whole market from its industries (average correlation, absorption, turbulence, breadth, spread between industries, banks against market, cyclical against defensive industries, new lows). Networks with memory see the last 52 weeks.
+
+## Models. The same data for all; trained on all 49 industries and the US market
+Refit every five years on January 1, only with outcomes known by then. Three runs of four networks each; a forecast is their mean.
+- **SWING** (opponent): logistic regression on three swing inputs. **LOGIT**: logistic regression on all 27 inputs.
+- **DENSE**: fixed network 27-24-12-1.
+- **MEMORY**: gated recurrent network (GRU) with 16 units over 52 weeks.
+- **RESERVOIR**: 300 randomly wired leaky units that are never trained; only the readout learns.
+- **REWIRING**: 27-96-48-1 with 10% of all connections; every 100 steps the weakest 30% are cut and as many new ones grow where the gradient is largest.
+- **GROWING**: starts with 2 units, adds units one after the other where they lower the error most, as long as the last 15% of the training years improve; useless units are removed.
+- **EVOLUTION**: networks with free structure and feedback loops, bred over 60 generations from 120 individuals: mutation adds and deletes neurons and connections; fitness = average over the decades of the logarithmic score, minus a price per connection.
+- **PLASTIC**: one network 27-48-24-1 that is never reset: it learns week by week from 1926 on, and its least useful neurons are replaced by new ones all the time.
+- **GRAPH**: the industries are nodes; the connections are their correlations of the last year and change every week; two rounds of messages.
+- **SIMULATED WORLDS**: DENSE, first trained on 40 artificial markets with contagious crashes (jumps that make further jumps more likely), then on real data.
+- **WORST DECADE**: DENSE, trained so that the decade with the worst score counts most.
+- **COMMITTEE**: mean of the log odds of all networks (without SWING and LOGIT).
+
+## Choice and test
+1. **Validation, 1960 to 1989** (refits 1960, 65, ..., 85), all 50 US series: the network with the best logarithmic score becomes the CANDIDATE. Only here may programs be corrected. The table of all networks is published.
+2. **Test, 1990 to October 2026, looked at once** (refits 1990, 95, ..., 2025): the World, Europe, Japan, Asia-Pacific, North America and the 49 industries.
+   - **Primary test 1, DETECTION:** area under the ROC curve of the CANDIDATE over all these series against SWING; p from resampling whole calendar years, 2,000 times.
+   - **Primary test 2, PROTECTION:** share held = min(1, usual frequency / chance), steps of at least 0.2, rest in US bills, trade one session later, cost 0.05%. Mean over the series of the largest fall (log) against the same positions at other times (all series moved together by at least 63 sessions); success only if p < 0.05 and growth not below that of the constant share.
+   - Holm for two tests.
+3. Secondary, all named as such: every network and the COMMITTEE in the same tests; the World alone, with end value and largest fall of 100,000 USD; single collapses (1998, 2000 to 2002, 2008, 2011, 2020, 2022): chance on the days before; MSCI World index since 1972.
+4. **Coins** (not blind any more): the CANDIDATE of 2015, 2020 and 2025 without new training on the coins of round 11, with the inner structure of the coin market instead of the industries; collapse = 30% within 63 sessions.
+
+## Judging
+"There is something" only if primary test 1 succeeds; "and it pays" only if test 2 succeeds as well. Otherwise the result is that these networks do not see more than the swing. No second wave on the test years. Independent recalculation by an agent of another model family afterwards.

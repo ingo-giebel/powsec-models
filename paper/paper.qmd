@@ -14,7 +14,7 @@ abstract: |
 
   **The new model** has two parts and leaves bitcoin when either of them warns. The first joins a four-year rhythm learned from past prices with a neural network that studied 98 markets; the second watches banks, bonds and expected volatility. Since 2020, \$100,000 became \$4.5 million, almost seven times as much as by holding bitcoin, with a largest fall of 36% instead of 77% (Figure \ref{fig-strategies}). It beat 99.97% of 10,000 random strategies, our "chimpanzees".
 
-  **What is not proven.** All of this is hindsight: we knew the years when we built the models. The first part alone made \$3.3 million, a calendar rule without any model \$3.4 million, and on 98 other markets the warnings did not help. We also trained a rhythm-free price network for great falls: on 483 coins, it did no better than chance. From December 28, 2026, the strategies must prove themselves with play money. We also calculate how good forecasts must become, and which data and models could get them there.
+  **What is not proven.** All of this is hindsight: we knew the years when we built the models. The first part alone made \$3.3 million, a calendar rule without any model \$3.4 million, and on 98 other markets the warnings did not help. We also trained a rhythm-free price network for great falls: on 483 coins, it did no better than chance. On a century of shares, ten kinds of networks, among them some that rebuild themselves, saw danger better than chance, but not clearly better than the size of the latest swings. From December 28, 2026, the strategies must prove themselves with play money. We also calculate how good forecasts must become, and which data and models could get them there.
 
   \begin{center}
   \includegraphics[width=0.94\linewidth]{figures/study-28-strategies.pdf}
@@ -56,7 +56,7 @@ bibliography: references.bib
 
 **What came out.** The leading model turned \$100,000 into \$3.3 million, the joint model into \$4.5 million; holding bitcoin gave \$0.7 million. The joint model beat 99.97% of the chimpanzees, also after correction for the number of strategies, and more than halved the largest fall (@sec-strategy). Models for tomorrow's risk, for fees and for difficulty support the decision (@sec-works).
 
-**What did not.** The old approach, price targets and large networks failed; @sec-failed says why and what we learned. The warnings are no general law either: on 98 other markets, they did not help (@sec-general). And a network that looks for great falls in the price alone, without any rhythm, did no better than chance on 483 coins (@sec-storm). And no result on past prices can prove that a strategy will work: we knew the past when we built the models (@sec-limits).
+**What did not.** The old approach, price targets and large networks failed; @sec-failed says why and what we learned. The warnings are no general law either: on 98 other markets, they did not help (@sec-general). And a network that looks for great falls in the price alone, without any rhythm, did no better than chance on 483 coins (@sec-storm). For shares, there is a century of data; there, danger can be recognized, but mostly when the fall has already begun (@sec-shares). And no result on past prices can prove that a strategy will work: we knew the past when we built the models (@sec-limits).
 
 **What comes next.** @sec-outlook calculates how good a forecast must be, what a better warning would be worth, and which data and models could deliver it.
 
@@ -222,9 +222,37 @@ Alone, the rhythm turned \$100,000 into \$2.7 million.
 
 **Two more alarms** serve for comparison. The *market alarm* states the same chance from the six inputs of market stress. The *leverage alarm*, only for bitcoin, looks at borrowed money: borrowed positions at the exchange Bitfinex, open positions in futures, the funding rate, and the swing that option traders expect. The *storm index* averages the centered log-odds of the available alarms around the training base rate.
 
+### Ten ways to learn from a century of shares {#sec-ten-models}
+
+![Eight of our ten kinds of networks. The other two are an ordinary network of fixed size and one that is trained so that the decade with the largest errors counts most.](figures/study-54-tennets.pdf){#fig-tennets width=100%}
+
+**Idea.** Coins have a history of a few years, shares one of a century. If signs of a collapse exist, they should appear there. We therefore took the daily returns of 49 US industries and of the US market since 1926 and of five regions since 1990, among them all developed markets together ("World", nearly the same as the MSCI World).
+
+**What the models forecast.** The chance that a price closes at least 10% lower at some point within the next three months. We call this a *collapse*. It followed in 23% of all weeks in the test.
+
+**What the models see.** 13 numbers describe the price itself: its swing, its returns and its distance from the last high. 14 more describe the *inner structure* of the market: how closely the industries move together, which share of all movements a few common directions explain (the *absorption ratio* [@kritzman-2011-principal-components]), how unusual the days are (*turbulence* [@kritzman-2010-turbulence]), how many industries take part in a rise, and whether banks fall behind.
+
+**How they learn.** Most neural networks have a fixed building plan. We compared one of these with nine others (@fig-tennets):
+
+| Network | What is special | Prior work |
+|---|---|---|
+| Memory | Reads the last 52 weeks one by one | [@cho-2014-gru; @tolo-2020-crises-recurrent] |
+| Reservoir | 300 random units; only the last step learns | [@jaeger-2004-harnessing-nonlinearity] |
+| Rewiring | Has 10% of all possible connections; cuts and grows them during training | [@mocanu-2018-adaptive-sparse; @evci-2020-rigging-lottery; @hoefler-2021-sparsity] |
+| Growing | Starts with two units and adds more | [@fahlman-1989-cascade; @radhakrishnan-2025-growing] |
+| Bred | Free building plan, 60 generations of 120 networks | [@stanley-2002-topologies] |
+| Never finished | Learns week by week since 1926; its least useful units are replaced | [@dohare-2024-loss-plasticity] |
+| Graph | Industries are nodes, their correlations of the last year the links | [@neela-2025-risk-radar] |
+| Artificial crashes | Learns first on 40 invented markets, in which one crash makes the next more likely | [@ait-sahalia-2015-contagion] |
+| Worst decade | The decade with the largest errors counts most | [@sagawa-2019-robust] |
+
+: Nine kinds of networks beside the fixed one. {#tbl-ten tbl-colwidths="[20,50,30]"}
+
+**Two simple opponents.** A logistic regression that sees only the latest swings, and one that sees all 27 numbers.
+
 ## Results: What the Calls Were Worth {#sec-strategy}
 
-**What for?** This section answers seven questions. How much money did the calls make? Was that information or luck? Is it better to leave when either part warns? Would a rule without a model have done as well? How much depends on our settings? Do the calls work for other coins, years and markets? And can great falls be seen coming without a rhythm?
+**What for?** This section answers eight questions. How much money did the calls make? Was that information or luck? Is it better to leave when either part warns? Would a rule without a model have done as well? How much depends on our settings? Do the calls work for other coins, years and markets? Can great falls be seen coming without a rhythm? And do other networks see them in a century of shares?
 
 ### Four calls in seven years {#sec-money}
 
@@ -499,6 +527,48 @@ We applied the models without any change to five other coins: the rhythm of Bitc
 
 **Summary of the test.** Without a four-year rhythm, our storm network did not beat chance on the 483 coins, and although it ranked risk above chance on the 98 markets and on the familiar Bitcoin sample, it neither beat the three-swing regression on the 98 markets nor matched the joint model's drawdown control on Bitcoin. In these tests, drawdown reduction came from external market-stress indicators (on Bitcoin, in-sample) or lower exposure in volatile periods rather than price-only crash forecasts.
 
+### Can collapses of shares be seen coming? {#sec-shares}
+
+**How we tested.** We wrote the plan first. On the years 1960 to 1989, the networks competed, and we corrected our programs: first the bred network led; after we taught the other networks to stop in time, the *never-finished* network led and became our candidate. The years 1990 to 2026 were excluded from selection and scored once: the World, four regions and 49 industries, 98,867 weekly cases.
+
+**Main test 1: does the candidate recognize danger better than the latest swings? No.** Its area under the ROC curve is 0.65, that of the swing alone 0.67 ($p = 0.69$). **Main test 2: does it limit losses without costing growth? No.** Its largest fall is a little smaller than with a constant share of the same size (−62% against −65%, $p = 0.054$ after correction, or $0.002$ across the 1,699 shifts strictly common to all series), and its growth is lower as well, which alone fails the test.
+
+![Shares, 1990 to 2026. Left: how well each model separates weeks before a collapse from other weeks, with 95% range; the dotted line marks the swing alone. Right: average largest fall (dot), compared with always holding the same average share (black line). Red: the candidate chosen before the test.](figures/study-55-sharealarm.pdf){#fig-sharealarm width=82%}
+
+**Danger can be recognized, though.** Unlike with coins, every model is clearly better than chance (@fig-sharealarm). Part of this is knowing *which* industry is wild. But the World alone, where only the *when* counts, reaches 0.66 with the swing and 0.71 with the bred network. On average across the 54 markets, positions that follow these alarms fell less deeply than a constant share in all 13 models. The price: 0.2 to 0.6 percentage points of growth a year.
+
+| Model | AUC | Gain | $p$ | Largest fall | Constant share | $p$ | Growth |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Swing only | 0.67 | +0.000 | – | −53% | −61% | 0.047 | −0.6 |
+| Regression, 27 inputs | 0.68 | +0.014 | 0.12 | −51% | −61% | 0.026 | −0.5 |
+| **Never finished** | 0.65 | −0.014 | 0.69 | −62% | −65% | 0.027 | −0.2 |
+| Bred | 0.69 | +0.025 | 0.027 | −51% | −61% | 0.020 | −0.2 |
+| Memory | 0.69 | +0.023 | 0.070 | −52% | −60% | 0.026 | −0.2 |
+| Artificial crashes | 0.69 | +0.022 | 0.065 | −53% | −60% | 0.026 | −0.4 |
+| Worst decade | 0.69 | +0.019 | 0.12 | −53% | −60% | 0.025 | −0.3 |
+| Rewiring | 0.68 | +0.016 | 0.16 | −56% | −60% | 0.056 | −0.4 |
+| Fixed | 0.68 | +0.015 | 0.17 | −53% | −60% | 0.038 | −0.3 |
+| Reservoir | 0.68 | +0.010 | 0.31 | −57% | −61% | 0.074 | −0.3 |
+| Growing | 0.68 | +0.010 | 0.25 | −55% | −60% | 0.044 | −0.5 |
+| Graph | 0.68 | +0.010 | 0.29 | −55% | −60% | 0.029 | −0.2 |
+| Average of all networks | 0.69 | +0.022 | 0.079 | −55% | −61% | 0.033 | −0.3 |
+
+: All models, 1990 to 2026. The second $p$ compares with the same positions at other times. Gain: AUC above that of the swing. Growth: percentage points a year above or below the constant share. Only the row in bold was a main test; the other $p$-values are not corrected for the number of models. {#tbl-shares tbl-colwidths="[30,8,10,9,13,14,8,8]"}
+
+**The best network afterwards was the bred one.** Its gain over the swing has $p = 0.027$ unadjusted, or $0.30$ across 11 comparisons (95% range of the gain: $−0.000$ to $+0.053$), so chance alone could produce this. In our first comparison on the years before 1990, it had been in front as well. Then we taught all other networks to stop in time, and the never-finished network took its place. We report both winners because they show how thin the differences are. The bred network is an exploratory lead for the future, not an established gain.
+
+![Stated danger around six falls of the World since 1998, divided by the pooled US training rate of about 23% that governs the trading rule (shaded: below 1). Each dot is one of the ten networks, the black line their median. "10% below" is the first close at least 10% under the high; "most alarmed" is the highest warning on the way down.](figures/study-57-tops.pdf){#fig-tops width=100%}
+
+**At the top, the alarms were silent.** On the day of the high, all ten networks estimated *less* danger than the pooled US training rate (about 23%, the baseline of the trading rule, though the World itself fell that fast in only 14% of weeks) before five of the six falls (@fig-tops); from the highs of 2011 and 2021, it also took 68 and 77 World sessions rather than 63 to reach −10%. Only in 2000 did they warn early: all ten stood above the baseline four weeks before the high. When the price stood 10% lower, most of them still stood below that baseline. They reached their highest warnings, typically 1.2 to 2.1 times the baseline, deep in the fall. **Such an alarm limits the end of a long collapse. It does not save anyone from the beginning, and against a crash of five weeks as in 2020 it hardly helps.**
+
+**What the bred networks found.** They were free to choose. All 24 of them, trained at different times and from different random starts, kept the same two signs (@fig-rebuilt): the size of the latest swings, and a change in how closely the industries move together. According to them, danger grows when the industries begin to go separate ways. A simple count supports the first sign strongly and the second only in some periods.
+
+**\$100,000 in the World.** From August 1992 to October 2026, it became \$2.03 million for those who simply held, with a largest fall of 57%. With the candidate, it became \$1.46 million with a largest fall of 49%, with the network with memory \$1.79 million with 50%. **No model beat holding.** For shares, an alarm is an insurance: it makes the falls less deep and costs money.
+
+**The MSCI World since 1974.** On the index itself (prices without dividends, traded from February 1974), the candidate reaches 0.67 against 0.64 for the swing overall ($p = 0.27$), and 0.64 against 0.66 since 1990. Its alarms turned \$100,000 into \$4.35 million with a largest fall of 56%, holding gave \$4.60 million with 59%. The same picture: a little less risk, a little less money.
+
+**And coins?** In an exploratory transfer without new training, we let the candidate's snapshots of January 2020 and January 2025 judge 390 coins from March 2021 to December 2026; a fall of 30% took the place of 10%. It reached 0.53, hardly better than chance. The swing alone reached 0.65, mainly because wild coins fall deeper. What a network learns from shares does not simply carry over.
+
 ### Why these results? {#sec-reasons}
 
 **The strategies were right when it mattered.** We sorted all days by how far bitcoin and shares moved apart in the following 30 days. On the quietest third, with a gap of 3 points on average, the boosted trees were right in 26% of cases, on the wildest third, with 27 points, in 62%. In the 158 cases in which bitcoin then fell by more than 20%, they were out of it in 73%; in the 322 cases with a rise of more than 20%, they held it in 80%. The leading model was right in 24% of cases on the quietest and in 65% on the wildest third; it was out before 63% of these falls and in before 89% of the rises. A strategy can thus be wrong on most days and still earn much. But such large moves come in few clusters, and so the evidence stays thin.
@@ -618,7 +688,7 @@ Tests on past data can only show so much. We have therefore begun to publish for
 
 - **A holder** can judge how risky tomorrow is and size the position accordingly.
 - **An investor** gets one call per day: buy, sell or hold. The joint model would have earned almost seven times as much as holding bitcoin, with half the largest fall, and beaten 99.97% of random strategies. Whether it will do so again, nobody knows. A calendar rule came close, and on other markets the warnings did not help.
-- **For loss limitation,** external market-stress signals (on Bitcoin) and lower baseline or volatility-scaled exposure outperformed our price-only crash alarm and altcoin diversification.
+- **For loss limitation,** choosing a conservative baseline allocation (Appendix [-@sec-book-size]), scaling down in volatile periods and watching external market stress outperformed our price-only crash networks, none of which warned reliably at market tops.
 - **A miner** can plan with the next difficulty and the fees of the coming week.
 - **Whoever relies on the network** has one observed case: it withstood a price fall of 50%.
 - **A researcher** learns that small models with one question beat a large simulation, that a network becomes useful once it has learned on many markets, that calls must be weighed by their value, and that a warning found on one market must be tested on others.
@@ -654,7 +724,8 @@ Tests on past data can only show so much. We have therefore begun to publish for
 5. **Publish forecasts before the outcome.** This keeps hindsight out of the forecast.
 6. **Test a strategy call by call, and against a crude rule.** Weigh each call by its value (@sec-worth). A high end value alone says little.
 7. **Test a warning where it was not found.** Ours worked on Bitcoin and failed on 98 other markets (@sec-general).
-8. **Count the dead.** With five large coins that survived, a strategy made \$18 million; with all eligible coins, it lost almost everything (@sec-coins-decision).
+8. **Let the data choose the size of a network.** Of ten kinds, those that could shrink themselves became tiny and lost nothing (@sec-shares).
+9. **Count the dead.** With five large coins that survived, a strategy made \$18 million; with all eligible coins, it lost almost everything (@sec-coins-decision).
 
 ## Outlook: How the Forecasts Could Become Better {#sec-outlook}
 
@@ -729,6 +800,8 @@ We gave the leading model a perfect alarm that rings before great falls and neve
 - **New prices.** The live record adds about 250 calls a year, but only about twelve independent months. With @fig-skill, we expect no proof before 2032. A record on many coins could shorten this, as far as they do not move together.
 - **A date for giving up.** A rule that explains every outcome explains nothing. If the leading model has not beaten holding bitcoin by the end of 2030, after about one full wave, the rhythm should count as refuted.
 
+**Networks that rebuild themselves are worth a second look.** Not because they were better, but because they become so small that one can read them. The next step is to give them signs from outside the price, such as the gap between long and short interest rates, bond prices and company profits, which also exist for many decades. The bred network of today will be judged by the coming years, not by the past ones, which we have now used up.
+
 **The order of our next steps:** first, economic data as published on the day, because they could take away a part of our result; second, an alarm built on option prices, borrowed positions and news, tested minute by minute around the known crashes; third, a model for which coins fail; fourth, a position that shrinks when the market swings more. Each step stands alone, and each can fail.
 
 ## Use of AI and Role of the Author {#sec-ai}
@@ -783,6 +856,20 @@ We gave the leading model a perfect alarm that rings before great falls and neve
 
 **How much to risk.** Even in an independent even-money game (+100% or −100% on the stake) won in 60% of trials, betting too large a fraction hurts compound growth. Kelly's formula gives the share with the highest expected log growth, here 20%. Above 40%, expected log growth turns negative and typical wealth decays toward zero over long sequences, even though each single trial has positive expected value. In markets, nobody knows the true odds, so careful sizing stays well below theoretical Kelly fractions.
 
+### A century of falls {#sec-book-century}
+
+![One hundred years of US shares, with dividends. Top: distance from the last high. Bottom: what followed after calm and after wild days.](figures/study-53-century.pdf){#fig-century width=100%}
+
+**Falls are normal.** In 100 years, US shares fell by 10% or more 31 times, by 20% or more 16 times, and by 30% or more 7 times (@fig-century). Somebody who invests for 30 years should expect about five falls of 20% and two of 30%.
+
+**Going down is faster than coming back.** Of the 16 large falls, the shortest took five weeks (2020), the longest almost three years (1929 to 1932). The recovery took between two months and more than twelve years. **All of them ended.** But this is the history of a very successful country; markets of other countries have disappeared.
+
+**The best days are close to the worst ones.** Of the 20 best and the 20 worst days, 85% each fell into times in which prices were below their 200-day average. Whoever flees after a bad day often misses the best one.
+
+**Calm and wild times.** After the calmest days, a fall of 10% followed within three months in 5% of cases, after the wildest ones in 32%. The average return hardly differs. **In wild times, one is paid no more for six times the danger.** This is why rules that hold less in wild times can work.
+
+**How large can one day be?** On October 19, 1987, US shares fell by 17%. If returns followed the bell curve, days with more than four times the usual swing would have happened twice in a century. They happened 192 times.
+
 ### Classical strategies {#sec-book-rules}
 
 ![Three classical rules on bitcoin since 2020. Blue: share of the money in bitcoin; the rest is in US Treasury bills. Holding all the time gave \$0.68 million with a largest fall of 77%.](figures/study-49-rules.pdf){#fig-rules width=100%}
@@ -796,6 +883,27 @@ We gave the leading model a perfect alarm that rings before great falls and neve
 - **Insurance:** put options pay if the price sits below a chosen strike at or before expiry, in exchange for an upfront premium. Listed bitcoin option history is comparatively short, so we did not backtest rolling option strategies.
 
 **Reactive rules versus structural buffers:** trend, stop-loss and volatility rules adjust only after prices drop or swings widen, whereas diversification and option hedges trade away upside or pay premiums up front. A forecasting model is worth its complexity only if it improves on these simpler baselines.
+
+### How much to invest {#sec-book-size}
+
+**The most important decision is not when, but how much.** It works without any forecast, and it is the only protection that cannot fail. Three steps:
+
+1. **How much can I lose without changing my life?** Not in percent of the investment, but of all savings.
+2. **How deep can the investment fall?** Take the worst fall of the past and assume that it comes again.
+3. **Divide the first by the second.**
+
+| All my savings may shrink by | World shares (fell by 57%) | Bitcoin (fell by 77%) | A single smaller coin (typically 96%) |
+|---:|---:|---:|---:|
+| 5% | up to 9% | up to 6% | up to 5% |
+| 10% | up to 18% | up to 13% | up to 10% |
+| 20% | up to 35% | up to 26% | up to 21% |
+| 30% | up to 53% | up to 39% | up to 31% |
+
+: Largest share of all savings, if the worst fall of our data came again: world shares since 1992, bitcoin since 2020, typical largest fall of 483 coins. The rest is assumed to be safe. An example of the calculation, not advice. {#tbl-size tbl-colwidths="[25,25,22,28]"}
+
+**Three additions.** Shares and coins can fall at the same time, so the losses add up. The next fall can be deeper than the last. And money that one needs within the next few years does not belong in either: after 1929, the way back took 15 years, after 2000 more than six.
+
+**Restore the shares.** If an investment has grown beyond its planned share, one sells a part of it; if it has fallen, one buys. This keeps the risk constant and needs no opinion.
 
 ### How models learn from data {#sec-book-learning}
 
@@ -824,6 +932,21 @@ We gave the leading model a perfect alarm that rings before great falls and neve
 
 **Why ours are small.** A very large network can easily overfit a short noisy sample. From 2012 to 2019, bitcoin offers only about 95 non-overlapping 21-day windows. We therefore keep the networks small, pre-train or pool across markets and average ensembles (Appendix [-@sec-app-networks]).
 
+### Networks that rebuild themselves {#sec-book-rebuild}
+
+![Two real networks from our test, trained for the year 2025. Left: every small mark is a connection between an input and a unit of the rewiring network. The new ones gather at a few units. Right: a bred network, complete; thicker lines mean larger weights.](figures/study-56-rebuilt.pdf){#fig-rebuilt width=100%}
+
+**A brain changes its wiring while it learns.** Ordinary networks do not: somebody chooses the building plan, and training only changes the weights. Some newer methods also change the plan (@fig-tennets shows them all):
+
+- **Cut and grow.** A *rewiring* network starts with few random connections. Again and again, it cuts the weakest and grows new ones where they would reduce the error most. In @fig-rebuilt, about a third of the first layer has moved. A few units have become hubs, which nobody had planned.
+- **Start small.** A *growing* network begins with two units and adds one after the other. It stops when new data no longer get better. Ours stopped at two to eight units.
+- **Breeding.** 120 random networks compete. The best have children with small changes: a new connection, a new unit, a loop, or one less of them. After 60 generations, only what is useful is left.
+- **Never finished.** A network that learns for decades becomes stiff, like a person who has seen everything. If one replaces its least useful units all the time, it stays able to learn [@dohare-2024-loss-plasticity].
+
+**Networks with memory.** A *recurrent* network reads the weeks one after the other. Its *gates* decide what to keep and what to forget. A *reservoir* goes to the other extreme: a large random network, in which old inputs echo for a while. It never learns; only the last step does.
+
+**The lesson from our networks.** Those that could choose their own size chose to be tiny. A bred network could have had over 700 connections. It kept 6 to 12. Such a network is no longer a black box: one can read it like a formula.
+
 ### How to test honestly {#sec-book-tests}
 
 ![Four ideas behind our tests. Top left: walking forward. Top right: with more and more useless inputs, a model fits known data more closely and new data much worse (average of 300 made-up examples). Bottom left: whoever tries many random strategies finds a good one by luck; bars hold 90% of cases. Bottom right: the largest fall of the joint model against the same calls shifted in time by at least 21 sessions.](figures/study-52-honesty.pdf){#fig-honesty width=100%}
@@ -837,6 +960,46 @@ We gave the leading model a perfect alarm that rings before great falls and neve
 **Compare with the same calls on other days.** A strategy that is out of the market half of the time falls less by itself. The fair question is whether it was out on the *right* days. We therefore shift its calls circularly across all offsets at least 21 trading sessions from the actual dates (bottom right). The joint model had a largest fall of 36%; the shifted median was 65%.
 
 **Test out of sample, including delisted assets.** A rule tuned or selected on bitcoin must also be checked on assets and markets outside its selection set, including coins that were later delisted (@sec-general, @sec-storm).
+
+### Ten questions for every strategy {#sec-book-questions}
+
+**Somebody shows you a strategy with fantastic results.** These questions separate most of the good ones from the bad:
+
+1. **Was the rule fixed before the test?** Or was it found on the same years?
+2. **How many rules were tried?** The best of 100 random ones looks brilliant (@fig-honesty).
+3. **Were failed coins and companies included?** Without them, one of our strategies made \$18 million, with them \$49.
+4. **What is it compared with?** At least with buying and holding, and with the same share held all the time.
+5. **Are costs, taxes and delays included?** What remains if one acts a day later?
+6. **How deep was the largest fall?** Would you really have stayed?
+7. **Does the gain come from one single event?** Leave out the best call and look again.
+8. **Does it work elsewhere?** In other years, other markets, with slightly different settings?
+9. **Could the model have known this at the time?** Many economic figures are revised later.
+10. **Has it been written down in advance since then?** Only the future is a test without hindsight.
+
+Our own joint model passes questions 4 and 5. It fails question 8 on other markets, and most of its gain comes from one year (question 7). This is why its real test begins only now (@sec-use-strategy).
+
+### Mistakes that cost money {#sec-book-mistakes}
+
+**The largest risk often sits in front of the screen.** Some mistakes are so common that research has given them names:
+
+- **Loss aversion.** A loss hurts more than an equal gain pleases [@kahneman-1979-prospect]. Many people therefore keep losers too long, hoping to get out without a loss, and sell winners too early. *Remedy:* ask whether you would buy the investment today. The price that you once paid does not matter.
+- **Overtrading.** Of 66,465 households at a US broker, those that traded most earned 11.4% a year, while the market returned 17.9% [@barber-2000-trading-hazardous]. *Remedy:* fix in advance how often you look and what makes you act.
+- **Herding.** After a long rise, everybody knows somebody who became rich. This is when it is hardest to stay away. *Remedy:* decide on your share in calm times.
+- **Hindsight.** Afterwards, every collapse looks as if it had been obvious. At the time, it was not: even our models saw little danger at the top (@fig-tops). *Remedy:* write down today what you expect, and read it in a year.
+- **A story instead of a number.** "This time is different" and "it always comes back" are both stories. *Remedy:* ask how often it was true and how often not.
+- **Borrowed money.** With two dollars borrowed for each own dollar, a fall of 33% takes everything, even if the price recovers the next day.
+
+### Practical risks of coins {#sec-book-practice}
+
+**With coins, one can lose everything even if the price rises.** The models of this paper know none of these risks:
+
+- **Lost or stolen keys.** Whoever holds coins alone needs a *private key*, usually written down as 12 or 24 words. If it is lost, nobody can restore it. If somebody else reads it, the coins are gone.
+- **Failed exchanges.** Whoever leaves coins at an exchange owns a promise. The exchange Mt. Gox failed in 2014, FTX in 2022. Many customers waited for years.
+- **Stable coins that are not stable.** TerraUSD was meant to be worth one dollar. In May 2022, it lost almost all its value within days.
+- **Coins that disappear.** Of 483 coins that we followed, 171 were delisted (@sec-coins-decision).
+- **Fraud.** Nobody can guarantee returns. Whoever promises them, asks for a key, or presses you to hurry, is a fraud.
+- **Trading never stops.** Prices also fall at night and on weekends, when a rule that works once a day cannot act.
+- **Taxes and fees.** Our results contain trading costs, but no taxes. In many countries, every sale counts, which can turn a good strategy into a bad one.
 
 ### All strategies side by side {#sec-book-table}
 
@@ -869,6 +1032,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Ablation.** Switching off one part of a model after the other to see what each part contributes.
 
+**Absorption ratio.** The share of all movements in a market that a few common directions explain. If it is high, everything hangs together, and a shock spreads easily.
+
 **Adam.** A widely used method for training neural networks. It adapts the step size for every weight.
 
 **Alarm.** A signal to leave a market. A good alarm rings before great falls and is silent otherwise.
@@ -895,6 +1060,10 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Bootstrap, resampling.** Drawing new samples from the old data again and again, to see how much a result depends on chance. For prices, whole blocks of time are drawn, because neighboring days belong together.
 
+**Breadth.** The share of industries or shares that take part in a rise. Our measure: how many industries stand above their 200-day average.
+
+**Bred network, evolution.** A network that nobody designs. Many random ones compete, the best have children with small changes, and after many generations a building plan remains.
+
 **Brier score.** The squared error of a probability. Whoever says 80% and the event happens gets $(1-0.8)^2 = 0.04$. Lower is better.
 
 **Bubble.** A rise that feeds on itself: people buy because the price rises. It ends when no new buyers come.
@@ -909,7 +1078,11 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Chimpanzee.** A strategy that picks its asset at random and changes it at random times. A model that cannot beat 10,000 of them is useless.
 
+**Collapse.** In the tests with shares: a close at least 10% below today’s within the next three months. For coins, the limit is 30%.
+
 **Compounding.** Gains earn gains. Growth multiplies and does not add up: +50% and then −50% leaves 75%, not 100%.
+
+**Connection.** A link between two units of a neural network. It carries one weight.
 
 **Convolution.** The same small filter slides over the days of a series or over a picture and looks for one pattern everywhere.
 
@@ -932,6 +1105,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 **Delisted coin.** A coin that an exchange no longer trades, often after a collapse. Tests that leave such coins out look too good.
 
 **Difficulty.** How hard it is to find a block. The network adjusts it every 2,016 blocks, about every two weeks, so that blocks keep their pace.
+
+**Discipline, loss aversion.** A loss hurts more than an equal gain pleases. This makes people sell winners too early and keep losers too long.
 
 **Drawdown, largest fall.** The loss from the highest value so far. The largest one says how bad it became for somebody who bought at the worst time and sold at the worst time.
 
@@ -961,9 +1136,15 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **GARCH.** A classical formula for swings: tomorrow’s swing follows from yesterday’s swing and yesterday’s surprise.
 
+**Gate.** A part of a network with memory that decides what to keep, what to forget and what to pass on.
+
 **Gradient descent, training.** How a model learns: it calculates in which direction each weight must change to make the error smaller, takes a small step, and repeats this thousands of times.
 
+**Graph network.** A network in which things are nodes and their relations are links. Each node learns from its neighbors, such as an industry from the industries that move with it.
+
 **Great fall.** Our word for a deep loss in a short time: at least 20% or 30% within a week or a month; in the storm network at least 1.5 usual swings within 30 days.
+
+**Growing network.** A network that starts very small and adds units as long as they help.
 
 **Halving.** About every four years, the number of new coins per block is cut in half. The last halving took place on April 20, 2024.
 
@@ -977,6 +1158,10 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Hedging.** A second position that gains when the first one loses, such as an option on falling prices. It works like insurance and costs a premium.
 
+**Herding.** Buying because others buy and selling because others sell.
+
+**Hidden test years.** Years excluded from model selection and scored only once at the end. Whoever tunes on them begins to fit the model to them.
+
 **Hindsight, look-ahead.** Knowledge that nobody had at the time. In a test, it makes results look too good. The program error is called look-ahead, the human one hindsight.
 
 **Horizon.** How far ahead a forecast looks.
@@ -984,6 +1169,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 **Implied volatility.** The swing that option traders expect, calculated from option prices. For US shares, the index VIX shows it, for Bitcoin the DVOL, for US bonds the MOVE.
 
 **Independent cases.** Forecasts for overlapping periods share most of their outcome. A thousand such days may be worth only fifty separate cases.
+
+**Industry.** A group of companies with similar business, such as banks or steel. We use 49 US industries.
 
 **Input, feature.** A number that a model gets to see, such as “return over the last month”.
 
@@ -1006,6 +1193,8 @@ This appendix explains every technical term of this paper in plain words. The [i
 **Logistic regression.** A weighted sum of inputs, bent by an S-shaped curve into a probability between 0% and 100%.
 
 **Loss function.** The number that training makes as small as possible. It defines what the model considers a mistake.
+
+**Loss of plasticity.** Networks that learn for a very long time gradually lose the ability to learn new things. Replacing useless units helps.
 
 **Market stress.** Tension in banks, bonds and share markets. Our stress model reads it from six series.
 
@@ -1035,7 +1224,7 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Overfitting.** A model learns the past by heart, with all its accidents, and fails on new data. The more weights and the fewer cases, the greater the danger.
 
-**p-value.** The probability that pure chance gives a result at least as good. A small value, usually below 5%, speaks against chance. It does not state the probability that the model is right.
+**Overtrading.** Trading more often than one’s knowledge justifies. Costs and errors add up.
 
 **Percentage points.** The difference between two percentages. From 40% to 44% is 4 points.
 
@@ -1049,7 +1238,11 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Principal opponents.** In this paper: buy and hold, chimpanzees, a rule without a model, and the same calls at other times.
 
+**Private key, wallet.** The secret number that allows spending a coin, and the program or device that keeps it. Whoever loses the key loses the coins; whoever learns it owns them.
+
 **Proof-of-work.** The method that secures Bitcoin: whoever wants to add a block must show that computers have worked for it.
+
+**p-value.** The probability that pure chance gives a result at least as good. A small value, usually below 5%, speaks against chance. It does not state the probability that the model is right.
 
 **QLIKE.** A measure for forecasts of swings. It compares observed and forecast swing as a ratio and punishes forecasts that are too low most.
 
@@ -1061,7 +1254,11 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Regression.** A weighted sum of inputs that fits past data best.
 
+**Reservoir computing.** A large random network that never learns. Only the last step, which reads its state, is trained.
+
 **Return.** The change in value in percent. The *log return* is its logarithm; log returns can be added.
+
+**Rewiring (dynamic sparse training).** During training, a network cuts its weakest connections and grows new ones elsewhere. The number of connections stays the same.
 
 **Ridge regression.** A regression that keeps its weights small. It learns more slowly, but does not run after every accident of the past.
 
@@ -1109,13 +1306,19 @@ This appendix explains every technical term of this paper in plain words. The [i
 
 **Trust in a result.** In this paper, a result counts only if a plan came first, a second program agrees and chance is an unlikely explanation. New prices are still the only real proof.
 
+**Turbulence.** A measure of how unusual the moves of many markets are together, given their usual swings and correlations.
+
 **Units and weights.** A unit is the smallest part of a network. A weight is a number on one connection; training changes only the weights.
+
+**Validation years.** Years on which one compares models and corrects programs, before the final test on other years.
 
 **Vintage data.** Economic data in the version that was known on a given day. Many series are revised later, and a test with revised data knows too much.
 
 **Volatility targeting.** Holding less when the market swings more, so that the risk stays about the same.
 
 **Walking forward.** The model is trained only on data up to a day, then forecasts the following days, then is trained again. This imitates real use.
+
+**Worst-case training.** Training in which the period with the largest errors counts most, so that a network does not rely on the easy times.
 
 **Yield curve.** The interest rates of short and long loans side by side. If short loans cost more than long ones, a recession often follows.
 
@@ -2241,7 +2444,7 @@ and split exchangeably across $Y_1, \dots, Y_n$ via centered i.i.d. $\mathcal{N}
 
 ## Reproducibility {#sec-app-repro}
 
-**Forecast models.** The program `programs/python/forecast.py` makes the forecasts, scores them and recalculates the errors of the eight forecasts in @sec-works and of those for volume and daily span in Appendix [-@sec-volume], with $p$-values before correction. The directory `research` holds the plans, programs and results behind the corrected values, the failed candidates, the further checks, the tests on direction, horizon and other cryptocurrencies, and those of Appendix [-@sec-more]. Its register lists every forecast test reported here, its overview `STRATEGIES.md` the trading strategies of the first three tests. The folder `round-8-strategy` holds the fourth test: every daily call since 2020 (`calls.csv`), the crude rules, the 375 settings and the combined networks. The folder `round-9-strategy` holds the leading model, the value of every daily call (`calls9.csv`) and the weights of the bubble network. The folder `round-10-strategy` holds the joint model, the tests with other coins and on 98 markets, and the calculations of the outlook. The folder `round-11-strategy` holds the storm network, the test on 483 coins and the data of the textbook figures. The directory `forecasts` holds the rules, the results for all test periods and every published forecast.
+**Forecast models.** The program `programs/python/forecast.py` makes the forecasts, scores them and recalculates the errors of the eight forecasts in @sec-works and of those for volume and daily span in Appendix [-@sec-volume], with $p$-values before correction. The directory `research` holds the plans, programs and results behind the corrected values, the failed candidates, the further checks, the tests on direction, horizon and other cryptocurrencies, and those of Appendix [-@sec-more]. Its register lists every forecast test reported here, its overview `STRATEGIES.md` the trading strategies of the first three tests. The folder `round-8-strategy` holds the fourth test: every daily call since 2020 (`calls.csv`), the crude rules, the 375 settings and the combined networks. The folder `round-9-strategy` holds the leading model, the value of every daily call (`calls9.csv`) and the weights of the bubble network. The folder `round-10-strategy` holds the joint model, the tests with other coins and on 98 markets, and the calculations of the outlook. The folder `round-11-strategy` holds the storm network, the test on 483 coins and the data of the textbook figures, the folder `round-12-strategy` the ten kinds of networks and the century of shares. The directory `forecasts` holds the rules, the results for all test periods and every published forecast.
 
 **Data of the forecast models.** All of them are publicly available. We downloaded them without an account through the public interfaces of the providers (@tbl-sources). The repository contains the download programs and, for each file, its source, period, time of retrieval, size and hash (`research/inputs.csv`), but not the raw data. The daily forecasts load the latest prices, blocks and fees each day after midnight UTC. Prices from another exchange are a close substitute: the daily closing prices of Coinbase and Bitstamp typically differ by 0.04% from July 2016 to 2022 and by 0.01% since 2023. On single days the gap was larger, at most 6.3% on December 12, 2017. Trading volume differs from exchange to exchange. The sources of the coupled model are listed in `data/README.md`.
 
@@ -2268,7 +2471,9 @@ The simulation program passed 788 automated tests. Deliberately inserted errors 
 | Strategies: funds, shares, currencies, raw materials, volatility indices; 98 markets for the bubble network | Yahoo Finance | Dec 24 |
 | All pairs with Tether, also delisted ones; open positions in futures | Binance | Dec 24 |
 | Borrowed positions in bitcoin | Bitfinex | Dec 24 |
-| Expected volatility from options (DVOL) | Deribit | Dec 24 | Stooq, stock exchanges |
+| Expected volatility from options (DVOL) | Deribit | Dec 24 |
+| Daily returns of 49 US industries, the US market and five regions, 1926 to October 2026 | Data library of Kenneth R. French | Dec 24 |
+| MSCI World index since 1972 | Yahoo Finance | Dec 25 | Stooq, stock exchanges |
 | Strategies: attention, dollar tokens, thefts, Fear and Greed Index | Wikimedia, DefiLlama, Alternative.me | Dec 24 | None with the same definition |
 | Strategies: jobs, Japanese yields, yen futures, share valuation, uncertainty | US Bureau of Labor Statistics, Japan's Ministry of Finance, US futures regulator (CFTC), Robert Shiller, authors of the two uncertainty indices | Dec 24 | These are the original publishers |
 | Economic data | US Treasury, Federal Reserve Board, New York Fed, Office of Financial Research, Office of Management and Budget, European Central Bank | Dec 24 | These are the original publishers |

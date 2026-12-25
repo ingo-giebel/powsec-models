@@ -20,6 +20,7 @@ ROUND_8 = ROOT / "research/round-8-strategy"
 ROUND_9 = ROOT / "research/round-9-strategy"
 ROUND_10 = ROOT / "research/round-10-strategy"
 ROUND_11 = ROOT / "research/round-11-strategy"
+ROUND_12 = ROOT / "research/round-12-strategy"
 INK = "#163045"
 BLUE = "#0069a6"
 RED = "#b64613"
@@ -2700,7 +2701,7 @@ def atlas(s):
                     good,
                     "6.9",
                 ),
-                ("Live record", "new prices, play money", half, "6.12"),
+                ("Live record", "new prices, play money", half, "6.13"),
             ],
         ),
     ]
@@ -3262,6 +3263,493 @@ def honesty(s):
     return fig
 
 
+def last(name):
+    return json.loads((ROUND_12 / f"{name}.json").read_bytes())
+
+
+NAMES_12 = {
+    "SWING": "Swing only",
+    "LOGIT": "Regression, 27 inputs",
+    "DENSE": "Fixed network",
+    "MEMORY": "Network with memory",
+    "RESERVOIR": "Reservoir",
+    "REWIRING": "Rewiring network",
+    "GROWING": "Growing network",
+    "EVOLUTION": "Bred network",
+    "PLASTIC": "Never-finished network",
+    "GRAPH": "Graph network",
+    "SIMULATED WORLDS": "Trained on artificial crashes",
+    "WORST DECADE": "Trained on the worst decade",
+    "COMMITTEE": "Average of all networks",
+}
+
+
+def century(s):
+    """One hundred years of falls, and what follows calm and wild weeks."""
+    doc = last("textbook12")
+    fig, (a, b) = plt.subplots(
+        2, 1, figsize=(6.5, 4.9), layout="constrained", height_ratios=[1.15, 1]
+    )
+    t = np.array([int(m[:4]) + (int(m[5:]) - 0.5) / 12 for m in doc["months"]])
+    v = 100 * np.array(doc["below_high"])
+    a.fill_between(t, v, 0, color="#a9cfe3", lw=0)
+    for f in doc["falls"]:
+        lo, hi = (int(f[k][:4]) + (int(f[k][5:7]) - 1) / 12 for k in ("high", "back"))
+        on = (t >= lo) & (t <= hi + 0.1)
+        a.fill_between(t[on], v[on], 0, color=RED, lw=0, alpha=0.75)
+    for f, x, y, side in (
+        ("1929", 1934.2, -83, "left"),
+        ("1973", 1976.0, -50, "left"),
+        ("1987", 1989.0, -36, "left"),
+        ("2000", 2001.4, -52, "right"),
+        ("2007", 2010.4, -56, "left"),
+        ("2020", 2026.7, -41, "right"),
+    ):
+        depth = next(q["depth"] for q in doc["falls"] if q["high"].startswith(f))
+        a.text(x, y, f"{f}: −{-100 * depth:.0f}%", size=8, ha=side, va="center")
+    a.set_ylim(-92, 0)
+    a.set_xlim(1926.5, 2027)
+    a.set_yticks([0, -20, -40, -60, -80], ["0%", "−20%", "−40%", "−60%", "−80%"])
+    plain(a)
+    a.set_title(
+        "US shares: distance from the last high (red: falls of 20% and more)",
+        size=9,
+        loc="left",
+        weight="bold",
+    )
+    k = np.arange(5)
+    risk, gain = (
+        100 * np.array(doc[q]) for q in ("collapse_by_quintile", "return_by_quintile")
+    )
+    b.bar(k - 0.2, risk, 0.38, color=RED)
+    b.bar(k + 0.2, gain, 0.38, color=BLUE)
+    for i in range(5):
+        b.text(i - 0.2, risk[i] + 0.7, f"{risk[i]:.0f}%", size=8.5, ha="center")
+        b.text(i + 0.2, gain[i] + 0.7, f"{gain[i]:.1f}%", size=8.5, ha="center")
+    b.set_xticks(k, ["calmest\nfifth", "calm", "middle", "wild", "wildest\nfifth"])
+    b.set_yticks([])
+    b.set_ylim(0, 39)
+    b.tick_params(length=0)
+    b.set_title(
+        "What followed in the next three months, by the swing of the days before",
+        size=9,
+        loc="left",
+        weight="bold",
+    )
+    b.text(-0.4, 32, "fell by 10% or more", size=8.5, color=RED, weight="bold")
+    b.text(-0.4, 27.5, "average return", size=8.5, color=BLUE, weight="bold")
+    return fig
+
+
+def tennets(s):
+    """Eight ways to learn, each drawn on its own."""
+    fig = plt.figure(figsize=(6.5, 5.5))
+    c = fig.add_axes([0, 0, 1, 1], xlim=(0, 100), ylim=(0, 100))
+    c.axis("off")
+    rng = np.random.default_rng(4)
+    cells = [
+        (
+            "Memory (GRU)",
+            "Reads 52 weeks one by\none; gates decide what\nit keeps",
+            1,
+            52,
+        ),
+        (
+            "Reservoir",
+            "300 random units that\nnever learn; only the\nreadout does",
+            26,
+            52,
+        ),
+        ("Rewiring", "Cuts weak connections,\ngrows new ones where\nthey help", 51, 52),
+        (
+            "Growing",
+            "Starts with 2 units, adds\none after the other and\nstops in time",
+            76,
+            52,
+        ),
+        ("Bred", "120 networks compete;\nthe best have children\nwith changes", 1, 2),
+        (
+            "Never finished",
+            "Learns every week for a\ncentury; useless units\nare replaced",
+            26,
+            2,
+        ),
+        (
+            "Graph",
+            "Industries are nodes;\ntheir correlations are\nthe connections",
+            51,
+            2,
+        ),
+        (
+            "Artificial crashes",
+            "First school: 40 invented\nmarkets with contagious\ncrashes",
+            76,
+            2,
+        ),
+    ]
+    for title, body, x, y in cells:
+        c.add_patch(Rectangle((x, y), 23, 46, fc="white", ec=GRID, lw=1, zorder=-1))
+        c.text(x + 1.3, y + 42.4, title, size=9, weight="bold", color=BLUE, va="center")
+        c.text(x + 1.3, y + 6.3, body, size=7.6, va="center", linespacing=1.25)
+
+    def dot(x, y, color=BLUE, size=6, **more):
+        c.plot(x, y, "o", color=color, ms=size, **more)
+
+    def line(x, y, color=GRID, lw=1.0, **more):
+        c.plot(x, y, color=color, lw=lw, zorder=0, **more)
+
+    # memory
+    for i in range(5):
+        u = 3.8 + 4.2 * i
+        c.add_patch(Rectangle((u - 1, 66), 2, 3 + 5 * rng.random(), fc="#a9cfe3", lw=0))
+        line([u, u], [74, 81])
+        dot(u, 83, RED, 7)
+        if i:
+            arrow(c, u - 3.1, 83, u - 1.1, 83)
+    c.text(12.4, 88.5, "memory", size=7.6, color=RED, ha="center", va="center")
+    # reservoir
+    p = np.column_stack([rng.uniform(29, 41, 16), rng.uniform(68, 88, 16)])
+    for i in range(16):
+        for j in rng.choice(16, 2, replace=False):
+            line([p[i, 0], p[j, 0]], [p[i, 1], p[j, 1]])
+    dot(p[:, 0], p[:, 1], GRAY, 4, ls="")
+    for i in (2, 5, 9, 12):
+        line([p[i, 0], 46], [p[i, 1], 78], RED, 1.1)
+    dot(46, 78, RED, 7)
+    # rewiring
+    left, right = (
+        [(54, 68 + 5 * i) for i in range(5)],
+        [(70, 70.5 + 5 * i) for i in range(4)],
+    )
+    links = [(0, 0), (1, 2), (2, 1), (3, 3), (4, 2), (2, 3)]
+    for i, j in links:
+        line([54, 70], [left[i][1], right[j][1]], BLUE, 1.4)
+    for i, j in ((4, 0), (0, 3)):
+        line([54, 70], [left[i][1], right[j][1]], GRAY, 1, ls=(0, (2, 2)))
+    for i, j in ((1, 0), (3, 1)):
+        line([54, 70], [left[i][1], right[j][1]], RED, 2)
+    for x, y in left + right:
+        dot(x, y)
+    c.text(62, 91, "cut", size=7.6, color=GRAY, ha="right", va="center")
+    c.text(64, 91, "new", size=7.6, color=RED, ha="left", va="center", weight="bold")
+    # growing
+    for k, n in enumerate((2, 3, 5)):
+        u = 79 + 7 * k
+        for i in range(n):
+            y = 78 + 4.4 * (i - (n - 1) / 2)
+            fresh_unit = k and i >= (2, 2, 3)[k]
+            line([u, u + 3.6], [y, 78], RED if fresh_unit else GRID, 1.2)
+            dot(u, y, RED if fresh_unit else BLUE)
+        dot(u + 3.6, 78, INK, 5)
+        if k < 2:
+            arrow(c, u + 4.4, 78, u + 6.2, 78)
+    # bred
+    tree = {
+        0: [(4, 38), (10, 38), (16, 38), (22, 38)],
+        1: [(4, 28), (10, 28), (16, 28), (22, 28)],
+        2: [(4, 18), (10, 18), (16, 18), (22, 18)],
+    }
+    for g, a_, b_ in (
+        (0, 1, 0),
+        (0, 1, 1),
+        (0, 1, 2),
+        (0, 3, 3),
+        (1, 2, 0),
+        (1, 2, 1),
+        (1, 2, 2),
+        (1, 1, 3),
+    ):
+        line(
+            [tree[g][a_][0], tree[g + 1][b_][0]],
+            [tree[g][a_][1], tree[g + 1][b_][1]],
+            GRAY,
+            0.9,
+        )
+    for g, pts in tree.items():
+        for i, (x, y) in enumerate(pts):
+            dot(x, y, RED if (g, i) in {(0, 1), (1, 2), (2, 1)} else "#a9cfe3", 8)
+    # never finished
+    q = np.linspace(28, 47, 6)
+    for i, x in enumerate(q):
+        for j, y in enumerate((20, 26, 32, 38)):
+            dot(x, y, RED if (i, j) in {(1, 2), (3, 0), (4, 3)} else BLUE, 5)
+            if i:
+                line([q[i - 1], x], [y, y])
+    c.text(29, 14.2, "1926", size=7.6, color=GRAY, ha="center", va="center")
+    c.text(46, 14.2, "2026", size=7.6, color=GRAY, ha="center", va="center")
+    # graph
+    names = [
+        ("banks", 55.5, 38),
+        ("steel", 68, 37),
+        ("oil", 55, 22),
+        ("food", 62, 29),
+        ("autos", 69.5, 24),
+        ("drugs", 62, 17),
+    ]
+    for i, j, w in (
+        (0, 1, 2.4),
+        (1, 4, 2.6),
+        (0, 3, 0.8),
+        (3, 5, 1.6),
+        (2, 1, 1),
+        (4, 3, 0.8),
+        (2, 5, 0.7),
+    ):
+        line(
+            [names[i][1], names[j][1]],
+            [names[i][2], names[j][2]],
+            RED if w > 2 else GRAY,
+            w,
+        )
+    for n, x, y in names:
+        c.text(
+            x,
+            y,
+            n,
+            size=7.4,
+            ha="center",
+            va="center",
+            bbox={"boxstyle": "round,pad=0.25", "fc": PALE, "ec": BLUE, "lw": 0.8},
+        )
+    # artificial crashes
+    for k in range(3):
+        steps = rng.normal(0.05, 0.35, 60)
+        for start in rng.choice(np.arange(10, 50), 1):
+            steps[start : start + 5] -= np.array([1.6, 0.4, 1.9, 0.9, 0.5])
+        path = np.cumsum(steps)
+        path = (path - path.min()) / (path.max() - path.min())
+        c.plot(
+            np.linspace(78, 97, 60),
+            32.5 - 9 * k + 6.5 * path,
+            color=(BLUE, RED, TEAL)[k],
+            lw=1.1,
+        )
+    return fig
+
+
+def rebuilt(s):
+    """Real networks: how the rewiring network moved its connections, and what breeding left over."""
+    doc = last("textbook12")
+    rows, evo = doc["rewiring"], doc["evolution"]
+    fig = plt.figure(figsize=(6.5, 3.8))
+    short = [
+        "size of the swing",
+        "1 week",
+        "1 month",
+        "3 months",
+        "1 year",
+        "from 1-year high",
+        "from 2-year high",
+        "swing, 1 month",
+        "swing, 3 months",
+        "swing, long",
+        "share of falls",
+        "skew",
+        "days since high",
+        "market, 1 month",
+        "market, 1 year",
+        "market, from high",
+        "market, swing",
+        "correlation",
+        "its change",
+        "absorption",
+        "its change ",
+        "turbulence",
+        "breadth",
+        "spread",
+        "banks",
+        "cyclical",
+        "new lows",
+    ]
+    for k, (name, title) in enumerate(
+        (("first", "Before training"), ("last", "After training"))
+    ):
+        a = fig.add_axes([0.035, 0.515 - 0.415 * k, 0.43, 0.335])
+        own, other = np.array(rows[name]), np.array(rows["last" if k == 0 else "first"])
+        alt = "#a7b4bd" if k == 0 else RED
+        for r_i, c_i in np.argwhere(own == 1):
+            a.add_patch(
+                Rectangle(
+                    (c_i, r_i), 1, 1, fc=BLUE if other[r_i, c_i] == 1 else alt, lw=0
+                )
+            )
+        a.set_xlim(0, own.shape[1])
+        a.set_ylim(own.shape[0], 0)
+        a.set_xticks([])
+        a.set_yticks([])
+        a.set_ylabel("27 inputs", size=8)
+        if k:
+            a.set_xlabel("96 units of the first layer", size=8)
+        a.set_title(title, size=8.5, loc="left", weight="bold")
+        for side in a.spines.values():
+            side.set_visible(True)
+            side.set_color(GRID)
+    fig.text(0.035, 0.955, "Rewiring", size=9, weight="bold", va="center")
+    fig.text(0.21, 0.955, "gray: cut", size=8, color=GRAY, va="center")
+    fig.text(0.30, 0.955, "blue: kept", size=8, color=BLUE, va="center")
+    fig.text(0.40, 0.955, "red: new", size=8, color=RED, weight="bold", va="center")
+    b = fig.add_axes([0.5, 0.0, 0.5, 0.95], xlim=(0, 100), ylim=(0, 100))
+    b.axis("off")
+    best = evo["best"][2]
+    fig.text(
+        0.53,
+        0.955,
+        "A bred network: all that is left",
+        size=9,
+        weight="bold",
+        va="center",
+    )
+    into = sorted(
+        {i for i, _, _ in best if isinstance(i, int) and i < 27},
+        key=lambda i: (i not in {i_ for i_, j, _ in best if j == "out"}, i),
+    )
+    y = {i: 90 - 72 * k / (len(into) - 1) for k, i in enumerate(into)}
+    hidden = sorted({j for _, j, _ in best if j != "out"}, reverse=True)
+    place = {
+        **{h: ((68, 42), (66, 22), (74, 10))[k] for k, h in enumerate(hidden)},
+        "out": (88, 66),
+        **{i: (43, y[i]) for i in into},
+    }
+    for i, j, w in best:
+        if i == 27:
+            continue
+        start, end = place[i], place[j]
+        color, width = RED if w > 0 else BLUE, 0.8 + 3.4 * abs(w)
+        if i == j:
+            b.add_patch(
+                plt.Circle(
+                    (start[0] + 3.6, start[1] - 3.6), 3.9, fc="none", ec=color, lw=width
+                )
+            )
+        else:
+            b.plot(
+                [start[0], end[0]],
+                [start[1], end[1]],
+                color=color,
+                lw=width,
+                zorder=0,
+                solid_capstyle="round",
+            )
+    for i in into:
+        b.text(
+            41.5,
+            y[i],
+            short[i].strip() if i != 18 else "change of correlation",
+            size=8,
+            ha="right",
+            va="center",
+        )
+        b.plot(43, y[i], "o", color=INK, ms=4)
+    for h in hidden:
+        b.plot(*place[h], "o", color=GRAY, ms=9)
+    b.plot(*place["out"], "o", color=INK, ms=13)
+    b.text(88, 72, "chance of\na collapse", size=8, ha="center", va="bottom")
+    b.text(
+        99,
+        7,
+        "red: raises the next value",
+        size=8,
+        color=RED,
+        ha="right",
+        weight="bold",
+    )
+    b.text(99, 1, "blue: lowers it", size=8, color=BLUE, ha="right", weight="bold")
+    return fig
+
+
+def sharealarm(s):
+    """Shares 1990 to 2026: recognizing collapses and limiting losses."""
+    doc = last("test12-test")
+    fig, (a, b) = plt.subplots(
+        1, 2, figsize=(6.5, 4.2), layout="constrained", width_ratios=[1, 1], sharey=True
+    )
+    order = sorted(
+        (k for k in NAMES_12 if k not in ("SWING", "LOGIT", "COMMITTEE")),
+        key=lambda k: -doc["detection"][k]["auc"],
+    )
+    order = ["SWING", "LOGIT", *order, "COMMITTEE"]
+    spots = [0, -1, *(-2.5 - i for i in range(10)), -13]
+    for y, k in zip(spots, order, strict=True):
+        r, p = doc["detection"][k], doc["protection"][k]
+        color = (
+            RED if k == doc["candidate"] else BLUE if k in ("SWING", "LOGIT") else TEAL
+        )
+        a.plot([r["low"], r["high"]], [y, y], color=color, lw=2.2, alpha=0.4)
+        a.plot(r["auc"], y, "o", color=color, ms=6.5)
+        a.text(0.795, y, f"{r['auc']:.2f}", size=8.5, va="center", ha="right")
+        own, same = 100 * p["fall"], 100 * p["fall_constant"]
+        b.plot([own, same], [y, y], color=GRID, lw=5, solid_capstyle="butt", zorder=1)
+        b.plot(same, y, "|", color=INK, ms=12, mew=1.8, zorder=2)
+        b.plot(own, y, "o", color=color, ms=6.5, zorder=3)
+    a.axvline(0.5, color=INK, lw=1, ls="--", zorder=0)
+    a.axvline(doc["detection"]["SWING"]["auc"], color=BLUE, lw=1, ls=":", zorder=0)
+    a.text(0.505, 0.95, "chance", size=8, va="center")
+    a.set_yticks(spots, [NAMES_12[k] for k in order])
+    a.set_ylim(-13.7, 1.5)
+    a.set_xlim(0.48, 0.8)
+    a.set_xticks([0.5, 0.6, 0.7])
+    a.set_xlabel("Area under the ROC curve")
+    a.set_title("Recognizing collapses", size=9, loc="left", weight="bold")
+    held = 100 * doc["protection"]["SWING"]["fall_held"]
+    b.axvline(held, color=GRAY, lw=1, ls="--", zorder=0)
+    b.text(held + 0.7, 0.95, "always held", size=8, color=GRAY, va="center")
+    b.set_xlim(-72, -48)
+    b.set_xticks([-70, -65, -60, -55, -50], ["−70%", "−65%", "−60%", "−55%", "−50%"])
+    b.set_xlabel("Largest fall (from mean log drawdown, 54 markets)")
+    b.set_title("Limiting the loss", size=9, loc="left", weight="bold")
+    for x in (a, b):
+        x.tick_params(length=0, pad=4)
+    b.grid(axis="x", color=GRID, lw=0.6)
+    return fig
+
+
+def tops(s):
+    """What the alarms said around the six collapses of the World since 1998."""
+    doc = last("test12-test")["events"]
+    fig, axes = plt.subplots(
+        1, 6, figsize=(6.5, 3.1), layout="constrained", sharey=True
+    )
+    keys = ("four_weeks_before", "at_high", "at_minus10", "highest")
+    for a, (name, e) in zip(axes, doc.items(), strict=True):
+        a.axhspan(0.18, 1, color=PALE, lw=0, zorder=0)
+        for i, k in enumerate(keys):
+            v = np.array(
+                [
+                    m[k]
+                    for n, m in e["models"].items()
+                    if n not in ("SWING", "LOGIT", "COMMITTEE")
+                ]
+            )
+            x = i + np.linspace(-0.24, 0.24, len(v))
+            a.plot(
+                x,
+                np.sort(v),
+                "o",
+                ms=3.4,
+                color=RED if k == "at_high" else GRAY,
+                alpha=0.85,
+            )
+            a.plot([i - 0.32, i + 0.32], [np.median(v)] * 2, color=INK, lw=1.8)
+        a.set_yscale("log")
+        a.set_ylim(0.2, 3.2)
+        a.set_yticks([0.25, 0.5, 1, 2], ["¼×", "½×", "usual", "2×"])
+        a.minorticks_off()
+        a.set_xlim(-0.6, 3.6)
+        a.set_xticks(
+            range(4),
+            ["4 weeks before", "at the high", "10% below", "most alarmed"],
+            rotation=90,
+        )
+        a.tick_params(length=0, pad=3)
+        a.set_title(
+            f"{name.replace('2000 to 2002', '2000–02')}\n−{-100 * e['depth']:.0f}%",
+            size=8.5,
+            weight="bold",
+        )
+    axes[0].set_ylabel("Stated danger", size=8.5)
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -3315,6 +3803,11 @@ PLOTS = [
     learning,
     textnets,
     honesty,
+    century,
+    tennets,
+    sharealarm,
+    rebuilt,
+    tops,
 ]
 
 

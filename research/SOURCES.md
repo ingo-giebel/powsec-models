@@ -2,11 +2,11 @@
 title: "PoW Security Models data sources of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -41,7 +41,8 @@ Table 1 lists the sources. The first comparison and the development of round 1 u
 | Office of Management and Budget | Yearly calendar of statistical releases | 16 | 24 | [Address in the program](round-4-global/fetch.py) |
 | Office of Financial Research | Financial Stress Index and the list of its revisions | 2 | 24 | [Index](https://www.financialresearch.gov/financial-stress-index/) |
 | European Central Bank | Reference rate of the euro in dollars; money supply M3 of the euro area; balance sheet of the euro system | 3 | 24 | [Data portal](https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A) |
-| Yahoo Finance | Strategy tests: daily prices of funds, shares, currencies, raw materials and volatility indices; funds with dividends; 98 markets for the bubble network | 140 | 24 | [Charts](https://finance.yahoo.com/) |
+| Yahoo Finance | Strategy tests: daily prices of funds, shares, currencies, raw materials and volatility indices; funds with dividends; 98 markets for the bubble network; MSCI World since 1972 | 141 | 24, 25 | [Charts](https://finance.yahoo.com/) |
+| Kenneth R. French, Dartmouth College | Strategy test 8: daily returns of 49 US industries, the US market and five regions | 7 | 24 | [Data library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) |
 | Wikimedia | Strategy tests: daily views of nine English Wikipedia articles | 9 | 24 | [Pageviews](https://wikimedia.org/api/rest_v1/) |
 | DefiLlama | Strategy tests: supply of dollar tokens; list of thefts | 2 | 24 | [Stablecoins](https://defillama.com/stablecoins), [hacks](https://defillama.com/hacks) |
 | Alternative.me | Strategy tests: Fear and Greed Index | 1 | 24 | [Index](https://alternative.me/crypto/fear-and-greed-index/) |
@@ -93,7 +94,7 @@ In the strategy tests, three kinds of data are missing because the servers refus
 
 ## 5. Files
 
-The list [inputs.csv](inputs.csv) holds 341 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Four files are copies of earlier ones. Two tables of the strategy tests are Excel files that we converted from an older format.
+The list [inputs.csv](inputs.csv) holds 349 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Four files are copies of earlier ones. Two tables of the strategy tests are Excel files that we converted from an older format.
 
 ## 6. What differs in a new download
 

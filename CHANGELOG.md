@@ -2,17 +2,34 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.108.0"
+version: "0.109.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "README.md"
+  - "paper"
+  - "programs/python"
+  - "research"
+breaking: false
+```
+
+The paper asks whether collapses of shares can be recognized, with ten kinds of neural networks and data since 1926. All are better than chance, none is clearly better than the latest swings, and at the top the alarms were silent. The textbook gets six new sections: a century of falls, how much to invest, networks that rebuild themselves, ten questions for every strategy, mistakes that cost money, and practical risks of coins. No published forecast changed.
 
 ## CHG-20261224-019
 

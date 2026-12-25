@@ -1,0 +1,49 @@
+cases 98867 collapses 0.226 CANDIDATE PLASTIC
+SWING             AUC 0.668 [0.614, 0.718] gain +0.000 p 1.0000 | bits +0.0000 | World 0.661 Europe 0.667 Japan 0.528 Asia-Pacific 0.652 North America 0.694
+PLASTIC           AUC 0.654 [0.602, 0.702] gain -0.014 p 0.6937 | bits -0.0075 | World 0.668 Europe 0.627 Japan 0.569 Asia-Pacific 0.603 North America 0.708
+LOGIT             AUC 0.682 [0.631, 0.731] gain +0.014 p 0.1174 | bits +0.0068 | World 0.681 Europe 0.696 Japan 0.596 Asia-Pacific 0.660 North America 0.714
+DENSE             AUC 0.683 [0.635, 0.727] gain +0.015 p 0.1674 | bits +0.0054 | World 0.689 Europe 0.688 Japan 0.594 Asia-Pacific 0.660 North America 0.720
+MEMORY            AUC 0.691 [0.641, 0.739] gain +0.023 p 0.0705 | bits +0.0101 | World 0.709 Europe 0.708 Japan 0.607 Asia-Pacific 0.661 North America 0.730
+RESERVOIR         AUC 0.679 [0.633, 0.722] gain +0.010 p 0.3093 | bits +0.0009 | World 0.695 Europe 0.682 Japan 0.590 Asia-Pacific 0.650 North America 0.716
+REWIRING          AUC 0.685 [0.638, 0.729] gain +0.016 p 0.1579 | bits +0.0052 | World 0.693 Europe 0.700 Japan 0.593 Asia-Pacific 0.666 North America 0.720
+GROWING           AUC 0.678 [0.629, 0.725] gain +0.010 p 0.2544 | bits +0.0002 | World 0.685 Europe 0.687 Japan 0.592 Asia-Pacific 0.652 North America 0.716
+EVOLUTION         AUC 0.693 [0.647, 0.737] gain +0.025 p 0.0270 | bits +0.0155 | World 0.707 Europe 0.703 Japan 0.612 Asia-Pacific 0.667 North America 0.744
+GRAPH             AUC 0.678 [0.632, 0.723] gain +0.010 p 0.2904 | bits +0.0023 | World 0.692 Europe 0.676 Japan 0.596 Asia-Pacific 0.640 North America 0.719
+SIMULATED WORLDS  AUC 0.690 [0.643, 0.736] gain +0.022 p 0.0650 | bits +0.0103 | World 0.697 Europe 0.689 Japan 0.585 Asia-Pacific 0.653 North America 0.726
+WORST DECADE      AUC 0.687 [0.641, 0.732] gain +0.019 p 0.1174 | bits +0.0081 | World 0.689 Europe 0.694 Japan 0.608 Asia-Pacific 0.658 North America 0.721
+COMMITTEE         AUC 0.690 [0.643, 0.735] gain +0.022 p 0.0790 | bits +0.0125 | World 0.699 Europe 0.696 Japan 0.599 Asia-Pacific 0.660 North America 0.729
+across weeks {'SWING': 0.223, 'LOGIT': 0.282, 'DENSE': 0.279, 'MEMORY': 0.305, 'RESERVOIR': 0.263, 'REWIRING': 0.28, 'GROWING': 0.265, 'EVOLUTION': 0.299, 'PLASTIC': 0.223, 'GRAPH': 0.274, 'SIMULATED WORLDS': 0.289, 'WORST DECADE': 0.287, 'COMMITTEE': 0.292} within weeks {'SWING': 0.7401444195225672, 'LOGIT': 0.7373395060515306, 'PLASTIC': 0.7314290347561048, 'COMMITTEE': 0.7405304413817352}
+SWING             share 0.83 | fall -52.9% (held -70.3%, constant -61.0%, other times -62.3%) p 0.0470 | log growth 2.87 (held 3.27, constant 3.08, other 3.04) p 0.9519 | smaller fall 93%, more 15%
+LOGIT             share 0.82 | fall -51.0% (held -70.3%, constant -60.6%, other times -62.1%) p 0.0262 | log growth 2.89 (held 3.27, constant 3.06, other 3.02) p 0.8602 | smaller fall 94%, more 24%
+DENSE             share 0.81 | fall -53.3% (held -70.3%, constant -60.0%, other times -61.6%) p 0.0382 | log growth 2.93 (held 3.27, constant 3.05, other 3.00) p 0.7236 | smaller fall 94%, more 26%
+MEMORY            share 0.82 | fall -52.0% (held -70.3%, constant -60.0%, other times -61.6%) p 0.0257 | log growth 2.98 (held 3.27, constant 3.05, other 3.00) p 0.6150 | smaller fall 94%, more 39%
+RESERVOIR         share 0.84 | fall -57.4% (held -70.3%, constant -61.1%, other times -62.6%) p 0.0743 | log growth 2.96 (held 3.27, constant 3.08, other 3.04) p 0.7919 | smaller fall 69%, more 26%
+REWIRING          share 0.81 | fall -55.5% (held -70.3%, constant -59.6%, other times -61.3%) p 0.0563 | log growth 2.89 (held 3.27, constant 3.04, other 2.99) p 0.8105 | smaller fall 65%, more 31%
+GROWING           share 0.82 | fall -54.9% (held -70.3%, constant -60.2%, other times -61.9%) p 0.0437 | log growth 2.87 (held 3.27, constant 3.05, other 3.00) p 0.8613 | smaller fall 83%, more 22%
+EVOLUTION         share 0.84 | fall -50.8% (held -70.3%, constant -61.1%, other times -62.4%) p 0.0202 | log growth 3.01 (held 3.27, constant 3.08, other 3.04) p 0.5838 | smaller fall 98%, more 35%
+PLASTIC           share 0.89 | fall -62.2% (held -70.3%, constant -64.8%, other times -65.3%) p 0.0268 | log growth 3.08 (held 3.27, constant 3.15, other 3.13) p 0.7160 | smaller fall 78%, more 33%
+GRAPH             share 0.82 | fall -55.0% (held -70.3%, constant -60.4%, other times -62.0%) p 0.0289 | log growth 2.96 (held 3.27, constant 3.05, other 3.00) p 0.6100 | smaller fall 91%, more 37%
+SIMULATED WORLDS  share 0.83 | fall -52.5% (held -70.3%, constant -60.5%, other times -62.0%) p 0.0257 | log growth 2.92 (held 3.27, constant 3.06, other 3.01) p 0.7985 | smaller fall 96%, more 31%
+WORST DECADE      share 0.81 | fall -53.3% (held -70.3%, constant -59.9%, other times -61.5%) p 0.0246 | log growth 2.94 (held 3.27, constant 3.05, other 3.00) p 0.6860 | smaller fall 96%, more 30%
+COMMITTEE         share 0.83 | fall -54.6% (held -70.3%, constant -60.6%, other times -62.0%) p 0.0328 | log growth 2.95 (held 3.27, constant 3.07, other 3.03) p 0.7706 | smaller fall 93%, more 26%
+ALONE: World 1992-08-05
+SWING             share 0.92 | fall -50.7% (held -57.0%, constant -53.6%, other times -53.8%) p 0.3459 | log growth 2.67 (held 3.01, constant 2.86, other 2.85) p 0.9865 | smaller fall 100%, more 0%
+LOGIT             share 0.87 | fall -46.8% (held -57.0%, constant -51.6%, other times -51.9%) p 0.0441 | log growth 2.69 (held 3.01, constant 2.77, other 2.76) p 0.7229 | smaller fall 100%, more 0%
+DENSE             share 0.90 | fall -50.4% (held -57.0%, constant -53.0%, other times -53.3%) p 0.1471 | log growth 2.68 (held 3.01, constant 2.83, other 2.82) p 0.9418 | smaller fall 100%, more 0%
+MEMORY            share 0.91 | fall -50.1% (held -57.0%, constant -53.3%, other times -53.9%) p 0.1306 | log growth 2.89 (held 3.01, constant 2.84, other 2.83) p 0.2665 | smaller fall 100%, more 100%
+RESERVOIR         share 0.97 | fall -54.2% (held -57.0%, constant -55.7%, other times -55.8%) p 0.1582 | log growth 2.86 (held 3.01, constant 2.95, other 2.94) p 0.8300 | smaller fall 100%, more 0%
+REWIRING          share 0.96 | fall -54.6% (held -57.0%, constant -55.3%, other times -55.7%) p 0.1841 | log growth 2.80 (held 3.01, constant 2.93, other 2.91) p 0.8994 | smaller fall 100%, more 0%
+GROWING           share 0.92 | fall -48.7% (held -57.0%, constant -53.6%, other times -54.0%) p 0.0906 | log growth 2.85 (held 3.01, constant 2.86, other 2.84) p 0.4612 | smaller fall 100%, more 0%
+EVOLUTION         share 0.97 | fall -49.4% (held -57.0%, constant -55.8%, other times -56.0%) p 0.0218 | log growth 2.80 (held 3.01, constant 2.96, other 2.95) p 0.9876 | smaller fall 100%, more 0%
+PLASTIC           share 0.86 | fall -48.7% (held -57.0%, constant -50.9%, other times -51.0%) p 0.6882 | log growth 2.68 (held 3.01, constant 2.74, other 2.74) p 0.8047 | smaller fall 100%, more 0%
+GRAPH             share 0.90 | fall -48.9% (held -57.0%, constant -52.9%, other times -53.6%) p 0.1465 | log growth 2.87 (held 3.01, constant 2.83, other 2.81) p 0.2859 | smaller fall 100%, more 100%
+SIMULATED WORLDS  share 0.93 | fall -49.5% (held -57.0%, constant -54.2%, other times -54.4%) p 0.1759 | log growth 2.67 (held 3.01, constant 2.88, other 2.87) p 0.9976 | smaller fall 100%, more 0%
+WORST DECADE      share 0.95 | fall -51.9% (held -57.0%, constant -55.1%, other times -55.3%) p 0.1218 | log growth 2.86 (held 3.01, constant 2.92, other 2.91) p 0.6835 | smaller fall 100%, more 0%
+COMMITTEE         share 0.93 | fall -48.8% (held -57.0%, constant -54.2%, other times -54.4%) p 0.0812 | log growth 2.76 (held 3.01, constant 2.88, other 2.87) p 0.9171 | smaller fall 100%, more 0%
+PRIMARY {'detection_p': 0.6936531734132934, 'protection_p': 0.026761332605133806, 'holm': [0.6936531734132934, 0.05352266521026761], 'growth_not_lower': False, 'detection': False, 'protection': False}
+1998 1998-07-20 1998-10-08 -21% {'SWING': (0.53, 1.0, '-21%'), 'LOGIT': (0.37, 0.96, '-22%'), 'PLASTIC': (0.79, 0.98, '-22%'), 'COMMITTEE': (0.55, 0.97, '-22%')}
+2000 to 2002 2000-03-24 2002-10-09 -48% {'SWING': (0.69, 1.0, '-48%'), 'LOGIT': (0.92, 0.74, '-39%'), 'PLASTIC': (1.05, 0.91, '-44%'), 'COMMITTEE': (1.14, 0.79, '-42%')}
+2008 2007-10-31 2009-03-09 -57% {'SWING': (0.51, 0.88, '-51%'), 'LOGIT': (0.32, 0.81, '-47%'), 'PLASTIC': (0.66, 0.81, '-49%'), 'COMMITTEE': (0.39, 0.83, '-49%')}
+2011 2011-05-02 2011-10-03 -23% {'SWING': (0.66, 0.8, '-19%'), 'LOGIT': (0.48, 0.81, '-19%'), 'PLASTIC': (0.53, 0.81, '-19%'), 'COMMITTEE': (0.55, 1.0, '-23%')}
+2020 2020-02-12 2020-03-23 -34% {'SWING': (0.4, 0.77, '-27%'), 'LOGIT': (0.35, 0.77, '-27%'), 'PLASTIC': (0.37, 0.81, '-28%'), 'COMMITTEE': (0.32, 0.96, '-33%')}
+2022 2021-11-08 2022-10-12 -27% {'SWING': (0.55, 0.97, '-26%'), 'LOGIT': (0.4, 0.91, '-26%'), 'PLASTIC': (0.78, 0.81, '-22%'), 'COMMITTEE': (0.44, 0.87, '-24%')}

@@ -2,11 +2,11 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.18.0"
+version: "0.19.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -135,6 +135,16 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-51-textnets.svg](study-51-textnets.svg) | Study plate 51: neural networks (SVG) |
 | [study-52-honesty.pdf](study-52-honesty.pdf) | Study plate 52: honest tests (PDF) |
 | [study-52-honesty.svg](study-52-honesty.svg) | Study plate 52: honest tests (SVG) |
+| [study-53-century.pdf](study-53-century.pdf) | Study plate 53: a century of falls (PDF) |
+| [study-53-century.svg](study-53-century.svg) | Study plate 53: a century of falls (SVG) |
+| [study-54-tennets.pdf](study-54-tennets.pdf) | Study plate 54: eight kinds of networks (PDF) |
+| [study-54-tennets.svg](study-54-tennets.svg) | Study plate 54: eight kinds of networks (SVG) |
+| [study-55-sharealarm.pdf](study-55-sharealarm.pdf) | Study plate 55: recognizing collapses of shares and limiting losses (PDF) |
+| [study-55-sharealarm.svg](study-55-sharealarm.svg) | Study plate 55: recognizing collapses of shares and limiting losses (SVG) |
+| [study-56-rebuilt.pdf](study-56-rebuilt.pdf) | Study plate 56: networks before and after they rebuilt themselves (PDF) |
+| [study-56-rebuilt.svg](study-56-rebuilt.svg) | Study plate 56: networks before and after they rebuilt themselves (SVG) |
+| [study-57-tops.pdf](study-57-tops.pdf) | Study plate 57: alarms around six collapses (PDF) |
+| [study-57-tops.svg](study-57-tops.svg) | Study plate 57: alarms around six collapses (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -316,6 +326,26 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 **Eight plates explain the ideas behind all approaches:** a map, Bitcoin, returns, risk, classical strategies, learning from data, neural networks and honest tests. Prices and results are real; the examples for regression, trees, one unit and overfitting are made up.
 
+### 3.41 A century of falls
+
+**Falls are normal, and wild times are dangerous without paying more.** Top: distance of US shares from their last high. Bottom: share of days followed by a fall of 10% within three months, and average return, by the swing of the days before.
+
+### 3.42 Kinds of networks
+
+**Eight schematic drawings.** They show networks with memory, networks that change their structure, a graph network and training on artificial crashes.
+
+### 3.43 Alarms for shares
+
+**All models are better than chance, none is clearly better than the swing.** Left: area under the ROC curve with 95% range; right: largest fall against a constant share.
+
+### 3.44 Networks that rebuilt themselves
+
+**Real networks, trained for 2025.** Left: connections of the first layer before and after training; right: all connections of one bred network that carry something.
+
+### 3.45 Alarms around six collapses
+
+**At the high, almost all networks stood below the pooled US training rate.** Each dot is one of ten networks.
+
 ## 4. Numerical provenance
 
 Table 2 identifies every data source. The [inputs](inputs/) directory holds the original report manifest and only the four files the renderer consumes. The manifest also lists files not copied here. The renderer verifies each consumed file against its entry. Repository observations come from [data](../../data/README.md). Static labels and diagram parameters describe the frozen study, not additional fitted inputs.
@@ -362,6 +392,10 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 46 | Rules of the Bitcoin protocol | New coins per day and dates of the halvings, those after 2024 estimated. |
 | 47 | [rhythm9.json](../../research/round-9-strategy/rhythm9.json) | Price in dollars, every tenth trading day; arithmetic of gains and losses. |
 | 48, 49, 52 | [textbook11.json](../../research/round-11-strategy/textbook11.json) | Price, highest price so far, returns over 21 trading days, shares held by three rules, random strategies, 1,712 shifts of the joint model. |
+| 53 | [textbook12.json](../../research/round-12-strategy/textbook12.json) | Lowest distance from the last high in each month, in percent; shares and average returns by fifths of the swing. |
+| 54 | Programs of the eighth strategy test | Schematic drawings, no measured values. |
+| 55, 57 | [test12-test.json](../../research/round-12-strategy/test12-test.json) | Area under the ROC curve with range from 2,000 resamplings of years; average largest fall in percent; chance divided by the usual frequency. |
+| 56 | [textbook12.json](../../research/round-12-strategy/textbook12.json) | Connections of the first layer; weights of one bred network. |
 
 ## 5. Original figure assessment
 

@@ -50,7 +50,7 @@ NETWORKS_5, VALUE_5 = "round5/neural", "round5/value"
 MEMORY_5, SECOND_5 = "round5/short-memory", "round5/lead-check"
 STRATEGY_5, STRATEGY_6, STRATEGY_7 = "round5/strategy", "round6", "round7"
 STRATEGY_8, STRATEGY_9, STRATEGY_10 = "round8", "round9", "round10"
-STRATEGY_11 = "round11"
+STRATEGY_11, STRATEGY_12 = "round11", "round12"
 STRATEGY_AUDIT, CORRECTION = "round5/strategy-audit", "round5/audit-fold"
 FITS = ["scripts/run_nets.py", "real"]
 TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
@@ -283,6 +283,20 @@ NETWORKS = {
     "round-11-strategy-export": (STRATEGY_11, ["code/export11.py"], None, {}),
     "check-round-11": (f"{STRATEGY_11}/check", ["recalc11.py"], None, {}),
     "check-round-11-second-pass": (f"{STRATEGY_11}/check", ["recalc11d.py"], None, {}),
+    "round-12-strategy-inputs": (STRATEGY_12, ["code/build12.py"], None, {}),
+    "round-12-strategy-validation": (STRATEGY_12, ["code/run12.py", "val"], None, {}),
+    "round-12-strategy-choice": (STRATEGY_12, ["code/val12.py"], "val12.log", {}),
+    "round-12-strategy-training": (STRATEGY_12, ["code/run12.py", "test"], None, {}),
+    "round-12-strategy": (STRATEGY_12, ["code/test12.py", "test"], "test12.log", {}),
+    "round-12-strategy-transfer": (STRATEGY_12, ["code/later12.py"], "later12.log", {}),
+    "round-12-strategy-history": (STRATEGY_12, ["code/history12.py"], None, {}),
+    "round-12-strategy-table": (STRATEGY_12, ["code/table12.py"], None, {}),
+    "round-12-strategy-textbook": (STRATEGY_12, ["code/textbook12.py"], None, {}),
+    "check-round-12-own": (f"{STRATEGY_12}/check", ["recalc12.py", "A"], None, {}),
+    "check-round-12": (f"{STRATEGY_12}/check", ["recalc12.py", "B"], None, {}),
+    "check-round-12-audit": (f"{STRATEGY_12}/check", ["recalc12.py", "C"], None, {}),
+    "check-round-12-transfer": (f"{STRATEGY_12}/check", ["recalc12.py", "D"], None, {}),
+    "check-round-12-sensitivity": (f"{STRATEGY_12}/check", ["recalc12.py", "E"], None, {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),
@@ -305,6 +319,7 @@ NETWORK = {
     "round-11-strategy-fetch-metrics": (STRATEGY_11, ["code/fetch11.py", "metrics"], None, {}),
     "round-11-strategy-fetch-dvol": (STRATEGY_11, ["code/fetch11.py", "dvol"], None, {}),
     "round-11-strategy-fetch-margin": (STRATEGY_11, ["code/fetch11.py", "margin"], None, {}),
+    "round-12-strategy-fetch": (STRATEGY_12, ["code/fetch12.py"], None, {}),
 }  # fmt: skip
 STEPS = OFFLINE | NETWORKS | NETWORK
 # A program without data must stop at a missing file, argument or connection, never earlier.
@@ -312,6 +327,7 @@ STOPS = (
     "FileNotFoundError",
     "URLError",
     "IndexError",
+    "StopIteration",
     "KeyError: 'height'",
     "ValueError: not enough values",
     "urlopen error",
@@ -466,6 +482,8 @@ def prepare(work, inputs=None, results=False):
         f"{STRATEGY_7}/data/xlsx",
         f"{STRATEGY_11}/data",
         f"{STRATEGY_11}/check",
+        f"{STRATEGY_12}/data",
+        f"{STRATEGY_12}/check",
     ):
         (work / folder).mkdir(parents=True, exist_ok=True)
     link(REPOSITORY, work / "repository")
@@ -494,6 +512,8 @@ def prepare(work, inputs=None, results=False):
             print("differs from the file we used:", row["file"])
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
+        if target.name.endswith("_CSV.zip"):
+            shutil.unpack_archive(target, target.parent / f"x_{target.name[:-8]}")
 
 
 def price_record(work):

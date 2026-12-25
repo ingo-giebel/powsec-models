@@ -1,5 +1,6 @@
 entry;sortkey;patterns
 Ablation;;ablation|switched off one after the other
+Absorption ratio;;absorption ratio|absorption
 Adam;;Adam
 Alarm;;alarm|alarms|warning signal
 Architecture;;architecture
@@ -13,6 +14,8 @@ Bitcoin, bitcoin, BTC;;
 Block;;blocks|block production
 Boosted trees;;boosted trees|boosting
 Bootstrap, resampling;;bootstrap|resampling
+Breadth;;breadth
+Bred network, evolution;;bred network|bred networks|evolution
 Brier score;;Brier score
 Bubble;;bubble|bubbles
 Bubble network;;bubble network
@@ -20,7 +23,9 @@ Buy and hold;;buy and hold|holding bitcoin
 Calibration;;calibration|calibrated
 Call;;daily calls|daily call
 Chimpanzee;;chimpanzee|chimpanzees
+Collapse;;collapses|a collapse
 Compounding;;compounding|compound
+Connection;;connection|connections
 Convolution;;convolution|convolutional
 Correction for many tests (Holm);;Holm|after correction|corrected
 Correlation;;correlation
@@ -32,6 +37,7 @@ Decision matrix;;decision matrix
 Decision tree;;decision tree|decision trees|random forest
 Delisted coin;;delisted|failed coins
 Difficulty;;difficulty
+Discipline, loss aversion;;loss aversion
 Drawdown, largest fall;;largest fall|drawdown|largest falls
 Drift, usual growth;;usual growth|drift
 Dropout;;switched off at random|dropout
@@ -46,18 +52,24 @@ Forced sale (liquidation);;forced sales|liquidation|forced sale
 Funding rate;;funding rate|funding
 Future;;futures|perpetual
 GARCH;;GARCH
+Gate;;gate|gates
 Gradient descent, training;;trained|training
+Graph network;;graph network
 Great fall;;great falls|great fall
+Growing network;;growing network|growing networks
 Halving;;halving|halvings
 Halving clock;;halving clock
 HAR;;HAR
 Hash rate, mining power;;mining power|hash rate
 Hashprice;;hashprice
 Hedging;;hedging|insurance against a fall
+Herding;;herding|herd
+Hidden test years;;looked at once|scored once
 Hindsight, look-ahead;;hindsight|look-ahead
 Horizon;;horizon
 Implied volatility;;implied volatility|expected volatility
 Independent cases;;independent cases|independent evidence|independent months
+Industry;;industries
 Input, feature;;inputs
 Joint model;;joint model
 Kelly’s formula;;Kelly
@@ -69,6 +81,7 @@ Liquidity;;liquidity
 Logarithm, logarithmic scale;;logarithmic scale|log return|logs
 Logistic regression;;logistic regression
 Loss function;;loss function|the loss is
+Loss of plasticity;;plasticity
 Market stress;;market stress|stress index
 Market value to realized value (MVRV);;MVRV|purchase value
 Median;;median
@@ -83,20 +96,24 @@ Open positions (open interest);;open positions|open interest
 Option;;option prices|options|option traders
 Out of sample;;out of sample|has not seen|had not looked at
 Overfitting;;overfitting|learning by heart|learns patterns that do not return
-p-value;;p$-value|p$-values|$p
+Overtrading;;overtrading|trade too often
 Percentage points;;percentage points
 Perfect foresight;;perfect foresight|perfect alarm
 Pinball loss, quantile;;pinball loss|quantiles|quantile
 Position size;;position size|variable position
 Pretraining, transfer learning;;pretraining|pretrained|transfer
 Principal opponents;;opponents
+Private key, wallet;;private key|wallet
 Proof-of-work;;proof-of-work
+p-value;;p$-value|p$-values|$p
 QLIKE;;QLIKE
 Random walk;;random walk|no change
 Recurrent network (GRU);;recurrent network|GRU
 Regime;;regime|calm and wild
 Regression;;regression
+Reservoir computing;;reservoir
 Return;;30-day return|daily return
+Rewiring (dynamic sparse training);;rewiring|rewires
 Ridge regression;;ridge
 Risk appetite;;
 Selfish mining;;selfish
@@ -120,8 +137,11 @@ Time series;;time series
 Transformer, attention;;transformer|transformers|attention
 Treasury bills;;Treasury bills
 Trust in a result;;
+Turbulence;;turbulence
 Units and weights;;weights
+Validation years;;validation
 Vintage data;;as first published|first published
 Volatility targeting;;volatility targeting|scaling by volatility
 Walking forward;;walk forward|walking forward|walks forward
+Worst-case training;;worst decade|worst-case
 Yield curve;;yield curve

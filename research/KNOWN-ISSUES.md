@@ -2,11 +2,11 @@
 title: "PoW Security Models known issues of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -219,3 +219,10 @@ An audit rebuilt the three tests and found the errors in entries 80 and 93. Tabl
 | 114 | In the seventh test, Binance coins are timestamped at midnight UTC, whereas Bitcoin, the five earlier coins and US series use the 16:00 New York close (three or four hours earlier), and foreign indices use their own local closes. | The basket combines series marked a few hours apart, so its trades could not all execute at one instant. |
 | 115 | In `eval11.py`, suspended quotes freeze signals before the one-day execution lag and before circular rotation; shifts wrap modulo each series' length minus 56 over active listing windows, and `storm11.py` clips 30% single-day jumps in foreign training labels as well as inputs. | One actual 200-day-average coin trade (suspended `KEY` on February 13, 2023), eight closed-session foreign volatility changes, and 561 coin / 5,311 foreign shifted volatility changes lacked a fresh quote, and short histories wrap on separate lengths. None changes any test verdict. |
 | 116 | In `bitcoin11.py`, detection $p$-values sample every third circular shift, whereas portfolio protection tests every shift. | Across all shifts, the 30%-in-30-day storm-index detection $p$-value is 0.048 instead of 0.051 and the market alarm 0.0012 instead of 0.0035; all other rounded conclusions match. |
+| 117 | In the eighth test, the correction against overfitting was made after the first look at the validation years. | The choice of the candidate depends on it (first the bred network led, then the never-finished one). Both tables are published. The post-1989 rows were already in the input file, but were excluded from training and validation scoring until the single test run. |
+| 118 | The eighth test uses industry returns that were calculated later from complete databases. | An investor of the 1930s could not have bought these industries at such low costs. The numbers for growth are too good for early years; the test starts in 1990. |
+| 119 | In the eighth test, the coin transfer begins on March 22, 2021, once 20 coins have a year of prices, so only the snapshots of January 2020 and January 2025 are used. | No 2015 snapshot was used, and the network does not learn from coins. Scaling log returns missed three exact 30% falls through rounding (corrected AUC unchanged at 0.53); 1,724 windows ended early at delisting, and the 380-day filter looks ahead for market breadth. |
+| 120 | In the eighth test, the last 131 of 1,830 shifts in `test12.py` wrap separately for the shorter regional series. | Restricting the test to the 1,699 strictly common shifts changes the candidate's protection p-value from 0.027 (Holm 0.054) to 0.0012 (Holm 0.0024); its lower growth still fails the main test. |
+| 121 | In the eighth test, the never-finished network uses a fixed pre-1960 input scale, sampled 18 to 20 unfinished negative outcomes per run during 1929 to 1943 industry gaps, and included 650 pre-1990 missing-input weeks in its calibration. | These affect early warm-up and calibration, not access to future test outcomes; truncating raw prices in November 1992 reproduced all earlier forecasts without deviation. |
+| 122 | In the eighth test, the danger at the six World highs is compared with the pooled US training rate (about 23%), and regional trades run on the US calendar. | The World's own collapse rate is lower (about 14%), two of the six falls (2011 and 2021) took 68 and 77 World sessions to reach −10%, and eight late-2026 MSCI World labels use closes after October 2026. |
+| 123 | The bred networks sometimes contain connections that carry nothing. | We do not count them in the paper. The files show them. |

@@ -1,0 +1,15 @@
+cases 72698 collapses 0.213 market 0.108 SWING bits 0.7371 entropy 0.7471
+SWING            gain +0.0000 bits | AUC 0.598 market 0.490 over time 0.535 | runs [] | decades {'196': 0.0, '197': 0.0, '198': 0.0}
+LOGIT            gain +0.0031 bits | AUC 0.624 market 0.587 over time 0.589 | runs [] | decades {'196': 0.004, '197': 0.01, '198': -0.005}
+DENSE            gain -0.1337 bits | AUC 0.565 market 0.524 over time 0.531 | runs [-0.1628, -0.1356, -0.1383] | decades {'196': -0.172, '197': -0.167, '198': -0.064}
+MEMORY           gain -0.2895 bits | AUC 0.517 market 0.426 over time 0.480 | runs [-0.3426, -0.3134, -0.3316] | decades {'196': -0.323, '197': -0.289, '198': -0.259}
+RESERVOIR        gain -0.0194 bits | AUC 0.610 market 0.552 over time 0.573 | runs [-0.0278, -0.0309, -0.0195] | decades {'196': -0.025, '197': -0.033, '198': -0.001}
+REWIRING         gain -0.1928 bits | AUC 0.539 market 0.459 over time 0.496 | runs [-0.1985, -0.2167, -0.2068] | decades {'196': -0.178, '197': -0.321, '198': -0.076}
+GROWING          gain +0.0012 bits | AUC 0.613 market 0.571 over time 0.581 | runs [-0.0039, 0.002, 0.0007] | decades {'196': -0.037, '197': 0.045, '198': -0.008}
+EVOLUTION        gain +0.0022 bits | AUC 0.624 market 0.584 over time 0.576 | runs [0.0025, -0.0056, -0.005] | decades {'196': -0.019, '197': 0.013, '198': 0.011}
+PLASTIC          gain -0.0488 bits | AUC 0.631 market 0.601 over time 0.600 | runs [-0.0717, -0.0586, -0.0488] | decades {'196': -0.083, '197': -0.072, '198': 0.006}
+GRAPH            gain -0.1023 bits | AUC 0.577 market 0.557 over time 0.549 | runs [-0.106, -0.124, -0.1098] | decades {'196': -0.153, '197': -0.085, '198': -0.073}
+SIMULATED WORLDS gain -0.0478 bits | AUC 0.586 market 0.540 over time 0.551 | runs [-0.0622, -0.041, -0.049] | decades {'196': -0.048, '197': -0.075, '198': -0.019}
+WORST DECADE     gain -0.1298 bits | AUC 0.567 market 0.510 over time 0.532 | runs [-0.1498, -0.128, -0.1358] | decades {'196': -0.156, '197': -0.155, '198': -0.08}
+COMMITTEE        gain -0.0404 bits | AUC 0.591 market 0.531 over time 0.550 | runs [] | decades {'196': -0.059, '197': -0.062, '198': -0.001}
+CANDIDATE EVOLUTION
