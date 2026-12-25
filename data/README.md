@@ -2,11 +2,11 @@
 title: "PoW Security Models empirical calibration datasets"
 document_type: "readme"
 status: "current"
-version: "0.10.0"
+version: "0.10.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -105,7 +105,7 @@ The manifest's `primary_source_uri` is an entry point, not a complete acquisitio
 
 ## 3. Frozen M1 dataset checksum inventory
 
-Table 2 records the exact raw byte lengths and SHA-256 digests of the three provenance manifests and twelve frozen `M1` empirical snapshots. Both information cutoffs are unchanged from the [superseded `0.5.0` draft](https://github.com/IngoGiebel/powsec-models/tree/5bb5affb6b54f9eef87d2f5b026a6d3de8db62c2/data). That revision preserves the prior ex-ante digest `bbaf490c47fdc321ba1cad593d47859faa93f094eb92e01ed827e947c1ce8513` and evaluation digest `ddebf3819134596f0926ab5ea648ce4253b4a2de7918e01348638cb55e9f0b1f`. The [superseded `0.6.0` draft](https://github.com/IngoGiebel/powsec-models/tree/23797b910b63d4e66ec72a62752f8613b858ee50/data) preserves `2d8fe297527fcb516d1bb89d0e36416e637d6a0d5bfd75723953105c07447399` (ex-ante) and `cdc6388cc32886d7fcd50fd968da15169fd3ab33cbd0e20f432cbb276b5114d3` (evaluation). The [superseded `0.6.1` draft](https://github.com/IngoGiebel/powsec-models/tree/ddfebac2315ed69428a09f26f58d6240fd30a4d3/data) corrects AUM and preserves `1f508b3d6f40739872ce5f756ecfec6c26c608a65c6c7ec9ea61cd434f219275` (ex-ante) and `d2a30ee428646a79278609960f7c28f9433a3bd911a1d1a0aff430a9b917bdcb` (evaluation). The [superseded `0.7.1` draft](https://github.com/IngoGiebel/powsec-models/tree/1fef70ec7323bcfa24711785a3ef4e3d705bc883/data) already corrected protocol capability and retains the prior filtering field and pins. Removing that field changes only the two Table 4 snapshot pins and their manifest digests relative to `0.7.1`.
+Table 2 records the exact raw byte lengths and SHA-256 digests of the three provenance manifests and twelve frozen `M1` empirical snapshots. Both information cutoffs are unchanged from the [superseded `0.5.0` draft](https://github.com/ingo-giebel/powsec-models/tree/5bb5affb6b54f9eef87d2f5b026a6d3de8db62c2/data). That revision preserves the prior ex-ante digest `bbaf490c47fdc321ba1cad593d47859faa93f094eb92e01ed827e947c1ce8513` and evaluation digest `ddebf3819134596f0926ab5ea648ce4253b4a2de7918e01348638cb55e9f0b1f`. The [superseded `0.6.0` draft](https://github.com/ingo-giebel/powsec-models/tree/23797b910b63d4e66ec72a62752f8613b858ee50/data) preserves `2d8fe297527fcb516d1bb89d0e36416e637d6a0d5bfd75723953105c07447399` (ex-ante) and `cdc6388cc32886d7fcd50fd968da15169fd3ab33cbd0e20f432cbb276b5114d3` (evaluation). The [superseded `0.6.1` draft](https://github.com/ingo-giebel/powsec-models/tree/ddfebac2315ed69428a09f26f58d6240fd30a4d3/data) corrects AUM and preserves `1f508b3d6f40739872ce5f756ecfec6c26c608a65c6c7ec9ea61cd434f219275` (ex-ante) and `d2a30ee428646a79278609960f7c28f9433a3bd911a1d1a0aff430a9b917bdcb` (evaluation). The [superseded `0.7.1` draft](https://github.com/ingo-giebel/powsec-models/tree/1fef70ec7323bcfa24711785a3ef4e3d705bc883/data) already corrected protocol capability and retains the prior filtering field and pins. Removing that field changes only the two Table 4 snapshot pins and their manifest digests relative to `0.7.1`.
 
 **Table 2.** Frozen Milestone `M1` manifests and empirical snapshots. `Artifact` links the file, `Vintage cutoff` states `cutoff_utc`, `Bytes` gives the exact UTF-8 byte length, and `SHA-256` records the lowercase hexadecimal digest.
 

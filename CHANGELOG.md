@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.111.0"
+version: "0.112.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-004
+
+```yaml
+id: "CHG-20261225-004"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "data"
+  - "docs"
+  - "paper"
+breaking: false
+```
+
+Updates canonical GitHub links to `github.com/ingo-giebel/powsec-models` and recompiles `paper/paper.tex` and `paper/paper.pdf`; aligns simple-benchmark control counts (`7/1/3`), Round 12 ten-architecture taxonomy and primary comparators, `15`-section Appendix A textbook (`A.1`–`A.15`), `146`-entry subject index (`680` marks), `117` cited (`119` BibTeX) references, and Milestone `M3` planned completion (`2026-12-27`) across `README.md`, `VISION.html`, `data/README.md`, `paper/`, `docs/MILESTONES.md`, and `docs/PROJECT-STATUS.md`.
 
 ## CHG-20261225-003
 

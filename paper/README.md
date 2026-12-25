@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.12.0"
+version: "0.12.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -34,7 +34,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [preamble.tex](preamble.tex) | LaTeX preamble packages (`amsmath`, `amssymb`, `mathtools`, `bm`, `booktabs`, `longtable`, `graphicx`, `placeins`) and float rules |
 | [index-terms.csv](index-terms.csv) | Terms of the index with the words that mark them in the text |
 | [index.lua](index.lua) | Filter that sets the marks of the index |
-| [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (55 entries extracted from canonical CSL-JSON records in `literature/`, the February study, and 63 references for the forecasts, the value of a call, alarms, networks and the outlook, checked against Crossref or arXiv and not part of the literature search) |
+| [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (119 entries, 117 cited in the rendered paper: 54 extracted from canonical CSL-JSON records in `literature/`, the February study, and 64 references for the forecasts, the value of a call, alarms, networks, textbook and outlook checked against Crossref or arXiv, two of which remain uncited) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Reproduce the empirical artifacts

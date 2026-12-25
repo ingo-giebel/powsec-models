@@ -24,7 +24,7 @@ local function find(text, pattern)
     local i, j = text:find(pattern, from, true)
     if not i then return nil end
     local before, after = text:sub(i - 1, i - 1), text:sub(j + 1, j + 1)
-    if (i == 1 or not before:match("%a")) and not after:match("%a") then return i end
+    if (i == 1 or not before:match("[A-Za-z]")) and not after:match("[A-Za-z]") then return i end
     from = i + 1
   end
 end

@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.95.0"
+version: "0.96.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates [MILESTONES](MILESTONES.md) (`0.12.1`, aligning `M3` `planned_completion` to `2026-12-27`) and [PROJECT-STATUS](PROJECT-STATUS.md) (`0.111.0`, canonical `github.com/ingo-giebel/powsec-models` links, recompiled `paper.pdf` digest, `15`-section textbook, `146`-entry index, `117`/`119` bibliography counts, simple-benchmark controls, and ten-architecture taxonomy).
 
 ## CHG-20261225-002
 

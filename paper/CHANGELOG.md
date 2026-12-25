@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.42.0"
+version: "0.42.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261225-002
+
+```yaml
+id: "CHG-20261225-002"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/.zenodo.json"
+  - "paper/README.md"
+  - "paper/index.lua"
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+breaking: false
+```
+
+Updates the canonical GitHub owner URL (`github.com/ingo-giebel/powsec-models`) in `paper.qmd` and `.zenodo.json`, makes ASCII word boundaries in `index.lua` locale-independent across UTF-8 and `C` locales, recompiles `paper.tex` and the 114-page `paper.pdf`, and records the exact `119`-entry (`117` cited) `references.bib` breakdown in [README](README.md).
 
 ## CHG-20261225-001
 

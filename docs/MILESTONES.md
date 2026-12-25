@@ -2,7 +2,7 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.12.0"
+version: "0.12.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -197,7 +197,7 @@ objective: "Execute reproducible out-of-sample scoring of frozen v1.2.0 predicti
 exit_criterion: "Complete every M3.4 check above, including fresh-clone reproduction, property and mutation qualification, revision-bound showcase, and independent architecture and mathematical/schema reviews of the implementation and calibration."
 state: "in-progress"
 planned_start: "2026-12-16"
-planned_completion: "2027-01-04"
+planned_completion: "2026-12-27"
 completed: null
 target_release: "2.1.0"
 milestone_branch: null
@@ -206,7 +206,7 @@ requires_implementation: true
 
 ### 2.6 Milestone M4
 
-The [draft manuscript](../paper/paper.qmd), typeset `114`-page PDF, `57` study plates plus `4` backtest figures, illustrated `14`-section textbook, `146`-term glossary, `680`-entry index, twelve reproducible [research](../research/README.md) rounds (`275` executable scripts, `624` provenance-verified files), eleven daily [forecasts](../forecasts/README.md), and thirteen frozen [strategy-live](../research/strategy-live/README.md) models (including the December 24, 2026 pre-trade receipt for all thirteen models) are prepared in parallel with `M3` for joint exact-revision review ahead of the December 28, 2026 first paper trade. Draft completion does not close `M4` or establish external preprint publication, which is scheduled separately in `M6`.
+The [draft manuscript](../paper/paper.qmd), typeset `114`-page PDF, `57` study plates plus `4` backtest figures, illustrated `15`-section textbook (`A.1`–`A.15`), `146`-term glossary, `146`-entry subject index (`680` index marks), twelve reproducible [research](../research/README.md) rounds (`275` executable scripts, `624` provenance-verified files), eleven daily [forecasts](../forecasts/README.md), and thirteen frozen [strategy-live](../research/strategy-live/README.md) models (including the December 24, 2026 pre-trade receipt for all thirteen models) are prepared in parallel with `M3` for joint exact-revision review ahead of the December 28, 2026 first paper trade. Draft completion does not close `M4` or establish external preprint publication, which is scheduled separately in `M6`.
 
 ```yaml milestone
 id: "M4"

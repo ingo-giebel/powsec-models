@@ -2,17 +2,31 @@
 title: "PoW Security Models data changelog"
 document_type: "changelog"
 status: "current"
-version: "0.10.0"
+version: "0.10.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models data changelog
 
 This changelog records intentional changes in `data` and their consequences.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "data/README.md"
+breaking: false
+```
+
+Updates the four historical repository tree links in [README](README.md) to the current `github.com/ingo-giebel/powsec-models` account path; all dataset JSON payloads, schemas, fixtures, and SHA-256 manifests remain byte-identical.
 
 ## CHG-20261223-001
 
