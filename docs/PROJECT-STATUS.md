@@ -2,7 +2,7 @@
 title: "PoW Security Models project status"
 document_type: "operations-guide"
 status: "current"
-version: "0.113.0"
+version: "0.114.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -71,9 +71,9 @@ Table 1 gives the status of every milestone of [MILESTONES](MILESTONES.md).
 The immediate priorities follow in dependency order:
 
 1. Pre-register and build the long-horizon exogenous macro, yield-curve, credit-spread, equity-valuation, real-rate, and funding-liquidity dataset and temporal split pipeline for `M5` (`Track M5.1`), then benchmark self-rebuilding plastic (`PLASTIC`), evolutionary (`EVOLUTION`), pruning, growing, and reservoir networks against exogenous linear/logistic and price-swing baselines with independent second-program recalculation.
-2. Evaluate coupled simulation Spot ETF net-inflow and heterogeneous miner power-curtailment/cost repairs against simple rules (`Track M5.2`), pin or retire the `v2.1.0` `release_seal_gate.rs` binding at the first `2.2.0` workspace version bump ([OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups](../open-items/OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups.md)), and audit initial prospective live forecast and paper-trading runs starting December 28, 2026 (`Track M5.3`).
+2. Evaluate coupled simulation Spot ETF net-inflow and heterogeneous miner power-curtailment/cost repairs in the opened `powsec-core` and `powsec-cli` `2.2.0-alpha.1` workspace against simple rules (`Track M5.2`, with `release_seal_gate.rs` now pinned to the frozen `v2.1.0` manuscript seals and `paper/README.md` manifest digest), and audit initial prospective live forecast and paper-trading runs starting December 28, 2026 (`Track M5.3`).
 3. Complete `M5` qualification, draft showcase `M5.html`, independent peer reviews, and design-authority acceptance toward `v2.2.0`, followed by standalone preprint archival deposit and submission (`M6`) and the two-part technical community report series (`M7` and `M8`).
 
 ## 3. Open items
 
-The project open-item register in [open-items](../open-items/README.md) currently holds `1` open item ([OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups](../open-items/OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups.md), `P3`, `in-progress`, `2/5` actions) and `1` closed item: [OI-20261213-01-post-m1-dataset-loader-and-wording-followups](../open-items/OI-20261213-01-post-m1-dataset-loader-and-wording-followups.md), `3/3` completed, with `0` register problems.
+The project open-item register in [open-items](../open-items/README.md) currently holds `1` open item ([OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups](../open-items/OI-20261223-01-post-v2-1-0-release-seal-gate-and-showcase-followups.md), `P3`, `in-progress`, `4/5` actions) and `1` closed item: [OI-20261213-01-post-m1-dataset-loader-and-wording-followups](../open-items/OI-20261213-01-post-m1-dataset-loader-and-wording-followups.md), `3/3` completed, with `0` register problems.

@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.115.0"
+version: "0.116.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-008
+
+```yaml
+id: "CHG-20261225-008"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "configuration"
+  - "docs"
+  - "open-items"
+  - "programs/rust"
+breaking: false
+```
+
+Opens the Milestone `M5` (`v2.2.0`) development workspace (`powsec-core` and `powsec-cli` `2.2.0-alpha.1`, `configuration/mutation-policy.json` `previous_release_tag: "v2.1.0"`, `target_release_tag: "v2.2.0"`), pins `programs/rust/powsec-cli/tests/release_seal_gate.rs` to the frozen `v2.1.0` manuscript and figure seals while verifying fresh numerical CSV/SVG replay invariance and the `backtest-manifest.json` prefix (`d93d43a90491`) printed in `paper/README.md`, and closes Actions 4 and 5 of `OI-20261223-01` (`4/5`).
 
 ## CHG-20261225-007
 

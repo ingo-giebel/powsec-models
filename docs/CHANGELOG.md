@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.99.0"
+version: "0.100.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261225-007
+
+```yaml
+id: "CHG-20261225-007"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.114.0`) to record the `2.2.0-alpha.1` workspace opening for Milestone `M5` and completion of Actions 4 and 5 (`4/5`) of `OI-20261223-01`.
 
 ## CHG-20261225-006
 

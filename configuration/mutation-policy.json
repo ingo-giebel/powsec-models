@@ -1,9 +1,9 @@
 {
   "$schema": "mutation-policy.schema.json",
   "schema_version": "0.1.0",
-  "policy_id": "powsec-models-v2-1-mutation-policy",
-  "previous_release_tag": "v2.0.0",
-  "target_release_tag": "v2.1.0",
+  "policy_id": "powsec-models-v2-2-mutation-policy",
+  "previous_release_tag": "v2.1.0",
+  "target_release_tag": "v2.2.0",
   "default_test_tool": "nextest",
   "default_workers": 4,
   "default_build_jobs": 4,

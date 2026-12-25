@@ -2,17 +2,31 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "config"
+scope:
+  - "configuration/mutation-policy.json"
+breaking: false
+```
+
+Updates [mutation-policy.json](mutation-policy.json) for the Milestone `M5` (`v2.2.0`) development cycle (`policy_id: "powsec-models-v2-2-mutation-policy"`, `previous_release_tag: "v2.1.0"`, `target_release_tag: "v2.2.0"`).
 
 ## CHG-20261223-001
 

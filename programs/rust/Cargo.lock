@@ -112,14 +112,14 @@ dependencies = [
 
 [[package]]
 name = "powsec-cli"
-version = "2.1.0"
+version = "2.2.0-alpha.1"
 dependencies = [
  "powsec-core",
 ]
 
 [[package]]
 name = "powsec-core"
-version = "2.1.0"
+version = "2.2.0-alpha.1"
 dependencies = [
  "libm",
  "proptest",

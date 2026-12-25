@@ -1,14 +1,16 @@
 // Contract source: concept/CONCEPT.md
-//! Release-seal gate for the v2.1.0 publication bundle (PSM-REQ-008 provenance).
+//! Release-seal gate pinning the v2.1.0 publication bundle across post-v2.1.0 development
+//! (PSM-REQ-008 provenance; OI-20261223-01 Actions 4 and 5).
 //!
-//! The crate version hashed into every 'powsec-cli backtest' report seal must equal the
-//! workspace version, both Cargo.lock package versions, the mutation-policy release
-//! target and the manuscript's Zenodo version. The report-seal prefixes printed in
-//! paper/paper.qmd, paper/paper.tex and paper/figures/fig2..fig4.svg must equal a fresh
-//! canonical replay on the reference target. A third test binds the Figure 1 panel
-//! semantics to the renderer inputs: a median plus q05..q95 band for active hashrate only,
-//! a median for closing difficulty, and single point estimates (not pathwise medians) for
-//! equilibrium hashprice and fee revenue per block.
+//! The active crate version must equal the workspace version and both Cargo.lock package
+//! versions, while its base release version matches the mutation-policy target_release_tag.
+//! While the committed paper/ bundle stays pinned to v2.1.0, its Zenodo version, printed
+//! backtest-manifest.json prefix in paper/README.md, and printed report-seal prefixes in
+//! paper/paper.qmd, paper/paper.tex, paper/figures/fig2..fig4.svg, and paper/figures/README.md
+//! are verified against the frozen v2.1.0 seals, and a fresh canonical replay at the active
+//! crate version must reproduce all four version-independent numerical CSVs, seal-free
+//! fig1-hindcast-trajectories.svg, and (after footer version/seal normalization) fig2..fig4.svg.
+//! A third test binds the Figure 1 panel semantics to the renderer inputs.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -29,22 +31,53 @@ const TICK: &str = "\u{60}";
 const TEX_TT_OPEN: &str = "\\texttt{";
 const TEX_TT_CLOSE: &str = "}";
 
-/// (manifest seal key, report artifact, figure whose footer embeds the seal).
-const SEAL_ARTIFACTS: [(&str, &str, &str); 3] = [
+const PINNED_V210_VERSION: &str = "2.1.0";
+const PINNED_V210_MANIFEST_SHA256: &str =
+    "d93d43a90491a2dcde99e17ef8b2fc08c591283e8910043820c63c0f7e5da553";
+
+/// (manifest seal key, report artifact, figure whose footer embeds the seal, pinned v2.1.0 seal).
+const SEAL_ARTIFACTS: [(&str, &str, &str, &str); 3] = [
     (
         "table3_scorecard_sha256",
         "table3-scorecard.json",
         "fig2-table3-scorecard-comparison.svg",
+        "a8cd8c00ce5db418b8f0d3fadbd67ca58a04f982da3b352e50c0d9652f113891",
     ),
     (
         "engine_ablation_sha256",
         "engine-ablation-shapley.json",
         "fig3-engine-shapley-attribution.svg",
+        "3f1cbf4c1e497fbd5a7bff62e7712ef73f4442024225523d2773fe17a6829bca",
     ),
     (
         "early_warning_sha256",
         "early-warning-indicators.json",
         "fig4-early-warning-timeline.svg",
+        "0e0e9e54b7d6e8b9f203503907c6d4c164dae7f801fcdffad805cf3acd685e7a",
+    ),
+];
+
+/// Version-independent CSV and seal-free SVG artifacts frozen in the v2.1.0 backtest bundle.
+const PINNED_V210_VERSION_FREE_ARTIFACTS: [(&str, &str); 5] = [
+    (
+        "table3-scorecard.csv",
+        "1346ca0f6b0f9ee0163b39f04dd3fa01613a756d1bcd739498b227312d2a2b05",
+    ),
+    (
+        "engine-ablation-shapley.csv",
+        "ab3bfbd8eda4245c883bccae0ffcd1f1bd1d87c1bad3bd1408629ea2be14c310",
+    ),
+    (
+        "early-warning-indicators.csv",
+        "739c01a098fe06fb10b962e573e74002a8d144c9043d3636401cd2f196f62af5",
+    ),
+    (
+        "hindcast-daily-summary.csv",
+        "259b44645ef3cca80630e6d040b99178545ce84d6e6c4a35c2eaea38add8a9a1",
+    ),
+    (
+        "fig1-hindcast-trajectories.svg",
+        "9b1214e5a715ef99fdb27eaf9bec654b6c5f2a16764feda8cba5c9e19a3ac63e",
     ),
 ];
 
@@ -250,6 +283,7 @@ fn run_canonical_backtest(guard: &TempDirGuard) -> Result<(PathBuf, JsonObject),
 #[test]
 fn release_version_is_uniform_across_workspace_lock_policy_and_zenodo() -> TestResult {
     let crate_version = env!("CARGO_PKG_VERSION");
+    let base_version = crate_version.split('-').next().unwrap_or(crate_version);
     let cargo_toml = read_repo_text("programs/rust/Cargo.toml")?;
     assert_eq!(workspace_version(&cargo_toml)?.as_str(), crate_version);
     let lock = read_repo_text("programs/rust/Cargo.lock")?;
@@ -264,23 +298,44 @@ fn release_version_is_uniform_across_workspace_lock_policy_and_zenodo() -> TestR
     let target_tag = top_level_json_string(&policy, "target_release_tag")?;
     assert_eq!(
         target_tag.trim_start_matches('v'),
-        crate_version,
-        "mutation-policy target_release_tag must match the crate version"
+        base_version,
+        "mutation-policy target_release_tag must match the base crate version"
     );
+    let prev_tag = top_level_json_string(&policy, "previous_release_tag")?;
     let zenodo = read_repo_text("paper/.zenodo.json")?;
-    assert_eq!(
-        top_level_json_string(&zenodo, "version")?.as_str(),
-        crate_version,
-        "paper/.zenodo.json version must match the crate version"
+    let zenodo_version = top_level_json_string(&zenodo, "version")?;
+    assert!(
+        zenodo_version == PINNED_V210_VERSION || zenodo_version == crate_version,
+        "paper/.zenodo.json version ({zenodo_version}) must equal pinned v2.1.0 or active crate version ({crate_version})"
+    );
+    if crate_version != PINNED_V210_VERSION {
+        assert_eq!(
+            prev_tag.trim_start_matches('v'),
+            PINNED_V210_VERSION,
+            "previous_release_tag must record v2.1.0 while paper/ stays pinned to v2.1.0"
+        );
+    }
+    let paper_readme = read_repo_text("paper/README.md")?;
+    let manifest_prefix = &PINNED_V210_MANIFEST_SHA256[..12];
+    let expected_readme_binding = format!("`backtest-manifest.json` (`{manifest_prefix}\u{2026}`)");
+    assert!(
+        paper_readme.contains(&expected_readme_binding),
+        "paper/README.md must bind backtest-manifest.json to pinned v2.1.0 prefix {manifest_prefix}"
     );
     Ok(())
 }
 
 #[test]
 fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult {
+    let crate_version = env!("CARGO_PKG_VERSION");
     let guard = TempDirGuard::create_exclusive("powsec-release-seal-gate")?;
     let qmd = read_repo_text("paper/paper.qmd")?;
     let tex = read_repo_text("paper/paper.tex")?;
+    let paper_readme = read_repo_text("paper/README.md")?;
+    assert!(
+        paper_readme.contains(&PINNED_V210_MANIFEST_SHA256[..12]),
+        "paper/README.md must print the pinned v2.1.0 backtest-manifest.json prefix"
+    );
     let (out_dir, manifest) = run_canonical_backtest(&guard)?;
     let provenance = manifest
         .get("run_provenance")
@@ -288,7 +343,7 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
         .as_object()?;
     assert_eq!(
         string_member(provenance, "crate_version")?,
-        env!("CARGO_PKG_VERSION"),
+        crate_version,
         "manifest crate_version must equal the crate version"
     );
     let seals = manifest
@@ -298,23 +353,27 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
     let target_triple = string_member(provenance, "target_triple")?;
     let on_reference_target = target_triple == reference_target(&qmd)?;
     if !on_reference_target {
-        // Seals hash target_triple, so only the reference target can reproduce the
-        // printed prefixes; other targets still verify the version and digest shape.
         eprintln!(
             "release-seal gate: target {target_triple} is not the reference target; \
              printed-seal equality is not checked"
         );
     }
 
-    let mut prefixes = Vec::new();
-    for (seal_key, artifact, figure) in SEAL_ARTIFACTS {
+    let mut pinned_prefixes = Vec::new();
+    for (seal_key, artifact, figure, pinned_seal) in SEAL_ARTIFACTS {
         let fresh_seal = string_member(seals, seal_key)?;
         assert!(
             fresh_seal.len() == 64 && is_lower_hex(fresh_seal),
             "{seal_key} must be a 64-character lower-hex digest"
         );
-        let prefix = &fresh_seal[..12];
-        prefixes.push(prefix);
+        if on_reference_target && crate_version == PINNED_V210_VERSION {
+            assert_eq!(
+                fresh_seal, pinned_seal,
+                "at v2.1.0, fresh {seal_key} must equal the pinned v2.1.0 digest"
+            );
+        }
+        let pinned_prefix = &pinned_seal[..12];
+        pinned_prefixes.push(pinned_prefix);
         let qmd_bound = seals_bound_to_artifact(&qmd, artifact, TICK, TICK);
         let tex_bound = seals_bound_to_artifact(&tex, artifact, TEX_TT_OPEN, TEX_TT_CLOSE);
         assert!(
@@ -322,79 +381,98 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
             "{artifact} must have its seal printed next to it in paper.qmd and paper.tex"
         );
         let figure_svg = fs::read_to_string(fig_path(figure))?;
-        if on_reference_target {
+        assert!(
+            qmd_bound.iter().all(|token| *token == pinned_prefix),
+            "seals next to {artifact} in paper.qmd must equal pinned v2.1.0 {pinned_prefix}: {qmd_bound:?}"
+        );
+        assert!(
+            tex_bound.iter().all(|token| *token == pinned_prefix),
+            "seals next to {artifact} in paper.tex must equal pinned v2.1.0 {pinned_prefix}: {tex_bound:?}"
+        );
+        assert!(
+            figure_svg.contains(pinned_prefix),
+            "committed {figure} must embed the pinned v2.1.0 {seal_key} prefix {pinned_prefix}"
+        );
+    }
+    pinned_prefixes.sort_unstable();
+    pinned_prefixes.dedup();
+    assert_eq!(
+        pinned_prefixes.len(),
+        3,
+        "the three pinned report seals must be pairwise distinct"
+    );
+
+    for (text, surface, open, close) in [
+        (&qmd, "paper.qmd", TICK, TICK),
+        (&tex, "paper.tex", TEX_TT_OPEN, TEX_TT_CLOSE),
+    ] {
+        for token in seals_in_seal_role(text, open, close) {
             assert!(
-                qmd_bound.iter().all(|token| *token == prefix),
-                "seals next to {artifact} in paper.qmd must equal the fresh replay {prefix}: {qmd_bound:?}"
-            );
-            assert!(
-                tex_bound.iter().all(|token| *token == prefix),
-                "seals next to {artifact} in paper.tex must equal the fresh replay {prefix}: {tex_bound:?}"
-            );
-            assert!(
-                figure_svg.contains(prefix),
-                "{figure} must embed the fresh {seal_key} prefix"
+                pinned_prefixes.contains(&token),
+                "{surface} prints stale seal {token}"
             );
         }
     }
-    prefixes.sort_unstable();
-    prefixes.dedup();
-    assert_eq!(
-        prefixes.len(),
-        3,
-        "the three report seals must be pairwise distinct"
-    );
-    if on_reference_target {
-        for (text, surface, open, close) in [
-            (&qmd, "paper.qmd", TICK, TICK),
-            (&tex, "paper.tex", TEX_TT_OPEN, TEX_TT_CLOSE),
-        ] {
-            for token in seals_in_seal_role(text, open, close) {
+    for (_, _, figure, own_pinned) in SEAL_ARTIFACTS {
+        let own = &own_pinned[..12];
+        let figure_svg = fs::read_to_string(fig_path(figure))?;
+        for (other_key, _, other_figure, other_pinned) in SEAL_ARTIFACTS {
+            let other = &other_pinned[..12];
+            if other_figure != figure {
                 assert!(
-                    prefixes.contains(&token),
-                    "{surface} prints stale seal {token}"
+                    !figure_svg.contains(other),
+                    "{figure} must not embed the {other_key} seal {other}"
                 );
             }
         }
-        for (seal_key, _, figure) in SEAL_ARTIFACTS {
-            let own = &string_member(seals, seal_key)?[..12];
-            let figure_svg = fs::read_to_string(fig_path(figure))?;
-            for (other_key, _, other_figure) in SEAL_ARTIFACTS {
-                let other = &string_member(seals, other_key)?[..12];
-                if other_figure != figure {
-                    assert!(
-                        !figure_svg.contains(other),
-                        "{figure} must not embed the {other_key} seal {other}"
-                    );
-                }
-            }
-            assert!(figure_svg.contains(own), "{figure} must embed {own}");
-        }
-        let fig1_committed = fs::read_to_string(fig_path("fig1-hindcast-trajectories.svg"))?;
-        for prefix in &prefixes {
-            assert!(
-                !fig1_committed.contains(prefix),
-                "fig1 is seal-free and must not embed {prefix}"
-            );
-        }
-        let figures_readme = read_repo_text("paper/figures/README.md")?;
-        for figure in [
-            "fig1-hindcast-trajectories.svg",
-            "fig2-table3-scorecard-comparison.svg",
-            "fig3-engine-shapley-attribution.svg",
-            "fig4-early-warning-timeline.svg",
-        ] {
-            let replayed = fs::read(out_dir.join(figure))?;
-            let committed = fs::read(fig_path(figure))?;
+        assert!(figure_svg.contains(own), "{figure} must embed {own}");
+    }
+    let fig1_committed = fs::read_to_string(fig_path("fig1-hindcast-trajectories.svg"))?;
+    for prefix in &pinned_prefixes {
+        assert!(
+            !fig1_committed.contains(prefix),
+            "fig1 is seal-free and must not embed {prefix}"
+        );
+    }
+
+    let figures_readme = read_repo_text("paper/figures/README.md")?;
+    for figure in [
+        "fig1-hindcast-trajectories.svg",
+        "fig2-table3-scorecard-comparison.svg",
+        "fig3-engine-shapley-attribution.svg",
+        "fig4-early-warning-timeline.svg",
+    ] {
+        let committed = fs::read(fig_path(figure))?;
+        let digest = sha256_hex(&committed);
+        assert!(
+            figures_readme.contains(&digest),
+            "paper/figures/README.md must print the committed v2.1.0 digest of {figure}"
+        );
+    }
+
+    // Version-independent numerical CSVs and seal-free fig1 must still match the fresh replay.
+    for (rel_file, expected_sha) in PINNED_V210_VERSION_FREE_ARTIFACTS {
+        let replayed = fs::read(out_dir.join(rel_file))?;
+        assert_eq!(
+            sha256_hex(&replayed),
+            expected_sha,
+            "fresh replay of version-free {rel_file} must match the frozen v2.1.0 baseline"
+        );
+    }
+
+    if on_reference_target {
+        for (seal_key, _, figure, pinned_seal) in SEAL_ARTIFACTS {
+            let fresh_seal_prefix = &string_member(seals, seal_key)?[..12];
+            let pinned_prefix = &pinned_seal[..12];
+            let replayed_svg = fs::read_to_string(out_dir.join(figure))?;
+            let normalized_svg = replayed_svg
+                .replace(crate_version, PINNED_V210_VERSION)
+                .replace(fresh_seal_prefix, pinned_prefix);
+            let committed_svg = fs::read_to_string(fig_path(figure))?;
             assert_eq!(
-                sha256_hex(&replayed),
-                sha256_hex(&committed),
-                "committed {figure} must be byte-identical to the fresh replay"
-            );
-            let digest = sha256_hex(&replayed);
-            assert!(
-                figures_readme.contains(&digest),
-                "paper/figures/README.md must print the digest of {figure}"
+                sha256_hex(normalized_svg.as_bytes()),
+                sha256_hex(committed_svg.as_bytes()),
+                "fresh {figure} normalized for crate version and seal footer must match committed v2.1.0 SVG"
             );
         }
     }

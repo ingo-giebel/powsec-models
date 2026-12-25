@@ -2,17 +2,32 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/rust/Cargo.toml"
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+breaking: false
+```
+
+Inherits workspace version `2.2.0-alpha.1`, pins `release_seal_gate.rs` to the frozen `v2.1.0` paper report seals and committed figure digests while verifying fresh version-independent CSV/SVG replay invariance across `2.2.0-alpha.1`, and adds verification of the `backtest-manifest.json` prefix (`d93d43a90491`) printed in `paper/README.md` (`OI-20261223-01` Actions 4 and 5).
 
 ## CHG-20261223-001
 
