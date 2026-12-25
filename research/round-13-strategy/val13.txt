@@ -1,0 +1,30 @@
+cases 72698 collapses 0.213 SWING bits 0.7371
+COMMITTEE JOINT    gain +0.0115 bits | AUC 0.637 | decades {'196': -0.015, '197': 0.019, '198': 0.028}
+EVOLUTION JOINT    gain +0.0113 bits | AUC 0.644 | decades {'196': -0.015, '197': 0.018, '198': 0.028}
+REWIRING JOINT     gain +0.0104 bits | AUC 0.639 | decades {'196': -0.001, '197': 0.014, '198': 0.017}
+LOGIT JOINT        gain +0.0097 bits | AUC 0.643 | decades {'196': -0.007, '197': 0.015, '198': 0.019}
+COMMITTEE PRICE    gain +0.0094 bits | AUC 0.627 | decades {'196': 0.004, '197': 0.012, '198': 0.011}
+PLASTIC PRICE      gain +0.0074 bits | AUC 0.621 | decades {'196': -0.003, '197': -0.003, '198': 0.027}
+EVOLUTION MACRO    gain +0.0051 bits | AUC 0.649 | decades {'196': -0.007, '197': 0.008, '198': 0.014}
+DENSE PRICE        gain +0.0042 bits | AUC 0.627 | decades {'196': -0.0, '197': 0.019, '198': -0.007}
+LOGIT PRICE        gain +0.0031 bits | AUC 0.624 | decades {'196': 0.004, '197': 0.01, '198': -0.005}
+EVOLUTION PRICE    gain +0.0022 bits | AUC 0.624 | decades {'196': -0.019, '197': 0.013, '198': 0.011}
+MEMORY PRICE       gain +0.0004 bits | AUC 0.619 | decades {'196': -0.001, '197': 0.006, '198': -0.004}
+REWIRING PRICE     gain +0.0003 bits | AUC 0.621 | decades {'196': 0.009, '197': -0.005, '198': -0.002}
+SWING              gain +0.0000 bits | AUC 0.598 | decades {'196': 0.0, '197': 0.0, '198': 0.0}
+GROWING PRICE      gain -0.0002 bits | AUC 0.613 | decades {'196': -0.009, '197': 0.015, '198': -0.007}
+PLASTIC JOINT      gain -0.0019 bits | AUC 0.588 | decades {'196': -0.021, '197': -0.005, '198': 0.019}
+GROWING JOINT      gain -0.0023 bits | AUC 0.633 | decades {'196': -0.041, '197': 0.004, '198': 0.028}
+DENSE JOINT        gain -0.0037 bits | AUC 0.627 | decades {'196': -0.025, '197': 0.006, '198': 0.006}
+COMMITTEE MACRO    gain -0.0069 bits | AUC 0.611 | decades {'196': -0.013, '197': -0.001, '198': -0.007}
+PLASTIC MACRO      gain -0.0094 bits | AUC 0.560 | decades {'196': -0.028, '197': 0.002, '198': -0.004}
+MEMORY JOINT       gain -0.0109 bits | AUC 0.614 | decades {'196': -0.027, '197': 0.005, '198': -0.013}
+LOGIT MACRO        gain -0.0187 bits | AUC 0.621 | decades {'196': -0.009, '197': -0.013, '198': -0.033}
+RESERVOIR PRICE    gain -0.0194 bits | AUC 0.610 | decades {'196': -0.025, '197': -0.033, '198': -0.001}
+REWIRING MACRO     gain -0.0195 bits | AUC 0.604 | decades {'196': 0.006, '197': -0.024, '198': -0.038}
+MEMORY MACRO       gain -0.0217 bits | AUC 0.612 | decades {'196': -0.027, '197': 0.001, '198': -0.04}
+DENSE MACRO        gain -0.0262 bits | AUC 0.586 | decades {'196': -0.028, '197': -0.025, '198': -0.026}
+GROWING MACRO      gain -0.0307 bits | AUC 0.607 | decades {'196': -0.041, '197': -0.014, '198': -0.038}
+RESERVOIR JOINT    gain -0.0551 bits | AUC 0.623 | decades {'196': -0.095, '197': -0.031, '198': -0.042}
+RESERVOIR MACRO    gain -0.0941 bits | AUC 0.565 | decades {'196': -0.085, '197': -0.093, '198': -0.104}
+CANDIDATE EVOLUTION JOINT | best per group {'PRICE': 'PLASTIC', 'MACRO': 'EVOLUTION', 'JOINT': 'EVOLUTION'}

@@ -22,6 +22,7 @@ Bubble network;;bubble network
 Buy and hold;;buy and hold|holding bitcoin
 Calibration;;calibration|calibrated
 Call;;daily calls|daily call
+CAPE, cyclically adjusted earnings yield;;CAPE|excess CAPE|earnings yield
 Chimpanzee;;chimpanzee|chimpanzees
 Collapse;;collapses|a collapse
 Compounding;;compounding|compound
@@ -30,7 +31,7 @@ Convolution;;convolution|convolutional
 Correction for many tests (Holm);;Holm|after correction|corrected
 Correlation;;correlation
 Coverage;;coverage
-Credit spread;;risky against safe bonds|risky bonds
+Credit spread;;risky against safe bonds|risky bonds|credit spread|credit spreads
 Cross entropy, logarithmic score;;cross entropy|logarithmic score
 Death spiral;;death spiral
 Decision matrix;;decision matrix
@@ -48,6 +49,7 @@ ETF, fund;;ETF|investment funds|spot funds
 Exposure, share held;;share held|exposure
 False alarm;;false alarm|false alarms
 Fees;;fees
+Financial conditions index (NFCI);;NFCI|National Financial Conditions
 Forced sale (liquidation);;forced sales|liquidation|forced sale
 Funding rate;;funding rate|funding
 Future;;futures|perpetual
@@ -108,6 +110,7 @@ Proof-of-work;;proof-of-work
 p-value;;p$-value|p$-values|$p
 QLIKE;;QLIKE
 Random walk;;random walk|no change
+Real interest rate;;real short rate|real interest rate|real rates
 Recurrent network (GRU);;recurrent network|GRU
 Regime;;regime|calm and wild
 Regression;;regression

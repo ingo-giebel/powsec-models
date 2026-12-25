@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -29,6 +29,8 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 **Our rhythm-free price network did not warn of great falls on coins** ([seventh test](round-11-strategy/README.md)). Tested on 483 coin histories (171 ended early), it did no better than chance. Including failed coins across all 551 eligible Binance pairs also erased an earlier lead: a strategy that had made $18 million with five large coins ends at $49.
 
 **For shares, danger can be recognized, but hardly before the fall begins** ([eighth test](round-12-strategy/README.md)). Ten kinds of neural networks, some of which rebuild themselves, learned from a century of shares. All are better than chance, none is clearly better than the size of the latest swings, and at the high before five of six falls of the World index, all stood below the training baseline.
+
+**Adding US interest rates, yield-curve slope, corporate credit spreads and valuation did not improve post-1989 crash alarms** ([ninth test](round-13-strategy/README.md)). Tested once on 12 untouched single-country equity indices from 1990 to October 2026 (`21,099` weekly cases), validation-selected `EVOLUTION JOINT` failed both primary tests: detection AUC was `0.645` against `0.655` for `SWING` (`p = 0.6307`) and `0.670` for `EVOLUTION PRICE`, and drawdown reduction (`−55.6%` vs. `−57.0%` constant share, `Holm p = 0.0425` on `1,553` common shifts) came with lower log growth (`1.80 < 1.94`). Macro signals gained during the 1970–1989 US validation decades but hurt post-1989 generalization across countries, Round-12 series, MSCI World, and zero-retraining transfer to 389 coins (`0.533` vs. `0.654`).
 
 ## 2. What you can verify, and what not
 
@@ -70,7 +72,7 @@ We repeated the three strategy tests, their audit and their correction on that d
 
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 624 files, 440 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 87 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 17 files are outputs that had not been kept; we wrote them again with the published programs.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 651 files, 464 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 90 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, appended post-run recalculation findings after a sealed prefix, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 17 files are outputs that had not been kept; we wrote them again with the published programs.
 
 Two programs are new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) and [fetch.py](round-5-strategy/fetch.py) replace download programs that were not kept.
 
@@ -111,6 +113,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-10-strategy](round-10-strategy/README.md) | Strategy test 6: joint model, other coins, 98 other markets, outlook |
 | [round-11-strategy](round-11-strategy/README.md) | Strategy test 7: alarms without a rhythm, 483 coins with the failed ones |
 | [round-12-strategy](round-12-strategy/README.md) | Strategy test 8: ten kinds of networks, collapses of shares since 1926 |
+| [round-13-strategy](round-13-strategy/README.md) | Strategy test 9: exogenous interest rates, yield curve, credit spreads and valuation on 12 untouched countries and coins |
 | [strategy-live](strategy-live/README.md) | Live record of thirteen frozen strategies with play money |
 | [STRATEGIES](STRATEGIES.md) | Every strategy of the first three tests with its result, written by a program |
 | [checks](checks/README.md) | Second programs, stress tests, audits and checks of the simulation |

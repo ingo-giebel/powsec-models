@@ -21,6 +21,7 @@ ROUND_9 = ROOT / "research/round-9-strategy"
 ROUND_10 = ROOT / "research/round-10-strategy"
 ROUND_11 = ROOT / "research/round-11-strategy"
 ROUND_12 = ROOT / "research/round-12-strategy"
+ROUND_13 = ROOT / "research/round-13-strategy"
 INK = "#163045"
 BLUE = "#0069a6"
 RED = "#b64613"
@@ -3750,6 +3751,408 @@ def tops(s):
     return fig
 
 
+def r13(name):
+    return json.loads((ROUND_13 / f"{name}.json").read_bytes())
+
+
+def macro(s):
+    """Strategy test 9: paired PRICE, JOINT and MACRO detection and drawdown vs. growth on 12 untouched countries."""
+    doc = r13("test13")["fresh"]
+    det, prot = doc["detection"], doc["protection"]
+    fig, (a, b) = plt.subplots(
+        1, 2, figsize=(6.5, 4.35), layout="constrained", width_ratios=[1.16, 1.0]
+    )
+    archs = [
+        "MEMORY",
+        "COMMITTEE",
+        "REWIRING",
+        "RESERVOIR",
+        "EVOLUTION",
+        "DENSE",
+        "LOGIT",
+        "GROWING",
+        "PLASTIC",
+    ]
+    labels = {
+        "SWING": "Swing only",
+        "MEMORY": "Memory",
+        "COMMITTEE": "Committee (7)",
+        "REWIRING": "Rewiring",
+        "RESERVOIR": "Reservoir",
+        "EVOLUTION": "Bred (candidate)",
+        "DENSE": "Fixed",
+        "LOGIT": "Regression",
+        "GROWING": "Growing",
+        "PLASTIC": "Never-finished",
+    }
+    spots = [0.0, *(-1.15 - i for i in range(len(archs)))]
+    # Candidate highlight band
+    cand_y = spots[1 + archs.index("EVOLUTION")]
+    a.axhspan(cand_y - 0.45, cand_y + 0.45, color=PALE, lw=0, zorder=0)
+    # SWING baseline row
+    sw = det["SWING"]
+    a.plot(sw["ci95"], [0.0, 0.0], color=BLUE, lw=2.2, alpha=0.35, zorder=2)
+    a.plot(sw["auc"], 0.0, "o", color=BLUE, ms=5.8, zorder=4)
+    a.text(
+        0.778, 0.0, f"{sw['auc']:.2f}", size=7.6, color=BLUE, va="center", ha="right"
+    )
+    for y, k in zip(spots[1:], archs, strict=True):
+        dp, dj, dm = det[f"{k} PRICE"], det[f"{k} JOINT"], det[f"{k} MACRO"]
+        is_cand = k == "EVOLUTION"
+        a.plot(
+            dj["ci95"],
+            [y, y],
+            color=RED,
+            lw=2.4 if is_cand else 1.8,
+            alpha=0.38 if is_cand else 0.25,
+            zorder=2,
+        )
+        a.plot([dp["auc"], dj["auc"]], [y + 0.16, y], color=GRID, lw=0.9, zorder=1)
+        a.plot(
+            dp["auc"],
+            y + 0.16,
+            "o",
+            color=TEAL,
+            ms=4.8,
+            zorder=4,
+            label="Price" if k == "MEMORY" else None,
+        )
+        a.plot(
+            dj["auc"],
+            y,
+            "s",
+            color=RED,
+            ms=5.6 if is_cand else 4.6,
+            zorder=5,
+            label="Joint (P+M)" if k == "MEMORY" else None,
+        )
+        a.plot(
+            dm["auc"],
+            y - 0.18,
+            "^",
+            color=GRAY,
+            ms=4.4,
+            zorder=3,
+            label="Macro" if k == "MEMORY" else None,
+        )
+        a.text(
+            0.778,
+            y,
+            f"{dj['auc']:.2f}",
+            size=7.6,
+            color=RED if is_cand else INK,
+            weight="bold" if is_cand else "normal",
+            va="center",
+            ha="right",
+        )
+    a.axvline(0.5, color=INK, lw=0.9, ls="--", zorder=0)
+    a.axvline(sw["auc"], color=BLUE, lw=0.9, ls=":", zorder=0)
+    a.text(0.504, -0.58, "chance", size=7.2, color=INK, va="center")
+    a.set_yticks(spots, [labels["SWING"], *[labels[k] for k in archs]])
+    for tick, name in zip(a.get_yticklabels(), ["SWING", *archs], strict=True):
+        if name == "EVOLUTION":
+            tick.set_fontweight("bold")
+            tick.set_color(RED)
+    a.set_ylim(spots[-1] - 0.65, 1.45)
+    a.set_xlim(0.48, 0.785)
+    a.set_xticks([0.5, 0.55, 0.6, 0.65, 0.7])
+    a.set_xlabel("Area under the ROC curve (95% CI on Joint)", size=8.3)
+    a.set_title(
+        "12 untouched countries: detection", size=8.8, loc="left", weight="bold"
+    )
+    a.legend(
+        loc="upper left",
+        ncol=3,
+        frameon=False,
+        fontsize=7.0,
+        columnspacing=0.65,
+        handletextpad=0.25,
+        borderaxespad=0.15,
+    )
+
+    # Right panel: Mean largest fall vs. cumulative mean log growth
+    ej = prot["EVOLUTION JOINT"]
+    cf, cg = 100 * ej["max_fall_constant_pct"], ej["log_growth_constant"]
+    hf, hg = 100 * ej["max_fall_held_pct"], ej["log_growth_held"]
+    b.add_patch(
+        Rectangle(
+            (cf, cg),
+            -48.5 - cf,
+            2.05 - cg,
+            fc="#e6f4f1",
+            ec="none",
+            zorder=0,
+        )
+    )
+    b.axvline(cf, color=GRAY, lw=0.8, ls=":", zorder=1)
+    b.axhline(cg, color=GRAY, lw=0.8, ls=":", zorder=1)
+    b.text(
+        -48.9,
+        2.042,
+        "Pass zone\n(safer & ≥ const.)",
+        size=7.0,
+        color=TEAL,
+        ha="right",
+        va="top",
+        weight="bold",
+    )
+    # Benchmarks
+    b.plot(hf, hg, "s", mfc="white", mec=INK, mew=1.3, ms=5.8, zorder=4)
+    b.text(
+        hf + 0.4,
+        hg + 0.008,
+        f"Always held\n({hf:.1f}%, {hg:.2f})",
+        size=7.1,
+        color=INK,
+        ha="left",
+        va="bottom",
+    )
+    b.plot(cf, cg, "D", color=INK, ms=5.0, zorder=4)
+    b.text(
+        cf - 0.45,
+        cg + 0.006,
+        f"Const. share\n({cf:.1f}%, {cg:.2f})",
+        size=7.0,
+        color=INK,
+        ha="right",
+        va="bottom",
+    )
+    # Arrow from candidate's constant share to candidate
+    ef, eg = 100 * ej["max_fall_pct"], ej["log_growth"]
+    b.annotate(
+        "",
+        xy=(ef, eg + 0.009),
+        xytext=(cf, cg - 0.008),
+        arrowprops={"arrowstyle": "->", "color": RED, "lw": 1.1, "ls": "--"},
+        zorder=3,
+    )
+    pts = [
+        ("EVOLUTION JOINT", "s", RED, RED, 6.8, (-0.35, 0.015), "right", "bottom"),
+        ("EVOLUTION PRICE", "o", TEAL, TEAL, 5.8, (-0.35, -0.012), "right", "top"),
+        ("EVOLUTION MACRO", "^", GRAY, GRAY, 5.4, (-0.4, -0.003), "right", "top"),
+        ("SWING", "o", BLUE, BLUE, 5.2, (0.45, -0.002), "left", "center"),
+        (
+            "COMMITTEE JOINT",
+            "o",
+            PURPLE,
+            PURPLE,
+            5.0,
+            (-0.45, 0.014),
+            "right",
+            "bottom",
+        ),
+        ("LOGIT JOINT", "o", "white", BLUE, 5.0, (0.4, 0.008), "left", "bottom"),
+    ]
+    short_p = {
+        "EVOLUTION JOINT": f"Bred Joint\n({ef:.1f}%, {eg:.2f}\nHolm p = 0.043)",
+        "EVOLUTION PRICE": "Bred Price\n(−50.6%, 1.92)",
+        "EVOLUTION MACRO": "Bred Macro",
+        "SWING": "Swing",
+        "COMMITTEE JOINT": "Committee Joint",
+        "LOGIT JOINT": "Logit Joint",
+    }
+    for key, mk, fc, ec, ms, (dx, dy), ha, va in pts:
+        d = prot[key]
+        x, y = 100 * d["max_fall_pct"], d["log_growth"]
+        b.plot(x, y, mk, mfc=fc, mec=ec, mew=1.2, ms=ms, zorder=5)
+        b.text(
+            x + dx,
+            y + dy,
+            short_p[key],
+            size=7.0,
+            color=ec if key != "LOGIT JOINT" else BLUE,
+            weight="bold" if key == "EVOLUTION JOINT" else "normal",
+            ha=ha,
+            va=va,
+        )
+    b.set_xlim(-65.5, -48.5)
+    b.set_ylim(1.73, 2.055)
+    b.set_xticks([-65, -60, -55, -50], ["−65%", "−60%", "−55%", "−50%"])
+    b.set_yticks([1.75, 1.8, 1.85, 1.9, 1.95, 2.0])
+    b.set_xlabel("Mean largest fall (right = safer)", size=8.3)
+    b.set_ylabel("Cumulative mean log growth", size=8.3)
+    b.set_title("Drawdown vs. growth", size=8.8, loc="left", weight="bold")
+    b.grid(color=GRID, lw=0.5, alpha=0.8)
+    for ax in (a, b):
+        ax.tick_params(length=0, pad=3.5, labelsize=8)
+    return fig
+
+
+def regimes(s):
+    """Strategy test 9: US validation decades, out-of-sample panels, and 8 retrospective peak diagnostics."""
+    val = r13("val13")["models"]
+    tst = r13("test13")
+    lat = r13("later13")["coins"]["detection"]
+    fig = plt.figure(figsize=(6.5, 4.45), layout="constrained")
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.05, 1.15], height_ratios=[0.95, 1.15])
+    a1 = fig.add_subplot(gs[0, 0])
+    a2 = fig.add_subplot(gs[1, 0])
+    b = fig.add_subplot(gs[:, 1])
+
+    # Top-left: 1960s / 1970s / 1980s US validation log-score gain vs. SWING
+    decs = ["196", "197", "198"]
+    x0 = np.arange(len(decs))
+    w = 0.24
+    series_v = [
+        ("EVOLUTION PRICE", "Price", TEAL, -w),
+        ("EVOLUTION JOINT", "Joint", RED, 0.0),
+        ("EVOLUTION MACRO", "Macro", GRAY, w),
+    ]
+    a1.axhline(0.0, color=INK, lw=0.9, ls="--", zorder=1)
+    for key, lbl, col, off in series_v:
+        vals = [val[key]["decades"][d] for d in decs]
+        a1.bar(x0 + off, vals, width=w * 0.92, color=col, label=lbl, zorder=3)
+    a1.set_xticks(x0, ["1960s", "1970s", "1980s"])
+    a1.set_ylim(-0.024, 0.034)
+    a1.set_yticks([-0.02, 0.0, 0.02])
+    a1.set_ylabel("Bits vs. Swing", size=8)
+    a1.set_title("US validation (1960–1989)", size=8.6, loc="left", weight="bold")
+    a1.grid(axis="y", color=GRID, lw=0.5)
+    a1.legend(
+        loc="upper left",
+        frameon=False,
+        ncol=3,
+        fontsize=7.2,
+        handlelength=1.0,
+        columnspacing=0.8,
+        handletextpad=0.35,
+    )
+
+    # Bottom-left: 1990-2026 AUC across all 5 evaluation panels
+    panels = [
+        ("12 fresh countries", tst["fresh"]["detection"]),
+        ("54 Round-12 series", tst["round12"]["detection"]),
+        ("3 late countries", tst["late"]["detection"]),
+        ("MSCI World", tst["msci"]["detection"]),
+        ("389 coins (2021–26)", lat),
+    ]
+    ys = np.arange(len(panels))[::-1]
+    a2.axvline(0.5, color=INK, lw=0.9, ls="--", zorder=1)
+    for y, (_, det) in zip(ys, panels, strict=True):
+        p_auc = det["EVOLUTION PRICE"]["auc"]
+        j_auc = det["EVOLUTION JOINT"]["auc"]
+        m_auc = det["EVOLUTION MACRO"]["auc"]
+        s_auc = det["SWING"]["auc"]
+        a2.plot([p_auc, j_auc], [y, y], color=GRID, lw=1.4, zorder=2)
+        a2.plot(
+            s_auc,
+            y,
+            "|",
+            color=BLUE,
+            ms=9.5,
+            mew=1.8,
+            zorder=3,
+            label="Swing" if y == ys[0] else None,
+        )
+        a2.plot(p_auc, y, "o", color=TEAL, ms=5.0, zorder=4)
+        a2.plot(j_auc, y, "s", color=RED, ms=5.2, zorder=5)
+        a2.plot(m_auc, y, "^", color=GRAY, ms=4.5, zorder=3)
+    a2.set_yticks(ys, [p[0] for p in panels])
+    a2.set_ylim(-0.6, len(panels) - 0.4)
+    a2.set_xlim(0.46, 0.725)
+    a2.set_xticks([0.5, 0.55, 0.6, 0.65, 0.7])
+    a2.set_xlabel("Out-of-sample AUC (1990–2026)", size=8)
+    a2.set_title("Post-1989 generalization", size=8.6, loc="left", weight="bold")
+    a2.grid(axis="x", color=GRID, lw=0.5)
+    a2.legend(loc="upper left", frameon=False, fontsize=7.2, handletextpad=0.3)
+
+    # Right: 8 retrospective peak diagnostics
+    highs = tst["highs"]
+    events = [
+        ("1973", "1973 (US)"),
+        ("1987", "1987 (US)"),
+        ("1998", "1998 (World)"),
+        ("2000 to 2002", "2000 (World)"),
+        ("2008", "2007 (World)"),
+        ("2011", "2011* (World)"),
+        ("2020", "2020 (World)"),
+        ("2022", "2021* (World)"),
+    ]
+    yp = np.arange(len(events))[::-1]
+    b.axvspan(0.15, 1.0, color=PALE, lw=0, zorder=0)
+    b.axvline(1.0, color=INK, lw=1.0, ls="--", zorder=1)
+    b.text(
+        0.985, 7.52, "US baseline (~23%)", size=7.1, color=INK, ha="right", va="bottom"
+    )
+    ylabels = []
+    for y, (ek, lbl) in zip(yp, events, strict=True):
+        d = highs[ek]
+        ah = d["at_high"]
+        ylabels.append(f"{lbl}  −{-100 * d['depth']:.0f}%")
+        b.plot(
+            [ah["EVOLUTION PRICE"], ah["EVOLUTION JOINT"]],
+            [y, y],
+            color=GRID,
+            lw=1.4,
+            zorder=2,
+        )
+        b.plot(
+            ah["SWING"],
+            y,
+            "|",
+            color=BLUE,
+            ms=9.5,
+            mew=1.8,
+            zorder=3,
+            label="Swing" if y == yp[0] else None,
+        )
+        b.plot(
+            ah["EVOLUTION PRICE"],
+            y,
+            "o",
+            color=TEAL,
+            ms=5.2,
+            zorder=4,
+            label="Bred Price" if y == yp[0] else None,
+        )
+        b.plot(
+            ah["EVOLUTION JOINT"],
+            y,
+            "s",
+            color=RED,
+            ms=5.5,
+            zorder=5,
+            label="Bred Joint" if y == yp[0] else None,
+        )
+        b.plot(
+            ah["EVOLUTION MACRO"],
+            y,
+            "^",
+            color=GRAY,
+            ms=5.0,
+            zorder=3,
+            label="Bred Macro" if y == yp[0] else None,
+        )
+    b.set_yticks(yp, ylabels)
+    b.set_ylim(-0.85, 7.8)
+    b.set_xlim(0.15, 1.15)
+    b.set_xticks([0.25, 0.5, 0.75, 1.0], ["0.25×", "0.5×", "0.75×", "1.0×"])
+    b.set_xlabel("Forecast ÷ US training rate (~23%)", size=8)
+    b.set_title("Retrospective peak diagnostics", size=8.6, loc="left", weight="bold")
+    b.text(
+        0.16,
+        -0.78,
+        "*<10% loss in 63 sessions (7.7%, 10.0%).",
+        size=6.8,
+        color=GRAY,
+        va="bottom",
+    )
+    b.legend(
+        loc="lower right",
+        bbox_to_anchor=(1.0, 0.08),
+        frameon=True,
+        facecolor="white",
+        edgecolor=GRID,
+        fontsize=7.0,
+        handletextpad=0.3,
+        borderpad=0.3,
+    )
+    b.grid(axis="x", color=GRID, lw=0.5)
+    for ax in (a1, a2, b):
+        ax.tick_params(length=0, pad=3.5, labelsize=7.8)
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -3808,6 +4211,8 @@ PLOTS = [
     sharealarm,
     rebuilt,
     tops,
+    macro,
+    regimes,
 ]
 
 

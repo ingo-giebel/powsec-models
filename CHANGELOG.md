@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.116.0"
+version: "0.117.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,24 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-009
+
+```yaml
+id: "CHG-20261225-009"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "README.md"
+  - "docs"
+  - "paper"
+  - "programs/python"
+  - "research"
+breaking: false
+```
+
+Publishes Track `M5.1` (Round 13 / Strategy test 9: 14 causal US exogenous interest-rate, yield-curve, credit-spread, and valuation signals across seven Round-12 neural architectures on 12 untouched single-country equity indices, Round-12 series, MSCI World, and 389 coins) and its independent second-program recalculation (`recalc13.py`) as a negative finding (`651` provenance files, `288` scripts, `383` raw inputs), adds pure-vector plates 58 and 59 (`study-58-macro`, `study-59-regimes`), integrates subsection `#sec-macro-shares` with three Crossref-verified citations (`122` BibTeX entries, `120` cited) into the `118`-page manuscript (`paper/paper.pdf`), and advances Track `M5.2` in `docs/PROJECT-STATUS.md`.
 
 ## CHG-20261225-008
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research"
+breaking: false
+```
+
+Adds the ninth strategy test (Track `M5.1`): 14 causal exogenous interest-rate, yield-curve, corporate credit-spread, real-rate, and equity-valuation inputs across seven Round-12 neural architectures on 12 untouched single-country equity indices, Round-12 series, MSCI World, and 389 coins, together with the independent second program (`recalc13.py`) and six review findings (`KNOWN-ISSUES.md` entries 124–131).
 
 ## CHG-20261225-002
 

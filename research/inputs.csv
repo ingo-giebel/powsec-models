@@ -348,3 +348,37 @@ round12/data/F-F_Research_Data_Factors_daily_CSV.zip,178487,22ddbe90cb8a14084074
 round12/data/Japan_3_Factors_Daily_CSV.zip,66481,7088408ba38e3fb63f685c10c125aa55d4cb5d7afea37a2890f7dad9c9505190,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-12-strategy/fetch12.py
 round12/data/North_America_3_Factors_Daily_CSV.zip,65513,1ecd6fa824f880a5968fd54ec3165b5a2171901cffd8e40a56a6059bd2cc9f71,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-12-strategy/fetch12.py
 round12/data/msci_world.json,1411721,6d4a1f900ef28ee941d3fd16aaefe2672e8dfc68c18608db7b3293821ccec81c,Yahoo Finance,1972-01-03,2026-12-24,2026-12-24T23:01Z,round-12-strategy/later12.py
+round13/data/49_Industry_Portfolios_daily_CSV.zip,4180758,40f34cf571d1f6ae4aed9474ef4445adfdd06a34f6bd826b5830853d50d68353,Kenneth R. French data library,1926-07-01,2026-10-30,2026-12-24T22:37Z,round-13-strategy/fetch13.py
+round13/data/Asia_Pacific_ex_Japan_3_Factors_Daily_CSV.zip,65225,e71c898121e10e125f2d523456ec21ed98aeb3545505b19f32cc71e93c8ff67c,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-13-strategy/fetch13.py
+round13/data/Developed_3_Factors_Daily_CSV.zip,63252,93418b0504e85c338ac1e8b389ed163c82782f83b112283d2dec844d0b961fbb,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-13-strategy/fetch13.py
+round13/data/Europe_3_Factors_Daily_CSV.zip,64969,23542b0392a94b3307081d4f087a8d018cec410c5d623c8939990fb02edfe414,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-13-strategy/fetch13.py
+round13/data/F-F_Research_Data_Factors_daily_CSV.zip,178487,22ddbe90cb8a14084074524f6c5c2b7d64f79ae31c7575143cefc0e68e0199fa,Kenneth R. French data library,1926-07-01,2026-10-30,2026-12-24T22:37Z,round-13-strategy/fetch13.py
+round13/data/Japan_3_Factors_Daily_CSV.zip,66481,7088408ba38e3fb63f685c10c125aa55d4cb5d7afea37a2890f7dad9c9505190,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-13-strategy/fetch13.py
+round13/data/North_America_3_Factors_Daily_CSV.zip,65513,1ecd6fa824f880a5968fd54ec3165b5a2171901cffd8e40a56a6059bd2cc9f71,Kenneth R. French data library,1990-07-02,2026-10-30,2026-12-24T22:37Z,round-13-strategy/fetch13.py
+round13/data/fed_h15.zip,4256359,bf36784842d2273dc181726a4c51d7d55ca21dd4ffbc8f3e374e90a8c994faf2,Federal Reserve Board,1919-01-31,2026-12-22,2026-12-25T13:52Z,round-13-strategy/fetch13.py
+round13/data/fred/AAA.csv,20822,0496eb93dd282998a7cea7bc83f143f99e74397703b6f774f7c6294190ef1dd4,Federal Reserve Bank of St. Louis (FRED),1919-01-01,2026-11-01,2026-12-25T14:35Z,round-13-strategy/fetch13.py
+round13/data/fred/BAA.csv,20901,fbc4eed17b66f32488122be12b3622a486f31300f9d55ea4a1269134a94fb5b6,Federal Reserve Bank of St. Louis (FRED),1919-01-01,2026-11-01,2026-12-25T14:35Z,round-13-strategy/fetch13.py
+round13/data/fred/DAAA.csv,182734,04001fe2ed7db1d15f14588061dee406795664345c3063bfe69ef3e6488ca837,Federal Reserve Bank of St. Louis (FRED),1983-01-03,2026-12-23,2026-12-25T14:35Z,round-13-strategy/fetch13.py
+round13/data/fred/DBAA.csv,170507,d1224a7f122fbb51db860fa69a7eca59fc2728678564003a0d59db1e7710914b,Federal Reserve Bank of St. Louis (FRED),1986-01-02,2026-12-23,2026-12-25T14:35Z,round-13-strategy/fetch13.py
+round13/data/msci_world.json,1411721,6d4a1f900ef28ee941d3fd16aaefe2672e8dfc68c18608db7b3293821ccec81c,Yahoo Finance,1972-01-03,2026-12-24,2026-12-24T23:01Z,round-13-strategy/fetch13.py
+round13/data/nfci.csv,147619,f55f3b1bb92626e13f02308b278cee15b03dbeb97037d91b0e308a1d6d2e479c,Federal Reserve Bank of Chicago,1971-01-08,2026-04-24,2026-12-25T13:52Z,round-13-strategy/fetch13.py
+round13/data/shiller_sp500.csv,125488,fbc16004c823bea62372940ca733ead0a84a1f24d8a55862ef059f63551ecf1d,Shiller,1871-01-01,2026-12-01,2026-12-25T13:52Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_AU_AORD.json,1003842,14c253f12a19a745af3b68e5334e47de5230701ee0011d83c425e15b0795a009,Yahoo Finance,1984-08-03,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_BR_BVSP.json,520383,a391204b2247099ad2ccc066f7569d9509d93a767e4a9f1a86fb5b8f4d117a51,Yahoo Finance,1993-04-27,2026-12-23,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_CA_TSX.json,1121309,ce64e17629415668ed12a76d87dd12da501b16d7f1792cc6a9a6522ffffb1b01,Yahoo Finance,1979-06-29,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_CH_SMI.json,855907,afe9e9e9ac9361fb1ebb63e91a4cde6d58422832fd93356a6161489f59783b4e,Yahoo Finance,1990-11-09,2026-12-23,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_DE_DAX.json,979612,a1987948e8b8e35e0f6952342c32b21771e57b4a755a8adc71f6304bae43c1ca,Yahoo Finance,1987-12-30,2026-12-23,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_FR_CAC.json,904534,a7b14967b9ae9adbe8b2bab45f50f300933c578131a0bb7d76c5feea8449ddd0,Yahoo Finance,1990-03-01,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_HK_HSI.json,914988,e45cfa5bf2d3a482b5be69882657aad68b3aae18e095b83d75168e65225eb53c,Yahoo Finance,1986-12-31,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_JP_NIKKEI.json,1440897,dc8d1154f9e2a770575b971f67653a3ca6dd46c13687aacb022041921e2d9e3c,Yahoo Finance,1965-01-05,2026-12-25,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_KR_KOSPI.json,775744,8ca8e7ef20d54388319ae2b707e9471b0a0d7fbf67c391b7e9308d743fef2d0a,Yahoo Finance,1996-12-11,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_MX_IPC.json,819618,d0b17a5620e82bb081e886d51c96a07dd863c2f26f5104fa616b3e5f2e7d0f19,Yahoo Finance,1991-11-08,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_NL_AEX.json,929131,fc52d8f24890a7d7f7df1d93645b28de02719a720698c410eb868ceb7cd57b28,Yahoo Finance,1992-10-12,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_SE_OMX.json,472658,61992fbf0d265c8a5df9bd6f3d155aaec6c41a3b65f551777197020898a6f357,Yahoo Finance,2008-11-20,2026-12-23,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_SG_STI.json,991692,1239bd541d00db5875e18cf3eafa664666ba9b00ac34523424d41f95e816b18d,Yahoo Finance,1987-12-28,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_TW_TWII.json,693774,dc482534cbba2a6ecae017e1d3fdc572062fd82dfbbcded6b5f6d81337f8d65c,Yahoo Finance,1997-07-02,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/country_UK_FTSE.json,1014992,23a9ba11b3e271b0633445048b26d69d7247768f81e2088e7f783406222f3907,Yahoo Finance,1984-01-03,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/rate_FVX.json,1662452,165d95c7e3ff6ea5046d3929f65f6027fc935616d723bdf2a2fb77b477ad1ec1,Yahoo Finance,1962-01-02,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py
+round13/data/yahoo/rate_IRX.json,1720805,2a9f3afac28310b9be49ead75703d73be1aacf2608d8e217e617a134214df5a5,Yahoo Finance,1960-01-04,2026-12-24,2026-12-25T13:52Z,round-13-strategy/fetch13.py
+round13/data/yahoo/rate_TNX.json,1659048,16ac4deff4246fc8d1eadba2aead9b8fd006d04e22cf785adf046e27f785b706,Yahoo Finance,1962-01-02,2026-12-24,2026-12-25T13:52Z,round-13-strategy/fetch13.py
+round13/data/yahoo/rate_TYX.json,1282927,443335190a09cd1d7b926f9f37f2049dd635dc757436c3004c73793d371b2b25,Yahoo Finance,1977-02-15,2026-12-24,2026-12-25T13:53Z,round-13-strategy/fetch13.py

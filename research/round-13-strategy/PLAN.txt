@@ -1,0 +1,70 @@
+# Round 13 (`M5.1`): Exogenous Macro, Yield-Curve, Credit-Spread, and Valuation Signals for Self-Rebuilding Networks (Plan, 2026-12-25, sealed before any data download or calculation of this round)
+
+Milestone `M5` (`v2.2.0`) kickoff study, commissioned `2026-12-25`.
+**Research question:** Do genuinely exogenous macroeconomic, yield-curve, corporate credit-spread, real-rate, and equity-valuation signals give self-rebuilding neural networks (`PLASTIC`, `EVOLUTION`, `REWIRING`, `GROWING`), reservoir computing (`RESERVOIR`), and recurrent/dense baselines statistically established crash-warning and drawdown-protection skill beyond price swings—especially at pre-crash market peaks where price-only networks were silent in Round 12?
+
+## 1. Known before this plan (strict causal boundary)
+
+- **Round 11 (`483` coins, `171` delisted):** Rhythm-free price networks scored `AUC 0.48` on market-scaled collapses; survivorship-free portfolio tests erased apparent multi-coin gains.
+- **Round 12 (`1926–2026` US `49` industries + US market, `5` regions since `1990`, MSCI World since `1972`, `390` coins):** All `10` price-only neural architectures beat chance (`AUC 0.654–0.693`), yet validation-selected `PLASTIC` (`0.654`) failed to beat `SWING` (`0.668`, `p = 0.69`), protection missed primary significance (`Holm p = 0.054`; `0.0024` on `1,699` common shifts) while underperforming constant-share log growth (`3.08 < 3.15`), and all `10` networks stood below the training baseline at the market peak before `5` of `6` World-index collapses.
+- **Why Round 12's `1990–2026` US/regional test window is spent for price-only selection:** Because `1990–2026` equity returns on the `54` Round-12 series were already evaluated once, Round 13 enforces two strict anti-overfitting guards:
+  1. **Zero post-1989 tuning:** All neural architectures, hyperparameters, optimizers, ensemble sizes (`3 x 4 = 12` seeds), 5-year refit cadence (`Jan 1`), and position-sizing rules remain frozen to Round 12 (`nets12.py`, `run12.py`, `test12.py`), and candidate architecture selection (`CANDIDATE_MACRO`) is locked strictly to the **`1960–1989` validation log-score** on US data.
+  2. **Fresh Out-of-Sample Country Equity Holdout (`FRESH-COUNTRIES`, never touched in Round 12):** Primary out-of-sample evaluation (`1990–2026`) is registered on an untouched panel of developed and emerging single-country equity portfolios outside Round 12's 49 US industries (e.g., Stooq / Kenneth French / MSCI country series: UK, Germany, France, Japan, Canada, Australia, Switzerland, Sweden, Netherlands, Italy, Hong Kong, Singapore, Korea, Brazil — exact available country list logged deterministically by `fetch13.py` from public country indices with history starting `<= 1995`, using only historical observations available on each date), alongside a clearly labeled **paired-ablation comparison** (`PRICE+MACRO` vs. `MACRO-ONLY` vs. `PRICE-ONLY` vs. `SWING`) on the Round-12 `54`-series panel and on MSCI World (`1972–2026`) + Bitcoin/coins (`2016–2026`).
+
+## 2. Target (identical to Round 12)
+
+- **Equity collapse (`COLLAPSE`):** Within the next `H = 63` trading sessions (~3 months), at least one closing price lies `>= 10%` (`ln(P_{t+k}/P_t) <= ln(0.90)`) below day `t`'s close. Sampled weekly (`every 5th session`) with strict causal cutoff so training at refit date `T_refit` uses only rows `t` whose full `63`-session forward window closed before `T_refit`.
+
+## 3. Exogenous Inputs (`14` causal point-in-time macro, rate, credit, and valuation features)
+
+Every exogenous feature at session `t` uses **only unrevised market closes up to `t - 1` (1-day conservative publication buffer for daily statistical releases) or explicit publication lags (`45` calendar days for monthly CPI/rates pre-1962, `90` calendar days for trailing 12-month corporate earnings)** so zero look-ahead is possible:
+
+1. **Short-rate level (`SHORT_RATE`):** US 3-month Treasury bill / French risk-free annualized yield (`H.15` daily 3M T-bill from 1962 with 1-day lag; monthly T-bill / `RF` annualized before 1962 with 1-month lag), causally z-scored against an expanding 10-year median.
+2. **Short-rate 1-year tightening (`RATE_CHANGE_1Y`):** 252-session change in `SHORT_RATE` (monetary tightening impulse).
+3. **Short-rate 3-month acceleration (`RATE_ACCEL_3M`):** 63-session change minus quarter of 252-session change.
+4. **Real short interest rate (`REAL_SHORT_RATE`):** `SHORT_RATE` minus 45-day-lagged year-over-year US CPI inflation (Shiller / BLS historical CPI archive, strictly lagged 45 days).
+5. **1-year inflation momentum (`INFLATION_SURPRISE`):** 45-day-lagged YoY CPI minus its 3-year trailing mean.
+6. **Yield-curve slope 10Y minus 3M (`TERM_SLOPE_10Y3M`):** Long-term US Treasury yield (10Y constant-maturity `H.15` daily from 1962; Shiller monthly 10Y yield lagged 45 days pre-1962) minus `SHORT_RATE`.
+7. **Yield-curve inversion depth & duration (`INVERSION_STREAK`):** Share of the past 252 sessions where `TERM_SLOPE_10Y3M < 0` (classic pre-recession lead of 6–18 months).
+8. **Yield-curve 10Y minus 2Y slope (`TERM_SLOPE_10Y2Y`):** 10Y minus 2Y Treasury yield (`H.15` daily since Jun 1976; `0` neutral impute with availability indicator or `0.5 * TERM_SLOPE_10Y3M` pre-1976, documented in `data13.py`).
+9. **Long-rate 6-month shock (`LONG_RATE_CHANGE_6M`):** 126-session change in 10Y Treasury yield (duration valuation shock, as in 1987 and 2022).
+10. **Rate volatility (`RATE_VOL_3M`):** 63-session realized volatility of daily 10Y yield changes (or 12-month rolling std pre-1962), log-ratio to expanding median.
+11. **Corporate credit default spread (`CREDIT_SPREAD_BAA_AAA`):** Moody's Seasoned Baa minus Aaa corporate bond yield (`H.15` / Fed historical archive, 1926–2026, lagged 1 day daily / 45 days monthly).
+12. **Credit-spread 6-month widening (`CREDIT_WIDEN_6M`):** 126-session change in Baa minus Aaa spread, scaled by expanding median spread.
+13. **Corporate-to-Treasury spread (`CREDIT_OVER_TREASURY`):** Moody's Baa corporate yield minus 10Y Treasury yield.
+14. **Equity risk premium / Excess CAPE yield (`EXCESS_EARNINGS_YIELD`):** 90-day-lagged Shiller S&P 500 cyclically adjusted 10-year real earnings yield (`1 / CAPE`, computed strictly from 90-day-lagged real earnings and day-`t` real index level) minus real 10Y yield (`10Y - lagged YoY CPI`).
+
+*Secondary non-primary diagnostic only:* Chicago Fed `NFCI` (`1971–2026`, lagged 7 days) is evaluated only in a separate sensitivity check (`check_nfci`) and excluded from the primary 14 features because `NFCI` factor loadings are estimated by the publisher over the full historical sample.
+
+## 4. Feature Regimes & Architectures Compared
+
+- **Feature regimes (`3`):**
+  1. `PRICE` (`27` inputs from Round 12: `13` own-series + `14` cross-industry internal structure)
+  2. `MACRO` (`14` exogenous inputs above + `3` own-series swing controls = `17` inputs, isolating exogenous value beyond swing)
+  3. `JOINT` (`27` `PRICE` + `14` `MACRO` = `41` inputs)
+- **Architectures tested under identical 5-year causal refits (`1960–1989` validation, `1990–2026` test):**
+  - Baselines: `SWING` (3 swing inputs), `LOGIT_MACRO` (logistic regression on `MACRO`), `LOGIT_JOINT` (logistic regression on `JOINT`)
+  - Structural & neural models on `JOINT` (and `MACRO` ablation for top structural architectures):
+    1. `DENSE` (fixed MLP `d-32-16-1`)
+    2. `MEMORY` (52-week GRU `16` units)
+    3. `RESERVOIR` (`300`-unit leaky echo-state network with ridge-regularized logistic readout)
+    4. `REWIRING` (dynamic sparse training `d-96-48-1` at `10%` density, prune-and-grow every `100` steps)
+    5. `GROWING` (constructive cascade neuron addition + pruning)
+    6. `EVOLUTION` (neuro-evolution of free topologies & recurrent connections, `120` population x `60` generations with connection-cost penalty)
+    7. `PLASTIC` (continual week-by-week learner from `1926` onward with low-utility neuron replacement)
+    8. `COMMITTEE` (equal mean log-odds of the seven neural architectures)
+
+## 5. Pre-Registered Selection and Primary Hypothesis Tests
+
+1. **Candidate Selection (`1960–1989` US validation window only):**
+   - Among the `JOINT` neural models (`1`–`7` above), the single model with the best validation log-loss (`1960–1989`, `50` US series) is locked as `CANDIDATE_JOINT` before `1990–2026` test forecasts are scored.
+2. **Primary Test 1 — Out-of-Sample Crash Detection on Fresh Country Holdout (`1990–2026`):**
+   - Compare ROC AUC of `CANDIDATE_JOINT` against `SWING` across the untouched `FRESH-COUNTRIES` equity holdout (`2,000` calendar-year block-bootstrap resamples, two-sided `p`).
+   - Also report paired `CANDIDATE_JOINT` vs. `CANDIDATE_PRICE` delta-AUC on both `FRESH-COUNTRIES` and the `54`-series Round-12 panel.
+3. **Primary Test 2 — Out-of-Sample Drawdown Protection Without Growth Drag (`1990–2026`):**
+   - Apply the exact Round-12 causal sizing rule (`w_t = clip(train_base_rate / p_t, 0, 1)` in `0.2` steps, 1-session trade lag, `0.05%` cost, cash in US T-bills) on `FRESH-COUNTRIES`. Passes **only if** (a) mean log max-drawdown beats `>= 63`-session common time-shifted schedules (`Holm p < 0.05` across Primary Tests 1 and 2) **and** (b) mean annualized log growth `>=` the matched constant-share benchmark.
+4. **Pre-Registered Peak-Warning & Crypto-Transfer Diagnostics (Secondary):**
+   - **Market-peak diagnostic:** Predicted collapse probability vs. training base rate on the exact pre-crash peak day before the six MSCI World collapses since 1998 (`1998`, `2000`, `2007`, `2011`, `2020`, `2022`) plus `1973` and `1987`.
+   - **Crypto transfer (`2016–2026`, blind zero-retraining + macro-stress gate):** Unretrained `CANDIDATE_JOINT` transferred to the survivorship-free Binance coin panel (`30%` collapse in `63` sessions) and Bitcoin.
+5. **Independent Second-Program Verification:**
+   - Every primary and secondary metric must be independently recomputed from raw files by a separate reviewer on a distinct model family before folding into `research/` and `paper/`.

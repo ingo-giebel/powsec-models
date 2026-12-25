@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.12.1"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -26,7 +26,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [`_extensions`](_extensions) | Quarto `arxiv` format extension templates, partials, and Lua shortcodes |
 | [`_quarto.yml`](_quarto.yml) | Quarto project and `arxiv-pdf` build configuration |
 | [arxiv.sty](arxiv.sty) | LaTeX preprint style package |
-| [`figures`](figures/README.md) | Fifty-seven figures drawn from the sealed report and the forecast results, and the four original figures of the simulation program (`fig1`--`fig4`) |
+| [`figures`](figures/README.md) | Fifty-nine figures drawn from the sealed report and the forecast results, and the four original figures of the simulation program (`fig1`--`fig4`) |
 | [orcidlink.sty](orcidlink.sty) | LaTeX macro package for ORCID author links |
 | [paper.pdf](paper.pdf) | Compiled standalone `v2.1.0` follow-up manuscript PDF |
 | [paper.qmd](paper.qmd) | Manuscript source with all sections, tables, figures and appendices |
@@ -34,7 +34,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [preamble.tex](preamble.tex) | LaTeX preamble packages (`amsmath`, `amssymb`, `mathtools`, `bm`, `booktabs`, `longtable`, `graphicx`, `placeins`) and float rules |
 | [index-terms.csv](index-terms.csv) | Terms of the index with the words that mark them in the text |
 | [index.lua](index.lua) | Filter that sets the marks of the index |
-| [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (119 entries, 117 cited in the rendered paper: 54 extracted from canonical CSL-JSON records in `literature/`, the February study, and 64 references for the forecasts, the value of a call, alarms, networks, textbook and outlook checked against Crossref or arXiv, two of which remain uncited) |
+| [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (122 entries, 120 cited in the rendered paper: 54 extracted from canonical CSL-JSON records in `literature/`, the February study, and 67 references for the forecasts, the value of a call, alarms, networks, macro-credit indicators, textbook and outlook checked against Crossref or arXiv, two of which remain uncited) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Reproduce the empirical artifacts

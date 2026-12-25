@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.100.0"
+version: "0.101.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261225-008
+
+```yaml
+id: "CHG-20261225-008"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.115.0`) to mark Track `M5.1` (Round 13 / Strategy test 9 exogenous macro-credit study and independent recalculation) completed and published as a negative finding and advance Track `M5.2` (coupled simulation realism repairs) as active.
 
 ## CHG-20261225-007
 

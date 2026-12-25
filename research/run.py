@@ -50,7 +50,7 @@ NETWORKS_5, VALUE_5 = "round5/neural", "round5/value"
 MEMORY_5, SECOND_5 = "round5/short-memory", "round5/lead-check"
 STRATEGY_5, STRATEGY_6, STRATEGY_7 = "round5/strategy", "round6", "round7"
 STRATEGY_8, STRATEGY_9, STRATEGY_10 = "round8", "round9", "round10"
-STRATEGY_11, STRATEGY_12 = "round11", "round12"
+STRATEGY_11, STRATEGY_12, STRATEGY_13 = "round11", "round12", "round13"
 STRATEGY_AUDIT, CORRECTION = "round5/strategy-audit", "round5/audit-fold"
 FITS = ["scripts/run_nets.py", "real"]
 TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
@@ -297,6 +297,23 @@ NETWORKS = {
     "check-round-12-audit": (f"{STRATEGY_12}/check", ["recalc12.py", "C"], None, {}),
     "check-round-12-transfer": (f"{STRATEGY_12}/check", ["recalc12.py", "D"], None, {}),
     "check-round-12-sensitivity": (f"{STRATEGY_12}/check", ["recalc12.py", "E"], None, {}),
+    "round-13-strategy-inputs": (STRATEGY_13, ["code/data13.py"], None, {}),
+    "round-13-strategy-causal": (STRATEGY_13, ["code/causal13.py"], None, {}),
+    "round-13-strategy-control": (STRATEGY_13, ["code/quick13.py"], None, {}),
+    "round-13-strategy-training": (STRATEGY_13, ["code/run13.py"], "run13.log", {}),
+    "round-13-strategy-choice": (STRATEGY_13, ["code/val13.py"], "val13.log", {}),
+    "round-13-strategy": (STRATEGY_13, ["code/test13.py"], "test13.log", {}),
+    "round-13-strategy-coins": (STRATEGY_13, ["code/coins13.py"], None, {}),
+    "round-13-strategy-transfer": (STRATEGY_13, ["code/later13.py"], "later13.log", {}),
+    "check-round-13-own": (f"{STRATEGY_13}/check", ["recalc13.py", "A"], None, {}),
+    "check-round-13-raw": (f"{STRATEGY_13}/check", ["recalc13.py", "raw"], None, {}),
+    "check-round-13-money": (f"{STRATEGY_13}/check", ["recalc13.py", "money"], None, {}),
+    "check-round-13-equity": (f"{STRATEGY_13}/check", ["recalc13.py", "equity"], None, {}),
+    "check-round-13-coinraw": (f"{STRATEGY_13}/check", ["recalc13.py", "coinraw"], None, {}),
+    "check-round-13-coins": (f"{STRATEGY_13}/check", ["recalc13.py", "coins"], None, {}),
+    "check-round-13-audit": (f"{STRATEGY_13}/check", ["recalc13.py", "audit"], None, {}),
+    "check-round-13-supplement": (f"{STRATEGY_13}/check", ["recalc13.py", "supplement"], None, {}),
+    "check-round-13": (f"{STRATEGY_13}/check", ["recalc13.py", "B"], None, {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),
@@ -320,6 +337,7 @@ NETWORK = {
     "round-11-strategy-fetch-dvol": (STRATEGY_11, ["code/fetch11.py", "dvol"], None, {}),
     "round-11-strategy-fetch-margin": (STRATEGY_11, ["code/fetch11.py", "margin"], None, {}),
     "round-12-strategy-fetch": (STRATEGY_12, ["code/fetch12.py"], None, {}),
+    "round-13-strategy-fetch": (STRATEGY_13, ["code/fetch13.py"], None, {}),
 }  # fmt: skip
 STEPS = OFFLINE | NETWORKS | NETWORK
 # A program without data must stop at a missing file, argument or connection, never earlier.
@@ -366,6 +384,7 @@ SEALS = (
     ("round-6-strategy/PLAN-B.txt", None, "ee389a8be07613c9a544eca53e89f8ad7a7ca9c1d56487cbea9b7e907817be75"),
     ("round-7-strategy/PLAN-B.txt", None, "9e47e5a0d5abf4c9725230e449a4b1929e1cf862a1f10ce74d8d6c5f589be510"),
     ("round-8-strategy/PLAN-B.txt", None, "fc12417e0decaa6b478715e35abe0e5830383d156f81da2e3b5937b14748574a"),
+    ("round-13-strategy/AMENDMENTS.txt", 4068, "3dfba0b0cbf602964afeef62a2bdf20c7e6be54006c5890dd4a5c8f477878f9c"),
 )  # fmt: skip
 CORRECTED = "btc-spot-and-ai-index-daily-2023-2026"
 
@@ -484,6 +503,9 @@ def prepare(work, inputs=None, results=False):
         f"{STRATEGY_11}/check",
         f"{STRATEGY_12}/data",
         f"{STRATEGY_12}/check",
+        f"{STRATEGY_13}/data/fred",
+        f"{STRATEGY_13}/data/yahoo",
+        f"{STRATEGY_13}/check",
     ):
         (work / folder).mkdir(parents=True, exist_ok=True)
     link(REPOSITORY, work / "repository")
@@ -514,6 +536,8 @@ def prepare(work, inputs=None, results=False):
         target.write_bytes(data)
         if target.name.endswith("_CSV.zip"):
             shutil.unpack_archive(target, target.parent / f"x_{target.name[:-8]}")
+        if target.name == "fed_h15.zip":
+            shutil.unpack_archive(target, target.parent / "x_fed_h15")
 
 
 def price_record(work):
@@ -588,6 +612,8 @@ def step(work, names):
             drop_copy(work / RISK / "results.json")
         if name == "round-5-value":
             drop_copy(work / VALUE_5 / "decision.json")
+        if name == "round-13-strategy":
+            drop_copy(work / STRATEGY_13 / "test13.json")
         run = subprocess.run(
             [sys.executable, "-B", *arguments],
             cwd=work / folder,

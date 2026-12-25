@@ -2,7 +2,7 @@
 title: "PoW Security Models data sources of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -16,7 +16,7 @@ This document names the sources of the data behind the forecast tests, says when
 
 ## 1. How we obtained the data
 
-All data are publicly available. We downloaded them on December 23 and 24, 2026 (UTC) through the public interfaces of the providers, without an account or a key. The raw data are not part of this repository. It holds the programs that download them, a description of each file, and results that we computed ourselves. The result files contain a few single prices, where one day decided a result.
+All data are publicly available. We downloaded them on December 23, 24, and 25, 2026 (UTC) through the public interfaces of the providers, without an account or a key. The raw data are not part of this repository. It holds the programs that download them, a description of each file, and results that we computed ourselves. The result files contain a few single prices, where one day decided a result.
 
 ## 2. Sources
 
@@ -36,20 +36,22 @@ Table 1 lists the sources. The first comparison and the development of round 1 u
 | Deribit | Index of the swings expected by option traders (DVOL) | 3 | 23, 24 | [Documentation](https://docs.deribit.com/) |
 | Bybit | Funding rates of two futures contracts | 2 | 23 | [Funding rates](https://bybit-exchange.github.io/docs/v5/market/history-fund-rate) |
 | US Treasury | Yields for two and ten years, real yield for ten years, cash balance of the government | 34 | 24 | [Yields](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve), [cash balance](https://fiscaldata.treasury.gov/api-documentation/) |
-| Federal Reserve Board | Balance sheet and dates of the interest-rate meetings; money supply M2; distribution of household wealth | 14 | 24 | [Data download](https://www.federalreserve.gov/datadownload/), [meetings](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |
+| Federal Reserve Board | Balance sheet and dates of the interest-rate meetings; money supply M2; distribution of household wealth; H.15 selected interest rates (strategy test 9) | 15 | 24, 25 | [Data download](https://www.federalreserve.gov/datadownload/), [meetings](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |
 | Federal Reserve Bank of New York | Reverse repurchase operations | 14 | 24 | [Markets data](https://markets.newyorkfed.org/static/docs/markets-api.html) |
+| Federal Reserve Bank of St. Louis (FRED) | Strategy test 9: Moody's Seasoned Aaa and Baa corporate bond yields (`AAA`, `BAA`, `DAAA`, `DBAA`) | 4 | 25 | [FRED](https://fred.stlouisfed.org/) |
+| Federal Reserve Bank of Chicago | Strategy test 9: National Financial Conditions Index (`NFCI`, sensitivity check) | 1 | 25 | [NFCI](https://www.chicagofed.org/research/data/nfci/current-data) |
 | Office of Management and Budget | Yearly calendar of statistical releases | 16 | 24 | [Address in the program](round-4-global/fetch.py) |
 | Office of Financial Research | Financial Stress Index and the list of its revisions | 2 | 24 | [Index](https://www.financialresearch.gov/financial-stress-index/) |
 | European Central Bank | Reference rate of the euro in dollars; money supply M3 of the euro area; balance sheet of the euro system | 3 | 24 | [Data portal](https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A) |
-| Yahoo Finance | Strategy tests: daily prices of funds, shares, currencies, raw materials and volatility indices; funds with dividends; 98 markets for the bubble network; MSCI World since 1972 | 141 | 24, 25 | [Charts](https://finance.yahoo.com/) |
-| Kenneth R. French, Dartmouth College | Strategy test 8: daily returns of 49 US industries, the US market and five regions | 7 | 24 | [Data library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) |
+| Yahoo Finance | Strategy tests: daily prices of funds, shares, currencies, raw materials and volatility indices; funds with dividends; 98 markets for the bubble network; MSCI World since 1972; 15 single-country equity indices and four Treasury yield series (strategy test 9) | 161 | 24, 25 | [Charts](https://finance.yahoo.com/) |
+| Kenneth R. French, Dartmouth College | Strategy tests 8 and 9: daily returns of 49 US industries, the US market and five regions | 14 | 24 | [Data library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html) |
 | Wikimedia | Strategy tests: daily views of nine English Wikipedia articles | 9 | 24 | [Pageviews](https://wikimedia.org/api/rest_v1/) |
 | DefiLlama | Strategy tests: supply of dollar tokens; list of thefts | 2 | 24 | [Stablecoins](https://defillama.com/stablecoins), [hacks](https://defillama.com/hacks) |
 | Alternative.me | Strategy tests: Fear and Greed Index | 1 | 24 | [Index](https://alternative.me/crypto/fear-and-greed-index/) |
 | Bureau of Labor Statistics | Strategy tests: unemployment rate, payrolls, temporary jobs, electricity price | 2 | 24 | [Public data interface](https://www.bls.gov/developers/) |
 | Ministry of Finance Japan | Strategy tests: yields of Japanese government bonds | 2 | 24 | [Interest rates](https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/) |
 | Commodity Futures Trading Commission | Strategy tests: positions in yen futures | 1 | 24 | [Public reporting](https://publicreporting.cftc.gov/) |
-| Shiller | Strategy tests: yield of US shares above that of bonds, from long-run earnings | 1 | 24 | [Online data](https://shillerdata.com/) |
+| Shiller | Strategy tests: yield of US shares above that of bonds, from long-run earnings; monthly S&P 500 earnings, price, CPI and long rate CSV mirror (strategy test 9) | 2 | 24, 25 | [Online data](https://shillerdata.com/) |
 | Economic Policy Uncertainty | Strategy tests: daily index for the United States | 1 | 24 | [Index](https://www.policyuncertainty.com/) |
 | Caldara and Iacoviello | Strategy tests: daily index of geopolitical risk | 1 | 24 | [Index](https://www.matteoiacoviello.com/gpr.htm) |
 
@@ -94,7 +96,7 @@ In the strategy tests, three kinds of data are missing because the servers refus
 
 ## 5. Files
 
-The list [inputs.csv](inputs.csv) holds 349 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Four files are copies of earlier ones. Two tables of the strategy tests are Excel files that we converted from an older format.
+The list [inputs.csv](inputs.csv) holds 383 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Twelve files are copies of earlier ones (four within earlier rounds and eight copied from strategy test 8 into strategy test 9). Two tables of the strategy tests are Excel files that we converted from an older format.
 
 ## 6. What differs in a new download
 

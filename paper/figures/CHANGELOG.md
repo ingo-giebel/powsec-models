@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.27.0"
+version: "0.28.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261225-002
+
+```yaml
+id: "CHG-20261225-002"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Adds study plates 58 and 59 (`study-58-macro`, `study-59-regimes`): paired `PRICE`/`JOINT`/`MACRO` detection and drawdown vs. growth on 12 untouched countries, US validation decade regime shifts, post-1989 panel generalization, and eight retrospective peak diagnostics.
 
 ## CHG-20261225-001
 

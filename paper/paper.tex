@@ -337,9 +337,12 @@ the warnings did not help. We also trained a rhythm-free price network
 for great falls: on 483 coins, it did no better than chance. On a
 century of shares, ten kinds of networks, among them some that rebuild
 themselves, saw danger better than chance, but not clearly better than
-the size of the latest swings. From December 28, 2026, the strategies
-must prove themselves with play money. We also calculate how good
-forecasts must become, and which data and models could get them there.
+the size of the latest swings; adding 14 US interest-rate, yield-curve,
+credit-spread and valuation signals lowered post-1989 accuracy on 12
+untouched countries and failed both primary tests. From December 28,
+2026, the strategies must prove themselves with play money. We also
+calculate how good forecasts must become, and which data and models
+could get them there.
 
 \begin{center}
 \includegraphics[width=0.94\linewidth]{figures/study-28-strategies.pdf}
@@ -429,9 +432,12 @@ not help (Section~\ref{sec-general}). And a network that looks for
 \index{Great fall}great falls in the price alone, without any rhythm,
 did no better than chance on 483 coins (Section~\ref{sec-storm}). For
 shares, there is a century of data; there, danger can be recognized, but
-mostly when the fall has already begun (Section~\ref{sec-shares}). And
-no result on past prices can prove that a strategy will work: we knew
-the past when we built the models (Section~\ref{sec-limits}).
+mostly when the fall has already begun (Section~\ref{sec-shares}), and
+adding US interest rates, \index{Credit spread}credit spreads and
+valuation signals lowered out-of-sample accuracy on 12 untouched
+countries (Section~\ref{sec-macro-shares}). And no result on past prices
+can prove that a strategy will work: we knew the past when we built the
+models (Section~\ref{sec-limits}).
 
 \textbf{What comes next.} Section~\ref{sec-outlook} calculates how good
 a forecast must be, what a better warning would be worth, and which data
@@ -505,14 +511,14 @@ size easier to forecast than their direction (Bollerslev 1986; Corsi
 2009). For Bitcoin, others have already extended such models (Zahid et
 al. 2022), described weekly patterns in price swings (Hansen et al.
 2022) and compared models for transaction fees (Ma and Mahmoudinia
-2025). In one study, the best of twelve \index{Neural network}neural
-networks fed with ten-minute data had an error about 10\% below that of
-the usual regression for swings over seven days; for one day, all twelve
-were at least 7\% worse (Huang et al. 2024). Our models are therefore
-not new in kind. New are the tests against many simple rules over long
-periods. A forecast should be judged by whether it beats a simple
-alternative on data it \index{Out of sample}has not seen (Diebold and
-Mariano 1995; Clark and West 2007).
+2025). In one study, the best of twelve neural networks fed with
+ten-minute data had an error about 10\% below that of the usual
+regression for swings over seven days; for one day, all twelve were at
+least 7\% worse (Huang et al. 2024). Our models are therefore not new in
+kind. New are the tests against many simple rules over long periods. A
+forecast should be judged by whether it beats a simple alternative on
+data it \index{Out of sample}has not seen (Diebold and Mariano 1995;
+Clark and West 2007).
 
 \textbf{The value of a forecast.} How should one score a call when some
 events are rare and expensive? Four lines of work answer this, and we
@@ -784,8 +790,8 @@ day. Red: the model expects less than usual from bitcoin.}
 length and its height from past prices, without any calendar of
 \index{Halving}halvings.
 
-\textbf{Construction.} The expected \index{Surprise}surprise is a wave
-with two \index{Units and weights}weights:
+\textbf{Construction.} The expected surprise is a wave with two
+\index{Units and weights}weights:
 
 \[z_t = a \sin\!\left(\frac{2\pi t}{T}\right) + b \cos\!\left(\frac{2\pi t}{T}\right).\]
 
@@ -820,9 +826,8 @@ Alone, the rhythm turned \$100,000 into \$2.7 million.
 \caption{\label{fig-bubble}The
 \index{Bubble}\index{Bubble network}bubble network with every unit and
 \index{Connection}connection. \index{Input, feature}Inputs and outputs
-are measured in units of the market's own
-\index{Swing, volatility}swing. Below: the three steps of
-\index{Gradient descent, training}training.}
+are measured in units of the market's own swing. Below: the three steps
+of \index{Gradient descent, training}training.}
 
 \end{figure}%
 
@@ -999,15 +1004,15 @@ this means a fall of about 21\%. Measured in each market's own swings,
 great falls occur at a more comparable rate across assets---about 10.5\%
 of eligible coin-days---than fixed percentage drops do.
 
-\textbf{Construction} (Figure~\ref{fig-stormnet}). The 14
-\index{Input, feature}inputs are those of the bubble network. The
-\index{Layer}layers have 24 and 12 units with \index{Tanh, sigmoid}tanh
-and one output, together 673 weights. A forecast is the average of 15
-networks. They learn from every fifth eligible session of the 98 markets
-and of the Binance \index{Stable coin}Tether coins after each coin's
-first 252 trading days (107,870
-\index{Gradient descent, training}training rows for 2020 and 199,797 for
-2026), refitted every January on outcomes already completed by then.
+\textbf{Construction} (Figure~\ref{fig-stormnet}). The 14 inputs are
+those of the bubble network. The \index{Layer}layers have 24 and 12
+units with \index{Tanh, sigmoid}tanh and one output, together 673
+weights. A forecast is the average of 15 networks. They learn from every
+fifth eligible session of the 98 markets and of the Binance
+\index{Stable coin}Tether coins after each coin's first 252 trading days
+(107,870 \index{Gradient descent, training}training rows for 2020 and
+199,797 for 2026), refitted every January on outcomes already completed
+by then.
 
 \textbf{From danger to position.} The target
 \index{Exposure, share held}share held is the training base rate divided
@@ -1284,9 +1289,8 @@ with somebody who knows the next 30 days?
   >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0800}}
   >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0800}}@{}}
 \caption{Value of the calls, January 2020 to December 2026. ``Against
-itself'' compares with the same calls at other times. The
-\index{Correction for many tests (Holm)}corrected \(p\) of the
-chimpanzees allows for 17 strategies (Holm), that of the
+itself'' compares with the same calls at other times. The corrected
+\(p\) of the chimpanzees allows for 17 strategies (Holm), that of the
 \index{Joint model}joint model for 21; the other two \(p\)-values are
 not corrected. The rhythm was recalculated with a slightly different
 program (\$2.72 million). The last two rows need no
@@ -2462,6 +2466,265 @@ coins from March 2021 to December 2026; a fall of 30\% took the place of
 10\%. It reached 0.53, hardly better than chance. The swing alone
 reached 0.65, mainly because wild coins fall deeper. What a network
 learns from shares does not simply carry over.
+
+\subsection{Do interest rates, credit spreads and valuation warn
+earlier?}\label{sec-macro-shares}
+
+\textbf{The question.} Price-only networks stood silent at pre-crash
+highs in Section~\ref{sec-shares}. Classic macro-financial indicators
+move \emph{before} equity prices break: an inverted Treasury
+\index{Yield curve}yield curve precedes recessions (Estrella and Mishkin
+1998), widening corporate \index{Credit spread}credit spreads signal
+tightening financial-sector risk capacity (Gilchrist and Zakrajšek
+2012), and elevated cyclically adjusted price-to-earnings multiples (low
+\index{CAPE, cyclically adjusted earnings yield}excess CAPE earnings
+yields) precede weak long-run returns (Campbell and Shiller 1998). In
+our ninth strategy test (\texttt{research/round-13-strategy}), we added
+14 causal US exogenous \index{Input, feature}inputs---short-rate level,
+tightening and acceleration, \index{Real interest rate}real short rate,
+inflation \index{Surprise}surprise, 10Y--3M and 10Y--2Y yield-curve
+slopes, 1-year inversion share, 6-month long-rate shock, 3-month rate
+\index{Swing, volatility}volatility, Moody's Baa--Aaa and Baa--10Y
+credit spreads with 6-month widening, and excess CAPE earnings
+yield---to the seven frozen Round-12 neural architectures
+(\texttt{DENSE}, \texttt{MEMORY}, \texttt{RESERVOIR}, \texttt{REWIRING},
+\texttt{GROWING}, \texttt{EVOLUTION}, \texttt{PLASTIC}), comparing
+\texttt{PRICE} (27 inputs), \texttt{MACRO} (14 macro + 3 swing inputs),
+and \texttt{JOINT} (41 inputs) under identical five-year causal US
+refits. Because the 1990--2026 Round-12 equity panel had already been
+evaluated once, we locked candidate selection to 1960--1989 US
+\index{Validation years}validation (\texttt{72,698} cases,
+\texttt{21.3\%} \index{Collapse}collapses) and ran both primary tests
+once on an untouched holdout of 12 single-country equity indices
+starting by 1995 (UK, Germany, France, Japan, Canada, Australia,
+Switzerland, Netherlands, Hong Kong, Singapore, Mexico, Brazil;
+\texttt{21,099} weekly cases from 1990 to October 2026, \texttt{20.1\%}
+collapses).
+
+\textbf{Both primary tests failed.} On 1960--1989 US validation, the
+\index{Bred network, evolution}bred network on combined inputs
+(\texttt{EVOLUTION\ JOINT}) led the seven neural architectures
+(\texttt{+0.0113} \index{Bit, doubling}bits over \texttt{SWING},
+\index{Area under the ROC curve (AUC)}AUC \texttt{0.644}) and became the
+pre-registered candidate. Evaluated once on the 12 untouched countries:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Primary test 1 (detection vs.~\texttt{SWING}): failed.}
+  \texttt{EVOLUTION\ JOINT} reached AUC 0.645 (95\% CI
+  \([0.581, 0.702]\)) against 0.655 (\([0.582, 0.717]\)) for
+  \texttt{SWING} (\(\Delta = -0.010\), two-sided \(p = 0.631\),
+  \index{Correction for many tests (Holm)}Holm-adjusted 0.631).
+\item
+  \textbf{Primary test 2 (drawdown protection without growth drag):
+  failed.} Using the exact Round-12 sizing rule (0.2 trade-change
+  threshold, 1-session lag, 0.05\% cost, cash in US Treasury bills),
+  \texttt{EVOLUTION\ JOINT} cut mean largest fall to −55.6\% versus
+  −57.0\% for its matched constant share and −64.1\% always held
+  (\(p = 0.021\) across 1,553 common shifts, Holm-adjusted 0.0425;
+  \(p = 0.040\) across all 1,830 shifts), but its cumulative mean log
+  growth (1.80, annualized 0.0520) trailed both the matched constant
+  share (1.94, annualized 0.0562) and always held (2.01), failing the
+  growth requirement (Figure~\ref{fig-macro}).
+\end{itemize}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-58-macro.pdf}
+
+}
+
+\caption{\label{fig-macro}Twelve untouched countries, 1990 to October
+2026 (21,099 weekly cases). Left: paired comparison of Price, Joint
+(Price + Macro), and Macro crash-detection AUC across architectures
+against Swing (dotted line), with 95\% confidence intervals on Joint;
+adding US macro inputs lowers post-1989 AUC in every paired
+\index{Architecture}architecture. Right: mean largest fall against
+cumulative mean log growth; the shaded upper-right pass zone requires
+both smaller fall and at least constant-share growth.}
+
+\end{figure}%
+
+\textbf{Adding US macro inputs lowered post-1989 accuracy across every
+paired architecture.} Comparing identical architectures on the 12 fresh
+countries (Table~\ref{tbl-macro-ablation}, Figure~\ref{fig-macro}),
+\texttt{EVOLUTION\ JOINT} trailed \texttt{EVOLUTION\ PRICE} (0.645
+vs.~0.670, \(\Delta = -0.026\), \(p = 0.106\)) while outperforming
+\texttt{EVOLUTION\ MACRO} (0.619, \(\Delta = +0.025\), \(p = 0.173\)).
+Every one of the nine paired models (\texttt{LOGIT}, the seven
+\index{Neural network}neural networks, and their \texttt{COMMITTEE})
+lost AUC when US macro inputs were added to \texttt{PRICE}. The same
+ordering held across all secondary equity panels: the 54 Round-12 series
+(0.684 \texttt{JOINT} vs.~0.693 \texttt{PRICE} and 0.668
+\texttt{SWING}), the three late-starting countries Sweden, Korea and
+Taiwan (0.666 vs.~0.699 \texttt{PRICE} and 0.668 \texttt{SWING}), and
+\index{MSCI World}MSCI World (0.648 vs.~0.693 \texttt{PRICE} and 0.656
+\texttt{SWING}). Adding the Chicago Fed
+\index{Financial conditions index (NFCI)}National Financial Conditions
+Index (\texttt{NFCI}, lagged seven days) to \texttt{SWING} in a
+secondary check on the 12 fresh countries likewise lowered AUC from
+0.661 to 0.654 (\(p = 0.544\)).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.3000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0900}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1200}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1500}}@{}}
+\caption{Paired \index{Ablation}ablation of the validation-selected bred
+network (\protect\texttt{EVOLUTION}) across all post-1989 equity panels
+and zero-retraining coin \index{Pretraining, transfer learning}transfer
+(\protect\texttt{test13.json}, \protect\texttt{later13.json}). Only the
+first row is pre-registered primary; two-sided paired year-block
+\index{Bootstrap, resampling}bootstrap \(p\)-values compare
+\protect\texttt{JOINT} against \protect\texttt{PRICE} (quarter blocks on
+coins, where \protect\texttt{JOINT} vs.~\protect\texttt{SWING} has
+\(p = 0.005\)).}\label{tbl-macro-ablation}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Panel
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Cases
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Swing
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Bred Price
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Bred Joint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Bred Macro
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Joint − Price (\(p\))
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Panel
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Cases
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Swing
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Bred Price
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Bred Joint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Bred Macro
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Joint − Price (\(p\))
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{12 fresh countries (primary)} & 21,099 & 0.655 & 0.670 &
+\textbf{0.645} & 0.619 & −0.026 (0.106) \\
+54 Round-12 series & 98,867 & 0.668 & 0.693 & 0.684 & 0.654 & −0.009
+(0.452) \\
+3 late countries (SE, KR, TW) & 3,517 & 0.668 & 0.699 & 0.666 & 0.632 &
+−0.033 (0.049) \\
+MSCI World & 1,843 & 0.656 & 0.693 & 0.648 & 0.611 & −0.045 (0.077) \\
+389 coins (2021--2026 transfer) & 52,588 & 0.654 & 0.576 & 0.533 & 0.490
+& −0.042 (---) \\
+\end{longtable}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-59-regimes.pdf}
+
+}
+
+\caption{\label{fig-regimes}\index{Regime}Regime shift and retrospective
+peak diagnostics. Top left: 1960s, 1970s and 1980s US validation
+log-score gain over Swing shows macro features won only during the
+1970--1989 inflation and rate-shock decades. Bottom left: post-1989 AUC
+across all five out-of-sample panels shows Price above Joint and Macro
+everywhere. Right: forecast at the high divided by the pooled US
+training rate (\textasciitilde23\%) across eight retrospective peak
+diagnostics (1973 and 1987 US Market; 1998--2021 Kenneth French
+Developed World).}
+
+\end{figure}%
+
+\textbf{Why macro won before 1990 and failed afterward.} The decade
+breakdown on 1960--1989 US validation explains the sign reversal
+(Figure~\ref{fig-regimes}, top left). \texttt{EVOLUTION\ JOINT} lost
+−0.015 bits against \texttt{SWING} in the 1960s before gaining +0.018
+bits in the 1970s and +0.028 bits in the 1980s---the decades of
+oil-price inflation shocks, double-digit Treasury yields, and
+Volcker-era monetary tightening. After 1989, equity collapses across
+global markets arrived under falling inflation, near-zero policy rates,
+credit-bubble unwinds, or pandemic shocks rather than repeating the
+1970--1989 US tightening regime. In the retrospective peak diagnostic
+table (Figure~\ref{fig-regimes}, right), which evaluates the US Market
+in 1973 and 1987 and Kenneth French Developed World (not MSCI World)
+from 1998 onward using the last weekly forecast on or before each high,
+\texttt{EVOLUTION\ JOINT} stood below the pooled US training rate
+(22.65\%--24.29\%, versus French World's 13.67\% rate) at all eight
+highs (\(0.32\times\) to \(0.92\times\)). Only \texttt{EVOLUTION\ MACRO}
+crossed \(1.0\times\) once (1987, \(1.05\times\)). Six of those eight
+highs reach −10\% within 63 sessions, whereas the 2011 and November 2021
+French World highs lose 7.70\% and 9.96\% within 63 sessions; on actual
+MSCI World peaks, March 2000 reaches \(1.011\times\), January 2022 loses
+13.87\% while remaining silent, and 2011 still misses the 63-session
+threshold.
+
+\textbf{Zero-retraining coin transfer failed more sharply.} Applying the
+frozen January 2020 and January 2025 US snapshots (the 2015 snapshot
+scored 0 cases) to 389 coins across 283 weeks (2021-03-22 to 2026-10-30,
+52,588 cases) gave \texttt{EVOLUTION\ JOINT} AUC 0.533 against 0.654 for
+\texttt{SWING} (\(p = 0.005\)), 0.576 for \texttt{EVOLUTION\ PRICE}, and
+0.490 for \texttt{EVOLUTION\ MACRO} (within-week cross-sectional AUC
+stayed near 0.67 across all models, while across-week timing
+\index{Correlation}correlation dropped from 0.29 for \texttt{SWING} to
+0.04 for \texttt{JOINT} and −0.18 for \texttt{MACRO}; on Bitcoin alone
+over 278 weeks, \texttt{JOINT} scored 0.674 vs.~0.710 for
+\texttt{SWING}).
+
+\textbf{Independent recalculation and limits.} A second program
+(\texttt{research/checks/round-13-second-program/recalc13.py}) built an
+independent blind native-calendar check before reading the production
+code (dynamic \texttt{JOINT} AUC 0.653 vs.~0.671 \texttt{SWING} and
+0.686 \texttt{PRICE}), reproduced all 2,900 recorded JSON fields within
+\(2.8 \times 10^{-14}\) and all 46 Round-12 \texttt{PRICE} controls
+(\(\le 2.4 \times 10^{-7}\)), and verified 0.0 forecast deviation when
+raw prices and macro sources were truncated at 1989-12-29 and
+2007-10-31. Six documented limits govern interpretation
+(\texttt{research/KNOWN-ISSUES.md}, entries 124--131): (1) an initial
+defective runner computed post-1989 forecasts before writing its unread
+validation output and was stopped and replaced before any test score
+existed; (2) forward-filling the 12 fresh countries onto the US calendar
+makes 16,091 of 21,099 windows span 56--69 local sessions and places 555
+signals (19/580 \texttt{EVOLUTION\ JOINT} trades) on local holidays (on
+the 20,543 open local dates with native 63-session labels,
+\texttt{JOINT}/\texttt{SWING} AUC is 0.648/0.659, verdict unchanged;
+Round-12 regions and MSCI World use same-day US structure and apply at
+US close); (3) all macro series are December 2026 published vintages
+with documented series-specific lags (+1 session daily from 1954 for
+H.15 3M T-bill, +35 days monthly H.15/Moody's, +45/+90 days Shiller,
+10-row \texttt{DAAA}/\texttt{DBAA} carry from 1986-01-03), so truncation
+proves code causality rather than unrevised real-time releases, and
+\texttt{PLASTIC}'s early replay sampled up to 58 immature labels
+maturing by 1944 before scored years; (4) 0.2 is a trade-change
+threshold, annualized per-series growth also fails, JSON key
+\texttt{p\_fall\_primary} stores all-shifts \(p = 0.040\) while
+\texttt{test13.py} applies the planned common-shift \(p = 0.021\) (Holm
+0.0425), and 2,000 paired bootstraps use 4,000 score bins; (5) peak
+ratios are retrospective diagnostics on French Developed World from 1998
+onward; and (6) coin transfer uses a weekday grid omitting weekends
+(1,643 windows end early), misses 5 of 12 exact 30\% ties under log
+scaling (exact \texttt{JOINT} AUC 0.533463 vs.~0.533485), implements no
+separate macro-stress \index{Gate}gate, and inherits Round 12's
+\(\ge 380\) eventual-observation filter rather than a survivorship-free
+point-in-time coin screen.
 
 \subsection{Why these results?}\label{sec-reasons}
 
@@ -4068,10 +4331,9 @@ The models of this paper know none of these risks:
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2400}}@{}}
 \caption{Strategies on bitcoin, January 2, 2020 to December 23, 2026,
 with \index{Slippage, trading costs}trading costs. Outside bitcoin, the
-models hold \index{MSCI World}world shares or
-\index{Treasury bills}Treasury bills, the \index{Stop-loss}stop-loss,
-the \index{Moving average}200-day average and
-\index{Volatility targeting}volatility targeting only Treasury
+models hold world shares or \index{Treasury bills}Treasury bills, the
+\index{Stop-loss}stop-loss, the \index{Moving average}200-day average
+and \index{Volatility targeting}volatility targeting only Treasury
 bills.}\label{tbl-book}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -7819,19 +8081,20 @@ Day under 115 blocks, 7 days & Mining power of the last 14 days & 7.4\%
 four risk questions of the networks: stress, interest rates with the
 dollar, the calendar of announcements, and all together. We tried four
 others on the price change and its direction over 1, 7 and 30 days:
-central bank and Treasury money, the real interest rate with the dollar,
-the change in stress, and all together. The data come from the US
-Treasury, the Federal Reserve, the New York Fed, the Office of Financial
-Research, the US release calendar and the European Central Bank. Each
-value enters after its usual release delay, but in today's version, not
-\index{Vintage data}as first published. Without any release delay, no
-fit improved by more than about one point. For the price over 30 days,
-only gains above 1\% to 19\% were detectable, depending on the data. The
-gains with values of the coming days are neither a forecast nor an upper
-limit: for the seven-day swing, 7.7\% turns into \(-3.7\%\) if the model
-learns from 2015 instead of 2011. Links came and went: on days of US
-rate decisions, the price swung 23\% less than usual from 2016 to 2019,
-30\% more until 2022, and as usual since.
+central bank and Treasury money, the \index{Real interest rate}real
+interest rate with the dollar, the change in stress, and all together.
+The data come from the US Treasury, the Federal Reserve, the New York
+Fed, the Office of Financial Research, the US release calendar and the
+European Central Bank. Each value enters after its usual release delay,
+but in today's version, not \index{Vintage data}as first published.
+Without any release delay, no fit improved by more than about one point.
+For the price over 30 days, only gains above 1\% to 19\% were
+detectable, depending on the data. The gains with values of the coming
+days are neither a forecast nor an upper limit: for the seven-day swing,
+7.7\% turns into \(-3.7\%\) if the model learns from 2015 instead of
+2011. Links came and went: on days of US rate decisions, the price swung
+23\% less than usual from 2016 to 2019, 30\% more until 2022, and as
+usual since.
 
 \textbf{The start of the data matters more than any of these series.}
 Since 2023, the one-day swing model has a 13\% higher error than the
@@ -7897,13 +8160,12 @@ Average of the nine statistical models & \(-0.4\%\) & 7.6\% \\
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Reasons.} The errors of two networks had a
-  \index{Correlation}correlation of 0.98 for one day, those of two
-  statistical models 0.90. The first four designs found hardly more than
-  a linear \index{Regression}regression on the same data. The running
-  correction reacted too strongly after wild weeks. About a quarter of
-  the one-day error is noise in the outcome itself, which no model can
-  remove.
+  \textbf{Reasons.} The errors of two networks had a correlation of 0.98
+  for one day, those of two statistical models 0.90. The first four
+  designs found hardly more than a linear \index{Regression}regression
+  on the same data. The running correction reacted too strongly after
+  wild weeks. About a quarter of the one-day error is noise in the
+  outcome itself, which no model can remove.
 \item
   \textbf{The small weighting network} was better than fixed weights for
   one day only, and only since 2023 (5.7\%; before, \(-0.1\%\)). Its
@@ -8924,8 +9186,13 @@ Borrowed positions in bitcoin & Bitfinex & Dec 24 & \\
 Expected volatility from options (DVOL) & Deribit & Dec 24 & \\
 Daily returns of 49 US industries, the US market and five regions, 1926
 to October 2026 & Data library of Kenneth R. French & Dec 24 & \\
-MSCI World index since 1972 & Yahoo Finance & Dec 25 & Stooq, stock
-exchanges \\
+MSCI World index since 1972; 15 single-country equity indices and four
+Treasury yield series (strategy test 9) & Yahoo Finance & Dec 25 &
+Stooq, stock exchanges \\
+Federal Reserve H.15 interest rates, Moody's Aaa/Baa yields
+(\texttt{FRED}), Chicago Fed \texttt{NFCI}, Shiller S\&P 500 CSV mirror
+(strategy test 9) & Federal Reserve Board, St.~Louis Fed (FRED), Chicago
+Fed, Robert Shiller & Dec 25 & These are the original publishers \\
 Strategies: attention, dollar tokens, thefts, Fear and Greed Index &
 Wikimedia, DefiLlama, Alternative.me & Dec 24 & None with the same
 definition \\
@@ -9101,6 +9368,11 @@ Burley, Brent. 2020. {``Practical Hash-Based {Owen} Scrambling.''}
 \emph{Journal of Computer Graphics Techniques (JCGT)} 9 (4): 1--20.
 \url{https://jcgt.org/published/0009/04/01/paper.pdf}.
 
+\bibitem[\citeproctext]{ref-campbell-1998-valuation-ratios}
+Campbell, John Y., and Robert J. Shiller. 1998. {``{Valuation Ratios and
+the Long-Run Stock Market Outlook}.''} \emph{The Journal of Portfolio
+Management} 24 (2): 11--26. \url{https://doi.org/10.3905/jpm.24.2.11}.
+
 \bibitem[\citeproctext]{ref-capponi-2022-evolution-blockchain-lit}
 Capponi, Agostino, Ruizhe Jia, and Ye Wang. 2022. \emph{The Evolution of
 Blockchain: From Lit to Dark}. arXiv Preprint (2202.05779).
@@ -9186,6 +9458,12 @@ Easley, David A., Maureen O'Hara, and Soumya Basu. 2019. {``From Mining
 to Markets: The Evolution of {Bitcoin} Transaction Fees.''}
 \emph{Journal of Financial Economics} 134 (1): 91--109.
 \url{https://doi.org/10.1016/j.jfineco.2019.03.004}.
+
+\bibitem[\citeproctext]{ref-estrella-1998-recessions}
+Estrella, Arturo, and Frederic S. Mishkin. 1998. {``{Predicting U.S.
+Recessions: Financial Variables as Leading Indicators}.''} \emph{Review
+of Economics and Statistics} 80 (1): 45--61.
+\url{https://doi.org/10.1162/003465398557320}.
 
 \bibitem[\citeproctext]{ref-evci-2020-rigging-lottery}
 Evci, Utku, Trevor Gale, Jacob Menick, Pablo Samuel Castro, and Erich
@@ -9278,6 +9556,11 @@ Giebel, Ingo. 2026. \emph{{Quantitative Risk Assessment of Bitcoin's
 Proof-of-Work Security Model}}. Preprint, Version 1.1.0. Zenodo (CERN
 European Organization for Nuclear Research).
 \url{https://doi.org/10.5281/zenodo.18675186}.
+
+\bibitem[\citeproctext]{ref-gilchrist-2012-credit-spreads}
+Gilchrist, Simon, and Egon Zakrajšek. 2012. {``{Credit Spreads and
+Business Cycle Fluctuations}.''} \emph{American Economic Review} 102
+(4): 1692--720. \url{https://doi.org/10.1257/aer.102.4.1692}.
 
 \bibitem[\citeproctext]{ref-girgin-2026-drawdown-protection}
 Girgin, Serhat. 2026. {``{Drawdown Protection in Slow Bear Markets and

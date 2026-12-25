@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.42.1"
+version: "0.43.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+Adds subsection `#sec-macro-shares` reporting Round 13 (`M5.1`, strategy test 9) exogenous macro, yield-curve, credit-spread, and valuation results across 12 untouched countries, Round-12 series, MSCI World, and 389 coins, together with plates 58 and 59 (`study-58-macro`, `study-59-regimes`), three Crossref-verified primary references (`122` BibTeX entries, `120` cited), three new index terms, and recompiled `paper.tex` and `paper.pdf`.
 
 ## CHG-20261225-002
 

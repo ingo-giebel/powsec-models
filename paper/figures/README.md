@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.19.0"
+version: "0.20.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -145,6 +145,10 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-56-rebuilt.svg](study-56-rebuilt.svg) | Study plate 56: networks before and after they rebuilt themselves (SVG) |
 | [study-57-tops.pdf](study-57-tops.pdf) | Study plate 57: alarms around six collapses (PDF) |
 | [study-57-tops.svg](study-57-tops.svg) | Study plate 57: alarms around six collapses (SVG) |
+| [study-58-macro.pdf](study-58-macro.pdf) | Study plate 58: exogenous macro-credit detection and drawdown vs. growth on 12 untouched countries (PDF) |
+| [study-58-macro.svg](study-58-macro.svg) | Study plate 58: exogenous macro-credit detection and drawdown vs. growth on 12 untouched countries (SVG) |
+| [study-59-regimes.pdf](study-59-regimes.pdf) | Study plate 59: US validation decades, post-1989 generalization panels, and eight retrospective peak diagnostics (PDF) |
+| [study-59-regimes.svg](study-59-regimes.svg) | Study plate 59: US validation decades, post-1989 generalization panels, and eight retrospective peak diagnostics (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -396,6 +400,8 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 54 | Programs of the eighth strategy test | Schematic drawings, no measured values. |
 | 55, 57 | [test12-test.json](../../research/round-12-strategy/test12-test.json) | Area under the ROC curve with range from 2,000 resamplings of years; average largest fall in percent; chance divided by the usual frequency. |
 | 56 | [textbook12.json](../../research/round-12-strategy/textbook12.json) | Connections of the first layer; weights of one bred network. |
+| 58 | [test13.json](../../research/round-13-strategy/test13.json) | Paired `PRICE`, `JOINT`, and `MACRO` ROC AUC with 95% year-block bootstrap ranges, mean largest fall in percent, and cumulative mean log growth on 12 untouched countries. |
+| 59 | [val13.json](../../research/round-13-strategy/val13.json), [test13.json](../../research/round-13-strategy/test13.json), [later13.json](../../research/round-13-strategy/later13.json) | US validation log-score gain over `SWING` by decade, post-1989 AUC across five panels, and forecast-to-baseline ratio at eight retrospective market highs. |
 
 ## 5. Original figure assessment
 

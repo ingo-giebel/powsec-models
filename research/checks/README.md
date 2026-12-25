@@ -2,7 +2,7 @@
 title: "PoW Security Models checks of the forecast research"
 document_type: "readme"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -56,6 +56,8 @@ This directory holds programs that try to refute the results: second implementat
 
 **Strategy tests, networks that rebuild themselves.** A [second program](round-12-second-program/README.md) recalculated the eighth test and reviewed its code.
 
+**Strategy tests, exogenous macro-credit networks.** A [second program](round-13-second-program/README.md) ran a blind native-calendar sensitivity check before opening production code, reproduced all 2,900 score fields of the ninth test within `2.8×10⁻¹⁴`, verified zero deviation under raw truncation, and documented six calendar, lag, peak, coin, and audit-trail limitations.
+
 **Simulation, warning signals.** A second program first used only the text of the paper (`recount-stage-text.py`) and did not reach the numbers of the combined signal, because the text left out some rules. After reading the source, it reproduced all 15 rows of the table (`recount.py`). The paper now states these rules.
 
 **Simulation, cause of the collapse.** The simulation was run again with single parts switched off. Two kinds of sales cause the collapse together: withdrawals from funds and forced sales by leveraged traders. This explains the simulation, not the market. The program `channels.py` writes the settings, `no-stock-returns.patch` changes the simulation program for one variant, and `analyze.py`, `ch_table.py` and `bench.py` make the tables. They expect a copy of this repository as working directory and the output of `powsec-cli backtest`, so `run.py` does not repeat them.
@@ -84,6 +86,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-10-second-program](round-10-second-program/README.md) | Second program for the joint model, and code review |
 | [round-11-second-program](round-11-second-program/README.md) | Second program for alarms without a rhythm, and code review |
 | [round-12-second-program](round-12-second-program/README.md) | Second program for networks that rebuild themselves, and code review |
+| [round-13-second-program](round-13-second-program/README.md) | Second program for exogenous macro-credit networks, blind native-calendar check, and code review |
 | [strategy-audit](strategy-audit/README.md) | Audit of the strategy tests, with its output |
 | [strategy-correction](strategy-correction/README.md) | Corrected halving input, effect of rounding, origin of the lead, data of the paper's figure |
 | [plain-units](plain-units) | Swings and fees in plain units, one-year rules for swings and fees, the first choice of swing model, and the count of tests |

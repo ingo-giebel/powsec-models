@@ -2,7 +2,7 @@
 title: "PoW Security Models plans of the forecast tests"
 document_type: "evidence"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -30,7 +30,7 @@ This document lists the plans of the forecast tests with their hashes and times,
 
 ## 2. Plans
 
-Table 1 lists the plans. All times are Central European Time on December 23, 2026, and for rounds 4 and 5 and the strategy tests on December 24. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
+Table 1 lists the plans. All times are Central European Time on December 23, 2026, on December 24 for rounds 4 and 5 and strategy tests 1 to 8, and on December 25, 2026 for strategy test 9. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
 
 **Table 1.** Plans and times. `Plan` links the text, `SHA-256` is the hash of the original, `Logged` the time in our log, `First results` the time of the first result file under this version, and `Changed` what differs in the published text.
 
@@ -75,5 +75,7 @@ Table 1 lists the plans. All times are Central European Time on December 23, 202
 | [Strategy test 6](round-10-strategy/PLAN.txt) | `33679f095989c4d6e2a5c01c7cd1aee73e9de007a8ae8f99b1e64a6385d953c4` | 21:03:55 | 21:06 | Line 2: a name and a reference removed |
 | [Strategy test 7](round-11-strategy/PLAN.txt) | `2e20bd8ee53ce4498b06c77f5de4a280fbd05902583846295682d014948cf43c` | 22:58:23 | 23:00 | Line 2: a name and a reference removed |
 | [Strategy test 8](round-12-strategy/PLAN.txt) | `18c2b9bd750f4fb3f5933ffc7f4bab59a657eaec771c713bbf8d68b353dac8bf` | 23:41:15 | 23:44 | Line 2: a name and a reference removed |
+| [Strategy test 9](round-13-strategy/PLAN.txt) | `a50717261bf2e767094d22200747fa6134621c8ea82aee1499acd47c3895011e` | 2026-12-25 14:51:00 | 2026-12-25 15:59:56 (forecasts) / 16:00 (validation & test) | Line 70: a word became a role |
+| Its [amendments](round-13-strategy/AMENDMENTS.txt), first 4,068 bytes: replacement run before scoring | `3dfba0b0cbf602964afeef62a2bdf20c7e6be54006c5890dd4a5c8f477878f9c` | 2026-12-25 15:39:58 | 2026-12-25 15:59:56 | Post-run recalculation findings appended; first 4,068 bytes unchanged |
 
 The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1, 3, 4 and 5 and of the strategy tests; the one of round 1 also covers round 2. The logs of the networks of round 4, of the value of a forecast and of the first strategy test use UTC, one hour behind the times above. They also list the hashes of programs, data and results.
