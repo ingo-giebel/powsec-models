@@ -2,7 +2,7 @@
 title: "Milestone M3 showcase assets changelog"
 document_type: "changelog"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # Milestone M3 showcase assets changelog
 
 This changelog records additions and updates to milestone M3 showcase assets.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "../M3.html"
+breaking: false
+```
+
+Corrects the printed February 17 fee-rate (`1.4562` sat/vB) and stored-data fee-share (`0.084108`) benchmark controls in [M3](../M3.html) so all seven printed controls match the frozen `2026-02-17` data and reproduce the scorecard RMSEs (`0.67` and `0.039`).
 
 ## CHG-20261225-002
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.39.0"
+version: "0.40.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M3.html"
+  - "M3/CHANGELOG.md"
+  - "M4.html"
+  - "M4/CHANGELOG.md"
+breaking: false
+```
+
+Replaces the printed February 17 fee controls in [M3](M3.html) with the exact cutoff values (`1.4562` sat/vB and `0.084108`) and attributes `Holm p = 0.0024` in [M4](M4.html) to the `1,699`-common-shift drawdown sensitivity test rather than the separate constant-share growth inequality (plus `14 lessons` wording in Appendix A), keeping both pages bound to `2071fa255fde02072ea629f71e33d463006f8831`.
 
 ## CHG-20261225-002
 

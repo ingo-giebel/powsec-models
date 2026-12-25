@@ -2,7 +2,7 @@
 title: "Milestone M4 showcase assets changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # Milestone M4 showcase assets changelog
 
 This changelog records additions and updates to milestone M4 showcase assets.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "../M4.html"
+breaking: false
+```
+
+Attributes `Holm p = 0.0024` in [M4](../M4.html) to the `1,699`-common-shift drawdown sensitivity test alongside primary `Holm p = 0.054`, separates the failed constant-share log-growth inequality (`3.08` vs. `3.15`) without a `p`-value, and refines `"14 illustrated lessons"` to `"14 lessons"`.
 
 ## CHG-20261225-002
 

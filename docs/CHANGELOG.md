@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.97.0"
+version: "0.98.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261225-005
+
+```yaml
+id: "CHG-20261225-005"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/showcase"
+breaking: false
+```
+
+Corrects the February 17 fee controls in [M3](showcase/M3.html) and the Round 12 protection `p`-value attribution and Appendix A lesson count wording in [M4](showcase/M4.html), preserving binding to `2071fa255fde02072ea629f71e33d463006f8831`.
 
 ## CHG-20261225-004
 

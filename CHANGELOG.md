@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.113.0"
+version: "0.114.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-006
+
+```yaml
+id: "CHG-20261225-006"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs"
+breaking: false
+```
+
+Corrects the printed February 17 fee-rate (`1.4562` sat/vB) and stored-data fee-share (`0.084108`) benchmark controls in `docs/showcase/M3.html` and the Round 12 common-shift drawdown sensitivity `p`-value attribution (`Holm p = 0.0024` on `1,699` common shifts, separate from the constant-share log-growth condition) plus Appendix A lesson wording in `docs/showcase/M4.html`, remaining bound to `2071fa255fde02072ea629f71e33d463006f8831`.
 
 ## CHG-20261225-005
 
