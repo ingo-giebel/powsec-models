@@ -2,17 +2,31 @@
 title: "PoW Security Models live record of the strategies changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models live record of the strategies changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research/strategy-live"
+breaking: false
+```
+
+Publishes the December 24, 2026 decision line and hash-chained storage receipt (`e172fd19fa41…`, stored `2026-12-25T06:14:41+00:00`) for all thirteen frozen strategies before the first trade on December 28, 2026.
 
 ## CHG-20261224-002
 

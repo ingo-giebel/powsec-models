@@ -2,11 +2,11 @@
 title: "PoW Security Models live record of the strategies"
 document_type: "readme"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -16,7 +16,7 @@ This directory holds the setup of a live record: thirteen frozen strategies deci
 
 ## 1. Rules
 
-- **Start:** $100,000 for each strategy at the close of December 28, 2026. The first decision of eleven strategies, for December 23, is already in the log. Two more joined before the first trade; their first decision is that of December 24.
+- **Start:** $100,000 for each strategy at the close of December 28, 2026. Both pre-trade baseline lines are in the log: eleven strategies for December 23, and all thirteen frozen strategies for December 24 (stored on December 25 at 06:14:41 UTC with six calls for Bitcoin and seven for world shares).
 - **Decision:** after each US trading day, every strategy names what it holds next: Bitcoin (`B`), world shares (`M`) or US Treasury bills (`T`).
 - **Trade:** at the close of the next US trading day, with the costs of the earlier tests.
 - **No second chance:** a decision counts only for that one day, and only if it was stored before the close. Otherwise it is void, and the strategy keeps what it holds.
@@ -28,7 +28,7 @@ We will judge the record after one year at the earliest. Most of the strategies 
 
 Table 1 lists them. The log uses German names.
 
-**Table 1.** Frozen strategies. `Name in the log` is the key in `log.jsonl`, `Strategy` explains it, and `Holds` gives the decision for December 23, 2026.
+**Table 1.** Frozen strategies. `Name in the log` is the key in `log.jsonl`, `Strategy` explains it, and `Holds` gives the logged decision for December 24, 2026.
 
 | Name in the log | Strategy | Holds |
 |---|---|---|

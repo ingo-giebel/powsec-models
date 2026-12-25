@@ -176,7 +176,7 @@
       <h2>Which model for which question</h2>
       <p class="lede">We keep three families of models apart. Only one of them is fit for forecasting.</p>
       <dl class="families">
-        <div><dt>Forecast models</dt><dd><strong>Passed.</strong> Eight small models, one per question. They learn from past data and were tested on years that did not serve to rank the candidates. <a href="forecasts/README.md">Daily forecasts</a> are scheduled from December 24, 2026, shortly after midnight UTC.</dd></div>
+        <div><dt>Forecast models</dt><dd><strong>Passed.</strong> Eight small models, one per question, plus three volume and daily-span models. They learn from past data and were tested on years that did not serve to rank the candidates. Eleven <a href="forecasts/README.md">daily forecasts</a> and thirteen frozen <a href="research/strategy-live/README.md">paper-trading strategies</a> now run prospectively ahead of the December 28, 2026 first trade.</dd></div>
         <div><dt>Coupled model</dt><dd><strong>Failed as a forecast.</strong> It simulates blocks, miners, pools, fees and trading together. It can still answer “what if” questions, within its assumptions.</dd></div>
         <div><dt>February models</dt><dd><strong>Not confirmed.</strong> Our first study expected difficulty to fall with the price. It did not.</dd></div>
       </dl>
@@ -412,7 +412,7 @@
           <p><strong>They do not say where the price will go.</strong> Models with past prices, stock markets, economic data, mining data, fund flows, exchange flows and valuation measures were not reliably closer than “no change” over 1 to 90 days. Nor did twelve signals tell whether it would rise or fall within 1, 7 or 30 days.</p>
           <p><strong>More data and other methods did not help.</strong> We tried neural networks, small and large, mixtures of networks and statistical models, further risk models and data on the world economy. In 89 tests, none was reliably better than what we already had.</p>
           <p><strong>A better forecast is not yet more money.</strong> A simple rule held less bitcoin when our forecast expected large swings. A forecast with a 5% lower error would have added about 0.6 points a year. A plain 30-day average earned more, partly because it trades less.</p>
-          <p><strong>Buy, sell or hold?</strong> Our joint model gives one answer per day and holds Bitcoin only if neither of its two parts warns. One part joins a four-year rhythm learned from past prices with a small neural network that studied 98 other markets; the other watches banks, bonds and expected volatility. In hindsight, it turned $100,000 of January 2020 into $4.5 million, against $0.68 million for holding Bitcoin, with half the largest fall. But we knew these years, a simple calendar rule made $3.4 million, and on 98 other markets the warnings did not help. From December 28, 2026, our strategies must prove themselves on new prices, with play money. The paper also shows how good a forecast must become, and which data and models could get it there. For readers who are new to the subject, it contains a short textbook in pictures and explains all terms from A to Z.</p>
+          <p><strong>Buy, sell or hold?</strong> Our joint model gives one answer per day and holds Bitcoin only if neither of its two parts warns. One part joins a four-year rhythm learned from past prices with a small neural network that studied 98 other markets; the other watches banks, bonds and expected volatility. In hindsight, it turned $100,000 of January 2020 into $4.5 million, against $0.68 million for holding Bitcoin, with half the largest fall. But we knew these years, a simple calendar rule made $3.4 million, and on 98 other markets the warnings did not help. A rhythm-free price network did no better than chance on 483 coin histories (171 delisted; adding failed coins turned an earlier $18 million five-coin backtest into $49), and a Bitcoin leverage alarm stood below normal at the October 2025 peak. Across a century of US shares (1926–2026), ten neural architectures—including plastic, pruning, growing, reservoir and evolutionary networks that rebuild their own connections—beat chance (AUC 0.65–0.69) but did not reliably beat current price swings (0.668) and stood below baseline at the top before five of six World-index collapses. All thirteen frozen strategies logged their December 24, 2026 pre-trade decisions (six Bitcoin, seven world shares) before trading begins with play money on December 28, 2026. The 114-page paper also includes a 14-section illustrated textbook, 146 terms from A to Z and a 680-entry index.</p>
           <p><strong>Seven days is the longest horizon that passed for price risk and fees.</strong> Our forecasts for 30 days ahead failed. The data do not show where in between the limit lies.</p>
           <p><strong>Half of them also work elsewhere.</strong> On six other cryptocurrencies taken together, four of the eight forecasts passed unchanged: the price range, the 4% move and both fee forecasts.</p>
         </article>
@@ -438,16 +438,19 @@
       </section>
     </div>
     <section id="status">
-      <p class="label">07 / Status · December 23, 2026</p>
-      <h2>Backtest and paper in revision</h2>
-      <p class="lede">The latest release is v2.0.0. The comparison with historical data (M3) and the follow-up paper (M4) are drafts. Neither has been accepted or released.</p>
+      <p class="label">07 / Status · December 25, 2026</p>
+      <h2>Candidate v2.1.0 in review, provisional roadmap through M8</h2>
+      <p class="lede">The latest tagged release is v2.0.0. The historical backtest (M3) and the 114-page decision-model monograph, textbook and frozen live records (M4) are complete through Round 12 and in independent peer review ahead of v2.1.0 acceptance. Milestones M5 through M8 define a provisional roadmap that may be refined or extended as empirical results arrive.</p>
       <ol class="roadmap">
-        <li><strong>M0 · Released</strong><span>Define the research questions, requirements and model design.</span></li>
-        <li><strong>M1 · Released</strong><span>Review prior work and freeze the historical datasets.</span></li>
-        <li><strong>M2 · Released</strong><span>Build the coupled simulation and test how results depend on its settings.</span></li>
-        <li class="current"><strong>M3 · In revision</strong><span>Compare the replay with observations and simple benchmarks. Check warnings and false alarms.</span></li>
-        <li class="current"><strong>M4 · In revision</strong><span>Report which forecasts passed, which failed and why.</span></li>
-        <li><strong>M5 · Planned</strong><span>Publish a technical series and address questions from readers.</span></li>
+        <li><strong>M0 · Released</strong><span>Define the research questions, requirements and model design (v1.3.0).</span></li>
+        <li><strong>M1 · Released</strong><span>Review prior work and freeze the 2023–2026 historical datasets (v2.0.0).</span></li>
+        <li><strong>M2 · Released</strong><span>Build the coupled Rust simulation and test global sensitivity (v2.0.0).</span></li>
+        <li class="current"><strong>M3 · In review</strong><span>Compare the replay with observations and simple rules (10 of 11 lost). Validate warnings and false alarms (v2.1.0).</span></li>
+        <li class="current"><strong>M4 · In review</strong><span>Publish twelve forecast and strategy rounds (including negative results on 483 coins and 100 years of shares), the 114-page study and textbook, and the pre-trade freeze of 11 daily forecasts and 13 live strategies (v2.1.0).</span></li>
+        <li><strong>M5 · Planned</strong><span>Provisional v2.2.0 cycle: feed exogenous yield-curve, credit-spread and valuation signals into self-rebuilding networks on fresh splits, test simulation inflow/cost repairs, and audit live runs from December 28, 2026.</span></li>
+        <li><strong>M6 · Planned</strong><span>Provisional preprint gate: deposit the accepted monograph as a standalone Zenodo record (new DOI) and submit separately to arXiv.</span></li>
+        <li><strong>M7 · Planned</strong><span>Provisional report series I: simulation post-mortem, short-horizon forecast limits and survivorship/calendar bias.</span></li>
+        <li><strong>M8 · Planned</strong><span>Provisional report series II: self-modifying neural networks, macro signals, textbook lessons and live paper-trading scorecards.</span></li>
       </ol>
     </section>
     <section id="guide">

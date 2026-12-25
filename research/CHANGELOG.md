@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261225-002
+
+```yaml
+id: "CHG-20261225-002"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research/provenance.csv"
+  - "research/strategy-live"
+breaking: false
+```
+
+Records the December 24, 2026 live-record decision line and chained storage receipt for all thirteen frozen trading strategies before the December 28, 2026 start.
 
 ## CHG-20261225-001
 

@@ -2,29 +2,32 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models milestones
 
-This plan defines the evidence-gated delivery roadmap of PoW Security Models from `M0` through `M5`, progressing from repository normalization and architectural specification (`M0`), empirical `2023–2026` dataset freeze (`M1`), and the coupled `v2.0.0` Rust simulation engine (`M2`) to the February-vs.-December 2026 out-of-sample backtest (`M3`), the standalone follow-up research paper and `v2.1.0` archival release (`M4`), and the multi-part technical community synthesis series (`M5`). [PROJECT-STATUS](PROJECT-STATUS.md) tracks live execution state.
+This plan defines the evidence-gated delivery roadmap of PoW Security Models from `M0` through `M8`, progressing from repository normalization and architectural specification (`M0`), empirical `2023–2026` dataset freeze (`M1`), and the coupled `v2.0.0` Rust simulation engine (`M2`) to the February-vs.-December 2026 out-of-sample backtest (`M3`), the standalone follow-up decision-model monograph, illustrated textbook, and pre-trade live-record freeze (`M4`, completing `v2.1.0`), exogenous macro-credit structural neural networks and prospective live evaluation (`M5`, targeting `v2.2.0`), standalone preprint archival deposit and submission (`M6`), and a two-part public technical community report series (`M7` and `M8`). All post-`v2.1.0` planning (`M5` through `M8` and `v2.2.0`) is provisional and may be adjusted or extended with additional milestones by the design authority as new empirical findings and prospective live data arrive. [PROJECT-STATUS](PROJECT-STATUS.md) tracks live execution state.
 
 ## 1. Milestone overview
 
-The dependency flow below illustrates how the `v1.2.0` legacy baseline and `M0` specification unlock the `v2.0.0` Rust engine, the `v2.1.0` empirical follow-up paper, and public dissemination.
+The dependency flow below illustrates how the `v1.2.0` legacy baseline and `M0` specification unlock the `v2.0.0` Rust engine, the `v2.1.0` empirical backtest, decision-model monograph, and frozen live records, the `v2.2.0` exogenous macro-network and prospective evaluation cycle, standalone preprint publication, and public synthesis series.
 
 ```mermaid
 flowchart LR
   M0["M0 Normalization & Concept"] --> M1["M1 2023-2026 Dataset Freeze"]
   M1 --> M2["M2 Coupled Rust Engine (v2.0.0)"]
   M2 --> M3["M3 Feb-vs-Dec 2026 Backtest"]
-  M3 --> M4["M4 Follow-Up Paper & DOI (v2.1.0)"]
-  M4 --> M5["M5 Community Technical Series"]
+  M3 --> M4["M4 Study, Textbook & Live Freeze (v2.1.0)"]
+  M4 --> M5["M5 Macro Networks & Live Eval (v2.2.0)"]
+  M5 --> M6["M6 Preprint Deposit & Submission"]
+  M6 --> M7["M7 Community Report Series I"]
+  M7 --> M8["M8 Community Report Series II"]
 ```
 
 Table 1 lists every milestone in delivery order with its synchronized status, deliverable, and exit gate.
@@ -36,11 +39,14 @@ Table 1 lists every milestone in delivery order with its synchronized status, de
 | M0 Repository normalization, architecture, and requirements *(released 2026-12-07)* | Migrate to `main`, adopt Scaffolder `2.0.1`, freeze `v1.2.0` in `legacy/`, init `powsec-core`, pass `check-fast.sh`/`check-full.sh` and `ENG-036` `schema_fixtures`, close `M0` reviews, and obtain acceptance + `M0` release `v1.3.0` | `v1.3.0` |
 | M1 Prior-art evaluation and dataset freeze (`2023–2026`) *(released 2026-12-16)* | Evaluate `>= 1,000` prior-art sources in `literature/` (gitignored downloads) and SHA-256-pin `2023–2026` BTC, miner 10-Q/10-K, AI-beta, `BIP-110`, and ETF/treasury snapshots in `data/` | `v2.0.0` |
 | M2 Coupled Rust simulation engine and sensitivity suite *(released 2026-12-16)* | Implement five coupled engines in `powsec-core` + `powsec-cli` via 14-day Gates `M2.1`–`M2.4` (strict loader, `(path, stage)` RNG, cash/BTC/OTC conservation, bijective Sobol, property/mutation tests) and release `v2.0.0` | `v2.0.0` |
-| M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(current since 2026-12-16)* | Score frozen `v1.2.0` predictions head-to-head against realized Feb–Dec 2026 stress data and `v2.0.0` coupled hindcasts; validate operational hashprice, block-dilation, and treasury/ETF cascade indicators | `v2.1.0` |
-| M4 Follow-up research paper and adversarial review *(planned; draft prepared alongside M3)* | Review the standalone [paper](../paper/README.md) and reproducible figures for acceptance. Publication targets a new Zenodo record and DOI plus a separate arXiv submission. | `v2.1.0` |
-| M5 Technical community series and synthesis *(planned)* | Publish a structured multi-part technical series addressing community peer critiques of the February 2026 study, presenting the backtest verdict, and linking the `v2.1.0` Rust suite and follow-up DOI | Post-`v2.1.0` |
+| M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(current since 2026-12-16)* | Score frozen `v1.2.0` predictions against Feb–Dec 2026 `r2` data, simple rules, and `v2.0.0` coupled hindcasts; validate operational early-warning indicators | `v2.1.0` |
+| M4 Follow-up decision-model study, textbook synthesis, and live-record freeze *(planned; draft prepared alongside M3)* | Deliver the reviewed [paper](../paper/README.md) and textbook, publish twelve [research](../research/README.md) rounds, and freeze eleven [forecasts](../forecasts/README.md) plus thirteen [strategy-live](../research/strategy-live/README.md) models | `v2.1.0` |
+| M5 Exogenous macro-credit structural networks and prospective live evaluation *(planned)* | Provisional `v2.2.0` cycle: feed yield-curve, credit-spread, valuation, and liquidity signals into self-modifying networks on fresh splits, test simulation repairs, and audit live runs | `v2.2.0` |
+| M6 Standalone preprint archival deposit and submission *(planned)* | Provisional publication gate: verify final LaTeX bundle and metadata of the accepted monograph, deposit a new Zenodo record (own DOI), and submit separately to arXiv | Post-`v2.2.0` |
+| M7 Technical community report series I: simulation post-mortem and forecast limits *(planned)* | Provisional report series I: explain why the coupled collapse forecast lost `10/11` simple-rule checks, short-horizon risk/fee skill, and crypto survivorship/calendar bias | Post-`M6` |
+| M8 Technical community report series II: structural neural networks and live scorecard *(planned)* | Provisional report series II: present self-rebuilding networks across a century of shares and macro signals, textbook takeaways, and interim live scorecards | Post-`M7` |
 
-Independent peer reviews must close without blockers before the design authority decides milestone acceptance. Acceptance does not authorize a release tag. Tagging `v2.1.0` requires a separate design-authority decision (`VCS-011`). After publication authorization, deposit the preprint as a new Zenodo record with its own DOI and submit it separately to arXiv. Record the actual publication dates and identifiers only after confirmation.
+Independent peer reviews must close without blockers before the design authority decides milestone acceptance. Acceptance does not authorize a release tag. Tagging `v2.1.0` or `v2.2.0` requires a separate design-authority decision (`VCS-011`). External preprint publication is scheduled separately in `M6`: after explicit publication authorization, deposit the preprint as a new Zenodo record with its own DOI and submit it separately to arXiv, recording actual publication dates and identifiers only after confirmation. All milestones from `M5` onward remain provisional and subject to reprioritization or expansion with further milestones as empirical evidence accumulates.
 
 ## 2. Structured plan records
 
@@ -87,14 +93,26 @@ milestones:
 ```yaml release
 version: "2.1.0"
 state: "planned"
-planned_date: "2027-01-16"
+planned_date: "2026-12-27"
 released_date: null
 tag: null
 goals:
-  - "Complete reproducible February-vs.-December 2026 out-of-sample backtest, early-warning indicator validation, and independently reviewed follow-up paper for Zenodo deposit and separate arXiv submission"
+  - "Complete reproducible February-vs.-December 2026 out-of-sample backtest (r2 vintage) and simple-benchmark audit, twelve empirical forecast and trading-strategy research rounds (including negative findings on delisted coins and structural neural networks over a century of shares), the standalone 114-page monograph and illustrated textbook, and the pre-trade cryptographic freeze of eleven daily forecasts and thirteen paper-trading strategies"
 milestones:
   - "M3"
   - "M4"
+```
+
+```yaml release
+version: "2.2.0"
+state: "planned"
+planned_date: "2027-02-15"
+released_date: null
+tag: null
+goals:
+  - "Provisional next research release: test exogenous macro, yield-curve, credit-spread, earnings-yield, and liquidity signals in self-rebuilding plastic and evolutionary neural architectures on fresh splits, evaluate coupled simulation inflow and miner-cost realism, extend the non-specialist textbook, and audit initial prospective live forecast and paper-trading runs"
+milestones:
+  - "M5"
 ```
 
 ### 2.2 Milestone M0
@@ -188,16 +206,16 @@ requires_implementation: true
 
 ### 2.6 Milestone M4
 
-The [draft manuscript](../paper/paper.qmd), typeset PDF, and vector figures are available for parallel review while `M3` remains active. Draft completion does not close `M4` or establish publication. Check the manuscript against the reviewed backtest outputs and verify the tag URL and deposit date before publication.
+The [draft manuscript](../paper/paper.qmd), typeset `114`-page PDF, `57` study plates plus `4` backtest figures, illustrated `14`-section textbook, `146`-term glossary, `680`-entry index, twelve reproducible [research](../research/README.md) rounds (`275` executable scripts, `624` provenance-verified files), eleven daily [forecasts](../forecasts/README.md), and thirteen frozen [strategy-live](../research/strategy-live/README.md) models (including the December 24, 2026 pre-trade receipt for all thirteen models) are prepared in parallel with `M3` for joint exact-revision review ahead of the December 28, 2026 first paper trade. Draft completion does not close `M4` or establish external preprint publication, which is scheduled separately in `M6`.
 
 ```yaml milestone
 id: "M4"
-title: "Follow-up research paper, adversarial review, and Zenodo/arXiv release"
-objective: "Write and typeset the standalone follow-up study in paper/ with complete mathematical specification, empirical backtest tables, and reproducible figures, and prepare the v2.1.0 archival release."
-exit_criterion: "Manuscript compiles with no broken citations or figure discrepancies, passes independent scientific and technical review, and receives design-authority acceptance and explicit approval for Zenodo deposit and separate arXiv submission."
+title: "Follow-up decision-model study, textbook synthesis, and live-record freeze"
+objective: "Write and typeset the standalone follow-up study and illustrated non-specialist textbook in paper/, publish all twelve forecast and strategy research rounds including negative results in research/, and freeze the eleven daily forecasts and thirteen paper-trading strategies ahead of the December 28, 2026 prospective start."
+exit_criterion: "Manuscript compiles cleanly with zero unresolved references or figure discrepancies, all 624 research provenance entries and 275 programs verify, the December 24 pre-trade live decision receipt for all thirteen strategies is committed, independent architectural and mathematical/statistical exact-revision reviews approve, and the design authority accepts M4 for release v2.1.0."
 state: "planned"
 planned_start: "2026-12-21"
-planned_completion: "2027-01-16"
+planned_completion: "2026-12-27"
 completed: null
 target_release: "2.1.0"
 milestone_branch: null
@@ -206,14 +224,74 @@ requires_implementation: false
 
 ### 2.7 Milestone M5
 
+`M5` opens the provisional `v2.2.0` research and evaluation cycle immediately after the `v2.1.0` pre-trade freeze. Because the `1990–2026` equity price-only test window was consumed in Round 12, further structural-network experiments require genuinely exogenous inputs and fresh out-of-sample discipline:
+
+- **Exogenous macro, rates, and credit signals for self-modifying networks:** Supply long-horizon series outside equity and coin prices—Treasury yield-curve slope and inversions, corporate credit spreads, equity earnings yields, real interest rates, dollar funding liquidity, and cross-asset volatility—to the plastic, pruning, growing, reservoir, and neuro-evolutionary network architectures (`PLASTIC`, `EVOLUTION`, pruning/growing perceptrons) under pre-registered temporal validation/test splits and survivorship-free asset universes.
+- **Prospective live-record evaluation:** Score the automated daily [forecasts](../forecasts/README.md) and the thirteen frozen `$100,000` [strategy-live](../research/strategy-live/README.md) models trading prospectively from December 28, 2026 against realized market closes, transaction costs, and data-source revisions without retrospective retuning.
+- **Coupled simulation realism and textbook extension:** Test two structural repairs isolated by the `M3` post-mortem—bidirectional Spot ETF net inflows alongside outflows, and heterogeneous miner power-curtailment and cost distributions—against simple rules on fresh dates, and extend the illustrated textbook, failure catalog, and glossary for non-specialist readers.
+
+Scope and milestone decomposition from `M5` onward remain provisional; the design authority may split or insert additional research milestones before `v2.2.0` or before preprint deposit as findings warrant.
+
 ```yaml milestone
 id: "M5"
-title: "Technical community series and synthesis"
-objective: "Prepare and publish a multi-part technical post series synthesizing the Feb-vs.-Dec 2026 empirical lessons, responses to community feedback, and open-source v2.1.0 artifacts."
-exit_criterion: "All series installments pass factual/claim-entailment verification against the accepted v2.1.0 paper and receive design-authority publication approval."
+title: "Exogenous macro-credit structural networks and prospective live evaluation"
+objective: "Test whether long-horizon exogenous macro, yield-curve, credit-spread, and valuation signals give self-rebuilding plastic and evolutionary neural networks statistically established warning skill beyond price swings, evaluate coupled simulation inflow/cost repairs, extend the textbook, and audit prospective live forecast and paper-trading runs for release v2.2.0."
+exit_criterion: "All pre-registered exogenous-signal network studies, independent second-program recalculations, prospective live-record audits, textbook updates, and revision-bound showcase pass check-full.sh, independent peer review, and design-authority acceptance for v2.2.0."
 state: "planned"
-planned_start: "2027-01-16"
-planned_completion: "2027-01-23"
+planned_start: "2026-12-28"
+planned_completion: "2027-02-15"
+completed: null
+target_release: "2.2.0"
+milestone_branch: null
+requires_implementation: true
+```
+
+### 2.8 Milestone M6
+
+`M6` governs external archival preprint publication (provisional timing following `M5` / `v2.2.0`, or earlier if redirected by the design authority). Check the final manuscript package, tag reference, and `.zenodo.json` publication metadata before deposit, and record confirmed external identifiers only after minting.
+
+```yaml milestone
+id: "M6"
+title: "Standalone preprint archival deposit and submission"
+objective: "Prepare the sterile archival LaTeX/PDF package and deposit metadata of the accepted follow-up monograph (incorporating approved v2.1.0 and v2.2.0 findings), mint a new standalone Zenodo preprint record and DOI continuing 10.5281/zenodo.18675186, and submit separately to arXiv."
+exit_criterion: "Sterile source archive compiles cleanly under standalone XeLaTeX with zero discrepancies against reviewed artifacts, design authority grants explicit deposit and submission approval, and confirmed Zenodo DOI and arXiv identifiers are recorded."
+state: "planned"
+planned_start: "2027-02-16"
+planned_completion: "2027-02-28"
+completed: null
+target_release: null
+milestone_branch: null
+requires_implementation: false
+```
+
+### 2.9 Milestone M7
+
+`M7` and `M8` structure the provisional public technical community report series into two thematic waves (additional installments or milestones may follow as prospective live evidence grows).
+
+```yaml milestone
+id: "M7"
+title: "Technical community report series I: simulation post-mortem and forecast limits"
+objective: "Prepare and publish the first multi-part technical community report series explaining why the coupled February 2026 collapse simulation lost ten of eleven simple-rule comparisons, which short-horizon Bitcoin risk and fee forecasts held up, and how survivorship bias across 483 coins and four-year calendar hindsight erase apparent trading fortunes."
+exit_criterion: "Every installment passes factual and numerical claim-entailment verification against the accepted monograph and repository artifacts and receives design-authority publication approval."
+state: "planned"
+planned_start: "2027-03-01"
+planned_completion: "2027-03-14"
+completed: null
+target_release: null
+milestone_branch: null
+requires_implementation: false
+```
+
+### 2.10 Milestone M8
+
+```yaml milestone
+id: "M8"
+title: "Technical community report series II: structural neural networks and live scorecard"
+objective: "Prepare and publish the follow-up multi-part technical community report series covering self-modifying plastic and evolutionary neural networks across a century of shares and exogenous macro-credit signals, non-specialist textbook takeaways, and transparent prospective live scorecards of the frozen forecasts and paper-trading strategies."
+exit_criterion: "Every installment passes factual and numerical claim-entailment verification against the accepted monograph and live logs and receives design-authority publication approval."
+state: "planned"
+planned_start: "2027-03-15"
+planned_completion: "2027-03-28"
 completed: null
 target_release: null
 milestone_branch: null

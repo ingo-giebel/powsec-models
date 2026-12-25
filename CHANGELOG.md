@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.109.0"
+version: "0.110.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-002
+
+```yaml
+id: "CHG-20261225-002"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "docs"
+  - "research"
+breaking: false
+```
+
+Synchronizes `README.md`, `VISION.html`, and `docs/PROJECT-STATUS.md` through Round 12, records the December 24, 2026 live-record decision and hash-chained receipt for all thirteen frozen trading strategies in `research/strategy-live/`, and adds the provisional `M5` (`v2.2.0`) through `M8` milestone roadmap in `docs/MILESTONES.md`.
 
 ## CHG-20261225-001
 

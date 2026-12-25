@@ -2,17 +2,32 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.93.0"
+version: "0.94.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Synchronizes [PROJECT-STATUS](PROJECT-STATUS.md) (`0.109.0`) through Round 12 and the December 24, 2026 thirteen-strategy live-record receipt, decouples external preprint deposit from the `v2.1.0` pre-trade freeze, and extends [MILESTONES](MILESTONES.md) (`0.12.0`) with the provisional post-`v2.1.0` roadmap: `M5` (`v2.2.0`) exogenous macro-credit signals for self-rebuilding networks and prospective live evaluation, `M6` standalone Zenodo/arXiv preprint publication, and `M7`–`M8` technical community report series.
 
 ## CHG-20261223-007
 
