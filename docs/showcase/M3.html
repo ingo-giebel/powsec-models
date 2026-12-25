@@ -27,7 +27,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "tag": "untagged",
   "project": "powsec-models",
   "standard_set": "2.0.1",
-  "status": "draft",
+  "status": "accepted",
   "reviewed_commit": "2071fa255fde02072ea629f71e33d463006f8831",
   "date": "2026-12-25",
   "design_authority": "Ingo Giebel",
@@ -81,7 +81,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "acceptance",
       "state": "present",
-      "reason": "Draft. Not accepted. Revised after the design authority's December 23, 2026 review and bound to 2071fa2 for independent exact-revision architectural and mathematical/statistical acceptance review."
+      "reason": "Accepted by design authority Ingo Giebel on 2026-12-25 at reviewed revision 2071fa255fde02072ea629f71e33d463006f8831 following both independent exact-revision architectural and mathematical/statistical peer approvals (0 P0 / 0 P1 / 0 P2 / 0 P3), recorded in docs/showcase/acceptance.json, and released in v2.1.0."
     }
   ]
 }
@@ -178,11 +178,11 @@ tbody th { font-weight:600; background:none; }
 </head>
 <body>
 <h1>PoW Security Models: M3</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>2071fa255fde02072ea629f71e33d463006f8831</code>. Date: 2026-12-25. Design authority: Ingo Giebel.</p>
+<p>Status: accepted. Tag: <code>untagged</code>. Reviewed revision: <code>2071fa255fde02072ea629f71e33d463006f8831</code>. Date: 2026-12-25. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <section id="result">
-<p class="label">292-day backtest (r2 vintage) · Draft · Candidate for v2.1.0 exact-revision review</p>
+<p class="label">292-day backtest (r2 vintage) · Accepted · December 25, 2026 · Release v2.1.0</p>
 <h2>The replay brought mining to a halt. The real network kept running.</h2>
 <dl class="cards">
 <div><dt>$46,391</dt><dd>December 6 close, above the model’s 95th percentile of $25,219</dd></div>
@@ -286,7 +286,7 @@ tbody th { font-weight:600; background:none; }
 <p>R11 estimates bounds on pool concentration and replays BIP-110, a proposed rule change, without proving adoption. R12 compares modeled ETF and futures exits with an ETF-only proxy over nine 30-day windows, omitting 22 days; the net 8,133 BTC there is not the full-period total.</p>
 </section>
 <section id="quality">
-<h2>Quality · Checks on the v2.1.0 candidate</h2>
+<h2>Quality · Checks on the accepted v2.1.0 revision</h2>
 <p>All 788 Rust test executions (741 unit and integration tests plus 47 doctests) passed with 97.10% line coverage across 70,382 lines and 92.28% function coverage, alongside 68 Python tests for the figures, forecasts and daily trade signal. Mutation tests introduced 7,737 deliberate code changes across all 25 scopes (34 production Rust files): 7,063 detected, 674 unable to run, none missed or timed out. Five scopes ran directly on the final production source tree and twenty carried over from byte-identical production files after all 248 carried kills across edited test files were rerun and caught.</p>
 <p>All 11 outputs of <code>powsec-cli backtest</code> and <code>backtest-manifest.json</code> (<code>d93d43a90491…</code>) reproduced byte for byte from a fresh clone under the corrected November 13, 2026 evaluation vintage (<code>r2</code>). The eleven simple benchmarks were calculated separately from frozen observations.</p>
 <p>Reviewed revision: <code>2071fa255fde02072ea629f71e33d463006f8831</code>.</p>
@@ -302,8 +302,8 @@ tbody th { font-weight:600; background:none; }
 <p>Under the provisional post-v2.1.0 plan, M5 (v2.2.0) tests exogenous yield-curve, credit-spread and valuation inputs in plastic and evolutionary networks alongside simulation repairs (allowing ETF inflows and staggered miner cost distributions) and prospective live audits, followed by standalone preprint deposit (M6) and a two-part technical report series (M7 and M8).</p>
 </section>
 <section id="acceptance">
-<h2>Acceptance · Candidate in peer review</h2>
-<p>Both independent reviewers approved the pre-revision draft on December 23, 2026, after which the design authority declined acceptance and ordered a revision. This revised draft is bound to <code>2071fa255fde02072ea629f71e33d463006f8831</code> for fresh architectural and mathematical-statistical exact-revision review. Only M0–M2 have decisions in <code>acceptance.json</code>; acceptance and v2.1.0 tagging each require a new design-authority decision.</p>
+<h2>Acceptance · Accepted for v2.1.0</h2>
+<p>This showcase is <strong>accepted</strong> and bound to reviewed revision <code>2071fa255fde02072ea629f71e33d463006f8831</code> on <code>main</code>. All automated verification gates in <code>check-full.sh</code> (788 Rust test executions at 97.10% line coverage across 70,382 lines, 68/68 Python tests and all 174 Standard-Set <code>2.0.1</code> rules), 25-scope change-scoped mutation qualification (7,737 mutants: 7,063 caught, 674 unviable, 0 missed, 0 timeouts) and fresh-clone byte-identical <code>r2</code> backtest reproduction passed at that revision, and both independent exact-revision architectural and mathematical-statistical peer reviews returned <code>APPROVE</code> with zero open <code>P0</code>–<code>P3</code> findings. Design authority <strong>Ingo Giebel</strong> formally accepted Milestone <code>M3</code> alongside <code>M4</code> on <code>2026-12-25</code> in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a> and authorized annotated release tag <code>v2.1.0</code> (<code>VCS-011</code>) together with immediate activation of Milestone <code>M5</code> (<code>v2.2.0</code>).</p>
 </section>
 </main>
 </body>

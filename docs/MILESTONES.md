@@ -2,7 +2,7 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.12.1"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -39,9 +39,9 @@ Table 1 lists every milestone in delivery order with its synchronized status, de
 | M0 Repository normalization, architecture, and requirements *(released 2026-12-07)* | Migrate to `main`, adopt Scaffolder `2.0.1`, freeze `v1.2.0` in `legacy/`, init `powsec-core`, pass `check-fast.sh`/`check-full.sh` and `ENG-036` `schema_fixtures`, close `M0` reviews, and obtain acceptance + `M0` release `v1.3.0` | `v1.3.0` |
 | M1 Prior-art evaluation and dataset freeze (`2023–2026`) *(released 2026-12-16)* | Evaluate `>= 1,000` prior-art sources in `literature/` (gitignored downloads) and SHA-256-pin `2023–2026` BTC, miner 10-Q/10-K, AI-beta, `BIP-110`, and ETF/treasury snapshots in `data/` | `v2.0.0` |
 | M2 Coupled Rust simulation engine and sensitivity suite *(released 2026-12-16)* | Implement five coupled engines in `powsec-core` + `powsec-cli` via 14-day Gates `M2.1`–`M2.4` (strict loader, `(path, stage)` RNG, cash/BTC/OTC conservation, bijective Sobol, property/mutation tests) and release `v2.0.0` | `v2.0.0` |
-| M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(current since 2026-12-16)* | Score frozen `v1.2.0` predictions against Feb–Dec 2026 `r2` data, simple rules, and `v2.0.0` coupled hindcasts; validate operational early-warning indicators | `v2.1.0` |
-| M4 Follow-up decision-model study, textbook synthesis, and live-record freeze *(planned; draft prepared alongside M3)* | Deliver the reviewed [paper](../paper/README.md) and textbook, publish twelve [research](../research/README.md) rounds, and freeze eleven [forecasts](../forecasts/README.md) plus thirteen [strategy-live](../research/strategy-live/README.md) models | `v2.1.0` |
-| M5 Exogenous macro-credit structural networks and prospective live evaluation *(planned)* | Provisional `v2.2.0` cycle: feed yield-curve, credit-spread, valuation, and liquidity signals into self-modifying networks on fresh splits, test simulation repairs, and audit live runs | `v2.2.0` |
+| M3 February-vs.-December 2026 ex-post backtest and early-warning indicators *(released 2026-12-25)* | Score frozen `v1.2.0` predictions against Feb–Dec 2026 `r2` data, simple rules, and `v2.0.0` coupled hindcasts; validate operational early-warning indicators | `v2.1.0` |
+| M4 Follow-up decision-model study, textbook synthesis, and live-record freeze *(released 2026-12-25)* | Deliver the reviewed [paper](../paper/README.md) and textbook, publish twelve [research](../research/README.md) rounds, and freeze eleven [forecasts](../forecasts/README.md) plus thirteen [strategy-live](../research/strategy-live/README.md) models | `v2.1.0` |
+| M5 Exogenous macro-credit structural networks and prospective live evaluation *(current since 2026-12-25)* | Provisional `v2.2.0` cycle: feed yield-curve, credit-spread, valuation, and liquidity signals into self-modifying networks on fresh splits, test simulation repairs, and audit live runs | `v2.2.0` |
 | M6 Standalone preprint archival deposit and submission *(planned)* | Provisional publication gate: verify final LaTeX bundle and metadata of the accepted monograph, deposit a new Zenodo record (own DOI), and submit separately to arXiv | Post-`v2.2.0` |
 | M7 Technical community report series I: simulation post-mortem and forecast limits *(planned)* | Provisional report series I: explain why the coupled collapse forecast lost `10/11` simple-rule checks, short-horizon risk/fee skill, and crypto survivorship/calendar bias | Post-`M6` |
 | M8 Technical community report series II: structural neural networks and live scorecard *(planned)* | Provisional report series II: present self-rebuilding networks across a century of shares and macro signals, textbook takeaways, and interim live scorecards | Post-`M7` |
@@ -92,10 +92,10 @@ milestones:
 
 ```yaml release
 version: "2.1.0"
-state: "planned"
+state: "released"
 planned_date: "2026-12-27"
-released_date: null
-tag: null
+released_date: "2026-12-25"
+tag: "v2.1.0"
 goals:
   - "Complete reproducible February-vs.-December 2026 out-of-sample backtest (r2 vintage) and simple-benchmark audit, twelve empirical forecast and trading-strategy research rounds (including negative findings on delisted coins and structural neural networks over a century of shares), the standalone 114-page monograph and illustrated textbook, and the pre-trade cryptographic freeze of eleven daily forecasts and thirteen paper-trading strategies"
 milestones:
@@ -195,30 +195,32 @@ id: "M3"
 title: "February-vs.-December 2026 ex-post backtest and early-warning indicators"
 objective: "Execute reproducible out-of-sample scoring of frozen v1.2.0 predictions against realized Feb-Dec 2026 stress data and compare against v2.0.0 coupled simulations and early-warning indicators."
 exit_criterion: "Complete every M3.4 check above, including fresh-clone reproduction, property and mutation qualification, revision-bound showcase, and independent architecture and mathematical/schema reviews of the implementation and calibration."
-state: "in-progress"
+state: "released"
 planned_start: "2026-12-16"
 planned_completion: "2026-12-27"
-completed: null
+completed: "2026-12-25"
 target_release: "2.1.0"
 milestone_branch: null
+milestone_commit: "2071fa255fde02072ea629f71e33d463006f8831"
 requires_implementation: true
 ```
 
 ### 2.6 Milestone M4
 
-The [draft manuscript](../paper/paper.qmd), typeset `114`-page PDF, `57` study plates plus `4` backtest figures, illustrated `15`-section textbook (`A.1`–`A.15`), `146`-term glossary, `146`-entry subject index (`680` index marks), twelve reproducible [research](../research/README.md) rounds (`275` executable scripts, `624` provenance-verified files), eleven daily [forecasts](../forecasts/README.md), and thirteen frozen [strategy-live](../research/strategy-live/README.md) models (including the December 24, 2026 pre-trade receipt for all thirteen models) are prepared in parallel with `M3` for joint exact-revision review ahead of the December 28, 2026 first paper trade. Draft completion does not close `M4` or establish external preprint publication, which is scheduled separately in `M6`.
+The [follow-up monograph](../paper/paper.qmd), typeset `114`-page PDF, `57` study plates plus `4` backtest figures, illustrated `15`-section textbook (`A.1`–`A.15`), `146`-term glossary, `146`-entry subject index (`680` index marks), twelve reproducible [research](../research/README.md) rounds (`275` executable scripts, `624` provenance-verified files), eleven daily [forecasts](../forecasts/README.md), and thirteen frozen [strategy-live](../research/strategy-live/README.md) models (including the December 24, 2026 pre-trade receipt for all thirteen models) were accepted alongside `M3` for release `v2.1.0` on December 25, 2026 ahead of the December 28, 2026 first paper trade; external preprint archival deposit remains scheduled separately in `M6`.
 
 ```yaml milestone
 id: "M4"
 title: "Follow-up decision-model study, textbook synthesis, and live-record freeze"
 objective: "Write and typeset the standalone follow-up study and illustrated non-specialist textbook in paper/, publish all twelve forecast and strategy research rounds including negative results in research/, and freeze the eleven daily forecasts and thirteen paper-trading strategies ahead of the December 28, 2026 prospective start."
 exit_criterion: "Manuscript compiles cleanly with zero unresolved references or figure discrepancies, all 624 research provenance entries and 275 programs verify, the December 24 pre-trade live decision receipt for all thirteen strategies is committed, independent architectural and mathematical/statistical exact-revision reviews approve, and the design authority accepts M4 for release v2.1.0."
-state: "planned"
+state: "released"
 planned_start: "2026-12-21"
 planned_completion: "2026-12-27"
-completed: null
+completed: "2026-12-25"
 target_release: "2.1.0"
 milestone_branch: null
+milestone_commit: "2071fa255fde02072ea629f71e33d463006f8831"
 requires_implementation: false
 ```
 
@@ -237,8 +239,8 @@ id: "M5"
 title: "Exogenous macro-credit structural networks and prospective live evaluation"
 objective: "Test whether long-horizon exogenous macro, yield-curve, credit-spread, and valuation signals give self-rebuilding plastic and evolutionary neural networks statistically established warning skill beyond price swings, evaluate coupled simulation inflow/cost repairs, extend the textbook, and audit prospective live forecast and paper-trading runs for release v2.2.0."
 exit_criterion: "All pre-registered exogenous-signal network studies, independent second-program recalculations, prospective live-record audits, textbook updates, and revision-bound showcase pass check-full.sh, independent peer review, and design-authority acceptance for v2.2.0."
-state: "planned"
-planned_start: "2026-12-28"
+state: "in-progress"
+planned_start: "2026-12-25"
 planned_completion: "2027-02-15"
 completed: null
 target_release: "2.2.0"

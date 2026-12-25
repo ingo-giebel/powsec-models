@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.40.0"
+version: "0.41.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261225-004
+
+```yaml
+id: "CHG-20261225-004"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "M3.html"
+  - "M3/CHANGELOG.md"
+  - "M4.html"
+  - "M4/CHANGELOG.md"
+  - "README.md"
+  - "acceptance.json"
+breaking: false
+```
+
+Records formal design-authority acceptance of Milestones `M3` and `M4` on `2026-12-25` bound to reviewed revision `2071fa255fde02072ea629f71e33d463006f8831` in [acceptance.json](acceptance.json) and promotes [M3](M3.html), [M4](M4.html), and [README](README.md) (`0.9.0`) from `draft` to `accepted` (`SHW-006`) for release `v2.1.0`.
 
 ## CHG-20261225-003
 

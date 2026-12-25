@@ -27,7 +27,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "tag": "untagged",
   "project": "powsec-models",
   "standard_set": "2.0.1",
-  "status": "draft",
+  "status": "accepted",
   "reviewed_commit": "2071fa255fde02072ea629f71e33d463006f8831",
   "date": "2026-12-25",
   "design_authority": "Ingo Giebel",
@@ -76,12 +76,12 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "next",
       "state": "present",
-      "reason": "Independent exact-revision reviews and design-authority decision for M3 + M4 and v2.1.0 ahead of the 2026-12-28 first paper trade, followed by provisional M5 (v2.2.0 exogenous macro-credit networks and live evaluation), M6 (Zenodo/arXiv preprint) and M7-M8 (technical community report series)."
+      "reason": "Records M3 + M4 acceptance and v2.1.0 release ahead of the 2026-12-28 first paper trade and activates Milestone M5 (v2.2.0 exogenous macro-credit networks, simulation inflow/cost repairs and prospective live evaluation), followed by M6 (Zenodo/arXiv preprint) and M7-M8 (technical community report series)."
     },
     {
       "id": "acceptance",
       "state": "present",
-      "reason": "Draft. Not accepted. Revised through Round 12 after the December 23, 2026 review and bound to 2071fa2 for independent exact-revision architectural and mathematical/statistical acceptance review."
+      "reason": "Accepted by design authority Ingo Giebel on 2026-12-25 at reviewed revision 2071fa255fde02072ea629f71e33d463006f8831 following both independent exact-revision architectural and mathematical/statistical peer approvals (0 P0 / 0 P1 / 0 P2 / 0 P3), recorded in docs/showcase/acceptance.json, and released in v2.1.0."
     }
   ]
 }
@@ -178,11 +178,11 @@ tbody th { font-weight:600; background:none; }
 </head>
 <body>
 <h1>PoW Security Models: M4</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>2071fa255fde02072ea629f71e33d463006f8831</code>. Date: 2026-12-25. Design authority: Ingo Giebel.</p>
+<p>Status: accepted. Tag: <code>untagged</code>. Reviewed revision: <code>2071fa255fde02072ea629f71e33d463006f8831</code>. Date: 2026-12-25. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <section id="result">
-<p class="label">114-page study, textbook &amp; live freeze · Draft · Candidate for v2.1.0 exact-revision review</p>
+<p class="label">114-page study, textbook &amp; live freeze · Accepted · December 25, 2026 · Release v2.1.0</p>
 <h2>Buy, sell or hold? What held up, what failed, and why.</h2>
 <dl class="cards">
 <div><dt>11 + 13 live</dt><dd>Eleven daily forecasts of price risk, volume, span, difficulty and fees plus thirteen frozen $100,000 paper-trading strategies logged for December 24 ahead of the December 28 first trade</dd></div>
@@ -261,8 +261,8 @@ quarto render paper.qmd</code></pre>
 <p>Under the provisional post-<code>v2.1.0</code> roadmap in <code>docs/MILESTONES.md</code>, Milestone M5 (<code>v2.2.0</code>) feeds exogenous yield-curve, credit-spread, earnings-yield, real-rate and liquidity signals into self-rebuilding plastic and evolutionary networks on fresh splits, tests ETF-inflow and miner-cost repairs in the simulation and audits initial prospective live runs. Milestone M6 schedules standalone Zenodo deposit (new DOI) and separate arXiv submission upon explicit approval, and Milestones M7 and M8 schedule a two-part technical community report series. Further milestones may be added as findings warrant.</p>
 </section>
 <section id="acceptance">
-<h2>Acceptance · Candidate in peer review</h2>
-<p>Both reviewers approved the pre-revision draft on December 23, 2026, after which the design authority declined acceptance and ordered a revision. This Round 12 draft is bound to <code>2071fa255fde02072ea629f71e33d463006f8831</code> for parallel architectural and mathematical-statistical exact-revision review. Only M0–M2 have decisions in <code>acceptance.json</code>; acceptance, <code>v2.1.0</code> tagging, and later M6 Zenodo/arXiv publication each require their own design-authority decision.</p>
+<h2>Acceptance · Accepted for v2.1.0</h2>
+<p>This showcase is <strong>accepted</strong> and bound to reviewed revision <code>2071fa255fde02072ea629f71e33d463006f8831</code> on <code>main</code>. All automated verification gates in <code>check-full.sh</code>, 624/624 research provenance digests, 275/275 runnable research programs, independent second-program recalculations through Round 12, and the December 24, 2026 thirteen-strategy pre-trade live receipt verified cleanly at that revision, and both independent exact-revision architectural and mathematical-statistical peer reviews returned <code>APPROVE</code> with zero open <code>P0</code>–<code>P3</code> findings. Design authority <strong>Ingo Giebel</strong> formally accepted Milestone <code>M4</code> alongside <code>M3</code> on <code>2026-12-25</code> in <a href="acceptance.json"><code>docs/showcase/acceptance.json</code></a> and authorized annotated release tag <code>v2.1.0</code> (<code>VCS-011</code>) ahead of the December 28, 2026 first paper trade together with immediate activation of Milestone <code>M5</code> (<code>v2.2.0</code>); standalone Zenodo/arXiv preprint deposit remains scheduled separately in Milestone <code>M6</code>.</p>
 </section>
 </main>
 </body>

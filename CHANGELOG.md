@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.114.0"
+version: "0.115.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-007
+
+```yaml
+id: "CHG-20261225-007"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "release"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "docs"
+  - "open-items"
+breaking: false
+```
+
+Release `v2.1.0` (Milestones `M3` and `M4` accepted and released on `2026-12-25`): records formal design-authority acceptance of `M3` and `M4` bound to reviewed revision `2071fa255fde02072ea629f71e33d463006f8831` in `docs/showcase/acceptance.json`, promotes `docs/showcase/M3.html` and `docs/showcase/M4.html` to `accepted` (`SHW-006`, closing Action 2 of `OI-20261223-01` at `2/5`), updates `README.md` (`0.12.0`), `VISION.html`, `docs/MILESTONES.md` (`0.13.0`), `docs/PROJECT-STATUS.md` (`0.113.0`), and `docs/showcase/README.md` (`0.9.0`), and activates Milestone `M5` (*Exogenous macro-credit structural networks and prospective live evaluation*) toward `v2.2.0` ahead of the December 28, 2026 first paper trade.
 
 ## CHG-20261225-006
 
