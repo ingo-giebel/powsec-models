@@ -2,17 +2,31 @@
 title: "Milestone M3 showcase assets changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # Milestone M3 showcase assets changelog
 
 This changelog records additions and updates to milestone M3 showcase assets.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "../M3.html"
+breaking: false
+```
+
+Rebinds the draft [M3](../M3.html) showcase to candidate revision `747811c23d0b61eceeed4a294a81069d43e2f88e` (`788` Rust passes, `68` Python passes, `"final production source tree"` mutation wording, `248` edited-test kills re-run and caught, `r2` fresh-clone replay, and provisional `M5`–`M8` follow-up context).
 
 ## CHG-20261223-002
 

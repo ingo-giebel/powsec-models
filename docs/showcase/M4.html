@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="milestone" content="M4">
 <meta name="tag" content="untagged">
-<meta name="commit" content="44a3598cdeef8a159e702a8c96cb58ec8faaed3f">
-<meta name="date" content="2026-12-23">
+<meta name="commit" content="747811c23d0b61eceeed4a294a81069d43e2f88e">
+<meta name="date" content="2026-12-25">
 <meta name="design-authority" content="Ingo Giebel">
 <meta name="standard-set" content="2.0.1">
 <title>PoW Security Models: M4</title>
@@ -28,60 +28,60 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "project": "powsec-models",
   "standard_set": "2.0.1",
   "status": "draft",
-  "reviewed_commit": "44a3598cdeef8a159e702a8c96cb58ec8faaed3f",
-  "date": "2026-12-23",
+  "reviewed_commit": "747811c23d0b61eceeed4a294a81069d43e2f88e",
+  "date": "2026-12-25",
   "design_authority": "Ingo Giebel",
   "generator": "project-scaffolder 2.0.1",
   "chapters": [
     {
       "id": "result",
       "state": "present",
-      "reason": "The standalone follow-up study is complete in paper/: source, rendered LaTeX, a 30-page PDF with zero overfull boxes, four sealed vector figures, 55 bibliography entries and deposit metadata for a new record."
+      "reason": "The standalone follow-up study in paper/ (114-page PDF, 61 vector figures, 14-section illustrated textbook, 146-term glossary, 680-entry index, 118 references) synthesizes the M3 post-mortem, 12 forecast and trading-strategy rounds in research/ (including negative findings on 483 coins and 100 years of shares), 11 daily live forecasts, and 13 frozen paper-trading strategies logged through 2026-12-24."
     },
     {
       "id": "interfaces",
       "state": "present",
-      "reason": "One backtest command and one Quarto render reproduce the figures and the manuscript; 11 artifacts and four SVG digests are checked on the reference target."
+      "reason": "powsec-cli backtest, programs/python/trade_signal.py, research/run.py (624 provenance files, 275 executable programs) and quarto render paper.qmd reproduce the backtest, research checks, daily call and 114-page manuscript."
     },
     {
       "id": "data",
       "state": "present",
-      "reason": "The study adds no data set; it uses the frozen snapshots with cutoffs 2026-02-17T23:59:59Z and 2026-12-06T23:59:59Z and cites the February 2026 study as its ex-ante baseline."
+      "reason": "Combines the frozen 2026-02-17 and 2026-12-06 (r2) Bitcoin, miner and ETF snapshots with provenance-indexed exchange, blockchain, macro-stress, 483-coin survivorship-free Binance and 1926-2026 US and world equity histories documented in research/SOURCES.md and research/inputs.csv."
     },
     {
       "id": "services",
       "state": "present",
-      "reason": "No service and no network for the backtest command and this page: frozen inputs, sealed backtest outputs, printed digests, and a 332/332 numerical audit in which 81/81 negative controls were caught."
+      "reason": "Offline reproducibility for backtest, figures and manuscript, paired with automated prospective records: 11 daily forecasts in forecasts/live/ and 13 hash-chained paper-trading strategies in research/strategy-live/ (2026-12-24 receipt e172fd19fa41)."
     },
     {
       "id": "resources",
       "state": "present",
-      "reason": "Local execution only; reproducing the figures needs the Rust toolchain, building the manuscript needs Quarto and TeX Live."
+      "reason": "Local execution for the Rust backtest, Python verification suite and Quarto/XeLaTeX manuscript build; prospective live scripts refresh public market series on schedule ahead of market close."
     },
     {
       "id": "software",
       "state": "present",
-      "reason": "The reviewed inventory includes the Rust toolchain, the qualification tools and the manuscript prerequisites Quarto, XeLaTeX and rsvg-convert."
+      "reason": "The reviewed inventory covers the pinned Rust toolchain, qualification tools, Python scientific stack (NumPy, pandas, SciPy, scikit-learn, matplotlib) and Quarto, XeLaTeX and rsvg-convert."
     },
     {
       "id": "quality",
       "state": "present",
-      "reason": "At 44a3598: 787 passing test executions, 97.10% line and 92.28% function coverage, 7,737 mutants with 0 missed and 0 timeouts, and a 12/12 byte-identical replay."
+      "reason": "At 747811c: 788 passing Rust test executions (97.10% line coverage), 68/68 Python tests, 7,737 mutants across 25 scopes (0 missed, 0 timeouts), 12/12 byte-identical r2 backtest replay, 624/624 research provenance hashes, 275/275 runnable research scripts and independent second-program recalculations through Round 12."
     },
     {
       "id": "limits",
       "state": "present",
-      "reason": "Not accepted or published yet; a follow-up study rather than a new version of the February 2026 record; the backtest limits and target-specific seals apply."
+      "reason": "Hindsight strategy gains ($4.54M vs. $0.68M buy-and-hold) are not proof of prospective skill: years were known, 2021 drove the extra gain over rhythm alone, a calendar rule made $3.4M, warnings failed on 98 other markets and 483 coins, and 10 neural architectures on 100 years of shares did not beat current swings."
     },
     {
       "id": "next",
       "state": "present",
-      "reason": "Decision on the proposed M3 and M4 acceptance toward v2.1.0; the release tag, the Zenodo deposit of the new record and the arXiv submission each need their own decision, then milestone M5."
+      "reason": "Independent exact-revision reviews and design-authority decision for M3 + M4 and v2.1.0 ahead of the 2026-12-28 first paper trade, followed by provisional M5 (v2.2.0 exogenous macro-credit networks and live evaluation), M6 (Zenodo/arXiv preprint) and M7-M8 (technical community report series)."
     },
     {
       "id": "acceptance",
       "state": "present",
-      "reason": "Draft. Not accepted. The design authority did not accept the reviewed draft on 2026-12-23 and ordered a revision; the revised draft needs a new decision."
+      "reason": "Draft. Not accepted. Revised through Round 12 after the December 23, 2026 review and bound to 747811c for independent exact-revision architectural and mathematical/statistical acceptance review."
     }
   ]
 }
@@ -178,16 +178,16 @@ tbody th { font-weight:600; background:none; }
 </head>
 <body>
 <h1>PoW Security Models: M4</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>. Date: 2026-12-23. Design authority: Ingo Giebel.</p>
+<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>747811c23d0b61eceeed4a294a81069d43e2f88e</code>. Date: 2026-12-25. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <section id="result">
-<p class="label">Follow-up paper · Draft · Under revision after the design authority’s review of December 23, 2026</p>
-<h2>Risk can be predicted in part. For the price, no model we tried worked.</h2>
+<p class="label">114-page study, textbook &amp; live freeze · Draft · Candidate for v2.1.0 exact-revision review</p>
+<h2>Buy, sell or hold? What held up, what failed, and why.</h2>
 <dl class="cards">
-<div><dt>8 passed</dt><dd>Forecasts of price swings, large moves, difficulty and total fees that beat every simple rule of their main test; three also passed four further checks on Bitcoin</dd></div>
-<div><dt>0 of 19</dt><dd>Models for the price change that were reliably closer than “no change”; none of twelve signals gave its direction</dd></div>
-<div><dt>1 failed</dt><dd>Large simulation: its collapse of price and mining did not happen in 2026</dd></div>
+<div><dt>11 + 13 live</dt><dd>Eleven daily forecasts of price risk, volume, span, difficulty and fees plus thirteen frozen $100,000 paper-trading strategies logged for December 24 ahead of the December 28 first trade</dd></div>
+<div><dt>12 rounds</dt><dd>275 published scripts and 624 hash-verified files testing short-horizon models, daily decision rules, 483 coins (171 delisted) and 10 self-rebuilding or recurrent neural classes across 100 years of shares</dd></div>
+<div><dt>114 pages</dt><dd>Standalone monograph with 61 vector figures, a 14-section illustrated textbook for non-specialists, 146 terms from A to Z and a 680-entry subject index</dd></div>
 </dl>
 <figure>
 <figcaption>How often Bitcoin moved by 4% or more the next day, 2016–2022</figcaption>
@@ -197,8 +197,8 @@ tbody th { font-weight:600; background:none; }
 </div>
 </figure>
 <div class="pair">
-<p><strong>Why it matters</strong>Users, miners and investors can tell calmer from riskier days in advance. Each group holds a fifth of the days. The years 2016–2022 did not serve to rank the candidates.</p>
-<p><strong>What it does not show</strong>It does not say where the price will go. Since 2023, the stated risk of a 4% move has been too high, and a rule that counts only the last 365 days does as well. In percentage points, the forecasts of price swings have shown no gain since 2023. Forecasts published in advance now test this without hindsight.</p>
+<p><strong>Why it matters</strong>Short-horizon models separate calmer from riskier days and anticipate fee congestion, while a transparent research record—including every failed neural, coin and equity experiment—protects non-specialists from survivorship and hindsight illusions.</p>
+<p><strong>What it does not show</strong>None of 19 models predicted the price change better than “no change”, none of 12 signals gave its direction, a rhythm-free crash network failed on 483 coins, and 10 neural architectures on a century of shares did not beat current price swings. Prospective live records now test the survivors without hindsight.</p>
 </div>
 </section>
 <nav aria-label="Milestone sections">
@@ -214,53 +214,55 @@ tbody th { font-weight:600; background:none; }
 <a href="#acceptance">Acceptance</a>
 </nav>
 <section id="interfaces">
-<h2>Interfaces · How the study tested the idea</h2>
-<p>The forecast models were chosen on some years and tested on others: price swings and difficulty on 2016–2022, fees and the risk of a 10% fall on 2019–2026. A second program, given the exact formulas, repeated all eight tests with the same result. The first five forecasts had missed our criterion on 2025 and 2026. We then replaced the swing model that feeds four of them, and they passed on the longer period. On six other cryptocurrencies taken together, four of the eight forecasts passed unchanged: both fee forecasts, the price range and the 4% move.</p>
-<p>Neural networks, small and large, their mixtures with statistical models, further risk models and data on the world economy did not reliably beat the published models in 89 tests.</p>
-<p>The simulation asked another question: could a Bitcoin sell-off force miners offline faster than the network could ease the work needed for each block? The study replayed February 18–December 6, 2026 with February settings and observed equity returns, then switched five links between the model’s parts on and off.</p>
-<p>From the repository root, use a fresh output directory for the original draft, then render from <code>paper/</code>:</p>
-<pre><code>powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest</code></pre>
-<pre><code>quarto render paper.qmd</code></pre>
+<h2>Interfaces · Twelve empirical rounds from short-horizon risk to self-rebuilding networks</h2>
+<p>Rounds 1–3 selected eight short-horizon models for price swings, large moves, next difficulty and total fees (three passed all four additional checks on Bitcoin, four transferred unchanged to six other coins) plus three models for trading volume and daily price span. Rounds 4–5 tested neural networks, mixtures with statistical models, tail-risk models and world-economy series: across 89 tests, none reliably beat the published models after round-wide correction, and a 5% lower swing error added only about 0.6 percentage points a year—less than a plain 30-day average.</p>
+<p>Rounds 5–10 turned 30-day return estimates for Bitcoin, world shares and US Treasury bills into one daily buy, sell or hold decision weighed by information value. The joint model (<code>Eine Warnung genügt</code>) holds Bitcoin only when neither its learned four-year rhythm plus 98-market bubble network nor its banking, bond and implied-volatility stress rule warns. In hindsight (2020–2026), it turned $100,000 into $4.54 million versus $0.68 million for holding Bitcoin (largest fall 36% versus 77%, beating 99.97% of 10,000 random strategies)—yet the years were known, most of the extra gain over the first part alone ($3.25 million) came in 2021, a plain calendar rule made $3.4 million, and on 98 other markets the warnings did not help.</p>
+<p>Round 11 removed the four-year rhythm: a crash network using price curves alone scored no better than chance across 483 coin histories (171 delisted; AUC 0.48–0.53), and including delisted coins across all 551 eligible Binance pairs collapsed an earlier $18 million five-coin backtest to $49. On Bitcoin (2020–2026), a margin, futures and options leverage alarm (AUC 0.51–0.62, <em>p</em> ≥ 0.17) exceeded six times its usual rate on 71 days in 2021 (peak 11.41× on March 11, 2021) but stood below normal (0.65×) at the October 6, 2025 high.</p>
+<p>Round 12 tested ten neural architectures over a century of US shares (1926–2026), including networks that change their connections or topology while learning—synaptic plasticity (<code>PLASTIC</code>, validation choice), neuro-evolution (<code>EVOLUTION</code>, highest post-hoc AUC 0.693), magnitude pruning, constructive neuron growth, echo-state reservoir computing (<code>RESERVOIR</code>), recurrent gates and dense baselines. On the 1990–2026 out-of-sample window, all ten beat chance (AUC 0.65–0.69), neither primary test beat current price swings (0.654 versus 0.668, <em>p</em> = 0.69; drawdown protection Holm <em>p</em> = 0.054 with lower growth than a constant equity share), and every network stood below its training baseline at the market peak before five of six World-index collapses.</p>
+<p>Reproduce the backtest, verify all 624 research files, print today’s call and compile the 114-page manuscript from the repository root and <code>paper/</code>:</p>
+<pre><code>powsec-cli backtest --backtest-policy configuration/backtest-policy.json --output-dir scratch/backtest
+python3 research/run.py verify
+uv run --project programs/python --locked python programs/python/trade_signal.py
+quarto render paper.qmd</code></pre>
 </section>
 <section id="data">
-<h2>Data · Below the thresholds, still running</h2>
-<p>The forecasts use daily prices from Coinbase and Bitstamp and block data from Coin Metrics and mempool.space. The simulation uses the February 17 and December 6 snapshots. It compares with the February study (DOI 10.5281/zenodo.18675186, repository v1.2.0) without replacing it or adding a dataset.</p>
-<p>On December 4–6, hashprice (daily mining revenue per petahash per second) was $19.10–$20.25, below the shutdown thresholds of all four modeled fleets ($20.86 to $39.17). For the two most efficient fleets, the threshold is what their power contract pays for switching off. At the low of $43,023, the most efficient fleet still earned more than its electricity cost. Estimated mining power stayed between 938 and 1,024 exahashes per second (EH/s), while the model’s median had been zero since May 30.</p>
+<h2>Data · Frozen PoW snapshots, survivorship-free coins and a century of equities</h2>
+<p>The coupled simulation uses the frozen February 17, 2026 ex-ante snapshot and the corrected December 6, 2026 evaluation vintage (<code>r2</code>, correcting the November 13 Bitcoin close to $68,230) against the February study (DOI 10.5281/zenodo.18675186, repository v1.2.0). On December 4–6, hashprice ($19.10–$20.25 per PH/s/day) sat below the modeled shutdown thresholds of all four fleets ($20.86 to $39.17), yet the most efficient fleet still earned more than its power cost at the $43,023 low and estimated network hashrate stayed at 938–1,024 EH/s while the simulation’s median had been zero since May 30.</p>
+<p>The twelve research rounds index every external series and SHA-256 digest in <code>research/SOURCES.md</code> and <code>research/inputs.csv</code>: Coinbase and Bitstamp spot histories, Coin Metrics and mempool.space block and fee records, macro-credit and liquidity releases, Bitfinex, Binance and Deribit derivatives series, 551 Binance coin pairs (483 evaluable histories including 171 ended pairs) and daily US equity returns since 1926 paired with MSCI World and coin transfer tests.</p>
 </section>
 <section id="services">
-<h2>Services · Where the simulation went wrong</h2>
-<p>The offline simulation wrote tables and figures for the manuscript. Shapley attribution averages what each of five links adds across all orders of switching them on: the liquidity link (shrinking market depth and the trigger for corporate sales) accounted for almost the entire extra price fall (−1.2120 of −1.2118 log points). Mining power also dropped sharply without the links: with all five off, it fell below half of its starting level at some point in 59 of 64 simulated paths.</p>
-<p>Additional runs after the test show what causes the simulated collapse: withdrawals from funds and forced sales by leveraged traders, together. Without both, the median price ends at $54,700 and the median simulation never stops mining.</p>
-<p>Days with net inflows brought real ETFs 289,627 BTC; the model allowed no inflows. Its median December 6 price was $10,340 versus $46,391 observed.</p>
+<h2>Services · Simulation post-mortem and hash-chained prospective live records</h2>
+<p>In the offline simulation, exact five-engine Shapley attribution assigned −1.2120 of −1.2118 log points of the extra price collapse to the panic-liquidity link, while mining power fell below half of its start in 59 of 64 paths even with all five links switched off. Post-test isolation runs showed that unilateral fund withdrawals and leveraged forced sales caused the collapse together: without both, the median December 6 price is $54,700 instead of $10,340 (observed: $46,391), and median mining never halts. Real Spot ETFs took in 289,627 BTC on net-inflow days, whereas the model allowed outflows only.</p>
+<p>Two automated prospective records now test the surviving forecast and decision models out of sample without retuning: <code>forecasts/live/</code> stores daily JSON forecasts issued shortly after midnight UTC (through <code>2026-12-24.json</code>), and <code>research/strategy-live/</code> logs all thirteen frozen $100,000 paper-trading strategies before the next US close. The December 24, 2026 baseline line for all thirteen strategies (six holding Bitcoin, seven holding world shares, <code>not_refreshed</code> empty) is committed with hash-chained receipt <code>e172fd19fa41…</code> (stored <code>2026-12-25T06:14:41+00:00</code>) ahead of the first trade on December 28, 2026.</p>
 </section>
 <section id="resources">
-<h2>Resources · A reality check for the revision</h2>
-<p>The frozen files also support a simple comparison outside the original paper. Keeping the February price unchanged gave a root mean squared error (typical miss with extra weight on large errors) of $9,073 versus $39,914 for the model. Across 11 such comparisons, simple rules won 10. Fees were the largest failure: an error of 11,188 satoshis (hundred-millionths of a bitcoin) per virtual byte, against 0.67 for the last value. The model beat the last value only on the futures premium, and there the average of the previous year did better still.</p>
+<h2>Resources · Simple benchmarks and an illustrated textbook for non-specialists</h2>
+<p>Holding February 17 starting values fixed beat the coupled simulation in 10 of 11 comparisons ($9,073 versus $39,914 RMSE on the Bitcoin price; 0.67 versus 11,188 sat/vB on fee rates), losing only to the model on the futures premium where the prior-year average beat both.</p>
+<p>To make both the methods and the pitfalls accessible beyond specialists, the appendices of <code>paper/paper.pdf</code> combine a 14-section illustrated textbook (covering Bitcoin mechanics, returns, volatility, out-of-sample testing, decision matrices, position sizing, century-long equity drawdowns, self-rebuilding neural networks, ten audit questions for any strategy, costly mistakes and practical custody, exchange, stablecoin, delisting and tax risks) with a 146-term A-to-Z glossary and a 680-entry subject index.</p>
 </section>
 <section id="software">
-<h2>Software · Reproduction tools</h2>
-<p>The simulation uses the local Rust command-line program. Quarto, XeLaTeX with TeX Live, and <code>rsvg-convert</code> built the reviewed draft and its four figures. The revised draft has 27 figures. The forecasts use pandas, SciPy and scikit-learn and read public price and block data.</p>
+<h2>Software · Reproducible Rust, Python and Quarto/XeLaTeX pipeline</h2>
+<p>The simulation and backtest run in safe Rust (<code>powsec-core</code> and <code>powsec-cli</code> <code>2.1.0</code>). The Python package in <code>programs/python/</code> (NumPy, pandas, SciPy, scikit-learn and matplotlib under a locked <code>uv.lock</code>) renders all 57 vector study plates alongside the 4 Rust backtest figures (61 vector figures total), runs the daily forecast rules and prints the live strategy signal. Quarto, XeLaTeX with TeX Live, <code>index.lua</code> and <code>rsvg-convert</code> compile the 114-page PDF (2,334,387 bytes).</p>
 </section>
 <section id="quality">
-<h2>Quality · What was checked before revision</h2>
-<p>These checks cover the earlier draft about the simulation, not the current paper. With version 2.1.0 on <code>aarch64-apple-darwin</code>, all 11 outputs and their manifest matched byte for byte. The report fingerprints include platform and version, so elsewhere compare the four CSV files and Figure 1, not the fingerprints on Figures 2–4.</p>
-<p>All 787 Rust tests passed with 97.10% line and 92.28% function coverage. Mutation tests introduced deliberate code changes: 7,063 detected, 674 unable to run, none missed or timed out. Of 7,737 changes, 4,645 ran on the final code and 3,092 carried over from seven revisions after 238 uncertain matches were rerun and caught.</p>
-<p>The reviewed 30-page draft had no overflowing text boxes. An audit verified 332 numerical claims and detected 81 deliberately corrupted examples; reviewers also rejected 28 altered inputs.</p>
-<p>Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>.</p>
+<h2>Quality · Independent recalculations, provenance seals and full test gates</h2>
+<p>On <code>aarch64-apple-darwin</code> at version <code>2.1.0</code>, all 11 <code>powsec-cli backtest</code> outputs and <code>backtest-manifest.json</code> (<code>d93d43a90491…</code>) matched byte for byte from a fresh clone. All 788 Rust test executions passed (97.10% line coverage across 70,382 lines; 92.28% function coverage), 7,737 change-scoped mutants resolved across all 25 scopes with 0 missed and 0 timeouts (7,063 caught, 674 unviable, 248 edited-test kills rerun and caught), and all 68 Python tests passed, including vector-only SVG verification across every figure.</p>
+<p>In <code>research/</code>, <code>run.py verify</code> confirmed all 624 file SHA-256 digests and 23 pre-run plan hashes, and <code>run.py start</code> verified that all 275 research programs launch cleanly. Independent second programs recalculated Rounds 1–12, reproducing all 1,292 primary equity test metrics, 106 transfer metrics and 7,485 truncated-history forecasts per tested architecture in Round 12 and auditing survivorship-free coin baskets and leverage alarms in Round 11.</p>
+<p>Reviewed revision: <code>747811c23d0b61eceeed4a294a81069d43e2f88e</code>.</p>
 </section>
 <section id="limits">
-<h2>Limits · Slow blocks warned of slower mining, not price falls</h2>
-<p>This section is about the simulation and its warning signals, not the eight forecasts. A retarget adjusts mining difficulty after 2,016 blocks. Slow blocks flagged all nine downward retargets with five false alarms, partly because block timing determines the adjustment. The combined warning had little five-day price skill (0.086). A low valuation relative to Bitcoin holdings preceded four of five Strategy sale windows, but all four hits clustered within six weeks.</p>
-<p>This retrospective test uses later equity returns, not a February forecast. Missing observations, incomplete block periods, indirect measures and overlapping signals limit inference. Model switches do not establish market causes.</p>
+<h2>Limits · Hindsight, spent test windows and low trading frequency</h2>
+<p>In the simulation backtest, slow blocks flagged downward retargets partly by construction, the combined warning had little five-day price skill (0.086), Strategy sale hits clustered within six weeks, and observed AI equity returns conditioned the replay. In the daily forecasts, Saturday 90% intervals for volume and daily span achieved only 49% and 71% coverage since 2023.</p>
+<p>In the strategy studies, 2020–2026 Bitcoin results carry hindsight and four-year cycle risk, and the 1990–2026 US equity test window is now spent for price-only network selection. Most frozen live strategies trade only 0.5 to 9 times a year, so prospective evaluation requires at least a full year of out-of-sample operation.</p>
 </section>
 <section id="next">
-<h2>Next · What could change the conclusion</h2>
-<p>All eight forecasts are scheduled to appear daily from December 24, 2026, shortly after midnight UTC, together with later ones for trading volume and the daily span. We evaluate them on June 30, 2027. The simulation needs funds that also receive deposits and a realistic spread of mining costs before it is tested again.</p>
-<p>After review, acceptance, release, a new Zenodo record and arXiv submission require separate decisions. A technical series is planned for M5.</p>
+<h2>Next · Pre-trade v2.1.0 freeze and provisional M5–M8 roadmap</h2>
+<p>Eleven daily forecasts are evaluated prospectively on June 30, 2027, and the thirteen frozen paper-trading strategies execute their first simulated trade at the December 28, 2026 US close. Acceptance and tagging of <code>v2.1.0</code> before that close freeze code, 114-page monograph and baseline decisions together.</p>
+<p>Under the provisional post-<code>v2.1.0</code> roadmap in <code>docs/MILESTONES.md</code>, Milestone M5 (<code>v2.2.0</code>) feeds exogenous yield-curve, credit-spread, earnings-yield, real-rate and liquidity signals into self-rebuilding plastic and evolutionary networks on fresh splits, tests ETF-inflow and miner-cost repairs in the simulation and audits initial prospective live runs. Milestone M6 schedules standalone Zenodo deposit (new DOI) and separate arXiv submission upon explicit approval, and Milestones M7 and M8 schedule a two-part technical community report series. Further milestones may be added as findings warrant.</p>
 </section>
 <section id="acceptance">
-<h2>Acceptance · No publication yet</h2>
-<p>Both reviewers approved the original candidate after corrections. The design authority did not accept it on December 23, 2026 and ordered a revision. Only M0–M2 have decisions in <code>acceptance.json</code>; the revised draft still needs a recorded decision and an accepted page. Nothing has been tagged, released, deposited or submitted for this candidate, and the standalone paper has no new DOI.</p>
+<h2>Acceptance · Candidate in peer review</h2>
+<p>Both reviewers approved the pre-revision draft on December 23, 2026, after which the design authority declined acceptance and ordered a revision. This Round 12 draft is bound to <code>747811c23d0b61eceeed4a294a81069d43e2f88e</code> for parallel architectural and mathematical-statistical exact-revision review. Only M0–M2 have decisions in <code>acceptance.json</code>; acceptance, <code>v2.1.0</code> tagging, and later M6 Zenodo/arXiv publication each require their own design-authority decision.</p>
 </section>
 </main>
 </body>

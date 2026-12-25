@@ -2,17 +2,31 @@
 title: "Milestone M4 showcase assets changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
-author: "Project Scaffolder"
+author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # Milestone M4 showcase assets changelog
 
 This changelog records additions and updates to milestone M4 showcase assets.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "../M4.html"
+breaking: false
+```
+
+Updates the draft [M4](../M4.html) showcase from Round 5 to Round 12 (`114`-page monograph, `61` vector figures, `14`-section textbook, `146`-term glossary, `680`-entry index, `12` research rounds including `483` coins and `10` neural architectures on `100` years of shares, `11` daily live forecasts, `13` frozen strategies logged for December 24, 2026, and provisional `M5`–`M8` roadmap) and rebinds it to candidate revision `747811c23d0b61eceeed4a294a81069d43e2f88e`.
 
 ## CHG-20261223-001
 

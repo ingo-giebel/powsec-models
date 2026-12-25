@@ -2,17 +2,34 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.37.0"
+version: "0.38.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M3.html"
+  - "M3/CHANGELOG.md"
+  - "M4.html"
+  - "M4/CHANGELOG.md"
+breaking: false
+```
+
+Synchronizes the draft [M3](M3.html) and [M4](M4.html) showcases through Round 12, the December 24, 2026 thirteen-strategy live-record receipt, and the provisional `M5`–`M8` roadmap, and rebinds both generated headers to candidate revision `747811c23d0b61eceeed4a294a81069d43e2f88e` (tree `ec7d1a08f87070c665b03c8b2d624b00cb0343b0`).
 
 ## CHG-20261224-007
 

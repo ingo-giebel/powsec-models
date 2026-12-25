@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="milestone" content="M3">
 <meta name="tag" content="untagged">
-<meta name="commit" content="44a3598cdeef8a159e702a8c96cb58ec8faaed3f">
-<meta name="date" content="2026-12-23">
+<meta name="commit" content="747811c23d0b61eceeed4a294a81069d43e2f88e">
+<meta name="date" content="2026-12-25">
 <meta name="design-authority" content="Ingo Giebel">
 <meta name="standard-set" content="2.0.1">
 <title>PoW Security Models: M3</title>
@@ -28,30 +28,30 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "project": "powsec-models",
   "standard_set": "2.0.1",
   "status": "draft",
-  "reviewed_commit": "44a3598cdeef8a159e702a8c96cb58ec8faaed3f",
-  "date": "2026-12-23",
+  "reviewed_commit": "747811c23d0b61eceeed4a294a81069d43e2f88e",
+  "date": "2026-12-25",
   "design_authority": "Ingo Giebel",
   "generator": "project-scaffolder 2.0.1",
   "chapters": [
     {
       "id": "result",
       "state": "present",
-      "reason": "Over 292 out-of-sample days, equal-bin difficulty-ratio RMSE is 0.064826 for the coupled model and 0.202506 for the v1.2.0 curve rescaled to the February 17 price. All 12 Table 3 rows distinguish calendar scores from static comparisons and signaling replay."
+      "reason": "Over 292 out-of-sample days (r2 evaluation vintage), equal-bin difficulty-ratio RMSE is 0.0648 for the coupled model and 0.2025 for the v1.2.0 curve rescaled to the February 17 price, while simple starting-value rules beat the coupled simulation in 10 of 11 R1-R8 comparisons."
     },
     {
       "id": "interfaces",
       "state": "present",
-      "reason": "The powsec-cli backtest command publishes a manifest, sealed JSON and CSV results, daily trajectories and four SVG figures under configuration/backtest-policy.json. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision."
+      "reason": "The powsec-cli backtest command publishes a manifest, sealed JSON and CSV results, daily trajectories and four SVG figures under configuration/backtest-policy.json. All 11 backtest artifacts plus backtest-manifest.json (d93d43a90491) were reproduced byte-identically from a fresh clone at 747811c, the reviewed revision."
     },
     {
       "id": "data",
       "state": "present",
-      "reason": "Calibration closes at 2026-02-17T23:59:59Z. EDGAR acceptance and index-provider announcements use distinct clocks through 2026-12-06."
+      "reason": "Calibration closes at 2026-02-17T23:59:59Z; evaluation runs through 2026-12-06T23:59:59Z under the corrected November 13, 2026 vintage (empirical-m3-eval-20261206-r2-manifest.json). EDGAR acceptance and index-provider announcements use distinct clocks."
     },
     {
       "id": "services",
       "state": "present",
-      "reason": "Matched streams isolate five engines in 32 coalitions. Exact Shapley values and three warning pillars distinguish modeled effects, contemporaneous signals and forward tests."
+      "reason": "Matched streams isolate five engines in 32 coalitions. Exact Shapley values, post-test outflow and forced-liquidation isolation runs and three warning pillars distinguish modeled effects, contemporaneous signals and forward tests."
     },
     {
       "id": "resources",
@@ -61,12 +61,12 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "software",
       "state": "present",
-      "reason": "The reviewed software inventory identifies the Rust toolchain, qualification tools and manuscript prerequisites."
+      "reason": "The reviewed software inventory identifies the pinned Rust toolchain, qualification tools and Python/Quarto manuscript prerequisites."
     },
     {
       "id": "quality",
       "state": "present",
-      "reason": "check-full.sh at 44a3598 (PROJECT-STATUS.md 0.104.0): 740 unit/integration tests + 47 doctests = 787 passes. 97.10% line coverage (68,331/70,373 lines) and 92.28% function coverage (3,169/3,434 functions). 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. 4,645 ran directly on the final Rust tree (scopes stage0, powsec-cli, hindcast, scorecard, early-warning) and 3,092 ran on 7 earlier revisions and were carried forward because their mutated production files are byte-identical at the reviewed revision. For the 238 carried kills whose recorded killer tests were edited or could not be re-matched afterwards, every mutant was re-run at the reviewed revision and caught. The historical 3,693/3,693 baseline applies to v2.0.0 only. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision."
+      "reason": "check-full.sh at 747811c (PROJECT-STATUS.md 0.109.0): 741 unit/integration tests + 47 doctests = 788 Rust passes (97.10% line coverage across 70,382 lines; 92.28% function coverage across 3,434 functions) plus 68/68 Python tests. 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts, with five scopes run on the final production source tree and all 248 carried kills across edited test files re-run and caught. All 11 r2 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 747811c."
     },
     {
       "id": "limits",
@@ -76,12 +76,12 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "next",
       "state": "present",
-      "reason": "7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision. M3.4: obtain independent architecture and mathematical/schema reviews, including calibration and release timing. M4 manuscript review and publication remain pending."
+      "reason": "M4 completes twelve forecast and strategy research rounds, the 114-page monograph and illustrated textbook, 11 daily live forecasts and the December 24 pre-trade freeze of 13 live strategies toward v2.1.0; provisional M5 (v2.2.0) tests exogenous macro-credit signals and simulation inflow/cost repairs, followed by M6 preprint deposit and M7-M8 technical report series."
     },
     {
       "id": "acceptance",
       "state": "present",
-      "reason": "Draft. Not accepted. 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts. All 11 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 44a3598, the reviewed revision. Independent exact-revision reviews and the design-authority decision remain outstanding."
+      "reason": "Draft. Not accepted. Revised after the design authority's December 23, 2026 review and bound to 747811c for independent exact-revision architectural and mathematical/statistical acceptance review."
     }
   ]
 }
@@ -178,11 +178,11 @@ tbody th { font-weight:600; background:none; }
 </head>
 <body>
 <h1>PoW Security Models: M3</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>. Date: 2026-12-23. Design authority: Ingo Giebel.</p>
+<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>747811c23d0b61eceeed4a294a81069d43e2f88e</code>. Date: 2026-12-25. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <section id="result">
-<p class="label">292-day backtest · Draft · Under revision after the design authority’s review of December 23, 2026</p>
+<p class="label">292-day backtest (r2 vintage) · Draft · Candidate for v2.1.0 exact-revision review</p>
 <h2>The replay brought mining to a halt. The real network kept running.</h2>
 <dl class="cards">
 <div><dt>$46,391</dt><dd>December 6 close, above the model’s 95th percentile of $25,219</dd></div>
@@ -286,10 +286,10 @@ tbody th { font-weight:600; background:none; }
 <p>R11 estimates bounds on pool concentration and replays BIP-110, a proposed rule change, without proving adoption. R12 compares modeled ETF and futures exits with an ETF-only proxy over nine 30-day windows, omitting 22 days; the net 8,133 BTC there is not the full-period total.</p>
 </section>
 <section id="quality">
-<h2>Quality · Checks on the original candidate</h2>
-<p>All 787 Rust tests passed with 97.10% line and 92.28% function coverage. Mutation tests introduced deliberate code changes: 7,063 detected, 674 unable to run, none missed or timed out. Of 7,737 changes, 4,645 ran on the final code and 3,092 carried over from seven revisions after 238 uncertain matches were rerun and caught.</p>
-<p>The simple benchmarks were calculated separately from frozen observations. They are not outputs of the backtest command.</p>
-<p>Reviewed revision: <code>44a3598cdeef8a159e702a8c96cb58ec8faaed3f</code>.</p>
+<h2>Quality · Checks on the v2.1.0 candidate</h2>
+<p>All 788 Rust test executions (741 unit and integration tests plus 47 doctests) passed with 97.10% line coverage across 70,382 lines and 92.28% function coverage, alongside 68 Python tests for the figures, forecasts and daily trade signal. Mutation tests introduced 7,737 deliberate code changes across all 25 scopes (34 production Rust files): 7,063 detected, 674 unable to run, none missed or timed out. Five scopes ran directly on the final production source tree and twenty carried over from byte-identical production files after all 248 carried kills across edited test files were rerun and caught.</p>
+<p>All 11 outputs of <code>powsec-cli backtest</code> and <code>backtest-manifest.json</code> (<code>d93d43a90491…</code>) reproduced byte for byte from a fresh clone under the corrected November 13, 2026 evaluation vintage (<code>r2</code>). The simple starting-value benchmarks were calculated separately from frozen observations.</p>
+<p>Reviewed revision: <code>747811c23d0b61eceeed4a294a81069d43e2f88e</code>.</p>
 </section>
 <section id="limits">
 <h2>Limits · What the warnings could tell us</h2>
@@ -297,12 +297,13 @@ tbody th { font-weight:600; background:none; }
 <p>The combined warning had little skill for price drops within five days (0.086). A separate test of hashprice (daily revenue per unit of mining power) as a warning of falling mining power scored zero. A market valuation below 70% of Bitcoin holdings preceded four of five Strategy sale windows, but all four hits fell within six weeks. Overlapping windows, interval disclosures and few episodes limit inference; model contributions are not market causes.</p>
 </section>
 <section id="next">
-<h2>Next · Test a different mechanism</h2>
-<p>M4 reports what can be predicted about Bitcoin and why this simulation failed. A stronger test of the simulation would allow ETF purchases and staggered shutdowns, then compare with simple rules on fresh dates without fitting to this period. M5 would present the findings after review.</p>
+<h2>Next · Decision models, live records and the provisional v2.2.0 roadmap</h2>
+<p>M4 synthesizes why this simulation failed and tests twelve rounds of short-horizon forecasts, daily buy-sell-hold strategies, 483 coin histories (171 delisted) and ten self-rebuilding or recurrent neural architectures across a century of shares in a 114-page monograph and illustrated textbook, while freezing 11 daily forecasts and 13 paper-trading strategies ahead of December 28, 2026.</p>
+<p>Under the provisional post-v2.1.0 plan, M5 (v2.2.0) tests exogenous yield-curve, credit-spread and valuation inputs in plastic and evolutionary networks alongside simulation repairs (allowing ETF inflows and staggered miner cost distributions) and prospective live audits, followed by standalone preprint deposit (M6) and a two-part technical report series (M7 and M8).</p>
 </section>
 <section id="acceptance">
-<h2>Acceptance · Under revision</h2>
-<p>Both independent reviewers approved the original candidate after corrections. Only M0–M2 have decisions in <code>acceptance.json</code>; this draft still needs a recorded decision and an accepted page. No release decision has been made.</p>
+<h2>Acceptance · Candidate in peer review</h2>
+<p>Both independent reviewers approved the pre-revision draft on December 23, 2026, after which the design authority declined acceptance and ordered a revision. This revised draft is bound to <code>747811c23d0b61eceeed4a294a81069d43e2f88e</code> for fresh architectural and mathematical-statistical exact-revision review. Only M0–M2 have decisions in <code>acceptance.json</code>; acceptance and v2.1.0 tagging each require a new design-authority decision.</p>
 </section>
 </main>
 </body>

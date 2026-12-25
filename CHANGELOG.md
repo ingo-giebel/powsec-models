@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.110.0"
+version: "0.111.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs"
+breaking: false
+```
+
+Synchronizes the draft `M3` and `M4` showcases through Round 12 and the December 24, 2026 thirteen-strategy live-record receipt, rebinds both to candidate revision `747811c23d0b61eceeed4a294a81069d43e2f88e`, and updates `docs/PROJECT-STATUS.md` (`0.110.0`).
 
 ## CHG-20261225-002
 
