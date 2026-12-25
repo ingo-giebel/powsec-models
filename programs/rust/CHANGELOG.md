@@ -2,7 +2,7 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.45.0"
+version: "0.46.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core"
+breaking: false
+```
+
+Hardens the `powsec-core` step conservation raw-flow reference scale (`raw_flow_btc_scale`) to an absolute-magnitude maximum across `q_raw_btc`, `summed_eligible`, and `q_etf_spot_btc` with unit-test verification under opposing signed flows.
 
 ## CHG-20261225-002
 

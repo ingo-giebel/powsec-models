@@ -2,7 +2,7 @@
 title: "PoW Security Models checks of the forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models checks of the forecast research changelog
 
 This changelog records intentional changes to this part of the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research/checks"
+breaking: false
+```
+
+Adds a standalone second program (`recalc14.py`), deterministic recalculation record (`recalc14.json`), and nine precision counter-read findings for Round 14 coupled simulation repair and the December 7–24, 2026 post-`M3` holdout.
 
 ## CHG-20261225-002
 

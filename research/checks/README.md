@@ -2,7 +2,7 @@
 title: "PoW Security Models checks of the forecast research"
 document_type: "readme"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -64,6 +64,8 @@ This directory holds programs that try to refute the results: second implementat
 
 **Simulation, one forced sale.** After a price jump of 13.1%, the rule for leveraged traders sells about 145,000 BTC within one hour and lowers the simulated price by 52% (`impact_example.py`).
 
+**Simulation, Round 14 repair and December holdout.** A standalone [second program](round-14-second-program/README.md) (`recalc14.py`) independently verified all 149 workspace hashes, pre-cutoff calibration and temporal isolation, closed-form Engine 2 and Engine 5 equations, all 75 (`5 x 15`) diagnostic `r2` hindcast metrics, and all 27 observation files, 4 channel RMSEs, and 6 circular block-bootstrap `p`-values of the December 7–24, 2026 holdout (`0.0` maximum discrepancy), while documenting nine structural and contract limitations.
+
 ## 2. Contents
 
 Table 1 maps each entry of this directory to its responsibility.
@@ -87,6 +89,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-11-second-program](round-11-second-program/README.md) | Second program for alarms without a rhythm, and code review |
 | [round-12-second-program](round-12-second-program/README.md) | Second program for networks that rebuild themselves, and code review |
 | [round-13-second-program](round-13-second-program/README.md) | Second program for exogenous macro-credit networks, blind native-calendar check, and code review |
+| [round-14-second-program](round-14-second-program/README.md) | Second program for Round 14 coupled simulation repair, December 2026 holdout, and closed-form subsystem counter-read |
 | [strategy-audit](strategy-audit/README.md) | Audit of the strategy tests, with its output |
 | [strategy-correction](strategy-correction/README.md) | Corrected halving input, effect of rounding, origin of the lead, data of the paper's figure |
 | [plain-units](plain-units) | Swings and fees in plain units, one-year rules for swings and fees, the first choice of swing model, and the count of tests |

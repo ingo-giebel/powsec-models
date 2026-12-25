@@ -339,10 +339,14 @@ century of shares, ten kinds of networks, among them some that rebuild
 themselves, saw danger better than chance, but not clearly better than
 the size of the latest swings; adding 14 US interest-rate, yield-curve,
 credit-spread and valuation signals lowered post-1989 accuracy on 12
-untouched countries and failed both primary tests. From December 28,
-2026, the strategies must prove themselves with play money. We also
-calculate how good forecasts must become, and which data and models
-could get them there.
+untouched countries and failed both primary tests. Repairing the coupled
+simulation's one-way fund outflows and block miner shutdowns under the
+February 17 cutoff ended fund depletion (87.3\% holdings retained), yet
+full coupled feedback still collapsed mining 16--20 days earlier and
+lost to simple persistence on three of four channels of an untouched
+December 7--24, 2026 holdout. From December 28, 2026, the strategies
+must prove themselves with play money. We also calculate how good
+forecasts must become, and which data and models could get them there.
 
 \begin{center}
 \includegraphics[width=0.94\linewidth]{figures/study-28-strategies.pdf}
@@ -427,6 +431,11 @@ for fees and for difficulty support the decision
 
 \textbf{What did not.} The old approach, price targets and large
 networks failed; Section~\ref{sec-failed} says why and what we learned.
+Repairing the simulation's one-way fund outflows and block miner
+shutdowns under the February 17 cutoff ended fund depletion (87.3\%
+holdings retained), yet coupled feedback still collapsed mining 16--20
+days earlier and lost to persistence on three of four channels of an
+untouched December 7--24, 2026 holdout (Appendix \ref{sec-simrepair}).
 The warnings are no general law either: on 98 other markets, they did
 not help (Section~\ref{sec-general}). And a network that looks for
 \index{Great fall}great falls in the price alone, without any rhythm,
@@ -597,7 +606,13 @@ daily values across 256 paths, not a single path.}
 and falling prices forced leveraged traders to sell, which pushed the
 price down further. Without both, the simulated median price ends at
 \$54,700. The parts that were meant to make the simulation realistic
-made its price worse (Appendix \ref{sec-why}).
+made its price worse (Appendix \ref{sec-why}). We subsequently repaired
+one-way fund outflows and block miner shutdowns under the February 17
+cutoff and tested the repaired simulation on an untouched December
+7--24, 2026 holdout (Appendix \ref{sec-simrepair}): fund depletion
+disappeared (87.3\% holdings retained), yet full coupled feedback still
+collapsed mining 16--20 days earlier and lost to simple persistence on
+three of four holdout channels.
 
 \begin{figure}[H]
 
@@ -1605,10 +1620,10 @@ Gain from 2022 to 2026 & +303\% & +392\% & -- & +3\% \\
 \item
   \textbf{It is more than being out of the market.} Whoever is out on
   47\% of days falls less by itself. Across all 1,712 circular shifts of
-  the same calls, the \index{Median}median largest fall was 65\%, and
-  only 5 shifts were as small (\(p = 0.004\) including the unshifted
-  series). For \index{Market stress}market stress alone, which needs no
-  rhythm, it is \(p = 0.005\), for the leading model alone 0.15. In this
+  the same calls, the median largest fall was 65\%, and only 5 shifts
+  were as small (\(p = 0.004\) including the unshifted series). For
+  \index{Market stress}market stress alone, which needs no rhythm, it is
+  \(p = 0.005\), for the leading model alone 0.15. In this
   sample---which was already known when the models were built---the
   drawdown timing aligned with the market-stress component rather than
   the rhythm; only out-of-sample prices can confirm this.
@@ -6028,7 +6043,9 @@ of their holdings within 270 days. Over the full period, real funds lost
 a net 7.8\% (Figure~\ref{fig-etf}). Money also flowed in, which the
 model does not allow. Strategy, the largest corporate holder, even added
 135,369 BTC by November 29, whereas the model's company can only sell.
-We did not test how deposits and purchases would change the result.
+Appendix \ref{sec-simrepair} tests proportional fund
+\index{ETF, fund}creations and redemptions \index{Calibration}calibrated
+strictly through February 17; corporate purchases remain unmodeled.
 
 \textbf{Its miners switch off in large blocks.} Three of the four fleets
 supply all of the starting mining power; the fourth is switched off at
@@ -6051,11 +6068,11 @@ given. We did not measure how errors travel between them. Appendix
 
 }
 
-\caption{\label{fig-etf}Spot \index{ETF, fund}ETF holdings, flows and
-bitcoin returns. Real holdings are estimated: opening stock plus
-reported net flows, without fund fees. They fell moderately, whereas the
-simulated funds were nearly emptied. The simulated series ends on
-November 14. February and December (*) are partial months.}
+\caption{\label{fig-etf}Spot ETF holdings, flows and bitcoin returns.
+Real holdings are estimated: opening stock plus reported net flows,
+without fund fees. They fell moderately, whereas the simulated funds
+were nearly emptied. The simulated series ends on November 14. February
+and December (*) are partial months.}
 
 \end{figure}%
 
@@ -6110,9 +6127,13 @@ lowest price came one day before the data end. We do not know how
 no deposits, its one company can sell but never buy, four fleets stand
 for all miners, and routine sales of new coins do not move the price. We
 know what the simulated sales add to the collapse
-(Figure~\ref{fig-causes}), not what deposits or a realistic spread of
-miners would change. We did not correct the model afterward, because
-fitting a model to its own test makes the test worthless.
+(Figure~\ref{fig-causes}), and Appendix \ref{sec-simrepair} tests what
+\index{Calibration}pre-cutoff-calibrated fund deposits and gradual miner
+shutdowns change. We kept the original February-to-December backtest
+untouched---fitting a model to its own test makes the test
+worthless---and evaluated the repaired simulation both as an honest
+diagnostic comparison on those 292 days and once on an untouched
+December 7--24, 2026 holdout.
 
 \textbf{One setting of the coupled model uses the wrong clock.} We
 annualized the volatility of the stock index over 252 trading days, but
@@ -6123,6 +6144,380 @@ would be right. With the correct value, its median price ends at
 to 29\% lower. The collapse remains, and simple rules still win nine or
 ten of the eleven comparisons. We found this after the test and keep the
 original results.
+
+\subsection{Repairing fund flows and miner shutdowns, and a December
+holdout}\label{sec-simrepair}
+
+\index{Calibration}\textbf{Strict pre-cutoff calibration and missing
+miner disclosures.} After locking \texttt{v2.1.0}, Round 14
+(\texttt{research/round-14-simrepair/}, plan SHA-256
+\texttt{b8f0357e9eb26b0a…}) added two optional extensions to
+\texttt{powsec-core} (\texttt{2.2.0-alpha.1}) that preserve bit-for-bit
+\texttt{v2.1.0} replay when disabled: bidirectional proportional Spot
+\index{ETF, fund}ETF creations and redemptions bounded by a capacity
+ceiling (\texttt{etf\_inflow\_return\_sensitivity},
+\texttt{etf\_proportional\_outflow\_mode}, \texttt{etf\_max\_aum\_btc}),
+and continuous within-cohort miner power-tariff bands
+(\texttt{power\_tariff\_half\_width\_usd\_per\_mwh}). Every parameter
+was calibrated strictly on pre-cutoff data
+(\(\le \text{2026-02-17T23:59:59Z}\)). Across \(n = 496\) open NYSE
+sessions from February 26, 2024 to February 17, 2026 (after dropping 30
+opening sessions lacking prior custody), zero-intercept least squares of
+fractional daily flow \(F_t / A_{t-1}\) on the preceding 10-calendar-day
+BTC log-return yielded daily proportional slopes
+\(\kappa_{\text{in}} = 0.03692\) for creations and
+\(\kappa_{\text{out}} = 0.01610\) for redemptions (\(2.29:1\)
+creation-to-redemption ratio), with capacity ceiling
+\texttt{etf\_max\_aum\_btc} \(= 2{,}527{,}283\text{ BTC}\) (\(2 \times\)
+February 17 custody). By contrast, \texttt{0} of \texttt{96} pre-cutoff
+public miner filings (and \texttt{0} of \texttt{34} later filings)
+disclosed \texttt{power\_tariff\_usd\_per\_mwh} or any substitute
+power-cost field, blocking an empirical filing estimate; before any
+score was computed, \texttt{DEVIATIONS.txt} (SHA-256
+\texttt{e0b7bf4bb7617e18…}) recorded applying the clipped
+semi-interquartile formula \((Q_{75} - Q_{25})/(2 Q_{50}) = 1/12\) to
+the four pre-cutoff scenario tariffs---giving half-widths
+\([3.00, 3.83, 3.92, 5.33]\text{ USD/MWh}\)---strictly as an exploratory
+sensitivity proxy.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-60-simrepair.pdf}
+
+}
+
+\caption{\label{fig-simrepair}Round 14 diagnostic \(2 \times 2\) +
+10,000-path comparison across the 292-day \texttt{r2} window (2026-02-18
+to 2026-12-06). \emph{Panel A:} Bounded proportional creations and
+redemptions eliminate fund depletion, retaining 87.3\% (1.103 million
+BTC) of opening custody alongside observed estimated holdings.
+\emph{Panel B:} Although disabling price-impact feedback lowers network
+collapse from 92.2\% to 15.6\%, full five-engine coupling drives
+\index{Median}median active hashrate to 0 EH/s 16--20 days earlier than
+\texttt{v2.1.0}.}
+
+\end{figure}%
+
+\index{Ablation}\textbf{Diagnostic \(2 \times 2\) + 10,000-path ablation
+on the 292-day window.} Because the February-to-December \texttt{r2}
+window motivated these two mechanisms, re-running it is a conditioned
+diagnostic check rather than a blind forecast
+(Figure~\ref{fig-simrepair}, Table~\ref{tbl-simrepair}). Proportional
+bidirectional ETF flows eliminated simulated fund depletion
+(\texttt{87.3\%} = \texttt{1.103M\ BTC} terminal median custody
+vs.~\texttt{0.00\%} in \texttt{Baseline} and \texttt{Miner-only}) and
+nearly halved signed ETF net-flow RMSE
+(\texttt{8,867\ -\textgreater{}\ 4,613\ BTC}, \texttt{1.07x} zero-flow).
+With price-impact links switched off (\texttt{all\_disabled}
+\index{Shapley value}Shapley coalition), network collapse dropped from
+\texttt{92.2\%} to \texttt{15.6\%}. Under full \texttt{all\_enabled}
+coupling, however, mining still collapsed on \texttt{100\%} of paths
+\texttt{16–20} days \emph{earlier} (\texttt{2026-05-10..14}
+vs.~\texttt{2026-05-30}), and the repaired cells won only \texttt{3} of
+\texttt{15} benchmark comparisons (\texttt{4} of \texttt{15} for
+\texttt{Miner-only}). Three coupled mechanisms explain why: (i) baseline
+daily volume (\texttt{\$24B}, floored at \texttt{\$2.88B}) is fixed in
+USD whereas ETF dollar notional scales with spot price, turning
+positive-return creation feedback supercritical above \texttt{\$205.7k}
+without impact feedback and above \texttt{\$24.7k} at the
+\texttt{\$2.88B} depth floor and driving upper-tail blow-offs
+(\texttt{R1} spot RMSE
+\texttt{\$39,965\ -\textgreater{}\ \$65,563}--\texttt{\$71,253}, mean
+max log-drawdown \texttt{2.27\ -\textgreater{}\ 6.73}); (ii) enabling
+creations simultaneously switches temporary price impact from
+\(|v|^{0.65}\) to stronger two-sided \(|v|^{0.50}\) and contracts
+order-book depth on net creations with \texttt{0\%} OTC
+\index{Absorption ratio}absorption, so subsequent proportional
+redemptions from the preserved \texttt{\textasciitilde{}1.10M\ BTC}
+custody stock plus leveraged and corporate
+\index{Forced sale (liquidation)}forced sales push terminal median spot
+\texttt{8x} lower (\texttt{\$1,276}--\texttt{\$1,435}
+vs.~\texttt{\$10,350}); and (iii) in \texttt{both-10000}, \texttt{R8}
+corporate \texttt{mNAV} cross-path mean RMSE jumps to \texttt{12.08}
+(\texttt{NW\ SE(MSE)/MSE\ =\ 0.93}) against \texttt{0.048} median
+pinball loss because corporate equity updates at pre-impact
+\(P^{\text{exo}}_t\) one step before Engine 5 clamps \(P_{t+\Delta t}\)
+to the \texttt{\$100} floor, creating transient single-path
+\texttt{gross\_mnav} ratios up to \texttt{438,005}.
+
+\begingroup\footnotesize
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1600}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1300}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0900}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0900}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1000}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 16\tabcolsep) * \real{0.0900}}@{}}
+\caption{Diagnostic \(2 \times 2\) + 10,000-path conditioned
+\protect\texttt{r2} comparison (2026-02-18 to 2026-12-06; opening
+custody 1,263,641.5 BTC, opening active fleet 1,032.4 EH/s).
+\protect\texttt{Miner-only} and \protect\texttt{Both} use exploratory
+pre-cutoff scenario tariff bands
+(\protect\texttt{DEVIATIONS.txt}).}\label{tbl-simrepair}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Diagnostic cell (paths)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Term. med. ETF BTC (\% open)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+First 0 EH/s (zero d)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Term. med. spot (\$)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+R1 spot RMSE (\$)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+R6 signed ETF RMSE (BTC)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+R8 mNAV RMSE (q50 pinball)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Collapse (\texttt{dis\ -\textgreater{}\ en})
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{W\ /\ T\ /\ L}
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Diagnostic cell (paths)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Term. med. ETF BTC (\% open)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+First 0 EH/s (zero d)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Term. med. spot (\$)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+R1 spot RMSE (\$)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+R6 signed ETF RMSE (BTC)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+R8 mNAV RMSE (q50 pinball)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Collapse (\texttt{dis\ -\textgreater{}\ en})
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{W\ /\ T\ /\ L}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{baseline-1024} (\texttt{1,024}) & \texttt{0} (\texttt{0.0\%}) &
+\texttt{May\ 30} (\texttt{191}) & \texttt{10,350} & \texttt{39,965} &
+\texttt{8,867} & \texttt{0.127} (\texttt{0.052}) &
+\texttt{92.2\%\ -\textgreater{}\ 100\%} & \texttt{2\ /\ 0\ /\ 13} \\
+\texttt{etf-only-1024} (\texttt{1,024}) & \texttt{1,103,315}
+(\texttt{87.3\%}) & \texttt{May\ 10} (\texttt{211}) & \texttt{1,318} &
+\texttt{71,243} & \texttt{4,849} & \texttt{0.115} (\texttt{0.048}) &
+\texttt{15.6\%\ -\textgreater{}\ 100\%} & \texttt{3\ /\ 0\ /\ 12} \\
+\texttt{miner-only-1024} (\texttt{1,024}) & \texttt{0} (\texttt{0.0\%})
+& \texttt{Jun\ 05} (\texttt{185}) & \texttt{10,358} & \texttt{39,964} &
+\texttt{8,867} & \texttt{0.127} (\texttt{0.052}) &
+\texttt{89.1\%\ -\textgreater{}\ 100\%} & \texttt{4\ /\ 0\ /\ 11} \\
+\texttt{both-1024} (\texttt{1,024}) & \texttt{1,103,122}
+(\texttt{87.3\%}) & \texttt{May\ 13} (\texttt{208}) & \texttt{1,276} &
+\texttt{71,253} & \texttt{4,852} & \texttt{0.115} (\texttt{0.048}) &
+\texttt{15.6\%\ -\textgreater{}\ 100\%} & \texttt{3\ /\ 0\ /\ 12} \\
+\texttt{both-10000} (\texttt{10,000}) & \texttt{1,103,355}
+(\texttt{87.3\%}) & \texttt{May\ 14} (\texttt{207}) & \texttt{1,435} &
+\texttt{65,563} & \texttt{4,613} & \texttt{12.076} (\texttt{0.048}) &
+\texttt{15.6\%\ -\textgreater{}\ 100\%} & \texttt{3\ /\ 0\ /\ 12} \\
+\end{longtable}
+
+\endgroup
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-61-holdout.pdf}
+
+}
+
+\caption{\label{fig-holdout}Untouched post-\texttt{M3} December 7--24,
+2026 holdout across 10,000 paired unconditional paths per arm
+(\texttt{holdout14.json}). \emph{Panels A--C:} Daily median trajectories
+against observed market realizations and December 6 persistence.
+\emph{Panel D:} Per-channel RMSE divided by December 6 persistence,
+showing that \texttt{Repaired\ Both} improves on
+\texttt{v2.1.0\ Baseline} everywhere but trails persistence on three of
+four channels (and on all four channels under cross-path mean scoring).}
+
+\end{figure}%
+
+\textbf{Untouched December 7--24, 2026 post-\texttt{M3} holdout.} To
+test out-of-sample generalization without retuning any post-February
+parameter, we initialized \texttt{10,000} paired unconditional paths per
+arm at the empirical December 6, 2026 state and scored them once over
+December 7--24, 2026 (\texttt{18} daily Coinbase BTC closes
+cross-checked against Bitstamp within \texttt{0.033\%}, \texttt{18}
+difficulty-weighted UTC block-count hashrate estimates from
+mempool.space cross-checked against Blockchair dumps, \texttt{14} NYSE
+sessions of Farside Investors 12-fund US spot ETF net flows converted at
+same-day closes, and \texttt{1} completed consensus retarget at height
+\texttt{979,776} lasting \texttt{1,303,175\ s};
+Figure~\ref{fig-holdout}, Table~\ref{tbl-holdout}).
+\texttt{Repaired\ Both} achieved lower median-trajectory RMSE than
+\texttt{v2.1.0\ Baseline} on all four channels, but lost clearly to
+December 6 persistence on \texttt{etf\_cumulative\_btc}
+(\texttt{1.400x}), \texttt{hashrate\_ehs} (\texttt{3.097x}), and
+\texttt{first\_epoch\_duration\_seconds} (\texttt{3.102x}). Its small
+median \texttt{spot\_usd} lead over persistence (\texttt{\$1,624.65}
+vs.~\texttt{\$1,644.43}, \texttt{0.988x}, one-sided paired circular
+\index{Bootstrap, resampling}block-bootstrap \(p = 0.4303\) with block
+length \(L = 3\) and 9,999 draws) is indistinguishable from chance and
+flips to a loss (\texttt{\$1,654.65}, \texttt{1.006x}) when scored on
+cross-path mean trajectories.
+
+\begingroup\footnotesize
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.2100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1700}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1700}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1100}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.1400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 14\tabcolsep) * \real{0.0800}}@{}}
+\caption{Untouched December 7--24, 2026 post-\protect\texttt{M3} holdout
+RMSE comparison (10,000 unconditional paths per arm; persistence holds
+December 6 values \protect\texttt{\$46,390.51},
+\protect\texttt{1,024.16\ EH/s}, \protect\texttt{0\ BTC} cumulative
+flow, and prior \index{Epoch}epoch duration
+\protect\texttt{1,124,208\ s}). One-sided exploratory circular
+block-bootstrap \(p\)-values are withheld at
+\(n = 1\).}\label{tbl-holdout}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Holdout channel (\texttt{2026-12-07..24})
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(n\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{v2.1.0\ Baseline} (med / mean)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{Repaired\ Both} (med / mean)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Dec 6 persistence
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{Both} ÷ persistence (med / mean)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(p\) vs.~Base (\(L = 3\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(p\) vs.~Pers. (\(L = 3\))
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Holdout channel (\texttt{2026-12-07..24})
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(n\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{v2.1.0\ Baseline} (med / mean)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{Repaired\ Both} (med / mean)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Dec 6 persistence
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\texttt{Both} ÷ persistence (med / mean)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(p\) vs.~Base (\(L = 3\))
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+\(p\) vs.~Pers. (\(L = 3\))
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{spot\_usd} (\texttt{USD}) & \texttt{18} & \texttt{1,830.49} /
+\texttt{2,624.37} & \texttt{1,624.65} / \texttt{1,654.65} &
+\texttt{1,644.43} & \texttt{0.988x} / \texttt{1.006x} & \texttt{0.2051}
+& \texttt{0.4303} \\
+\texttt{hashrate\_ehs} (\texttt{EH/s}) & \texttt{18} & \texttt{917.70} /
+\texttt{917.70} & \texttt{443.36} / \texttt{459.59} & \texttt{143.15} &
+\texttt{3.097x} / \texttt{3.210x} & \texttt{0.0001} & \texttt{1.0000} \\
+\texttt{etf\_cumulative\_btc} (\texttt{BTC}) & \texttt{14} &
+\texttt{20,340.93} / \texttt{20,393.54} & \texttt{15,765.59} /
+\texttt{16,003.85} & \texttt{11,265.52} & \texttt{1.400x} /
+\texttt{1.421x} & \texttt{0.0452} & \texttt{0.9598} \\
+\texttt{first\_epoch\_duration\_seconds} (\texttt{s}) & \texttt{1} &
+\texttt{686,552} / \texttt{689,821} & \texttt{555,120} /
+\texttt{566,380} & \texttt{178,967} & \texttt{3.102x} / \texttt{3.165x}
+& --- & --- \\
+\end{longtable}
+
+\endgroup
+
+\textbf{Independent recalculation and nine documented limits.} A
+standalone second program
+(\texttt{research/checks/round-14-second-program/recalc14.py}, SHA-256
+\texttt{a15996ca634a1d85…}) verified \texttt{149/149} workspace hashes,
+\texttt{55/55} hindcast manifest artifacts, \texttt{27/27} raw holdout
+observation digests, \texttt{20,000/20,000} holdout CLI path receipts
+against daily snapshot trajectories, zero parameter shift under
+synthetic post-cutoff data poisoning, and \texttt{0.0} maximum
+discrepancy across all calibration, \texttt{75}-row hindcast, and
+\texttt{4}-channel holdout metrics. Nine limitations frame these results
+(\texttt{research/KNOWN-ISSUES.md}, entries \texttt{132}--\texttt{140};
+\texttt{research/round-14-simrepair/AMENDMENTS.txt}): (1) \texttt{0/96}
+pre-cutoff miner filings report power tariffs, and \texttt{n\ =\ 4}
+scenario semi-IQR half-widths vary \texttt{2.74x} across quartile
+conventions (\texttt{8.33\%} inclusive linear, \texttt{15.59\%} Tukey
+hinges, \texttt{22.85\%} exclusive); (2) pre-cutoff ETF flow slopes
+shift by \texttt{-30\%} to \texttt{-73\%} with unconstrained intercepts,
+\texttt{-12\%}/\texttt{-24\%} under a 10-NYSE-session lag, and
+\texttt{+11\%}/\texttt{+3\%} when reconstructing the 30 dropped opening
+sessions (\texttt{n\ =\ 525}), while \texttt{engine5.rs} applies
+per-NYSE-session slopes on all 365 calendar days (\texttt{1.45x}
+\index{Exposure, share held}exposure in \texttt{r2}, \texttt{1.29x} in
+December), creating \texttt{+12,161\ BTC} median upward custody
+\index{Drift, usual growth}drift over 18 holdout days via the
+\texttt{2.29:1} creation asymmetry; (3) \texttt{AvoidedTariffOnly} and
+\texttt{AdditiveCredit} satisfy the envelope theorem to
+\texttt{\textless{}\ 2.7\ \textbackslash{}times\ 10\^{}\{-12\}\textbackslash{}text\{\ USD/MWh\}},
+whereas \texttt{StrikeReplacement} (\texttt{58.1\%} of opening active
+fleet) dispatches over \([K - \delta, K + \delta]\) while billing flat
+\texttt{credit\ *\ curtailed} rather than
+\((K + \delta u)\cdot\text{curtailed}\) (omitting up to
+\texttt{\$88.2k/day} on Tier 1 and \texttt{\$118.7k/day} on Tier 2 at
+\(u = 0.5\)); (4) enabling ETF inflows bundles the
+\(|v|^{0.65} \to |v|^{0.50}\) temporary impact switch and symmetric
+creation-side depth contraction (\texttt{0\%} OTC relief on creations
+vs.~\texttt{45\%} on redemptions); (5) fixed USD ADV against
+price-scaled ETF notional creates supercritical creation feedback above
+\texttt{\$24.7k} at the depth floor; (6) \texttt{both-10000}
+\texttt{R8\ mNAV} mean RMSE (\texttt{12.08}) is a single-step
+\(P^{\text{exo}}/P_{\text{close}}\) \texttt{\$100}-clamp lag artifact,
+and \texttt{R3} matched epoch counts vary
+(\texttt{19,\ 19,\ 20,\ 20,\ 21}) across cells; (7)
+\texttt{StepConservationAudit.raw\_flow\_btc\_scale} in
+\texttt{orchestrator.rs} used signed \texttt{.max()} at run commit
+\texttt{80f46f5} and is now hardened to absolute-magnitude maximum
+across raw, eligible, and Spot ETF flows with zero trajectory change;
+(8) \texttt{holdout.py} set December holdout \texttt{etf\_max\_aum\_btc}
+to \texttt{2,322,313\ BTC} (\(2 \times\) December 4 custody) rather than
+\texttt{2,527,283\ BTC} (\(2 \times\) February 17 custody) as stated in
+\texttt{holdout14.json} \texttt{methods{[}2{]}}, with verified
+\texttt{0.0} numerical impact (\texttt{0} cap hits across
+\texttt{180,000} path-days; max custody \texttt{1,462,001\ BTC}); and
+(9) the partial December 6 reset leaves all four February-17 miner
+cohorts below cutoff at \texttt{\$46,391} / \texttt{145.09T}
+(\texttt{100\%} \texttt{Baseline} and \texttt{93\%} \texttt{Both} hour-1
+shutdown), cold-starts trailing return and volatility buffers (erasing
+the \texttt{-23.3\%} 10-day drop and \texttt{107.3\%} 14-day realized
+volatility, a \texttt{61\%} unmodeled opening depth contraction), flips
+\texttt{spot\_usd} from \texttt{\$1,625} to \texttt{\$1,655}
+vs.~\texttt{\$1,644} persistence on cross-path means, crosses
+\(p = 0.05\) on \texttt{etf\_cumulative\_btc} (\texttt{Both}
+vs.~\texttt{Baseline}) for block lengths \(L = 1, 2\)
+(\texttt{0.0543,\ 0.0541}), and conditions
+\texttt{first\_epoch\_duration\_seconds} on \texttt{25.4\%}
+vs.~\texttt{84.3\%} path completion right-censoring.
 
 \section{Price, Direction and More Data}\label{sec-app-price}
 
@@ -7010,7 +7405,19 @@ Insolvent cohorts (\(\iota_{i,t} = 1\)) freeze with
 and \(\Delta B^{\text{sell}}_{i,t} = 0\). Stage 5 settles cash at
 \(P^{\text{exec}}_t\) and triggers absorbing insolvency
 \(\iota_{i,t+\Delta t} = \mathbb{I}[\iota_{i,t} = 1 \lor (C_{i,t+\Delta t} < 0 \land B_{i,t+\Delta t} = 0)]\),
-strictly separate from reversible curtailment.
+strictly separate from reversible curtailment. In
+\texttt{v2.2.0-alpha.1} (Appendix \ref{sec-simrepair}), an optional
+half-width \texttt{power\_tariff\_half\_width\_usd\_per\_mwh}
+(\(\delta_i \in [0, \min(p^{\text{elec}}_i, p^{\text{cutoff}}_i))\),
+default \texttt{0} preserving step dispatch) spreads a solvent cohort's
+cutoff uniformly across
+\([p^{\text{cutoff}}_i - \delta_i, p^{\text{cutoff}}_i + \delta_i]\) via
+\(U_i(R) = \operatorname{clip}((R - p^{\text{cutoff}}_i + \delta_i)/(2\delta_i), 0, 1)\)
+and
+\(u'_{i,t} = \operatorname{clip}(u_{i,t}, U_i(R - h^{\text{hyst}}_i), U_i(R))\),
+charging the integrated active tariff
+\((p^{\text{elec}}_i - \delta_i) + \delta_i u_{i,t}\) in
+\texttt{avoided\_tariff\_only} and \texttt{additive\_credit}.
 
 \subsection{Engine 3: Pools}\label{sec-engine3}
 
@@ -7226,7 +7633,22 @@ clamps permanent impact plus the \textbf{change} in temporary impact:
 Blended settlement price
 \(P^{\text{exec}}_t = \bigl(Q^{\text{OTC}}_t P^{\text{exo}}_t + (Q^{\text{elig}}_t - Q^{\text{OTC}}_t)\sqrt{P^{\text{exo}}_t P_{t+\Delta t}}\bigr)/Q^{\text{elig}}_t\)
 (falling back to \(P^{\text{exo}}_t\) at \(Q^{\text{elig}}_t = 0\)) is
-the price at which miner and corporate sales settle.
+the price at which miner and corporate sales settle. In
+\texttt{v2.2.0-alpha.1} (Appendix \ref{sec-simrepair}), optional
+parameters \texttt{etf\_proportional\_outflow\_mode},
+\texttt{etf\_inflow\_return\_sensitivity} (\(\kappa_{\text{in}} \ge 0\),
+default \texttt{0}), and \texttt{etf\_max\_aum\_btc}
+(\(A_{\max} \ge A^{\text{ETF}}_0\)) make outflow hazard
+\(\kappa_{\text{out}}\max(0, -R^{(W_{\text{mom}})}_t)\) independent of
+remaining custody and subtract bounded creations
+\(\min(A_{\max} - A^{\text{ETF}}_t, A^{\text{ETF}}_t[1 - e^{-\kappa_{\text{in}}\max(0, R^{(W_{\text{mom}})}_t)\Delta t_{\text{day}}}])\)
+to form signed \(Q^{\text{ETF,spot}}_t\); only
+\(\max(0, Q^{\text{elig}}_t)\) enters OTC absorption, depth contraction
+uses \(|q_{\text{vel},t}|\), temporary forcing uses signed square-root
+\(\operatorname{sgn}(q_{\text{eff},t})\sqrt{|q_{\text{eff},t}|}\)
+whenever \(\kappa_{\text{in}} > 0\), and institutional sales settle at
+\(\sqrt{P^{\text{exo}}_t P_{t+\Delta t}}\) whenever
+\(Q^{\text{elig}}_t \le 0\).
 
 \subsection{Accounting checks}\label{sec-conservation}
 
@@ -7271,6 +7693,13 @@ close within the set tolerance, the simulation stops.
   \textbf{Corporate senior-secured-first waterfall:}
   \(\Delta L^{\text{sec}}_{m,t} + \Delta L^{\text{conv}}_{m,t} + (C^{\text{corp}}_{m,t+\Delta t} - C^{\text{corp}}_{m,t}) = Q^{\text{corp}}_{m,t} P^{\text{exec}}_t\).
 \end{enumerate}
+
+When signed Spot ETF creations are active (\texttt{v2.2.0-alpha.1}),
+identity 3 holds for signed \(Q^{\text{ETF,spot}}_t \in \mathbb{R}\),
+and relative flow tolerances scale by
+\(\max(|Q^{\text{raw}}_t|, |Q^{\text{elig}}_t|, |Q^{\text{ETF,spot}}_t|)\)
+so opposing creations and institutional sales cannot collapse the
+reference denominator.
 
 \section{Data of the Coupled Model}\label{sec-data}
 
@@ -8756,7 +9185,7 @@ minimum active fleet hashrate falls \textbf{below} \protect\texttt{50\%}
 of initial active hashrate),
 \protect\texttt{min\_active\_hashrate\_fraction},
 \protect\texttt{peak\_epoch\_duration\_seconds} (\protect\texttt{s},
-including elapsed unfinished \index{Epoch}epoch time),
+including elapsed unfinished epoch time),
 \protect\texttt{max\_log\_price\_drawdown},
 \protect\texttt{terminal\_log\_btc\_price},
 \protect\texttt{total\_fee\_revenue\_btc} (\protect\texttt{BTC}),
@@ -9193,6 +9622,10 @@ Federal Reserve H.15 interest rates, Moody's Aaa/Baa yields
 (\texttt{FRED}), Chicago Fed \texttt{NFCI}, Shiller S\&P 500 CSV mirror
 (strategy test 9) & Federal Reserve Board, St.~Louis Fed (FRED), Chicago
 Fed, Robert Shiller & Dec 25 & These are the original publishers \\
+Round 14 December 7--24 holdout: 12-fund US spot Bitcoin ETF daily net
+flows, daily block dumps, UTC closes and retarget headers & Farside
+Investors, Blockchair, Coinbase, Bitstamp, mempool.space & Dec 25 &
+Issuer 8-K/prospectus filings; own Bitcoin node \\
 Strategies: attention, dollar tokens, thefts, Fear and Greed Index &
 Wikimedia, DefiLlama, Alternative.me & Dec 24 & None with the same
 definition \\

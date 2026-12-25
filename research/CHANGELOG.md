@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261225-004
+
+```yaml
+id: "CHG-20261225-004"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research"
+breaking: false
+```
+
+Publishes Round 14 (Track `M5.2`): pre-cutoff-calibrated bidirectional proportional Spot ETF flows and exploratory continuous miner tariff-band curtailment across a `2 x 2` + `10,000`-path diagnostic `r2` hindcast (`2026-02-18..2026-12-06`) and an untouched December 7–24, 2026 post-`M3` holdout (`20,000` unconditional paths), together with the independent standalone second program (`recalc14.py`) and nine precision findings (`KNOWN-ISSUES.md` entries 132–140).
 
 ## CHG-20261225-003
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models data sources of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -26,12 +26,14 @@ Table 1 lists the sources. The first comparison and the development of round 1 u
 
 | Source | What we used | Files | Retrieved | Interface |
 |---|---|---:|---|---|
-| Coinbase Exchange | Daily prices and volume of Bitcoin and six other coins | 12 | 23 | [Candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles) |
-| Bitstamp | Daily prices of Bitcoin and six other coins; for rounds 4 and 5 and the strategy tests, prices of Bitcoin and five other coins by the hour and of Bitcoin by five minutes | 21 | 23, 24 | [OHLC data](https://www.bitstamp.net/api/) |
+| Coinbase Exchange | Daily prices and volume of Bitcoin and six other coins; December 6–24, 2026 daily BTC-USD candles (Round 14 holdout) | 13 | 23, 25 | [Candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles) |
+| Bitstamp | Daily prices of Bitcoin and six other coins; for rounds 4 and 5 and the strategy tests, prices of Bitcoin and five other coins by the hour and of Bitcoin by five minutes; December 6–24, 2026 daily OHLC cross-check (Round 14 holdout) | 22 | 23, 24, 25 | [OHLC data](https://www.bitstamp.net/api/) |
 | Bitfinex | Daily prices of six other coins, as a third reference; borrowed positions in Bitcoin | 9 | 23, 24 | [Candles](https://docs.bitfinex.com/reference/rest-public-candles) |
 | Binance | Prices of 16 other coins by the hour, in the dollar token USDT, only to train the large network of round 5; funding rate of its Bitcoin future; daily prices of all 803 pairs with USDT, also delisted ones; open positions in futures | 26 | 24 | [Public archive](https://data.binance.vision/), [description](https://github.com/binance/binance-public-data) |
 | Coin Metrics | Fees, block counts, mining power, exchange flows, supply and further daily series | 16 | 23, 24 | [Community data](https://docs.coinmetrics.io/access-our-data/api) |
-| mempool.space | Difficulty adjustments and one block height | 4 | 23 | [REST](https://mempool.space/docs/api/rest) |
+| mempool.space | Difficulty adjustments and one block height; December 6–24, 2026 UTC day-end height snapshots, hashrate/difficulty series, and retarget block `979,776` boundary headers (Round 14 holdout) | 25 | 23, 25 | [REST](https://mempool.space/docs/api/rest) |
+| Farside Investors | Round 14 holdout: daily net flows across 12 US spot Bitcoin ETFs (`US$ millions`, `2026-12-07..2026-12-24`, 14 NYSE sessions) | 1 | 25 | [Bitcoin ETF Flow](https://farside.co.uk/btc/) |
+| Blockchair | Round 14 holdout: daily Bitcoin block TSV dumps (`2026-12-10`, `2026-12-14`, `2026-12-20`) cross-checking UTC day-end heights | 3 | 25 | [Database dumps](https://gz.blockchair.com/bitcoin/blocks/) |
 | litecoinspace.org | The same for Litecoin | 2 | 23 | [Site](https://litecoinspace.org/) |
 | Deribit | Index of the swings expected by option traders (DVOL) | 3 | 23, 24 | [Documentation](https://docs.deribit.com/) |
 | Bybit | Funding rates of two futures contracts | 2 | 23 | [Funding rates](https://bybit-exchange.github.io/docs/v5/market/history-fund-rate) |
@@ -96,7 +98,7 @@ In the strategy tests, three kinds of data are missing because the servers refus
 
 ## 5. Files
 
-The list [inputs.csv](inputs.csv) holds 383 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Twelve files are copies of earlier ones (four within earlier rounds and eight copied from strategy test 8 into strategy test 9). Two tables of the strategy tests are Excel files that we converted from an older format.
+The list [inputs.csv](inputs.csv) holds 383 files for Rounds 1–13. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. In addition, the 27 compact December 6–24, 2026 public observation files (`224 KB` total) used by Round 14 are archived directly under [round-14-simrepair/observations](round-14-simrepair/observations/) with exact URLs and SHA-256 digests in `sources.json` and [provenance.csv](provenance.csv). Two files in `inputs.csv` are prices after repair, and one is the record of these repairs; the download program writes all three. Twelve files are copies of earlier ones (four within earlier rounds and eight copied from strategy test 8 into strategy test 9). Two tables of the strategy tests are Excel files that we converted from an older format.
 
 ## 6. What differs in a new download
 

@@ -1,0 +1,64 @@
+# Round 14 (Track M5.2): Bidirectional Spot ETF Flows and Continuous Miner Curtailment in the Coupled Simulator (Plan, 2026-12-25, sealed before any M5.2 code change or calculation)
+
+Milestone `M5` (`v2.2.0`) coupled-simulation repair study, commissioned `2026-12-25`.
+**Research question:** Do replacing one-way Spot ETF depletion with bidirectional proportional creation/redemption flows and replacing single-threshold miner cohort shutdowns with continuous within-cohort power-tariff dispersion remove the two catastrophic singularities of the `v2.1.0` February-to-December 2026 backtest (`99.97%` ETF drain and `0 EH/s` median hashrate), and does the repaired coupled simulator beat simple persistence and statistical benchmarks on fresh post-`2026-12-06` dates?
+
+## 1. Known before this plan (strict causal boundary)
+
+- **Why `2026-02-18..2026-12-06` (`r2`) is a post-mortem diagnostic window, not a blind test:** In `M3` (`v2.1.0`), evaluating the frozen February 17, 2026 coupled configuration (`configuration/ex-ante-bitcoin-20260217.json`) against the realized 292-day `2026-02-18..2026-12-06` evaluation snapshot (`data/empirical-m3-eval-20261206-r2-manifest.json`) exposed three dominant failure modes:
+  1. **Spot ETF depletion singularity (`powsec-core::engine5`):** Rectifying returns at zero forbade net ETF creations on positive-momentum days, and dividing a BTC-denominated outflow rate by remaining `etf_aum_btc` caused fractional outflow hazard to diverge as holdings shrank, draining `99.97%` of initial ETF holdings (`39,914` BTC flow RMSE vs. `9,073` BTC for "no net flow").
+  2. **Cliff cohort curtailment (`powsec-core::engine2`):** Assigning a single scalar `dispatch_cutoff_usd_per_mwh` per miner cohort switched `100%` of each cohort's installed hashrate off at once, driving median simulated hashrate to `0 EH/s` from late May onward (`699.8 EH/s` RMSE vs. `114.6 EH/s` for constant February 17 hashrate).
+  3. **Fee-congestion blow-up (`powsec-core::engine4`):** Fee-rate RMSE reached `11,188` sat/vB vs. `0.67` sat/vB for the constant February 17 baseline (unchanged in `M5.2` so the two targeted structural repairs are isolated cleanly).
+- **Anti-hindsight discipline for `M5.2`:**
+  1. **Strict pre-cutoff calibration (`<= 2026-02-17T23:59:59Z`):** All new sensitivity and dispersion parameters must be estimated deterministically from the frozen pre-cutoff datasets (`data/etf-and-cme-flows-2024-20260217.json`, `data/btc-spot-and-ai-index-daily-2023-20260217.json`, and `data/public-miners-filings-2023-20260217.json`) without reading any post-`2026-02-17` file. Look-ahead invariance must be verified by running the calibration in a directory that contains *only* the `*-20260217.json` pre-cutoff files.
+  2. **Honest labeling of `2026-02-18..2026-12-06` (`r2`):** Because the two structural mechanisms were chosen after inspecting `M3`'s `r2` failures, `r2` is evaluated and reported as a **pre-cutoff-calibrated diagnostic hindcast** (`2 x 2` factorial ablation: `v2.1.0 baseline`, `ETF repair only`, `Miner curtailment repair only`, `Both repairs`), never as a blind discovery test.
+  3. **Untouched post-`M3` holdout (`2026-12-07..2026-12-24`):** Fresh market realizations after the December 6, 2026 `M3` evaluation cutoff (`18` calendar days through December 24, 2026: daily BTC spot closes, realized consensus block/difficulty observations, and public US Spot BTC ETF net flows) have never been evaluated by `powsec-core`. Initializing state at `2026-12-06` while keeping all structural parameters frozen to their `<= 2026-02-17` estimates provides a single untouched out-of-sample check against simple persistence benchmarks.
+
+## 2. Structural Repairs in Safe Rust (`powsec-core` `2.2.0-alpha.1`)
+
+All extensions must preserve `unsafe_code = "forbid"`, zero `unwrap`/`expect`/`panic` in non-test code (`PSM-REQ-001`), zero hard-coded domain tuning constants (`PSM-REQ-002`), pure `libm` IEEE-754 determinism, explicit `ChaCha20Rng` seeding (`PSM-REQ-008`), exact step-level BTC/OTC/USD conservation identities, and exact bit-for-bit backward compatibility when optional `2.2.0` fields take their default `0.0` / `false` values:
+
+1. **Bidirectional proportional Spot ETF creation and redemption (`Engine5LiquidityCascadeConfig`):**
+   - Optional schema-validated fields (defaulting to `v2.1.0` behavior when omitted or zero):
+     - `etf_inflow_return_sensitivity` ($\kappa_{\text{in}} \ge 0$, default `0.0`): proportional daily creation rate per unit positive trailing momentum log-return $(r_{\text{mom}})_+$.
+     - `etf_max_aum_btc` ($A_{\max} \ge A_0$, default `etf_initial_aum_btc` when $\kappa_{\text{in}} = 0$): upper capacity bound on Spot ETF custody holdings (e.g., bounded fraction of circulating BTC supply declared in configuration).
+     - `etf_proportional_outflow_mode` (boolean, default `false`): when `true`, interprets `etf_outflow_return_sensitivity` ($\tilde{\kappa}_{\text{out}} \ge 0$) directly as a proportional fractional daily outflow hazard per unit negative momentum log-return $(-r_{\text{mom}})_+$ without dividing by `etf_aum_btc`, eliminating the $1 / A_t$ depletion singularity.
+   - Conservation & market impact (`engine5.rs`, `orchestrator.rs`):
+     - Signed net ETF market sell order $q_{\text{etf},t} = q_{\text{redeem},t} - q_{\text{create},t} \in [-(A_{\max} - A_t),\, A_t]$ updates $A_{t+1} = A_t - q_{\text{etf},t} \in [0, A_{\max}]$, preserving exact step-level BTC stock conservation $\Delta A_t + q_{\text{etf},t} = 0$.
+     - Net creations ($q_{\text{etf},t} < 0$) absorb concurrent miner/treasury sell flow and apply symmetric square-root buy price impact when net institutional market order flow is negative.
+2. **Continuous within-cohort miner power-tariff dispersion (`MinerCohortConfig`):**
+   - Optional schema-validated field:
+     - `power_tariff_half_width_usd_per_mwh` ($\Delta c_i \in [0, c_i)$, default `0.0`): half-width of a uniform within-cohort marginal power-tariff band $[c_i^* - \Delta c_i,\, c_i^* + \Delta c_i]$ around the cohort's mode-adjusted base cutoff $c_i^*$.
+   - Closed-form dispatch and integrated operating cost (`engine2.rs`):
+     - For $\Delta c_i = 0$, dispatch reproduces `v2.1.0` step curtailment identically.
+     - For $\Delta c_i > 0$, target active utilization at expected hash-revenue $R_t$ (`USD/MWh`) is $u_i^*(R_t) = \operatorname{clip}((R_t - (c_i^* - \Delta c_i)) / (2 \Delta c_i),\, 0,\, 1)$, with upward restarts gated by `restart_hysteresis_usd_per_mwh` ($h_i \ge 0$) via $u_{i,t} = \operatorname{clip}(u_{i,t-1},\, u_i^*(R_t - h_i),\, u_i^*(R_t))$.
+     - Active lowest-cost machines pay the exact integrated mean tariff $\bar{c}_{\text{act},i}(u_{i,t}) = (c_i - \Delta c_i) + \Delta c_i u_{i,t}$, keeping energy expenditure smooth and exact in IEEE-754 `f64`.
+
+## 3. Pre-Registered Calibration Rules (`<= 2026-02-17` Only)
+
+1. **ETF proportional inflow and outflow sensitivities:**
+   - Using daily US Spot BTC ETF net flows (`etf_net_flow_btc` or USD flow divided by same-day BTC close) and trailing momentum log-return over the scenario's configured `etf_momentum_window_days` in `data/etf-and-cme-flows-2024-20260217.json` paired with `data/btc-spot-and-ai-index-daily-2023-20260217.json` (`2024-01-11..2026-02-17`):
+     - Fit zero-intercept least-squares (clipped to $\ge 0$) of fractional daily inflow $(F_t / A_{t-1})_+$ on $(r_{\text{mom},t-1})_+$ for `etf_inflow_return_sensitivity`, and fractional daily outflow $(-F_t / A_{t-1})_+$ on $(-r_{\text{mom},t-1})_+$ for proportional `etf_outflow_return_sensitivity`.
+     - Set `etf_max_aum_btc` to `2.0 * etf_initial_aum_btc` (explicitly declared in the repaired scenario JSON).
+2. **Miner within-cohort tariff half-width:**
+   - Using reported fleet all-in / power cost quartiles across public miners in `data/public-miners-filings-2023-20260217.json` (`<= 2026-02-17`), set each cohort's fractional half-width $\Delta c_i / c_i$ equal to the empirical cross-filing semi-interquartile fractional dispersion $(Q_{75} - Q_{25}) / (2 Q_{50})$ of pre-cutoff reported power costs per MWh (clipped to $[0.05, 0.85]$ so $c_i - \Delta c_i > 0$).
+
+## 4. Pre-Registered Primary and Diagnostic Evaluation Criteria
+
+1. **`v2.1.0` Backward-Compatibility Gate (Mandatory Invariant):**
+   - `powsec-cli backtest` on unchanged `configuration/ex-ante-bitcoin-20260217.json` must reproduce all five version-free `v2.1.0` artifacts and all three normalized report seals bit-for-bit (`release_seal_gate` green).
+2. **Diagnostic `2 x 2` Hindcast on `r2` (`2026-02-18..2026-12-06`, 292 days, 1,024 paths; and full 10,000-path confirmation for `Both repairs`):**
+   - Report all `15` `Table 3` / `benchmark_rows` errors and error ratios against the frozen `11` simple benchmarks for:
+     (a) `v2.1.0` unedited baseline,
+     (b) `ETF repair only`,
+     (c) `Miner curtailment repair only`,
+     (d) `Both repairs`.
+   - Record specifically whether the two targeted singularities disappear (terminal median ETF holdings > `50%` of initial AUM rather than `0.03%`, and minimum median active hashrate > `50%` of initial hashrate rather than `0 EH/s`), and count honestly how many of the `15` rows still lose to simple rules.
+3. **Primary Out-of-Sample Check on Fresh Post-`M3` Dates (`2026-12-07..2026-12-24`, 18 days):**
+   - Compare median trajectory RMSE of `Both repairs` (initialized at `2026-12-06` empirical state, zero parameter refitting after `2026-02-17`) against `v2.1.0` and against simple `no-change` persistence (`2026-12-06` value held constant) on:
+     (a) daily BTC spot price (`18` daily closes),
+     (b) cumulative US Spot BTC ETF net flow / holdings where public observations exist through `2026-12-24`, and
+     (c) realized Bitcoin network hashrate / completed epoch duration over `2026-12-07..2026-12-24`.
+   - Both repairs count as an out-of-sample improvement over `v2.1.0` if RMSE decreases on the repaired channels, and count as beating simple persistence **only** where RMSE is strictly lower than the constant `2026-12-06` benchmark (with paired block-bootstrap $p$-values reported where sample size permits, and short-window power limits stated explicitly).
+4. **Independent Second-Program Verification:**
+   - Every calibration formula, conservation check, `2 x 2` hindcast metric, and post-`2026-12-06` score must be verified independently by a reviewer on a distinct model family before folding `M5.2` into `paper/` and `VISION.html`.

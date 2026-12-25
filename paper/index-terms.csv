@@ -45,7 +45,7 @@ Dropout;;switched off at random|dropout
 Early stopping;;early stopping
 Ensemble;;ensemble|average of 45 networks
 Epoch;;epoch|epochs
-ETF, fund;;ETF|investment funds|spot funds
+ETF, fund;;ETF|investment funds|spot funds|creations|redemptions
 Exposure, share held;;share held|exposure
 False alarm;;false alarm|false alarms
 Fees;;fees

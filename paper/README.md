@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -26,7 +26,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [`_extensions`](_extensions) | Quarto `arxiv` format extension templates, partials, and Lua shortcodes |
 | [`_quarto.yml`](_quarto.yml) | Quarto project and `arxiv-pdf` build configuration |
 | [arxiv.sty](arxiv.sty) | LaTeX preprint style package |
-| [`figures`](figures/README.md) | Fifty-nine figures drawn from the sealed report and the forecast results, and the four original figures of the simulation program (`fig1`--`fig4`) |
+| [`figures`](figures/README.md) | Sixty-one figures drawn from the sealed report and the forecast results, and the four original figures of the simulation program (`fig1`--`fig4`) |
 | [orcidlink.sty](orcidlink.sty) | LaTeX macro package for ORCID author links |
 | [paper.pdf](paper.pdf) | Compiled standalone `v2.1.0` follow-up manuscript PDF |
 | [paper.qmd](paper.qmd) | Manuscript source with all sections, tables, figures and appendices |

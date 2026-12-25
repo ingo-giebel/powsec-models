@@ -51,6 +51,7 @@ MEMORY_5, SECOND_5 = "round5/short-memory", "round5/lead-check"
 STRATEGY_5, STRATEGY_6, STRATEGY_7 = "round5/strategy", "round6", "round7"
 STRATEGY_8, STRATEGY_9, STRATEGY_10 = "round8", "round9", "round10"
 STRATEGY_11, STRATEGY_12, STRATEGY_13 = "round11", "round12", "round13"
+SIMREPAIR_14 = "round14"
 STRATEGY_AUDIT, CORRECTION = "round5/strategy-audit", "round5/audit-fold"
 FITS = ["scripts/run_nets.py", "real"]
 TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
@@ -168,6 +169,7 @@ OFFLINE = {
     "check-strategy-correction-details": (CORRECTION, ["extra.py"], "extra.log", {}),
     "check-strategy-correction-curves": (CORRECTION, ["curves.py"], None, {}),
     **{f"check-strategy-audit-{name}": (STRATEGY_AUDIT, [f"{name}.py"], f"{name}.txt", {}) for name in ("alignment", "checks", "clocks", "fits", "sensitivity", "six")},
+    "round-14-simrepair-calibrate": (SIMREPAIR_14, ["code/calibrate14.py", "../repository", "."], None, {}),
 }  # fmt: skip
 # These need PyTorch, or stored corrections of the networks that only a run with PyTorch leaves.
 NETWORKS = {
@@ -339,7 +341,13 @@ NETWORK = {
     "round-12-strategy-fetch": (STRATEGY_12, ["code/fetch12.py"], None, {}),
     "round-13-strategy-fetch": (STRATEGY_13, ["code/fetch13.py"], None, {}),
 }  # fmt: skip
-STEPS = OFFLINE | NETWORKS | NETWORK
+# Full coupled Monte Carlo hindcast, 20,000-path December holdout, and workspace hash audit.
+SIMULATION = {
+    "round-14-simrepair-hindcast": (SIMREPAIR_14, ["code/eval14.py", "../repository", "hindcast"], None, {}),
+    "round-14-simrepair-holdout": (SIMREPAIR_14, ["code/eval14.py", "../repository", "holdout"], None, {}),
+    "check-round-14": (f"{SIMREPAIR_14}/check", ["recalc14.py", "--repo-root", "../../repository", "--round14-dir", ".."], None, {}),
+}  # fmt: skip
+STEPS = OFFLINE | NETWORKS | NETWORK | SIMULATION
 # A program without data must stop at a missing file, argument or connection, never earlier.
 STOPS = (
     "FileNotFoundError",
@@ -385,6 +393,8 @@ SEALS = (
     ("round-7-strategy/PLAN-B.txt", None, "9e47e5a0d5abf4c9725230e449a4b1929e1cf862a1f10ce74d8d6c5f589be510"),
     ("round-8-strategy/PLAN-B.txt", None, "fc12417e0decaa6b478715e35abe0e5830383d156f81da2e3b5937b14748574a"),
     ("round-13-strategy/AMENDMENTS.txt", 4068, "3dfba0b0cbf602964afeef62a2bdf20c7e6be54006c5890dd4a5c8f477878f9c"),
+    ("round-14-simrepair/PLAN.txt", None, "b8f0357e9eb26b0aa44b0b62f44f57ab8b284e53ed170fd4c093a9e95aadd646"),
+    ("round-14-simrepair/DEVIATIONS.txt", None, "e0b7bf4bb7617e18a57e5e8da132b148ca9471a9e069c02acdea4964db2d74fd"),
 )  # fmt: skip
 CORRECTED = "btc-spot-and-ai-index-daily-2023-2026"
 
@@ -506,6 +516,8 @@ def prepare(work, inputs=None, results=False):
         f"{STRATEGY_13}/data/fred",
         f"{STRATEGY_13}/data/yahoo",
         f"{STRATEGY_13}/check",
+        f"{SIMREPAIR_14}/logs",
+        f"{SIMREPAIR_14}/check",
     ):
         (work / folder).mkdir(parents=True, exist_ok=True)
     link(REPOSITORY, work / "repository")
@@ -756,6 +768,8 @@ def main():
     if a.command == "list":
         for name in STEPS:
             remark = "(network)" if name in NETWORK else ""
+            if name in SIMULATION:
+                remark = "(needs powsec-cli)"
             print(name, "(needs PyTorch)" if name in NETWORKS else remark)
         return False
     if a.command == "prepare":

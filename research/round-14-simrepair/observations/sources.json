@@ -1,0 +1,118 @@
+{
+  "retrieved_date_utc": "2026-12-25",
+  "files": {
+    "bitstamp.json": {
+      "url": "https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=19&end=1798156799",
+      "sha256": "e980d758de5dd058e0a68916df4f01ee0dac78219f576731a2a2222dec1861b3"
+    },
+    "blockchair_bitcoin_blocks_20261210.tsv.gz": {
+      "url": "https://gz.blockchair.com/bitcoin/blocks/blockchair_bitcoin_blocks_20261210.tsv.gz",
+      "sha256": "f09236adf54a2bcb69ab05cc93cd3d25afa38c38b957cc2a6d4a7164abf99636"
+    },
+    "blockchair_bitcoin_blocks_20261214.tsv.gz": {
+      "url": "https://gz.blockchair.com/bitcoin/blocks/blockchair_bitcoin_blocks_20261214.tsv.gz",
+      "sha256": "0566e8a98cc2d9186c742fa8ba903495e4bf117c562c9bd49300c73523b2ff07"
+    },
+    "blockchair_bitcoin_blocks_20261220.tsv.gz": {
+      "url": "https://gz.blockchair.com/bitcoin/blocks/blockchair_bitcoin_blocks_20261220.tsv.gz",
+      "sha256": "68fd8d25bd5d8606637bbe24f856f94e7280ad4f9050acddfa6940532a757a76"
+    },
+    "boundary.json": {
+      "url": "https://mempool.space/api/blocks/979776",
+      "sha256": "7ee66f07746a0befd82ccf14d553f98fbd36b19ef82b80fae4eb5edc80bd5f88"
+    },
+    "coinbase.json": {
+      "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400&start=2026-12-06T00:00:00Z&end=2026-12-25T00:00:00Z",
+      "sha256": "16748d5a0dc27bf769df3d74f01f1e0630d4c89ed107f60828edf7beb4da50ca"
+    },
+    "farside-usdm.csv": {
+      "url": "https://farside.co.uk/btc/",
+      "sha256": "2e1ff508cc6273b0c29efc0cd0b0d57023171336e915f837a98909cae4fafcbf"
+    },
+    "height-1796601599.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1796601599",
+      "sha256": "532f80051325bf94a3853743bd5d4349db00dae73a2adc06a3ac9bd73027b6f9"
+    },
+    "height-1796687999.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1796687999",
+      "sha256": "4784f895e14bbe9d03f907ab9eeb1aeba229bad66897f6eb3a7c92127b58305a"
+    },
+    "height-1796774399.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1796774399",
+      "sha256": "b0538191aea69ba59a38331d7601e461a0ba8bc21e71008a0cdb88651c9ba03a"
+    },
+    "height-1796860799.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1796860799",
+      "sha256": "36a1544c9742388a913964635a11642264fb90ae2504268a1f8c5e9be56fd19f"
+    },
+    "height-1796947199.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1796947199",
+      "sha256": "5c99f2c528ee55d4d0e235f22294d57fdb7a7565b7c7063e96b4ffbd4039cbb4"
+    },
+    "height-1797033599.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797033599",
+      "sha256": "6b8a069f5903a5bab0d02d339157de5b4054536fe430885369926db6351419eb"
+    },
+    "height-1797119999.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797119999",
+      "sha256": "1a23cd29a2b13c5a8c1cfbd6beca9f97504ab1887a07f0201bf0c817d7850827"
+    },
+    "height-1797206399.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797206399",
+      "sha256": "35e1c2ebaeba778516a6f5a73cf51a70734c34aeba6d8fa763fc4334970c9a1b"
+    },
+    "height-1797292799.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797292799",
+      "sha256": "5fd6cd16fc89816dbf2d2d14e3d72be7ce5cfa902a8ff51d43779f8045c26438"
+    },
+    "height-1797379199.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797379199",
+      "sha256": "87bf4466202910aded8dde749157b4cb42fa19746beb3d42528b87aa74b8b9d7"
+    },
+    "height-1797465599.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797465599",
+      "sha256": "5023502977555c6d25e6f038f8a95178a1d7caa8d627b916b22a8fc6db24c861"
+    },
+    "height-1797551999.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797551999",
+      "sha256": "95a45f858bf9346bf5ecadbc240833d7c105893ae5d7e54d1b39cad86a935abc"
+    },
+    "height-1797638399.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797638399",
+      "sha256": "fdd9a11e2297f0c013279d2ea0a0780fba089401b05cadfee5935c13f4909fb0"
+    },
+    "height-1797724799.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797724799",
+      "sha256": "433e802b4dc883e349a83e7de33bce7635574e963fe9235d4aa79863485a227a"
+    },
+    "height-1797811199.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797811199",
+      "sha256": "704ebbf1e2e003959402fa53aa5ba2ed6103afc9fc04f4f8b802503f53ea751a"
+    },
+    "height-1797897599.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797897599",
+      "sha256": "26429071e9f42bbff98ba6a2e0fcb0b19305de0642b2f6014b825ed1eca48871"
+    },
+    "height-1797983999.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1797983999",
+      "sha256": "fa5ad22bbb6ca87c30f174092ad6e35330b601ff08235bde70fabb3c110d23d4"
+    },
+    "height-1798070399.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1798070399",
+      "sha256": "c776427079cdafe79460d2fc1498ca3d469bdb36cd2a878b9f045c5cb49a22b8"
+    },
+    "height-1798156799.json": {
+      "url": "https://mempool.space/api/v1/mining/blocks/timestamp/1798156799",
+      "sha256": "ea3239e89adf72516bab87beee93c37b94c91c74ee89cca2a32cb445bad3f14b"
+    },
+    "mempool.json": {
+      "url": "https://mempool.space/api/v1/mining/hashrate/1m",
+      "sha256": "02405ef4bf02c031113682761131bfac15bd879413006672d6cdf04c3300f549"
+    }
+  },
+  "notes": [
+    "Farside Investors US spot Bitcoin ETF table, US$ millions. Transcribed from Firecrawl markdown (HTTP 200); parentheses negative. Direct HTTP returned 403. All 12 fund columns reconcile to each Total.",
+    "All other files raw HTTP response bodies. Coinbase Dec 25 partial candle and mempool current or Dec 25 estimates excluded. Bitstamp price and Blockchair heights for the three available daily dumps serve as cross-checks only; other Blockchair dates returned 402.",
+    "Neither custody holdings nor true fleet hashrate directly observed. Estimated ETF change from same-date USD flow / Coinbase close; hash estimate from expected work at each difficulty across UTC close heights. Timestamp endpoint not full-chain timestamp replay."
+  ]
+}

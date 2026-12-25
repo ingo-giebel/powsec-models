@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.20.0"
+version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -149,6 +149,10 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-58-macro.svg](study-58-macro.svg) | Study plate 58: exogenous macro-credit detection and drawdown vs. growth on 12 untouched countries (SVG) |
 | [study-59-regimes.pdf](study-59-regimes.pdf) | Study plate 59: US validation decades, post-1989 generalization panels, and eight retrospective peak diagnostics (PDF) |
 | [study-59-regimes.svg](study-59-regimes.svg) | Study plate 59: US validation decades, post-1989 generalization panels, and eight retrospective peak diagnostics (SVG) |
+| [study-60-simrepair.pdf](study-60-simrepair.pdf) | Study plate 60: Round 14 diagnostic `2 x 2` + `10,000`-path `r2` comparison of Spot ETF custody and active hashrate collapse (PDF) |
+| [study-60-simrepair.svg](study-60-simrepair.svg) | Study plate 60: Round 14 diagnostic `2 x 2` + `10,000`-path `r2` comparison of Spot ETF custody and active hashrate collapse (SVG) |
+| [study-61-holdout.pdf](study-61-holdout.pdf) | Study plate 61: Round 14 untouched December 7–24, 2026 post-`M3` holdout trajectories and 4-channel RMSE ratios vs. persistence (PDF) |
+| [study-61-holdout.svg](study-61-holdout.svg) | Study plate 61: Round 14 untouched December 7–24, 2026 post-`M3` holdout trajectories and 4-channel RMSE ratios vs. persistence (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -402,6 +406,8 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 56 | [textbook12.json](../../research/round-12-strategy/textbook12.json) | Connections of the first layer; weights of one bred network. |
 | 58 | [test13.json](../../research/round-13-strategy/test13.json) | Paired `PRICE`, `JOINT`, and `MACRO` ROC AUC with 95% year-block bootstrap ranges, mean largest fall in percent, and cumulative mean log growth on 12 untouched countries. |
 | 59 | [val13.json](../../research/round-13-strategy/val13.json), [test13.json](../../research/round-13-strategy/test13.json), [later13.json](../../research/round-13-strategy/later13.json) | US validation log-score gain over `SWING` by decade, post-1989 AUC across five panels, and forecast-to-baseline ratio at eight retrospective market highs. |
+| 60 | [runs](../../research/round-14-simrepair/runs/) (`backtest-manifest.json`, `table3-scorecard.json`, `hindcast-daily-summary.csv`, `engine-ablation-shapley.csv`), `etf-and-cme-flows` | 30-day window and terminal median Spot ETF custody (`million BTC`), daily median active hashrate (`EH/s`), `all_disabled` vs. `all_enabled` collapse rates, and terminal median spot across Round 14 diagnostic `r2` cells. |
+| 61 | [holdout14.json](../../research/round-14-simrepair/holdout14.json), [recalc14.json](../../research/checks/round-14-second-program/recalc14.json) | Daily BTC spot closes, estimated active hashrate, 14-session cumulative Spot ETF net flows, and 4-channel median (plus `spot_usd` cross-path mean) RMSE ratios against December 6 persistence with paired circular block-bootstrap `p`-values. |
 
 ## 5. Original figure assessment
 

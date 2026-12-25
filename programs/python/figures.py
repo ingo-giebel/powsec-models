@@ -22,6 +22,8 @@ ROUND_10 = ROOT / "research/round-10-strategy"
 ROUND_11 = ROOT / "research/round-11-strategy"
 ROUND_12 = ROOT / "research/round-12-strategy"
 ROUND_13 = ROOT / "research/round-13-strategy"
+ROUND_14 = ROOT / "research/round-14-simrepair"
+ROUND_14_CHECK = ROOT / "research/checks/round-14-second-program"
 INK = "#163045"
 BLUE = "#0069a6"
 RED = "#b64613"
@@ -4153,6 +4155,447 @@ def regimes(s):
     return fig
 
 
+def simrepair(s):
+    """Round 14 diagnostic r2 2x2 + 10,000-path comparison of ETF custody and active hashrate."""
+    fig, (a, b) = chart(4.55, 2, gridspec_kw={"height_ratios": [1.0, 1.12]})
+    origin = date.fromisoformat(CUTOFF)
+    flows = data("etf-and-cme-flows-2024", "daily_flows")
+    obs_dates = [
+        date.fromisoformat(r["date_utc"])
+        for r in flows
+        if r["date_utc"] >= CUTOFF and r["estimated_etf_total_aum_btc"] is not None
+    ]
+    obs_aum = np.array(
+        [
+            float(r["estimated_etf_total_aum_btc"])
+            for r in flows
+            if r["date_utc"] >= CUTOFF and r["estimated_etf_total_aum_btc"] is not None
+        ]
+    )
+    opening = obs_aum[0]
+
+    def cell_series(cell):
+        cdir = ROUND_14 / "runs" / cell
+        manifest = json.loads((cdir / "backtest-manifest.json").read_bytes())
+        t3 = json.loads((cdir / "table3-scorecard.json").read_bytes())["rows"]
+        w = t3["row12_compliance_exit_cascade"]
+        step = w["exit_cascade_window_days"]
+        rows = w["v2_etf_redemption_vs_legacy"]["rows"]
+        end_aum = float(manifest["headline_summary"]["terminal_median_etf_aum_btc"])
+        x_aum = [origin, *s.days[step - 1 :: step], s.days[-1]]
+        y_aum = np.r_[
+            opening,
+            opening - series(rows, "candidate_cumulative_outflow_btc"),
+            end_aum,
+        ]
+        daily = list(
+            csv.DictReader(
+                (cdir / "hindcast-daily-summary.csv").read_text().splitlines()
+            )
+        )
+        shap = list(
+            csv.DictReader(
+                (cdir / "engine-ablation-shapley.csv").read_text().splitlines()
+            )
+        )
+        surv = next(r for r in shap if r["estimand"] == "hashrate_survival_exceedance")
+        return (
+            x_aum,
+            y_aum / 1e6,
+            series(daily, "hc_hr_q50"),
+            float(daily[-1]["hc_spot_q50"]),
+            float(surv["all_disabled_mean"]),
+            float(surv["all_enabled_mean"]),
+        )
+
+    base = cell_series("baseline-1024")
+    miner = cell_series("miner-only-1024")
+    etf = cell_series("etf-only-1024")
+    both1k = cell_series("both-1024")
+    both10k = cell_series("both-10000")
+
+    a.plot(obs_dates, obs_aum / 1e6, color=INK, lw=1.6, label="Observed est. custody")
+    a.plot(
+        base[0],
+        base[1],
+        "--",
+        color=GRAY,
+        lw=1.45,
+        label="v2.1.0 Baseline (1,024)",
+    )
+    a.plot(
+        miner[0],
+        miner[1],
+        ":",
+        color=PURPLE,
+        lw=1.65,
+        label="Miner band only (1,024)",
+    )
+    a.plot(
+        etf[0],
+        etf[1],
+        "-.",
+        color=TEAL,
+        lw=1.55,
+        label="ETF flow only (1,024)",
+    )
+    a.plot(
+        both10k[0],
+        both10k[1],
+        "o-",
+        color=RED,
+        ms=3.2,
+        lw=1.75,
+        label="Repaired Both (10,000)",
+    )
+    a.set_ylabel("Spot ETF custody\n(million BTC)", size=8.4)
+    a.set_ylim(-0.08, 1.52)
+    a.set_yticks([0.0, 0.4, 0.8, 1.2])
+    timeline(a, s)
+    a.set_title(
+        "A. Spot ETF custody across diagnostic r2 cells (2026-02-18 to 2026-12-06)",
+        size=8.5,
+        loc="left",
+        weight="bold",
+    )
+    a.legend(
+        loc="lower left",
+        bbox_to_anchor=(0.0, 1.13),
+        ncols=3,
+        frameon=False,
+        fontsize=7.2,
+        handlelength=1.8,
+        columnspacing=1.0,
+    )
+    end_pct = 100.0 * both10k[1][-1] / (opening / 1e6)
+    a.text(
+        date(2026, 6, 15),
+        0.95,
+        f"ETF-only & Both 10k retain {both10k[1][-1]:.3f}M BTC ({end_pct:.1f}%)",
+        size=7.3,
+        color=RED,
+        weight="bold",
+    )
+    a.text(
+        date(2026, 7, 10),
+        0.30,
+        "Baseline & Miner-only drain to 0.00%",
+        size=7.3,
+        color=GRAY,
+    )
+
+    b.plot(s.days, s.hr, color=INK, lw=1.05, alpha=0.55, label="Observed hashrate")
+    b.axhline(
+        s.cut["estimated_active_hashrate_ehs"],
+        color=BLUE,
+        ls="--",
+        lw=1.0,
+        alpha=0.75,
+    )
+    b.text(
+        date(2026, 6, 15),
+        s.cut["estimated_active_hashrate_ehs"] + 42,
+        f"Feb 17 persistence ({s.cut['estimated_active_hashrate_ehs']:.0f} EH/s)",
+        size=7.1,
+        color=BLUE,
+    )
+    b.plot(s.days, base[2], "--", color=GRAY, lw=1.45)
+    b.plot(s.days, miner[2], ":", color=PURPLE, lw=1.65)
+    b.plot(s.days, etf[2], "-.", color=TEAL, lw=1.55)
+    b.plot(s.days, both10k[2], "-", color=RED, lw=1.8)
+    b.set_ylabel("Median active\nhashrate (EH/s)", size=8.4)
+    b.set_ylim(-55, 1320)
+    b.set_yticks([0, 400, 800, 1200])
+    timeline(b, s)
+    b.set_title(
+        "B. Daily median active hashrate and full-coupling collapse timing",
+        size=8.5,
+        loc="left",
+        weight="bold",
+    )
+    spot_lo = min(etf[3], both1k[3], both10k[3])
+    spot_hi = max(etf[3], both1k[3], both10k[3])
+    box_text = (
+        f"Feedback off (all_disabled): collapse drops {100 * base[4]:.1f}% → {100 * both10k[4]:.1f}%\n"
+        f"All coupled (all_enabled): {100 * both10k[5]:.0f}% collapse 16–20 d earlier (May 10–14)\n"
+        f"Terminal median spot: ${spot_lo:,.0f}–${spot_hi:,.0f} vs. ${base[3]:,.0f} (v2.1.0)"
+    )
+    b.text(
+        date(2026, 6, 4),
+        415,
+        box_text,
+        size=6.95,
+        color=INK,
+        va="center",
+        ha="left",
+        linespacing=1.35,
+        bbox={
+            "boxstyle": "round,pad=0.36",
+            "facecolor": PALE,
+            "edgecolor": GRID,
+            "lw": 0.8,
+        },
+    )
+    for ax in (a, b):
+        ax.tick_params(length=0, pad=4, labelsize=7.8)
+    return fig
+
+
+def holdout(s):
+    """Round 14 untouched December 7–24, 2026 post-M3 holdout (10,000 unconditional paths per arm)."""
+    h = json.loads((ROUND_14 / "holdout14.json").read_bytes())
+    rc = json.loads((ROUND_14_CHECK / "recalc14.json").read_bytes())[
+        "holdout_dec2026_audit"
+    ]
+    obs = h["observations"]
+    base_d = h["forecasts"]["baseline"]["daily"]
+    both_d = h["forecasts"]["both"]["daily"]
+    scores = h["scores"]
+    days = [date.fromisoformat(r["date"]) for r in obs]
+
+    fig, axs = plt.subplots(
+        2,
+        2,
+        figsize=(6.5, 4.9),
+        layout="constrained",
+        gridspec_kw={"width_ratios": [0.95, 1.15], "height_ratios": [1.02, 1.08]},
+    )
+    a, b, c, d = axs[0, 0], axs[0, 1], axs[1, 0], axs[1, 1]
+    for ax in (a, b, c):
+        ax.grid(axis="y", color=GRID, lw=0.6)
+    d.grid(axis="x", color=GRID, lw=0.6)
+
+    xticks = [date(2026, 12, day) for day in (7, 12, 17, 22)]
+    xlabels = ["Dec 7", "12", "17", "22"]
+
+    # Panel A: Spot BTC close (thousand USD)
+    a.plot(
+        days,
+        [r["spot_usd"] / 1e3 for r in obs],
+        "o-",
+        color=INK,
+        ms=2.6,
+        lw=1.4,
+        label="Observed",
+    )
+    a.axhline(
+        scores["spot_usd"]["persistence_value"] / 1e3,
+        color=BLUE,
+        ls="--",
+        lw=1.2,
+        label="Persistence",
+    )
+    a.plot(
+        days,
+        [r["spot_usd"] / 1e3 for r in base_d],
+        ":",
+        color=GRAY,
+        lw=1.55,
+        label="v2.1.0 Base",
+    )
+    a.plot(
+        days,
+        [r["spot_usd"] / 1e3 for r in both_d],
+        "-",
+        color=RED,
+        lw=1.75,
+        label="Repaired Both",
+    )
+    a.set_title("A. Daily BTC spot close ($k)", size=8.3, loc="left", weight="bold")
+    a.set_ylim(43.2, 53.8)
+    a.set_yticks([44, 48, 52])
+    a.set_xticks(xticks, xlabels)
+    a.legend(
+        loc="upper left",
+        ncols=2,
+        frameon=False,
+        fontsize=6.7,
+        handlelength=1.4,
+        columnspacing=0.7,
+        handletextpad=0.35,
+    )
+
+    # Panel B: Active hashrate (EH/s)
+    b.plot(
+        days,
+        [r["hashrate_ehs"] for r in obs],
+        "o-",
+        color=INK,
+        ms=2.6,
+        lw=1.4,
+    )
+    b.axhline(
+        scores["hashrate_ehs"]["persistence_value"],
+        color=BLUE,
+        ls="--",
+        lw=1.2,
+    )
+    b.plot(days, [r["hashrate_ehs"] for r in base_d], ":", color=GRAY, lw=1.55)
+    b.plot(days, [r["hashrate_ehs"] for r in both_d], "-", color=RED, lw=1.75)
+    b.set_title("B. Active hashrate (EH/s)", size=8.3, loc="left", weight="bold")
+    b.set_ylim(-60, 1220)
+    b.set_yticks([0, 400, 800, 1200])
+    b.set_xticks(xticks, xlabels)
+
+    # Panel C: 14-session cumulative Spot ETF flow (thousand BTC)
+    idx_open = [i for i, r in enumerate(obs) if r["etf_cumulative_btc"] is not None]
+    open_days = [days[i] for i in idx_open]
+    c.plot(
+        open_days,
+        [obs[i]["etf_cumulative_btc"] / 1e3 for i in idx_open],
+        "o-",
+        color=INK,
+        ms=2.6,
+        lw=1.4,
+    )
+    c.axhline(0.0, color=BLUE, ls="--", lw=1.2)
+    c.plot(
+        open_days,
+        [base_d[i]["etf_cumulative_btc"] / 1e3 for i in idx_open],
+        ":",
+        color=GRAY,
+        lw=1.55,
+    )
+    c.plot(
+        open_days,
+        [both_d[i]["etf_cumulative_btc"] / 1e3 for i in idx_open],
+        "s-",
+        color=RED,
+        ms=2.5,
+        lw=1.7,
+    )
+    c.set_title(
+        "C. 14-session cum. ETF flow (k BTC)", size=8.3, loc="left", weight="bold"
+    )
+    c.set_ylim(-55, 23)
+    c.set_yticks([-40, -20, 0, 20])
+    c.set_xticks(xticks, xlabels)
+
+    # Panel D: RMSE ratio relative to Persistence across all 4 channels
+    ch_specs = [
+        ("spot_usd", "Spot USD\n(n=18)"),
+        ("etf_cumulative_btc", "ETF cum.\n(n=14)"),
+        ("hashrate_ehs", "Hashrate\n(n=18)"),
+        ("first_epoch_duration_seconds", "1st epoch*\n(n=1)"),
+    ]
+    ys = np.arange(len(ch_specs))[::-1]
+    d.axvline(1.0, color=BLUE, ls="--", lw=1.15, zorder=2)
+    cap_x = 4.25
+    for y, (ck, _) in zip(ys, ch_specs, strict=True):
+        sc = scores[ck]
+        pers = sc["rmse"]["persistence"]
+        r_both = sc["rmse"]["both"] / pers
+        r_base = sc["rmse"]["baseline"] / pers
+        r_base_plot = min(r_base, cap_x)
+        d.plot([r_both, r_base_plot], [y, y], color=GRID, lw=1.5, zorder=1)
+        d.plot(
+            r_base_plot,
+            y,
+            ">" if r_base > cap_x else "o",
+            color=GRAY,
+            ms=4.8,
+            zorder=3,
+            label="Baseline" if ck == "spot_usd" else None,
+        )
+        d.plot(
+            r_both,
+            y,
+            "s",
+            color=RED,
+            ms=5.2,
+            zorder=5,
+            label="Both med" if ck == "spot_usd" else None,
+        )
+        p_val = sc["both_vs_persistence"]["paired_bootstrap_p"]
+        if ck == "spot_usd":
+            r_mean = rc["channels"]["spot_usd"]["rmse_mean_trajectory"]["both"] / pers
+            d.plot(
+                r_mean,
+                y + 0.18,
+                "D",
+                color=PURPLE,
+                ms=4.1,
+                zorder=6,
+                label="Both mean",
+            )
+            txt = f"{r_both:.3f}× ({r_mean:.3f}× mean, p={p_val:.2f})"
+            d.text(
+                r_base_plot + 0.08,
+                y - 0.16,
+                txt,
+                size=6.5,
+                color=INK,
+                va="center",
+                ha="left",
+            )
+        elif ck == "etf_cumulative_btc":
+            txt = f"{r_both:.2f}× (p={p_val:.2f})"
+            d.text(
+                r_base_plot + 0.08,
+                y,
+                txt,
+                size=6.5,
+                color=INK,
+                va="center",
+                ha="left",
+            )
+        elif ck == "hashrate_ehs":
+            txt = f"{r_both:.2f}× (base {r_base:.2f}×, p={p_val:.2f})"
+            d.text(
+                r_both - 0.08,
+                y + 0.22,
+                txt,
+                size=6.5,
+                color=INK,
+                va="center",
+                ha="right",
+            )
+        else:
+            txt = f"{r_both:.2f}× (base {r_base:.2f}×)"
+            d.text(
+                r_both - 0.08,
+                y + 0.22,
+                txt,
+                size=6.5,
+                color=INK,
+                va="center",
+                ha="right",
+            )
+
+    d.set_yticks(ys, [lbl for _, lbl in ch_specs])
+    d.set_ylim(-0.82, 3.68)
+    d.set_xlim(0.55, 4.55)
+    d.set_xticks([1.0, 2.0, 3.0, 4.0], ["1×", "2×", "3×", "4×"])
+    d.set_xlabel("RMSE ÷ Dec 6 persistence (<1× beats rule)", size=7.3)
+    d.set_title("D. Holdout RMSE ÷ persistence", size=8.3, loc="left", weight="bold")
+    c_base = (
+        100.0 * h["forecasts"]["baseline"]["first_completed_paths"] / h["paths_per_arm"]
+    )
+    c_both = (
+        100.0 * h["forecasts"]["both"]["first_completed_paths"] / h["paths_per_arm"]
+    )
+    d.text(
+        0.58,
+        -0.76,
+        f"*Epoch complete: {c_base:.1f}% base vs. {c_both:.1f}% Both.",
+        size=6.2,
+        color=GRAY,
+        va="bottom",
+    )
+    d.legend(
+        loc="upper right",
+        ncols=3,
+        frameon=False,
+        fontsize=6.3,
+        handlelength=1.1,
+        columnspacing=0.55,
+        handletextpad=0.25,
+    )
+    for ax in (a, b, c, d):
+        ax.tick_params(length=0, pad=3.5, labelsize=7.5)
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -4213,6 +4656,8 @@ PLOTS = [
     tops,
     macro,
     regimes,
+    simrepair,
+    holdout,
 ]
 
 

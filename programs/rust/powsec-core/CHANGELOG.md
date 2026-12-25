@@ -2,7 +2,7 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.40.0"
+version: "0.41.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261225-002
+
+```yaml
+id: "CHG-20261225-002"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-core/src"
+breaking: false
+```
+
+Hardens `StepConservationAudit.raw_flow_btc_scale` in `orchestrator.rs` to use the absolute-magnitude maximum across raw, OTC-eligible, and Spot ETF BTC flows so opposing signed ETF creations and institutional or miner sales cannot collapse the relative conservation denominator to zero or negative values, and adds a unit test covering exact opposing-flow cancellation.
 
 ## CHG-20261225-001
 

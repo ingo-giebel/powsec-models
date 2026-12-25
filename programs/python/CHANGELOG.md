@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.28.0"
+version: "0.29.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "programs/python"
+breaking: false
+```
+
+`figures.py` adds study plates 60 (`simrepair`) and 61 (`holdout`) reading directly from `research/round-14-simrepair/` and `research/checks/round-14-second-program/`.
 
 ## CHG-20261225-002
 

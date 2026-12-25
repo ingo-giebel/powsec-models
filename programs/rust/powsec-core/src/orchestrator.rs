@@ -609,7 +609,9 @@ impl ConservationOpeningSnapshot {
             eligible_flow_residual,
             raw_flow_channel_residual,
             raw_flow_venue_residual,
-            raw_flow_btc_scale: out5.q_raw_btc.max(summed_eligible),
+            raw_flow_btc_scale: libm::fabs(out5.q_raw_btc)
+                .max(libm::fabs(summed_eligible))
+                .max(libm::fabs(out5.q_etf_spot_btc)),
             otc_buffer_residual,
             otc_buffer_btc_scale,
             max_miner_cash_residual_usd,
@@ -2435,7 +2437,99 @@ mod tests {
         };
         let report = advance_coupled_step(&cfg, &mut state, 0, 0, &policy)?;
         assert!(report.stage5_engine5.q_etf_spot_btc < 0.0);
+        assert!(
+            report.conservation.raw_flow_btc_scale
+                >= libm::fabs(report.stage5_engine5.q_etf_spot_btc)
+        );
         report.conservation.verify(&policy)?;
+        Ok(())
+    }
+
+    #[test]
+    fn opposing_signed_flows_preserve_positive_conservation_raw_flow_scale() -> TestResult {
+        let mut cfg = load_baseline_scenario()?;
+        cfg.exogenous_factors.btc_drift_annual = 10.0;
+        cfg.exogenous_factors.btc_vol_annual = 0.01;
+        cfg.exogenous_factors.jump_intensity_per_year = 0.0;
+        let liq = &mut cfg.engine5_liquidity_cascade;
+        liq.etf_max_aum_btc = 2.0 * liq.etf_initial_aum_btc;
+        liq.etf_inflow_return_sensitivity = 1.0;
+        liq.etf_proportional_outflow_mode = true;
+        let mut state = CoupledPathState::from_scenario(&cfg)?;
+        let snapshot = ConservationOpeningSnapshot::capture(&state);
+        let policy = ConservationTolerancePolicy {
+            btc_abs_tol: 1.0e-9,
+            btc_rel_tol: 1.0e-12,
+            usd_abs_tol: 1.0e-4,
+            usd_rel_tol: 1.0e-12,
+        };
+        let base_report = advance_coupled_step(&cfg, &mut state, 0, 0, &policy)?;
+
+        // Construct an exact opposing-flow audit case where a 5,000 BTC Spot ETF creation
+        // (`q_etf_spot_btc = -5,000`) is offset by 5,000 BTC of basis + corporate unwinds, leaving
+        // `q_eligible_btc == 0` and `q_raw_btc == 0` up to floating-point rounding (`1e-12` BTC).
+        let creation_btc = 5_000.0_f64;
+        let basis_sell_btc = 1_500.0_f64 + 1.0e-12_f64;
+        let corp_sell_btc = 3_500.0_f64 - base_report.stage3_engine2.total_distressed_btc_sales;
+        state.engine5.etf_aum_btc = snapshot.etf_aum_btc + creation_btc;
+        state.engine5.basis_stock_btc = snapshot.basis_stock_btc - basis_sell_btc;
+        state.engine5.otc_inventory_used_btc = snapshot.otc_used_btc;
+        let mut out5 = base_report.stage5_engine5.clone();
+        let exec_price = out5.execution_btc_price_usd;
+        for (idx, ((t_close, t_out), ((b_open, sec_open), (conv_open, cash_open)))) in state
+            .engine5
+            .corporate_treasuries
+            .iter_mut()
+            .zip(out5.treasuries.iter_mut())
+            .zip(
+                snapshot
+                    .corp_btc
+                    .iter()
+                    .zip(snapshot.corp_sec_debt.iter())
+                    .zip(
+                        snapshot
+                            .corp_conv_debt
+                            .iter()
+                            .zip(snapshot.corp_cash.iter()),
+                    ),
+            )
+            .enumerate()
+        {
+            let sold = if idx == 0 { corp_sell_btc } else { 0.0 };
+            t_close.btc_holdings = *b_open - sold;
+            t_close.secured_debt_usd = *sec_open;
+            t_close.convertible_debt_usd = *conv_open;
+            t_close.corporate_cash_usd = *cash_open + sold * exec_price;
+            t_out.btc_sold = sold;
+        }
+        out5.q_etf_spot_btc = -creation_btc;
+        out5.q_basis_btc = basis_sell_btc;
+        out5.q_corp_total_btc = corp_sell_btc;
+        out5.q_eligible_btc = 0.0;
+        out5.q_deriv_total_btc = 0.0;
+        out5.q_raw_btc = 0.0;
+        out5.q_lit_btc = 0.0;
+        out5.q_otc_absorbed_btc = 0.0;
+        out5.otc_replenished_btc = 0.0;
+
+        let rel_only_policy = ConservationTolerancePolicy {
+            btc_abs_tol: 0.0,
+            btc_rel_tol: 1.0e-12,
+            usd_abs_tol: 1.0e-4,
+            usd_rel_tol: 1.0e-12,
+        };
+        let audit = snapshot.compute_and_verify(
+            &cfg,
+            &state,
+            &base_report.stage1_engine1,
+            &base_report.stage2_engine4,
+            &base_report.stage3_engine2,
+            &out5,
+            &rel_only_policy,
+        )?;
+        assert_eq!(audit.raw_flow_btc_scale, creation_btc);
+        assert!(audit.eligible_flow_residual > 0.0);
+        audit.verify(&rel_only_policy)?;
         Ok(())
     }
 }

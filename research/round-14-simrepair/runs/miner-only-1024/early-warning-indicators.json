@@ -1,0 +1,713 @@
+{
+  "composite": {
+    "acute_btc_drop_days": 12,
+    "coincident_classification": {
+      "false_alarm_clopper_pearson_ci": [
+        0.04702341677804427,
+        0.11236204824133875
+      ],
+      "false_alarm_rate": 0.075,
+      "false_negatives": 7,
+      "false_positives": 21,
+      "hanssen_kuipers_skill_score": 0.3416666666666667,
+      "hit_rate_clopper_pearson_ci": [
+        0.15165222980842988,
+        0.7233303143178945
+      ],
+      "hit_rate_recall": 0.4166666666666667,
+      "precision": 0.19230769230769232,
+      "sample_count": 292,
+      "true_negatives": 259,
+      "true_positives": 5
+    },
+    "multi_pillar_warning_days": 26,
+    "predictive_episode_onset_lead": {
+      "lookback_steps": 5,
+      "max_earliest_lead_steps": 3,
+      "min_earliest_lead_steps": 1,
+      "onset_recall": 0.5,
+      "total_episode_onsets": 8,
+      "verifiable_post_origin_onsets": 8,
+      "warned_onsets": 4
+    },
+    "predictive_forward_horizon_evaluation": {
+      "classification": {
+        "false_alarm_clopper_pearson_ci": [
+          0.0434033688438647,
+          0.11184338902001519
+        ],
+        "false_alarm_rate": 0.07228915662650602,
+        "false_negatives": 32,
+        "false_positives": 18,
+        "hanssen_kuipers_skill_score": 0.08560558021559923,
+        "hit_rate_clopper_pearson_ci": [
+          0.06022972791738451,
+          0.3125336082919054
+        ],
+        "hit_rate_recall": 0.15789473684210525,
+        "precision": 0.25,
+        "sample_count": 287,
+        "true_negatives": 231,
+        "true_positives": 6
+      },
+      "horizon_steps": 5,
+      "right_censored_tail_excluded": 5,
+      "total_observations": 292
+    }
+  },
+  "effective_config_sha256": "9c7672f0b1cad50792446019c9faa01d8e404fa15ceb40cf580bb33931ba2489",
+  "effective_policy_sha256": "525c147dceab48ae63c655bc5453c4349217bfdeeee85ba68f343402ea41f6c8",
+  "end_date_utc": "2026-12-06",
+  "evaluation_as_of_utc": "2026-12-06T23:59:59Z",
+  "pillar1_hashprice": {
+    "coincident_classification": {
+      "false_alarm_clopper_pearson_ci": [
+        0.0026862838314867,
+        0.03748234853596871
+      ],
+      "false_alarm_rate": 0.012987012987012988,
+      "false_negatives": 60,
+      "false_positives": 3,
+      "hanssen_kuipers_skill_score": 0.0034064296359378327,
+      "hit_rate_clopper_pearson_ci": [
+        0.0004149599128397366,
+        0.08798812292274541
+      ],
+      "hit_rate_recall": 0.01639344262295082,
+      "precision": 0.25,
+      "sample_count": 292,
+      "true_negatives": 228,
+      "true_positives": 1
+    },
+    "hindcast_hashprice_comparison": {
+      "mean_signed_error": -15.524811886179323,
+      "newey_west_mse_se": 30.612891936471847,
+      "pair_count": 292,
+      "point_rmse": 17.049874659209983,
+      "quantile_scores": null,
+      "spearman_rank_agreement": 0.17176571635964724,
+      "stationary_bootstrap_mse_se": 37.25588902227062
+    },
+    "late_after_day_close_count": 0,
+    "max_observed_sub_marginal_fleet_share": 1.0,
+    "min_observed_hashprice_date_utc": "2026-12-05",
+    "min_observed_hashprice_usd_per_ph_day": 19.096820777107553,
+    "predictive_episode_onset_lead": {
+      "lookback_steps": 7,
+      "max_earliest_lead_steps": 1,
+      "min_earliest_lead_steps": 1,
+      "onset_recall": 0.02631578947368421,
+      "total_episode_onsets": 38,
+      "verifiable_post_origin_onsets": 38,
+      "warned_onsets": 1
+    },
+    "predictive_forward_horizon_evaluation": {
+      "classification": {
+        "false_alarm_clopper_pearson_ci": [
+          0.0,
+          0.044520262456321964
+        ],
+        "false_alarm_rate": 0.0,
+        "false_negatives": 204,
+        "false_positives": 0,
+        "hanssen_kuipers_skill_score": 0.0,
+        "hit_rate_clopper_pearson_ci": [
+          0.0,
+          0.01792023066243981
+        ],
+        "hit_rate_recall": 0.0,
+        "precision": null,
+        "sample_count": 285,
+        "true_negatives": 81,
+        "true_positives": 0
+      },
+      "horizon_steps": 7,
+      "right_censored_tail_excluded": 7,
+      "total_observations": 292
+    },
+    "retreat_event_days_count": 61,
+    "warning_days_count": 4
+  },
+  "pillar2_epoch_dilation_attack": {
+    "completed_epoch_windows": [
+      {
+        "dilation_ratio": 0.8723420965608466,
+        "earliest_warning_lead_seconds": null,
+        "eligible_pre_close_eval_days": 1,
+        "end_block_header_utc": "2026-02-19T18:49:12Z",
+        "epoch_index": 464,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": false,
+        "realized_duration_seconds": 1055185
+      },
+      {
+        "dilation_ratio": 0.9958349867724867,
+        "earliest_warning_lead_seconds": 1013115,
+        "eligible_pre_close_eval_days": 14,
+        "end_block_header_utc": "2026-03-05T17:25:14Z",
+        "epoch_index": 465,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1204562
+      },
+      {
+        "dilation_ratio": 1.0842576058201059,
+        "earliest_warning_lead_seconds": 683033,
+        "eligible_pre_close_eval_days": 15,
+        "end_block_header_utc": "2026-03-20T21:43:52Z",
+        "epoch_index": 466,
+        "is_dilated_epoch_event": true,
+        "is_downward_retarget": true,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1311518
+      },
+      {
+        "dilation_ratio": 0.9632944775132275,
+        "earliest_warning_lead_seconds": 811434,
+        "eligible_pre_close_eval_days": 14,
+        "end_block_header_utc": "2026-04-03T09:23:53Z",
+        "epoch_index": 467,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1165201
+      },
+      {
+        "dilation_ratio": 1.0251124338624338,
+        "earliest_warning_lead_seconds": 1101010,
+        "eligible_pre_close_eval_days": 14,
+        "end_block_header_utc": "2026-04-17T17:50:09Z",
+        "epoch_index": 468,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": true,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1239976
+      },
+      {
+        "dilation_ratio": 1.0238467261904762,
+        "earliest_warning_lead_seconds": 697855,
+        "eligible_pre_close_eval_days": 15,
+        "end_block_header_utc": "2026-05-02T01:50:54Z",
+        "epoch_index": 469,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": true,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1238445
+      },
+      {
+        "dilation_ratio": 0.9705166997354497,
+        "earliest_warning_lead_seconds": null,
+        "eligible_pre_close_eval_days": 13,
+        "end_block_header_utc": "2026-05-15T15:56:31Z",
+        "epoch_index": 470,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": false,
+        "realized_duration_seconds": 1173937
+      },
+      {
+        "dilation_ratio": 0.9833440806878306,
+        "earliest_warning_lead_seconds": 642045,
+        "eligible_pre_close_eval_days": 14,
+        "end_block_header_utc": "2026-05-29T10:20:44Z",
+        "epoch_index": 471,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1189453
+      },
+      {
+        "dilation_ratio": 1.1126951058201058,
+        "earliest_warning_lead_seconds": 951161,
+        "eligible_pre_close_eval_days": 16,
+        "end_block_header_utc": "2026-06-14T00:12:40Z",
+        "epoch_index": 472,
+        "is_dilated_epoch_event": true,
+        "is_downward_retarget": true,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1345916
+      },
+      {
+        "dilation_ratio": 0.9338012566137566,
+        "earliest_warning_lead_seconds": null,
+        "eligible_pre_close_eval_days": 13,
+        "end_block_header_utc": "2026-06-27T01:58:06Z",
+        "epoch_index": 473,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": false,
+        "realized_duration_seconds": 1129526
+      },
+      {
+        "dilation_ratio": 1.0527868716931217,
+        "earliest_warning_lead_seconds": 1107738,
+        "eligible_pre_close_eval_days": 14,
+        "end_block_header_utc": "2026-07-11T19:42:17Z",
+        "epoch_index": 474,
+        "is_dilated_epoch_event": true,
+        "is_downward_retarget": true,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1273451
+      },
+      {
+        "dilation_ratio": 1.0087772817460317,
+        "earliest_warning_lead_seconds": 772755,
+        "eligible_pre_close_eval_days": 14,
+        "end_block_header_utc": "2026-07-25T22:39:14Z",
+        "epoch_index": 475,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": true,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1220217
+      },
+      {
+        "dilation_ratio": 0.990801917989418,
+        "earliest_warning_lead_seconds": 934429,
+        "eligible_pre_close_eval_days": 14,
+        "end_block_header_utc": "2026-08-08T19:33:48Z",
+        "epoch_index": 476,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1198474
+      },
+      {
+        "dilation_ratio": 1.0134069113756614,
+        "earliest_warning_lead_seconds": 950646,
+        "eligible_pre_close_eval_days": 15,
+        "end_block_header_utc": "2026-08-23T00:04:05Z",
+        "epoch_index": 477,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": true,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1225817
+      },
+      {
+        "dilation_ratio": 0.9893245701058201,
+        "earliest_warning_lead_seconds": null,
+        "eligible_pre_close_eval_days": 13,
+        "end_block_header_utc": "2026-09-05T20:28:52Z",
+        "epoch_index": 478,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": false,
+        "realized_duration_seconds": 1196687
+      },
+      {
+        "dilation_ratio": 0.9602306547619047,
+        "earliest_warning_lead_seconds": null,
+        "eligible_pre_close_eval_days": 14,
+        "end_block_header_utc": "2026-09-19T07:07:07Z",
+        "epoch_index": 479,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": false,
+        "realized_duration_seconds": 1161495
+      },
+      {
+        "dilation_ratio": 1.0004075727513229,
+        "earliest_warning_lead_seconds": 1149321,
+        "eligible_pre_close_eval_days": 14,
+        "end_block_header_utc": "2026-10-03T07:15:20Z",
+        "epoch_index": 480,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": true,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1210093
+      },
+      {
+        "dilation_ratio": 0.944145171957672,
+        "earliest_warning_lead_seconds": null,
+        "eligible_pre_close_eval_days": 13,
+        "end_block_header_utc": "2026-10-16T12:29:18Z",
+        "epoch_index": 481,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": false,
+        "realized_duration_seconds": 1142038
+      },
+      {
+        "dilation_ratio": 0.9479265873015873,
+        "earliest_warning_lead_seconds": 586771,
+        "eligible_pre_close_eval_days": 13,
+        "end_block_header_utc": "2026-10-29T18:59:30Z",
+        "epoch_index": 482,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1146612
+      },
+      {
+        "dilation_ratio": 1.1012012235449735,
+        "earliest_warning_lead_seconds": 968384,
+        "eligible_pre_close_eval_days": 16,
+        "end_block_header_utc": "2026-11-14T04:59:43Z",
+        "epoch_index": 483,
+        "is_dilated_epoch_event": true,
+        "is_downward_retarget": true,
+        "preceded_by_daily_dilation_warning": true,
+        "realized_duration_seconds": 1332013
+      },
+      {
+        "dilation_ratio": 0.929404761904762,
+        "earliest_warning_lead_seconds": null,
+        "eligible_pre_close_eval_days": 13,
+        "end_block_header_utc": "2026-11-27T05:16:31Z",
+        "epoch_index": 484,
+        "is_dilated_epoch_event": false,
+        "is_downward_retarget": false,
+        "preceded_by_daily_dilation_warning": false,
+        "realized_duration_seconds": 1124208
+      }
+    ],
+    "completed_epochs_count": 21,
+    "dilated_epochs_count": 4,
+    "downward_retarget_epochs_count": 9,
+    "hindcast_epoch_duration_n_pairs": 20,
+    "hindcast_epoch_duration_spearman": 0.20601503759398496,
+    "late_after_day_close_count": 0,
+    "max_transient_attack_barrier_discount": 0.2500000004669918,
+    "max_transient_discount_date_utc": "2026-06-03",
+    "predictive_daily_forward_retarget_evaluation": {
+      "classification": {
+        "false_alarm_clopper_pearson_ci": [
+          0.014621702509630097,
+          0.08393528714537753
+        ],
+        "false_alarm_rate": 0.039473684210526314,
+        "false_negatives": 87,
+        "false_positives": 6,
+        "hanssen_kuipers_skill_score": 0.2700501253132832,
+        "hit_rate_clopper_pearson_ci": [
+          0.23022459765865738,
+          0.39801944963134644
+        ],
+        "hit_rate_recall": 0.30952380952380953,
+        "precision": 0.8666666666666667,
+        "sample_count": 278,
+        "true_negatives": 146,
+        "true_positives": 39
+      },
+      "horizon_steps": 14,
+      "right_censored_tail_excluded": 14,
+      "total_observations": 292
+    },
+    "predictive_downward_retarget_warning_classification": {
+      "false_alarm_clopper_pearson_ci": [
+        0.15165222980842988,
+        0.7233303143178945
+      ],
+      "false_alarm_rate": 0.4166666666666667,
+      "false_negatives": 0,
+      "false_positives": 5,
+      "hanssen_kuipers_skill_score": 0.5833333333333333,
+      "hit_rate_clopper_pearson_ci": [
+        0.663732883120057,
+        1.0
+      ],
+      "hit_rate_recall": 1.0,
+      "precision": 0.6428571428571429,
+      "sample_count": 21,
+      "true_negatives": 7,
+      "true_positives": 9
+    },
+    "predictive_epoch_dilation_warning_classification": {
+      "false_alarm_clopper_pearson_ci": [
+        0.32924715394675697,
+        0.8155630382160536
+      ],
+      "false_alarm_rate": 0.5882352941176471,
+      "false_negatives": 0,
+      "false_positives": 10,
+      "hanssen_kuipers_skill_score": 0.4117647058823529,
+      "hit_rate_clopper_pearson_ci": [
+        0.39763536438352526,
+        1.0
+      ],
+      "hit_rate_recall": 1.0,
+      "precision": 0.2857142857142857,
+      "sample_count": 21,
+      "true_negatives": 7,
+      "true_positives": 4
+    }
+  },
+  "pillar3_cascade_triggers": {
+    "cme_basis_channel": {
+      "basis_hurdle_annual_pct": 4.5,
+      "cftc_intervals_count": 41,
+      "closed_cme_days": 90,
+      "daily_unwind_disclosure_available": false,
+      "excluded_unobserved_nowcast_intervals": 0,
+      "excluded_unobserved_pre_intervals": 0,
+      "hindcast_basis_comparison": {
+        "mean_signed_error": 2.235613009884855,
+        "newey_west_mse_se": null,
+        "pair_count": 193,
+        "point_rmse": 5.07840777234166,
+        "quantile_scores": {
+          "count": 193,
+          "exceedance_q05": 0.6580310880829016,
+          "exceedance_q50": 0.12435233160621761,
+          "exceedance_q95": 0.04145077720207254,
+          "mean_pinball_q05": 0.9971587738965452,
+          "mean_pinball_q50": 1.8771214913965626,
+          "mean_pinball_q95": 0.4169210131490823,
+          "rmse": 5.07840777234166
+        },
+        "spearman_rank_agreement": 0.2991703414491096,
+        "stationary_bootstrap_mse_se": null
+      },
+      "nowcast_in_interval_acute_unwind_classification": {
+        "false_alarm_clopper_pearson_ci": [
+          0.49818633362999815,
+          0.862473446059421
+        ],
+        "false_alarm_rate": 0.7037037037037037,
+        "false_negatives": 1,
+        "false_positives": 19,
+        "hanssen_kuipers_skill_score": 0.22486772486772488,
+        "hit_rate_clopper_pearson_ci": [
+          0.6613155100681783,
+          0.9981932193408747
+        ],
+        "hit_rate_recall": 0.9285714285714286,
+        "precision": 0.40625,
+        "sample_count": 41,
+        "true_negatives": 8,
+        "true_positives": 13
+      },
+      "nowcast_in_interval_contraction_classification": {
+        "false_alarm_clopper_pearson_ci": [
+          0.43449843115384856,
+          0.874239364127017
+        ],
+        "false_alarm_rate": 0.6842105263157895,
+        "false_negatives": 3,
+        "false_positives": 13,
+        "hanssen_kuipers_skill_score": 0.17942583732057416,
+        "hit_rate_clopper_pearson_ci": [
+          0.6508779027425915,
+          0.9709441488712535
+        ],
+        "hit_rate_recall": 0.8636363636363636,
+        "precision": 0.59375,
+        "sample_count": 41,
+        "true_negatives": 6,
+        "true_positives": 19
+      },
+      "observed_cme_sessions": 193,
+      "predictive_pre_interval_contraction_classification": {
+        "false_alarm_clopper_pearson_ci": [
+          0.5443469181084939,
+          0.9394754622907104
+        ],
+        "false_alarm_rate": 0.7894736842105263,
+        "false_negatives": 5,
+        "false_positives": 15,
+        "hanssen_kuipers_skill_score": -0.01674641148325362,
+        "hit_rate_clopper_pearson_ci": [
+          0.5462963763378776,
+          0.9217937396481077
+        ],
+        "hit_rate_recall": 0.7727272727272727,
+        "precision": 0.53125,
+        "sample_count": 41,
+        "true_negatives": 4,
+        "true_positives": 17
+      },
+      "shortfall_vs_unwind_n_pairs": 41,
+      "shortfall_vs_unwind_spearman": 0.5320166240202009,
+      "unarchived_expiry_roll_sessions": 9
+    },
+    "corporate_treasuries": [
+      {
+        "closed_equity_days": 90,
+        "conjunctive_ltv_warned_windows_count": 0,
+        "covenant_volume_weighted_recall": 0.9953943580886586,
+        "covenant_warned_btc_sold": 6916.0,
+        "covenant_warned_windows_count": 4,
+        "covenant_window_recall": 0.8,
+        "disclosed_sale_windows_count": 5,
+        "entity_id": "mstr-strategy",
+        "hindcast_gross_mnav_comparison": {
+          "mean_signed_error": -0.09064755249210081,
+          "newey_west_mse_se": 0.0026708478086398865,
+          "pair_count": 202,
+          "point_rmse": 0.12724896948079062,
+          "quantile_scores": {
+            "count": 202,
+            "exceedance_q05": 1.0,
+            "exceedance_q50": 0.7277227722772277,
+            "exceedance_q95": 0.400990099009901,
+            "mean_pinball_q05": 0.011791821371299221,
+            "mean_pinball_q50": 0.05232432402942007,
+            "mean_pinball_q95": 0.024863373266345006,
+            "rmse": 0.12724896948079062
+          },
+          "spearman_rank_agreement": 0.6821462603579673,
+          "stationary_bootstrap_mse_se": 0.0029685381670836756
+        },
+        "issuer_cik": "0001050446",
+        "max_observed_net_ltv": 0.172443,
+        "min_observed_gross_mnav": 0.570457,
+        "missing_open_session_gross_mnav_count": 0,
+        "observed_gross_mnav_open_sessions": 202,
+        "open_equity_sessions": 202,
+        "parity_volume_weighted_recall": 1.0,
+        "parity_warned_btc_sold": 6948.0,
+        "parity_warned_windows_count": 5,
+        "sale_windows": [
+          {
+            "accession_number": "0001193125-26-249768",
+            "disclosed_btc_sold": 32.0,
+            "end_date_utc": "2026-05-31",
+            "hindcast_window_btc_sold_mean": 2383.478379280203,
+            "preceded_by_conjunctive_mnav_and_ltv_breach": false,
+            "preceded_by_covenant_mnav_breach": false,
+            "preceded_by_parity_mnav_warning": true,
+            "start_date_utc": "2026-05-26"
+          },
+          {
+            "accession_number": "0001193125-26-295586",
+            "disclosed_btc_sold": 1363.0,
+            "end_date_utc": "2026-06-30",
+            "hindcast_window_btc_sold_mean": 709.62979063934,
+            "preceded_by_conjunctive_mnav_and_ltv_breach": false,
+            "preceded_by_covenant_mnav_breach": true,
+            "preceded_by_parity_mnav_warning": true,
+            "start_date_utc": "2026-06-29"
+          },
+          {
+            "accession_number": "0001193125-26-295586",
+            "disclosed_btc_sold": 2225.0,
+            "end_date_utc": "2026-07-05",
+            "hindcast_window_btc_sold_mean": 1858.4882117103814,
+            "preceded_by_conjunctive_mnav_and_ltv_breach": false,
+            "preceded_by_covenant_mnav_breach": true,
+            "preceded_by_parity_mnav_warning": true,
+            "start_date_utc": "2026-07-01"
+          },
+          {
+            "accession_number": "0001193125-26-329565",
+            "disclosed_btc_sold": 1638.0,
+            "end_date_utc": "2026-08-02",
+            "hindcast_window_btc_sold_mean": 2515.7715347526373,
+            "preceded_by_conjunctive_mnav_and_ltv_breach": false,
+            "preceded_by_covenant_mnav_breach": true,
+            "preceded_by_parity_mnav_warning": true,
+            "start_date_utc": "2026-07-27"
+          },
+          {
+            "accession_number": "0001193125-26-341297",
+            "disclosed_btc_sold": 1690.0,
+            "end_date_utc": "2026-08-09",
+            "hindcast_window_btc_sold_mean": 874.703388739095,
+            "preceded_by_conjunctive_mnav_and_ltv_breach": false,
+            "preceded_by_covenant_mnav_breach": true,
+            "preceded_by_parity_mnav_warning": true,
+            "start_date_utc": "2026-08-03"
+          }
+        ],
+        "total_disclosed_btc_sold": 6948.0
+      }
+    ],
+    "etf_channel": {
+      "closed_nyse_days": 90,
+      "coincident_acute_outflow_classification": {
+        "false_alarm_clopper_pearson_ci": [
+          0.05784401008344833,
+          0.16165049034947926
+        ],
+        "false_alarm_rate": 0.10135135135135136,
+        "false_negatives": 21,
+        "false_positives": 15,
+        "hanssen_kuipers_skill_score": 0.5097597597597598,
+        "hit_rate_clopper_pearson_ci": [
+          0.46878775132109546,
+          0.7408017277669197
+        ],
+        "hit_rate_recall": 0.6111111111111112,
+        "precision": 0.6875,
+        "sample_count": 202,
+        "true_negatives": 133,
+        "true_positives": 33
+      },
+      "coincident_net_outflow_classification": {
+        "false_alarm_clopper_pearson_ci": [
+          0.022563798499144465,
+          0.127256840830197
+        ],
+        "false_alarm_rate": 0.06060606060606061,
+        "false_negatives": 61,
+        "false_positives": 6,
+        "hanssen_kuipers_skill_score": 0.3471609296852015,
+        "hit_rate_clopper_pearson_ci": [
+          0.311952733663034,
+          0.5090272528299801
+        ],
+        "hit_rate_recall": 0.4077669902912621,
+        "precision": 0.875,
+        "sample_count": 202,
+        "true_negatives": 93,
+        "true_positives": 42
+      },
+      "hindcast_etf_redemption_comparison": {
+        "mean_signed_error": 2394.5379941468864,
+        "newey_west_mse_se": 28881463.902172443,
+        "pair_count": 202,
+        "point_rmse": 7858.547939975417,
+        "quantile_scores": {
+          "count": 202,
+          "exceedance_q05": 0.5099009900990099,
+          "exceedance_q50": 0.45544554455445546,
+          "exceedance_q95": 0.13366336633663367,
+          "mean_pinball_q05": 96.11152886138612,
+          "mean_pinball_q50": 1115.0891238418883,
+          "mean_pinball_q95": 1631.7014734743723,
+          "rmse": 7858.547939975417
+        },
+        "spearman_rank_agreement": -0.06631587865294623,
+        "stationary_bootstrap_mse_se": 27767380.234369684
+      },
+      "late_after_day_close_count": 0,
+      "open_nyse_sessions": 202,
+      "predictive_acute_outflow_onset_lead": {
+        "lookback_steps": 5,
+        "max_earliest_lead_steps": 5,
+        "min_earliest_lead_steps": 1,
+        "onset_recall": 0.4074074074074074,
+        "total_episode_onsets": 27,
+        "verifiable_post_origin_onsets": 27,
+        "warned_onsets": 11
+      },
+      "predictive_forward_session_acute_outflow_evaluation": {
+        "classification": {
+          "false_alarm_clopper_pearson_ci": [
+            0.08762605488147404,
+            0.28265615849594833
+          ],
+          "false_alarm_rate": 0.16923076923076924,
+          "false_negatives": 97,
+          "false_positives": 11,
+          "hanssen_kuipers_skill_score": 0.0959207459207459,
+          "hit_rate_clopper_pearson_ci": [
+            0.19214881384713484,
+            0.3489975280812928
+          ],
+          "hit_rate_recall": 0.26515151515151514,
+          "precision": 0.7608695652173914,
+          "sample_count": 197,
+          "true_negatives": 54,
+          "true_positives": 35
+        },
+        "horizon_steps": 5,
+        "right_censored_tail_excluded": 5,
+        "total_observations": 202
+      }
+    }
+  },
+  "report_sha256": "c31c5f5f1bc8c2111ae39b2ec209e220f60c48f822fc11f01621ee21760a9a3e",
+  "start_date_utc": "2026-02-18"
+}

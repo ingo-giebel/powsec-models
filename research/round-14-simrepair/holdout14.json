@@ -1,0 +1,493 @@
+{
+  "origin": "2026-12-06T23:59:59Z",
+  "paths_per_arm": 10000,
+  "observations": [
+    {
+      "date": "2026-12-07",
+      "spot_usd": 47399.07,
+      "height": 979214,
+      "blocks": 129,
+      "difficulty": 145088938867954.28,
+      "hashrate_ehs": 930.4009250109688,
+      "etf_usd": 214000000.0,
+      "etf_cumulative_btc": 4514.85651511728
+    },
+    {
+      "date": "2026-12-08",
+      "spot_usd": 47283.62,
+      "height": 979348,
+      "blocks": 134,
+      "difficulty": 145088938867954.28,
+      "hashrate_ehs": 966.4629763679828,
+      "etf_usd": 418200000.0,
+      "etf_cumulative_btc": 13359.356999640251
+    },
+    {
+      "date": "2026-12-09",
+      "spot_usd": 50438.99,
+      "height": 979480,
+      "blocks": 132,
+      "difficulty": 145088938867954.28,
+      "hashrate_ehs": 952.0381558251771,
+      "etf_usd": 177100000.0,
+      "etf_cumulative_btc": 16870.529606387532
+    },
+    {
+      "date": "2026-12-10",
+      "spot_usd": 46884.03,
+      "height": 979618,
+      "blocks": 138,
+      "difficulty": 145088938867954.28,
+      "hashrate_ehs": 995.3126174535945,
+      "etf_usd": -40800000.0,
+      "etf_cumulative_btc": 16000.297247949062
+    },
+    {
+      "date": "2026-12-11",
+      "spot_usd": 46934.52,
+      "height": 979733,
+      "blocks": 115,
+      "difficulty": 145088938867954.28,
+      "hashrate_ehs": 829.4271812113286,
+      "etf_usd": -197200000.0,
+      "etf_cumulative_btc": 11798.698936088196
+    },
+    {
+      "date": "2026-12-12",
+      "spot_usd": 47606.49,
+      "height": 979888,
+      "blocks": 155,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 1059.4324502370173,
+      "etf_usd": null,
+      "etf_cumulative_btc": null
+    },
+    {
+      "date": "2026-12-13",
+      "spot_usd": 47568.4,
+      "height": 980056,
+      "blocks": 168,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 1124.7246439362864,
+      "etf_usd": null,
+      "etf_cumulative_btc": null
+    },
+    {
+      "date": "2026-12-14",
+      "spot_usd": 45702.56,
+      "height": 980201,
+      "blocks": 145,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 970.7444843497709,
+      "etf_usd": -293200000.0,
+      "etf_cumulative_btc": 5383.3033871298885
+    },
+    {
+      "date": "2026-12-15",
+      "spot_usd": 44237.8,
+      "height": 980338,
+      "blocks": 137,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 917.1861679718525,
+      "etf_usd": -250800000.0,
+      "etf_cumulative_btc": -286.0563007388564
+    },
+    {
+      "date": "2026-12-16",
+      "spot_usd": 43982.33,
+      "height": 980480,
+      "blocks": 142,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 950.6601157080513,
+      "etf_usd": -281600000.0,
+      "etf_cumulative_btc": -6688.627515133364
+    },
+    {
+      "date": "2026-12-17",
+      "spot_usd": 44770.85,
+      "height": 980607,
+      "blocks": 127,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 850.2382724994544,
+      "etf_usd": -89400000.0,
+      "etf_cumulative_btc": -8685.462509331597
+    },
+    {
+      "date": "2026-12-18",
+      "spot_usd": 45696.65,
+      "height": 980725,
+      "blocks": 118,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 789.9851665742963,
+      "etf_usd": 12600000.0,
+      "etf_cumulative_btc": -8409.731137338245
+    },
+    {
+      "date": "2026-12-19",
+      "spot_usd": 47045.29,
+      "height": 980858,
+      "blocks": 133,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 890.4070097828933,
+      "etf_usd": null,
+      "etf_cumulative_btc": null
+    },
+    {
+      "date": "2026-12-20",
+      "spot_usd": 46402.85,
+      "height": 980994,
+      "blocks": 136,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 910.4913784246125,
+      "etf_usd": null,
+      "etf_cumulative_btc": null
+    },
+    {
+      "date": "2026-12-21",
+      "spot_usd": 44995.99,
+      "height": 981112,
+      "blocks": 118,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 789.9851665742963,
+      "etf_usd": -216600000.0,
+      "etf_cumulative_btc": -13223.493430378137
+    },
+    {
+      "date": "2026-12-22",
+      "spot_usd": 47976.41,
+      "height": 981245,
+      "blocks": 133,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 890.4070097828933,
+      "etf_usd": -77300000.0,
+      "etf_cumulative_btc": -14834.701938893051
+    },
+    {
+      "date": "2026-12-23",
+      "spot_usd": 47002.85,
+      "height": 981362,
+      "blocks": 117,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 783.2903770270565,
+      "etf_usd": 19800000.0,
+      "etf_cumulative_btc": -14413.450887095129
+    },
+    {
+      "date": "2026-12-24",
+      "spot_usd": 49181.35,
+      "height": 981487,
+      "blocks": 125,
+      "difficulty": 134676186573113.92,
+      "hashrate_ehs": 836.8486934049748,
+      "etf_usd": 281700000.0,
+      "etf_cumulative_btc": -8685.669929476031
+    }
+  ],
+  "first_epoch_duration_seconds": 1303175,
+  "forecasts": {
+    "baseline": {
+      "daily": [
+        {
+          "spot_usd": 46341.50463668279,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -404.152813832392
+        },
+        {
+          "spot_usd": 46297.45742177355,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -1175.842375638429
+        },
+        {
+          "spot_usd": 46289.614293382416,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -2213.2869237124687
+        },
+        {
+          "spot_usd": 46249.123919152815,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -3504.5710303779924
+        },
+        {
+          "spot_usd": 46211.90517697695,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -5046.034517326974
+        },
+        {
+          "spot_usd": 46200.17694331392,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -6689.896908892901
+        },
+        {
+          "spot_usd": 46168.055141746256,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -8650.320175118162
+        },
+        {
+          "spot_usd": 46079.98142728518,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -10683.663954597781
+        },
+        {
+          "spot_usd": 46053.03481281988,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -12713.34989491105
+        },
+        {
+          "spot_usd": 45992.145525998494,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -15349.295644964324
+        },
+        {
+          "spot_usd": 45850.36563749352,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -18551.94881886302
+        },
+        {
+          "spot_usd": 45816.48045903451,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -21776.599019491347
+        },
+        {
+          "spot_usd": 45700.21244202571,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -25667.745492785703
+        },
+        {
+          "spot_usd": 45600.56913909251,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -29637.527629789547
+        },
+        {
+          "spot_usd": 45564.88773017275,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -34407.18152991554
+        },
+        {
+          "spot_usd": 45440.405335325544,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -39646.59164717351
+        },
+        {
+          "spot_usd": 45373.32908670935,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -45321.05533545371
+        },
+        {
+          "spot_usd": 45229.04771816128,
+          "hashrate_ehs": 0.0,
+          "etf_cumulative_btc": -50464.01755423646
+        }
+      ],
+      "first_duration_seconds": 1989726.8374483085,
+      "first_completed_paths": 2538,
+      "scenario_sha256": "8568e7dcde03f15ff8a49f408b8f5746f79acd16d2fcbf382b1f499741974e14",
+      "receipt_sha256": "752a64ef1507323d5b9843107853091f924423a627fcb98c28f775e3b11ef31e",
+      "daily_sha256": "d474ee8fec2aec6c77cc558699e32ab9ec52cec2ff1ca70a2b803382e2c51ea0"
+    },
+    "both": {
+      "daily": [
+        {
+          "spot_usd": 46495.821180183426,
+          "hashrate_ehs": 350.9078050377395,
+          "etf_cumulative_btc": 105.66476401581895
+        },
+        {
+          "spot_usd": 46559.72655615075,
+          "hashrate_ehs": 384.7092448181245,
+          "etf_cumulative_btc": 369.8643352824729
+        },
+        {
+          "spot_usd": 46612.23579570165,
+          "hashrate_ehs": 401.06033474664866,
+          "etf_cumulative_btc": 699.4795559748309
+        },
+        {
+          "spot_usd": 46611.332289278784,
+          "hashrate_ehs": 408.06201084235016,
+          "etf_cumulative_btc": 1127.7568136861082
+        },
+        {
+          "spot_usd": 46603.14172186867,
+          "hashrate_ehs": 420.635237642127,
+          "etf_cumulative_btc": 1566.8375900839455
+        },
+        {
+          "spot_usd": 46670.190170479924,
+          "hashrate_ehs": 423.2284919907272,
+          "etf_cumulative_btc": 2075.951606742805
+        },
+        {
+          "spot_usd": 46721.90214680635,
+          "hashrate_ehs": 428.5410080951378,
+          "etf_cumulative_btc": 2604.1775344309863
+        },
+        {
+          "spot_usd": 46672.33649737045,
+          "hashrate_ehs": 434.42653241655387,
+          "etf_cumulative_btc": 3273.579014023533
+        },
+        {
+          "spot_usd": 46738.327095558576,
+          "hashrate_ehs": 437.9134949420135,
+          "etf_cumulative_btc": 3900.963387709111
+        },
+        {
+          "spot_usd": 46691.86350453521,
+          "hashrate_ehs": 455.4088121984446,
+          "etf_cumulative_btc": 4577.568932390306
+        },
+        {
+          "spot_usd": 46634.57796790972,
+          "hashrate_ehs": 479.1476125091899,
+          "etf_cumulative_btc": 5414.085446360754
+        },
+        {
+          "spot_usd": 46705.35503614314,
+          "hashrate_ehs": 579.0245110708668,
+          "etf_cumulative_btc": 6043.402742437669
+        },
+        {
+          "spot_usd": 46684.98700052416,
+          "hashrate_ehs": 1032.365847,
+          "etf_cumulative_btc": 6637.898146938765
+        },
+        {
+          "spot_usd": 46690.294420496764,
+          "hashrate_ehs": 1032.365847,
+          "etf_cumulative_btc": 7575.741444180836
+        },
+        {
+          "spot_usd": 46789.37480308817,
+          "hashrate_ehs": 1032.365847,
+          "etf_cumulative_btc": 8628.319115994149
+        },
+        {
+          "spot_usd": 46758.440149914524,
+          "hashrate_ehs": 1032.365847,
+          "etf_cumulative_btc": 9705.94852586079
+        },
+        {
+          "spot_usd": 46785.64464293536,
+          "hashrate_ehs": 1032.365847,
+          "etf_cumulative_btc": 10751.679352774401
+        },
+        {
+          "spot_usd": 46780.358427366504,
+          "hashrate_ehs": 1032.365847,
+          "etf_cumulative_btc": 12160.71311791148
+        }
+      ],
+      "first_duration_seconds": 1858295.095873818,
+      "first_completed_paths": 8428,
+      "scenario_sha256": "89858e9fef9a68b3ad7343d969e9f2fbbfa19484bbd87b15ed8e127495707961",
+      "receipt_sha256": "ae28e6d13e53b18627241f9d8f2f59484caed23185fecc7e9b7c06c629d8fdc2",
+      "daily_sha256": "5e4f5f8ba2e79a2cb71adf62ce2a1d7723c477bd608f304c9bb3f3376e91ee09"
+    }
+  },
+  "scores": {
+    "spot_usd": {
+      "n": 18,
+      "persistence_value": 46390.51,
+      "rmse": {
+        "baseline": 1830.4935631956198,
+        "both": 1624.6541878792095,
+        "persistence": 1644.4262585895685
+      },
+      "both_vs_baseline": {
+        "strictly_lower": true,
+        "ratio": 0.8875497956097359,
+        "paired_bootstrap_p": 0.2051
+      },
+      "both_vs_persistence": {
+        "strictly_lower": true,
+        "ratio": 0.987976310517373,
+        "paired_bootstrap_p": 0.4303
+      }
+    },
+    "hashrate_ehs": {
+      "n": 18,
+      "persistence_value": 1024.162259,
+      "rmse": {
+        "baseline": 917.6953053576708,
+        "both": 443.35997537405774,
+        "persistence": 143.152605665767
+      },
+      "both_vs_baseline": {
+        "strictly_lower": true,
+        "ratio": 0.48312329025292183,
+        "paired_bootstrap_p": 0.0001
+      },
+      "both_vs_persistence": {
+        "strictly_lower": false,
+        "ratio": 3.0971142530874745,
+        "paired_bootstrap_p": 1.0
+      }
+    },
+    "etf_cumulative_btc": {
+      "n": 14,
+      "persistence_value": 0.0,
+      "rmse": {
+        "baseline": 20340.928938675337,
+        "both": 15765.59202033185,
+        "persistence": 11265.522224041631
+      },
+      "both_vs_baseline": {
+        "strictly_lower": true,
+        "ratio": 0.7750674547786189,
+        "paired_bootstrap_p": 0.0452
+      },
+      "both_vs_persistence": {
+        "strictly_lower": false,
+        "ratio": 1.3994550547054683,
+        "paired_bootstrap_p": 0.9598
+      }
+    },
+    "first_epoch_duration_seconds": {
+      "n": 1,
+      "persistence_value": 1124208,
+      "rmse": {
+        "baseline": 686551.8374483085,
+        "both": 555120.095873818,
+        "persistence": 178967.0
+      },
+      "both_vs_baseline": {
+        "strictly_lower": true,
+        "ratio": 0.808562537589325,
+        "paired_bootstrap_p": null
+      },
+      "both_vs_persistence": {
+        "strictly_lower": false,
+        "ratio": 3.101801426373678,
+        "paired_bootstrap_p": null
+      }
+    }
+  },
+  "provenance": {
+    "raw_index": "observations/sources.json",
+    "raw_index_sha256": "d5492ccd60651c926bf8abdc55d9608bbf516396586fe60087fae61ef2ed6c1f",
+    "m3_manifest": "data/empirical-m3-eval-20261206-r2-manifest.json",
+    "m3_sha256": "2c26438361dcbc65cfe612e66957e8b02bc302a74ecd5fdbc289117cee0212c7",
+    "baseline_sha256": "06739b6e8eba6b5663834f3beeeaf3d275d536f20760508179d632e7279bfbe4",
+    "both_sha256": "d51b3518fd4ec48af1f818a572634e835ec9f4bd557fce8bd15d5bb2f12339a2",
+    "cli_sha256": "486f91980cef5449e5bb11dcb0a1974feb875d4fd349739de463acf3f0d5bdec",
+    "module_sha256": "b6e0521777c794cdb1d79b1e6982e07b2525351d44db8456940f973bd38cd620",
+    "daily_csv_columns": [
+      "path_index",
+      "day_index_zero_based",
+      "spot_usd",
+      "hashrate_ehs",
+      "etf_aum_btc",
+      "first_epoch_seconds_zero_if_pending"
+    ]
+  },
+  "methods": [
+    "Same February seed and parameters; unconditional hourly simulation, not AI-conditioned. CLI path summaries checked against day-end snapshots from the same release core. Median across paths at each UTC close; RMSE over paired observations. Strict lower is a win, per channel only.",
+    "M3 r2 state: final spot, difficulty, blocks and elapsed time since previous epoch end to forecast origin, last-day per-block fees and median fee rate. Active fractions scaled pro rata to last daily hash estimate; installed capacity fixed.",
+    "Last open session (Dec 4) ETF AUM, basis, CME open interest proxy and gross mNAV. Last available filing per corporate quantity. Repaired capacity remains twice February AUM. Miner widths use exploratory pre-cutoff scenario tariffs: no disclosed power costs in frozen filings. No fitted coefficient refit.",
+    "Partial state reset: unmapped miner finances, pool/governance, backlog, OTC and other latent state remain at configuration defaults. Momentum/volatility buffers cold-start. No future inputs.",
+    "No direct custody observations. Session-only cumulative signed Farside USD totals / same-date UTC Coinbase closes, versus median ETF AUM change from origin, including intervening simulated weekends. No-change means zero cumulative flow.",
+    "Daily estimated EH/s = sum over day of difficulty * 2^32 / 86400 / 1e18, split by retarget height; UTC day-end mempool timestamp lookups rather than full header replay. No direct physical hashrate data.",
+    "One epoch ending in window: full prior-end to current-end duration by block header, not 2015-interval retarget timespan. Median conditional on first completion within window; coverage reported. Persistence = last fully completed duration at origin.",
+    "Exploratory one-sided paired circular block bootstrap on centered squared-loss differences (both minus comparator), block length 3, 9999 draws, seed 20261206, plus-one p; withheld below 12 observations. Very low power, serial dependence and cumulative/nonstationary losses limit interpretation; no multi-test correction."
+  ]
+}

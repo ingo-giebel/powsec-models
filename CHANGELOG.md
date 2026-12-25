@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.117.0"
+version: "0.118.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-010
+
+```yaml
+id: "CHG-20261225-010"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "README.md"
+  - "docs"
+  - "paper"
+  - "programs/python"
+  - "programs/rust"
+  - "research"
+breaking: false
+```
+
+Publishes Track `M5.2` (Round 14 coupled simulation realism repair: pre-cutoff-calibrated bidirectional proportional Spot ETF flows and exploratory continuous miner tariff-band curtailment across a `2 x 2` + `10,000`-path diagnostic `r2` ablation and an untouched December 7–24, 2026 post-`M3` holdout of `20,000` unconditional paths) and its independent standalone second-program recalculation (`recalc14.py`, `0.0` max discrepancy, `737` provenance files, `292` scripts, `26` plan hashes, nine findings in `KNOWN-ISSUES.md` entries `132`–`140`), hardens `StepConservationAudit.raw_flow_btc_scale` in `powsec-core` (`orchestrator.rs`) to an absolute-magnitude maximum across opposing signed flows, adds pure-vector plates 60 and 61 (`study-60-simrepair`, `study-61-holdout`), integrates subsection `#sec-simrepair` into the `124`-page manuscript (`paper/paper.pdf`), and updates `docs/PROJECT-STATUS.md`.
 
 ## CHG-20261225-009
 

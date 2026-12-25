@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.43.0"
+version: "0.44.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261225-004
+
+```yaml
+id: "CHG-20261225-004"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+Adds subsection `#sec-simrepair` reporting Round 14 (`Track M5.2`) pre-cutoff-calibrated bidirectional proportional Spot ETF flows and exploratory continuous miner power-tariff bands across the `2 x 2` + `10,000`-path diagnostic `r2` ablation and untouched December 7–24, 2026 holdout (including all nine independent counter-read findings), documents optional `v2.2.0-alpha.1` subsystem extensions in `#sec-engine2`, `#sec-engine5`, and `#sec-conservation`, adds Farside Investors and Blockchair to `#tbl-sources`, adds plates 60 and 61 (`study-60-simrepair`, `study-61-holdout`), and recompiles `paper.tex` and the `124`-page `paper.pdf`.
 
 ## CHG-20261225-003
 

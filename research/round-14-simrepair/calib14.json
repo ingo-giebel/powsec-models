@@ -1,0 +1,51 @@
+{
+  "cutoff": "2026-02-17T23:59:59Z",
+  "sha256": {
+    "data/etf-and-cme-flows-2024-20260217.json": "b856456d17d323e67cc9d4d9a1d4322749d25cfcede6d9351b64c5fe7ebfabbd",
+    "data/btc-spot-and-ai-index-daily-2023-20260217.json": "f213e8ccc2f096d4d045a1a4f41bb6d5f5fb8b034c223d1abc5f33c89bfa7716",
+    "data/public-miners-filings-2023-20260217.json": "48ab8f0e5f8188c538b6ecfb250a079960f73bb1fd0002310d1294e872587d3a",
+    "configuration/ex-ante-bitcoin-20260217.json": "06739b6e8eba6b5663834f3beeeaf3d275d536f20760508179d632e7279bfbe4"
+  },
+  "etf": {
+    "n": 496,
+    "missing_prior_aum": 30,
+    "first": "2024-02-26",
+    "last": "2026-02-17",
+    "window_days": 10,
+    "inflow": {
+      "n_nonzero_x": 255,
+      "xx": 1.742222798854395,
+      "xy": 0.06432998393763777,
+      "slope": 0.0369240857024361
+    },
+    "outflow": {
+      "n_nonzero_x": 241,
+      "xx": 1.3229745777650286,
+      "xy": 0.02130171247848152,
+      "slope": 0.016101377030590894
+    },
+    "parameters": {
+      "etf_inflow_return_sensitivity": 0.0369240857024361,
+      "etf_outflow_return_sensitivity": 0.016101377030590894,
+      "etf_max_aum_btc": 2527282.9796,
+      "etf_proportional_outflow_mode": true
+    }
+  },
+  "miner": {
+    "filings": 96,
+    "observed_costs": 0,
+    "source": "exploratory scenario tariff proxy: no disclosed costs",
+    "quartiles": [
+      43.5,
+      46.5,
+      51.25
+    ],
+    "fraction": 0.08333333333333333,
+    "widths": {
+      "tier1-hydro-ppa-pureplay": 3.0,
+      "tier2-ai-hpc-pivot-colocation": 3.833333333333333,
+      "tier3-mid-grid-fleet": 3.9166666666666665,
+      "tier4-marginal-legacy-asic": 5.333333333333333
+    }
+  }
+}

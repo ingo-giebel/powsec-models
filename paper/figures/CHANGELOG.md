@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.28.0"
+version: "0.29.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261225-003
+
+```yaml
+id: "CHG-20261225-003"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Adds study plates 60 and 61 (`study-60-simrepair`, `study-61-holdout`): Round 14 diagnostic `2 x 2` + `10,000`-path `r2` comparison of Spot ETF custody retention and coupled active-hashrate collapse, and the untouched December 7–24, 2026 post-`M3` holdout trajectories and 4-channel RMSE ratios against persistence.
 
 ## CHG-20261225-002
 

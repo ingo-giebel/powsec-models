@@ -1,0 +1,2288 @@
+{
+  "analyses": [
+    {
+      "all_disabled_mean": 0.15625,
+      "all_enabled_mean": 1.0,
+      "engines": [
+        {
+          "add_one_mean": 0.203125,
+          "add_one_se": 0.05068815872098541,
+          "engine": "e1_discrete_daa",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.09895833333333333,
+          "shapley_se": 0.024261226582755945
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e2_ai_equity_beta",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e3_cohort_pool_routing",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        },
+        {
+          "add_one_mean": 0.015625,
+          "add_one_se": 0.015625,
+          "engine": "e4_elastic_fee_eviction",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.005208333333333333,
+          "shapley_se": 0.006395732618168465
+        },
+        {
+          "add_one_mean": 0.84375,
+          "add_one_se": 0.045745315919462494,
+          "engine": "e5_depth_and_corporate_gate",
+          "loo_mean": 0.640625,
+          "loo_se": 0.06045129344330239,
+          "shapley_mean": 0.7395833333333334,
+          "shapley_se": 0.0472273281553314
+        }
+      ],
+      "estimand": "hashrate_survival_exceedance",
+      "interaction_summary": {
+        "max_bottom_coalition_interaction": {
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.0
+        },
+        "max_shapley_interaction": {
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.0
+        },
+        "max_top_coalition_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.0
+        },
+        "min_bottom_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.203125
+        },
+        "min_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.1953125
+        },
+        "min_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.1875
+        }
+      },
+      "non_additivity_gap_add_one": -0.21875,
+      "non_additivity_gap_loo": 0.203125,
+      "pairwise_leave_two_out": [
+        {
+          "ablated_mean": 1.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 1.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 1.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.171875,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.828125,
+          "joint_removal_effect_se": 0.04753177456453702,
+          "top_coalition_interaction_mean": -0.1875,
+          "top_coalition_interaction_se": 0.04917473702934019
+        },
+        {
+          "ablated_mean": 1.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 1.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.359375,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.640625,
+          "joint_removal_effect_se": 0.06045129344330239,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 1.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.359375,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.640625,
+          "joint_removal_effect_se": 0.06045129344330239,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.359375,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.640625,
+          "joint_removal_effect_se": 0.06045129344330239,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0222717701593687
+        }
+      ],
+      "shapley_efficiency_residual": 0.00000000000000003209238430557093,
+      "shapley_interactions": [
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.015625,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": -0.0078125,
+          "interaction_se": 0.013603054537784392
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.203125,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -0.1953125,
+          "interaction_se": 0.04804871491992631
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.015625,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -0.0078125,
+          "interaction_se": 0.013603054537784392
+        }
+      ],
+      "total_coupling_effect_mean": 0.84375,
+      "total_coupling_effect_se": 0.045745315919462494
+    },
+    {
+      "all_disabled_mean": 0.7989304262327801,
+      "all_enabled_mean": 0.0,
+      "engines": [
+        {
+          "add_one_mean": -0.16373783267212247,
+          "add_one_se": 0.030106572006553135,
+          "engine": "e1_discrete_daa",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": -0.08504729540539517,
+          "shapley_se": 0.01536898624340489
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e2_ai_equity_beta",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e3_cohort_pool_routing",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        },
+        {
+          "add_one_mean": -0.009081083055239815,
+          "add_one_se": 0.006373780966616122,
+          "engine": "e4_elastic_fee_eviction",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": -0.007718920596953843,
+          "shapley_se": 0.0029202875150795655
+        },
+        {
+          "add_one_mean": -0.7989304262327801,
+          "add_one_se": 0.043013894210168595,
+          "engine": "e5_depth_and_corporate_gate",
+          "loo_mean": -0.6070412360894142,
+          "loo_se": 0.055632597669433986,
+          "shapley_mean": -0.7061642102304311,
+          "shapley_se": 0.04630461667326916
+        }
+      ],
+      "estimand": "min_active_hashrate_fraction",
+      "interaction_summary": {
+        "max_bottom_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.16373783267212247
+        },
+        "max_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.17327296988012428
+        },
+        "max_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.1828081070881261
+        },
+        "min_bottom_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": -0.019070274416003615
+        },
+        "min_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": -0.009535137208001808
+        },
+        "min_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "value": 0.0
+        }
+      },
+      "non_additivity_gap_add_one": 0.17281891572736227,
+      "non_additivity_gap_loo": -0.19188919014336592,
+      "pairwise_leave_two_out": [
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.7898493431775402,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -0.7898493431775402,
+          "joint_removal_effect_se": 0.04467027412406263,
+          "top_coalition_interaction_mean": 0.1828081070881261,
+          "top_coalition_interaction_se": 0.034078037665777376
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.6070412360894142,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -0.6070412360894142,
+          "joint_removal_effect_se": 0.055632597669433986,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.6070412360894142,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -0.6070412360894142,
+          "joint_removal_effect_se": 0.055632597669433986,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.6351925935606576,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -0.6351925935606576,
+          "joint_removal_effect_se": 0.05171148079043594,
+          "top_coalition_interaction_mean": 0.028151357471243428,
+          "top_coalition_interaction_se": 0.012678404148393966
+        }
+      ],
+      "shapley_efficiency_residual": 0.000000000000000008673617379884035,
+      "shapley_interactions": [
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.019070274416003615,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": -0.009535137208001808,
+          "interaction_se": 0.007236759011862309
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.16373783267212247,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.17327296988012428,
+          "interaction_se": 0.03132871659631439
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.009081083055239815,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.018616220263241622,
+          "interaction_se": 0.006950742894427567
+        }
+      ],
+      "total_coupling_effect_mean": -0.7989304262327801,
+      "total_coupling_effect_se": 0.043013894210168595
+    },
+    {
+      "all_disabled_mean": 1269507.6856129488,
+      "all_enabled_mean": 17160350.287252642,
+      "engines": [
+        {
+          "add_one_mean": 425830.73738923547,
+          "add_one_se": 131979.87848644287,
+          "engine": "e1_discrete_daa",
+          "loo_mean": 1386422.536913828,
+          "loo_se": 522941.38032612135,
+          "shapley_mean": 1038289.2299104071,
+          "shapley_se": 272262.9496311489
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e2_ai_equity_beta",
+          "loo_mean": -99.58494272032112,
+          "loo_se": 99.58494272032112,
+          "shapley_mean": -1485.5318386087836,
+          "shapley_se": 1537.731473584508
+        },
+        {
+          "add_one_mean": -13.679229644923907,
+          "add_one_se": 49.780039496314195,
+          "engine": "e3_cohort_pool_routing",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 4417.88601768173,
+          "shapley_se": 4389.539711081784
+        },
+        {
+          "add_one_mean": 22379.571771212642,
+          "add_one_se": 17862.480676133564,
+          "engine": "e4_elastic_fee_eviction",
+          "loo_mean": 167400.59671298435,
+          "loo_se": 150808.46181869827,
+          "shapley_mean": 224117.3104323222,
+          "shapley_se": 71644.35744496477
+        },
+        {
+          "add_one_mean": 13872819.17392688,
+          "add_one_se": 825878.5784100749,
+          "engine": "e5_depth_and_corporate_gate",
+          "loo_mean": 15096253.132312654,
+          "loo_se": 670916.6769988866,
+          "shapley_mean": 14625503.707117893,
+          "shapley_se": 699494.2749839406
+        }
+      ],
+      "estimand": "peak_epoch_duration_seconds",
+      "interaction_summary": {
+        "max_bottom_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 1424350.9332707098
+        },
+        "max_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 1004502.4686285716
+        },
+        "max_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 596077.1165651332
+        },
+        "min_bottom_coalition_interaction": {
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": -18151.222397274963
+        },
+        "min_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": -38214.697427062565
+        },
+        "min_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": -411422.2677731018
+        }
+      },
+      "non_additivity_gap_add_one": 1569826.7977820118,
+      "non_additivity_gap_loo": -759134.0793570501,
+      "pairwise_leave_two_out": [
+        {
+          "ablated_mean": 15773927.750338688,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "joint_removal_effect_mean": 1386422.5369139551,
+          "joint_removal_effect_se": 522941.3803261138,
+          "top_coalition_interaction_mean": -99.58494284747576,
+          "top_coalition_interaction_se": 99.58494271830278
+        },
+        {
+          "ablated_mean": 15773927.750338815,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 1386422.536913828,
+          "joint_removal_effect_se": 522941.38032612135,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 15195104.88585273,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 1965245.4013999142,
+          "joint_removal_effect_se": 548932.7837047311,
+          "top_coalition_interaction_mean": -411422.2677731018,
+          "top_coalition_interaction_se": 290594.4250280005
+        },
+        {
+          "ablated_mean": 1273751.7345912948,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 15886598.552661348,
+          "joint_removal_effect_se": 673994.3150715993,
+          "top_coalition_interaction_mean": 596077.1165651332,
+          "top_coalition_interaction_se": 539159.0177510873
+        },
+        {
+          "ablated_mean": 17160016.98671539,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 333.3005372539483,
+          "joint_removal_effect_se": 445.7303392484636,
+          "top_coalition_interaction_mean": -432.8854799742694,
+          "top_coalition_interaction_se": 432.8854799742694
+        },
+        {
+          "ablated_mean": 16992511.32466248,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 167838.96259016177,
+          "joint_removal_effect_se": 150795.51695790645,
+          "top_coalition_interaction_mean": -537.9508198977201,
+          "top_coalition_interaction_se": 447.9925286119633
+        },
+        {
+          "ablated_mean": 2064108.368152331,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 15096241.919100313,
+          "joint_removal_effect_se": 670933.6839096765,
+          "top_coalition_interaction_mean": -88.37173037864704,
+          "top_coalition_interaction_se": 118.00035811847118
+        },
+        {
+          "ablated_mean": 16992946.897608656,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 167403.38964398834,
+          "joint_removal_effect_se": 150808.28143283425,
+          "top_coalition_interaction_mean": -2.792931003990816,
+          "top_coalition_interaction_se": 2.792931003990816
+        },
+        {
+          "ablated_mean": 2064097.1549399896,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 15096253.132312654,
+          "joint_removal_effect_se": 670916.6769988866,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 1695294.7713842138,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 15465055.51586843,
+          "joint_removal_effect_se": 658014.9949710415,
+          "top_coalition_interaction_mean": -201401.78684279136,
+          "top_coalition_interaction_se": 194015.44458402522
+        }
+      ],
+      "shapley_efficiency_residual": 0.00000000041177372622769326,
+      "shapley_interactions": [
+        {
+          "bottom_coalition_interaction_mean": -91.69227588294962,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "interaction_mean": 3070.127710888398,
+          "interaction_se": 2989.942456369848
+        },
+        {
+          "bottom_coalition_interaction_mean": -15.304490602666192,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": -8766.099387804887,
+          "interaction_se": 8780.435813994567
+        },
+        {
+          "bottom_coalition_interaction_mean": 346428.7923228995,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": -38214.697427062565,
+          "interaction_se": 159131.61821151877
+        },
+        {
+          "bottom_coalition_interaction_mean": 1424350.9332707098,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 1004502.4686285716,
+          "interaction_se": 523914.8209328231
+        },
+        {
+          "bottom_coalition_interaction_mean": 21.601164511303068,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": -93.2009296639335,
+          "interaction_se": 108.81994519410702
+        },
+        {
+          "bottom_coalition_interaction_mean": -18151.222397274963,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": -6191.657939976656,
+          "interaction_se": 6085.82240670529
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 3115.1462160318706,
+          "interaction_se": 2989.8288258757466
+        },
+        {
+          "bottom_coalition_interaction_mean": 29.378834053026367,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": -8757.99184262296,
+          "interaction_se": 8780.321316073716
+        },
+        {
+          "bottom_coalition_interaction_mean": 52791.70554254534,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 17630.971389736704,
+          "interaction_se": 17558.4851271237
+        },
+        {
+          "bottom_coalition_interaction_mean": 609221.3190276468,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 198185.3721514339,
+          "interaction_se": 181569.8913228903
+        }
+      ],
+      "total_coupling_effect_mean": 15890842.601639695,
+      "total_coupling_effect_se": 678647.6796170507
+    },
+    {
+      "all_disabled_mean": 4.012742223377284,
+      "all_enabled_mean": 6.72219213616885,
+      "engines": [
+        {
+          "add_one_mean": 0.0006070657651467692,
+          "add_one_se": 0.0016468113063164247,
+          "engine": "e1_discrete_daa",
+          "loo_mean": -0.00669566465774854,
+          "loo_se": 0.013249492779122294,
+          "shapley_mean": -0.002420885558040202,
+          "shapley_se": 0.0058406339541826465
+        },
+        {
+          "add_one_mean": 0.00019035940668860052,
+          "add_one_se": 0.0001572397597696987,
+          "engine": "e2_ai_equity_beta",
+          "loo_mean": 0.005131479597359323,
+          "loo_se": 0.005117754404459503,
+          "shapley_mean": 0.0005266598396837934,
+          "shapley_se": 0.0013404077454326794
+        },
+        {
+          "add_one_mean": -0.00015681854911214765,
+          "add_one_se": 0.00031056668892314945,
+          "engine": "e3_cohort_pool_routing",
+          "loo_mean": -0.00000020373699624598451,
+          "loo_se": 0.0000003569172671316309,
+          "shapley_mean": -0.0001864958495981043,
+          "shapley_se": 0.00019180694576142928
+        },
+        {
+          "add_one_mean": -0.003124710036383177,
+          "add_one_se": 0.0021854603950531397,
+          "engine": "e4_elastic_fee_eviction",
+          "loo_mean": 0.0004625319954228435,
+          "loo_se": 0.005013699550492386,
+          "shapley_mean": -0.0010303385773589857,
+          "shapley_se": 0.002417619501346234
+        },
+        {
+          "add_one_mean": 2.7157388186088744,
+          "add_one_se": 0.3907073405030048,
+          "engine": "e5_depth_and_corporate_gate",
+          "loo_mean": 2.7076902892181156,
+          "loo_se": 0.38906325967918187,
+          "shapley_mean": 2.71256097293688,
+          "shapley_se": 0.38986697750826027
+        }
+      ],
+      "estimand": "max_log_price_drawdown",
+      "interaction_summary": {
+        "max_bottom_coalition_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.005035594117786868
+        },
+        "max_shapley_interaction": {
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": 0.002157630009667228
+        },
+        "max_top_coalition_interaction": {
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": 0.00866155952439182
+        },
+        "min_bottom_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.003876483146030979
+        },
+        "min_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.009164263163388134
+        },
+        "min_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.012249004969372312
+        }
+      },
+      "non_additivity_gap_add_one": -0.0038048024036483885,
+      "non_additivity_gap_loo": 0.002861480375413117,
+      "pairwise_leave_two_out": [
+        {
+          "ablated_mean": 6.730391783048539,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "joint_removal_effect_mean": -0.008199646879688216,
+          "joint_removal_effect_se": 0.013081228658523987,
+          "top_coalition_interaction_mean": 0.006635461819298999,
+          "top_coalition_interaction_se": 0.005268985586799013
+        },
+        {
+          "ablated_mean": 6.72888798672123,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": -0.006695850552379479,
+          "joint_removal_effect_se": 0.013249501396287108,
+          "top_coalition_interaction_mean": -0.0000000178423653074411,
+          "top_coalition_interaction_se": 0.00000042949328222629275
+        },
+        {
+          "ablated_mean": 6.727855570280957,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": -0.0056634341121064025,
+          "joint_removal_effect_se": 0.012299442756506402,
+          "top_coalition_interaction_mean": -0.0005696985502192942,
+          "top_coalition_interaction_se": 0.008611826372251002
+        },
+        {
+          "ablated_mean": 4.008948506639111,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 2.7132436295297397,
+          "joint_removal_effect_se": 0.3887462795500904,
+          "top_coalition_interaction_mean": -0.012249004969372312,
+          "top_coalition_interaction_se": 0.013664944060694795
+        },
+        {
+          "ablated_mean": 6.72052264933151,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.001669486837340306,
+          "joint_removal_effect_se": 0.006207082159405767,
+          "top_coalition_interaction_mean": 0.003461789023022771,
+          "top_coalition_interaction_se": 0.003461431791627211
+        },
+        {
+          "ablated_mean": 6.72525968410046,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": -0.0030675479316096543,
+          "joint_removal_effect_se": 0.0056864972412206845,
+          "top_coalition_interaction_mean": 0.00866155952439182,
+          "top_coalition_interaction_se": 0.0058988835910115675
+        },
+        {
+          "ablated_mean": 4.015075166071227,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 2.707116970097623,
+          "joint_removal_effect_se": 0.38902241832510615,
+          "top_coalition_interaction_mean": 0.005704798717852011,
+          "top_coalition_interaction_se": 0.0051325714560755305
+        },
+        {
+          "ablated_mean": 6.721686839955971,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0005052962128800909,
+          "joint_removal_effect_se": 0.0050002056301957296,
+          "top_coalition_interaction_mean": -0.00004296795445349333,
+          "top_coalition_interaction_se": 0.00005368908356099244
+        },
+        {
+          "ablated_mean": 4.0141863366836725,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 2.7080057994851776,
+          "joint_removal_effect_se": 0.38909074899864055,
+          "top_coalition_interaction_mean": -0.00031571400405813743,
+          "top_coalition_interaction_se": 0.0003189261859124465
+        },
+        {
+          "ablated_mean": 4.012662070846086,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 2.7095300653227645,
+          "joint_removal_effect_se": 0.3890319406384154,
+          "top_coalition_interaction_mean": -0.0013772441092259058,
+          "top_coalition_interaction_se": 0.005189190231610895
+        }
+      ],
+      "shapley_efficiency_residual": 0.0000000000000002057544672834366,
+      "shapley_interactions": [
+        {
+          "bottom_coalition_interaction_mean": -0.0008002608822854362,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "interaction_mean": 0.0012070641116230796,
+          "interaction_se": 0.00180028875317707
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.00002723488685707487,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": -0.00022413958494202357,
+          "interaction_se": 0.0003394584319456832
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.004529306769983782,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0008786082138117677,
+          "interaction_se": 0.004557945177976895
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.003876483146030979,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -0.009164263163388134,
+          "interaction_se": 0.011262007729802254
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.00002185720435071703,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.000863225565463995,
+          "interaction_se": 0.0008650999711697676
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.000905923239548162,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.002157630009667228,
+          "interaction_se": 0.0019448969144007775
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.0008373750252779477,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0007132005039164196,
+          "interaction_se": 0.0018453816993007008
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0002037670917789669,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": -0.00016700031439606983,
+          "interaction_se": 0.00034109800603134314
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.00018021848138777274,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -0.00031547085400999986,
+          "interaction_se": 0.000309485916824494
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.005035594117786868,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0007180041227230946,
+          "interaction_se": 0.004998018913376744
+        }
+      ],
+      "total_coupling_effect_mean": 2.709449912791566,
+      "total_coupling_effect_se": 0.3887512929130199
+    },
+    {
+      "all_disabled_mean": 11.38783470002883,
+      "all_enabled_mean": 7.780439439302949,
+      "engines": [
+        {
+          "add_one_mean": 0.007276069974657962,
+          "add_one_se": 0.01939910622895075,
+          "engine": "e1_discrete_daa",
+          "loo_mean": 0.007010494187408192,
+          "loo_se": 0.013300350509799306,
+          "shapley_mean": 0.0008113925092864496,
+          "shapley_se": 0.009755195770302628
+        },
+        {
+          "add_one_mean": 0.003670723099762102,
+          "add_one_se": 0.0036315913607884356,
+          "engine": "e2_ai_equity_beta",
+          "loo_mean": -0.005155106260526815,
+          "loo_se": 0.0051380107812844045,
+          "shapley_mean": -0.003225563597335258,
+          "shapley_se": 0.0034281747660958417
+        },
+        {
+          "add_one_mean": -0.00009713229813310131,
+          "add_one_se": 0.0005020798035323671,
+          "engine": "e3_cohort_pool_routing",
+          "loo_mean": 0.0000002000006511237995,
+          "loo_se": 0.00000035618188453254063,
+          "shapley_mean": 0.0014834573076541438,
+          "shapley_se": 0.0012284422204654696
+        },
+        {
+          "add_one_mean": 0.03463061446213839,
+          "add_one_se": 0.0315311789680209,
+          "engine": "e4_elastic_fee_eviction",
+          "loo_mean": -0.0004137198752170862,
+          "loo_se": 0.0050243911360784614,
+          "shapley_mean": 0.013503978504885928,
+          "shapley_se": 0.01107432179825783
+        },
+        {
+          "add_one_mean": -3.6139217960499126,
+          "add_one_se": 0.20562158160034866,
+          "engine": "e5_depth_and_corporate_gate",
+          "loo_mean": -3.6097872952538284,
+          "loo_se": 0.2057053738352835,
+          "shapley_mean": -3.619968525450372,
+          "shapley_se": 0.20652134436305158
+        }
+      ],
+      "estimand": "terminal_log_btc_price",
+      "interaction_summary": {
+        "max_bottom_coalition_interaction": {
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": 0.0003518455706031931
+        },
+        "max_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.017915845348939495
+        },
+        "max_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.03906500809335002
+        },
+        "min_bottom_coalition_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.03663475009204739
+        },
+        "min_shapley_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.02284594909012833
+        },
+        "min_top_coalition_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.008894007436345316
+        }
+      },
+      "non_additivity_gap_add_one": -0.03895373991439355,
+      "non_additivity_gap_loo": 0.0009501664756321471,
+      "pairwise_leave_two_out": [
+        {
+          "ablated_mean": 7.771908911433917,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "joint_removal_effect_mean": 0.0085305278690323,
+          "joint_removal_effect_se": 0.01312754647797677,
+          "top_coalition_interaction_mean": -0.006675139942150923,
+          "top_coalition_interaction_se": 0.0052923911529344884
+        },
+        {
+          "ablated_mean": 7.773428758532026,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.007010680770923483,
+          "joint_removal_effect_se": 0.013300358353731462,
+          "top_coalition_interaction_mean": 0.000000013417135832916038,
+          "top_coalition_interaction_se": 0.0000004289268969181795
+        },
+        {
+          "ablated_mean": 7.774541073651361,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0058983656515887856,
+          "joint_removal_effect_se": 0.012334265492207338,
+          "top_coalition_interaction_mean": 0.0006984086606023204,
+          "top_coalition_interaction_se": 0.008662100883480784
+        },
+        {
+          "ablated_mean": 11.422281248462719,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -3.64184180915977,
+          "joint_removal_effect_se": 0.2108928961740713,
+          "top_coalition_interaction_mean": 0.03906500809335002,
+          "top_coalition_interaction_se": 0.024935572272858527
+        },
+        {
+          "ablated_mean": 7.7821063257227,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": -0.0016668864197510042,
+          "joint_removal_effect_se": 0.006237792456170946,
+          "top_coalition_interaction_mean": -0.003488019840124687,
+          "top_coalition_interaction_se": 0.003487661041734242
+        },
+        {
+          "ablated_mean": 7.777284817334621,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.003154621968327942,
+          "joint_removal_effect_se": 0.005710437793916715,
+          "top_coalition_interaction_mean": -0.008723448104071843,
+          "top_coalition_interaction_se": 0.005930404757341623
+        },
+        {
+          "ablated_mean": 11.434289327093587,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -3.653849887790638,
+          "joint_removal_effect_se": 0.21761022268700278,
+          "top_coalition_interaction_mean": 0.038907486276282904,
+          "top_coalition_interaction_se": 0.046686881488655435
+        },
+        {
+          "ablated_mean": 7.780895880840356,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": -0.0004564415374074676,
+          "joint_removal_effect_se": 0.005010810355982765,
+          "top_coalition_interaction_mean": 0.000042921662841505226,
+          "top_coalition_interaction_se": 0.00005387972913765452
+        },
+        {
+          "ablated_mean": 11.39073224136143,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -3.6102928020584812,
+          "joint_removal_effect_se": 0.20576733428766056,
+          "top_coalition_interaction_mean": 0.0005057068053043734,
+          "top_coalition_interaction_se": 0.0006012410001394668
+        },
+        {
+          "ablated_mean": 11.381746446995649,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -3.6013070076927,
+          "joint_removal_effect_se": 0.2042391114971478,
+          "top_coalition_interaction_mean": -0.008894007436345316,
+          "top_coalition_interaction_se": 0.008808955193647204
+        }
+      ],
+      "shapley_efficiency_residual": 0.0000000000000001207801220148852,
+      "shapley_interactions": [
+        {
+          "bottom_coalition_interaction_mean": -0.018483393216156635,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "interaction_mean": -0.011328101469680281,
+          "interaction_se": 0.010528374133212089
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.0008105809415046017,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.003443096401876902,
+          "interaction_se": 0.0026535421984023445
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.03539695718936986,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": -0.010296416068385885,
+          "interaction_se": 0.016221032565039577
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.003856088612424771,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.017915845348939495,
+          "interaction_se": 0.017072482336939664
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.00017443020173507628,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": -0.004003063676066752,
+          "interaction_se": 0.0031638236579682915
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.004102524296489551,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": -0.005554777025216046,
+          "interaction_se": 0.004349580055002986
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.0030207338300218545,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.012060112810674163,
+          "interaction_se": 0.013824570721744587
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0003518455706031931,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0036528078463747885,
+          "interaction_se": 0.003633963487477482
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.00007537336363135083,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -0.0029955082734007127,
+          "interaction_se": 0.00317765102469658
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.03663475009204739,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -0.02284594909012833,
+          "interaction_se": 0.017892094458553987
+        }
+      ],
+      "total_coupling_effect_mean": -3.607395260725881,
+      "total_coupling_effect_se": 0.2056054002752251
+    },
+    {
+      "all_disabled_mean": 36645.88648123696,
+      "all_enabled_mean": 2681.1805603119215,
+      "engines": [
+        {
+          "add_one_mean": 3249450.8470098837,
+          "add_one_se": 2958377.9959677546,
+          "engine": "e1_discrete_daa",
+          "loo_mean": 452.7083724772991,
+          "loo_se": 963.127421886783,
+          "shapley_mean": -1035124.3861368132,
+          "shapley_se": 2259867.0236388776
+        },
+        {
+          "add_one_mean": -0.041027063535736374,
+          "add_one_se": 0.041027063535736374,
+          "engine": "e2_ai_equity_beta",
+          "loo_mean": -0.0002968268761716075,
+          "loo_se": 0.0010698646707024667,
+          "shapley_mean": -343.0160576928977,
+          "shapley_se": 344.1321687380638
+        },
+        {
+          "add_one_mean": 7.152720809316403,
+          "add_one_se": 6.26107750022184,
+          "engine": "e3_cohort_pool_routing",
+          "loo_mean": 0.020577572605853384,
+          "loo_se": 0.002058968594922011,
+          "shapley_mean": -8430.518784339562,
+          "shapley_se": 8579.72784165268
+        },
+        {
+          "add_one_mean": -35959.130449675504,
+          "add_one_se": 33070.07164496491,
+          "engine": "e4_elastic_fee_eviction",
+          "loo_mean": -6932671.911957847,
+          "loo_se": 3945732.6415486806,
+          "shapley_mean": -6144943.042785257,
+          "shapley_se": 2327146.6156238304
+        },
+        {
+          "add_one_mean": 19664866.9916405,
+          "add_one_se": 11394244.267454743,
+          "engine": "e5_depth_and_corporate_gate",
+          "loo_mean": -544.4644762974382,
+          "loo_se": 1522.0776334605691,
+          "shapley_mean": 7154876.257843178,
+          "shapley_se": 3893018.767849536
+        }
+      ],
+      "estimand": "total_fee_revenue_btc",
+      "interaction_summary": {
+        "max_bottom_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "value": 398.3998661244167
+        },
+        "max_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": 4725022.088346332
+        },
+        "max_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": 12663778.521095918
+        },
+        "min_bottom_coalition_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -19663325.31211524
+        },
+        "min_shapley_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -11639764.595074112
+        },
+        "min_top_coalition_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -3649381.4060372277
+        }
+      },
+      "non_additivity_gap_add_one": -22912330.52581538,
+      "non_additivity_gap_loo": 6898798.941859996,
+      "pairwise_leave_two_out": [
+        {
+          "ablated_mean": 2228.4533106916365,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "joint_removal_effect_mean": 452.7272496202849,
+          "joint_removal_effect_se": 963.1277162687888,
+          "top_coalition_interaction_mean": -0.019173969861892015,
+          "top_coalition_interaction_se": 0.02034360494261914
+        },
+        {
+          "ablated_mean": 2228.454438033514,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 452.72612227840716,
+          "joint_removal_effect_se": 963.1277315779116,
+          "top_coalition_interaction_mean": 0.002827771497844314,
+          "top_coalition_interaction_se": 0.0022068837930332643
+        },
+        {
+          "ablated_mean": 19598678.9052416,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": -19595997.724681288,
+          "joint_removal_effect_se": 11389735.889972433,
+          "top_coalition_interaction_mean": 12663778.521095918,
+          "top_coalition_interaction_se": 12103474.157737827
+        },
+        {
+          "ablated_mean": 686.7950720204848,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 1994.3854882914363,
+          "joint_removal_effect_se": 1178.3956871984353,
+          "top_coalition_interaction_mean": -2086.1415921115754,
+          "top_coalition_interaction_se": 1412.8583027345876
+        },
+        {
+          "ablated_mean": 2681.498002937533,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": -0.31744262561171366,
+          "joint_removal_effect_se": 0.3380241842651927,
+          "top_coalition_interaction_mean": 0.3377233713413954,
+          "top_coalition_interaction_se": 0.3377269834993789
+        },
+        {
+          "ablated_mean": 6939482.741143005,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": -6936801.560582693,
+          "joint_removal_effect_se": 3945619.608972911,
+          "top_coalition_interaction_mean": 4129.648328018926,
+          "top_coalition_interaction_se": 4129.648629557479
+        },
+        {
+          "ablated_mean": 3225.6126014372135,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -544.4320411252925,
+          "joint_removal_effect_se": 1522.0777792912177,
+          "top_coalition_interaction_mean": -0.032731999021940794,
+          "top_coalition_interaction_se": 0.031050954196667906
+        },
+        {
+          "ablated_mean": 6934112.781089666,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": -6931431.600529354,
+          "joint_removal_effect_se": 3945136.624971284,
+          "top_coalition_interaction_mean": -1240.2908509203917,
+          "top_coalition_interaction_se": 852.3699163106221
+        },
+        {
+          "ablated_mean": 3225.5765244959775,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -544.3959641840562,
+          "joint_removal_effect_se": 1522.0784579577796,
+          "top_coalition_interaction_mean": -0.0479345407761492,
+          "top_coalition_interaction_se": 0.00560955896240247
+        },
+        {
+          "ablated_mean": 3286516.150957229,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": -3283834.970396917,
+          "joint_removal_effect_se": 2958757.9004611783,
+          "top_coalition_interaction_mean": -3649381.4060372277,
+          "top_coalition_interaction_se": 5004188.174193612
+        }
+      ],
+      "shapley_efficiency_residual": 0.0000000000361524143954739,
+      "shapley_interactions": [
+        {
+          "bottom_coalition_interaction_mean": 13.353281687787792,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "interaction_mean": -683.7429191480813,
+          "interaction_se": 688.3011036954754
+        },
+        {
+          "bottom_coalition_interaction_mean": 398.3998661244167,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 17478.597951595355,
+          "interaction_se": 17165.273318830998
+        },
+        {
+          "bottom_coalition_interaction_mean": -3246912.055447714,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 4725022.088346332,
+          "interaction_se": 6253085.164069856
+        },
+        {
+          "bottom_coalition_interaction_mean": -16012721.954263128,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -7990815.082016185,
+          "interaction_se": 6209319.914632682
+        },
+        {
+          "bottom_coalition_interaction_mean": -0.08876212315067988,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.05368072339102892,
+          "interaction_se": 0.11147306595924528
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.03274757950965501,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 1374.2286554805598,
+          "interaction_se": 1376.5377264776916
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.03834458709469146,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -690.4986868192101,
+          "interaction_se": 688.1979329141607
+        },
+        {
+          "bottom_coalition_interaction_mean": -7.105411497002557,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 16655.49656412709,
+          "interaction_se": 17165.16426980456
+        },
+        {
+          "bottom_coalition_interaction_mean": -102841.12291390671,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -34141.28033968255,
+          "interaction_se": 34327.49712360295
+        },
+        {
+          "bottom_coalition_interaction_mean": -19663325.31211524,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -11639764.595074112,
+          "interaction_se": 6234338.066620868
+        }
+      ],
+      "total_coupling_effect_mean": -33964.70592092504,
+      "total_coupling_effect_se": 33189.1569150782
+    },
+    {
+      "all_disabled_mean": 0.1015625,
+      "all_enabled_mean": 0.2109375,
+      "engines": [
+        {
+          "add_one_mean": 0.00390625,
+          "add_one_se": 0.00878992362404067,
+          "engine": "e1_discrete_daa",
+          "loo_mean": 0.03125,
+          "loo_se": 0.010416666666666666,
+          "shapley_mean": 0.021158854166666668,
+          "shapley_se": 0.00618163160519551
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e2_ai_equity_beta",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0003255208333333333,
+          "shapley_se": 0.0003255208333333333
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e3_cohort_pool_routing",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        },
+        {
+          "add_one_mean": 0.00390625,
+          "add_one_se": 0.00390625,
+          "engine": "e4_elastic_fee_eviction",
+          "loo_mean": 0.0078125,
+          "loo_se": 0.0054802529250953256,
+          "shapley_mean": 0.010091145833333332,
+          "shapley_se": 0.0031807265187803638
+        },
+        {
+          "add_one_mean": 0.05078125,
+          "add_one_se": 0.02169332687550666,
+          "engine": "e5_depth_and_corporate_gate",
+          "loo_mean": 0.09765625,
+          "loo_se": 0.022003722389248935,
+          "shapley_mean": 0.07779947916666667,
+          "shapley_se": 0.019544292313710264
+        }
+      ],
+      "estimand": "permanently_insolvent_cohort_fraction",
+      "interaction_summary": {
+        "max_bottom_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.04296875
+        },
+        "max_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.033854166666666664
+        },
+        "max_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.0234375
+        },
+        "min_bottom_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "value": 0.0
+        },
+        "min_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": -0.007161458333333333
+        },
+        "min_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "value": -0.01953125
+        }
+      },
+      "non_additivity_gap_add_one": 0.05078125,
+      "non_additivity_gap_loo": -0.02734375,
+      "pairwise_leave_two_out": [
+        {
+          "ablated_mean": 0.1796875,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "joint_removal_effect_mean": 0.03125,
+          "joint_removal_effect_se": 0.010416666666666666,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.1796875,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.03125,
+          "joint_removal_effect_se": 0.010416666666666666,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.15234375,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.05859375,
+          "joint_removal_effect_se": 0.01737892810955564,
+          "top_coalition_interaction_mean": -0.01953125,
+          "top_coalition_interaction_se": 0.013980623083417822
+        },
+        {
+          "ablated_mean": 0.10546875,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.10546875,
+          "joint_removal_effect_se": 0.02068750112393897,
+          "top_coalition_interaction_mean": 0.0234375,
+          "top_coalition_interaction_se": 0.012095065630214924
+        },
+        {
+          "ablated_mean": 0.2109375,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.19921875,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.01171875,
+          "joint_removal_effect_se": 0.006657563306612084,
+          "top_coalition_interaction_mean": -0.00390625,
+          "top_coalition_interaction_se": 0.00390625
+        },
+        {
+          "ablated_mean": 0.11328125,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.09765625,
+          "joint_removal_effect_se": 0.022003722389248935,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.203125,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0078125,
+          "joint_removal_effect_se": 0.0054802529250953256,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.11328125,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.09765625,
+          "joint_removal_effect_se": 0.022003722389248935,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.10546875,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.10546875,
+          "joint_removal_effect_se": 0.023494268221438876,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.007874259854358901
+        }
+      ],
+      "shapley_efficiency_residual": 0.000000000000000004607859233063394,
+      "shapley_interactions": [
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "interaction_mean": 0.0006510416666666666,
+          "interaction_se": 0.0006510416666666666
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.00390625,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": -0.007161458333333333,
+          "interaction_se": 0.007339617438076601
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.04296875,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.033854166666666664,
+          "interaction_se": 0.015469213457062345
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": -0.0013020833333333333,
+          "interaction_se": 0.0013020833333333333
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0006510416666666666,
+          "interaction_se": 0.0006510416666666666
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0234375,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.012369791666666666,
+          "interaction_se": 0.007228782571362739
+        }
+      ],
+      "total_coupling_effect_mean": 0.109375,
+      "total_coupling_effect_se": 0.02147450846675865
+    },
+    {
+      "all_disabled_mean": 0.0,
+      "all_enabled_mean": 0.0,
+      "engines": [
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e1_discrete_daa",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e2_ai_equity_beta",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e3_cohort_pool_routing",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e4_elastic_fee_eviction",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e5_depth_and_corporate_gate",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        }
+      ],
+      "estimand": "corporate_equity_wipeout_rate",
+      "interaction_summary": {
+        "max_bottom_coalition_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.0
+        },
+        "max_shapley_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.0
+        },
+        "max_top_coalition_interaction": {
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.0
+        },
+        "min_bottom_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "value": 0.0
+        },
+        "min_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "value": 0.0
+        },
+        "min_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "value": 0.0
+        }
+      },
+      "non_additivity_gap_add_one": 0.0,
+      "non_additivity_gap_loo": 0.0,
+      "pairwise_leave_two_out": [
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.0,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.0,
+          "joint_removal_effect_se": 0.0,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        }
+      ],
+      "shapley_efficiency_residual": 0.0,
+      "shapley_interactions": [
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        }
+      ],
+      "total_coupling_effect_mean": 0.0,
+      "total_coupling_effect_se": 0.0
+    },
+    {
+      "all_disabled_mean": 0.14432498585940226,
+      "all_enabled_mean": 0.16448833366124324,
+      "engines": [
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e1_discrete_daa",
+          "loo_mean": 0.00338506816710399,
+          "loo_se": 0.0024911352063812686,
+          "shapley_mean": 0.00220364170018165,
+          "shapley_se": 0.0009182899922798572
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e2_ai_equity_beta",
+          "loo_mean": 0.0,
+          "loo_se": 0.0,
+          "shapley_mean": 0.0,
+          "shapley_se": 0.0
+        },
+        {
+          "add_one_mean": 0.010139658016691548,
+          "add_one_se": 0.0020599735388148062,
+          "engine": "e3_cohort_pool_routing",
+          "loo_mean": 0.020163347801840984,
+          "loo_se": 0.002408613608775907,
+          "shapley_mean": 0.015913548247960665,
+          "shapley_se": 0.0016174261333139603
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e4_elastic_fee_eviction",
+          "loo_mean": 0.0007528131661942356,
+          "loo_se": 0.0005268296676971933,
+          "shapley_mean": 0.00007326214340138597,
+          "shapley_se": 0.0001696930710589251
+        },
+        {
+          "add_one_mean": 0.0,
+          "add_one_se": 0.0,
+          "engine": "e5_depth_and_corporate_gate",
+          "loo_mean": 0.0023795898916649624,
+          "loo_se": 0.0026941806267078024,
+          "shapley_mean": 0.0019728957102972807,
+          "shapley_se": 0.001236862273087146
+        }
+      ],
+      "estimand": "peak_entity_hhi_lb",
+      "interaction_summary": {
+        "max_bottom_coalition_interaction": {
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": 0.008144247950433916
+        },
+        "max_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "value": 0.005096066595656314
+        },
+        "max_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "value": 0.00338506816710399
+        },
+        "min_bottom_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "value": 0.0
+        },
+        "min_shapley_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.002484867020516959
+        },
+        "min_top_coalition_interaction": {
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "value": -0.004259031726380482
+        }
+      },
+      "non_additivity_gap_add_one": 0.010023689785149436,
+      "non_additivity_gap_loo": -0.006517471224963188,
+      "pairwise_leave_two_out": [
+        {
+          "ablated_mean": 0.16110326549413925,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "joint_removal_effect_mean": 0.00338506816710399,
+          "joint_removal_effect_se": 0.0024911352063812686,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.14432498585940226,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.020163347801840984,
+          "joint_removal_effect_se": 0.002408613608775907,
+          "top_coalition_interaction_mean": 0.00338506816710399,
+          "top_coalition_interaction_se": 0.0024911352063812686
+        },
+        {
+          "ablated_mean": 0.1626088918265277,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0018794418347155189,
+          "joint_removal_effect_se": 0.002413158279721314,
+          "top_coalition_interaction_mean": 0.002258439498582707,
+          "top_coalition_interaction_se": 0.0013055519139593059
+        },
+        {
+          "ablated_mean": 0.15446464387609382,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.010023689785149434,
+          "joint_removal_effect_se": 0.003008357866312393,
+          "top_coalition_interaction_mean": -0.004259031726380482,
+          "top_coalition_interaction_se": 0.0025863131900637293
+        },
+        {
+          "ablated_mean": 0.14432498585940226,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "joint_removal_effect_mean": 0.020163347801840984,
+          "joint_removal_effect_se": 0.002408613608775907,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.163735520495049,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.0007528131661942356,
+          "joint_removal_effect_se": 0.0005268296676971933,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.1621087437695783,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.0023795898916649624,
+          "joint_removal_effect_se": 0.0026941806267078024,
+          "top_coalition_interaction_mean": 0.0,
+          "top_coalition_interaction_se": 0.0
+        },
+        {
+          "ablated_mean": 0.14432498585940226,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "joint_removal_effect_mean": 0.020163347801840984,
+          "joint_removal_effect_se": 0.002408613608775907,
+          "top_coalition_interaction_mean": 0.0007528131661942356,
+          "top_coalition_interaction_se": 0.0005268296676971933
+        },
+        {
+          "ablated_mean": 0.14432498585940226,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.020163347801840984,
+          "joint_removal_effect_se": 0.002408613608775907,
+          "top_coalition_interaction_mean": 0.0023795898916649624,
+          "top_coalition_interaction_se": 0.0026941806267078024
+        },
+        {
+          "ablated_mean": 0.16198241121495588,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "joint_removal_effect_mean": 0.0025059224462873585,
+          "joint_removal_effect_se": 0.0026953711585046675,
+          "top_coalition_interaction_mean": 0.0006264806115718396,
+          "top_coalition_interaction_se": 0.000573546080204057
+        }
+      ],
+      "shapley_efficiency_residual": 0.000000000000000001734723475976807,
+      "shapley_interactions": [
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e2_ai_equity_beta",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.007517767338862075,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.005096066595656314,
+          "interaction_se": 0.0016391873238237621
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0007738685919646349,
+          "interaction_se": 0.0004361490063041345
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e1_discrete_daa",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -0.002484867020516959,
+          "interaction_se": 0.0012422569375121462
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e3_cohort_pool_routing",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e2_ai_equity_beta",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.0,
+          "interaction_se": 0.0
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e4_elastic_fee_eviction",
+          "interaction_mean": 0.000021055425770399346,
+          "interaction_se": 0.0002784245513036874
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.008144247950433916,
+          "engine_a": "e3_cohort_pool_routing",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": 0.00490656776372272,
+          "interaction_se": 0.0024823547043465767
+        },
+        {
+          "bottom_coalition_interaction_mean": 0.0,
+          "engine_a": "e4_elastic_fee_eviction",
+          "engine_b": "e5_depth_and_corporate_gate",
+          "interaction_mean": -0.000042110851540798664,
+          "interaction_se": 0.0002759492995278059
+        }
+      ],
+      "total_coupling_effect_mean": 0.020163347801840984,
+      "total_coupling_effect_se": 0.002408613608775907
+    }
+  ],
+  "coalitions_executed": 32,
+  "design_mode": "full_factorial_32",
+  "effective_boundary_policy_sha256": "5ee2e5f675ed54f62ac52dc0f54445e7b8dee736f62c4af3e6be92f1e6224979",
+  "effective_config_sha256": "0994ad91dc6c81b95154ed2ff388edd0c3eb6582eca466da314f2b7cea549925",
+  "effective_policy_sha256": "9c1761ae844ba32ea067aca71e0428a69b567d44f8fc1b916dcef861608295c8",
+  "paths_executed": 64,
+  "report_sha256": "268722fc47361a3630f6e84b70d7f061b9aafa5ddfdea5b8f0241fd4db92b22a"
+}

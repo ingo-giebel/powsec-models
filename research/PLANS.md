@@ -2,7 +2,7 @@
 title: "PoW Security Models plans of the forecast tests"
 document_type: "evidence"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -30,7 +30,7 @@ This document lists the plans of the forecast tests with their hashes and times,
 
 ## 2. Plans
 
-Table 1 lists the plans. All times are Central European Time on December 23, 2026, on December 24 for rounds 4 and 5 and strategy tests 1 to 8, and on December 25, 2026 for strategy test 9. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
+Table 1 lists the plans. All times are Central European Time on December 23, 2026, on December 24 for rounds 4 and 5 and strategy tests 1 to 8, and on December 25, 2026 for strategy test 9 and Round 14 simulation repair. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
 
 **Table 1.** Plans and times. `Plan` links the text, `SHA-256` is the hash of the original, `Logged` the time in our log, `First results` the time of the first result file under this version, and `Changed` what differs in the published text.
 
@@ -77,5 +77,7 @@ Table 1 lists the plans. All times are Central European Time on December 23, 202
 | [Strategy test 8](round-12-strategy/PLAN.txt) | `18c2b9bd750f4fb3f5933ffc7f4bab59a657eaec771c713bbf8d68b353dac8bf` | 23:41:15 | 23:44 | Line 2: a name and a reference removed |
 | [Strategy test 9](round-13-strategy/PLAN.txt) | `a50717261bf2e767094d22200747fa6134621c8ea82aee1499acd47c3895011e` | 2026-12-25 14:51:00 | 2026-12-25 15:59:56 (forecasts) / 16:00 (validation & test) | Line 70: a word became a role |
 | Its [amendments](round-13-strategy/AMENDMENTS.txt), first 4,068 bytes: replacement run before scoring | `3dfba0b0cbf602964afeef62a2bdf20c7e6be54006c5890dd4a5c8f477878f9c` | 2026-12-25 15:39:58 | 2026-12-25 15:59:56 | Post-run recalculation findings appended; first 4,068 bytes unchanged |
+| [Round 14, coupled simulation repair and December holdout](round-14-simrepair/PLAN.txt) | `b8f0357e9eb26b0aa44b0b62f44f57ab8b284e53ed170fd4c093a9e95aadd646` | 2026-12-25 16:36:41 | 2026-12-25 16:43:35 (`calib14.json`) / 16:46:26 (`hindcast14.json`) / 16:47:04 (`holdout14.json`) | Nothing |
+| Its [pre-score deviation note](round-14-simrepair/DEVIATIONS.txt): missing miner power-tariff disclosures | `e0b7bf4bb7617e18a57e5e8da132b148ca9471a9e069c02acdea4964db2d74fd` | 2026-12-25 16:40:42 | 2026-12-25 16:43:35 | Nothing |
 
 The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1, 3, 4 and 5 and of the strategy tests; the one of round 1 also covers round 2. The logs of the networks of round 4, of the value of a forecast and of the first strategy test use UTC, one hour behind the times above. They also list the hashes of programs, data and results.

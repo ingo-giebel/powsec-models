@@ -1,0 +1,691 @@
+{
+  "window": "2026-02-18..2026-12-06",
+  "label": "conditioned diagnostic hindcast; no miner cost disclosures; see DEVIATIONS.md",
+  "cells": {
+    "baseline-1024": {
+      "paths": 1024,
+      "terminal_median_aum_btc": 0.0,
+      "initial_aum_btc": 1263641.4898,
+      "etf_fraction": 0.0,
+      "etf_pass": false,
+      "minimum_median_ehs": 0.0,
+      "initial_ehs": 1032.365847,
+      "hashrate_fraction": 0.0,
+      "miner_pass": false,
+      "wins": 2,
+      "ties": 0,
+      "losses": 13,
+      "rows": {
+        "R1 spot": {
+          "n": 292,
+          "model": 39964.451082388296,
+          "benchmark": 9073.305866845552,
+          "ratio": 4.404618522607178,
+          "beat": false,
+          "tie": false
+        },
+        "R2 hashrate": {
+          "n": 292,
+          "model": 706.3589216614606,
+          "benchmark": 114.63069735092414,
+          "ratio": 6.162039819918848,
+          "beat": false,
+          "tie": false
+        },
+        "R2 difficulty": {
+          "n": 292,
+          "model": 11638797142116.217,
+          "benchmark": 11391501009449.043,
+          "ratio": 1.0217088277007609,
+          "beat": false,
+          "tie": false
+        },
+        "R3 epoch seconds": {
+          "n": 19,
+          "model": 164543.7434039969,
+          "benchmark": 64987.42752539464,
+          "ratio": 2.5319319392924022,
+          "beat": false,
+          "tie": false
+        },
+        "R4 fee rate": {
+          "n": 292,
+          "model": 11329.396638449229,
+          "benchmark": 0.6651758482094009,
+          "ratio": 17032.182796394427,
+          "beat": false,
+          "tie": false
+        },
+        "R4 data share": {
+          "n": 292,
+          "model": 0.2533916179874971,
+          "benchmark": 0.039452617120943716,
+          "ratio": 6.422682105238141,
+          "beat": false,
+          "tie": false
+        },
+        "R5 spread": {
+          "n": 202,
+          "model": 0.028009561159154036,
+          "benchmark": 0.025476809607997458,
+          "ratio": 1.0994140000308956,
+          "beat": false,
+          "tie": false
+        },
+        "R6 positive": {
+          "n": 202,
+          "model": 7858.536975060187,
+          "benchmark": 3388.2180399613226,
+          "ratio": 2.319371682216146,
+          "beat": false,
+          "tie": false
+        },
+        "R6 signed": {
+          "n": 202,
+          "model": 8866.940206489284,
+          "benchmark": 4307.601386056494,
+          "ratio": 2.058440280753729,
+          "beat": false,
+          "tie": false
+        },
+        "R7 basis": {
+          "n": 193,
+          "model": 5.0784091261954805,
+          "benchmark": 5.670752924029454,
+          "ratio": 0.8955440651762565,
+          "beat": true,
+          "tie": false
+        },
+        "R8 mNAV": {
+          "n": 202,
+          "model": 0.12725350302701888,
+          "benchmark": 0.10533780227855637,
+          "ratio": 1.2080516232008374,
+          "beat": false,
+          "tie": false
+        },
+        "R9 last equal": {
+          "n": 10,
+          "model": 0.06552108989741903,
+          "benchmark": 0.10755471228153425,
+          "ratio": 0.6091884633182004,
+          "beat": true,
+          "tie": false
+        },
+        "R9 last days": {
+          "n": 10,
+          "model": 0.07813655215159707,
+          "benchmark": 0.07680104160516958,
+          "ratio": 1.0173892243974147,
+          "beat": false,
+          "tie": false
+        },
+        "R9 prior year equal": {
+          "n": 10,
+          "model": 0.06552108989741903,
+          "benchmark": 0.061207961640263354,
+          "ratio": 1.0704667847379914,
+          "beat": false,
+          "tie": false
+        },
+        "R9 prior year days": {
+          "n": 10,
+          "model": 0.07813655215159707,
+          "benchmark": 0.03224838339505066,
+          "ratio": 2.4229602828273595,
+          "beat": false,
+          "tie": false
+        }
+      },
+      "exploratory_tariff_proxy": false
+    },
+    "etf-only-1024": {
+      "paths": 1024,
+      "terminal_median_aum_btc": 1103314.5944848456,
+      "initial_aum_btc": 1263641.4898,
+      "etf_fraction": 0.8731231155281789,
+      "etf_pass": true,
+      "minimum_median_ehs": 0.0,
+      "initial_ehs": 1032.365847,
+      "hashrate_fraction": 0.0,
+      "miner_pass": false,
+      "wins": 3,
+      "ties": 0,
+      "losses": 12,
+      "rows": {
+        "R1 spot": {
+          "n": 292,
+          "model": 71242.5002332849,
+          "benchmark": 9073.305866845552,
+          "ratio": 7.851879048143809,
+          "beat": false,
+          "tie": false
+        },
+        "R2 hashrate": {
+          "n": 292,
+          "model": 698.4314277162978,
+          "benchmark": 114.63069735092414,
+          "ratio": 6.092883004786738,
+          "beat": false,
+          "tie": false
+        },
+        "R2 difficulty": {
+          "n": 292,
+          "model": 18023199250781.63,
+          "benchmark": 11391501009449.043,
+          "ratio": 1.5821619324645377,
+          "beat": false,
+          "tie": false
+        },
+        "R3 epoch seconds": {
+          "n": 19,
+          "model": 162383.6225810634,
+          "benchmark": 64987.42752539464,
+          "ratio": 2.4986928820595335,
+          "beat": false,
+          "tie": false
+        },
+        "R4 fee rate": {
+          "n": 292,
+          "model": 11581.99032009831,
+          "benchmark": 0.6651758482094009,
+          "ratio": 17411.922503314097,
+          "beat": false,
+          "tie": false
+        },
+        "R4 data share": {
+          "n": 292,
+          "model": 0.2706239708131435,
+          "benchmark": 0.039452617120943716,
+          "ratio": 6.8594681560296475,
+          "beat": false,
+          "tie": false
+        },
+        "R5 spread": {
+          "n": 202,
+          "model": 0.029201003060286855,
+          "benchmark": 0.025476809607997458,
+          "ratio": 1.146179741874757,
+          "beat": false,
+          "tie": false
+        },
+        "R6 positive": {
+          "n": 202,
+          "model": 4207.800417044666,
+          "benchmark": 3388.2180399613226,
+          "ratio": 1.2418918639287744,
+          "beat": false,
+          "tie": false
+        },
+        "R6 signed": {
+          "n": 202,
+          "model": 4849.392451089726,
+          "benchmark": 4307.601386056494,
+          "ratio": 1.1257755805323548,
+          "beat": false,
+          "tie": false
+        },
+        "R7 basis": {
+          "n": 193,
+          "model": 5.172764455952091,
+          "benchmark": 5.670752924029454,
+          "ratio": 0.912183007309811,
+          "beat": true,
+          "tie": false
+        },
+        "R8 mNAV": {
+          "n": 202,
+          "model": 0.11465040983039967,
+          "benchmark": 0.10533780227855637,
+          "ratio": 1.0884070803681374,
+          "beat": false,
+          "tie": false
+        },
+        "R9 last equal": {
+          "n": 10,
+          "model": 0.06768766914134748,
+          "benchmark": 0.10755471228153425,
+          "ratio": 0.6293324365386135,
+          "beat": true,
+          "tie": false
+        },
+        "R9 last days": {
+          "n": 10,
+          "model": 0.0761642395230361,
+          "benchmark": 0.07680104160516958,
+          "ratio": 0.99170841867735,
+          "beat": true,
+          "tie": false
+        },
+        "R9 prior year equal": {
+          "n": 10,
+          "model": 0.06768766914134748,
+          "benchmark": 0.061207961640263354,
+          "ratio": 1.1058638014964004,
+          "beat": false,
+          "tie": false
+        },
+        "R9 prior year days": {
+          "n": 10,
+          "model": 0.0761642395230361,
+          "benchmark": 0.03224838339505066,
+          "ratio": 2.3618002363096893,
+          "beat": false,
+          "tie": false
+        }
+      },
+      "exploratory_tariff_proxy": false
+    },
+    "miner-only-1024": {
+      "paths": 1024,
+      "terminal_median_aum_btc": 0.0,
+      "initial_aum_btc": 1263641.4898,
+      "etf_fraction": 0.0,
+      "etf_pass": false,
+      "minimum_median_ehs": 0.0,
+      "initial_ehs": 1032.365847,
+      "hashrate_fraction": 0.0,
+      "miner_pass": false,
+      "wins": 4,
+      "ties": 0,
+      "losses": 11,
+      "rows": {
+        "R1 spot": {
+          "n": 292,
+          "model": 39964.221572514005,
+          "benchmark": 9073.305866845552,
+          "ratio": 4.404593227540786,
+          "beat": false,
+          "tie": false
+        },
+        "R2 hashrate": {
+          "n": 292,
+          "model": 690.0395763988519,
+          "benchmark": 114.63069735092414,
+          "ratio": 6.019675290698115,
+          "beat": false,
+          "tie": false
+        },
+        "R2 difficulty": {
+          "n": 292,
+          "model": 10732411994142.924,
+          "benchmark": 11391501009449.043,
+          "ratio": 0.942142039511789,
+          "beat": true,
+          "tie": false
+        },
+        "R3 epoch seconds": {
+          "n": 20,
+          "model": 243330.20218676963,
+          "benchmark": 69003.22150450658,
+          "ratio": 3.526360029015135,
+          "beat": false,
+          "tie": false
+        },
+        "R4 fee rate": {
+          "n": 292,
+          "model": 10675.519684380328,
+          "benchmark": 0.6651758482094009,
+          "ratio": 16049.169122898787,
+          "beat": false,
+          "tie": false
+        },
+        "R4 data share": {
+          "n": 292,
+          "model": 0.22877021928346855,
+          "benchmark": 0.039452617120943716,
+          "ratio": 5.798606936066205,
+          "beat": false,
+          "tie": false
+        },
+        "R5 spread": {
+          "n": 202,
+          "model": 0.028009462458279316,
+          "benchmark": 0.025476809607997458,
+          "ratio": 1.0994101258851041,
+          "beat": false,
+          "tie": false
+        },
+        "R6 positive": {
+          "n": 202,
+          "model": 7858.547939975417,
+          "benchmark": 3388.2180399613226,
+          "ratio": 2.319374918405524,
+          "beat": false,
+          "tie": false
+        },
+        "R6 signed": {
+          "n": 202,
+          "model": 8866.936468212676,
+          "benchmark": 4307.601386056494,
+          "ratio": 2.0584394129212,
+          "beat": false,
+          "tie": false
+        },
+        "R7 basis": {
+          "n": 193,
+          "model": 5.07840777234166,
+          "benchmark": 5.670752924029454,
+          "ratio": 0.8955438264330352,
+          "beat": true,
+          "tie": false
+        },
+        "R8 mNAV": {
+          "n": 202,
+          "model": 0.12724896948079062,
+          "benchmark": 0.10533780227855637,
+          "ratio": 1.2080085850309668,
+          "beat": false,
+          "tie": false
+        },
+        "R9 last equal": {
+          "n": 10,
+          "model": 0.06812395126110694,
+          "benchmark": 0.10755471228153425,
+          "ratio": 0.6333888103645919,
+          "beat": true,
+          "tie": false
+        },
+        "R9 last days": {
+          "n": 10,
+          "model": 0.0757915624507163,
+          "benchmark": 0.07680104160516958,
+          "ratio": 0.9868559184438804,
+          "beat": true,
+          "tie": false
+        },
+        "R9 prior year equal": {
+          "n": 10,
+          "model": 0.06812395126110694,
+          "benchmark": 0.061207961640263354,
+          "ratio": 1.1129916670234965,
+          "beat": false,
+          "tie": false
+        },
+        "R9 prior year days": {
+          "n": 10,
+          "model": 0.0757915624507163,
+          "benchmark": 0.03224838339505066,
+          "ratio": 2.350243778804381,
+          "beat": false,
+          "tie": false
+        }
+      },
+      "exploratory_tariff_proxy": true
+    },
+    "both-1024": {
+      "paths": 1024,
+      "terminal_median_aum_btc": 1103121.8840646222,
+      "initial_aum_btc": 1263641.4898,
+      "etf_fraction": 0.8729706114977408,
+      "etf_pass": true,
+      "minimum_median_ehs": 0.0,
+      "initial_ehs": 1032.365847,
+      "hashrate_fraction": 0.0,
+      "miner_pass": false,
+      "wins": 3,
+      "ties": 0,
+      "losses": 12,
+      "rows": {
+        "R1 spot": {
+          "n": 292,
+          "model": 71252.90555594322,
+          "benchmark": 9073.305866845552,
+          "ratio": 7.853025854259576,
+          "beat": false,
+          "tie": false
+        },
+        "R2 hashrate": {
+          "n": 292,
+          "model": 693.1938336228498,
+          "benchmark": 114.63069735092414,
+          "ratio": 6.047191979481239,
+          "beat": false,
+          "tie": false
+        },
+        "R2 difficulty": {
+          "n": 292,
+          "model": 17548890100274.963,
+          "benchmark": 11391501009449.043,
+          "ratio": 1.5405248251058818,
+          "beat": false,
+          "tie": false
+        },
+        "R3 epoch seconds": {
+          "n": 20,
+          "model": 294667.42423413537,
+          "benchmark": 69003.22150450658,
+          "ratio": 4.270343004418869,
+          "beat": false,
+          "tie": false
+        },
+        "R4 fee rate": {
+          "n": 292,
+          "model": 11380.374975251832,
+          "benchmark": 0.6651758482094009,
+          "ratio": 17108.82168359972,
+          "beat": false,
+          "tie": false
+        },
+        "R4 data share": {
+          "n": 292,
+          "model": 0.25869592463421415,
+          "benchmark": 0.039452617120943716,
+          "ratio": 6.557129628211242,
+          "beat": false,
+          "tie": false
+        },
+        "R5 spread": {
+          "n": 202,
+          "model": 0.029209621788801772,
+          "benchmark": 0.025476809607997458,
+          "ratio": 1.1465180388847644,
+          "beat": false,
+          "tie": false
+        },
+        "R6 positive": {
+          "n": 202,
+          "model": 4208.467698533352,
+          "benchmark": 3388.2180399613226,
+          "ratio": 1.242088805648822,
+          "beat": false,
+          "tie": false
+        },
+        "R6 signed": {
+          "n": 202,
+          "model": 4851.700051848897,
+          "benchmark": 4307.601386056494,
+          "ratio": 1.1263112848727426,
+          "beat": false,
+          "tie": false
+        },
+        "R7 basis": {
+          "n": 193,
+          "model": 5.1749791210051415,
+          "benchmark": 5.670752924029454,
+          "ratio": 0.9125735489332462,
+          "beat": true,
+          "tie": false
+        },
+        "R8 mNAV": {
+          "n": 202,
+          "model": 0.1147031625453488,
+          "benchmark": 0.10533780227855637,
+          "ratio": 1.0889078760351063,
+          "beat": false,
+          "tie": false
+        },
+        "R9 last equal": {
+          "n": 10,
+          "model": 0.07210798835250856,
+          "benchmark": 0.10755471228153425,
+          "ratio": 0.6704307679589094,
+          "beat": true,
+          "tie": false
+        },
+        "R9 last days": {
+          "n": 10,
+          "model": 0.07396752876602852,
+          "benchmark": 0.07680104160516958,
+          "ratio": 0.9631058019537285,
+          "beat": true,
+          "tie": false
+        },
+        "R9 prior year equal": {
+          "n": 10,
+          "model": 0.07210798835250856,
+          "benchmark": 0.061207961640263354,
+          "ratio": 1.1780818445859669,
+          "beat": false,
+          "tie": false
+        },
+        "R9 prior year days": {
+          "n": 10,
+          "model": 0.07396752876602852,
+          "benchmark": 0.03224838339505066,
+          "ratio": 2.293681759482577,
+          "beat": false,
+          "tie": false
+        }
+      },
+      "exploratory_tariff_proxy": true
+    },
+    "both-10000": {
+      "paths": 10000,
+      "terminal_median_aum_btc": 1103355.4776770915,
+      "initial_aum_btc": 1263641.4898,
+      "etf_fraction": 0.8731554690023058,
+      "etf_pass": true,
+      "minimum_median_ehs": 0.0,
+      "initial_ehs": 1032.365847,
+      "hashrate_fraction": 0.0,
+      "miner_pass": false,
+      "wins": 3,
+      "ties": 0,
+      "losses": 12,
+      "rows": {
+        "R1 spot": {
+          "n": 292,
+          "model": 65563.4270150533,
+          "benchmark": 9073.305866845552,
+          "ratio": 7.225969010328011,
+          "beat": false,
+          "tie": false
+        },
+        "R2 hashrate": {
+          "n": 292,
+          "model": 696.5615710389986,
+          "benchmark": 114.63069735092414,
+          "ratio": 6.07657099831281,
+          "beat": false,
+          "tie": false
+        },
+        "R2 difficulty": {
+          "n": 292,
+          "model": 17307953988584.416,
+          "benchmark": 11391501009449.043,
+          "ratio": 1.51937431021845,
+          "beat": false,
+          "tie": false
+        },
+        "R3 epoch seconds": {
+          "n": 21,
+          "model": 158063.88132479228,
+          "benchmark": 69870.86225043346,
+          "ratio": 2.26222886384677,
+          "beat": false,
+          "tie": false
+        },
+        "R4 fee rate": {
+          "n": 292,
+          "model": 11444.875482911393,
+          "benchmark": 0.6651758482094009,
+          "ratio": 17205.78928672781,
+          "beat": false,
+          "tie": false
+        },
+        "R4 data share": {
+          "n": 292,
+          "model": 0.2550428260780999,
+          "benchmark": 0.039452617120943716,
+          "ratio": 6.464535047098524,
+          "beat": false,
+          "tie": false
+        },
+        "R5 spread": {
+          "n": 202,
+          "model": 0.028807246943406663,
+          "benchmark": 0.025476809607997458,
+          "ratio": 1.1307242699008806,
+          "beat": false,
+          "tie": false
+        },
+        "R6 positive": {
+          "n": 202,
+          "model": 3987.0451894012926,
+          "benchmark": 3388.2180399613226,
+          "ratio": 1.176738079538354,
+          "beat": false,
+          "tie": false
+        },
+        "R6 signed": {
+          "n": 202,
+          "model": 4613.465125694405,
+          "benchmark": 4307.601386056494,
+          "ratio": 1.0710055811171335,
+          "beat": false,
+          "tie": false
+        },
+        "R7 basis": {
+          "n": 193,
+          "model": 5.023162295004924,
+          "benchmark": 5.670752924029454,
+          "ratio": 0.8858016496750535,
+          "beat": true,
+          "tie": false
+        },
+        "R8 mNAV": {
+          "n": 202,
+          "model": 12.07598885662435,
+          "benchmark": 0.10533780227855637,
+          "ratio": 114.64060000692326,
+          "beat": false,
+          "tie": false
+        },
+        "R9 last equal": {
+          "n": 10,
+          "model": 0.06815408984038702,
+          "benchmark": 0.10755471228153425,
+          "ratio": 0.6336690266251421,
+          "beat": true,
+          "tie": false
+        },
+        "R9 last days": {
+          "n": 10,
+          "model": 0.07396848146588862,
+          "benchmark": 0.07680104160516958,
+          "ratio": 0.963118206731583,
+          "beat": true,
+          "tie": false
+        },
+        "R9 prior year equal": {
+          "n": 10,
+          "model": 0.06815408984038702,
+          "benchmark": 0.061207961640263354,
+          "ratio": 1.113484063412339,
+          "beat": false,
+          "tie": false
+        },
+        "R9 prior year days": {
+          "n": 10,
+          "model": 0.07396848146588862,
+          "benchmark": 0.03224838339505066,
+          "ratio": 2.293711302044399,
+          "beat": false,
+          "tie": false
+        }
+      },
+      "exploratory_tariff_proxy": true
+    }
+  }
+}
