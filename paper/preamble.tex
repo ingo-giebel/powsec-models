@@ -36,3 +36,12 @@
 \AtBeginDocument{\renewcommand{\@toptitlebar}{\hrule height 2\p@\vskip 0.12in\vskip -\parskip}}
 \AtBeginDocument{\renewcommand{\@bottomtitlebar}{\vskip 0.14in\vskip -\parskip\hrule height 2\p@\vskip 0.05in}}
 \makeatother
+
+% Index at the end: index.lua marks the terms, makeindex sorts them
+\usepackage{makeidx}
+\usepackage{multicol}
+\makeindex
+\makeatletter
+\renewenvironment{theindex}{\begin{multicols}{3}\footnotesize\raggedright
+  \setlength{\parindent}{0pt}\setlength{\parskip}{1pt}\let\item\@idxitem}{\end{multicols}}
+\makeatother

@@ -336,3 +336,7 @@ round9/data/ZL3DF.json,699888,4e865e2f00bbc67a43331ae3b0e6b948251ba5296dfe3ab2c7
 round9/data/ZM3DF.json,608319,76ea293fca184f1a1b54d863c9989888da7cc5a817a9e74b5e9ccd3e6e70fa75,Yahoo Finance,2000-05-15,2026-12-23,2026-12-24T18:56Z,round-9-strategy/fetch9.py
 round9/data/ZS3DF.json,340023,614780d551a04e832ecba89ffbc299e3928521da6888fa02db3adf928d9fc064,Yahoo Finance,2000-09-15,2026-12-23,2026-12-24T18:56Z,round-9-strategy/fetch9.py
 round9/data/ZW3DF.json,325389,2b6f3e200a00249661161b39fe2f27c564896fbb4876e9dd24444754f5f4b7b2,Yahoo Finance,2000-07-17,2026-12-23,2026-12-24T18:56Z,round-9-strategy/fetch9.py
+round11/data/coins.json,41521802,38d6924e3d381aebcae0b6e613954671485cfc39a176845d49edb160de6cc5ed,Binance,2017-08-17,2026-12-23,2026-12-24T22:04Z,round-11-strategy/fetch11.py
+round11/data/metrics.json,1458876,0c3a5603ad1d6739bfe2de74914ccfe82738dc2dc0873fbac83df1b06e7280ac,Binance,2020-09-01,2026-12-23,2026-12-24T21:57Z,round-11-strategy/fetch11.py
+round11/data/margin.json,217355,9c6cc615de74761110efb66360514a924a687d8acaccda32ed29de8cc7d8e778,Bitfinex,2016-11-07,2026-12-23,2026-12-24T23:29Z,round-11-strategy/fetch11.py
+round11/data/dvol.json,88260,21781f8c582ff5e8c3ea38c9fb89f8b16fec4f1952fb0d066707108e8de1780c,Deribit,2021-03-24,2026-12-23,2026-12-24T21:49Z,round-11-strategy/fetch11.py

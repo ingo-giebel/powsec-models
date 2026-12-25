@@ -2,7 +2,7 @@
 title: "PoW Security Models"
 document_type: "readme"
 status: "current"
-version: "0.11.4"
+version: "0.11.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -16,7 +16,7 @@ parent: "README.md"
 
 PoW Security Models (`powsec-models`) is an open-source quantitative risk and Monte Carlo simulation framework analyzing systemic vulnerabilities and stabilization mechanics in Bitcoin's Proof-of-Work (`PoW`) security model.
 
-**Main results so far:** Our large simulation predicted a collapse that did not happen. We therefore turned to small models that end in one decision per day: buy, sell or hold. Our joint model holds Bitcoin only if neither of its two parts warns. One part joins a four-year rhythm learned from past prices with a small neural network that studied 98 other markets; the other watches banks, bonds and expected volatility. In hindsight, it turned $100,000 of January 2020 into $4.5 million, against $0.68 million for holding Bitcoin, with a largest fall of 36% instead of 77%, and beat 99.97% of random strategies. This is no proof: we knew these years, most of its gain over the first part alone came in 2021, a calendar rule without a model made $3.4 million, and on 98 other markets the warnings did not help. The program [trade_signal.py](programs/python/trade_signal.py) prints today's call. Eight further models for price risk, difficulty and total fees beat simple rules on past data; three of them also passed four further checks. The draft [paper](paper/README.md) explains everything, [research](research/README.md) holds every test with its failures, and [daily forecasts](forecasts/README.md) test the eight models on new data.
+**Main results so far:** Our large simulation predicted a collapse that did not happen. We therefore turned to small models that end in one decision per day: buy, sell or hold. Our joint model holds Bitcoin only if neither of its two parts warns. One part joins a four-year rhythm learned from past prices with a small neural network that studied 98 other markets; the other watches banks, bonds and expected volatility. In hindsight, it turned $100,000 of January 2020 into $4.5 million, against $0.68 million for holding Bitcoin, with a largest fall of 36% instead of 77%, and beat 99.97% of random strategies. This is no proof: we knew these years, most of its gain over the first part alone came in 2021, a calendar rule without a model made $3.4 million, and on 98 other markets the warnings did not help. A network that looks for great falls in the price alone, without any rhythm, failed on 483 coins. The program [trade_signal.py](programs/python/trade_signal.py) prints today's call. Eight further models for price risk, difficulty and total fees beat simple rules on past data; three of them also passed four further checks. The draft [paper](paper/README.md) explains everything, with a short textbook in pictures, all terms from A to Z and an index, [research](research/README.md) holds every test with its failures, and [daily forecasts](forecasts/README.md) test the eight models on new data.
 
 ## 1. Released baselines and work toward `v2.1.0`
 

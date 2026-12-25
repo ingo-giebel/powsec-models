@@ -19,6 +19,7 @@ PAPER = ROOT / "paper/figures"
 ROUND_8 = ROOT / "research/round-8-strategy"
 ROUND_9 = ROOT / "research/round-9-strategy"
 ROUND_10 = ROOT / "research/round-10-strategy"
+ROUND_11 = ROOT / "research/round-11-strategy"
 INK = "#163045"
 BLUE = "#0069a6"
 RED = "#b64613"
@@ -1503,6 +1504,10 @@ def newest(name):
     return json.loads((ROUND_10 / f"{name}.json").read_bytes())
 
 
+def fresh(name):
+    return json.loads((ROUND_11 / f"{name}.json").read_bytes())
+
+
 def result(name):
     return json.loads((ROUND_8 / f"{name}.json").read_bytes())
 
@@ -2442,6 +2447,821 @@ def skill(s):
     return fig
 
 
+def letters(a, text, x=0, y=1.03, size=9):
+    a.text(x, y, text, transform=a.transAxes, weight="bold", size=size, va="bottom")
+
+
+def plain(a, left=True):
+    a.tick_params(length=0, pad=4)
+    a.grid(axis="y", color=GRID, lw=0.6)
+    if not left:
+        a.set_yticks([])
+
+
+def storm(s):
+    """Can great falls be seen coming? Detection and protection."""
+    doc = fresh("eval11")
+    fig, (a, b) = plt.subplots(
+        1, 2, figsize=(6.5, 3.2), layout="constrained", width_ratios=[1, 1.12]
+    )
+    rows = [
+        ("Storm network", doc["detection"]["Storm network"], "483 coins", RED),
+        ("Swing only", doc["detection"]["Swing only"], "483 coins", BLUE),
+        ("Market alarm", doc["detection"]["Market alarm"], "483 coins", BLUE),
+        (
+            "Storm network",
+            doc["markets"]["detection"]["Storm network"],
+            "98 markets",
+            RED,
+        ),
+        ("Swing only", doc["markets"]["detection"]["Swing only"], "98 markets", BLUE),
+    ]
+    spots = [0, -1, -2, -3.7, -4.7]
+    for y, (_, r, _, color) in zip(spots, rows, strict=True):
+        a.plot([r["low"], r["high"]], [y, y], color=color, lw=2.2, alpha=0.45)
+        a.plot(r["auc"], y, "o", color=color, ms=7)
+        a.text(0.715, y, f"{r['auc']:.2f}", size=8.5, va="center", ha="right")
+    a.axvline(0.5, color=INK, lw=1, ls="--", zorder=0)
+    a.text(0.505, 0.62, "chance", size=8, va="center")
+    a.text(0.385, 0.62, "483 coins", size=8, color=GRAY, weight="bold", va="center")
+    a.text(0.385, -3.1, "98 markets", size=8, color=GRAY, weight="bold", va="center")
+    a.set_yticks(spots, [r[0] for r in rows])
+    a.set_ylim(-5.3, 1.1)
+    a.set_xlim(0.38, 0.72)
+    a.set_xticks([0.4, 0.5, 0.6])
+    a.set_xlabel("Area under the ROC curve")
+    a.set_title("Recognizing great falls", size=9, loc="left", weight="bold")
+    a.tick_params(length=0, pad=4)
+    names = {
+        "Storm network": "Storm network",
+        "Swing only": "Swing only",
+        "Volatility": "Volatility",
+        "Stop-loss": "Stop-loss",
+        "200-day average": "200-day average",
+    }
+    for i, name in enumerate(names):
+        r = doc["markets"]["protection"][name]
+        own, same, held = (100 * r[k] for k in ("fall", "fall_constant", "fall_held"))
+        color = RED if name == "Storm network" else BLUE
+        b.plot([own, same], [-i, -i], color=GRID, lw=5, solid_capstyle="butt", zorder=1)
+        b.plot(same, -i, "|", color=INK, ms=13, mew=1.8, zorder=2)
+        b.plot(own, -i, "o", color=color, ms=7, zorder=3)
+    b.axvline(held, color=GRAY, lw=1, ls="--", zorder=0)
+    b.text(held + 0.5, 0.62, "always held", size=8, color=GRAY, va="center")
+    b.set_yticks([-i for i in range(len(names))], names.values())
+    b.set_ylim(-4.6, 1.0)
+    b.set_xlim(-51, -28)
+    b.set_xticks([-50, -45, -40, -35, -30], ["−50%", "−45%", "−40%", "−35%", "−30%"])
+    b.set_xlabel("Largest fall (from mean log drawdown, 98 markets)")
+    b.set_title("Limiting the loss", size=9, loc="left", weight="bold")
+    b.tick_params(length=0, pad=4)
+    b.grid(axis="x", color=GRID, lw=0.6)
+    return fig
+
+
+def survivors(s):
+    """What became of 483 coins, and of two strategies once failed coins count."""
+    book, fair = fresh("textbook11"), fresh("fair11")
+    fig, (a, b) = plt.subplots(
+        1, 2, figsize=(6.5, 3.1), layout="constrained", width_ratios=[1.25, 1]
+    )
+    edges = np.array(book["coins"]["edges"])
+    count, dead = (np.array(book["coins"][k]) for k in ("count", "delisted"))
+    a.bar(edges[:-1], count, 0.25, align="edge", color=BLUE, ec="white", lw=0.6)
+    a.bar(edges[:-1], dead, 0.25, align="edge", color=RED, ec="white", lw=0.6)
+    a.axvline(0, color=INK, lw=1, ls="--")
+    a.text(0.06, 63, "bought\nfor $1", size=8, va="center")
+    a.text(-3.45, 50, "delisted", size=8.5, color=RED, weight="bold")
+    a.text(-3.45, 58, "still traded", size=8.5, color=BLUE, weight="bold")
+    a.set_xticks(
+        [-3, -2, -1, 0, 1, 2], ["0.1 ct", "1 ct", "10 ct", "$1", "$10", "$100"]
+    )
+    a.set_xlim(-3.6, 2.3)
+    a.set_ylabel("Coins")
+    a.set_title("What became of $1", size=9, loc="left", weight="bold")
+    plain(a)
+    rows = [
+        ("Joint model,\nbitcoin only", fair["joint model on Bitcoin"], GRAY),
+        ("Basket,\n5 large coins", fair["Basket, five survivors"]["later"][0], BLUE),
+        ("Basket,\nall coins", fair["Basket, all coins"]["later"][0], RED),
+        (
+            "Best coin,\n5 large coins",
+            fair["Best coin, five survivors"]["later"][0],
+            BLUE,
+        ),
+        ("Best coin,\nall coins", fair["Best coin, all coins"]["later"][0], RED),
+    ]
+    for i, (_, value, color) in enumerate(rows):
+        b.barh(-i, np.log10(value) - 1, 0.62, left=1, color=color)
+        word = f"${value:,.0f}" if value < 1e5 else amount(value)
+        inside = value > 1e6
+        b.text(
+            np.log10(value) + (-0.12 if inside else 0.12),
+            -i,
+            word,
+            size=8,
+            va="center",
+            ha="right" if inside else "left",
+            color="white" if inside else INK,
+            weight="bold",
+        )
+    b.axvline(5, color=INK, lw=1, ls="--")
+    b.text(5.05, 0.62, "start", size=8, va="center")
+    b.set_yticks([-i for i in range(5)], [r[0] for r in rows], size=8)
+    b.set_xlim(1, 7.6)
+    b.set_ylim(-4.5, 0.95)
+    b.set_xticks([2, 4, 6], ["$100", "$10,000", "$1 million"])
+    b.set_title("Two strategies with other coins", size=9, loc="left", weight="bold")
+    b.tick_params(length=0, pad=4)
+    return fig
+
+
+def stormnet(s):
+    """From the price to the share held: design of the storm network."""
+    fig, a = panel(3.6, "The storm network: from the price to a position")
+    chain(
+        a,
+        50,
+        [
+            (1, 20, "Shape of the price\n14 inputs, as in the\nbubble network", BLUE),
+            (26, 20, "24 + 12 units, tanh\n673 weights\n15 networks", BLUE),
+            (51, 20, "Chance of a great\nfall in 30 days\n0% to 100%", RED),
+            (
+                76,
+                23,
+                "Share held = usual / chance\n(max 100%), 0.20 step,\nnext close",
+                RED,
+            ),
+        ],
+        27,
+        8,
+    )
+    a.text(1, 38, "Learns from", size=8.5, weight="bold", va="center")
+    a.text(
+        1,
+        26,
+        "Every 5th day of 98 markets\nand eligible Binance coins;\nrefitted each January",
+        size=8,
+        va="center",
+    )
+    b = fig.add_axes([0.38, 0.14, 0.27, 0.27])
+    x = np.linspace(0.02, 0.4, 200)
+    b.plot(100 * x, 100 * np.minimum(1, 0.1 / x), color=RED, lw=2)
+    b.set_xticks([10, 20, 40], ["10%", "20%", "40%"])
+    b.set_yticks([25, 50, 100], ["25%", "50%", "100%"])
+    b.set_xlabel("chance of a great fall", size=8)
+    b.set_ylabel("share held", size=8)
+    b.tick_params(length=0, labelsize=8)
+    b.grid(color=GRID, lw=0.6)
+    a.text(71, 38, "In words", size=8.5, weight="bold", va="center")
+    a.text(
+        71,
+        24,
+        "If a fall is twice as likely\nas usual (20% instead of\n10%), half is held. The\nrest is in Treasury bills.",
+        size=8,
+        va="center",
+    )
+    return fig
+
+
+def atlas(s):
+    """All approaches of this paper on one map."""
+    fig = plt.figure(figsize=(6.5, 6.6))
+    a = fig.add_axes([0, 0, 1, 1], xlim=(0, 100), ylim=(5, 100))
+    a.axis("off")
+    a.text(
+        1,
+        98.5,
+        "MAP OF ALL APPROACHES (JUDGMENT)",
+        color=GRAY,
+        va="top",
+        weight="bold",
+        size=8,
+    )
+    good, half, bad = TEAL, "#b98200", RED
+    for x, color, word in [
+        (38, good, "helped in our tests"),
+        (63, half, "partly or unclear"),
+        (84, bad, "failed"),
+    ]:
+        a.plot(x, 97.6, "s", color=color, ms=7)
+        a.text(x + 1.8, 97.6, word, size=8, va="center")
+    groups = [
+        (
+            "Where will the price go?",
+            [
+                ("Simulate the whole system", "miners, funds, traders", bad, "3"),
+                ("Price target", "19 models against “no change”", bad, "H.1"),
+                ("Learned rhythm", "one wave of about four years", half, "5.2"),
+                ("Bubble network", "how rises end, 98 markets", half, "5.3"),
+                ("Boosted trees", "42 inputs, many small trees", half, "5.4"),
+                ("Large networks", "up to 1.4 million weights", bad, "H.2"),
+            ],
+        ),
+        (
+            "How dangerous is it?",
+            [
+                (
+                    "HAR and logistic regression",
+                    "size of tomorrow’s swing",
+                    good,
+                    "7.1",
+                ),
+                ("Market stress", "banks, bonds, volatility", good, "5.4"),
+                ("Storm network", "great falls from the price alone", bad, "6.10"),
+                ("Leverage alarm", "borrowed positions, options", bad, "6.10"),
+            ],
+        ),
+        (
+            "What should I do?",
+            [
+                ("Decision matrix", "two forecasts, one action", good, "4"),
+                ("Joint model", "out if either part warns", good, "5.5"),
+                ("Halving clock", "a calendar, no model", half, "6.5"),
+                (
+                    "200-day average, stop-loss",
+                    "react after the fall began",
+                    bad,
+                    "6.10",
+                ),
+                ("Volatility targeting", "hold less when it swings", half, "6.10"),
+                ("Kelly’s formula", "size of the position", bad, "5.4"),
+                ("Other coins", "as voters or investments", bad, "6.8"),
+            ],
+        ),
+        (
+            "Is it more than luck?",
+            [
+                ("Chimpanzees", "10,000 random strategies", good, "6.2"),
+                ("Same calls, other days", "destroys only the timing", good, "6.2"),
+                (
+                    "Other markets, failed coins",
+                    "out-of-sample & delisted",
+                    good,
+                    "6.9",
+                ),
+                ("Live record", "new prices, play money", half, "6.12"),
+            ],
+        ),
+    ]
+    y = 93.5
+    for title, rows in groups:
+        lines = (len(rows) + 1) // 2
+        height = 5.2 + 5.7 * lines
+        a.add_patch(Rectangle((0.5, y - height), 99, height - 1.2, fc="#f5f9fb", lw=0))
+        a.text(2, y - 3.4, title, size=10, weight="bold", va="center")
+        for i, (name, body, color, where) in enumerate(rows):
+            x, v = 2 + 49 * (i % 2), y - 8.6 - 5.7 * (i // 2)
+            a.add_patch(Rectangle((x, v - 2.1), 0.9, 4.4, fc=color, lw=0))
+            a.text(x + 2.2, v + 1.15, name, size=8.5, weight="bold", va="center")
+            a.text(x + 2.2, v - 1.15, body, size=8, va="center", color=GRAY)
+            a.text(x + 45.5, v, where, size=8, va="center", ha="right", color=GRAY)
+        y -= height + 0.6
+    a.text(99, 7.2, "right: section or appendix", size=7.5, color=GRAY, ha="right")
+    return fig
+
+
+def blockchain(s):
+    """Bitcoin in one picture: chain, coins, difficulty."""
+    fig = plt.figure(figsize=(6.5, 4.4))
+    a = fig.add_axes([0, 0.55, 1, 0.45], xlim=(0, 100), ylim=(0, 100))
+    a.axis("off")
+    a.text(1, 95, "1  A chain of blocks", size=9, weight="bold", va="top")
+    for i, x in enumerate([2, 21, 40]):
+        a.add_patch(Rectangle((x, 28), 14, 40, fc=PALE, ec=BLUE, lw=1.2))
+        a.text(x + 7, 58, f"Block {i + 1}", size=8.5, weight="bold", ha="center")
+        a.text(
+            x + 7,
+            42,
+            "transactions\nseal of the\nblock before",
+            size=7.5,
+            ha="center",
+            va="center",
+        )
+        if i < 2:
+            arrow(a, x + 18.6, 48, x + 14.6, 48)
+    a.text(
+        29,
+        14,
+        "Changing an old block would break every later seal.",
+        size=8,
+        ha="center",
+        color=GRAY,
+    )
+    box(a, 62, 50, 17, 30, "Miners", "guess numbers", RED)
+    box(a, 82, 50, 17, 30, "Winner", "adds the block", RED)
+    arrow(a, 79.3, 65, 81.7, 65)
+    a.text(
+        62,
+        27,
+        "Reward: new coins and fees.\nCost: electricity and machines.",
+        size=8,
+        va="center",
+    )
+    b = fig.add_axes([0.09, 0.08, 0.37, 0.34])
+    years = np.array(
+        [2009.0, 2012.91, 2016.52, 2020.36, 2024.30, 2028.3, 2032.3, 2036.3, 2040.3]
+    )
+    perday = 7200 / 2.0 ** np.arange(8)
+    mined = np.r_[0, np.cumsum(np.diff(years) * 365.25 * perday)]
+    b.plot(years, mined / 1e6, color=BLUE, lw=2)
+    b.axhline(21, color=GRAY, lw=1, ls="--")
+    b.text(2026, 22.2, "limit: 21 million", size=8, color=GRAY, va="center")
+    for y in years[1:5]:
+        b.axvline(y, color=RED, lw=0.8, ls=":")
+    b.text(2025.2, 3.2, "dotted:\nhalvings", size=8, color=RED, va="center")
+    b.set_ylim(0, 23.5)
+    b.set_xlim(2009, 2040)
+    b.set_xticks([2010, 2020, 2030, 2040])
+    letters(b, "2  Coins in existence (million)", -0.12)
+    plain(b)
+    c = fig.add_axes([0.5, 0, 0.5, 0.5], xlim=(0, 100), ylim=(0, 100))
+    c.axis("off")
+    c.text(4, 93, "3  Difficulty keeps the pace", size=9, weight="bold", va="top")
+    for x, y, title, body in [
+        (4, 52, "More miners", "blocks too fast"),
+        (55, 52, "Difficulty rises", "every 2,016 blocks"),
+        (55, 12, "Mining pays less", "some switch off"),
+        (4, 12, "Fewer miners", "blocks too slow"),
+    ]:
+        box(c, x, y, 41, 24, title, body, BLUE)
+    for x, y, u, v in [
+        (45.5, 64, 54, 64),
+        (75, 51, 75, 37),
+        (54, 24, 45.5, 24),
+        (24, 37, 24, 51),
+    ]:
+        arrow(c, x, y, u, v)
+    return fig
+
+
+def growth(s):
+    """Returns, compounding and the logarithmic scale."""
+    book = fresh("textbook11")
+    fig, axs = plt.subplots(1, 3, figsize=(6.5, 2.6), layout="constrained")
+    a, b, c = axs
+    a.plot([0, 1, 2], [100, 150, 75], "o-", color=RED, lw=2)
+    for x, y, t in [(0, 100, "$100"), (1, 150, "$150"), (2, 75, "$75")]:
+        a.text(x, y + 9, t, size=8.5, ha="center", weight="bold")
+    a.text(0.42, 104, "+50%", size=8, color=GRAY)
+    a.text(1.55, 118, "−50%", size=8, color=GRAY)
+    a.set_xlim(-0.35, 2.35)
+    a.set_ylim(40, 178)
+    a.set_xticks([])
+    letters(a, "Up and down is not zero")
+    plain(a, False)
+    x = np.linspace(0, 90, 200)
+    b.plot(x, 100 * (100 / (100 - x) - 1), color=BLUE, lw=2)
+    for loss in (20, 50, 77):
+        gain = 100 * (100 / (100 - loss) - 1)
+        b.plot(loss, gain, "o", color=RED, ms=5)
+        b.text(
+            loss - 3,
+            gain + 18,
+            f"−{loss}%: +{gain:.0f}%",
+            size=8,
+            ha="right",
+            color=RED,
+        )
+    b.set_ylim(0, 420)
+    b.set_xticks([0, 50, 90], ["0%", "−50%", "−90%"])
+    b.set_yticks([0, 200, 400], ["0%", "200%", "400%"])
+    b.set_xlabel("Loss", size=8.5)
+    letters(b, "Gain needed to recover")
+    plain(b)
+    days = [date.fromisoformat(d) for d in latest("rhythm9")["day"]]
+    price = latest("rhythm9")["price"]
+    c.plot(days, price, color=INK, lw=1.1)
+    c.set_yscale("log")
+    c.set_yticks(
+        [10, 100, 1000, 1e4, 1e5], ["$10", "$100", "$1,000", "$10,000", "$100,000"]
+    )
+    c.set_yticks([], minor=True)
+    c.set_xticks([date(y, 1, 1) for y in (2012, 2018, 2024)], [2012, 2018, 2024])
+    letters(c, "Bitcoin, logarithmic")
+    plain(c)
+    assert book["price"]["price"]
+    return fig
+
+
+def danger(s):
+    """Swing, largest fall and the worst months."""
+    book = fresh("textbook11")
+    fig = plt.figure(figsize=(6.5, 4.5), layout="constrained")
+    top, low = fig.subfigures(2, 1, height_ratios=[1.15, 1])
+    a = top.subplots()
+    days = [date.fromisoformat(d) for d in book["price"]["day"]]
+    price, high = (np.array(book["price"][k], float) for k in ("price", "high"))
+    a.fill_between(days, price, high, color="#fbe0d3", lw=0)
+    a.plot(days, high, color=GRAY, lw=1, ls="--")
+    a.plot(days, price, color=INK, lw=1.2)
+    a.set_yscale("log")
+    a.set_yticks([1e4, 3e4, 1e5], ["$10,000", "$30,000", "$100,000"])
+    a.set_yticks([], minor=True)
+    i = int(np.argmin(price / high))
+    a.annotate(
+        "",
+        (days[i], price[i]),
+        (days[i], high[i]),
+        arrowprops={"arrowstyle": "<->", "color": RED, "lw": 1.3},
+    )
+    a.text(
+        days[i] + timedelta(days=25),
+        4.1e4,
+        "largest\nfall: 77%",
+        size=8.5,
+        color=RED,
+        weight="bold",
+        va="center",
+    )
+    a.text(date(2020, 3, 1), 7.2e4, "dashed: highest price so far", size=8, color=GRAY)
+    a.set_xlim(days[0], days[-1])
+    letters(a, "Drawdown: how far below the last high? (Bitcoin)")
+    plain(a)
+    b, c = low.subplots(1, 2, width_ratios=[1.3, 1])
+    m = book["months"]
+    e = np.array(m["edges"])
+    colors = [RED if x < m["worst5_limit"] - 2 else BLUE for x in e[:-1]]
+    b.bar(e[:-1], m["count"], 5, align="edge", color=colors, ec="white", lw=0.5)
+    b.text(
+        -58,
+        290,
+        f"worst 5%:\n{abs(m['worst5_mean']):.0f}% loss\non average",
+        size=8,
+        color=RED,
+        weight="bold",
+        va="center",
+    )
+    b.set_xticks([-50, 0, 50, 100], ["−50%", "0%", "+50%", "+100%"])
+    b.set_yticks([])
+    b.set_xlim(-60, 105)
+    letters(b, "21-day returns of Bitcoin since 2012")
+    plain(b, False)
+    x = np.linspace(0, 0.62, 200)
+    g = 0.6 * np.log(1 + x) + 0.4 * np.log(1 - x)
+    c.plot(100 * x, 100 * g, color=TEAL, lw=2)
+    c.axhline(0, color=INK, lw=0.8, ls="--")
+    c.plot(20, 100 * (0.6 * np.log(1.2) + 0.4 * np.log(0.8)), "o", color=RED, ms=6)
+    c.text(20, 2.75, "Kelly: 20%", size=8, color=RED, weight="bold", ha="center")
+    c.text(28, -4.6, "above 40%:\nneg. log growth", size=7.5, ha="center", va="center")
+    c.set_xticks([0, 20, 40, 60], ["0%", "20%", "40%", "60%"])
+    c.set_yticks([0], ["0"])
+    c.set_ylim(-9, 4.6)
+    c.set_xlabel("Share of the money per bet", size=8.5)
+    letters(c, "Log growth, even-money bet (60%)")
+    c.tick_params(length=0, pad=4)
+    return fig
+
+
+def rules(s):
+    """Four classical rules on the same prices."""
+    book = fresh("textbook11")
+    days = [date.fromisoformat(d) for d in book["price"]["day"]]
+    fig, axs = plt.subplots(
+        4,
+        1,
+        figsize=(6.5, 4.6),
+        layout="constrained",
+        sharex=True,
+        height_ratios=[2.2, 1, 1, 1],
+    )
+    a = axs[0]
+    a.plot(days, book["price"]["price"], color=INK, lw=1.2)
+    a.plot(days, book["rules"]["average"], color=PURPLE, lw=1.4)
+    a.set_yscale("log")
+    a.set_yticks([1e4, 3e4, 1e5], ["$10,000", "$30,000", "$100,000"])
+    a.set_yticks([], minor=True)
+    a.text(
+        date(2020, 2, 1),
+        7e4,
+        "average of the last 200 days",
+        size=8,
+        color=PURPLE,
+        weight="bold",
+    )
+    letters(a, "Price of bitcoin")
+    plain(a)
+    words = {
+        "200-day average": "In while the price is above its average",
+        "Stop-loss": "Out after a loss, in at a one-month high",
+        "Volatility targeting": "Less when the market swings more",
+    }
+    for b, (name, word) in zip(axs[1:], words.items(), strict=True):
+        r = book["rules"][name]
+        b.fill_between(
+            days,
+            0,
+            100 * np.array(r["share"]),
+            color=BLUE,
+            alpha=0.75,
+            lw=0,
+            step="post",
+        )
+        b.set_ylim(0, 108)
+        b.set_yticks([0, 100], ["0%", "100%"])
+        b.tick_params(length=0, pad=4)
+        b.set_title(f"{name}: ", size=8.5, loc="left", weight="bold", pad=3)
+        b.text(0.27, 1.05, word, transform=b.transAxes, size=8, va="bottom")
+        b.text(
+            1.0,
+            1.05,
+            f"${r['money'] / 1e6:.2f} million, largest fall {-100 * r['fall']:.0f}%",
+            transform=b.transAxes,
+            size=8,
+            va="bottom",
+            ha="right",
+            color=RED,
+        )
+    a.set_xlim(days[0], days[-1])
+    return fig
+
+
+def learning(s):
+    """Regression, logistic regression, tree and boosting."""
+    rng = np.random.default_rng(4)
+    fig, axs = plt.subplots(2, 2, figsize=(6.5, 4.7), layout="constrained")
+    (a, b), (c, d) = axs
+    x = rng.uniform(-2, 2, 26)
+    y = 0.8 * x + rng.normal(0, 0.8, 26)
+    k = (x @ y) / (x @ x)
+    a.plot(x, y, "o", color=BLUE, ms=4.5)
+    u = np.array([-2.2, 2.2])
+    a.plot(u, k * u, color=RED, lw=2)
+    a.plot(u, 0.55 * k * u, color=TEAL, lw=2, ls="--")
+    a.text(-2.2, 1.9, "regression", size=8, color=RED, weight="bold")
+    a.text(-2.2, 1.45, "ridge: more careful", size=8, color=TEAL, weight="bold")
+    letters(a, "Regression: a line through the cases")
+    a.set_xlabel("input, such as stress", size=8.5)
+    z = rng.normal(0, 1.4, 60)
+    hit = rng.random(60) < 1 / (1 + np.exp(-2 * z))
+    b.plot(z, hit + 0.0, "o", color=BLUE, ms=4, alpha=0.6)
+    v = np.linspace(-4, 4, 200)
+    b.plot(v, 1 / (1 + np.exp(-2 * v)), color=RED, lw=2)
+    b.set_yticks([0, 0.5, 1], ["no fall: 0%", "50%", "fall: 100%"])
+    b.set_xlim(-4, 4)
+    letters(b, "Logistic regression: a chance")
+    b.set_xlabel("weighted sum of the inputs", size=8.5)
+    c.set_xlim(0, 100)
+    c.set_ylim(0, 100)
+    c.axis("off")
+    c.text(
+        0,
+        103,
+        "Decision tree: questions, then a forecast",
+        size=9,
+        weight="bold",
+        va="bottom",
+    )
+    for x0, y0, w, text, color in [
+        (26, 72, 50, "Stress above average?", BLUE),
+        (2, 38, 42, "Price above its\n200-day average?", BLUE),
+        (62, 38, 30, "−4%", RED),
+        (0, 4, 22, "+3%", TEAL),
+        (27, 4, 22, "−1%", RED),
+    ]:
+        c.add_patch(
+            Rectangle(
+                (x0, y0), w, 19, fc=PALE if color == BLUE else "white", ec=color, lw=1.2
+            )
+        )
+        c.text(
+            x0 + w / 2,
+            y0 + 9.5,
+            text,
+            size=8,
+            ha="center",
+            va="center",
+            color=INK if color == BLUE else color,
+            weight="normal" if color == BLUE else "bold",
+        )
+    for x0, y0, u0, v0, t, dx in [
+        (42, 72, 25, 58, "no", -7),
+        (60, 72, 76, 58, "yes", 6),
+        (15, 38, 11, 24, "yes", -8),
+        (31, 38, 37, 24, "no", 6),
+    ]:
+        arrow(c, x0, y0, u0, v0)
+        c.text(
+            (x0 + u0) / 2 + dx,
+            (y0 + v0) / 2,
+            t,
+            size=8,
+            color=GRAY,
+            ha="center",
+            va="center",
+        )
+    x = np.sort(rng.uniform(0, 10, 60))
+    y = np.sin(x) + 0.25 * x + rng.normal(0, 0.25, 60)
+    fit = np.zeros(60)
+    shown = {}
+    for step in range(1, 61):
+        rest = y - fit
+        best = min(
+            (
+                ((rest[:j] - rest[:j].mean()) ** 2).sum()
+                + ((rest[j:] - rest[j:].mean()) ** 2).sum(),
+                j,
+            )
+            for j in range(4, 57)
+        )[1]
+        fit = fit + 0.35 * np.where(
+            np.arange(60) < best, rest[:best].mean(), rest[best:].mean()
+        )
+        if step in (2, 60):
+            shown[step] = fit.copy()
+    d.plot(x, y, "o", color=BLUE, ms=3.5, alpha=0.6)
+    d.step(x, shown[2], color=GRAY, lw=1.5, where="mid")
+    d.step(x, shown[60], color=RED, lw=2, where="mid")
+    d.text(0.2, 3.45, "after 60 trees", size=8, color=RED, weight="bold")
+    d.text(0.2, 3.0, "after 2 trees", size=8, color=GRAY, weight="bold")
+    letters(d, "Boosting: each tree repairs the last")
+    for q in (a, b, d):
+        q.tick_params(length=0, pad=4)
+        q.grid(color=GRID, lw=0.5)
+        if q is not b:
+            q.set_xticks([])
+            q.set_yticks([])
+    d.set_ylim(-1.2, 4)
+    return fig
+
+
+def textnets(s):
+    """One unit, training, and four ways to read a series."""
+    fig = plt.figure(figsize=(6.5, 5.3))
+    a = fig.add_axes([0, 0.55, 0.6, 0.45], xlim=(0, 100), ylim=(0, 100))
+    a.axis("off")
+    a.text(1.5, 95, "One unit: weigh, add, bend", size=9, weight="bold", va="top")
+    for i, (name, weight) in enumerate(
+        [("month +8%", "0.9"), ("year +60%", "−0.4"), ("stress 1.2", "−0.7")]
+    ):
+        y = 68 - 23 * i
+        a.add_patch(Rectangle((2, y - 7), 25, 14, fc=PALE, ec=BLUE, lw=1.1))
+        a.text(14.5, y, name, size=8, ha="center", va="center")
+        arrow(a, 27.5, y, 46, 45)
+        a.text(
+            35,
+            y + (4.5 if i == 0 else 3.6 if i == 1 else -5.5),
+            f"× {weight}",
+            size=8,
+            color=RED,
+            ha="center",
+            va="center",
+        )
+    a.add_patch(plt.Circle((52, 45), 6.3, fc="#fff0e8", ec=RED, lw=1.3))
+    a.text(52, 45, "sum", size=8, ha="center", va="center")
+    arrow(a, 58.6, 45, 64.5, 45)
+    v = np.linspace(-3, 3, 80)
+    a.add_patch(Rectangle((65, 27), 21, 36, fc="white", ec=GRID, lw=1))
+    a.plot(75.5 + 3.1 * v, 45 + 14 * np.tanh(v), color=RED, lw=2)
+    a.text(75.5, 20, "tanh", size=8, ha="center", color=GRAY)
+    arrow(a, 86.5, 45, 93, 45)
+    a.text(94, 45, "out", size=8, va="center")
+    a.text(
+        2, 4, "Training changes only the red numbers, the weights.", size=8, color=GRAY
+    )
+    b = fig.add_axes([0.66, 0.63, 0.32, 0.27])
+    w = np.linspace(-2.4, 2.4, 200)
+    b.plot(w, (w - 0.7) ** 2 + 0.4, color=INK, lw=1.6)
+    p = [-2.0]
+    for _ in range(5):
+        p.append(p[-1] - 0.42 * 2 * (p[-1] - 0.7) * 0.6)
+    p = np.array(p)
+    b.plot(p, (p - 0.7) ** 2 + 0.4, "o-", color=RED, ms=5, lw=1)
+    b.set_xticks([])
+    b.set_yticks([])
+    b.set_ylabel("error", size=8.5)
+    b.set_xlabel("one weight", size=8.5)
+    letters(b, "Training: downhill, step by step", -0.08, 1.06)
+    c = fig.add_axes([0, 0, 1, 0.52], xlim=(0, 100), ylim=(0, 100))
+    c.axis("off")
+    c.text(
+        1, 96, "Four ways to read a series of prices", size=9, weight="bold", va="top"
+    )
+    titles = [
+        ("Dense network", "every input to every\nunit; order is lost", 1),
+        ("Convolution", "one small filter slides\nover the days", 26),
+        ("Recurrent network", "day by day, with a\nmemory", 51),
+        ("Transformer", "each day attends to\nearlier days", 76),
+    ]
+    rng = np.random.default_rng(1)
+    bars = 6 + 9 * rng.random(7)
+    for title, body, x in titles:
+        c.text(x, 83, title, size=8.5, weight="bold", va="center", color=BLUE)
+        c.text(x, 9, body, size=8, va="center")
+        for i, h in enumerate(bars):
+            c.add_patch(Rectangle((x + 3.1 * i, 22), 2.2, h, fc="#a9cfe3", lw=0))
+    dots = [(4 + 5 * i, 68) for i in range(4)]
+    for i, h in enumerate(bars):
+        for u, v0 in dots:
+            c.plot([2.1 + 3.1 * i, u], [23 + h, v0 - 2], color=GRID, lw=0.7, zorder=0)
+    for u, v0 in dots:
+        c.plot(u, v0, "o", color=RED, ms=7)
+    for i in range(5):
+        x0 = 26 + 3.1 * i
+        c.plot(
+            [x0 + 1, x0 + 3.1 * 2 + 1.1],
+            [45 + 2.6 * i] * 2,
+            color=RED,
+            lw=3 if i == 2 else 1.6,
+            alpha=1 if i == 2 else 0.35,
+        )
+    c.text(47, 68, "filter", size=8, color=RED, ha="right")
+    for i in range(7):
+        u = 52.1 + 3.1 * i
+        c.plot(u, 60, "o", color=RED, ms=7)
+        c.plot([u, u], [23 + bars[i], 57], color=GRID, lw=1, zorder=0)
+        if i:
+            arrow(c, u - 2.4, 60, u - 0.8, 60)
+    c.text(62, 69, "memory", size=8, color=RED, ha="center")
+    for i in range(7):
+        u = 77.1 + 3.1 * i
+        c.plot(u, 44, "o", color=RED, ms=5)
+        for j in range(i):
+            w0 = 77.1 + 3.1 * j
+            t = np.linspace(0, np.pi, 30)
+            strong = (i, j) in {(6, 1), (6, 4)}
+            c.plot(
+                (u + w0) / 2 + (u - w0) / 2 * np.cos(t),
+                46 + 1.55 * (u - w0) * np.sin(t),
+                color=RED if strong else GRID,
+                lw=1.8 if strong else 0.7,
+                zorder=2 if strong else 0,
+            )
+    return fig
+
+
+def honesty(s):
+    """Walking forward, overfitting, luck, and the test against the same calls."""
+    book = fresh("textbook11")
+    fig, axs = plt.subplots(2, 2, figsize=(6.5, 4.9), layout="constrained")
+    (a, b), (c, d) = axs
+    for i in range(5):
+        a.barh(-i, 4 + i, 0.55, color="#a9cfe3")
+        a.barh(-i, 1, 0.55, left=4 + i, color=RED)
+        a.barh(-i, 4 - i, 0.55, left=5 + i, color="#eef2f5")
+    a.text(0.15, 0, "learn", size=8, va="center")
+    a.text(
+        4.5,
+        0.62,
+        "forecast",
+        size=8,
+        va="center",
+        ha="center",
+        color=RED,
+        weight="bold",
+    )
+    a.text(7, 0, "still unknown", size=8, va="center", color=GRAY, ha="center")
+    a.set_yticks([-i for i in range(5)], [2020 + i for i in range(5)])
+    a.set_xticks([])
+    a.set_ylim(-4.5, 1)
+    letters(a, "Walking forward")
+    a.tick_params(length=0, pad=4)
+    o = book["overfitting"]
+    b.plot(o["size"], o["train"], color=TEAL, lw=2)
+    b.plot(o["size"], o["test"], color=RED, lw=2)
+    b.set_ylim(0, 3.2)
+    b.set_xlim(0, 75)
+    b.text(47, 2.62, "new data", size=8, color=RED, weight="bold", ha="right")
+    b.text(73, 0.62, "known data", size=8, color=TEAL, weight="bold", ha="right")
+    b.set_xlabel("Number of inputs, 95 cases", size=8.5)
+    b.set_ylabel("Error", size=8.5)
+    b.set_yticks([])
+    letters(b, "Overfitting: learning by heart")
+    plain(b, False)
+    n = list(book["luck"])
+    x = np.arange(len(n))
+    q = np.array([book["luck"][k] for k in n])
+    c.bar(x, q[:, 2] - q[:, 0], 0.55, bottom=q[:, 0], color="#d9c9e6")
+    c.plot(x, q[:, 1], "_", color=PURPLE, ms=17, mew=2.5)
+    c.axhline(0, color=INK, lw=1, ls="--")
+    c.text(5.45, -0.33, "holding bitcoin", size=8, ha="right")
+    c.set_xticks(x, n)
+    c.set_yticks([-2, 0, 2], ["1/4", "equal", "4 times"])
+    c.set_xlabel("Number of random strategies tried", size=8.5)
+    letters(c, "Luck: the best of many useless ones")
+    plain(c)
+    h = book["shifts"]
+    e = np.array(h["edges"])
+    d.bar(e[:-1], h["count"], 2.5, align="edge", color="#a9cfe3", ec="white", lw=0.5)
+    d.axvline(h["own"], color=RED, lw=2)
+    d.text(
+        h["own"] + 1,
+        330,
+        f"joint\nmodel:\n−{-h['own']:.0f}%",
+        size=8,
+        color=RED,
+        weight="bold",
+        va="center",
+    )
+    d.set_xticks([-80, -60, -40, -20], ["−80%", "−60%", "−40%", "−20%"])
+    d.set_yticks([])
+    d.set_xlim(-90, -17)
+    d.set_xlabel("Largest fall of the same calls on other days", size=8.5)
+    letters(d, "Test: skill or luck of the days?")
+    plain(d, False)
+    return fig
+
+
 PLOTS = [
     overview,
     literature,
@@ -2484,6 +3304,17 @@ PLOTS = [
     worth,
     joint,
     skill,
+    storm,
+    survivors,
+    stormnet,
+    atlas,
+    blockchain,
+    growth,
+    danger,
+    rules,
+    learning,
+    textnets,
+    honesty,
 ]
 
 

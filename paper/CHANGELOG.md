@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.40.0"
+version: "0.41.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261224-017
+
+```yaml
+id: "CHG-20261224-017"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+New sections on the storm network and on great falls without a rhythm. The section on other coins now includes the failed ones. New appendices: a short textbook in pictures with eight figures, and 126 terms from A to Z, which replace the former list of terms. New index, made by `index.lua` from `index-terms.csv`. Six new references.
 
 ## CHG-20261224-016
 

@@ -1,0 +1,41 @@
+coins 718 excluded 95 ['1INCHDOWN', '1INCHUP', 'AAVEDOWN', 'AAVEUP', 'ADADOWN', 'ADAUP', 'AEUR', 'AUD', 'BCC', 'BCH', 'BCHABC', 'BCHDOWN', 'BCHSV', 'BCHUP', 'BEAR', 'BETH', 'BFUSD', 'BKRW', 'BNBBEAR', 'BNBBULL', 'BNBDOWN', 'BNBUP', 'BNSOL', 'BTC', 'BTCDOWN', 'BTCUP', 'BULL', 'BUSD', 'DAI', 'DOTDOWN', 'DOTUP', 'EOSBEAR', 'EOSBULL', 'EOSDOWN', 'EOSUP', 'ETH', 'ETHBEAR', 'ETHBULL', 'ETHDOWN', 'ETHUP', 'EUR', 'EURI', 'FDUSD', 'FILDOWN', 'FILUP', 'FRAX', 'GBP', 'KGST', 'LINKDOWN', 'LINKUP', 'LTC', 'LTCDOWN', 'LTCUP', 'PAX', 'PAXG', 'RLUSD', 'RWUSD', 'SUSD', 'SUSHIDOWN', 'SUSHIUP', 'SXPDOWN', 'SXPUP', 'TRXDOWN', 'TRXUP', 'TUSD', 'U', 'UNIDOWN', 'UNIUP', 'USD1', 'USDC', 'USDE', 'USDEB', 'USDP', 'USDS', 'USDSB', 'USDSOLD', 'UST', 'USTC', 'WBETH', 'WBTC', 'WNXM', 'XAUT', 'XLM', 'XLMDOWN', 'XLMUP', 'XRP', 'XRPBEAR', 'XRPBULL', 'XRPDOWN', 'XRPUP', 'XTZDOWN', 'XTZUP', 'XUSD', 'YFIDOWN', 'YFIUP']
+cut series [('VEN', '2018-06-22', None, np.int64(32)), ('VEN', '2018-10-19', 0.0001, np.int64(1)), ('COCOS', '2019-08-21', None, np.int64(518)), ('COCOS', '2021-01-23', 1295.3957, np.int64(857)), ('DREP', '2020-01-16', None, np.int64(439)), ('DREP', '2021-04-02', 107.5776, np.int64(1098)), ('LUNA', '2020-08-21', None, np.int64(631)), ('LUNA', '2022-05-31', 177400.0, np.int64(1668)), ('SUN', '2020-09-21', None, np.int64(267)), ('SUN', '2021-06-18', 0.0012, np.int64(2015)), ('STRAX', '2020-11-18', None, np.int64(1219)), ('STRAX', '2024-03-28', 0.1026, np.int64(1001)), ('BTCST', '2021-01-13', None, np.int64(62)), ('BTCST', '2021-03-19', 0.1287, np.int64(620)), ('QUICK', '2021-08-13', None, np.int64(704)), ('QUICK', '2023-07-21', 0.0008, np.int64(1196)), ('VIDT', '2021-09-09', None, np.int64(418)), ('VIDT', '2022-11-09', 0.0512, np.int64(890)), ('BNX', '2021-11-04', None, np.int64(470)), ('BNX', '2023-02-22', 0.009, np.int64(756))]
+with a year and more 546 98 markets 98 great falls: coins 0.107 markets 0.111
+cases per year {2014: (77919, 0.114), 2015: (82857, 0.115), 2016: (87801, 0.116), 2017: (92732, 0.115), 2018: (97650, 0.112), 2019: (102576, 0.114), 2020: (107870, 0.113), 2021: (114717, 0.113), 2022: (124810, 0.108), 2023: (140212, 0.113), 2024: (159356, 0.105), 2025: (179524, 0.102), 2026: (199797, 0.103)}
+market alarm, weights [-0.462, 0.122, -0.197, -0.08, 0.177, -0.246, -2.668] [-0.301, 0.083, -0.109, 0.057, 0.214, -0.107, -2.516] usual 0.079 now 0.092
+coins in the test 483
+cases 391615 great falls 0.105
+Swing only {'auc': 0.5242, 'low': 0.4489, 'high': 0.6018, 'p_chance': 0.2629}
+Storm network {'auc': 0.4812, 'low': 0.4078, 'high': 0.5561, 'p_chance': 0.6872, 'gain_over_swing': -0.043, 'p_gain': 0.8031, 'gain_low': -0.1489, 'gain_high': 0.0555}
+Market alarm {'auc': 0.5416, 'low': 0.4215, 'high': 0.6418, 'p_chance': 0.2874, 'gain_over_swing': 0.0174, 'p_gain': 0.4538, 'gain_low': -0.1112, 'gain_high': 0.131}
+Storm index {'auc': 0.5135, 'low': 0.4171, 'high': 0.5993, 'p_chance': 0.4348, 'gain_over_swing': -0.0107, 'p_gain': 0.6217, 'gain_low': -0.1179, 'gain_high': 0.0922}
+within days {'Swing only': 0.5475147721074866, 'Storm network': 0.5577629230032859} across days {'Swing only': -0.049169172940276576, 'Storm network': -0.08001634841475194, 'Market alarm': 0.09814287900045496, 'Storm index': 0.038055857377096804}
+   Storm network      y
+b                      
+0          0.050  0.125
+1          0.060  0.112
+2          0.069  0.105
+3          0.077  0.102
+4          0.087  0.108
+5          0.097  0.100
+6          0.109  0.097
+7          0.124  0.099
+8          0.145  0.097
+9          0.191  0.104
+Storm network              share 0.88 | largest fall -93.4% (held -96.1%, constant -93.2%, other times -93.6%) p 0.1179 | depth -69.9% (constant -69.0%) p 0.5429 | log growth -1.60 (held -2.07, constant -1.59, other -1.65) p 0.0857 | smaller fall than constant 38%, more 43%
+Swing only                 share 0.98 | largest fall -95.9% (held -96.1%, constant -95.6%, other times -95.6%) p 1.0000 | depth -75.4% (constant -74.2%) p 1.0000 | log growth -2.06 (held -2.07, constant -1.96, other -1.97) p 1.0000 | smaller fall than constant 6%, more 6%
+Market alarm               share 0.87 | largest fall -92.6% (held -96.1%, constant -92.8%, other times -93.3%) p 0.0643 | depth -68.6% (constant -67.9%) p 0.5250 | log growth -1.47 (held -2.07, constant -1.53, other -1.61) p 0.0679 | smaller fall than constant 51%, more 55%
+Storm index                share 0.91 | largest fall -93.9% (held -96.1%, constant -93.7%, other times -94.0%) p 0.2571 | depth -70.7% (constant -70.1%) p 0.6429 | log growth -1.66 (held -2.07, constant -1.66, other -1.69) p 0.1429 | smaller fall than constant 35%, more 38%
+Volatility                 share 0.90 | largest fall -92.8% (held -96.1%, constant -93.6%, other times -93.8%) p 0.0036 | depth -69.2% (constant -70.0%) p 0.0036 | log growth -1.51 (held -2.07, constant -1.65, other -1.68) p 0.0036 | smaller fall than constant 51%, more 64%
+200-day average            share 0.23 | largest fall -73.6% (held -96.1%, constant -38.8%, other times -69.2%) p 0.9250 | depth -52.1% (constant -16.8%) p 1.0000 | log growth -0.48 (held -2.07, constant +0.10, other -0.40) p 0.8107 | smaller fall than constant 2%, more 12%
+Stop-loss                  share 0.54 | largest fall -85.1% (held -96.1%, constant -74.5%, other times -88.2%) p 0.0143 | depth -62.4% (constant -43.7%) p 0.9393 | log growth -0.75 (held -2.07, constant -0.49, other -1.15) p 0.0107 | smaller fall than constant 17%, more 38%
+Storm network 0.5%         share 0.88 | largest fall -93.5% (held -96.1%, constant -93.2%, other times -93.7%) p 0.1214 | depth -70.1% (constant -69.0%) p 0.5786 | log growth -1.62 (held -2.07, constant -1.59, other -1.67) p 0.0857 | smaller fall than constant 35%, more 40%
+Storm index 0.5%           share 0.91 | largest fall -93.9% (held -96.1%, constant -93.7%, other times -94.0%) p 0.2571 | depth -70.8% (constant -70.1%) p 0.6821 | log growth -1.66 (held -2.07, constant -1.66, other -1.70) p 0.1429 | smaller fall than constant 34%, more 36%
+PRIMARY {'detection_p': 0.8030984507746127, 'protection_p': 0.11785714285714285, 'holm': [0.8030984507746127, 0.2357142857142857], 'growth_not_lower': False}
+Storm network (98)         share 0.87 | largest fall -44.7% (held -49.7%, constant -44.3%, other times -45.1%) p 0.2717 | depth -16.2% (constant -15.6%) p 0.4804 | log growth +0.65 (held +0.72, constant +0.69, other +0.66) p 0.6217 | smaller fall than constant 39%, more 31%
+Swing only (98)            share 0.99 | largest fall -49.5% (held -49.7%, constant -49.2%, other times -49.3%) p 0.8152 | depth -18.2% (constant -18.2%) p 0.3109 | log growth +0.72 (held +0.72, constant +0.71, other +0.71) p 0.0826 | smaller fall than constant 6%, more 27%
+Volatility (98)            share 0.84 | largest fall -39.5% (held -49.7%, constant -42.1%, other times -42.7%) p 0.0565 | depth -15.8% (constant -14.4%) p 0.9870 | log growth +0.61 (held +0.72, constant +0.70, other +0.69) p 1.0000 | smaller fall than constant 70%, more 23%
+200-day average (98)       share 0.62 | largest fall -41.7% (held -49.7%, constant -30.9%, other times -43.3%) p 0.2457 | depth -20.6% (constant -8.5%) p 0.9413 | log growth +0.35 (held +0.72, constant +0.70, other +0.52) p 0.8696 | smaller fall than constant 29%, more 15%
+Stop-loss (98)             share 0.73 | largest fall -42.2% (held -49.7%, constant -36.8%, other times -45.6%) p 0.0826 | depth -19.2% (constant -11.5%) p 0.8326 | log growth +0.44 (held +0.72, constant +0.70, other +0.56) p 0.8783 | smaller fall than constant 37%, more 20%
+{'Swing only': {'auc': 0.5855199785569319, 'low': 0.5359128956997223, 'high': 0.635114055825514, 'p_chance': 0.0009995002498750624}, 'Storm network': {'auc': 0.5783675127884136, 'low': 0.5473989026871079, 'high': 0.6078011841941597, 'p_chance': 0.0004997501249375312, 'gain_over_swing': -0.007152465768518357, 'p_gain': 0.6281859070464768, 'gain_low': -0.0560089177235324, 'gain_high': 0.04374806757831078}}
+python3.14 -B code/eval11.py  232.34s user 7.66s system 168% cpu 2:22.74 total

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -113,6 +113,28 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-40-joint.svg](study-40-joint.svg) | Study plate 40: joint model (SVG) |
 | [study-41-skill.pdf](study-41-skill.pdf) | Study plate 41: skill of a forecast (PDF) |
 | [study-41-skill.svg](study-41-skill.svg) | Study plate 41: skill of a forecast (SVG) |
+| [study-42-storm.pdf](study-42-storm.pdf) | Study plate 42: recognizing great falls and limiting losses (PDF) |
+| [study-42-storm.svg](study-42-storm.svg) | Study plate 42: recognizing great falls and limiting losses (SVG) |
+| [study-43-survivors.pdf](study-43-survivors.pdf) | Study plate 43: coins that failed (PDF) |
+| [study-43-survivors.svg](study-43-survivors.svg) | Study plate 43: coins that failed (SVG) |
+| [study-44-stormnet.pdf](study-44-stormnet.pdf) | Study plate 44: storm network (PDF) |
+| [study-44-stormnet.svg](study-44-stormnet.svg) | Study plate 44: storm network (SVG) |
+| [study-45-atlas.pdf](study-45-atlas.pdf) | Study plate 45: map of all approaches (PDF) |
+| [study-45-atlas.svg](study-45-atlas.svg) | Study plate 45: map of all approaches (SVG) |
+| [study-46-blockchain.pdf](study-46-blockchain.pdf) | Study plate 46: how Bitcoin works (PDF) |
+| [study-46-blockchain.svg](study-46-blockchain.svg) | Study plate 46: how Bitcoin works (SVG) |
+| [study-47-growth.pdf](study-47-growth.pdf) | Study plate 47: returns (PDF) |
+| [study-47-growth.svg](study-47-growth.svg) | Study plate 47: returns (SVG) |
+| [study-48-danger.pdf](study-48-danger.pdf) | Study plate 48: measures of risk (PDF) |
+| [study-48-danger.svg](study-48-danger.svg) | Study plate 48: measures of risk (SVG) |
+| [study-49-rules.pdf](study-49-rules.pdf) | Study plate 49: classical strategies (PDF) |
+| [study-49-rules.svg](study-49-rules.svg) | Study plate 49: classical strategies (SVG) |
+| [study-50-learning.pdf](study-50-learning.pdf) | Study plate 50: regression and trees (PDF) |
+| [study-50-learning.svg](study-50-learning.svg) | Study plate 50: regression and trees (SVG) |
+| [study-51-textnets.pdf](study-51-textnets.pdf) | Study plate 51: neural networks (PDF) |
+| [study-51-textnets.svg](study-51-textnets.svg) | Study plate 51: neural networks (SVG) |
+| [study-52-honesty.pdf](study-52-honesty.pdf) | Study plate 52: honest tests (PDF) |
+| [study-52-honesty.svg](study-52-honesty.svg) | Study plate 52: honest tests (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -278,6 +300,22 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 **A forecast must be fairly good before it is worth money, and a proof takes years.** The line shows the median of 400 made-up forecasters for each quality, dots our models. The right part gives the time until chance can be excluded.
 
+### 3.37 Recognizing great falls
+
+**Our rhythm-free price network did not beat chance on 483 coins.** Left: area under the ROC curve with 95% range; right: largest fall (converted from mean log drawdown across 98 markets) against a constant share.
+
+### 3.38 Coins that failed
+
+**The median coin lost 87%.** Red bars mark histories that ended early. The right part compares two strategies with five survivors and with all 551 eligible coins.
+
+### 3.39 Storm network
+
+**From the price to the chance of a great fall to the share held.** Changes smaller than 20 percentage points are ignored.
+
+### 3.40 Textbook
+
+**Eight plates explain the ideas behind all approaches:** a map, Bitcoin, returns, risk, classical strategies, learning from data, neural networks and honest tests. Prices and results are real; the examples for regression, trees, one unit and overfitting are made up.
+
 ## 4. Numerical provenance
 
 Table 2 identifies every data source. The [inputs](inputs/) directory holds the original report manifest and only the four files the renderer consumes. The manifest also lists files not copied here. The renderer verifies each consumed file against its entry. Repository observations come from [data](../../data/README.md). Static labels and diagram parameters describe the frozen study, not additional fitted inputs.
@@ -318,6 +356,12 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 39 | [timeline10.json](../../research/round-10-strategy/timeline10.json), entry `chimpanzees` | The same for the joint model. |
 | 40 | [timeline10.json](../../research/round-10-strategy/timeline10.json) | Price in dollars, every fifth trading day; asset held between two changes. |
 | 41 | [skill10.json](../../research/round-10-strategy/skill10.json) | Base-2 logarithm of end value over that of holding bitcoin; months until a correlation is significant at 5% with 80% power. |
+| 42 | [eval11.json](../../research/round-11-strategy/eval11.json) | Area under the ROC curve with range from 2,000 resamplings of quarters; largest fall converted from mean log drawdown in percent. |
+| 43 | [textbook11.json](../../research/round-11-strategy/textbook11.json), [fair11.json](../../research/round-11-strategy/fair11.json) | Number of coins by end value of one dollar; end values of strategies. |
+| 44, 45, 50, 51 | Programs of the strategy tests, made-up examples | Layers, weights and rules; schematic drawings. |
+| 46 | Rules of the Bitcoin protocol | New coins per day and dates of the halvings, those after 2024 estimated. |
+| 47 | [rhythm9.json](../../research/round-9-strategy/rhythm9.json) | Price in dollars, every tenth trading day; arithmetic of gains and losses. |
+| 48, 49, 52 | [textbook11.json](../../research/round-11-strategy/textbook11.json) | Price, highest price so far, returns over 21 trading days, shares held by three rules, random strategies, 1,712 shifts of the joint model. |
 
 ## 5. Original figure assessment
 

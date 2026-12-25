@@ -1,0 +1,33 @@
+# Round 11: can great falls be seen coming WITHOUT a four-year rhythm? (plan, 2026-12-24, before any result of this round)
+Commission of 2026-12-24. Aim: limit losses and recognize threatening falls, with a general model: no halving, no wave, no calendar, nothing chosen by looking at Bitcoin since 2020.
+
+**Known before this plan:** everything in rounds 5 to 10. Bitcoin since 2020 has been looked at many times; results there are never blind. Market stress was out before both crashes. The 200-day average ended at $0.7 million on Bitcoin. On 98 markets the warnings of round 10 did not help. Nobody has looked at the coins of Binance (part C), at leverage at Bitfinex and Binance, or at option volatility (part D) for this purpose.
+**Prior art:** scaling by volatility (Moreira/Muir 2017, against it Cederburg et al. 2020), 200-day average and volatility targeting in slow and fast falls (Girgin 2026), stop-loss rules, bubble models with a critical time (Wheatley et al. 2019; Shu/Zhu 2020 report failure in fast falls), slow falls forecastable, sudden ones not (Malladi 2026), open positions before crashes (Tran et al. 2026).
+
+## A. First a check of our own claim
+1. The paper calls the smaller largest fall of the joint model (36% against 53%) its solid result. Whoever is out of the market on 47% of days falls less by itself. **Test:** the same calls moved in time (all shifts of 21 days and more): share with a largest fall at least as small. The same for the leading model and for market stress. Whatever comes out goes into the paper.
+
+## B. The models (all walk forward; new each January; only outcomes known on that day)
+**Target.** GREAT FALL: within the next 30 calendar days the price closes at least 1.5 of its own usual 30-day swings below today's close. Swing = root of 30-day (21 trading days) exponentially weighted squared daily changes, half-life 30 days, as in rounds 6 to 10. The same definition for every market.
+2. **SWING ONLY** (opponent): logistic regression on three inputs: swing of 1 month against 1 year, of 3 months against 2 years, and today's swing against its own past average.
+3. **STORM NETWORK (PRIMARY):** the 14 inputs of the bubble network (shape of the price only), layers 14-24-12-1 with tanh and a sigmoid, trained on the 98 markets and on all coins of part C known by then; 3 runs of 5 networks; loss: logarithmic score.
+4. **MARKET ALARM:** logistic regression on the six stress inputs (banks, bonds, expected volatility), trained on the mean of the outcomes of all coins and Bitcoin.
+5. **LEVERAGE ALARM** (Bitcoin only, from 2019): logistic regression on: borrowed long positions at Bitfinex against their 1-year average and their change over 30 days; borrowed shorts likewise; funding rate of the last 30 days; open positions in futures (from 2020-09) and expected volatility from options against actual swing (from 2021-03). Missing series are neutral until 250 days are known.
+6. **STORM INDEX:** mean of the log odds of 3, 4 and, for Bitcoin, 5, each minus its own usual value. Equal weights, no fitting.
+
+**From chance to position, without a tuned threshold.** Share held = usual frequency / chance, at most 1. If a great fall is twice as likely as usual, half is held. The rest is in US Treasury bills. The position changes only if the target is at least 0.2 away. Trade one close later. Costs 0.2% of the amount moved for coins, 0.05% for the 98 markets, bills 0.02%.
+Classical opponents with the same trading rules: **VOLATILITY** (share = usual swing / present swing, at most 1), **200-DAY AVERAGE** (in above, out below), **STOP-LOSS** (out 1.5 swings below the highest close since entry, back in at a new 30-day high), **CONSTANT SHARE** (always the average share of the model under test).
+
+## C. The blind test: every coin ever traded against Tether at Binance
+7. All pairs with Tether since August 2017, also the 262 that were delisted; without pairs of stable coins, fiat money, gold, leveraged tokens and shares, and without Bitcoin and the five coins of earlier rounds. A coin counts from one year of prices on; after a delisting the last price stays and the money goes into bills at that price. Period: 2019-01-01 to 2026-12-23.
+8. **Primary test 1, DETECTION:** area under the ROC curve (0.5 = chance, 1 = perfect) of the STORM NETWORK over all coin-days, against SWING ONLY. p from resampling whole calendar quarters (all coins of a quarter together), 2,000 times.
+9. **Primary test 2, PROTECTION:** mean over the coins of the largest fall (as a logarithm) with the STORM NETWORK, against the same positions moved in time, all coins together by the same number of days. p from all shifts in steps of 7 days, at least 28 days. Success only if p < 0.05 AND the mean growth is not lower than that of the CONSTANT SHARE.
+10. Secondary: the same for 4 and 6 and for the classical opponents; the 98 markets 2014 to 2026; share of coins with a smaller fall; costs of 0.5%.
+
+## D. Bitcoin, 2020-01-02 to 2026-12-23 (not blind)
+11. All models as in B with bills, and with world shares instead of bills; end value, largest fall, average depth below the last high, mean of the worst 5% of 30-day returns; each against CONSTANT SHARE and against itself at other times. Detection of falls of 20% within 7 and 30 days as in round 9.
+12. **Rhythm-free strategy against the joint model:** hold Bitcoin with the share of the STORM INDEX. Is its largest fall smaller than that of the joint model? Reported whatever comes out.
+13. Three great falls of all time in detail: March 2020, May 2021, June 2022, and the fall since October 2025: chance of each alarm on the days before.
+
+## Judging
+Two primary tests, Holm correction for two. "Great falls can be seen coming without the rhythm" only if test 1 AND test 2 succeed. If only 1: "danger can be measured, but it does not pay". If neither: "not with these data". No second wave of models on Bitcoin in this round; follow-up ideas go to the outlook. Afterwards independent recalculation by an agent of another model family.

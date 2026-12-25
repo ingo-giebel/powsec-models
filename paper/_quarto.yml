@@ -1,6 +1,9 @@
 project:
   type: default
 
+filters:
+  - index.lua
+
 format:
   arxiv-pdf:
     pdf-engine: xelatex

@@ -1,0 +1,19 @@
+Either alarm in bitcoin 0.53
+    largest_fall {'own': -0.3638, 'median_at_other_times': -0.6548, 'p': 0.0035}
+    mean_depth {'own': -0.0927, 'median_at_other_times': -0.2585, 'p': 0.0257}
+    worst_months {'own': -0.1566, 'median_at_other_times': -0.2826, 'p': 0.0006}
+    end {'own': 4542986.6354, 'median_at_other_times': 385044.1623, 'p': 0.0058}
+    constant shares {'largest_fall': -0.5652, 'mean_depth': -0.1829, 'worst_months': -0.2134, 'end': 517708.9647}
+Rhythm + bubble network in bitcoin 0.67
+    largest_fall {'own': -0.5306, 'median_at_other_times': -0.7195, 'p': 0.1512}
+    mean_depth {'own': -0.1683, 'median_at_other_times': -0.2721, 'p': 0.1384}
+    worst_months {'own': -0.2493, 'median_at_other_times': -0.2961, 'p': 0.0239}
+    end {'own': 3251834.7046, 'median_at_other_times': 464081.3781, 'p': 0.0152}
+    constant shares {'largest_fall': -0.6333, 'mean_depth': -0.2213, 'worst_months': -0.2448, 'end': 588046.176}
+Market stress and credit in bitcoin 0.72
+    largest_fall {'own': -0.5321, 'median_at_other_times': -0.7363, 'p': 0.0047}
+    mean_depth {'own': -0.1526, 'median_at_other_times': -0.2814, 'p': 0.0082}
+    worst_months {'own': -0.2271, 'median_at_other_times': -0.2999, 'p': 0.0018}
+    end {'own': 2581941.1498, 'median_at_other_times': 394982.7053, 'p': 0.0018}
+    constant shares {'largest_fall': -0.6552, 'mean_depth': -0.2339, 'worst_months': -0.2555, 'end': 608132.0182}
+{'largest_fall': -0.7659514573350369, 'mean_depth': -0.30628332213980214, 'worst_months': -0.3205220706942834, 'end': 679308.3573487012}

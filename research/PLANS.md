@@ -2,7 +2,7 @@
 title: "PoW Security Models plans of the forecast tests"
 document_type: "evidence"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -73,5 +73,6 @@ Table 1 lists the plans. All times are Central European Time on December 23, 202
 | Its [second wave](round-8-strategy/PLAN-B.txt), written after the first results | `fc12417e0decaa6b478715e35abe0e5830383d156f81da2e3b5937b14748574a` | 19:10:18 | 19:10:32 | Nothing |
 | [Strategy test 5](round-9-strategy/PLAN.txt) | `a24c5e3a657b58ccfbed1865d32e5080dc9551c41f33488494b235c7abe07a78` | 19:57:36 | 20:00:34 | Line 2: a name and a reference removed |
 | [Strategy test 6](round-10-strategy/PLAN.txt) | `33679f095989c4d6e2a5c01c7cd1aee73e9de007a8ae8f99b1e64a6385d953c4` | 21:03:55 | 21:06 | Line 2: a name and a reference removed |
+| [Strategy test 7](round-11-strategy/PLAN.txt) | `2e20bd8ee53ce4498b06c77f5de4a280fbd05902583846295682d014948cf43c` | 22:58:23 | 23:00 | Line 2: a name and a reference removed |
 
 The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1, 3, 4 and 5 and of the strategy tests; the one of round 1 also covers round 2. The logs of the networks of round 4, of the value of a forecast and of the first strategy test use UTC, one hour behind the times above. They also list the hashes of programs, data and results.

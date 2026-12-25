@@ -2,7 +2,7 @@
 title: "PoW Security Models data sources of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -28,12 +28,12 @@ Table 1 lists the sources. The first comparison and the development of round 1 u
 |---|---|---:|---|---|
 | Coinbase Exchange | Daily prices and volume of Bitcoin and six other coins | 12 | 23 | [Candles](https://docs.cdp.coinbase.com/api-reference/exchange-api/rest-api/products/get-product-candles) |
 | Bitstamp | Daily prices of Bitcoin and six other coins; for rounds 4 and 5 and the strategy tests, prices of Bitcoin and five other coins by the hour and of Bitcoin by five minutes | 21 | 23, 24 | [OHLC data](https://www.bitstamp.net/api/) |
-| Bitfinex | Daily prices of six other coins, as a third reference | 8 | 23 | [Candles](https://docs.bitfinex.com/reference/rest-public-candles) |
-| Binance | Prices of 16 other coins by the hour, in the dollar token USDT, only to train the large network of round 5; funding rate of its Bitcoin future | 24 | 24 | [Public archive](https://data.binance.vision/), [description](https://github.com/binance/binance-public-data) |
+| Bitfinex | Daily prices of six other coins, as a third reference; borrowed positions in Bitcoin | 9 | 23, 24 | [Candles](https://docs.bitfinex.com/reference/rest-public-candles) |
+| Binance | Prices of 16 other coins by the hour, in the dollar token USDT, only to train the large network of round 5; funding rate of its Bitcoin future; daily prices of all 803 pairs with USDT, also delisted ones; open positions in futures | 26 | 24 | [Public archive](https://data.binance.vision/), [description](https://github.com/binance/binance-public-data) |
 | Coin Metrics | Fees, block counts, mining power, exchange flows, supply and further daily series | 16 | 23, 24 | [Community data](https://docs.coinmetrics.io/access-our-data/api) |
 | mempool.space | Difficulty adjustments and one block height | 4 | 23 | [REST](https://mempool.space/docs/api/rest) |
 | litecoinspace.org | The same for Litecoin | 2 | 23 | [Site](https://litecoinspace.org/) |
-| Deribit | Index of the swings expected by option traders (DVOL) | 2 | 23 | [Documentation](https://docs.deribit.com/) |
+| Deribit | Index of the swings expected by option traders (DVOL) | 3 | 23, 24 | [Documentation](https://docs.deribit.com/) |
 | Bybit | Funding rates of two futures contracts | 2 | 23 | [Funding rates](https://bybit-exchange.github.io/docs/v5/market/history-fund-rate) |
 | US Treasury | Yields for two and ten years, real yield for ten years, cash balance of the government | 34 | 24 | [Yields](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve), [cash balance](https://fiscaldata.treasury.gov/api-documentation/) |
 | Federal Reserve Board | Balance sheet and dates of the interest-rate meetings; money supply M2; distribution of household wealth | 14 | 24 | [Data download](https://www.federalreserve.gov/datadownload/), [meetings](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) |
@@ -93,7 +93,7 @@ In the strategy tests, three kinds of data are missing because the servers refus
 
 ## 5. Files
 
-The list [inputs.csv](inputs.csv) holds 337 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Four files are copies of earlier ones. Two tables of the strategy tests are Excel files that we converted from an older format.
+The list [inputs.csv](inputs.csv) holds 341 files. For each it gives the original path, size, SHA-256, provider, first and last day, time of retrieval in UTC and the program that downloads it. Two files are prices after repair, and one is the record of these repairs; the download program writes all three. Four files are copies of earlier ones. Two tables of the strategy tests are Excel files that we converted from an older format.
 
 ## 6. What differs in a new download
 

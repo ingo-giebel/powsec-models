@@ -1,0 +1,563 @@
+{
+ "strategies": {
+  "Storm network | bills": {
+   "share": 0.8196036494709692,
+   "changes": 65,
+   "end": 1074715.9940081062,
+   "fall": -0.6793161805934056,
+   "depth": -0.23517703171993246,
+   "worst_months": -0.24490953947231153,
+   "constant": {
+    "end": 592436.7242129125,
+    "fall": -0.6850502997352114,
+    "depth": -0.25505613434975977,
+    "worst_months": -0.26778588655450286
+   },
+   "p": {
+    "fall": 0.329246935201401,
+    "depth": 0.1138353765323993,
+    "worst_months": 0.02568593111500292,
+    "end": 0.02568593111500292
+   }
+  },
+  "Swing only | bills": {
+   "share": 0.968792953796644,
+   "changes": 2,
+   "end": 592400.4023993162,
+   "fall": -0.7659514573350369,
+   "depth": -0.3150794498029324,
+   "worst_months": -0.3205220706942835,
+   "constant": {
+    "end": 667100.4138166256,
+    "fall": -0.7533508662940235,
+    "depth": -0.2976680179057108,
+    "worst_months": -0.31156772419282924
+   },
+   "p": {
+    "fall": 0.9994162288382954,
+    "depth": 0.9468768242848803,
+    "worst_months": 0.986573263280794,
+    "end": 0.7501459427904261
+   }
+  },
+  "Market alarm | bills": {
+   "share": 0.857586687526741,
+   "changes": 47,
+   "end": 1055434.25498441,
+   "fall": -0.7236383044642277,
+   "depth": -0.263384037957185,
+   "worst_months": -0.23767820279396207,
+   "constant": {
+    "end": 613681.0995546744,
+    "fall": -0.703765260916212,
+    "depth": -0.2661183077999901,
+    "worst_months": -0.2790855376481634
+   },
+   "p": {
+    "fall": 0.5440747227086982,
+    "depth": 0.30064214827787505,
+    "worst_months": 0.0035026269702276708,
+    "end": 0.03327495621716287
+   }
+  },
+  "Leverage alarm | bills": {
+   "share": 0.8222044613472137,
+   "changes": 44,
+   "end": 430462.7773122796,
+   "fall": -0.7163525595094515,
+   "depth": -0.27622463072726516,
+   "worst_months": -0.2892305475996253,
+   "constant": {
+    "end": 593932.3686686085,
+    "fall": -0.6863620336299141,
+    "depth": -0.2558183744138888,
+    "worst_months": -0.26856293960005595
+   },
+   "p": {
+    "fall": 0.7968476357267951,
+    "depth": 0.6999416228838296,
+    "worst_months": 0.8669001751313485,
+    "end": 0.8237011091652072
+   }
+  },
+  "Storm index | bills": {
+   "share": 0.859277221728596,
+   "changes": 20,
+   "end": 763089.1292727593,
+   "fall": -0.7256306552873583,
+   "depth": -0.26273312365224316,
+   "worst_months": -0.27405688218769014,
+   "constant": {
+    "end": 614595.301774676,
+    "fall": -0.7045764172196768,
+    "depth": -0.26660748564873193,
+    "worst_months": -0.2795860293375858
+   },
+   "p": {
+    "fall": 0.8733216579100992,
+    "depth": 0.2428488032691185,
+    "worst_months": 0.0846468184471687,
+    "end": 0.1284296555750146
+   }
+  },
+  "Volatility | bills": {
+   "share": 0.8006940609798463,
+   "changes": 0,
+   "end": 581395.095812325,
+   "fall": -0.675376976422844,
+   "depth": -0.24949637173465689,
+   "worst_months": -0.26212853136841674,
+   "constant": {
+    "end": 581395.0958123249,
+    "fall": -0.675376976422844,
+    "depth": -0.24949637173465689,
+    "worst_months": -0.26212853136841674
+   },
+   "p": {
+    "fall": 1.0,
+    "depth": 1.0,
+    "worst_months": 1.0,
+    "end": 1.0
+   }
+  },
+  "200-day average | bills": {
+   "share": 0.6617227609811751,
+   "changes": 52,
+   "end": 632636.3212573605,
+   "fall": -0.659504273019462,
+   "depth": -0.281663537189389,
+   "worst_months": -0.23251416027114055,
+   "constant": {
+    "end": 493359.72149322176,
+    "fall": -0.5965725526254747,
+    "depth": -0.20756479900662153,
+    "worst_months": -0.21975900815595328
+   },
+   "p": {
+    "fall": 0.3321657910099241,
+    "depth": 0.45475773496789257,
+    "worst_months": 0.018680677174547577,
+    "end": 0.3234092235843549
+   }
+  },
+  "Stop-loss | bills": {
+   "share": 0.7586993725042784,
+   "changes": 28,
+   "end": 1068078.0438246098,
+   "fall": -0.6298744501290287,
+   "depth": -0.24055746384457427,
+   "worst_months": -0.20772672149972146,
+   "constant": {
+    "end": 555919.7984865754,
+    "fall": -0.6530212107774721,
+    "depth": -0.23702234723564158,
+    "worst_months": -0.24947444183161535
+   },
+   "p": {
+    "fall": 0.13660245183887915,
+    "depth": 0.1687098657326328,
+    "worst_months": 0.0035026269702276708,
+    "end": 0.09807355516637478
+   }
+  },
+  "Storm network | shares": {
+   "share": 0.8196036494709692,
+   "changes": 65,
+   "end": 1144681.9255090621,
+   "fall": -0.6966123614281827,
+   "depth": -0.23938821094359483,
+   "worst_months": -0.25330594330595274,
+   "constant": {
+    "end": 643167.5401513079,
+    "fall": -0.698590389314793,
+    "depth": -0.26023282009900334,
+    "worst_months": -0.27861349686256925
+   },
+   "p": {
+    "fall": 0.3450087565674256,
+    "depth": 0.09807355516637478,
+    "worst_months": 0.013426736719206071,
+    "end": 0.017513134851138354
+   }
+  },
+  "Swing only | shares": {
+   "share": 0.968792953796644,
+   "changes": 2,
+   "end": 614520.2995173015,
+   "fall": -0.7659514573350369,
+   "depth": -0.31251993615107115,
+   "worst_months": -0.3205220706942835,
+   "constant": {
+    "end": 676041.6407184051,
+    "fall": -0.7552946671066144,
+    "depth": -0.29850281321246,
+    "worst_months": -0.313348551302325
+   },
+   "p": {
+    "fall": 0.9994162288382954,
+    "depth": 0.9509632224168126,
+    "worst_months": 0.9877408056042032,
+    "end": 0.7402218330414477
+   }
+  },
+  "Market alarm | shares": {
+   "share": 0.857586687526741,
+   "changes": 47,
+   "end": 1007648.3585923255,
+   "fall": -0.724162843242609,
+   "depth": -0.2635482240959811,
+   "worst_months": -0.25019910958877445,
+   "constant": {
+    "end": 654125.2871487389,
+    "fall": -0.7139681243717068,
+    "depth": -0.27013790784256464,
+    "worst_months": -0.2874970005154926
+   },
+   "p": {
+    "fall": 0.4892002335084647,
+    "depth": 0.22066549912434325,
+    "worst_months": 0.0017513134851138354,
+    "end": 0.04553415061295972
+   }
+  },
+  "Leverage alarm | shares": {
+   "share": 0.8222044613472137,
+   "changes": 44,
+   "end": 508551.10085774615,
+   "fall": -0.722161923357163,
+   "depth": -0.2728728754076633,
+   "worst_months": -0.2928830470849309,
+   "constant": {
+    "end": 643970.8720620889,
+    "fall": -0.6996646986295961,
+    "depth": -0.26091431915324914,
+    "worst_months": -0.2792226623541439
+   },
+   "p": {
+    "fall": 0.7851722124927029,
+    "depth": 0.5732632807939287,
+    "worst_months": 0.7997664915353182,
+    "end": 0.7688266199649737
+   }
+  },
+  "Storm index | shares": {
+   "share": 0.859277221728596,
+   "changes": 20,
+   "end": 848503.6847210829,
+   "fall": -0.7237116925636364,
+   "depth": -0.2624999802863449,
+   "worst_months": -0.2811543510297386,
+   "constant": {
+    "end": 654573.6521017778,
+    "fall": -0.7146371475989368,
+    "depth": -0.27057666506370603,
+    "worst_months": -0.2878923537571256
+   },
+   "p": {
+    "fall": 0.517221249270286,
+    "depth": 0.15469935785172212,
+    "worst_months": 0.06363105662580268,
+    "end": 0.04786923525977817
+   }
+  },
+  "Volatility | shares": {
+   "share": 0.8006940609798463,
+   "changes": 0,
+   "end": 637099.2224732615,
+   "fall": -0.6906836212578232,
+   "depth": -0.2552609505374866,
+   "worst_months": -0.27417576197549537,
+   "constant": {
+    "end": 637099.2224732605,
+    "fall": -0.6906836212578235,
+    "depth": -0.25526095053748654,
+    "worst_months": -0.2741757619754954
+   },
+   "p": {
+    "fall": 1.0,
+    "depth": 1.0,
+    "worst_months": 1.0,
+    "end": 1.0
+   }
+  },
+  "200-day average | shares": {
+   "share": 0.6617227609811751,
+   "changes": 52,
+   "end": 706032.6981514882,
+   "fall": -0.682353572849901,
+   "depth": -0.2903004989844363,
+   "worst_months": -0.24916471990178055,
+   "constant": {
+    "end": 581411.3215040547,
+    "fall": -0.6275153636139486,
+    "depth": -0.2179070265695347,
+    "worst_months": -0.241972400354032
+   },
+   "p": {
+    "fall": 0.4185639229422067,
+    "depth": 0.5359019264448336,
+    "worst_months": 0.030356100408639813,
+    "end": 0.3333333333333333
+   }
+  },
+  "Stop-loss | shares": {
+   "share": 0.7586993725042784,
+   "changes": 28,
+   "end": 975218.8179482267,
+   "fall": -0.6493989610529106,
+   "depth": -0.25034636507362656,
+   "worst_months": -0.22234204410376093,
+   "constant": {
+    "end": 622243.0842646908,
+    "fall": -0.6725110959613022,
+    "depth": -0.24411717396735674,
+    "worst_months": -0.2643926751258704
+   },
+   "p": {
+    "fall": 0.14010507880910683,
+    "depth": 0.2084063047285464,
+    "worst_months": 0.0035026269702276708,
+    "end": 0.1284296555750146
+   }
+  }
+ },
+ "detection": {
+  "1.5 swings in 30 days": {
+   "days": 200,
+   "Storm network": {
+    "auc": 0.6733213820078227,
+    "p": 0.012367491166077738
+   },
+   "Swing only": {
+    "auc": 0.5184028683181225,
+    "p": 0.4664310954063604
+   },
+   "Market alarm": {
+    "auc": 0.663138852672751,
+    "p": 0.030035335689045935
+   },
+   "Leverage alarm": {
+    "auc": 0.513119295958279,
+    "p": 0.36925795053003535
+   },
+   "Storm index": {
+    "auc": 0.6447001303780965,
+    "p": 0.026501766784452298
+   },
+   "Today's swing": {
+    "auc": 0.3727183833116037,
+    "p": 0.8568904593639576
+   }
+  },
+  "20% in 7 days": {
+   "days": 24,
+   "Storm network": {
+    "auc": 0.6848928157589803,
+    "p": 0.03852889667250438
+   },
+   "Swing only": {
+    "auc": 0.5367178447276941,
+    "p": 0.4098073555166375
+   },
+   "Market alarm": {
+    "auc": 0.7232039397450754,
+    "p": 0.010507880910683012
+   },
+   "Leverage alarm": {
+    "auc": 0.6178543839320201,
+    "p": 0.17162872154115585
+   },
+   "Storm index": {
+    "auc": 0.7829760525299343,
+    "p": 0.008756567425569177
+   },
+   "Today's swing": {
+    "auc": 0.5757773271533411,
+    "p": 0.29422066549912435
+   }
+  },
+  "20% in 30 days": {
+   "days": 206,
+   "Storm network": {
+    "auc": 0.6728288771412596,
+    "p": 0.026501766784452298
+   },
+   "Swing only": {
+    "auc": 0.477345219336146,
+    "p": 0.607773851590106
+   },
+   "Market alarm": {
+    "auc": 0.6887231230620647,
+    "p": 0.022968197879858657
+   },
+   "Leverage alarm": {
+    "auc": 0.5418498703807249,
+    "p": 0.2826855123674912
+   },
+   "Storm index": {
+    "auc": 0.6757675494332334,
+    "p": 0.03180212014134275
+   },
+   "Today's swing": {
+    "auc": 0.46660397499110456,
+    "p": 0.6413427561837456
+   }
+  },
+  "30% in 30 days": {
+   "days": 79,
+   "Storm network": {
+    "auc": 0.632896095452981,
+    "p": 0.14664310954063603
+   },
+   "Swing only": {
+    "auc": 0.5831657042334315,
+    "p": 0.26501766784452296
+   },
+   "Market alarm": {
+    "auc": 0.8028987724195954,
+    "p": 0.0035335689045936395
+   },
+   "Leverage alarm": {
+    "auc": 0.5788443152701824,
+    "p": 0.2826855123674912
+   },
+   "Storm index": {
+    "auc": 0.7334123675857586,
+    "p": 0.05123674911660778
+   },
+   "Today's swing": {
+    "auc": 0.5351409231710582,
+    "p": 0.450530035335689
+   }
+  }
+ },
+ "events": {
+  "March 2020": {
+   "Storm network": 0.74,
+   "Market alarm": 2.07,
+   "Leverage alarm": 1.4,
+   "Storm index": 1.27
+  },
+  "May 2021": {
+   "Storm network": 2.36,
+   "Market alarm": 2.06,
+   "Leverage alarm": 6.2,
+   "Storm index": 2.97
+  },
+  "June 2022": {
+   "Storm network": 1.59,
+   "Market alarm": 1.1,
+   "Leverage alarm": 1.13,
+   "Storm index": 1.26
+  },
+  "October 2025": {
+   "Storm network": 1.39,
+   "Market alarm": 0.48,
+   "Leverage alarm": 0.65,
+   "Storm index": 0.77
+  },
+  "today": {
+   "Storm network": 1.45,
+   "Market alarm": 1.17,
+   "Leverage alarm": 1.28,
+   "Storm index": 1.29
+  }
+ },
+ "weights": {
+  "2019": {
+   "borrowed longs against their year": -0.264,
+   "borrowed longs, 30 days": -0.291,
+   "borrowed shorts against their year": -0.539,
+   "borrowed shorts, 30 days": -0.059
+  },
+  "2020": {
+   "borrowed longs against their year": -0.121,
+   "borrowed longs, 30 days": -0.217,
+   "borrowed shorts against their year": 0.162,
+   "borrowed shorts, 30 days": -0.233
+  },
+  "2021": {
+   "borrowed longs against their year": 0.144,
+   "borrowed longs, 30 days": -0.072,
+   "borrowed shorts against their year": 0.012,
+   "borrowed shorts, 30 days": -0.16,
+   "funding rate, 30 days": 0.947
+  },
+  "2022": {
+   "borrowed longs against their year": 0.319,
+   "borrowed longs, 30 days": -0.028,
+   "borrowed shorts against their year": -0.082,
+   "borrowed shorts, 30 days": -0.069,
+   "open positions, 30 days": -0.104,
+   "funding rate, 30 days": 0.7
+  },
+  "2023": {
+   "borrowed longs against their year": 0.342,
+   "borrowed longs, 30 days": 0.212,
+   "borrowed shorts against their year": -0.035,
+   "borrowed shorts, 30 days": -0.132,
+   "open positions, 30 days": -0.043,
+   "open positions against their year": -0.238,
+   "funding rate, 30 days": 0.361,
+   "expected against actual swing": -0.112
+  },
+  "2024": {
+   "borrowed longs against their year": 0.303,
+   "borrowed longs, 30 days": 0.231,
+   "borrowed shorts against their year": -0.013,
+   "borrowed shorts, 30 days": -0.107,
+   "open positions, 30 days": -0.045,
+   "open positions against their year": 0.174,
+   "funding rate, 30 days": 0.457,
+   "expected against actual swing": 0.231
+  },
+  "2025": {
+   "borrowed longs against their year": 0.303,
+   "borrowed longs, 30 days": 0.252,
+   "borrowed shorts against their year": 0.004,
+   "borrowed shorts, 30 days": -0.118,
+   "open positions, 30 days": -0.045,
+   "open positions against their year": 0.26,
+   "funding rate, 30 days": 0.461,
+   "expected against actual swing": 0.237
+  },
+  "2026": {
+   "borrowed longs against their year": 0.262,
+   "borrowed longs, 30 days": 0.288,
+   "borrowed shorts against their year": 0.004,
+   "borrowed shorts, 30 days": -0.162,
+   "open positions, 30 days": -0.119,
+   "open positions against their year": 0.172,
+   "funding rate, 30 days": 0.361,
+   "expected against actual swing": 0.327
+  }
+ },
+ "joint": {
+  "largest_fall": {
+   "own": -0.36377761439344136,
+   "median_at_other_times": -0.654841584153194,
+   "p": 0.0035026269702276708
+  },
+  "mean_depth": {
+   "own": -0.09268218167569389,
+   "median_at_other_times": -0.25846723927523574,
+   "p": 0.02568593111500292
+  },
+  "worst_months": {
+   "own": -0.15657946120296617,
+   "median_at_other_times": -0.2826151355438854,
+   "p": 0.0005837711617046118
+  },
+  "end": {
+   "own": 4542986.635444991,
+   "median_at_other_times": 385044.1622927559,
+   "p": 0.005837711617046118
+  },
+  "constant shares": {
+   "largest_fall": -0.56523798294115,
+   "mean_depth": -0.182882418964178,
+   "worst_months": -0.21343354313525573,
+   "end": 517708.96465479914
+  }
+ }
+}

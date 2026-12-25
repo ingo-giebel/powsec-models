@@ -50,6 +50,7 @@ NETWORKS_5, VALUE_5 = "round5/neural", "round5/value"
 MEMORY_5, SECOND_5 = "round5/short-memory", "round5/lead-check"
 STRATEGY_5, STRATEGY_6, STRATEGY_7 = "round5/strategy", "round6", "round7"
 STRATEGY_8, STRATEGY_9, STRATEGY_10 = "round8", "round9", "round10"
+STRATEGY_11 = "round11"
 STRATEGY_AUDIT, CORRECTION = "round5/strategy-audit", "round5/audit-fold"
 FITS = ["scripts/run_nets.py", "real"]
 TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
@@ -273,6 +274,15 @@ NETWORKS = {
     "round-10-strategy-weights": (STRATEGY_10, ["code/weights10.py", "networks.npz"], None, {}),
     "round-10-strategy-export": (STRATEGY_10, ["code/export10.py"], None, {}),
     "check-round-10": (f"{STRATEGY_10}/check", ["recalc10.py"], None, {}),
+    "round-11-strategy-claim": (STRATEGY_11, ["code/claim11.py"], "claim11.log", {}),
+    "round-11-strategy": (STRATEGY_11, ["code/eval11.py"], "eval11.log", {}),
+    "round-11-strategy-all-coins": (STRATEGY_11, ["code/fair11.py"], "fair11.log", {}),
+    "round-11-strategy-best-coin": (STRATEGY_11, ["code/bestcoins11.py"], None, {}),
+    "round-11-strategy-bitcoin": (STRATEGY_11, ["code/bitcoin11.py"], "bitcoin11.log", {}),
+    "round-11-strategy-textbook": (STRATEGY_11, ["code/textbook11.py"], None, {}),
+    "round-11-strategy-export": (STRATEGY_11, ["code/export11.py"], None, {}),
+    "check-round-11": (f"{STRATEGY_11}/check", ["recalc11.py"], None, {}),
+    "check-round-11-second-pass": (f"{STRATEGY_11}/check", ["recalc11d.py"], None, {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),
@@ -291,6 +301,10 @@ NETWORK = {
     "round-7-strategy-fetch": (STRATEGY_7, ["code/fetch7.py", "data"], None, {}),
     "round-7-strategy-fetch-more": (STRATEGY_7, ["code/fetch7b.py", "data"], None, {}),
     "round-7-strategy-fetch-jobs": (STRATEGY_7, ["code/fetch7c.py", "data"], None, {}),
+    "round-11-strategy-fetch-coins": (STRATEGY_11, ["code/fetch11.py", "coins"], None, {}),
+    "round-11-strategy-fetch-metrics": (STRATEGY_11, ["code/fetch11.py", "metrics"], None, {}),
+    "round-11-strategy-fetch-dvol": (STRATEGY_11, ["code/fetch11.py", "dvol"], None, {}),
+    "round-11-strategy-fetch-margin": (STRATEGY_11, ["code/fetch11.py", "margin"], None, {}),
 }  # fmt: skip
 STEPS = OFFLINE | NETWORKS | NETWORK
 # A program without data must stop at a missing file, argument or connection, never earlier.
@@ -450,6 +464,8 @@ def prepare(work, inputs=None, results=False):
         f"{STRATEGY_5}/data",
         f"{STRATEGY_6}/data",
         f"{STRATEGY_7}/data/xlsx",
+        f"{STRATEGY_11}/data",
+        f"{STRATEGY_11}/check",
     ):
         (work / folder).mkdir(parents=True, exist_ok=True)
     link(REPOSITORY, work / "repository")

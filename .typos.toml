@@ -9,7 +9,10 @@ extend-exclude = [
 ]
 
 [default]
-extend-ignore-re = ["\\b[mp]?[0-9a-f]{7,64}\\b"]
+extend-ignore-re = [
+  "\\b(?:[mp]|image)?[0-9a-f]{7,64}\\b",
+  "DejaVuSans-[0-9a-f]+",
+]
 
 [default.extend-words]
 AER = "AER"
@@ -28,6 +31,7 @@ Ofer = "Ofer"
 Rech = "Rech"
 SHS = "SHS"
 SHW = "SHW"
+TRU = "TRU"
 Scheule = "Scheule"
 Shepperd = "Shepperd"
 Shiping = "Shiping"

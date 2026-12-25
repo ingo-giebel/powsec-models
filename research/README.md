@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -26,6 +26,8 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 **Leaving Bitcoin when either the leading model or market stress warns** gave $4.54 million and a smaller largest fall ([sixth test](round-10-strategy/README.md)). The larger gain comes almost entirely from 2021, and on 98 other markets the warnings did not help.
 
+**Our rhythm-free price network did not warn of great falls on coins** ([seventh test](round-11-strategy/README.md)). Tested on 483 coin histories (171 ended early), it did no better than chance. Including failed coins across all 551 eligible Binance pairs also erased an earlier lead: a strategy that had made $18 million with five large coins ends at $49.
+
 ## 2. What you can verify, and what not
 
 **The order of our work rests on our own records.** We did not publish the plans before the runs. According to our log and to file dates, each plan came first; [PLANS](PLANS.md) gives the times and one case in which they are too close to tell. Nobody outside can verify them.
@@ -38,7 +40,7 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 
 ## 3. Run it again
 
-Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of rounds 4 and 5 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the third to sixth strategy tests PyTorch, the third also `openpyxl`, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names the programs that it could not try, except the one that needs `beautifulsoup4`, because that one stops earlier for lack of data.
+Run these commands from the repository root with `uv` installed. The check programs need one package more than the paper, `statsmodels`. The networks of rounds 4 and 5 also need PyTorch (`torch`; we used 2.16.0) and an Apple graphics chip, the third to seventh strategy tests PyTorch, the third also `openpyxl`, the risk models a C compiler, and the economic data the tool `pdftotext`. One audit program needs `beautifulsoup4`. Without them, the other programs still run; `start` names the programs that it could not try, except the one that needs `beautifulsoup4`, because that one stops earlier for lack of data.
 
 ```sh
 export UV_PROJECT_ENVIRONMENT="$PWD/scratch/research-venv"
@@ -66,7 +68,7 @@ We repeated the three strategy tests, their audit and their correction on that d
 
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 568 files, 386 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 85 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 17 files are outputs that had not been kept; we wrote them again with the published programs.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 595 files, 412 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 86 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 17 files are outputs that had not been kept; we wrote them again with the published programs.
 
 Two programs are new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) and [fetch.py](round-5-strategy/fetch.py) replace download programs that were not kept.
 
@@ -105,6 +107,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-8-strategy](round-8-strategy/README.md) | Strategy test 4: daily calls against chance, crude rules, other settings, combined networks |
 | [round-9-strategy](round-9-strategy/README.md) | Strategy test 5: value of the calls, bubble network, leading model |
 | [round-10-strategy](round-10-strategy/README.md) | Strategy test 6: joint model, other coins, 98 other markets, outlook |
+| [round-11-strategy](round-11-strategy/README.md) | Strategy test 7: alarms without a rhythm, 483 coins with the failed ones |
 | [strategy-live](strategy-live/README.md) | Live record of thirteen frozen strategies with play money |
 | [STRATEGIES](STRATEGIES.md) | Every strategy of the first three tests with its result, written by a program |
 | [checks](checks/README.md) | Second programs, stress tests, audits and checks of the simulation |

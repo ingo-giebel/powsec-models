@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.107.0"
+version: "0.108.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261224-019
+
+```yaml
+id: "CHG-20261224-019"
+date: "2026-12-24"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - ".typos.toml"
+  - "README.md"
+  - "VISION.html"
+  - "paper"
+  - "programs/python"
+  - "research"
+breaking: false
+```
+
+The paper tests a rhythm-free price network for great falls (no better than chance on 483 coins), repeats the strategies with other coins including delisted Binance pairs (the lead disappears), and gets a short textbook in pictures, all terms from A to Z and an index. No published forecast changed.
 
 ## CHG-20261224-018
 

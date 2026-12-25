@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.10.0"
+version: "0.11.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -26,13 +26,15 @@ Table 1 maps each entry of this directory to its responsibility.
 | [`_extensions`](_extensions) | Quarto `arxiv` format extension templates, partials, and Lua shortcodes |
 | [`_quarto.yml`](_quarto.yml) | Quarto project and `arxiv-pdf` build configuration |
 | [arxiv.sty](arxiv.sty) | LaTeX preprint style package |
-| [`figures`](figures/README.md) | Forty-one figures drawn from the sealed report and the forecast results, and the four original figures of the simulation program (`fig1`--`fig4`) |
+| [`figures`](figures/README.md) | Fifty-two figures drawn from the sealed report and the forecast results, and the four original figures of the simulation program (`fig1`--`fig4`) |
 | [orcidlink.sty](orcidlink.sty) | LaTeX macro package for ORCID author links |
 | [paper.pdf](paper.pdf) | Compiled standalone `v2.1.0` follow-up manuscript PDF |
 | [paper.qmd](paper.qmd) | Manuscript source with all sections, tables, figures and appendices |
 | [paper.tex](paper.tex) | Rendered LaTeX source for the arXiv submission bundle |
 | [preamble.tex](preamble.tex) | LaTeX preamble packages (`amsmath`, `amssymb`, `mathtools`, `bm`, `booktabs`, `longtable`, `graphicx`, `placeins`) and float rules |
-| [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (55 entries extracted from canonical CSL-JSON records in `literature/`, the February study, and 38 references for the forecasts, the value of a call and the outlook, checked against Crossref or arXiv and not part of the literature search) |
+| [index-terms.csv](index-terms.csv) | Terms of the index with the words that mark them in the text |
+| [index.lua](index.lua) | Filter that sets the marks of the index |
+| [references.bib](references.bib) | Primary-source-verified BibTeX bibliography (55 entries extracted from canonical CSL-JSON records in `literature/`, the February study, and 44 references for the forecasts, the value of a call, alarms and the outlook, checked against Crossref or arXiv and not part of the literature search) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Reproduce the empirical artifacts

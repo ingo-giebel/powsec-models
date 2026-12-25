@@ -2,7 +2,7 @@
 title: "PoW Security Models known issues of the forecast research"
 document_type: "evidence"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -209,6 +209,13 @@ An audit rebuilt the three tests and found the errors in entries 80 and 93. Tabl
 | 104 | In the fifth test, the comparison with files that end on December 30, 2022 did not cut the files of the 98 markets. | We repeated it [with these files cut too](checks/round-9-second-program/README.md). All forecasts are identical. |
 | 105 | The joint model of the sixth test rests on something seen in the same years: market stress was out before both crashes. | Hindsight. Its live record begins with the signal of December 24, 2026. |
 | 106 | The network of the fifth test dated the closes of 18 of its 98 markets in UTC, some one day too early. | No outcome crossed the turn of a year, so no network saw a value too early. The sixth test uses the days of the exchange. |
-| 107 | The five other coins are still traded today. | Coins that failed are missing. Results of the basket and of the best coin are too good. |
+| 107 | The five other coins are still traded today. | Coins that failed are missing. Results of the basket and of the best coin are too good. The [seventh test](round-11-strategy/README.md) repeats them with all coins: the lead disappears. |
 | 108 | In the sixth test, the 98 markets have no costs for rolling futures and no dividends for share indices. | Holding is therefore measured too low for indices and wrongly for some raw materials. This favors the warnings, which still did not help. |
 | 109 | `trade_signal.py` uses other hours and a simpler forecast for shares than the tests. | With it, the joint model ends at $2.6 million, the leading model at $2.7 million; the largest fall is 38% against 55%. |
+| 110 | The seventh test uses only Binance USDT pairs, requiring 252 prior sessions for the basket (551 histories) and 126 test days for the storm test (483 histories). | Coins that never reached Binance or failed within their first year and a half are missing. True losses across all coins are likely deeper. |
+| 111 | In the seventh test, fractional target shares (`eval11.py`, `bitcoin11.py`) are restored daily without drift fees; costs apply when target shares change (while the monthly basket rebalances on decision days). | The same simplification holds for the constant-share and shifted benchmarks compared against those fractional rules. |
+| 112 | The usual swing of the volatility rule is a median over all past days. For Bitcoin, it still contains the wild early years. | On Bitcoin, the rule never changed its share since 2020 (always 80%). The figure of the textbook therefore shows a livelier version and says so. We did not tune the tested one. |
+| 113 | In the seventh test, a delisted coin is marked as sold at its final recorded close (`LAST`), and proceeds move to Treasury bills once the series ends. | Using the final recorded close is a retrospective convention rather than a guaranteed live exit; realized recovery on delistings is often lower. |
+| 114 | In the seventh test, Binance coins are timestamped at midnight UTC, whereas Bitcoin, the five earlier coins and US series use the 16:00 New York close (three or four hours earlier), and foreign indices use their own local closes. | The basket combines series marked a few hours apart, so its trades could not all execute at one instant. |
+| 115 | In `eval11.py`, suspended quotes freeze signals before the one-day execution lag and before circular rotation; shifts wrap modulo each series' length minus 56 over active listing windows, and `storm11.py` clips 30% single-day jumps in foreign training labels as well as inputs. | One actual 200-day-average coin trade (suspended `KEY` on February 13, 2023), eight closed-session foreign volatility changes, and 561 coin / 5,311 foreign shifted volatility changes lacked a fresh quote, and short histories wrap on separate lengths. None changes any test verdict. |
+| 116 | In `bitcoin11.py`, detection $p$-values sample every third circular shift, whereas portfolio protection tests every shift. | Across all shifts, the 30%-in-30-day storm-index detection $p$-value is 0.048 instead of 0.051 and the market alarm 0.0012 instead of 0.0035; all other rounded conclusions match. |
