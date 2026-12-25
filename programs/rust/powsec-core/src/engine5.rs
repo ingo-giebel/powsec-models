@@ -131,6 +131,7 @@ fn validate_config(c: &Engine5LiquidityCascadeConfig) -> Result<(), SimulationEr
         || c.maintenance_margin_band > 1.0
         || c.derivatives_cascade_drawdown_trigger >= 1.0
         || c.temporary_impact_exponent_nu > 2.0
+        || c.etf_max_aum_btc < c.etf_initial_aum_btc
         || !(0.0..=1.0).contains(&c.otc_eligible_flow_fraction)
         || c.otc_initial_inventory_used_btc > c.otc_max_inventory_btc
         || ![
@@ -143,6 +144,8 @@ fn validate_config(c: &Engine5LiquidityCascadeConfig) -> Result<(), SimulationEr
             c.otc_max_inventory_btc,
             c.otc_replenishment_btc_per_day,
             c.etf_initial_aum_btc,
+            c.etf_max_aum_btc,
+            c.etf_inflow_return_sensitivity,
             c.etf_outflow_return_sensitivity,
             c.basis_initial_stock_btc,
             c.basis_reversion_rate_per_day,
@@ -294,7 +297,7 @@ impl Engine5State {
         }
         if !self.futures_basis_annual_pct.is_finite()
             || !self.temporary_dislocation.is_finite()
-            || !(0.0..=config.etf_initial_aum_btc).contains(&self.etf_aum_btc)
+            || !(0.0..=config.etf_max_aum_btc).contains(&self.etf_aum_btc)
             || !(0.0..=config.basis_initial_stock_btc).contains(&self.basis_stock_btc)
             || !(0.0..=config.derivatives_open_interest_btc)
                 .contains(&self.derivatives_open_interest_btc)
@@ -415,7 +418,7 @@ pub struct Engine5StepOutput {
     pub interpolated_lagged_log_price: f64,
     /// Exogenous log-price relative to that boundary.
     pub etf_momentum_log_return: f64,
-    /// Spot ETF redemptions in BTC.
+    /// Signed net ETF redemptions in BTC (negative for creations).
     pub q_etf_spot_btc: f64,
     /// Unwound spot hedges in BTC.
     pub q_basis_btc: f64,
@@ -441,13 +444,13 @@ pub struct Engine5StepOutput {
     pub otc_pre_admission_used_btc: f64,
     /// Available OTC capacity before admitting orders in BTC.
     pub otc_headroom_btc: f64,
-    /// Total OTC-eligible sales in BTC before applying the routing fraction.
+    /// Signed eligible BTC orders; only net sales can consume OTC capacity.
     pub q_eligible_btc: f64,
     /// Sales executed off-book in BTC.
     pub q_otc_absorbed_btc: f64,
-    /// Total sales reaching the lit market in BTC.
+    /// Signed orders reaching the lit market in BTC.
     pub q_lit_btc: f64,
-    /// All sales before OTC absorption in BTC.
+    /// Signed orders before OTC absorption in BTC.
     pub q_raw_btc: f64,
     /// Lagged annualized realized volatility used for liquidity contraction.
     pub opening_realized_vol_annual: f64,
@@ -841,12 +844,25 @@ pub(crate) fn advance_engine5_step_with_ablation(
         "interpolated ETF lag",
     )?;
     let etf_momentum_log_return = finite(log_mark - interpolated_lagged_log_price, "ETF momentum")?;
-    let hazard = finite(
-        c.etf_outflow_return_sensitivity * (-etf_momentum_log_return).max(0.0)
-            / state.etf_aum_btc.max(c.min_denominator_btc),
-        "ETF redemption hazard",
-    )?;
-    let q_etf_spot_btc = state.etf_aum_btc * -libm::expm1(-hazard * days);
+    let q_etf_spot_btc = if etf_momentum_log_return > 0.0 && c.etf_inflow_return_sensitivity > 0.0 {
+        let rate = finite(
+            c.etf_inflow_return_sensitivity * etf_momentum_log_return,
+            "ETF creation hazard",
+        )?;
+        let creation = state.etf_aum_btc * -libm::expm1(-rate * days);
+        -creation.min(c.etf_max_aum_btc - state.etf_aum_btc)
+    } else {
+        let rate = c.etf_outflow_return_sensitivity * (-etf_momentum_log_return).max(0.0);
+        let hazard = finite(
+            if c.etf_proportional_outflow_mode {
+                rate
+            } else {
+                rate / state.etf_aum_btc.max(c.min_denominator_btc)
+            },
+            "ETF redemption hazard",
+        )?;
+        state.etf_aum_btc * -libm::expm1(-hazard * days)
+    };
     let unwind = finite(
         c.basis_unwind_btc_per_annual_pct
             * (c.basis_hurdle_annual_pct - state.futures_basis_annual_pct).max(0.0)
@@ -912,7 +928,8 @@ pub(crate) fn advance_engine5_step_with_ablation(
         (state.otc_inventory_used_btc - c.otc_replenishment_btc_per_day * days).max(0.0);
     let otc_replenished_btc = state.otc_inventory_used_btc - otc_pre_admission_used_btc;
     let otc_headroom_btc = (c.otc_max_inventory_btc - otc_pre_admission_used_btc).max(0.0);
-    let q_otc_absorbed_btc = (c.otc_eligible_flow_fraction * q_eligible_btc).min(otc_headroom_btc);
+    let q_otc_absorbed_btc =
+        (c.otc_eligible_flow_fraction * q_eligible_btc.max(0.0)).min(otc_headroom_btc);
     let closing_otc = finite(
         otc_pre_admission_used_btc + q_otc_absorbed_btc,
         "closing OTC inventory",
@@ -932,7 +949,7 @@ pub(crate) fn advance_engine5_step_with_ablation(
     let excess_vol = (opening_realized_vol_annual / btc_vol_annual - 1.0).max(0.0);
     let contraction = finite(
         -c.volatility_depth_decay_alpha * excess_vol
-            - c.velocity_depth_decay_beta * baseline_sell_velocity_ratio,
+            - c.velocity_depth_decay_beta * libm::fabs(baseline_sell_velocity_ratio),
         "liquidity contraction exponent",
     )?;
     let effective_daily_liquidity_usd = if depth_evap_and_corp_gate_enabled {
@@ -951,14 +968,21 @@ pub(crate) fn advance_engine5_step_with_ablation(
     let opening_temporary_dislocation = state.temporary_dislocation;
     let rate = c.temporary_reversion_rate_per_day;
     let forcing = continuous_time_ou_forcing_integral(rate, days)?;
+    // Two-sided creation mode uses the same square-root response on either side of the book.
+    let impact_velocity = if c.etf_inflow_return_sensitivity > 0.0 {
+        libm::copysign(
+            libm::sqrt(libm::fabs(effective_sell_velocity_ratio)),
+            effective_sell_velocity_ratio,
+        )
+    } else {
+        libm::pow(
+            effective_sell_velocity_ratio,
+            c.temporary_impact_exponent_nu,
+        )
+    };
     let closing_temporary_dislocation = finite(
         libm::exp(-rate * days) * opening_temporary_dislocation
-            + c.temporary_impact_eta
-                * libm::pow(
-                    effective_sell_velocity_ratio,
-                    c.temporary_impact_exponent_nu,
-                )
-                * forcing,
+            + c.temporary_impact_eta * impact_velocity * forcing,
         "temporary impact",
     )?;
     let closing_log_btc_price = finite(
@@ -1053,7 +1077,7 @@ pub(crate) fn advance_engine5_step_with_ablation(
     state.squared_return_ring.push_back(square);
     state.squared_return_ring.pop_front();
     state.realized_vol_annual = closing_realized_vol_annual;
-    state.etf_aum_btc -= q_etf_spot_btc;
+    state.etf_aum_btc = (state.etf_aum_btc - q_etf_spot_btc).min(c.etf_max_aum_btc);
     state.basis_stock_btc -= q_basis_btc;
     state.futures_basis_annual_pct = closing_futures_basis_annual_pct;
     state.derivatives_open_interest_btc = closing_oi;
@@ -1844,6 +1868,7 @@ mod tests {
     fn engine5_state_validate_enforces_every_invariant() -> TestResult {
         let f = Fixture::new(|c| {
             c.etf_initial_aum_btc = 10.0;
+            c.etf_max_aum_btc = 10.0;
             c.basis_initial_stock_btc = 5.0;
             c.otc_max_inventory_btc = 8.0;
             c.otc_initial_inventory_used_btc = 2.0;
@@ -2437,6 +2462,7 @@ mod tests {
             c.etf_momentum_window_days = 0.375;
             c.realized_vol_window_days = 0.5;
             c.etf_initial_aum_btc = 10.0;
+            c.etf_max_aum_btc = 10.0;
             c.etf_outflow_return_sensitivity = 5.0;
             c.basis_initial_stock_btc = 10.0;
             c.initial_futures_basis_annual_pct = 5.0;
@@ -2691,6 +2717,59 @@ mod tests {
                 &mut rng,
             );
             assert_eq!(res, expected);
+        }
+        Ok(())
+    }
+    #[test]
+    fn bounded_creation_nets_sellers_and_mirrors_lit_impact() -> TestResult {
+        let mut buy = Fixture::new(|c| {
+            c.etf_initial_aum_btc = 8.0;
+            c.etf_max_aum_btc = 10.0;
+            c.etf_inflow_return_sensitivity = 1.0;
+            c.etf_momentum_window_days = 1.0;
+            c.otc_eligible_flow_fraction = 1.0;
+            c.temporary_impact_eta = 0.25;
+        })?;
+        buy.state.log_price_history[1] = libm::log(MARK) - 1.0;
+        buy.sell(1.0);
+        let out = buy.step(0, 0.0)?;
+        assert_eq!(out.q_etf_spot_btc, -2.0);
+        assert_eq!(buy.state.etf_aum_btc, 10.0);
+        assert_eq!(out.q_otc_absorbed_btc, 0.0);
+        assert_eq!(out.q_lit_btc, -1.0);
+        assert!(out.closing_spot_btc_price_usd > MARK);
+        let mut sell = Fixture::new(|c| {
+            c.etf_inflow_return_sensitivity = 1.0;
+            c.temporary_impact_eta = 0.25;
+        })?;
+        sell.sell(1.0);
+        let other = sell.step(0, 0.0)?;
+        assert_eq!(out.permanent_log_impact, -other.permanent_log_impact);
+        assert_eq!(
+            out.closing_temporary_dislocation,
+            -other.closing_temporary_dislocation
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn fractional_redemptions_are_scale_independent_including_empty_stock() -> TestResult {
+        for stock in [0.0, 0.001, 8.0] {
+            let mut f = Fixture::new(|c| {
+                c.etf_initial_aum_btc = stock;
+                c.etf_max_aum_btc = stock;
+                c.etf_momentum_window_days = 1.0;
+                c.etf_outflow_return_sensitivity = 0.5;
+                c.etf_proportional_outflow_mode = true;
+            })?;
+            f.state.log_price_history[1] = libm::log(MARK) + 1.0;
+            let out = f.step(0, 0.0)?;
+            assert_eq!(out.q_etf_spot_btc, stock * -libm::expm1(-0.5));
+            assert_eq!(f.state.etf_aum_btc, stock - out.q_etf_spot_btc);
+        }
+        for invalid in [f64::NAN, -1.0, f64::INFINITY] {
+            assert!(Fixture::new(|c| c.etf_inflow_return_sensitivity = invalid).is_err());
+            assert!(Fixture::new(|c| c.etf_max_aum_btc = invalid).is_err());
         }
         Ok(())
     }

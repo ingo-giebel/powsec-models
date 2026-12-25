@@ -2,17 +2,33 @@
 title: "PoW Security Models scenario schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models scenario schema fixtures changelog
 
 This changelog records intentional changes in `configuration/fixtures/` and their consequences.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "config"
+scope:
+  - "configuration/fixtures/valid-signed-etf-miner-band.json"
+  - "configuration/fixtures/invalid-negative-miner-band.json"
+  - "configuration/fixtures/invalid-negative-etf-inflow.json"
+breaking: false
+```
+
+Adds one valid two-sided ETF and dispersed miner scenario and two negative `ENG-036` cases for negative inflow sensitivity and tariff half-width.
 
 ## CHG-20261223-001
 

@@ -843,9 +843,25 @@
           "maximum": 365.0
         },
         "etf_outflow_return_sensitivity": {
-          "description": "Daily ETF outflow sensitivity chi_ETF in BTC/(day * log-drawdown).",
+          "description": "Daily ETF outflow sensitivity in BTC per unit log-drawdown, or fractional hazard in proportional mode.",
           "type": "number",
           "minimum": 0.0
+        },
+        "etf_inflow_return_sensitivity": {
+          "description": "Fractional daily creation hazard per unit positive momentum.",
+          "type": "number",
+          "minimum": 0.0,
+          "default": 0.0
+        },
+        "etf_max_aum_btc": {
+          "description": "Custody limit in BTC; defaults to initial AUM and cannot be lower.",
+          "type": "number",
+          "minimum": 0.0
+        },
+        "etf_proportional_outflow_mode": {
+          "description": "Use fractional daily redemption hazard instead of a BTC rate.",
+          "type": "boolean",
+          "default": false
         },
         "basis_initial_stock_btc": {
           "description": "Step-zero CME/futures basis arbitrage hedge stock A_basis_0 in BTC.",
@@ -1094,6 +1110,12 @@
           "description": "All-in electricity tariff in USD/MWh.",
           "type": "number",
           "exclusiveMinimum": 0.0
+        },
+        "power_tariff_half_width_usd_per_mwh": {
+          "description": "Uniform dispersion in USD/MWh below both tariff and mode cutoff.",
+          "type": "number",
+          "minimum": 0.0,
+          "default": 0.0
         },
         "curtailment_credit_usd_per_mwh": {
           "description": "Curtailment credit or strike price in USD/MWh; must be 0.0 when curtailment_payoff_mode is avoided_tariff_only.",

@@ -2,11 +2,11 @@
 title: "PoW Security Models scenario configuration contract"
 document_type: "concept"
 status: "current"
-version: "0.5.4"
+version: "0.5.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-17"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -129,6 +129,7 @@ Top-level `engine2_miners` keys:
   - `efficiency_j_per_th` (`J/TH > 0`, numerically `MW/(EH/s)`, $\eta_i$, `M0`).
   - `curtailment_payoff_mode` (`enum` `"avoided_tariff_only" | "additive_credit" | "strike_replacement"`, `M0` `allOf`): PPA curtailment rule.
   - `power_tariff_usd_per_mwh` (`USD/MWh > 0`, $c^{\text{elec}}_i$, `M0`).
+  - `power_tariff_half_width_usd_per_mwh` (optional finite USD/MWh, default `0.0`): nonnegative and strictly below the tariff and the mode-specific cutoff (also below the strike under `strike_replacement`). Zero preserves step dispatch. For positive width `d`, set `U(R) = clip((R - cutoff + d)/(2d), 0, 1)` and project opening utilization onto `[U(R - hysteresis), U(R)]`. The cheapest active tranche pays `tariff - d + d * utilization`; strike replacement still pays for the full band. See [CONCEPT](CONCEPT.md) §2.5.
   - `curtailment_credit_usd_per_mwh` (`USD/MWh >= 0`, $c^{\text{curt}}_i$, `M0` `allOf`: `0.0` under `avoided_tariff_only`, strictly `> 0.0` under `additive_credit` or `strike_replacement`).
   - `restart_hysteresis_usd_per_mwh` (`USD/MWh` in `[0, 500]`, $\delta^{\text{hyst}}_i$, `M0`).
   - `operating_btc_liquidation_fraction` (dimensionless in `[0, 1]`, $\theta^{\text{sell,op}}_i$, `M0`).
@@ -218,6 +219,9 @@ The `engine5_liquidity_cascade` block specifies price-impact, OTC buffer, Spot E
 - `etf_initial_aum_btc` (`BTC >= 0`, $A^{\text{ETF}}_0$, `M0`).
 - `etf_momentum_window_days` (`days` in `(0, 365]`, $W_{\text{mom}}$, `M0`).
 - `etf_outflow_return_sensitivity` (`BTC/(day * log-drawdown) >= 0`, $\chi_{\text{ETF}}$, `M0`).
+- `etf_proportional_outflow_mode` (optional boolean, default `false`): true changes the preceding coefficient from BTC to fractional hazard per day per unit negative momentum, without division by remaining custody.
+- `etf_inflow_return_sensitivity` (optional finite number, default `0.0`, nonnegative): fractional daily hazard per unit positive momentum. For either proportional hazard `k * r`, step quantity is `A * (1 - exp(-k * r * days))` with `r` the relevant positive part. Creations additionally cannot exceed unused capacity.
+- `etf_max_aum_btc` (optional finite BTC, defaults to `etf_initial_aum_btc`): cannot be less than initial custody. Redemptions minus creations equal the signed market sale and the negative custody change. Only positive net eligible orders consume OTC headroom. With inflows enabled, signed residual orders use symmetric square-root temporary impact instead of the legacy exponent and linear permanent impact; depth depends on absolute velocity. See [CONCEPT](CONCEPT.md) §2.7. No new random draws occur in either extension.
 - `basis_initial_stock_btc` (`BTC >= 0`, $A^{\text{basis}}_0$, `M0`).
 - `initial_futures_basis_annual_pct` (`pct/yr` in `[-50, 100]`, $b^{\text{fut}}_0$, `M0`).
 - `equilibrium_futures_basis_annual_pct` (`pct/yr` in `[-50, 100]`, $b^{\text{fut}}_{\text{eq}}$, `M0`).

@@ -285,6 +285,9 @@ fn validate_terms(cfg: &MinerCohortConfig) -> Result<(), SimulationError> {
         || !positive(cfg.installed_hashrate_ehs)
         || !positive(cfg.efficiency_j_per_th)
         || !positive(cfg.power_tariff_usd_per_mwh)
+        || !(0.0..cfg.power_tariff_usd_per_mwh).contains(&cfg.power_tariff_half_width_usd_per_mwh)
+        || (cfg.curtailment_payoff_mode == CurtailmentPayoffMode::StrikeReplacement
+            && cfg.power_tariff_half_width_usd_per_mwh >= credit)
         || !nonnegative(cfg.restart_hysteresis_usd_per_mwh)
     {
         return Err(invalid("invalid fleet, efficiency, PPA or restart terms"));
@@ -312,15 +315,33 @@ fn validate_terms(cfg: &MinerCohortConfig) -> Result<(), SimulationError> {
 fn energy_contract(cfg: &MinerCohortConfig, active: f64, curtailed: f64) -> (f64, f64) {
     let tariff = cfg.power_tariff_usd_per_mwh;
     let credit = cfg.curtailment_credit_usd_per_mwh;
+    let width = cfg.power_tariff_half_width_usd_per_mwh;
+    let active_tariff = if width > 0.0 && active > 0.0 {
+        (tariff - width) + width * (active / (active + curtailed))
+    } else {
+        tariff
+    };
     match cfg.curtailment_payoff_mode {
-        CurtailmentPayoffMode::AvoidedTariffOnly => (-tariff * active, tariff),
-        CurtailmentPayoffMode::AdditiveCredit => {
-            (-tariff * active + credit * curtailed, tariff + credit)
-        }
+        CurtailmentPayoffMode::AvoidedTariffOnly => (-active_tariff * active, tariff),
+        CurtailmentPayoffMode::AdditiveCredit => (
+            -active_tariff * active + credit * curtailed,
+            tariff + credit,
+        ),
         CurtailmentPayoffMode::StrikeReplacement => {
+            // Full take-or-pay cost integrates both tails: the unconditional mean stays fixed.
             (-tariff * (active + curtailed) + credit * curtailed, credit)
         }
     }
+}
+
+// Project opening utilization onto the interval permitted by marginal shutoff and restart.
+fn band_dispatch(cfg: &MinerCohortConfig, active: f64, cutoff: f64, revenue: f64) -> f64 {
+    let width = cfg.power_tariff_half_width_usd_per_mwh;
+    let target = |r: f64| ((r - (cutoff - width)) / (2.0 * width)).clamp(0.0, 1.0);
+    let lower = target(revenue - cfg.restart_hysteresis_usd_per_mwh);
+    let upper = target(revenue);
+    let installed = cfg.installed_hashrate_ehs;
+    active.clamp(installed * lower, installed * upper)
 }
 
 /// Common step inputs, keeping opening mining allocation separate from forward dispatch.
@@ -384,14 +405,20 @@ fn advance_cohort(
         step.expected_reward_usd_per_hour / denominator,
         "expected revenue per MWh",
     )?;
-    let proposed_active_hashrate_ehs =
-        if !solvent || expected_revenue_usd_per_mwh < dispatch_cutoff_usd_per_mwh {
-            0.0
-        } else if expected_revenue_usd_per_mwh >= restart {
-            cfg.installed_hashrate_ehs
-        } else {
-            active
-        };
+    let proposed_active_hashrate_ehs = if solvent && cfg.power_tariff_half_width_usd_per_mwh > 0.0 {
+        band_dispatch(
+            cfg,
+            active,
+            dispatch_cutoff_usd_per_mwh,
+            expected_revenue_usd_per_mwh,
+        )
+    } else if !solvent || expected_revenue_usd_per_mwh < dispatch_cutoff_usd_per_mwh {
+        0.0
+    } else if expected_revenue_usd_per_mwh >= restart {
+        cfg.installed_hashrate_ehs
+    } else {
+        active
+    };
 
     // Equity marks continue to track the factors even when operations have permanently stopped.
     let eff_beta_ai = if step.ai_coupling_enabled {
@@ -701,6 +728,7 @@ mod tests {
             efficiency_j_per_th: 2.0,
             curtailment_payoff_mode: CurtailmentPayoffMode::AvoidedTariffOnly,
             power_tariff_usd_per_mwh: 10.0,
+            power_tariff_half_width_usd_per_mwh: 0.0,
             curtailment_credit_usd_per_mwh: 0.0,
             restart_hysteresis_usd_per_mwh: 2.0,
             operating_btc_liquidation_fraction: 0.25,
@@ -1255,6 +1283,7 @@ mod tests {
             },
             MinerCohortConfig {
                 power_tariff_usd_per_mwh: 0.0,
+                power_tariff_half_width_usd_per_mwh: 0.0,
                 ..cohort()
             },
             MinerCohortConfig {
@@ -1468,5 +1497,30 @@ mod tests {
             ));
         }
         Ok(())
+    }
+    #[test]
+    fn uniform_band_hysteresis_and_integrated_energy() {
+        let mut c = cohort();
+        c.power_tariff_half_width_usd_per_mwh = 2.0;
+        for (opening, revenue, expected) in [
+            (4.0, 8.0, 0.0),
+            (4.0, 10.0, 2.0),
+            (1.0, 10.0, 1.0),
+            (0.0, 11.0, 1.0),
+            (0.0, 14.0, 4.0),
+        ] {
+            assert_eq!(band_dispatch(&c, opening, 10.0, revenue), expected);
+        }
+        assert_eq!(energy_contract(&c, 1.0, 3.0), (-8.5, 10.0));
+        assert_eq!(energy_contract(&c, 4.0, 0.0), (-40.0, 10.0));
+        c.curtailment_payoff_mode = CurtailmentPayoffMode::AdditiveCredit;
+        c.curtailment_credit_usd_per_mwh = 5.0;
+        assert_eq!(energy_contract(&c, 1.0, 3.0), (6.5, 15.0));
+        c.curtailment_payoff_mode = CurtailmentPayoffMode::StrikeReplacement;
+        assert_eq!(energy_contract(&c, 1.0, 3.0), (-25.0, 5.0));
+        for width in [-1.0, 5.0, 10.0, f64::INFINITY, f64::NAN] {
+            c.power_tariff_half_width_usd_per_mwh = width;
+            assert!(validate_terms(&c).is_err());
+        }
     }
 }

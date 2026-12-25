@@ -2,7 +2,7 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261225-002
+
+```yaml
+id: "CHG-20261225-002"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-cli/src/backtest.rs"
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+breaking: false
+```
+
+Adds `headline_summary.terminal_median_etf_aum_btc` to the backtest manifest and tests fixture acceptance, rejection and replay across worker counts.
 
 ## CHG-20261225-001
 

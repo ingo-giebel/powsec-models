@@ -284,6 +284,8 @@ pub struct MinerCohortConfig {
     pub curtailment_payoff_mode: CurtailmentPayoffMode,
     /// All-in electricity tariff $c^{\text{elec}}_i$ (`USD/MWh`).
     pub power_tariff_usd_per_mwh: f64,
+    /// Half-width of uniform marginal tariff dispersion (USD/MWh); zero selects step dispatch.
+    pub power_tariff_half_width_usd_per_mwh: f64,
     /// Curtailment credit or fixed PPA strike $c^{\text{curt}}_i$ (`USD/MWh`).
     pub curtailment_credit_usd_per_mwh: f64,
     /// Restart deadband margin $\delta^{\text{hyst}}_i$ (`USD/MWh`).
@@ -516,8 +518,14 @@ pub struct Engine5LiquidityCascadeConfig {
     pub etf_initial_aum_btc: f64,
     /// Rolling ETF momentum look-back window $W_{\text{mom}}$ (`days`).
     pub etf_momentum_window_days: f64,
-    /// ETF redemption sensitivity $\chi_{\text{ETF}}$ (`BTC/(day * log-drawdown)`).
+    /// ETF redemption sensitivity $\chi_{\text{ETF}}$ (`BTC/(day * log-drawdown)` or fractional in proportional mode).
     pub etf_outflow_return_sensitivity: f64,
+    /// Daily fractional creation hazard per unit positive momentum.
+    pub etf_inflow_return_sensitivity: f64,
+    /// Custody ceiling in BTC (defaults to opening holdings).
+    pub etf_max_aum_btc: f64,
+    /// Interpret the redemption coefficient as a fractional rather than BTC rate.
+    pub etf_proportional_outflow_mode: bool,
     /// Step-zero cash-and-carry basis BTC stock $A^{\text{basis}}_0$ (`BTC`).
     pub basis_initial_stock_btc: f64,
     /// Step-zero annualized futures basis $b^{\text{fut}}_0$ (`pct/yr`).
@@ -917,6 +925,7 @@ impl ScenarioConfig {
             efficiency_j_per_th,
             curtailment_payoff_mode,
             power_tariff_usd_per_mwh,
+            power_tariff_half_width_usd_per_mwh: _,
             curtailment_credit_usd_per_mwh,
             restart_hysteresis_usd_per_mwh,
             operating_btc_liquidation_fraction,
@@ -1083,6 +1092,9 @@ impl ScenarioConfig {
             etf_initial_aum_btc,
             etf_momentum_window_days,
             etf_outflow_return_sensitivity,
+            etf_inflow_return_sensitivity,
+            etf_max_aum_btc,
+            etf_proportional_outflow_mode,
             basis_initial_stock_btc,
             initial_futures_basis_annual_pct,
             equilibrium_futures_basis_annual_pct,
@@ -1171,6 +1183,22 @@ impl ScenarioConfig {
             push_f64(&mut buf, *forced_sale_rate_per_day);
         }
 
+        // Preserve the legacy effective digest when the extension has its default values.
+        if *etf_inflow_return_sensitivity != 0.0
+            || *etf_proportional_outflow_mode
+            || etf_max_aum_btc != etf_initial_aum_btc
+            || cohorts
+                .iter()
+                .any(|c| c.power_tariff_half_width_usd_per_mwh != 0.0)
+        {
+            push_str(&mut buf, "signed-etf-miner-band-v1");
+            push_f64(&mut buf, *etf_inflow_return_sensitivity);
+            push_f64(&mut buf, *etf_max_aum_btc);
+            buf.push(u8::from(*etf_proportional_outflow_mode));
+            for cohort in cohorts {
+                push_f64(&mut buf, cohort.power_tariff_half_width_usd_per_mwh);
+            }
+        }
         sha256_hex(&buf)
     }
 }
@@ -2927,6 +2955,21 @@ fn decode_engine2(
             });
         }
 
+        let power_tariff_half_width_usd_per_mwh =
+            optional_number(c_obj, "power_tariff_half_width_usd_per_mwh", &c_ctx, 0.0)?;
+        if !(0.0..power_tariff_usd_per_mwh).contains(&power_tariff_half_width_usd_per_mwh)
+            || (curtailment_payoff_mode == CurtailmentPayoffMode::StrikeReplacement
+                && power_tariff_half_width_usd_per_mwh >= curtailment_credit_usd_per_mwh)
+        {
+            return Err(ScenarioError::SchemaViolation {
+                pointer: format!(
+                    "/engine2_miners/cohorts/{idx}/power_tariff_half_width_usd_per_mwh"
+                ),
+                detail: String::from(
+                    "half-width must be nonnegative and below tariff and dispatch cutoff",
+                ),
+            });
+        }
         let restart_hysteresis_usd_per_mwh =
             req_f64(c_obj, "restart_hysteresis_usd_per_mwh", &c_ctx)?;
         let operating_btc_liquidation_fraction =
@@ -3009,6 +3052,7 @@ fn decode_engine2(
             efficiency_j_per_th,
             curtailment_payoff_mode,
             power_tariff_usd_per_mwh,
+            power_tariff_half_width_usd_per_mwh,
             curtailment_credit_usd_per_mwh,
             restart_hysteresis_usd_per_mwh,
             operating_btc_liquidation_fraction,
@@ -3184,6 +3228,17 @@ fn decode_engine5(
     let etf_initial_aum_btc = req_f64(obj, "etf_initial_aum_btc", ctx)?;
     let etf_momentum_window_days = req_f64(obj, "etf_momentum_window_days", ctx)?;
     let etf_outflow_return_sensitivity = req_f64(obj, "etf_outflow_return_sensitivity", ctx)?;
+    let etf_inflow_return_sensitivity =
+        optional_number(obj, "etf_inflow_return_sensitivity", ctx, 0.0)?;
+    let etf_max_aum_btc = optional_number(obj, "etf_max_aum_btc", ctx, etf_initial_aum_btc)?;
+    if etf_max_aum_btc < etf_initial_aum_btc {
+        return Err(ScenarioError::SchemaViolation {
+            pointer: String::from("/engine5_liquidity_cascade/etf_max_aum_btc"),
+            detail: String::from("ETF capacity cannot be below initial custody"),
+        });
+    }
+    let etf_proportional_outflow_mode = obj.contains_key("etf_proportional_outflow_mode")
+        && req_bool(obj, "etf_proportional_outflow_mode", ctx)?;
     let basis_initial_stock_btc = req_f64(obj, "basis_initial_stock_btc", ctx)?;
     let initial_futures_basis_annual_pct = req_f64(obj, "initial_futures_basis_annual_pct", ctx)?;
     let equilibrium_futures_basis_annual_pct =
@@ -3266,6 +3321,9 @@ fn decode_engine5(
         etf_initial_aum_btc,
         etf_momentum_window_days,
         etf_outflow_return_sensitivity,
+        etf_inflow_return_sensitivity,
+        etf_max_aum_btc,
+        etf_proportional_outflow_mode,
         basis_initial_stock_btc,
         initial_futures_basis_annual_pct,
         equilibrium_futures_basis_annual_pct,
@@ -3814,6 +3872,19 @@ fn req_str<'a>(
 ) -> Result<&'a str, ScenarioError> {
     let val = req_field(obj, key, context)?;
     map_wire_err(val.as_str(), format!("{context}.{key}"))
+}
+
+fn optional_number(
+    obj: &BTreeMap<String, WireJsonValue>,
+    key: &str,
+    ctx: &str,
+    default: f64,
+) -> Result<f64, ScenarioError> {
+    if obj.contains_key(key) {
+        req_f64(obj, key, ctx)
+    } else {
+        Ok(default)
+    }
 }
 
 fn req_bool(

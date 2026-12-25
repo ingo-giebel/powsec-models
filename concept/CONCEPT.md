@@ -2,11 +2,11 @@
 title: "PoW Security Models v2.0 architectural and mathematical concept"
 document_type: "concept"
 status: "current"
-version: "0.6.7"
+version: "0.6.8"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -170,6 +170,12 @@ For solvent cohorts ($\iota_{i,t} = 0$), Stage 3 emits **proposed** next-step ac
 
 $$h^{\text{act,prop}}_{i,t+\Delta t} = \begin{cases} 0, & \iota_{i,t} = 1 \text{ or } \widehat{\operatorname{Rev}}^{\text{MWh}}_{i,t} < p^{\text{cutoff}}_i, \\ h^{\text{inst}}_i, & \iota_{i,t} = 0 \text{ and } \widehat{\operatorname{Rev}}^{\text{MWh}}_{i,t} \ge p^{\text{cutoff}}_i + h^{\text{hyst}}_i, \\ h^{\text{act}}_{i,t}, & \text{otherwise.} \end{cases}$$
 
+**Optional continuous dispatch.** The step rule above applies unchanged at `power_tariff_half_width_usd_per_mwh` $\delta=0$ (default). For $0<\delta<\min(c,p^{\text{cutoff}})$, the mode-specific cutoff has a uniform band of half-width $\delta$ in USD/MWh. Write $c$ for the central tariff, $R$ for expected revenue per MWh, $h$ for restart hysteresis and $u$ for opening active capacity divided by installed capacity. A solvent fleet proposes
+
+$$U(R)=\operatorname{clip}\left(\frac{R-(p^{\text{cutoff}}-\delta)}{2\delta},0,1\right),\qquad u'=\operatorname{clip}(u,U(R-h),U(R)).$$
+
+Thus only the marginal share switches; insolvency still overrides dispatch. This step bills **opening**, not proposed, utilization. Integrating the cheapest active slice gives $\bar c_{\text{act}}=(c-\delta)+\delta u$. This replaces the active energy tariff in the first two contracts. Under strike replacement, active and idle tranches together cost the unconditional mean $c$ on all contracted energy; the strike credit applies to idle energy only.
+
 Cohort equity index updates once per step from opening $E_{i,t}$ to closing $E_{i,t+\Delta t}$ (never indexing $t - \Delta t$ on step $0$) using the non-overlapping exogenous-mark log-return $\Delta \ln P^{\text{step}}_t = \ln(P^{\text{exo}}_t / P^{\text{exo}}_{t-\Delta t})$ (which captures the prior step's liquidity impact plus the current step's exogenous innovation without double counting) and $\Delta \ln F_t$:
 
 $$E_{i,t+\Delta t} = E_{i,t} \exp\bigl(\beta_{i,\text{BTC}} \Delta \ln P^{\text{step}}_t + \beta_{i,\text{AI}} \Delta \ln F_t\bigr), \qquad E^{\max}_{i,t+\Delta t} = \max\bigl(E^{\max}_{i,t}, E_{i,t+\Delta t}\bigr), \qquad d^{\text{eq}}_{i,t+\Delta t} = \ln\frac{E^{\max}_{i,t+\Delta t}}{E_{i,t+\Delta t}} \ge 0.$$
@@ -224,6 +230,8 @@ All Engine 5 triggers observe the post-exogenous mark $P^{\text{exo}}_t$, intra-
 
 $$Q^{\text{ETF,spot}}_t = A^{\text{ETF}}_t\Bigl(1 - \exp\bigl(-\lambda^{\text{ETF}}_t \Delta t_{\text{day}}\bigr)\Bigr), \qquad A^{\text{ETF}}_{t+\Delta t} = A^{\text{ETF}}_t - Q^{\text{ETF,spot}}_t.$$
 
+**Optional proportional flows.** With `etf_proportional_outflow_mode` true the daily hazard instead equals $\kappa_{\rm out}(-R)_+$, independent of remaining stock. With `etf_inflow_return_sensitivity` $\kappa_{\rm in}>0$, positive momentum creates $C=\min(A_{\max}-A,A[1-\exp(-\kappa_{\rm in}(R)_+\Delta t_{\rm day})])$. Both proportional coefficients are fractional daily rates per unit log-return; `etf_max_aum_btc` defaults to opening custody. The signed market sale is redemption **minus** creation, $Q\in[-(A_{\max}-A),A]$, so $A'=A-Q$ and $\Delta A+Q=0$ up to floating-point rounding. Zero stock is absorbing. A false mode and zero inflow retain the legacy law.
+
 Separately, basis arbitrage stock $A^{\text{basis}}_t \ge 0$ (`basis_initial_stock_btc`) unwinds spot hedges whenever annualized futures basis $b^{\text{fut}}_t$ (`pct/yr`, initialized from `initial_futures_basis_annual_pct`) drops below hurdle $b^{\text{hurdle}}$ (`basis_hurdle_annual_pct`), giving $Q^{\text{basis}}_t = \min\bigl(A^{\text{basis}}_t,\, \chi_{\text{basis}}\max(0, b^{\text{hurdle}} - b^{\text{fut}}_t)\Delta t_{\text{day}}\bigr)$ and $A^{\text{basis}}_{t+\Delta t} = A^{\text{basis}}_t - Q^{\text{basis}}_t$, with $Q^{\text{ETF}}_t = Q^{\text{ETF,spot}}_t + Q^{\text{basis}}_t$. Annualized futures basis updates via exact zero-order-hold exponential mean-reversion plus spot return sensitivity:
 
 $$b^{\text{fut}}_{t+\Delta t} = b^{\text{fut}}_{\text{eq}} + e^{-\kappa_{\text{basis}}\Delta t_{\text{day}}}\bigl(b^{\text{fut}}_t - b^{\text{fut}}_{\text{eq}}\bigr) + \beta_{\text{basis}} \Delta \ln P^{\text{step}}_t,$$
@@ -254,7 +262,9 @@ $$O^{\text{deriv}}_{t+\Delta t} = O^{\text{post}}_t + \bigl(1 - e^{-\rho_{\text{
 
 with $Q^{\text{deriv}}_t = Q^{\text{narr}}_t + Q^{\text{margin}}_t$.
 
-OTC buffer absorption executes replenishment before admitting new off-book flow: $I^{\text{pre}}_{\text{OTC},t} = \max(0, I_{\text{OTC},t} - \rho_{\text{OTC}}\Delta t_{\text{day}})$, available headroom $H^{\text{OTC}}_t = \max(0, I_{\text{OTC},\max} - I^{\text{pre}}_{\text{OTC},t})$, OTC-eligible sell volume $Q^{\text{elig}}_t = Q^{\text{ETF}}_t + \sum_{m=1}^{M_{\text{corp}}} Q^{\text{corp}}_{m,t} + Q^{\text{miner}}_t \ge 0$, off-book absorption $Q^{\text{OTC}}_t = \min\bigl(\omega_{\text{OTC}} Q^{\text{elig}}_t,\, H^{\text{OTC}}_t\bigr)$, and $I_{\text{OTC},t+\Delta t} = I^{\text{pre}}_{\text{OTC},t} + Q^{\text{OTC}}_t \in [0, I_{\text{OTC},\max}]$. Lit sell volume satisfies exact conservation $Q^{\text{raw}}_t = Q^{\text{elig}}_t + Q^{\text{deriv}}_t = Q^{\text{lit}}_t + Q^{\text{OTC}}_t$ with $Q^{\text{lit}}_t \ge 0$.
+For the legacy one-way case, OTC buffer absorption executes replenishment before admitting new off-book flow: $I^{\text{pre}}_{\text{OTC},t} = \max(0, I_{\text{OTC},t} - \rho_{\text{OTC}}\Delta t_{\text{day}})$, available headroom $H^{\text{OTC}}_t = \max(0, I_{\text{OTC},\max} - I^{\text{pre}}_{\text{OTC},t})$, OTC-eligible sell volume $Q^{\text{elig}}_t = Q^{\text{ETF}}_t + \sum_{m=1}^{M_{\text{corp}}} Q^{\text{corp}}_{m,t} + Q^{\text{miner}}_t \ge 0$, off-book absorption $Q^{\text{OTC}}_t = \min\bigl(\omega_{\text{OTC}} Q^{\text{elig}}_t,\, H^{\text{OTC}}_t\bigr)$, and $I_{\text{OTC},t+\Delta t} = I^{\text{pre}}_{\text{OTC},t} + Q^{\text{OTC}}_t \in [0, I_{\text{OTC},\max}]$. Lit sell volume satisfies exact conservation $Q^{\text{raw}}_t = Q^{\text{elig}}_t + Q^{\text{deriv}}_t = Q^{\text{lit}}_t + Q^{\text{OTC}}_t$ with $Q^{\text{lit}}_t \ge 0$.
+
+With creation enabled, eligible and lit quantities below are signed. Purchases net against basis, treasury and distressed miner sales before routing. Only the positive part of eligible volume can occupy OTC capacity. Signed residual flow reaches the book after adding derivatives. Depth contraction uses absolute velocity, permanent impact uses signed velocity, and the temporary forcing power below becomes $\operatorname{sgn}(q_{\rm eff})\sqrt{|q_{\rm eff}|}$ for either direction. A net buy therefore raises the mark, all else equal. With creation disabled the configured legacy power remains in force.
 
 Using lagged annualized realized volatility $\sigma_{\text{real},t} = \sqrt{\frac{8760}{\Delta t_h K_{\text{vol}}} \sum_{\ell=1}^{K_{\text{vol}}} (\Delta \ln P_{t-\ell\Delta t})^2}$ over `realized_vol_window_days` $W_{\text{vol}}$ ($K_{\text{vol}} = \max(1, \lceil 24 W_{\text{vol}} / \Delta t_h \rceil)$, matching Table 1 and initialized to $\sigma_P$), baseline daily traded volume proxy $V_0$ (`USD/day`), and dimensionless baseline sell-velocity ratio $q_{\text{vel},t} = (Q^{\text{lit}}_t P^{\text{exo}}_t) / (V_0 \Delta t_{\text{day}})$, contracted daily liquidity $V_{\text{eff}}(t)$ (`USD/day`) and effective dimensionless velocity ratio $q_{\text{eff},t}$ are
 

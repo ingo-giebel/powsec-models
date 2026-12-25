@@ -239,10 +239,12 @@ fn verifies_scenario_pinned_to_both_frozen_empirical_manifests() {
 }
 
 #[test]
-fn rejects_all_nine_negative_eng036_scenario_fixtures() {
+fn rejects_all_eleven_negative_eng036_scenario_fixtures() {
     let root = repo_root();
     let policy = test_policy();
     let invalid_fixtures = [
+        "configuration/fixtures/invalid-negative-miner-band.json",
+        "configuration/fixtures/invalid-negative-etf-inflow.json",
         "configuration/fixtures/invalid-all-cohorts-inactive.json",
         "configuration/fixtures/invalid-avoided-tariff-with-credit.json",
         "configuration/fixtures/invalid-epoch-blocks-u32-overflow.json",
@@ -1731,4 +1733,46 @@ fn canonical_effective_config_sha256_covers_all_string_fields_boundaries_and_pri
     let mut cfg_u64 = base.clone();
     cfg_u64.simulation.total_steps += 1;
     assert_ne!(cfg_u64.canonical_effective_config_sha256(), base_digest);
+}
+
+#[test]
+fn signed_etf_and_tariff_schema_checks_cross_field_constraints() {
+    let schema = load_schema();
+    let text = include_str!("../../../../configuration/fixtures/valid-signed-etf-miner-band.json");
+    let parse = |s: &str| parse_and_validate_scenario_bytes(s.as_bytes(), &schema, 16);
+    let cfg = parse(text).unwrap();
+    assert!(cfg.engine5_liquidity_cascade.etf_proportional_outflow_mode);
+    for (from, to) in [
+        ("2160000.0", "1079999.99"),
+        (
+            "half_width_usd_per_mwh\": 2.0",
+            "half_width_usd_per_mwh\": 100.0",
+        ),
+        ("outflow_mode\": true", "outflow_mode\": 1"),
+        (
+            "inflow_return_sensitivity\": 0.04",
+            "inflow_return_sensitivity\": null",
+        ),
+    ] {
+        assert!(parse(&text.replacen(from, to, 1)).is_err(), "{to}");
+    }
+    let legacy = include_str!("../../../../configuration/ex-ante-bitcoin-20260217.json");
+    let explicit = legacy.replace("\"etf_momentum_window_days\":", r#""etf_max_aum_btc":1263641.4898,"etf_inflow_return_sensitivity":0.0,"etf_proportional_outflow_mode":false,"etf_momentum_window_days":"#)
+        .replace("\"power_tariff_usd_per_mwh\":", r#""power_tariff_half_width_usd_per_mwh":0.0,"power_tariff_usd_per_mwh":"#);
+    let original = parse(legacy).unwrap();
+    let mut extended = parse(&explicit).unwrap();
+    assert_eq!(original.engine2_miners, extended.engine2_miners);
+    assert_eq!(
+        original.engine5_liquidity_cascade,
+        extended.engine5_liquidity_cascade
+    );
+    let digest = original.canonical_effective_config_sha256();
+    assert_eq!(digest, extended.canonical_effective_config_sha256());
+    extended.engine2_miners.cohorts[0].power_tariff_half_width_usd_per_mwh = 1.0;
+    assert_ne!(digest, extended.canonical_effective_config_sha256());
+    extended.engine2_miners.cohorts[0].power_tariff_half_width_usd_per_mwh = 0.0;
+    extended
+        .engine5_liquidity_cascade
+        .etf_proportional_outflow_mode = true;
+    assert_ne!(digest, extended.canonical_effective_config_sha256());
 }

@@ -5756,6 +5756,12 @@ pub fn execute_backtest_pipeline(request: &BacktestRequest<'_>) -> Result<String
     manifest.insert(String::from("report_seals"), WireJsonValue::Object(seals));
 
     let mut summary = BTreeMap::new();
+    if let Some(last) = hindcast.daily.last() {
+        summary.insert(
+            String::from("terminal_median_etf_aum_btc"),
+            json_num_f64(last.etf_aum_btc.quantiles[1])?,
+        );
+    }
     summary.insert(
         String::from("hindcast_paths"),
         json_u64(u64::from(hindcast.paths_executed)),

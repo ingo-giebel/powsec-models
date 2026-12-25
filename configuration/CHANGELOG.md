@@ -2,7 +2,7 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261225-002
+
+```yaml
+id: "CHG-20261225-002"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "config"
+scope:
+  - "configuration/scenario.schema.json"
+  - "configuration/fixtures"
+breaking: false
+```
+
+Extends the scenario schema with four optional fields. Existing scenarios need no migration. Adds positive and negative schema fixtures.
 
 ## CHG-20261225-001
 

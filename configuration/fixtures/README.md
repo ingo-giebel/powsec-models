@@ -2,11 +2,11 @@
 title: "PoW Security Models scenario schema fixtures"
 document_type: "readme"
 status: "current"
-version: "0.6.0"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-21"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -27,6 +27,7 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 | [valid-calm-stationary-no-treasury.json](valid-calm-stationary-no-treasury.json) | Valid scenario fixture: fast MC + Sobol (`84` steps, `4` dims), active cohorts (`1.0`), `kappa_rev = 0.0`, pinned manifest, `corporate_treasuries: []` |
 | [valid-cli-runtime-policy.json](valid-cli-runtime-policy.json) | Valid CLI runtime policy fixture: bounded two-thread Rayon pool and strict conservation tolerances |
 | [valid-mutation-policy.json](valid-mutation-policy.json) | Valid mutation policy fixture: single `alignment` scope using `nextest` with `scenario_tests.rs` excluded as test-only |
+| [valid-signed-etf-miner-band.json](valid-signed-etf-miner-band.json) | Valid scenario fixture: bounded ETF creation, proportional redemption and dispersed tariffs |
 | [invalid-all-cohorts-inactive.json](invalid-all-cohorts-inactive.json) | Invalid scenario fixture: violates `cohorts.contains` $H_0 > 0$ guard (`initial_active_fraction = 0.0` on all cohorts) |
 | [invalid-avoided-tariff-with-credit.json](invalid-avoided-tariff-with-credit.json) | Invalid scenario fixture: violates `allOf` conditional banning positive `curtailment_credit_usd_per_mwh` under `avoided_tariff_only` |
 | [invalid-backtest-policy-bad-alpha.json](invalid-backtest-policy-bad-alpha.json) | Invalid backtest policy fixture: violates `exclusiveMaximum: 1.0` on `scorecard.bootstrap_ci_alpha` (`1.0`) |
@@ -37,6 +38,8 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 | [invalid-eviction-below-block-weight.json](invalid-eviction-below-block-weight.json) | Invalid fixture: violates `allOf` conditional requiring `mempool_eviction_limit_wu >= 4000000` when `block_weight_limit_wu >= 4000000` |
 | [invalid-mutation-policy-empty-scopes.json](invalid-mutation-policy-empty-scopes.json) | Invalid mutation policy fixture: violates `minItems: 1` on `scopes` (`[]`) |
 | [invalid-mutation-policy-unknown-property.json](invalid-mutation-policy-unknown-property.json) | Invalid mutation policy fixture: violates `additionalProperties: false` via extra `unexpected_policy_field` property |
+| [invalid-negative-etf-inflow.json](invalid-negative-etf-inflow.json) | Invalid scenario fixture: negative ETF creation sensitivity |
+| [invalid-negative-miner-band.json](invalid-negative-miner-band.json) | Invalid scenario fixture: negative tariff half-width |
 | [invalid-scenario-id-trailing-newline.json](invalid-scenario-id-trailing-newline.json) | Invalid fixture: violates `"not": { "pattern": "[\\r\\n]" }` on `scenario_id` (`"abc\n"`) |
 | [invalid-seed-trailing-newline.json](invalid-seed-trailing-newline.json) | Invalid fixture: violates exact 64-hex `seed_hex` length (`minLength`/`maxLength` 64) and newline exclusion due to trailing newline |
 | [invalid-sobol-non-power-of-two.json](invalid-sobol-non-power-of-two.json) | Invalid fixture: violates power-of-two `sobol_samples` enumeration (`sobol_samples = 1000`) |

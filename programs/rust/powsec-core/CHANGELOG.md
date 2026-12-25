@@ -2,17 +2,31 @@
 title: "powsec-core changelog"
 document_type: "changelog"
 status: "current"
-version: "0.39.0"
+version: "0.40.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-23"
+last_updated: "2026-12-25"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-core changelog
 
 This changelog records intentional changes in `programs/rust/powsec-core` and their consequences.
+
+## CHG-20261225-001
+
+```yaml
+id: "CHG-20261225-001"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core/src"
+breaking: false
+```
+
+Adds signed ETF netting, two-sided impact, bounded custody and continuous tariff-band dispatch, including validation, effective configuration seals and conservation tests.
 
 ## CHG-20261223-002
 

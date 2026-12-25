@@ -346,6 +346,15 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
         crate_version,
         "manifest crate_version must equal the crate version"
     );
+    let summary = manifest
+        .get("headline_summary")
+        .ok_or_else(|| missing("headline_summary"))?
+        .as_object()?;
+    let terminal = summary
+        .get("terminal_median_etf_aum_btc")
+        .ok_or_else(|| missing("terminal_median_etf_aum_btc"))?
+        .as_f64_finite()?;
+    assert!(terminal.is_finite() && terminal >= 0.0);
     let seals = manifest
         .get("report_seals")
         .ok_or_else(|| missing("report_seals"))?
@@ -693,5 +702,44 @@ fn fig1_panels_bind_band_to_hashrate_only_and_points_to_estimator_inputs() -> Te
     )?;
     assert_eq!(path_traces_in_band(&moved_fees, c_lo, c_hi), panel_c);
     assert_ne!(path_traces_in_band(&moved_fees, d_lo, d_hi), panel_d);
+    Ok(())
+}
+
+#[test]
+fn signed_etf_and_miner_band_cli_polarity_and_determinism() -> TestResult {
+    let root = repo_root();
+    let invoke = |fixture: &str, threads: &str| -> Result<Vec<u8>, TestError> {
+        let mut bytes = Vec::new();
+        run_cli_with_writer(
+            &[
+                String::from("simulate"),
+                String::from("--repo-root"),
+                root.to_string_lossy().into_owned(),
+                String::from("--scenario"),
+                format!("configuration/fixtures/{fixture}.json"),
+                String::from("--threads"),
+                String::from(threads),
+                String::from("--paths"),
+                String::from("4"),
+                String::from("--include-paths"),
+            ],
+            &mut bytes,
+        )?;
+        Ok(bytes)
+    };
+    let fixture = "valid-signed-etf-miner-band";
+    let first = invoke(fixture, "1")?;
+    let second = invoke(fixture, "2")?;
+    let parse = |bytes: &[u8]| -> Result<WireJsonValue, TestError> {
+        Ok(parse_wire_json_bytes(bytes, 32)?
+            .as_object()?
+            .get("paths")
+            .ok_or_else(|| missing("paths"))?
+            .clone())
+    };
+    assert_eq!(parse(&first)?, parse(&second)?);
+    for invalid in ["invalid-negative-etf-inflow", "invalid-negative-miner-band"] {
+        assert!(invoke(invalid, "1").is_err());
+    }
     Ok(())
 }

@@ -574,6 +574,7 @@ impl ConservationOpeningSnapshot {
 
         let institutional_btc_stock_scale = self
             .etf_aum_btc
+            .max(state.engine5.etf_aum_btc)
             .max(self.basis_stock_btc)
             .max(max_corp_btc_scale);
 
@@ -2412,6 +2413,29 @@ mod tests {
             ));
         }
 
+        Ok(())
+    }
+    #[test]
+    fn coupled_net_creation_passes_all_conservation_checks() -> TestResult {
+        let mut cfg = load_baseline_scenario()?;
+        cfg.exogenous_factors.btc_drift_annual = 10.0;
+        cfg.exogenous_factors.btc_vol_annual = 0.01;
+        cfg.exogenous_factors.jump_intensity_per_year = 0.0;
+        cfg.engine2_miners.cohorts[0].power_tariff_half_width_usd_per_mwh = 2.0;
+        let liq = &mut cfg.engine5_liquidity_cascade;
+        liq.etf_max_aum_btc = 2.0 * liq.etf_initial_aum_btc;
+        liq.etf_inflow_return_sensitivity = 1.0;
+        liq.etf_proportional_outflow_mode = true;
+        let mut state = CoupledPathState::from_scenario(&cfg)?;
+        let policy = ConservationTolerancePolicy {
+            btc_abs_tol: 1.0e-9,
+            btc_rel_tol: 1.0e-12,
+            usd_abs_tol: 1.0e-4,
+            usd_rel_tol: 1.0e-12,
+        };
+        let report = advance_coupled_step(&cfg, &mut state, 0, 0, &policy)?;
+        assert!(report.stage5_engine5.q_etf_spot_btc < 0.0);
+        report.conservation.verify(&policy)?;
         Ok(())
     }
 }
