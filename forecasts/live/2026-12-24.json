@@ -1,0 +1,155 @@
+{
+  "model_version": "1.2.0",
+  "issued_utc": "2026-12-25T00:20:33+00:00",
+  "data_through": "2026-12-24",
+  "input_sha256": "87dc4e55b73affe910c125002a94094e5a1f1703d35d6d3e03cc93325d433cb0",
+  "price_usd": 49181.4,
+  "next_day": {
+    "date": "2026-12-25",
+    "daily_volatility_percent": 4.03746,
+    "range_90_usd": [
+      46244.6,
+      52524.6
+    ],
+    "probability_move_4_percent": 0.218475,
+    "fees_btc": 3.21926,
+    "coinbase_volume_btc": 15592.2,
+    "coinbase_volume_range_90_btc": [
+      8614.75,
+      30931.6
+    ],
+    "high_low_span_percent": 5.62681,
+    "high_low_span_range_90_percent": [
+      2.71682,
+      16.8492
+    ]
+  },
+  "next_7_days": {
+    "daily_volatility_percent": 4.15294,
+    "probability_fall_10_percent": 0.195568,
+    "fees_btc_per_day": 3.22491,
+    "coinbase_volume_btc_per_day": 14678.7,
+    "coinbase_volume_range_90_btc_per_day": [
+      9465.73,
+      28180.3
+    ]
+  },
+  "next_difficulty": {
+    "epoch": 486,
+    "blocks_known": 1712,
+    "change_percent": -6.28555,
+    "range_90_percent": [
+      -7.73414,
+      -4.87756
+    ],
+    "expected_utc": "2026-12-27T05:48+00:00"
+  },
+  "for_scoring": {
+    "variance_1": {
+      "last day": 0.00122934,
+      "7-day mean": 0.00124827,
+      "30-day mean": 0.00230949,
+      "all days": 0.00148593,
+      "7-day mean, weekday": 0.00141185,
+      "30-day mean, weekday": 0.00261213,
+      "all days, weekday": 0.00168064,
+      "model": 0.00163011
+    },
+    "variance_7": {
+      "last day": 0.00122934,
+      "7-day mean": 0.00124827,
+      "30-day mean": 0.00230949,
+      "all days": 0.00148593,
+      "model": 0.00172469
+    },
+    "range_1": {
+      "all days": [
+        -0.0552561,
+        0.0545379
+      ],
+      "all days, weekday": [
+        -0.0588804,
+        0.0595256
+      ],
+      "last 365 days": [
+        -0.0397884,
+        0.0421529
+      ],
+      "last 365 days, weekday": [
+        -0.0400724,
+        0.0453062
+      ],
+      "model": [
+        -0.0615693,
+        0.0657679
+      ]
+    },
+    "move_1": {
+      "all days": 0.172695,
+      "all days, weekday": 0.196447,
+      "last 365 days": 0.0986301,
+      "last 365 days, weekday": 0.118774,
+      "model": 0.218475
+    },
+    "log_fees_1": {
+      "last day": 1.13912,
+      "7-day mean": 0.988436,
+      "30-day mean": 1.28361,
+      "same weekday": 1.18384,
+      "model": 1.16915
+    },
+    "log_fees_7": {
+      "last day": 1.13912,
+      "7-day mean": 0.988436,
+      "30-day mean": 1.28361,
+      "model": 1.17091
+    },
+    "fall_7": {
+      "past frequency": 0.222282,
+      "last 365 days": 0.131507,
+      "model": 0.195568
+    },
+    "difficulty": {
+      "no change": 0.0,
+      "known part": -5.45568,
+      "pace": -6.36281,
+      "model": -6.28555
+    },
+    "log_volume_1": {
+      "last day": 9.72149,
+      "7-day mean": 9.3928,
+      "30-day mean": 9.88653,
+      "same weekday": 9.51555,
+      "last 365 days, mean": 9.12642,
+      "last 365 days, mean, weekday": 9.28653,
+      "last 365 days, median": 8.94167,
+      "last 365 days, median, weekday": 9.11131,
+      "last 365 days, mean of logs": 8.89444,
+      "last 365 days, mean of logs, weekday": 9.14813,
+      "model": 9.65453
+    },
+    "log_volume_7": {
+      "last day": 9.72149,
+      "7-day mean": 9.3928,
+      "30-day mean": 9.88653,
+      "last 365 days, mean": 9.11948,
+      "last 365 days, median": 8.92533,
+      "last 365 days, mean of logs": 9.00936,
+      "model": 9.59415
+    },
+    "log_span_1": {
+      "last day": 1.84077,
+      "7-day mean": 1.69875,
+      "7-day median": 1.48733,
+      "30-day mean": 1.86433,
+      "30-day median": 1.69091,
+      "all days, median": 1.3591,
+      "30-day median, weekday": 1.77763,
+      "last 365 days, median": 1.10168,
+      "last 365 days, median, weekday": 1.23641,
+      "model": 1.70005
+    }
+  },
+  "not_available": {},
+  "volume_sha256": "9bed217f4eb7b5e05e68b119dd03a3757db7d7cf3f043f8d8e57db8c6c3e5f60"
+}
