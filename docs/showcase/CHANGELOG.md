@@ -2,7 +2,7 @@
 title: "PoW Security Models showcases changelog"
 document_type: "changelog"
 status: "current"
-version: "0.38.0"
+version: "0.39.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,23 @@ parent: "README.md"
 # PoW Security Models showcases changelog
 
 This changelog records additions and updates to milestone showcase files.
+
+## CHG-20261225-002
+
+```yaml
+id: "CHG-20261225-002"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "M3.html"
+  - "M3/CHANGELOG.md"
+  - "M4.html"
+  - "M4/CHANGELOG.md"
+breaking: false
+```
+
+Refines simple-benchmark control counts, Round 11/12 AUC and comparator descriptions, the exact `$68,236.54` `r2` November 13 Bitcoin close, the `15`-section Appendix A textbook summary, `146`-entry subject index, `117`/`119` reference count, `paper.pdf` byte count, and ten-architecture Round 12 taxonomy in [M3](M3.html) and [M4](M4.html), and rebinds both generated headers to `2071fa255fde02072ea629f71e33d463006f8831` (tree `19b94566d1ce0f26a0687621c9ada31c094a6fa9`).
 
 ## CHG-20261225-001
 

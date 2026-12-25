@@ -2,7 +2,7 @@
 title: "Milestone M3 showcase assets changelog"
 document_type: "changelog"
 status: "current"
-version: "0.3.0"
+version: "0.4.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # Milestone M3 showcase assets changelog
 
 This changelog records additions and updates to milestone M3 showcase assets.
+
+## CHG-20261225-002
+
+```yaml
+id: "CHG-20261225-002"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "../M3.html"
+breaking: false
+```
+
+Clarifies the `7/1/3` simple-benchmark controls, `15`-section Appendix A textbook count, and ten-architecture Round 12 summary in [M3](../M3.html), and rebinds it to candidate revision `2071fa255fde02072ea629f71e33d463006f8831`.
 
 ## CHG-20261225-001
 

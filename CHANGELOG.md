@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.112.0"
+version: "0.113.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-005
+
+```yaml
+id: "CHG-20261225-005"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs"
+breaking: false
+```
+
+Updates the draft `M3` and `M4` showcases (Round 11 `0.48` vs. Round 12 transfer `0.53` AUC binding, Round 12 primary detection/protection comparators, `7/1/3` simple-benchmark controls, exact `$68,236.54` `r2` November 13 Bitcoin close, `15`-section Appendix A textbook topics, `146`-entry subject index, `117`/`119` reference count, recompiled `paper.pdf` byte count, `217`+`58` research-script launch breakdown, and ten-architecture taxonomy), rebinds both showcases to `2071fa255fde02072ea629f71e33d463006f8831`, and updates `docs/PROJECT-STATUS.md` (`0.112.0`).
 
 ## CHG-20261225-004
 

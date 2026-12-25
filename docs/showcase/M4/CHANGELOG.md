@@ -2,7 +2,7 @@
 title: "Milestone M4 showcase assets changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.3.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # Milestone M4 showcase assets changelog
 
 This changelog records additions and updates to milestone M4 showcase assets.
+
+## CHG-20261225-002
+
+```yaml
+id: "CHG-20261225-002"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "../M4.html"
+breaking: false
+```
+
+Separates Round 11 `483`-coin storm AUC (`0.48`) from Round 12 `390`-coin `30%`-target transfer AUC (`0.53`), distinguishes Round 12 primary detection (`PLASTIC` vs. `SWING`) and protection (time-shifted drawdown + constant-share growth) tests from exploratory AUCs, states the exact `$68,236.54` `r2` November 13 close, `7/1/3` simple-benchmark controls, `15`-section textbook (`A.1`–`A.15`) topics, `146`-entry subject index (`680` marks), `117` cited (`119` BibTeX) references, `217`+`58` research-script launch breakdown, updated `paper.pdf` byte count, and fixed-dense-inclusive ten-architecture taxonomy, and rebinds [M4](../M4.html) to `2071fa255fde02072ea629f71e33d463006f8831`.
 
 ## CHG-20261225-001
 

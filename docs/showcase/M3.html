@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="milestone" content="M3">
 <meta name="tag" content="untagged">
-<meta name="commit" content="747811c23d0b61eceeed4a294a81069d43e2f88e">
+<meta name="commit" content="2071fa255fde02072ea629f71e33d463006f8831">
 <meta name="date" content="2026-12-25">
 <meta name="design-authority" content="Ingo Giebel">
 <meta name="standard-set" content="2.0.1">
@@ -28,7 +28,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
   "project": "powsec-models",
   "standard_set": "2.0.1",
   "status": "draft",
-  "reviewed_commit": "747811c23d0b61eceeed4a294a81069d43e2f88e",
+  "reviewed_commit": "2071fa255fde02072ea629f71e33d463006f8831",
   "date": "2026-12-25",
   "design_authority": "Ingo Giebel",
   "generator": "project-scaffolder 2.0.1",
@@ -36,17 +36,17 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "result",
       "state": "present",
-      "reason": "Over 292 out-of-sample days (r2 evaluation vintage), equal-bin difficulty-ratio RMSE is 0.0648 for the coupled model and 0.2025 for the v1.2.0 curve rescaled to the February 17 price, while simple starting-value rules beat the coupled simulation in 10 of 11 R1-R8 comparisons."
+      "reason": "Over 292 out-of-sample days (r2 evaluation vintage), equal-bin difficulty-ratio RMSE is 0.0648 for the coupled model and 0.2025 for the v1.2.0 curve rescaled to the February 17 price, while simple benchmarks (seven fixed February 17 values, the 14-day block-period target, and three zero baselines) beat the coupled simulation in 10 of 11 R1-R8 comparisons."
     },
     {
       "id": "interfaces",
       "state": "present",
-      "reason": "The powsec-cli backtest command publishes a manifest, sealed JSON and CSV results, daily trajectories and four SVG figures under configuration/backtest-policy.json. All 11 backtest artifacts plus backtest-manifest.json (d93d43a90491) were reproduced byte-identically from a fresh clone at 747811c, the reviewed revision."
+      "reason": "The powsec-cli backtest command publishes a manifest, sealed JSON and CSV results, daily trajectories and four SVG figures under configuration/backtest-policy.json. All 11 backtest artifacts plus backtest-manifest.json (d93d43a90491) were reproduced byte-identically from a fresh clone at 2071fa2, the reviewed revision."
     },
     {
       "id": "data",
       "state": "present",
-      "reason": "Calibration closes at 2026-02-17T23:59:59Z; evaluation runs through 2026-12-06T23:59:59Z under the corrected November 13, 2026 vintage (empirical-m3-eval-20261206-r2-manifest.json). EDGAR acceptance and index-provider announcements use distinct clocks."
+      "reason": "Calibration closes at 2026-02-17T23:59:59Z; evaluation runs through 2026-12-06T23:59:59Z under the corrected November 13, 2026 vintage (empirical-m3-eval-20261206-r2-manifest.json, close $68,236.54). EDGAR acceptance and index-provider announcements use distinct clocks."
     },
     {
       "id": "services",
@@ -66,7 +66,7 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "quality",
       "state": "present",
-      "reason": "check-full.sh at 747811c (PROJECT-STATUS.md 0.109.0): 741 unit/integration tests + 47 doctests = 788 Rust passes (97.10% line coverage across 70,382 lines; 92.28% function coverage across 3,434 functions) plus 68/68 Python tests. 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts, with five scopes run on the final production source tree and all 248 carried kills across edited test files re-run and caught. All 11 r2 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 747811c."
+      "reason": "check-full.sh at 2071fa2 (PROJECT-STATUS.md 0.112.0): 741 unit/integration tests + 47 doctests = 788 Rust passes (97.10% line coverage across 70,382 lines; 92.28% function coverage across 3,434 functions) plus 68/68 Python tests. 7,737 change-scoped (--changed-since v2.0.0) mutants resolved across 25 disjoint scopes covering 34 production Rust files: 7,063 caught, 674 unviable, 0 missed and 0 timeouts, with five scopes run on the final production source tree and all 248 carried kills across edited test files re-run and caught. All 11 r2 backtest artifacts plus backtest-manifest.json were reproduced byte-identically from a fresh clone at 2071fa2."
     },
     {
       "id": "limits",
@@ -76,12 +76,12 @@ code, pre { background: var(--surface); border: 1px solid var(--border); border-
     {
       "id": "next",
       "state": "present",
-      "reason": "M4 completes twelve forecast and strategy research rounds, the 114-page monograph and illustrated textbook, 11 daily live forecasts and the December 24 pre-trade freeze of 13 live strategies toward v2.1.0; provisional M5 (v2.2.0) tests exogenous macro-credit signals and simulation inflow/cost repairs, followed by M6 preprint deposit and M7-M8 technical report series."
+      "reason": "M4 completes twelve forecast and strategy research rounds, the 114-page monograph and 15-section illustrated textbook, 11 daily live forecasts and the December 24 pre-trade freeze of 13 live strategies toward v2.1.0; provisional M5 (v2.2.0) tests exogenous macro-credit signals and simulation inflow/cost repairs, followed by M6 preprint deposit and M7-M8 technical report series."
     },
     {
       "id": "acceptance",
       "state": "present",
-      "reason": "Draft. Not accepted. Revised after the design authority's December 23, 2026 review and bound to 747811c for independent exact-revision architectural and mathematical/statistical acceptance review."
+      "reason": "Draft. Not accepted. Revised after the design authority's December 23, 2026 review and bound to 2071fa2 for independent exact-revision architectural and mathematical/statistical acceptance review."
     }
   ]
 }
@@ -178,7 +178,7 @@ tbody th { font-weight:600; background:none; }
 </head>
 <body>
 <h1>PoW Security Models: M3</h1>
-<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>747811c23d0b61eceeed4a294a81069d43e2f88e</code>. Date: 2026-12-25. Design authority: Ingo Giebel.</p>
+<p>Status: draft. Tag: <code>untagged</code>. Reviewed revision: <code>2071fa255fde02072ea629f71e33d463006f8831</code>. Date: 2026-12-25. Design authority: Ingo Giebel.</p>
 <main>
 <!-- END GENERATED SHOWCASE HEADER -->
 <section id="result">
@@ -240,7 +240,7 @@ tbody th { font-weight:600; background:none; }
 </section>
 <section id="data">
 <h2>Data · Could a simple rule do as well?</h2>
-<p>The added comparison holds February 17 values fixed: $67,466.70 per Bitcoin, initial fleet capacity of 1,032.4 exahashes per second (EH/s), difficulty of 125.86 trillion, annualized futures premium of 8.5052% and treasury valuation of 0.7615 times Bitcoin holdings. It uses zero for exchange-traded fund (ETF) flows and the return gap between AI-focused and mining-only stocks, and 14 days for a block period.</p>
+<p>The eleven simple R1–R8 benchmarks combine seven fixed February 17 values ($67,466.70 per Bitcoin, initial fleet capacity of 1,032.4 exahashes per second [EH/s], difficulty of 125.86 trillion, fee rate of 1.24 satoshis per virtual byte, stored-data fee share of 0.0884, annualized futures premium of 8.5052% and treasury valuation of 0.7615 times Bitcoin holdings), one protocol target (14 days per 2,016-block period) and three zero baselines (the return gap between AI-focused and mining-only stocks and both exchange-traded fund [ETF] outflow rows).</p>
 <table class="scores">
 <caption>Root mean squared error (RMSE) · Lower is better; large misses count more.</caption>
 <thead><tr><th scope="col">Measure and unit</th><th scope="col">Simple</th><th scope="col">Model</th></tr></thead>
@@ -263,7 +263,7 @@ tbody th { font-weight:600; background:none; }
 <tr><th scope="row">R9 · Prior-year average, by days</th><td>0.0322</td><td>0.0757</td></tr>
 </tbody>
 </table>
-<p>Against these fixed starting values, the model lost 10 of 11 comparisons in R1–R8. The exception is the futures premium, and there the prior-year average did better than both. Fees were the largest failure. A satoshi is a hundred-millionth of a bitcoin.</p>
+<p>Against these eleven simple benchmarks (seven fixed February 17 values, one 14-day protocol target and three zeros), the model lost 10 of 11 comparisons in R1–R8. The sole exception is the futures premium, and there the prior-year average did better than both. Fees were the largest failure. A satoshi is a hundred-millionth of a bitcoin.</p>
 <p>The model did better on two other measures. It predicted the next difficulty with an error of 5.74 trillion, against 10.91 for the last value and 7.04 for the prior-year average. That covers 19 adjustments and only the simulated paths that reached them. Its range for the treasury valuation also scored better than the last value (0.029 against 0.045 in pinball loss, an error measure for ranges). But its range for the Bitcoin price, built to contain 90% of days, contained 62%.</p>
 <p>R9 groups observations by $5,000 price bands and divides difficulty by its starting value. The simple ratio is 1. The prior-year average, 1.0538, uses the 365 days up to February 17 and beats the model on both counts.</p>
 <p>The undated v1.2.0 curve starts at $100,000. Rescaled to the February 17 price, its equal-weight error is 0.203 against 0.065 for the coupled model, but 0.085 against 0.076 when each day counts equally. The original comparison without rescaling (0.366) overstated the improvement. Rank agreement remained negative; in the $40,000–45,000 band, modeled and observed ratios nearly matched while the model’s AI fleet was switched off on 95% of the simulated days. That band holds a single real day, December 5, so the match does not confirm the modeled shutdown.</p>
@@ -288,8 +288,8 @@ tbody th { font-weight:600; background:none; }
 <section id="quality">
 <h2>Quality · Checks on the v2.1.0 candidate</h2>
 <p>All 788 Rust test executions (741 unit and integration tests plus 47 doctests) passed with 97.10% line coverage across 70,382 lines and 92.28% function coverage, alongside 68 Python tests for the figures, forecasts and daily trade signal. Mutation tests introduced 7,737 deliberate code changes across all 25 scopes (34 production Rust files): 7,063 detected, 674 unable to run, none missed or timed out. Five scopes ran directly on the final production source tree and twenty carried over from byte-identical production files after all 248 carried kills across edited test files were rerun and caught.</p>
-<p>All 11 outputs of <code>powsec-cli backtest</code> and <code>backtest-manifest.json</code> (<code>d93d43a90491…</code>) reproduced byte for byte from a fresh clone under the corrected November 13, 2026 evaluation vintage (<code>r2</code>). The simple starting-value benchmarks were calculated separately from frozen observations.</p>
-<p>Reviewed revision: <code>747811c23d0b61eceeed4a294a81069d43e2f88e</code>.</p>
+<p>All 11 outputs of <code>powsec-cli backtest</code> and <code>backtest-manifest.json</code> (<code>d93d43a90491…</code>) reproduced byte for byte from a fresh clone under the corrected November 13, 2026 evaluation vintage (<code>r2</code>). The eleven simple benchmarks were calculated separately from frozen observations.</p>
+<p>Reviewed revision: <code>2071fa255fde02072ea629f71e33d463006f8831</code>.</p>
 </section>
 <section id="limits">
 <h2>Limits · What the warnings could tell us</h2>
@@ -298,12 +298,12 @@ tbody th { font-weight:600; background:none; }
 </section>
 <section id="next">
 <h2>Next · Decision models, live records and the provisional v2.2.0 roadmap</h2>
-<p>M4 synthesizes why this simulation failed and tests twelve rounds of short-horizon forecasts, daily buy-sell-hold strategies, 483 coin histories (171 delisted) and ten self-rebuilding or recurrent neural architectures across a century of shares in a 114-page monograph and illustrated textbook, while freezing 11 daily forecasts and 13 paper-trading strategies ahead of December 28, 2026.</p>
+<p>M4 synthesizes why this simulation failed and tests twelve rounds of short-horizon forecasts, daily buy-sell-hold strategies, 483 coin histories (171 delisted) and ten neural architectures (including fixed dense, recurrent, reservoir and self-rebuilding networks) across a century of shares in a 114-page monograph and 15-section illustrated textbook, while freezing 11 daily forecasts and 13 paper-trading strategies ahead of December 28, 2026.</p>
 <p>Under the provisional post-v2.1.0 plan, M5 (v2.2.0) tests exogenous yield-curve, credit-spread and valuation inputs in plastic and evolutionary networks alongside simulation repairs (allowing ETF inflows and staggered miner cost distributions) and prospective live audits, followed by standalone preprint deposit (M6) and a two-part technical report series (M7 and M8).</p>
 </section>
 <section id="acceptance">
 <h2>Acceptance · Candidate in peer review</h2>
-<p>Both independent reviewers approved the pre-revision draft on December 23, 2026, after which the design authority declined acceptance and ordered a revision. This revised draft is bound to <code>747811c23d0b61eceeed4a294a81069d43e2f88e</code> for fresh architectural and mathematical-statistical exact-revision review. Only M0–M2 have decisions in <code>acceptance.json</code>; acceptance and v2.1.0 tagging each require a new design-authority decision.</p>
+<p>Both independent reviewers approved the pre-revision draft on December 23, 2026, after which the design authority declined acceptance and ordered a revision. This revised draft is bound to <code>2071fa255fde02072ea629f71e33d463006f8831</code> for fresh architectural and mathematical-statistical exact-revision review. Only M0–M2 have decisions in <code>acceptance.json</code>; acceptance and v2.1.0 tagging each require a new design-authority decision.</p>
 </section>
 </main>
 </body>
