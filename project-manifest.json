@@ -95,6 +95,11 @@
       "path": "research",
       "purpose": "Plans, programs, results and register of the forecast tests up to December 24, 2026, published as they ran",
       "governing": "research/README.md"
+    },
+    {
+      "path": "supplementary",
+      "purpose": "Supplementary material and reproducible multi-sheet Excel, CSV, and JSON catalog of every tested and failed simulation, forecast, trading-strategy, and crash-alarm model across all rounds",
+      "governing": "supplementary/README.md"
     }
   ],
   "schema_fixtures": [

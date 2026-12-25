@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.102.0"
+version: "0.103.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261225-010
+
+```yaml
+id: "CHG-20261225-010"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records publication of the `17`-stage, `2,445`-row [supplementary](../supplementary/README.md) multi-sheet Excel and CSV model-outcomes catalog in [PROJECT-STATUS](PROJECT-STATUS.md) (`0.117.0`).
 
 ## CHG-20261225-009
 

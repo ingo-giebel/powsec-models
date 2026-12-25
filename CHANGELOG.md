@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.118.0"
+version: "0.119.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,27 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261225-011
+
+```yaml
+id: "CHG-20261225-011"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - ".gitattributes"
+  - "README.md"
+  - "VISION.html"
+  - "docs"
+  - "paper"
+  - "project-manifest.json"
+  - "research"
+  - "supplementary"
+breaking: false
+```
+
+Adds the content area [supplementary](supplementary/README.md) (`0.1.0`) to [project-manifest.json](project-manifest.json), `.gitattributes`, [VISION.html](VISION.html), and [README](README.md) (`0.15.0`): a deterministic eight-sheet Excel workbook ([model-outcomes-overview.xlsx](supplementary/model-outcomes-overview.xlsx)) with UTF-8 CSV and JSON copies cataloging all `2,445` tested and failed model rows across `17` empirical stages (`S01`–`S17`, through Round 14; `25` of `296` main tests [`8.45%`] met their plan rule), generated from the committed result files by [build_supplementary.py](supplementary/build_supplementary.py) (`--verify`). [paper](paper/README.md), [research](research/README.md), and [PROJECT-STATUS](docs/PROJECT-STATUS.md) refer to it.
 
 ## CHG-20261225-010
 

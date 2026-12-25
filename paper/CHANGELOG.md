@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.44.0"
+version: "0.45.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261225-005
+
+```yaml
+id: "CHG-20261225-005"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "paper/README.md"
+breaking: false
+```
+
+Links the `17`-stage, `2,445`-row Supplementary Material catalog ([supplementary](../supplementary/README.md) and [model-outcomes-overview.xlsx](../supplementary/model-outcomes-overview.xlsx)) from [README](README.md) (`0.15.0`) without altering any sealed `v2.1.0` backtest prefix.
 
 ## CHG-20261225-004
 

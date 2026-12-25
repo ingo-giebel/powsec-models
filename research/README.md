@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models forecast research
 
-This content area holds the plans, programs and results behind the forecast claims of the [paper](../paper/README.md) and of the [live forecasts](../forecasts/README.md), and the tests of trading strategies. It shows what we tested and what failed. The programs are published as they ran, weaknesses included.
+This content area holds the plans, programs and results behind the forecast claims of the [paper](../paper/README.md) and of the [live forecasts](../forecasts/README.md), and the tests of trading strategies. It shows what we tested and what failed. The programs are published as they ran, weaknesses included. The [supplementary](../supplementary/README.md) catalog lists every tested and failed model of these directories (`2,445` rows across `17` stages) in one deterministic Excel workbook with CSV and JSON copies.
 
 ## 1. What we tested
 

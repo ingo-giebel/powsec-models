@@ -4,3 +4,6 @@
 # Sealed report files keep their original bytes, because their checksums are verified.
 paper/figures/inputs/*.csv -text
 research/round-14-simrepair/runs/*/*.csv -text
+
+# Multi-sheet Excel workbooks in supplementary/ are binary archives.
+supplementary/*.xlsx binary

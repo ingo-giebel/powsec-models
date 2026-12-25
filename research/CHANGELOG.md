@@ -2,7 +2,7 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261225-005
+
+```yaml
+id: "CHG-20261225-005"
+date: "2026-12-25"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "research/README.md"
+breaking: false
+```
+
+Refers to the `17`-stage, `2,445`-row catalog of all tested and failed models in [supplementary](../supplementary/README.md) from [README](README.md) (`0.13.0`).
 
 ## CHG-20261225-004
 
