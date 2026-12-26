@@ -1,0 +1,75 @@
+Round 15 | Self-modification while learning | 2026-12-26
+
+Preregistration before validation or any new test calculation. Historical replay,
+not truly blind: Rounds 11-13 already evaluated these periods; swing was hard to
+beat, evolved sparse networks looked promising only retrospectively. Data layout,
+coverage and earlier publications are known. A checksum alone cannot prove timing.
+These are offline research models, not changes to production simulation or trading.
+
+Hypothesis: adaptation can improve collapse ranking over simple volatility, and
+move exposure away from losses without sacrificing growth at matched exposure.
+Fix one specification per mechanism. Select exactly ONE of the following five by
+lowest pooled US 1960-89 cross entropy (bits; ties by order), before either test.
+Reuse this choice for coins. No test tuning, no picking the best seed or delay.
+
+HYPERNET: a 4-input volatility/dispersion context MLP emits rank-one changes to
+27 x 16 weights. FASTWEIGHT: 12 units with differentiable Oja traces on input
+and readout synapses (Miconi et al., 2018 inspiration); decay .85, step .08,
+learn per-edge alpha; six successive observations per episode ending at decision,
+reset to zero per window, no target feedback. SELFSURGERY: 8-24 slots, split
+high variance gradients, prune by utility and recycle inactive neurons every 20
+updates. MORPHACT: 16 units with sparse learned gates and mixtures of linear,
+tanh, ReLU, sine and Gaussian bases. MODULAR_SPLIT: softmax routing to 2-6
+six-unit experts, split high-loss specialists and cull low traffic every 20 steps.
+All five: 160 Adam steps at .003, minibatches of 128, CPU, seed 15000 + refit
+year + 100*member, three runs of four; mean probabilities in run, then mean
+log odds. Training-only normalization as in Round 12. Lock these defaults; only
+architecture selection uses validation. Publish all nine models.
+
+Shares: Round 12 build12/run12/test12 semantics. US grid every fifth session
+starting at offset 504, own plus US structure (27), close down >=10% in next
+63 native sessions. Train first 50 US series with complete outcomes strictly
+before Jan 1 of 1960, 1965,...,2025. Validation ends before 1990 including
+outcomes. Score 49 industries and five regions from 1990 through available 2026;
+report World separately and last warning at each of the six Round 12 highs.
+Reuse archived Round 12 SWING, DENSE, PLASTIC (continuous delayed updates),
+EVOLUTION log odds, not their reported scores. Verify label maturity. Allocation
+min(1, pooled training frequency / forecast), move on >=.2 change; next US close,
+rest bills; 5 bp per target change times magnitude, no entry cost as in Round 12.
+Mean worst log drawdown, mean cumulative log growth; compare constant mean share
+and buy/hold. Shift active positions jointly at 63 + 5k, retaining Round 12
+series-specific wrap; also report strictly common shifts. This is a synthetic
+US-grid index simulation, not local-market execution.
+
+Coins: Round 11 Binance USDT daily UTC closes, BTC ETH LTC XRP BCH XLM, no
+back-spliced BCH. Refit Jan 1 2020,...,2026 only on these six, outcomes through
+Dec 31 prior year; storm = any close in next 30 calendar days below or equal to
+log close minus 1.5 sqrt(21 EWMA(log-return squared)), half-life 30, minimum 60.
+Use native daily not US-clipped closes, 13 own + 13 BTC + trailing dispersion
+of six; same three swing columns as shares. Apply Round 12 controls to annual
+training sets (PLASTIC replay through completed labels, EVOLUTION duplicate
+six series for its 12-series sampler, DENSE chronological stopping). Use a single
+four-member run for crypto neural controls, seed 15000 + year. Score daily;
+zero retraining on all eligible Round 11 other coins (same exclusions and gap
+splits, including delistings, no eventual length filter); final open windows
+expire after 30 days using available closes, no invented liquidation loss.
+BTC overlay $100,000 Jan 2 2020 to Dec 23 2026, same band/rule, USD cash at
+zero; next daily close plus 0..5 extra days, start in cash, charge 10 bp on
+entry and absolute changes, no terminal liquidation. Report lag averages,
+matched constant and held, rotate positions at every shift 30..N-30, recompute
+costs. Both simulations ignore costs on drift rebalancing as in Round 12.
+
+Family: four primary one-sided tests at .05 with Holm step-down on raw p's:
+(1) pooled 54-series AUC gain over SWING; (2) equity drawdown timing;
+(3) pooled six-coin AUC gain over SWING; (4) BTC lag-mean drawdown timing.
+AUC: 2000 paired whole calendar-year bootstraps (seed 12, Round 12 4000-bin
+bootstrap, exact point estimates), p = (1 + nonpositive gains)/2001. Timing:
+(1 + shifts matching or beating observed worst log fall)/(1 + shifts), mean
+across series or delays before comparing. Detection requires positive gain
+and adjusted p<.05; protection requires adjusted p<.05 AND mean log growth
+>= matched constant. Claim both only if both pass in that market. Other models,
+bits saved vs SWING, peaks, transfer and growth p-values are secondary.
+Controls: permute held-out labels (seed 15) against all forecasts, check chance
+AUC; refit all five on sources truncated before 2022 and compare all pre-2022
+predictions to full prefix, absolute tolerance 1e-13. Cached equity controls
+are references, not retrained. Disclose discrepancies and later amendments.
