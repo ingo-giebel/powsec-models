@@ -3,7 +3,7 @@
 
 Reads committed JSON and CSV empirical artifacts across the PoW Security Models
 repository and generates:
-  - supplementary/model-outcomes-overview.xlsx (8 formatted sheets, deterministic bytes)
+  - supplementary/model-outcomes-overview.xlsx (9 formatted sheets, deterministic bytes)
   - supplementary/executive-summary.csv
   - supplementary/all-models-master.csv
   - supplementary/failure-taxonomy.csv
@@ -5296,6 +5296,7 @@ def build_executive_summary(
     if stage17_opt is not None:
         exec_rows.append(stage17_opt)
 
+    exec_rows.extend(network_decisions()[1])
     tot_docs = sum(int(r["total_documented_rows"]) for r in exec_rows)
     tot_prim = sum(int(r["primary_tests_count"]) for r in exec_rows)
     tot_pass = sum(int(r["passed_count"]) for r in exec_rows)
@@ -6661,6 +6662,224 @@ COLUMN_META: dict[str, list[tuple[str, str, str, str]]] = {
 }
 
 
+# The new sheet uses the master schema: every planned decision is counted once.
+COLUMN_META["09_Network_Tests_R15_R17"] = COLUMN_META["02_All_Models_Master"]
+
+
+def network_decisions():
+    """Append the 20 registered decisions, not seed, horizon or cost sensitivities."""
+    rows = []
+    stages = []
+
+    def stage(code, title, universe, directory, headline, failure):
+        stages.append(
+            dict(
+                stage_id=code,
+                domain="Neural and decision studies",
+                stage_name=title,
+                period_and_universe=universe,
+                total_documented_rows=0,
+                primary_tests_count=0,
+                passed_count=0,
+                failed_or_non_superior_count=0,
+                pass_rate_pct=0.0,
+                headline_outcome=headline,
+                dominant_failure_mechanism=failure,
+                source_directory="research/" + directory,
+                paper_reference="paper.qmd #sec-nn-field-guide",
+            )
+        )
+
+    def put(
+        task,
+        model,
+        metric,
+        value,
+        comparator,
+        reference,
+        raw,
+        adjusted,
+        size,
+        source,
+        note,
+        horizon,
+        universe,
+        period,
+        inputs,
+        family,
+    ):
+        s = stages[-1]
+        if adjusted < 0.05:
+            raise ValueError(
+                "Reassess the joint pass conditions before changing the recorded negative findings"
+            )
+        for k in (
+            "total_documented_rows",
+            "primary_tests_count",
+            "failed_or_non_superior_count",
+        ):
+            s[k] += 1
+        row = dict(
+            entry_id=f"{s['stage_id']}-{s['primary_tests_count']:02d}",
+            domain=s["domain"],
+            stage_id=s["stage_id"],
+            stage_or_round=s["stage_name"],
+            test_family=family,
+            target_or_task=task,
+            horizon=horizon,
+            asset_universe=universe,
+            evaluation_period=period,
+            sample_size_n=None,
+            model_name=model,
+            architecture_family=s["stage_name"],
+            feature_inputs=inputs,
+            role_or_kind="primary_test",
+            benchmark_comparator=comparator,
+            primary_metric_name=metric,
+            model_metric_value=value,
+            benchmark_metric_value=reference,
+            gain_or_delta=value - reference,
+            secondary_metrics=note,
+            raw_p_value=raw,
+            holm_corrected_p_value=adjusted,
+            family_size_m=size,
+            verdict="FAILED",
+            failure_category=s["dominant_failure_mechanism"],
+            detailed_diagnosis=s["headline_outcome"],
+            paper_coverage=s["paper_reference"],
+            source_artifact_path=s["source_directory"] + "/" + source,
+        )
+        rows.append(row)
+
+    stage(
+        "S18",
+        "Round 15: self-modification",
+        "Equities 1990–2026; crypto 2020–2026",
+        "round-15-selfmod",
+        "No adjusted win. Better equity ranking did not carry over to coins.",
+        FT_NONTRANSFER,
+    )
+    equity = load_json("research/round-15-selfmod/test15.json")
+    crypto = load_json("research/round-15-selfmod/crypto15.json")
+    model = equity["candidate"]
+    tests = [
+        equity["detection"]["models"][model],
+        equity["protection"][model],
+        crypto["six"]["models"][model],
+        crypto["overlay"][model],
+    ]
+    raw = {str(i): t["p_fall" if i % 2 else "p_gain"] for i, t in enumerate(tests)}
+    adj = holm_adjust(raw)
+    for i, t in enumerate(tests):
+        base = [equity["detection"], crypto["six"]][i // 2]["models"]["SWING"]["auc"]
+        put(
+            "Protection" if i % 2 else "Detection",
+            model,
+            "Signed drawdown fraction" if i % 2 else "AUC",
+            t["fall" if i % 2 else "auc"],
+            "Matched constant share" if i % 2 else "SWING",
+            t["fall_constant"] if i % 2 else base,
+            raw[str(i)],
+            adj[str(i)],
+            4,
+            "crypto15.json" if i >= 2 else "test15.json",
+            "Protection tests timing and requires no loss of growth."
+            if i % 2
+            else "Ranking, not accuracy.",
+            "See Round 15 plan",
+            ["Equities", "Equities", "Six coins", "Bitcoin"][i],
+            "1990–2026" if i < 2 else "2020–2026",
+            "Market and price indicators",
+            "Round 15 primary",
+        )
+    stage(
+        "S19",
+        "Round 16: time-delay networks",
+        "2020–2026; Bitcoin, coins and global markets",
+        "round-16-tdnn",
+        "No primary win. The decoder failed the implemented shuffled-training control; its thresholds differed from the plan.",
+        FT_HOLM,
+    )
+    test = load_json("research/round-16-tdnn/test16.json")
+    primary = test["hypothesis_tests"]["primary_tests"]
+    assert len(primary) == 7 and test["hypothesis_tests"]["primary_passed_count"] == 0
+    for i, t in enumerate(primary):
+        put(
+            t["id"],
+            test["locked_primary_architecture"],
+            t["metric"] + " (difference; positive is better)",
+            t["estimate"],
+            [
+                "HAR",
+                "HAR",
+                "HAR",
+                "Conditional base rate",
+                "HAR",
+                "HAR",
+                "Matched share; timing vs shifts",
+            ][i],
+            0,
+            t["raw_p"],
+            t["holm_p"],
+            7,
+            "test16.json",
+            "Selected history: 63 days. Shuffled control failure belongs to the separate decoder.",
+            "One-session lag" if i == 6 else ("21 sessions" if i == 5 else "30 days"),
+            {4: "Binance coins", 5: "Global markets"}.get(i, "Bitcoin"),
+            "2020–2026",
+            "Twelve time-series channels",
+            "Round 16 primary",
+        )
+    stage(
+        "S20",
+        "Round 17: trading rules and neural policies",
+        "2020–2026; Bitcoin, world equities and bills",
+        "round-17-policy",
+        "No rule beat the joint alarm under the plan. No neural policy passed the corrected timing requirement.",
+        FT_HOLM,
+    )
+    report = load_json("research/round-17-policy/test17.json")
+    strategies = report["strategies"]
+    for rules, group in [(True, "part1_vs_joint"), (False, "part2_btc_standalone")]:
+        family = report["verdicts"][group]
+        ref = "Joint OR-Alarm Model" if rules else "Always Bitcoin"
+        for name, decision in family.items():
+            assert not decision[
+                "passes_beat_joint_rule" if rules else "passes_btc_standalone"
+            ]
+            r = strategies[name]
+            p = r["paired"]["vs_joint"]["p_paired_shift"] if rules else r["p_itself"]
+            adjusted = decision["p_vs_joint_holm" if rules else "holm_p_itself"]
+            note = (
+                (
+                    "Paired timing vs joint"
+                    if rules
+                    else "Timing vs own shifts, not a p-value against holding"
+                )
+                + f"; lag-zero drawdown={r['max_dd']:.3%}; turnover={r['ann_turnover']:.2f}x/year"
+            )
+            put(
+                "Rule improvement" if rules else "Standalone skill",
+                name,
+                "Mean terminal USD from 100000",
+                r["mean_later"],
+                ref,
+                strategies[ref]["mean_later"],
+                p,
+                adjusted,
+                len(family),
+                "test17.json",
+                note,
+                "0–5 sessions of extra delay",
+                "BTC / world / bills",
+                "2020–2026",
+                "Strategy-specific; see Round 17 plan",
+                "A: rules" if rules else "B: neural",
+            )
+    assert [s["primary_tests_count"] for s in stages] == [4, 7, 9]
+    return rows, stages
+
+
 def build_column_dictionary() -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for sheet_name, cols in COLUMN_META.items():
@@ -6950,6 +7169,7 @@ def generate_all_artifacts() -> dict[str, bytes]:
     net_s15_s16, master_s15_s16 = build_structural_crash_net_rows()
     sim_s17, master_s17, stage17_summary = ingest_round14_if_present()
 
+    sheet09, _ = network_decisions()
     sheet03 = [*sim_s01, *sim_s17]
     sheet04 = fc_s02_s07
     sheet05 = strategy_s08_s14
@@ -6960,11 +7180,12 @@ def generate_all_artifacts() -> dict[str, bytes]:
         *master_s08_s14,
         *master_s15_s16,
         *master_s17,
+        *sheet09,
     ]
 
-    if len(sheet02) != len(sheet03) + len(sheet04) + len(sheet05) + len(sheet06):
+    if len(sheet02) != len(sheet03) + len(sheet04) + len(sheet05) + len(sheet06) + len(sheet09):
         raise RuntimeError(
-            "Master row count does not equal sum of detail sheets 03..06"
+            "Master row count does not equal sum of detail sheets 03..06 and 09"
         )
     if len(sheet04) != 1132:
         raise RuntimeError(f"Expected 1,132 forecast register rows, got {len(sheet04)}")
@@ -6988,6 +7209,7 @@ def generate_all_artifacts() -> dict[str, bytes]:
         ("06_Structural_Crash_Nets_T8_T9", sheet06),
         ("07_Failure_Taxonomy", sheet07),
         ("08_Column_Dictionary", sheet08),
+        ("09_Network_Tests_R15_R17", sheet09),
     ]
 
     xlsx_bytes = render_workbook_bytes(sheets)

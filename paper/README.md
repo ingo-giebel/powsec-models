@@ -6,13 +6,15 @@ version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models follow-up study manuscript
 
-This content area holds the standalone `v2.1.0` follow-up research paper package created in milestone `M4`: *Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse Forecast That Failed*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it treats the frozen February 17, 2026 study (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) as the ex-ante baseline. The Supplementary Material in [supplementary](../supplementary/README.md) catalogs every tested and failed model across all `17` stages (`2,445` rows; `25` of `296` main tests passed) in one deterministic eight-sheet Excel workbook ([model-outcomes-overview.xlsx](../supplementary/model-outcomes-overview.xlsx)) with CSV and JSON copies.
+This content area holds the standalone `v2.1.0` follow-up research paper package created in milestone `M4`: *Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse Forecast That Failed*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it treats the frozen February 17, 2026 study (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) as the ex-ante baseline. The Supplementary Material in [supplementary](../supplementary/README.md) catalogs every tested and failed model across all `20` stages (`2,465` rows; `25` of `316` main tests passed) in one deterministic nine-sheet Excel workbook ([model-outcomes-overview.xlsx](../supplementary/model-outcomes-overview.xlsx)) with CSV and JSON copies.
+
+Adds a field guide to 42 neural methods with historical comparisons and the failed decoder control. The new panels report historical results, not prospective forecasts.
 
 ## 1. Contents
 
@@ -26,7 +28,7 @@ Table 1 maps each entry of this directory to its responsibility.
 | [`_extensions`](_extensions) | Quarto `arxiv` format extension templates, partials, and Lua shortcodes |
 | [`_quarto.yml`](_quarto.yml) | Quarto project and `arxiv-pdf` build configuration |
 | [arxiv.sty](arxiv.sty) | LaTeX preprint style package |
-| [`figures`](figures/README.md) | Sixty-one figures drawn from the sealed report and the forecast results, and the four original figures of the simulation program (`fig1`--`fig4`) |
+| [`figures`](figures/README.md) | One hundred and three figures drawn from the sealed report and the forecast results, and the four original figures of the simulation program (`fig1`--`fig4`) |
 | [orcidlink.sty](orcidlink.sty) | LaTeX macro package for ORCID author links |
 | [paper.pdf](paper.pdf) | Compiled standalone `v2.1.0` follow-up manuscript PDF |
 | [paper.qmd](paper.qmd) | Manuscript source with all sections, tables, figures and appendices |

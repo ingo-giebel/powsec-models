@@ -6,13 +6,27 @@ version: "0.29.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261226-001
+
+```yaml
+id: "CHG-20261226-001"
+date: "2026-12-26"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Adds vector plates 62 through 103 for the neural network field guide.
 
 ## CHG-20261225-003
 

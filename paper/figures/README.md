@@ -6,13 +6,15 @@ version: "0.21.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models follow-up study figures
 
 The study plates compare the model with the observed market and simple benchmarks. See the [renderer README](../../programs/python/README.md) for reproduction. This directory also stores the canonical vector SVG figures emitted by `powsec-cli backtest` (preserved byte-for-byte against `backtest-manifest.json`) alongside their vector PDF conversions used in the standalone `v2.1.0` follow-up manuscript ([paper.qmd](../paper.qmd)).
+
+Adds vector plates 62 through 103 for the neural network field guide. The new panels report historical results, not prospective forecasts.
 
 ## 1. Contents
 
@@ -421,3 +423,7 @@ Table 3 records the proposed editorial use of the original report figures. None 
 | 2 | Replace with 11 and 14. The old comparison supports improvement over the frozen curve only and omits the simple alternatives. |
 | 3 | Useful for comparing attribution methods and pool concentration. Use 16 for the price question, absent from the original. |
 | 4 | Useful for dating stress episodes, not for distinguishing timely hits from false alarms. Use 17 to evaluate the warnings. |
+
+## 6. Neural network field guide
+
+Run `python3.14 paper/figures/build_atlas.py scratch/atlas-replay` from the repository root with Matplotlib 3.11.2. The renderer reads [the method descriptions](atlas-cards.txt) and locked results for Rounds 15–17. Earlier values transcribe the Round 5 network tables and manuscript tables for hybrid strategies and equity models. The separate two-up reading copy is not part of the figure inventory.

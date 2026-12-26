@@ -4055,9 +4055,9 @@ such a model can learn accidents by heart.
 
 \caption{\label{fig-textnets}\index{Neural network}Neural networks. Top
 left: one unit multiplies each input by a weight, adds up and bends the
-sum. Top right: \index{Gradient descent, training}training changes each
-weight so that the error gets smaller. Bottom: four designs that read
-the same series of prices in different ways.}
+sum. Top right: training changes each weight so that the error gets
+smaller. Bottom: four designs that read the same series of prices in
+different ways.}
 
 \end{figure}%
 
@@ -5202,12 +5202,12 @@ are trained anew every January on everything known by then, up to about
 3,500 days in 2026. Design 5 starts with a training at the end of 2015,
 so that it has a record of its own before 2020. Designs 1 and 2 are
 never trained again; design 9 keeps its network and refits only the
-\index{Regression}regression, every 21 trading days. The rhythm is
-refitted every 21 trading days as well. Each training takes 300 steps
-with 256 random days per step (method \index{Adam}Adam, step size
-0.003). To avoid \index{Overfitting}learning by heart, 20\% of the
-inputs are \index{Dropout}switched off at random in each step, and large
-weights are penalized (0.02 times their square; 0.2 in design 4).
+regression, every 21 trading days. The rhythm is refitted every 21
+trading days as well. Each training takes 300 steps with 256 random days
+per step (method \index{Adam}Adam, step size 0.003). To avoid
+\index{Overfitting}learning by heart, 20\% of the inputs are
+\index{Dropout}switched off at random in each step, and large weights
+are penalized (0.02 times their square; 0.2 in design 4).
 \index{Loss function}The loss is the squared error, for design 8 the
 \index{Cross entropy, logarithmic score}cross entropy of the right call.
 A forecast is the average of 90 networks: nine runs with ten networks
@@ -5383,11 +5383,651 @@ with market stress,} they end between \$1.7 and 2.1 million, against
 the direction decides whether there is one. As forecasts of swings, the
 networks are compared in Table~\ref{tbl-networks}.
 
+\clearpage
+
+\section{Neural network field guide}\label{sec-nn-field-guide}
+
+\textbf{Three questions that are easy to confuse.} Will the price move a
+long way? If it does, which way will it go? And is changing the
+portfolio worth the cost? A useful answer to one does not guarantee an
+answer to the next. Imagine a forecast that always calls a rise. It
+could name the direction of many rallies without telling us when to
+invest.
+
+The 42 panels cover selected architectures,
+\index{Gradient descent, training}training methods and ways of turning
+forecasts into decisions. Each panel reads from left to right. The first
+two drawings explain the mechanism schematically, not the fitted
+\index{Units and weights}weights. The last chart and the figures below
+it report measurements. Compare only like tasks: a percentage reduction
+in error, a change in ranking and dollars at the end of a backtest are
+different quantities. Reusing these historical years does not provide
+new prospective evidence.
+
+\textbf{Learning versus wiring.} An \index{Architecture}architecture
+specifies how information flows. A training method specifies which
+mistakes change the weights. For example, an industry graph changes who
+can share information, while emphasizing the
+\index{Worst-case training}worst decade changes which errors matter
+most. A policy is different again: it specifies the position to hold,
+not a future price.
+
+\textbf{Changing the network itself (Round 15).} The five new designs
+altered weights, memories, links, activation functions or specialists.
+Among them the specialist router lost the fewest
+\index{Bit, doubling}bits on \index{Validation years}validation, but
+even it lost to a simple volatility forecast. In the equity test it
+ranked falls somewhat better \index{Area under the ROC curve (AUC)}(AUC
+0.686 versus 0.668); at six World peaks it never warned above the
+reference rate. On six coins its AUC fell to 0.396 versus 0.505. None of
+its four main tests passed. Changing the network demonstrably did not
+guarantee better decisions.
+
+\textbf{Reading a past window (Round 16).} The selected network used 63
+days to forecast the next 7, 14 and 30 days. A large swing meant
+reaching either boundary, 1.5 times the recent volatility scaled to the
+\index{Horizon}horizon. Of 2,518 completed 30-day windows, 652 crossed.
+These overlapping windows are not independent events. The network ranked
+their occurrence about as well as a coin toss (AUC 0.499 versus 0.605
+for the linear alternative). Only among crossings, direction AUC was
+0.653 versus 0.737. The gain in directional log score over the
+historical rate fell short \index{Correction for many tests (Holm)}after
+correction (\(p = 0.069\)). None of seven main tests passed. The decoder
+still appeared to improve range forecasts after training targets were
+shuffled. The implemented check also differed from the plan. We retain
+the failure, not a claim of learning.
+
+\textbf{Learning to hold (Round 17).} Giving the policy its previous
+position and a learned hold \index{Gate}gate reduced annual turnover
+from 12.4 to 4.7 times capital despite trading on more days. Across zero
+to five extra sessions of delay, the mean end value rose from \$822,216
+to \$1,261,478 on a \$100,000 start. Bitcoin held reached \$679,308 and
+the existing joint alarm reached \$3,281,569. None of four new decision
+rules beat the joint alarm under the planned rule. None of five neural
+policies passed the corrected timing requirement. This is a reason to
+study holding behavior, not to switch live strategies.
+
+\clearpage
+
+\subsection{Forecasting volatility}\label{forecasting-volatility}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-62-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-62}\index{Recurrent network (GRU)}GRU ·
+sequence memory.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-63-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-63}\index{Transformer, attention}Transformer ·
+attention.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-64-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-64}Multi-scale residual network.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-65-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-65}2D \index{Convolution}convolution · price
+image.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-66-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-66}Running-level adapter.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-67-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-67}Learned mix of nine models.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-68-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-68}Cross-coin
+\index{Pretraining, transfer learning}pretraining.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-69-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-69}Network averaging.}
+
+\end{figure}%
+
+\clearpage
+
+\subsection{Combining networks with statistical
+models}\label{combining-networks-with-statistical-models}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-70-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-70}Standalone return network.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-71-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-71}Equal blend.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-72-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-72}Residual return network.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-73-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-73}Tiny residual network.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-74-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-74}Learned trust.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-75-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-75}Seven-way model weighting.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-76-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-76}Rhythm as a feature.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-77-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-77}Direct asset classifier.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-78-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-78}Neural features in
+\index{Regression}regression.}
+
+\end{figure}%
+
+\subsection{Learning from a century of equity
+returns}\label{learning-from-a-century-of-equity-returns}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-79-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-79}Dense network.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-80-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-80}Gated recurrent unit.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-81-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-81}Echo-state
+\index{Reservoir computing}reservoir.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-82-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-82}Sparse
+\index{Rewiring (dynamic sparse training)}rewiring.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-83-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-83}\index{Growing network}Growing network.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-84-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-84}\index{Bred network, evolution}Evolution of
+topology.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-85-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-85}Continual replacement.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-86-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-86}Industry \index{Graph network}graph
+network.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-87-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-87}Hawkes
+\index{Pretraining, transfer learning}pretraining.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-88-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-88}Group DRO ·
+\index{Worst-case training}worst decade.}
+
+\end{figure}%
+
+\subsection{Changing the network during
+training}\label{changing-the-network-during-training}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-89-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-89}Context hypernetwork.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-90-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-90}Fast \index{Units and weights}weights · Oja
+trace.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-91-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-91}Self-surgery.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-92-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-92}Morphing activations.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-93-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-93}Modular split.}
+
+\end{figure}%
+
+\clearpage
+
+\subsection{Forecasting a future
+window}\label{forecasting-a-future-window}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-94-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-94}Classic time-delay network.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-95-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-95}Dilated multi-scale TDNN.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-96-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-96}Window-to-window decoder.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-97-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-97}Patch-delay network.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-98-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-98}Plastic delay network.}
+
+\end{figure}%
+
+\subsection{Learning portfolio
+decisions}\label{learning-portfolio-decisions}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-99-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-99}Direct wealth policy.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-100-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-100}Stateful hold \index{Gate}gate.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-101-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-101}Direct time-delay policy.}
+
+\end{figure}%
+
+\clearpage
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-102-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-102}Cost-aware Q policy.}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=0.92\linewidth,height=\textheight,keepaspectratio]{figures/study-103-atlas.pdf}
+
+}
+
+\caption{\label{fig-atlas-103}Tiny evolved policy.}
+
+\end{figure}%
+
+\clearpage
+
 \section{Daily Calls Counted Without Weights}\label{sec-app-plain}
 
 This appendix counts every day the same. We planned this test first. It
-shows why \index{Units and weights}weights are needed
-(Section~\ref{sec-worth}).
+shows why weights are needed (Section~\ref{sec-worth}).
 
 \subsection{Right and wrong calls}\label{sec-chance}
 
@@ -6781,11 +7421,11 @@ ranking the candidates.
 We wrote down the candidates, the \index{Benchmark, simple rule}simple
 rules and the criteria before each run. A model passes if its error is
 lower than that of \emph{every} simple rule set for its question and the
-gain remains \index{Significant}significant at the 5\% level
-\index{Correction for many tests (Holm)}after correction for the number
-of tests in its group. In the second group, both halves of the test
-period must show a gain. A second program repeated all eight tests and
-then tried to break the results (Appendix \ref{sec-stress}).
+gain remains \index{Significant}significant at the 5\% level after
+correction for the number of tests in its group. In the second group,
+both halves of the test period must show a gain. A second program
+repeated all eight tests and then tried to break the results (Appendix
+\ref{sec-stress}).
 
 The \(p\)-value of a model is the largest one over all simple rules. For
 daily forecasts, the test allows for errors that are related over at
@@ -9502,15 +10142,15 @@ strategies of the first three tests. The folder
 call since 2020 (\texttt{calls.csv}), the crude rules, the 375 settings
 and the combined networks. The folder \texttt{round-9-strategy} holds
 the leading model, the value of every daily call (\texttt{calls9.csv})
-and the \index{Units and weights}weights of the
-\index{Bubble}\index{Bubble network}bubble network. The folder
-\texttt{round-10-strategy} holds the joint model, the tests with other
-coins and on 98 markets, and the calculations of the outlook. The folder
-\texttt{round-11-strategy} holds the \index{Storm network}storm network,
-the test on 483 coins and the data of the textbook figures, the folder
-\texttt{round-12-strategy} the ten kinds of networks and the century of
-shares. The directory \texttt{forecasts} holds the rules, the results
-for all test periods and every published forecast.
+and the weights of the \index{Bubble}\index{Bubble network}bubble
+network. The folder \texttt{round-10-strategy} holds the joint model,
+the tests with other coins and on 98 markets, and the calculations of
+the outlook. The folder \texttt{round-11-strategy} holds the
+\index{Storm network}storm network, the test on 483 coins and the data
+of the textbook figures, the folder \texttt{round-12-strategy} the ten
+kinds of networks and the century of shares. The directory
+\texttt{forecasts} holds the rules, the results for all test periods and
+every published forecast.
 
 \textbf{Data of the forecast models.} All of them are publicly
 available. We downloaded them without an account through the public
