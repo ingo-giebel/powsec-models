@@ -1,0 +1,130 @@
+Round 16 Holdout Report (2020-2026) — Locked Primary: CLASSIC_TDNN (W=63), Strategy: ASYM_SIZING
+==================================================================================================
+Holdout UTC days: 2541 (2020-01-01 .. 2026-12-15), Locked windows: {'CLASSIC_TDNN': 63, 'DILATED_MULTISCALE_TDNN': 126, 'SEQ2SEQ_WINDOW_TDNN': 126, 'PATCH_DELAY_NET': 63, 'PLASTIC_REWIRING_TDNN': 21}
+
+1. Pre-Registered Primary Hypothesis Tests (Step-Down Holm-Bonferroni, alpha = 0.05)
+--------------------------------------------------------------------------------------------------
+  [FAIL] P1_Q1_large_swing_H30_bits_vs_har      est= -0.0262  raw_p=0.9160  holm_p=1.0000
+  [FAIL] P2_Q2a_span_H30_qlike_vs_har           est=-10.4707  raw_p=0.9130  holm_p=1.0000
+  [FAIL] P3_Q2b_rvol_H30_qlike_vs_har           est=-17.2902  raw_p=0.9290  holm_p=1.0000
+  [FAIL] P4_Q3_cond_direction_H30_bits          est= +0.1015  raw_p=0.0098  holm_p=0.0689
+  [FAIL] P5a_Q4_binance_coins_auc_vs_har        est= -0.0444  raw_p=0.9141  holm_p=1.0000
+  [FAIL] P5b_Q4_global_98_markets_auc_vs_har    est= -0.0432  raw_p=0.9953  holm_p=1.0000
+  [FAIL] P6_Q4_btc_strategy_drawdown_and_growth est= -0.0062  raw_p=0.4396  holm_p=1.0000
+
+2. Q1 Large Swing Occurrence (1.5 * sigma_trail): ROC AUC / Bits vs HAR_LINEAR
+--------------------------------------------------------------------------------------------------
+  H7 (cases=2541, event_rate=0.167):
+    CLASSIC_TDNN               AUC=0.5280  BSS=+0.0062  bits_vs_base=+0.0038  bits_vs_HAR=-0.0126 (p=0.9400)
+    DILATED_MULTISCALE_TDNN    AUC=0.5390  BSS=+0.0105  bits_vs_base=+0.0052  bits_vs_HAR=-0.0112 (p=0.8952)
+    SEQ2SEQ_WINDOW_TDNN        AUC=0.5230  BSS=-0.0009  bits_vs_base=-0.0003  bits_vs_HAR=-0.0167 (p=0.9539)
+    PATCH_DELAY_NET            AUC=0.5249  BSS=-0.0020  bits_vs_base=-0.0006  bits_vs_HAR=-0.0170 (p=0.9860)
+    PLASTIC_REWIRING_TDNN      AUC=0.5325  BSS=+0.0019  bits_vs_base=+0.0013  bits_vs_HAR=-0.0151 (p=0.9675)
+    DENSE_SUMMARY              AUC=0.5320  BSS=-0.0092  bits_vs_base=-0.0036  bits_vs_HAR=-0.0200 (p=0.9924)
+    HAR_LINEAR                 AUC=0.5979  BSS=+0.0255  bits_vs_base=+0.0164  bits_vs_HAR=+0.0000 (p=0.5000)
+    TRAILING_BASERATE          AUC=0.4673  BSS=+0.0000  bits_vs_base=+0.0000  bits_vs_HAR=-0.0164 (p=0.9815)
+    EMPIRICAL_PERSISTENCE      AUC=0.4610  BSS=-0.0749  bits_vs_base=-0.0675  bits_vs_HAR=-0.0839 (p=1.0000)
+  H14 (cases=2534, event_rate=0.208):
+    CLASSIC_TDNN               AUC=0.5074  BSS=+0.0004  bits_vs_base=+0.0003  bits_vs_HAR=-0.0184 (p=0.9280)
+    DILATED_MULTISCALE_TDNN    AUC=0.5015  BSS=-0.0039  bits_vs_base=-0.0035  bits_vs_HAR=-0.0222 (p=0.9355)
+    SEQ2SEQ_WINDOW_TDNN        AUC=0.4880  BSS=-0.0203  bits_vs_base=-0.0122  bits_vs_HAR=-0.0308 (p=0.9710)
+    PATCH_DELAY_NET            AUC=0.4935  BSS=-0.0129  bits_vs_base=-0.0077  bits_vs_HAR=-0.0263 (p=0.9850)
+    PLASTIC_REWIRING_TDNN      AUC=0.4972  BSS=-0.0122  bits_vs_base=-0.0081  bits_vs_HAR=-0.0267 (p=0.9780)
+    DENSE_SUMMARY              AUC=0.5020  BSS=-0.0298  bits_vs_base=-0.0162  bits_vs_HAR=-0.0349 (p=0.9955)
+    HAR_LINEAR                 AUC=0.6085  BSS=+0.0268  bits_vs_base=+0.0186  bits_vs_HAR=+0.0000 (p=0.5000)
+    TRAILING_BASERATE          AUC=0.4669  BSS=+0.0000  bits_vs_base=+0.0000  bits_vs_HAR=-0.0186 (p=0.9335)
+    EMPIRICAL_PERSISTENCE      AUC=0.4185  BSS=-0.1533  bits_vs_base=-0.1762  bits_vs_HAR=-0.1949 (p=1.0000)
+  H30 (cases=2518, event_rate=0.259):
+    CLASSIC_TDNN               AUC=0.4993  BSS=-0.0018  bits_vs_base=-0.0007  bits_vs_HAR=-0.0262 (p=0.9160)
+    DILATED_MULTISCALE_TDNN    AUC=0.4716  BSS=-0.0099  bits_vs_base=-0.0070  bits_vs_HAR=-0.0325 (p=0.9390)
+    SEQ2SEQ_WINDOW_TDNN        AUC=0.4908  BSS=-0.0277  bits_vs_base=-0.0165  bits_vs_HAR=-0.0419 (p=0.9740)
+    PATCH_DELAY_NET            AUC=0.4801  BSS=-0.0232  bits_vs_base=-0.0151  bits_vs_HAR=-0.0406 (p=0.9820)
+    PLASTIC_REWIRING_TDNN      AUC=0.4909  BSS=-0.0253  bits_vs_base=-0.0172  bits_vs_HAR=-0.0427 (p=0.9880)
+    DENSE_SUMMARY              AUC=0.4919  BSS=-0.0508  bits_vs_base=-0.0338  bits_vs_HAR=-0.0593 (p=0.9970)
+    HAR_LINEAR                 AUC=0.6052  BSS=+0.0328  bits_vs_base=+0.0255  bits_vs_HAR=+0.0000 (p=0.5000)
+    TRAILING_BASERATE          AUC=0.4254  BSS=+0.0000  bits_vs_base=+0.0000  bits_vs_HAR=-0.0255 (p=0.9110)
+    EMPIRICAL_PERSISTENCE      AUC=0.4480  BSS=-0.2770  bits_vs_base=-0.3116  bits_vs_HAR=-0.3371 (p=1.0000)
+
+3. Q2 Future Segment Range & 5-Min Realized Volatility: QLIKE % Error Reduction vs HAR_LINEAR
+--------------------------------------------------------------------------------------------------
+  H7:
+    CLASSIC_TDNN               Span QLIKE=0.2008 ( -6.22% vs HAR, p=0.9675, logRMSE -5.58%) | RV5 QLIKE=0.2664 (-12.24% vs HAR, p=0.9545, MCS=0.208)
+    DILATED_MULTISCALE_TDNN    Span QLIKE=0.1974 ( -4.45% vs HAR, p=0.9355, logRMSE -5.27%) | RV5 QLIKE=0.2622 (-10.48% vs HAR, p=0.9405, MCS=0.600)
+    SEQ2SEQ_WINDOW_TDNN        Span QLIKE=0.1998 ( -5.69% vs HAR, p=0.9465, logRMSE -5.82%) | RV5 QLIKE=0.2622 (-10.50% vs HAR, p=0.9545, MCS=0.600)
+    PATCH_DELAY_NET            Span QLIKE=0.1993 ( -5.46% vs HAR, p=0.9620, logRMSE -6.95%) | RV5 QLIKE=0.2618 (-10.32% vs HAR, p=0.9340, MCS=0.600)
+    PLASTIC_REWIRING_TDNN      Span QLIKE=0.1998 ( -5.72% vs HAR, p=0.9440, logRMSE -5.00%) | RV5 QLIKE=0.2564 ( -8.05% vs HAR, p=0.9280, MCS=0.600)
+    DENSE_SUMMARY              Span QLIKE=0.2029 ( -7.36% vs HAR, p=0.9756, logRMSE -5.49%) | RV5 QLIKE=0.2586 ( -8.99% vs HAR, p=0.9470, MCS=0.600)
+    HAR_LINEAR                 Span QLIKE=0.1890 ( +0.00% vs HAR, p=0.5000, logRMSE +0.00%) | RV5 QLIKE=0.2373 ( +0.00% vs HAR, p=0.5000, MCS=1.000)
+    TRAILING_BASERATE          Span QLIKE=0.1977 ( -4.60% vs HAR, p=0.9857, logRMSE -2.21%) | RV5 QLIKE=0.2967 (-25.03% vs HAR, p=1.0000, MCS=0.079)
+    EMPIRICAL_PERSISTENCE      Span QLIKE=0.3837 (-103.01% vs HAR, p=1.0000, logRMSE -31.84%) | RV5 QLIKE=0.3172 (-33.68% vs HAR, p=0.9977, MCS=0.079)
+  H14:
+    CLASSIC_TDNN               Span QLIKE=0.1816 ( -9.09% vs HAR, p=0.9370, logRMSE -6.92%) | RV5 QLIKE=0.2845 (-17.89% vs HAR, p=0.9350, MCS=0.670)
+    DILATED_MULTISCALE_TDNN    Span QLIKE=0.1794 ( -7.75% vs HAR, p=0.9185, logRMSE -6.73%) | RV5 QLIKE=0.2777 (-15.10% vs HAR, p=0.9060, MCS=0.873)
+    SEQ2SEQ_WINDOW_TDNN        Span QLIKE=0.1803 ( -8.32% vs HAR, p=0.9135, logRMSE -7.08%) | RV5 QLIKE=0.2772 (-14.89% vs HAR, p=0.9350, MCS=0.873)
+    PATCH_DELAY_NET            Span QLIKE=0.1812 ( -8.85% vs HAR, p=0.9515, logRMSE -8.40%) | RV5 QLIKE=0.2802 (-16.12% vs HAR, p=0.9145, MCS=0.873)
+    PLASTIC_REWIRING_TDNN      Span QLIKE=0.1833 (-10.07% vs HAR, p=0.9400, logRMSE -6.60%) | RV5 QLIKE=0.2800 (-16.03% vs HAR, p=0.9345, MCS=0.873)
+    DENSE_SUMMARY              Span QLIKE=0.1835 (-10.21% vs HAR, p=0.9505, logRMSE -7.17%) | RV5 QLIKE=0.2752 (-14.06% vs HAR, p=0.9405, MCS=0.873)
+    HAR_LINEAR                 Span QLIKE=0.1665 ( +0.00% vs HAR, p=0.5000, logRMSE +0.00%) | RV5 QLIKE=0.2413 ( +0.00% vs HAR, p=0.5000, MCS=1.000)
+    TRAILING_BASERATE          Span QLIKE=0.1782 ( -7.04% vs HAR, p=0.9794, logRMSE -3.22%) | RV5 QLIKE=0.2847 (-17.98% vs HAR, p=1.0000, MCS=0.873)
+    EMPIRICAL_PERSISTENCE      Span QLIKE=0.3087 (-85.41% vs HAR, p=1.0000, logRMSE -29.12%) | RV5 QLIKE=0.3385 (-40.29% vs HAR, p=0.9985, MCS=0.087)
+  H30:
+    CLASSIC_TDNN               Span QLIKE=0.1651 (-10.47% vs HAR, p=0.9130, logRMSE -8.25%) | RV5 QLIKE=0.2606 (-17.29% vs HAR, p=0.9290, MCS=0.708)
+    DILATED_MULTISCALE_TDNN    Span QLIKE=0.1641 ( -9.80% vs HAR, p=0.9005, logRMSE -8.83%) | RV5 QLIKE=0.2515 (-13.20% vs HAR, p=0.8921, MCS=0.714)
+    SEQ2SEQ_WINDOW_TDNN        Span QLIKE=0.1613 ( -7.95% vs HAR, p=0.8326, logRMSE -8.75%) | RV5 QLIKE=0.2457 (-10.59% vs HAR, p=0.8696, MCS=0.714)
+    PATCH_DELAY_NET            Span QLIKE=0.1666 (-11.50% vs HAR, p=0.9355, logRMSE -10.32%) | RV5 QLIKE=0.2545 (-14.55% vs HAR, p=0.9175, MCS=0.714)
+    PLASTIC_REWIRING_TDNN      Span QLIKE=0.1654 (-10.72% vs HAR, p=0.9050, logRMSE -8.14%) | RV5 QLIKE=0.2539 (-14.30% vs HAR, p=0.9165, MCS=0.714)
+    DENSE_SUMMARY              Span QLIKE=0.1654 (-10.67% vs HAR, p=0.9160, logRMSE -8.74%) | RV5 QLIKE=0.2495 (-12.29% vs HAR, p=0.9110, MCS=0.714)
+    HAR_LINEAR                 Span QLIKE=0.1494 ( +0.00% vs HAR, p=0.5000, logRMSE +0.00%) | RV5 QLIKE=0.2222 ( +0.00% vs HAR, p=0.5000, MCS=1.000)
+    TRAILING_BASERATE          Span QLIKE=0.1680 (-12.42% vs HAR, p=0.9905, logRMSE -4.83%) | RV5 QLIKE=0.2650 (-19.28% vs HAR, p=0.9995, MCS=0.714)
+    EMPIRICAL_PERSISTENCE      Span QLIKE=0.2694 (-80.31% vs HAR, p=1.0000, logRMSE -28.79%) | RV5 QLIKE=0.2971 (-33.73% vs HAR, p=0.9825, MCS=0.072)
+
+4. Q3 Directional Asymmetry (Bounded / Up >= +1.5s / Down <= -1.5s): Exact Bits Decomposition
+--------------------------------------------------------------------------------------------------
+  H7 (bounded=0.833, up=0.084, down=0.083, whipsaw=0.000):
+    CLASSIC_TDNN               3cls_bits=+0.0079 = mag_bits(+0.0039) + P(sw)*dir_bits(+0.0041) | AUC(Up|Sw)=0.5891 (p_dir=0.1918)
+    DILATED_MULTISCALE_TDNN    3cls_bits=+0.0122 = mag_bits(+0.0059) + P(sw)*dir_bits(+0.0063) | AUC(Up|Sw)=0.6160 (p_dir=0.1224)
+    SEQ2SEQ_WINDOW_TDNN        3cls_bits=+0.0091 = mag_bits(+0.0013) + P(sw)*dir_bits(+0.0078) | AUC(Up|Sw)=0.6143 (p_dir=0.0537)
+    PATCH_DELAY_NET            3cls_bits=+0.0045 = mag_bits(-0.0004) + P(sw)*dir_bits(+0.0049) | AUC(Up|Sw)=0.5796 (p_dir=0.1519)
+    PLASTIC_REWIRING_TDNN      3cls_bits=+0.0097 = mag_bits(+0.0009) + P(sw)*dir_bits(+0.0088) | AUC(Up|Sw)=0.6279 (p_dir=0.0703)
+    DENSE_SUMMARY              3cls_bits=+0.0043 = mag_bits(-0.0037) + P(sw)*dir_bits(+0.0080) | AUC(Up|Sw)=0.6148 (p_dir=0.1027)
+    HAR_LINEAR                 3cls_bits=+0.0138 = mag_bits(+0.0010) + P(sw)*dir_bits(+0.0128) | AUC(Up|Sw)=0.6514 (p_dir=0.0495)
+    TRAILING_BASERATE          3cls_bits=+0.0000 = mag_bits(+0.0000) + P(sw)*dir_bits(+0.0000) | AUC(Up|Sw)=0.5283 (p_dir=0.5000)
+    EMPIRICAL_PERSISTENCE      3cls_bits=-0.0928 = mag_bits(-0.0559) + P(sw)*dir_bits(-0.0369) | AUC(Up|Sw)=0.5737 (p_dir=0.9739)
+  H14 (bounded=0.792, up=0.108, down=0.099, whipsaw=0.000):
+    CLASSIC_TDNN               3cls_bits=+0.0120 = mag_bits(-0.0028) + P(sw)*dir_bits(+0.0148) | AUC(Up|Sw)=0.6680 (p_dir=0.0190)
+    DILATED_MULTISCALE_TDNN    3cls_bits=+0.0110 = mag_bits(-0.0047) + P(sw)*dir_bits(+0.0157) | AUC(Up|Sw)=0.6868 (p_dir=0.0390)
+    SEQ2SEQ_WINDOW_TDNN        3cls_bits=+0.0045 = mag_bits(-0.0130) + P(sw)*dir_bits(+0.0175) | AUC(Up|Sw)=0.6457 (p_dir=0.0105)
+    PATCH_DELAY_NET            3cls_bits=+0.0044 = mag_bits(-0.0079) + P(sw)*dir_bits(+0.0123) | AUC(Up|Sw)=0.6531 (p_dir=0.0665)
+    PLASTIC_REWIRING_TDNN      3cls_bits=+0.0116 = mag_bits(-0.0090) + P(sw)*dir_bits(+0.0206) | AUC(Up|Sw)=0.6815 (p_dir=0.0170)
+    DENSE_SUMMARY              3cls_bits=-0.0013 = mag_bits(-0.0151) + P(sw)*dir_bits(+0.0137) | AUC(Up|Sw)=0.6449 (p_dir=0.1088)
+    HAR_LINEAR                 3cls_bits=+0.0236 = mag_bits(-0.0001) + P(sw)*dir_bits(+0.0236) | AUC(Up|Sw)=0.6842 (p_dir=0.0377)
+    TRAILING_BASERATE          3cls_bits=+0.0000 = mag_bits(+0.0000) + P(sw)*dir_bits(+0.0000) | AUC(Up|Sw)=0.5416 (p_dir=0.5000)
+    EMPIRICAL_PERSISTENCE      3cls_bits=-0.2012 = mag_bits(-0.1418) + P(sw)*dir_bits(-0.0594) | AUC(Up|Sw)=0.5772 (p_dir=0.9622)
+  H30 (bounded=0.741, up=0.134, down=0.125, whipsaw=0.000):
+    CLASSIC_TDNN               3cls_bits=+0.0201 = mag_bits(-0.0062) + P(sw)*dir_bits(+0.0263) | AUC(Up|Sw)=0.6526 (p_dir=0.0098)
+    DILATED_MULTISCALE_TDNN    3cls_bits=+0.0199 = mag_bits(-0.0115) + P(sw)*dir_bits(+0.0314) | AUC(Up|Sw)=0.6969 (p_dir=0.0056)
+    SEQ2SEQ_WINDOW_TDNN        3cls_bits=+0.0046 = mag_bits(-0.0218) + P(sw)*dir_bits(+0.0263) | AUC(Up|Sw)=0.6495 (p_dir=0.0054)
+    PATCH_DELAY_NET            3cls_bits=+0.0105 = mag_bits(-0.0181) + P(sw)*dir_bits(+0.0286) | AUC(Up|Sw)=0.6626 (p_dir=0.0225)
+    PLASTIC_REWIRING_TDNN      3cls_bits=+0.0139 = mag_bits(-0.0231) + P(sw)*dir_bits(+0.0370) | AUC(Up|Sw)=0.6980 (p_dir=0.0074)
+    DENSE_SUMMARY              3cls_bits=+0.0004 = mag_bits(-0.0349) + P(sw)*dir_bits(+0.0352) | AUC(Up|Sw)=0.6643 (p_dir=0.0383)
+    HAR_LINEAR                 3cls_bits=+0.0496 = mag_bits(+0.0014) + P(sw)*dir_bits(+0.0482) | AUC(Up|Sw)=0.7370 (p_dir=0.0020)
+    TRAILING_BASERATE          3cls_bits=+0.0000 = mag_bits(+0.0000) + P(sw)*dir_bits(+0.0000) | AUC(Up|Sw)=0.5093 (p_dir=0.5000)
+    EMPIRICAL_PERSISTENCE      3cls_bits=-0.3716 = mag_bits(-0.2573) + P(sw)*dir_bits(-0.1144) | AUC(Up|Sw)=0.5861 (p_dir=0.9750)
+
+5. Q4 Bitcoin $100,000 Buy/Sell/Hold Utility (2020-01-02 .. 2026-12-23, lag=1, with costs)
+--------------------------------------------------------------------------------------------------
+  Buy-and-Hold BTC: terminal=$679,310, max_drawdown=-76.6%
+    CLASSIC_TDNN               | ASYM_SIZING | TBILL: share=0.88 trades= 88 end=$   674,314 (const=$   623,297) maxDD=-71.8% (const=-71.2%, p_shift_DD=0.4396, p_shift_end=0.2154)
+    CLASSIC_TDNN               | ASYM_SIZING | MSCI : share=0.88 trades= 88 end=$   687,832 (const=$   658,736) maxDD=-73.2% (const=-72.1%, p_shift_DD=0.5657, p_shift_end=0.2504)
+    DILATED_MULTISCALE_TDNN    | ASYM_SIZING | TBILL: share=0.85 trades=136 end=$   827,503 (const=$   610,154) maxDD=-73.8% (const=-70.1%, p_shift_DD=0.7928, p_shift_end=0.0625)
+    DILATED_MULTISCALE_TDNN    | ASYM_SIZING | MSCI : share=0.85 trades=136 end=$   887,888 (const=$   652,377) maxDD=-74.3% (const=-71.1%, p_shift_DD=0.7881, p_shift_end=0.0298)
+    SEQ2SEQ_WINDOW_TDNN        | ASYM_SIZING | TBILL: share=0.88 trades= 97 end=$   950,248 (const=$   627,444) maxDD=-70.6% (const=-71.6%, p_shift_DD=0.2621, p_shift_end=0.0158)
+    SEQ2SEQ_WINDOW_TDNN        | ASYM_SIZING | MSCI : share=0.88 trades= 97 end=$   936,352 (const=$   660,649) maxDD=-72.1% (const=-72.4%, p_shift_DD=0.3205, p_shift_end=0.0117)
+    PATCH_DELAY_NET            | ASYM_SIZING | TBILL: share=0.84 trades=132 end=$   692,714 (const=$   605,242) maxDD=-73.0% (const=-69.6%, p_shift_DD=0.6264, p_shift_end=0.1845)
+    PATCH_DELAY_NET            | ASYM_SIZING | MSCI : share=0.84 trades=132 end=$   694,295 (const=$   649,892) maxDD=-74.0% (const=-70.8%, p_shift_DD=0.6807, p_shift_end=0.2230)
+    PLASTIC_REWIRING_TDNN      | ASYM_SIZING | TBILL: share=0.84 trades=204 end=$   819,616 (const=$   601,605) maxDD=-69.6% (const=-69.3%, p_shift_DD=0.3368, p_shift_end=0.0648)
+    PLASTIC_REWIRING_TDNN      | ASYM_SIZING | MSCI : share=0.84 trades=204 end=$   792,271 (const=$   648,019) maxDD=-70.9% (const=-70.5%, p_shift_DD=0.3421, p_shift_end=0.0852)
+    DENSE_SUMMARY              | ASYM_SIZING | TBILL: share=0.82 trades=255 end=$   852,279 (const=$   593,302) maxDD=-72.0% (const=-68.6%, p_shift_DD=0.6065, p_shift_end=0.0584)
+    DENSE_SUMMARY              | ASYM_SIZING | MSCI : share=0.82 trades=255 end=$   824,500 (const=$   643,633) maxDD=-72.6% (const=-69.9%, p_shift_DD=0.5668, p_shift_end=0.0578)
+    HAR_LINEAR                 | ASYM_SIZING | TBILL: share=0.86 trades=211 end=$ 1,177,885 (const=$   612,520) maxDD=-70.5% (const=-70.3%, p_shift_DD=0.3561, p_shift_end=0.0140)
+    HAR_LINEAR                 | ASYM_SIZING | MSCI : share=0.86 trades=211 end=$ 1,033,755 (const=$   653,553) maxDD=-71.8% (const=-71.3%, p_shift_DD=0.3724, p_shift_end=0.0198)

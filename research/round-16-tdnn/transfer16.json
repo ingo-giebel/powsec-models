@@ -1,0 +1,887 @@
+{
+  "stage": "cross_asset_transfer_2020_2026",
+  "locked_primary_architecture": "CLASSIC_TDNN",
+  "locked_primary_window": 63,
+  "locked_windows_per_architecture": {
+    "CLASSIC_TDNN": 63,
+    "DILATED_MULTISCALE_TDNN": 126,
+    "SEQ2SEQ_WINDOW_TDNN": 126,
+    "PATCH_DELAY_NET": 63,
+    "PLASTIC_REWIRING_TDNN": 21
+  },
+  "locked_strategy_mode": "ASYM_SIZING",
+  "elapsed_seconds": 2601.39,
+  "five_major_coins": {
+    "scored_assets": 5,
+    "total_cases": 12316,
+    "large_swing_rate_h30": 0.22174407275089314,
+    "models": {
+      "CLASSIC_TDNN": {
+        "auc": 0.5090932619872646,
+        "ci95_low": 0.4421610832619487,
+        "ci95_high": 0.5745698568648,
+        "gain_vs_har": -0.13144032836917352,
+        "p_vs_har_one_sided": 0.9986675549633578,
+        "p_vs_chance": 0.4150566289140573,
+        "bss_vs_baserate": -0.0001500479235099217,
+        "bits_vs_baserate": 0.0006375480852170948,
+        "span_qlike_red_vs_har_pct": -20.17313038346844,
+        "auc_up_vs_down_given_swing": 0.5128131325425387
+      },
+      "DILATED_MULTISCALE_TDNN": {
+        "auc": 0.4838351071480349,
+        "ci95_low": 0.41043423511176513,
+        "ci95_high": 0.558250166579825,
+        "gain_vs_har": -0.15669848320840318,
+        "p_vs_har_one_sided": 0.9993337774816788,
+        "p_vs_chance": 0.6528980679546968,
+        "bss_vs_baserate": -0.009006577519087733,
+        "bits_vs_baserate": -0.005806971876465923,
+        "span_qlike_red_vs_har_pct": -18.12959202296607,
+        "auc_up_vs_down_given_swing": 0.5790865948679487
+      },
+      "SEQ2SEQ_WINDOW_TDNN": {
+        "auc": 0.4674004126198803,
+        "ci95_low": 0.4132826431079011,
+        "ci95_high": 0.5309572114365039,
+        "gain_vs_har": -0.1731331777365578,
+        "p_vs_har_one_sided": 0.9993337774816788,
+        "p_vs_chance": 0.854763491005996,
+        "bss_vs_baserate": -0.030870281206708983,
+        "bits_vs_baserate": -0.021100362563008603,
+        "span_qlike_red_vs_har_pct": -24.423980142426238,
+        "auc_up_vs_down_given_swing": 0.5201953083024669
+      },
+      "PATCH_DELAY_NET": {
+        "auc": 0.5604844167327084,
+        "ci95_low": 0.49577239480714297,
+        "ci95_high": 0.6253531396562833,
+        "gain_vs_har": -0.08004917362372965,
+        "p_vs_har_one_sided": 0.9467021985343105,
+        "p_vs_chance": 0.031978680879413725,
+        "bss_vs_baserate": 0.012581534993062138,
+        "bits_vs_baserate": 0.009975787180601419,
+        "span_qlike_red_vs_har_pct": -16.900479773746024,
+        "auc_up_vs_down_given_swing": 0.5304420862417955
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "auc": 0.5237498249870542,
+        "ci95_low": 0.44455254467594335,
+        "ci95_high": 0.600342814113848,
+        "gain_vs_har": -0.11678376536938384,
+        "p_vs_har_one_sided": 0.9946702198534311,
+        "p_vs_chance": 0.28980679546968685,
+        "bss_vs_baserate": -0.009512712235542953,
+        "bits_vs_baserate": -0.004358597524565037,
+        "span_qlike_red_vs_har_pct": -18.767201079592176,
+        "auc_up_vs_down_given_swing": 0.6006294997554809
+      },
+      "DENSE_SUMMARY": {
+        "auc": 0.5494531669177494,
+        "ci95_low": 0.46417511776196085,
+        "ci95_high": 0.6255775167989418,
+        "gain_vs_har": -0.09108042343868872,
+        "p_vs_har_one_sided": 0.9673550966022652,
+        "p_vs_chance": 0.13391072618254496,
+        "bss_vs_baserate": -0.005014084973709254,
+        "bits_vs_baserate": -7.990672125768733e-05,
+        "span_qlike_red_vs_har_pct": -16.70588710857295,
+        "auc_up_vs_down_given_swing": 0.6037720642898966
+      },
+      "HAR_LINEAR": {
+        "auc": 0.6405335903564381,
+        "ci95_low": 0.5797791734797466,
+        "ci95_high": 0.7033968066036771,
+        "gain_vs_har": 0.0,
+        "p_vs_har_one_sided": 0.5,
+        "p_vs_chance": 0.0006662225183211193,
+        "bss_vs_baserate": 0.04640766436056332,
+        "bits_vs_baserate": 0.03131300758324873,
+        "span_qlike_red_vs_har_pct": 0.0,
+        "auc_up_vs_down_given_swing": 0.6267256144229019
+      },
+      "TRAILING_BASERATE": {
+        "auc": 0.4982919500539317,
+        "ci95_low": 0.43803586107912107,
+        "ci95_high": 0.5571678852237051,
+        "gain_vs_har": -0.1422416403025064,
+        "p_vs_har_one_sided": 0.9973351099267155,
+        "p_vs_chance": 0.5376415722851432,
+        "bss_vs_baserate": 0.0,
+        "bits_vs_baserate": 0.0,
+        "span_qlike_red_vs_har_pct": -32.55942219379659,
+        "auc_up_vs_down_given_swing": 0.4234833233551975
+      }
+    },
+    "breakdowns": {},
+    "protection": {
+      "CLASSIC_TDNN": {
+        "scored_assets": 5,
+        "mean_share": 0.9109151223490335,
+        "mean_max_drawdown": -0.8579485678453003,
+        "constant_share_mean_max_drawdown": -0.8349031651310661,
+        "buy_and_hold_mean_max_drawdown": -0.8737482335674347,
+        "mean_log_growth": 1.0788200050895922,
+        "constant_share_mean_log_growth": 1.0982527659985604,
+        "buy_and_hold_mean_log_growth": 0.942611532490044,
+        "median_p_shift_max_drawdown": 0.9636803874092009,
+        "share_smaller_drawdown_than_constant": 0.0,
+        "share_higher_growth_than_constant": 0.4
+      },
+      "DENSE_SUMMARY": {
+        "scored_assets": 5,
+        "mean_share": 0.8639809485784349,
+        "mean_max_drawdown": -0.8309043240891579,
+        "constant_share_mean_max_drawdown": -0.8143456611415834,
+        "buy_and_hold_mean_max_drawdown": -0.8737482335674347,
+        "mean_log_growth": 1.1102619513149148,
+        "constant_share_mean_log_growth": 1.1720084758856864,
+        "buy_and_hold_mean_log_growth": 0.942611532490044,
+        "median_p_shift_max_drawdown": 0.5453720508166969,
+        "share_smaller_drawdown_than_constant": 0.4,
+        "share_higher_growth_than_constant": 0.2
+      },
+      "HAR_LINEAR": {
+        "scored_assets": 5,
+        "mean_share": 0.923819558005887,
+        "mean_max_drawdown": -0.8668539988796737,
+        "constant_share_mean_max_drawdown": -0.8419754219880652,
+        "buy_and_hold_mean_max_drawdown": -0.8737482335674347,
+        "mean_log_growth": 1.0573670891488525,
+        "constant_share_mean_log_growth": 1.085038555442278,
+        "buy_and_hold_mean_log_growth": 0.942611532490044,
+        "median_p_shift_max_drawdown": 0.6274954627949183,
+        "share_smaller_drawdown_than_constant": 0.0,
+        "share_higher_growth_than_constant": 0.4
+      }
+    },
+    "per_asset_auc_sample_count": 5,
+    "median_within_asset_auc": {
+      "CLASSIC_TDNN": 0.49427045450156737,
+      "HAR_LINEAR": 0.6393727952544149,
+      "DENSE_SUMMARY": 0.5535086877086351
+    },
+    "per_coin": {
+      "ETH": {
+        "cases": 2518,
+        "event_rate_h30": 0.2676727561556791,
+        "locked_tdnn_auc": 0.49427045450156737,
+        "har_linear_auc": 0.5937960632607479,
+        "dense_summary_auc": 0.5102843772729906,
+        "locked_tdnn_span_qlike_red_vs_har_pct": -17.565487287338666
+      },
+      "LTC": {
+        "cases": 2518,
+        "event_rate_h30": 0.22200158856235108,
+        "locked_tdnn_auc": 0.558257334388963,
+        "har_linear_auc": 0.6393727952544149,
+        "dense_summary_auc": 0.6003026260157924,
+        "locked_tdnn_span_qlike_red_vs_har_pct": -13.293103478728119
+      },
+      "XRP": {
+        "cases": 2518,
+        "event_rate_h30": 0.24622716441620335,
+        "locked_tdnn_auc": 0.5274635439681838,
+        "har_linear_auc": 0.701532173085421,
+        "dense_summary_auc": 0.5578690642102043,
+        "locked_tdnn_span_qlike_red_vs_har_pct": -13.26214688911902
+      },
+      "BCH": {
+        "cases": 2518,
+        "event_rate_h30": 0.19499602859412232,
+        "locked_tdnn_auc": 0.4516984055374642,
+        "har_linear_auc": 0.5467190886374073,
+        "dense_summary_auc": 0.5164324390584543,
+        "locked_tdnn_span_qlike_red_vs_har_pct": -18.07300643870471
+      },
+      "XLM": {
+        "cases": 2244,
+        "event_rate_h30": 0.17245989304812834,
+        "locked_tdnn_auc": 0.4902784213375189,
+        "har_linear_auc": 0.7174056123975349,
+        "dense_summary_auc": 0.5535086877086351,
+        "locked_tdnn_span_qlike_red_vs_har_pct": -37.68051655483931
+      }
+    }
+  },
+  "binance_16_hourly_with_2018_delistings": {
+    "scored_assets": 15,
+    "total_cases": 41908,
+    "large_swing_rate_h30": 0.2327479240240527,
+    "models": {
+      "CLASSIC_TDNN": {
+        "auc": 0.5552472040025646,
+        "ci95_low": 0.49715561346816795,
+        "ci95_high": 0.6052314894850565,
+        "gain_vs_har": -0.06313554722531811,
+        "p_vs_har_one_sided": 0.9487008660892738,
+        "p_vs_chance": 0.030646235842771485,
+        "bss_vs_baserate": 0.024629870218557226,
+        "bits_vs_baserate": 0.017640374652785784,
+        "span_qlike_red_vs_har_pct": -13.870353294276638,
+        "auc_up_vs_down_given_swing": 0.4858159593110228
+      },
+      "DILATED_MULTISCALE_TDNN": {
+        "auc": 0.5326976571344315,
+        "ci95_low": 0.4640521608324485,
+        "ci95_high": 0.5952924552168756,
+        "gain_vs_har": -0.08568509409345115,
+        "p_vs_har_one_sided": 0.9613590939373751,
+        "p_vs_chance": 0.1658894070619587,
+        "bss_vs_baserate": 0.018280037440477015,
+        "bits_vs_baserate": 0.012707220432816713,
+        "span_qlike_red_vs_har_pct": -10.5972603766028,
+        "auc_up_vs_down_given_swing": 0.5188291233918878
+      },
+      "SEQ2SEQ_WINDOW_TDNN": {
+        "auc": 0.5073184410007361,
+        "ci95_low": 0.4605771076410907,
+        "ci95_high": 0.5599711679153894,
+        "gain_vs_har": -0.11106431022714658,
+        "p_vs_har_one_sided": 0.9966688874083944,
+        "p_vs_chance": 0.4050632911392405,
+        "bss_vs_baserate": 0.0031099265328671244,
+        "bits_vs_baserate": 0.0014924395201474441,
+        "span_qlike_red_vs_har_pct": -15.826596828502515,
+        "auc_up_vs_down_given_swing": 0.49658537419327264
+      },
+      "PATCH_DELAY_NET": {
+        "auc": 0.5709417411304978,
+        "ci95_low": 0.508662214521476,
+        "ci95_high": 0.6267460531699497,
+        "gain_vs_har": -0.047441010097384884,
+        "p_vs_har_one_sided": 0.8694203864090606,
+        "p_vs_chance": 0.011992005329780146,
+        "bss_vs_baserate": 0.02649425950106221,
+        "bits_vs_baserate": 0.019625662990513475,
+        "span_qlike_red_vs_har_pct": -15.203655886545707,
+        "auc_up_vs_down_given_swing": 0.504431123648331
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "auc": 0.5672275617817264,
+        "ci95_low": 0.5171139352299908,
+        "ci95_high": 0.6141079378875705,
+        "gain_vs_har": -0.05115518944615627,
+        "p_vs_har_one_sided": 0.9353764157228515,
+        "p_vs_chance": 0.004663557628247834,
+        "bss_vs_baserate": 0.020616867838062714,
+        "bits_vs_baserate": 0.015652797006777634,
+        "span_qlike_red_vs_har_pct": -14.766119701683177,
+        "auc_up_vs_down_given_swing": 0.519500876180707
+      },
+      "DENSE_SUMMARY": {
+        "auc": 0.5791389705062635,
+        "ci95_low": 0.5256951699746908,
+        "ci95_high": 0.6314521428609269,
+        "gain_vs_har": -0.03924378072161916,
+        "p_vs_har_one_sided": 0.8767488341105929,
+        "p_vs_chance": 0.0013324450366422385,
+        "bss_vs_baserate": 0.01896254092052696,
+        "bits_vs_baserate": 0.015921490118352297,
+        "span_qlike_red_vs_har_pct": -8.995102727776306,
+        "auc_up_vs_down_given_swing": 0.5591560883874
+      },
+      "HAR_LINEAR": {
+        "auc": 0.6183827512278827,
+        "ci95_low": 0.5688688765800388,
+        "ci95_high": 0.6727331329259011,
+        "gain_vs_har": 0.0,
+        "p_vs_har_one_sided": 0.5,
+        "p_vs_chance": 0.0006662225183211193,
+        "bss_vs_baserate": 0.030054978996130854,
+        "bits_vs_baserate": 0.014648579158464917,
+        "span_qlike_red_vs_har_pct": 0.0,
+        "auc_up_vs_down_given_swing": 0.5655443860323973
+      },
+      "TRAILING_BASERATE": {
+        "auc": 0.465034298555691,
+        "ci95_low": 0.4157249448256181,
+        "ci95_high": 0.5096732806239789,
+        "gain_vs_har": -0.15334845267219166,
+        "p_vs_har_one_sided": 1.0,
+        "p_vs_chance": 0.9413724183877415,
+        "bss_vs_baserate": 0.0,
+        "bits_vs_baserate": 0.0,
+        "span_qlike_red_vs_har_pct": -30.98912747715705,
+        "auc_up_vs_down_given_swing": 0.43169376415779803
+      }
+    },
+    "breakdowns": {
+      "active_pairs": {
+        "cases": 36361,
+        "event_rate": 0.2337119441159484,
+        "auc": {
+          "CLASSIC_TDNN": 0.553966425358612,
+          "DILATED_MULTISCALE_TDNN": 0.5332138694413991,
+          "SEQ2SEQ_WINDOW_TDNN": 0.509205311176621,
+          "PATCH_DELAY_NET": 0.5732913171037995,
+          "PLASTIC_REWIRING_TDNN": 0.5664075597943597,
+          "DENSE_SUMMARY": 0.5807925616991255,
+          "HAR_LINEAR": 0.6171144922200998,
+          "TRAILING_BASERATE": 0.47026584289247614
+        }
+      },
+      "delisted_or_ended_pairs": {
+        "cases": 5547,
+        "event_rate": 0.22642870019830538,
+        "auc": {
+          "CLASSIC_TDNN": 0.5636557666987785,
+          "DILATED_MULTISCALE_TDNN": 0.5294541456195533,
+          "SEQ2SEQ_WINDOW_TDNN": 0.49484339537500355,
+          "PATCH_DELAY_NET": 0.5564068514013184,
+          "PLASTIC_REWIRING_TDNN": 0.5733836707551133,
+          "DENSE_SUMMARY": 0.5709065374573058,
+          "HAR_LINEAR": 0.6263722990053244,
+          "TRAILING_BASERATE": 0.3826228834755606
+        }
+      }
+    },
+    "protection": {
+      "CLASSIC_TDNN": {
+        "scored_assets": 15,
+        "mean_share": 0.9599816948336181,
+        "mean_max_drawdown": -0.9069546678040283,
+        "constant_share_mean_max_drawdown": -0.8992617680855636,
+        "buy_and_hold_mean_max_drawdown": -0.9125909745349603,
+        "mean_log_growth": -0.6587803126015894,
+        "constant_share_mean_log_growth": -0.5848481518127194,
+        "buy_and_hold_mean_log_growth": -0.7017804935786494,
+        "median_p_shift_max_drawdown": 0.8536082474226804,
+        "share_smaller_drawdown_than_constant": 0.06666666666666667,
+        "share_higher_growth_than_constant": 0.26666666666666666
+      },
+      "DENSE_SUMMARY": {
+        "scored_assets": 15,
+        "mean_share": 0.9027500453689814,
+        "mean_max_drawdown": -0.9019334982794504,
+        "constant_share_mean_max_drawdown": -0.8770189642051961,
+        "buy_and_hold_mean_max_drawdown": -0.9125909745349603,
+        "mean_log_growth": -0.6613581476108218,
+        "constant_share_mean_log_growth": -0.41492613554640856,
+        "buy_and_hold_mean_log_growth": -0.7017804935786494,
+        "median_p_shift_max_drawdown": 0.9041237113402062,
+        "share_smaller_drawdown_than_constant": 0.13333333333333333,
+        "share_higher_growth_than_constant": 0.2
+      },
+      "HAR_LINEAR": {
+        "scored_assets": 15,
+        "mean_share": 0.9742715674639185,
+        "mean_max_drawdown": -0.9067834269950129,
+        "constant_share_mean_max_drawdown": -0.9033563798473598,
+        "buy_and_hold_mean_max_drawdown": -0.9125909745349603,
+        "mean_log_growth": -0.6375566478500755,
+        "constant_share_mean_log_growth": -0.6411029448759074,
+        "buy_and_hold_mean_log_growth": -0.7017804935786494,
+        "median_p_shift_max_drawdown": 0.7522398345968297,
+        "share_smaller_drawdown_than_constant": 0.3333333333333333,
+        "share_higher_growth_than_constant": 0.3333333333333333
+      }
+    },
+    "per_asset_auc_sample_count": 15,
+    "median_within_asset_auc": {
+      "CLASSIC_TDNN": 0.5575778676669559,
+      "HAR_LINEAR": 0.6185058021931226,
+      "DENSE_SUMMARY": 0.5814885054551817
+    }
+  },
+  "global_98_markets": {
+    "scored_assets": 98,
+    "total_cases": 170190,
+    "large_swing_rate_h30": 0.20708032199306659,
+    "models": {
+      "CLASSIC_TDNN": {
+        "auc": 0.4703350388345052,
+        "ci95_low": 0.4424024885369633,
+        "ci95_high": 0.49955898854392444,
+        "gain_vs_har": -0.04315968983139973,
+        "p_vs_har_one_sided": 0.9953364423717521,
+        "p_vs_chance": 0.9766822118587608,
+        "bss_vs_baserate": -0.044429818061092696,
+        "bits_vs_baserate": -0.02630961733730166,
+        "span_qlike_red_vs_har_pct": -224.6387355206944,
+        "auc_up_vs_down_given_swing": 0.509071378157383
+      },
+      "DILATED_MULTISCALE_TDNN": {
+        "auc": 0.4810765682534767,
+        "ci95_low": 0.4528245564301792,
+        "ci95_high": 0.5082375836438785,
+        "gain_vs_har": -0.03241816041242823,
+        "p_vs_har_one_sided": 0.9533644237175216,
+        "p_vs_chance": 0.9267155229846769,
+        "bss_vs_baserate": -0.054353490623022305,
+        "bits_vs_baserate": -0.03103195525064901,
+        "span_qlike_red_vs_har_pct": -182.7423715566781,
+        "auc_up_vs_down_given_swing": 0.5075202660428421
+      },
+      "SEQ2SEQ_WINDOW_TDNN": {
+        "auc": 0.47458522307490364,
+        "ci95_low": 0.4451374529591421,
+        "ci95_high": 0.5041649427439778,
+        "gain_vs_har": -0.038909505591001314,
+        "p_vs_har_one_sided": 0.9906728847435043,
+        "p_vs_chance": 0.9546968687541639,
+        "bss_vs_baserate": -0.09616889614626412,
+        "bits_vs_baserate": -0.053786585531482085,
+        "span_qlike_red_vs_har_pct": -64.43727583233647,
+        "auc_up_vs_down_given_swing": 0.5009345601286905
+      },
+      "PATCH_DELAY_NET": {
+        "auc": 0.4716478095547975,
+        "ci95_low": 0.44584740716336474,
+        "ci95_high": 0.5001677223615597,
+        "gain_vs_har": -0.04184691911110744,
+        "p_vs_har_one_sided": 0.9920053297801465,
+        "p_vs_chance": 0.972018654230513,
+        "bss_vs_baserate": -0.06899237071396436,
+        "bits_vs_baserate": -0.03828316513219581,
+        "span_qlike_red_vs_har_pct": -225.7056851892923,
+        "auc_up_vs_down_given_swing": 0.5008138389600221
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "auc": 0.4761874755450536,
+        "ci95_low": 0.4559179063077134,
+        "ci95_high": 0.49851976439684537,
+        "gain_vs_har": -0.03730725312085137,
+        "p_vs_har_one_sided": 0.9920053297801465,
+        "p_vs_chance": 0.9806795469686875,
+        "bss_vs_baserate": -0.05718326943177243,
+        "bits_vs_baserate": -0.032788930406160446,
+        "span_qlike_red_vs_har_pct": -183.99020699466595,
+        "auc_up_vs_down_given_swing": 0.5081850214767165
+      },
+      "DENSE_SUMMARY": {
+        "auc": 0.4864888490185739,
+        "ci95_low": 0.46219811761342,
+        "ci95_high": 0.5087630107390815,
+        "gain_vs_har": -0.027005879647331033,
+        "p_vs_har_one_sided": 0.8874083944037309,
+        "p_vs_chance": 0.8687541638907396,
+        "bss_vs_baserate": -0.05818592941431078,
+        "bits_vs_baserate": -0.0325376614753997,
+        "span_qlike_red_vs_har_pct": -141.53182376184083,
+        "auc_up_vs_down_given_swing": 0.4999162429665814
+      },
+      "HAR_LINEAR": {
+        "auc": 0.513494728665905,
+        "ci95_low": 0.48593111028446223,
+        "ci95_high": 0.5431769288735899,
+        "gain_vs_har": 0.0,
+        "p_vs_har_one_sided": 0.5,
+        "p_vs_chance": 0.1692205196535643,
+        "bss_vs_baserate": -0.9391782123992254,
+        "bits_vs_baserate": -0.48896150992657283,
+        "span_qlike_red_vs_har_pct": 0.0,
+        "auc_up_vs_down_given_swing": 0.5162792299503043
+      },
+      "TRAILING_BASERATE": {
+        "auc": 0.507244227609291,
+        "ci95_low": 0.49627251574067305,
+        "ci95_high": 0.5172770810132736,
+        "gain_vs_har": -0.006250501056613955,
+        "p_vs_har_one_sided": 0.6602265156562291,
+        "p_vs_chance": 0.0966022651565623,
+        "bss_vs_baserate": 0.0,
+        "bits_vs_baserate": 0.0,
+        "span_qlike_red_vs_har_pct": -244.84404471725915,
+        "auc_up_vs_down_given_swing": 0.5569651847247395
+      },
+      "DOMAIN_LOCKED_TDNN": {
+        "auc": 0.5966031303213271,
+        "ci95_low": 0.5547900473801803,
+        "ci95_high": 0.6377343520320908,
+        "gain_vs_har": 0.0831084016554221,
+        "p_vs_har_one_sided": 0.0013324450366422385,
+        "p_vs_chance": 0.0006662225183211193,
+        "bss_vs_baserate": 0.025788319994045517,
+        "bits_vs_baserate": 0.018255838777207493,
+        "span_qlike_red_vs_har_pct": 69.75330426839943,
+        "auc_up_vs_down_given_swing": 0.5103752350521923
+      },
+      "DOMAIN_HAR_LINEAR": {
+        "auc": 0.5596434665310202,
+        "ci95_low": 0.5226317903541976,
+        "ci95_high": 0.5987732783182891,
+        "gain_vs_har": 0.0461487378651152,
+        "p_vs_har_one_sided": 0.013324450366422385,
+        "p_vs_chance": 0.0013324450366422385,
+        "bss_vs_baserate": 0.009690414812866921,
+        "bits_vs_baserate": 0.006835269664550935,
+        "span_qlike_red_vs_har_pct": 62.271133305960426,
+        "auc_up_vs_down_given_swing": 0.5141902088349977
+      }
+    },
+    "breakdowns": {
+      "commodities": {
+        "cases": 36436,
+        "event_rate": 0.21572071577560653,
+        "auc": {
+          "CLASSIC_TDNN": 0.5251766438107817,
+          "DILATED_MULTISCALE_TDNN": 0.50256836864117,
+          "SEQ2SEQ_WINDOW_TDNN": 0.5036504658618489,
+          "PATCH_DELAY_NET": 0.5191640447579278,
+          "PLASTIC_REWIRING_TDNN": 0.5180177421612542,
+          "DENSE_SUMMARY": 0.5288501187138303,
+          "HAR_LINEAR": 0.5125256447518015,
+          "TRAILING_BASERATE": 0.49906158017261765,
+          "DOMAIN_LOCKED_TDNN": 0.5650542373143961,
+          "DOMAIN_HAR_LINEAR": 0.5253708627357536
+        }
+      },
+      "currencies": {
+        "cases": 28675,
+        "event_rate": 0.21583260680034874,
+        "auc": {
+          "CLASSIC_TDNN": 0.5155832694419423,
+          "DILATED_MULTISCALE_TDNN": 0.521838068841226,
+          "SEQ2SEQ_WINDOW_TDNN": 0.49988604244831497,
+          "PATCH_DELAY_NET": 0.5149640334905716,
+          "PLASTIC_REWIRING_TDNN": 0.5265983421479238,
+          "DENSE_SUMMARY": 0.5349139559765861,
+          "HAR_LINEAR": 0.5412287700975844,
+          "TRAILING_BASERATE": 0.5289454552551375,
+          "DOMAIN_LOCKED_TDNN": 0.6161952593629756,
+          "DOMAIN_HAR_LINEAR": 0.5846982191479241
+        }
+      },
+      "equity_indices": {
+        "cases": 61754,
+        "event_rate": 0.20486122356446546,
+        "auc": {
+          "CLASSIC_TDNN": 0.434997446796912,
+          "DILATED_MULTISCALE_TDNN": 0.4514362012258192,
+          "SEQ2SEQ_WINDOW_TDNN": 0.45389693681517823,
+          "PATCH_DELAY_NET": 0.44374373147797697,
+          "PLASTIC_REWIRING_TDNN": 0.4316334688610567,
+          "DENSE_SUMMARY": 0.4442960767227213,
+          "HAR_LINEAR": 0.5065103439057694,
+          "TRAILING_BASERATE": 0.5091361538046946,
+          "DOMAIN_LOCKED_TDNN": 0.6143230357289241,
+          "DOMAIN_HAR_LINEAR": 0.5926287762928562
+        }
+      },
+      "funds": {
+        "cases": 43325,
+        "event_rate": 0.19718407386035777,
+        "auc": {
+          "CLASSIC_TDNN": 0.44511879456837,
+          "DILATED_MULTISCALE_TDNN": 0.47704521195151584,
+          "SEQ2SEQ_WINDOW_TDNN": 0.4621209765441058,
+          "PATCH_DELAY_NET": 0.44641205567053177,
+          "PLASTIC_REWIRING_TDNN": 0.46399313641389167,
+          "DENSE_SUMMARY": 0.47397086677156847,
+          "HAR_LINEAR": 0.5247453726144293,
+          "TRAILING_BASERATE": 0.4723292662157465,
+          "DOMAIN_LOCKED_TDNN": 0.5839796845572739,
+          "DOMAIN_HAR_LINEAR": 0.5611572538232869
+        }
+      }
+    },
+    "protection": {
+      "CLASSIC_TDNN": {
+        "scored_assets": 98,
+        "mean_share": 0.962596770890385,
+        "mean_max_drawdown": -0.41226806442350317,
+        "constant_share_mean_max_drawdown": -0.41082619863327285,
+        "buy_and_hold_mean_max_drawdown": -0.4226771685888951,
+        "mean_log_growth": 0.43920863424075157,
+        "constant_share_mean_log_growth": 0.44914441598726773,
+        "buy_and_hold_mean_log_growth": 0.4582373684198707,
+        "median_p_shift_max_drawdown": 0.9474305965741288,
+        "share_smaller_drawdown_than_constant": 0.10204081632653061,
+        "share_higher_growth_than_constant": 0.2755102040816326
+      },
+      "DENSE_SUMMARY": {
+        "scored_assets": 98,
+        "mean_share": 0.9339762427377502,
+        "mean_max_drawdown": -0.40573714381938686,
+        "constant_share_mean_max_drawdown": -0.3997516607630014,
+        "buy_and_hold_mean_max_drawdown": -0.4226771685888951,
+        "mean_log_growth": 0.39158048797017875,
+        "constant_share_mean_log_growth": 0.45492521383988993,
+        "buy_and_hold_mean_log_growth": 0.4582373684198707,
+        "median_p_shift_max_drawdown": 0.5582420200923917,
+        "share_smaller_drawdown_than_constant": 0.3877551020408163,
+        "share_higher_growth_than_constant": 0.17346938775510204
+      },
+      "HAR_LINEAR": {
+        "scored_assets": 98,
+        "mean_share": 0.9314570943781469,
+        "mean_max_drawdown": -0.4116161903991428,
+        "constant_share_mean_max_drawdown": -0.40008152537010555,
+        "buy_and_hold_mean_max_drawdown": -0.4226771685888951,
+        "mean_log_growth": 0.4174374766246534,
+        "constant_share_mean_log_growth": 0.4564579497209624,
+        "buy_and_hold_mean_log_growth": 0.4582373684198707,
+        "median_p_shift_max_drawdown": 0.7363550975841305,
+        "share_smaller_drawdown_than_constant": 0.24489795918367346,
+        "share_higher_growth_than_constant": 0.19387755102040816
+      },
+      "DOMAIN_LOCKED_TDNN": {
+        "scored_assets": 98,
+        "mean_share": 0.8929442811670301,
+        "mean_max_drawdown": -0.3650760589981231,
+        "constant_share_mean_max_drawdown": -0.38547769353265676,
+        "buy_and_hold_mean_max_drawdown": -0.4226771685888951,
+        "mean_log_growth": 0.4191332073107811,
+        "constant_share_mean_log_growth": 0.4480448265893482,
+        "buy_and_hold_mean_log_growth": 0.4582373684198707,
+        "median_p_shift_max_drawdown": 0.13019943259489392,
+        "share_smaller_drawdown_than_constant": 0.5714285714285714,
+        "share_higher_growth_than_constant": 0.32653061224489793
+      }
+    },
+    "per_asset_auc_sample_count": 98,
+    "median_within_asset_auc": {
+      "CLASSIC_TDNN": 0.4623919111633148,
+      "HAR_LINEAR": 0.5165364155129669,
+      "DENSE_SUMMARY": 0.48656548376363307
+    }
+  },
+  "binance_all_coins_including_delisted": {
+    "scored_assets": 566,
+    "total_cases": 698633,
+    "large_swing_rate_h30": 0.22705340285958436,
+    "models": {
+      "CLASSIC_TDNN": {
+        "auc": 0.5335708579167799,
+        "ci95_low": 0.4931438262816687,
+        "ci95_high": 0.5741809928224113,
+        "gain_vs_har": -0.04441067147751565,
+        "p_vs_har_one_sided": 0.9140572951365756,
+        "p_vs_chance": 0.05063291139240506,
+        "bss_vs_baserate": 0.031028914224826232,
+        "bits_vs_baserate": 0.02495962801107813,
+        "span_qlike_red_vs_har_pct": -14.134341980429156,
+        "auc_up_vs_down_given_swing": 0.5059682731408337
+      },
+      "DILATED_MULTISCALE_TDNN": {
+        "auc": 0.502402119008445,
+        "ci95_low": 0.4566072515882109,
+        "ci95_high": 0.548624106345653,
+        "gain_vs_har": -0.07557941038585059,
+        "p_vs_har_one_sided": 0.9913391072618255,
+        "p_vs_chance": 0.42704863424383743,
+        "bss_vs_baserate": 0.02098164581177897,
+        "bits_vs_baserate": 0.01725257380420661,
+        "span_qlike_red_vs_har_pct": -16.57594167831018,
+        "auc_up_vs_down_given_swing": 0.5432799325352187
+      },
+      "SEQ2SEQ_WINDOW_TDNN": {
+        "auc": 0.5175033105558619,
+        "ci95_low": 0.4821909384529637,
+        "ci95_high": 0.5504250252531976,
+        "gain_vs_har": -0.06047821883843374,
+        "p_vs_har_one_sided": 0.9960026648900733,
+        "p_vs_chance": 0.14790139906728847,
+        "bss_vs_baserate": 0.01472640853451257,
+        "bits_vs_baserate": 0.013457667098575198,
+        "span_qlike_red_vs_har_pct": -7.722402700355757,
+        "auc_up_vs_down_given_swing": 0.5278322431871576
+      },
+      "PATCH_DELAY_NET": {
+        "auc": 0.5371255220065395,
+        "ci95_low": 0.49150524740919843,
+        "ci95_high": 0.5814515164381288,
+        "gain_vs_har": -0.04085600738775608,
+        "p_vs_har_one_sided": 0.8860759493670886,
+        "p_vs_chance": 0.05263157894736842,
+        "bss_vs_baserate": 0.024667862495955317,
+        "bits_vs_baserate": 0.021736644438447316,
+        "span_qlike_red_vs_har_pct": -15.653594973517704,
+        "auc_up_vs_down_given_swing": 0.5500225511823
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "auc": 0.5400420386026625,
+        "ci95_low": 0.5050430809910126,
+        "ci95_high": 0.5724169089369961,
+        "gain_vs_har": -0.03793949079163306,
+        "p_vs_har_one_sided": 0.9327115256495669,
+        "p_vs_chance": 0.013324450366422385,
+        "bss_vs_baserate": 0.02810406380668995,
+        "bits_vs_baserate": 0.023362570267664123,
+        "span_qlike_red_vs_har_pct": -13.20045971143269,
+        "auc_up_vs_down_given_swing": 0.5547407150908495
+      },
+      "DENSE_SUMMARY": {
+        "auc": 0.5413118566341482,
+        "ci95_low": 0.5114804880899492,
+        "ci95_high": 0.5711480738583475,
+        "gain_vs_har": -0.03666967276014743,
+        "p_vs_har_one_sided": 0.9173884077281812,
+        "p_vs_chance": 0.001998667554963358,
+        "bss_vs_baserate": 0.02813213527476921,
+        "bits_vs_baserate": 0.02384789262754179,
+        "span_qlike_red_vs_har_pct": -5.365387041097458,
+        "auc_up_vs_down_given_swing": 0.5745386767276413
+      },
+      "HAR_LINEAR": {
+        "auc": 0.5779815293942956,
+        "ci95_low": 0.536577857934999,
+        "ci95_high": 0.6139517241960099,
+        "gain_vs_har": 0.0,
+        "p_vs_har_one_sided": 0.5,
+        "p_vs_chance": 0.0013324450366422385,
+        "bss_vs_baserate": 0.020004700861531388,
+        "bits_vs_baserate": 0.002123151009387558,
+        "span_qlike_red_vs_har_pct": 0.0,
+        "auc_up_vs_down_given_swing": 0.602723729817734
+      },
+      "TRAILING_BASERATE": {
+        "auc": 0.45159469387457707,
+        "ci95_low": 0.4361758611625706,
+        "ci95_high": 0.46768022041554436,
+        "gain_vs_har": -0.12638683551971852,
+        "p_vs_har_one_sided": 1.0,
+        "p_vs_chance": 1.0,
+        "bss_vs_baserate": 0.0,
+        "bits_vs_baserate": 0.0,
+        "span_qlike_red_vs_har_pct": -100.57281356129772,
+        "auc_up_vs_down_given_swing": 0.46656379775754736
+      },
+      "DOMAIN_LOCKED_TDNN": {
+        "auc": 0.5821428489598799,
+        "ci95_low": 0.5460218075515588,
+        "ci95_high": 0.6138132704742164,
+        "gain_vs_har": 0.004161319565584298,
+        "p_vs_har_one_sided": 0.45502998001332445,
+        "p_vs_chance": 0.0006662225183211193,
+        "bss_vs_baserate": 0.048519026198204473,
+        "bits_vs_baserate": 0.037260764069188324,
+        "span_qlike_red_vs_har_pct": -65.05841432639583,
+        "auc_up_vs_down_given_swing": 0.45548424559646883
+      },
+      "DOMAIN_HAR_LINEAR": {
+        "auc": 0.5947772637090405,
+        "ci95_low": 0.5520428415998233,
+        "ci95_high": 0.6318326091675782,
+        "gain_vs_har": 0.016795734314744903,
+        "p_vs_har_one_sided": 0.06795469686875416,
+        "p_vs_chance": 0.0006662225183211193,
+        "bss_vs_baserate": 0.05095089915649009,
+        "bits_vs_baserate": 0.03904173326150928,
+        "span_qlike_red_vs_har_pct": -30.93813468053044,
+        "auc_up_vs_down_given_swing": 0.42072132739895524
+      }
+    },
+    "breakdowns": {
+      "active_pairs": {
+        "cases": 479830,
+        "event_rate": 0.22560073359314758,
+        "auc": {
+          "CLASSIC_TDNN": 0.5440189558799344,
+          "DILATED_MULTISCALE_TDNN": 0.5160629824429902,
+          "SEQ2SEQ_WINDOW_TDNN": 0.5265269148646433,
+          "PATCH_DELAY_NET": 0.5451382967086309,
+          "PLASTIC_REWIRING_TDNN": 0.546535758866047,
+          "DENSE_SUMMARY": 0.5449755596319419,
+          "HAR_LINEAR": 0.5838218351768436,
+          "TRAILING_BASERATE": 0.45452173457653583,
+          "DOMAIN_LOCKED_TDNN": 0.5855298542258904,
+          "DOMAIN_HAR_LINEAR": 0.6068684538293315
+        }
+      },
+      "delisted_or_ended_pairs": {
+        "cases": 218803,
+        "event_rate": 0.23023907350447664,
+        "auc": {
+          "CLASSIC_TDNN": 0.5135092858293128,
+          "DILATED_MULTISCALE_TDNN": 0.47521041312287665,
+          "SEQ2SEQ_WINDOW_TDNN": 0.49680404424855534,
+          "PATCH_DELAY_NET": 0.5221950890909524,
+          "PLASTIC_REWIRING_TDNN": 0.5270714294961245,
+          "DENSE_SUMMARY": 0.5361747673394611,
+          "HAR_LINEAR": 0.5665379985498915,
+          "TRAILING_BASERATE": 0.44580011229831956,
+          "DOMAIN_LOCKED_TDNN": 0.5748690559477009,
+          "DOMAIN_HAR_LINEAR": 0.5708857855070124
+        }
+      }
+    },
+    "protection": {
+      "CLASSIC_TDNN": {
+        "scored_assets": 566,
+        "mean_share": 0.8702246362899337,
+        "mean_max_drawdown": -0.8743899909305336,
+        "constant_share_mean_max_drawdown": -0.871283575940844,
+        "buy_and_hold_mean_max_drawdown": -0.9157980854782618,
+        "mean_log_growth": -1.6871434994553909,
+        "constant_share_mean_log_growth": -1.58228143371995,
+        "buy_and_hold_mean_log_growth": -2.0193988189489063,
+        "median_p_shift_max_drawdown": 0.5601291364003228,
+        "share_smaller_drawdown_than_constant": 0.34275618374558303,
+        "share_higher_growth_than_constant": 0.4558303886925795
+      },
+      "DENSE_SUMMARY": {
+        "scored_assets": 566,
+        "mean_share": 0.8363618063038446,
+        "mean_max_drawdown": -0.8676085197087948,
+        "constant_share_mean_max_drawdown": -0.860037850471186,
+        "buy_and_hold_mean_max_drawdown": -0.9157980854782618,
+        "mean_log_growth": -1.560092964962487,
+        "constant_share_mean_log_growth": -1.451144178947307,
+        "buy_and_hold_mean_log_growth": -2.0193988189489063,
+        "median_p_shift_max_drawdown": 0.457054149129587,
+        "share_smaller_drawdown_than_constant": 0.31802120141342755,
+        "share_higher_growth_than_constant": 0.43462897526501765
+      },
+      "HAR_LINEAR": {
+        "scored_assets": 566,
+        "mean_share": 0.896808094406269,
+        "mean_max_drawdown": -0.8814323785953918,
+        "constant_share_mean_max_drawdown": -0.8798220593251264,
+        "buy_and_hold_mean_max_drawdown": -0.9157980854782618,
+        "mean_log_growth": -1.6494817710893723,
+        "constant_share_mean_log_growth": -1.6955377442375916,
+        "buy_and_hold_mean_log_growth": -2.0193988189489063,
+        "median_p_shift_max_drawdown": 0.32901808643334063,
+        "share_smaller_drawdown_than_constant": 0.49823321554770317,
+        "share_higher_growth_than_constant": 0.6819787985865724
+      },
+      "DOMAIN_LOCKED_TDNN": {
+        "scored_assets": 566,
+        "mean_share": 0.8091716921367204,
+        "mean_max_drawdown": -0.8453809209725253,
+        "constant_share_mean_max_drawdown": -0.8437197966923282,
+        "buy_and_hold_mean_max_drawdown": -0.9157980854782618,
+        "mean_log_growth": -1.5197151422685211,
+        "constant_share_mean_log_growth": -1.4148091422682658,
+        "buy_and_hold_mean_log_growth": -2.0193988189489063,
+        "median_p_shift_max_drawdown": 0.37814373061052375,
+        "share_smaller_drawdown_than_constant": 0.450530035335689,
+        "share_higher_growth_than_constant": 0.48586572438162545
+      }
+    },
+    "per_asset_auc_sample_count": 565,
+    "median_within_asset_auc": {
+      "CLASSIC_TDNN": 0.5381477452531646,
+      "HAR_LINEAR": 0.5871516651407644,
+      "DENSE_SUMMARY": 0.5382462211817395
+    },
+    "universe_metadata": {
+      "raw_pairs": 803,
+      "eligible_histories": 566,
+      "delisted_or_ended_histories": 196,
+      "active_histories": 370,
+      "excluded_pairs": 95,
+      "split_relisting_segments": 17
+    }
+  },
+  "primary_tests_q4_transfer": {
+    "P5a_binance_coins_zeroshot_vs_har": {
+      "locked_tdnn_auc": 0.5335708579167799,
+      "har_linear_auc": 0.5779815293942956,
+      "auc_gain": -0.04441067147751565,
+      "p_one_sided": 0.9140572951365756,
+      "domain_refit_tdnn_auc": 0.5821428489598799,
+      "domain_refit_har_auc": 0.5947772637090405
+    },
+    "P5b_global_98_markets_zeroshot_vs_har": {
+      "locked_tdnn_auc": 0.4703350388345052,
+      "har_linear_auc": 0.513494728665905,
+      "auc_gain": -0.04315968983139973,
+      "p_one_sided": 0.9953364423717521,
+      "domain_refit_tdnn_auc": 0.5966031303213271,
+      "domain_refit_har_auc": 0.5596434665310202
+    }
+  }
+}

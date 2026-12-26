@@ -1,0 +1,102 @@
+# Round 16: Time-Delay Neural Networks and Window-to-Window Large-Swing Forecasters
+
+Pre-registered on 2026-12-26 before running any 2020-2026 holdout model, cross-asset transfer test, or trading strategy evaluation. All data inspection prior to sealing this file was restricted to file schema keys and date bounds.
+
+## 1. Scientific Questions and Honest Prior Expectations
+
+Can Time-Delay Neural Networks (TDNN) and Window-to-Window Temporal Segment Forecasters—inspecting an explicit historical trajectory segment `[t - W + 1 .. t]` (`W in {21, 63, 126}` days) together with multi-resolution intraday summary channels (5-minute and 1-hour realized variance, bipower jump roughness, and semivariance skew)—outperform:
+  (a) `HAR_LINEAR`: the published linear/HAR-style multi-horizon swing model,
+  (b) `DENSE_SUMMARY`: a flat non-convolutional neural network on multi-scale summary statistics, and
+  (c) `PERSISTENCE_BASERATE`: empirical trailing base-rate (`TRAILING_BASERATE`) and rolling persistence (`EMPIRICAL_PERSISTENCE`) rules
+across four empirical questions during the 2020-2026 walk-forward holdout?
+
+- **Q1 (Large Swing Occurrence — Magnitude):** Probability of a large future excursion `max_{1 <= k <= H} |ln(P_{t+k} / P_t)| >= 1.5 * sigma_trail(t, H)` (and fixed `>= 0.15` and `>= 0.20` log-excursion thresholds) over `H in {7, 14, 30}` days, scored by ROC AUC, Brier Skill Score (BSS), and log-likelihood gain in bits.
+- **Q2 (Future Segment Excursion and Range Sizing):** Point/scale forecasting of the future window peak-to-trough log span `ln(max_{1..H} P_{t+k} / min_{1..H} P_{t+k})` and future window realized variance/volatility over `H in {7, 14, 30}` days, scored by QLIKE percentage error reduction and RMSE (log-scale and level-scale) percentage error reduction.
+- **Q3 (Directional Asymmetry of Large Swings):** Three-outcome forecast over `[t + 1 .. t + H]` into Bounded Regime (`max_{1..H} |ln(P_{t+k}/P_t)| < 1.5 * sigma_trail`), Large Upward Breakout (`>= +1.5 * sigma_trail` hit first), or Large Downward Drop (`<= -1.5 * sigma_trail` hit first), decomposing total 3-class log-likelihood skill (bits) exactly into unsigned magnitude skill (`Swing vs Bounded`) plus conditional directional skill (`Up vs Down | Large Swing`).
+- **Q4 (Cross-Asset Transfer and Buy/Sell/Hold Utility):** Out-of-sample generalization to 5 major hourly coins (`ETH, LTC, XRP, BCH, XLM`), 98 global equity/commodity/currency/fund series, and all eligible Binance USDT coin histories including delisted/halted pairs, alongside `$100,000` Buy/Sell/Hold portfolio utility on Bitcoin (`2020-01-02 .. 2026-12-23`, against US Treasury bills and MSCI World, with transaction costs, 0-5 trading-day execution delays, and circular-shift p-values).
+
+**Honest prior expectation:** Based on Rounds 4, 5, 11, 12, and 13, temporal delay structure and multi-resolution intraday volatility/jump inputs have a plausible shot at modest Q2 range/volatility QLIKE improvements (2-6% at `H = 7` or `14`) and unsigned Q1 large-swing calibration when initialized around a strong linear/anchor skip path, whereas Q3 conditional direction (`Up vs Down | Large Swing`) is expected to remain near chance (`AUC ~ 0.50-0.54`), meaning most apparent 3-class skill should trace to unsigned volatility regime recognition rather than true directional breakout-vs-crash separation.
+
+## 2. Chronological Split and Strict Causal Anti-Leakage Rules
+
+1. **Bitcoin Primary Series (`2012-01-01 .. 2026-12-22` UTC):**
+   - Daily Bitstamp OHLC (`bitstamp.json`, dropping incomplete `2026-12-23`), aligned with 288 daily 5-minute Bitstamp bars (`btc-5min.npz`) and 24 daily 1-hour Bitstamp bars (`btc-1h.npz`).
+   - **Pre-holdout validation (`<= 2019-12-31`):** Expanding annual causal refits for validation years `2016, 2017, 2018, 2019` (trained on `2012 .. yr - 1`). All window-size choices `W* in {21, 63, 126}`, primary candidate selection `a*`, and Q4 strategy mapping rule choice are locked exclusively on `2016-2019` validation (`val16.json`) before running `test16.py`.
+   - **Walk-forward holdout (`2020-01-01 .. 2026-12-22`):** Expanding annual causal refits for `2020, 2021, 2022, 2023, 2024, 2025, 2026`.
+2. **Strict Boundary Embargo:**
+   - For any refit year `yr` (cutoff `yr-01-01`), an origin day `t` enters training or early-stopping validation **only if its full 30-day future segment completes strictly before the cutoff** (`day[t + 30] < yr-01-01`). No future window ever straddles a year boundary.
+   - Channel standardization (`mean`, `std`) and anchor OLS/base-rate initializations use only eligible pre-cutoff training origins.
+   - For early stopping across `E = 5` batched ensemble members, each member holds out a contiguous temporal validation block inside the pre-cutoff history separated from its training indices by a `35`-day causal embargo buffer on both sides, preventing overlapping-window autocorrelation leakage.
+
+## 3. Input Segment `[t - W + 1 .. t]` and 12 Multi-Resolution Channels
+
+Let `p_s = ln(C_s)`, `r_s = p_s - p_{s-1}`, causal trailing daily volatility `sigma_1(s) = sqrt(EWM_{halflife=30, min_periods=20}(r^2)_s)`, and `a_s = ln(sigma_1(s)^2 + 1e-8)`. At each day `s`, 12 causal scale-free channels are computed:
+0. `ret_norm`: `r_s / (sigma_1(s) + 1e-6)`
+1. `abs_ret_norm`: `|r_s| / (sigma_1(s) + 1e-6)`
+2. `neg_ret_norm`: `min(r_s, 0) / (sigma_1(s) + 1e-6)`
+3. `drawdown_21`: `(p_s - max_{0<=j<21} p_{s-j}) / (sigma_1(s) * sqrt(21) + 1e-6)`
+4. `runup_21`: `(p_s - min_{0<=j<21} p_{s-j}) / (sigma_1(s) * sqrt(21) + 1e-6)`
+5. `vol_compression`: `ln((sigma_7(s) + 1e-6) / (sigma_1(s) + 1e-6))` where `sigma_7(s) = sqrt(mean_{0<=j<7}(r_{s-j}^2))`
+6. `hl_span_norm`: `ln(H_s / L_s) / (sigma_1(s) + 1e-6)` (`|r_s| / sigma_1(s)` if high/low absent)
+7. `gk_rel`: `0.5 * (ln(GK_s) - a_s)` where `GK_s = max(0.5*(ln(H_s/L_s))^2 - (2*ln(2)-1)*(ln(C_s/O_s))^2, 1e-8)` (Parkinson range variance when `O_s` absent)
+8. `volume_surprise`: `clip(ln(V_s / mean_{1<=j<=30}(V_{s-j})), -4, 4)` (`0.0` if volume absent)
+9. `intra_rv_rel`: `0.5 * (ln(RV_intra(s)) - a_s)` from 5-min (BTC) or 1-hour (coins) intraday bars (`0.0` on daily-only assets)
+10. `intra_jump`: `ln(RV_intra(s) / max(BV_intra(s), 1e-8))` bipower jump roughness (`0.0` on daily-only assets)
+11. `intra_semivar_skew`: `(RV_up(s) - RV_down(s)) / max(RV_intra(s), 1e-8)` intraday upside-minus-downside semivariance asymmetry (`0.0` on daily-only assets)
+
+Each model receives strictly the `W`-day tensor `X_{t-W+1 : t} in R^{W x 12}`; any internal convolution/delay beyond the left edge of the `W`-day segment uses zero-padding inside `[t - W + 1 .. t]` so a `W`-day model never accesses data older than `t - W + 1`.
+
+## 4. Outcomes Across Future Segments `[t + 1 .. t + H]` (`H in {7, 14, 30}`)
+
+Let `sigma_trail(t, H) = sigma_1(t) * sqrt(H_eff)` (with `H_eff = H` on 24/7 crypto calendars and `H_eff in {5, 10, 21}` trading sessions corresponding to `{7, 14, 30}` calendar days on 5-day exchange calendars):
+- **Q1 (Binary Large-Swing Occurrence):**
+  - `y_sw_1p5(t, H) = 1{ max_{1<=k<=H} |ln(C_{t+k} / C_t)| >= 1.5 * sigma_trail(t, H) }`
+  - `y_sw_15p(t, H) = 1{ max_{1<=k<=H} |ln(C_{t+k} / C_t)| >= 0.15 }`
+  - `y_sw_20p(t, H) = 1{ max_{1<=k<=H} |ln(C_{t+k} / C_t)| >= 0.20 }`
+- **Q2 (Continuous Excursion and Realized Volatility):**
+  - `span_H(t) = max(ln(max_{1<=k<=H} C_{t+k} / min_{1<=k<=H} C_{t+k}), 1e-4)` (primary close-to-close peak-to-trough log span; intraday bar high-to-low span `ln(max_{1..H} H_{t+k} / min_{1..H} L_{t+k})` also recorded as diagnostic on Bitcoin).
+  - `rvar_H(t) = max(mean_{1<=k<=H} RV_{t+k}, 1e-7)` (5-minute realized variance on Bitcoin, 1-hour realized variance on hourly coins, squared daily log return on daily-only assets), with realized volatility `rvol_H(t) = sqrt(H_eff * rvar_H(t))`.
+- **Q3 (3-Outcome Directional Asymmetry):**
+  - `0` (`Bounded`): `max_{1<=k<=H} |ln(C_{t+k} / C_t)| < 1.5 * sigma_trail(t, H)`
+  - `1` (`Upward Breakout`): `>= +1.5 * sigma_trail(t, H)` reached at an earlier `k` than `<= -1.5 * sigma_trail(t, H)` (same-day tie broken by larger peak absolute log excursion)
+  - `2` (`Downward Drop`): `<= -1.5 * sigma_trail(t, H)` reached earlier (or tie with larger downside excursion)
+  By construction, `{y_Q3 != 0} == {y_sw_1p5 == 1}`, yielding the exact log-likelihood decomposition `bits_3class = bits_magnitude + P(swing) * bits_direction_given_swing`.
+- **Sub-Window Profile Targets (for `SEQ2SEQ_WINDOW_TDNN`):**
+  - Sub-window 1 (`k = 1..7`), Sub-window 2 (`k = 8..14`), Sub-window 3 (`k = 15..30`): local peak-to-trough log span, local mean realized variance, and local signed excursion indicators (`up >= +1.5*sigma_1*sqrt(L_m)`, `down <= -1.5*sigma_1*sqrt(L_m)`).
+
+## 5. Five TDNN / Temporal-Segment Architectures and Three Baselines
+
+All neural architectures train `E = 5` ensemble members in parallel with deterministic seeds, AdamW (`lr = 2e-3` with decay to `5e-4`, weight decay `1e-3`, `600` steps, batch size `256`), early stopping every `25` steps on member-specific embargoed causal validation blocks, and an anchor/linear residual base initialized on training data (zero-initialized residual output head so step 0 equals the calibrated anchor baseline):
+
+1. `CLASSIC_TDNN`: Waibel-style multi-layer TDNN. Layer 1 applies explicit tapped delay lines at `delays = [0, 1, 2, 3, 5, 8, 13, 21]` with shift-invariant weight sharing across all frames of `[t - W + 1 .. t]` (`32` hidden channels, LayerNorm + SiLU). Layer 2 applies a frame-delay hierarchy `delays = [0, 2, 4, 8]` (`32` channels). Temporal statistics pooling concatenates window `mean`, `std`, `max`, and the final aligned frame `t` before the multi-horizon heads.
+2. `DILATED_MULTISCALE_TDNN`: Causal dilated TDNN with `d in {1, 2, 4, 8, 16, 32}` split into two parallel residual branches: a **short-burst branch** (`kernel = 3, d = 1, 2, 4`) and a **slow-compression branch** (`kernel = 3, d = 8, 16, 32`), coupled by a learned **compression-divergence interaction gate** `sigmoid(W_g [fast_t, slow_t, vol_compression_t, volume_range_div_t])` and residual skip connections.
+3. `SEQ2SEQ_WINDOW_TDNN`: Window-to-window multi-horizon profile forecaster. Encodes `[t - W + 1 .. t]` with a causal multi-delay TDNN encoder into multi-scale context states `[c_fast, c_mid, c_slow]`, then steps a 3-stage causal future-segment decoder across `[days 1..7, days 8..14, days 15..30]`. Each stage predicts its sub-window realized variance, peak-to-trough range, and directional excursion logits, and feeds an explicit structural aggregation + residual head for cumulative `H in {7, 14, 30}` forecasts, trained jointly on sub-window and cumulative losses.
+4. `PATCH_DELAY_NET`: Overlapping temporal patch TDNN (`patch_len = 7`, `stride = 3`) encoding local weekly shapes with a shared 1D patch kernel, followed by **Learned Delay Gating** across historical patch lags `delta_p`: content-dependent gating weights `alpha_{delta_p} = softmax(q_latest . k_{latest - delta_p} / sqrt(d) + b_{delta_p})` aggregate delayed patch interactions.
+5. `PLASTIC_REWIRING_TDNN`: Self-modifying delay-tap network. Maintains an explicit `(lag tau in 0..W-1, channel c in 0..11) -> hidden unit` delay-tap bank initialized at sparse binary mask density `rho = 0.20`. Every `60` steps during the first `75%` of training, prunes a cosine-decaying fraction (`25% -> 5%`) of lowest-magnitude active tap weights and regrows the exact same count of inactive `(lag, channel)` taps with the largest instantaneous loss gradient `|dL / dW|`, plus plastic replacement of low-utility hidden units (`std(h) * |W_out|`).
+
+**Baselines:**
+- `HAR_LINEAR`: Published linear/HAR-style multi-scale swing regression (`1d, 7d, 30d` log GK and log intraday RV where present, `1d` and `7d` downside returns, plus `1d, 7d, 30d` signed returns for Q3 multinomial direction), fit by Ridge OLS (with `+ err_var / 2` QLIKE log-normal correction) for Q2, L2 logistic regression for Q1, and L2 multinomial logistic regression for Q3.
+- `DENSE_SUMMARY`: Non-convolutional 2-layer MLP (`48 -> 24`, `E = 5` ensemble with identical embargoed early stopping) on 18 flat summary covariates at day `t` (`1d, 7d, 21d, 63d` returns, volatilities, drawdowns, run-ups, GK, volume surprise, and intraday RV summaries).
+- `PERSISTENCE_BASERATE`: (i) `TRAILING_BASERATE` (expanding causal empirical frequency for Q1/Q3; 30-day trailing mean range/variance scaled by `sqrt(H)` / `1` for Q2) and (ii) `EMPIRICAL_PERSISTENCE` (63-day rolling empirical event rate for Q1/Q3; last completed `H`-day realized span/variance for Q2).
+
+## 6. Validation Lock Rule (`<= 2019`) and Pre-Registered Primary Hypothesis Family
+
+1. **Validation Selection (`val16.py`, years `2016-2019`):**
+   - For each `(arch, W)` in `5 architectures x {21, 63, 126}`, compute composite proper-scoring skill on `2016-2019` relative to `TRAILING_BASERATE`:
+     `S_val = (mean_H(bits_Q1_1p5) + mean_H(frac_qlike_gain_Q2) + mean_H(bits_Q3)) / 3`.
+   - Lock `W*_a = argmax_W S_val(a, W)` for each architecture `a`, and lock the single primary TDNN `(a*, W*) = argmax_{a} S_val(a, W*_a)`.
+   - Lock the Q4 Bitcoin position-sizing mapping on `2016-2019` between `TDNN_RISK_GATE` (`share(p_down_base / p_down_30)` in `0.20` bands) and `TDNN_ASYM_SIZING` (`share((p_down_base / p_down_30) * sqrt(clip(p_up_30 / p_up_base, 0.5, 2.0)))` in `0.20` bands) by `2016-2019` risk-adjusted log growth (`mean_daily_log_growth - 0.5 * |max_log_drawdown|`, trading against Treasury bills at `lag = 1`).
+2. **Pre-Registered Primary Holdout Tests (`2020-2026`, corrected jointly by step-down Holm-Bonferroni at `alpha = 0.05`):**
+   - `P1 (Q1)`: Locked TDNN `(a*, W*)` beats `HAR_LINEAR` in `H = 30` (`1.5*sigma`) log-likelihood bits on Bitcoin `2020-2026` (one-sided moving-block bootstrap + Newey-West `max p`).
+   - `P2 (Q2a)`: Locked TDNN `(a*, W*)` reduces `H = 30` peak-to-trough log-span QLIKE vs `HAR_LINEAR` on Bitcoin `2020-2026` (one-sided `max(NW, block-bootstrap) p`).
+   - `P3 (Q2b)`: Locked TDNN `(a*, W*)` reduces `H = 30` 5-minute realized-variance QLIKE vs `HAR_LINEAR` on Bitcoin `2020-2026` (one-sided `max(NW, block-bootstrap) p`).
+   - `P4 (Q3)`: Locked TDNN `(a*, W*)` achieves positive conditional directional bits (`Up vs Down | Large Swing`, `H = 30`) above trailing conditional base rate on Bitcoin `2020-2026` (one-sided block-bootstrap `p`).
+   - `P5a (Q4 Coins)`: Locked TDNN `(a*, W*)` beats `HAR_LINEAR` in `H = 30` (`1.5*sigma`) large-swing ROC AUC across out-of-sample Binance coins including delisted pairs (quarter-block bootstrap `p`).
+   - `P5b (Q4 Global Markets)`: Locked TDNN `(a*, W*)` beats `HAR_LINEAR` in `H = 21`-session (`30` calendar-day, `1.5*sigma`) large-swing ROC AUC across the 98 global markets (`2020-2026`, quarter-block bootstrap `p`).
+   - `P6 (Q4 Strategy)`: Locked TDNN Bitcoin strategy (`$100,000`, `2020-01-02 .. 2026-12-23`, `lag = 1`, `0.20%` BTC / `0.02%` T-bill per-side costs) achieves significantly smaller maximum drawdown than circular shifts of its own positions (`lo = 21` days) AND non-inferior cumulative log growth relative to its matched constant share.
+
+## 7. Mandatory Controls
+
+1. **Shuffled-Outcome Control (`controls16.py`):** Refit all 5 TDNN architectures (`2020-2026`) after randomly permuting training outcome rows (preserving marginal base rates/anchors) and verify holdout skill collapses to noise (`|AUC - 0.50| <= 0.05` or non-significant `p > 0.10`, non-positive bits/QLIKE skill).
+2. **Strict `2022-12-31` Future-Corruption Truncation Control (`controls16.py`):** Corrupt all raw daily, 1-hour, and 5-minute prices and volumes strictly after `2022-12-31` with synthetic random shocks, rerun `data16.py` and `2020-2022` refits for all 5 TDNN architectures, and verify `max_abs_diff == 0.0` on all `<= 2022-12-31` input features, trained network weights, and `2020-2022` forecasts (while post-2022 negative-control features change).
+3. **Full-Grid Multiplicity Reporting:** In addition to the 7-test primary Holm-Bonferroni family (`P1..P6`), report Holm-Bonferroni adjusted p-values across all `5 architectures x 3 horizons = 15` holdout tests per question.

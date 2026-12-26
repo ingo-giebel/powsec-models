@@ -1,0 +1,215 @@
+{
+  "stage": "mandatory_controls_round_16",
+  "elapsed_seconds": 1206.37,
+  "all_controls_passed": false,
+  "shuffled_outcome_check": {
+    "control": "shuffled_outcome_training_check",
+    "cases": 2541,
+    "passed": false,
+    "models": {
+      "CLASSIC_TDNN": {
+        "q1_H30_auc": 0.4756060172673413,
+        "q1_H30_bits_vs_baserate": -0.0005689031141087531,
+        "q2_H30_span_qlike_red_vs_baserate_pct": 0.221520293847155,
+        "q2_H30_rvol_qlike_red_vs_baserate_pct": 1.2832530121924868,
+        "q3_H30_cond_dir_auc": 0.5406851844872423,
+        "q3_H30_bits_vs_baserate": -0.0030992215407483425,
+        "passed": true
+      },
+      "DILATED_MULTISCALE_TDNN": {
+        "q1_H30_auc": 0.48731251520591273,
+        "q1_H30_bits_vs_baserate": 0.000595838878485251,
+        "q2_H30_span_qlike_red_vs_baserate_pct": -0.05481303912102664,
+        "q2_H30_rvol_qlike_red_vs_baserate_pct": 1.1347329937876571,
+        "q3_H30_cond_dir_auc": 0.5558926619681152,
+        "q3_H30_bits_vs_baserate": -0.00208896042200537,
+        "passed": true
+      },
+      "SEQ2SEQ_WINDOW_TDNN": {
+        "q1_H30_auc": 0.47284593862400465,
+        "q1_H30_bits_vs_baserate": -0.0019181796079549027,
+        "q2_H30_span_qlike_red_vs_baserate_pct": 7.256022893529835,
+        "q2_H30_rvol_qlike_red_vs_baserate_pct": 2.738065004532231,
+        "q3_H30_cond_dir_auc": 0.4751347378735914,
+        "q3_H30_bits_vs_baserate": -0.013829826322754259,
+        "passed": false
+      },
+      "PATCH_DELAY_NET": {
+        "q1_H30_auc": 0.5073962381393881,
+        "q1_H30_bits_vs_baserate": 0.001822274023852681,
+        "q2_H30_span_qlike_red_vs_baserate_pct": 1.1172713577959459,
+        "q2_H30_rvol_qlike_red_vs_baserate_pct": 1.6728167799132443,
+        "q3_H30_cond_dir_auc": 0.5499095466023443,
+        "q3_H30_bits_vs_baserate": -0.0015165455103999708,
+        "passed": true
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "q1_H30_auc": 0.4963715404493717,
+        "q1_H30_bits_vs_baserate": 0.0010541854868188088,
+        "q2_H30_span_qlike_red_vs_baserate_pct": 0.6892749837353662,
+        "q2_H30_rvol_qlike_red_vs_baserate_pct": 0.9719422885527962,
+        "q3_H30_cond_dir_auc": 0.48922097011268983,
+        "q3_H30_bits_vs_baserate": -0.0024144129798451407,
+        "passed": true
+      },
+      "DENSE_SUMMARY": {
+        "q1_H30_auc": 0.48947956325330916,
+        "q1_H30_bits_vs_baserate": 0.00022768844818136732,
+        "q2_H30_span_qlike_red_vs_baserate_pct": 1.0009489914353686,
+        "q2_H30_rvol_qlike_red_vs_baserate_pct": 1.0589271286514657,
+        "q3_H30_cond_dir_auc": 0.5077262277164286,
+        "q3_H30_bits_vs_baserate": -0.004686498281880512,
+        "passed": true
+      },
+      "HAR_LINEAR": {
+        "q1_H30_auc": 0.5082687287528193,
+        "q1_H30_bits_vs_baserate": 0.0009752036003957091,
+        "q2_H30_span_qlike_red_vs_baserate_pct": -0.26914069427617093,
+        "q2_H30_rvol_qlike_red_vs_baserate_pct": 1.2637055831174027,
+        "q3_H30_cond_dir_auc": 0.4580145479214563,
+        "q3_H30_bits_vs_baserate": -0.01038275686012008,
+        "passed": true
+      }
+    }
+  },
+  "truncation_2022_no_lookahead_check": {
+    "control": "strict_2022_12_31_future_corruption_no_lookahead",
+    "cutoff_day": "2022-12-31",
+    "tested_refit_years": [
+      2020,
+      2021,
+      2022
+    ],
+    "scored_rows_2020_2022": 1096,
+    "rows_identical": true,
+    "feature_max_abs_diff_on_or_before_2022_12_31": {
+      "seq": 0.0,
+      "summary": 0.0,
+      "har": 0.0,
+      "anchor_span": 0.0,
+      "anchor_rvar": 0.0
+    },
+    "negative_control_feature_max_abs_diff_after_2022_12_31": {
+      "seq": 6.932252883911133,
+      "summary": 6.932252883911133,
+      "har": 26.511615753173828,
+      "anchor_span": 4.644228935241699,
+      "anchor_rvar": 17.098712921142578
+    },
+    "weight_max_abs_diff_2020_2022": {
+      "CLASSIC_TDNN": 0.0,
+      "DILATED_MULTISCALE_TDNN": 0.0,
+      "SEQ2SEQ_WINDOW_TDNN": 0.0,
+      "PATCH_DELAY_NET": 0.0,
+      "PLASTIC_REWIRING_TDNN": 0.0,
+      "DENSE_SUMMARY": 0.0
+    },
+    "forecast_max_abs_diff_2020_2022": {
+      "CLASSIC_TDNN": 0.0,
+      "DILATED_MULTISCALE_TDNN": 0.0,
+      "SEQ2SEQ_WINDOW_TDNN": 0.0,
+      "PATCH_DELAY_NET": 0.0,
+      "PLASTIC_REWIRING_TDNN": 0.0,
+      "DENSE_SUMMARY": 0.0,
+      "HAR_LINEAR": 0.0,
+      "TRAILING_BASERATE": 0.0,
+      "EMPIRICAL_PERSISTENCE": 0.0
+    },
+    "passed": true
+  },
+  "holm_bonferroni_audit": {
+    "control": "holm_bonferroni_multiplicity_verification",
+    "primary_family_size": 7,
+    "primary_passed_count": 0,
+    "max_recomputation_diff": 0.0,
+    "passed": true,
+    "primary_tests": [
+      {
+        "id": "P1_Q1_large_swing_H30_bits_vs_har",
+        "question": "Q1",
+        "metric": "H=30 (1.5*sigma) log-likelihood bits vs HAR_LINEAR",
+        "estimate": -0.026151293516443547,
+        "locked_auc": 0.4992668284247003,
+        "har_auc": 0.605239710939709,
+        "raw_p": 0.9160419790104948,
+        "extra_condition_met": true,
+        "holm_p": 1.0,
+        "passed_alpha_0p05": false
+      },
+      {
+        "id": "P2_Q2a_span_H30_qlike_vs_har",
+        "question": "Q2",
+        "metric": "H=30 peak-to-trough log span QLIKE % reduction vs HAR_LINEAR",
+        "estimate": -10.470655250764382,
+        "raw_p": 0.9130434782608695,
+        "extra_condition_met": true,
+        "holm_p": 1.0,
+        "passed_alpha_0p05": false
+      },
+      {
+        "id": "P3_Q2b_rvol_H30_qlike_vs_har",
+        "question": "Q2",
+        "metric": "H=30 5-min realized variance QLIKE % reduction vs HAR_LINEAR",
+        "estimate": -17.290219030767197,
+        "raw_p": 0.9290354822588706,
+        "extra_condition_met": true,
+        "holm_p": 1.0,
+        "passed_alpha_0p05": false
+      },
+      {
+        "id": "P4_Q3_cond_direction_H30_bits",
+        "question": "Q3",
+        "metric": "H=30 conditional direction bits (Up vs Down | Large Swing) vs base rate",
+        "estimate": 0.10145078772620907,
+        "cond_auc": 0.6525647307126974,
+        "raw_p": 0.009838045243688538,
+        "extra_condition_met": true,
+        "holm_p": 0.06886631670581977,
+        "passed_alpha_0p05": false
+      },
+      {
+        "id": "P5a_Q4_binance_coins_auc_vs_har",
+        "question": "Q4",
+        "metric": "Binance coins (incl. delisted) H=30 large-swing ROC AUC gain vs HAR_LINEAR",
+        "estimate": -0.04441067147751565,
+        "locked_auc": 0.5335708579167799,
+        "har_auc": 0.5779815293942956,
+        "raw_p": 0.9140572951365756,
+        "extra_condition_met": true,
+        "holm_p": 1.0,
+        "passed_alpha_0p05": false
+      },
+      {
+        "id": "P5b_Q4_global_98_markets_auc_vs_har",
+        "question": "Q4",
+        "metric": "98 global markets H=21-session large-swing ROC AUC gain vs HAR_LINEAR",
+        "estimate": -0.04315968983139973,
+        "locked_auc": 0.4703350388345052,
+        "har_auc": 0.513494728665905,
+        "raw_p": 0.9953364423717521,
+        "extra_condition_met": true,
+        "holm_p": 1.0,
+        "passed_alpha_0p05": false
+      },
+      {
+        "id": "P6_Q4_btc_strategy_drawdown_and_growth",
+        "question": "Q4",
+        "metric": "$100k BTC strategy max drawdown vs circular shifts + non-inferior growth vs constant share",
+        "estimate": -0.006152770011342179,
+        "max_drawdown": -0.7184869147332635,
+        "terminal_usd": 674313.8826790297,
+        "constant_share_terminal_usd": 623297.1804222409,
+        "raw_p": 0.4395796847635727,
+        "extra_condition_met": true,
+        "holm_p": 1.0,
+        "passed_alpha_0p05": false
+      }
+    ],
+    "full_grid_significant_counts": {
+      "Q1_1p5sigma_bits_vs_har_15tests": 0,
+      "Q2_span_qlike_vs_har_15tests": 0,
+      "Q2_rvol_qlike_vs_har_15tests": 0,
+      "Q3_cond_direction_bits_15tests": 0
+    }
+  }
+}
