@@ -1,0 +1,689 @@
+{
+  "round": 19,
+  "plan_sha256": "d16eae7949332d9fff6ad26732500e2eef568839b5e55969ea5b932dc52e73b1",
+  "validation_window": [
+    "2016-01-04",
+    "2019-12-31"
+  ],
+  "validation_sessions": 1005,
+  "validation_years": [
+    2016,
+    2017,
+    2018,
+    2019
+  ],
+  "validation_seeds": [
+    0,
+    1,
+    2
+  ],
+  "primary_architectures": [
+    "KOHONEN_KSOM_REGIME",
+    "GROWING_NEURAL_GAS_POLICY",
+    "FASTWEIGHT_OJA_HOMEOSTATIC",
+    "SELFSURGERY_GROW_PRUNE",
+    "MORPHACT_BASIS_POLICY",
+    "MODULAR_SPLIT_ROUTER",
+    "NEAT_RECURRENT_POLICY"
+  ],
+  "companion_architectures": [
+    "PLASTIC_REWIRING_TDNN"
+  ],
+  "selected_primary_candidate": "KOHONEN_KSOM_REGIME",
+  "selected_primary_val_score": 0.21097348452374795,
+  "locked_params": {
+    "KOHONEN_KSOM_REGIME": {
+      "grid_size": 6,
+      "hold_band": 0.08
+    },
+    "GROWING_NEURAL_GAS_POLICY": {
+      "max_nodes": 24,
+      "lambda_insert": 60,
+      "max_age": 40,
+      "hold_band": 0.08
+    },
+    "FASTWEIGHT_OJA_HOMEOSTATIC": {
+      "eta_fast": 0.06,
+      "decay_fast": 0.92,
+      "lam_dd": 2.5
+    },
+    "SELFSURGERY_GROW_PRUNE": {
+      "split_var_ratio": 1.35,
+      "prune_quantile": 0.15,
+      "lam_dd": 2.5
+    },
+    "MORPHACT_BASIS_POLICY": {
+      "l0_pen": 0.02,
+      "rewire_frac": 0.15,
+      "lam_dd": 2.5
+    },
+    "MODULAR_SPLIT_ROUTER": {
+      "entropy_reg": 0.01,
+      "min_traffic": 0.08,
+      "lam_dd": 1.5
+    },
+    "NEAT_RECURRENT_POLICY": {
+      "p_add_conn": 0.25,
+      "p_add_node": 0.1,
+      "lam_dd": 1.5
+    },
+    "PLASTIC_REWIRING_TDNN": {
+      "rewire_frac": 0.18,
+      "sparsity": 0.5,
+      "lam_dd": 2.5
+    }
+  },
+  "locked_val_scores": {
+    "KOHONEN_KSOM_REGIME": 0.21097348452374795,
+    "GROWING_NEURAL_GAS_POLICY": 0.20040461575525786,
+    "FASTWEIGHT_OJA_HOMEOSTATIC": -0.017443634727870205,
+    "SELFSURGERY_GROW_PRUNE": -0.054076671758470446,
+    "MORPHACT_BASIS_POLICY": -0.16659091545206084,
+    "MODULAR_SPLIT_ROUTER": -0.13409049573531667,
+    "NEAT_RECURRENT_POLICY": -0.11815840559335584,
+    "PLASTIC_REWIRING_TDNN": 0.1265809039721202
+  },
+  "sweeps": {
+    "KOHONEN_KSOM_REGIME": [
+      {
+        "config_index": 0,
+        "params": {
+          "grid_size": 6,
+          "hold_band": 0.08
+        },
+        "val_score": 0.21097348452374795,
+        "final_usd": 738891.4911509231,
+        "mean_later_usd": 694579.6079719046,
+        "ann_log_growth": 0.5014877460983089,
+        "max_dd": -0.5373783035240256,
+        "sharpe": 1.4566227249522843,
+        "trades": 290,
+        "ann_turnover": 3.0094927534383014
+      },
+      {
+        "config_index": 1,
+        "params": {
+          "grid_size": 6,
+          "hold_band": 0.16
+        },
+        "val_score": 0.20159336212744697,
+        "final_usd": 738874.7242450634,
+        "mean_later_usd": 692928.9007404057,
+        "ann_log_growth": 0.5014820561061605,
+        "max_dd": -0.5598565942756635,
+        "sharpe": 1.445766836375053,
+        "trades": 136,
+        "ann_turnover": 1.8633074495625552
+      },
+      {
+        "config_index": 3,
+        "params": {
+          "grid_size": 8,
+          "hold_band": 0.16
+        },
+        "val_score": 0.18762437871972357,
+        "final_usd": 727564.8230682093,
+        "mean_later_usd": 656537.6958223612,
+        "ann_log_growth": 0.4976142229516329,
+        "max_dd": -0.5584129013112913,
+        "sharpe": 1.4330200864467117,
+        "trades": 155,
+        "ann_turnover": 2.3526342693434916
+      },
+      {
+        "config_index": 2,
+        "params": {
+          "grid_size": 8,
+          "hold_band": 0.08
+        },
+        "val_score": 0.17838907385178623,
+        "final_usd": 687742.532197164,
+        "mean_later_usd": 637837.787911199,
+        "ann_log_growth": 0.4835000771868224,
+        "max_dd": -0.5579313636736462,
+        "sharpe": 1.4103905448513938,
+        "trades": 321,
+        "ann_turnover": 3.5188113174087374
+      }
+    ],
+    "GROWING_NEURAL_GAS_POLICY": [
+      {
+        "config_index": 0,
+        "params": {
+          "max_nodes": 24,
+          "lambda_insert": 60,
+          "max_age": 40,
+          "hold_band": 0.08
+        },
+        "val_score": 0.20040461575525786,
+        "final_usd": 720617.7367711593,
+        "mean_later_usd": 663097.4766816281,
+        "ann_log_growth": 0.49520849127440836,
+        "max_dd": -0.5330583244031859,
+        "sharpe": 1.4686181765128787,
+        "trades": 389,
+        "ann_turnover": 3.558608147851661
+      },
+      {
+        "config_index": 1,
+        "params": {
+          "max_nodes": 24,
+          "lambda_insert": 60,
+          "max_age": 40,
+          "hold_band": 0.16
+        },
+        "val_score": 0.19685960582385348,
+        "final_usd": 715921.7521562693,
+        "mean_later_usd": 659629.1911981445,
+        "ann_log_growth": 0.4935691283146814,
+        "max_dd": -0.5426810732845263,
+        "sharpe": 1.4593386280863896,
+        "trades": 185,
+        "ann_turnover": 2.315787560353666
+      },
+      {
+        "config_index": 3,
+        "params": {
+          "max_nodes": 36,
+          "lambda_insert": 45,
+          "max_age": 50,
+          "hold_band": 0.16
+        },
+        "val_score": 0.1572809164736234,
+        "final_usd": 624749.2740031667,
+        "mean_later_usd": 602504.4955555248,
+        "ann_log_growth": 0.45941235408952,
+        "max_dd": -0.5726722063480335,
+        "sharpe": 1.3608501488824865,
+        "trades": 225,
+        "ann_turnover": 3.299835489445204
+      },
+      {
+        "config_index": 2,
+        "params": {
+          "max_nodes": 36,
+          "lambda_insert": 45,
+          "max_age": 50,
+          "hold_band": 0.08
+        },
+        "val_score": 0.15661800459371938,
+        "final_usd": 636232.3293502328,
+        "mean_later_usd": 599148.6231496573,
+        "ann_log_growth": 0.4639792928444017,
+        "max_dd": -0.5659196216229221,
+        "sharpe": 1.3732285802748052,
+        "trades": 424,
+        "ann_turnover": 4.54269831166839
+      }
+    ],
+    "FASTWEIGHT_OJA_HOMEOSTATIC": [
+      {
+        "config_index": 1,
+        "params": {
+          "eta_fast": 0.06,
+          "decay_fast": 0.92,
+          "lam_dd": 2.5
+        },
+        "val_score": -0.017443634727870205,
+        "final_usd": 241650.07892608404,
+        "mean_later_usd": 270747.493665075,
+        "ann_log_growth": 0.22123858289241177,
+        "max_dd": -0.5136305470021553,
+        "sharpe": 0.7416963842980591,
+        "trades": 728,
+        "ann_turnover": 4.714770192199449
+      },
+      {
+        "config_index": 0,
+        "params": {
+          "eta_fast": 0.06,
+          "decay_fast": 0.85,
+          "lam_dd": 1.5
+        },
+        "val_score": -0.02138176196921776,
+        "final_usd": 243250.3445587908,
+        "mean_later_usd": 272730.90527351724,
+        "ann_log_growth": 0.22289361173373223,
+        "max_dd": -0.5246519328143886,
+        "sharpe": 0.7457298655729313,
+        "trades": 725,
+        "ann_turnover": 4.814788034287975
+      },
+      {
+        "config_index": 3,
+        "params": {
+          "eta_fast": 0.12,
+          "decay_fast": 0.92,
+          "lam_dd": 2.5
+        },
+        "val_score": -0.02419885826184985,
+        "final_usd": 244155.14335079305,
+        "mean_later_usd": 271227.4586491543,
+        "ann_log_growth": 0.2238245621937349,
+        "max_dd": -0.5285675632357711,
+        "sharpe": 0.7480291790544452,
+        "trades": 725,
+        "ann_turnover": 4.675786377311927
+      },
+      {
+        "config_index": 2,
+        "params": {
+          "eta_fast": 0.12,
+          "decay_fast": 0.85,
+          "lam_dd": 1.5
+        },
+        "val_score": -0.049193436721890194,
+        "final_usd": 231589.57101951918,
+        "mean_later_usd": 250397.21934551327,
+        "ann_log_growth": 0.2105758459664351,
+        "max_dd": -0.5387350059261969,
+        "sharpe": 0.7155887491470041,
+        "trades": 747,
+        "ann_turnover": 4.70433497245716
+      }
+    ],
+    "SELFSURGERY_GROW_PRUNE": [
+      {
+        "config_index": 1,
+        "params": {
+          "split_var_ratio": 1.35,
+          "prune_quantile": 0.15,
+          "lam_dd": 2.5
+        },
+        "val_score": -0.054076671758470446,
+        "final_usd": 254234.1888816338,
+        "mean_later_usd": 290483.68738579174,
+        "ann_log_growth": 0.23396774751121002,
+        "max_dd": -0.5789702247786601,
+        "sharpe": 0.7359401533889987,
+        "trades": 784,
+        "ann_turnover": 15.046555986257886
+      },
+      {
+        "config_index": 3,
+        "params": {
+          "split_var_ratio": 1.6,
+          "prune_quantile": 0.15,
+          "lam_dd": 2.5
+        },
+        "val_score": -0.05586503157128258,
+        "final_usd": 252715.09517258825,
+        "mean_later_usd": 288354.43399159465,
+        "ann_log_growth": 0.23246500066312414,
+        "max_dd": -0.5789702247786599,
+        "sharpe": 0.7325481119888967,
+        "trades": 785,
+        "ann_turnover": 15.031063067861169
+      },
+      {
+        "config_index": 0,
+        "params": {
+          "split_var_ratio": 1.35,
+          "prune_quantile": 0.1,
+          "lam_dd": 1.5
+        },
+        "val_score": -0.05849794929396216,
+        "final_usd": 252924.1966152055,
+        "mean_later_usd": 282589.57016758417,
+        "ann_log_growth": 0.23267238727388564,
+        "max_dd": -0.575815019543783,
+        "sharpe": 0.7361183515396564,
+        "trades": 800,
+        "ann_turnover": 14.748015741466547
+      },
+      {
+        "config_index": 2,
+        "params": {
+          "split_var_ratio": 1.6,
+          "prune_quantile": 0.1,
+          "lam_dd": 1.5
+        },
+        "val_score": -0.06154614854175262,
+        "final_usd": 250302.52404704882,
+        "mean_later_usd": 281614.967678561,
+        "ann_log_growth": 0.23005972568606273,
+        "max_dd": -0.5799858890173226,
+        "sharpe": 0.7301711283857889,
+        "trades": 799,
+        "ann_turnover": 14.736453015106125
+      }
+    ],
+    "MORPHACT_BASIS_POLICY": [
+      {
+        "config_index": 3,
+        "params": {
+          "l0_pen": 0.02,
+          "rewire_frac": 0.15,
+          "lam_dd": 2.5
+        },
+        "val_score": -0.16659091545206084,
+        "final_usd": 173077.4200621313,
+        "mean_later_usd": 205675.4417279403,
+        "ann_log_growth": 0.13755158552251878,
+        "max_dd": -0.6206000169894479,
+        "sharpe": 0.5196807109497196,
+        "trades": 842,
+        "ann_turnover": 15.836228269777935
+      },
+      {
+        "config_index": 1,
+        "params": {
+          "l0_pen": 0.008,
+          "rewire_frac": 0.15,
+          "lam_dd": 2.5
+        },
+        "val_score": -0.16664387704988898,
+        "final_usd": 173063.50657950426,
+        "mean_later_usd": 205632.5552646219,
+        "ann_log_growth": 0.13753142752566774,
+        "max_dd": -0.620600999856034,
+        "sharpe": 0.5196332781303161,
+        "trades": 842,
+        "ann_turnover": 15.83732971433451
+      },
+      {
+        "config_index": 2,
+        "params": {
+          "l0_pen": 0.02,
+          "rewire_frac": 0.1,
+          "lam_dd": 1.5
+        },
+        "val_score": -0.1698634024821733,
+        "final_usd": 170529.50955066906,
+        "mean_later_usd": 203475.41522899127,
+        "ann_log_growth": 0.13383285514462698,
+        "max_dd": -0.6215198252382312,
+        "sharpe": 0.5099698849367548,
+        "trades": 834,
+        "ann_turnover": 15.85678970960023
+      },
+      {
+        "config_index": 0,
+        "params": {
+          "l0_pen": 0.008,
+          "rewire_frac": 0.1,
+          "lam_dd": 1.5
+        },
+        "val_score": -0.16986557885154552,
+        "final_usd": 170526.89182670327,
+        "mean_later_usd": 203473.50290493446,
+        "ann_log_growth": 0.1338290060187102,
+        "max_dd": -0.6215197931959127,
+        "sharpe": 0.5099599190583832,
+        "trades": 834,
+        "ann_turnover": 15.856650689469719
+      }
+    ],
+    "MODULAR_SPLIT_ROUTER": [
+      {
+        "config_index": 0,
+        "params": {
+          "entropy_reg": 0.01,
+          "min_traffic": 0.08,
+          "lam_dd": 1.5
+        },
+        "val_score": -0.13409049573531667,
+        "final_usd": 246328.8160416692,
+        "mean_later_usd": 269046.34833010705,
+        "ann_log_growth": 0.22604703603532436,
+        "max_dd": -0.7042041915813835,
+        "sharpe": 0.7168487989453461,
+        "trades": 928,
+        "ann_turnover": 14.164108015725848
+      },
+      {
+        "config_index": 3,
+        "params": {
+          "entropy_reg": 0.03,
+          "min_traffic": 0.12,
+          "lam_dd": 2.5
+        },
+        "val_score": -0.13895719986683247,
+        "final_usd": 230797.2832835539,
+        "mean_later_usd": 262357.6263008305,
+        "ann_log_growth": 0.20971655082829768,
+        "max_dd": -0.7032339771845209,
+        "sharpe": 0.6786193766357056,
+        "trades": 932,
+        "ann_turnover": 13.651752628315686
+      },
+      {
+        "config_index": 1,
+        "params": {
+          "entropy_reg": 0.01,
+          "min_traffic": 0.12,
+          "lam_dd": 2.5
+        },
+        "val_score": -0.14008400844778046,
+        "final_usd": 231124.05937564548,
+        "mean_later_usd": 263388.5099116017,
+        "ann_log_growth": 0.21007132075070575,
+        "max_dd": -0.7080527579637097,
+        "sharpe": 0.6802697042771214,
+        "trades": 936,
+        "ann_turnover": 13.54439996112148
+      },
+      {
+        "config_index": 2,
+        "params": {
+          "entropy_reg": 0.03,
+          "min_traffic": 0.08,
+          "lam_dd": 1.5
+        },
+        "val_score": -0.1438832607560573,
+        "final_usd": 232837.25591956926,
+        "mean_later_usd": 255087.54885810326,
+        "ann_log_growth": 0.21192311131655556,
+        "max_dd": -0.699531130794472,
+        "sharpe": 0.6859250132895587,
+        "trades": 918,
+        "ann_turnover": 13.68710519881333
+      }
+    ],
+    "NEAT_RECURRENT_POLICY": [
+      {
+        "config_index": 0,
+        "params": {
+          "p_add_conn": 0.25,
+          "p_add_node": 0.1,
+          "lam_dd": 1.5
+        },
+        "val_score": -0.11815840559335584,
+        "final_usd": 292509.1542734825,
+        "mean_later_usd": 271299.3039341759,
+        "ann_log_growth": 0.26913243359960515,
+        "max_dd": -0.6803719646537337,
+        "sharpe": 0.9815264060489157,
+        "trades": 805,
+        "ann_turnover": 13.856501797795579
+      },
+      {
+        "config_index": 1,
+        "params": {
+          "p_add_conn": 0.25,
+          "p_add_node": 0.1,
+          "lam_dd": 2.5
+        },
+        "val_score": -0.2683045316743049,
+        "final_usd": 122774.01602180074,
+        "mean_later_usd": 119849.14834757095,
+        "ann_log_growth": 0.051446918684844724,
+        "max_dd": -0.5724279994928694,
+        "sharpe": 0.2896600425416458,
+        "trades": 777,
+        "ann_turnover": 13.68690731401306
+      },
+      {
+        "config_index": 3,
+        "params": {
+          "p_add_conn": 0.35,
+          "p_add_node": 0.15,
+          "lam_dd": 2.5
+        },
+        "val_score": -0.34109719014121087,
+        "final_usd": 107551.67833860373,
+        "mean_later_usd": 105449.09081257916,
+        "ann_log_growth": 0.018254648008997062,
+        "max_dd": -0.6559853583150359,
+        "sharpe": 0.16264223652222126,
+        "trades": 749,
+        "ann_turnover": 13.082631416922982
+      },
+      {
+        "config_index": 2,
+        "params": {
+          "p_add_conn": 0.35,
+          "p_add_node": 0.15,
+          "lam_dd": 1.5
+        },
+        "val_score": -0.3725784097657619,
+        "final_usd": 88654.9673478315,
+        "mean_later_usd": 88295.45286565309,
+        "ann_log_growth": -0.030194394716291015,
+        "max_dd": -0.6398135506379561,
+        "sharpe": -0.03532736704474852,
+        "trades": 674,
+        "ann_turnover": 10.629893303384529
+      }
+    ],
+    "PLASTIC_REWIRING_TDNN": [
+      {
+        "config_index": 3,
+        "params": {
+          "rewire_frac": 0.18,
+          "sparsity": 0.5,
+          "lam_dd": 2.5
+        },
+        "val_score": 0.1265809039721202,
+        "final_usd": 809014.3974288653,
+        "mean_later_usd": 874367.4940915611,
+        "ann_log_growth": 0.5242218158474014,
+        "max_dd": -0.6784188294483566,
+        "sharpe": 1.2642365367610362,
+        "trades": 839,
+        "ann_turnover": 36.46483723499038
+      },
+      {
+        "config_index": 2,
+        "params": {
+          "rewire_frac": 0.18,
+          "sparsity": 0.35,
+          "lam_dd": 1.5
+        },
+        "val_score": 0.11646463862628255,
+        "final_usd": 638259.1340845204,
+        "mean_later_usd": 918235.400225516,
+        "ann_log_growth": 0.4647768096068517,
+        "max_dd": -0.6874739088186643,
+        "sharpe": 1.1428115492674176,
+        "trades": 842,
+        "ann_turnover": 43.9848347148834
+      },
+      {
+        "config_index": 1,
+        "params": {
+          "rewire_frac": 0.1,
+          "sparsity": 0.5,
+          "lam_dd": 2.5
+        },
+        "val_score": 0.11042008687952272,
+        "final_usd": 759189.4150738264,
+        "mean_later_usd": 802098.8274104003,
+        "ann_log_growth": 0.5082830268537272,
+        "max_dd": -0.6619179057546648,
+        "sharpe": 1.23553117087914,
+        "trades": 824,
+        "ann_turnover": 37.588335113978566
+      },
+      {
+        "config_index": 0,
+        "params": {
+          "rewire_frac": 0.1,
+          "sparsity": 0.35,
+          "lam_dd": 1.5
+        },
+        "val_score": 0.0919167714214303,
+        "final_usd": 604847.1989826943,
+        "mean_later_usd": 855671.8612614563,
+        "ann_log_growth": 0.4512945576840881,
+        "max_dd": -0.701373117932018,
+        "sharpe": 1.121757115664438,
+        "trades": 878,
+        "ann_turnover": 43.618126512441506
+      }
+    ]
+  },
+  "reference_benchmarks_val": {
+    "Always Bitcoin": {
+      "val_score": 0.28184685781758534,
+      "final_usd": 1641710.344510161,
+      "mean_later_usd": 1613954.0598637722,
+      "ann_log_growth": 0.7016692223542698,
+      "max_dd": -0.8309749863551257,
+      "sharpe": 1.305140770694362,
+      "trades": 0,
+      "ann_turnover": 0.0
+    },
+    "Always MSCI World": {
+      "val_score": 0.027624296407944685,
+      "final_usd": 156760.83238912578,
+      "mean_later_usd": 161750.3363598639,
+      "ann_log_growth": 0.11272326021548379,
+      "max_dd": -0.18577231005505912,
+      "sharpe": 0.8634468755141659,
+      "trades": 0,
+      "ann_turnover": 0.0
+    },
+    "Always US T-Bills": {
+      "val_score": 0.010816752678434835,
+      "final_usd": 104590.54648741032,
+      "mean_later_usd": 104590.54648741032,
+      "ann_log_growth": 0.011254240716284822,
+      "max_dd": -0.0008749760756999736,
+      "sharpe": -0.5009950208536996,
+      "trades": 0,
+      "ann_turnover": 0.0
+    },
+    "Equal 1/3 Rebalanced": {
+      "val_score": 0.14824473130639657,
+      "final_usd": 419785.55287789705,
+      "mean_later_usd": 433971.6285822682,
+      "ann_log_growth": 0.35971402909472533,
+      "max_dd": -0.4378414826686411,
+      "sharpe": 1.3833265124894851,
+      "trades": 29,
+      "ann_turnover": 0.4029612130061075
+    },
+    "200-Day Moving Average": {
+      "val_score": 0.2549817569473866,
+      "final_usd": 899987.951199773,
+      "mean_later_usd": 979801.1576150485,
+      "ann_log_growth": 0.5509425072657522,
+      "max_dd": -0.6197948464114319,
+      "sharpe": 1.3130784302026308,
+      "trades": 24,
+      "ann_turnover": 3.5270422497494827
+    },
+    "Adaptive Volatility Targeting": {
+      "val_score": 0.23097424261100716,
+      "final_usd": 1158024.6413974464,
+      "mean_later_usd": 1162128.3862935756,
+      "ann_log_growth": 0.6141530241791995,
+      "max_dd": -0.7654413155112543,
+      "sharpe": 1.2849533228572654,
+      "trades": 18,
+      "ann_turnover": 0.6084574740429928
+    },
+    "Static Ridge Policy Baseline": {
+      "val_score": -0.1276246985605944,
+      "final_usd": 181954.9461868455,
+      "mean_later_usd": 177997.32799382997,
+      "ann_log_growth": 0.15009393865566328,
+      "max_dd": -0.5228018301378354,
+      "sharpe": 0.561465101048121,
+      "trades": 209,
+      "ann_turnover": 5.136964660401488
+    }
+  },
+  "elapsed_seconds": 77.02
+}

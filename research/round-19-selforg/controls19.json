@@ -1,0 +1,1324 @@
+{
+  "round": 19,
+  "plan_sha256": "d16eae7949332d9fff6ad26732500e2eef568839b5e55969ea5b932dc52e73b1",
+  "ledger_and_vwap_regression_checks": {
+    "status": "ok",
+    "mode": "zero-data-check",
+    "script": "data19.py",
+    "state_features": 28,
+    "step2_wealth_usd": 99550.5998,
+    "step2_prefix_max_diff": 0.0,
+    "batch_shift_max_err": 0.0,
+    "vwap_unit_test": 107.5
+  },
+  "btc_5min_bar_quality_audit": {
+    "total_bars": 1575360,
+    "first_utc": "2012-01-01T00:00:00+00:00",
+    "last_utc": "2026-12-22T23:55:00+00:00",
+    "duplicate_timestamps": 0,
+    "gap_intervals_gt_step": 0,
+    "zero_volume_bars": 114387,
+    "days_total": 5470,
+    "days_incomplete_lt_288": 0,
+    "days_zero_total_volume": 3
+  },
+  "truncation_2022_12_30_audit": {
+    "cutoff_date": "2022-12-30",
+    "sessions_checked_thru_2022_12_29": 755,
+    "raw_feature_max_diff": {
+      "X_state": 0.0,
+      "X_state_close_only": 0.0,
+      "X_state_vwap": 0.0,
+      "X_seq": 0.0,
+      "R_all": 0.0
+    },
+    "all_primary_frozen_passed": true,
+    "all_eight_frozen_passed": true,
+    "all_eight_online_k005_passed": true,
+    "frozen_kappa_0.00": {
+      "KOHONEN_KSOM_REGIME": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      }
+    },
+    "online_kappa_0.05": {
+      "KOHONEN_KSOM_REGIME": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "sessions_checked": 755,
+        "first_decision": "2020-01-02",
+        "last_decision": "2022-12-29",
+        "max_weight_diff": 0.0,
+        "differing_days": 0,
+        "passed": true
+      }
+    }
+  },
+  "null_controls": {
+    "shuffled_training_on_real_holdout": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "all_primary_null_calibrated": true,
+      "architectures": {
+        "KOHONEN_KSOM_REGIME": {
+          "final_usd": 357858.2398413804,
+          "mean_later_usd": 345652.90599747846,
+          "ann_log_growth": 0.18328101509512895,
+          "max_dd": -0.44480786860341504,
+          "trades": 36,
+          "doublings_vs_shift_null": -0.17559235754962188,
+          "p_itself_on_real_holdout": 0.6958552247518972,
+          "active_params_2026_seed0": 1119,
+          "p_itself_holm": 1.0,
+          "passes_null_calibration": true
+        },
+        "GROWING_NEURAL_GAS_POLICY": {
+          "final_usd": 361323.85922324663,
+          "mean_later_usd": 357929.589815568,
+          "ann_log_growth": 0.18466647504775846,
+          "max_dd": -0.42573821478453566,
+          "trades": 26,
+          "doublings_vs_shift_null": -0.1669428907709154,
+          "p_itself_on_real_holdout": 0.7256275539988325,
+          "active_params_2026_seed0": 747,
+          "p_itself_holm": 1.0,
+          "passes_null_calibration": true
+        },
+        "FASTWEIGHT_OJA_HOMEOSTATIC": {
+          "final_usd": 618451.3095633853,
+          "mean_later_usd": 594795.9259339671,
+          "ann_log_growth": 0.26192593633171896,
+          "max_dd": -0.5561559778128868,
+          "trades": 1528,
+          "doublings_vs_shift_null": 0.4314543633821266,
+          "p_itself_on_real_holdout": 0.19381202568593112,
+          "active_params_2026_seed0": 980,
+          "p_itself_holm": 0.9690601284296556,
+          "passes_null_calibration": true
+        },
+        "SELFSURGERY_GROW_PRUNE": {
+          "final_usd": 550313.583462723,
+          "mean_later_usd": 642929.163912384,
+          "ann_log_growth": 0.24514555421651282,
+          "max_dd": -0.5398029574579994,
+          "trades": 1696,
+          "doublings_vs_shift_null": 0.5108201088353255,
+          "p_itself_on_real_holdout": 0.1436077057793345,
+          "active_params_2026_seed0": 397,
+          "p_itself_holm": 0.861646234676007,
+          "passes_null_calibration": true
+        },
+        "MORPHACT_BASIS_POLICY": {
+          "final_usd": 496320.9871426028,
+          "mean_later_usd": 554603.1293046487,
+          "ann_log_growth": 0.2303007849950318,
+          "max_dd": -0.5335165223408604,
+          "trades": 1703,
+          "doublings_vs_shift_null": 0.33113322970618597,
+          "p_itself_on_real_holdout": 0.2562755399883246,
+          "active_params_2026_seed0": 742,
+          "p_itself_holm": 1.0,
+          "passes_null_calibration": true
+        },
+        "MODULAR_SPLIT_ROUTER": {
+          "final_usd": 638460.5053353971,
+          "mean_later_usd": 663597.1410977679,
+          "ann_log_growth": 0.2665032443299841,
+          "max_dd": -0.4757349308510317,
+          "trades": 1669,
+          "doublings_vs_shift_null": 0.7476050722532293,
+          "p_itself_on_real_holdout": 0.018680677174547577,
+          "active_params_2026_seed0": 1152,
+          "p_itself_holm": 0.13076474022183304,
+          "passes_null_calibration": true
+        },
+        "NEAT_RECURRENT_POLICY": {
+          "final_usd": 226677.1892061154,
+          "mean_later_usd": 218239.04282140176,
+          "ann_log_growth": 0.11764169985279972,
+          "max_dd": -0.45839694443608214,
+          "trades": 1382,
+          "doublings_vs_shift_null": -0.42723616577629286,
+          "p_itself_on_real_holdout": 0.8131932282545242,
+          "active_params_2026_seed0": 27,
+          "p_itself_holm": 1.0,
+          "passes_null_calibration": true
+        },
+        "PLASTIC_REWIRING_TDNN": {
+          "final_usd": 237370.5120255328,
+          "mean_later_usd": 257042.6510537636,
+          "ann_log_growth": 0.12426806801060757,
+          "max_dd": -0.6547558311693178,
+          "trades": 1750,
+          "doublings_vs_shift_null": -0.2967720576872068,
+          "p_itself_on_real_holdout": 0.7799182720373613,
+          "active_params_2026_seed0": 1088
+        }
+      }
+    },
+    "heldout_stationary_block_permutation_21d": {
+      "KOHONEN_KSOM_REGIME": {
+        "permutations": 200,
+        "mean_null_excess_ann_log_growth": -0.021520163623031,
+        "std_null_excess_ann_log_growth": 0.07202035713760173,
+        "real_excess_ann_log_growth": 0.09182006685595684,
+        "p_vs_block_permuted_holdout": 0.009950248756218905
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "permutations": 200,
+        "mean_null_excess_ann_log_growth": -0.020462312825676378,
+        "std_null_excess_ann_log_growth": 0.07186117797810243,
+        "real_excess_ann_log_growth": 0.08529063027081552,
+        "p_vs_block_permuted_holdout": 0.009950248756218905
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "permutations": 200,
+        "mean_null_excess_ann_log_growth": 0.006156048732981501,
+        "std_null_excess_ann_log_growth": 0.07426233936406143,
+        "real_excess_ann_log_growth": 0.18776159670306192,
+        "p_vs_block_permuted_holdout": 0.004975124378109453
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "permutations": 200,
+        "mean_null_excess_ann_log_growth": -0.018882572642749194,
+        "std_null_excess_ann_log_growth": 0.08480103554244256,
+        "real_excess_ann_log_growth": 0.18207543316261737,
+        "p_vs_block_permuted_holdout": 0.004975124378109453
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "permutations": 200,
+        "mean_null_excess_ann_log_growth": -0.013650964600620185,
+        "std_null_excess_ann_log_growth": 0.08216086274234617,
+        "real_excess_ann_log_growth": 0.18619153043848774,
+        "p_vs_block_permuted_holdout": 0.004975124378109453
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "permutations": 200,
+        "mean_null_excess_ann_log_growth": -0.006101876888066142,
+        "std_null_excess_ann_log_growth": 0.06797747382155088,
+        "real_excess_ann_log_growth": 0.15507100272552016,
+        "p_vs_block_permuted_holdout": 0.009950248756218905
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "permutations": 200,
+        "mean_null_excess_ann_log_growth": -0.03867199433413128,
+        "std_null_excess_ann_log_growth": 0.07541954227155714,
+        "real_excess_ann_log_growth": -0.05527075249685498,
+        "p_vs_block_permuted_holdout": 0.6368159203980099
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "permutations": 200,
+        "mean_null_excess_ann_log_growth": -0.03216219130949963,
+        "std_null_excess_ann_log_growth": 0.08701892168023051,
+        "real_excess_ann_log_growth": 0.16570923882954325,
+        "p_vs_block_permuted_holdout": 0.014925373134328358
+      }
+    }
+  },
+  "robustness": {
+    "monthly_starts_count": 60,
+    "fee_multipliers": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      2.5,
+      5.0
+    ],
+    "strategies": {
+      "Always Bitcoin": {
+        "lag_finals_0_to_5d_usd": [
+          679308.3573487059,
+          643263.9656912613,
+          623248.9398292804,
+          575593.4295561133,
+          585171.4266420879,
+          601692.6189172626
+        ],
+        "lag_5d_vs_0d_pct": -11.425700507258906,
+        "fee_stress_finals_usd": {
+          "0.0x": 680669.6967421904,
+          "0.5x": 679989.027045447,
+          "1.0x": 679308.3573487059,
+          "2.0x": 677947.0179552197,
+          "2.5x": 677266.3482584791,
+          "5.0x": 673862.9997747667
+        },
+        "monthly_starts_beating_btc_of_60": 0,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.0,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 150815.57945665615,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.06902911281776729,
+            "beats_btc_without_year": false
+          },
+          "2021": {
+            "final_without_year_usd": 462284.0842761362,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.25703822326570125,
+            "beats_btc_without_year": false
+          },
+          "2022": {
+            "final_without_year_usd": 1873304.6404493803,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.49163306671790385,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 252594.85910254033,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.1553608791027542,
+            "beats_btc_without_year": false
+          },
+          "2024": {
+            "final_without_year_usd": 313004.49676807935,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.1915682461840444,
+            "beats_btc_without_year": false
+          },
+          "2025": {
+            "final_without_year_usd": 735946.4051064336,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.3346565215948101,
+            "beats_btc_without_year": false
+          },
+          "2026": {
+            "final_without_year_usd": 1293054.755043233,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.4277303182175776,
+            "beats_btc_without_year": false
+          }
+        }
+      },
+      "Always MSCI World": {
+        "lag_finals_0_to_5d_usd": [
+          222174.71605260033,
+          223976.16163518283,
+          222688.0632019236,
+          223272.9876598041,
+          222691.82492934383,
+          221444.6822543319
+        ],
+        "lag_5d_vs_0d_pct": -0.3285854534840871,
+        "fee_stress_finals_usd": {
+          "0.0x": 222285.85898209052,
+          "0.5x": 222230.28751734496,
+          "1.0x": 222174.71605260033,
+          "2.0x": 222063.57312310897,
+          "2.5x": 222008.0016583622,
+          "5.0x": 221730.14433463602
+        },
+        "monthly_starts_beating_btc_of_60": 38,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.04306793021519517,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 194791.3382566569,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.11201546822427338,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 179474.98469254145,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.09819196808689643,
+            "beats_btc_without_year": false
+          },
+          "2022": {
+            "final_without_year_usd": 272675.5402739707,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.16829848609366665,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 180508.6928566303,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.09902422164000145,
+            "beats_btc_without_year": false
+          },
+          "2024": {
+            "final_without_year_usd": 186032.84969537577,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.1042170399839791,
+            "beats_btc_without_year": false
+          },
+          "2025": {
+            "final_without_year_usd": 181992.0826438933,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.10039643083355337,
+            "beats_btc_without_year": false
+          },
+          "2026": {
+            "final_without_year_usd": 206446.63063111066,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.12113241373812787,
+            "beats_btc_without_year": false
+          }
+        }
+      },
+      "Always US T-Bills": {
+        "lag_finals_0_to_5d_usd": [
+          121071.70622123673,
+          121071.70622123673,
+          121071.70622123673,
+          121071.70622123673,
+          121071.70622123673,
+          121071.70622123673
+        ],
+        "lag_5d_vs_0d_pct": 0.0,
+        "fee_stress_finals_usd": {
+          "0.0x": 121095.92540631838,
+          "0.5x": 121083.81581377785,
+          "1.0x": 121071.70622123673,
+          "2.0x": 121047.48703615583,
+          "2.5x": 121035.37744361493,
+          "5.0x": 120974.82948091233
+        },
+        "monthly_starts_beating_btc_of_60": 23,
+        "monthly_starts_median_cagr_diff_vs_btc": -0.049263044953724466,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 120654.72871561287,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.03154415022852621,
+            "beats_btc_without_year": false
+          },
+          "2021": {
+            "final_without_year_usd": 121204.16642477732,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.03228592831550799,
+            "beats_btc_without_year": false
+          },
+          "2022": {
+            "final_without_year_usd": 119368.61973825656,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.029704150046435007,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 115366.94868112402,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.023967282476973478,
+            "beats_btc_without_year": false
+          },
+          "2024": {
+            "final_without_year_usd": 115082.24501956128,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.023584389695190996,
+            "beats_btc_without_year": false
+          },
+          "2025": {
+            "final_without_year_usd": 116225.21168311457,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.025209993302040445,
+            "beats_btc_without_year": false
+          },
+          "2026": {
+            "final_without_year_usd": 116926.7370952901,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.026132028016781647,
+            "beats_btc_without_year": false
+          }
+        }
+      },
+      "Equal 1/3 Rebalanced": {
+        "lag_finals_0_to_5d_usd": [
+          354071.5469672983,
+          350572.92126379383,
+          350835.87905586493,
+          346861.17550812237,
+          349411.5769887446,
+          361349.34188252606
+        ],
+        "lag_5d_vs_0d_pct": 2.0554588408935093,
+        "fee_stress_finals_usd": {
+          "0.0x": 355993.16209720145,
+          "0.5x": 355031.492309712,
+          "1.0x": 354071.5469672983,
+          "2.0x": 352156.82429051795,
+          "2.5x": 351202.0442892151,
+          "5.0x": 346453.90419494425
+        },
+        "monthly_starts_beating_btc_of_60": 33,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.03620817636523088,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 189792.9772171835,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.10764830135471623,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 269938.82623926346,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.16671708515625808,
+            "beats_btc_without_year": false
+          },
+          "2022": {
+            "final_without_year_usd": 508088.20645682554,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.2727178362725287,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 226301.5654603381,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.1369314488580362,
+            "beats_btc_without_year": false
+          },
+          "2024": {
+            "final_without_year_usd": 244438.86794283535,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.15005753219572865,
+            "beats_btc_without_year": false
+          },
+          "2025": {
+            "final_without_year_usd": 332133.9751296807,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.20125934580905636,
+            "beats_btc_without_year": false
+          },
+          "2026": {
+            "final_without_year_usd": 411993.569405589,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.23659884871365544,
+            "beats_btc_without_year": false
+          }
+        }
+      },
+      "200-Day Moving Average": {
+        "lag_finals_0_to_5d_usd": [
+          469337.98940501135,
+          448000.61197446956,
+          531827.0299714694,
+          453336.6295528966,
+          376084.1595520225,
+          502077.40263812034
+        ],
+        "lag_5d_vs_0d_pct": 6.975658048608713,
+        "fee_stress_finals_usd": {
+          "0.0x": 512882.85920269345,
+          "0.5x": 490635.5161462002,
+          "1.0x": 469337.98940501135,
+          "2.0x": 429434.40936568927,
+          "2.5x": 410753.4256416065,
+          "5.0x": 328692.4983963825
+        },
+        "monthly_starts_beating_btc_of_60": 56,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.1647491203211317,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 256593.07873316598,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.1583099771986354,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 433338.4435993687,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.24618248709838028,
+            "beats_btc_without_year": false
+          },
+          "2022": {
+            "final_without_year_usd": 601440.3210026346,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.30101704137341834,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 305453.9386830965,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.18721920129347705,
+            "beats_btc_without_year": true
+          },
+          "2024": {
+            "final_without_year_usd": 286215.24980681675,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.17654672804195184,
+            "beats_btc_without_year": false
+          },
+          "2025": {
+            "final_without_year_usd": 391183.19369617506,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.22869558161563208,
+            "beats_btc_without_year": false
+          },
+          "2026": {
+            "final_without_year_usd": 467337.7539601813,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.2576619874949277,
+            "beats_btc_without_year": false
+          }
+        }
+      },
+      "Adaptive Volatility Targeting": {
+        "lag_finals_0_to_5d_usd": [
+          661642.8781831075,
+          612370.677244499,
+          583288.7846271457,
+          547200.5072981992,
+          575257.51050805,
+          602520.3955387303
+        ],
+        "lag_5d_vs_0d_pct": -8.935709065097075,
+        "fee_stress_finals_usd": {
+          "0.0x": 664882.6830310681,
+          "0.5x": 663261.6328334814,
+          "1.0x": 661642.8781831075,
+          "2.0x": 658412.2496278229,
+          "2.5x": 656800.3727798765,
+          "5.0x": 648775.3041588496
+        },
+        "monthly_starts_beating_btc_of_60": 55,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.007859649228852517,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 162498.8577818976,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.08156413216938348,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 470718.6092873315,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.2600737873683055,
+            "beats_btc_without_year": true
+          },
+          "2022": {
+            "final_without_year_usd": 1653201.2721088908,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.47066262574251005,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 246589.00200964365,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.15132621884373632,
+            "beats_btc_without_year": false
+          },
+          "2024": {
+            "final_without_year_usd": 317729.9057442195,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.19408389985757923,
+            "beats_btc_without_year": true
+          },
+          "2025": {
+            "final_without_year_usd": 710269.0789890694,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.32870217669933016,
+            "beats_btc_without_year": false
+          },
+          "2026": {
+            "final_without_year_usd": 1192201.699121826,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.41416013807349605,
+            "beats_btc_without_year": false
+          }
+        }
+      },
+      "Static Ridge Policy Baseline": {
+        "lag_finals_0_to_5d_usd": [
+          1233566.6522763176,
+          998939.3415724589,
+          1053595.4395485336,
+          991796.0392802749,
+          971877.2994336993,
+          881246.7589604724
+        ],
+        "lag_5d_vs_0d_pct": -28.561074723097,
+        "fee_stress_finals_usd": {
+          "0.0x": 1358897.7402561645,
+          "0.5x": 1294744.3619998142,
+          "1.0x": 1233566.6522763143,
+          "2.0x": 1119602.084680567,
+          "2.5x": 1066562.0391948796,
+          "5.0x": 836210.9179154544
+        },
+        "monthly_starts_beating_btc_of_60": 60,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.13026156701995828,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 294693.54385643627,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.18156865372872916,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 991849.3498273987,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.38520257378882883,
+            "beats_btc_without_year": true
+          },
+          "2022": {
+            "final_without_year_usd": 1527086.0659593428,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.4573492097639519,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 598089.7153851414,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.29988009765418616,
+            "beats_btc_without_year": true
+          },
+          "2024": {
+            "final_without_year_usd": 907861.4387189595,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.3703479268957839,
+            "beats_btc_without_year": true
+          },
+          "2025": {
+            "final_without_year_usd": 1151970.850542253,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.40978240625609824,
+            "beats_btc_without_year": true
+          },
+          "2026": {
+            "final_without_year_usd": 1262026.513576061,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.4236714683344975,
+            "beats_btc_without_year": false
+          }
+        }
+      },
+      "KOHONEN_KSOM_REGIME": {
+        "lag_finals_0_to_5d_usd": [
+          645962.345083763,
+          664469.457713773,
+          650021.9285835355,
+          597165.4031933236,
+          608090.2039704543,
+          627974.3598114462
+        ],
+        "lag_5d_vs_0d_pct": -2.7846801611917993,
+        "fee_stress_finals_usd": {
+          "0.0x": 667765.7237871923,
+          "0.5x": 656778.4634543816,
+          "1.0x": 645962.345083763,
+          "2.0x": 624833.5209337783,
+          "2.5x": 614515.8944321126,
+          "5.0x": 565300.2180385366
+        },
+        "monthly_starts_beating_btc_of_60": 49,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.0528046765010447,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 220090.91741688014,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.13253025004485616,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 467041.3328104643,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.25875708785008295,
+            "beats_btc_without_year": true
+          },
+          "2022": {
+            "final_without_year_usd": 919439.033985779,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.3722274135879175,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 414819.9220644301,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.23853222087046852,
+            "beats_btc_without_year": true
+          },
+          "2024": {
+            "final_without_year_usd": 416349.1776243331,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.23946784214206263,
+            "beats_btc_without_year": true
+          },
+          "2025": {
+            "final_without_year_usd": 612605.553869269,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.3039007789465112,
+            "beats_btc_without_year": false
+          },
+          "2026": {
+            "final_without_year_usd": 726548.4715040029,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.3313992198467856,
+            "beats_btc_without_year": false
+          }
+        }
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "lag_finals_0_to_5d_usd": [
+          617278.4210092684,
+          627354.8356494356,
+          597286.4361263374,
+          545882.8625428586,
+          548077.693762718,
+          556316.1560802301
+        ],
+        "lag_5d_vs_0d_pct": -9.875975387145907,
+        "fee_stress_finals_usd": {
+          "0.0x": 633987.3516324564,
+          "0.5x": 625580.8602419632,
+          "1.0x": 617278.4210092687,
+          "2.0x": 600980.9377072656,
+          "2.5x": 592983.5444217187,
+          "5.0x": 554464.1848355071
+        },
+        "monthly_starts_beating_btc_of_60": 50,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.05417626566284628,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 219304.38688888718,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.13192879951254627,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 450305.8037251624,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.25263071013482846,
+            "beats_btc_without_year": false
+          },
+          "2022": {
+            "final_without_year_usd": 884967.7943818041,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.3658162643760454,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 392091.22223198804,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.22908431989307584,
+            "beats_btc_without_year": true
+          },
+          "2024": {
+            "final_without_year_usd": 398462.52116537193,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.2320957368604879,
+            "beats_btc_without_year": true
+          },
+          "2025": {
+            "final_without_year_usd": 583785.2473790507,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.2958213416730294,
+            "beats_btc_without_year": false
+          },
+          "2026": {
+            "final_without_year_usd": 694027.2555447895,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.32374664708915324,
+            "beats_btc_without_year": false
+          }
+        }
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "lag_finals_0_to_5d_usd": [
+          1259089.3464724512,
+          1190017.7351579338,
+          1128086.6947934225,
+          1031513.0543959322,
+          1048710.1457902258,
+          1009329.780386578
+        ],
+        "lag_5d_vs_0d_pct": -19.836524452026882,
+        "fee_stress_finals_usd": {
+          "0.0x": 1331094.0146596136,
+          "0.5x": 1294607.235175212,
+          "1.0x": 1259089.3464724487,
+          "2.0x": 1190861.2813475383,
+          "2.5x": 1158103.1553202495,
+          "5.0x": 1006965.0635279816
+        },
+        "monthly_starts_beating_btc_of_60": 60,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.1432278356080069,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 319234.5985710392,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.19500701895812042,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 942313.1381189702,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.3766010645151098,
+            "beats_btc_without_year": true
+          },
+          "2022": {
+            "final_without_year_usd": 1755515.4128790146,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.48073741179469415,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 580174.8206814622,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.29478119783780415,
+            "beats_btc_without_year": true
+          },
+          "2024": {
+            "final_without_year_usd": 631288.2616079466,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.30934929121494886,
+            "beats_btc_without_year": true
+          },
+          "2025": {
+            "final_without_year_usd": 1282876.2374630598,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.42782821494733564,
+            "beats_btc_without_year": true
+          },
+          "2026": {
+            "final_without_year_usd": 1605676.6690015856,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.4639156837271728,
+            "beats_btc_without_year": true
+          }
+        }
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "lag_finals_0_to_5d_usd": [
+          1210258.2656677896,
+          1088742.027997673,
+          1008060.996626027,
+          905291.849246827,
+          987497.3714975389,
+          1001015.4197635197
+        ],
+        "lag_5d_vs_0d_pct": -17.289106948492115,
+        "fee_stress_finals_usd": {
+          "0.0x": 1479308.6323172562,
+          "0.5x": 1338096.3991574813,
+          "1.0x": 1210258.2656677896,
+          "2.0x": 989794.952285575,
+          "2.5x": 894997.0872817242,
+          "5.0x": 540292.3700997366
+        },
+        "monthly_starts_beating_btc_of_60": 60,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.1260144124518141,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 282683.13754900615,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.17457828008359383,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 1010732.3210340905,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.3883688063446086,
+            "beats_btc_without_year": true
+          },
+          "2022": {
+            "final_without_year_usd": 1797679.6551667952,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.4847194574935358,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 540605.3476313557,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.2829373743436288,
+            "beats_btc_without_year": true
+          },
+          "2024": {
+            "final_without_year_usd": 587994.5779418553,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.297421705697226,
+            "beats_btc_without_year": true
+          },
+          "2025": {
+            "final_without_year_usd": 1311155.1720653782,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.43148396566806024,
+            "beats_btc_without_year": true
+          },
+          "2026": {
+            "final_without_year_usd": 1467953.2782990034,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.4489300115177977,
+            "beats_btc_without_year": true
+          }
+        }
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "lag_finals_0_to_5d_usd": [
+          1245412.4865621766,
+          1142429.6977177262,
+          1073614.0126133435,
+          918107.7536792774,
+          894518.0935013347,
+          945319.6236912146
+        ],
+        "lag_5d_vs_0d_pct": -24.095861098946834,
+        "fee_stress_finals_usd": {
+          "0.0x": 1504170.6770678419,
+          "0.5x": 1368747.199495497,
+          "1.0x": 1245412.486562171,
+          "2.0x": 1030823.7690800679,
+          "2.5x": 937703.4840696298,
+          "5.0x": 583342.3110813969
+        },
+        "monthly_starts_beating_btc_of_60": 60,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.12809475143306004,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 287290.7613976035,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.1772945366373007,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 1017496.0157982527,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.3894885499947948,
+            "beats_btc_without_year": true
+          },
+          "2022": {
+            "final_without_year_usd": 1804670.875945053,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.48537067819239327,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 554350.0014456278,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.28714688646386605,
+            "beats_btc_without_year": true
+          },
+          "2024": {
+            "final_without_year_usd": 603115.0260666977,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.3016844188654147,
+            "beats_btc_without_year": true
+          },
+          "2025": {
+            "final_without_year_usd": 1313852.312981668,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.4318285097542486,
+            "beats_btc_without_year": true
+          },
+          "2026": {
+            "final_without_year_usd": 1610260.5567247104,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.4643920663352542,
+            "beats_btc_without_year": true
+          }
+        }
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "lag_finals_0_to_5d_usd": [
+          1002985.9804797622,
+          930388.5974430176,
+          924092.5228445658,
+          737327.0503482932,
+          784031.774507207,
+          796161.8049416908
+        ],
+        "lag_5d_vs_0d_pct": -20.62084411580114,
+        "fee_stress_finals_usd": {
+          "0.0x": 1194419.1184420632,
+          "0.5x": 1094567.6719037357,
+          "1.0x": 1002985.9804797627,
+          "2.0x": 841973.192475656,
+          "2.5x": 771346.1450018242,
+          "5.0x": 497159.66438085807
+        },
+        "monthly_starts_beating_btc_of_60": 58,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.09123030196985327,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 243539.4759193872,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.14953828884290965,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 770837.4261096761,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.34287904108895456,
+            "beats_btc_without_year": true
+          },
+          "2022": {
+            "final_without_year_usd": 1509290.1279160515,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.45538254252236066,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 533544.6506470575,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.28073312635744957,
+            "beats_btc_without_year": true
+          },
+          "2024": {
+            "final_without_year_usd": 496841.25664945896,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.26914143721792894,
+            "beats_btc_without_year": true
+          },
+          "2025": {
+            "final_without_year_usd": 1026152.7374381007,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.39039070344748406,
+            "beats_btc_without_year": true
+          },
+          "2026": {
+            "final_without_year_usd": 1320881.4916200314,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.4312883751035078,
+            "beats_btc_without_year": true
+          }
+        }
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "lag_finals_0_to_5d_usd": [
+          232183.0590760759,
+          201280.6133503984,
+          196544.3947125061,
+          204749.86596878342,
+          169391.24010850355,
+          190108.93126579063
+        ],
+        "lag_5d_vs_0d_pct": -18.12110150400744,
+        "fee_stress_finals_usd": {
+          "0.0x": 266189.29642346373,
+          "0.5x": 248612.53104866715,
+          "1.0x": 232183.05907607637,
+          "2.0x": 202474.65326862215,
+          "2.5x": 189061.5450634863,
+          "5.0x": 134087.7017802054
+        },
+        "monthly_starts_beating_btc_of_60": 13,
+        "monthly_starts_median_cagr_diff_vs_btc": -0.06323340497067076,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 120948.18628085822,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.03195226529788965,
+            "beats_btc_without_year": false
+          },
+          "2021": {
+            "final_without_year_usd": 175891.0715995667,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.09480550695001581,
+            "beats_btc_without_year": false
+          },
+          "2022": {
+            "final_without_year_usd": 380896.79160908656,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.22437701903975854,
+            "beats_btc_without_year": false
+          },
+          "2023": {
+            "final_without_year_usd": 151810.01528715942,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.06999323534349056,
+            "beats_btc_without_year": false
+          },
+          "2024": {
+            "final_without_year_usd": 164194.78283973128,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.08325288194852995,
+            "beats_btc_without_year": false
+          },
+          "2025": {
+            "final_without_year_usd": 232375.50493237627,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.14137224025870276,
+            "beats_btc_without_year": false
+          },
+          "2026": {
+            "final_without_year_usd": 333797.11558809364,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.20142673898154778,
+            "beats_btc_without_year": false
+          }
+        }
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "lag_finals_0_to_5d_usd": [
+          1080025.6777779453,
+          1089870.5365389036,
+          859950.559354055,
+          893004.3550969812,
+          1192107.7774588703,
+          1354775.6662179385
+        ],
+        "lag_5d_vs_0d_pct": 25.439208908927636,
+        "fee_stress_finals_usd": {
+          "0.0x": 1543554.252818009,
+          "0.5x": 1291249.9635868953,
+          "1.0x": 1080025.6777779479,
+          "2.0x": 755243.7411025473,
+          "2.5x": 631416.8896283305,
+          "5.0x": 257324.80988682417
+        },
+        "monthly_starts_beating_btc_of_60": 60,
+        "monthly_starts_median_cagr_diff_vs_btc": 0.08792986138105252,
+        "leave_one_year_out": {
+          "2020": {
+            "final_without_year_usd": 258717.64309626358,
+            "btc_without_year_usd": 150815.57945665615,
+            "ann_log_growth_without_year": 0.15969527278929563,
+            "beats_btc_without_year": true
+          },
+          "2021": {
+            "final_without_year_usd": 664775.5744009676,
+            "btc_without_year_usd": 462284.0842761362,
+            "ann_log_growth_without_year": 0.3180269070834254,
+            "beats_btc_without_year": true
+          },
+          "2022": {
+            "final_without_year_usd": 2172409.4510602453,
+            "btc_without_year_usd": 1873304.6404493803,
+            "ann_log_growth_without_year": 0.5164862461058983,
+            "beats_btc_without_year": true
+          },
+          "2023": {
+            "final_without_year_usd": 441629.13434614916,
+            "btc_without_year_usd": 252594.85910254033,
+            "ann_log_growth_without_year": 0.2490323824958121,
+            "beats_btc_without_year": true
+          },
+          "2024": {
+            "final_without_year_usd": 550821.978228024,
+            "btc_without_year_usd": 313004.49676807935,
+            "ann_log_growth_without_year": 0.2864575973192308,
+            "beats_btc_without_year": true
+          },
+          "2025": {
+            "final_without_year_usd": 1148716.3072605343,
+            "btc_without_year_usd": 735946.4051064336,
+            "ann_log_growth_without_year": 0.4093080503319546,
+            "beats_btc_without_year": true
+          },
+          "2026": {
+            "final_without_year_usd": 1520127.2327285607,
+            "btc_without_year_usd": 1293054.755043233,
+            "ann_log_growth_without_year": 0.45476627372883077,
+            "beats_btc_without_year": true
+          }
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 212.89
+}

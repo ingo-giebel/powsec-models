@@ -1,0 +1,191 @@
+ROUND 19 PRE-REGISTERED RESEARCH PLAN (M5 PART III)
+Title: Extended Mechanism-Controlled Self-Organizing and Self-Modifying Neural Networks
+       for Multi-Asset Regime Discovery and Relative Asset-Class Allocation
+Date: 2026-12-26
+Branch: wt/r19-selforg
+Directory: research/round-19-selforg
+
+1. OBJECTIVE AND SCIENTIFIC HYPOTHESES
+Round 15 tested five self-modifying neural networks on single-asset binary crash-hazard
+prediction and observed 0/4 primary passes, while noting four open methodological gaps:
+  (a) absence of matched 1-to-1 mechanism-removal static controls isolating whether
+      topological/structural plasticity itself improves or degrades out-of-sample risk
+      and return;
+  (b) absence of classical topological self-organizing map and dynamic graph-growing
+      learners (Kohonen Self-Organizing Maps and Fritzke Growing Neural Gas) alongside
+      fast-weight, surgical mitosis/pruning, basis-morphing, modular-splitting, and
+      cyclic neuroevolutionary architectures;
+  (c) absence of homeostatic activation normalization controls across extreme volatility
+      and macro regime transitions (2020 COVID shock, 2021-2022 monetary tightening,
+      2024-2026 spot-ETF regime); and
+  (d) confounding between single-asset crash-hazard binary classification and direct
+      multi-asset relative cost-aware portfolio allocation (Bitcoin/Crypto vs MSCI World
+      vs Short-term US Treasuries), horizon choice (5d, 21d, 63d), intraday 5-minute
+      bar-volume-weighted price proxy vs Daily Close, and causal test-time plasticity.
+
+Round 19 closes all four gaps under strict pre-2020 parameter locking, unified step-local
+prefix-invariant self-financing fee accounting, 9 deterministic seeds, 0..5d execution
+delays, 1,712 circular shifts, 10,000 trade-matched chimpanzees, Holm-Bonferroni
+multiplicity control, 2022-12-30 raw-truncation invariance, shuffled-training and
+held-out permutation null controls, and cross-market transfer across 6 major coins, 483
+survivorship-free Binance coins (312 surviving, 171 delisted), and 54 global/industry
+equity series.
+
+2. DATA SPLITS, CAUSALITY, AND UNIFIED SELF-FINANCING FEE LEDGER
+- Assets (primary 3-asset portfolio):
+    0 = Bitcoin (BTC, proportional per-side fee 0.0020 = 20 bp)
+    1 = World equities (MSCI World, proportional per-side fee 0.0005 = 5 bp)
+    2 = Short-term US Treasury bills (TBILL, proportional per-side fee 0.0002 = 2 bp)
+  Start capital: USD 100,000.00.
+- Strict temporal partition:
+  * Feature warm-up and initial pre-validation history: 2011-08-19 .. 2015-12-31.
+  * Pre-2020 validation window: 2016-01-04 .. 2019-12-31 (1,006 daily sessions, causal
+    annual expanding refits for validation years y in {2016, 2017, 2018, 2019}). Every
+    training target of horizon H sessions must mature strictly on or before Dec 31 of
+    year y - 1 (t + H <= cut_idx(y - 1)), and every validation outcome matures on or
+    before 2019-12-31. Zero post-2019 information enters hyperparameter locking.
+  * Out-of-sample holdout window: 2020-01-02 .. 2026-12-23 (1,753 daily return intervals,
+    causal annual expanding refits for y in {2020, ..., 2026} with every training outcome
+    maturing on or before Dec 31 of year y - 1). Caveat: Bitcoin's 2020-2026 aggregate
+    path was observed in earlier rounds, so this window is a locked historical holdout
+    for Round 19 rather than unseen prospective future history.
+- Unified Step-Local Prefix-Invariant Self-Financing Fee Ledger (numerical-review M5 repair):
+  * Never branch on whole-trajectory discreteness. Every step t uses one step-local
+    cash-clearing update on target simplex weights w_t in Simplex(3):
+    - Step t = 0 (entry from cash V_0 = 100,000):
+      V_0_post = V_0 / sum_i (w_{0,i} / (1 - c_i)), sleeve holdings h_0 = w_0 * V_0_post.
+    - Step t >= 1 (pre-trade mark-to-market holdings h, V = sum_i h_i):
+      If L1 target change sum_i |w_{t,i} - w_{t-1,i}| <= 1e-9 (HOLD): sleeve units and
+      dollar holdings remain unchanged (h_post = h, fee = 0.0, turnover = 0.0).
+      Otherwise solve the exact piecewise-linear self-financing cash-clearing equation
+        sum_i (1 - c_i) * max(0, h_i - w_{t,i} * V_post)
+          = sum_j max(0, w_{t,j} * V_post - h_j) / (1 - c_j)
+      in closed form across the <= 3 breakpoints {h_i / w_{t,i} : w_{t,i} > 0} for the
+      unique post-trade value V_post in [0, V], set h_post = w_t * V_post, record
+      one-way turnover 0.5 * sum_i |h_post_i - h_i| / V, and count a trade whenever
+      one-way turnover > 1e-4. After rebalancing, mark sleeves to market:
+      h_{t+1} = h_post * (1 + R_t).
+  * Mandatory prefix-invariance regression test (R = 0, V_0 = 100,000):
+    BTC -> MSCI -> MSCI vs BTC -> MSCI -> [0.5, 0.5, 0.0] must yield USD 99,550.5998
+    after step 2 on both paths with exact 0.0 maximum difference on steps 0..2.
+- Causal 28-feature state representation X_state (built strictly from <= t raw prices,
+  macro series E, and completed UTC day <= t 5-minute BTC bars):
+  14 swing-normalized multi-scale BTC price/volatility features + 3 causal 5-min BTC
+  volume-surprise, intraday realized-variance ratio, and close-vs-VWAP-proxy gap
+  features + 5 MSCI World and BTC-vs-MSCI relative momentum/volatility features + 6
+  macro/credit/liquidity/rates features (RISK.stress, RISK.stress21, RISK.credit,
+  RATES.dollar, RATES.slope, LIQ.m2). Universal cross-market transfer uses a strictly
+  causal 16-feature own-price/volatility/asymmetry state vector.
+
+3. ARCHITECTURES AND PRE-REGISTERED VALIDATION GRIDS
+Validation uses 3 deterministic seeds (0, 1, 2) on 2016-2019 across 0..5d execution lags
+and locks argmax_params of:
+  val_score = mean_{L=0..5}(ann_log_growth_L) - 0.50 * |max_dd_0| - 0.002 * ann_turnover_0
+
+Seven Pre-Registered Primary Self-Organizing & Self-Modifying Architectures:
+  1. KOHONEN_KSOM_REGIME: Unsupervised 2D Kohonen Self-Organizing Map (KSOM) lattice with
+     Gaussian neighborhood decay, DeSieno conscience homeostatic win-rate equalization,
+     divisive activation normalization, and ridge/policy cost-gated readout head.
+     Grid: (grid_size, hold_band) in {(6, 0.08), (6, 0.16), (8, 0.08), (8, 0.16)}.
+  2. GROWING_NEURAL_GAS_POLICY: Fritzke Growing Neural Gas starting from 4 prototype
+     nodes, error-driven neuron insertion every lambda_insert presentations, competitive
+     Hebbian topological edge creation, age-based edge pruning and isolated-node deletion,
+     coupled to a 1-step graph-diffused cost-aware 3-asset policy head.
+     Grid: (max_nodes, lambda_insert, max_age, hold_band) in
+           {(24, 60, 40, 0.08), (24, 60, 40, 0.16), (36, 45, 50, 0.08), (36, 45, 50, 0.16)}.
+  3. FASTWEIGHT_OJA_HOMEOSTATIC: Slow structural network + causal Oja associative memory
+     matrix A_t with divisive homeostatic hidden and trace normalization + stay gate.
+     Grid: (eta_fast, decay_fast, lam_dd) in
+           {(0.06, 0.85, 1.5), (0.06, 0.92, 2.5), (0.12, 0.85, 1.5), (0.12, 0.92, 2.5)}.
+  4. SELFSURGERY_GROW_PRUNE: Hidden-neuron mitosis of high-gradient-variance units (init
+     12, max 32), gradient-magnitude synaptic pruning, low-utility pruning, and explicit
+     isolated-neuron removal every 25 steps during 100-step causal training.
+     Grid: (split_var_ratio, prune_quantile, lam_dd) in
+           {(1.35, 0.10, 1.5), (1.35, 0.15, 2.5), (1.60, 0.10, 1.5), (1.60, 0.15, 2.5)}.
+  5. MORPHACT_BASIS_POLICY: Learnable per-neuron convex mixture over 5 activation bases
+     (relu, tanh, sin_damped, softsign, gated_linear) with L0 edge gates and periodic
+     magnitude/gradient synaptic rewiring (width 20, 100 steps).
+     Grid: (l0_pen, rewire_frac, lam_dd) in
+           {(0.008, 0.10, 1.5), (0.008, 0.15, 2.5), (0.020, 0.10, 1.5), (0.020, 0.15, 2.5)}.
+  6. MODULAR_SPLIT_ROUTER: Competitive specialist policy modules (init 2, max 6, width 8
+     each) with conscience-balanced top-2 routing, entropy regularization, low-traffic
+     specialist pruning, and high-loss specialist mitosis.
+     Grid: (entropy_reg, min_traffic, lam_dd) in
+           {(0.01, 0.08, 1.5), (0.01, 0.12, 2.5), (0.03, 0.08, 1.5), (0.03, 0.12, 2.5)}.
+  7. NEAT_RECURRENT_POLICY: Speciated neuroevolution of augmenting topologies (population
+     48, generations 30) evolving hidden nodes, directed recurrent/cyclic connections
+     relaxed over 4 synchronous damped ticks per step, and coevolved cost-gated switching
+     thresholds directly on net-of-cost log-wealth minus drawdown penalty.
+     Grid: (p_add_conn, p_add_node, lam_dd) in
+           {(0.25, 0.10, 1.5), (0.25, 0.10, 2.5), (0.35, 0.15, 1.5), (0.35, 0.15, 2.5)}.
+
+Secondary Pre-Registered Temporal-Rewiring Companion & Reference Benchmarks:
+  - Companion 8: PLASTIC_REWIRING_TDNN (causal 63-day dilated Conv1d dilations 1, 3, 9
+    over 8 sequence channels with cyclic SET synaptic birth/death rewiring; grid over
+    (rewire_frac, sparsity, lam_dd) in
+    {(0.10, 0.35, 1.5), (0.10, 0.50, 2.5), (0.18, 0.35, 1.5), (0.18, 0.50, 2.5)}).
+  - Non-neural & linear benchmarks: Always Bitcoin, Always MSCI World, Always US T-Bills,
+    Equal 1/3 Rebalanced, 200-Day Moving Average, Adaptive Volatility Targeting, and
+    Static Ridge Policy Baseline.
+
+4. PRIMARY HYPOTHESIS FAMILY, HOLM-BONFERRONI GATE, AND CROSS-MARKET PANELS
+- Holdout ensemble: 9 deterministic seeds (s = 0..8) per architecture; ensemble portfolio
+  weights average simplex predictions across the 9 seed members per day prior to exact
+  ledger evaluation (with individual 9-seed distributions also reported).
+- Pre-Registered Primary Holm Family (m = 7 primary self-organizing architectures, frozen
+  holdout weights kappa = 0.0):
+  Holm-Bonferroni step-down adjustment at alpha = 0.05 across all 7 primary architectures
+  on both circular-shift timing p_itself (1,712 rotations, offset >= 21 sessions) and
+  10,000 trade-matched chimpanzee random-switching benchmarks p_chimp.
+  A primary architecture passes (`passes_primary_gate = True`) if and only if:
+    (i)   0..5d execution-delay mean terminal wealth exceeds Always Bitcoin AND Equal 1/3;
+    (ii)  Holm-adjusted circular-shift p_itself_holm < 0.05;
+    (iii) Holm-adjusted chimpanzee p_chimp_holm < 0.05; and
+    (iv)  Cross-market generalization beats constant-share max drawdown or achieves
+          positive excess log-growth vs constant share on at least 2 of the 3 external
+          panels (6 major coins 2020-2026; 483 survivorship-free Binance coins 2019-2026
+          including 171 delisted; 54 French/global equity series 2020-2026).
+- Single Pre-2020 Selected Winner Gate (`passes_selected_candidate`): evaluates the single
+  top-scoring architecture from val19.json prior to multiplicity across runner-ups.
+
+5. FOUR SYSTEMATIC FACTORIAL ABLATIONS (ablation19.py)
+All factorial experiments hold locked val19.json hyperparameters and 9-seed protocols
+fixed while varying exactly one mechanistic factor at a time:
+  - Dimension A (Matched Mechanism-Removal Controls): Compare every architecture against
+    its exact parameter-matched static counterpart (frozen initial KSOM prototypes without
+    Kohonen neighborhood/conscience updates; frozen static-ring GNG prototypes without
+    insertion/aging/pruning; FASTWEIGHT with eta_fast = 0; SELFSURGERY with mitosis/prune
+    disabled at matched active width; MORPHACT with fixed ReLU and fixed sparse mask;
+    MODULAR_SPLIT with fixed 3 modules and uniform routing; NEAT with fixed 0-hidden
+    feedforward topology; PLASTIC_REWIRING_TDNN with fixed static mask).
+  - Dimension B (Homeostatic Activation Normalization): Compare homeostasis = True
+    (divisive constant-sum/L1 normalization + conscience equalization) vs homeostasis =
+    False (unnormalized activations) over 2020-2026 and across three macro/crypto regimes:
+    2020 COVID shock (2020-01-02 .. 2020-12-31), 2021-2022 tightening/drawdown
+    (2021-01-04 .. 2022-12-30), and 2024-2026 ETF regime (2024-01-02 .. 2026-12-23).
+  - Dimension C (Target, Horizon, and 5-Min Bar-Volume-Weighted Proxy Variation):
+    (C1) Multi-asset cost-aware relative teacher utility vs Round 15 single-asset binary
+         crash-hazard prediction mapped via Round 15 inverse-risk exposure sizing;
+    (C2) Target horizon H in {5, 21, 63} trading sessions;
+    (C3) Daily Close features/execution vs 5-minute BTC bar-volume-weighted close proxy
+         features and strictly causal next-session (t+1 -> t+2) VWAP-proxy execution over
+         the 1,752 fully observed 288-bar holdout intervals (2020-01-02 .. 2026-12-22).
+  - Dimension D (Test-Time Causal Online Adaptation Rate): Compare frozen annual weights
+    (kappa = 0.0) against weak causal post-maturity online self-organization and readout
+    plasticity (kappa in {0.05, 0.15}), updating strictly on completed outcomes matured
+    on or before current session t.
+
+6. MANDATORY CAUSALITY, NULL, AND STRESS CONTROLS (controls19.py & topology19.json)
+  - 2022-12-30 full-pipeline raw truncation invariance: truncate raw price, macro, and
+    5-min bar inputs at 2022-12-30, retrain from scratch, and require <= 1e-12 (target
+    exact 0.00e+00) maximum weight discrepancy across all 754 overlap holdout decisions
+    through 2022-12-29 across all 7 primary architectures (+ PLASTIC_REWIRING_TDNN), both
+    for kappa = 0.0 and online kappa = 0.05.
+  - Shuffled-training null control (permuted pre-cutoff training returns/targets evaluated
+    on real 2020-2026 returns) and held-out stationary block-permutation null control
+    (200 block-permuted holdout paths), verifying self-organization does not hallucinate
+    timing skill on noise.
+  - Execution lag curves (0..5d), fee stress multipliers (0x, 0.5x, 1x, 2x, 2.5x, 5x),
+    60 monthly holdout start dates, leave-one-year-out attribution, 5-min bar quality
+    audit (zero-volume, duplicates, gaps, incomplete days, and 1 BTC @ 100 + 3 BTC @ 110
+    = 107.5 unit check), and full structural telemetry in topology19.json.

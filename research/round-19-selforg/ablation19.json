@@ -1,0 +1,3245 @@
+{
+  "round": 19,
+  "plan_sha256": "d16eae7949332d9fff6ad26732500e2eef568839b5e55969ea5b932dc52e73b1",
+  "window": [
+    "2020-01-02",
+    "2026-12-23"
+  ],
+  "sessions": 1753,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "dimension_A_mechanism_removal": {
+    "primary_archs_beating_static_mean_later": 4,
+    "primary_archs_improving_max_dd_vs_static": 1,
+    "architectures": {
+      "KOHONEN_KSOM_REGIME": {
+        "static_control_description": "Frozen initial random prototypes (eta=0, zero Kohonen neighborhood or conscience updates) + identical policy readout",
+        "self_organizing": {
+          "final": 645962.345083763,
+          "mean_later": 632280.6163927158,
+          "ann_log_growth": 0.26818248644689296,
+          "mean_later_ann_log_growth": 0.2650032721657596,
+          "sharpe": 1.0131914387658874,
+          "calmar": 0.7239553756020228,
+          "max_dd": -0.42486836144996265,
+          "trades": 573,
+          "ann_turnover": 2.0230981918657545,
+          "mean_weights": [
+            0.40643880044321806,
+            0.2788403659693934,
+            0.3147208335873886
+          ],
+          "seeds_beating_btc_mean_later": 1,
+          "p_itself": 0.02276707530647986
+        },
+        "static_matched_control": {
+          "final": 645037.030384361,
+          "mean_later": 612463.3516313238,
+          "ann_log_growth": 0.26797641770296565,
+          "mean_later_ann_log_growth": 0.2602429050874792,
+          "sharpe": 1.0204081984674525,
+          "calmar": 0.7394272279526167,
+          "max_dd": -0.41561400199093057,
+          "trades": 829,
+          "ann_turnover": 1.748023393461434,
+          "mean_weights": [
+            0.404760697463459,
+            0.28006734840834285,
+            0.3151719541281982
+          ],
+          "seeds_beating_btc_mean_later": 1,
+          "p_itself": 0.01284296555750146
+        },
+        "active_params_2026_mean": {
+          "self_organizing": 1119.0,
+          "static_matched_control": 1119.0
+        },
+        "delta_selforg_minus_static": {
+          "final_usd": 925.3146994019626,
+          "mean_later_usd": 19817.264761392027,
+          "ann_log_growth": 0.00020606874392731234,
+          "max_dd": -0.00925435945903208,
+          "sharpe": -0.007216759701565101,
+          "trades": -256,
+          "p_itself_diff": 0.0099241097489784,
+          "paired_seed_wins_mean_later_of_9": 7
+        }
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "static_control_description": "Frozen static ring graph at matched node capacity (zero node insertion, zero edge aging/pruning) + identical graph readout",
+        "self_organizing": {
+          "final": 617278.4210092684,
+          "mean_later": 582032.7341951412,
+          "ann_log_growth": 0.2616530498617516,
+          "mean_later_ann_log_growth": 0.2529671351993617,
+          "sharpe": 0.9877613565706451,
+          "calmar": 0.6883006114080186,
+          "max_dd": -0.43451326945873714,
+          "trades": 698,
+          "ann_turnover": 1.6211956548636333,
+          "mean_weights": [
+            0.40732113709801604,
+            0.2798098583287992,
+            0.3128690045731849
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.026853473438412143
+        },
+        "static_matched_control": {
+          "final": 547059.7960128676,
+          "mean_later": 517667.724942162,
+          "ann_log_growth": 0.24429307332678507,
+          "mean_later_ann_log_growth": 0.2361779626919532,
+          "sharpe": 0.9638715408965236,
+          "calmar": 0.6688339929720859,
+          "max_dd": -0.4137326302588994,
+          "trades": 761,
+          "ann_turnover": 1.2490054078456219,
+          "mean_weights": [
+            0.38474831529314396,
+            0.2907917598802799,
+            0.32445992482657615
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.018096906012842966
+        },
+        "active_params_2026_mean": {
+          "self_organizing": 747.0,
+          "static_matched_control": 747.0
+        },
+        "delta_selforg_minus_static": {
+          "final_usd": 70218.62499640079,
+          "mean_later_usd": 64365.009252979246,
+          "ann_log_growth": 0.017359976534966515,
+          "max_dd": -0.020780639199837747,
+          "sharpe": 0.023889815674121517,
+          "trades": -63,
+          "p_itself_diff": 0.008756567425569177,
+          "paired_seed_wins_mean_later_of_9": 7
+        }
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "static_control_description": "Slow structural network with fast associative plasticity disabled (eta_fast=0, A_t=0) at identical hidden capacity",
+        "self_organizing": {
+          "final": 1259089.3464724512,
+          "mean_later": 1111124.4594994239,
+          "ann_log_growth": 0.3641240162939984,
+          "mean_later_ann_log_growth": 0.3456857488245045,
+          "sharpe": 1.0534721465637569,
+          "calmar": 0.887175351996167,
+          "max_dd": -0.4951137246997873,
+          "trades": 1583,
+          "ann_turnover": 3.5017296526588413,
+          "mean_weights": [
+            0.6087381717282244,
+            0.18826335182619935,
+            0.20299847644557625
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.0005837711617046118
+        },
+        "static_matched_control": {
+          "final": 1321016.2787602094,
+          "mean_later": 1173341.7779441986,
+          "ann_log_growth": 0.3710260030018379,
+          "mean_later_ann_log_growth": 0.35362102076908847,
+          "sharpe": 1.0580928003744785,
+          "calmar": 0.883369311914468,
+          "max_dd": -0.5085310866525019,
+          "trades": 1543,
+          "ann_turnover": 4.908725727446131,
+          "mean_weights": [
+            0.6192906267095983,
+            0.1861014622287045,
+            0.19460791106169728
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.004670169293636894
+        },
+        "active_params_2026_mean": {
+          "self_organizing": 980.0,
+          "static_matched_control": 980.0
+        },
+        "delta_selforg_minus_static": {
+          "final_usd": -61926.932287758216,
+          "mean_later_usd": -62217.31844477472,
+          "ann_log_growth": -0.006901986707839536,
+          "max_dd": 0.01341736195271459,
+          "sharpe": -0.004620653810721631,
+          "trades": 40,
+          "p_itself_diff": -0.004086398131932283,
+          "paired_seed_wins_mean_later_of_9": 4
+        }
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "static_control_description": "Fixed 16-unit sparse hidden layer with neuron mitosis, utility pruning, and synaptic cutting disabled",
+        "self_organizing": {
+          "final": 1210258.2656677896,
+          "mean_later": 1033477.6551332291,
+          "ann_log_growth": 0.3584378527535535,
+          "mean_later_ann_log_growth": 0.33514542107677653,
+          "sharpe": 1.0384126671295224,
+          "calmar": 0.7995651858140481,
+          "max_dd": -0.539158154682686,
+          "trades": 1590,
+          "ann_turnover": 13.487246313777792,
+          "mean_weights": [
+            0.5988647576669816,
+            0.19611726821003597,
+            0.20501797412298242
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.011675423234092236
+        },
+        "static_matched_control": {
+          "final": 1271387.367475973,
+          "mean_later": 1050915.7298064588,
+          "ann_log_growth": 0.36552130106230885,
+          "mean_later_ann_log_growth": 0.33708683614010954,
+          "sharpe": 1.0644409279041047,
+          "calmar": 0.858485873795957,
+          "max_dd": -0.5140039667625818,
+          "trades": 1616,
+          "ann_turnover": 13.43398636450784,
+          "mean_weights": [
+            0.5850955030065366,
+            0.19270949570910728,
+            0.22219500128435632
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.002335084646818447
+        },
+        "active_params_2026_mean": {
+          "self_organizing": 399.2,
+          "static_matched_control": 405.7
+        },
+        "delta_selforg_minus_static": {
+          "final_usd": -61129.10180818336,
+          "mean_later_usd": -17438.074673229712,
+          "ann_log_growth": -0.007083448308755347,
+          "max_dd": -0.025154187920104265,
+          "sharpe": -0.026028260774582312,
+          "trades": -26,
+          "p_itself_diff": 0.009340338587273789,
+          "paired_seed_wins_mean_later_of_9": 5
+        }
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "static_control_description": "Fixed ReLU activation basis and frozen sparse input mask (zero 5-basis mixture learning, zero edge rewiring)",
+        "self_organizing": {
+          "final": 1245412.4865621766,
+          "mean_later": 1036566.9446275122,
+          "ann_log_growth": 0.3625539500294245,
+          "mean_later_ann_log_growth": 0.3350900961637459,
+          "sharpe": 1.0395702411103684,
+          "calmar": 0.805592377501945,
+          "max_dd": -0.5424514384720789,
+          "trades": 1591,
+          "ann_turnover": 12.608534338977641,
+          "mean_weights": [
+            0.6126384402573435,
+            0.18000096370303548,
+            0.2073605960396211
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.011091652072387624
+        },
+        "static_matched_control": {
+          "final": 1004222.8852219813,
+          "mean_later": 821986.1587456575,
+          "ann_log_growth": 0.3316105932050433,
+          "mean_later_ann_log_growth": 0.3017883858734497,
+          "sharpe": 0.9534487636435499,
+          "calmar": 0.755690223029668,
+          "max_dd": -0.5203325444779211,
+          "trades": 1654,
+          "ann_turnover": 12.644010112630797,
+          "mean_weights": [
+            0.631081585456955,
+            0.18608778345341317,
+            0.1828306310896318
+          ],
+          "seeds_beating_btc_mean_later": 4,
+          "p_itself": 0.016929363689433742
+        },
+        "active_params_2026_mean": {
+          "self_organizing": 742.9,
+          "static_matched_control": 392.4
+        },
+        "delta_selforg_minus_static": {
+          "final_usd": 241189.60134019528,
+          "mean_later_usd": 214580.7858818547,
+          "ann_log_growth": 0.030943356824381152,
+          "max_dd": -0.022118893994157784,
+          "sharpe": 0.08612147746681853,
+          "trades": -63,
+          "p_itself_diff": -0.005837711617046118,
+          "paired_seed_wins_mean_later_of_9": 7
+        }
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "static_control_description": "Fixed 3 specialist modules with frozen uniform 1/3 routing (zero competitive top-2 router, zero module mitosis/pruning)",
+        "self_organizing": {
+          "final": 1002985.9804797622,
+          "mean_later": 862497.9550940894,
+          "ann_log_growth": 0.33143342231645617,
+          "mean_later_ann_log_growth": 0.30886444876432073,
+          "sharpe": 0.987646442730592,
+          "calmar": 0.740382336545157,
+          "max_dd": -0.5307573976004378,
+          "trades": 1684,
+          "ann_turnover": 10.824415087712929,
+          "mean_weights": [
+            0.6003538476521868,
+            0.1973447209444168,
+            0.2023014314033965
+          ],
+          "seeds_beating_btc_mean_later": 7,
+          "p_itself": 0.002335084646818447
+        },
+        "static_matched_control": {
+          "final": 1124619.3709466541,
+          "mean_later": 1001413.8078059712,
+          "ann_log_growth": 0.3478879025015672,
+          "mean_later_ann_log_growth": 0.3304937674805675,
+          "sharpe": 1.0612778188869427,
+          "calmar": 0.8023401317132987,
+          "max_dd": -0.5185749600416494,
+          "trades": 1614,
+          "ann_turnover": 10.450828380508042,
+          "mean_weights": [
+            0.5703703014210119,
+            0.2071145769340251,
+            0.22251512164496304
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.007589025102159953
+        },
+        "active_params_2026_mean": {
+          "self_organizing": 1344.0,
+          "static_matched_control": 864.0
+        },
+        "delta_selforg_minus_static": {
+          "final_usd": -121633.39046689193,
+          "mean_later_usd": -138915.85271188186,
+          "ann_log_growth": -0.01645448018511103,
+          "max_dd": -0.01218243755878845,
+          "sharpe": -0.07363137615635074,
+          "trades": 70,
+          "p_itself_diff": -0.005253940455341506,
+          "paired_seed_wins_mean_later_of_9": 1
+        }
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "static_control_description": "Fixed 0-hidden feedforward topology with 1-tick pass (add_node=0, cyclic connections disabled, weight evolution only)",
+        "self_organizing": {
+          "final": 232183.0590760759,
+          "mean_later": 199043.01741367634,
+          "ann_log_growth": 0.12109166709408085,
+          "mean_later_ann_log_growth": 0.0983200285211973,
+          "sharpe": 0.48293908959102516,
+          "calmar": 0.2635898234382243,
+          "max_dd": -0.4883662537978387,
+          "trades": 1688,
+          "ann_turnover": 9.885182136958548,
+          "mean_weights": [
+            0.4315378097096888,
+            0.25373927999398727,
+            0.31472291029632393
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.8575598365440747
+        },
+        "static_matched_control": {
+          "final": 198057.06624432572,
+          "mean_later": 177866.20549502686,
+          "ann_log_growth": 0.09823903261101295,
+          "mean_later_ann_log_growth": 0.08243700471536873,
+          "sharpe": 0.4024699210834349,
+          "calmar": 0.2186769952899186,
+          "max_dd": -0.47204993071916823,
+          "trades": 1672,
+          "ann_turnover": 9.005997262155022,
+          "mean_weights": [
+            0.39393239796219864,
+            0.25484391018447416,
+            0.3512236918533271
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.9217746643315821
+        },
+        "active_params_2026_mean": {
+          "self_organizing": 26.2,
+          "static_matched_control": 23.0
+        },
+        "delta_selforg_minus_static": {
+          "final_usd": 34125.99283175019,
+          "mean_later_usd": 21176.811918649473,
+          "ann_log_growth": 0.022852634483067902,
+          "max_dd": -0.01631632307867048,
+          "sharpe": 0.08046916850759028,
+          "trades": 16,
+          "p_itself_diff": -0.06421482778750731,
+          "paired_seed_wins_mean_later_of_9": 6
+        }
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "static_control_description": "Causal 63-day dilated Conv1d with frozen initial sparse mask (synaptic birth/death SET rewiring disabled)",
+        "self_organizing": {
+          "final": 1080025.6777779453,
+          "mean_later": 1078289.0954074487,
+          "ann_log_growth": 0.342071658420479,
+          "mean_later_ann_log_growth": 0.34006987788408244,
+          "sharpe": 0.9715196899695785,
+          "calmar": 0.7278864159760096,
+          "max_dd": -0.5603362960594842,
+          "trades": 1676,
+          "ann_turnover": 25.52209411120719,
+          "mean_weights": [
+            0.6580223123129856,
+            0.15840282934145086,
+            0.18357485834556347
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.018096906012842966
+        },
+        "static_matched_control": {
+          "final": 1083411.1399442297,
+          "mean_later": 1054292.0548591886,
+          "ann_log_growth": 0.3425215653924883,
+          "mean_later_ann_log_growth": 0.33673828381384713,
+          "sharpe": 0.97239882965192,
+          "calmar": 0.7528605674083261,
+          "max_dd": -0.5425901488368483,
+          "trades": 1678,
+          "ann_turnover": 25.16767869740841,
+          "mean_weights": [
+            0.6585778877615175,
+            0.15963356046980023,
+            0.18178855176868233
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.021599532983070636
+        },
+        "active_params_2026_mean": {
+          "self_organizing": 1088.2,
+          "static_matched_control": 1088.2
+        },
+        "delta_selforg_minus_static": {
+          "final_usd": -3385.462166284444,
+          "mean_later_usd": 23997.04054826009,
+          "ann_log_growth": -0.0004499069720093063,
+          "max_dd": -0.0177461472226359,
+          "sharpe": -0.0008791396823415454,
+          "trades": -2,
+          "p_itself_diff": -0.0035026269702276708,
+          "paired_seed_wins_mean_later_of_9": 7
+        }
+      }
+    }
+  },
+  "dimension_B_homeostatic_normalization": {
+    "primary_archs_improved_mean_later_by_homeostasis": 4,
+    "primary_archs_improved_2021_2022_dd_by_homeostasis": 4,
+    "architectures": {
+      "KOHONEN_KSOM_REGIME": {
+        "homeostatic_normalized": {
+          "final": 645962.345083763,
+          "mean_later": 632280.6163927158,
+          "ann_log_growth": 0.26818248644689296,
+          "mean_later_ann_log_growth": 0.2650032721657596,
+          "sharpe": 1.0131914387658874,
+          "calmar": 0.7239553756020228,
+          "max_dd": -0.42486836144996265,
+          "trades": 573,
+          "ann_turnover": 2.0230981918657545,
+          "mean_weights": [
+            0.40643880044321806,
+            0.2788403659693934,
+            0.3147208335873886
+          ],
+          "seeds_beating_btc_mean_later": 1,
+          "p_itself": 0.02276707530647986
+        },
+        "unnormalized_activations": {
+          "final": 553673.2613762725,
+          "mean_later": 522873.90216702706,
+          "ann_log_growth": 0.24602050516652155,
+          "mean_later_ann_log_growth": 0.23729760897246446,
+          "sharpe": 0.9837387479784113,
+          "calmar": 0.7076328443216824,
+          "max_dd": -0.39416739823469027,
+          "trades": 1031,
+          "ann_turnover": 5.837829696021524,
+          "mean_weights": [
+            0.38124432157552923,
+            0.2917499999100215,
+            0.32700567851444934
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.04144775248102744
+        },
+        "regimes_homeostatic": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.0724447576052152,
+            "max_dd": -0.29476902514595804,
+            "sharpe": 2.9837821591857248,
+            "ann_turnover": 2.88736310535264
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.015108587147964427,
+            "max_dd": -0.4248683614499629,
+            "sharpe": 0.09486183150804443,
+            "ann_turnover": 1.9364966730141617
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.12599018600075054,
+            "max_dd": -0.2288400669710693,
+            "sharpe": 0.5094840755776903,
+            "ann_turnover": 1.725044104635016
+          }
+        },
+        "regimes_unnormalized": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 0.9464431468198476,
+            "max_dd": -0.2944002950270006,
+            "sharpe": 2.9156500190320984,
+            "ann_turnover": 3.985340997410246
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.021964878437163743,
+            "max_dd": -0.3941673982346907,
+            "sharpe": 0.03801163454802152,
+            "ann_turnover": 5.533129551106878
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.14782710481657182,
+            "max_dd": -0.22431455539240663,
+            "sharpe": 0.58350943350068,
+            "ann_turnover": 7.371294181588653
+          }
+        },
+        "delta_homeostatic_minus_unnormalized": {
+          "mean_later_usd": 109406.71422568877,
+          "ann_log_growth": 0.022161981280371418,
+          "max_dd": -0.03070096321527238,
+          "sharpe": 0.029452690787476032,
+          "paired_seed_wins_mean_later_of_9": 9,
+          "covid_2020_ann_log_growth_delta": 0.12600161078536753,
+          "tightening_2021_2022_max_dd_delta": -0.03070096321527216,
+          "etf_2024_2026_ann_log_growth_delta": -0.021836918815821282
+        }
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "homeostatic_normalized": {
+          "final": 617278.4210092684,
+          "mean_later": 582032.7341951412,
+          "ann_log_growth": 0.2616530498617516,
+          "mean_later_ann_log_growth": 0.2529671351993617,
+          "sharpe": 0.9877613565706451,
+          "calmar": 0.6883006114080186,
+          "max_dd": -0.43451326945873714,
+          "trades": 698,
+          "ann_turnover": 1.6211956548636333,
+          "mean_weights": [
+            0.40732113709801604,
+            0.2798098583287992,
+            0.3128690045731849
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.026853473438412143
+        },
+        "unnormalized_activations": {
+          "final": 580247.2589327885,
+          "mean_later": 548815.8403188009,
+          "ann_log_growth": 0.25275961327655966,
+          "mean_later_ann_log_growth": 0.24444476087909187,
+          "sharpe": 0.9908520720778143,
+          "calmar": 0.7101084209454317,
+          "max_dd": -0.4049715716766792,
+          "trades": 1193,
+          "ann_turnover": 5.765451850084583,
+          "mean_weights": [
+            0.3932480560312064,
+            0.2859216249706126,
+            0.3208303189981811
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.028021015761821366
+        },
+        "regimes_homeostatic": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.0307691586515075,
+            "max_dd": -0.29091462135744894,
+            "sharpe": 2.9511630916204723,
+            "ann_turnover": 2.358707134350292
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.023240551192636225,
+            "max_dd": -0.43451326945873836,
+            "sharpe": 0.07622440036791786,
+            "ann_turnover": 1.7188427106092838
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.12653738997457228,
+            "max_dd": -0.22690518972036666,
+            "sharpe": 0.5143708089194076,
+            "ann_turnover": 1.2158952562415235
+          }
+        },
+        "regimes_unnormalized": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 0.9597973333479769,
+            "max_dd": -0.30933807829985327,
+            "sharpe": 2.878522859208323,
+            "ann_turnover": 3.808440057611313
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.025310832857256393,
+            "max_dd": -0.4049715716766793,
+            "sharpe": 0.034108442672377504,
+            "ann_turnover": 5.446917233296026
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.1426996902176493,
+            "max_dd": -0.22726817039533054,
+            "sharpe": 0.5665691880408827,
+            "ann_turnover": 7.1342895841991165
+          }
+        },
+        "delta_homeostatic_minus_unnormalized": {
+          "mean_later_usd": 33216.89387634036,
+          "ann_log_growth": 0.008893436585191927,
+          "max_dd": -0.029541697782057952,
+          "sharpe": -0.003090715507169217,
+          "paired_seed_wins_mean_later_of_9": 7,
+          "covid_2020_ann_log_growth_delta": 0.07097182530353063,
+          "tightening_2021_2022_max_dd_delta": -0.029541697782059062,
+          "etf_2024_2026_ann_log_growth_delta": -0.01616230024307702
+        }
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "homeostatic_normalized": {
+          "final": 1259089.3464724512,
+          "mean_later": 1111124.4594994239,
+          "ann_log_growth": 0.3641240162939984,
+          "mean_later_ann_log_growth": 0.3456857488245045,
+          "sharpe": 1.0534721465637569,
+          "calmar": 0.887175351996167,
+          "max_dd": -0.4951137246997873,
+          "trades": 1583,
+          "ann_turnover": 3.5017296526588413,
+          "mean_weights": [
+            0.6087381717282244,
+            0.18826335182619935,
+            0.20299847644557625
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.0005837711617046118
+        },
+        "unnormalized_activations": {
+          "final": 1179256.2594218673,
+          "mean_later": 1058739.7609650644,
+          "ann_log_growth": 0.35470747240213196,
+          "mean_later_ann_log_growth": 0.33878382614201635,
+          "sharpe": 1.1313899524784976,
+          "calmar": 1.0714991720423994,
+          "max_dd": -0.3973530994078158,
+          "trades": 1413,
+          "ann_turnover": 2.5075254162054317,
+          "mean_weights": [
+            0.5432724698794396,
+            0.2305962944593043,
+            0.22613123566125615
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.0005837711617046118
+        },
+        "regimes_homeostatic": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.3667939609731166,
+            "max_dd": -0.34568257651014345,
+            "sharpe": 3.0549180862037457,
+            "ann_turnover": 2.497479296596388
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.02226691516344963,
+            "max_dd": -0.4951137246997874,
+            "sharpe": 0.14881014467222528,
+            "ann_turnover": 3.671171233660701
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.14393859005574725,
+            "max_dd": -0.4004976982102556,
+            "sharpe": 0.47648198251612617,
+            "ann_turnover": 4.140821302725164
+          }
+        },
+        "regimes_unnormalized": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.3193901418837706,
+            "max_dd": -0.3438839902209615,
+            "sharpe": 3.1096088507249204,
+            "ann_turnover": 2.2122508010237127
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": 0.041185170539109556,
+            "max_dd": -0.346661664027496,
+            "sharpe": 0.2632373206218859,
+            "ann_turnover": 2.5034539561718514
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.1167611713258868,
+            "max_dd": -0.39735309940781294,
+            "sharpe": 0.39216208075574654,
+            "ann_turnover": 2.870974040753503
+          }
+        },
+        "delta_homeostatic_minus_unnormalized": {
+          "mean_later_usd": 52384.69853435946,
+          "ann_log_growth": 0.009416543891866413,
+          "max_dd": -0.09776062529197149,
+          "sharpe": -0.07791780591474073,
+          "paired_seed_wins_mean_later_of_9": 6,
+          "covid_2020_ann_log_growth_delta": 0.04740381908934599,
+          "tightening_2021_2022_max_dd_delta": -0.14845206067229144,
+          "etf_2024_2026_ann_log_growth_delta": 0.027177418729860445
+        }
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "homeostatic_normalized": {
+          "final": 1210258.2656677896,
+          "mean_later": 1033477.6551332291,
+          "ann_log_growth": 0.3584378527535535,
+          "mean_later_ann_log_growth": 0.33514542107677653,
+          "sharpe": 1.0384126671295224,
+          "calmar": 0.7995651858140481,
+          "max_dd": -0.539158154682686,
+          "trades": 1590,
+          "ann_turnover": 13.487246313777792,
+          "mean_weights": [
+            0.5988647576669816,
+            0.19611726821003597,
+            0.20501797412298242
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.011675423234092236
+        },
+        "unnormalized_activations": {
+          "final": 1262519.5142156896,
+          "mean_later": 1132622.251560273,
+          "ann_log_growth": 0.36451511513138146,
+          "mean_later_ann_log_growth": 0.34819958490711994,
+          "sharpe": 1.057079613603409,
+          "calmar": 0.8148488635090545,
+          "max_dd": -0.5397512506913574,
+          "trades": 1515,
+          "ann_turnover": 10.882397413175946,
+          "mean_weights": [
+            0.6051283795514827,
+            0.19231015712141813,
+            0.20256146332709937
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.011091652072387624
+        },
+        "regimes_homeostatic": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.4485143705596388,
+            "max_dd": -0.31070632619933725,
+            "sharpe": 3.187724116964102,
+            "ann_turnover": 4.736732744107863
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.10892026897631756,
+            "max_dd": -0.5391581546826862,
+            "sharpe": -0.0747404464941384,
+            "ann_turnover": 18.724784681215368
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.1507480214954229,
+            "max_dd": -0.4374123850686499,
+            "sharpe": 0.49842147538010334,
+            "ann_turnover": 15.146060162894422
+          }
+        },
+        "regimes_unnormalized": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.4366472163054087,
+            "max_dd": -0.29517051003388006,
+            "sharpe": 3.225030931616193,
+            "ann_turnover": 3.278744813975453
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.08155411640287302,
+            "max_dd": -0.5397512506913574,
+            "sharpe": -0.00535130892250138,
+            "ann_turnover": 14.3945077309819
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.15190639784809795,
+            "max_dd": -0.41355310023346425,
+            "sharpe": 0.503947948915886,
+            "ann_turnover": 12.309925520819473
+          }
+        },
+        "delta_homeostatic_minus_unnormalized": {
+          "mean_later_usd": -99144.59642704402,
+          "ann_log_growth": -0.006077262377827963,
+          "max_dd": 0.0005930960086714121,
+          "sharpe": -0.01866694647388667,
+          "paired_seed_wins_mean_later_of_9": 2,
+          "covid_2020_ann_log_growth_delta": 0.011867154254230128,
+          "tightening_2021_2022_max_dd_delta": 0.0005930960086711901,
+          "etf_2024_2026_ann_log_growth_delta": -0.0011583763526750446
+        }
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "homeostatic_normalized": {
+          "final": 1245412.4865621766,
+          "mean_later": 1036566.9446275122,
+          "ann_log_growth": 0.3625539500294245,
+          "mean_later_ann_log_growth": 0.3350900961637459,
+          "sharpe": 1.0395702411103684,
+          "calmar": 0.805592377501945,
+          "max_dd": -0.5424514384720789,
+          "trades": 1591,
+          "ann_turnover": 12.608534338977641,
+          "mean_weights": [
+            0.6126384402573435,
+            0.18000096370303548,
+            0.2073605960396211
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.011091652072387624
+        },
+        "unnormalized_activations": {
+          "final": 1188842.4406436963,
+          "mean_later": 1046339.5455372835,
+          "ann_log_growth": 0.3558713219120076,
+          "mean_later_ann_log_growth": 0.33686961624505063,
+          "sharpe": 1.0239926135354593,
+          "calmar": 0.7514813211482613,
+          "max_dd": -0.5687750919320775,
+          "trades": 1514,
+          "ann_turnover": 10.967705354576465,
+          "mean_weights": [
+            0.6212779291233406,
+            0.18358927584394857,
+            0.19513279503271097
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.01634559252772913
+        },
+        "regimes_homeostatic": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.4609299187574323,
+            "max_dd": -0.310163271039393,
+            "sharpe": 3.1907699994369114,
+            "ann_turnover": 4.909876357168839
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.08550079691001163,
+            "max_dd": -0.5424514384720776,
+            "sharpe": 0.012514278803026512,
+            "ann_turnover": 15.426244570435841
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.13926082478701,
+            "max_dd": -0.4315206262966269,
+            "sharpe": 0.46169920788637314,
+            "ann_turnover": 14.941763224871957
+          }
+        },
+        "regimes_unnormalized": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.454067056956725,
+            "max_dd": -0.31261248376139095,
+            "sharpe": 3.177529344343575,
+            "ann_turnover": 3.6348279664632113
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.11852372370666887,
+            "max_dd": -0.5687750919320775,
+            "sharpe": -0.0814759161171039,
+            "ann_turnover": 14.600852915401127
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.14320431279593604,
+            "max_dd": -0.4209740595154421,
+            "sharpe": 0.47450724401439126,
+            "ann_turnover": 12.56433932932281
+          }
+        },
+        "delta_homeostatic_minus_unnormalized": {
+          "mean_later_usd": -9772.600909771281,
+          "ann_log_growth": 0.006682628117416878,
+          "max_dd": 0.026323653459998653,
+          "sharpe": 0.015577627574909103,
+          "paired_seed_wins_mean_later_of_9": 4,
+          "covid_2020_ann_log_growth_delta": 0.006862861800707387,
+          "tightening_2021_2022_max_dd_delta": 0.026323653459999985,
+          "etf_2024_2026_ann_log_growth_delta": -0.003943488008926049
+        }
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "homeostatic_normalized": {
+          "final": 1002985.9804797622,
+          "mean_later": 862497.9550940894,
+          "ann_log_growth": 0.33143342231645617,
+          "mean_later_ann_log_growth": 0.30886444876432073,
+          "sharpe": 0.987646442730592,
+          "calmar": 0.740382336545157,
+          "max_dd": -0.5307573976004378,
+          "trades": 1684,
+          "ann_turnover": 10.824415087712929,
+          "mean_weights": [
+            0.6003538476521868,
+            0.1973447209444168,
+            0.2023014314033965
+          ],
+          "seeds_beating_btc_mean_later": 7,
+          "p_itself": 0.002335084646818447
+        },
+        "unnormalized_activations": {
+          "final": 992500.7793950548,
+          "mean_later": 878786.9027870033,
+          "ann_log_growth": 0.32992271431153697,
+          "mean_later_ann_log_growth": 0.31155048358127085,
+          "sharpe": 0.9784358228534099,
+          "calmar": 0.7162271847204382,
+          "max_dd": -0.5457215787261004,
+          "trades": 1677,
+          "ann_turnover": 9.966156320013589,
+          "mean_weights": [
+            0.6092822065885832,
+            0.19273509167034078,
+            0.19798270174107604
+          ],
+          "seeds_beating_btc_mean_later": 8,
+          "p_itself": 0.005837711617046118
+        },
+        "regimes_homeostatic": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.4098630674165342,
+            "max_dd": -0.2842371401943309,
+            "sharpe": 3.2854112468206003,
+            "ann_turnover": 5.079486784395286
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.07375661226059166,
+            "max_dd": -0.5307573976004377,
+            "sharpe": 0.040251385315829204,
+            "ann_turnover": 11.707069473846067
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.1358438359753901,
+            "max_dd": -0.39902503764481045,
+            "sharpe": 0.45367215473993916,
+            "ann_turnover": 12.5230167407749
+          }
+        },
+        "regimes_unnormalized": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.4194988775189585,
+            "max_dd": -0.27021179087300706,
+            "sharpe": 3.318947154325147,
+            "ann_turnover": 4.546333932632303
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.07747245720232851,
+            "max_dd": -0.5457215787260996,
+            "sharpe": 0.035669709643981744,
+            "ann_turnover": 10.784879700046636
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.11843399653891006,
+            "max_dd": -0.40783038832994056,
+            "sharpe": 0.3983078937090108,
+            "ann_turnover": 11.861631726540786
+          }
+        },
+        "delta_homeostatic_minus_unnormalized": {
+          "mean_later_usd": -16288.947692913935,
+          "ann_log_growth": 0.0015107080049192034,
+          "max_dd": 0.014964181125662557,
+          "sharpe": 0.00921061987718208,
+          "paired_seed_wins_mean_later_of_9": 4,
+          "covid_2020_ann_log_growth_delta": -0.009635810102424314,
+          "tightening_2021_2022_max_dd_delta": 0.01496418112566189,
+          "etf_2024_2026_ann_log_growth_delta": 0.017409839436480043
+        }
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "homeostatic_normalized": {
+          "final": 232183.0590760759,
+          "mean_later": 199043.01741367634,
+          "ann_log_growth": 0.12109166709408085,
+          "mean_later_ann_log_growth": 0.0983200285211973,
+          "sharpe": 0.48293908959102516,
+          "calmar": 0.2635898234382243,
+          "max_dd": -0.4883662537978387,
+          "trades": 1688,
+          "ann_turnover": 9.885182136958548,
+          "mean_weights": [
+            0.4315378097096888,
+            0.25373927999398727,
+            0.31472291029632393
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.8575598365440747
+        },
+        "unnormalized_activations": {
+          "final": 181736.45377079688,
+          "mean_later": 172600.63917502158,
+          "ann_log_growth": 0.08587656796936388,
+          "mean_later_ann_log_growth": 0.07822181966161983,
+          "sharpe": 0.35346020468330697,
+          "calmar": 0.1812210388037284,
+          "max_dd": -0.49482013793352153,
+          "trades": 1639,
+          "ann_turnover": 11.230160661775178,
+          "mean_weights": [
+            0.3878580919280563,
+            0.2816664196119162,
+            0.3304754884600275
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.9165207238762405
+        },
+        "regimes_homeostatic": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 0.6495861441465967,
+            "max_dd": -0.2853925464349173,
+            "sharpe": 2.332866076795338,
+            "ann_turnover": 6.88020436602945
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.10931450081781093,
+            "max_dd": -0.4883662537978378,
+            "sharpe": -0.27804580839295484,
+            "ann_turnover": 11.086075894167207
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": -0.005941515391271105,
+            "max_dd": -0.4704184028588243,
+            "sharpe": -0.04440295607004717,
+            "ann_turnover": 9.83619261956283
+          }
+        },
+        "regimes_unnormalized": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 0.591710559461476,
+            "max_dd": -0.3013748810002086,
+            "sharpe": 2.070585424830887,
+            "ann_turnover": 8.832461943296192
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.10677680187574878,
+            "max_dd": -0.49482013793352075,
+            "sharpe": -0.24900326608453152,
+            "ann_turnover": 14.086177676650685
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": -0.03420550363246965,
+            "max_dd": -0.4863411491123606,
+            "sharpe": -0.1850238936306458,
+            "ann_turnover": 8.626778855365906
+          }
+        },
+        "delta_homeostatic_minus_unnormalized": {
+          "mean_later_usd": 26442.378238654754,
+          "ann_log_growth": 0.03521509912471697,
+          "max_dd": 0.006453884135682819,
+          "sharpe": 0.1294788849077182,
+          "paired_seed_wins_mean_later_of_9": 5,
+          "covid_2020_ann_log_growth_delta": 0.05787558468512066,
+          "tightening_2021_2022_max_dd_delta": 0.00645388413568293,
+          "etf_2024_2026_ann_log_growth_delta": 0.028263988241198548
+        }
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "homeostatic_normalized": {
+          "final": 1080025.6777779453,
+          "mean_later": 1078289.0954074487,
+          "ann_log_growth": 0.342071658420479,
+          "mean_later_ann_log_growth": 0.34006987788408244,
+          "sharpe": 0.9715196899695785,
+          "calmar": 0.7278864159760096,
+          "max_dd": -0.5603362960594842,
+          "trades": 1676,
+          "ann_turnover": 25.52209411120719,
+          "mean_weights": [
+            0.6580223123129856,
+            0.15840282934145086,
+            0.18357485834556347
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.018096906012842966
+        },
+        "unnormalized_activations": {
+          "final": 1160804.174593002,
+          "mean_later": 1082954.028321476,
+          "ann_log_growth": 0.35244034466305435,
+          "mean_later_ann_log_growth": 0.34106228338250705,
+          "sharpe": 1.0076752876314445,
+          "calmar": 0.7755469969407315,
+          "max_dd": -0.5448216450018615,
+          "trades": 1570,
+          "ann_turnover": 19.944928847852324,
+          "mean_weights": [
+            0.6451071223647302,
+            0.17281226483944412,
+            0.18208061279582566
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.024518388791593695
+        },
+        "regimes_homeostatic": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.4233545771824374,
+            "max_dd": -0.24709209314020864,
+            "sharpe": 3.1376648350916674,
+            "ann_turnover": 20.801126363239966
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.10800406339527958,
+            "max_dd": -0.5603362960594829,
+            "sharpe": -0.11679205390908615,
+            "ann_turnover": 40.54765680519412
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.09049736191965548,
+            "max_dd": -0.5146646080385844,
+            "sharpe": 0.31387683994650784,
+            "ann_turnover": 23.553860377265067
+          }
+        },
+        "regimes_unnormalized": {
+          "covid_2020": {
+            "sessions": 253,
+            "ann_log_growth": 1.4361402156247205,
+            "max_dd": -0.26803895906718667,
+            "sharpe": 3.1665306962802298,
+            "ann_turnover": 14.45072408721994
+          },
+          "tightening_2021_2022": {
+            "sessions": 503,
+            "ann_log_growth": -0.07800812146843997,
+            "max_dd": -0.5448216450018593,
+            "sharpe": -0.04536429626699737,
+            "ann_turnover": 35.401282642852976
+          },
+          "etf_regime_2024_2026": {
+            "sessions": 747,
+            "ann_log_growth": 0.1028306925066662,
+            "max_dd": -0.49899891724763257,
+            "sharpe": 0.3460447265219393,
+            "ann_turnover": 16.103787551042217
+          }
+        },
+        "delta_homeostatic_minus_unnormalized": {
+          "mean_later_usd": -4664.932914027246,
+          "ann_log_growth": -0.010368686242575365,
+          "max_dd": -0.01551465105762273,
+          "sharpe": -0.036155597661866046,
+          "paired_seed_wins_mean_later_of_9": 5,
+          "covid_2020_ann_log_growth_delta": -0.012785638442283087,
+          "tightening_2021_2022_max_dd_delta": -0.015514651057623619,
+          "etf_2024_2026_ann_log_growth_delta": -0.012333330587010721
+        }
+      }
+    }
+  },
+  "dimension_C_target_horizon_and_5min_vwap_proxy": {
+    "C1_target_multi_asset_vs_round15_crash_binary": {
+      "primary_archs_multi_asset_beats_crash_binary": 6,
+      "architectures": {
+        "KOHONEN_KSOM_REGIME": {
+          "multi_asset_relative_utility_21d": {
+            "final": 645962.345083763,
+            "mean_later": 632280.6163927158,
+            "ann_log_growth": 0.26818248644689296,
+            "mean_later_ann_log_growth": 0.2650032721657596,
+            "sharpe": 1.0131914387658874,
+            "calmar": 0.7239553756020228,
+            "max_dd": -0.42486836144996265,
+            "trades": 573,
+            "ann_turnover": 2.0230981918657545,
+            "mean_weights": [
+              0.40643880044321806,
+              0.2788403659693934,
+              0.3147208335873886
+            ],
+            "seeds_beating_btc_mean_later": 1,
+            "p_itself": 0.02276707530647986
+          },
+          "round15_crash_hazard_binary_21d": {
+            "final": 661933.5164141385,
+            "mean_later": 597467.3948344489,
+            "ann_log_growth": 0.2716935105562523,
+            "mean_later_ann_log_growth": 0.25660264912911784,
+            "sharpe": 0.7327022444969513,
+            "calmar": 0.44717519489144386,
+            "max_dd": -0.6981263093606076,
+            "trades": 4,
+            "ann_turnover": 0.12283500023908389,
+            "mean_weights": [
+              0.8604349486166515,
+              0.0,
+              0.1395650513833488
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.2527729130180969
+          },
+          "delta_multi_asset_minus_crash_binary": {
+            "mean_later_usd": 34813.2215582669,
+            "ann_log_growth": -0.0035110241093593286,
+            "max_dd": 0.27325794791064495,
+            "sharpe": 0.28048919426893604,
+            "paired_seed_wins_of_9": 9
+          }
+        },
+        "GROWING_NEURAL_GAS_POLICY": {
+          "multi_asset_relative_utility_21d": {
+            "final": 617278.4210092684,
+            "mean_later": 582032.7341951412,
+            "ann_log_growth": 0.2616530498617516,
+            "mean_later_ann_log_growth": 0.2529671351993617,
+            "sharpe": 0.9877613565706451,
+            "calmar": 0.6883006114080186,
+            "max_dd": -0.43451326945873714,
+            "trades": 698,
+            "ann_turnover": 1.6211956548636333,
+            "mean_weights": [
+              0.40732113709801604,
+              0.2798098583287992,
+              0.3128690045731849
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.026853473438412143
+          },
+          "round15_crash_hazard_binary_21d": {
+            "final": 681510.3058794513,
+            "mean_later": 629608.1477723807,
+            "ann_log_growth": 0.2758833880319681,
+            "mean_later_ann_log_growth": 0.26430344208158957,
+            "sharpe": 0.7267253223202327,
+            "calmar": 0.43025774548241796,
+            "max_dd": -0.7383811193631789,
+            "trades": 20,
+            "ann_turnover": 0.1679988159622174,
+            "mean_weights": [
+              0.9246429196884243,
+              0.0,
+              0.075357080311576
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.2656158785755984
+          },
+          "delta_multi_asset_minus_crash_binary": {
+            "mean_later_usd": -47575.413577239495,
+            "ann_log_growth": -0.014230338170216517,
+            "max_dd": 0.3038678499044417,
+            "sharpe": 0.26103603425041244,
+            "paired_seed_wins_of_9": 2
+          }
+        },
+        "FASTWEIGHT_OJA_HOMEOSTATIC": {
+          "multi_asset_relative_utility_21d": {
+            "final": 1259089.3464724512,
+            "mean_later": 1111124.4594994239,
+            "ann_log_growth": 0.3641240162939984,
+            "mean_later_ann_log_growth": 0.3456857488245045,
+            "sharpe": 1.0534721465637569,
+            "calmar": 0.887175351996167,
+            "max_dd": -0.4951137246997873,
+            "trades": 1583,
+            "ann_turnover": 3.5017296526588413,
+            "mean_weights": [
+              0.6087381717282244,
+              0.18826335182619935,
+              0.20299847644557625
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.0005837711617046118
+          },
+          "round15_crash_hazard_binary_21d": {
+            "final": 738479.0404531137,
+            "mean_later": 714247.8669487437,
+            "ann_log_growth": 0.28742411788558875,
+            "mean_later_ann_log_growth": 0.2823929643424183,
+            "sharpe": 0.7865460531392118,
+            "calmar": 0.4819899654934785,
+            "max_dd": -0.6908638387220063,
+            "trades": 337,
+            "ann_turnover": 1.8622343464339655,
+            "mean_weights": [
+              0.8279641330126116,
+              0.0,
+              0.17203586698738843
+            ],
+            "seeds_beating_btc_mean_later": 3,
+            "p_itself": 0.258610624635143
+          },
+          "delta_multi_asset_minus_crash_binary": {
+            "mean_later_usd": 396876.59255068016,
+            "ann_log_growth": 0.07669989840840963,
+            "max_dd": 0.19575011402221898,
+            "sharpe": 0.2669260934245451,
+            "paired_seed_wins_of_9": 7
+          }
+        },
+        "SELFSURGERY_GROW_PRUNE": {
+          "multi_asset_relative_utility_21d": {
+            "final": 1210258.2656677896,
+            "mean_later": 1033477.6551332291,
+            "ann_log_growth": 0.3584378527535535,
+            "mean_later_ann_log_growth": 0.33514542107677653,
+            "sharpe": 1.0384126671295224,
+            "calmar": 0.7995651858140481,
+            "max_dd": -0.539158154682686,
+            "trades": 1590,
+            "ann_turnover": 13.487246313777792,
+            "mean_weights": [
+              0.5988647576669816,
+              0.19611726821003597,
+              0.20501797412298242
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.011675423234092236
+          },
+          "round15_crash_hazard_binary_21d": {
+            "final": 869911.4297008186,
+            "mean_later": 850543.9872685611,
+            "ann_log_growth": 0.3109707623018778,
+            "mean_later_ann_log_growth": 0.30741709179053417,
+            "sharpe": 0.8066232736711014,
+            "calmar": 0.49558159396072693,
+            "max_dd": -0.7360025522004556,
+            "trades": 392,
+            "ann_turnover": 2.6887037444677824,
+            "mean_weights": [
+              0.8938910974814229,
+              0.0,
+              0.10610890251857713
+            ],
+            "seeds_beating_btc_mean_later": 8,
+            "p_itself": 0.07997664915353181
+          },
+          "delta_multi_asset_minus_crash_binary": {
+            "mean_later_usd": 182933.66786466795,
+            "ann_log_growth": 0.047467090451675686,
+            "max_dd": 0.1968443975177696,
+            "sharpe": 0.23178939345842098,
+            "paired_seed_wins_of_9": 7
+          }
+        },
+        "MORPHACT_BASIS_POLICY": {
+          "multi_asset_relative_utility_21d": {
+            "final": 1245412.4865621766,
+            "mean_later": 1036566.9446275122,
+            "ann_log_growth": 0.3625539500294245,
+            "mean_later_ann_log_growth": 0.3350900961637459,
+            "sharpe": 1.0395702411103684,
+            "calmar": 0.805592377501945,
+            "max_dd": -0.5424514384720789,
+            "trades": 1591,
+            "ann_turnover": 12.608534338977641,
+            "mean_weights": [
+              0.6126384402573435,
+              0.18000096370303548,
+              0.2073605960396211
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.011091652072387624
+          },
+          "round15_crash_hazard_binary_21d": {
+            "final": 802316.1433419144,
+            "mean_later": 800514.4723102668,
+            "ann_log_growth": 0.2993427264975531,
+            "mean_later_ann_log_growth": 0.29888163840062515,
+            "sharpe": 0.7769759234801406,
+            "calmar": 0.48018231478355666,
+            "max_dd": -0.726748698227663,
+            "trades": 278,
+            "ann_turnover": 2.3194897075752685,
+            "mean_weights": [
+              0.9114373117998261,
+              0.0,
+              0.08856268820017386
+            ],
+            "seeds_beating_btc_mean_later": 7,
+            "p_itself": 0.14827787507297138
+          },
+          "delta_multi_asset_minus_crash_binary": {
+            "mean_later_usd": 236052.47231724544,
+            "ann_log_growth": 0.06321122353187136,
+            "max_dd": 0.1842972597555841,
+            "sharpe": 0.2625943176302279,
+            "paired_seed_wins_of_9": 8
+          }
+        },
+        "MODULAR_SPLIT_ROUTER": {
+          "multi_asset_relative_utility_21d": {
+            "final": 1002985.9804797622,
+            "mean_later": 862497.9550940894,
+            "ann_log_growth": 0.33143342231645617,
+            "mean_later_ann_log_growth": 0.30886444876432073,
+            "sharpe": 0.987646442730592,
+            "calmar": 0.740382336545157,
+            "max_dd": -0.5307573976004378,
+            "trades": 1684,
+            "ann_turnover": 10.824415087712929,
+            "mean_weights": [
+              0.6003538476521868,
+              0.1973447209444168,
+              0.2023014314033965
+            ],
+            "seeds_beating_btc_mean_later": 7,
+            "p_itself": 0.002335084646818447
+          },
+          "round15_crash_hazard_binary_21d": {
+            "final": 547361.4949235237,
+            "mean_later": 508128.7041365304,
+            "ann_log_growth": 0.2443723303652158,
+            "mean_later_ann_log_growth": 0.233465289544061,
+            "sharpe": 0.691445796791188,
+            "calmar": 0.3958147003149633,
+            "max_dd": -0.6993667494026939,
+            "trades": 805,
+            "ann_turnover": 4.8849145711337645,
+            "mean_weights": [
+              0.8307562851743429,
+              0.0,
+              0.16924371482565712
+            ],
+            "seeds_beating_btc_mean_later": 1,
+            "p_itself": 0.5283129013426737
+          },
+          "delta_multi_asset_minus_crash_binary": {
+            "mean_later_usd": 354369.250957559,
+            "ann_log_growth": 0.08706109195124037,
+            "max_dd": 0.1686093518022561,
+            "sharpe": 0.296200645939404,
+            "paired_seed_wins_of_9": 8
+          }
+        },
+        "NEAT_RECURRENT_POLICY": {
+          "multi_asset_relative_utility_21d": {
+            "final": 232183.0590760759,
+            "mean_later": 199043.01741367634,
+            "ann_log_growth": 0.12109166709408085,
+            "mean_later_ann_log_growth": 0.0983200285211973,
+            "sharpe": 0.48293908959102516,
+            "calmar": 0.2635898234382243,
+            "max_dd": -0.4883662537978387,
+            "trades": 1688,
+            "ann_turnover": 9.885182136958548,
+            "mean_weights": [
+              0.4315378097096888,
+              0.25373927999398727,
+              0.31472291029632393
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.8575598365440747
+          },
+          "round15_crash_hazard_binary_21d": {
+            "final": 143019.52976319555,
+            "mean_later": 135637.19163313185,
+            "ann_log_growth": 0.05143660792513941,
+            "mean_later_ann_log_growth": 0.043600769902778086,
+            "sharpe": 0.22407650920132435,
+            "calmar": 0.09729991452768215,
+            "max_dd": -0.542471658603604,
+            "trades": 784,
+            "ann_turnover": 6.632114167606299,
+            "mean_weights": [
+              0.4433973283664398,
+              0.0,
+              0.5566026716335601
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.99241097489784
+          },
+          "delta_multi_asset_minus_crash_binary": {
+            "mean_later_usd": 63405.82578054449,
+            "ann_log_growth": 0.06965505916894144,
+            "max_dd": 0.05410540480576531,
+            "sharpe": 0.2588625803897008,
+            "paired_seed_wins_of_9": 6
+          }
+        },
+        "PLASTIC_REWIRING_TDNN": {
+          "multi_asset_relative_utility_21d": {
+            "final": 1080025.6777779453,
+            "mean_later": 1078289.0954074487,
+            "ann_log_growth": 0.342071658420479,
+            "mean_later_ann_log_growth": 0.34006987788408244,
+            "sharpe": 0.9715196899695785,
+            "calmar": 0.7278864159760096,
+            "max_dd": -0.5603362960594842,
+            "trades": 1676,
+            "ann_turnover": 25.52209411120719,
+            "mean_weights": [
+              0.6580223123129856,
+              0.15840282934145086,
+              0.18357485834556347
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.018096906012842966
+          },
+          "round15_crash_hazard_binary_21d": {
+            "final": 1071072.2651339916,
+            "mean_later": 1098994.007561566,
+            "ann_log_growth": 0.34087497425621544,
+            "mean_later_ann_log_growth": 0.3443049333824189,
+            "sharpe": 0.8604001680647946,
+            "calmar": 0.6021244634918614,
+            "max_dd": -0.6745738556041494,
+            "trades": 407,
+            "ann_turnover": 3.880939428640992,
+            "mean_weights": [
+              0.8779402005805206,
+              0.0,
+              0.12205979941947936
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.0099241097489784
+          },
+          "delta_multi_asset_minus_crash_binary": {
+            "mean_later_usd": -20704.912154117366,
+            "ann_log_growth": 0.0011966841642635506,
+            "max_dd": 0.11423755954466519,
+            "sharpe": 0.11111952190478391,
+            "paired_seed_wins_of_9": 2
+          }
+        }
+      }
+    },
+    "C2_horizon_variation_5d_21d_63d": {
+      "KOHONEN_KSOM_REGIME": {
+        "H5_short_weekly": {
+          "final": 496160.4511551455,
+          "mean_later": 472959.460912313,
+          "ann_log_growth": 0.23025428010361648,
+          "mean_later_ann_log_growth": 0.22322588783402197,
+          "sharpe": 0.9713991177961637,
+          "calmar": 0.6936497971760033,
+          "max_dd": -0.373272057346295,
+          "trades": 376,
+          "ann_turnover": 0.986617994508885,
+          "mean_weights": [
+            0.33741689544175624,
+            0.31104675390381675,
+            0.35153635065442707
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.02568593111500292
+        },
+        "H21_monthly_default": {
+          "final": 645962.345083763,
+          "mean_later": 632280.6163927158,
+          "ann_log_growth": 0.26818248644689296,
+          "mean_later_ann_log_growth": 0.2650032721657596,
+          "sharpe": 1.0131914387658874,
+          "calmar": 0.7239553756020228,
+          "max_dd": -0.42486836144996265,
+          "trades": 573,
+          "ann_turnover": 2.0230981918657545,
+          "mean_weights": [
+            0.40643880044321806,
+            0.2788403659693934,
+            0.3147208335873886
+          ],
+          "seeds_beating_btc_mean_later": 1,
+          "p_itself": 0.02276707530647986
+        },
+        "H63_quarterly": {
+          "final": 859942.627696739,
+          "mean_later": 818813.1263319325,
+          "ann_log_growth": 0.3093138980270981,
+          "mean_later_ann_log_growth": 0.301934157519534,
+          "sharpe": 1.0023874204000778,
+          "calmar": 0.6869023072642048,
+          "max_dd": -0.527716942837909,
+          "trades": 735,
+          "ann_turnover": 2.8931622353119764,
+          "mean_weights": [
+            0.5246801417736803,
+            0.2263920538249023,
+            0.24892780440141743
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.023350846468184472
+        },
+        "best_horizon_by_mean_later": "63d"
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "H5_short_weekly": {
+          "final": 480844.6923073221,
+          "mean_later": 458571.28616042744,
+          "ann_log_growth": 0.22574688250696268,
+          "mean_later_ann_log_growth": 0.21880400783056272,
+          "sharpe": 0.9469059908407383,
+          "calmar": 0.6735018243357225,
+          "max_dd": -0.3760322447213764,
+          "trades": 400,
+          "ann_turnover": 0.8534374190379994,
+          "mean_weights": [
+            0.3392287589237194,
+            0.31084732404031723,
+            0.34992391703596337
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.03561004086398132
+        },
+        "H21_monthly_default": {
+          "final": 617278.4210092684,
+          "mean_later": 582032.7341951412,
+          "ann_log_growth": 0.2616530498617516,
+          "mean_later_ann_log_growth": 0.2529671351993617,
+          "sharpe": 0.9877613565706451,
+          "calmar": 0.6883006114080186,
+          "max_dd": -0.43451326945873714,
+          "trades": 698,
+          "ann_turnover": 1.6211956548636333,
+          "mean_weights": [
+            0.40732113709801604,
+            0.2798098583287992,
+            0.3128690045731849
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.026853473438412143
+        },
+        "H63_quarterly": {
+          "final": 832460.6750304017,
+          "mean_later": 780946.3798581539,
+          "ann_log_growth": 0.30464482657308584,
+          "mean_later_ann_log_growth": 0.29521345241383384,
+          "sharpe": 0.9978397554238406,
+          "calmar": 0.6979927006291535,
+          "max_dd": -0.5102392193981455,
+          "trades": 877,
+          "ann_turnover": 2.3643418710578983,
+          "mean_weights": [
+            0.5216515739170126,
+            0.22867714172238474,
+            0.24967128436060276
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.018680677174547577
+        },
+        "best_horizon_by_mean_later": "63d"
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "H5_short_weekly": {
+          "final": 1243458.9352364915,
+          "mean_later": 1109450.3849223892,
+          "ann_log_growth": 0.3623282814606838,
+          "mean_later_ann_log_growth": 0.34553984403444243,
+          "sharpe": 1.0663902322575067,
+          "calmar": 0.9173097520454122,
+          "max_dd": -0.47603385328999714,
+          "trades": 1623,
+          "ann_turnover": 3.4462301419612653,
+          "mean_weights": [
+            0.5934131023412663,
+            0.2033590582747355,
+            0.20322783938399822
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.0005837711617046118
+        },
+        "H21_monthly_default": {
+          "final": 1259089.3464724512,
+          "mean_later": 1111124.4594994239,
+          "ann_log_growth": 0.3641240162939984,
+          "mean_later_ann_log_growth": 0.3456857488245045,
+          "sharpe": 1.0534721465637569,
+          "calmar": 0.887175351996167,
+          "max_dd": -0.4951137246997873,
+          "trades": 1583,
+          "ann_turnover": 3.5017296526588413,
+          "mean_weights": [
+            0.6087381717282244,
+            0.18826335182619935,
+            0.20299847644557625
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.0005837711617046118
+        },
+        "H63_quarterly": {
+          "final": 1181272.4856933882,
+          "mean_later": 1033696.4310454227,
+          "ann_log_growth": 0.3549530443199499,
+          "mean_later_ann_log_growth": 0.33514383353693383,
+          "sharpe": 1.0336776277425137,
+          "calmar": 0.8135983261051158,
+          "max_dd": -0.5237396318125596,
+          "trades": 1534,
+          "ann_turnover": 3.8796075980140015,
+          "mean_weights": [
+            0.6092845000181655,
+            0.18352168522371393,
+            0.20719381475812051
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.005253940455341506
+        },
+        "best_horizon_by_mean_later": "21d"
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "H5_short_weekly": {
+          "final": 1170002.3796645147,
+          "mean_later": 987561.1182585688,
+          "ann_log_growth": 0.35357495760247576,
+          "mean_later_ann_log_growth": 0.32849097447904324,
+          "sharpe": 1.0407084517977094,
+          "calmar": 0.8144744421594978,
+          "max_dd": -0.5207649387513267,
+          "trades": 1633,
+          "ann_turnover": 13.525445462538631,
+          "mean_weights": [
+            0.5850061793406434,
+            0.20143694517693198,
+            0.2135568754824247
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.008756567425569177
+        },
+        "H21_monthly_default": {
+          "final": 1210258.2656677896,
+          "mean_later": 1033477.6551332291,
+          "ann_log_growth": 0.3584378527535535,
+          "mean_later_ann_log_growth": 0.33514542107677653,
+          "sharpe": 1.0384126671295224,
+          "calmar": 0.7995651858140481,
+          "max_dd": -0.539158154682686,
+          "trades": 1590,
+          "ann_turnover": 13.487246313777792,
+          "mean_weights": [
+            0.5988647576669816,
+            0.19611726821003597,
+            0.20501797412298242
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.011675423234092236
+        },
+        "H63_quarterly": {
+          "final": 1085059.463178242,
+          "mean_later": 942100.3812965212,
+          "ann_log_growth": 0.34274010871696714,
+          "mean_later_ann_log_growth": 0.3219212987186866,
+          "sharpe": 1.0035455378759264,
+          "calmar": 0.7040897448782351,
+          "max_dd": -0.5806114648090352,
+          "trades": 1549,
+          "ann_turnover": 13.606179620725834,
+          "mean_weights": [
+            0.6005146404441966,
+            0.18391363784772494,
+            0.21557172170807842
+          ],
+          "seeds_beating_btc_mean_later": 8,
+          "p_itself": 0.027437244600116754
+        },
+        "best_horizon_by_mean_later": "21d"
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "H5_short_weekly": {
+          "final": 1155173.6007943687,
+          "mean_later": 967833.8833539104,
+          "ann_log_growth": 0.3517413598440573,
+          "mean_later_ann_log_growth": 0.3251397743498117,
+          "sharpe": 1.028836954228201,
+          "calmar": 0.8106289229279646,
+          "max_dd": -0.5200169842176862,
+          "trades": 1623,
+          "ann_turnover": 12.820467504173521,
+          "mean_weights": [
+            0.5924044748949416,
+            0.19413164031584426,
+            0.2134638847892141
+          ],
+          "seeds_beating_btc_mean_later": 8,
+          "p_itself": 0.01576182136602452
+        },
+        "H21_monthly_default": {
+          "final": 1245412.4865621766,
+          "mean_later": 1036566.9446275122,
+          "ann_log_growth": 0.3625539500294245,
+          "mean_later_ann_log_growth": 0.3350900961637459,
+          "sharpe": 1.0395702411103684,
+          "calmar": 0.805592377501945,
+          "max_dd": -0.5424514384720789,
+          "trades": 1591,
+          "ann_turnover": 12.608534338977641,
+          "mean_weights": [
+            0.6126384402573435,
+            0.18000096370303548,
+            0.2073605960396211
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.011091652072387624
+        },
+        "H63_quarterly": {
+          "final": 1101266.3254881264,
+          "mean_later": 911543.2372685267,
+          "ann_log_growth": 0.344871389358885,
+          "mean_later_ann_log_growth": 0.3165278148958835,
+          "sharpe": 0.9900493636726511,
+          "calmar": 0.6895406256105503,
+          "max_dd": -0.5972212780962929,
+          "trades": 1551,
+          "ann_turnover": 12.352003886801786,
+          "mean_weights": [
+            0.6197428543622256,
+            0.16604139678360097,
+            0.21421574885417335
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.02568593111500292
+        },
+        "best_horizon_by_mean_later": "21d"
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "H5_short_weekly": {
+          "final": 892259.9692034514,
+          "mean_later": 763021.4059865548,
+          "ann_log_growth": 0.3146172344866999,
+          "mean_later_ann_log_growth": 0.2913111342755401,
+          "sharpe": 0.95373917834361,
+          "calmar": 0.7448837382476464,
+          "max_dd": -0.4963659475753408,
+          "trades": 1717,
+          "ann_turnover": 10.694378866896205,
+          "mean_weights": [
+            0.5863427933190661,
+            0.20525635430791914,
+            0.20840085237301473
+          ],
+          "seeds_beating_btc_mean_later": 5,
+          "p_itself": 0.002918855808523059
+        },
+        "H21_monthly_default": {
+          "final": 1002985.9804797622,
+          "mean_later": 862497.9550940894,
+          "ann_log_growth": 0.33143342231645617,
+          "mean_later_ann_log_growth": 0.30886444876432073,
+          "sharpe": 0.987646442730592,
+          "calmar": 0.740382336545157,
+          "max_dd": -0.5307573976004378,
+          "trades": 1684,
+          "ann_turnover": 10.824415087712929,
+          "mean_weights": [
+            0.6003538476521868,
+            0.1973447209444168,
+            0.2023014314033965
+          ],
+          "seeds_beating_btc_mean_later": 7,
+          "p_itself": 0.002335084646818447
+        },
+        "H63_quarterly": {
+          "final": 1049273.8613359123,
+          "mean_later": 841011.0229724926,
+          "ann_log_growth": 0.3379191279165709,
+          "mean_later_ann_log_growth": 0.3046863425746155,
+          "sharpe": 0.9976082468046323,
+          "calmar": 0.7657287109717722,
+          "max_dd": -0.5250255180985675,
+          "trades": 1676,
+          "ann_turnover": 11.181899766011107,
+          "mean_weights": [
+            0.6138455033009815,
+            0.19409097374043258,
+            0.1920635229585859
+          ],
+          "seeds_beating_btc_mean_later": 7,
+          "p_itself": 0.002335084646818447
+        },
+        "best_horizon_by_mean_later": "21d"
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "H5_short_weekly": {
+          "final": 253684.7287357856,
+          "mean_later": 217320.08722716686,
+          "ann_log_growth": 0.13382336869643924,
+          "mean_later_ann_log_growth": 0.11095393189053761,
+          "sharpe": 0.546870340391201,
+          "calmar": 0.308086831350886,
+          "max_dd": -0.46477441953482523,
+          "trades": 1692,
+          "ann_turnover": 12.134085232165756,
+          "mean_weights": [
+            0.3876631720175802,
+            0.27839856279102254,
+            0.3339382651913973
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.7285464098073555
+        },
+        "H21_monthly_default": {
+          "final": 232183.0590760759,
+          "mean_later": 199043.01741367634,
+          "ann_log_growth": 0.12109166709408085,
+          "mean_later_ann_log_growth": 0.0983200285211973,
+          "sharpe": 0.48293908959102516,
+          "calmar": 0.2635898234382243,
+          "max_dd": -0.4883662537978387,
+          "trades": 1688,
+          "ann_turnover": 9.885182136958548,
+          "mean_weights": [
+            0.4315378097096888,
+            0.25373927999398727,
+            0.31472291029632393
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.8575598365440747
+        },
+        "H63_quarterly": {
+          "final": 225913.8873540543,
+          "mean_later": 224348.43242830454,
+          "ann_log_growth": 0.11715681416961542,
+          "mean_later_ann_log_growth": 0.11606889872914468,
+          "sharpe": 0.46812993921175744,
+          "calmar": 0.26188160541463595,
+          "max_dd": -0.4746256267557586,
+          "trades": 1692,
+          "ann_turnover": 10.069865025863534,
+          "mean_weights": [
+            0.403020367628416,
+            0.24997577155066839,
+            0.34700386082091567
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.699357851722125
+        },
+        "best_horizon_by_mean_later": "63d"
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "H5_short_weekly": {
+          "final": 1001130.443627513,
+          "mean_later": 976019.2600919147,
+          "ann_log_growth": 0.3311672300822156,
+          "mean_later_ann_log_growth": 0.32575025952698017,
+          "sharpe": 0.9569787940105211,
+          "calmar": 0.7068453091151471,
+          "max_dd": -0.5554152378909243,
+          "trades": 1704,
+          "ann_turnover": 27.865555343293227,
+          "mean_weights": [
+            0.6405733881248925,
+            0.17741777944714496,
+            0.18200883242796254
+          ],
+          "seeds_beating_btc_mean_later": 7,
+          "p_itself": 0.01576182136602452
+        },
+        "H21_monthly_default": {
+          "final": 1080025.6777779453,
+          "mean_later": 1078289.0954074487,
+          "ann_log_growth": 0.342071658420479,
+          "mean_later_ann_log_growth": 0.34006987788408244,
+          "sharpe": 0.9715196899695785,
+          "calmar": 0.7278864159760096,
+          "max_dd": -0.5603362960594842,
+          "trades": 1676,
+          "ann_turnover": 25.52209411120719,
+          "mean_weights": [
+            0.6580223123129856,
+            0.15840282934145086,
+            0.18357485834556347
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.018096906012842966
+        },
+        "H63_quarterly": {
+          "final": 1048405.4162764072,
+          "mean_later": 1099275.72195704,
+          "ann_log_growth": 0.3378000991574556,
+          "mean_later_ann_log_growth": 0.3434201098395166,
+          "sharpe": 0.9383310182879555,
+          "calmar": 0.6881882080015987,
+          "max_dd": -0.5839394470725169,
+          "trades": 1567,
+          "ann_turnover": 22.538738794695796,
+          "mean_weights": [
+            0.6905834137788657,
+            0.13929891454205673,
+            0.17011767167907765
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.03619381202568593
+        },
+        "best_horizon_by_mean_later": "63d"
+      }
+    },
+    "C3_price_proxy_5min_vwap_vs_daily_close": {
+      "matched_fully_observed_5min_intervals": 1752,
+      "architectures": {
+        "KOHONEN_KSOM_REGIME": {
+          "daily_close_only_1753": {
+            "final": 663803.9979240984,
+            "mean_later": 629645.0568199531,
+            "ann_log_growth": 0.27209915430009635,
+            "mean_later_ann_log_growth": 0.26408878830363397,
+            "sharpe": 1.0297356606006445,
+            "calmar": 0.7706719646538989,
+            "max_dd": -0.40577206643155506,
+            "trades": 602,
+            "ann_turnover": 2.592860376020095,
+            "mean_weights": [
+              0.4120173066769927,
+              0.27650035678044477,
+              0.3114823365425625
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.021599532983070636
+          },
+          "hybrid_state_close_exec_1753": {
+            "final": 645962.345083763,
+            "mean_later": 632280.6163927158,
+            "ann_log_growth": 0.26818248644689296,
+            "mean_later_ann_log_growth": 0.2650032721657596,
+            "sharpe": 1.0131914387658874,
+            "calmar": 0.7239553756020228,
+            "max_dd": -0.42486836144996265,
+            "trades": 573,
+            "ann_turnover": 2.0230981918657545,
+            "mean_weights": [
+              0.40643880044321806,
+              0.2788403659693934,
+              0.3147208335873886
+            ],
+            "seeds_beating_btc_mean_later": 1,
+            "p_itself": 0.02276707530647986
+          },
+          "vwap_5min_features_close_exec_1753": {
+            "final": 680218.0828047355,
+            "mean_later": 642741.3632021337,
+            "ann_log_growth": 0.27561055575281573,
+            "mean_later_ann_log_growth": 0.2672521318828251,
+            "sharpe": 1.0551683368362912,
+            "calmar": 0.7618743224806147,
+            "max_dd": -0.41651848022233384,
+            "trades": 541,
+            "ann_turnover": 1.8079243354260106,
+            "mean_weights": [
+              0.40041150146578436,
+              0.2818925061715283,
+              0.31769599236268725
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.01576182136602452
+          },
+          "matched_1752_daily_close_execution": {
+            "final": 661593.106110018,
+            "mean_later": 627536.194468279,
+            "ann_log_growth": 0.27177459787971475,
+            "mean_later_ann_log_growth": 0.2637568226280567,
+            "sharpe": 1.0282804339449998,
+            "calmar": 0.7696221593958018,
+            "max_dd": -0.40577206643155506,
+            "trades": 602,
+            "ann_turnover": 2.5943403191570926,
+            "mean_weights": [
+              0.4121519453762683,
+              0.27644164127112075,
+              0.3114064133526108
+            ],
+            "seeds_beating_btc_mean_later": 0
+          },
+          "matched_1752_causal_next_session_5min_vwap_proxy_execution": {
+            "final": 670444.4225665482,
+            "mean_later": 615696.0333745767,
+            "ann_log_growth": 0.27368618560971275,
+            "mean_later_ann_log_growth": 0.2612556260587316,
+            "sharpe": 1.1387398077692026,
+            "calmar": 0.7663364845042536,
+            "max_dd": -0.4107883929065822,
+            "trades": 541,
+            "ann_turnover": 1.9610450274616702,
+            "mean_weights": [
+              0.4005408987613898,
+              0.2818332191787559,
+              0.3176258820598542
+            ],
+            "seeds_beating_btc_mean_later": 0
+          },
+          "delta_vwap_features_minus_close_only_mean_later_usd": 13096.30638218054,
+          "delta_next_session_vwap_exec_minus_close_exec_1752_mean_later_usd": -11840.161093702307
+        },
+        "GROWING_NEURAL_GAS_POLICY": {
+          "daily_close_only_1753": {
+            "final": 639579.8950273825,
+            "mean_later": 594430.0304644428,
+            "ann_log_growth": 0.2667550615656587,
+            "mean_later_ann_log_growth": 0.25587022346833016,
+            "sharpe": 1.0032753328359925,
+            "calmar": 0.7335678234764406,
+            "max_dd": -0.41675844480307633,
+            "trades": 677,
+            "ann_turnover": 1.93519343213047,
+            "mean_weights": [
+              0.41395580740376836,
+              0.27658296897158796,
+              0.30946122362464373
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.0297723292469352
+          },
+          "hybrid_state_close_exec_1753": {
+            "final": 617278.4210092684,
+            "mean_later": 582032.7341951412,
+            "ann_log_growth": 0.2616530498617516,
+            "mean_later_ann_log_growth": 0.2529671351993617,
+            "sharpe": 0.9877613565706451,
+            "calmar": 0.6883006114080186,
+            "max_dd": -0.43451326945873714,
+            "trades": 698,
+            "ann_turnover": 1.6211956548636333,
+            "mean_weights": [
+              0.40732113709801604,
+              0.2798098583287992,
+              0.3128690045731849
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.026853473438412143
+          },
+          "vwap_5min_features_close_exec_1753": {
+            "final": 632441.9000229158,
+            "mean_later": 593334.0826810806,
+            "ann_log_growth": 0.26514168826367873,
+            "mean_later_ann_log_growth": 0.2557621317587035,
+            "sharpe": 1.0057775340258477,
+            "calmar": 0.7141737352783766,
+            "max_dd": -0.42512858429581757,
+            "trades": 694,
+            "ann_turnover": 1.5125973114681956,
+            "mean_weights": [
+              0.4034735638086552,
+              0.28216954013714496,
+              0.31435689605419986
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.024518388791593695
+          },
+          "matched_1752_daily_close_execution": {
+            "final": 637438.5749422868,
+            "mean_later": 592428.686603916,
+            "ann_log_growth": 0.2664249479505559,
+            "mean_later_ann_log_growth": 0.2555310338797757,
+            "sharpe": 1.0018202840133736,
+            "calmar": 0.7325337352421697,
+            "max_dd": -0.41675844480307633,
+            "trades": 677,
+            "ann_turnover": 1.9362979945917316,
+            "mean_weights": [
+              0.4140954052260948,
+              0.27652146302563907,
+              0.3093831317482662
+            ],
+            "seeds_beating_btc_mean_later": 0
+          },
+          "matched_1752_causal_next_session_5min_vwap_proxy_execution": {
+            "final": 613061.4730983176,
+            "mean_later": 567197.4536465671,
+            "ann_log_growth": 0.260816408036181,
+            "mean_later_ann_log_growth": 0.24948685895679712,
+            "sharpe": 1.0711316611653432,
+            "calmar": 0.723426618223682,
+            "max_dd": -0.4119137102710845,
+            "trades": 693,
+            "ann_turnover": 1.7157646300092029,
+            "mean_weights": [
+              0.4036074719274518,
+              0.28210974415035406,
+              0.3142827839221943
+            ],
+            "seeds_beating_btc_mean_later": 0
+          },
+          "delta_vwap_features_minus_close_only_mean_later_usd": -1095.9477833622368,
+          "delta_next_session_vwap_exec_minus_close_exec_1752_mean_later_usd": -25231.232957348926
+        },
+        "FASTWEIGHT_OJA_HOMEOSTATIC": {
+          "daily_close_only_1753": {
+            "final": 1298352.2708322336,
+            "mean_later": 1203870.1291934606,
+            "ann_log_growth": 0.36853829408236183,
+            "mean_later_ann_log_growth": 0.3575229117427024,
+            "sharpe": 1.0829600529604158,
+            "calmar": 0.9606453277835907,
+            "max_dd": -0.46387567233325777,
+            "trades": 1575,
+            "ann_turnover": 3.2923258596227423,
+            "mean_weights": [
+              0.5903967295687609,
+              0.19677940292903887,
+              0.21282386750220034
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.0017513134851138354
+          },
+          "hybrid_state_close_exec_1753": {
+            "final": 1259089.3464724512,
+            "mean_later": 1111124.4594994239,
+            "ann_log_growth": 0.3641240162939984,
+            "mean_later_ann_log_growth": 0.3456857488245045,
+            "sharpe": 1.0534721465637569,
+            "calmar": 0.887175351996167,
+            "max_dd": -0.4951137246997873,
+            "trades": 1583,
+            "ann_turnover": 3.5017296526588413,
+            "mean_weights": [
+              0.6087381717282244,
+              0.18826335182619935,
+              0.20299847644557625
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.0005837711617046118
+          },
+          "vwap_5min_features_close_exec_1753": {
+            "final": 1315943.7926598857,
+            "mean_later": 1148165.4603571745,
+            "ann_log_growth": 0.3704729503642607,
+            "mean_later_ann_log_growth": 0.35030212550746126,
+            "sharpe": 1.0637573462060688,
+            "calmar": 0.9151591910672644,
+            "max_dd": -0.48999068870217377,
+            "trades": 1563,
+            "ann_turnover": 3.214685167048197,
+            "mean_weights": [
+              0.6131182960060926,
+              0.18824618760960254,
+              0.1986355163843049
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.0005837711617046118
+          },
+          "matched_1752_daily_close_execution": {
+            "final": 1294954.712318096,
+            "mean_later": 1200815.7349019155,
+            "ann_log_growth": 0.36837176125598065,
+            "mean_later_ann_log_growth": 0.35736190395671774,
+            "sharpe": 1.082281551340449,
+            "calmar": 0.9601263888667361,
+            "max_dd": -0.46387567233325777,
+            "trades": 1574,
+            "ann_turnover": 3.293428222898515,
+            "mean_weights": [
+              0.5906464889985577,
+              0.1967247211176898,
+              0.21262878988375256
+            ],
+            "seeds_beating_btc_mean_later": 9
+          },
+          "matched_1752_causal_next_session_5min_vwap_proxy_execution": {
+            "final": 1184070.147510894,
+            "mean_later": 1052712.5357533295,
+            "ann_log_growth": 0.3554958928225846,
+            "mean_later_ann_log_growth": 0.3382209172294419,
+            "sharpe": 1.1095266068467322,
+            "calmar": 0.8749012577972256,
+            "max_dd": -0.48792713204727944,
+            "trades": 1564,
+            "ann_turnover": 3.2672170325087055,
+            "mean_weights": [
+              0.6132855345669859,
+              0.18822552704686427,
+              0.19848893838614987
+            ],
+            "seeds_beating_btc_mean_later": 9
+          },
+          "delta_vwap_features_minus_close_only_mean_later_usd": -55704.66883628606,
+          "delta_next_session_vwap_exec_minus_close_exec_1752_mean_later_usd": -148103.19914858602
+        },
+        "SELFSURGERY_GROW_PRUNE": {
+          "daily_close_only_1753": {
+            "final": 1105952.7647424552,
+            "mean_later": 979727.8353402052,
+            "ann_log_growth": 0.34548183475308725,
+            "mean_later_ann_log_growth": 0.32726642443820547,
+            "sharpe": 1.027021460193998,
+            "calmar": 0.7608619967843653,
+            "max_dd": -0.5423722441107982,
+            "trades": 1637,
+            "ann_turnover": 12.728819082361213,
+            "mean_weights": [
+              0.5844744369328971,
+              0.19805366003731448,
+              0.2174719030297884
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.0099241097489784
+          },
+          "hybrid_state_close_exec_1753": {
+            "final": 1210258.2656677896,
+            "mean_later": 1033477.6551332291,
+            "ann_log_growth": 0.3584378527535535,
+            "mean_later_ann_log_growth": 0.33514542107677653,
+            "sharpe": 1.0384126671295224,
+            "calmar": 0.7995651858140481,
+            "max_dd": -0.539158154682686,
+            "trades": 1590,
+            "ann_turnover": 13.487246313777792,
+            "mean_weights": [
+              0.5988647576669816,
+              0.19611726821003597,
+              0.20501797412298242
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.011675423234092236
+          },
+          "vwap_5min_features_close_exec_1753": {
+            "final": 1370253.91015305,
+            "mean_later": 1155975.8740455725,
+            "ann_log_growth": 0.3762866230393558,
+            "mean_later_ann_log_growth": 0.35118979814188633,
+            "sharpe": 1.0776102280948916,
+            "calmar": 0.9404616875589648,
+            "max_dd": -0.48578761900645673,
+            "trades": 1563,
+            "ann_turnover": 11.898619369923562,
+            "mean_weights": [
+              0.6038302685439811,
+              0.19234533643447924,
+              0.20382439502153965
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.004670169293636894
+          },
+          "matched_1752_daily_close_execution": {
+            "final": 1103098.7046278785,
+            "mean_later": 976942.0835169101,
+            "ann_log_growth": 0.3453073606190654,
+            "mean_later_ann_log_growth": 0.3270409786445847,
+            "sharpe": 1.0263339357397965,
+            "calmar": 0.760407598625915,
+            "max_dd": -0.5423722441107982,
+            "trades": 1636,
+            "ann_turnover": 12.729133123333723,
+            "mean_weights": [
+              0.5847246170236133,
+              0.1979928857360212,
+              0.21728249724036544
+            ],
+            "seeds_beating_btc_mean_later": 9
+          },
+          "matched_1752_causal_next_session_5min_vwap_proxy_execution": {
+            "final": 1177218.7569316078,
+            "mean_later": 1031624.1014668165,
+            "ann_log_growth": 0.35466119889660913,
+            "mean_later_ann_log_growth": 0.33521710370371505,
+            "sharpe": 1.114746644987523,
+            "calmar": 0.8906932537422039,
+            "max_dd": -0.4779395620957172,
+            "trades": 1562,
+            "ann_turnover": 11.952098038705165,
+            "mean_weights": [
+              0.6040283212914623,
+              0.19230771279220857,
+              0.20366396591632915
+            ],
+            "seeds_beating_btc_mean_later": 9
+          },
+          "delta_vwap_features_minus_close_only_mean_later_usd": 176248.03870536725,
+          "delta_next_session_vwap_exec_minus_close_exec_1752_mean_later_usd": 54682.01794990641
+        },
+        "MORPHACT_BASIS_POLICY": {
+          "daily_close_only_1753": {
+            "final": 1198139.0145656196,
+            "mean_later": 1044230.714317685,
+            "ann_log_growth": 0.35699108126402995,
+            "mean_later_ann_log_growth": 0.3366163148759805,
+            "sharpe": 1.0242538755404618,
+            "calmar": 0.7920367248425595,
+            "max_dd": -0.5416707464042674,
+            "trades": 1630,
+            "ann_turnover": 11.231150973108752,
+            "mean_weights": [
+              0.6187611174200327,
+              0.1856407517962657,
+              0.19559813078370147
+            ],
+            "seeds_beating_btc_mean_later": 8,
+            "p_itself": 0.008172796263864565
+          },
+          "hybrid_state_close_exec_1753": {
+            "final": 1245412.4865621766,
+            "mean_later": 1036566.9446275122,
+            "ann_log_growth": 0.3625539500294245,
+            "mean_later_ann_log_growth": 0.3350900961637459,
+            "sharpe": 1.0395702411103684,
+            "calmar": 0.805592377501945,
+            "max_dd": -0.5424514384720789,
+            "trades": 1591,
+            "ann_turnover": 12.608534338977641,
+            "mean_weights": [
+              0.6126384402573435,
+              0.18000096370303548,
+              0.2073605960396211
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.011091652072387624
+          },
+          "vwap_5min_features_close_exec_1753": {
+            "final": 1368706.7752656217,
+            "mean_later": 1107999.6752337422,
+            "ann_log_growth": 0.37612422116120414,
+            "mean_later_ann_log_growth": 0.34450727961736644,
+            "sharpe": 1.0666636678246535,
+            "calmar": 0.9021479644138125,
+            "max_dd": -0.506156510542523,
+            "trades": 1573,
+            "ann_turnover": 11.135574061028068,
+            "mean_weights": [
+              0.6167480051952225,
+              0.18256795750187083,
+              0.2006840373029067
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.004670169293636894
+          },
+          "matched_1752_daily_close_execution": {
+            "final": 1195239.9357379177,
+            "mean_later": 1041602.704268265,
+            "ann_log_growth": 0.3568463894973923,
+            "mean_later_ann_log_growth": 0.33644543961612067,
+            "sharpe": 1.0236722184223104,
+            "calmar": 0.7916550300152341,
+            "max_dd": -0.5416707464042674,
+            "trades": 1629,
+            "ann_turnover": 11.230834555502668,
+            "mean_weights": [
+              0.6188731959045366,
+              0.18564682221879092,
+              0.1954799818766724
+            ],
+            "seeds_beating_btc_mean_later": 8
+          },
+          "matched_1752_causal_next_session_5min_vwap_proxy_execution": {
+            "final": 1174073.2509027014,
+            "mean_later": 985896.4746483419,
+            "ann_log_growth": 0.35427635850496775,
+            "mean_later_ann_log_growth": 0.32813833184213775,
+            "sharpe": 1.099159159660011,
+            "calmar": 0.8478511572914946,
+            "max_dd": -0.5014429473867017,
+            "trades": 1571,
+            "ann_turnover": 11.112402110669251,
+            "mean_weights": [
+              0.6168333545184363,
+              0.18258603519012995,
+              0.20058061029143376
+            ],
+            "seeds_beating_btc_mean_later": 9
+          },
+          "delta_vwap_features_minus_close_only_mean_later_usd": 63768.96091605723,
+          "delta_next_session_vwap_exec_minus_close_exec_1752_mean_later_usd": -55706.229619923164
+        },
+        "MODULAR_SPLIT_ROUTER": {
+          "daily_close_only_1753": {
+            "final": 961527.1927979694,
+            "mean_later": 824220.0226332452,
+            "ann_log_growth": 0.32536501448434607,
+            "mean_later_ann_log_growth": 0.3022138523078338,
+            "sharpe": 0.9720148050711122,
+            "calmar": 0.7369862152249257,
+            "max_dd": -0.5217681426663401,
+            "trades": 1722,
+            "ann_turnover": 10.429395916239677,
+            "mean_weights": [
+              0.604639541761516,
+              0.1958759161606469,
+              0.19948454207783703
+            ],
+            "seeds_beating_btc_mean_later": 5,
+            "p_itself": 0.002335084646818447
+          },
+          "hybrid_state_close_exec_1753": {
+            "final": 1002985.9804797622,
+            "mean_later": 862497.9550940894,
+            "ann_log_growth": 0.33143342231645617,
+            "mean_later_ann_log_growth": 0.30886444876432073,
+            "sharpe": 0.987646442730592,
+            "calmar": 0.740382336545157,
+            "max_dd": -0.5307573976004378,
+            "trades": 1684,
+            "ann_turnover": 10.824415087712929,
+            "mean_weights": [
+              0.6003538476521868,
+              0.1973447209444168,
+              0.2023014314033965
+            ],
+            "seeds_beating_btc_mean_later": 7,
+            "p_itself": 0.002335084646818447
+          },
+          "vwap_5min_features_close_exec_1753": {
+            "final": 1178925.8141641184,
+            "mean_later": 930228.5942239747,
+            "ann_log_growth": 0.35466718485624116,
+            "mean_later_ann_log_growth": 0.31922608521139745,
+            "sharpe": 1.0459822578988427,
+            "calmar": 0.8648412337137092,
+            "max_dd": -0.49223610216464886,
+            "trades": 1685,
+            "ann_turnover": 9.791446750728738,
+            "mean_weights": [
+              0.6025555106586205,
+              0.19293611072982264,
+              0.20450837861155696
+            ],
+            "seeds_beating_btc_mean_later": 8,
+            "p_itself": 0.0011675423234092236
+          },
+          "matched_1752_daily_close_execution": {
+            "final": 958581.0162724967,
+            "mean_later": 821703.2464335449,
+            "ann_log_growth": 0.325109327642767,
+            "mean_later_ann_log_growth": 0.301946246373768,
+            "sharpe": 0.971132139497733,
+            "calmar": 0.7363078250827595,
+            "max_dd": -0.5217681426663401,
+            "trades": 1721,
+            "ann_turnover": 10.433057936532695,
+            "mean_weights": [
+              0.6047512367998857,
+              0.19584054051418495,
+              0.19940822268592942
+            ],
+            "seeds_beating_btc_mean_later": 5
+          },
+          "matched_1752_causal_next_session_5min_vwap_proxy_execution": {
+            "final": 1000552.7231782649,
+            "mean_later": 819809.2877206464,
+            "ann_log_growth": 0.3312732255686265,
+            "mean_later_ann_log_growth": 0.30154222785986046,
+            "sharpe": 1.0662744338303431,
+            "calmar": 0.8350399212068802,
+            "max_dd": -0.4703251446680736,
+            "trades": 1684,
+            "ann_turnover": 9.905036027133367,
+            "mean_weights": [
+              0.6026613881488541,
+              0.19291781400083763,
+              0.2044207978503085
+            ],
+            "seeds_beating_btc_mean_later": 7
+          },
+          "delta_vwap_features_minus_close_only_mean_later_usd": 106008.57159072952,
+          "delta_next_session_vwap_exec_minus_close_exec_1752_mean_later_usd": -1893.958712898544
+        },
+        "NEAT_RECURRENT_POLICY": {
+          "daily_close_only_1753": {
+            "final": 263666.64725325594,
+            "mean_later": 235190.02131216702,
+            "ann_log_growth": 0.1393712981800771,
+            "mean_later_ann_log_growth": 0.12246925128186888,
+            "sharpe": 0.5639413212341728,
+            "calmar": 0.3205525668229804,
+            "max_dd": -0.46654078634449303,
+            "trades": 1670,
+            "ann_turnover": 8.854389669039712,
+            "mean_weights": [
+              0.392893024736307,
+              0.24833682726629844,
+              0.35877014799739454
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.6830122591943958
+          },
+          "hybrid_state_close_exec_1753": {
+            "final": 232183.0590760759,
+            "mean_later": 199043.01741367634,
+            "ann_log_growth": 0.12109166709408085,
+            "mean_later_ann_log_growth": 0.0983200285211973,
+            "sharpe": 0.48293908959102516,
+            "calmar": 0.2635898234382243,
+            "max_dd": -0.4883662537978387,
+            "trades": 1688,
+            "ann_turnover": 9.885182136958548,
+            "mean_weights": [
+              0.4315378097096888,
+              0.25373927999398727,
+              0.31472291029632393
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.8575598365440747
+          },
+          "vwap_5min_features_close_exec_1753": {
+            "final": 249361.74642231496,
+            "mean_later": 223767.61220156288,
+            "ann_log_growth": 0.13135258538070568,
+            "mean_later_ann_log_growth": 0.11521149773738117,
+            "sharpe": 0.517144741268469,
+            "calmar": 0.25944014250614167,
+            "max_dd": -0.5410488390018368,
+            "trades": 1680,
+            "ann_turnover": 10.413829354125946,
+            "mean_weights": [
+              0.4234930315390433,
+              0.2967566966168175,
+              0.27975027184413925
+            ],
+            "seeds_beating_btc_mean_later": 0,
+            "p_itself": 0.772913018096906
+          },
+          "matched_1752_daily_close_execution": {
+            "final": 262910.7547196011,
+            "mean_later": 234498.52609457637,
+            "ann_log_growth": 0.13903790076467817,
+            "mean_later_ann_log_growth": 0.12211566229112236,
+            "sharpe": 0.5624982331524732,
+            "calmar": 0.3197312165568722,
+            "max_dd": -0.46654078634449303,
+            "trades": 1669,
+            "ann_turnover": 8.846496371879535,
+            "mean_weights": [
+              0.392814204581692,
+              0.24836047029236963,
+              0.35882532512593845
+            ],
+            "seeds_beating_btc_mean_later": 0
+          },
+          "matched_1752_causal_next_session_5min_vwap_proxy_execution": {
+            "final": 224680.71102446388,
+            "mean_later": 209596.8301282136,
+            "ann_log_growth": 0.11643639090337966,
+            "mean_later_ann_log_growth": 0.10613339265060391,
+            "sharpe": 0.4913129461161932,
+            "calmar": 0.22459576253276559,
+            "max_dd": -0.5498146654451062,
+            "trades": 1680,
+            "ann_turnover": 10.397350246401201,
+            "mean_weights": [
+              0.4235314295355118,
+              0.2967631339758665,
+              0.27970543648862173
+            ],
+            "seeds_beating_btc_mean_later": 0
+          },
+          "delta_vwap_features_minus_close_only_mean_later_usd": -11422.409110604145,
+          "delta_next_session_vwap_exec_minus_close_exec_1752_mean_later_usd": -24901.69596636278
+        },
+        "PLASTIC_REWIRING_TDNN": {
+          "daily_close_only_1753": {
+            "final": 1080025.6777779453,
+            "mean_later": 1078289.0954074487,
+            "ann_log_growth": 0.342071658420479,
+            "mean_later_ann_log_growth": 0.34006987788408244,
+            "sharpe": 0.9715196899695785,
+            "calmar": 0.7278864159760096,
+            "max_dd": -0.5603362960594842,
+            "trades": 1676,
+            "ann_turnover": 25.52209411120719,
+            "mean_weights": [
+              0.6580223123129856,
+              0.15840282934145086,
+              0.18357485834556347
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.018096906012842966
+          },
+          "hybrid_state_close_exec_1753": {
+            "final": 1080025.6777779453,
+            "mean_later": 1078289.0954074487,
+            "ann_log_growth": 0.342071658420479,
+            "mean_later_ann_log_growth": 0.34006987788408244,
+            "sharpe": 0.9715196899695785,
+            "calmar": 0.7278864159760096,
+            "max_dd": -0.5603362960594842,
+            "trades": 1676,
+            "ann_turnover": 25.52209411120719,
+            "mean_weights": [
+              0.6580223123129856,
+              0.15840282934145086,
+              0.18357485834556347
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.018096906012842966
+          },
+          "vwap_5min_features_close_exec_1753": {
+            "final": 1080025.6777779453,
+            "mean_later": 1078289.0954074487,
+            "ann_log_growth": 0.342071658420479,
+            "mean_later_ann_log_growth": 0.34006987788408244,
+            "sharpe": 0.9715196899695785,
+            "calmar": 0.7278864159760096,
+            "max_dd": -0.5603362960594842,
+            "trades": 1676,
+            "ann_turnover": 25.52209411120719,
+            "mean_weights": [
+              0.6580223123129856,
+              0.15840282934145086,
+              0.18357485834556347
+            ],
+            "seeds_beating_btc_mean_later": 9,
+            "p_itself": 0.018096906012842966
+          },
+          "matched_1752_daily_close_execution": {
+            "final": 1077100.7722745915,
+            "mean_later": 1075386.2634310562,
+            "ann_log_growth": 0.34187684343573155,
+            "mean_later_ann_log_growth": 0.33987609238017136,
+            "sharpe": 0.9708435058248019,
+            "calmar": 0.7273969853589015,
+            "max_dd": -0.5603362960594842,
+            "trades": 1675,
+            "ann_turnover": 25.524478880643905,
+            "mean_weights": [
+              0.6583491928888224,
+              0.15829991211122843,
+              0.18335089499994936
+            ],
+            "seeds_beating_btc_mean_later": 9
+          },
+          "matched_1752_causal_next_session_5min_vwap_proxy_execution": {
+            "final": 971748.7329298863,
+            "mean_later": 1035912.3619885802,
+            "ann_log_growth": 0.32707170326436247,
+            "mean_later_ann_log_growth": 0.3335151203477167,
+            "sharpe": 1.0106128849541187,
+            "calmar": 0.690772788544274,
+            "max_dd": -0.5600986672664435,
+            "trades": 1675,
+            "ann_turnover": 25.498907184579195,
+            "mean_weights": [
+              0.6583491928888224,
+              0.15829991211122843,
+              0.18335089499994936
+            ],
+            "seeds_beating_btc_mean_later": 9
+          },
+          "delta_vwap_features_minus_close_only_mean_later_usd": 0.0,
+          "delta_next_session_vwap_exec_minus_close_exec_1752_mean_later_usd": -39473.901442475966
+        }
+      }
+    }
+  },
+  "dimension_D_test_time_online_adaptation": {
+    "primary_archs_improved_by_k005": 1,
+    "primary_archs_improved_by_k015": 1,
+    "architectures": {
+      "KOHONEN_KSOM_REGIME": {
+        "kappa_0.00_frozen": {
+          "final": 645962.345083763,
+          "mean_later": 632280.6163927158,
+          "ann_log_growth": 0.26818248644689296,
+          "mean_later_ann_log_growth": 0.2650032721657596,
+          "sharpe": 1.0131914387658874,
+          "calmar": 0.7239553756020228,
+          "max_dd": -0.42486836144996265,
+          "trades": 573,
+          "ann_turnover": 2.0230981918657545,
+          "mean_weights": [
+            0.40643880044321806,
+            0.2788403659693934,
+            0.3147208335873886
+          ],
+          "seeds_beating_btc_mean_later": 1,
+          "p_itself": 0.02276707530647986
+        },
+        "kappa_0.05_weak_causal_online": {
+          "final": 653221.9924665573,
+          "mean_later": 619276.9655209583,
+          "ann_log_growth": 0.26978904992841424,
+          "mean_later_ann_log_growth": 0.26189324830262917,
+          "sharpe": 1.0335186847165347,
+          "calmar": 0.7713455509235004,
+          "max_dd": -0.40149079960477296,
+          "trades": 558,
+          "ann_turnover": 1.9119808088104957,
+          "mean_weights": [
+            0.3969447408954809,
+            0.27925388545666535,
+            0.3238013736478537
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.028021015761821366
+        },
+        "kappa_0.15_moderate_causal_online": {
+          "final": 591045.3610193304,
+          "mean_later": 537824.693560041,
+          "ann_log_growth": 0.2554102056643139,
+          "mean_later_ann_log_growth": 0.24145607490753226,
+          "sharpe": 1.0026140517177065,
+          "calmar": 0.7191951277974625,
+          "max_dd": -0.4046065833319896,
+          "trades": 588,
+          "ann_turnover": 1.9092686925821227,
+          "mean_weights": [
+            0.3809615185827887,
+            0.2824284947386992,
+            0.33660998667851216
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.043782837127845885
+        },
+        "delta_k005_minus_frozen_mean_later_usd": -13003.650871757534,
+        "delta_k015_minus_frozen_mean_later_usd": -94455.92283267481
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "kappa_0.00_frozen": {
+          "final": 617278.4210092684,
+          "mean_later": 582032.7341951412,
+          "ann_log_growth": 0.2616530498617516,
+          "mean_later_ann_log_growth": 0.2529671351993617,
+          "sharpe": 0.9877613565706451,
+          "calmar": 0.6883006114080186,
+          "max_dd": -0.43451326945873714,
+          "trades": 698,
+          "ann_turnover": 1.6211956548636333,
+          "mean_weights": [
+            0.40732113709801604,
+            0.2798098583287992,
+            0.3128690045731849
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.026853473438412143
+        },
+        "kappa_0.05_weak_causal_online": {
+          "final": 607995.0639433204,
+          "mean_later": 570130.873170251,
+          "ann_log_growth": 0.2594746933899446,
+          "mean_later_ann_log_growth": 0.24999014995189892,
+          "sharpe": 0.9919657449573991,
+          "calmar": 0.6979710315941031,
+          "max_dd": -0.4244430864910913,
+          "trades": 702,
+          "ann_turnover": 1.6030669185612894,
+          "mean_weights": [
+            0.3971885470313956,
+            0.27992831635921767,
+            0.3228831366093867
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.03152364273204904
+        },
+        "kappa_0.15_moderate_causal_online": {
+          "final": 557556.8635482565,
+          "mean_later": 510769.0968751015,
+          "ann_log_growth": 0.2470253086162441,
+          "mean_later_ann_log_growth": 0.2340641624184752,
+          "sharpe": 0.9626669449318989,
+          "calmar": 0.6535423571783514,
+          "max_dd": -0.42875799711960305,
+          "trades": 690,
+          "ann_turnover": 1.6460213888982376,
+          "mean_weights": [
+            0.382581164000736,
+            0.28205565959492973,
+            0.33536317640433433
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.06187974314068885
+        },
+        "delta_k005_minus_frozen_mean_later_usd": -11901.861024890211,
+        "delta_k015_minus_frozen_mean_later_usd": -71263.63732003974
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "kappa_0.00_frozen": {
+          "final": 1259089.3464724512,
+          "mean_later": 1111124.4594994239,
+          "ann_log_growth": 0.3641240162939984,
+          "mean_later_ann_log_growth": 0.3456857488245045,
+          "sharpe": 1.0534721465637569,
+          "calmar": 0.887175351996167,
+          "max_dd": -0.4951137246997873,
+          "trades": 1583,
+          "ann_turnover": 3.5017296526588413,
+          "mean_weights": [
+            0.6087381717282244,
+            0.18826335182619935,
+            0.20299847644557625
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.0005837711617046118
+        },
+        "kappa_0.05_weak_causal_online": {
+          "final": 1113542.6696000732,
+          "mean_later": 969364.9057401692,
+          "ann_log_growth": 0.3464650132898556,
+          "mean_later_ann_log_growth": 0.3258901807785186,
+          "sharpe": 1.0457522782346418,
+          "calmar": 0.8286381414180644,
+          "max_dd": -0.49968737634938765,
+          "trades": 1661,
+          "ann_turnover": 3.7057147331826035,
+          "mean_weights": [
+            0.5585652768620932,
+            0.2034364248145347,
+            0.23799829832337213
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.0035026269702276708
+        },
+        "kappa_0.15_moderate_causal_online": {
+          "final": 890048.5001496957,
+          "mean_later": 761434.855096215,
+          "ann_log_growth": 0.31426049856844956,
+          "mean_later_ann_log_growth": 0.2910019103209243,
+          "sharpe": 1.0135955083426125,
+          "calmar": 0.7669358161990681,
+          "max_dd": -0.4814566854854718,
+          "trades": 1711,
+          "ann_turnover": 3.844147443524329,
+          "mean_weights": [
+            0.4891581157739664,
+            0.23404314143560145,
+            0.2767987427904322
+          ],
+          "seeds_beating_btc_mean_later": 5,
+          "p_itself": 0.010507880910683012
+        },
+        "delta_k005_minus_frozen_mean_later_usd": -141759.55375925463,
+        "delta_k015_minus_frozen_mean_later_usd": -349689.6044032088
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "kappa_0.00_frozen": {
+          "final": 1210258.2656677896,
+          "mean_later": 1033477.6551332291,
+          "ann_log_growth": 0.3584378527535535,
+          "mean_later_ann_log_growth": 0.33514542107677653,
+          "sharpe": 1.0384126671295224,
+          "calmar": 0.7995651858140481,
+          "max_dd": -0.539158154682686,
+          "trades": 1590,
+          "ann_turnover": 13.487246313777792,
+          "mean_weights": [
+            0.5988647576669816,
+            0.19611726821003597,
+            0.20501797412298242
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.011675423234092236
+        },
+        "kappa_0.05_weak_causal_online": {
+          "final": 623481.6582738393,
+          "mean_later": 496295.9304617864,
+          "ann_log_growth": 0.26309046700320265,
+          "mean_later_ann_log_growth": 0.2293009179217513,
+          "sharpe": 0.897269845613522,
+          "calmar": 0.6110629309899246,
+          "max_dd": -0.49249331009394437,
+          "trades": 1716,
+          "ann_turnover": 11.85914309399404,
+          "mean_weights": [
+            0.43208866769220006,
+            0.2578824458620775,
+            0.31002888644572246
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.04319906596614127
+        },
+        "kappa_0.15_moderate_causal_online": {
+          "final": 574281.0549233374,
+          "mean_later": 444325.45198852447,
+          "ann_log_growth": 0.2512738623908914,
+          "mean_later_ann_log_growth": 0.21313196651694347,
+          "sharpe": 0.8648291879570109,
+          "calmar": 0.6115330991409937,
+          "max_dd": -0.4671245602528741,
+          "trades": 1722,
+          "ann_turnover": 12.309900448975647,
+          "mean_weights": [
+            0.4160240832102957,
+            0.26313928225463223,
+            0.320836634535072
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.10099241097489783
+        },
+        "delta_k005_minus_frozen_mean_later_usd": -537181.7246714428,
+        "delta_k015_minus_frozen_mean_later_usd": -589152.2031447047
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "kappa_0.00_frozen": {
+          "final": 1245412.4865621766,
+          "mean_later": 1036566.9446275122,
+          "ann_log_growth": 0.3625539500294245,
+          "mean_later_ann_log_growth": 0.3350900961637459,
+          "sharpe": 1.0395702411103684,
+          "calmar": 0.805592377501945,
+          "max_dd": -0.5424514384720789,
+          "trades": 1591,
+          "ann_turnover": 12.608534338977641,
+          "mean_weights": [
+            0.6126384402573435,
+            0.18000096370303548,
+            0.2073605960396211
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.011091652072387624
+        },
+        "kappa_0.05_weak_causal_online": {
+          "final": 808858.7136033715,
+          "mean_later": 636115.7772947691,
+          "ann_log_growth": 0.3005102260610161,
+          "mean_later_ann_log_growth": 0.2644670318095254,
+          "sharpe": 0.9700369033016176,
+          "calmar": 0.6474724232993943,
+          "max_dd": -0.5414094920355228,
+          "trades": 1692,
+          "ann_turnover": 12.916727446772956,
+          "mean_weights": [
+            0.4891839482391916,
+            0.21978575187232077,
+            0.2910302998884877
+          ],
+          "seeds_beating_btc_mean_later": 3,
+          "p_itself": 0.009340338587273789
+        },
+        "kappa_0.15_moderate_causal_online": {
+          "final": 642307.0405432612,
+          "mean_later": 489955.6063976325,
+          "ann_log_growth": 0.2673667184468148,
+          "mean_later_ann_log_growth": 0.2267693401696517,
+          "sharpe": 0.9119051769974706,
+          "calmar": 0.6271078733282945,
+          "max_dd": -0.4887827050092113,
+          "trades": 1715,
+          "ann_turnover": 12.875671813433929,
+          "mean_weights": [
+            0.433914288229834,
+            0.2522297701952941,
+            0.3138559415748718
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.03561004086398132
+        },
+        "delta_k005_minus_frozen_mean_later_usd": -400451.1673327432,
+        "delta_k015_minus_frozen_mean_later_usd": -546611.3382298797
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "kappa_0.00_frozen": {
+          "final": 1002985.9804797622,
+          "mean_later": 862497.9550940894,
+          "ann_log_growth": 0.33143342231645617,
+          "mean_later_ann_log_growth": 0.30886444876432073,
+          "sharpe": 0.987646442730592,
+          "calmar": 0.740382336545157,
+          "max_dd": -0.5307573976004378,
+          "trades": 1684,
+          "ann_turnover": 10.824415087712929,
+          "mean_weights": [
+            0.6003538476521868,
+            0.1973447209444168,
+            0.2023014314033965
+          ],
+          "seeds_beating_btc_mean_later": 7,
+          "p_itself": 0.002335084646818447
+        },
+        "kappa_0.05_weak_causal_online": {
+          "final": 996752.2238956806,
+          "mean_later": 858581.2745661509,
+          "ann_log_growth": 0.3305371773629684,
+          "mean_later_ann_log_growth": 0.30822523966900534,
+          "sharpe": 0.9892462949706128,
+          "calmar": 0.7370223686534177,
+          "max_dd": -0.5314839029352028,
+          "trades": 1682,
+          "ann_turnover": 10.879220489118538,
+          "mean_weights": [
+            0.595028173261794,
+            0.19867712263334367,
+            0.20629470410486225
+          ],
+          "seeds_beating_btc_mean_later": 7,
+          "p_itself": 0.002335084646818447
+        },
+        "kappa_0.15_moderate_causal_online": {
+          "final": 977696.2359245964,
+          "mean_later": 844210.7577578233,
+          "ann_log_growth": 0.3277622745715923,
+          "mean_later_ann_log_growth": 0.3058099747462883,
+          "sharpe": 0.9899259719958714,
+          "calmar": 0.7273179762970585,
+          "max_dd": -0.5332729502179248,
+          "trades": 1686,
+          "ann_turnover": 10.965298084604846,
+          "mean_weights": [
+            0.5845610143428707,
+            0.20145592100969825,
+            0.21398306464743116
+          ],
+          "seeds_beating_btc_mean_later": 7,
+          "p_itself": 0.002335084646818447
+        },
+        "delta_k005_minus_frozen_mean_later_usd": -3916.68052793853,
+        "delta_k015_minus_frozen_mean_later_usd": -18287.19733626605
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "kappa_0.00_frozen": {
+          "final": 232183.0590760759,
+          "mean_later": 199043.01741367634,
+          "ann_log_growth": 0.12109166709408085,
+          "mean_later_ann_log_growth": 0.0983200285211973,
+          "sharpe": 0.48293908959102516,
+          "calmar": 0.2635898234382243,
+          "max_dd": -0.4883662537978387,
+          "trades": 1688,
+          "ann_turnover": 9.885182136958548,
+          "mean_weights": [
+            0.4315378097096888,
+            0.25373927999398727,
+            0.31472291029632393
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.8575598365440747
+        },
+        "kappa_0.05_weak_causal_online": {
+          "final": 237496.46248647472,
+          "mean_later": 201923.04806032576,
+          "ann_log_growth": 0.1243443244327639,
+          "mean_later_ann_log_growth": 0.1002987742861493,
+          "sharpe": 0.49524765086083383,
+          "calmar": 0.26823230489937944,
+          "max_dd": -0.49362331139229787,
+          "trades": 1696,
+          "ann_turnover": 10.031433030010108,
+          "mean_weights": [
+            0.4307602741118276,
+            0.2531134781808407,
+            0.3161262477073317
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.8517221249270286
+        },
+        "kappa_0.15_moderate_causal_online": {
+          "final": 253973.0875442345,
+          "mean_later": 210356.69026080953,
+          "ann_log_growth": 0.13398667795686542,
+          "mean_later_ann_log_growth": 0.10596547122414508,
+          "sharpe": 0.5310618466101811,
+          "calmar": 0.2917898105984175,
+          "max_dd": -0.49137283728931536,
+          "trades": 1695,
+          "ann_turnover": 10.224992942332827,
+          "mean_weights": [
+            0.42828142669580704,
+            0.2508952072481355,
+            0.32082336605605744
+          ],
+          "seeds_beating_btc_mean_later": 0,
+          "p_itself": 0.8073555166374781
+        },
+        "delta_k005_minus_frozen_mean_later_usd": 2880.030646649422,
+        "delta_k015_minus_frozen_mean_later_usd": 11313.672847133188
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "kappa_0.00_frozen": {
+          "final": 1080025.6777779453,
+          "mean_later": 1078289.0954074487,
+          "ann_log_growth": 0.342071658420479,
+          "mean_later_ann_log_growth": 0.34006987788408244,
+          "sharpe": 0.9715196899695785,
+          "calmar": 0.7278864159760096,
+          "max_dd": -0.5603362960594842,
+          "trades": 1676,
+          "ann_turnover": 25.52209411120719,
+          "mean_weights": [
+            0.6580223123129856,
+            0.15840282934145086,
+            0.18357485834556347
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.018096906012842966
+        },
+        "kappa_0.05_weak_causal_online": {
+          "final": 1080025.6777779453,
+          "mean_later": 1078289.0954074487,
+          "ann_log_growth": 0.342071658420479,
+          "mean_later_ann_log_growth": 0.34006987788408244,
+          "sharpe": 0.9715196899695785,
+          "calmar": 0.7278864159760096,
+          "max_dd": -0.5603362960594842,
+          "trades": 1676,
+          "ann_turnover": 25.52209411120719,
+          "mean_weights": [
+            0.6580223123129856,
+            0.15840282934145086,
+            0.18357485834556347
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.018096906012842966
+        },
+        "kappa_0.15_moderate_causal_online": {
+          "final": 1080025.6777779453,
+          "mean_later": 1078289.0954074487,
+          "ann_log_growth": 0.342071658420479,
+          "mean_later_ann_log_growth": 0.34006987788408244,
+          "sharpe": 0.9715196899695785,
+          "calmar": 0.7278864159760096,
+          "max_dd": -0.5603362960594842,
+          "trades": 1676,
+          "ann_turnover": 25.52209411120719,
+          "mean_weights": [
+            0.6580223123129856,
+            0.15840282934145086,
+            0.18357485834556347
+          ],
+          "seeds_beating_btc_mean_later": 9,
+          "p_itself": 0.018096906012842966
+        },
+        "delta_k005_minus_frozen_mean_later_usd": 0.0,
+        "delta_k015_minus_frozen_mean_later_usd": 0.0
+      }
+    }
+  },
+  "elapsed_seconds": 462.07
+}
