@@ -1,0 +1,127 @@
+ROUND 15 | historical replay | selected MODULAR_SPLIT
+Primary family (one-sided; protection also needs nonnegative growth difference)
+equity_detection       p=0.078461 Holm=0.235382 gate=True pass=False
+equity_protection      p=0.034407 Holm=0.137630 gate=False pass=False
+crypto_detection       p=0.986507 Holm=1.000000 gate=False pass=False
+crypto_protection      p=0.959020 Holm=1.000000 gate=False pass=False
+
+US validation: 72,698 cases, event rate 21.296%
+Model             AUC    bits lost   bits saved vs SWING   raw p (AUC gain)
+SWING            0.5985   0.73710       +0.00000              -
+DENSE            0.6272   0.73290       +0.00420              -
+PLASTIC          0.6214   0.72973       +0.00737              -
+EVOLUTION        0.6236   0.73495       +0.00215              -
+HYPERNET         0.6236   0.74347       -0.00637              -
+FASTWEIGHT       0.6209   0.74404       -0.00694              -
+SELFSURGERY      0.6232   0.73884       -0.00174              -
+MORPHACT         0.6213   0.73822       -0.00111              -
+MODULAR_SPLIT    0.6147   0.73774       -0.00064              -
+
+Equities: 98,867 cases, event rate 22.581%
+Model             AUC    bits lost   bits saved vs SWING   raw p (AUC gain)
+SWING            0.6683   0.72872       +0.00000              -
+DENSE            0.6831   0.72336       +0.00536              0.16742
+PLASTIC          0.6542   0.73624       -0.00751              0.69365
+EVOLUTION        0.6934   0.71322       +0.01550              0.02699
+HYPERNET         0.6861   0.72305       +0.00568              0.07696
+FASTWEIGHT       0.6787   0.72723       +0.00150              0.23588
+SELFSURGERY      0.6826   0.72281       +0.00591              0.12144
+MORPHACT         0.6813   0.72432       +0.00441              0.13743
+MODULAR_SPLIT    0.6857   0.72029       +0.00843              0.07846
+
+World: 1,712 cases, event rate 13.668%
+Model             AUC    bits lost   bits saved vs SWING   raw p (AUC gain)
+SWING            0.6607   0.55622       +0.00000              -
+DENSE            0.6890   0.54382       +0.01241              -
+PLASTIC          0.6678   0.55547       +0.00075              -
+EVOLUTION        0.7067   0.53512       +0.02110              -
+HYPERNET         0.7031   0.53564       +0.02058              -
+FASTWEIGHT       0.6881   0.54356       +0.01266              -
+SELFSURGERY      0.6918   0.54208       +0.01414              -
+MORPHACT         0.6880   0.54354       +0.01268              -
+MODULAR_SPLIT    0.7093   0.54034       +0.01588              -
+
+Six coins: 14,603 cases, event rate 14.237%
+Model             AUC    bits lost   bits saved vs SWING   raw p (AUC gain)
+SWING            0.5054   0.62926       +0.00000              -
+DENSE            0.4101   0.65638       -0.02712              0.94503
+PLASTIC          0.4211   1.45255       -0.82329              0.87956
+EVOLUTION        0.4671   1.06212       -0.43286              0.63418
+HYPERNET         0.4116   0.90528       -0.27603              0.96352
+FASTWEIGHT       0.4138   0.96759       -0.33834              0.96152
+SELFSURGERY      0.4261   0.87005       -0.24080              0.93203
+MORPHACT         0.4314   0.87737       -0.24812              0.92554
+MODULAR_SPLIT    0.3964   0.83725       -0.20799              0.98651
+
+Transfer: 482,069 cases, event rate 17.867%
+Model             AUC    bits lost   bits saved vs SWING   raw p (AUC gain)
+SWING            0.5190   0.71300       +0.00000              -
+DENSE            0.4587   0.71230       +0.00071              0.98401
+PLASTIC          0.4556   1.53528       -0.82228              0.99850
+EVOLUTION        0.4830   0.90431       -0.19131              0.84208
+HYPERNET         0.4631   0.90847       -0.19547              0.99850
+FASTWEIGHT       0.4503   0.98344       -0.27044              0.97901
+SELFSURGERY      0.4529   0.87872       -0.16572              0.96752
+MORPHACT         0.4620   0.86857       -0.15556              0.95502
+MODULAR_SPLIT    0.4627   0.83337       -0.12037              0.99550
+
+Transfer: delisted: 141,739 cases, event rate 18.123%
+Model             AUC    bits lost   bits saved vs SWING   raw p (AUC gain)
+SWING            0.5112   0.72849       +0.00000              -
+DENSE            0.4445   0.72562       +0.00287              -
+PLASTIC          0.4523   1.67037       -0.94188              -
+EVOLUTION        0.5099   0.94017       -0.21168              -
+HYPERNET         0.4485   0.97087       -0.24238              -
+FASTWEIGHT       0.4429   1.04963       -0.32114              -
+SELFSURGERY      0.4479   0.92526       -0.19677              -
+MORPHACT         0.4524   0.91719       -0.18870              -
+MODULAR_SPLIT    0.4513   0.87498       -0.14648              -
+
+Equities | C: matched constant share | p: unadjusted timing | USD: mean end balance
+Model           growth   C growth   fall    C fall   p(fall) p(growth)   USD
+SWING             2.872    3.077  -52.86%  -61.02%   0.0470  0.9519
+DENSE             2.925    3.047  -53.32%  -60.00%   0.0382  0.7236
+PLASTIC           3.077    3.148  -62.17%  -64.79%   0.0268  0.7160
+EVOLUTION         3.011    3.079  -50.78%  -61.07%   0.0202  0.5838
+HYPERNET          2.909    3.054  -52.09%  -60.15%   0.0404  0.7761
+FASTWEIGHT        2.893    3.061  -54.94%  -60.64%   0.0475  0.8427
+SELFSURGERY       2.946    3.038  -50.63%  -59.93%   0.0317  0.6335
+MORPHACT          2.915    3.051  -50.79%  -60.22%   0.0311  0.7624
+MODULAR_SPLIT     2.898    3.040  -52.47%  -60.18%   0.0344  0.8007
+
+World | C: matched constant share | p: unadjusted timing | USD: mean end balance
+Model           growth   C growth   fall    C fall   p(fall) p(growth)   USD
+SWING             2.667    2.857  -50.73%  -53.60%   0.3459  0.9865   1,439,468
+DENSE             2.676    2.831  -50.36%  -52.99%   0.1471  0.9418   1,452,523
+PLASTIC           2.683    2.742  -48.65%  -50.91%   0.6882  0.8047   1,463,435
+EVOLUTION         2.799    2.955  -49.38%  -55.83%   0.0218  0.9876   1,643,580
+HYPERNET          2.682    2.821  -47.63%  -52.77%   0.0229  0.8947   1,461,372
+FASTWEIGHT        2.785    2.861  -52.82%  -53.69%   0.4594  0.7535   1,619,847
+SELFSURGERY       2.744    2.834  -43.46%  -53.07%   0.0176  0.7141   1,555,512
+MORPHACT          2.713    2.823  -43.12%  -52.81%   0.0188  0.7941   1,507,889
+MODULAR_SPLIT     2.624    2.724  -44.54%  -50.49%   0.0276  0.7976   1,379,740
+
+BTC, mean over delays 0-5 | C: matched constant share | p: unadjusted timing | USD: mean end balance
+Model           growth   C growth   fall    C fall   p(fall) p(growth)   USD
+SWING             1.365    1.760  -64.60%  -68.50%   0.1860  0.8465   391,777
+DENSE             1.365    1.672  -65.22%  -64.52%   0.4536  0.8180   391,679
+PLASTIC           0.012    1.617  -75.48%  -62.17%   0.8903  0.9896   101,982
+EVOLUTION         0.926    1.643  -68.71%  -63.30%   0.7180  0.8742   253,336
+HYPERNET          0.664    1.684  -72.51%  -65.08%   0.7830  0.9542   194,851
+FASTWEIGHT        0.462    1.592  -72.20%  -61.15%   0.8582  0.9554   158,908
+SELFSURGERY       0.592    1.642  -70.30%  -63.26%   0.7059  0.9409   180,915
+MORPHACT          0.442    1.650  -73.50%  -63.59%   0.8915  0.9658   155,847
+MODULAR_SPLIT     0.612    1.651  -75.18%  -63.62%   0.9590  0.9695   184,621
+
+World peaks | last available risk / training frequency for MODULAR_SPLIT
+1998-07-20  0.5372   sessions until -10%: 16
+2000-03-24  0.9205   sessions until -10%: 16
+2007-10-31  0.4799   sessions until -10%: 51
+2011-05-02  0.6179   sessions until -10%: 66
+2020-02-12  0.4201   sessions until -10%: 10
+2021-11-08  0.4508   sessions until -10%: 73
+
+Prefix within tolerance: True
+equity shuffled AUC range: 0.49949 to 0.50090
+six shuffled AUC range: 0.50255 to 0.50961
+transfer shuffled AUC range: 0.49890 to 0.50051

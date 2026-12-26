@@ -1,0 +1,22 @@
+{
+ "cpu": "arm64",
+ "python": "3.14.11",
+ "libraries": {
+  "torch": "2.16.0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1"
+ },
+ "sha256": {
+  "round12/data/x_49_Industry_Portfolios_daily/49_Industry_Portfolios_Daily.csv": "f799b441c3ebc079efe6446ed32cd786647af8d7452a226171d230ac9192cfda",
+  "round12/data/x_Asia_Pacific_ex_Japan_3_Factors_Daily/Asia_Pacific_ex_Japan_3_Factors_Daily.csv": "7622ec1d83483e7e0fe76793a35bd9e8bcbca6d18cf10dc5c6143731b71ffde4",
+  "round12/data/x_Developed_3_Factors_Daily/Developed_3_Factors_Daily.csv": "8794adf4447a986f5b139d1c9aac28ea4d744bd0c075ee042e48b4ba71af2708",
+  "round12/data/x_Europe_3_Factors_Daily/Europe_3_Factors_Daily.csv": "bed911d9614b07b9dabe0c4f1e9f82c564c8e066a430397bd47d3021d55c8a42",
+  "round12/data/x_F-F_Research_Data_Factors_daily/F-F_Research_Data_Factors_daily.csv": "f163a4c7445a82739131913ef6ce4e214f314bf4f8ccd9cdf34deddfc896dab1",
+  "round12/data/x_Japan_3_Factors_Daily/Japan_3_Factors_Daily.csv": "b26d28038739b16e2f201ae73aee7f875364c6b90fe2fbec3dd1dd9d5889b797",
+  "round12/data/x_North_America_3_Factors_Daily/North_America_3_Factors_Daily.csv": "8694e9ad7e6cf8579bf8ae0b45e9a3bacdfc455bd8bec74eb59258cde45f2f85",
+  "round11/data/coins.json": "38d6924e3d381aebcae0b6e613954671485cfc39a176845d49edb160de6cc5ed",
+  "round12/forecasts12-val.pkl": "ef3471369124a35b65491be04a174b3daf8780f2debb5890674501714af8d750",
+  "round12/forecasts12-test.pkl": "68b27b08f4f80901e5a51c656e543c357fc9222cfd2676af249e8852c0c8b4f0"
+ }
+}

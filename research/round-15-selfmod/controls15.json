@@ -1,0 +1,187 @@
+{
+ "candidate": "MODULAR_SPLIT",
+ "primary": {
+  "equity_detection": {
+   "raw": 0.07846076961519241,
+   "auc_gain": 0.017446430174997363,
+   "gate": true,
+   "holm": 0.23538230884557723,
+   "passed": false
+  },
+  "equity_protection": {
+   "raw": 0.03440742763517204,
+   "growth_difference": -0.14259932143920429,
+   "gate": false,
+   "holm": 0.13762971054068815,
+   "passed": false
+  },
+  "crypto_detection": {
+   "raw": 0.9865067466266867,
+   "auc_gain": -0.10897506801371376,
+   "gate": false,
+   "holm": 1.0,
+   "passed": false
+  },
+  "crypto_protection": {
+   "raw": 0.959019686621133,
+   "growth_difference": -1.0391674384693883,
+   "gate": false,
+   "holm": 1.0,
+   "passed": false
+  }
+ },
+ "prefix": {
+  "test": {
+   "models": {
+    "HYPERNET": {
+     "cases": 88060,
+     "max_abs": 0.0,
+     "outside_tolerance": 0
+    },
+    "FASTWEIGHT": {
+     "cases": 88060,
+     "max_abs": 0.0,
+     "outside_tolerance": 0
+    },
+    "SELFSURGERY": {
+     "cases": 88060,
+     "max_abs": 0.0,
+     "outside_tolerance": 0
+    },
+    "MORPHACT": {
+     "cases": 88060,
+     "max_abs": 0.0,
+     "outside_tolerance": 0
+    },
+    "MODULAR_SPLIT": {
+     "cases": 88060,
+     "max_abs": 0.0,
+     "outside_tolerance": 0
+    }
+   },
+   "refits": {
+    "1990": {
+     "rows": 151348,
+     "usual": 0.23389142751693726,
+     "last_label": "1989-12-28"
+    },
+    "1995": {
+     "rows": 163998,
+     "usual": 0.22897230088710785,
+     "last_label": "1994-12-29"
+    },
+    "2000": {
+     "rows": 176598,
+     "usual": 0.22645217180252075,
+     "last_label": "1999-12-27"
+    },
+    "2005": {
+     "rows": 189198,
+     "usual": 0.23315785825252533,
+     "last_label": "2004-12-31"
+    },
+    "2010": {
+     "rows": 201748,
+     "usual": 0.23597756028175354,
+     "last_label": "2009-12-24"
+    },
+    "2015": {
+     "rows": 214348,
+     "usual": 0.23234179615974426,
+     "last_label": "2014-12-29"
+    },
+    "2020": {
+     "rows": 226948,
+     "usual": 0.2302509844303131,
+     "last_label": "2019-12-31"
+    }
+   }
+  },
+  "crypto": {
+   "models": {
+    "HYPERNET": {
+     "cases": 36116,
+     "max_abs": 0.0,
+     "outside_tolerance": 0
+    },
+    "FASTWEIGHT": {
+     "cases": 36116,
+     "max_abs": 0.0,
+     "outside_tolerance": 0
+    },
+    "SELFSURGERY": {
+     "cases": 36116,
+     "max_abs": 0.0,
+     "outside_tolerance": 0
+    },
+    "MORPHACT": {
+     "cases": 36116,
+     "max_abs": 0.0,
+     "outside_tolerance": 0
+    },
+    "MODULAR_SPLIT": {
+     "cases": 36116,
+     "max_abs": 0.0,
+     "outside_tolerance": 0
+    }
+   },
+   "refits": {
+    "2020": {
+     "rows": 795,
+     "usual": 0.19874213635921478,
+     "last_label": "2019-12-31"
+    },
+    "2021": {
+     "rows": 2625,
+     "usual": 0.14742857217788696,
+     "last_label": "2020-12-31"
+    }
+   }
+  }
+ },
+ "shuffled": {
+  "equity": {
+   "cases": 98867,
+   "auc": {
+    "SWING": 0.49948746961427876,
+    "DENSE": 0.5008950066513044,
+    "PLASTIC": 0.50088103193343,
+    "EVOLUTION": 0.4997028441272082,
+    "HYPERNET": 0.5003308853876213,
+    "FASTWEIGHT": 0.5008335234521135,
+    "SELFSURGERY": 0.5000085135760317,
+    "MORPHACT": 0.500083047745519,
+    "MODULAR_SPLIT": 0.5002243492312427
+   }
+  },
+  "six": {
+   "cases": 14603,
+   "auc": {
+    "SWING": 0.504955065399013,
+    "DENSE": 0.5080786112405403,
+    "PLASTIC": 0.5025535387640147,
+    "EVOLUTION": 0.5096086989651346,
+    "HYPERNET": 0.5069764272894264,
+    "FASTWEIGHT": 0.5050044558987389,
+    "SELFSURGERY": 0.5092369836061947,
+    "MORPHACT": 0.5084963181417989,
+    "MODULAR_SPLIT": 0.5063838565116112
+   }
+  },
+  "transfer": {
+   "cases": 482069,
+   "auc": {
+    "SWING": 0.5004281507512686,
+    "DENSE": 0.4999213121091165,
+    "PLASTIC": 0.4988991426742545,
+    "EVOLUTION": 0.49944549700704677,
+    "HYPERNET": 0.5005085140741828,
+    "FASTWEIGHT": 0.49982243338118726,
+    "SELFSURGERY": 0.49979838870152626,
+    "MORPHACT": 0.4999412344348454,
+    "MODULAR_SPLIT": 0.5002516517559714
+   }
+  }
+ },
+ "prefix_passed": true
+}
