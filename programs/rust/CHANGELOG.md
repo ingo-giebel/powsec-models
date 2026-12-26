@@ -2,17 +2,33 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.47.0"
+version: "0.48.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+  - "programs/rust/powsec-cli"
+  - "programs/rust/README.md"
+breaking: true
+```
+
+Upgrades `coupled-nn` to Wave-2 (`schema_version: "0.2.0"`): switches CSR source indices to `u16` (`6` bytes/synapse) with exact L2 cache footprint reporting, splits `ChaCha20Rng` into three SHA-256 domain-separated streams (topology/growth, initial/newborn weights, sample order/permutation), implements three cyclic propagation regimes (`saturating_divisive`, `constant_sum`, `row_l1_contraction`) with hidden+output residual and period-2 oscillation detection plus `hold_on_unsettled` fallback, adds newborn `grace_cycles`, protected I/O, input/output reachability, purged expanding walk-forward OOF NN1->NN2 coupling, multi-day Bellman DP teacher, exact Almeida-Pineda equilibrium gradient alignment solver, `src_*` source-ID channels, 5-minute bar-volume-weighted proxy helper, cryptographic zero-mutation verification for `kappa = 0`, and multi-cutoff truncation/corruption tests.
 
 ## CHG-20261226-001
 

@@ -15,11 +15,35 @@ use rand_chacha::rand_core::{Rng, SeedableRng};
 
 use crate::sha256::sha256_bytes;
 
-/// Independent neural streams; domain-separated from all path/stage samplers.
-pub(crate) fn neural_stream(seed: [u8; 32], stream: u64) -> ChaCha20Rng {
-    let mut rng = ChaCha20Rng::from_seed(seed);
-    rng.set_stream(stream);
-    rng
+/// Versioned domain-separation prefix for coupled neural learner `ChaCha20Rng` keys.
+const NEURAL_KEY_DOMAIN_PREFIX: &[u8; 17] = b"powsec-v2-neural\0";
+
+/// Purpose-separated deterministic `ChaCha20Rng` stream roles for the coupled neural learner.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(crate) enum NeuralStreamRole {
+    /// Stream 1: initial topology, shuffled ring, and neurogenesis edge wiring.
+    TopologyAndGrowth = 1,
+    /// Stream 2: initial sparse weights, readouts, fixed error feedback, and newborn weights.
+    InitialWeights = 2,
+    /// Stream 3: training sample-order scheduling and permuted-target control draws.
+    SampleOrder = 3,
+}
+
+/// Derives an isolated domain-separated `ChaCha20Rng` stream for the coupled neural learner
+/// keyed by `(master_seed, network_id, fold_id, role)` via FIPS 180-4 SHA-256.
+pub(crate) fn neural_role_stream(
+    seed: [u8; 32],
+    network_id: u64,
+    fold_id: u64,
+    role: NeuralStreamRole,
+) -> ChaCha20Rng {
+    let mut preimage = [0u8; 17 + 32 + 8 + 8 + 8];
+    preimage[..17].copy_from_slice(NEURAL_KEY_DOMAIN_PREFIX);
+    preimage[17..49].copy_from_slice(&seed);
+    preimage[49..57].copy_from_slice(&network_id.to_le_bytes());
+    preimage[57..65].copy_from_slice(&fold_id.to_le_bytes());
+    preimage[65..73].copy_from_slice(&(role as u64).to_le_bytes());
+    ChaCha20Rng::from_seed(sha256_bytes(&preimage))
 }
 
 /// Versioned domain-separation prefix for per-`(path, stage, step)` `ChaCha20Rng` keys
@@ -1426,6 +1450,32 @@ mod tests {
                 "k={k}, mean={mean}: got={got}, ref={ref_val}"
             );
             assert_eq!(got.to_bits(), expected_bits, "k={k}, mean={mean}");
+        }
+    }
+
+    #[test]
+    fn neural_role_streams_are_isolated_across_seed_network_fold_and_role() {
+        let seed_a = [0x11; 32];
+        let seed_b = [0x22; 32];
+        let mut topo_1 = neural_role_stream(seed_a, 1, 0, NeuralStreamRole::TopologyAndGrowth);
+        let mut topo_1_replay =
+            neural_role_stream(seed_a, 1, 0, NeuralStreamRole::TopologyAndGrowth);
+        let mut weight_1 = neural_role_stream(seed_a, 1, 0, NeuralStreamRole::InitialWeights);
+        let mut sample_1 = neural_role_stream(seed_a, 1, 0, NeuralStreamRole::SampleOrder);
+        let mut topo_net2 = neural_role_stream(seed_a, 2, 0, NeuralStreamRole::TopologyAndGrowth);
+        let mut topo_fold1 = neural_role_stream(seed_a, 1, 1, NeuralStreamRole::TopologyAndGrowth);
+        let mut topo_seedb = neural_role_stream(seed_b, 1, 0, NeuralStreamRole::TopologyAndGrowth);
+
+        let a = topo_1.next_u64();
+        assert_eq!(a, topo_1_replay.next_u64());
+        for other in [
+            weight_1.next_u64(),
+            sample_1.next_u64(),
+            topo_net2.next_u64(),
+            topo_fold1.next_u64(),
+            topo_seedb.next_u64(),
+        ] {
+            assert_ne!(a, other);
         }
     }
 }

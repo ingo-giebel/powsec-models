@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:powsec-models:schema:coupled-nn-policy:1",
   "title": "Coupled sparse neural trading experiment",
-  "description": "Counts specify hidden units and total synapses including the dense readout. Costs are per side in basis points. Train and test intervals are inclusive and disjoint. The runtime validates dates, graph budgets and minimum ticks.",
+  "description": "Closed policy governing two coupled sparse cyclic neural networks in safe Rust. Counts specify hidden units and total forward synapses including dense readouts. Costs are one-way per side in basis points. Train and test intervals are inclusive and disjoint. Runtime validates dates, u16 CSR node budgets, tick bounds, and OOF embargo geometry.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,8 +17,12 @@
     "growth_edges_per_direction",
     "synapse_prune_fraction",
     "min_synapse_utility",
+    "grace_cycles",
     "min_propagation_ticks",
     "max_propagation_ticks",
+    "propagation_mode",
+    "contraction_rho",
+    "hold_on_unsettled",
     "leak_alpha",
     "stability_epsilon",
     "normalization_epsilon",
@@ -29,6 +33,12 @@
     "initial_bias",
     "feedback_scale",
     "train_cycles",
+    "oof_folds",
+    "oof_embargo_sessions",
+    "teacher_mode",
+    "bellman_discount",
+    "bellman_horizon_sessions",
+    "online_feedback_mode",
     "nn1_learning_rate",
     "nn2_learning_rate",
     "weight_decay",
@@ -47,17 +57,23 @@
     "asset_transaction_costs_bps",
     "initial_wealth",
     "signal_margin_bps",
-    "normalize",
+    "l2_cache_budget_bytes",
+    "almeida_pineda_eval_samples",
+    "almeida_pineda_max_ticks",
     "mask_only",
     "naive",
-    "static_reservoir"
+    "static_reservoir",
+    "permute_targets"
   ],
   "properties": {
     "$schema": {
-      "enum": ["coupled-nn-policy.schema.json", "urn:powsec-models:schema:coupled-nn-policy:1"]
+      "enum": [
+        "coupled-nn-policy.schema.json",
+        "urn:powsec-models:schema:coupled-nn-policy:1"
+      ]
     },
     "schema_version": {
-      "const": "0.1.0"
+      "const": "0.2.0"
     },
     "seed_hex": {
       "type": "string",
@@ -103,15 +119,36 @@
       "minimum": 0,
       "maximum": 100000.0
     },
+    "grace_cycles": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
     "min_propagation_ticks": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 64
+      "maximum": 256
     },
     "max_propagation_ticks": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 64
+      "maximum": 256
+    },
+    "propagation_mode": {
+      "enum": [
+        "saturating_divisive",
+        "constant_sum",
+        "row_l1_contraction",
+        "unnormalized"
+      ]
+    },
+    "contraction_rho": {
+      "type": "number",
+      "minimum": 1e-06,
+      "maximum": 0.999
+    },
+    "hold_on_unsettled": {
+      "type": "boolean"
     },
     "leak_alpha": {
       "type": "number",
@@ -162,6 +199,38 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 16
+    },
+    "oof_folds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 16
+    },
+    "oof_embargo_sessions": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 252
+    },
+    "teacher_mode": {
+      "enum": [
+        "single_day",
+        "bellman_dp"
+      ]
+    },
+    "bellman_discount": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "bellman_horizon_sessions": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 252
+    },
+    "online_feedback_mode": {
+      "enum": [
+        "relative_hold_regret",
+        "loss_only"
+      ]
     },
     "nn1_learning_rate": {
       "type": "number",
@@ -279,8 +348,20 @@
       "minimum": 0,
       "maximum": 100000.0
     },
-    "normalize": {
-      "type": "boolean"
+    "l2_cache_budget_bytes": {
+      "type": "integer",
+      "minimum": 1024,
+      "maximum": 1073741824
+    },
+    "almeida_pineda_eval_samples": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "almeida_pineda_max_ticks": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 512
     },
     "mask_only": {
       "type": "boolean"
@@ -289,6 +370,9 @@
       "type": "boolean"
     },
     "static_reservoir": {
+      "type": "boolean"
+    },
+    "permute_targets": {
       "type": "boolean"
     }
   }

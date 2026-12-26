@@ -2737,3 +2737,37 @@ fn backtest_output_rejects_cyclic_links_and_missing_directory_targets()
     assert!(!tmp.0.join("missing").exists());
     Ok(())
 }
+
+#[test]
+fn cli_coupled_nn_emits_deterministic_wave2_receipt_with_footprint_and_ap()
+-> Result<(), Box<dyn std::error::Error>> {
+    let root = repo_root();
+    let cfg = root.join("configuration/fixtures/coupled-nn-small.json");
+    let panel = root.join("configuration/fixtures/coupled-nn.csv");
+    let mut out1 = Vec::new();
+    let mut out2 = Vec::new();
+    let args = [
+        String::from("coupled-nn"),
+        String::from("--config"),
+        cfg.to_string_lossy().into_owned(),
+        String::from("--panel"),
+        panel.to_string_lossy().into_owned(),
+    ];
+    run_cli_with_writer(&args, &mut out1)?;
+    run_cli_with_writer(&args, &mut out2)?;
+    assert_eq!(out1, out2);
+    let parsed = parse_wire_json_bytes(&out1, 16)?;
+    let obj = parsed.as_object()?;
+    assert_eq!(obj["propagation_mode"].as_str()?, "saturating_divisive");
+    assert_eq!(obj["teacher_mode"].as_str()?, "single_day");
+    assert_eq!(obj["nn2_inputs"].as_u64_exact()?, 17);
+    let fp = obj["memory_footprint"].as_object()?;
+    assert_eq!(fp["l2_cache_budget_bytes"].as_u64_exact()?, 16_777_216);
+    assert_eq!(
+        fp["nn1"].as_object()?["bytes_per_sparse_synapse_hot"].as_f64_finite()?,
+        6.0
+    );
+    let ap1 = obj["almeida_pineda"].as_object()?["nn1"].as_object()?;
+    assert!(ap1["samples"].as_u64_exact()? > 0);
+    Ok(())
+}

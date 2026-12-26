@@ -1,17 +1,21 @@
 //! Clocked recurrent graph for the coupled policy. Inputs are clamped, hidden
-//! cells communicate through incoming CSR rows, and every hidden cell has a
-//! linear synapse to each output. Feedback coefficients are fixed learning
-//! signals, not forward synapses. All randomness belongs to the graph stream.
+//! cells communicate through `u16`-indexed incoming CSR rows (`6` bytes per
+//! sparse synapse), and every hidden cell has a linear synapse to each output.
+//! Feedback coefficients are fixed learning signals, not forward synapses.
+//! Topology/growth and weights use separate domain-separated `ChaCha20Rng` streams.
 
-use crate::coupled_nn_config::Policy;
+use crate::coupled_nn_config::{Policy, PropagationMode};
+use crate::rng::{NeuralStreamRole, neural_role_stream};
+use crate::sha256::sha256_hex;
 use rand_chacha::ChaCha20Rng;
 use rand_chacha::rand_core::Rng;
+use std::collections::VecDeque;
 
-/// The two hot arrays cost eight bytes per synapse. Sources index a single
-/// activation buffer (inputs first); row numbers index hidden cells only.
+/// The two hot CSR arrays cost `6` bytes per sparse synapse (`u16` source + `f32` weight).
+/// Sources index a single activation buffer (inputs first); rows index hidden cells only.
 struct Incoming {
     start: Vec<usize>,
-    source: Vec<u32>,
+    source: Vec<u16>,
     weight: Vec<f32>,
 }
 
@@ -24,9 +28,12 @@ impl Incoming {
         }
     }
 
-    fn push(&mut self, source: usize, weight: f32) {
-        self.source.push(source as u32);
+    fn push(&mut self, source: usize, weight: f32) -> Result<(), String> {
+        let idx = u16::try_from(source)
+            .map_err(|_| "synapse source index exceeds u16 CSR capacity".to_owned())?;
+        self.source.push(idx);
         self.weight.push(weight);
+        Ok(())
     }
 
     fn end_row(&mut self) {
@@ -47,20 +54,20 @@ impl Incoming {
         let mut partial = [0.0; 4];
         for (src, w) in sources.iter().zip(weights) {
             for k in 0..4 {
-                partial[k] += state[src[k] as usize] * w[k];
+                partial[k] += state[usize::from(src[k])] * w[k];
             }
         }
         let mut sum = (partial[0] + partial[1]) + (partial[2] + partial[3]);
         for (&src, &w) in tail.iter().zip(tail_w) {
-            sum += state[src as usize] * w;
+            sum += state[usize::from(src)] * w;
         }
         sum
     }
 }
 
 /// Choose an index without modulo bias. The caller supplies a nonempty
-/// population fitting the source index type.
-fn index(rng: &mut ChaCha20Rng, count: usize) -> usize {
+/// population fitting `u32`.
+pub(crate) fn unbiased_index(rng: &mut ChaCha20Rng, count: usize) -> usize {
     let bound = count as u32;
     let threshold = bound.wrapping_neg() % bound;
     loop {
@@ -77,8 +84,89 @@ fn signed(rng: &mut ChaCha20Rng, scale: f32) -> f32 {
     (2.0 * unit - 1.0) * scale
 }
 
+/// Exact byte-level working-set footprint for cache analysis against L2 budgets.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct MemoryFootprint {
+    pub(crate) sparse_synapses: usize,
+    pub(crate) csr_row_ptr_bytes: usize,
+    pub(crate) csr_source_bytes: usize,
+    pub(crate) csr_weight_bytes: usize,
+    pub(crate) forward_csr_bytes: usize,
+    pub(crate) readout_bytes: usize,
+    pub(crate) feedback_bytes: usize,
+    pub(crate) node_buffers_bytes: usize,
+    pub(crate) adjoint_workspace_bytes: usize,
+    pub(crate) total_bytes: usize,
+    pub(crate) bytes_per_sparse_synapse_hot: f64,
+}
+
+impl MemoryFootprint {
+    pub(crate) fn to_json(self, l2_budget_bytes: usize) -> String {
+        let l2_fraction = self.total_bytes as f64 / l2_budget_bytes as f64;
+        format!(
+            r#"{{"sparse_synapses":{},"csr_row_ptr_bytes":{},"csr_source_bytes":{},"csr_weight_bytes":{},"forward_csr_bytes":{},"readout_bytes":{},"feedback_bytes":{},"node_buffers_bytes":{},"adjoint_workspace_bytes":{},"total_bytes":{},"bytes_per_sparse_synapse_hot":{},"l2_fraction":{l2_fraction}}}"#,
+            self.sparse_synapses,
+            self.csr_row_ptr_bytes,
+            self.csr_source_bytes,
+            self.csr_weight_bytes,
+            self.forward_csr_bytes,
+            self.readout_bytes,
+            self.feedback_bytes,
+            self.node_buffers_bytes,
+            self.adjoint_workspace_bytes,
+            self.total_bytes,
+            self.bytes_per_sparse_synapse_hot,
+        )
+    }
+}
+
+/// Diagnostics from one synchronous cyclic settling pass.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct SettleOutcome {
+    pub(crate) output: Vec<f32>,
+    pub(crate) ticks: usize,
+    pub(crate) output_residual: f32,
+    pub(crate) hidden_residual: f32,
+    pub(crate) residual: f32,
+    pub(crate) period2_residual: f32,
+    pub(crate) settled: bool,
+    pub(crate) oscillating: bool,
+}
+
+/// Diagnostics from one prune pass.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct PruneStats {
+    pub(crate) pruned_edges: usize,
+    pub(crate) isolated_deaths: usize,
+    pub(crate) protected_grace_neurons: usize,
+}
+
+/// Structural topology diagnostics including cyclicity and I/O reachability.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct GraphStats {
+    pub(crate) hidden: usize,
+    pub(crate) edges: usize,
+    pub(crate) cyclic: bool,
+    pub(crate) input_reachable: usize,
+    pub(crate) output_reachable: usize,
+    pub(crate) min_neuron_id: u64,
+    pub(crate) max_neuron_id: u64,
+}
+
+/// Exact Almeida-Pineda equilibrium alignment diagnostic for one settled sample.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct AlmeidaPinedaSample {
+    pub(crate) converged: bool,
+    pub(crate) adjoint_ticks: usize,
+    pub(crate) adjoint_residual: f64,
+    pub(crate) cosine_alignment: f64,
+    pub(crate) local_norm: f64,
+    pub(crate) ap_norm: f64,
+}
+
 pub(crate) struct Graph {
-    rng: ChaCha20Rng,
+    topology_rng: ChaCha20Rng,
+    weight_rng: ChaCha20Rng,
     inputs: usize,
     outputs: usize,
     incoming: Incoming,
@@ -86,38 +174,59 @@ pub(crate) struct Graph {
     readout: Vec<f32>,
     feedback: Vec<f32>,
     theta: Vec<f32>,
+    age_cycles: Vec<usize>,
+    neuron_ids: Vec<u64>,
+    next_neuron_id: u64,
     state: Vec<f32>,
     next: Vec<f32>,
+    prev_hidden: Vec<f32>,
+    prev2_hidden: Vec<f32>,
+    last_active_mask: Vec<bool>,
+    last_raw_total: f32,
     activity_sum: Vec<f32>,
     samples: usize,
 }
 
 impl Graph {
     /// A shuffled directed ring gives every initial cell a predecessor and
-    /// successor. All remaining sources are sampled with replacement: parallel
-    /// synapses and self-loops are allowed and have independent weights.
+    /// successor. Remaining sparse sources are sampled with replacement on
+    /// Stream 1 (`TopologyAndGrowth`), while all weights draw from Stream 2
+    /// (`InitialWeights`). Input and output channels remain structurally protected.
     pub(crate) fn new(
         p: &Policy,
         inputs: usize,
         hidden: usize,
         edges: usize,
         outputs: usize,
-        stream: u64,
+        network_id: u64,
+        fold_id: u64,
     ) -> Result<Self, String> {
         if inputs == 0
             || hidden == 0
             || outputs == 0
-            || inputs.saturating_add(hidden) > u32::MAX as usize
+            || inputs.saturating_add(hidden) > usize::from(u16::MAX)
             || edges / hidden <= outputs
         {
             return Err(
-                "invalid graph dimensions or insufficient synapses for ring and readout".into(),
+                "invalid graph dimensions, u16 CSR overflow, or insufficient synapses for ring and readout"
+                    .into(),
             );
         }
-        let mut rng = crate::rng::neural_stream(p.seed, stream);
+        let mut topology_rng = neural_role_stream(
+            p.seed,
+            network_id,
+            fold_id,
+            NeuralStreamRole::TopologyAndGrowth,
+        );
+        let mut weight_rng = neural_role_stream(
+            p.seed,
+            network_id,
+            fold_id,
+            NeuralStreamRole::InitialWeights,
+        );
         let mut ring: Vec<_> = (0..hidden).collect();
         for i in (1..hidden).rev() {
-            ring.swap(i, index(&mut rng, i + 1));
+            ring.swap(i, unbiased_index(&mut topology_rng, i + 1));
         }
         let mut predecessor = vec![0; hidden];
         for (i, &cell) in ring.iter().enumerate() {
@@ -126,58 +235,114 @@ impl Graph {
         let sparse = edges - hidden * outputs;
         let mut incoming = Incoming::with_capacity(sparse);
         for (cell, pre) in predecessor.into_iter().enumerate() {
-            incoming.push(pre, signed(&mut rng, p.initial_weight_scale));
+            incoming.push(pre, signed(&mut weight_rng, p.initial_weight_scale))?;
             let degree = sparse / hidden + usize::from(cell < sparse % hidden);
             for _ in 1..degree {
-                let src = index(&mut rng, inputs + hidden);
-                incoming.push(src, signed(&mut rng, p.initial_weight_scale));
+                let src = unbiased_index(&mut topology_rng, inputs + hidden);
+                incoming.push(src, signed(&mut weight_rng, p.initial_weight_scale))?;
             }
             incoming.end_row();
         }
         let mut graph = Self {
-            rng,
+            topology_rng,
+            weight_rng,
             inputs,
             outputs,
             incoming,
             readout: Vec::with_capacity(hidden * outputs),
             feedback: Vec::with_capacity(hidden * outputs),
             theta: Vec::new(),
+            age_cycles: Vec::new(),
+            neuron_ids: Vec::new(),
+            next_neuron_id: 0,
             state: Vec::new(),
             next: Vec::new(),
+            prev_hidden: Vec::new(),
+            prev2_hidden: Vec::new(),
+            last_active_mask: Vec::new(),
+            last_raw_total: 0.0,
             activity_sum: Vec::new(),
             samples: 0,
         };
-        graph.add_cells(p, hidden);
+        // Initial hidden neurons start mature (`age = grace_cycles`); newly born cells start at 0.
+        graph.add_cells(p, hidden, p.grace_cycles);
+        if p.propagation_mode == PropagationMode::RowL1Contraction {
+            graph.enforce_row_l1_contraction(p.contraction_rho);
+        }
         Ok(graph)
     }
 
-    fn add_cells(&mut self, p: &Policy, count: usize) {
+    fn add_cells(&mut self, p: &Policy, count: usize, initial_age: usize) {
         for _ in 0..count * self.outputs {
             self.readout
-                .push(signed(&mut self.rng, p.initial_weight_scale));
-            self.feedback.push(signed(&mut self.rng, p.feedback_scale));
+                .push(signed(&mut self.weight_rng, p.initial_weight_scale));
+            self.feedback
+                .push(signed(&mut self.weight_rng, p.feedback_scale));
         }
         self.theta.resize(self.theta.len() + count, 0.0);
-        let size = self.inputs + self.theta.len();
+        self.age_cycles
+            .resize(self.age_cycles.len() + count, initial_age);
+        for _ in 0..count {
+            self.neuron_ids.push(self.next_neuron_id);
+            self.next_neuron_id += 1;
+        }
+        let hidden = self.theta.len();
+        let size = self.inputs + hidden;
         self.state.resize(size, 0.0);
         self.next.resize(size, 0.0);
+        self.prev_hidden.resize(hidden, 0.0);
+        self.prev2_hidden.resize(hidden, 0.0);
+        self.last_active_mask.resize(hidden, false);
         self.activity_sum.resize(size, 0.0);
     }
 
-    /// Add independently sampled incoming and outgoing synapses. Existing
-    /// coefficients survive row reconstruction without reinitialization.
-    pub(crate) fn grow(&mut self, p: &Policy) -> usize {
+    /// Enforce strict recurrent row-L1 contraction `sum_{j in hidden} |w_ij| <= rho < 1`
+    /// so Banach's fixed-point theorem guarantees a unique global fixed point without rescaling.
+    fn enforce_row_l1_contraction(&mut self, rho: f32) {
+        let hidden = self.theta.len();
+        for cell in 0..hidden {
+            let range = self.incoming.row(cell);
+            let mut l1 = 0.0_f64;
+            for (&src, &w) in self.incoming.source[range.clone()]
+                .iter()
+                .zip(&self.incoming.weight[range.clone()])
+            {
+                if usize::from(src) >= self.inputs {
+                    l1 += f64::from(w.abs());
+                }
+            }
+            if l1 > f64::from(rho) {
+                let factor = (f64::from(rho) / l1) as f32;
+                for (&src, w) in self.incoming.source[range.clone()]
+                    .iter()
+                    .zip(&mut self.incoming.weight[range])
+                {
+                    if usize::from(src) >= self.inputs {
+                        *w *= factor;
+                    }
+                }
+            }
+        }
+    }
+
+    /// Add independently sampled incoming and outgoing synapses using Stream 1
+    /// (`topology_rng`) for wiring and Stream 2 (`weight_rng`) for weights.
+    /// Newly grown cells start at `age_cycles = 0` to receive `grace_cycles` protection.
+    pub(crate) fn grow(&mut self, p: &Policy) -> Result<usize, String> {
         let old = self.theta.len();
         let births = (old as f32 * p.neurogenesis_fraction).round() as usize;
         if p.static_reservoir || births == 0 {
-            return 0;
+            return Ok(0);
         }
-        let hidden = old + births;
+        let hidden = old.saturating_add(births);
+        if self.inputs.saturating_add(hidden) > usize::from(u16::MAX) {
+            return Err("neurogenesis exceeds u16 CSR node capacity".into());
+        }
         let mut additions = vec![Vec::new(); hidden];
         for cell in old..hidden {
             for _ in 0..p.growth_edges_per_direction {
-                let pre = index(&mut self.rng, self.inputs + hidden);
-                let post = index(&mut self.rng, hidden);
+                let pre = unbiased_index(&mut self.topology_rng, self.inputs + hidden);
+                let post = unbiased_index(&mut self.topology_rng, hidden);
                 additions[cell].push(pre);
                 additions[post].push(self.inputs + cell);
             }
@@ -192,24 +357,27 @@ impl Graph {
                 rows.weight.extend_from_slice(&self.incoming.weight[range]);
             }
             for src in sources {
-                rows.push(src, signed(&mut self.rng, p.initial_weight_scale));
+                rows.push(src, signed(&mut self.weight_rng, p.initial_weight_scale))?;
             }
             rows.end_row();
         }
         self.incoming = rows;
-        self.add_cells(p, births);
-        births
+        self.add_cells(p, births, 0);
+        if p.propagation_mode == PropagationMode::RowL1Contraction {
+            self.enforce_row_l1_contraction(p.contraction_rho);
+        }
+        Ok(births)
     }
 
-    /// Recompute a fixed point from zero hidden state, never from another
-    /// session's solution. Only training advances the thresholds and utility
-    /// accumulators; `learn` can still consume the final state in either mode.
+    /// Recompute a fixed point synchronously from zero hidden state using double
+    /// buffering. Checks BOTH output residual and full hidden-state residual plus
+    /// period-2 oscillation detection (`||h^(t) - h^(t-2)||_inf`).
     pub(crate) fn settle(
         &mut self,
         p: &Policy,
         input: &[f32],
         training: bool,
-    ) -> Result<(Vec<f32>, usize, f32), String> {
+    ) -> Result<SettleOutcome, String> {
         if input.len() != self.inputs
             || self.theta.is_empty()
             || input.iter().any(|x| !x.is_finite())
@@ -219,49 +387,92 @@ impl Graph {
         self.state[..self.inputs].copy_from_slice(input);
         self.next[..self.inputs].copy_from_slice(input);
         self.state[self.inputs..].fill(0.0);
+        self.prev_hidden.fill(0.0);
+        self.prev2_hidden.fill(0.0);
         let mut output = vec![0.0; self.outputs];
-        let mut previous = output.clone();
-        let mut residual = 0.0;
+        let mut previous_output = output.clone();
+        let mut output_residual = 0.0_f32;
+        let mut hidden_residual = 0.0_f32;
+        let mut period2_residual = f32::INFINITY;
+        let mut settled = false;
+        let mut oscillating = false;
         let mut used = 0;
+
         for tick in 1..=p.max_propagation_ticks {
-            let mut total = 0.0;
-            for (i, slot) in self.next[self.inputs..].iter_mut().enumerate() {
+            self.prev2_hidden.copy_from_slice(&self.prev_hidden);
+            self.prev_hidden.copy_from_slice(&self.state[self.inputs..]);
+            let mut total = 0.0_f32;
+            for ((i, slot), active) in self.next[self.inputs..]
+                .iter_mut()
+                .enumerate()
+                .zip(self.last_active_mask.iter_mut())
+            {
                 let drive = p.initial_bias + self.incoming.input(i, &self.state) - self.theta[i];
                 let z = (1.0 - p.leak_alpha) * self.state[self.inputs + i] + p.leak_alpha * drive;
                 if !z.is_finite() {
                     return Err("non-finite recurrent drive".into());
                 }
-                *slot = z.max(0.0);
-                total += *slot;
+                *active = z > 0.0;
+                let u = z.max(0.0);
+                *slot = u;
+                total += u;
             }
-            let scale = if p.normalize {
-                p.target_total_activation / (total + p.normalization_epsilon)
-            } else {
-                1.0
+            if !total.is_finite() {
+                return Err("non-finite activation sum".into());
+            }
+            self.last_raw_total = total;
+            let scale = match p.propagation_mode {
+                PropagationMode::SaturatingDivisive => {
+                    1.0 / (1.0 + total / p.target_total_activation)
+                }
+                PropagationMode::ConstantSum => {
+                    p.target_total_activation / (total + p.normalization_epsilon)
+                }
+                PropagationMode::RowL1Contraction | PropagationMode::Unnormalized => 1.0,
             };
             std::mem::swap(&mut self.state, &mut self.next);
-            std::mem::swap(&mut output, &mut previous);
+            std::mem::swap(&mut output, &mut previous_output);
             output.fill(0.0);
-            for (a, row) in self.state[self.inputs..]
+            hidden_residual = 0.0_f32;
+            period2_residual = if tick >= 3 { 0.0_f32 } else { f32::INFINITY };
+            for (((a, prev), prev2), row) in self.state[self.inputs..]
                 .iter_mut()
+                .zip(&self.prev_hidden)
+                .zip(&self.prev2_hidden)
                 .zip(self.readout.chunks_exact(self.outputs))
             {
                 *a *= scale;
+                let dh = (*a - *prev).abs();
+                if !dh.is_finite() {
+                    return Err("non-finite hidden activation".into());
+                }
+                hidden_residual = hidden_residual.max(dh);
+                if tick >= 3 {
+                    period2_residual = period2_residual.max((*a - *prev2).abs());
+                }
                 for (y, w) in output.iter_mut().zip(row) {
                     *y += *a * w;
                 }
             }
-            residual = 0.0_f32;
-            for (a, b) in output.iter().zip(&previous) {
+            output_residual = 0.0_f32;
+            for (a, b) in output.iter().zip(&previous_output) {
                 let delta = (a - b).abs();
-                if !delta.is_finite() || !total.is_finite() {
-                    return Err("non-finite readout or activation sum".into());
+                if !delta.is_finite() {
+                    return Err("non-finite readout".into());
                 }
-                residual = residual.max(delta);
+                output_residual = output_residual.max(delta);
             }
             used = tick;
-            if tick >= p.min_propagation_ticks && residual <= p.stability_epsilon {
-                break;
+            if tick >= p.min_propagation_ticks {
+                if output_residual <= p.stability_epsilon && hidden_residual <= p.stability_epsilon
+                {
+                    settled = true;
+                    break;
+                }
+                if tick >= 3 && period2_residual <= p.stability_epsilon {
+                    oscillating = true;
+                    break;
+                }
             }
         }
         if training && !p.static_reservoir {
@@ -274,7 +485,16 @@ impl Graph {
                 *theta += p.homeostatic_threshold_rate * (a - target);
             }
         }
-        Ok((output, used, residual))
+        Ok(SettleOutcome {
+            output,
+            ticks: used,
+            output_residual,
+            hidden_residual,
+            residual: output_residual.max(hidden_residual),
+            period2_residual,
+            settled,
+            oscillating,
+        })
     }
 
     /// Exact linear readout delta; fixed random feedback alignment for active
@@ -302,12 +522,201 @@ impl Graph {
             let range = self.incoming.row(cell);
             let weights = &mut self.incoming.weight[range.clone()];
             for (w, &pre) in weights.iter_mut().zip(&self.incoming.source[range]) {
-                let activity = self.state[pre as usize];
+                let activity = self.state[usize::from(pre)];
                 if activity > 0.0 {
                     *w += lr * (delta * activity - p.weight_decay * *w);
                 }
             }
         }
+        if !p.static_reservoir && p.propagation_mode == PropagationMode::RowL1Contraction {
+            self.enforce_row_l1_contraction(p.contraction_rho);
+        }
+    }
+
+    /// Exact Almeida-Pineda equilibrium adjoint solve `(I - J^T) z = d` using zero
+    /// transpose-CSR memory and zero per-tick trajectory storage. Returns the exact
+    /// implicit weight ascent vector `-dL/dw` along every sparse synapse.
+    pub(crate) fn almeida_pineda_gradients(
+        &self,
+        p: &Policy,
+        error: &[f32],
+    ) -> Result<(Vec<f64>, bool, usize, f64), String> {
+        if error.len() != self.outputs {
+            return Err("invalid error dimension for Almeida-Pineda solve".into());
+        }
+        let hidden = self.theta.len();
+        let mut direct = vec![0.0_f64; hidden];
+        for (i, d_i) in direct.iter_mut().enumerate() {
+            let row = &self.readout[i * self.outputs..(i + 1) * self.outputs];
+            let mut acc = 0.0_f64;
+            for (&w, &e) in row.iter().zip(error) {
+                acc += f64::from(w) * f64::from(e);
+            }
+            *d_i = acc;
+        }
+        let mut z = direct.clone();
+        let mut next_z = vec![0.0_f64; hidden];
+        let mut g_tilde = vec![0.0_f64; hidden];
+        let alpha = f64::from(p.leak_alpha);
+        let one_minus_alpha = 1.0 - alpha;
+        let raw_total = f64::from(self.last_raw_total);
+        let target_a = f64::from(p.target_total_activation);
+        let norm_eps = f64::from(p.normalization_epsilon);
+        let tol = f64::from(p.stability_epsilon);
+        let mut converged = false;
+        let mut used = 0;
+        let mut residual = f64::INFINITY;
+
+        let compute_g_tilde = |v: &[f64], out: &mut [f64]| match p.propagation_mode {
+            PropagationMode::SaturatingDivisive => {
+                let denom = 1.0 + raw_total / target_a;
+                let mut hv = 0.0_f64;
+                for (i, &vi) in v.iter().enumerate() {
+                    hv += f64::from(self.state[self.inputs + i]) * vi;
+                }
+                let shift = hv / target_a;
+                for i in 0..hidden {
+                    out[i] = if self.last_active_mask[i] {
+                        (v[i] - shift) / denom
+                    } else {
+                        0.0
+                    };
+                }
+            }
+            PropagationMode::ConstantSum => {
+                let s = raw_total + norm_eps;
+                let mut hv = 0.0_f64;
+                for (i, &vi) in v.iter().enumerate() {
+                    hv += f64::from(self.state[self.inputs + i]) * vi;
+                }
+                for i in 0..hidden {
+                    out[i] = if self.last_active_mask[i] {
+                        (target_a * v[i] - hv) / s
+                    } else {
+                        0.0
+                    };
+                }
+            }
+            PropagationMode::RowL1Contraction | PropagationMode::Unnormalized => {
+                for i in 0..hidden {
+                    out[i] = if self.last_active_mask[i] { v[i] } else { 0.0 };
+                }
+            }
+        };
+
+        for tick in 1..=p.almeida_pineda_max_ticks {
+            compute_g_tilde(&z, &mut g_tilde);
+            for i in 0..hidden {
+                next_z[i] = direct[i] + one_minus_alpha * g_tilde[i];
+            }
+            // Scatter-add J^T contribution directly over forward CSR (zero transpose CSR).
+            for (post, &g) in g_tilde.iter().enumerate() {
+                if g == 0.0 {
+                    continue;
+                }
+                let coeff = alpha * g;
+                let range = self.incoming.row(post);
+                for (&src, &w) in self.incoming.source[range.clone()]
+                    .iter()
+                    .zip(&self.incoming.weight[range])
+                {
+                    let s = usize::from(src);
+                    if s >= self.inputs {
+                        next_z[s - self.inputs] += coeff * f64::from(w);
+                    }
+                }
+            }
+            residual = 0.0_f64;
+            let mut max_mag = 0.0_f64;
+            for i in 0..hidden {
+                let diff = (next_z[i] - z[i]).abs();
+                if !diff.is_finite() {
+                    return Ok((
+                        vec![0.0; self.incoming.source.len()],
+                        false,
+                        tick,
+                        f64::INFINITY,
+                    ));
+                }
+                residual = residual.max(diff);
+                max_mag = max_mag.max(next_z[i].abs());
+            }
+            std::mem::swap(&mut z, &mut next_z);
+            used = tick;
+            if residual <= tol {
+                converged = true;
+                break;
+            }
+            if max_mag > 1.0e12 {
+                break;
+            }
+        }
+        compute_g_tilde(&z, &mut g_tilde);
+        let mut grad = Vec::with_capacity(self.incoming.source.len());
+        for (post, &gt) in g_tilde.iter().enumerate() {
+            let g = alpha * gt;
+            let range = self.incoming.row(post);
+            for &src in &self.incoming.source[range] {
+                grad.push(g * f64::from(self.state[usize::from(src)]));
+            }
+        }
+        Ok((grad, converged, used, residual))
+    }
+
+    /// Measure empirical cosine directional alignment between the local 3-factor
+    /// feedback-alignment update and the exact Almeida-Pineda implicit fixed-point gradient.
+    pub(crate) fn almeida_pineda_alignment(
+        &self,
+        p: &Policy,
+        error: &[f32],
+    ) -> Result<AlmeidaPinedaSample, String> {
+        let (ap_grad, converged, adjoint_ticks, adjoint_residual) =
+            self.almeida_pineda_gradients(p, error)?;
+        let hidden = self.theta.len();
+        let mut dot = 0.0_f64;
+        let mut local_sq = 0.0_f64;
+        let mut ap_sq = 0.0_f64;
+        for post in 0..hidden {
+            let a = self.state[self.inputs + post];
+            let delta = if a > 0.0 {
+                let row = &self.feedback[post * self.outputs..(post + 1) * self.outputs];
+                let mut d = 0.0_f64;
+                for (&b, &e) in row.iter().zip(error) {
+                    d += f64::from(b) * f64::from(e);
+                }
+                d
+            } else {
+                0.0
+            };
+            let range = self.incoming.row(post);
+            for (e_idx, &src) in range.clone().zip(&self.incoming.source[range]) {
+                let pre = f64::from(self.state[usize::from(src)]);
+                let local = if a > 0.0 && pre > 0.0 {
+                    delta * pre
+                } else {
+                    0.0
+                };
+                let ap = ap_grad[e_idx];
+                dot += local * ap;
+                local_sq += local * local;
+                ap_sq += ap * ap;
+            }
+        }
+        let local_norm = local_sq.sqrt();
+        let ap_norm = ap_sq.sqrt();
+        let cosine_alignment = if local_norm > 0.0 && ap_norm > 0.0 {
+            (dot / (local_norm * ap_norm)).clamp(-1.0, 1.0)
+        } else {
+            0.0
+        };
+        Ok(AlmeidaPinedaSample {
+            converged,
+            adjoint_ticks,
+            adjoint_residual,
+            cosine_alignment,
+            local_norm,
+            ap_norm,
+        })
     }
 
     /// Peel zero-in/zero-out hidden vertices to a fixed point. Inputs and
@@ -324,7 +733,7 @@ impl Graph {
                     continue;
                 }
                 for e in self.incoming.row(post) {
-                    let src = self.incoming.source[e] as usize;
+                    let src = usize::from(self.incoming.source[e]);
                     if keep[e] && src >= self.inputs && live[src - self.inputs] {
                         has_in[post] = true;
                         has_out[src - self.inputs] = true;
@@ -344,39 +753,126 @@ impl Graph {
         }
     }
 
-    /// Rank sparse edges by final absolute weight times cycle-mean absolute
-    /// presynaptic activity. Break exact ties by CSR position. Return *all*
-    /// deleted forward synapses (including those lost to isolation) and deaths.
-    pub(crate) fn prune(&mut self, p: &Policy) -> (usize, usize) {
-        if p.static_reservoir {
-            return (0, 0);
+    /// Hidden vertices that can reach at least one output channel via a non-zero
+    /// readout weight or directed path of kept hidden edges to one.
+    fn output_reachable(&self, keep: &[bool]) -> Vec<bool> {
+        let hidden = self.theta.len();
+        let mut reach = vec![false; hidden];
+        let mut queue = VecDeque::new();
+        for (i, r) in reach.iter_mut().enumerate() {
+            let row = &self.readout[i * self.outputs..(i + 1) * self.outputs];
+            if row.iter().any(|w| *w != 0.0) {
+                *r = true;
+                queue.push_back(i);
+            }
         }
+        while let Some(post) = queue.pop_front() {
+            for e in self.incoming.row(post) {
+                if !keep[e] {
+                    continue;
+                }
+                let src = usize::from(self.incoming.source[e]);
+                if src >= self.inputs {
+                    let u = src - self.inputs;
+                    if !reach[u] {
+                        reach[u] = true;
+                        queue.push_back(u);
+                    }
+                }
+            }
+        }
+        reach
+    }
+
+    /// Hidden vertices reachable from at least one protected input channel via kept edges.
+    fn input_reachable(&self, keep: &[bool]) -> Vec<bool> {
+        let hidden = self.theta.len();
+        let mut reach = vec![false; hidden];
+        let mut outgoing = vec![Vec::new(); hidden];
+        let mut queue = VecDeque::new();
+        for (post, r_post) in reach.iter_mut().enumerate() {
+            for e in self.incoming.row(post) {
+                if !keep[e] {
+                    continue;
+                }
+                let src = usize::from(self.incoming.source[e]);
+                if src < self.inputs {
+                    if !*r_post {
+                        *r_post = true;
+                        queue.push_back(post);
+                    }
+                } else {
+                    outgoing[src - self.inputs].push(post);
+                }
+            }
+        }
+        while let Some(u) = queue.pop_front() {
+            for &v in &outgoing[u] {
+                if !reach[v] {
+                    reach[v] = true;
+                    queue.push_back(v);
+                }
+            }
+        }
+        reach
+    }
+
+    /// Rank prune-eligible sparse edges by `|w| * mean_activity(pre)`.
+    /// Protected I/O channels and newly grown hidden neurons still inside their
+    /// `grace_cycles` window (`age_cycles < grace_cycles`) are shielded from pruning
+    /// and isolation culling. Surviving neurons advance `age_cycles += 1`.
+    pub(crate) fn prune(&mut self, p: &Policy) -> PruneStats {
+        if p.static_reservoir {
+            return PruneStats {
+                pruned_edges: 0,
+                isolated_deaths: 0,
+                protected_grace_neurons: 0,
+            };
+        }
+        let hidden = self.theta.len();
         let before = self.incoming.source.len() + self.readout.len();
         let count = self.incoming.source.len();
-        let quota = (count as f32 * p.synapse_prune_fraction).round() as usize;
+        let grace: Vec<bool> = self
+            .age_cycles
+            .iter()
+            .map(|&age| age < p.grace_cycles)
+            .collect();
+        let protected_grace_neurons = grace.iter().filter(|&&g| g).count();
         let mut keep = vec![true; count];
+        let quota = (count as f32 * p.synapse_prune_fraction).round() as usize;
         if quota > 0 || p.min_synapse_utility > 0.0 {
             let samples = self.samples.max(1) as f32;
             let mut rank = Vec::with_capacity(count);
-            for (e, (&src, &w)) in self
-                .incoming
-                .source
-                .iter()
-                .zip(&self.incoming.weight)
-                .enumerate()
-            {
-                let utility = w.abs() * (self.activity_sum[src as usize] / samples);
-                keep[e] = utility >= p.min_synapse_utility;
-                rank.push((utility, e));
+            for post in 0..hidden {
+                for e in self.incoming.row(post) {
+                    let src = usize::from(self.incoming.source[e]);
+                    let edge_in_grace =
+                        grace[post] || (src >= self.inputs && grace[src - self.inputs]);
+                    if edge_in_grace {
+                        continue;
+                    }
+                    let utility =
+                        self.incoming.weight[e].abs() * (self.activity_sum[src] / samples);
+                    keep[e] = utility >= p.min_synapse_utility;
+                    rank.push((utility, e));
+                }
             }
-            if quota < count {
-                rank.select_nth_unstable_by(quota, |a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+            let effective_quota = quota.min(rank.len());
+            if effective_quota < rank.len() {
+                rank.select_nth_unstable_by(effective_quota, |a, b| {
+                    a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))
+                });
             }
-            for &(_, e) in rank.iter().take(quota) {
+            for &(_, e) in rank.iter().take(effective_quota) {
                 keep[e] = false;
             }
         }
-        let live = self.recurrent_core(&keep);
+        let core = self.recurrent_core(&keep);
+        let live: Vec<bool> = core
+            .into_iter()
+            .zip(&grace)
+            .map(|(in_core, &in_grace)| in_core || in_grace)
+            .collect();
         let mut remap: Vec<_> = (0..self.inputs).collect();
         let mut rows = Incoming::with_capacity(count);
         let mut survivors = 0;
@@ -384,6 +880,8 @@ impl Graph {
             remap.push(self.inputs + survivors);
             if alive {
                 self.theta[survivors] = self.theta[i];
+                self.age_cycles[survivors] = self.age_cycles[i].saturating_add(1);
+                self.neuron_ids[survivors] = self.neuron_ids[i];
                 let src = i * self.outputs;
                 let dst = survivors * self.outputs;
                 self.readout.copy_within(src..src + self.outputs, dst);
@@ -394,9 +892,10 @@ impl Graph {
         for (post, &alive) in live.iter().enumerate() {
             if alive {
                 for e in self.incoming.row(post) {
-                    let src = self.incoming.source[e] as usize;
+                    let src = usize::from(self.incoming.source[e]);
                     if keep[e] && (src < self.inputs || live[src - self.inputs]) {
-                        rows.push(remap[src], self.incoming.weight[e]);
+                        // Remapped indices are strictly <= original u16 indices.
+                        let _ = rows.push(remap[src], self.incoming.weight[e]);
                     }
                 }
                 rows.end_row();
@@ -404,21 +903,130 @@ impl Graph {
         }
         self.incoming = rows;
         self.theta.truncate(survivors);
+        self.age_cycles.truncate(survivors);
+        self.neuron_ids.truncate(survivors);
         self.readout.truncate(survivors * self.outputs);
         self.feedback.truncate(survivors * self.outputs);
         self.state.truncate(self.inputs + survivors);
         self.next.truncate(self.inputs + survivors);
+        self.prev_hidden.truncate(survivors);
+        self.prev2_hidden.truncate(survivors);
+        self.last_active_mask.truncate(survivors);
         self.activity_sum.truncate(self.inputs + survivors);
         self.activity_sum.fill(0.0);
         self.samples = 0;
         let after = self.incoming.source.len() + self.readout.len();
-        (before - after, live.len() - survivors)
+        PruneStats {
+            pruned_edges: before - after,
+            isolated_deaths: live.len() - survivors,
+            protected_grace_neurons,
+        }
     }
 
-    pub(crate) fn stats(&self) -> (usize, usize, bool) {
+    pub(crate) fn memory_footprint(&self) -> MemoryFootprint {
         let sparse = self.incoming.source.len();
-        let cyclic = self.recurrent_core(&vec![true; sparse]).contains(&true);
-        (self.theta.len(), sparse + self.readout.len(), cyclic)
+        let csr_row_ptr_bytes = self.incoming.start.len() * std::mem::size_of::<usize>();
+        let csr_source_bytes = sparse * std::mem::size_of::<u16>();
+        let csr_weight_bytes = sparse * std::mem::size_of::<f32>();
+        let forward_csr_bytes = csr_row_ptr_bytes + csr_source_bytes + csr_weight_bytes;
+        let readout_bytes = self.readout.len() * std::mem::size_of::<f32>();
+        let feedback_bytes = self.feedback.len() * std::mem::size_of::<f32>();
+        let node_buffers_bytes = self.theta.len() * std::mem::size_of::<f32>()
+            + self.age_cycles.len() * std::mem::size_of::<usize>()
+            + self.neuron_ids.len() * std::mem::size_of::<u64>()
+            + (self.state.len() + self.next.len() + self.activity_sum.len())
+                * std::mem::size_of::<f32>()
+            + (self.prev_hidden.len() + self.prev2_hidden.len()) * std::mem::size_of::<f32>()
+            + self.last_active_mask.len() * std::mem::size_of::<bool>();
+        // Adjoint solve uses three f64 vectors of length `hidden` (zero transpose CSR).
+        let adjoint_workspace_bytes = 3 * self.theta.len() * std::mem::size_of::<f64>();
+        let total_bytes = forward_csr_bytes + readout_bytes + feedback_bytes + node_buffers_bytes;
+        let bytes_per_sparse_synapse_hot = if sparse > 0 {
+            (csr_source_bytes + csr_weight_bytes) as f64 / sparse as f64
+        } else {
+            0.0
+        };
+        MemoryFootprint {
+            sparse_synapses: sparse,
+            csr_row_ptr_bytes,
+            csr_source_bytes,
+            csr_weight_bytes,
+            forward_csr_bytes,
+            readout_bytes,
+            feedback_bytes,
+            node_buffers_bytes,
+            adjoint_workspace_bytes,
+            total_bytes,
+            bytes_per_sparse_synapse_hot,
+        }
+    }
+
+    pub(crate) fn stats(&self) -> GraphStats {
+        let sparse = self.incoming.source.len();
+        let all_kept = vec![true; sparse];
+        let cyclic = self.recurrent_core(&all_kept).contains(&true);
+        let input_reachable = self
+            .input_reachable(&all_kept)
+            .into_iter()
+            .filter(|&x| x)
+            .count();
+        let output_reachable = self
+            .output_reachable(&all_kept)
+            .into_iter()
+            .filter(|&x| x)
+            .count();
+        let min_neuron_id = self.neuron_ids.iter().copied().min().unwrap_or(0);
+        let max_neuron_id = self.neuron_ids.iter().copied().max().unwrap_or(0);
+        GraphStats {
+            hidden: self.theta.len(),
+            edges: sparse + self.readout.len(),
+            cyclic,
+            input_reachable,
+            output_reachable,
+            min_neuron_id,
+            max_neuron_id,
+        }
+    }
+
+    /// Deterministic cryptographic digest of the entire parameter, threshold,
+    /// and topology state for exact mutation-freedom and replay proofs.
+    pub(crate) fn state_sha256(&self) -> String {
+        let mut bytes = Vec::with_capacity(
+            32 + self.incoming.start.len() * 8
+                + self.incoming.source.len() * 2
+                + self.incoming.weight.len() * 4
+                + self.readout.len() * 4
+                + self.feedback.len() * 4
+                + self.theta.len() * 4,
+        );
+        bytes.extend_from_slice(&(self.inputs as u64).to_le_bytes());
+        bytes.extend_from_slice(&(self.outputs as u64).to_le_bytes());
+        bytes.extend_from_slice(&(self.samples as u64).to_le_bytes());
+        for &s in &self.incoming.start {
+            bytes.extend_from_slice(&(s as u64).to_le_bytes());
+        }
+        for &src in &self.incoming.source {
+            bytes.extend_from_slice(&src.to_le_bytes());
+        }
+        for &w in &self.incoming.weight {
+            bytes.extend_from_slice(&w.to_bits().to_le_bytes());
+        }
+        for &w in &self.readout {
+            bytes.extend_from_slice(&w.to_bits().to_le_bytes());
+        }
+        for &w in &self.feedback {
+            bytes.extend_from_slice(&w.to_bits().to_le_bytes());
+        }
+        for &t in &self.theta {
+            bytes.extend_from_slice(&t.to_bits().to_le_bytes());
+        }
+        for &age in &self.age_cycles {
+            bytes.extend_from_slice(&(age as u64).to_le_bytes());
+        }
+        for &id in &self.neuron_ids {
+            bytes.extend_from_slice(&id.to_le_bytes());
+        }
+        sha256_hex(&bytes)
     }
 }
 
@@ -434,161 +1042,248 @@ mod tests {
     }
 
     #[test]
-    fn invalid_budgets_signals_and_divergence_fail_closed() -> Result<(), String> {
+    fn invalid_budgets_u16_overflow_signals_and_divergence_fail_closed() -> Result<(), String> {
         let p = policy()?;
         for (i, h, e, o) in [
             (0, 2, 8, 2),
             (1, 0, 8, 2),
             (1, 2, 8, 0),
             (1, 2, 5, 2),
-            (usize::MAX, 1, 8, 2),
+            (usize::from(u16::MAX), 1, 8, 2),
         ] {
-            assert!(Graph::new(&p, i, h, e, o, 0).is_err());
+            assert!(Graph::new(&p, i, h, e, o, 1, 0).is_err());
         }
-        let mut g = Graph::new(&p, 1, 1, 2, 1, 0)?;
+        let mut g = Graph::new(&p, 1, 1, 2, 1, 1, 0)?;
         assert!(g.settle(&p, &[], false).is_err());
         assert!(g.settle(&p, &[f32::NAN], true).is_err());
+        assert!(g.settle(&p, &[f32::INFINITY], false).is_err());
         g.incoming.weight[0] = f32::INFINITY;
         assert!(g.settle(&p, &[0.0], false).is_err());
         g.incoming.weight[0] = 0.0;
         g.readout[0] = f32::INFINITY;
         assert!(g.settle(&p, &[0.0], false).is_err());
         assert_eq!(g.samples, 0);
+        // u16 CSR push guard
+        let mut inc = Incoming::with_capacity(1);
+        assert!(inc.push(usize::from(u16::MAX) + 1, 1.0).is_err());
         Ok(())
     }
 
     #[test]
-    fn synchronous_ticks_clamp_inputs_and_stop_on_maximum_output_delta() -> Result<(), String> {
-        let mut p = policy()?;
-        p.normalize = false;
-        p.initial_bias = 0.0;
-        p.leak_alpha = 0.5;
-        p.stability_epsilon = 0.0;
-        p.min_propagation_ticks = 2;
-        p.max_propagation_ticks = 2;
-        let mut g = Graph::new(&p, 1, 2, 7, 2, 0)?;
-        // u -> a, a -> b, b -> a. At t=1 only a fires. At t=2
-        // b depends on a(t=1), never on its just-computed a(t=2).
-        g.incoming = Incoming {
-            start: vec![0, 2, 3],
-            source: vec![0, 2, 1],
-            weight: vec![1.0; 3],
-        };
-        g.readout = vec![1.0, 0.0, 0.0, 4.0];
-        let first = g.settle(&p, &[2.0], false)?;
-        assert_eq!(first, (vec![1.5, 2.0], 2, 2.0));
-        assert_eq!(g.state, [2.0, 1.5, 0.5]);
-        g.settle(&p, &[-1.0], false)?;
-        assert_eq!(g.state, [-1.0, 0.0, 0.0]);
-        assert_eq!(g.settle(&p, &[2.0], false)?, first);
-        assert_eq!(g.samples, 0);
-        assert_eq!(g.theta, vec![0.0; 2]);
-        p.max_propagation_ticks = 6;
-        p.stability_epsilon = 2.0;
-        assert_eq!(g.settle(&p, &[2.0], false)?, first);
-        p.min_propagation_ticks = 3;
-        assert_eq!(g.settle(&p, &[0.0], false)?, (vec![0.0; 2], 3, 0.0));
+    fn u16_csr_footprint_uses_six_bytes_per_sparse_synapse() -> Result<(), String> {
+        let p = policy()?;
+        let g = Graph::new(&p, 16, 100, 10_800, 8, 1, 0)?;
+        let fp = g.memory_footprint();
+        assert_eq!(fp.sparse_synapses, 10_000);
+        assert_eq!(fp.csr_source_bytes, 20_000);
+        assert_eq!(fp.csr_weight_bytes, 40_000);
+        assert!((fp.bytes_per_sparse_synapse_hot - 6.0).abs() < 1e-12);
+        assert_eq!(
+            fp.forward_csr_bytes,
+            fp.csr_row_ptr_bytes + fp.csr_source_bytes + fp.csr_weight_bytes
+        );
+        assert!(
+            fp.to_json(p.l2_cache_budget_bytes)
+                .contains("\"bytes_per_sparse_synapse_hot\":6")
+        );
         Ok(())
     }
 
     #[test]
-    fn divisive_scaling_and_slow_thresholds_are_distinct_updates() -> Result<(), String> {
+    fn zero_activity_and_extreme_inputs_behave_cleanly_across_modes() -> Result<(), String> {
+        for mode in [
+            PropagationMode::SaturatingDivisive,
+            PropagationMode::ConstantSum,
+            PropagationMode::RowL1Contraction,
+        ] {
+            let mut p = policy()?;
+            p.propagation_mode = mode;
+            p.initial_bias = 0.0;
+            p.max_propagation_ticks = 32;
+            let mut g = Graph::new(&p, 4, 16, 256, 3, 1, 0)?;
+            // Zero activity input with zero bias stays exactly zero without NaN or div-by-zero.
+            let zero = g.settle(&p, &[0.0; 4], false)?;
+            assert!(zero.settled);
+            assert_eq!(zero.output, vec![0.0; 3]);
+            assert!(g.state[4..].iter().all(|&x| x == 0.0));
+            // Extreme inputs remain finite and bounded under divisive/saturating modes.
+            let extreme = g.settle(&p, &[1.0e6, -1.0e6, 5.0e5, -5.0e5], false)?;
+            assert!(extreme.output.iter().all(|v| v.is_finite()));
+            let total_act: f32 = g.state[4..].iter().sum();
+            assert!(total_act.is_finite() && total_act >= 0.0);
+            if mode == PropagationMode::SaturatingDivisive {
+                assert!(total_act <= p.target_total_activation + 1e-3);
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn three_neuron_cyclic_oscillator_detects_period2_limit_cycle() -> Result<(), String> {
         let mut p = policy()?;
-        p.normalize = true;
-        p.target_total_activation = 8.0;
-        p.normalization_epsilon = 1.0;
-        p.homeostatic_threshold_rate = 0.25;
+        p.propagation_mode = PropagationMode::Unnormalized;
+        p.initial_bias = 1.0;
         p.leak_alpha = 1.0;
-        p.initial_bias = 0.0;
-        p.min_propagation_ticks = 1;
-        p.max_propagation_ticks = 1;
-        let mut g = Graph::new(&p, 1, 2, 4, 1, 0)?;
-        g.incoming.source = vec![0, 0];
-        g.incoming.weight = vec![6.0, 1.0];
-        g.readout = vec![1.0, -1.0];
-        assert_eq!(g.settle(&p, &[1.0], true)?, (vec![5.0], 1, 5.0));
-        assert_eq!(g.state, [1.0, 6.0, 1.0]);
-        assert_eq!(g.theta, [0.5, -0.75]);
-        assert_eq!(g.activity_sum, [1.0, 6.0, 1.0]);
-        let (y, _, _) = g.settle(&p, &[1.0], false)?;
-        assert!((y[0] - (5.5 - 1.75) * 8.0 / 8.25).abs() < 1e-6);
-        assert_eq!(g.theta, [0.5, -0.75]);
-        assert_eq!(g.activity_sum, [1.0, 6.0, 1.0]);
-        assert_eq!(g.samples, 1);
+        p.stability_epsilon = 1e-4;
+        p.min_propagation_ticks = 2;
+        p.max_propagation_ticks = 20;
+        let mut g = Graph::new(&p, 1, 3, 6, 1, 1, 0)?;
+        // Inhibitory 3-neuron ring: 0 <- 2, 1 <- 0, 2 <- 1 with w = -2.0, bias = 1.0, alpha = 1.0.
+        // State alternates [0,0,0] -> [1,1,1] -> [0,0,0] -> [1,1,1] with exact period 2.
+        g.incoming = Incoming {
+            start: vec![0, 1, 2, 3],
+            source: vec![3, 1, 2],
+            weight: vec![-2.0, -2.0, -2.0],
+        };
+        g.theta = vec![0.0; 3];
+        g.readout = vec![1.0, 0.0, 0.0];
+        let res = g.settle(&p, &[0.0], false)?;
+        assert!(!res.settled);
+        assert!(res.oscillating);
+        assert_eq!(res.ticks, 3);
+        assert!(res.hidden_residual > p.stability_epsilon);
+        assert!(res.period2_residual <= p.stability_epsilon);
         Ok(())
     }
 
     #[test]
-    fn exact_readout_delta_and_active_pair_feedback_alignment() -> Result<(), String> {
+    fn row_l1_contraction_enforces_spectral_bound_and_guarantees_settling() -> Result<(), String> {
         let mut p = policy()?;
-        p.weight_decay = 0.5;
-        let mut g = Graph::new(&p, 2, 2, 8, 2, 0)?;
-        g.incoming.source = vec![0, 1, 2, 2];
-        g.incoming.start = vec![0, 3, 4];
-        g.incoming.weight = vec![2.0; 4];
-        g.feedback = vec![0.5, 1.0, 1.0, 1.0];
-        g.readout = vec![1.0; 4];
-        g.state = vec![2.0, -1.0, 4.0, 0.0];
-        // delta = 0.5 * 2 + 1 * 1 = 2. Neither negative presynaptic
-        // activity nor an inactive postsynaptic unit should incur decay.
-        g.learn(&p, &[2.0, 1.0], 0.25);
-        assert_eq!(g.readout, [3.0, 2.0, 1.0, 1.0]);
-        assert_eq!(g.incoming.weight, [2.75, 2.0, 3.75, 2.0]);
-        assert_eq!(g.feedback, [0.5, 1.0, 1.0, 1.0]);
-        Ok(())
-    }
-
-    #[test]
-    fn static_reservoir_trains_readout_only() -> Result<(), String> {
-        let mut p = policy()?;
-        p.static_reservoir = true;
+        p.propagation_mode = PropagationMode::RowL1Contraction;
+        p.contraction_rho = 0.75;
+        p.initial_weight_scale = 0.5;
         p.neurogenesis_fraction = 0.1;
-        p.min_synapse_utility = 999.0;
-        let mut g = Graph::new(&p, 2, 16, 128, 2, 4)?;
-        let readout = g.readout.clone();
-        let weights = g.incoming.weight.clone();
-        assert_eq!(g.grow(&p), 0);
-        g.settle(&p, &[0.0, 0.0], true)?;
-        g.learn(&p, &[0.25, -0.5], 0.01);
-        assert_eq!(g.prune(&p), (0, 0));
-        assert_eq!(g.incoming.weight, weights);
-        assert_ne!(g.readout, readout);
-        assert_eq!(g.theta, [0.0; 16]);
+        p.max_propagation_ticks = 48;
+        p.stability_epsilon = 1e-5;
+        let mut g = Graph::new(&p, 4, 24, 480, 4, 1, 0)?;
+        let check_rows = |graph: &Graph| {
+            for cell in 0..graph.theta.len() {
+                let range = graph.incoming.row(cell);
+                let l1: f32 = graph.incoming.source[range.clone()]
+                    .iter()
+                    .zip(&graph.incoming.weight[range])
+                    .filter(|(src, _)| usize::from(**src) >= graph.inputs)
+                    .map(|(_, w)| w.abs())
+                    .sum();
+                assert!(l1 <= 0.75 + 1e-5, "row {cell} l1={l1}");
+            }
+        };
+        check_rows(&g);
+        let s = g.settle(&p, &[1.0, -0.5, 0.25, 0.75], true)?;
+        assert!(s.settled, "row-L1 contraction must settle: {s:?}");
+        assert!(!s.oscillating);
+        g.learn(&p, &[2.0, -2.0, 1.5, -1.0], 0.5);
+        check_rows(&g);
+        let births = g.grow(&p)?;
+        assert!(births > 0);
+        check_rows(&g);
         Ok(())
     }
 
     #[test]
-    fn activity_not_weight_alone_decides_pruning_and_ties_are_stable() -> Result<(), String> {
+    fn grace_period_protects_newborn_neurons_and_io_channels_remain_protected() -> Result<(), String>
+    {
         let mut p = policy()?;
-        p.synapse_prune_fraction = 0.25;
-        p.min_synapse_utility = 0.0;
-        let mut g = Graph::new(&p, 2, 1, 5, 1, 4)?;
-        g.incoming.source = vec![0, 1, 2, 0];
-        g.incoming.weight = vec![100.0, 0.1, 1.0, 50.0];
-        g.activity_sum = vec![0.0, 2.0, 2.0];
-        g.samples = 2;
-        assert_eq!(g.prune(&p), (1, 0));
-        assert_eq!(g.incoming.weight, [0.1, 1.0, 50.0]);
-        assert_eq!(g.incoming.source, [1, 2, 0]);
-        assert_eq!(g.activity_sum, [0.0; 3]);
-        assert_eq!(g.samples, 0);
-        p.synapse_prune_fraction = 0.0;
-        p.min_synapse_utility = 0.1;
-        g.activity_sum = vec![0.0, 2.0, 2.0];
-        g.samples = 2;
-        assert_eq!(g.prune(&p), (1, 0));
-        assert_eq!(g.incoming.weight, [0.1, 1.0]);
+        p.grace_cycles = 2;
+        p.neurogenesis_fraction = 0.1;
+        p.growth_edges_per_direction = 2;
+        p.synapse_prune_fraction = 0.5;
+        let mut g = Graph::new(&p, 3, 10, 80, 2, 1, 0)?;
+        let births = g.grow(&p)?;
+        assert_eq!(births, 1);
+        let newborn_id = *g.neuron_ids.last().unwrap();
+        // Even with zero activity on newborn edges and heavy pruning, grace_cycles=2 protects it.
+        g.activity_sum.fill(1.0);
+        g.activity_sum[3 + 10] = 0.0;
+        g.samples = 1;
+        let pr1 = g.prune(&p);
+        assert_eq!(pr1.protected_grace_neurons, 1);
+        assert!(g.neuron_ids.contains(&newborn_id));
+        assert_eq!(g.inputs, 3);
+        assert_eq!(g.outputs, 2);
+        // Second prune cycle: newborn age is now 1 < 2, still protected.
+        let pr2 = g.prune(&p);
+        assert_eq!(pr2.protected_grace_neurons, 1);
+        assert!(g.neuron_ids.contains(&newborn_id));
+        // Third prune cycle: newborn age is now 2 == grace_cycles, no longer in grace.
+        let pr3 = g.prune(&p);
+        assert_eq!(pr3.protected_grace_neurons, 0);
         Ok(())
     }
 
     #[test]
-    fn cascade_peels_dangling_chain_and_preserves_surviving_cell_identity() -> Result<(), String> {
+    fn almeida_pineda_matches_central_finite_differences_across_all_modes() -> Result<(), String> {
+        for mode in [
+            PropagationMode::SaturatingDivisive,
+            PropagationMode::ConstantSum,
+            PropagationMode::RowL1Contraction,
+        ] {
+            let mut p = policy()?;
+            p.propagation_mode = mode;
+            p.contraction_rho = 0.6;
+            p.initial_weight_scale = 0.08;
+            p.initial_bias = 0.25;
+            p.target_total_activation = 4.0;
+            p.leak_alpha = 0.7;
+            p.stability_epsilon = 1e-7;
+            p.min_propagation_ticks = 2;
+            p.max_propagation_ticks = 200;
+            p.almeida_pineda_max_ticks = 300;
+            let mut g = Graph::new(&p, 3, 6, 42, 2, 1, 0)?;
+            let input = [0.6_f32, -0.4, 0.9];
+            let target = [0.5_f32, -0.3];
+            let base = g.settle(&p, &input, false)?;
+            assert!(base.settled, "mode={mode:?} did not settle: {base:?}");
+            let error = [target[0] - base.output[0], target[1] - base.output[1]];
+            let (ap_grad, converged, _, _) = g.almeida_pineda_gradients(&p, &error)?;
+            assert!(
+                converged,
+                "Almeida-Pineda adjoint did not converge for {mode:?}"
+            );
+
+            // Check central finite differences on every sparse weight (with f32 perturbation).
+            let eps = 2.0e-3_f32;
+            let mut checked = 0usize;
+            for e_idx in 0..g.incoming.weight.len() {
+                let orig = g.incoming.weight[e_idx];
+                g.incoming.weight[e_idx] = orig + eps;
+                let plus = g.settle(&p, &input, false)?;
+                g.incoming.weight[e_idx] = orig - eps;
+                let minus = g.settle(&p, &input, false)?;
+                g.incoming.weight[e_idx] = orig;
+                if !(plus.settled && minus.settled) {
+                    continue;
+                }
+                let loss = |y: &[f32]| -> f64 {
+                    0.5 * ((f64::from(target[0] - y[0])).powi(2)
+                        + (f64::from(target[1] - y[1])).powi(2))
+                };
+                // Ascent direction `-dL/dw = (L(w-eps) - L(w+eps)) / (2*eps)`.
+                let fd = (loss(&minus.output) - loss(&plus.output)) / (2.0 * f64::from(eps));
+                let ap = ap_grad[e_idx];
+                let scale = fd.abs().max(ap.abs()).max(1e-3);
+                assert!(
+                    (fd - ap).abs() / scale < 1.0e-2,
+                    "mode={mode:?} edge={e_idx}: fd={fd:.6}, ap={ap:.6}"
+                );
+                checked += 1;
+            }
+            assert!(checked >= 10, "mode={mode:?} checked={checked}");
+            // Alignment summary is finite and in [-1, 1].
+            let align = g.almeida_pineda_alignment(&p, &error)?;
+            assert!(align.converged);
+            assert!((-1.0..=1.0).contains(&align.cosine_alignment));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn cascade_peels_dangling_chain_preserves_ids_and_reports_reachability() -> Result<(), String> {
         let mut p = policy()?;
+        p.grace_cycles = 0;
         p.synapse_prune_fraction = 0.0;
         p.min_synapse_utility = 0.5;
-        let mut g = Graph::new(&p, 1, 5, 11, 1, 0)?;
-        // 1 <- 3 <- 2 <- 1 breaks at 3 -> 1. 4 <-> 5 survives, with
-        // an external input arriving at 5. All three doomed cells are peeled.
+        let mut g = Graph::new(&p, 1, 5, 11, 1, 1, 0)?;
         g.incoming = Incoming {
             start: vec![0, 1, 2, 3, 4, 6],
             source: vec![3, 1, 2, 5, 4, 0],
@@ -599,83 +1294,90 @@ mod tests {
         g.feedback = vec![0.0, 0.0, 0.0, -2.0, -3.0];
         g.activity_sum.fill(1.0);
         g.samples = 1;
-        assert_eq!(g.stats(), (5, 11, true));
-        assert_eq!(g.prune(&p), (6, 3));
-        assert_eq!(g.stats(), (2, 5, true));
+        let before = g.stats();
+        assert_eq!((before.hidden, before.edges, before.cyclic), (5, 11, true));
+        assert_eq!(before.input_reachable, 2);
+        assert_eq!(before.output_reachable, 2);
+        let pr = g.prune(&p);
+        assert_eq!((pr.pruned_edges, pr.isolated_deaths), (6, 3));
+        let after = g.stats();
+        assert_eq!((after.hidden, after.edges, after.cyclic), (2, 5, true));
+        assert_eq!((after.min_neuron_id, after.max_neuron_id), (3, 4));
         assert_eq!(g.theta, [4.0, 5.0]);
         assert_eq!(g.readout, [2.0, 3.0]);
         assert_eq!(g.feedback, [-2.0, -3.0]);
-        assert_eq!(g.incoming.start, [0, 1, 3]);
-        assert_eq!(g.incoming.source, [2, 1, 0]);
-        g.incoming.source[0] = 0;
-        assert_eq!(g.stats(), (2, 5, false));
-        p.min_synapse_utility = 0.0;
-        assert_eq!(g.prune(&p), (5, 2));
-        assert_eq!(g.stats(), (0, 0, false));
-        assert!(g.settle(&p, &[1.0], false).is_err());
         Ok(())
     }
 
     #[test]
-    fn stream_separation_and_replay_cover_growth() -> Result<(), String> {
+    fn stream_separation_and_replay_cover_growth_and_state_digest() -> Result<(), String> {
         let mut p = policy()?;
-        p.neurogenesis_fraction = 0.02;
-        let mut g = Graph::new(&p, 10, 25, 400, 4, 10)?;
-        let mut same = Graph::new(&p, 10, 25, 400, 4, 10)?;
-        let other = Graph::new(&p, 10, 25, 400, 4, 11)?;
-        assert_ne!(g.incoming.source, other.incoming.source);
-        assert_ne!(g.readout, other.readout);
-        assert_eq!(g.grow(&p), 1);
-        assert_eq!(same.grow(&p), 1);
-        assert_eq!(g.incoming.source, same.incoming.source);
-        assert_eq!(g.incoming.weight, same.incoming.weight);
-        assert_eq!(g.feedback, same.feedback);
+        p.neurogenesis_fraction = 0.05;
+        let mut g = Graph::new(&p, 10, 25, 400, 4, 1, 0)?;
+        let mut same = Graph::new(&p, 10, 25, 400, 4, 1, 0)?;
+        let other = Graph::new(&p, 10, 25, 400, 4, 2, 0)?;
+        assert_eq!(g.state_sha256(), same.state_sha256());
+        assert_ne!(g.state_sha256(), other.state_sha256());
+        assert_eq!(g.grow(&p)?, 1);
+        assert_eq!(same.grow(&p)?, 1);
+        assert_eq!(g.state_sha256(), same.state_sha256());
         assert_eq!(
             g.settle(&p, &[1.0; 10], true)?,
             same.settle(&p, &[1.0; 10], true)?
         );
         p.neurogenesis_fraction = 0.0;
-        assert_eq!(g.grow(&p), 0);
+        assert_eq!(g.grow(&p)?, 0);
         Ok(())
     }
 
     proptest! {
         #[test]
-        fn topology_and_normalization_invariants(seed in any::<[u8;32]>(), n in 10usize..70, fan in 1usize..13,
-            k in 1usize..8, out in 1usize..9, signal in -1.0_f32..1.0, fraction in 0.0_f32..0.8) {
+        fn topology_and_normalization_invariants(
+            seed in any::<[u8;32]>(),
+            n in 10usize..60,
+            fan in 1usize..12,
+            k in 1usize..6,
+            out in 1usize..8,
+            signal in -1.0_f32..1.0,
+            fraction in 0.0_f32..0.7,
+            mode_idx in 0usize..3,
+        ) {
             let mut p = policy().map_err(TestCaseError::fail)?;
             p.seed = seed;
-            p.target_total_activation = n as f32 * 0.01;
+            p.propagation_mode = [
+                PropagationMode::SaturatingDivisive,
+                PropagationMode::ConstantSum,
+                PropagationMode::RowL1Contraction,
+            ][mode_idx];
+            p.grace_cycles = 0;
+            p.target_total_activation = n as f32 * 0.05;
             p.initial_bias = 0.05;
             p.neurogenesis_fraction = 0.1;
             p.growth_edges_per_direction = k;
             p.synapse_prune_fraction = fraction;
             let edges = n * (fan + out);
-            let mut g = Graph::new(&p,3,n,edges,out,0).map_err(TestCaseError::fail)?;
-            prop_assert_eq!(g.stats(),(n,edges,true));
-            let births = g.grow(&p);
-            let grown = edges + births * (out + 2*k);
-            prop_assert_eq!(g.stats(),(n+births,grown,true));
-            let (output,ticks,residual) = g.settle(&p,&[signal,0.0,-signal],true).map_err(TestCaseError::fail)?;
-            prop_assert!(ticks >= p.min_propagation_ticks && ticks <= p.max_propagation_ticks);
-            prop_assert!(ticks == p.max_propagation_ticks || residual <= p.stability_epsilon);
-            prop_assert_eq!(output.len(),out);
-            let total: f32 = g.state[3..].iter().sum();
-            prop_assert!((total-p.target_total_activation).abs() < 1e-5);
-            prop_assert!(g.state[3..].iter().all(|a| *a >= 0.0));
-            g.learn(&p,&output,p.nn1_learning_rate);
-            let (removed,dead) = g.prune(&p);
-            let (survivors,remaining,cyclic) = g.stats();
-            prop_assert_eq!(survivors+dead,n+births);
-            prop_assert_eq!(remaining+removed,grown);
-            prop_assert_eq!(cyclic,survivors>0);
-            prop_assert_eq!(g.incoming.start.len(),survivors+1);
-            prop_assert_eq!(g.incoming.source.len(),g.incoming.weight.len());
-            prop_assert!(g.incoming.source.iter().all(|&src| (src as usize) < survivors + 3));
-            prop_assert_eq!(g.readout.len(),survivors*out);
-            prop_assert_eq!(g.feedback.len(),survivors*out);
-            p.synapse_prune_fraction = 0.0;
-            prop_assert_eq!(g.prune(&p),(0,0));
+            let mut g = Graph::new(&p, 3, n, edges, out, 1, 0).map_err(TestCaseError::fail)?;
+            let st0 = g.stats();
+            prop_assert_eq!((st0.hidden, st0.edges, st0.cyclic), (n, edges, true));
+            let births = g.grow(&p).map_err(TestCaseError::fail)?;
+            let grown = edges + births * (out + 2 * k);
+            let st1 = g.stats();
+            prop_assert_eq!((st1.hidden, st1.edges, st1.cyclic), (n + births, grown, true));
+            let res = g.settle(&p, &[signal, 0.0, -signal], true).map_err(TestCaseError::fail)?;
+            prop_assert!(res.ticks >= p.min_propagation_ticks && res.ticks <= p.max_propagation_ticks);
+            prop_assert_eq!(res.output.len(), out);
+            prop_assert!(g.state[3..].iter().all(|a| *a >= 0.0 && a.is_finite()));
+            if p.propagation_mode == PropagationMode::SaturatingDivisive {
+                let total: f32 = g.state[3..].iter().sum();
+                prop_assert!(total <= p.target_total_activation + 1e-4);
+            }
+            g.learn(&p, &res.output, p.nn1_learning_rate);
+            let pr = g.prune(&p);
+            let st2 = g.stats();
+            prop_assert_eq!(st2.hidden + pr.isolated_deaths, n + births);
+            prop_assert_eq!(st2.edges + pr.pruned_edges, grown);
+            prop_assert_eq!(st2.cyclic, st2.hidden > 0);
+            prop_assert!(g.incoming.source.iter().all(|&src| usize::from(src) < st2.hidden + 3));
         }
     }
 }

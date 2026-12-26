@@ -2,17 +2,35 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "config"
+scope:
+  - "configuration/coupled-nn-policy.json"
+  - "configuration/coupled-nn-policy.schema.json"
+  - "configuration/mutation-policy.json"
+  - "configuration/fixtures"
+  - "configuration/README.md"
+breaking: true
+```
+
+Upgrades [coupled-nn-policy.schema.json](coupled-nn-policy.schema.json) and [coupled-nn-policy.json](coupled-nn-policy.json) to `schema_version: "0.2.0"`, replacing boolean `normalize` with explicit `propagation_mode` (`saturating_divisive`, `constant_sum`, `row_l1_contraction`, `unnormalized`), adding `contraction_rho`, `hold_on_unsettled`, `grace_cycles`, `oof_folds`, `oof_embargo_sessions`, `teacher_mode` (`single_day`, `bellman_dp`), `bellman_discount`, `bellman_horizon_sessions`, `online_feedback_mode` (`relative_hold_regret`, `loss_only`), `l2_cache_budget_bytes`, `almeida_pineda_eval_samples`, `almeida_pineda_max_ticks`, and `permute_targets`, setting primary training to the complete unmasked `2015-01-02..2019-12-31` window with capacity selected strictly in nested pre-2020 validation, and registering `coupled_nn*.rs` (new `coupled-nn` scope) and `coupled_nn_cmd.rs` (inside `powsec-cli`) in [mutation-policy.json](mutation-policy.json).
 
 ## CHG-20261226-001
 

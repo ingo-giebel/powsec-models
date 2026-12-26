@@ -1,34 +1,57 @@
-Round 20 | coupled sparse recurrent policy | 2026-12-26
+Round 20 (Wave-2) | safe-Rust coupled cyclic grow-and-prune dual-NN study | 2026-12-27
 
-Not blind: prior rounds saw this path (including a roughly 6.8x BTC close-to-close
-return in Round 17). No hyperparameter search, stopping by outcome, or replacement
-of bad seeds. Hash of this plan records content, not independent proof of timing.
-PSM-REQ-001/002/008: Rust implements features, network and step-local portfolio;
-configuration supplies tunings, receipt pins inputs and seeded ChaCha20 streams.
-Python translates local source formats and independently replays research controls.
+KNOWN HISTORICAL PATH DISCLOSURE:
+2020-01-02 through 2026-12-23 is a known historical evaluation path examined in
+prior rounds (Rounds 1-17, including a ~6.6x BTC return). No hyperparameter
+tuning, stopping by outcome, or seed replacement on >= 2020-01-02 is permitted.
+All architecture capacity, propagation tick caps, and learning-rate settings
+were selected strictly inside nested pre-2020 validation (train 2015-01-02..2017-12-29,
+validate 2018-01-02..2019-12-31, label_maturity_ts <= 2019-12-31).
 
-Train two chronological passes 2012-01-03..2019-12-31. Evaluate prequentially
-2020-01-02..2026-12-23. Prior completed sessions only. Start USD 100000 at the
-first morning, default to bills if no signal; charge entry, sale and purchase,
-mark at final evening, no liquidation. One-way bps BTC/world/bills = 20/5/2.
-Use 5-minute volume-weighted BTC bar typical prices, not trade VWAP. World
-intraday values are proxies, revised macro vintages are possible. Report source
-gaps, do not manufacture prices for missing BTC sessions in the feature history.
+DATA, CLOCKS & LEDGER CONTRACT:
+- Disjoint 16-bucket 756-session lookback: [1,1,1,1,1,1,5,10,15,21,42,63,84,126,132,252]
+  (requires 757 price levels). Primary training starts 2015-01-02 (1,258 complete
+  unmasked sessions through 2019-12-31); 2012-01-03..2019-12-31 masked sensitivity
+  (2,012 sessions) carries explicit availability masks, observation ages, and
+  source IDs (src_btc, src_msci, src_tbill) plus a mask-only baseline.
+- Explicit 4-timestamp causality: info_cutoff_ts < decision_ts (09:29 ET) <
+  execution_ts (09:30 ET) < label_maturity_ts (16:00 ET or 13:00 ET half days).
+- BTC execution uses 5-minute bar-volume-weighted typical price proxy
+  sum((H+L+C)/3 * vol_5m)/sum(vol_5m), explicitly NOT true tick/USD VWAP.
+- Strictly step-local, prefix-invariant self-financing ledger starting at USD 100,000;
+  one-way fees BTC/MSCI(URTH)/BIL = 20/5/2 bps; HOLD mutates zero shares at 0 fee;
+  cost stress at 0x, 1x, 2.5x, 5x; execution delay 0..5 sessions; BIL, SHY, Cash
+  (0% return), and pre-URTH MSCI vs dividend-adjusted URTH kept explicitly distinct.
 
-Primary: terminal net wealth by ChaCha20 seeds 01, 02, 03 (each byte repeated
-32 times). Compare paired coupled vs NN1-only and frozen, BTC/world/bills passive,
-and a trailing 200-session BTC moving average vs bills. Show zero through five
-additional sessions' delay on fixed target sequences, with paired within-seed
-mean differences. Separately stress fees 0/1/2.5/5 times on fixed targets.
-For every seed also disable normalization, switch to a static reservoir, use
-standard BTC open/close, substitute SHY, change training start to July 2013
-and January 2015, and use mask/age alone. Retrain on a 2022-12-30 source cut;
-require zero prefix differences, not just equal final allocations.
+ARCHITECTURE & CONTROLS:
+- Safe Rust (`unsafe_code = "forbid"`) with u16-indexed CSR (`6` B/synapse hot arrays)
+  and explicit L2 working-set report relative to Apple Silicon 16 MiB cluster L2
+  (both regularized primary 512/128 and full-scale 10,000/1,000,000 benchmark).
+- Three deterministic SHA-256 domain-separated ChaCha20Rng streams:
+  (1) topology/growth, (2) initial/newborn weights, (3) sample order & target permutation.
+- Three cyclic settling regimes compared empirically across all 3 seeds (01, 02, 03):
+  (a) saturating_divisive u/(1+sum/A) [Primary], (b) constant_sum [Ablation],
+  (c) row_l1_contraction sum_j |w_ij| <= 0.85 [Reference]. Synchronous double-buffered
+  updates check both output and hidden-state residuals plus period-2 oscillation detection,
+  pass unsettled flag + residual + tick fraction to NN2, and fall back to HOLD when unsettled.
+- Protected I/O channels, grace_cycles = 1 for newborn hidden neurons, cyclicity peeling,
+  input/output reachability, purged expanding walk-forward OOF NN1->NN2 coupling
+  (5 folds, 5-session embargo), exact Almeida-Pineda implicit fixed-point gradient alignment.
+- Primary teacher: single-day cost-aware relative-to-HOLD switching utility; variant:
+  multi-day finite-horizon discounted Bellman DP cost-amortized optimal path teacher.
+- Online test tri-comparison: frozen (kappa = 0, verified zero state mutation via SHA-256),
+  online loss-only (kappa > 0), and online symmetric relative-to-HOLD regret (kappa > 0).
+- Mandatory per-seed comparators: (a) equal-sized fixed random cyclic network without growth,
+  (b) Ridge regression on identical 756-day inputs, (c) permuted training targets,
+  (d) STATEFUL_HYSTERESIS_NET on identical panel & ledger, (e) NN1-only, passive BTC/URTH/BIL/SHY/Cash, MA200.
 
-Paired timing null: all common nonzero circular shifts of candidate and NN1-only
-against original returns. Random trader null: 10000 independent traders with
-the candidate switch count and uniform other-asset choices, random switch dates,
-uniform initial holdings; NumPy PCG64 seed 20. Upper tails with +1, Holm across
-both tests and three seeds. Success requires beating NN1 and best passive in all
-seeds at zero and mean lag, and all adjusted p < .05. Other contrasts descriptive.
-Report first results even on failure. No out-of-market or investibility claim.
+PRIMARY INFERENCE & CAUSALITY ACCEPTANCE:
+- Pre-specified primary family (9 tests across 3 seeds x 3 tests, joint Holm alpha = 0.05):
+  (1) paired exact circular shifts vs NN1-only, (2) paired circular time-block bootstrap
+  (block L = 21 sessions, 4,000 replicates; L = 63 sensitivity reported) vs equal-sized
+  fixed random cyclic network, (3) turnover-matched random traders (10,000 replicates, PCG64 seed 20).
+- Success requires beating best passive and NN1-only in all 3 seeds at 0 and mean 0-5d lag
+  with all 9 joint Holm-adjusted p < 0.05. Report all first results honestly even on failure.
+- Hard causality proof: multi-cutoff (2021-12-31 and 2022-12-30) raw-data truncation AND
+  massive post-cutoff raw-data corruption must yield bit-for-bit identical features, cycles,
+  pre-test state hashes, decisions, and wealth through each cutoff (0.0 USD delta).

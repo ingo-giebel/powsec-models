@@ -2,11 +2,11 @@
 title: "PoW Security Models Rust root"
 document_type: "readme"
 status: "current"
-version: "0.5.0"
+version: "0.6.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -16,7 +16,7 @@ This directory is the language root of the primary `rust` implementation in PoW 
 
 The released `v2.0.0` workspace supplies the coupled engine and Sobol analysis. For the `v2.1.0` target, `M3` adds `powsec-cli backtest` and the [backtest policy](../../configuration/backtest-policy.json) that controls the scorecard, ablations, and early-warning evaluation. The [mutation policy](../../configuration/mutation-policy.json) selects affected tests relative to `v2.0.0`. The [M4 paper](../../paper/README.md) uses the resulting data and figures and documents the replay command.
 
-For `M5`, `powsec-cli coupled-nn --config <PATH> --panel <CSV>` trains the two recurrent graphs in `powsec-core` and prints a deterministic JSON receipt with per-session decisions, clocks and balances. Use the [explicit policy](../../configuration/coupled-nn-policy.json) and the [round-20-coupled-rust](../../research/round-20-coupled-rust/README.md). The [small configuration](../../configuration/fixtures/coupled-nn-small.json) and [synthetic panel](../../configuration/fixtures/coupled-nn.csv) exercise the entire command without market data.
+For `M5`, `powsec-cli coupled-nn --config <PATH> --panel <CSV>` trains two coupled sparse cyclic graphs in `powsec-core` (`u16`-indexed CSR at `6` bytes/synapse, three SHA-256 domain-separated `ChaCha20Rng` streams, three cyclic settling regimes with hidden+output residual and period-2 oscillation checks, protected I/O and grace period, purged expanding walk-forward OOF NN1->NN2 coupling, single-day and multi-day Bellman DP teachers, and exact Almeida-Pineda fixed-point gradient alignment) and emits a deterministic JSON receipt with L2 cache footprint, cryptographic model-state hashes, clocks, and daily balances. Use the [explicit policy](../../configuration/coupled-nn-policy.json) and [round-20-coupled-rust](../../research/round-20-coupled-rust/README.md). The [small configuration](../../configuration/fixtures/coupled-nn-small.json) and [synthetic panel](../../configuration/fixtures/coupled-nn.csv) exercise the entire command without market data.
 
 ## 1. Contents
 

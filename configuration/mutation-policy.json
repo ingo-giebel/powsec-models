@@ -459,12 +459,29 @@
       "timeout_seconds": 300
     },
     {
+      "scope_id": "coupled-nn",
+      "package": "powsec-core",
+      "files": [
+        "programs/rust/powsec-core/src/coupled_nn.rs",
+        "programs/rust/powsec-core/src/coupled_nn_config.rs",
+        "programs/rust/powsec-core/src/coupled_nn_data.rs",
+        "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+      ],
+      "test_tool": "nextest",
+      "include_lib_tests": true,
+      "include_bin_tests": false,
+      "test_targets": [],
+      "timeout_seconds": 300,
+      "include_workspace_cli_tests": true
+    },
+    {
       "scope_id": "powsec-cli",
       "package": "powsec-cli",
       "files": [
         "programs/rust/powsec-cli/src/backtest.rs",
         "programs/rust/powsec-cli/src/backtest_policy.rs",
         "programs/rust/powsec-cli/src/backtest_svg.rs",
+        "programs/rust/powsec-cli/src/coupled_nn_cmd.rs",
         "programs/rust/powsec-cli/src/lib.rs",
         "programs/rust/powsec-cli/src/main.rs"
       ],

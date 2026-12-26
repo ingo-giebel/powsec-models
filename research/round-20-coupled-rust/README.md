@@ -2,60 +2,99 @@
 title: "PoW Security Models Round 20 coupled networks"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models Round 20 coupled networks
 
-**The coupled policy did not pass.** All three seeds held Treasury bills for all `1,754` sessions, turning `$100,000` into `$121,085` with a `0.209%` maximum drawdown. Bitcoin reached `$660,731`, world shares `$223,184` and a simple Bitcoin/bills moving-average rule `$626,864`. The coupled policy made no switches even after `1,093` delayed learning updates per seed. Its low drawdown reflects the asset it held, not demonstrated timing skill. These are historical simulations on a previously examined path, not blind evidence or trading advice.
+**The coupled cyclic dual-NN policy did not pass.** Fixing Wave-1's 4-tick constant-sum non-settling defect with saturating divisive normalization (`u / (1 + sum / A)`), a 32-tick cap, purged expanding walk-forward out-of-fold (OOF) NN1-to-NN2 coupling, and regularized capacity selected strictly inside nested pre-2020 validation (`<= 2019-12-31`) raised test-time settling from `0.0%` to `100.0%` across all three normalization regimes (`0` limit-cycle oscillations, `0` unsettled `HOLD` fallbacks) and enabled active switching (`165`, `568`, and `143` switches across seeds `01`, `02`, and `03`). On the **known historical evaluation path** (`2020-01-02` through `2026-12-23`, previously examined in Rounds 1–17 and therefore not blind out-of-sample evidence), `$100,000` ended at `$135,603`, `$108,686`, and `$236,440` (`-40.17%`, `-50.22%`, and `-30.90%` maximum drawdown). Although all three seeds beat NN1-only argmax (`$45,639`, `$91,300`, `$129,807`), all finished far below passive Bitcoin (`$660,731`) and the 200-session BTC/BIL moving-average rule (`$626,864`), none cleared joint Holm significance across the pre-specified 9-test family (`Holm p = 0.7896–1.0000`), and both permuted training targets (`$113,605`, `$200,345`, `$228,511`) and mask+age+source-ID-only runs (`$145,121`, `$123,054`, `$279,566`) achieved comparable wealth. These are historical simulations, not blind evidence or investment advice.
 
-## 1. Results
+## 1. Per-Seed Results Across Variants and Mandatory Baselines
 
-Table 1 shows how the result changed when we altered one component. The three seeds repeat the indicated hexadecimal byte 32 times. The July 2013 outlier was not selected as a replacement for the planned start.
+Every architecture, capacity budget, tick cap, and learning rate was selected strictly inside nested pre-2020 validation (`train 2015-01-02..2017-12-29`, `validate 2018-01-02..2019-12-31`, `label_maturity_ts <= 2019-12-31`) prior to evaluating `2020–2026`. The three seeds repeat the indicated hexadecimal byte 32 times (`01`, `02`, `03`).
 
-**Table 1.** End wealth in USD at zero added delay on January 2, 2020 through December 23, 2026. All variants use two full training cycles and the same starting capital and fee schedule. SHY replaces BIL in the bond slot.
+**Table 1.** Per-seed terminal net wealth (USD from `$100,000`), maximum drawdown, switches, mean `0–5` session fixed-call lag wealth, and settling rates on `2020-01-02` through `2026-12-23`.
 
-| Variant | Seed `01` | Seed `02` | Seed `03` |
-|---|---:|---:|---:|
-| Coupled | 121,085 | 121,085 | 121,085 |
-| Frozen test | 121,085 | 121,085 | 121,085 |
-| NN1 argmax | 25,164 | 224,478 | 104,872 |
-| No divisive normalization | 121,085 | 121,085 | 121,085 |
-| Fixed random reservoir, readouts learn | 130,254 | 112,963 | 121,085 |
-| Standard Bitcoin open/close | 121,085 | 121,085 | 121,085 |
-| SHY | 113,286 | 113,286 | 113,286 |
-| July 2013 start | 825,325 | 121,085 | 121,085 |
-| January 2015 start | 223,184 | 121,085 | 121,085 |
-| Mask and age only | 121,085 | 121,085 | 121,085 |
+| Variant / Comparator | Seed `01` End / MaxDD / Sw | Seed `02` End / MaxDD / Sw | Seed `03` End / MaxDD / Sw | Settled (NN1/NN2) |
+|---|---:|---:|---:|---:|
+| **Coupled Primary (`saturating_divisive`, 2015 OOF)** | `$135,603` / `-40.2%` / `165` | `$108,686` / `-50.2%` / `568` | `$236,440` / `-30.9%` / `143` | `100.0% / 100.0%` |
+| Frozen test (`kappa = 0`, zero mutation) | `$121,085` / `-0.2%` / `0` | `$121,085` / `-0.2%` / `0` | `$121,085` / `-0.2%` / `0` | `100.0% / 100.0%` |
+| Online loss-only (`kappa = 0.1`, unconditional) | `$121,085` / `-0.2%` / `0` | `$121,085` / `-0.2%` / `0` | `$121,085` / `-0.2%` / `0` | `100.0% / 100.0%` |
+| Constant-sum normalization (ablation) | `$230,358` / `-68.6%` / `669` | `$128,368` / `-78.0%` / `567` | `$332,177` / `-51.8%` / `620` | `100.0% / 100.0%` |
+| Row-$L_1$ contraction (`rho = 0.85`, reference) | `$51,551` / `-89.3%` / `623` | `$281,542` / `-54.3%` / `601` | `$183,065` / `-64.2%` / `518` | `100.0% / 100.0%` |
+| Multi-day Bellman DP teacher (`gamma=0.95, H=21`) | `$227,409` / `-57.4%` / `743` | `$75,345` / `-51.2%` / `634` | `$278,807` / `-55.9%` / `511` | `100.0% / 100.0%` |
+| Fixed random cyclic network (equal size, no growth) | `$103,509` / `-44.2%` / `306` | `$137,025` / `-24.8%` / `235` | `$103,483` / `-45.3%` / `145` | `100.0% / 100.0%` |
+| Permuted training targets (Stream 3 control) | `$113,605` / `-33.0%` / `104` | `$200,345` / `-75.7%` / `721` | `$228,511` / `-37.3%` / `318` | `100.0% / 100.0%` |
+| NN1-only argmax (`naive`) | `$45,639` / `-66.2%` / `735` | `$91,300` / `-54.4%` / `723` | `$129,807` / `-59.7%` / `769` | `100.0% / 100.0%` |
+| No OOF ablation (`oof_folds = 0`) | `$151,740` / `-35.8%` / `204` | `$139,471` / `-35.0%` / `389` | `$222,995` / `-28.7%` / `142` | `100.0% / 100.0%` |
+| `2012..2019` masked window sensitivity | `$73,416` / `-52.9%` / `364` | `$107,103` / `-44.1%` / `412` | `$103,760` / `-59.4%` / `501` | `100.0% / 100.0%` |
+| Mask + age + source-ID only (`2012..2019`) | `$120,284` / `-27.7%` / `391` | `$85,070` / `-52.5%` / `364` | `$233,953` / `-31.2%` / `496` | `100.0% / 100.0%` |
+| Mask + age + source-ID only (`2015..2019`) | `$145,121` / `-44.2%` / `173` | `$123,054` / `-39.9%` / `581` | `$279,566` / `-40.4%` / `131` | `100.0% / 100.0%` |
+| Standard BTC open/close | `$123,186` / `-46.0%` / `111` | `$73,522` / `-52.8%` / `607` | `$70,197` / `-46.7%` / `651` | `100.0% / 100.0%` |
+| SHY in bond slot | `$109,894` / `-41.1%` / `188` | `$131,139` / `-42.6%` / `476` | `$249,515` / `-32.0%` / `108` | `100.0% / 100.0%` |
+| Scale benchmark (`10k` hidden / `1M` synapses) | `$121,085` / `-0.2%` / `0` | `$121,085` / `-0.2%` / `0` | `$121,085` / `-0.2%` / `0` | `100.0% / 100.0%` |
+| `STATEFUL_HYSTERESIS_NET` (PyTorch, same panel) | `$116,852` / `-50.9%` / `178` | `$149,631` / `-57.6%` / `159` | `$141,835` / `-50.9%` / `66` | n/a |
+| Ridge-756 cost-aware (`alpha = 100`, deterministic) | `$94,415` / `-77.7%` / `256` | (identical) | (identical) | n/a |
+| Ridge-756 unconstrained argmax (deterministic) | `$56,315` / `-76.1%` / `336` | (identical) | (identical) | n/a |
+| Passive `BTC` / `URTH_MSCI` / `BIL` / `SHY` / `Cash` | `BTC $660,731` (`-76.5%`) | `URTH $223,184` (`-34.0%`) | `BIL $121,085` / `SHY $113,286` / `Cash $100,000` | n/a |
+| `MA200` (BTC vs BIL, `56` switches) | `$626,864` / `-66.5%` / `56` | (deterministic) | (deterministic) | n/a |
 
-NN1 alone switched `835`, `787` and `736` times. Without fees its fixed decisions reached `$97,432`, `$989,882` and `$398,947`; at five times fees they reached `$110`, `$579` and `$490`. The coupled runs reached `$121,109`, `$121,085`, `$121,049` and `$120,988` at `0`, `1`, `2.5` and `5` times fees. Each extra delay from zero to five sessions left the coupled result unchanged. Delay means for NN1 were `$60,267`, `$111,076` and `$105,683`. These are **fixed-call replays**, delaying the entire position sequence with a bills holding before its first fill, not retraining under altered costs or feeding delayed results back to the learner.
+**Cost-multiplier sensitivity (`0x / 1x / 2.5x / 5x` fixed-call stress):**
+- Coupled Primary: Seed `01` `$175,584 / $135,603 / $91,969 / $48,060`; Seed `02` `$188,922 / $108,686 / $47,378 / $11,842`; Seed `03` `$305,849 / $236,440 / $160,591 / $84,113`.
+- Bellman DP teacher: Seed `01` `$1,239,734 / $227,409 / $17,772 / $250`; Seed `02` `$332,284 / $75,345 / $8,095 / $194`; Seed `03` `$918,075 / $278,807 / $46,474 / $2,321` (illustrating severe fee sensitivity at `511–743` switches despite strong zero-cost returns).
+- Frozen (`kappa = 0`): `$121,109 / $121,085 / $121,049 / $120,988` across all three seeds (zero switches).
+- Execution-delay means (`0–5` sessions): Coupled Primary `$128,536`, `$78,928`, and `$124,389` vs NN1-only `$46,603`, `$75,137`, and `$80,442`, and `STATEFUL_HYSTERESIS_NET` `$171,237`, `$170,952`, and `$186,492`.
 
-All `1,753` paired nonzero circular shifts give unadjusted upper-tail probabilities `0.104`, `0.928` and `0.669` on the log wealth ratio to NN1. Holm across six tests gives `0.623`, `1` and `1`. All `10,000` turnover-matched random traders per seed did at least as well as the coupled policy: with zero switches, the null reduces to random buy-and-hold. No claim follows from a single seed. Annual omission results are attribution, not retraining.
+**Pre-specified 9-test primary family with joint Holm correction (`alpha = 0.05`):**
+1. Exact paired circular shifts (`full` vs `naive`, `1,753` nonzero shifts): unadjusted `p = 0.4036`, `0.6323`, `0.5872` (Holm `1.0000`, `1.0000`, `1.0000`).
+2. Paired circular time-block bootstrap (`full` vs `fixed_random_cyclic`, `B = 4,000`, block length `L = 21` sessions): observed log wealth diffs `+0.2701`, `-0.2317`, `+0.8263`; `95%` CIs `[-0.8021, +1.4027]`, `[-1.2604, +0.9141]`, `[-0.4112, +2.0474]`; unadjusted `p = 0.3137`, `0.6756`, `0.0877` (Holm `1.0000`, `1.0000`, `0.7896`). Quarterly block-length sensitivity (`L = 63` sessions): unadjusted `p = 0.3147`, `0.6501`, `0.1090`.
+3. Turnover-matched random traders (`10,000` independent traders, PCG64 seed 20): unadjusted `p = 0.6839`, `0.4225`, `0.4125` (Holm `1.0000`, `1.0000`, `1.0000`).
 
-## 2. Model and chronology
+**Key diagnostic finding on online adaptation (`kappa > 0` vs `kappa = 0`):** Frozen (`kappa = 0`, verified zero parameter/topology mutation via identical `model_state_sha256_pre_test == model_state_sha256_post_test` and `0` updates) and unconditional `online_loss_only` both held BIL throughout (`0` switches). Switching in `full` emerged only under test-time symmetric relative-to-HOLD regret updates (`kappa = 0.1`), which also triggered switching under `permuted_targets` and `mask_only_2015`. Thus active turnover did not reflect robust learned pre-2020 market structure.
 
-The [configuration](../../configuration/coupled-nn-policy.json) sets the dated partitions, seed, graph budgets and all tunings. The [Rust model](../../programs/rust/powsec-core/src/coupled_nn.rs) uses separate ChaCha20 streams, sparse incoming rows, dense linear readouts, random fixed error feedback and per-cell thresholds. Graph sizes count hidden neurons and forward synapses, including readout edges. The two hot arrays use eight bytes per sparse edge, not eight bytes per entire-network state. A shuffled ring guarantees an initial cycle. Births add random incoming and outgoing edges. Pruning ranks sparse edges by final absolute weight times mean absolute presynaptic activity, then repeatedly removes hidden vertices without both a recurrent input and output. Counts include all lost incident edges and readouts. Cyclicity is tested after each pass by directed graph peeling.
+## 2. Cyclic Settling, Almeida-Pineda Alignment, and L2 Cache Footprint
 
-The first graph grew `404` cells, lost `46,863` synapses, had no isolated deaths and finished with `10,404` cells and `995,153` synapses for each seed. The second grew `41`, lost `3,367` to `3,610` synapses and lost `3` to `7` cells. Both remained cyclic. Both took the full four ticks on every full-policy holdout day. **Neither met the configured output tolerance on those days.** Divisive normalization bounds hidden activation, not convergence. The cap therefore matters. Full runs took `34.1–34.4 s` each with nine concurrent jobs; all `33` runs took `110.4 s` together. A second full replay after extending the fixture schema identifier reproduced all 33 daily ledgers and model outputs exactly; only timing, binary and schema provenance changed. Timings are machine- and load-dependent, not a latency guarantee.
+The [configuration](../../configuration/coupled-nn-policy.json) (`schema_version: "0.2.0"`) sets all graph dimensions, propagation modes, grace periods, OOF folds, teacher rules, and L2 cache budgets with zero hard-coded tuning constants. The [safe-Rust engine](../../programs/rust/powsec-core/src/coupled_nn_graph.rs) (`unsafe_code = "forbid"`) uses three FIPS 180-4 SHA-256 domain-separated `ChaCha20Rng` streams (`TopologyAndGrowth`, `InitialWeights`, `SampleOrder`), `u16`-indexed incoming CSR rows (`6` bytes per sparse synapse: `u16` source + `f32` weight, enforcing `inputs + max_hidden <= 65,535`), protected input/output channels, newborn `grace_cycles = 1`, directed cyclicity peeling, and input/output reachability tracking (`100%` of surviving hidden neurons remain cyclic, input-reachable, and output-reachable across all primary runs).
 
-Each morning uses only previous completed sessions: `757` levels support `756` disjoint return lags in `16` buckets. Each observed return contributes equally to its bucket mean. Other channels include realized and downside root-mean-square returns, Parkinson range volatility, volume relative to trailing positive volume, volume-return products, drawdown, pairwise correlation, and signed inverse-hyperbolic-sine changes in auxiliary levels. Mask fractions and trailing missing-run lengths relative to bucket length distinguish absent returns from zero. The first graph has `1,680` input channels. Its eight outputs target centered intraday log returns, a cost-hurdle gain, three one-hot oracle switch gains and dispersion. The second consumes these outputs, tick fraction, residual, forecast spread, holdings, smoothed turnover and drawdown. Its four outputs estimate scaled log gains versus holding. A shift must beat the hold score by the configured margin. NN1-only ignores NN2 in the decision, but still records its diagnostics. During testing only the previous session's settled state and realized regret beyond the margin can trigger a weak update; no final-session update is applied.
+**Table 2.** Cyclic settling convergence and exact Almeida-Pineda equilibrium gradient cosine alignment (`32` settled test sessions per seed; `16` at `10k/1M` scale; zero transpose-CSR memory).
 
-The portfolio starts uninvested with a bills fallback. Entry charges one purchase. A switch charges a sale then a purchase; holding costs nothing. Yesterday's asset earns the overnight return including weekends. Today's asset earns the intraday return. There is no terminal liquidation. Intraday alone including fees reached `$101,310` for the full model. The CLI writes daily wealth and both factors; the independent replay differed by at most `$0.000000004` across all runs. The December 30, 2022 raw-source cut reproduced every prior daily record, including scores, weights, clocks and wealth, for all seeds.
+| Regime | Mean Ticks (NN1 / NN2) | Settled Rate | Oscillations | NN1 AP Cosine (mean across seeds) | NN2 AP Cosine (mean across seeds) | Adjoint Conv. |
+|---|---:|---:|---:|---:|---:|---:|
+| `saturating_divisive` (Primary `512/128`) | `4.00 / 4.00` | `100.0% / 100.0%` | `0 / 0` | `+0.0209`, `+0.0028`, `-0.0051` | `-0.1072`, `-0.0990`, `-0.0443` | `32/32` (`~3.0` ticks) |
+| `saturating_divisive` (`scale_10k_1m`) | `3.00 / 3.00` | `100.0% / 100.0%` | `0 / 0` | `+0.0207`, `+0.0114`, `+0.0168` | `+0.0404`, `-0.0468`, `+0.0189` | `16/16` (`~2.9` ticks) |
+| `constant_sum` (Ablation `512/128`) | `7.32 / 5.65` | `100.0% / 100.0%` | `0 / 0` | `-0.1273`, `-0.1602`, `-0.1993` | `-0.1863`, `-0.1518`, `-0.1277` | `32/32` (`~5.7` ticks) |
+| `row_l1_contraction` (`rho=0.85`, Ref.) | `8.00 / 7.08` | `100.0% / 100.0%` | `0 / 0` | `-0.1293`, `-0.1608`, `-0.1718` | `-0.2039`, `-0.1234`, `-0.2665` | `32/32` (`~5.6` ticks) |
 
-## 3. Data boundaries
+Empirical Almeida-Pineda verification reveals that `saturating_divisive` converges nearly twice as fast (`3–4` ticks vs `6–8` ticks) and avoids the strongly negative alignment (`-0.13` to `-0.27`) seen under `constant_sum` and `row_l1_contraction`, while also confirming that random fixed feedback alignment (`B`) exhibits near-zero directional alignment with the exact equilibrium recurrent gradient `(I - J^T)^{-1} W_out^T e` in sparse cyclic graphs on daily financial features.
 
-The input calendar consists of SPY sessions from 2009 plus a December 31, 2008 anchor. The four timestamps are prior-row availability, decision at `09:29` Eastern, fill-window start at `09:30`, and session close at `16:00` or `13:00`. Bitcoin uses the first and final hours' five-minute bar typical prices weighted by bar volume, **not** tick or dollar-trade VWAP. A full UTC-day proxy is an auxiliary feature in both variants. The archive has `114,387` zero-volume bars; `59` morning and `71` evening training windows fall back to stale standard marks. On December 23, 2026, five-minute data were unavailable. Both variants instead use the hourly `10:00` open and `16:00` close. The clock marks the window start, not a guarantee of fills at its first instant.
+**Table 3.** Exact safe-Rust working-set byte footprint relative to Apple Silicon's `16 MiB` (`16,777,216` B) L2 cache per 6-core performance cluster (`u16` CSR at `6.0` B/sparse synapse; Almeida-Pineda adjoint scatter-add uses zero transpose CSR).
 
-Daily Bitcoin levels in the local archive begin in January 2011. The July 2013 start still has masked lags; January 2015 has a full prior Bitcoin price window, not complete coverage of every auxiliary series. The MSCI World index supplies warm-up levels and a separate auxiliary series. The execution series uses a short SPY bridge through January 12, 2012, then adjusted URTH; SPY supplies volume. URTH has `198` zero-volume training sessions and none in test. These are proxy marks, not proof of executable prices. BIL and SHY use consistently adjusted OHLC. Lagged economic series include nominal and real rates, liquidity, spreads, stress and attention. Revised vintages, retrospective ETF adjustments and precomputed Round 7 features remain limitations that a truncation check cannot exclude. Source hashes, exact lags, gaps and substitutions appear in [results20.json](results20.json).
+| Configuration | NN1 Forward CSR | NN1 Readout + Feedback | NN1 Buffers | NN2 Total | Combined Working Set | Share of `16 MiB` L2 | Adjoint Scratch (NN1) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Primary Regularized (`554h / 27,905e` + `140h / 4,160e`) | `145,278 B` | `35,456 B` | `44,602 B` | `33,152 B` | **`258,488 B` (`0.258 MB`)** | **`1.54%`** | `13,296 B` |
+| Full Scale (`10,340h / 988,914e` + `1,062h / 66,389e`) | `5,519,892 B` | `661,760 B` | `445,828 B` | `459,659 B` | **`7,087,139 B` (`7.087 MB`)** | **`42.24%`** | `248,160 B` |
+
+All `63` Rust runs plus Ridge-756 and 3-seed PyTorch `STATEFUL_HYSTERESIS_NET` completed in `80.5 s` total (`9` workers; primary runs `~3.1 s` each, `10k/1M` scale runs `~21.9 s` each).
+
+## 3. Data Boundaries, 4-Timestamp Causality, and Multi-Cutoff Proof
+
+Each morning uses strictly prior completed sessions across `16` disjoint buckets `[1,1,1,1,1,1,5,10,15,21,42,63,84,126,132,252] = 756` sessions (`757` price levels; verified by a Rust per-lag impulse unit test for all `756` lags across all 3 assets) yielding `1,824` input channels including explicit source-ID metadata (`src_btc`, `src_msci`, `src_tbill`) preserved in `mask_only` mode alongside availability fractions and observation ages.
+
+The four explicit per-session clocks are `info_cutoff_ts < decision_ts (09:29 ET) < execution_ts (09:30 ET) < label_maturity_ts (16:00 ET or 13:00 ET half days)` on the NYSE/SPY session calendar without dropping Bitcoin weekend overnight returns (`(1 + r_overnight)(1 + r_intraday) == 1 + r_CC`). Bitcoin execution marks use the **5-minute bar-volume-weighted typical price proxy** `sum((H+L+C)/3 * vol_5m) / sum(vol_5m)` — explicitly **not** true tick or USD-turnover VWAP (`114,387` zero-volume bars, `0` duplicate timestamps, `0` outage gaps `> 300 s`, `0` incomplete 5-min UTC days, `1` hourly tail session on `2026-12-23`, `59` morning and `71` evening stale training fallbacks, `0` fallbacks in test). Pre-URTH MSCI World price index (`src_msci = 1`), the Jan 3–12 2012 SPY bridge (`src_msci = 2`), and dividend-adjusted `URTH` ETF (`src_msci = 3`) are explicitly distinguished, as are `BIL` (`src_tbill = 1`), `SHY` (`src_tbill = 2`), and uninvested `Cash` (`0%` return).
+
+**Hard Causality & Accounting Verification:**
+- Independent Python replay matched Rust daily `wealth`, `overnight`, `retention`, and `intraday` within `<= $1.40e-8` across all `63` runs.
+- Step-2 prefix-invariance fee ledger test (`$100,000` zero-return path) verified `0.0` USD difference regardless of step-3 discrete vs fractional mix and zero fee / zero share mutation on `HOLD`.
+- **Multi-cutoff raw-data truncation AND massive post-cutoff raw-data corruption** at **both** `2021-12-31` (`cut_2021`, `corrupt_2021`) and `2022-12-30` (`cut_2022`, `corrupt_2022`) produced **bit-for-bit identical** features, training `cycles`, pre-test model state SHA-256 hashes, decisions, share holdings, and wealth (`0.0` USD max prefix delta) up through each cutoff across all 3 seeds, while post-cutoff corrupted runs diverged massively (`$5,561` to `$5.38M`).
 
 ## 4. Replay
 
-Run from the repository root with `POWSEC_DATA_ROOT` set to the authorized local archive. Python `3.14`, NumPy `2.5.5` and pandas `3.1.2` were used. Dependencies for Rust are unchanged. Keep panels and daily traces outside the checkout. The public summaries contain no raw vendor panels. Compare analytical results separately from timing and binary metadata.
+Run from the repository root with `POWSEC_DATA_ROOT` set to the local archive (`python3.14`, NumPy `2.5.5`, pandas `3.1.2`, PyTorch `2.16.0`). Keep raw panels outside the checkout.
 
 ```sh
 work=$(mktemp -d)
@@ -67,24 +106,24 @@ python3.14 -B "$r/controls20.py" --work "$work" --out "$work"
 (cd "$r" && shasum -a 256 -c HASHES.txt)
 ```
 
-For a small synthetic run without vendor files, use `programs/rust/target/release/powsec-cli coupled-nn --config configuration/fixtures/coupled-nn-small.json --panel configuration/fixtures/coupled-nn.csv`. The CSV header fixes column order. Empty fields denote unavailable observations. Each run emits the explicit seed, crate version, target, schema and configuration hashes and the SHA-256 of the entire single-file panel as its dataset manifest hash. The replay stores `calls-01.csv` through `calls-03.csv` and complete per-run JSON ledgers in the external directory.
+For a self-contained synthetic run without vendor files, run `programs/rust/target/release/powsec-cli coupled-nn --config configuration/fixtures/coupled-nn-small.json --panel configuration/fixtures/coupled-nn.csv`.
 
 ## 5. Contents
 
-Table 2 identifies every accompanying file.
+Table 4 identifies every accompanying file.
 
-**Table 2.** Directory contents. `Entry` links each file, and `Responsibility` states its purpose.
+**Table 4.** Directory contents. `Entry` links each file, and `Responsibility` states its purpose.
 
 | Entry | Responsibility |
 |---|---|
 | [CHANGELOG](CHANGELOG.md) | Changes to this directory |
-| [PLAN.txt](PLAN.txt) | Comparison, decision rule and known outcomes recorded before running |
-| [HASHES.txt](HASHES.txt) | SHA-256 checksums for the plan, programs and reports |
-| [prepare_data20.py](prepare_data20.py) | Local input transformation, source cut and price-proxy checks |
-| [run20.py](run20.py) | Full-size release runner, seeds and ablation overrides |
-| [controls20.py](controls20.py) | Independent replay, stress tests, timing null, random controls and Holm correction |
-| [results20.json](results20.json) | Main metrics, passive comparisons and source metadata |
-| [results20.txt](results20.txt) | Human-readable comparison for every run |
-| [ablation20.json](ablation20.json) | Per-seed variants, intraday factors, fees and delays |
-| [controls20.json](controls20.json) | Paired controls, annual attribution and truncation checks |
-| [topology20.json](topology20.json) | Training and test diagnostics, timings and provenance digests |
+| [PLAN.txt](PLAN.txt) | Wave-2 pre-specified design, nested validation contract, primary Holm family, and causality gates |
+| [HASHES.txt](HASHES.txt) | SHA-256 checksums for the plan, programs, and reports |
+| [prepare_data20.py](prepare_data20.py) | Local panel translation, source IDs, 5-min bar diagnostics, and multi-cutoff truncation/corruption proofs |
+| [run20.py](run20.py) | Wave-2 Rust benchmark suite plus matched 756-day Ridge and `STATEFUL_HYSTERESIS_NET` comparators |
+| [controls20.py](controls20.py) | Independent ledger replay, multi-cutoff verification, paired circular shifts, time-block bootstrap, random controls, and joint Holm correction |
+| [results20.json](results20.json) | Main per-seed metrics, passive/Ridge/SHN baselines, normalization & online tri-comparisons, L2 footprint, Almeida-Pineda alignment, and provenance |
+| [results20.txt](results20.txt) | Human-readable summary table across all runs and Holm tests |
+| [ablation20.json](ablation20.json) | Complete per-seed metrics across all 21 Rust variants including cost stress (`0x–5x`) and lag (`0–5d`) |
+| [controls20.json](controls20.json) | Paired circular shifts, `L=21`/`L=63` circular block bootstraps, random traders, annual attribution, and multi-cutoff checks |
+| [topology20.json](topology20.json) | Training OOF & cycle topologies, state hashes, settling diagnostics, Almeida-Pineda stats, timings, and provenance digests |

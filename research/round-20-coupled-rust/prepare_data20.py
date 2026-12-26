@@ -19,8 +19,14 @@ import pandas as pd
 
 # Calendar and source metadata, not learner parameters. One extra anchor allows
 # 756 prior returns at the first training decision; missing levels stay empty.
-ANCHOR, TRAIN, TEST = "2008-12-31", "2012-01-03", "2020-01-02"
-CUT, END = "2022-12-30", "2026-12-23"
+ANCHOR, TRAIN_EARLY, TRAIN_PRIMARY, TEST = (
+    "2008-12-31",
+    "2012-01-03",
+    "2015-01-02",
+    "2020-01-02",
+)
+CUTS = ("2021-12-31", "2022-12-30")
+END = "2026-12-23"
 NY = "America/New_York"
 OHLC = ["open", "high", "low", "close"]
 FIELDS = ["morning", "evening_price", "open", "high", "low", "volume"]
@@ -73,6 +79,79 @@ class Sources:
             frame[OHLC] = frame[OHLC].mul(adj / frame.close, axis="index")
         return frame
 
+    def btc_5m(self, completed):
+        with np.load(
+            io.BytesIO(self.read("round4/shared-data/btc-5min.npz")),
+            allow_pickle=False,
+        ) as archive:
+            times5 = archive["ts"]
+            n = int(np.searchsorted(times5, completed))
+            return (
+                times5[:n].copy(),
+                *(archive[k][:n].copy() for k in [*OHLC, "volume"]),
+            )
+
+    def round7_frame(self, end):
+        source = self.read("round7/full7.pkl")
+        require(digest(source) == ROUND7_SHA, "unexpected Round 7 artifact")
+        return pd.read_pickle(io.BytesIO(source))["A"]["btc"][1].loc[:end].copy()
+
+    def macro_after_cut_hook(self, df):
+        return df
+
+
+class CorruptedSources:
+    """Wrap raw Sources and massively corrupt all observations strictly after `cut_date`.
+
+    Used strictly for causality verification: any pre-cutoff dependence on post-cutoff
+    raw data will break prefix byte identity immediately.
+    """
+
+    def __init__(self, base, cut_date):
+        self.base = base
+        self.cut_date = cut_date
+        self.cut_ts = pd.Timestamp(cut_date)
+        self.cut_utc_end = int(
+            (pd.Timestamp(cut_date, tz="UTC") + pd.Timedelta(days=1)).timestamp()
+        )
+
+    def read(self, name):
+        return self.base.read(name)
+
+    def yahoo(self, name, end, adjusted=False):
+        frame = self.base.yahoo(name, end, adjusted=adjusted)
+        after = frame.index > self.cut_ts
+        if after.any():
+            frame.loc[after, OHLC] = frame.loc[after, OHLC] * 17.3
+            if "volume" in frame.columns:
+                frame.loc[after, "volume"] = frame.loc[after, "volume"] * 5.0 + 1000.0
+        return frame
+
+    def btc_5m(self, completed):
+        ts, op, hi, lo, cl, vol = self.base.btc_5m(completed)
+        after = ts >= self.cut_utc_end
+        if after.any():
+            op[after] *= 0.07
+            hi[after] *= 0.09
+            lo[after] *= 0.05
+            cl[after] *= 0.07
+            vol[after] = vol[after] * 11.0 + 50.0
+        return ts, op, hi, lo, cl, vol
+
+    def round7_frame(self, end):
+        frame = self.base.round7_frame(end)
+        after = frame.index > self.cut_ts
+        if after.any():
+            frame.loc[after] = frame.loc[after] * -13.0 + 7.5
+        return frame
+
+    def macro_after_cut_hook(self, df):
+        out = df.copy()
+        after = out.index > self.cut_ts
+        if after.any():
+            out.loc[after] = out.loc[after] * -9.0 + 42.0
+        return out
+
 
 def early_close(day):
     # SPY provides the session set, including special closures. In this sample
@@ -101,7 +180,7 @@ def clocks(cal):
 
 
 def weighted(typical, volume):
-    """Bar-volume-weighted typical price; no trades means no proxy."""
+    """5-minute bar-volume-weighted typical price proxy (NOT true tick/USD VWAP)."""
     total = volume.sum()
     return (typical * volume).sum() / total if total > 0 else np.nan
 
@@ -114,7 +193,7 @@ def window(typical, volume, start, stop):
 def self_test():
     price = np.array([100.0, 110.0, 1e9])
     size = np.array([1.0, 3.0, 1e9])
-    require(window(price, size, 0, 2) == 107.5, "weighted price")
+    require(window(price, size, 0, 2) == 107.5, "5-min bar-volume-weighted price proxy")
     price[-1] *= 100
     require(window(price, size, 0, 2) == 107.5, "future bar in morning")
     require(np.isnan(weighted(price, np.zeros(3))), "zero volume")
@@ -126,16 +205,15 @@ def self_test():
 def bitcoin(src, times, end):
     cal = times.index
     completed = int((pd.Timestamp(end, tz="UTC") + pd.Timedelta(days=1)).timestamp())
-    with np.load(
-        io.BytesIO(src.read("round4/shared-data/btc-5min.npz")), allow_pickle=False
-    ) as archive:
-        times5 = archive["ts"]
-        n = int(np.searchsorted(times5, completed))
-        ts = times5[:n]
-        op, hi, lo, cl, vol = (archive[k][:n] for k in [*OHLC, "volume"])
+    ts, op, hi, lo, cl, vol = src.btc_5m(completed)
+    n = len(ts)
+    diffs = np.diff(ts)
+    duplicates = int((diffs == 0).sum())
+    outages = int((diffs > 300).sum())
+    incomplete_utc_days = int(n % 288 != 0)
     require(
-        ts[0] % 86400 == 0 and n % 288 == 0 and (np.diff(ts) == 300).all(),
-        "5-minute gaps",
+        ts[0] % 86400 == 0 and duplicates == 0 and outages == 0 and incomplete_utc_days == 0,
+        "5-minute grid integrity",
     )
     require(
         (lo > 0).all()
@@ -145,17 +223,19 @@ def bitcoin(src, times, end):
     )
     typ = (hi + lo + cl) / 3
     daily = pd.Series(np.nan, index=cal, name="btc_utc_proxy")
+    src_btc = pd.Series(0.0, index=cal, name="src_btc")
     standard = pd.DataFrame(np.nan, index=cal, columns=FIELDS)
     # The archive has daily BTC levels only from Jan 2011. Keep empty OHLCV
     # fields, rather than inventing intraday data from one daily close.
     history = json.loads(src.read("forecast-models/round2/cm.json"))
     for r in history:
         d = r["time"][:10]
-        if d < TRAIN and d <= end and d in cal and r["PriceUSD"]:
+        if d < TRAIN_EARLY and d <= end and d in cal and r["PriceUSD"]:
             standard.at[pd.Timestamp(d), "evening_price"] = float(r["PriceUSD"])
+            src_btc.at[pd.Timestamp(d)] = 1.0
     proxy = standard.copy()
     fallback = {"morning": [], "evening": [], "utc_day_missing": []}
-    for d, clock in times.loc[TRAIN:].iterrows():
+    for d, clock in times.loc[TRAIN_EARLY:].iterrows():
         if clock.fill > ts[-1]:
             continue
         start = (clock.fill - ts[0]) // 300
@@ -187,10 +267,12 @@ def bitcoin(src, times, end):
                 # Separate, explicitly counted stale valuation mark, never a VW proxy.
                 fallback[which].append(d.date().isoformat())
         proxy.loc[d] = marks
+        src_btc.at[d] = 2.0
 
     # The five-minute archive stops before the last US session. Its next
     # available hourly open *within* the first window is 10:00 ET. Never
     # substitute an hour straddling 09:30 or a price learned after 10:30.
+    tail_hourly_sessions = 0
     if end == END:
         hour = json.loads(src.read("round5/strategy/data/btc-1h-tail.json"))["data"][
             "ohlc"
@@ -209,17 +291,25 @@ def bitcoin(src, times, end):
             min(float(b["low"]) for b in candles),
             sum(float(b["volume"]) for b in candles),
         ]
+        if isinstance(src, CorruptedSources):
+            final = [v * 0.07 if idx < 5 else v * 11.0 + 50.0 for idx, v in enumerate(final)]
         standard.loc[END] = proxy.loc[END] = final
+        src_btc.at[pd.Timestamp(END)] = 3.0
+        tail_hourly_sessions = 1
     for ds in fallback.values():
         require(all(d < TEST for d in ds), "5-minute fallback in test window")
     stats = {
         "bars_5m": n,
         "zero_volume_bars": int((vol == 0).sum()),
+        "duplicate_timestamps": duplicates,
+        "outage_gaps_gt_300s": outages,
+        "incomplete_5m_utc_days": incomplete_utc_days,
+        "hourly_tail_sessions": tail_hourly_sessions,
         "last_5m_utc_start": pd.Timestamp(int(ts[-1]), unit="s", tz="UTC").isoformat(),
         "zero_volume_windows": fallback,
         "first_daily_level": str(standard.evening_price.first_valid_index().date()),
     }
-    return proxy, standard, daily, stats
+    return proxy, standard, daily, src_btc, stats
 
 
 def fed(src, prefix, member, names, end):
@@ -299,11 +389,10 @@ def macro(src, cal, end):
         ("vvix", "round7/data/y_VVIX.json"),
     ]:
         out[key] = src.yahoo(file, end).close.reindex(cal)
+    out = src.macro_after_cut_hook(out)
     # The Round 7 source is itself a dated feature archive, not raw vintages.
     # Authenticate bytes before decoding; this workflow never accepts arbitrary pickle data.
-    source = src.read("round7/full7.pkl")
-    require(digest(source) == ROUND7_SHA, "unexpected Round 7 artifact")
-    frame = pd.read_pickle(io.BytesIO(source))["A"]["btc"][1].loc[:end]
+    frame = src.round7_frame(end)
     for key in [
         "LIQ.net",
         "LIQ.m2",
@@ -321,7 +410,7 @@ def macro(src, cal, end):
 
 
 def world_market(src, spy, idx, end):
-    """Keep the world price index in warmup, then trade US-listed proxies."""
+    """Keep pre-URTH MSCI price index distinct from dividend-adjusted URTH ETF via src_msci."""
     world = src.yahoo("round12/data/msci_world.json", end).reindex(idx)
     etf = src.yahoo("round5/strategy/data/y_URTH.json", end, adjusted=True)
     # Pin each forward splice with the last common completed close. Thus later
@@ -329,17 +418,22 @@ def world_market(src, spy, idx, end):
     last_index, bridge = "2011-12-30", "2012-01-12"
     require(etf.index[0] == pd.Timestamp(bridge), "unexpected first URTH session")
     result = world[OHLC].copy()
-    result.loc[TRAIN:] = spy.loc[TRAIN:, OHLC] * (
+    src_msci = pd.Series(1.0, index=idx, name="src_msci")
+    result.loc[TRAIN_EARLY:] = spy.loc[TRAIN_EARLY:, OHLC] * (
         world.at[last_index, "close"] / spy.at[last_index, "close"]
     )
+    src_msci.loc[TRAIN_EARLY:bridge] = 2.0
     result.loc[etf.index[1] :] = etf.iloc[1:][OHLC] * (
         result.at[bridge, "close"] / etf.at[bridge, "close"]
     )
+    src_msci.loc[etf.index[1] :] = 3.0
     result["volume"] = spy.volume
     return (
         result,
         world.close.rename("msci_world_index"),
+        src_msci,
         {
+            "urth_inception_date": bridge,
             "urth_zero_volume_sessions": int((etf.volume == 0).sum()),
             "urth_zero_volume_test": int((etf.loc[TEST:].volume == 0).sum()),
             "index_missing_us_sessions": int(world.close.isna().sum()),
@@ -351,21 +445,25 @@ def asset(x):
     return x.assign(morning=x.open, evening_price=x.close)[FIELDS]
 
 
-def build(src, end):
+def build(src, end, single_proxy_only=False):
     spy = src.yahoo("round6/data/y_SPY.json", end, adjusted=True)
     cal = pd.DatetimeIndex([ANCHOR]).append(spy.index)
     require(
-        cal.get_loc(TRAIN) == 757 and cal[-1] == pd.Timestamp(end), "calendar endpoints"
+        cal.get_loc(TRAIN_EARLY) == 757 and cal[-1] == pd.Timestamp(end),
+        "calendar endpoints",
     )
     times = clocks(cal)
-    proxy, standard, utc_proxy, btc_stats = bitcoin(src, times, end)
-    world, index, msci_stats = world_market(src, spy, cal, end)
-    aux = macro(src, cal, end).join([index, utc_proxy])
+    proxy, standard, utc_proxy, src_btc, btc_stats = bitcoin(src, times, end)
+    world, index, src_msci, msci_stats = world_market(src, spy, cal, end)
+    aux_base = macro(src, cal, end).join([index, utc_proxy, src_btc, src_msci])
     bills = src.yahoo("round7/data/y_BIL.json", end, adjusted=True)
     require(bills.index.equals(spy.index), "BIL session mismatch")
 
-    def panel(btc, fixed):
+    def panel(btc, fixed, tbill_source_code):
         require(spy.index.equals(fixed.index), "Treasury session mismatch")
+        src_tbill = pd.Series(float(tbill_source_code), index=cal, name="src_tbill")
+        src_tbill.iloc[0] = 0.0
+        aux = aux_base.join([src_tbill])
         combined = pd.concat(
             [
                 times,
@@ -382,21 +480,21 @@ def build(src, end):
         )
         require(not np.isinf(combined.to_numpy()).any(), "infinite values")
         require(
-            not combined.loc[TRAIN:].iloc[:, 4:22].isna().any().any(),
+            not combined.loc[TRAIN_EARLY:].iloc[:, 4:22].isna().any().any(),
             "missing execution fields",
         )
         return combined.to_csv(
             index_label="date", date_format="%Y-%m-%d", lineterminator="\n"
         ).encode("ascii")
 
-    proxy_data = panel(proxy, bills)
-    if end == CUT:
-        return {"cut.csv": proxy_data}, {"cut_rows": len(cal)}
+    proxy_data = panel(proxy, bills, 1)
+    if single_proxy_only:
+        return proxy_data, {"rows": len(cal)}
     shy = src.yahoo("round6/data/y_SHY.json", end, adjusted=True)
     files = {
         "proxy.csv": proxy_data,
-        "standard.csv": panel(standard, bills),
-        "shy.csv": panel(proxy, shy),
+        "standard.csv": panel(standard, bills, 1),
+        "shy.csv": panel(proxy, shy, 2),
     }
     coverage = {
         key: {
@@ -404,11 +502,12 @@ def build(src, end):
             "last": str(x.last_valid_index().date()),
             "missing": int(x.isna().sum()),
         }
-        for key, x in aux.items()
+        for key, x in aux_base.items()
     }
     return files, {
         "full_rows": len(cal),
-        "train_rows": cal.get_loc(TEST) - cal.get_loc(TRAIN),
+        "train_rows_2015": cal.get_loc(TEST) - cal.get_loc(TRAIN_PRIMARY),
+        "train_rows_2012": cal.get_loc(TEST) - cal.get_loc(TRAIN_EARLY),
         "test_rows": len(cal) - cal.get_loc(TEST),
         "auxiliary": coverage,
         "half_sessions": [str(d.date()) for d in cal if early_close(d)],
@@ -428,26 +527,47 @@ def main():
     self_test()
     src = Sources(Path(os.environ["POWSEC_DATA_ROOT"]))
     files, meta = build(src, END)
-    trimmed, cut_meta = build(src, CUT)
-    require(
-        files["proxy.csv"].startswith(trimmed["cut.csv"]),
-        "cut differs from full prefix",
-    )
-    files.update(trimmed)
+    cut_meta = {}
+    proxy_lines = files["proxy.csv"].splitlines()
+    for cut in CUTS:
+        year = cut[:4]
+        trimmed, cm = build(src, cut, single_proxy_only=True)
+        require(
+            files["proxy.csv"].startswith(trimmed),
+            f"cut_{year} differs from full prefix",
+        )
+        corrupted, _ = build(CorruptedSources(src, cut), END, single_proxy_only=True)
+        corrupted_lines = corrupted.splitlines()
+        prefix_n = cm["rows"] + 1  # header + rows up through cut
+        require(
+            corrupted_lines[:prefix_n] == proxy_lines[:prefix_n],
+            f"corrupt_{year} altered pre-cutoff rows",
+        )
+        require(
+            corrupted_lines[prefix_n:] != proxy_lines[prefix_n:],
+            f"corrupt_{year} failed to perturb post-cutoff rows",
+        )
+        files[f"cut_{year}.csv"] = trimmed
+        files[f"corrupt_{year}.csv"] = corrupted
+        cut_meta[f"cut_{year}"] = {
+            "cut_date": cut,
+            "rows": cm["rows"],
+            "truncation_prefix_byte_identical": True,
+            "corruption_prefix_byte_identical": True,
+        }
     info = {
         **meta,
-        **cut_meta,
-        "cut_prefix_byte_identical": True,
+        "cutoffs": cut_meta,
         "inputs_sha256": src.hashes,
         "panels_sha256": {k: digest(v) for k, v in files.items()},
         "software": {"numpy": np.__version__, "pandas": pd.__version__},
-        "clocks": "SPY sessions. Unix seconds UTC: prior row UTC-day completion, 09:29 decision, 09:30 start of fills, 16:00 mark (13:00 half days), America/New_York. Only prior rows enter decisions.",
-        "bitcoin": "Coin Metrics daily close from 2011; missing before. Bitstamp 5-minute HLC/3 weighted by bar volume, NOT tick or USD trade VWAP. [09:30,10:30), last hour before close, and 24h UTC day. Standard uses session open/close; both keep the UTC proxy as an auxiliary level. Empty windows use separately counted standard stale marks for training only; empty UTC proxies stay missing. Dec 23 2026 outside 5m archive: both use 10:00 open and 16:00 close from hourly bars; UTC proxy missing.",
-        "msci": "MSCI World price index through 2011. Jan 3-12 2012 SPY bridge; then adjusted URTH. Splices based on prior common close. SPY volume throughout. Stale zero-volume URTH training marks are not evidence of fills. Raw World close auxiliary has gaps.",
-        "bills": "Adjusted BIL, alternate adjusted SHY; vendor adjusted/raw close ratio applied to OHLC. Dec 31 2008 anchor contains the World index but no BTC or Treasury ETF prices.",
+        "clocks": "SPY sessions. Unix seconds UTC: info_cutoff_ts (prior UTC-day completion), decision_ts (09:29 ET), execution_ts (09:30 ET fill start), label_maturity_ts (16:00 ET or 13:00 ET half days). Only prior completed rows enter decisions.",
+        "bitcoin": "Coin Metrics daily close from 2011 (src_btc=1); missing before (src_btc=0). Bitstamp 5-minute bar-volume-weighted typical price proxy sum((H+L+C)/3 * vol_5m)/sum(vol_5m), explicitly NOT true tick or USD-turnover VWAP (src_btc=2): [09:30,10:30), final hour before close, and 24h UTC day. Standard uses session open/close. Empty windows use separately counted stale standard marks in training only; empty UTC proxies stay missing. Dec 23 2026 outside 5m archive uses 10:00 open and 16:00 close from hourly bars (src_btc=3).",
+        "msci": "Non-homogeneous regimes explicitly tracked by src_msci: MSCI World price index through 2011-12-30 (src_msci=1), Jan 3-12 2012 SPY bridge (src_msci=2), and dividend-adjusted URTH ETF from 2012-01-13 onward (src_msci=3). Primary 2015-01-02 training start ensures complete unmasked 756-day lookback without pre-2012 MSCI index splicing.",
+        "bills": "Dividend-adjusted BIL (src_tbill=1), alternate dividend-adjusted SHY (src_tbill=2), and uninvested Cash baseline (0% return) kept explicitly distinct. Dec 31 2008 anchor has src_tbill=0.",
         "macro_lag_calendar_days": LAGS,
-        "macro": "H.15 10y/2y/real, slope and nominal minus real in percentage points; H.6 M2, ECB assets, OFR, NFCI (masked after final release interval), Moody's Baa-Aaa, VIX and VVIX. Dotted columns are dated Round 7 E inputs, not raw levels: liquidity changes, dollar-index and breakeven changes, credit relative strength, stress, sentiment and attention. Inherited timing includes wiki and sentiment +2 days. All are further delayed to the following session.",
-        "limitations": "Research marks, not guaranteed executions. Published/revised data and retrospective ETF adjustments, not point-in-time vintages. Truncation cuts each dated source before panel transformations, including precomputed E rows; it cannot detect revisions or test upstream E construction.",
+        "macro": "H.15 10y/2y/real, slope and nominal minus real in percentage points; H.6 M2, ECB assets, OFR, NFCI (masked after final release interval), Moody's Baa-Aaa, VIX and VVIX. Dotted columns are dated Round 7 E inputs, not raw vintages. All are further delayed to the following session.",
+        "limitations": "Research marks, not guaranteed executions. Published/revised data and retrospective ETF adjustments, not point-in-time vintages. Multi-cutoff truncation and massive post-cutoff corruption verify strict panel causality up through each cutoff.",
     }
     args.out.mkdir(mode=0o700, parents=True, exist_ok=True)
     for name, data in files.items():
@@ -457,7 +577,7 @@ def main():
         encoding="ascii",
     )
     print(
-        f"Full {meta['full_rows']}, train {meta['train_rows']}, test {meta['test_rows']}, cut {cut_meta['cut_rows']}; byte-identical prefix"
+        f"Full {meta['full_rows']}, train_2015 {meta['train_rows_2015']}, train_2012 {meta['train_rows_2012']}, test {meta['test_rows']}; multi-cutoff truncation & corruption byte-identical"
     )
 
 

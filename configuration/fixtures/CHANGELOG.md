@@ -2,17 +2,32 @@
 title: "PoW Security Models scenario schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.9.0"
+version: "0.10.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models scenario schema fixtures changelog
 
 This changelog records intentional changes in `configuration/fixtures/` and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "configuration/fixtures/coupled-nn-small.json"
+  - "configuration/fixtures/README.md"
+breaking: true
+```
+
+Updates `coupled-nn-small.json` to `schema_version: "0.2.0"` with `saturating_divisive` propagation, grace period, L2 cache budget, and Almeida-Pineda equilibrium check parameters for Rust unit and CLI integration tests.
 
 ## CHG-20261226-001
 

@@ -1,38 +1,52 @@
 {
   "01": {
     "full": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+      "end": 135602.7662674377,
+      "profit": 35602.76626743769,
+      "max_drawdown": -0.4016741766889337,
+      "switches": 165,
+      "switches_not_beating_hold_intraday": 84,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        242,
+        728,
+        784
       ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
+      "annualized_sharpe_zero_rf": 0.3137683461944547,
+      "overnight_factor": 2.5892995189893058,
+      "intraday_factor": 0.6781127575742341,
+      "fee_factor": 0.7722969923139864,
+      "net_intraday_only_end": 52370.44431243258,
       "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
+        135602.7662674377,
+        134070.97932862464,
+        103059.23679883424,
+        125702.85794146056,
+        152296.81129064833,
+        120486.2659472023
       ],
-      "lag_mean": 121084.98493158391,
+      "lag_mean": 128536.48626236797,
       "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
+        "0": 175583.70370074775,
+        "1": 135602.7662674377,
+        "2.5": 91968.9129804587,
+        "5": 48059.530979288786
       },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "max_ledger_difference_usd": 4.0745362639427185e-10,
+      "regret_events": 1124,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1124
     },
     "frozen": {
       "end": 121084.98493158391,
@@ -66,247 +80,23 @@
         "5": 120988.0975661656
       },
       "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
-    },
-    "naive": {
-      "end": 25164.358357182155,
-      "profit": -74835.64164281785,
-      "max_drawdown": -0.8108974587350998,
-      "switches": 835,
-      "switches_not_beating_hold_intraday": 459,
-      "sessions_by_asset": [
-        626,
-        540,
-        588
+      "regret_events": 1094,
+      "settled_rate": [
+        1.0,
+        1.0
       ],
-      "annualized_sharpe_zero_rf": -0.4273995504086221,
-      "overnight_factor": 1.049348424888241,
-      "intraday_factor": 0.9284996348243386,
-      "fee_factor": 0.2582762124473043,
-      "net_intraday_only_end": 23980.93689411353,
-      "lag_end": [
-        25164.358357182155,
-        20830.83449374535,
-        15373.253177292461,
-        47440.34117933071,
-        142784.05569572505,
-        110007.48090179886
+      "mean_ticks": [
+        4.0,
+        4.0
       ],
-      "lag_mean": 60266.7206341791,
-      "cost_end": {
-        "0": 97431.96293122256,
-        "1": 25164.358357182155,
-        "2.5": 3290.3100212397776,
-        "5": 109.68785629428004
-      },
-      "max_ledger_difference_usd": 1.4551915228366852e-10,
-      "regret_events": 1125
-    },
-    "no_normalization": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
+      "oscillating": [
         0,
-        0,
-        1754
-      ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
-      "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
-      ],
-      "lag_mean": 121084.98493158391,
-      "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
-      },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
-    },
-    "reservoir": {
-      "end": 130253.67542842458,
-      "profit": 30253.675428424584,
-      "max_drawdown": -0.11384807587357271,
-      "switches": 1,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
-        0,
-        185,
-        1569
-      ],
-      "annualized_sharpe_zero_rf": 0.7586142161093875,
-      "overnight_factor": 1.373369715072902,
-      "intraday_factor": 0.949278090170338,
-      "fee_factor": 0.9991002399800001,
-      "net_intraday_only_end": 94842.39676969433,
-      "lag_end": [
-        130253.67542842458,
-        132093.27659429485,
-        130145.91027508979,
-        130210.19346374237,
-        125814.620532934,
-        126487.044936805
-      ],
-      "lag_mean": 129167.45353854843,
-      "cost_end": {
-        "0": 130370.9780222176,
-        "1": 130253.67542842458,
-        "2.5": 130077.83883739366,
-        "5": 129785.09052105823
-      },
-      "max_ledger_difference_usd": 5.820766091346741e-10,
-      "regret_events": 1101
-    },
-    "standard": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
-        0,
-        0,
-        1754
-      ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
-      "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
-      ],
-      "lag_mean": 121084.98493158391,
-      "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
-      },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1089
-    },
-    "shy": {
-      "end": 113285.98832210564,
-      "profit": 13285.988322105637,
-      "max_drawdown": -0.05707058823772637,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
-        0,
-        0,
-        1754
-      ],
-      "annualized_sharpe_zero_rf": 1.0051203321558613,
-      "overnight_factor": 1.1981779340980083,
-      "intraday_factor": 0.945674651715358,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 94548.5516785016,
-      "lag_end": [
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564
-      ],
-      "lag_mean": 113285.98832210562,
-      "cost_end": {
-        "0": 113308.65005211582,
-        "1": 113285.98832210564,
-        "2.5": 113251.99572708998,
-        "5": 113195.34140206384
-      },
-      "max_ledger_difference_usd": 3.055902197957039e-10,
-      "regret_events": 1096
-    },
-    "start_2013": {
-      "end": 825324.5931943157,
-      "profit": 725324.5931943157,
-      "max_drawdown": -0.7646574744178577,
-      "switches": 2,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
-        1661,
-        0,
-        93
-      ],
-      "annualized_sharpe_zero_rf": 0.8172099381639264,
-      "overnight_factor": 11.864623720772551,
-      "intraday_factor": 0.6988280639016042,
-      "fee_factor": 0.995406517112512,
-      "net_intraday_only_end": 69561.80091487776,
-      "lag_end": [
-        825324.5931943157,
-        826499.6207109225,
-        820497.1781134905,
-        858668.5640388995,
-        834359.6475581536,
-        885846.4198645608
-      ],
-      "lag_mean": 841866.0039133903,
-      "cost_end": {
-        "0": 829133.2023708529,
-        "1": 825324.5931943157,
-        "2.5": 819631.920323531,
-        "5": 810197.988376463
-      },
-      "max_ledger_difference_usd": 3.4924596548080444e-09,
-      "regret_events": 892
-    },
-    "start_2015": {
-      "end": 223183.77885389823,
-      "profit": 123183.77885389823,
-      "max_drawdown": -0.3400901602984956,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
-        0,
-        1754,
         0
       ],
-      "annualized_sharpe_zero_rf": 0.6924887830717833,
-      "overnight_factor": 2.440526718453257,
-      "intraday_factor": 0.9149476827227719,
-      "fee_factor": 0.9995,
-      "net_intraday_only_end": 91449.02088814137,
-      "lag_end": [
-        223183.77885389823,
-        224683.66371982885,
-        224843.60286592558,
-        223254.15081603194,
-        223254.11232369556,
-        221624.44421309998
-      ],
-      "lag_mean": 223473.9587987467,
-      "cost_end": {
-        "0": 223295.42656718194,
-        "1": 223183.77885389823,
-        "2.5": 223016.3072839731,
-        "5": 222737.18800076394
-      },
-      "max_ledger_difference_usd": 8.440110832452774e-10,
-      "regret_events": 1114
+      "unsettled_hold_fallbacks": 0,
+      "updates": 0
     },
-    "mask_only": {
+    "online_loss_only": {
       "end": 121084.98493158391,
       "profit": 21084.98493158391,
       "max_drawdown": -0.002085090054287586,
@@ -338,77 +128,935 @@
         "5": 120988.0975661656
       },
       "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "regret_events": 1094,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1753
     },
-    "cut": {
-      "end": 101666.02009013094,
-      "profit": 1666.0200901309436,
+    "constant_sum": {
+      "end": 230357.83455876212,
+      "profit": 130357.83455876212,
+      "max_drawdown": -0.6862105680264214,
+      "switches": 669,
+      "switches_not_beating_hold_intraday": 385,
+      "sessions_by_asset": [
+        534,
+        705,
+        515
+      ],
+      "annualized_sharpe_zero_rf": 0.5105729954227749,
+      "overnight_factor": 9.437992154577364,
+      "intraday_factor": 1.0394264927931973,
+      "fee_factor": 0.23481703149032035,
+      "net_intraday_only_end": 24407.504349009494,
+      "lag_end": [
+        230357.83455876212,
+        121323.1943426317,
+        115458.46217085072,
+        136772.68582856515,
+        92431.54707490279,
+        109315.18079478176
+      ],
+      "lag_mean": 134276.4841284157,
+      "cost_end": {
+        "0": 981009.9084242022,
+        "1": 230357.83455876212,
+        "2.5": 26088.98714429891,
+        "5": 682.9754681135212
+      },
+      "max_ledger_difference_usd": 1.1059455573558807e-09,
+      "regret_events": 1107,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        6.9988597491448115,
+        5.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1106
+    },
+    "row_l1_contraction": {
+      "end": 51550.84085004104,
+      "profit": -48449.15914995896,
+      "max_drawdown": -0.8927923348712261,
+      "switches": 623,
+      "switches_not_beating_hold_intraday": 353,
+      "sessions_by_asset": [
+        503,
+        687,
+        564
+      ],
+      "annualized_sharpe_zero_rf": -0.08051088079518658,
+      "overnight_factor": 3.203302649355171,
+      "intraday_factor": 0.7104303401662493,
+      "fee_factor": 0.22652507355511398,
+      "net_intraday_only_end": 16093.02850619448,
+      "lag_end": [
+        51550.84085004104,
+        111080.81175576095,
+        145817.62579838425,
+        148092.36866460263,
+        151284.17273712397,
+        124620.3960502196
+      ],
+      "lag_mean": 122074.36930935543,
+      "cost_end": {
+        "0": 227572.33908368507,
+        "1": 51550.84085004104,
+        "2.5": 5530.784125980847,
+        "5": 132.23268810229254
+      },
+      "max_ledger_difference_usd": 8.149072527885437e-10,
+      "regret_events": 1130,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        8.0,
+        7.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1130
+    },
+    "unnormalized": {
+      "end": 51550.84085004104,
+      "profit": -48449.15914995896,
+      "max_drawdown": -0.8927923348712261,
+      "switches": 623,
+      "switches_not_beating_hold_intraday": 353,
+      "sessions_by_asset": [
+        503,
+        687,
+        564
+      ],
+      "annualized_sharpe_zero_rf": -0.08051088079518658,
+      "overnight_factor": 3.203302649355171,
+      "intraday_factor": 0.7104303401662493,
+      "fee_factor": 0.22652507355511398,
+      "net_intraday_only_end": 16093.02850619448,
+      "lag_end": [
+        51550.84085004104,
+        111080.81175576095,
+        145817.62579838425,
+        148092.36866460263,
+        151284.17273712397,
+        124620.3960502196
+      ],
+      "lag_mean": 122074.36930935543,
+      "cost_end": {
+        "0": 227572.33908368507,
+        "1": 51550.84085004104,
+        "2.5": 5530.784125980847,
+        "5": 132.23268810229254
+      },
+      "max_ledger_difference_usd": 8.149072527885437e-10,
+      "regret_events": 1130,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        8.0,
+        7.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1130
+    },
+    "bellman_dp": {
+      "end": 227408.6531251642,
+      "profit": 127408.65312516419,
+      "max_drawdown": -0.5734891108776683,
+      "switches": 743,
+      "switches_not_beating_hold_intraday": 434,
+      "sessions_by_asset": [
+        551,
+        780,
+        423
+      ],
+      "annualized_sharpe_zero_rf": 0.5081596764421916,
+      "overnight_factor": 12.789479473414653,
+      "intraday_factor": 0.9693388213794958,
+      "fee_factor": 0.18343343993464886,
+      "net_intraday_only_end": 17780.915446783954,
+      "lag_end": [
+        227408.6531251642,
+        125561.76266520342,
+        106023.09743634364,
+        136432.95490304782,
+        104436.06134067159,
+        135235.716922862
+      ],
+      "lag_mean": 139183.0410655488,
+      "cost_end": {
+        "0": 1239733.8958817034,
+        "1": 227408.6531251642,
+        "2.5": 17771.819787903147,
+        "5": 250.29574107888055
+      },
+      "max_ledger_difference_usd": 4.0745362639427185e-10,
+      "regret_events": 1140,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1139
+    },
+    "fixed_random_cyclic": {
+      "end": 103508.89187735406,
+      "profit": 3508.8918773540645,
+      "max_drawdown": -0.44193379410427003,
+      "switches": 306,
+      "switches_not_beating_hold_intraday": 172,
+      "sessions_by_asset": [
+        90,
+        733,
+        931
+      ],
+      "annualized_sharpe_zero_rf": 0.10356461402741057,
+      "overnight_factor": 1.6769434271260633,
+      "intraday_factor": 0.9796462284067118,
+      "fee_factor": 0.6300717048165774,
+      "net_intraday_only_end": 61724.73692493461,
+      "lag_end": [
+        103508.89187735406,
+        116918.72025639335,
+        119553.43157016185,
+        74238.652394863,
+        132100.4054923437,
+        104628.2625293452
+      ],
+      "lag_mean": 108491.39402007688,
+      "cost_end": {
+        "0": 164281.13036354617,
+        "1": 103508.89187735406,
+        "2.5": 51705.55407972025,
+        "5": 16207.899871635447
+      },
+      "max_ledger_difference_usd": 4.94765117764473e-10,
+      "regret_events": 1131,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.998289623717218,
+        5.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1131
+    },
+    "permuted_targets": {
+      "end": 113605.06693424366,
+      "profit": 13605.06693424366,
+      "max_drawdown": -0.3300440419057149,
+      "switches": 104,
+      "switches_not_beating_hold_intraday": 57,
+      "sessions_by_asset": [
+        86,
+        781,
+        887
+      ],
+      "annualized_sharpe_zero_rf": 0.20228178360512689,
+      "overnight_factor": 1.4351802639618285,
+      "intraday_factor": 0.8717183032094662,
+      "fee_factor": 0.9080611251795905,
+      "net_intraday_only_end": 79157.35032520338,
+      "lag_end": [
+        113605.06693424366,
+        120659.90718688261,
+        127748.72179501722,
+        148236.5660542605,
+        142179.5952552669,
+        133930.79672733278
+      ],
+      "lag_mean": 131060.10899216727,
+      "cost_end": {
+        "0": 125107.2904500512,
+        "1": 113605.06693424366,
+        "2.5": 98287.69843079263,
+        "5": 77175.15978872593
+      },
+      "max_ledger_difference_usd": 2.9103830456733704e-10,
+      "regret_events": 1120,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1120
+    },
+    "naive": {
+      "end": 45638.57684587271,
+      "profit": -54361.42315412729,
+      "max_drawdown": -0.6616413895293647,
+      "switches": 735,
+      "switches_not_beating_hold_intraday": 425,
+      "sessions_by_asset": [
+        441,
+        659,
+        654
+      ],
+      "annualized_sharpe_zero_rf": -0.2519085045037846,
+      "overnight_factor": 2.2704698883635586,
+      "intraday_factor": 0.7502280009514758,
+      "fee_factor": 0.2679310693111478,
+      "net_intraday_only_end": 20100.93905220939,
+      "lag_end": [
+        45638.57684587271,
+        54012.887084473514,
+        35900.98892853091,
+        37393.90602353997,
+        47176.42881192988,
+        59497.4594112649
+      ],
+      "lag_mean": 46603.37451760198,
+      "cost_end": {
+        "0": 170337.00855675156,
+        "1": 45638.57684587271,
+        "2.5": 6305.089617155363,
+        "5": 230.3883232303009
+      },
+      "max_ledger_difference_usd": 4.656612873077393e-10,
+      "regret_events": 1130,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1129
+    },
+    "no_oof": {
+      "end": 151739.7735395131,
+      "profit": 51739.77353951309,
+      "max_drawdown": -0.3578890007145923,
+      "switches": 204,
+      "switches_not_beating_hold_intraday": 106,
+      "sessions_by_asset": [
+        230,
+        703,
+        821
+      ],
+      "annualized_sharpe_zero_rf": 0.38983213835976593,
+      "overnight_factor": 2.651822140097298,
+      "intraday_factor": 0.7834687719185777,
+      "fee_factor": 0.7303538931931481,
+      "net_intraday_only_end": 57220.946776598845,
+      "lag_end": [
+        151739.7735395131,
+        122608.07174611703,
+        68841.82308849292,
+        79629.34296988504,
+        118061.98875848694,
+        124310.26620442694
+      ],
+      "lag_mean": 110865.21105115364,
+      "cost_end": {
+        "0": 207761.98354485232,
+        "1": 151739.7735395131,
+        "2.5": 94630.28148559407,
+        "5": 42979.07073236321
+      },
+      "max_ledger_difference_usd": 6.111804395914078e-10,
+      "regret_events": 1116,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        3.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1116
+    },
+    "start_2012_masked": {
+      "end": 73415.58202297,
+      "profit": -26584.417977029996,
+      "max_drawdown": -0.5292028112321958,
+      "switches": 364,
+      "switches_not_beating_hold_intraday": 186,
+      "sessions_by_asset": [
+        196,
+        759,
+        799
+      ],
+      "annualized_sharpe_zero_rf": -0.1469859806882369,
+      "overnight_factor": 1.7238700895883736,
+      "intraday_factor": 0.8665653388647472,
+      "fee_factor": 0.49145346082683455,
+      "net_intraday_only_end": 42587.65348176607,
+      "lag_end": [
+        73415.58202297,
+        85151.59997036488,
+        76637.55760318913,
+        99997.0043640619,
+        112781.8123320085,
+        107273.51267675727
+      ],
+      "lag_mean": 92542.84482822528,
+      "cost_end": {
+        "0": 149384.60683429515,
+        "1": 73415.58202297,
+        "2.5": 25237.776994593507,
+        "5": 4232.308889529949
+      },
+      "max_ledger_difference_usd": 5.675246939063072e-10,
+      "regret_events": 1129,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        3.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1128
+    },
+    "mask_only_2012": {
+      "end": 120283.95392041678,
+      "profit": 20283.95392041678,
+      "max_drawdown": -0.2771299406142559,
+      "switches": 391,
+      "switches_not_beating_hold_intraday": 216,
+      "sessions_by_asset": [
+        215,
+        748,
+        791
+      ],
+      "annualized_sharpe_zero_rf": 0.23448370621828676,
+      "overnight_factor": 2.7351102829124705,
+      "intraday_factor": 0.9622977803482125,
+      "fee_factor": 0.45700754406581995,
+      "net_intraday_only_end": 43977.73452569283,
+      "lag_end": [
+        120283.95392041678,
+        48424.072012657656,
+        105229.35768096171,
+        63437.09965456291,
+        75997.44259960786,
+        85512.23004499225
+      ],
+      "lag_mean": 83147.35931886653,
+      "cost_end": {
+        "0": 263199.0554254247,
+        "1": 120283.95392041678,
+        "2.5": 37069.946525938285,
+        "5": 5178.116748740455
+      },
+      "max_ledger_difference_usd": 2.764863893389702e-10,
+      "regret_events": 1158,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        3.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1158
+    },
+    "mask_only_2015": {
+      "end": 145120.6957624741,
+      "profit": 45120.69576247409,
+      "max_drawdown": -0.44147653145453036,
+      "switches": 173,
+      "switches_not_beating_hold_intraday": 92,
+      "sessions_by_asset": [
+        218,
+        679,
+        857
+      ],
+      "annualized_sharpe_zero_rf": 0.36649359965303235,
+      "overnight_factor": 2.5745020766015663,
+      "intraday_factor": 0.7282714460173623,
+      "fee_factor": 0.7740033188573627,
+      "net_intraday_only_end": 56368.45162464924,
+      "lag_end": [
+        145120.6957624741,
+        159914.67451669992,
+        141978.45331969566,
+        199621.58273204137,
+        209398.44339490242,
+        135036.22937516554
+      ],
+      "lag_mean": 165178.34651682983,
+      "cost_end": {
+        "0": 187493.63501013242,
+        "1": 145120.6957624741,
+        "2.5": 98753.1564889246,
+        "5": 51896.17320696279
+      },
+      "max_ledger_difference_usd": 3.2014213502407074e-10,
+      "regret_events": 1112,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1112
+    },
+    "standard": {
+      "end": 123185.91047057285,
+      "profit": 23185.910470572853,
+      "max_drawdown": -0.45987874054737066,
+      "switches": 111,
+      "switches_not_beating_hold_intraday": 60,
+      "sessions_by_asset": [
+        236,
+        732,
+        786
+      ],
+      "annualized_sharpe_zero_rf": 0.2459201551843389,
+      "overnight_factor": 1.6877288924159062,
+      "intraday_factor": 0.8487810053195783,
+      "fee_factor": 0.8599292085174131,
+      "net_intraday_only_end": 72989.15781090829,
+      "lag_end": [
+        123185.91047057285,
+        125653.10028578814,
+        100150.77227152538,
+        133205.75581080702,
+        197656.3794184085,
+        243855.90846993067
+      ],
+      "lag_mean": 153951.3044545054,
+      "cost_end": {
+        "0": 143251.2226011673,
+        "1": 123185.91047057285,
+        "2.5": 98193.60817118817,
+        "5": 67219.0503553059
+      },
+      "max_ledger_difference_usd": 2.1827872842550278e-10,
+      "regret_events": 1126,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1126
+    },
+    "shy": {
+      "end": 109894.338663421,
+      "profit": 9894.338663421004,
+      "max_drawdown": -0.41091862328386775,
+      "switches": 188,
+      "switches_not_beating_hold_intraday": 98,
+      "sessions_by_asset": [
+        230,
+        703,
+        821
+      ],
+      "annualized_sharpe_zero_rf": 0.16997408846028766,
+      "overnight_factor": 2.7786769279070223,
+      "intraday_factor": 0.5241763991881329,
+      "fee_factor": 0.7545009686132407,
+      "net_intraday_only_end": 39549.160091164864,
+      "lag_end": [
+        109894.338663421,
+        86738.37704395047,
+        88282.94720466156,
+        125164.03766608382,
+        125233.82306480306,
+        122312.33922747849
+      ],
+      "lag_mean": 109604.31047839974,
+      "cost_end": {
+        "0": 145651.68665774507,
+        "1": 109894.338663421,
+        "2.5": 71968.16045421817,
+        "5": 35471.36532365233
+      },
+      "max_ledger_difference_usd": 5.238689482212067e-10,
+      "regret_events": 1113,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1112
+    },
+    "scale_10k_1m": {
+      "end": 121084.98493158391,
+      "profit": 21084.98493158391,
       "max_drawdown": -0.002085090054287586,
       "switches": 0,
       "switches_not_beating_hold_intraday": 0,
       "sessions_by_asset": [
         0,
         0,
-        756
+        1754
       ],
-      "annualized_sharpe_zero_rf": 2.7823032077620917,
-      "overnight_factor": 1.0055934848545132,
-      "intraday_factor": 1.011207400337481,
+      "annualized_sharpe_zero_rf": 10.876377329660198,
+      "overnight_factor": 1.195196462414202,
+      "intraday_factor": 1.0132995752707348,
       "fee_factor": 0.9998,
-      "net_intraday_only_end": 101100.51588574157,
+      "net_intraday_only_end": 101309.69153556846,
       "lag_end": [
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391
       ],
-      "lag_mean": 101666.02009013096,
+      "lag_mean": 121084.98493158391,
       "cost_end": {
-        "0": 101686.35736160347,
-        "1": 101666.02009013094,
-        "2.5": 101635.51418292269,
-        "5": 101584.67100424189
+        "0": 121109.2067729391,
+        "1": 121084.98493158391,
+        "2.5": 121048.65216955212,
+        "5": 120988.0975661656
       },
-      "max_ledger_difference_usd": 3.346940502524376e-10,
-      "regret_events": 468
+      "max_ledger_difference_usd": 6.111804395914078e-10,
+      "regret_events": 1094,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        3.0,
+        3.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1093
+    },
+    "cut_2021": {
+      "end": 123780.07078918601,
+      "profit": 23780.070789186007,
+      "max_drawdown": -0.12080632503655553,
+      "switches": 4,
+      "switches_not_beating_hold_intraday": 1,
+      "sessions_by_asset": [
+        24,
+        36,
+        445
+      ],
+      "annualized_sharpe_zero_rf": 0.8446516114747861,
+      "overnight_factor": 1.255432517161535,
+      "intraday_factor": 0.9921911430781634,
+      "fee_factor": 0.993715370936552,
+      "net_intraday_only_end": 98595.55897838812,
+      "lag_end": [
+        123780.07078918601,
+        126209.81128141597,
+        119990.0645890905,
+        124255.6161613944,
+        119257.99045049556,
+        111598.01427868947
+      ],
+      "lag_mean": 120848.59459171198,
+      "cost_end": {
+        "0": 124562.90242600016,
+        "1": 123780.07078918601,
+        "2.5": 122612.98104338793,
+        "5": 120686.80059369064
+      },
+      "max_ledger_difference_usd": 2.0372681319713593e-10,
+      "regret_events": 334,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 333
+    },
+    "corrupt_2021": {
+      "end": 2788245.347819944,
+      "profit": 2688245.347819944,
+      "max_drawdown": -0.28908078893229006,
+      "switches": 164,
+      "switches_not_beating_hold_intraday": 81,
+      "sessions_by_asset": [
+        174,
+        742,
+        838
+      ],
+      "annualized_sharpe_zero_rf": 0.39248925009968355,
+      "overnight_factor": 45.10304972164424,
+      "intraday_factor": 0.7778695950510961,
+      "fee_factor": 0.794727573667722,
+      "net_intraday_only_end": 61819.44159048527,
+      "lag_end": [
+        2788245.347819944,
+        1836215.5554367949,
+        1342396.143920579,
+        3265961.6042676084,
+        3182797.9543021885,
+        3111828.108793837
+      ],
+      "lag_mean": 2587907.452423492,
+      "cost_end": {
+        "0": 3508429.1022545043,
+        "1": 2788245.347819944,
+        "2.5": 1974257.2694604157,
+        "5": 1108770.827256766
+      },
+      "max_ledger_difference_usd": 1.3969838619232178e-08,
+      "regret_events": 1109,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1108
+    },
+    "cut_2022": {
+      "end": 83591.48823153262,
+      "profit": -16408.511768467375,
+      "max_drawdown": -0.3992458256936551,
+      "switches": 46,
+      "switches_not_beating_hold_intraday": 19,
+      "sessions_by_asset": [
+        30,
+        189,
+        537
+      ],
+      "annualized_sharpe_zero_rf": -0.30560117493092426,
+      "overnight_factor": 1.2385185689898734,
+      "intraday_factor": 0.7068603861916393,
+      "fee_factor": 0.9548296386060812,
+      "net_intraday_only_end": 67493.12470923204,
+      "lag_end": [
+        83591.48823153262,
+        76951.61913662267,
+        82111.8405749831,
+        102299.64019820714,
+        119510.35646142489,
+        107286.5368056349
+      ],
+      "lag_mean": 95291.91356806755,
+      "cost_end": {
+        "0": 87545.97139816983,
+        "1": 83591.48823153262,
+        "2.5": 77985.598718859,
+        "5": 69449.72522169363
+      },
+      "max_ledger_difference_usd": 2.1827872842550278e-10,
+      "regret_events": 498,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 497
+    },
+    "corrupt_2022": {
+      "end": 2661154.7223366466,
+      "profit": 2561154.7223366466,
+      "max_drawdown": -0.3992458256936551,
+      "switches": 178,
+      "switches_not_beating_hold_intraday": 91,
+      "sessions_by_asset": [
+        232,
+        696,
+        826
+      ],
+      "annualized_sharpe_zero_rf": 0.39206379070627717,
+      "overnight_factor": 55.161985718461736,
+      "intraday_factor": 0.6389532798925509,
+      "fee_factor": 0.7550246493616612,
+      "net_intraday_only_end": 48242.547610935835,
+      "lag_end": [
+        2661154.7223366466,
+        2064780.987983729,
+        1435982.3771107874,
+        3202741.458540998,
+        3300478.447634828,
+        2539602.7197142947
+      ],
+      "lag_mean": 2534123.452220214,
+      "cost_end": {
+        "0": 3524593.170019732,
+        "1": 2661154.7223366466,
+        "2.5": 1744524.68455495,
+        "5": 861239.6852440531
+      },
+      "max_ledger_difference_usd": 3.725290298461914e-09,
+      "regret_events": 1121,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1120
     }
   },
   "02": {
     "full": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+      "end": 108686.39378731805,
+      "profit": 8686.393787318055,
+      "max_drawdown": -0.5022408901424393,
+      "switches": 568,
+      "switches_not_beating_hold_intraday": 317,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        211,
+        719,
+        824
       ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
+      "annualized_sharpe_zero_rf": 0.15881478168875898,
+      "overnight_factor": 2.5373670364198255,
+      "intraday_factor": 0.74455833418697,
+      "fee_factor": 0.5752983869370804,
+      "net_intraday_only_end": 42834.320863832334,
       "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
+        108686.39378731805,
+        106703.66733428171,
+        84732.54870922533,
+        38791.59779022257,
+        61580.74671035049,
+        73072.27707802557
       ],
-      "lag_mean": 121084.98493158391,
+      "lag_mean": 78927.87190157062,
       "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
+        "0": 188921.7773857685,
+        "1": 108686.39378731805,
+        "2.5": 47378.341069342016,
+        "5": 11841.898733256416
       },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "max_ledger_difference_usd": 2.764863893389702e-10,
+      "regret_events": 1145,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1144
     },
     "frozen": {
       "end": 121084.98493158391,
@@ -442,349 +1090,983 @@
         "5": 120988.0975661656
       },
       "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "regret_events": 1094,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 0
     },
-    "naive": {
-      "end": 224477.8132849376,
-      "profit": 124477.81328493761,
-      "max_drawdown": -0.713961749475312,
-      "switches": 787,
-      "switches_not_beating_hold_intraday": 445,
+    "online_loss_only": {
+      "end": 121084.98493158391,
+      "profit": 21084.98493158391,
+      "max_drawdown": -0.002085090054287586,
+      "switches": 0,
+      "switches_not_beating_hold_intraday": 0,
       "sessions_by_asset": [
-        785,
-        412,
-        557
+        0,
+        0,
+        1754
       ],
-      "annualized_sharpe_zero_rf": 0.4949564326493521,
-      "overnight_factor": 6.59312945074267,
-      "intraday_factor": 1.5013835851554276,
-      "fee_factor": 0.2267723793963821,
-      "net_intraday_only_end": 34047.232799236626,
+      "annualized_sharpe_zero_rf": 10.876377329660198,
+      "overnight_factor": 1.195196462414202,
+      "intraday_factor": 1.0132995752707348,
+      "fee_factor": 0.9998,
+      "net_intraday_only_end": 101309.69153556846,
       "lag_end": [
-        224477.8132849376,
-        146961.32388898105,
-        79014.85377800322,
-        39598.53560230936,
-        113531.53415848278,
-        62872.7678264168
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391
       ],
-      "lag_mean": 111076.13808985514,
+      "lag_mean": 121084.98493158391,
       "cost_end": {
-        "0": 989881.6332149826,
-        "1": 224477.8132849376,
-        "2.5": 24131.493716434154,
-        "5": 579.3884714428873
+        "0": 121109.2067729391,
+        "1": 121084.98493158391,
+        "2.5": 121048.65216955212,
+        "5": 120988.0975661656
+      },
+      "max_ledger_difference_usd": 6.111804395914078e-10,
+      "regret_events": 1094,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1753
+    },
+    "constant_sum": {
+      "end": 128367.98750900265,
+      "profit": 28367.987509002647,
+      "max_drawdown": -0.7798805188562858,
+      "switches": 567,
+      "switches_not_beating_hold_intraday": 337,
+      "sessions_by_asset": [
+        586,
+        503,
+        665
+      ],
+      "annualized_sharpe_zero_rf": 0.28120302710110334,
+      "overnight_factor": 6.05379702144538,
+      "intraday_factor": 0.7741420546275612,
+      "fee_factor": 0.2739102072165929,
+      "net_intraday_only_end": 21204.54105981153,
+      "lag_end": [
+        128367.98750900265,
+        98990.47177969488,
+        135720.3173082783,
+        186844.05260885853,
+        75802.0001114203,
+        36295.981498364396
+      ],
+      "lag_mean": 110336.80180260316,
+      "cost_end": {
+        "0": 468649.8864479941,
+        "1": 128367.98750900265,
+        "2.5": 18322.38320818233,
+        "5": 705.9793406472119
       },
       "max_ledger_difference_usd": 5.238689482212067e-10,
-      "regret_events": 1090
+      "regret_events": 1113,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        7.96636259977195,
+        5.9623717217787915
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1113
     },
-    "no_normalization": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+    "row_l1_contraction": {
+      "end": 281542.17961320124,
+      "profit": 181542.17961320124,
+      "max_drawdown": -0.5425789912578209,
+      "switches": 601,
+      "switches_not_beating_hold_intraday": 336,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        480,
+        675,
+        599
       ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
+      "annualized_sharpe_zero_rf": 0.6195546681400343,
+      "overnight_factor": 6.8069965572761655,
+      "intraday_factor": 1.5670262080280717,
+      "fee_factor": 0.2639439292039808,
+      "net_intraday_only_end": 41360.7054512545,
       "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
+        281542.17961320124,
+        71939.56194624075,
+        188418.1063092354,
+        211322.4590869283,
+        256302.44554408974,
+        120804.07687553798
       ],
-      "lag_mean": 121084.98493158391,
+      "lag_mean": 188388.1382292056,
       "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
+        "0": 1066674.2003208636,
+        "1": 281542.17961320124,
+        "2.5": 38003.169333953105,
+        "5": 1333.3228065817314
       },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
-    },
-    "reservoir": {
-      "end": 112963.34208366634,
-      "profit": 12963.342083666343,
-      "max_drawdown": -0.11384807587357193,
-      "switches": 1,
-      "switches_not_beating_hold_intraday": 1,
-      "sessions_by_asset": [
+      "max_ledger_difference_usd": 9.313225746154785e-10,
+      "regret_events": 1120,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        8.0,
+        7.0
+      ],
+      "oscillating": [
         0,
-        99,
-        1655
+        0
       ],
-      "annualized_sharpe_zero_rf": 0.4472795808595462,
-      "overnight_factor": 1.271981902452365,
-      "intraday_factor": 0.888889010908787,
-      "fee_factor": 0.9991002399800001,
-      "net_intraday_only_end": 88808.92241145576,
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1120
+    },
+    "unnormalized": {
+      "end": 281542.17961320124,
+      "profit": 181542.17961320124,
+      "max_drawdown": -0.5425789912578209,
+      "switches": 601,
+      "switches_not_beating_hold_intraday": 336,
+      "sessions_by_asset": [
+        480,
+        675,
+        599
+      ],
+      "annualized_sharpe_zero_rf": 0.6195546681400343,
+      "overnight_factor": 6.8069965572761655,
+      "intraday_factor": 1.5670262080280717,
+      "fee_factor": 0.2639439292039808,
+      "net_intraday_only_end": 41360.7054512545,
       "lag_end": [
-        112963.34208366634,
-        113668.37518563787,
-        113341.17591579478,
-        113268.8311862172,
-        112915.74704774645,
-        112814.03634077516
+        281542.17961320124,
+        71939.56194624075,
+        188418.1063092354,
+        211322.4590869283,
+        256302.44554408974,
+        120804.07687553798
       ],
-      "lag_mean": 113161.91795997298,
+      "lag_mean": 188388.1382292056,
       "cost_end": {
-        "0": 113065.07351647533,
-        "1": 112963.34208366634,
-        "2.5": 112810.84666334043,
-        "5": 112556.95879342931
+        "0": 1066674.2003208636,
+        "1": 281542.17961320124,
+        "2.5": 38003.169333953105,
+        "5": 1333.3228065817314
       },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1106
+      "max_ledger_difference_usd": 9.313225746154785e-10,
+      "regret_events": 1120,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        8.0,
+        7.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1120
     },
-    "standard": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+    "bellman_dp": {
+      "end": 75345.39164625006,
+      "profit": -24654.608353749936,
+      "max_drawdown": -0.5116551749423155,
+      "switches": 634,
+      "switches_not_beating_hold_intraday": 381,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        442,
+        742,
+        570
       ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
+      "annualized_sharpe_zero_rf": 0.03736464455046803,
+      "overnight_factor": 5.418162263169254,
+      "intraday_factor": 0.6132782948967349,
+      "fee_factor": 0.22674989420523653,
+      "net_intraday_only_end": 13906.078848620213,
       "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
+        75345.39164625006,
+        256903.61201502034,
+        80848.66112233207,
+        253936.9878339261,
+        42651.15812746823,
+        294367.5223040552
       ],
-      "lag_mean": 121084.98493158391,
+      "lag_mean": 167342.222174842,
       "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
-      },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1089
-    },
-    "shy": {
-      "end": 113285.98832210564,
-      "profit": 13285.988322105637,
-      "max_drawdown": -0.05707058823772637,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
-        0,
-        0,
-        1754
-      ],
-      "annualized_sharpe_zero_rf": 1.0051203321558613,
-      "overnight_factor": 1.1981779340980083,
-      "intraday_factor": 0.945674651715358,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 94548.5516785016,
-      "lag_end": [
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564
-      ],
-      "lag_mean": 113285.98832210562,
-      "cost_end": {
-        "0": 113308.65005211582,
-        "1": 113285.98832210564,
-        "2.5": 113251.99572708998,
-        "5": 113195.34140206384
-      },
-      "max_ledger_difference_usd": 3.055902197957039e-10,
-      "regret_events": 1096
-    },
-    "start_2013": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
-        0,
-        0,
-        1754
-      ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
-      "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
-      ],
-      "lag_mean": 121084.98493158391,
-      "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
-      },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
-    },
-    "start_2015": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
-        0,
-        0,
-        1754
-      ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
-      "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
-      ],
-      "lag_mean": 121084.98493158391,
-      "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
-      },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
-    },
-    "mask_only": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
-        0,
-        0,
-        1754
-      ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
-      "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
-      ],
-      "lag_mean": 121084.98493158391,
-      "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
-      },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
-    },
-    "cut": {
-      "end": 101666.02009013094,
-      "profit": 1666.0200901309436,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
-      "sessions_by_asset": [
-        0,
-        0,
-        756
-      ],
-      "annualized_sharpe_zero_rf": 2.7823032077620917,
-      "overnight_factor": 1.0055934848545132,
-      "intraday_factor": 1.011207400337481,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101100.51588574157,
-      "lag_end": [
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094
-      ],
-      "lag_mean": 101666.02009013096,
-      "cost_end": {
-        "0": 101686.35736160347,
-        "1": 101666.02009013094,
-        "2.5": 101635.51418292269,
-        "5": 101584.67100424189
+        "0": 332284.1314230286,
+        "1": 75345.39164625006,
+        "2.5": 8095.445359522531,
+        "5": 194.00488808415966
       },
       "max_ledger_difference_usd": 3.346940502524376e-10,
-      "regret_events": 468
+      "regret_events": 1142,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1141
+    },
+    "fixed_random_cyclic": {
+      "end": 137024.63655446618,
+      "profit": 37024.63655446618,
+      "max_drawdown": -0.24765433044704432,
+      "switches": 235,
+      "switches_not_beating_hold_intraday": 118,
+      "sessions_by_asset": [
+        101,
+        719,
+        934
+      ],
+      "annualized_sharpe_zero_rf": 0.38330194043217547,
+      "overnight_factor": 1.5971003534913177,
+      "intraday_factor": 1.2023174217948103,
+      "fee_factor": 0.713587629820988,
+      "net_intraday_only_end": 85795.8839311044,
+      "lag_end": [
+        137024.63655446618,
+        75010.58253268735,
+        101374.00755942274,
+        135921.92682144287,
+        197895.3204183476,
+        191755.1825935707
+      ],
+      "lag_mean": 139830.27607998956,
+      "cost_end": {
+        "0": 192022.15793572547,
+        "1": 137024.63655446618,
+        "2.5": 82520.36600492841,
+        "5": 35351.06231489076
+      },
+      "max_ledger_difference_usd": 2.3283064365386963e-10,
+      "regret_events": 1109,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.999429874572406,
+        5.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1109
+    },
+    "permuted_targets": {
+      "end": 200345.43684489344,
+      "profit": 100345.43684489344,
+      "max_drawdown": -0.7567067832104847,
+      "switches": 721,
+      "switches_not_beating_hold_intraday": 397,
+      "sessions_by_asset": [
+        571,
+        586,
+        597
+      ],
+      "annualized_sharpe_zero_rf": 0.45665946736579394,
+      "overnight_factor": 6.943663229870391,
+      "intraday_factor": 0.9260374325230464,
+      "fee_factor": 0.31157475612076607,
+      "net_intraday_only_end": 28852.988719706784,
+      "lag_end": [
+        200345.43684489344,
+        370951.43970533006,
+        369568.41127642366,
+        252737.7431574475,
+        258358.17259530892,
+        305049.2349834836
+      ],
+      "lag_mean": 292835.0730938145,
+      "cost_end": {
+        "0": 643009.2069693825,
+        "1": 200345.43684489344,
+        "2.5": 34723.72674194586,
+        "5": 1853.6235956357364
+      },
+      "max_ledger_difference_usd": 6.402842700481415e-10,
+      "regret_events": 1080,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1080
+    },
+    "naive": {
+      "end": 91299.50392375003,
+      "profit": -8700.496076249969,
+      "max_drawdown": -0.5443520566492858,
+      "switches": 723,
+      "switches_not_beating_hold_intraday": 410,
+      "sessions_by_asset": [
+        339,
+        596,
+        819
+      ],
+      "annualized_sharpe_zero_rf": 0.08153003710747818,
+      "overnight_factor": 2.636904082611795,
+      "intraday_factor": 1.021777567823482,
+      "fee_factor": 0.3388579828599488,
+      "net_intraday_only_end": 34623.74855642083,
+      "lag_end": [
+        91299.50392375003,
+        53861.123139879666,
+        68325.99676252258,
+        48969.074134429466,
+        79489.5122262008,
+        108879.3752911947
+      ],
+      "lag_mean": 75137.4309129962,
+      "cost_end": {
+        "0": 269432.9440114894,
+        "1": 91299.50392375003,
+        "2.5": 17956.85492928204,
+        "5": 1185.1498421212746
+      },
+      "max_ledger_difference_usd": 5.820766091346741e-10,
+      "regret_events": 1127,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1126
+    },
+    "no_oof": {
+      "end": 139471.0321756195,
+      "profit": 39471.032175619504,
+      "max_drawdown": -0.3500220041617317,
+      "switches": 389,
+      "switches_not_beating_hold_intraday": 219,
+      "sessions_by_asset": [
+        248,
+        693,
+        813
+      ],
+      "annualized_sharpe_zero_rf": 0.32796990906810897,
+      "overnight_factor": 2.538706466705973,
+      "intraday_factor": 0.8306473108063531,
+      "fee_factor": 0.6613857938538908,
+      "net_intraday_only_end": 54937.833107025916,
+      "lag_end": [
+        139471.0321756195,
+        116167.52303502781,
+        79699.29730719248,
+        97497.55060267136,
+        87586.92934492565,
+        117702.95790302951
+      ],
+      "lag_mean": 106354.21506141104,
+      "cost_end": {
+        "0": 210876.96994960145,
+        "1": 139471.0321756195,
+        "2.5": 74956.68494678487,
+        "5": 26570.5116472541
+      },
+      "max_ledger_difference_usd": 6.693881005048752e-10,
+      "regret_events": 1111,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1111
+    },
+    "start_2012_masked": {
+      "end": 107103.11781209869,
+      "profit": 7103.117812098688,
+      "max_drawdown": -0.44133114441918153,
+      "switches": 412,
+      "switches_not_beating_hold_intraday": 218,
+      "sessions_by_asset": [
+        214,
+        736,
+        804
+      ],
+      "annualized_sharpe_zero_rf": 0.1492372421753615,
+      "overnight_factor": 2.3862030009416655,
+      "intraday_factor": 0.8862680623310393,
+      "fee_factor": 0.5064418967376594,
+      "net_intraday_only_end": 44884.32785049421,
+      "lag_end": [
+        107103.11781209869,
+        84744.55003028626,
+        62010.40138685065,
+        68440.00871239779,
+        72954.59165956521,
+        109653.00041599717
+      ],
+      "lag_mean": 84150.94500286596,
+      "cost_end": {
+        "0": 211481.55099730802,
+        "1": 107103.11781209869,
+        "2.5": 38521.66166696573,
+        "5": 6968.678478322525
+      },
+      "max_ledger_difference_usd": 5.820766091346741e-10,
+      "regret_events": 1139,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        3.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1138
+    },
+    "mask_only_2012": {
+      "end": 85069.65436257653,
+      "profit": -14930.345637423467,
+      "max_drawdown": -0.524837709998329,
+      "switches": 364,
+      "switches_not_beating_hold_intraday": 206,
+      "sessions_by_asset": [
+        253,
+        711,
+        790
+      ],
+      "annualized_sharpe_zero_rf": -0.0029727152071319075,
+      "overnight_factor": 2.2914083474189386,
+      "intraday_factor": 0.7217282937924371,
+      "fee_factor": 0.5143970226475765,
+      "net_intraday_only_end": 37125.48854873454,
+      "lag_end": [
+        85069.65436257653,
+        127228.48222054781,
+        61080.218925035355,
+        158518.2735995222,
+        103002.32615080498,
+        265203.58009757905
+      ],
+      "lag_mean": 133350.42255934433,
+      "cost_end": {
+        "0": 165377.42369644222,
+        "1": 85069.65436257653,
+        "2.5": 31318.974450345664,
+        "5": 5889.434443130156
+      },
+      "max_ledger_difference_usd": 2.3283064365386963e-10,
+      "regret_events": 1135,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        3.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1135
+    },
+    "mask_only_2015": {
+      "end": 123054.23679306963,
+      "profit": 23054.236793069635,
+      "max_drawdown": -0.39898044615078543,
+      "switches": 581,
+      "switches_not_beating_hold_intraday": 300,
+      "sessions_by_asset": [
+        216,
+        706,
+        832
+      ],
+      "annualized_sharpe_zero_rf": 0.2483236734528578,
+      "overnight_factor": 2.537091926811086,
+      "intraday_factor": 0.8706898082257899,
+      "fee_factor": 0.5570534995519774,
+      "net_intraday_only_end": 48502.08046964186,
+      "lag_end": [
+        123054.23679306963,
+        72736.61204064079,
+        54862.672300601946,
+        62525.68649880559,
+        40124.852540454856,
+        58259.029736230106
+      ],
+      "lag_mean": 68593.84831830049,
+      "cost_end": {
+        "0": 220902.00832063536,
+        "1": 123054.23679306963,
+        "2.5": 51104.818181877665,
+        "5": 11779.22871928915
+      },
+      "max_ledger_difference_usd": 2.1827872842550278e-10,
+      "regret_events": 1122,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1122
+    },
+    "standard": {
+      "end": 73521.58833196232,
+      "profit": -26478.411668037676,
+      "max_drawdown": -0.5281056824959323,
+      "switches": 607,
+      "switches_not_beating_hold_intraday": 313,
+      "sessions_by_asset": [
+        233,
+        762,
+        759
+      ],
+      "annualized_sharpe_zero_rf": -0.09964297566826151,
+      "overnight_factor": 2.2046437669672927,
+      "intraday_factor": 0.8015412866162511,
+      "fee_factor": 0.41605482088200635,
+      "net_intraday_only_end": 33348.51164326593,
+      "lag_end": [
+        73521.58833196232,
+        39060.41778749105,
+        46365.97070945585,
+        45600.59126938873,
+        31036.56900078096,
+        24372.580222855366
+      ],
+      "lag_mean": 43326.286220322385,
+      "cost_end": {
+        "0": 176711.30015054662,
+        "1": 73521.58833196232,
+        "2.5": 19683.30551928238,
+        "5": 2174.8972783668664
+      },
+      "max_ledger_difference_usd": 2.764863893389702e-10,
+      "regret_events": 1153,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1152
+    },
+    "shy": {
+      "end": 131139.2104498222,
+      "profit": 31139.21044982219,
+      "max_drawdown": -0.42592422075701064,
+      "switches": 476,
+      "switches_not_beating_hold_intraday": 269,
+      "sessions_by_asset": [
+        208,
+        741,
+        805
+      ],
+      "annualized_sharpe_zero_rf": 0.29413889640656127,
+      "overnight_factor": 3.109954735647862,
+      "intraday_factor": 0.7069253125271266,
+      "fee_factor": 0.5964924678223892,
+      "net_intraday_only_end": 42167.56242354214,
+      "lag_end": [
+        131139.2104498222,
+        105684.38843103453,
+        142399.0054041347,
+        189237.49492159148,
+        217942.1234933261,
+        134082.11280704243
+      ],
+      "lag_mean": 153414.05591782523,
+      "cost_end": {
+        "0": 219850.57234430913,
+        "1": 131139.2104498222,
+        "2.5": 60348.78940528548,
+        "5": 16505.58423265581
+      },
+      "max_ledger_difference_usd": 6.693881005048752e-10,
+      "regret_events": 1141,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1141
+    },
+    "scale_10k_1m": {
+      "end": 121084.98493158391,
+      "profit": 21084.98493158391,
+      "max_drawdown": -0.002085090054287586,
+      "switches": 0,
+      "switches_not_beating_hold_intraday": 0,
+      "sessions_by_asset": [
+        0,
+        0,
+        1754
+      ],
+      "annualized_sharpe_zero_rf": 10.876377329660198,
+      "overnight_factor": 1.195196462414202,
+      "intraday_factor": 1.0132995752707348,
+      "fee_factor": 0.9998,
+      "net_intraday_only_end": 101309.69153556846,
+      "lag_end": [
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391
+      ],
+      "lag_mean": 121084.98493158391,
+      "cost_end": {
+        "0": 121109.2067729391,
+        "1": 121084.98493158391,
+        "2.5": 121048.65216955212,
+        "5": 120988.0975661656
+      },
+      "max_ledger_difference_usd": 6.111804395914078e-10,
+      "regret_events": 1094,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        3.0,
+        3.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1093
+    },
+    "cut_2021": {
+      "end": 98436.17692185918,
+      "profit": -1563.8230781408201,
+      "max_drawdown": -0.2057681892263603,
+      "switches": 19,
+      "switches_not_beating_hold_intraday": 8,
+      "sessions_by_asset": [
+        33,
+        21,
+        451
+      ],
+      "annualized_sharpe_zero_rf": 0.026135819617219187,
+      "overnight_factor": 1.1285264666945378,
+      "intraday_factor": 0.8918458424596797,
+      "fee_factor": 0.978032298788706,
+      "net_intraday_only_end": 87225.40394659931,
+      "lag_end": [
+        98436.17692185918,
+        98647.09404565213,
+        103744.29168990991,
+        95004.15774349867,
+        93930.57554386079,
+        103379.56709874663
+      ],
+      "lag_mean": 98856.97717392123,
+      "cost_end": {
+        "0": 100647.1637427238,
+        "1": 98436.17692185918,
+        "2.5": 95205.92604842075,
+        "5": 90044.58564801211
+      },
+      "max_ledger_difference_usd": 2.0372681319713593e-10,
+      "regret_events": 333,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 332
+    },
+    "corrupt_2021": {
+      "end": 5560.5324638992015,
+      "profit": -94439.4675361008,
+      "max_drawdown": -0.9646487815820439,
+      "switches": 513,
+      "switches_not_beating_hold_intraday": 286,
+      "sessions_by_asset": [
+        144,
+        778,
+        832
+      ],
+      "annualized_sharpe_zero_rf": -0.38855240834223914,
+      "overnight_factor": 0.141619427243861,
+      "intraday_factor": 0.6212174702975067,
+      "fee_factor": 0.632047745063113,
+      "net_intraday_only_end": 39263.910129535216,
+      "lag_end": [
+        5560.5324638992015,
+        1978883.6805530863,
+        1045246.842475794,
+        6469.079246019002,
+        4846.311708218208,
+        1630025.9538013022
+      ],
+      "lag_mean": 778505.4000413865,
+      "cost_end": {
+        "0": 8797.646233741356,
+        "1": 5560.5324638992015,
+        "2.5": 2792.0968350045214,
+        "5": 884.0049422036687
+      },
+      "max_ledger_difference_usd": 2.0372681319713593e-10,
+      "regret_events": 1147,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1146
+    },
+    "cut_2022": {
+      "end": 67011.35179355265,
+      "profit": -32988.64820644735,
+      "max_drawdown": -0.4769372113142962,
+      "switches": 162,
+      "switches_not_beating_hold_intraday": 88,
+      "sessions_by_asset": [
+        45,
+        155,
+        556
+      ],
+      "annualized_sharpe_zero_rf": -0.6711814514746043,
+      "overnight_factor": 1.1522775506869254,
+      "intraday_factor": 0.6645787252756955,
+      "fee_factor": 0.8750741275881371,
+      "net_intraday_only_end": 58155.5648234267,
+      "lag_end": [
+        67011.35179355265,
+        80016.02131043121,
+        75122.72023159216,
+        54457.11267040376,
+        67455.34681922244,
+        77034.42339922777
+      ],
+      "lag_mean": 70182.82937073834,
+      "cost_end": {
+        "0": 76577.91457993192,
+        "1": 67011.35179355265,
+        "2.5": 54845.30597098264,
+        "5": 39257.31581778752
+      },
+      "max_ledger_difference_usd": 2.0372681319713593e-10,
+      "regret_events": 494,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 493
+    },
+    "corrupt_2022": {
+      "end": 1948069.461549699,
+      "profit": 1848069.461549699,
+      "max_drawdown": -0.4769372113142962,
+      "switches": 512,
+      "switches_not_beating_hold_intraday": 280,
+      "sessions_by_asset": [
+        151,
+        796,
+        807
+      ],
+      "annualized_sharpe_zero_rf": 0.38427514476154173,
+      "overnight_factor": 43.72000052972692,
+      "intraday_factor": 0.7181559222486787,
+      "fee_factor": 0.6204482065292715,
+      "net_intraday_only_end": 44557.85539675686,
+      "lag_end": [
+        1948069.461549699,
+        1856210.0658180537,
+        1650344.9057066496,
+        1200774.1051654932,
+        1203637.4345448315,
+        1909428.4203238303
+      ],
+      "lag_mean": 1628077.3988514263,
+      "cost_end": {
+        "0": 3139777.730113878,
+        "1": 1948069.461549699,
+        "2.5": 951293.9450824442,
+        "5": 287452.346529544
+      },
+      "max_ledger_difference_usd": 5.3551048040390015e-09,
+      "regret_events": 1129,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1128
     }
   },
   "03": {
     "full": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+      "end": 236440.15562790676,
+      "profit": 136440.15562790676,
+      "max_drawdown": -0.3089660437068573,
+      "switches": 143,
+      "switches_not_beating_hold_intraday": 76,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        266,
+        688,
+        800
       ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
+      "annualized_sharpe_zero_rf": 0.6871857935116914,
+      "overnight_factor": 3.3478281434583437,
+      "intraday_factor": 0.9135740828377135,
+      "fee_factor": 0.7730619715956678,
+      "net_intraday_only_end": 70624.93816772307,
       "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
+        236440.15562790676,
+        123354.14318107396,
+        85529.85656521426,
+        97403.83005696247,
+        102903.13544426236,
+        100701.9163322688
       ],
-      "lag_mean": 121084.98493158391,
+      "lag_mean": 124388.83953461477,
       "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
+        "0": 305848.9025658237,
+        "1": 236440.15562790676,
+        "2.5": 160591.4418475726,
+        "5": 84113.33332793164
       },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "max_ledger_difference_usd": 2.9103830456733704e-10,
+      "regret_events": 1095,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1095
     },
     "frozen": {
       "end": 121084.98493158391,
@@ -818,179 +2100,695 @@
         "5": 120988.0975661656
       },
       "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "regret_events": 1094,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 0
+    },
+    "online_loss_only": {
+      "end": 121084.98493158391,
+      "profit": 21084.98493158391,
+      "max_drawdown": -0.002085090054287586,
+      "switches": 0,
+      "switches_not_beating_hold_intraday": 0,
+      "sessions_by_asset": [
+        0,
+        0,
+        1754
+      ],
+      "annualized_sharpe_zero_rf": 10.876377329660198,
+      "overnight_factor": 1.195196462414202,
+      "intraday_factor": 1.0132995752707348,
+      "fee_factor": 0.9998,
+      "net_intraday_only_end": 101309.69153556846,
+      "lag_end": [
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391
+      ],
+      "lag_mean": 121084.98493158391,
+      "cost_end": {
+        "0": 121109.2067729391,
+        "1": 121084.98493158391,
+        "2.5": 121048.65216955212,
+        "5": 120988.0975661656
+      },
+      "max_ledger_difference_usd": 6.111804395914078e-10,
+      "regret_events": 1094,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1753
+    },
+    "constant_sum": {
+      "end": 332176.59105243185,
+      "profit": 232176.59105243185,
+      "max_drawdown": -0.5181880691284764,
+      "switches": 620,
+      "switches_not_beating_hold_intraday": 357,
+      "sessions_by_asset": [
+        510,
+        690,
+        554
+      ],
+      "annualized_sharpe_zero_rf": 0.6827709649428894,
+      "overnight_factor": 7.287448345272283,
+      "intraday_factor": 1.711060350856019,
+      "fee_factor": 0.2663963110547863,
+      "net_intraday_only_end": 45582.01654601523,
+      "lag_end": [
+        332176.59105243185,
+        73083.55493838496,
+        287955.75549140014,
+        64024.346900077144,
+        153696.05365594206,
+        122326.28731740698
+      ],
+      "lag_mean": 172210.4315592739,
+      "cost_end": {
+        "0": 1246926.3922506724,
+        "1": 332176.59105243185,
+        "2.5": 45472.55082906706,
+        "5": 1633.9955780089454
+      },
+      "max_ledger_difference_usd": 8.149072527885437e-10,
+      "regret_events": 1121,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        7.001710376282782,
+        6.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1121
+    },
+    "row_l1_contraction": {
+      "end": 183065.4078740047,
+      "profit": 83065.40787400471,
+      "max_drawdown": -0.6415815760680474,
+      "switches": 518,
+      "switches_not_beating_hold_intraday": 318,
+      "sessions_by_asset": [
+        489,
+        729,
+        536
+      ],
+      "annualized_sharpe_zero_rf": 0.4275828757505772,
+      "overnight_factor": 6.485038834546703,
+      "intraday_factor": 0.8924591833105907,
+      "fee_factor": 0.31630448041651565,
+      "net_intraday_only_end": 28228.883827000416,
+      "lag_end": [
+        183065.4078740047,
+        322595.9999686644,
+        241096.5792263649,
+        320452.9758606177,
+        321810.64971063373,
+        231920.91491105568
+      ],
+      "lag_mean": 270157.0879252235,
+      "cost_end": {
+        "0": 578763.2462016961,
+        "1": 183065.4078740047,
+        "2.5": 32437.594489666073,
+        "5": 1794.1017657464545
+      },
+      "max_ledger_difference_usd": 6.693881005048752e-10,
+      "regret_events": 1110,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        8.0,
+        7.25484606613455
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1110
+    },
+    "unnormalized": {
+      "end": 183065.4078740047,
+      "profit": 83065.40787400471,
+      "max_drawdown": -0.6415815760680474,
+      "switches": 518,
+      "switches_not_beating_hold_intraday": 318,
+      "sessions_by_asset": [
+        489,
+        729,
+        536
+      ],
+      "annualized_sharpe_zero_rf": 0.4275828757505772,
+      "overnight_factor": 6.485038834546703,
+      "intraday_factor": 0.8924591833105907,
+      "fee_factor": 0.31630448041651565,
+      "net_intraday_only_end": 28228.883827000416,
+      "lag_end": [
+        183065.4078740047,
+        322595.9999686644,
+        241096.5792263649,
+        320452.9758606177,
+        321810.64971063373,
+        231920.91491105568
+      ],
+      "lag_mean": 270157.0879252235,
+      "cost_end": {
+        "0": 578763.2462016961,
+        "1": 183065.4078740047,
+        "2.5": 32437.594489666073,
+        "5": 1794.1017657464545
+      },
+      "max_ledger_difference_usd": 6.693881005048752e-10,
+      "regret_events": 1110,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        8.0,
+        7.278221208665906
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1110
+    },
+    "bellman_dp": {
+      "end": 278807.41927579785,
+      "profit": 178807.41927579785,
+      "max_drawdown": -0.5587471261140786,
+      "switches": 511,
+      "switches_not_beating_hold_intraday": 305,
+      "sessions_by_asset": [
+        422,
+        991,
+        341
+      ],
+      "annualized_sharpe_zero_rf": 0.629307414915243,
+      "overnight_factor": 10.641362181328386,
+      "intraday_factor": 0.8627423154049333,
+      "fee_factor": 0.3036868606413904,
+      "net_intraday_only_end": 26200.350530780885,
+      "lag_end": [
+        278807.41927579785,
+        271799.3866689114,
+        138997.28395006526,
+        410911.88511969906,
+        183932.6447617949,
+        154361.68881594375
+      ],
+      "lag_mean": 239801.71809870203,
+      "cost_end": {
+        "0": 918075.3447381724,
+        "1": 278807.41927579785,
+        "2.5": 46474.46059918888,
+        "5": 2321.4370441507094
+      },
+      "max_ledger_difference_usd": 5.238689482212067e-10,
+      "regret_events": 1126,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1125
+    },
+    "fixed_random_cyclic": {
+      "end": 103483.21876722889,
+      "profit": 3483.2187672288856,
+      "max_drawdown": -0.45262484274067805,
+      "switches": 145,
+      "switches_not_beating_hold_intraday": 84,
+      "sessions_by_asset": [
+        207,
+        608,
+        939
+      ],
+      "annualized_sharpe_zero_rf": 0.11057677538599313,
+      "overnight_factor": 1.295233250830516,
+      "intraday_factor": 1.0964065209521623,
+      "fee_factor": 0.7287026247288574,
+      "net_intraday_only_end": 79895.43095876806,
+      "lag_end": [
+        103483.21876722889,
+        150952.80133118253,
+        117798.2665131331,
+        114916.11143086282,
+        122483.42328327209,
+        150396.33539607673
+      ],
+      "lag_mean": 126671.69278695935,
+      "cost_end": {
+        "0": 142010.21823646364,
+        "1": 103483.21876722889,
+        "2.5": 64301.67712821053,
+        "5": 29009.451138909466
+      },
+      "max_ledger_difference_usd": 3.7834979593753815e-10,
+      "regret_events": 1091,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        5.0,
+        5.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1091
+    },
+    "permuted_targets": {
+      "end": 228511.21119583372,
+      "profit": 128511.21119583372,
+      "max_drawdown": -0.37271089227944565,
+      "switches": 318,
+      "switches_not_beating_hold_intraday": 186,
+      "sessions_by_asset": [
+        385,
+        621,
+        748
+      ],
+      "annualized_sharpe_zero_rf": 0.5594847162383584,
+      "overnight_factor": 5.2048908299287655,
+      "intraday_factor": 0.8505986146938278,
+      "fee_factor": 0.5161443959544354,
+      "net_intraday_only_end": 43903.170818082595,
+      "lag_end": [
+        228511.21119583372,
+        129720.74405630636,
+        89697.73442450211,
+        217965.94068177883,
+        177912.2395682481,
+        132224.7824679569
+      ],
+      "lag_mean": 162672.1087324377,
+      "cost_end": {
+        "0": 442727.2929570015,
+        "1": 228511.21119583372,
+        "2.5": 84554.18703922958,
+        "5": 16033.206786947849
+      },
+      "max_ledger_difference_usd": 6.402842700481415e-10,
+      "regret_events": 1107,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1107
     },
     "naive": {
-      "end": 104872.37420370987,
-      "profit": 4872.374203709871,
-      "max_drawdown": -0.6905531202766438,
-      "switches": 736,
-      "switches_not_beating_hold_intraday": 435,
+      "end": 129806.5505752016,
+      "profit": 29806.550575201603,
+      "max_drawdown": -0.5974438225523812,
+      "switches": 769,
+      "switches_not_beating_hold_intraday": 430,
       "sessions_by_asset": [
-        754,
-        354,
-        646
+        681,
+        591,
+        482
       ],
-      "annualized_sharpe_zero_rf": 0.1989846015252913,
-      "overnight_factor": 4.988790489489478,
-      "intraday_factor": 0.7996871266902629,
-      "fee_factor": 0.2628728475871342,
-      "net_intraday_only_end": 21021.60321718432,
+      "annualized_sharpe_zero_rf": 0.2880106738168322,
+      "overnight_factor": 8.915529197236552,
+      "intraday_factor": 0.6031500768214142,
+      "fee_factor": 0.24139267935195527,
+      "net_intraday_only_end": 14559.601309525862,
       "lag_end": [
-        104872.37420370987,
-        171459.81379667376,
-        65604.28714753712,
-        35017.51316144683,
-        189931.49237680834,
-        67212.1607843488
+        129806.5505752016,
+        85287.03559195562,
+        50389.39267412026,
+        89296.43117342699,
+        63440.99830083716,
+        64432.3181825692
       ],
-      "lag_mean": 105682.94024508745,
+      "lag_mean": 80442.12108301847,
       "cost_end": {
-        "0": 398947.1532199541,
-        "1": 104872.37420370987,
-        "2.5": 14076.90822620125,
-        "5": 489.9601608443663
+        "0": 537740.2120216811,
+        "1": 129806.5505752016,
+        "2.5": 15329.786851355168,
+        "5": 430.8369483034447
       },
-      "max_ledger_difference_usd": 4.656612873077393e-10,
-      "regret_events": 1095
+      "max_ledger_difference_usd": 1.2223608791828156e-09,
+      "regret_events": 1095,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1095
     },
-    "no_normalization": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+    "no_oof": {
+      "end": 222995.27761537186,
+      "profit": 122995.27761537186,
+      "max_drawdown": -0.2874263353006923,
+      "switches": 142,
+      "switches_not_beating_hold_intraday": 76,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        269,
+        717,
+        768
       ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
+      "annualized_sharpe_zero_rf": 0.6382804385731395,
+      "overnight_factor": 3.0333980990501295,
+      "intraday_factor": 0.9414671572271446,
+      "fee_factor": 0.7808382535039485,
+      "net_intraday_only_end": 73513.35707805736,
       "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
+        222995.27761537186,
+        213291.88607492254,
+        115491.07261644218,
+        147890.04428490892,
+        215096.69360298128,
+        145499.93302351792
       ],
-      "lag_mean": 121084.98493158391,
+      "lag_mean": 176710.8178696908,
       "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
+        "0": 285584.4685050957,
+        "1": 222995.27761537186,
+        "2.5": 153755.75440761927,
+        "5": 82585.41797051467
       },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "max_ledger_difference_usd": 1.1641532182693481e-09,
+      "regret_events": 1098,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1098
     },
-    "reservoir": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+    "start_2012_masked": {
+      "end": 103759.88416668632,
+      "profit": 3759.8841666863154,
+      "max_drawdown": -0.5937140381659892,
+      "switches": 501,
+      "switches_not_beating_hold_intraday": 265,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        228,
+        714,
+        812
       ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
+      "annualized_sharpe_zero_rf": 0.13168501547781877,
+      "overnight_factor": 2.225979996903249,
+      "intraday_factor": 0.6860030579159,
+      "fee_factor": 0.6794885913039133,
+      "net_intraday_only_end": 46613.12514534555,
       "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
+        103759.88416668632,
+        126815.8729019701,
+        94123.69239935614,
+        124909.49875298508,
+        149888.77465352594,
+        131425.76825308718
       ],
-      "lag_mean": 121084.98493158391,
+      "lag_mean": 121820.5818546018,
       "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
+        "0": 152702.9084735256,
+        "1": 103759.88416668632,
+        "2.5": 58091.87344449145,
+        "5": 22067.70636117171
       },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "max_ledger_difference_usd": 2.0372681319713593e-10,
+      "regret_events": 1102,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        3.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1101
+    },
+    "mask_only_2012": {
+      "end": 233952.8886725473,
+      "profit": 133952.8886725473,
+      "max_drawdown": -0.31192313993914433,
+      "switches": 496,
+      "switches_not_beating_hold_intraday": 246,
+      "sessions_by_asset": [
+        242,
+        682,
+        830
+      ],
+      "annualized_sharpe_zero_rf": 0.6684165571328543,
+      "overnight_factor": 2.9162804394152038,
+      "intraday_factor": 1.1726320602422045,
+      "fee_factor": 0.6841279962450119,
+      "net_intraday_only_end": 80223.04217061638,
+      "lag_end": [
+        233952.8886725473,
+        195438.11975696878,
+        189247.64812531415,
+        190358.7264826411,
+        253183.56338271825,
+        175580.84894310992
+      ],
+      "lag_mean": 206293.6325605499,
+      "cost_end": {
+        "0": 341972.3939915485,
+        "1": 233952.8886725473,
+        "2.5": 132328.86809415737,
+        "5": 51134.84886288227
+      },
+      "max_ledger_difference_usd": 3.637978807091713e-10,
+      "regret_events": 1095,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        3.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1094
+    },
+    "mask_only_2015": {
+      "end": 279566.1395362779,
+      "profit": 179566.13953627791,
+      "max_drawdown": -0.4040855694727551,
+      "switches": 131,
+      "switches_not_beating_hold_intraday": 66,
+      "sessions_by_asset": [
+        251,
+        696,
+        807
+      ],
+      "annualized_sharpe_zero_rf": 0.8018741873274658,
+      "overnight_factor": 3.362473775282202,
+      "intraday_factor": 1.0312276469391304,
+      "fee_factor": 0.806252576953695,
+      "net_intraday_only_end": 83142.9947770571,
+      "lag_end": [
+        279566.1395362779,
+        129561.04332669693,
+        118660.01466923978,
+        157931.215822899,
+        181452.1354570549,
+        119462.50965743723
+      ],
+      "lag_mean": 164438.84307826762,
+      "cost_end": {
+        "0": 346747.5919178792,
+        "1": 279566.1395362779,
+        "2.5": 202270.60734759434,
+        "5": 117756.87742494488
+      },
+      "max_ledger_difference_usd": 3.4924596548080444e-10,
+      "regret_events": 1092,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1092
     },
     "standard": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+      "end": 70197.06460773473,
+      "profit": -29802.935392265266,
+      "max_drawdown": -0.46660512315540104,
+      "switches": 651,
+      "switches_not_beating_hold_intraday": 346,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        264,
+        696,
+        794
       ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
+      "annualized_sharpe_zero_rf": -0.10883997337151768,
+      "overnight_factor": 3.3147186874460526,
+      "intraday_factor": 0.4769580384477888,
+      "fee_factor": 0.4440093365972708,
+      "net_intraday_only_end": 21177.382223593908,
       "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
+        70197.06460773473,
+        56736.986918127186,
+        78924.4507971821,
+        68873.81423257588,
+        55408.54675796391,
+        48971.7495850314
       ],
-      "lag_mean": 121084.98493158391,
+      "lag_mean": 63185.43548310254,
       "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
+        "0": 158098.1723170511,
+        "1": 70197.06460773473,
+        "2.5": 20728.81996689082,
+        "5": 2700.4372259951097
       },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1089
+      "max_ledger_difference_usd": 5.966285243630409e-10,
+      "regret_events": 1161,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1161
     },
     "shy": {
-      "end": 113285.98832210564,
-      "profit": 13285.988322105637,
-      "max_drawdown": -0.05707058823772637,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+      "end": 249515.33310838116,
+      "profit": 149515.33310838116,
+      "max_drawdown": -0.31983127163510827,
+      "switches": 108,
+      "switches_not_beating_hold_intraday": 55,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        205,
+        753,
+        796
       ],
-      "annualized_sharpe_zero_rf": 1.0051203321558613,
-      "overnight_factor": 1.1981779340980083,
-      "intraday_factor": 0.945674651715358,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 94548.5516785016,
+      "annualized_sharpe_zero_rf": 0.720331859291849,
+      "overnight_factor": 3.1485937873075467,
+      "intraday_factor": 0.9399933362957708,
+      "fee_factor": 0.8430548473589143,
+      "net_intraday_only_end": 79246.59386492304,
       "lag_end": [
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564,
-        113285.98832210564
+        249515.33310838116,
+        215974.41308096325,
+        149595.42896217495,
+        157284.58917464127,
+        183431.00946696865,
+        133636.67607711616
       ],
-      "lag_mean": 113285.98832210562,
+      "lag_mean": 181572.90831170758,
       "cost_end": {
-        "0": 113308.65005211582,
-        "1": 113285.98832210564,
-        "2.5": 113251.99572708998,
-        "5": 113195.34140206384
+        "0": 295965.7178771372,
+        "1": 249515.33310838116,
+        "2.5": 193054.3639521169,
+        "5": 125731.27539895358
       },
-      "max_ledger_difference_usd": 3.055902197957039e-10,
-      "regret_events": 1096
+      "max_ledger_difference_usd": 5.529727786779404e-10,
+      "regret_events": 1105,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1105
     },
-    "start_2013": {
+    "scale_10k_1m": {
       "end": 121084.98493158391,
       "profit": 21084.98493158391,
       "max_drawdown": -0.002085090054287586,
@@ -1022,109 +2820,213 @@
         "5": 120988.0975661656
       },
       "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "regret_events": 1094,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        3.0,
+        3.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1093
     },
-    "start_2015": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+    "cut_2021": {
+      "end": 125794.93890699523,
+      "profit": 25794.93890699523,
+      "max_drawdown": -0.1263125379170097,
+      "switches": 8,
+      "switches_not_beating_hold_intraday": 4,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        31,
+        20,
+        454
       ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
+      "annualized_sharpe_zero_rf": 0.8334014311543814,
+      "overnight_factor": 1.3147541712569044,
+      "intraday_factor": 0.9725305319972392,
+      "fee_factor": 0.9838193646156249,
+      "net_intraday_only_end": 95679.43700588218,
       "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
+        125794.93890699523,
+        115389.65095052106,
+        111277.12372796179,
+        104212.49879688832,
+        104422.07339153132,
+        103279.08999492777
       ],
-      "lag_mean": 121084.98493158391,
+      "lag_mean": 110729.22929480426,
       "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
+        "0": 127863.8573618067,
+        "1": 125794.93890699523,
+        "2.5": 122748.17010885561,
+        "5": 117817.89333171025
       },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "max_ledger_difference_usd": 2.0372681319713593e-10,
+      "regret_events": 330,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 329
     },
-    "mask_only": {
-      "end": 121084.98493158391,
-      "profit": 21084.98493158391,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+    "corrupt_2021": {
+      "end": 3258752.8224361073,
+      "profit": 3158752.8224361073,
+      "max_drawdown": -0.30007829757242055,
+      "switches": 132,
+      "switches_not_beating_hold_intraday": 71,
       "sessions_by_asset": [
-        0,
-        0,
-        1754
+        228,
+        696,
+        830
       ],
-      "annualized_sharpe_zero_rf": 10.876377329660198,
-      "overnight_factor": 1.195196462414202,
-      "intraday_factor": 1.0132995752707348,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101309.69153556846,
+      "annualized_sharpe_zero_rf": 0.3969403730373082,
+      "overnight_factor": 44.9833812748775,
+      "intraday_factor": 0.9042955298665074,
+      "fee_factor": 0.8011040720161151,
+      "net_intraday_only_end": 72443.48312820295,
       "lag_end": [
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391,
-        121084.98493158391
+        3258752.8224361073,
+        2100443.6440081354,
+        1712178.8770520887,
+        2211751.791463917,
+        2760285.1430318966,
+        2298236.1222244906
       ],
-      "lag_mean": 121084.98493158391,
+      "lag_mean": 2390274.7333694394,
       "cost_end": {
-        "0": 121109.2067729391,
-        "1": 121084.98493158391,
-        "2.5": 121048.65216955212,
-        "5": 120988.0975661656
+        "0": 4067827.0605152496,
+        "1": 3258752.8224361073,
+        "2.5": 2335157.8200846044,
+        "5": 1337735.45025568
       },
-      "max_ledger_difference_usd": 6.111804395914078e-10,
-      "regret_events": 1094
+      "max_ledger_difference_usd": 1.1641532182693481e-08,
+      "regret_events": 1100,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1099
     },
-    "cut": {
-      "end": 101666.02009013094,
-      "profit": 1666.0200901309436,
-      "max_drawdown": -0.002085090054287586,
-      "switches": 0,
-      "switches_not_beating_hold_intraday": 0,
+    "cut_2022": {
+      "end": 100313.26939105123,
+      "profit": 313.26939105123165,
+      "max_drawdown": -0.3062334514650076,
+      "switches": 35,
+      "switches_not_beating_hold_intraday": 19,
       "sessions_by_asset": [
-        0,
-        0,
-        756
+        48,
+        159,
+        549
       ],
-      "annualized_sharpe_zero_rf": 2.7823032077620917,
-      "overnight_factor": 1.0055934848545132,
-      "intraday_factor": 1.011207400337481,
-      "fee_factor": 0.9998,
-      "net_intraday_only_end": 101100.51588574157,
+      "annualized_sharpe_zero_rf": 0.09497715524950445,
+      "overnight_factor": 1.2916603187187652,
+      "intraday_factor": 0.8097934577866126,
+      "fee_factor": 0.9590379732973687,
+      "net_intraday_only_end": 77662.26765451426,
       "lag_end": [
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094,
-        101666.02009013094
+        100313.26939105123,
+        86569.75954867905,
+        77496.70357738681,
+        85671.0113673965,
+        84485.8250988373,
+        93035.05295507779
       ],
-      "lag_mean": 101666.02009013096,
+      "lag_mean": 87928.60365640478,
       "cost_end": {
-        "0": 101686.35736160347,
-        "1": 101666.02009013094,
-        "2.5": 101635.51418292269,
-        "5": 101584.67100424189
+        "0": 104597.80757810251,
+        "1": 100313.26939105123,
+        "2.5": 94204.55415966087,
+        "5": 84817.72618606282
       },
-      "max_ledger_difference_usd": 3.346940502524376e-10,
-      "regret_events": 468
+      "max_ledger_difference_usd": 2.0372681319713593e-10,
+      "regret_events": 482,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 481
+    },
+    "corrupt_2022": {
+      "end": 5378078.25928025,
+      "profit": 5278078.25928025,
+      "max_drawdown": -0.3062334514650076,
+      "switches": 122,
+      "switches_not_beating_hold_intraday": 60,
+      "sessions_by_asset": [
+        177,
+        713,
+        864
+      ],
+      "annualized_sharpe_zero_rf": 0.40839162253884004,
+      "overnight_factor": 72.04867165124821,
+      "intraday_factor": 0.9000598448920689,
+      "fee_factor": 0.829334539204529,
+      "net_intraday_only_end": 74645.07167200648,
+      "lag_end": [
+        5378078.25928025,
+        2832472.1677675573,
+        2395450.4886794123,
+        2524124.1800174937,
+        2036957.2920910174,
+        2336644.4248203607
+      ],
+      "lag_mean": 2917287.802109349,
+      "cost_end": {
+        "0": 6484811.623110183,
+        "1": 5378078.25928025,
+        "2.5": 4059819.004208251,
+        "5": 2537438.68442194
+      },
+      "max_ledger_difference_usd": 1.0244548320770264e-08,
+      "regret_events": 1094,
+      "settled_rate": [
+        1.0,
+        1.0
+      ],
+      "mean_ticks": [
+        4.0,
+        4.0
+      ],
+      "oscillating": [
+        0,
+        0
+      ],
+      "unsettled_hold_fallbacks": 0,
+      "updates": 1093
     }
   }
 }

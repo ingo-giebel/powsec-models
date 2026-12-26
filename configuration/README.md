@@ -2,11 +2,11 @@
 title: "PoW Security Models scenario configuration"
 document_type: "readme"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -22,8 +22,8 @@ Table 1 maps each entry of this directory to its responsibility.
 
 | Entry | Responsibility |
 |---|---|
-| [coupled-nn-policy.json](coupled-nn-policy.json) | Round 20 graph, plasticity, execution and seed policy for the `coupled-nn` command |
-| [coupled-nn-policy.schema.json](coupled-nn-policy.schema.json) | Closed Draft 2020-12 neural policy schema embedded in `powsec-core` |
+| [coupled-nn-policy.json](coupled-nn-policy.json) | Round 20 Wave-2 policy (`0.2.0`) for the `coupled-nn` command (2015 full-window primary, `saturating_divisive` settling, purged OOF coupling, grace period, L2 cache budget, and Almeida-Pineda settings) |
+| [coupled-nn-policy.schema.json](coupled-nn-policy.schema.json) | Closed Draft 2020-12 neural policy schema (`0.2.0`) embedded in `powsec-core` |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 | [backtest-policy.json](backtest-policy.json) | Documented default Gate `M3.4` backtest execution, ablation, early-warning, and vector SVG rendering policy validated against `backtest-policy.schema.json` |
 | [backtest-policy.schema.json](backtest-policy.schema.json) | Draft 2020-12 JSON Schema governing `powsec-cli backtest` operational, statistical, consensus-replay, and Okabe-Ito SVG parameters |

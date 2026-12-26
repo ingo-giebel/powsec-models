@@ -1,23 +1,54 @@
 //! Prior-session-only feature compression. Execution prices are not inputs.
 use crate::{cadence::parse_utc_civil_day, coupled_nn_config::Policy};
 
+/// Computes the 5-minute bar-volume-weighted price proxy `sum(p_k * v_k) / sum(v_k)`
+/// (explicitly a bar-volume-weighted typical price proxy, not true tick/USD-turnover VWAP).
+/// Returns `None` on empty/mismatched slices, zero total volume, or invalid prices/volumes.
+#[must_use]
+pub fn bar_volume_weighted_price_proxy(typical_prices: &[f64], bar_volumes: &[f64]) -> Option<f64> {
+    if typical_prices.is_empty() || typical_prices.len() != bar_volumes.len() {
+        return None;
+    }
+    let mut weighted_sum = 0.0;
+    let mut total_volume = 0.0;
+    for (&price, &vol) in typical_prices.iter().zip(bar_volumes) {
+        if !price.is_finite() || price <= 0.0 || !vol.is_finite() || vol < 0.0 {
+            return None;
+        }
+        weighted_sum += price * vol;
+        total_volume += vol;
+    }
+    if total_volume > 0.0 && weighted_sum.is_finite() {
+        Some(weighted_sum / total_volume)
+    } else {
+        None
+    }
+}
+
 #[derive(Clone, Debug)]
 struct Row {
     date: String,
     day: i64,
+    // [info_cutoff_ts, decision_ts, execution_ts, label_maturity_ts]
     times: [i64; 4],
-    // BTC, world, bills: morning, evening, open, high, low, volume; then macro levels.
+    // BTC, world, bills: morning, evening, open, high, low, volume; then macro & src_* levels.
     fields: Vec<Option<f64>>,
 }
 
-fn rows(csv: &str) -> Result<Vec<Row>, String> {
+struct PanelData {
+    rows: Vec<Row>,
+    // True for auxiliary columns prefixed with `src_` representing explicit source/regime IDs.
+    aux_is_source_id: Vec<bool>,
+}
+
+fn rows(csv: &str) -> Result<PanelData, String> {
     let mut lines = csv.lines();
     let header = lines.next().ok_or("empty panel")?;
-    let width = header.split(',').count();
+    let names: Vec<_> = header.split(',').collect();
+    let width = names.len();
     if !(23..=128).contains(&width) || !header.starts_with("date,latest,decision,fill,evening,") {
         return Err("invalid panel header".into());
     }
-    let names: Vec<_> = header.split(',').collect();
     for (a, asset) in ["btc", "msci", "tbill"].iter().enumerate() {
         for (j, key) in ["morning", "evening_price", "open", "high", "low", "volume"]
             .iter()
@@ -28,6 +59,7 @@ fn rows(csv: &str) -> Result<Vec<Row>, String> {
             }
         }
     }
+    let aux_is_source_id: Vec<bool> = names[23..].iter().map(|n| n.starts_with("src_")).collect();
     let mut all: Vec<Row> = Vec::new();
     for line in lines {
         let col: Vec<_> = line.split(',').collect();
@@ -48,7 +80,7 @@ fn rows(csv: &str) -> Result<Vec<Row>, String> {
         {
             return Err(format!("noncausal panel row: {date}"));
         }
-        let mut fields = Vec::new();
+        let mut fields = Vec::with_capacity(width - 5);
         for (i, s) in col[5..].iter().enumerate() {
             if s.is_empty() {
                 fields.push(None);
@@ -67,7 +99,10 @@ fn rows(csv: &str) -> Result<Vec<Row>, String> {
             fields,
         });
     }
-    Ok(all)
+    Ok(PanelData {
+        rows: all,
+        aux_is_source_id,
+    })
 }
 
 struct Daily {
@@ -75,10 +110,11 @@ struct Daily {
     volume: [Option<f64>; 3],
     range: [Option<f64>; 3],
     draw: [Option<f64>; 3],
-    changes: Vec<Option<f64>>,
+    // For macro levels: signed asinh first difference; for `src_*` columns: explicit source ID level.
+    aux: Vec<Option<f64>>,
 }
 
-fn daily(rows: &[Row], i: usize, p: &Policy) -> Daily {
+fn daily(rows: &[Row], aux_is_source_id: &[bool], i: usize, p: &Policy) -> Daily {
     let row = &rows[i].fields;
     let prior = &rows[i.saturating_sub(1)].fields;
     let ret = |j: usize| Some((row[j]?.ln() - prior[j]?.ln()) * p.return_scale);
@@ -111,16 +147,24 @@ fn daily(rows: &[Row], i: usize, p: &Policy) -> Daily {
                 / (4. * std::f64::consts::LN_2).sqrt(),
         )
     });
-    // Signed levels (including negative real yields) cannot use ordinary logs.
-    let changes = (18..row.len())
-        .map(|j| Some(row[j]?.asinh() - prior[j]?.asinh()))
+    // Signed levels (including negative real yields) use asinh differences;
+    // explicit `src_*` source-ID metadata columns preserve their exact level.
+    let aux = (18..row.len())
+        .enumerate()
+        .map(|(k, j)| {
+            if aux_is_source_id[k] {
+                row[j]
+            } else {
+                Some(row[j]?.asinh() - prior[j]?.asinh())
+            }
+        })
         .collect();
     Daily {
         returns: std::array::from_fn(|a| ret(6 * a + 1)),
         volume,
         range,
         draw,
-        changes,
+        aux,
     }
 }
 
@@ -150,12 +194,13 @@ fn correlation(days: &[Daily], a: usize, b: usize) -> f64 {
     }
 }
 
-fn compress(history: &[Daily], p: &Policy) -> Vec<f32> {
+fn compress(history: &[Daily], aux_is_source_id: &[bool], p: &Policy) -> Vec<f32> {
     let mut end = history.len();
     let mut x = Vec::new();
-    // Mask-only keeps exactly the same shape, random stream and graph as the full run.
-    let mut emit = |v: f64, mask: bool| {
-        x.push(if p.mask_only && !mask {
+    // Mask-only keeps availability masks, observation ages, and explicit `src_*` source IDs
+    // with the exact same input width, RNG streams, and graph shape as the full run.
+    let mut emit = |v: f64, mask_or_meta: bool| {
+        x.push(if p.mask_only && !mask_or_meta {
             0.
         } else {
             v.clamp(-p.feature_limit, p.feature_limit) as f32
@@ -204,16 +249,12 @@ fn compress(history: &[Daily], p: &Policy) -> Vec<f32> {
         for (a, b) in [(0, 1), (0, 2), (1, 2)] {
             emit(correlation(days, a, b), false);
         }
-        for j in 0..days[0].changes.len() {
-            let (change, n) = mean(days.iter().filter_map(|d| d.changes[j]));
-            emit(change, false);
+        for (j, &is_src) in aux_is_source_id.iter().enumerate() {
+            let (val, n) = mean(days.iter().filter_map(|d| d.aux[j]));
+            emit(val, is_src);
             emit(n as f64 / len as f64, true);
             emit(
-                days.iter()
-                    .rev()
-                    .take_while(|d| d.changes[j].is_none())
-                    .count() as f64
-                    / len as f64,
+                days.iter().rev().take_while(|d| d.aux[j].is_none()).count() as f64 / len as f64,
                 true,
             );
         }
@@ -223,6 +264,7 @@ fn compress(history: &[Daily], p: &Policy) -> Vec<f32> {
 
 pub(crate) struct Session {
     pub(crate) date: String,
+    // [info_cutoff_ts, decision_ts, execution_ts, label_maturity_ts]
     pub(crate) times: [i64; 4],
     pub(crate) x: Vec<f32>,
     pub(crate) overnight: [f64; 3],
@@ -230,11 +272,14 @@ pub(crate) struct Session {
 }
 
 pub(crate) fn prepare(csv: &str, p: &Policy) -> Result<(Vec<Session>, Vec<Session>), String> {
-    let all = rows(csv)?;
+    let panel = rows(csv)?;
+    let all = panel.rows;
     let mut train = Vec::new();
     let mut test = Vec::new();
     let depth: usize = p.bucket_lengths_sessions.iter().sum();
-    let history: Vec<_> = (0..all.len()).map(|i| daily(&all, i, p)).collect();
+    let history: Vec<_> = (0..all.len())
+        .map(|i| daily(&all, &panel.aux_is_source_id, i, p))
+        .collect();
     for (i, r) in all.iter().enumerate() {
         let dest = if (p.train_start_date..=p.train_end_date).contains(&r.day) {
             &mut train
@@ -262,7 +307,7 @@ pub(crate) fn prepare(csv: &str, p: &Policy) -> Result<(Vec<Session>, Vec<Sessio
             }
             intraday[a] = get(r.fields[6 * a + 1])? / morning;
         }
-        let x = compress(&history[i - depth..i], p);
+        let x = compress(&history[i - depth..i], &panel.aux_is_source_id, p);
         if !x.iter().all(|v| v.is_finite())
             || intraday
                 .iter()
@@ -300,43 +345,73 @@ pub(crate) fn prepare(csv: &str, p: &Policy) -> Result<(Vec<Session>, Vec<Sessio
 mod tests {
     use super::*;
     const CSV: &str = include_str!("../../../../configuration/fixtures/coupled-nn.csv");
+
     fn small() -> Policy {
         Policy::parse(include_str!(
             "../../../../configuration/fixtures/coupled-nn-small.json"
         ))
         .unwrap()
     }
+
+    #[test]
+    fn bar_volume_weighted_proxy_matches_exact_formula_and_rejects_invalid_bars() {
+        // 1 BTC @ 100, 3 BTC @ 110 -> 107.5 (5-minute bar-volume-weighted proxy, not tick VWAP).
+        let proxy = bar_volume_weighted_price_proxy(&[100.0, 110.0], &[1.0, 3.0]).unwrap();
+        assert!((proxy - 107.5).abs() < 1e-12);
+        // Zero-volume bar contributes zero weight; all-zero volume yields None.
+        let with_zero =
+            bar_volume_weighted_price_proxy(&[100.0, 110.0, 999.0], &[1.0, 3.0, 0.0]).unwrap();
+        assert!((with_zero - 107.5).abs() < 1e-12);
+        assert!(bar_volume_weighted_price_proxy(&[100.0, 110.0], &[0.0, 0.0]).is_none());
+        assert!(bar_volume_weighted_price_proxy(&[], &[]).is_none());
+        assert!(bar_volume_weighted_price_proxy(&[100.0], &[1.0, 2.0]).is_none());
+        assert!(bar_volume_weighted_price_proxy(&[0.0], &[1.0]).is_none());
+        assert!(bar_volume_weighted_price_proxy(&[100.0], &[-1.0]).is_none());
+        assert!(bar_volume_weighted_price_proxy(&[f64::NAN], &[1.0]).is_none());
+    }
+
     #[test]
     fn every_impulse_enters_exactly_one_bucket_with_mean_weight() {
         let p = Policy::parse(include_str!(
             "../../../../configuration/coupled-nn-policy.json"
         ))
         .unwrap();
+        assert_eq!(
+            p.bucket_lengths_sessions,
+            [1, 1, 1, 1, 1, 1, 5, 10, 15, 21, 42, 63, 84, 126, 132, 252]
+        );
         let mut days: Vec<_> = (0..756)
             .map(|_| Daily {
                 returns: [Some(0.); 3],
                 volume: [None; 3],
                 range: [None; 3],
                 draw: [None; 3],
-                changes: Vec::new(),
+                aux: Vec::new(),
             })
             .collect();
-        let mut lag = 0;
-        for (b, &n) in p.bucket_lengths_sessions.iter().enumerate() {
-            for _ in 0..n {
-                days[755 - lag].returns[0] = Some(1.);
-                let features = compress(&days, &p);
-                for (bucket, block) in features.as_chunks::<33>().0.iter().enumerate() {
-                    assert_eq!(block[0], if b == bucket { 1. / n as f32 } else { 0. });
+        for asset in 0..3 {
+            let mut lag = 0;
+            for (b, &n) in p.bucket_lengths_sessions.iter().enumerate() {
+                let mut weight_sum = 0.0_f64;
+                for _ in 0..n {
+                    days[755 - lag].returns[asset] = Some(1.0);
+                    let features = compress(&days, &[], &p);
+                    for (bucket, block) in features.as_chunks::<33>().0.iter().enumerate() {
+                        let expected = if b == bucket { 1.0 / n as f32 } else { 0.0 };
+                        assert_eq!(block[10 * asset], expected);
+                    }
+                    weight_sum += 1.0 / n as f64;
+                    days[755 - lag].returns[asset] = Some(0.0);
+                    lag += 1;
                 }
-                days[755 - lag].returns[0] = Some(0.);
-                lag += 1;
+                assert!((weight_sum - 1.0).abs() < 1e-12);
             }
+            assert_eq!(lag, 756);
         }
-        assert_eq!(lag, 756);
     }
+
     #[test]
-    fn missing_is_not_zero_and_mask_only_preserves_ages() {
+    fn missing_is_not_zero_and_mask_only_preserves_ages_and_source_ids() {
         let mut p = small();
         let (train, _) = prepare(CSV, &p).unwrap();
         let x = &train[0].x;
@@ -350,7 +425,23 @@ mod tests {
         assert_ne!(x[0], 0.);
         assert_eq!(m[0], 0.);
         assert_eq!(m[36 + 7], x[36 + 7]);
+
+        // Verify explicit `src_*` source-ID column is preserved in level form and retained in mask_only.
+        let mut with_src = String::new();
+        for (idx, line) in CSV.lines().enumerate() {
+            with_src.push_str(line);
+            with_src.push_str(if idx == 0 { ",src_msci\n" } else { ",2\n" });
+        }
+        p.mask_only = false;
+        let (full_src, _) = prepare(&with_src, &p).unwrap();
+        p.mask_only = true;
+        let (mask_src, _) = prepare(&with_src, &p).unwrap();
+        // Last 3 entries of bucket 0 (offset 36..39) are [src_level, availability, age].
+        assert_eq!(full_src[0].x[36], 2.0);
+        assert_eq!(mask_src[0].x[36], 2.0);
+        assert_eq!(mask_src[0].x[0], 0.0);
     }
+
     #[test]
     fn current_evening_only_affects_tomorrow_and_weekends_compound() {
         let p = small();
@@ -361,6 +452,7 @@ mod tests {
         assert_eq!(a[2].overnight[0], 109. / 113.);
         assert!((a[2].overnight[0] * a[2].intraday[0] - 104. / 113.).abs() < 1e-14);
     }
+
     #[test]
     fn rejects_invalid_clocks_gaps_fields_levels_and_history() {
         let mut p = small();
