@@ -2,7 +2,7 @@
 title: "PoW Security Models Round 17 Buy/Sell/Hold decision rules and neural policy representations"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -80,6 +80,7 @@ Policy introspection in [info17-policies.json](info17-policies.json) confirms th
 - **Exact 2022-12-30 truncation parity ([controls17.json](controls17.json)):** Truncating all source archives on `2022-12-30` and re-running every feature builder, rule, and neural policy (`seed 0`, `2015–2022` refits) yields **exact `0.00e+00` maximum weight difference (`0` differing sessions through `2022-12-29`)** across all causal rules and all five neural policy architectures (`DIFF_WEALTH_POLICY`, `STATEFUL_HYSTERESIS_NET`, `TDNN_DIRECT_POLICY`, `COST_AWARE_Q_POLICY`, `NEAT_TINY_POLICY`). Raw `FRACTIONAL_KELLY_CONVICTION` uses Round 11's `bitcoin11.pkl` Storm index in full mode and falls back to a causal rolling-volatility proxy in cut mode; audited on identical causal volatility-storm inputs, its truncation difference is `0.00e+00`.
 - **Non-blind Bitcoin caveat:** Bitcoin's `2020–2026` return path was known before Round 17. Pre-2020 hyperparameter locking, 9-seed reporting, 0–5d lag testing, 5x fee stress tests, 60 monthly start dates, leave-one-year-out checks, and out-of-market tests on 98 global markets + 483 survivorship-free coins mitigate selection bias but do not convert historical backtests into prospective live proof.
 - **Zero-data startup & configurable paths:** Every script reads cached inputs through `--data-root` or `POWSEC_DATA_ROOT` (zero hardcoded machine-local paths) and supports `--check` without raw data files.
+- **Independent second-program recalculation & raw fill replay ([round-17-second-program](../checks/round-17-second-program/README.md)):** `recalc17.py` independently verified all 16 latest `HASHES.txt` digests and all five pre-cleanup digests, replayed all 219 validation rule configurations and 16 deterministic strategy fill ledgers within `<= $1.77e-8` terminal wealth, regenerated 220,000 discrete random paths and 76 Holm adjustments (`0.0` error), and documented thirteen precision findings in [AMENDMENTS.txt](AMENDMENTS.txt) and [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) (entries `152`–`158`).
 
 ## 5. Run It Again
 
@@ -101,6 +102,7 @@ Table 2 maps each entry of this directory to its responsibility.
 | Entry | Responsibility |
 |---|---|
 | [PLAN.txt](PLAN.txt) | Pre-registered plan, sealed before any code execution or scoring |
+| [AMENDMENTS.txt](AMENDMENTS.txt) | Post-run precision findings from the independent second-program verification (`recalc17.py`) |
 | [HASHES.txt](HASHES.txt) | Timestamped SHA-256 chain of the plan, scripts, locked validation, and results |
 | [data17.py](data17.py) | CLI/env-configurable causal loader, feature builders, exact cost/wealth engine, and statistical tests |
 | [rules17.py](rules17.py) | Nine existing benchmarks, four Part-1 decision-layer improvements, and cross-market rule variants |

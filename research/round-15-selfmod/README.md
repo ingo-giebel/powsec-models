@@ -2,7 +2,7 @@
 title: "PoW Security Models research round 15, networks that change while learning"
 document_type: "readme"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -75,4 +75,4 @@ done
 shasum -a 256 -c HASHES.txt
 ```
 
-Without a data root, or with `--check-start`, the scripts perform no experiment. [Validation](val15.json) fixes the candidate before [equity](test15.json) or [crypto](crypto15.json) scoring; `controls15.py` combines them for the primary decision. The first line of [the checksums](HASHES.txt) seals the plan. A digest records content, not independent evidence of time. The work is offline research only; it changes no simulation, calibration or trading system.
+Without a data root, or with `--check-start`, the scripts perform no experiment. [Validation](val15.json) fixes the candidate before [equity](test15.json) or [crypto](crypto15.json) scoring; `controls15.py` combines them for the primary decision. The first line of [the checksums](HASHES.txt) seals the plan. A digest records content, not independent evidence of time. An independent [second program](../checks/round-15-second-program/README.md) (`recalc15.py`) verified all 15 seals, all 10 raw input digests, all reconstructed 27-feature panels, and every published score with `0.0` maximum discrepancy; [AMENDMENTS.txt](AMENDMENTS.txt) and [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) (entries `141`–`145`) record ten post-run precision and plan-vs-code findings without altering any sealed file or the `0/4` verdict. The work is offline research only; it changes no simulation, calibration or trading system.

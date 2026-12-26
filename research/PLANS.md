@@ -2,11 +2,11 @@
 title: "PoW Security Models plans of the forecast tests"
 document_type: "evidence"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -30,7 +30,7 @@ This document lists the plans of the forecast tests with their hashes and times,
 
 ## 2. Plans
 
-Table 1 lists the plans. All times are Central European Time on December 23, 2026, on December 24 for rounds 4 and 5 and strategy tests 1 to 8, and on December 25, 2026 for strategy test 9 and Round 14 simulation repair. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
+Table 1 lists the plans. All times are Central European Time on December 23, 2026, on December 24 for rounds 4 and 5 and strategy tests 1 to 8, on December 25, 2026 for strategy test 9 and Round 14 simulation repair, and on December 26, 2026 for Rounds 15, 16 and 17. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
 
 **Table 1.** Plans and times. `Plan` links the text, `SHA-256` is the hash of the original, `Logged` the time in our log, `First results` the time of the first result file under this version, and `Changed` what differs in the published text.
 
@@ -79,5 +79,9 @@ Table 1 lists the plans. All times are Central European Time on December 23, 202
 | Its [amendments](round-13-strategy/AMENDMENTS.txt), first 4,068 bytes: replacement run before scoring | `3dfba0b0cbf602964afeef62a2bdf20c7e6be54006c5890dd4a5c8f477878f9c` | 2026-12-25 15:39:58 | 2026-12-25 15:59:56 | Post-run recalculation findings appended; first 4,068 bytes unchanged |
 | [Round 14, coupled simulation repair and December holdout](round-14-simrepair/PLAN.txt) | `b8f0357e9eb26b0aa44b0b62f44f57ab8b284e53ed170fd4c093a9e95aadd646` | 2026-12-25 16:36:41 | 2026-12-25 16:43:35 (`calib14.json`) / 16:46:26 (`hindcast14.json`) / 16:47:04 (`holdout14.json`) | Nothing |
 | Its [pre-score deviation note](round-14-simrepair/DEVIATIONS.txt): missing miner power-tariff disclosures | `e0b7bf4bb7617e18a57e5e8da132b148ca9471a9e069c02acdea4964db2d74fd` | 2026-12-25 16:40:42 | 2026-12-25 16:43:35 | Nothing |
+| [Round 15, networks that change while learning](round-15-selfmod/PLAN.txt) | `3837f083b6629901b58811f8b1e98e46270d0e860d891b0d4fe397fc7ccaed15` | Not logged; sealed before validation (`HASHES.txt`) | 2026-12-26 (`val15.json`, `test15.json`, `crypto15.json`) | Nothing |
+| [Round 16, time-delay networks and future windows](round-16-tdnn/PLAN.txt) | `ed76e58582eef509e35da02e939179e57b9d81cc5f86f19ec951a2153d60abb7` | 2026-12-26 02:37:39 | 2026-12-26 03:21:33 (`val16.json`) / 04:22:13 (`test16.json`) | Nothing |
+| Its [pre-lock boundary correction](round-16-tdnn/AMENDMENTS.txt) | `690a6b1584cdab9356227bda22c52dd86fc3347b28f5ef74f540fa1a5f384812` | 2026-12-26 03:11:40 | 2026-12-26 03:21:33 (`val16.json`) | Nothing |
+| [Round 17, Buy/Sell/Hold rules and direct neural policies](round-17-policy/PLAN.txt) | `ef7fc9bf7984bd6117d40b870cd22b1db4782530a22f5ed286c214ff6928b03c` | 2026-12-26 02:34:06 | 2026-12-26 02:46:45 (`val17.json`) / 02:57:41 (`test17.json`) | Abbreviated hysteresis threshold key names spelled out as `exit_threshold`/`enter_threshold` (published `1f1401df…`) |
 
 The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1, 3, 4 and 5 and of the strategy tests; the one of round 1 also covers round 2. The logs of the networks of round 4, of the value of a forecast and of the first strategy test use UTC, one hour behind the times above. They also list the hashes of programs, data and results.

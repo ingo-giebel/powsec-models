@@ -2,17 +2,36 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.119.0"
+version: "0.120.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261226-001
+
+```yaml
+id: "CHG-20261226-001"
+date: "2026-12-26"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "docs"
+  - "paper"
+  - "research"
+  - "supplementary"
+breaking: false
+```
+
+Publishes Rounds 15, 16, and 17 in [research](research/README.md) (`0.14.0`: self-modifying learners, time-delay window networks with their retained shuffled-control failure, and Buy/Sell/Hold decision rules plus direct neural policies; `0/20` primary tests passed; verified by distinct-model standalone second programs `recalc15.py`–`recalc17.py`, bringing `provenance.csv` to `795` files, `run.py` to `317` executable scripts and `29` verified unchanged plan seals, and `KNOWN-ISSUES.md` through entry `158`), integrates the 21-page, 42-plate pure-vector neural field guide (`study-62-atlas`–`study-103-atlas`, `107` total vector figures) into the `147`-page [paper](paper/README.md) (`0.15.0`), expands [supplementary](supplementary/README.md) (`0.2.0`) to `20` empirical stages and `2,465` model rows (`25` of `316` main tests passed, nine-sheet `model-outcomes-overview.xlsx`), and synchronizes [README](README.md) (`0.16.0`), [VISION.html](VISION.html), and [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.118.0`).
 
 ## CHG-20261225-011
 

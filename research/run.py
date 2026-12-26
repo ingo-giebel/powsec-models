@@ -52,6 +52,7 @@ STRATEGY_5, STRATEGY_6, STRATEGY_7 = "round5/strategy", "round6", "round7"
 STRATEGY_8, STRATEGY_9, STRATEGY_10 = "round8", "round9", "round10"
 STRATEGY_11, STRATEGY_12, STRATEGY_13 = "round11", "round12", "round13"
 SIMREPAIR_14 = "round14"
+SELFMOD_15, TDNN_16, POLICY_17 = "round15", "round16", "round17"
 STRATEGY_AUDIT, CORRECTION = "round5/strategy-audit", "round5/audit-fold"
 FITS = ["scripts/run_nets.py", "real"]
 TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
@@ -316,6 +317,24 @@ NETWORKS = {
     "check-round-13-audit": (f"{STRATEGY_13}/check", ["recalc13.py", "audit"], None, {}),
     "check-round-13-supplement": (f"{STRATEGY_13}/check", ["recalc13.py", "supplement"], None, {}),
     "check-round-13": (f"{STRATEGY_13}/check", ["recalc13.py", "B"], None, {}),
+    "round-15-selfmod-validation": (f"{SELFMOD_15}/code", ["val15.py", "--data-dir", "../..", "--work", "../work"], None, {}),
+    "round-15-selfmod": (f"{SELFMOD_15}/code", ["test15.py", "--data-dir", "../..", "--work", "../work"], None, {}),
+    "round-15-selfmod-crypto": (f"{SELFMOD_15}/code", ["crypto15.py", "--data-dir", "../..", "--work", "../work"], None, {}),
+    "round-15-selfmod-controls": (f"{SELFMOD_15}/code", ["controls15.py", "--data-dir", "../..", "--work", "../work"], None, {}),
+    "round-15-selfmod-structures": (f"{SELFMOD_15}/code", ["info15.py", "--data-dir", "../..", "--work", "../work"], None, {}),
+    "check-round-15": (f"{SELFMOD_15}/check", ["recalc15.py", "--round15-dir", "../../repository/research/round-15-selfmod", "--data-dir", "../..", "--output", "recalc15.json"], None, {}),
+    "round-16-tdnn-validation": (f"{TDNN_16}/code", ["val16.py", "--data-dir", "../.."], None, {}),
+    "round-16-tdnn-transfer": (f"{TDNN_16}/code", ["transfer16.py", "--data-dir", "../.."], None, {}),
+    "round-16-tdnn": (f"{TDNN_16}/code", ["test16.py", "--data-dir", "../.."], None, {}),
+    "round-16-tdnn-controls": (f"{TDNN_16}/code", ["controls16.py", "--data-dir", "../.."], None, {}),
+    "round-16-tdnn-kernels": (f"{TDNN_16}/code", ["info16.py", "--data-dir", "../.."], None, {}),
+    "check-round-16": (f"{TDNN_16}/check", ["recalc16.py", "--round16-dir", "../../repository/research/round-16-tdnn", "--data-dir", "../..", "--output", "recalc16.json"], None, {}),
+    "round-17-policy-validation": (f"{POLICY_17}/code", ["val17.py", "--data-root", "../.."], None, {}),
+    "round-17-policy": (f"{POLICY_17}/code", ["test17.py", "--data-root", "../..", "--cache-dir", "../cache"], None, {}),
+    "round-17-policy-transfer": (f"{POLICY_17}/code", ["general17.py", "--data-root", "../.."], None, {}),
+    "round-17-policy-controls": (f"{POLICY_17}/code", ["controls17.py", "--data-root", "../..", "--cache-dir", "../cache"], None, {}),
+    "round-17-policy-figures": (f"{POLICY_17}/code", ["info17.py", "--data-root", "../..", "--cache-dir", "../cache"], None, {}),
+    "check-round-17": (f"{POLICY_17}/check", ["recalc17.py", "--round17-dir", "../../repository/research/round-17-policy", "--data-dir", "../..", "--output", "recalc17.json"], None, {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),
@@ -395,6 +414,9 @@ SEALS = (
     ("round-13-strategy/AMENDMENTS.txt", 4068, "3dfba0b0cbf602964afeef62a2bdf20c7e6be54006c5890dd4a5c8f477878f9c"),
     ("round-14-simrepair/PLAN.txt", None, "b8f0357e9eb26b0aa44b0b62f44f57ab8b284e53ed170fd4c093a9e95aadd646"),
     ("round-14-simrepair/DEVIATIONS.txt", None, "e0b7bf4bb7617e18a57e5e8da132b148ca9471a9e069c02acdea4964db2d74fd"),
+    ("round-15-selfmod/PLAN.txt", None, "3837f083b6629901b58811f8b1e98e46270d0e860d891b0d4fe397fc7ccaed15"),
+    ("round-16-tdnn/PLAN.txt", None, "ed76e58582eef509e35da02e939179e57b9d81cc5f86f19ec951a2153d60abb7"),
+    ("round-16-tdnn/AMENDMENTS.txt", None, "690a6b1584cdab9356227bda22c52dd86fc3347b28f5ef74f540fa1a5f384812"),
 )  # fmt: skip
 CORRECTED = "btc-spot-and-ai-index-daily-2023-2026"
 
@@ -518,8 +540,20 @@ def prepare(work, inputs=None, results=False):
         f"{STRATEGY_13}/check",
         f"{SIMREPAIR_14}/logs",
         f"{SIMREPAIR_14}/check",
+        f"{SELFMOD_15}/code",
+        f"{SELFMOD_15}/work",
+        f"{SELFMOD_15}/check",
+        f"{TDNN_16}/code",
+        f"{TDNN_16}/check",
+        f"{POLICY_17}/code",
+        f"{POLICY_17}/cache",
+        f"{POLICY_17}/check",
     ):
         (work / folder).mkdir(parents=True, exist_ok=True)
+    for name in ("PLAN.txt", "HASHES.txt"):
+        (work / f"{SELFMOD_15}/code" / name).write_bytes(
+            (HERE / "round-15-selfmod" / name).read_bytes()
+        )
     link(REPOSITORY, work / "repository")
     link(REPOSITORY, work / "live/root/repository")
     # The first comparison read the price file under its old name; r2 corrects one day.

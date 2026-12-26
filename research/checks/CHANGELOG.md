@@ -2,17 +2,31 @@
 title: "PoW Security Models checks of the forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models checks of the forecast research changelog
 
 This changelog records intentional changes to this part of the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261226-001
+
+```yaml
+id: "CHG-20261226-001"
+date: "2026-12-26"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research/checks"
+breaking: false
+```
+
+Adds standalone distinct-model second programs and deterministic audit records for Round 15 (`round-15-second-program/recalc15.py`, `0.0` max discrepancy, 10 findings), Round 16 (`round-16-second-program/recalc16.py` and `AMENDMENT_PROPOSAL.txt`, `1,923` checks, `0` failed, `4.3e-11` exact-identity max discrepancy, 14 findings), and Round 17 (`round-17-second-program/recalc17.py`, `<= $1.77e-8` terminal-wealth discrepancy across 16 replayed strategy fill ledgers, 13 findings).
 
 ## CHG-20261225-003
 

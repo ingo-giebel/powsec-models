@@ -2,17 +2,17 @@
 title: "PoW Security Models forecast research"
 document_type: "readme"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models forecast research
 
-This content area holds the plans, programs and results behind the forecast claims of the [paper](../paper/README.md) and of the [live forecasts](../forecasts/README.md), and the tests of trading strategies. It shows what we tested and what failed. The programs are published as they ran, weaknesses included. The [supplementary](../supplementary/README.md) catalog lists every tested and failed model of these directories (`2,445` rows across `17` stages) in one deterministic Excel workbook with CSV and JSON copies.
+This content area holds the plans, programs and results behind the forecast claims of the [paper](../paper/README.md) and of the [live forecasts](../forecasts/README.md), and the tests of trading strategies. It shows what we tested and what failed. The programs are published as they ran, weaknesses included. The [supplementary](../supplementary/README.md) catalog lists every tested and failed model of these directories (`2,465` rows across `20` stages; `25` of `316` main tests passed) in one deterministic nine-sheet Excel workbook with CSV and JSON copies.
 
 ## 1. What we tested
 
@@ -33,6 +33,8 @@ Eight forecasts from rounds 1 and 2 passed their main test, and three of these p
 **Adding US interest rates, yield-curve slope, corporate credit spreads and valuation did not improve post-1989 crash alarms** ([ninth test](round-13-strategy/README.md)). Tested once on 12 untouched single-country equity indices from 1990 to October 2026 (`21,099` weekly cases), validation-selected `EVOLUTION JOINT` failed both primary tests: detection AUC was `0.645` against `0.655` for `SWING` (`p = 0.6307`) and `0.670` for `EVOLUTION PRICE`, and drawdown reduction (`−55.6%` vs. `−57.0%` constant share, `Holm p = 0.0425` on `1,553` common shifts) came with lower log growth (`1.80 < 1.94`). Macro signals gained during the 1970–1989 US validation decades but hurt post-1989 generalization across countries, Round-12 series, MSCI World, and zero-retraining transfer to 389 coins (`0.533` vs. `0.654`).
 
 **Repairing one-way fund drain and cliff miner shutdowns stopped simulated ETF depletion, yet coupled feedback still collapsed mining and trailed persistence on December 2026 holdout channels** ([Round 14](round-14-simrepair/README.md)). Calibrated strictly on pre-cutoff data (`<= 2026-02-17`, with exploratory scenario tariff bands documented in `DEVIATIONS.txt` because `0/96` miner filings disclose power tariffs), bounded proportional ETF creations and redemptions retained `87.3%` (`1.103M BTC`) of opening custody over `2026-02-18..2026-12-06` (vs. `0.00%` in `v2.1.0`), yet full coupled impact still collapsed `100%` of paths `16–20` days earlier (`3/15` benchmark rows won). On an untouched 18-day post-`M3` holdout (`2026-12-07..2026-12-24`, `10,000` unconditional paths per arm), the repaired simulator beat `v2.1.0` on all four channels, lost clearly to December 6 persistence on `etf_cumulative_btc` (`1.40x`), `hashrate_ehs` (`3.10x`), and `first_epoch_duration_seconds` (`3.10x`), and showed only an indistinguishable median `spot_usd` edge (`0.988x`, `p = 0.4303`) that flipped to a loss (`1.006x`) on cross-path means.
+
+**Networks that change while learning, time-delay window networks, and direct Buy/Sell/Hold policy networks passed zero of twenty primary tests** ([Round 15](round-15-selfmod/README.md), [Round 16](round-16-tdnn/README.md), [Round 17](round-17-policy/README.md)). Five further adaptive learners (`HYPERNET`, `FASTWEIGHT`, `SELFSURGERY`, `MORPHACT`, `MODULAR_SPLIT`) passed `0/4` primary equity and crypto tests (`MODULAR_SPLIT` equity AUC `0.6857` vs. `0.6683` `SWING`, Holm `p = 0.2354`, lower log growth `2.898 < 3.040`, six-coin AUC `0.3964`). Five time-delay window designs (`CLASSIC_TDNN` locked at `W = 63`) passed `0/7` primary 7/14/30-day Bitcoin swing, range, conditional-direction (`AUC 0.6526`, Holm `p = 0.0689`, vs. linear `0.7370`), transfer (`-0.0444` on 566 coins, `-0.0432` on 98 markets), and strategy tests, while `SEQ2SEQ_WINDOW_TDNN` failed its shuffled-target range control (`+7.26%` vs. `3.0%` ceiling). Four Buy/Sell/Hold decision-rule extensions and five direct neural policies (`0/9` primary tests) confirmed that explicit position memory in `STATEFUL_HYSTERESIS_NET` cut annual turnover by `62%` (`12.4x -> 4.7x`) and lifted 0–5 day delayed mean terminal wealth from `$822,216` to `$1,261,478` (vs. `$679,308` held), yet remained non-significant after Holm timing correction and well below the existing Joint OR alarm (`$3,281,569`). All three rounds were verified by standalone distinct-model second programs (`recalc15.py`, `recalc16.py`, `recalc17.py`).
 
 ## 2. What you can verify, and what not
 
@@ -74,7 +76,7 @@ We repeated the three strategy tests, their audit and their correction on that d
 
 ## 4. Changes for publication
 
-The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 737 files, 550 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 90 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, appended post-run recalculation findings after a sealed prefix, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 17 files are outputs that had not been kept; we wrote them again with the published programs.
+The file [provenance.csv](provenance.csv) lists every file with the hash of the original, the hash of the published version and the change. Its column `work_path` gives the place that the programs expect, which `prepare` creates, and `logged_cet` the time in our log, if there is one. Of 795 files, 602 are unchanged to the byte. In 80 result files only the indentation differs; `verify` restores the original bytes and checks their hash. In 96 others we replaced local paths and a few words that named a person, a reference or a file or spoke of access and publication, spelled out two configuration key names, appended post-run recalculation findings after a sealed prefix, or removed blanks at line ends, warnings with a local path and one line with a run time. The other 17 files are outputs that had not been kept; we wrote them again with the published programs.
 
 Two programs are new: [fetch_bitstamp.py](round-1/fetch_bitstamp.py) and [fetch.py](round-5-strategy/fetch.py) replace download programs that were not kept.
 
@@ -117,6 +119,9 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-12-strategy](round-12-strategy/README.md) | Strategy test 8: ten kinds of networks, collapses of shares since 1926 |
 | [round-13-strategy](round-13-strategy/README.md) | Strategy test 9: exogenous interest rates, yield curve, credit spreads and valuation on 12 untouched countries and coins |
 | [round-14-simrepair](round-14-simrepair/README.md) | Round 14 coupled simulation repair (`2 x 2` + `10,000`-path diagnostic `r2` ablation and untouched December 7–24, 2026 holdout) |
+| [round-15-selfmod](round-15-selfmod/README.md) | Round 15 self-modifying neural networks (`HYPERNET`, `FASTWEIGHT`, `SELFSURGERY`, `MORPHACT`, `MODULAR_SPLIT`) on 100y equities and walk-forward crypto (`0/4` primary tests) |
+| [round-16-tdnn](round-16-tdnn/README.md) | Round 16 time-delay and window-to-window swing networks (`0/7` primary tests; failed shuffled decoder range control retained) |
+| [round-17-policy](round-17-policy/README.md) | Round 17 Buy/Sell/Hold decision rules and direct neural policy representations (`0/9` primary tests; stateful hold-gate turnover reduction) |
 | [strategy-live](strategy-live/README.md) | Live record of thirteen frozen strategies with play money |
 | [STRATEGIES](STRATEGIES.md) | Every strategy of the first three tests with its result, written by a program |
 | [checks](checks/README.md) | Second programs, stress tests, audits and checks of the simulation |

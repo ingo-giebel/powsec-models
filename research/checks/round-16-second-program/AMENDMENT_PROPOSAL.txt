@@ -1,0 +1,68 @@
+AMENDMENT PROPOSAL - Round 16 (round-16-tdnn) second program
+Author: Independent second-program counter-read, for decision by Ingo Giebel
+Date of review: 2026-12-26
+Scope: research/checks/round-16-second-program (this directory); target research/round-16-tdnn
+
+1. VERDICT
+   All 15 sealed Round 16 artifacts match their HASHES.txt seals and the pinned
+   digests. Every published table identity reproduces (1,923 checks, 0 failed,
+   1,479 identity comparisons). The 0/7 primary verdict and
+   all_controls_passed = False are confirmed. Fourteen counter-read findings
+   are proposed for AMENDMENTS.txt / KNOWN-ISSUES.md.
+
+2. SHA-256 DIGESTS
+   Second program
+     recalc16.py    65ac11396d7830c91fb81b8b97d674b190642bcd768dfbc7973c3519a811dd68
+     recalc16.json  cd35e7d4e235f6d8750a0a911f32b20f332d416407feeff13413dc7d1fcf8941
+   Sealed Round 16 artifacts (verified against HASHES.txt)
+     PLAN.txt              ed76e58582eef509e35da02e939179e57b9d81cc5f86f19ec951a2153d60abb7
+     AMENDMENTS.txt        690a6b1584cdab9356227bda22c52dd86fc3347b28f5ef74f540fa1a5f384812
+     data16.py             93ac9d9820ba518db322630c89a3866ec02191b0fd42926c2b3add378cda687d
+     tdnn16.py             113152bad5683f7faab4f3386fa292dab3c417979f74ce288e17d7beaac30653
+     val16.py              cf2546099af3d40d4328c0175cb49557e9f9311519a915ab9a65552b82e41c8f
+     transfer16.py         69ebc91922ef5b07eb93706041a6182582bd3d13ba52763f56761c7f45c6fddc
+     test16.py             ec3a89a1f282f850fd73aa64533dc3c77d7bbfc1ed15fa86bfbe1476e209dfc6
+     controls16.py         e9975925a5f85be5f96b878c9425c059b3060945d04d4d26f4856c06641987a5
+     info16.py             70bc82924900d056926fe75404fa8805f3899114ed795996792954794e47fb98
+     val16.json            986cbf128a429127832e6aa54b18dd963075e75b83bf52e71c5f8c415357ac86
+     transfer16.json       ac54053049e51fdf63247c15c3684404bf8e7798a625899eae26ae7b2ad3c649
+     test16.json           7b45f20e8dc853ee41db8251bfb8a323fa72f606def955ea6c4f25ba89444a40
+     test16.txt            c7b61b53567892882edf52f4508ef7097447689f6529649193f0faa898f62adc
+     controls16.json       2f635c7371bed34971429ea823bd0ea9bbd20278b11bdce9c05513eee553201d
+     info16-kernels.json   f095cc8bf118c5313c3d3e55713e86c9a13ebf6c59a89ac9862ff076fde65d01
+   Archived pre-lock validation script (matches the superseded val16.py seal)
+     before-cutoff-fix.py  f76ee788cda48e36c447d0bb6df91ae162963a7e2c1306070da40cf625b64220
+     (3 lines removed, 4 lines added versus the published val16.py)
+
+3. NUMERICAL MAX DISCREPANCIES
+   Exact identities (tolerance <= 1e-6):       4.3e-11
+     - S_val composite for 19 candidates, locks, bits/QLIKE/rmse ratios,
+       3-class bits decomposition, Holm p (7 primary + 4 x 15 grid),
+       terminal = 100,000 * exp(log_growth), CAGR, P5a/P5b AUC deltas,
+       raw rebuild of cases, base rates and class rates.
+   Rounding-bounded diagnostic identities:     8.4e-03
+     - solely from re-summing 4/5-decimal rounded kernel and saliency lists
+       (SEQ2SEQ_WINDOW_TDNN mean effective lag, 126 values at 5 decimals).
+
+4. COUNTER-READ FINDINGS (numbered)
+   1. Shuffled-outcome control (plan-vs-code): controls16.py passes on bits <= 0.02, span-QLIKE reduction <= 3.0 pct and |AUC - 0.5| <= 0.07; PLAN.txt requires |AUC - 0.50| <= 0.05 or p > 0.10 and non-positive bits/QLIKE. The p-value branch is not implemented and the RV QLIKE is not gated. SEQ2SEQ_WINDOW_TDNN reaches +7.256 pct span QLIKE reduction on shuffled outcomes, above the 3.0 pct code ceiling and the 0 pct plan ceiling, so all_controls_passed is False. Under the plan rule 5/7 models show positive bits, 5/7 positive span QLIKE, 7/7 positive RV QLIKE and 1/7 (DILATED_MULTISCALE_TDNN, 0.5559) exceeds the 0.05 AUC band.
+   2. P6 strategy test: the growth condition is met only against the strategy's own constant share (623,297 USD). The locked strategy ends at 674,314 USD versus 679,310 USD buy-and-hold and 1,177,885 USD for HAR_LINEAR|ASYM_SIZING, with a -71.8 pct maximum drawdown and p_shift_terminal 0.215. The P6 estimate (-0.0062) is a drawdown difference, not growth.
+   3. P4 direction test is benchmarked against the trailing base rate, not HAR_LINEAR: raw p 0.0098, Holm p 0.0689 (fails), while the locked model trails HAR_LINEAR on 3-class bits (-0.0295) and conditional AUC (0.6526 vs 0.7370).
+   4. Strict receptive window: every architecture receives a summary skip with 63-day covariates (ret_63d, drawdown_63, vol_63_rel), contradicting the plan statement that a W-day model never reads data older than t - W + 1 (relevant for W = 21 and W = 63 locks).
+   5. Directional tie-break: plan breaks same-day ties by larger peak excursion; data16.py uses the first hit index only.
+   6. Validation strategy lock uses an unannualized in-sample objective on 2016-2019 (terminal 1.17M from 100k in 1005 trading days); the holdout does not confirm it.
+   7. Holdout whipsaw rate is exactly 0.000 at H = 7/14/30 (validation 3/4/1 cases); reproduced by the raw rebuild.
+   8. Transfer bookkeeping: 565 per-asset AUC samples for 566 scored Binance assets; 803 raw pairs, 95 excluded, 17 split relistings and 566 eligible histories leave 125 pairs unaccounted; five_major_coins has an empty breakdown block.
+   9. Circular-shift p-values: 1,712 offsets give a floor of 1/1713; 28 strategies are reported without further adjustment.
+   10. Kernel diagnostics show no delay structure: layer-1 delay shares 0.1245-0.1255, fast/slow energy ratio 0.9941, regime gates 0.4884 vs 0.4871, zero replaced units, mean effective saliency lag 31 days of 63.
+   11. Terminal censoring: outcome windows are truncated to end_idx = n - 1 instead of dropped when a censor limit is set; not triggered for Bitcoin.
+   12. Window sensitivity: on the holdout W126 has the highest CLASSIC_TDNN composite (0.0267 vs 0.0154 for the locked W63); post hoc only.
+   13. Stale comment in data16.py claims a 30 pct single-session spike clip.
+   14. The holdout window-sensitivity row for W63 (AUC 0.5137, span -10.93 pct, RV -13.73 pct, cond. AUC 0.6760) does not equal the main holdout metrics of the locked architecture (0.4993, -10.47 pct, -17.29 pct, 0.6526). The two tables come from different scoring runs or row sets; the round README should state which.
+
+5. REQUESTED AMENDMENTS
+   a. AMENDMENTS.txt: record findings 1, 4, 5, 11 as plan-vs-code deviations and
+      state the code rule as the effective rule for the shuffled control.
+   b. README.md of round-16-tdnn: state the scoring run behind the window
+      sensitivity table (finding 14) and the transfer bookkeeping (finding 8).
+   c. KNOWN-ISSUES.md: add findings 2, 3, 6, 9 as methodological caveats.

@@ -2,17 +2,31 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.17.0"
+version: "0.18.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261226-001
+
+```yaml
+id: "CHG-20261226-001"
+date: "2026-12-26"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research"
+breaking: false
+```
+
+Publishes Rounds 15, 16, and 17 (`round-15-selfmod`, `round-16-tdnn`, `round-17-policy`: `0/20` primary tests passed across adaptive learners, time-delay window networks, and Buy/Sell/Hold policy representations, retaining Round 16's failed shuffled range control) together with standalone distinct-model second-program verifications (`checks/round-15-second-program`, `checks/round-16-second-program`, `checks/round-17-second-program`), expanding `provenance.csv` to `795` files (`317` executable scripts in `run.py`, `29` verified unchanged plan seals in `PLANS.md`) and `KNOWN-ISSUES.md` through entry `158`.
 
 ## CHG-20261225-005
 

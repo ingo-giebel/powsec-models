@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.103.0"
+version: "0.104.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261226-001
+
+```yaml
+id: "CHG-20261226-001"
+date: "2026-12-26"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records publication of Rounds 15–17 (`0/20` primary tests passed, independent second-program recalculations `recalc15.py`–`recalc17.py`, `795` provenance files, `317` scripts), the 42-plate neural field guide (`study-62-atlas`–`study-103-atlas`, `147`-page `paper.pdf`), and the expanded `20`-stage, `2,465`-row (`25/316` main tests) nine-sheet [supplementary](../supplementary/README.md) catalog in [PROJECT-STATUS](PROJECT-STATUS.md) (`0.118.0`).
 
 ## CHG-20261225-010
 

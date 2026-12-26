@@ -2,7 +2,7 @@
 title: "PoW Security Models Round 16 time-delay networks changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Round 16 time-delay networks changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261226-002
+
+```yaml
+id: "CHG-20261226-002"
+date: "2026-12-26"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "research/round-16-tdnn"
+breaking: false
+```
+
+Documents the independent second-program verification (`research/checks/round-16-second-program/recalc16.py`, `1,923` checks, `0` failed), the `+7` seed offset between the main holdout run and the `W63` window-sensitivity diagnostic, and the `803 -> 566` Binance transfer pair accounting while keeping sealed `AMENDMENTS.txt` and all result files unchanged.
 
 ## CHG-20261226-001
 

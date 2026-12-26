@@ -2,11 +2,11 @@
 title: "PoW Security Models checks of the forecast research"
 document_type: "readme"
 status: "current"
-version: "0.11.0"
+version: "0.12.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -66,6 +66,12 @@ This directory holds programs that try to refute the results: second implementat
 
 **Simulation, Round 14 repair and December holdout.** A standalone [second program](round-14-second-program/README.md) (`recalc14.py`) independently verified all 149 workspace hashes, pre-cutoff calibration and temporal isolation, closed-form Engine 2 and Engine 5 equations, all 75 (`5 x 15`) diagnostic `r2` hindcast metrics, and all 27 observation files, 4 channel RMSEs, and 6 circular block-bootstrap `p`-values of the December 7–24, 2026 holdout (`0.0` maximum discrepancy), while documenting nine structural and contract limitations.
 
+**Round 15, networks that change while learning.** A standalone [second program](round-15-second-program/README.md) (`recalc15.py`) independently verified all 15 seals, all 10 raw input digests, full 27-feature equity and crypto tensors, validation lock (`MODULAR_SPLIT`), 1990–2026 equity and 2020–2026 crypto scores, causal controls, and plasticity diagnostics with `0.0` maximum discrepancy, confirming `0/4` primary passes and recording ten post-run findings.
+
+**Round 16, time-delay networks and future windows.** A standalone [second program](round-16-second-program/README.md) (`recalc16.py`) independently verified all 15 seals, the archived pre-lock validation script, the raw daily Bitcoin panel rebuild, and 1,923 table, Holm-Bonferroni, transfer, and shuffled-control assertions with `0` failed checks (`4.3e-11` exact-identity max discrepancy), confirming `0/7` primary passes, `all_controls_passed = False`, and fourteen counter-read findings ([AMENDMENT_PROPOSAL.txt](round-16-second-program/AMENDMENT_PROPOSAL.txt)).
+
+**Round 17, Buy/Sell/Hold rules and direct neural policies.** A standalone [second program](round-17-second-program/README.md) (`recalc17.py`) independently verified all 16 latest seals and 5 pre-cleanup seals, replayed all 219 validation rule configurations and 16 full strategy fill ledgers within `<= $1.77e-8` terminal wealth, regenerated 220,000 random switch paths and 76 Holm adjustments (`0.0` error), confirmed `0/9` primary passes, and documented thirteen precision findings.
+
 ## 2. Contents
 
 Table 1 maps each entry of this directory to its responsibility.
@@ -90,6 +96,9 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-12-second-program](round-12-second-program/README.md) | Second program for networks that rebuild themselves, and code review |
 | [round-13-second-program](round-13-second-program/README.md) | Second program for exogenous macro-credit networks, blind native-calendar check, and code review |
 | [round-14-second-program](round-14-second-program/README.md) | Second program for Round 14 coupled simulation repair, December 2026 holdout, and closed-form subsystem counter-read |
+| [round-15-second-program](round-15-second-program/README.md) | Second program for Round 15 self-modifying neural networks, 27-feature tensor rebuild, and code review |
+| [round-16-second-program](round-16-second-program/README.md) | Second program for Round 16 time-delay networks, raw daily Bitcoin rebuild, shuffled-control audit, and amendment proposal |
+| [round-17-second-program](round-17-second-program/README.md) | Second program for Round 17 Buy/Sell/Hold rules and direct neural policies, raw fill-ledger replay, and code review |
 | [strategy-audit](strategy-audit/README.md) | Audit of the strategy tests, with its output |
 | [strategy-correction](strategy-correction/README.md) | Corrected halving input, effect of rounding, origin of the lead, data of the paper's figure |
 | [plain-units](plain-units) | Swings and fees in plain units, one-year rules for swings and fees, the first choice of swing model, and the count of tests |
