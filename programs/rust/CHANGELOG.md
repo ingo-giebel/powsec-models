@@ -2,17 +2,32 @@
 title: "PoW Security Models Rust root changelog"
 document_type: "changelog"
 status: "current"
-version: "0.46.0"
+version: "0.47.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models Rust root changelog
 
 This changelog records intentional changes in `programs/rust` and their consequences.
+
+## CHG-20261226-001
+
+```yaml
+id: "CHG-20261226-001"
+date: "2026-12-26"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "programs/rust/powsec-core"
+  - "programs/rust/powsec-cli"
+breaking: false
+```
+
+Adds `coupled-nn` for safe Rust graph evolution, causal feature encoding, trading and deterministic provenance. The workspace dependencies and existing runner inputs are unchanged.
 
 ## CHG-20261225-003
 

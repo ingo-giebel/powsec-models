@@ -1,0 +1,618 @@
+{
+  "period": [
+    "2020-01-02",
+    "2026-12-23"
+  ],
+  "sessions": 1754,
+  "initial_wealth": 100000.0,
+  "assets": [
+    "BTC",
+    "MSCI",
+    "TBILL"
+  ],
+  "passive": {
+    "BTC": {
+      "end": 660730.7919981484,
+      "profit": 560730.7919981484,
+      "max_drawdown": -0.7646574744178575,
+      "switches": 0,
+      "switches_not_beating_hold_intraday": 0,
+      "sessions_by_asset": [
+        1754,
+        0,
+        0
+      ],
+      "annualized_sharpe_zero_rf": 0.7576943825600072,
+      "overnight_factor": 9.778281641204007,
+      "intraday_factor": 0.6770667138610161,
+      "fee_factor": 0.998,
+      "net_intraday_only_end": 67571.25804332986,
+      "lag_end": [
+        660730.7919981484,
+        647882.7846099586,
+        624350.3298934179,
+        599371.1985820313,
+        566582.5304330311,
+        595870.3635681367
+      ],
+      "lag_mean": 615797.999847454,
+      "cost_end": {
+        "0": 662054.90180175,
+        "1": 660730.7919981484,
+        "2.5": 658744.6272927431,
+        "5": 655434.3527837343
+      }
+    },
+    "MSCI": {
+      "end": 223183.77885389823,
+      "profit": 123183.77885389823,
+      "max_drawdown": -0.3400901602984956,
+      "switches": 0,
+      "switches_not_beating_hold_intraday": 0,
+      "sessions_by_asset": [
+        0,
+        1754,
+        0
+      ],
+      "annualized_sharpe_zero_rf": 0.6924887830717833,
+      "overnight_factor": 2.440526718453257,
+      "intraday_factor": 0.9149476827227719,
+      "fee_factor": 0.9995,
+      "net_intraday_only_end": 91449.02088814137,
+      "lag_end": [
+        223183.77885389823,
+        224683.66371982885,
+        224843.60286592558,
+        223254.15081603194,
+        223254.11232369556,
+        221624.44421309998
+      ],
+      "lag_mean": 223473.9587987467,
+      "cost_end": {
+        "0": 223295.42656718194,
+        "1": 223183.77885389823,
+        "2.5": 223016.3072839731,
+        "5": 222737.18800076394
+      }
+    },
+    "TBILL": {
+      "end": 121084.98493158391,
+      "profit": 21084.98493158391,
+      "max_drawdown": -0.002085090054287586,
+      "switches": 0,
+      "switches_not_beating_hold_intraday": 0,
+      "sessions_by_asset": [
+        0,
+        0,
+        1754
+      ],
+      "annualized_sharpe_zero_rf": 10.876377329660198,
+      "overnight_factor": 1.195196462414202,
+      "intraday_factor": 1.0132995752707348,
+      "fee_factor": 0.9998,
+      "net_intraday_only_end": 101309.69153556846,
+      "lag_end": [
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391
+      ],
+      "lag_mean": 121084.98493158391,
+      "cost_end": {
+        "0": 121109.2067729391,
+        "1": 121084.98493158391,
+        "2.5": 121048.65216955212,
+        "5": 120988.0975661656
+      }
+    }
+  },
+  "ma200": {
+    "end": 626864.4055207412,
+    "profit": 526864.4055207412,
+    "max_drawdown": -0.665052940340511,
+    "switches": 56,
+    "switches_not_beating_hold_intraday": 33,
+    "sessions_by_asset": [
+      1162,
+      0,
+      592
+    ],
+    "annualized_sharpe_zero_rf": 0.8129422335119255,
+    "overnight_factor": 9.656616334799326,
+    "intraday_factor": 0.7344965730035994,
+    "fee_factor": 0.8838098955890762,
+    "net_intraday_only_end": 64915.53394968438,
+    "lag_end": [
+      626864.4055207412,
+      852351.6056149001,
+      770505.5063778631,
+      732792.2081777574,
+      759883.9391903153,
+      1068568.8211097948
+    ],
+    "lag_mean": 801827.7476652288,
+    "cost_end": {
+      "0": 709275.1604720639,
+      "1": 626864.4055207412,
+      "2.5": 520627.11655432713,
+      "5": 381608.88429833
+    }
+  },
+  "full": {
+    "01": {
+      "end": 121084.98493158391,
+      "profit": 21084.98493158391,
+      "max_drawdown": -0.002085090054287586,
+      "switches": 0,
+      "switches_not_beating_hold_intraday": 0,
+      "sessions_by_asset": [
+        0,
+        0,
+        1754
+      ],
+      "annualized_sharpe_zero_rf": 10.876377329660198,
+      "overnight_factor": 1.195196462414202,
+      "intraday_factor": 1.0132995752707348,
+      "fee_factor": 0.9998,
+      "net_intraday_only_end": 101309.69153556846,
+      "lag_end": [
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391
+      ],
+      "lag_mean": 121084.98493158391,
+      "cost_end": {
+        "0": 121109.2067729391,
+        "1": 121084.98493158391,
+        "2.5": 121048.65216955212,
+        "5": 120988.0975661656
+      },
+      "max_ledger_difference_usd": 6.111804395914078e-10,
+      "regret_events": 1094,
+      "difference_vs_best_passive": -539645.8070665646,
+      "weekly_or_daily": "daily evening marks"
+    },
+    "02": {
+      "end": 121084.98493158391,
+      "profit": 21084.98493158391,
+      "max_drawdown": -0.002085090054287586,
+      "switches": 0,
+      "switches_not_beating_hold_intraday": 0,
+      "sessions_by_asset": [
+        0,
+        0,
+        1754
+      ],
+      "annualized_sharpe_zero_rf": 10.876377329660198,
+      "overnight_factor": 1.195196462414202,
+      "intraday_factor": 1.0132995752707348,
+      "fee_factor": 0.9998,
+      "net_intraday_only_end": 101309.69153556846,
+      "lag_end": [
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391
+      ],
+      "lag_mean": 121084.98493158391,
+      "cost_end": {
+        "0": 121109.2067729391,
+        "1": 121084.98493158391,
+        "2.5": 121048.65216955212,
+        "5": 120988.0975661656
+      },
+      "max_ledger_difference_usd": 6.111804395914078e-10,
+      "regret_events": 1094,
+      "difference_vs_best_passive": -539645.8070665646,
+      "weekly_or_daily": "daily evening marks"
+    },
+    "03": {
+      "end": 121084.98493158391,
+      "profit": 21084.98493158391,
+      "max_drawdown": -0.002085090054287586,
+      "switches": 0,
+      "switches_not_beating_hold_intraday": 0,
+      "sessions_by_asset": [
+        0,
+        0,
+        1754
+      ],
+      "annualized_sharpe_zero_rf": 10.876377329660198,
+      "overnight_factor": 1.195196462414202,
+      "intraday_factor": 1.0132995752707348,
+      "fee_factor": 0.9998,
+      "net_intraday_only_end": 101309.69153556846,
+      "lag_end": [
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391,
+        121084.98493158391
+      ],
+      "lag_mean": 121084.98493158391,
+      "cost_end": {
+        "0": 121109.2067729391,
+        "1": 121084.98493158391,
+        "2.5": 121048.65216955212,
+        "5": 120988.0975661656
+      },
+      "max_ledger_difference_usd": 6.111804395914078e-10,
+      "regret_events": 1094,
+      "difference_vs_best_passive": -539645.8070665646,
+      "weekly_or_daily": "daily evening marks"
+    }
+  },
+  "sources": {
+    "auxiliary": {
+      "ATTN.greed": {
+        "first": "2018-03-05",
+        "last": "2026-12-23",
+        "missing": 2308
+      },
+      "ATTN.recession": {
+        "first": "2016-07-01",
+        "last": "2026-12-23",
+        "missing": 1888
+      },
+      "ATTN.wiki": {
+        "first": "2016-07-01",
+        "last": "2026-12-23",
+        "missing": 1888
+      },
+      "LIQ.ecb": {
+        "first": "2011-08-19",
+        "last": "2026-12-23",
+        "missing": 664
+      },
+      "LIQ.m2": {
+        "first": "2011-08-19",
+        "last": "2026-12-23",
+        "missing": 664
+      },
+      "LIQ.net": {
+        "first": "2011-08-19",
+        "last": "2026-12-23",
+        "missing": 664
+      },
+      "RATES.dollar": {
+        "first": "2011-11-17",
+        "last": "2026-12-23",
+        "missing": 727
+      },
+      "RATES.infl": {
+        "first": "2011-11-17",
+        "last": "2026-12-23",
+        "missing": 727
+      },
+      "RISK.credit": {
+        "first": "2011-11-17",
+        "last": "2026-12-23",
+        "missing": 727
+      },
+      "RISK.stress": {
+        "first": "2011-08-19",
+        "last": "2026-12-23",
+        "missing": 664
+      },
+      "baa_minus_aaa": {
+        "first": "2008-12-31",
+        "last": "2026-12-23",
+        "missing": 0
+      },
+      "breakeven": {
+        "first": "2008-12-31",
+        "last": "2026-12-23",
+        "missing": 0
+      },
+      "btc_utc_proxy": {
+        "first": "2012-01-03",
+        "last": "2026-12-22",
+        "missing": 761
+      },
+      "dgs10": {
+        "first": "2008-12-31",
+        "last": "2026-12-23",
+        "missing": 0
+      },
+      "dgs2": {
+        "first": "2008-12-31",
+        "last": "2026-12-23",
+        "missing": 0
+      },
+      "ecb_assets": {
+        "first": "2010-01-14",
+        "last": "2026-12-23",
+        "missing": 261
+      },
+      "m2": {
+        "first": "2008-12-31",
+        "last": "2026-12-23",
+        "missing": 0
+      },
+      "msci_world_index": {
+        "first": "2008-12-31",
+        "last": "2026-12-23",
+        "missing": 7
+      },
+      "nfci": {
+        "first": "2008-12-31",
+        "last": "2026-05-07",
+        "missing": 159
+      },
+      "ofr_fsi": {
+        "first": "2008-12-31",
+        "last": "2026-12-23",
+        "missing": 0
+      },
+      "real10": {
+        "first": "2008-12-31",
+        "last": "2026-12-23",
+        "missing": 0
+      },
+      "slope": {
+        "first": "2008-12-31",
+        "last": "2026-12-23",
+        "missing": 0
+      },
+      "vix": {
+        "first": "2009-01-02",
+        "last": "2026-12-23",
+        "missing": 1
+      },
+      "vvix": {
+        "first": "2009-01-02",
+        "last": "2026-12-23",
+        "missing": 10
+      }
+    },
+    "bills": "Adjusted BIL, alternate adjusted SHY; vendor adjusted/raw close ratio applied to OHLC. Dec 31 2008 anchor contains the World index but no BTC or Treasury ETF prices.",
+    "bitcoin": "Coin Metrics daily close from 2011; missing before. Bitstamp 5-minute HLC/3 weighted by bar volume, NOT tick or USD trade VWAP. [09:30,10:30), last hour before close, and 24h UTC day. Standard uses session open/close; both keep the UTC proxy as an auxiliary level. Empty windows use separately counted standard stale marks for training only; empty UTC proxies stay missing. Dec 23 2026 outside 5m archive: both use 10:00 open and 16:00 close from hourly bars; UTC proxy missing.",
+    "btc": {
+      "bars_5m": 1575360,
+      "first_daily_level": "2011-01-03",
+      "last_5m_utc_start": "2026-12-22T23:55:00+00:00",
+      "zero_volume_bars": 114387,
+      "zero_volume_windows": {
+        "evening": [
+          "2012-01-03",
+          "2012-01-04",
+          "2012-01-05",
+          "2012-01-09",
+          "2012-01-10",
+          "2012-01-11",
+          "2012-01-12",
+          "2012-01-17",
+          "2012-01-18",
+          "2012-01-19",
+          "2012-01-20",
+          "2012-01-23",
+          "2012-01-24",
+          "2012-01-25",
+          "2012-01-26",
+          "2012-01-27",
+          "2012-01-30",
+          "2012-01-31",
+          "2012-02-06",
+          "2012-02-08",
+          "2012-02-09",
+          "2012-02-10",
+          "2012-02-13",
+          "2012-02-15",
+          "2012-02-16",
+          "2012-02-17",
+          "2012-02-21",
+          "2012-02-22",
+          "2012-02-27",
+          "2012-02-29",
+          "2012-03-02",
+          "2012-03-09",
+          "2012-03-12",
+          "2012-03-15",
+          "2012-03-20",
+          "2012-03-21",
+          "2012-03-22",
+          "2012-03-23",
+          "2012-03-26",
+          "2012-03-28",
+          "2012-03-29",
+          "2012-03-30",
+          "2012-04-04",
+          "2012-04-05",
+          "2012-04-10",
+          "2012-04-11",
+          "2012-04-13",
+          "2012-04-16",
+          "2012-04-19",
+          "2012-04-23",
+          "2012-04-26",
+          "2012-04-30",
+          "2012-05-01",
+          "2012-05-02",
+          "2012-05-04",
+          "2012-05-07",
+          "2012-05-08",
+          "2012-05-16",
+          "2012-05-18",
+          "2012-05-22",
+          "2012-05-23",
+          "2012-05-25",
+          "2012-05-30",
+          "2012-07-16",
+          "2012-12-21",
+          "2013-01-17",
+          "2015-01-05",
+          "2015-01-06",
+          "2015-01-07",
+          "2015-01-08",
+          "2015-01-09"
+        ],
+        "morning": [
+          "2012-01-04",
+          "2012-01-19",
+          "2012-01-20",
+          "2012-01-24",
+          "2012-01-25",
+          "2012-01-27",
+          "2012-02-02",
+          "2012-02-03",
+          "2012-02-06",
+          "2012-02-08",
+          "2012-02-09",
+          "2012-02-10",
+          "2012-02-13",
+          "2012-02-14",
+          "2012-02-16",
+          "2012-02-17",
+          "2012-02-23",
+          "2012-02-24",
+          "2012-03-02",
+          "2012-03-05",
+          "2012-03-16",
+          "2012-03-20",
+          "2012-03-21",
+          "2012-03-23",
+          "2012-03-26",
+          "2012-03-29",
+          "2012-03-30",
+          "2012-04-03",
+          "2012-04-05",
+          "2012-04-09",
+          "2012-04-10",
+          "2012-04-11",
+          "2012-04-18",
+          "2012-04-20",
+          "2012-04-25",
+          "2012-04-26",
+          "2012-04-27",
+          "2012-05-02",
+          "2012-05-18",
+          "2012-05-21",
+          "2012-05-23",
+          "2012-05-24",
+          "2012-05-31",
+          "2012-06-01",
+          "2012-06-04",
+          "2012-06-11",
+          "2012-06-12",
+          "2012-06-14",
+          "2012-06-25",
+          "2012-08-13",
+          "2012-09-05",
+          "2012-10-16",
+          "2012-12-26",
+          "2013-02-11",
+          "2015-01-05",
+          "2015-01-06",
+          "2015-01-07",
+          "2015-01-08",
+          "2015-01-09"
+        ],
+        "utc_day_missing": [
+          "2015-01-06",
+          "2015-01-07",
+          "2015-01-08"
+        ]
+      }
+    },
+    "clocks": "SPY sessions. Unix seconds UTC: prior row UTC-day completion, 09:29 decision, 09:30 start of fills, 16:00 mark (13:00 half days), America/New_York. Only prior rows enter decisions.",
+    "cut_prefix_byte_identical": true,
+    "cut_rows": 3525,
+    "full_rows": 4523,
+    "half_sessions": [
+      "2009-11-27",
+      "2009-12-24",
+      "2010-11-26",
+      "2011-11-25",
+      "2012-07-03",
+      "2012-11-23",
+      "2012-12-24",
+      "2013-07-03",
+      "2013-11-29",
+      "2013-12-24",
+      "2014-07-03",
+      "2014-11-28",
+      "2014-12-24",
+      "2015-11-27",
+      "2015-12-24",
+      "2016-11-25",
+      "2017-07-03",
+      "2017-11-24",
+      "2018-07-03",
+      "2018-11-23",
+      "2018-12-24",
+      "2019-07-03",
+      "2019-11-29",
+      "2019-12-24",
+      "2020-11-27",
+      "2020-12-24",
+      "2021-11-26",
+      "2022-11-25",
+      "2023-07-03",
+      "2023-11-24",
+      "2024-07-03",
+      "2024-11-29",
+      "2024-12-24",
+      "2025-07-03",
+      "2025-11-28",
+      "2025-12-24",
+      "2026-11-27"
+    ],
+    "inputs_sha256": {
+      "forecast-models/round2/cm.json": "04c1caa6a863f535c9b233d6c017cdddcd3417303bba794d974723f810b98075",
+      "round12/data/msci_world.json": "6d4a1f900ef28ee941d3fd16aaefe2672e8dfc68c18608db7b3293821ccec81c",
+      "round13/data/fed_h15.zip": "bf36784842d2273dc181726a4c51d7d55ca21dd4ffbc8f3e374e90a8c994faf2",
+      "round13/data/fred/DAAA.csv": "04001fe2ed7db1d15f14588061dee406795664345c3063bfe69ef3e6488ca837",
+      "round13/data/fred/DBAA.csv": "d1224a7f122fbb51db860fa69a7eca59fc2728678564003a0d59db1e7710914b",
+      "round4/global/data/fsi/fsi.csv": "81db6c2139407690ab6cc19485c3e77d4e6e4b700fb3474534858f509687f71a",
+      "round4/shared-data/btc-5min.npz": "61aff4dfe74b6416e37db3ca07473921babadab5c86f8f973b73f3099ee0d3de",
+      "round5/strategy/data/btc-1h-tail.json": "50c31d0da3d55134fdfc30be5732cda90403f1e5436a987d36da2eccb4866713",
+      "round5/strategy/data/y_URTH.json": "63911c2e1ad2e9ef4ae756aeb60f95459a57d9a8df103426afd412374802311e",
+      "round6/data/ecb_assets.csv": "a4f72eacef3861e4c082d87110467f2fec2064d417ceb5c9ecac5e8cd09da800",
+      "round6/data/h6.zip": "6ec7304300f16d42c5c40581cc4662db944e6a76095954f559e8ca676bde049b",
+      "round6/data/nfci.csv": "f55f3b1bb92626e13f02308b278cee15b03dbeb97037d91b0e308a1d6d2e479c",
+      "round6/data/y_SHY.json": "a468e9e8b7fa6c964a3ea116c161c6b100d83975f35bb2f599413bf2da57bb48",
+      "round6/data/y_SPY.json": "5b695d2b408db1a1b537b62e8b4f70f4f1d914309d3c26e2060da3fb92469187",
+      "round6/data/y_VIX.json": "9232ce924772ced20bf6197a2a67873aa31ab44589fe74c2ff23aa0edcfef910",
+      "round7/data/y_BIL.json": "1ae3004365c0fa858bdefde8a3445b8594c09c94299471c0718a63a7fb052145",
+      "round7/data/y_VVIX.json": "6dd104d2be54a3ce59d2c0679e2a2066acad0cb94aecd5ba70f91f0a47e6ec71",
+      "round7/full7.pkl": "d2831e11d9276494a941b6169ef5ad46d572dcbb2b26d7ec23a74faeb6e79e93"
+    },
+    "limitations": "Research marks, not guaranteed executions. Published/revised data and retrospective ETF adjustments, not point-in-time vintages. Truncation cuts each dated source before panel transformations, including precomputed E rows; it cannot detect revisions or test upstream E construction.",
+    "macro": "H.15 10y/2y/real, slope and nominal minus real in percentage points; H.6 M2, ECB assets, OFR, NFCI (masked after final release interval), Moody's Baa-Aaa, VIX and VVIX. Dotted columns are dated Round 7 E inputs, not raw levels: liquidity changes, dollar-index and breakeven changes, credit relative strength, stress, sentiment and attention. Inherited timing includes wiki and sentiment +2 days. All are further delayed to the following session.",
+    "macro_lag_calendar_days": {
+      "ECB_friday": 6,
+      "H15": 1,
+      "M2_month_end": 32,
+      "Moody": 10,
+      "NFCI_friday": 7,
+      "OFR_FSI": 4
+    },
+    "msci": "MSCI World price index through 2011. Jan 3-12 2012 SPY bridge; then adjusted URTH. Splices based on prior common close. SPY volume throughout. Stale zero-volume URTH training marks are not evidence of fills. Raw World close auxiliary has gaps.",
+    "panels_sha256": {
+      "cut.csv": "e75a8f9784444a7794744eda00dfdd57e951333c369a45cc654ece6dfc1392e6",
+      "proxy.csv": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "shy.csv": "2348f824ae350d1543ca70e3faf5c71035654faef8f9b1932eb38528ebfbfd3d",
+      "standard.csv": "7f824668a1eb65d1ba60a9fff0437c9f19569b6bed2fa7dc61a2ec6482924fa3"
+    },
+    "software": {
+      "numpy": "2.5.5",
+      "pandas": "3.1.2"
+    },
+    "test_rows": 1754,
+    "train_rows": 2012,
+    "world": {
+      "index_missing_us_sessions": 7,
+      "urth_zero_volume_sessions": 198,
+      "urth_zero_volume_test": 0
+    }
+  },
+  "passed": false
+}

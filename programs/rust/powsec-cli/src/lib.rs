@@ -10,6 +10,7 @@
 pub mod backtest;
 pub mod backtest_policy;
 pub mod backtest_svg;
+mod coupled_nn_cmd;
 
 pub use backtest_policy::{
     BacktestPolicy, DEFAULT_BACKTEST_POLICY_REL_PATH, DEFAULT_BACKTEST_POLICY_SCHEMA_REL_PATH,
@@ -605,6 +606,13 @@ fn extract_bounded_f64(
 /// Parsed top-level CLI command for `powsec-cli`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum CliCommand {
+    /// Train and evaluate the coupled policy and emit JSON to standard output.
+    CoupledNn {
+        /// Path to a closed neural-network configuration.
+        config: PathBuf,
+        /// Path to the ordered execution and feature panel.
+        panel: PathBuf,
+    },
     /// Print CLI usage and exit cleanly.
     Help,
     /// Print crate version and compiler target triple and exit cleanly.
@@ -698,6 +706,7 @@ COMMANDS:\n\
   validate   Verify scenario schema, Sobol transforms, and SHA-256 dataset pins\n\
   simulate   Run parallel coupled six-stage Monte Carlo trajectories\n\
   sobol      Run bijective RQMC Owen-scrambled Sobol global sensitivity analysis\n\
+  coupled-nn --config <PATH> --panel <CSV>   Train and emit the neural receipt on stdout\n\
   backtest   Run Regime 2 hindcast, Table 3 scorecard, ablation, early warning, and SVGs\n\
   help       Print this usage message\n\
   version    Print version and target triple\n\n\
@@ -776,10 +785,11 @@ pub fn parse_cli_args(args: &[String]) -> Result<CliCommand, CliError> {
         "validate" => parse_validate_flags(&args[1..]),
         "simulate" => parse_simulate_flags(&args[1..]),
         "sobol" => parse_sobol_flags(&args[1..]),
+        "coupled-nn" => coupled_nn_cmd::parse(&args[1..]),
         "backtest" => parse_backtest_flags(&args[1..]),
         other => Err(CliError::Usage {
             detail: format!(
-                "unknown subcommand `{other}`; expected `validate`, `simulate`, `sobol`, or `backtest`"
+                "unknown subcommand `{other}`; expected `validate`, `simulate`, `sobol`, `coupled-nn`, or `backtest`"
             ),
         }),
     }
@@ -1223,6 +1233,7 @@ fn parse_backtest_flags(raw_tokens: &[String]) -> Result<CliCommand, CliError> {
 pub fn execute_cli_command(command: &CliCommand) -> Result<Option<String>, CliError> {
     match command {
         CliCommand::Help => Ok(Some(usage_text())),
+        CliCommand::CoupledNn { config, panel } => coupled_nn_cmd::execute(config, panel),
         CliCommand::Version => Ok(Some(format!(
             "powsec-cli {} ({})\n",
             crate_version(),

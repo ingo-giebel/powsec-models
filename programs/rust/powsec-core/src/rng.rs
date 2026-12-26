@@ -15,6 +15,13 @@ use rand_chacha::rand_core::{Rng, SeedableRng};
 
 use crate::sha256::sha256_bytes;
 
+/// Independent neural streams; domain-separated from all path/stage samplers.
+pub(crate) fn neural_stream(seed: [u8; 32], stream: u64) -> ChaCha20Rng {
+    let mut rng = ChaCha20Rng::from_seed(seed);
+    rng.set_stream(stream);
+    rng
+}
+
 /// Versioned domain-separation prefix for per-`(path, stage, step)` `ChaCha20Rng` keys
 /// (`CONCEPT.md` §3.1: `"powsec-v2-rng\x00"`).
 const RNG_KEY_DOMAIN_PREFIX: &[u8; 14] = b"powsec-v2-rng\0";

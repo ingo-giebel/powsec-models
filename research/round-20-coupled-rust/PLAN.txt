@@ -1,0 +1,34 @@
+Round 20 | coupled sparse recurrent policy | 2026-12-26
+
+Not blind: prior rounds saw this path (including a roughly 6.8x BTC close-to-close
+return in Round 17). No hyperparameter search, stopping by outcome, or replacement
+of bad seeds. Hash of this plan records content, not independent proof of timing.
+PSM-REQ-001/002/008: Rust implements features, network and step-local portfolio;
+configuration supplies tunings, receipt pins inputs and seeded ChaCha20 streams.
+Python translates local source formats and independently replays research controls.
+
+Train two chronological passes 2012-01-03..2019-12-31. Evaluate prequentially
+2020-01-02..2026-12-23. Prior completed sessions only. Start USD 100000 at the
+first morning, default to bills if no signal; charge entry, sale and purchase,
+mark at final evening, no liquidation. One-way bps BTC/world/bills = 20/5/2.
+Use 5-minute volume-weighted BTC bar typical prices, not trade VWAP. World
+intraday values are proxies, revised macro vintages are possible. Report source
+gaps, do not manufacture prices for missing BTC sessions in the feature history.
+
+Primary: terminal net wealth by ChaCha20 seeds 01, 02, 03 (each byte repeated
+32 times). Compare paired coupled vs NN1-only and frozen, BTC/world/bills passive,
+and a trailing 200-session BTC moving average vs bills. Show zero through five
+additional sessions' delay on fixed target sequences, with paired within-seed
+mean differences. Separately stress fees 0/1/2.5/5 times on fixed targets.
+For every seed also disable normalization, switch to a static reservoir, use
+standard BTC open/close, substitute SHY, change training start to July 2013
+and January 2015, and use mask/age alone. Retrain on a 2022-12-30 source cut;
+require zero prefix differences, not just equal final allocations.
+
+Paired timing null: all common nonzero circular shifts of candidate and NN1-only
+against original returns. Random trader null: 10000 independent traders with
+the candidate switch count and uniform other-asset choices, random switch dates,
+uniform initial holdings; NumPy PCG64 seed 20. Upper tails with +1, Holm across
+both tests and three seeds. Success requires beating NN1 and best passive in all
+seeds at zero and mean lag, and all adjusted p < .05. Other contrasts descriptive.
+Report first results even on failure. No out-of-market or investibility claim.

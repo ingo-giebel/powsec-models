@@ -2,17 +2,33 @@
 title: "PoW Security Models configuration changelog"
 document_type: "changelog"
 status: "current"
-version: "0.14.0"
+version: "0.15.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models configuration changelog
 
 This changelog records intentional changes in `configuration/` and their consequences.
+
+## CHG-20261226-001
+
+```yaml
+id: "CHG-20261226-001"
+date: "2026-12-26"
+author: "Ingo Giebel"
+category: "config"
+scope:
+  - "configuration/coupled-nn-policy.json"
+  - "configuration/coupled-nn-policy.schema.json"
+  - "configuration/fixtures"
+breaking: false
+```
+
+Adds a closed policy for two sparse recurrent networks. Graph sizes, learning rates, normalization, timing, trading costs and seed are explicit; no existing scenario or CLI policy changes.
 
 ## CHG-20261225-002
 

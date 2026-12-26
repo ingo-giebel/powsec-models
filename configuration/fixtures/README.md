@@ -2,11 +2,11 @@
 title: "PoW Security Models scenario schema fixtures"
 document_type: "readme"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -22,6 +22,8 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 
 | Entry | Responsibility |
 |---|---|
+| [coupled-nn-small.json](coupled-nn-small.json) | Small explicit [neural policy](../coupled-nn-policy.schema.json) for the Rust CLI test, separate from the scenario fixtures |
+| [coupled-nn.csv](coupled-nn.csv) | Synthetic two-part session panel with an unavailable initial Bitcoin level |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 | [valid-backtest-policy.json](valid-backtest-policy.json) | Valid backtest policy fixture: fast CI defaults (`16` hindcast paths, `8` ablation paths, `128` bootstrap replications) |
 | [valid-calm-stationary-no-treasury.json](valid-calm-stationary-no-treasury.json) | Valid scenario fixture: fast MC + Sobol (`84` steps, `4` dims), active cohorts (`1.0`), `kappa_rev = 0.0`, pinned manifest, `corporate_treasuries: []` |

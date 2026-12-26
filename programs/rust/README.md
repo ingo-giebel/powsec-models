@@ -2,11 +2,11 @@
 title: "PoW Security Models Rust root"
 document_type: "readme"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-22"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -15,6 +15,8 @@ parent: "../README.md"
 This directory is the language root of the primary `rust` implementation in PoW Security Models, holding the workspace manifest, lockfile, toolchain pin, supply-chain policy, and simulation crates (`OD-13`).
 
 The released `v2.0.0` workspace supplies the coupled engine and Sobol analysis. For the `v2.1.0` target, `M3` adds `powsec-cli backtest` and the [backtest policy](../../configuration/backtest-policy.json) that controls the scorecard, ablations, and early-warning evaluation. The [mutation policy](../../configuration/mutation-policy.json) selects affected tests relative to `v2.0.0`. The [M4 paper](../../paper/README.md) uses the resulting data and figures and documents the replay command.
+
+For `M5`, `powsec-cli coupled-nn --config <PATH> --panel <CSV>` trains the two recurrent graphs in `powsec-core` and prints a deterministic JSON receipt with per-session decisions, clocks and balances. Use the [explicit policy](../../configuration/coupled-nn-policy.json) and the [round-20-coupled-rust](../../research/round-20-coupled-rust/README.md). The [small configuration](../../configuration/fixtures/coupled-nn-small.json) and [synthetic panel](../../configuration/fixtures/coupled-nn.csv) exercise the entire command without market data.
 
 ## 1. Contents
 

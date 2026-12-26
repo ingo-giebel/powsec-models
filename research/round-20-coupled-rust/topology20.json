@@ -1,0 +1,3080 @@
+{
+  "timings": {
+    "seconds": {
+      "cut-01": 24.269378792028874,
+      "cut-02": 23.75883291696664,
+      "cut-03": 23.785888916929252,
+      "frozen-01": 30.121633124887012,
+      "frozen-02": 29.992660208023153,
+      "frozen-03": 30.12886054092087,
+      "full-01": 34.39171216706745,
+      "full-02": 34.093746625003405,
+      "full-03": 34.33013725001365,
+      "mask_only-01": 31.753116250038147,
+      "mask_only-02": 31.59502541704569,
+      "mask_only-03": 31.740689999889582,
+      "naive-01": 34.69012995797675,
+      "naive-02": 34.4106945830863,
+      "naive-03": 34.494712834013626,
+      "no_normalization-01": 28.484063624986447,
+      "no_normalization-02": 28.44819395802915,
+      "no_normalization-03": 28.455073834047653,
+      "reservoir-01": 13.81542104203254,
+      "reservoir-02": 13.698729666997679,
+      "reservoir-03": 13.613202665932477,
+      "shy-01": 28.727057124953717,
+      "shy-02": 28.55255533300806,
+      "shy-03": 29.020870917011052,
+      "standard-01": 27.291044625104405,
+      "standard-02": 27.569305417011492,
+      "standard-03": 27.356019374914467,
+      "start_2013-01": 28.05924616707489,
+      "start_2013-02": 28.422240124898963,
+      "start_2013-03": 29.094670625054277,
+      "start_2015-01": 23.996470332960598,
+      "start_2015-02": 24.402866749907844,
+      "start_2015-03": 24.25892574992031
+    },
+    "batch_seconds": 110.35019466700032,
+    "parallelism": 9,
+    "binary_sha256": "cb2ffca2b34f4f1aebf9b82f0c7f0794b69e266e95e2a12e0f5fa022943add9b"
+  },
+  "receipts": {
+    "full-01": {
+      "config_sha256": "276431b8cdf0a7094a0389d2c8f96ac5c1534877a08ebf1dc181049694dac9e3",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              6,
+              22
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1041,
+            "edges": 65759,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1777,
+            "isolated": 3
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66269,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1590,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005956084023603191,
+          0.00018577144568985156
+        ]
+      },
+      "receipt_sha256": "89a65f2e1e525471a9868a1b57d3f973ff840ad59e3a39fe0c307e2bffacc9f8"
+    },
+    "frozen-01": {
+      "config_sha256": "871d30f4285e45c0da8df1210989ef24f21684cf89238ba9cb19dcc63ad73b0f",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              6,
+              22
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1041,
+            "edges": 65759,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1777,
+            "isolated": 3
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66269,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1590,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 0,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.000561580563688712,
+          0.00020785411789053606
+        ]
+      },
+      "receipt_sha256": "0443a399d00185afd3db38b6f83de96c3ca46c707c14be4ce4def099cc637802"
+    },
+    "naive-01": {
+      "config_sha256": "cd20430dcab3d5ba20b10ab5925f65b4e02d6479e20116d59fa7d575c7ce20ca",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              5,
+              11
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1040,
+            "edges": 65695,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1841,
+            "isolated": 4
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              1,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1061,
+            "edges": 66206,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1589,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1124,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005458616502964648,
+          0.00023758084178449247
+        ]
+      },
+      "receipt_sha256": "975eb2aca9e134a27f619549f9f79dd89834466ebff00f3d8f4a97c22d753563"
+    },
+    "no_normalization-01": {
+      "config_sha256": "be4b7b5c0016172cc76c8ed14d1ccc4c44f8304d31caaa7d22b5da090c2ea9d0",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              193
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1038,
+            "edges": 65565,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1971,
+            "isolated": 6
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1059,
+            "edges": 66079,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1586,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.004600614053819833,
+          0.0006774229204161915
+        ]
+      },
+      "receipt_sha256": "23ffb2540387aaeb8f7d6876aeed861562ffa4615b8cf5ab8f4eeb11ca4fc6bc"
+    },
+    "reservoir-01": {
+      "config_sha256": "0219c9424bc48e3da1a870ffe294398c5c4809dc23daced42dd6b0e2d242a1be",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              45,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10000,
+            "edges": 1000000,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1024,
+            "edges": 65536,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              26,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10000,
+            "edges": 1000000,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1024,
+            "edges": 65536,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          35,
+          0
+        ],
+        "updates": 1100,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.00013888072314823254,
+          0.00020989783119726291
+        ]
+      },
+      "receipt_sha256": "18151785c49ff7f6ff20a25703f1ce668b9f19def336fde310971974c2aa012e"
+    },
+    "standard-01": {
+      "config_sha256": "276431b8cdf0a7094a0389d2c8f96ac5c1534877a08ebf1dc181049694dac9e3",
+      "dataset_manifest_sha256": "7f824668a1eb65d1ba60a9fff0437c9f19569b6bed2fa7dc61a2ec6482924fa3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              10,
+              10
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1040,
+            "edges": 65695,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1841,
+            "isolated": 4
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1061,
+            "edges": 66206,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1589,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1088,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.000614551598568985,
+          0.00020217176376282765
+        ]
+      },
+      "receipt_sha256": "6bda30938d89b09f2bc030ff10928574f49cafb57e690aecfa51045676175085"
+    },
+    "shy-01": {
+      "config_sha256": "276431b8cdf0a7094a0389d2c8f96ac5c1534877a08ebf1dc181049694dac9e3",
+      "dataset_manifest_sha256": "2348f824ae350d1543ca70e3faf5c71035654faef8f9b1932eb38528ebfbfd3d",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              5,
+              23
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1041,
+            "edges": 65759,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1777,
+            "isolated": 3
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              1,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66269,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1590,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1095,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005917372124116307,
+          0.00018251628096351198
+        ]
+      },
+      "receipt_sha256": "e6583e82413a67b16ed37fb69be85dd7401139a31045c7193cbf85b0b73dcb43"
+    },
+    "start_2013-01": {
+      "config_sha256": "271e47db549210cdb355ce512de302359950aab2556c2fce23539d7d936bd801",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 1638,
+            "ticks": [
+              6552,
+              6552
+            ],
+            "stable": [
+              8,
+              3
+            ],
+            "updates": 1638
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1036,
+            "edges": 65439,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 2097,
+            "isolated": 8
+          }
+        },
+        {
+          "training": {
+            "sessions": 1638,
+            "ticks": [
+              6552,
+              6552
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 1638
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1057,
+            "edges": 65956,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1583,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 891,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005120190631128849,
+          0.0002452657657240589
+        ]
+      },
+      "receipt_sha256": "393c1f7abe15d7a64899a89d725795fbee9def1d2603a2f7a5d6dff96d8bdd3a"
+    },
+    "start_2015-01": {
+      "config_sha256": "c7fb04feb2898591a36c5d1d9172e98fcc57d57d69db38f077e1a62dc744b2c0",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 1258,
+            "ticks": [
+              5032,
+              5032
+            ],
+            "stable": [
+              0,
+              285
+            ],
+            "updates": 1258
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1035,
+            "edges": 65377,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 2159,
+            "isolated": 9
+          }
+        },
+        {
+          "training": {
+            "sessions": 1258,
+            "ticks": [
+              5032,
+              5032
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 1258
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1056,
+            "edges": 65896,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1581,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1113,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005517841764196128,
+          0.00014287946515450408
+        ]
+      },
+      "receipt_sha256": "04c253a8e7251893d7b96e05aa9b0f8d1a028274ef039261533e5a359b168c1d"
+    },
+    "mask_only-01": {
+      "config_sha256": "71b26e3ef03d5bede4a821daa414ebde5b715ae2cc4ff893754b332c268e63d9",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8047
+            ],
+            "stable": [
+              0,
+              22
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1041,
+            "edges": 65757,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1779,
+            "isolated": 3
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66267,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1590,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0006274995037229183,
+          0.00018623684523945254
+        ]
+      },
+      "receipt_sha256": "52f0ddfeb7ce8cd48105aabd65faaae14fdc565fa780967d34618f5205b321ca"
+    },
+    "cut-01": {
+      "config_sha256": "9bdd65dfc7cbb60a283bfe70a2c411a2e510e6ac17f55b27b1c169a9971420d9",
+      "dataset_manifest_sha256": "e75a8f9784444a7794744eda00dfdd57e951333c369a45cc654ece6dfc1392e6",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              6,
+              22
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1041,
+            "edges": 65759,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1777,
+            "isolated": 3
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66269,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1590,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 756,
+        "ticks": [
+          3024,
+          3024
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 467,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005707461661640212,
+          0.00020098913875661386
+        ]
+      },
+      "receipt_sha256": "9cdc8fd5f6ddb799f1081f84b0ac1fe70ef5e5d0f03dfe7c444d090ffc9e2a53"
+    },
+    "full-02": {
+      "config_sha256": "6b6d7549d9e279135b18b562f6760fb2d5892e97911351f962674655d4930075",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              317,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1038,
+            "edges": 65565,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1971,
+            "isolated": 6
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1058,
+            "edges": 66026,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1639,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005228170544412771,
+          0.00023798206921322684
+        ]
+      },
+      "receipt_sha256": "bce742e5265a1f3f2de972fb35cb9a286d775d6c9734d7eaead7a11c129d9910"
+    },
+    "frozen-02": {
+      "config_sha256": "990885d492bbe35a9a917f1382ce37b449f6108f7c091c88c0eb71c032906597",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              317,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1038,
+            "edges": 65565,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1971,
+            "isolated": 6
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1058,
+            "edges": 66026,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1639,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 0,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.00051437245613455,
+          0.00026244372103192737
+        ]
+      },
+      "receipt_sha256": "4a3c4d5e04345172a5665a7e2bfceffdd301935236193cc739a859eeed39e690"
+    },
+    "naive-02": {
+      "config_sha256": "f4b9de4b35bc868272d5f73f1b3a2481654042d453d389b23da5255aea3c4dd6",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              394,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1039,
+            "edges": 65630,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1906,
+            "isolated": 5
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1059,
+            "edges": 66091,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1639,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1089,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.00048700428063283937,
+          0.00020995247157924786
+        ]
+      },
+      "receipt_sha256": "ca39319567a207a9b3a79246edc7d7a550839cc1935dc558fa29b478e2edc9fb"
+    },
+    "no_normalization-02": {
+      "config_sha256": "f44539f386c41862f4677626b8f5527e8cd800696fdfb626b73ea35ee925d829",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1038,
+            "edges": 65565,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1971,
+            "isolated": 6
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1058,
+            "edges": 66026,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1639,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.00462973705553022,
+          0.0007014318417445844
+        ]
+      },
+      "receipt_sha256": "2a7fccb1e0a8cdd4ab84cad3787d6c2f8ffe6bdcd88189c15cfea1f16f27aad8"
+    },
+    "reservoir-02": {
+      "config_sha256": "de526dfb900f6f1d962a208e5cc5fa9de4c28c323cf095612a3a5731735e3e62",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              563,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10000,
+            "edges": 1000000,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1024,
+            "edges": 65536,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              555,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10000,
+            "edges": 1000000,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1024,
+            "edges": 65536,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          7,
+          0
+        ],
+        "updates": 1105,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.00015560739271208636,
+          0.0002705109306784494
+        ]
+      },
+      "receipt_sha256": "c27789acc2bfbfbb353d9605e996b898bffed2527e65bc9f186359170c4ef58a"
+    },
+    "standard-02": {
+      "config_sha256": "6b6d7549d9e279135b18b562f6760fb2d5892e97911351f962674655d4930075",
+      "dataset_manifest_sha256": "7f824668a1eb65d1ba60a9fff0437c9f19569b6bed2fa7dc61a2ec6482924fa3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              358,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1039,
+            "edges": 65630,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1906,
+            "isolated": 5
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              2,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1059,
+            "edges": 66090,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1640,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1088,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005178166946921322,
+          0.00023789946449258846
+        ]
+      },
+      "receipt_sha256": "ce33b2d096fa690f9bc43fd3be4829b0409aff208463ea39a22bec602b33b5f1"
+    },
+    "shy-02": {
+      "config_sha256": "6b6d7549d9e279135b18b562f6760fb2d5892e97911351f962674655d4930075",
+      "dataset_manifest_sha256": "2348f824ae350d1543ca70e3faf5c71035654faef8f9b1932eb38528ebfbfd3d",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              316,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1039,
+            "edges": 65630,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1906,
+            "isolated": 5
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1059,
+            "edges": 66090,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1640,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1095,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.000524078333187002,
+          0.00023132521578107207
+        ]
+      },
+      "receipt_sha256": "bf23c261e532141be7d8a526787092810a21565c2142a577c068b843ea4f7e41"
+    },
+    "start_2013-02": {
+      "config_sha256": "97bd988edce1966c062962b939babdc23847566689ace4b5f4d9217206e833fd",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 1638,
+            "ticks": [
+              6552,
+              6552
+            ],
+            "stable": [
+              145,
+              0
+            ],
+            "updates": 1638
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1034,
+            "edges": 65314,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 2222,
+            "isolated": 10
+          }
+        },
+        {
+          "training": {
+            "sessions": 1638,
+            "ticks": [
+              6552,
+              6552
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 1638
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1054,
+            "edges": 65781,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1633,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.00041339288478905317,
+          0.00023564491884264533
+        ]
+      },
+      "receipt_sha256": "0f459d646bbed5b8c72ed46df9477250218bea67db1a4640ee0e0d1c370a82b3"
+    },
+    "start_2015-02": {
+      "config_sha256": "a5f47555b25ffbf0c4986d588ba53e95874d9ace23fc14652300f9805c464e98",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 1258,
+            "ticks": [
+              5032,
+              5032
+            ],
+            "stable": [
+              78,
+              0
+            ],
+            "updates": 1258
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1027,
+            "edges": 64877,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 2659,
+            "isolated": 17
+          }
+        },
+        {
+          "training": {
+            "sessions": 1258,
+            "ticks": [
+              5032,
+              5032
+            ],
+            "stable": [
+              2,
+              0
+            ],
+            "updates": 1258
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1047,
+            "edges": 65353,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1624,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.00032445701303306703,
+          0.00023890781720638523
+        ]
+      },
+      "receipt_sha256": "0ac2af1b6b2e0561867a184582fb5f194354168b5a70d392ae4356dcc0fcf1f6"
+    },
+    "mask_only-02": {
+      "config_sha256": "69e0c91c9f2ce7c00034b01ed5ed9889b09d742cb3ac5c5e015863028f8b3b9d",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1038,
+            "edges": 65565,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1971,
+            "isolated": 6
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1058,
+            "edges": 66026,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1639,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005030030887628268,
+          0.00024085433793614598
+        ]
+      },
+      "receipt_sha256": "7c8a8bebedf9458f2878f8b1413c49d2cba02591cff71a75a95b11b146f70110"
+    },
+    "cut-02": {
+      "config_sha256": "247d19d70c0f61c6d7ef0a4df72a601bde87c6d147c2139405886cef302a72ac",
+      "dataset_manifest_sha256": "e75a8f9784444a7794744eda00dfdd57e951333c369a45cc654ece6dfc1392e6",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0202020202020202020202020202020202020202020202020202020202020202",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              317,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1038,
+            "edges": 65565,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1971,
+            "isolated": 6
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1058,
+            "edges": 66026,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1639,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 756,
+        "ticks": [
+          3024,
+          3024
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 467,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005191439489153436,
+          0.0002540380802910055
+        ]
+      },
+      "receipt_sha256": "5137765aef8c6c3de1368771c90e08ef02df9829c97eb686fa7826009970d8c6"
+    },
+    "full-03": {
+      "config_sha256": "c9dfedb54411ce50584538423f81491f46b4670bd3e763ba9a71f4427a052985",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              704
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1042,
+            "edges": 65824,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1712,
+            "isolated": 2
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66281,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1643,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0004734244082155068,
+          0.00013966705247035375
+        ]
+      },
+      "receipt_sha256": "0b7da72e705a31454651d1507758a6dccc3f04c693d15adfb78e8f14adbf1e4b"
+    },
+    "frozen-03": {
+      "config_sha256": "878b9d0af2a6d1924cafbd5c1bd7366e3b9fcd9ecd52e5eb421bb7066ca579c5",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              704
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1042,
+            "edges": 65824,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1712,
+            "isolated": 2
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66281,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1643,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 0,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0004914546470182438,
+          0.00012406833648574673
+        ]
+      },
+      "receipt_sha256": "c41422f723118105bcabdd8827c8705ce6c409b6302d7d02c77751a9b63209a9"
+    },
+    "naive-03": {
+      "config_sha256": "6890091890ce77c724eb3ea708e5b4742d5e8cc40881fca59dd1ce8b0053befb",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8008
+            ],
+            "stable": [
+              0,
+              986
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1042,
+            "edges": 65822,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1714,
+            "isolated": 2
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8044
+            ],
+            "stable": [
+              0,
+              643
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1063,
+            "edges": 66330,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1592,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          500
+        ],
+        "updates": 1095,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005578646276681867,
+          0.00013118715693158513
+        ]
+      },
+      "receipt_sha256": "27f7fa0f87511b7d3774a42954aafdf3b255d150ff03eab7ed35cb7aca324ebf"
+    },
+    "no_normalization-03": {
+      "config_sha256": "dbabdeb4bd6a822d8cab2b60478f9836ca9f6dd1e2c0900f56192556f32c6ad2",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1042,
+            "edges": 65824,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1712,
+            "isolated": 2
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1061,
+            "edges": 66232,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1692,
+            "isolated": 2
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.004190281103135693,
+          0.0006672625697662474
+        ]
+      },
+      "receipt_sha256": "e24144ab0ff578ea1559a76335ef246951f5b3f69e8d6a719518beadb0c3b85b"
+    },
+    "reservoir-03": {
+      "config_sha256": "fc6c5d731cc0f078acb4335a895e686e634f7a5f304ec43f6a2b2077e4731147",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              236
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10000,
+            "edges": 1000000,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1024,
+            "edges": 65536,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10000,
+            "edges": 1000000,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1024,
+            "edges": 65536,
+            "cyclic": true,
+            "births": 0,
+            "pruned": 0,
+            "isolated": 0
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.00022194976554161907,
+          0.00016336880192132256
+        ]
+      },
+      "receipt_sha256": "d966c68e7a1b45713dc1e9b57735d92289585ca10bf5912dfbc8710b471e7f7d"
+    },
+    "standard-03": {
+      "config_sha256": "c9dfedb54411ce50584538423f81491f46b4670bd3e763ba9a71f4427a052985",
+      "dataset_manifest_sha256": "7f824668a1eb65d1ba60a9fff0437c9f19569b6bed2fa7dc61a2ec6482924fa3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8041
+            ],
+            "stable": [
+              0,
+              600
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1042,
+            "edges": 65824,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1712,
+            "isolated": 2
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66281,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1643,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1088,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.00046304230244583773,
+          0.00014901158545610013
+        ]
+      },
+      "receipt_sha256": "ad29aab511e5467dce999f70c40c0ce1fec97969fd9920919a1388581e7acb64"
+    },
+    "shy-03": {
+      "config_sha256": "c9dfedb54411ce50584538423f81491f46b4670bd3e763ba9a71f4427a052985",
+      "dataset_manifest_sha256": "2348f824ae350d1543ca70e3faf5c71035654faef8f9b1932eb38528ebfbfd3d",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              622
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1042,
+            "edges": 65824,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1712,
+            "isolated": 2
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66281,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1643,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1095,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.00047763327589509647,
+          0.00013655644332212114
+        ]
+      },
+      "receipt_sha256": "394565269e9a641c5b24c1c36dea6e8811457e00c32d0319c7de150ffa997443"
+    },
+    "start_2013-03": {
+      "config_sha256": "81426f100b1e6864e47933ed4c683b9433b6986de2563eadcce5d1d1e1c0d66d",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 1638,
+            "ticks": [
+              6552,
+              6552
+            ],
+            "stable": [
+              0,
+              12
+            ],
+            "updates": 1638
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1038,
+            "edges": 65568,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1968,
+            "isolated": 6
+          }
+        },
+        {
+          "training": {
+            "sessions": 1638,
+            "ticks": [
+              6552,
+              6552
+            ],
+            "stable": [
+              0,
+              377
+            ],
+            "updates": 1638
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1057,
+            "edges": 65982,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1686,
+            "isolated": 2
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          302
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0004724081725484614,
+          0.00010376617851026197
+        ]
+      },
+      "receipt_sha256": "37de775436871f2ed01c1ab53b220d196f0f767b2e4973faf113d4d610ddcd4e"
+    },
+    "start_2015-03": {
+      "config_sha256": "69048ef6edb3292f4447eb8bcd00eaa807deb1d4ac951c0997b84d828fb64c83",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 1258,
+            "ticks": [
+              5032,
+              5032
+            ],
+            "stable": [
+              0,
+              47
+            ],
+            "updates": 1258
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1032,
+            "edges": 65187,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 2349,
+            "isolated": 12
+          }
+        },
+        {
+          "training": {
+            "sessions": 1258,
+            "ticks": [
+              5032,
+              5032
+            ],
+            "stable": [
+              0,
+              150
+            ],
+            "updates": 1258
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1051,
+            "edges": 65609,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1678,
+            "isolated": 2
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          1
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0005100737247776504,
+          0.00011785989304161907
+        ]
+      },
+      "receipt_sha256": "2bbaea45cac1da909e3521a4be2c45c38ae666c90b8e8934dd1efce83d91f75c"
+    },
+    "mask_only-03": {
+      "config_sha256": "fbd77adf435c370bbdb87606cd65e8edbcb2ae67585a0faad5ef1c88baae0fdc",
+      "dataset_manifest_sha256": "a917a0399f3a0b301556b271dca50de0ce8b660e3d13e2946d0cfafbb1e75bb3",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              546
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1042,
+            "edges": 65824,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1712,
+            "isolated": 2
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66281,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1643,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 1754,
+        "ticks": [
+          7016,
+          7016
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 1093,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0002577879557183571,
+          0.00013722530940364896
+        ]
+      },
+      "receipt_sha256": "1a30a26f893a5bc72487036acacf30c99edab5d94e836c3ef8410a3d96ee3900"
+    },
+    "cut-03": {
+      "config_sha256": "f281c5da5816edcebae08c0641a092dafdc41bd09f9276548606535b2810f7d7",
+      "dataset_manifest_sha256": "e75a8f9784444a7794744eda00dfdd57e951333c369a45cc654ece6dfc1392e6",
+      "schema_sha256": "8aa78a102083f8b1c801b604863173a2165b1b5842bbd2d7c994339c2ff29224",
+      "seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
+      "crate_version": "2.2.0-alpha.1",
+      "target_triple": "aarch64-apple-darwin",
+      "inputs": 1680,
+      "cycles": [
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              704
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10200,
+            "edges": 997320,
+            "cyclic": true,
+            "births": 200,
+            "pruned": 23480,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1042,
+            "edges": 65824,
+            "cyclic": true,
+            "births": 20,
+            "pruned": 1712,
+            "isolated": 2
+          }
+        },
+        {
+          "training": {
+            "sessions": 2012,
+            "ticks": [
+              8048,
+              8048
+            ],
+            "stable": [
+              0,
+              0
+            ],
+            "updates": 2012
+          },
+          "nn1": {
+            "hidden": 10404,
+            "edges": 995153,
+            "cyclic": true,
+            "births": 204,
+            "pruned": 23383,
+            "isolated": 0
+          },
+          "nn2": {
+            "hidden": 1062,
+            "edges": 66281,
+            "cyclic": true,
+            "births": 21,
+            "pruned": 1643,
+            "isolated": 1
+          }
+        }
+      ],
+      "test": {
+        "sessions": 756,
+        "ticks": [
+          3024,
+          3024
+        ],
+        "stable": [
+          0,
+          0
+        ],
+        "updates": 467,
+        "mean_ticks": [
+          4.0,
+          4.0
+        ],
+        "mean_residual": [
+          0.0004655872692592587,
+          0.00013317413962037048
+        ]
+      },
+      "receipt_sha256": "c9e79fde7d3a8c24f942f60592eb6e632d229f9e6e9fabf5c468b57fa3244f80"
+    }
+  }
+}

@@ -2,17 +2,32 @@
 title: "PoW Security Models scenario schema fixtures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.8.0"
+version: "0.9.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-26"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models scenario schema fixtures changelog
 
 This changelog records intentional changes in `configuration/fixtures/` and their consequences.
+
+## CHG-20261226-001
+
+```yaml
+id: "CHG-20261226-001"
+date: "2026-12-26"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "configuration/fixtures/coupled-nn-small.json"
+  - "configuration/fixtures/coupled-nn.csv"
+breaking: false
+```
+
+Adds a synthetic panel and small neural policy for fast chronological CLI, ledger and feature tests.
 
 ## CHG-20261225-001
 
