@@ -1,0 +1,50 @@
+ROUND 18 OUT-OF-SAMPLE HOLDOUT SUMMARY (2020-01-02 TO 2026-12-23)
+============================================================================================================
+Locked Pre-2020 Primary NN: STATEFUL_HYSTERESIS_NET (W*=63d, H*=252d, pre-2020 ValScore=0.2949, pre-2020 AUC=0.5534)
+Ledger: Unified Step-Local Prefix-Invariant Self-Financing Simplex Engine ($100,000 start, COST=[20, 5, 2] bps)
+
+1. ARCHITECTURES AND BENCHMARKS ON 2020-2026 HOLDOUT (9-SEED ENSEMBLES FOR NEURAL MODELS)
+------------------------------------------------------------------------------------------------------------
+Model / Comparator           (W,H)       AUC_3p  AUC_Ex      Lag0($)  0-5dMean($)  Sharpe    MaxDD   Turn    5xFee($)
+------------------------------------------------------------------------------------------------------------
+DENSE_MLP                    63,252       0.637   0.469      430,558      471,328    0.61   -85.7%  0.95x     405,144
+RESNET_TABULAR               63,252       0.632   0.482      423,212      446,711    0.60   -86.0%  0.94x     398,242
+GRU_SEQ                      63,252       0.632   0.534      715,630      736,634    0.75   -72.9%  0.77x     681,416
+CLASSIC_TDNN                 63,252       0.571   0.488      313,947      401,302    0.53   -77.0%  2.48x     270,200
+DILATED_MULTISCALE_TDNN      63,252       0.577   0.495      352,433      408,422    0.56   -76.6%  2.20x     308,292
+SEQ2SEQ_WINDOW_TDNN          63,252       0.607   0.512      383,421      425,857    0.58   -79.5%  1.54x     350,368
+PATCH_ATTENTION_NET          63,252       0.609   0.493      649,228      571,892    0.72   -78.0%  1.76x     583,587
+STATEFUL_HYSTERESIS_NET      63,252       0.597   0.520      819,563      779,590    0.87   -66.2%  0.99x     762,776
+DIFF_WEALTH_POLICY           63,252       0.599   0.502      728,876      662,460    0.76   -75.6%  4.01x     555,789
+RIDGE_RELATIVE_LOCKED        5,252        0.620   0.512      633,656      642,874    0.72   -72.1%  0.86x     593,186
+RIDGE_RELATIVE_MATCHED_WH    63,252       0.679   0.538      652,989      600,168    0.72   -77.4%  0.73x     617,889
+BUY_HOLD_BTC                 static        n/a     n/a       679,308      679,308    0.72   -76.6%  0.00x     673,863
+BUY_HOLD_MSCI                static        n/a     n/a       222,175      222,175    0.55   -34.0%  0.00x     221,730
+BUY_HOLD_TBILL               static        n/a     n/a       121,072      121,072   -0.38    -0.2%  0.00x     120,975
+SIXTY_FORTY                  static        n/a     n/a       179,918      179,918    0.56   -20.5%  0.07x     179,400
+EQUAL_WEIGHT                 static        n/a     n/a       425,153      425,153    0.89   -38.7%  0.26x     416,840
+JOINT_OR_ALARM               static        n/a     n/a     4,542,809    3,281,440    1.43   -36.4%  5.61x   3,042,096
+
+2. BOUNDED PRIMARY HOLM-BONFERRONI HYPOTHESIS FAMILY (6 PRE-REGISTERED TESTS, ALPHA = 0.05)
+------------------------------------------------------------------------------------------------------------
+ID   Hypothesis Description                                            Stat / Diff     p_raw    p_Holm   Pass
+------------------------------------------------------------------------------------------------------------
+T1   Endpoint 3-pair AUC: STATEFUL_HYSTERESIS_NET(W=63,H=252) > RID    -0.0814 AUC    0.8651    1.0000  False
+T2   Path-Excursion AUC: STATEFUL_HYSTERESIS_NET(W=63,H=252) > RIDG    +0.0853 AUC    0.0865    0.3458  False
+T3   0..5d Net Wealth Growth: STATEFUL_HYSTERESIS_NET > RIDGE_RELAT     +0.379 dbl    0.1695    0.5084  False
+T4   Standalone Timing: STATEFUL_HYSTERESIS_NET > Circular Shifts &     +0.630 dbl    0.0256    0.1535  False
+T5   0..5d Wealth > Best Static (BUY_HOLD_BTC) & DD >= EQUAL_WEIGHT       $+100.3k    0.0256    0.1535  False
+T6   0..5d Net Wealth Growth: Rhythm-Free STATEFUL_HYSTERESIS_NET >     -2.032 dbl    0.9408    1.0000  False
+Primary Tests Passed: 0 / 6
+
+3. INPUT WINDOW W x FORECAST HORIZON H HOLDOUT MATRIX (LOCKED PRIMARY NN: MEAN 3-PAIR AUC / 0-5D WEALTH $k)
+------------------------------------------------------------------------------------------------------------
+W \ H               H=1d            H=5d           H=21d           H=63d          H=126d          H=252d
+------------------------------------------------------------------------------------------------------------
+W=5d      0.514/$   520k  0.534/$   683k  0.535/$   856k  0.534/$   848k  0.517/$   700k  0.581/$   727k
+W=21d     0.524/$   574k  0.541/$   859k  0.549/$  1002k  0.531/$   848k  0.485/$   652k  0.535/$   785k
+W=63d     0.524/$   599k  0.537/$   805k  0.514/$   870k  0.494/$   729k  0.444/$   578k  0.597/$   780k
+W=126d    0.516/$   528k  0.540/$   701k  0.506/$   657k  0.531/$   575k  0.451/$   542k  0.435/$   753k
+W=252d    0.518/$   515k  0.547/$   617k  0.507/$   540k  0.539/$   662k  0.486/$   620k  0.462/$   796k
+W=504d    0.527/$   569k  0.545/$   766k  0.536/$   790k  0.603/$   840k  0.663/$   979k  0.861/$   853k
+W=756d    0.516/$   413k  0.544/$   653k  0.530/$   575k  0.564/$   675k  0.552/$   733k  0.526/$   383k

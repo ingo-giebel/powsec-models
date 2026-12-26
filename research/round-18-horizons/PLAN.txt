@@ -1,0 +1,73 @@
+ROUND 18 PRE-REGISTERED EXPERIMENTAL PLAN (M5 PART II)
+Title: Multi-Horizon, Multi-Window Relative-Performance Neural Forecasting and Asset Allocation
+Date Sealed: 2026-12-26
+Assets: Asset 0 = Bitcoin (BTC), Asset 1 = World Equities (MSCI World), Asset 2 = Short-Term US Treasuries / Cash (TBILL / BIL, with SHY 1-3Y Treasury feature companion)
+Initial Capital: $100,000.00
+Proportional One-Way Trading Costs (Fee + Half-Spread): COST = [0.0020, 0.0005, 0.0002] for [BTC, MSCI, TBILL]
+
+1. SCIENTIFIC QUESTION AND HISTORICAL CAVEAT
+We test whether multi-horizon, multi-window neural-network forecasting and direct policy models predict relative asset class performance across Cryptocurrencies (BTC and a 6-coin causal basket), Global Equities (MSCI World), and Cash / Short-Term US Treasuries (TBILL / BIL / SHY), and whether translating those predictions into causal rebalancing rules generates statistically significant net-of-cost wealth or risk-adjusted gains over linear Ridge and static/prior-round benchmarks.
+Historical Caveat: The 2020-01-02 to 2026-12-23 evaluation period was observed in Rounds 5-17 and is therefore a locked out-of-sample historical holdout rather than prospective live trading. All model selection, window/horizon locking, architecture choice, and hyperparameter decisions are restricted strictly to pre-2020 data (on or before 2019-12-31).
+
+2. MANDATORY METHODOLOGICAL AND AUDIT INVARIANTS
+2.1 Unified Step-Local Prefix-Invariant Fee and Wealth Ledger
+To eliminate any whole-path branching discrepancy between discrete and fractional trajectories (repairing the Round 17 whole-array discrete branch), all strategies are scored by a single step-local self-financing portfolio update over target weights w_t in Simplex(3) and optional explicit rebalance mask rebal_mask[t]:
+  - At initial entry t = 0: fee_0 = sum_a COST[a] * w_0[a]; post-entry holdings h_0^+ = (V_0 * (1 - fee_0)) * w_0; end-of-period holdings h_1^- = h_0^+ * (1 + R_0), V_1 = sum_a h_1^-[a].
+  - At each subsequent step t >= 1: let V_t = sum_a h_t^-[a] and drifted weights w_drift = h_t^- / V_t (for V_t > 0).
+    * If rebal_mask[t] is False (explicit HOLD) or 0.5 * sum_a |w_t[a] - w_drift[a]| <= 1e-12: h_t^+ = h_t^- (drifting asset units unchanged, fee_t = 0.0, zero turnover).
+    * Otherwise: step-local turnover fee fraction fee_t = sum_a COST[a] * |w_t[a] - w_drift[a]|, post-trade wealth V_t^+ = V_t * max(1.0 - fee_t, 0.0), and rebalanced holdings h_t^+ = V_t^+ * w_t, recording one-way turnover 0.5 * sum_a |w_t[a] - w_drift[a]|.
+    * End-of-step holdings h_{t+1}^- = h_t^+ * (1 + R_t) and wealth V_{t+1} = sum_a h_{t+1}^-[a].
+  - Prefix Invariance Regression Requirement: At zero returns from $100,000, paths BTC -> MSCI -> MSCI and BTC -> MSCI -> [0.5, 0.5, 0.0] must yield bit-identical wealth (0.0 float64 difference) after step 2.
+
+2.2 Strict Temporal Causality and Nested Pre-2020 Selection
+  - Calendar synchronization: All daily closes align to 16:00 America/New_York on the US equity trading session calendar (2011-08-19 to 2026-12-23, N = 3,859 closes, 3,858 daily return intervals R[t] = P[t+1]/P[t] - 1).
+  - Pre-2020 Selection Cutoff: Index i19_end corresponds to 2019-12-31. Every pre-2020 training and validation target (origin t, horizon H) MUST satisfy t + H <= i19_end so that multi-month and 1-year horizon endpoints mature strictly on or before 2019-12-31. Pre-2020 validation portfolio returns run strictly over 2017-01-03 to 2019-12-31 (R[:i19_end], never crossing into 2020-01-02), using annual expanding refits for 2017, 2018, and 2019 where each year Y refit uses only labels with t + H < idx(Y-01-01).
+  - Holdout Walk-Forward Protocol: Out-of-sample evaluation spans 2020-01-02 to 2026-12-23 (R[i20:i_end]) with causal annual expanding refits at the start of each year Y in 2020..2026 using only training origins satisfying t + H < idx(Y-01-01). Execution lag is lag = 1 + d for extra delay d in {0, 1, 2, 3, 4, 5} trading sessions.
+  - Truncation Audit: Cutting all raw inputs at 2022-12-30 and re-running the entire pipeline must produce 0.00e+00 max forecast, signal, and weight difference through 2022-12-29.
+
+2.3 Intraday 5-Minute OHLCV Bar-Volume-Weighted Price Proxy and Return Decomposition
+  - Using cached 5-minute BTC bars (btc-5min.npz, 2012-01-01 to 2026-12-22, 1,575,360 bars) binned strictly into NY-close sessions [16:00 NY_{t-1}, 16:00 NY_t) and dividend-adjusted Yahoo daily OHLCV (MSCI World, SPY, BIL, SHY):
+    (a) Daily Close-to-Close (CC): P_close[t] at 16:00 America/New_York.
+    (b) Overnight + Intraday Decomposition: 1 + r_overnight[t] = P_open_0930[t] / P_close_1600[t-1] and 1 + r_intraday[t] = P_close_1600[t] / P_open_0930[t], verifying exact multiplicative identity (1 + r_overnight)(1 + r_intraday) = 1 + r_CC (including unit check +10% overnight and -10% intraday = -1.0%).
+    (c) 5-Minute OHLCV Bar-Volume-Weighted Price Proxy: P_vw_proxy[t] = sum_{k in session t} (typical_price_k * vol_k) / sum_{k in session t} vol_k where typical_price_k = (high_k + low_k + close_k) / 3.0 (fallback to equal-weighted mean typical price on zero-volume windows; explicitly named a 5-min bar-volume-weighted proxy rather than tick-level USD-notional VWAP; unit test 1 BTC @ 100 and 3 BTC @ 110 -> 107.5). Session t ends strictly before 16:00 NY_t so evening bars never leak into day t, and morning features (09:30..12:00 NY) exclude afternoon/evening bars (>= 12:00 NY).
+
+3. EXPERIMENTAL FACTORIAL DESIGN
+3.1 Targets
+  (A) Endpoint Relative Performance at Horizon H:
+      - 3-way cumulative log-return vector g_{t,H,a} = log(P[t+H, a] / P[t, a]) for a in {BTC, MSCI, TBILL}.
+      - Pairwise outperformance AUCs: I(BTC > MSCI), I(BTC > TBILL), I(MSCI > TBILL), plus 3-way top-1 accuracy and rank concordance.
+      - Cost-hurdle relative log-utility from incumbent b: log(V_{t+H}(shift_a) / V_{t+H}(HOLD_b)) = (g_{t,H,a} - g_{t,H,b}) + log(1 - fee(b -> a)).
+  (B) Within-Horizon Path Excursion over [t+1, t+H]:
+      - Binary indicator of whether shifting into asset a achieves a causal volatility-and-cost-scaled net relative advantage theta_{t,H,a} = max(2*(cost[a]+cost_ref), 0.50*sigma_{t,a}*sqrt(H)) within tau in 1..H strictly before breaching a relative drawdown stop -max(3*(cost[a]+cost_ref), 0.75*sigma_{t,a}*sqrt(H)), with TBILL succeeding when neither risky asset achieves a stop-free excursion.
+
+3.2 Input Window W x Forecast Horizon H Grid (42 Cells)
+  - Input windows W in {5, 21, 63, 126, 252, 504, 756} trading sessions (1w, 1m, 1q, 6m, 1y, 2y, 3y). For W >= 126, causal multi-scale bucket compression partitions [t-W+1 .. t] into fine recent daily steps plus weekly, monthly, and quarterly causal buckets so sequence models remain fast and parameter-matched across W.
+  - Forecast horizons H in {1, 5, 21, 63, 126, 252} trading sessions (1d, 1w, 1m, 1q, 6m, 1y).
+
+3.3 Architectures, Feature Tiers, Preprocessing, Optimizers, Losses, Capacity, and Rebalancing
+  - Neural Architectures (9): DENSE_MLP, RESNET_TABULAR, GRU_SEQ, CLASSIC_TDNN, DILATED_MULTISCALE_TDNN, SEQ2SEQ_WINDOW_TDNN, PATCH_ATTENTION_NET, STATEFUL_HYSTERESIS_NET, DIFF_WEALTH_POLICY.
+  - Comparators: RIDGE_RELATIVE (L2 linear multi-horizon model), BUY_HOLD_BTC, BUY_HOLD_MSCI, BUY_HOLD_TBILL, SIXTY_FORTY (60% MSCI / 40% TBILL), EQUAL_WEIGHT (1/3 each), JOINT_OR_ALARM (prior-round causal alarm comparator).
+  - Feature Tiers (3): Tier 1 (Multi-asset Price + Volume + Volatility, 12 channels); Tier 2 (Tier 1 + Core Rates & Stress: RISK.stress, RISK.stress21, RISK.credit, RISK.term, RATES.dollar, RATES.slope, 18 channels); Tier 3 (Tier 1 + Full 90-feature causal Global Economy, Liquidity, Yields, Sentiment, On-Chain & Cross-Asset Correlation panel, 104 channels).
+  - Price Representations (3): Daily Close-to-Close, Open-to-Close + Overnight Decomposition, 5-Min Bar-Volume-Weighted Proxy.
+  - Preprocessing Variations (4): Volatility-Normalized Returns, Rolling 252d Rank/Quantile, Causal Expanding Z-Score, Causal EWMA Detrended.
+  - Optimizers (4): AdamW, SGD+Nesterov+Cosine, RMSprop, SAM (Sharpness-Aware perturbation rho = 0.05).
+  - Losses (4): 3-Way Cross-Entropy, Huber Excess Return, Pairwise Margin Ranking, Direct Cost-Aware Relative Log-Utility.
+  - Network Depth x Width (5): 1x32, 2x64, 3x128, 4x256, 6x128-Residual.
+  - Training Epochs (4): 10, 25, 60, 150 epochs.
+  - Causal Rebalancing Rules (2): Daily Conviction-Gated Hysteresis (deadband + horizon-scaled minimum hold with defensive TBILL risk-off override) vs Periodic Rolling H-Day Rebalancing (explicit HOLD between H-day boundaries).
+  - Cross-Coin Basket Check: Causal equal-weight available 6-coin crypto basket (BTC, ETH, LTC, XRP, BCH, XLM synchronized at 16:00 NY) vs BTC-only leg.
+
+4. PRE-2020 VALIDATION COMPOSITE SELECTION CRITERION
+In val18.py (strictly <= 2019-12-31), candidate (Architecture, W, H) configurations are ranked by a single pre-registered composite score balancing out-of-sample relative predictive skill and net-of-cost delay-robust portfolio performance on 2017-2019 validation:
+  ValScore = mean_0_5d_ann_log_growth - 0.50 * |max_dd_lag0| - 0.002 * ann_turnover_lag0 + 0.50 * (mean_pairwise_auc - 0.50)
+The top pre-2020 neural configuration (ARCH*, W*, H*) is locked in val18.json before running test18.py.
+
+5. BOUNDED PRIMARY HOLM-BONFERRONI HYPOTHESIS FAMILY (6 TESTS, ALPHA = 0.05)
+Evaluated once on the 2020-01-02 to 2026-12-23 holdout (9-seed ensemble for ARCH* at locked W*, H*):
+  T1: Endpoint 3-pair mean ROC-AUC of ARCH*(W*, H*) > RIDGE_RELATIVE(W*, H*) (paired block bootstrap, block = max(21, H*), B = 2,000).
+  T2: Within-horizon path-excursion mean ROC-AUC of ARCH*(W*, H*) > RIDGE_RELATIVE(W*, H*) (paired block bootstrap, block = max(21, H*), B = 2,000).
+  T3: 0..5d delay-mean annualized net log-wealth growth of ARCH*(W*, H*) > RIDGE_RELATIVE(W*, H*) (paired circular-shift permutation, guard >= max(21, H*)).
+  T4: Standalone net terminal log-wealth of ARCH*(W*, H*) > overlap-guarded circular shifts (guard >= max(21, H*)) AND > 10,000 trade-matched random chimpanzees (p = max(p_shift, p_chimp)).
+  T5: 0..5d delay-mean terminal wealth of ARCH*(W*, H*) > max(BUY_HOLD_BTC, SIXTY_FORTY, EQUAL_WEIGHT) with max drawdown no worse than EQUAL_WEIGHT (paired circular-shift permutation vs best static benchmark, guard >= max(21, H*)).
+  T6: 0..5d delay-mean net log-wealth of rhythm-free ARCH*(W*, H*) > JOINT_OR_ALARM (paired circular-shift permutation, guard >= max(21, H*)).
+All 6 p-values receive joint Holm-Bonferroni adjustment; test j passes iff directional inequality holds and p_holm[j] < 0.05. Complete W x H grids, architecture tables, 9-axis ablations, and 5 audit controls are published in full regardless of outcome.

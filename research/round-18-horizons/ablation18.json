@@ -1,0 +1,2636 @@
+{
+  "metadata": {
+    "round": 18,
+    "stage": "systematic_factorial_ablations",
+    "reference_model": {
+      "arch": "STATEFUL_HYSTERESIS_NET",
+      "W": 63,
+      "H": 252,
+      "config": {
+        "tier": "tier2",
+        "price_rep": "close",
+        "preprocess": "vol_norm",
+        "target_mode": "endpoint",
+        "optimizer": "adamw",
+        "loss": "cost_aware_log_utility",
+        "depth_width": "2x64",
+        "epochs": 25,
+        "rebalance_rule": "conviction_hysteresis"
+      }
+    },
+    "seeds_per_configuration": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "total_configurations": 39,
+    "elapsed_seconds": 121.36
+  },
+  "axes": {
+    "feature_tiers": {
+      "tier1": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 12,
+        "config": {
+          "tier": "tier1",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.17328154967712536,
+          "mean_pairwise_auc": 0.4625765937997237,
+          "mean_excursion_auc": 0.54714315851476,
+          "lag0_final": 554642.8952158265,
+          "mean_0_5d_final": 536447.6383366548,
+          "sharpe": 1.2168928559557417,
+          "max_dd": -0.7364795535553017
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.3216497058775366,
+            "auc_btc_gt_tbill": 0.3423187517547256,
+            "auc_msci_gt_tbill": 0.6572185612055425,
+            "mean_pairwise_auc": 0.4403956729459349,
+            "top1_acc": 0.5798934753661784,
+            "rank_concordance": 0.31358189081225035,
+            "cost_hurdle_log_utility": 0.06202339406605515,
+            "auc_excursion_btc": 0.35572021424776346,
+            "auc_excursion_msci": 0.43932826209450215,
+            "mean_excursion_auc": 0.3975242381711328,
+            "excursion_top1_acc": 0.3828229027962716
+          },
+          "lag0": {
+            "final": 665625.4705942841,
+            "ann_log_growth": 0.272493072684655,
+            "cagr": 0.3132343616924329,
+            "vol": 0.40773448687553226,
+            "sharpe": 0.8050664620744871,
+            "calmar": 0.5085250963968619,
+            "max_dd": -0.6159663768874333,
+            "mean_depth": -0.23319229048526346,
+            "worst_5pct_21d": -0.22220293080048625,
+            "trades": 146,
+            "ann_turnover": 0.9953052810524808,
+            "total_fee_drag": 0.017753078886690622,
+            "mean_weights": [
+              0.6754101750718278,
+              0.17719435629412664,
+              0.14739546863404543
+            ],
+            "doublings_vs_btc": -0.029355963180733326
+          },
+          "mean_0_5d_final": 633252.0006038151,
+          "mean_0_5d_ann_log_growth": 0.26524913753233154,
+          "fee_5x_final": 619965.5098207407,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "tier2": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.28243227529984016,
+          "mean_pairwise_auc": 0.5530117929992304,
+          "mean_excursion_auc": 0.7132590920478559,
+          "lag0_final": 694262.8183788322,
+          "mean_0_5d_final": 695809.0016493445,
+          "sharpe": 1.259579364866832,
+          "max_dd": -0.7837204304644946
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5337399313320027,
+            "auc_btc_gt_tbill": 0.5462063979359839,
+            "auc_msci_gt_tbill": 0.6670392260302757,
+            "mean_pairwise_auc": 0.5823285184327541,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3292276964047936,
+            "cost_hurdle_log_utility": 0.10634734174997577,
+            "auc_excursion_btc": 0.5678624764858772,
+            "auc_excursion_msci": 0.45158375593656924,
+            "mean_excursion_auc": 0.5097231162112232,
+            "excursion_top1_acc": 0.36884154460719043
+          },
+          "lag0": {
+            "final": 869364.4654976965,
+            "ann_log_growth": 0.3108803475987149,
+            "cagr": 0.3646259306478459,
+            "vol": 0.41425176869476077,
+            "sharpe": 0.8910567754728264,
+            "calmar": 0.5562167042192786,
+            "max_dd": -0.6555465294833753,
+            "mean_depth": -0.24239199034126843,
+            "worst_5pct_21d": -0.21307789377069022,
+            "trades": 140,
+            "ann_turnover": 1.005398302366506,
+            "total_fee_drag": 0.01809234243608638,
+            "mean_weights": [
+              0.6888510460384722,
+              0.16479188761168917,
+              0.14635706634983867
+            ],
+            "doublings_vs_btc": 0.35589452455350323
+          },
+          "mean_0_5d_final": 795124.1065074838,
+          "mean_0_5d_ann_log_growth": 0.2978769617490202,
+          "fee_5x_final": 808621.2811493652,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "tier3": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 104,
+        "config": {
+          "tier": "tier3",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.1385420192157167,
+          "mean_pairwise_auc": 0.5460992893587674,
+          "mean_excursion_auc": 0.6841578053424909,
+          "lag0_final": 270230.443139377,
+          "mean_0_5d_final": 266850.3316803127,
+          "sharpe": 1.0073072767175448,
+          "max_dd": -0.4214355724523655
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6233158236611651,
+            "auc_btc_gt_tbill": 0.6402083100134506,
+            "auc_msci_gt_tbill": 0.8392451053150809,
+            "mean_pairwise_auc": 0.7009230796632323,
+            "top1_acc": 0.5978695073235686,
+            "rank_concordance": 0.26797603195739017,
+            "cost_hurdle_log_utility": 0.1543753671807466,
+            "auc_excursion_btc": 0.5927964215453985,
+            "auc_excursion_msci": 0.5354483619093616,
+            "mean_excursion_auc": 0.5641223917273801,
+            "excursion_top1_acc": 0.4507323568575233
+          },
+          "lag0": {
+            "final": 1332456.4806003165,
+            "ann_log_growth": 0.3722655710257803,
+            "cagr": 0.4510182785416599,
+            "vol": 0.4252153666238389,
+            "sharpe": 1.0237128290552546,
+            "calmar": 0.7339759129807174,
+            "max_dd": -0.6144864835905492,
+            "mean_depth": -0.23768940645016104,
+            "worst_5pct_21d": -0.22705791006481565,
+            "trades": 162,
+            "ann_turnover": 1.2499905894139025,
+            "total_fee_drag": 0.022124705454955807,
+            "mean_weights": [
+              0.680933301955471,
+              0.16387867288601668,
+              0.15518802515851232
+            ],
+            "doublings_vs_btc": 0.9719499053508076
+          },
+          "mean_0_5d_final": 1298470.5348443678,
+          "mean_0_5d_ann_log_growth": 0.3685294941094556,
+          "fee_5x_final": 1219514.7769900938,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      }
+    },
+    "price_representations": {
+      "daily_close_to_close": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "exec_fill": "close"
+        },
+        "pre2020_validation": {
+          "val_score": 0.28243227529984016,
+          "mean_pairwise_auc": 0.5530117929992304,
+          "mean_excursion_auc": 0.7132590920478559,
+          "lag0_final": 694262.8183788322,
+          "mean_0_5d_final": 695809.0016493445,
+          "sharpe": 1.259579364866832,
+          "max_dd": -0.7837204304644946
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5337399313320027,
+            "auc_btc_gt_tbill": 0.5462063979359839,
+            "auc_msci_gt_tbill": 0.6670392260302757,
+            "mean_pairwise_auc": 0.5823285184327541,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3292276964047936,
+            "cost_hurdle_log_utility": 0.10634734174997577,
+            "auc_excursion_btc": 0.5678624764858772,
+            "auc_excursion_msci": 0.45158375593656924,
+            "mean_excursion_auc": 0.5097231162112232,
+            "excursion_top1_acc": 0.36884154460719043
+          },
+          "lag0": {
+            "final": 869364.4654976965,
+            "ann_log_growth": 0.3108803475987149,
+            "cagr": 0.3646259306478459,
+            "vol": 0.41425176869476077,
+            "sharpe": 0.8910567754728264,
+            "calmar": 0.5562167042192786,
+            "max_dd": -0.6555465294833753,
+            "mean_depth": -0.24239199034126843,
+            "worst_5pct_21d": -0.21307789377069022,
+            "trades": 140,
+            "ann_turnover": 1.005398302366506,
+            "total_fee_drag": 0.01809234243608638,
+            "mean_weights": [
+              0.6888510460384722,
+              0.16479188761168917,
+              0.14635706634983867
+            ],
+            "doublings_vs_btc": 0.35589452455350323
+          },
+          "mean_0_5d_final": 795124.1065074838,
+          "mean_0_5d_ann_log_growth": 0.2978769617490202,
+          "fee_5x_final": 808621.2811493652,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "open_close_overnight_decomp": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 22,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "open_close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "exec_fill": "close"
+        },
+        "pre2020_validation": {
+          "val_score": 0.2911857999500051,
+          "mean_pairwise_auc": 0.5992351346236219,
+          "mean_excursion_auc": 0.6532481248337239,
+          "lag0_final": 657669.4802884969,
+          "mean_0_5d_final": 671870.9416023517,
+          "sharpe": 1.2190328597490612,
+          "max_dd": -0.7891683943728132
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5460088318616596,
+            "auc_btc_gt_tbill": 0.547065181289533,
+            "auc_msci_gt_tbill": 0.19398718991884167,
+            "mean_pairwise_auc": 0.42902040102334477,
+            "top1_acc": 0.5798934753661784,
+            "rank_concordance": 0.19840213049267644,
+            "cost_hurdle_log_utility": 0.1148840998535972,
+            "auc_excursion_btc": 0.5511746291589483,
+            "auc_excursion_msci": 0.4202004346776141,
+            "mean_excursion_auc": 0.4856875319182812,
+            "excursion_top1_acc": 0.36684420772303594
+          },
+          "lag0": {
+            "final": 789521.7582499145,
+            "ann_log_growth": 0.2970318403471138,
+            "cagr": 0.34585815135658926,
+            "vol": 0.4224781639809189,
+            "sharpe": 0.8493287140464091,
+            "calmar": 0.5214814783552453,
+            "max_dd": -0.6632223102648742,
+            "mean_depth": -0.24188123038077566,
+            "worst_5pct_21d": -0.22335753216309695,
+            "trades": 130,
+            "ann_turnover": 0.9368442218055977,
+            "total_fee_drag": 0.017149660257502104,
+            "mean_weights": [
+              0.7043366627946446,
+              0.15256897838833836,
+              0.14309435881701701
+            ],
+            "doublings_vs_btc": 0.2169124221506997
+          },
+          "mean_0_5d_final": 808790.822223179,
+          "mean_0_5d_ann_log_growth": 0.3004798049311282,
+          "fee_5x_final": 737128.6801500171,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "vw_proxy_5m_features_close_fills": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "vw_proxy_5m",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "exec_fill": "close"
+        },
+        "pre2020_validation": {
+          "val_score": 0.2674284691959489,
+          "mean_pairwise_auc": 0.542864294499438,
+          "mean_excursion_auc": 0.6748975909934813,
+          "lag0_final": 660583.2760969361,
+          "mean_0_5d_final": 652993.4260501867,
+          "sharpe": 1.2545014834529484,
+          "max_dd": -0.760885560708524
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5423825648061048,
+            "auc_btc_gt_tbill": 0.5533772096977515,
+            "auc_msci_gt_tbill": 0.6191567133443163,
+            "mean_pairwise_auc": 0.5716388292827242,
+            "top1_acc": 0.6011984021304927,
+            "rank_concordance": 0.2989347536617843,
+            "cost_hurdle_log_utility": 0.11521297236564369,
+            "auc_excursion_btc": 0.5460322326274559,
+            "auc_excursion_msci": 0.5143442832983139,
+            "mean_excursion_auc": 0.5301882579628849,
+            "excursion_top1_acc": 0.3561917443408788
+          },
+          "lag0": {
+            "final": 852285.4825346386,
+            "ann_log_growth": 0.3080281473158937,
+            "cagr": 0.36073928955674983,
+            "vol": 0.41888826750274394,
+            "sharpe": 0.8791150674516247,
+            "calmar": 0.5347651857908364,
+            "max_dd": -0.6745751193367349,
+            "mean_depth": -0.24806162398460613,
+            "worst_5pct_21d": -0.21978874249172045,
+            "trades": 134,
+            "ann_turnover": 0.9605905205682531,
+            "total_fee_drag": 0.017345879286311067,
+            "mean_weights": [
+              0.6994384544785646,
+              0.15740385783640906,
+              0.14315768768502632
+            ],
+            "doublings_vs_btc": 0.3272701548233626
+          },
+          "mean_0_5d_final": 805751.7585899737,
+          "mean_0_5d_ann_log_growth": 0.29988375741415213,
+          "fee_5x_final": 795107.7607504295,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "vw_proxy_5m_features_and_fills": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "vw_proxy_5m",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "exec_fill": "vw_proxy_5m"
+        },
+        "pre2020_validation": {
+          "val_score": 0.27595221788472685,
+          "mean_pairwise_auc": 0.542864294499438,
+          "mean_excursion_auc": 0.6748975909934813,
+          "lag0_final": 677841.7025253089,
+          "mean_0_5d_final": 665212.0262107656,
+          "sharpe": 1.360482324757108,
+          "max_dd": -0.7562401952103281
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5423825648061048,
+            "auc_btc_gt_tbill": 0.5533772096977515,
+            "auc_msci_gt_tbill": 0.6191567133443163,
+            "mean_pairwise_auc": 0.5716388292827242,
+            "top1_acc": 0.6011984021304927,
+            "rank_concordance": 0.2989347536617843,
+            "cost_hurdle_log_utility": 0.11521297236564369,
+            "auc_excursion_btc": 0.5460322326274559,
+            "auc_excursion_msci": 0.5143442832983139,
+            "mean_excursion_auc": 0.5301882579628849,
+            "excursion_top1_acc": 0.3561917443408788
+          },
+          "lag0": {
+            "final": 843469.7413883272,
+            "ann_log_growth": 0.3065334673999724,
+            "cagr": 0.35870693910491314,
+            "vol": 0.34790708934988973,
+            "sharpe": 0.9757829196900328,
+            "calmar": 0.5316260159697521,
+            "max_dd": -0.6747354865975868,
+            "mean_depth": -0.2459322465635276,
+            "worst_5pct_21d": -0.2176531033347895,
+            "trades": 134,
+            "ann_turnover": 0.961366174559348,
+            "total_fee_drag": 0.01736255107313106,
+            "mean_weights": [
+              0.6996285036609874,
+              0.15730423257548662,
+              0.14306726376352596
+            ],
+            "doublings_vs_btc": 0.3127894534280329
+          },
+          "mean_0_5d_final": 784747.0445673646,
+          "mean_0_5d_ann_log_growth": 0.29605802678940046,
+          "fee_5x_final": 786830.8146698285,
+          "crypto_leg_buy_hold_final": 679063.6750861346
+        }
+      }
+    },
+    "preprocessing": {
+      "vol_norm": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.28243227529984016,
+          "mean_pairwise_auc": 0.5530117929992304,
+          "mean_excursion_auc": 0.7132590920478559,
+          "lag0_final": 694262.8183788322,
+          "mean_0_5d_final": 695809.0016493445,
+          "sharpe": 1.259579364866832,
+          "max_dd": -0.7837204304644946
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5337399313320027,
+            "auc_btc_gt_tbill": 0.5462063979359839,
+            "auc_msci_gt_tbill": 0.6670392260302757,
+            "mean_pairwise_auc": 0.5823285184327541,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3292276964047936,
+            "cost_hurdle_log_utility": 0.10634734174997577,
+            "auc_excursion_btc": 0.5678624764858772,
+            "auc_excursion_msci": 0.45158375593656924,
+            "mean_excursion_auc": 0.5097231162112232,
+            "excursion_top1_acc": 0.36884154460719043
+          },
+          "lag0": {
+            "final": 869364.4654976965,
+            "ann_log_growth": 0.3108803475987149,
+            "cagr": 0.3646259306478459,
+            "vol": 0.41425176869476077,
+            "sharpe": 0.8910567754728264,
+            "calmar": 0.5562167042192786,
+            "max_dd": -0.6555465294833753,
+            "mean_depth": -0.24239199034126843,
+            "worst_5pct_21d": -0.21307789377069022,
+            "trades": 140,
+            "ann_turnover": 1.005398302366506,
+            "total_fee_drag": 0.01809234243608638,
+            "mean_weights": [
+              0.6888510460384722,
+              0.16479188761168917,
+              0.14635706634983867
+            ],
+            "doublings_vs_btc": 0.35589452455350323
+          },
+          "mean_0_5d_final": 795124.1065074838,
+          "mean_0_5d_ann_log_growth": 0.2978769617490202,
+          "fee_5x_final": 808621.2811493652,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "rolling_rank": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "rolling_rank",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": -0.015372536461776887,
+          "mean_pairwise_auc": 0.3274170944448184,
+          "mean_excursion_auc": 0.380021712039023,
+          "lag0_final": 361325.2301472871,
+          "mean_0_5d_final": 357257.59509003884,
+          "sharpe": 1.0284215069306446,
+          "max_dd": -0.7027979293101746
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6849787391216537,
+            "auc_btc_gt_tbill": 0.6921243327455193,
+            "auc_msci_gt_tbill": 0.24595176995502463,
+            "mean_pairwise_auc": 0.5410182806073992,
+            "top1_acc": 0.5732356857523302,
+            "rank_concordance": 0.25932090545938746,
+            "cost_hurdle_log_utility": 0.14030844202697426,
+            "auc_excursion_btc": 0.6397797929321214,
+            "auc_excursion_msci": 0.33225871367624565,
+            "mean_excursion_auc": 0.4860192533041835,
+            "excursion_top1_acc": 0.3715046604527297
+          },
+          "lag0": {
+            "final": 1240087.7780708252,
+            "ann_log_growth": 0.3619380201003078,
+            "cagr": 0.436109929252519,
+            "vol": 0.4089739068390511,
+            "sharpe": 1.0218633025590007,
+            "calmar": 0.7887506951323559,
+            "max_dd": -0.5529122587848714,
+            "mean_depth": -0.19962488994557182,
+            "worst_5pct_21d": -0.2007066609348291,
+            "trades": 187,
+            "ann_turnover": 1.3549124327835143,
+            "total_fee_drag": 0.02380530331394015,
+            "mean_weights": [
+              0.6512112863511594,
+              0.18181969843422338,
+              0.16696901521461724
+            ],
+            "doublings_vs_btc": 0.868303735101791
+          },
+          "mean_0_5d_final": 1128496.4842300154,
+          "mean_0_5d_ann_log_growth": 0.3481961300215452,
+          "fee_5x_final": 1127372.0518470267,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "expanding_z": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "expanding_z",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.23401427822591317,
+          "mean_pairwise_auc": 0.4593951719041551,
+          "mean_excursion_auc": 0.5433058094671306,
+          "lag0_final": 640366.5718570587,
+          "mean_0_5d_final": 657225.3876715647,
+          "sharpe": 1.28994554368614,
+          "max_dd": -0.7465576354158678
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5779556441855092,
+            "auc_btc_gt_tbill": 0.5814036703813329,
+            "auc_msci_gt_tbill": 0.5509705916540741,
+            "mean_pairwise_auc": 0.5701099687403054,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3119174434087883,
+            "cost_hurdle_log_utility": 0.1114146283330009,
+            "auc_excursion_btc": 0.5953596404313675,
+            "auc_excursion_msci": 0.39863157047412057,
+            "mean_excursion_auc": 0.496995605452744,
+            "excursion_top1_acc": 0.37616511318242346
+          },
+          "lag0": {
+            "final": 849923.8751814973,
+            "ann_log_growth": 0.3076292660699745,
+            "cagr": 0.36019662441023037,
+            "vol": 0.42922301873146346,
+            "sharpe": 0.8671361616338126,
+            "calmar": 0.5605910307082029,
+            "max_dd": -0.6425301228858364,
+            "mean_depth": -0.2572675210016775,
+            "worst_5pct_21d": -0.2219013318354284,
+            "trades": 158,
+            "ann_turnover": 1.1386808948946483,
+            "total_fee_drag": 0.020348499342628057,
+            "mean_weights": [
+              0.7134454039992489,
+              0.15028812944153702,
+              0.1362664665592141
+            ],
+            "doublings_vs_btc": 0.3232670263157399
+          },
+          "mean_0_5d_final": 824202.507566005,
+          "mean_0_5d_ann_log_growth": 0.3031839959882685,
+          "fee_5x_final": 783432.6372288696,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "ewma_detrend": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "ewma_detrend",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.011148486178151583,
+          "mean_pairwise_auc": 0.4397750833066283,
+          "mean_excursion_auc": 0.4539810448861532,
+          "lag0_final": 330656.8418650048,
+          "mean_0_5d_final": 307163.5491881965,
+          "sharpe": 0.9991164429554777,
+          "max_dd": -0.6584858340205808
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.7047075969657989,
+            "auc_btc_gt_tbill": 0.7132709553230805,
+            "auc_msci_gt_tbill": 0.4926844243361737,
+            "mean_pairwise_auc": 0.6368876588750176,
+            "top1_acc": 0.5818908122503329,
+            "rank_concordance": 0.3099201065246338,
+            "cost_hurdle_log_utility": 0.14356577217978408,
+            "auc_excursion_btc": 0.6669377073191746,
+            "auc_excursion_msci": 0.35138855348949527,
+            "mean_excursion_auc": 0.5091631304043349,
+            "excursion_top1_acc": 0.3801597869507324
+          },
+          "lag0": {
+            "final": 1335776.0154928486,
+            "ann_log_growth": 0.3726232574139715,
+            "cagr": 0.45153738086129325,
+            "vol": 0.4166426583372664,
+            "sharpe": 1.0363741263013486,
+            "calmar": 0.7712486596654741,
+            "max_dd": -0.5854627744648491,
+            "mean_depth": -0.2031955756995432,
+            "worst_5pct_21d": -0.20939561747775473,
+            "trades": 202,
+            "ann_turnover": 1.4645764477847423,
+            "total_fee_drag": 0.025755100916553753,
+            "mean_weights": [
+              0.6698720411933888,
+              0.1718076050689984,
+              0.1583203537376128
+            ],
+            "doublings_vs_btc": 0.975539606776998
+          },
+          "mean_0_5d_final": 1260897.80323789,
+          "mean_0_5d_ann_log_growth": 0.3641908160261107,
+          "fee_5x_final": 1204919.395643489,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      }
+    },
+    "optimizers": {
+      "adamw": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.28243227529984016,
+          "mean_pairwise_auc": 0.5530117929992304,
+          "mean_excursion_auc": 0.7132590920478559,
+          "lag0_final": 694262.8183788322,
+          "mean_0_5d_final": 695809.0016493445,
+          "sharpe": 1.259579364866832,
+          "max_dd": -0.7837204304644946
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5337399313320027,
+            "auc_btc_gt_tbill": 0.5462063979359839,
+            "auc_msci_gt_tbill": 0.6670392260302757,
+            "mean_pairwise_auc": 0.5823285184327541,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3292276964047936,
+            "cost_hurdle_log_utility": 0.10634734174997577,
+            "auc_excursion_btc": 0.5678624764858772,
+            "auc_excursion_msci": 0.45158375593656924,
+            "mean_excursion_auc": 0.5097231162112232,
+            "excursion_top1_acc": 0.36884154460719043
+          },
+          "lag0": {
+            "final": 869364.4654976965,
+            "ann_log_growth": 0.3108803475987149,
+            "cagr": 0.3646259306478459,
+            "vol": 0.41425176869476077,
+            "sharpe": 0.8910567754728264,
+            "calmar": 0.5562167042192786,
+            "max_dd": -0.6555465294833753,
+            "mean_depth": -0.24239199034126843,
+            "worst_5pct_21d": -0.21307789377069022,
+            "trades": 140,
+            "ann_turnover": 1.005398302366506,
+            "total_fee_drag": 0.01809234243608638,
+            "mean_weights": [
+              0.6888510460384722,
+              0.16479188761168917,
+              0.14635706634983867
+            ],
+            "doublings_vs_btc": 0.35589452455350323
+          },
+          "mean_0_5d_final": 795124.1065074838,
+          "mean_0_5d_ann_log_growth": 0.2978769617490202,
+          "fee_5x_final": 808621.2811493652,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "sgd_nesterov": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "sgd_nesterov",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.04384802791176454,
+          "mean_pairwise_auc": 0.3226053519007635,
+          "mean_excursion_auc": 0.11263610407222345,
+          "lag0_final": 289955.63757621445,
+          "mean_0_5d_final": 316164.59172807477,
+          "sharpe": 1.1512824260783383,
+          "max_dd": -0.4984024517468306
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6317219219033444,
+            "auc_btc_gt_tbill": 0.5698945054380438,
+            "auc_msci_gt_tbill": 0.529555879433829,
+            "mean_pairwise_auc": 0.577057435591739,
+            "top1_acc": 0.4980026631158455,
+            "rank_concordance": 0.18541944074567243,
+            "cost_hurdle_log_utility": 0.0010110889345902503,
+            "auc_excursion_btc": 0.62571080859863,
+            "auc_excursion_msci": 0.385363841262175,
+            "mean_excursion_auc": 0.5055373249304025,
+            "excursion_top1_acc": 0.34820239680426096
+          },
+          "lag0": {
+            "final": 401926.3895773005,
+            "ann_log_growth": 0.1999754086655457,
+            "cagr": 0.22137272260574914,
+            "vol": 0.3039148160660215,
+            "sharpe": 0.7198551632721106,
+            "calmar": 0.47391927549907575,
+            "max_dd": -0.4671106105543107,
+            "mean_depth": -0.161611051634758,
+            "worst_5pct_21d": -0.17474016268123693,
+            "trades": 5,
+            "ann_turnover": 0.10185597969063677,
+            "total_fee_drag": 0.002486581726146862,
+            "mean_weights": [
+              0.5018924415788826,
+              0.26634827235793634,
+              0.23175928606318102
+            ],
+            "doublings_vs_btc": -0.7571352987875126
+          },
+          "mean_0_5d_final": 384268.13772188505,
+          "mean_0_5d_ann_log_growth": 0.1934821066258512,
+          "fee_5x_final": 397940.3581509015,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "rmsprop": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "rmsprop",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.25084405264210274,
+          "mean_pairwise_auc": 0.5373099435620784,
+          "mean_excursion_auc": 0.6789410829010978,
+          "lag0_final": 701753.227622355,
+          "mean_0_5d_final": 671735.8569480574,
+          "sharpe": 1.2250695467193717,
+          "max_dd": -0.8082601575484453
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6294402666661815,
+            "auc_btc_gt_tbill": 0.6336481593960624,
+            "auc_msci_gt_tbill": 0.5934483200553177,
+            "mean_pairwise_auc": 0.6188455820391873,
+            "top1_acc": 0.607190412782956,
+            "rank_concordance": 0.3415446071904128,
+            "cost_hurdle_log_utility": 0.15399354475750562,
+            "auc_excursion_btc": 0.6437825787274372,
+            "auc_excursion_msci": 0.38527730821862677,
+            "mean_excursion_auc": 0.5145299434730319,
+            "excursion_top1_acc": 0.37083888149134486
+          },
+          "lag0": {
+            "final": 743508.6524426602,
+            "ann_log_growth": 0.288399871510388,
+            "cagr": 0.3342907423173356,
+            "vol": 0.48571059327089544,
+            "sharpe": 0.780247917295692,
+            "calmar": 0.43983262408875756,
+            "max_dd": -0.7600408054543121,
+            "mean_depth": -0.29292410629083515,
+            "worst_5pct_21d": -0.2671900527774328,
+            "trades": 134,
+            "ann_turnover": 1.08055357854782,
+            "total_fee_drag": 0.019506126029813546,
+            "mean_weights": [
+              0.8214060805009767,
+              0.09275118578102179,
+              0.0858427337180015
+            ],
+            "doublings_vs_btc": 0.13028292808267158
+          },
+          "mean_0_5d_final": 731098.7856408515,
+          "mean_0_5d_ann_log_growth": 0.28595429493799573,
+          "fee_5x_final": 687652.2192240021,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "sam": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "sam",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.28969610084923825,
+          "mean_pairwise_auc": 0.5595907320978364,
+          "mean_excursion_auc": 0.73658657642037,
+          "lag0_final": 702567.1457313268,
+          "mean_0_5d_final": 702967.084257282,
+          "sharpe": 1.2654373823072953,
+          "max_dd": -0.7827087270178295
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.534198445781576,
+            "auc_btc_gt_tbill": 0.5453109144391208,
+            "auc_msci_gt_tbill": 0.6909813809732442,
+            "mean_pairwise_auc": 0.5901635803979803,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.335219707057257,
+            "cost_hurdle_log_utility": 0.1025343210236806,
+            "auc_excursion_btc": 0.5681963411306883,
+            "auc_excursion_msci": 0.4645315141270225,
+            "mean_excursion_auc": 0.5163639276288554,
+            "excursion_top1_acc": 0.37083888149134486
+          },
+          "lag0": {
+            "final": 822771.6505356276,
+            "ann_log_growth": 0.3029618631575882,
+            "cagr": 0.35386283140428554,
+            "vol": 0.4100478387104717,
+            "sharpe": 0.8767440310527889,
+            "calmar": 0.5398952374114613,
+            "max_dd": -0.6554286949464361,
+            "mean_depth": -0.24336241876685416,
+            "worst_5pct_21d": -0.2138593372424874,
+            "trades": 138,
+            "ann_turnover": 0.96689923147577,
+            "total_fee_drag": 0.017436282830015158,
+            "mean_weights": [
+              0.6813961850241721,
+              0.16864903402832787,
+              0.14995478094750003
+            ],
+            "doublings_vs_btc": 0.27642548175508597
+          },
+          "mean_0_5d_final": 771316.5936860485,
+          "mean_0_5d_ann_log_growth": 0.29356166259062494,
+          "fee_5x_final": 767296.5635597912,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      }
+    },
+    "losses": {
+      "cross_entropy_3way": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cross_entropy_3way",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.20126647563463598,
+          "mean_pairwise_auc": 0.5252225943483949,
+          "mean_excursion_auc": 0.7089463375173868,
+          "lag0_final": 556005.1874650075,
+          "mean_0_5d_final": 549063.847793509,
+          "sharpe": 1.1770965950320185,
+          "max_dd": -0.7609483553451155
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6914179559353058,
+            "auc_btc_gt_tbill": 0.6537873630396527,
+            "auc_msci_gt_tbill": 0.5152346974966991,
+            "mean_pairwise_auc": 0.6201466721572192,
+            "top1_acc": 0.5798934753661784,
+            "rank_concordance": 0.17676431424766978,
+            "cost_hurdle_log_utility": 0.13239124614563133,
+            "auc_excursion_btc": 0.6610843062077284,
+            "auc_excursion_msci": 0.5747987603638413,
+            "mean_excursion_auc": 0.6179415332857848,
+            "excursion_top1_acc": 0.3854860186418109
+          },
+          "lag0": {
+            "final": 729307.0269502812,
+            "ann_log_growth": 0.2856274980187439,
+            "cagr": 0.3305967130136904,
+            "vol": 0.4428294659216859,
+            "sharpe": 0.8045245271762665,
+            "calmar": 0.5249958816406306,
+            "max_dd": -0.6297129635675773,
+            "mean_depth": -0.2223132159069691,
+            "worst_5pct_21d": -0.2363669707041034,
+            "trades": 70,
+            "ann_turnover": 0.560644071263895,
+            "total_fee_drag": 0.010574820201978329,
+            "mean_weights": [
+              0.7681186214694568,
+              0.11711317648058385,
+              0.11476820204995945
+            ],
+            "doublings_vs_btc": 0.10245969128796513
+          },
+          "mean_0_5d_final": 710976.565584238,
+          "mean_0_5d_ann_log_growth": 0.2819390442057635,
+          "fee_5x_final": 699064.617572149,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "huber_excess": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "huber_excess",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.1967020909400257,
+          "mean_pairwise_auc": 0.5124292737632916,
+          "mean_excursion_auc": 0.4724326441164801,
+          "lag0_final": 571095.4363451217,
+          "mean_0_5d_final": 561155.8784829107,
+          "sharpe": 1.1801593342772445,
+          "max_dd": -0.7714172471506242
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.615686652680763,
+            "auc_btc_gt_tbill": 0.613046533946715,
+            "auc_msci_gt_tbill": 0.7564266490222552,
+            "mean_pairwise_auc": 0.6617199452165777,
+            "top1_acc": 0.6165113182423435,
+            "rank_concordance": 0.36051930758988016,
+            "cost_hurdle_log_utility": 0.13481242794897683,
+            "auc_excursion_btc": 0.6369796378466089,
+            "auc_excursion_msci": 0.4209389841423167,
+            "mean_excursion_auc": 0.5289593109944628,
+            "excursion_top1_acc": 0.36750998668442075
+          },
+          "lag0": {
+            "final": 792869.651858242,
+            "ann_log_growth": 0.2976401251968982,
+            "cagr": 0.3466770655213076,
+            "vol": 0.433029054746035,
+            "sharpe": 0.8402341025339378,
+            "calmar": 0.5321886333905992,
+            "max_dd": -0.6514176426137155,
+            "mean_depth": -0.23477049017952759,
+            "worst_5pct_21d": -0.2244348324362829,
+            "trades": 123,
+            "ann_turnover": 0.8545703636375654,
+            "total_fee_drag": 0.015715334784656823,
+            "mean_weights": [
+              0.7398438601349981,
+              0.1509500200405461,
+              0.10920611982445574
+            ],
+            "doublings_vs_btc": 0.22301710229758295
+          },
+          "mean_0_5d_final": 742694.3968635922,
+          "mean_0_5d_ann_log_growth": 0.2880862683138145,
+          "fee_5x_final": 744518.9550043861,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "pairwise_margin": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "pairwise_margin",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.218424639094386,
+          "mean_pairwise_auc": 0.5023653460769529,
+          "mean_excursion_auc": 0.458209787651695,
+          "lag0_final": 584502.8565163589,
+          "mean_0_5d_final": 589379.4034561225,
+          "sharpe": 1.2066953204342539,
+          "max_dd": -0.7504477391517431
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6779427257228425,
+            "auc_btc_gt_tbill": 0.7142820442713829,
+            "auc_msci_gt_tbill": 0.7672487534163693,
+            "mean_pairwise_auc": 0.7198245078035316,
+            "top1_acc": 0.6145139813581891,
+            "rank_concordance": 0.3808255659121172,
+            "cost_hurdle_log_utility": 0.12648687846216267,
+            "auc_excursion_btc": 0.6981684113786815,
+            "auc_excursion_msci": 0.4581280689044514,
+            "mean_excursion_auc": 0.5781482401415664,
+            "excursion_top1_acc": 0.3655126498002663
+          },
+          "lag0": {
+            "final": 779650.7328613654,
+            "ann_log_growth": 0.2952232261651802,
+            "cagr": 0.34342621309910903,
+            "vol": 0.40204656940610445,
+            "sharpe": 0.8672069513405734,
+            "calmar": 0.5565672616108289,
+            "max_dd": -0.617043502610251,
+            "mean_depth": -0.21515163200907197,
+            "worst_5pct_21d": -0.20999382207041156,
+            "trades": 113,
+            "ann_turnover": 0.7677150405717603,
+            "total_fee_drag": 0.013825799000784515,
+            "mean_weights": [
+              0.6595424258806863,
+              0.2416640950441437,
+              0.09879347907516994
+            ],
+            "doublings_vs_btc": 0.19876136825919896
+          },
+          "mean_0_5d_final": 769482.6529452285,
+          "mean_0_5d_ann_log_growth": 0.2933049943229122,
+          "fee_5x_final": 737663.6606666354,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "cost_aware_log_utility": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.28243227529984016,
+          "mean_pairwise_auc": 0.5530117929992304,
+          "mean_excursion_auc": 0.7132590920478559,
+          "lag0_final": 694262.8183788322,
+          "mean_0_5d_final": 695809.0016493445,
+          "sharpe": 1.259579364866832,
+          "max_dd": -0.7837204304644946
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5337399313320027,
+            "auc_btc_gt_tbill": 0.5462063979359839,
+            "auc_msci_gt_tbill": 0.6670392260302757,
+            "mean_pairwise_auc": 0.5823285184327541,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3292276964047936,
+            "cost_hurdle_log_utility": 0.10634734174997577,
+            "auc_excursion_btc": 0.5678624764858772,
+            "auc_excursion_msci": 0.45158375593656924,
+            "mean_excursion_auc": 0.5097231162112232,
+            "excursion_top1_acc": 0.36884154460719043
+          },
+          "lag0": {
+            "final": 869364.4654976965,
+            "ann_log_growth": 0.3108803475987149,
+            "cagr": 0.3646259306478459,
+            "vol": 0.41425176869476077,
+            "sharpe": 0.8910567754728264,
+            "calmar": 0.5562167042192786,
+            "max_dd": -0.6555465294833753,
+            "mean_depth": -0.24239199034126843,
+            "worst_5pct_21d": -0.21307789377069022,
+            "trades": 140,
+            "ann_turnover": 1.005398302366506,
+            "total_fee_drag": 0.01809234243608638,
+            "mean_weights": [
+              0.6888510460384722,
+              0.16479188761168917,
+              0.14635706634983867
+            ],
+            "doublings_vs_btc": 0.35589452455350323
+          },
+          "mean_0_5d_final": 795124.1065074838,
+          "mean_0_5d_ann_log_growth": 0.2978769617490202,
+          "fee_5x_final": 808621.2811493652,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      }
+    },
+    "depth_width": {
+      "1x32": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "1x32",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.20005259777046416,
+          "mean_pairwise_auc": 0.5186200980354533,
+          "mean_excursion_auc": 0.7959334198382095,
+          "lag0_final": 473405.7135920597,
+          "mean_0_5d_final": 470167.7639305247,
+          "sharpe": 1.2192917828169183,
+          "max_dd": -0.653164882294576
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.4907141726452463,
+            "auc_btc_gt_tbill": 0.47802854170145537,
+            "auc_msci_gt_tbill": 0.7295159410700501,
+            "mean_pairwise_auc": 0.5660862184722506,
+            "top1_acc": 0.5798934753661784,
+            "rank_concordance": 0.23601864181091878,
+            "cost_hurdle_log_utility": 0.04583140622744114,
+            "auc_excursion_btc": 0.48446272921782335,
+            "auc_excursion_msci": 0.5203654511792642,
+            "mean_excursion_auc": 0.5024140901985438,
+            "excursion_top1_acc": 0.4014647137150466
+          },
+          "lag0": {
+            "final": 540738.2893425862,
+            "ann_log_growth": 0.24262226812100324,
+            "cagr": 0.27458708100403983,
+            "vol": 0.32485333620756446,
+            "sharpe": 0.8248869354806396,
+            "calmar": 0.5283608410762456,
+            "max_dd": -0.5196961226656358,
+            "mean_depth": -0.17276856732361048,
+            "worst_5pct_21d": -0.1808181369754919,
+            "trades": 52,
+            "ann_turnover": 0.38548021111375563,
+            "total_fee_drag": 0.007382214055797722,
+            "mean_weights": [
+              0.5220475521772393,
+              0.24240279436196302,
+              0.23554965346079768
+            ],
+            "doublings_vs_btc": -0.32913608700885066
+          },
+          "mean_0_5d_final": 557784.4387072722,
+          "mean_0_5d_ann_log_growth": 0.24705004347443993,
+          "fee_5x_final": 524987.1076013993,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "2x64": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.28243227529984016,
+          "mean_pairwise_auc": 0.5530117929992304,
+          "mean_excursion_auc": 0.7132590920478559,
+          "lag0_final": 694262.8183788322,
+          "mean_0_5d_final": 695809.0016493445,
+          "sharpe": 1.259579364866832,
+          "max_dd": -0.7837204304644946
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5337399313320027,
+            "auc_btc_gt_tbill": 0.5462063979359839,
+            "auc_msci_gt_tbill": 0.6670392260302757,
+            "mean_pairwise_auc": 0.5823285184327541,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3292276964047936,
+            "cost_hurdle_log_utility": 0.10634734174997577,
+            "auc_excursion_btc": 0.5678624764858772,
+            "auc_excursion_msci": 0.45158375593656924,
+            "mean_excursion_auc": 0.5097231162112232,
+            "excursion_top1_acc": 0.36884154460719043
+          },
+          "lag0": {
+            "final": 869364.4654976965,
+            "ann_log_growth": 0.3108803475987149,
+            "cagr": 0.3646259306478459,
+            "vol": 0.41425176869476077,
+            "sharpe": 0.8910567754728264,
+            "calmar": 0.5562167042192786,
+            "max_dd": -0.6555465294833753,
+            "mean_depth": -0.24239199034126843,
+            "worst_5pct_21d": -0.21307789377069022,
+            "trades": 140,
+            "ann_turnover": 1.005398302366506,
+            "total_fee_drag": 0.01809234243608638,
+            "mean_weights": [
+              0.6888510460384722,
+              0.16479188761168917,
+              0.14635706634983867
+            ],
+            "doublings_vs_btc": 0.35589452455350323
+          },
+          "mean_0_5d_final": 795124.1065074838,
+          "mean_0_5d_ann_log_growth": 0.2978769617490202,
+          "fee_5x_final": 808621.2811493652,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "3x128": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "3x128",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.2397579741604773,
+          "mean_pairwise_auc": 0.5106429867282751,
+          "mean_excursion_auc": 0.6671294859086916,
+          "lag0_final": 698725.2651958248,
+          "mean_0_5d_final": 697420.0520537078,
+          "sharpe": 1.1898903212058956,
+          "max_dd": -0.830973338268671
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6465217494145753,
+            "auc_btc_gt_tbill": 0.6507082210156031,
+            "auc_msci_gt_tbill": 0.27240646524617235,
+            "mean_pairwise_auc": 0.5232121452254502,
+            "top1_acc": 0.5798934753661784,
+            "rank_concordance": 0.35019973368841545,
+            "cost_hurdle_log_utility": 0.19114149115025278,
+            "auc_excursion_btc": 0.5551002311922917,
+            "auc_excursion_msci": 0.3677936086291556,
+            "mean_excursion_auc": 0.4614469199107236,
+            "excursion_top1_acc": 0.37083888149134486
+          },
+          "lag0": {
+            "final": 654178.4374011878,
+            "ann_log_growth": 0.2699993793588917,
+            "cagr": 0.3099636377157111,
+            "vol": 0.5297297405466544,
+            "sharpe": 0.7236184522026371,
+            "calmar": 0.3935599195891394,
+            "max_dd": -0.7875894416426873,
+            "mean_depth": -0.3138114569528313,
+            "worst_5pct_21d": -0.29794091935494965,
+            "trades": 143,
+            "ann_turnover": 1.3457583511445974,
+            "total_fee_drag": 0.023986595862794627,
+            "mean_weights": [
+              0.8959381767781853,
+              0.05584725209394667,
+              0.04821457112786802
+            ],
+            "doublings_vs_btc": -0.054382396345387135
+          },
+          "mean_0_5d_final": 636800.3545413394,
+          "mean_0_5d_ann_log_growth": 0.26610897147977985,
+          "fee_5x_final": 594273.8818017789,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "4x256": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "4x256",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.17527448020359027,
+          "mean_pairwise_auc": 0.3919606660872938,
+          "mean_excursion_auc": 0.41785213541532573,
+          "lag0_final": 677002.8557489873,
+          "mean_0_5d_final": 687496.4525739545,
+          "sharpe": 1.1807589142915988,
+          "max_dd": -0.8309749863375094
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6641254291749833,
+            "auc_btc_gt_tbill": 0.6695298895142185,
+            "auc_msci_gt_tbill": 0.4263867404632254,
+            "mean_pairwise_auc": 0.5866806863841424,
+            "top1_acc": 0.6251664447403462,
+            "rank_concordance": 0.3784953395472703,
+            "cost_hurdle_log_utility": 0.21960364044384714,
+            "auc_excursion_btc": 0.5495106908485188,
+            "auc_excursion_msci": 0.46593415439104885,
+            "mean_excursion_auc": 0.5077224226197838,
+            "excursion_top1_acc": 0.39347536617842876
+          },
+          "lag0": {
+            "final": 705978.0021145787,
+            "ann_log_growth": 0.2809539651571757,
+            "cagr": 0.324392634325146,
+            "vol": 0.5146755927641017,
+            "sharpe": 0.7507567855592799,
+            "calmar": 0.4198029191139191,
+            "max_dd": -0.7727260081707884,
+            "mean_depth": -0.3115695746570495,
+            "worst_5pct_21d": -0.2890308307884602,
+            "trades": 153,
+            "ann_turnover": 1.769047325961428,
+            "total_fee_drag": 0.03032593670194236,
+            "mean_weights": [
+              0.8657947021802817,
+              0.06952044732735077,
+              0.06468485049236762
+            ],
+            "doublings_vs_btc": 0.05555662722853422
+          },
+          "mean_0_5d_final": 675549.4781114302,
+          "mean_0_5d_ann_log_growth": 0.2745498927810177,
+          "fee_5x_final": 625243.7634734494,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "6x128_res": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "6x128_res",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.17441777847603598,
+          "mean_pairwise_auc": 0.3760652717070228,
+          "mean_excursion_auc": 0.535713373729782,
+          "lag0_final": 701364.284195993,
+          "mean_0_5d_final": 701364.4230657913,
+          "sharpe": 1.1910175813573245,
+          "max_dd": -0.8309749253172115
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6676643601449052,
+            "auc_btc_gt_tbill": 0.6577344634530797,
+            "auc_msci_gt_tbill": 0.3074419477999624,
+            "mean_pairwise_auc": 0.544280257132649,
+            "top1_acc": 0.6145139813581891,
+            "rank_concordance": 0.340878828229028,
+            "cost_hurdle_log_utility": 0.20754693019408763,
+            "auc_excursion_btc": 0.5581570671606427,
+            "auc_excursion_msci": 0.35697496578926186,
+            "mean_excursion_auc": 0.4575660164749523,
+            "excursion_top1_acc": 0.3781624500665779
+          },
+          "lag0": {
+            "final": 786657.3565620196,
+            "ann_log_growth": 0.29650935098715775,
+            "cagr": 0.3451551384668661,
+            "vol": 0.5127031655341611,
+            "sharpe": 0.7817099651114388,
+            "calmar": 0.4653202966324202,
+            "max_dd": -0.741758183555447,
+            "mean_depth": -0.27250500321556925,
+            "worst_5pct_21d": -0.28517466048360385,
+            "trades": 183,
+            "ann_turnover": 2.186829529704672,
+            "total_fee_drag": 0.037358096866161046,
+            "mean_weights": [
+              0.8622976791853627,
+              0.07590133871699573,
+              0.06180098209764161
+            ],
+            "doublings_vs_btc": 0.21166877614535956
+          },
+          "mean_0_5d_final": 801946.8402801527,
+          "mean_0_5d_ann_log_growth": 0.29925525635066597,
+          "fee_5x_final": 677362.7526217728,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      }
+    },
+    "epochs": {
+      "epochs_10": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 10,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.1531074082472018,
+          "mean_pairwise_auc": 0.48519246736037075,
+          "mean_excursion_auc": 0.632786217635145,
+          "lag0_final": 413444.5686670867,
+          "mean_0_5d_final": 410837.4647902436,
+          "sharpe": 1.2100971547545738,
+          "max_dd": -0.6232457135521632
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.550015374790075,
+            "auc_btc_gt_tbill": 0.5577430879867585,
+            "auc_msci_gt_tbill": 0.7362667167386452,
+            "mean_pairwise_auc": 0.6146750598384929,
+            "top1_acc": 0.6085219707057257,
+            "rank_concordance": 0.3169107856191744,
+            "cost_hurdle_log_utility": 0.03253188260426352,
+            "auc_excursion_btc": 0.5879553841956375,
+            "auc_excursion_msci": 0.4588807051436851,
+            "mean_excursion_auc": 0.5234180446696614,
+            "excursion_top1_acc": 0.37350199733688416
+          },
+          "lag0": {
+            "final": 504791.8834266346,
+            "ann_log_growth": 0.232733578820573,
+            "cagr": 0.26204519896274703,
+            "vol": 0.28322404198066775,
+            "sharpe": 0.8664505584925654,
+            "calmar": 0.5799409696386304,
+            "max_dd": -0.4518480536839641,
+            "mean_depth": -0.1423668780275564,
+            "worst_5pct_21d": -0.15645485899651765,
+            "trades": 36,
+            "ann_turnover": 0.3035512066181413,
+            "total_fee_drag": 0.006013323292889195,
+            "mean_weights": [
+              0.44145763940549326,
+              0.2897025913353065,
+              0.2688397692592002
+            ],
+            "doublings_vs_btc": -0.4283778900431096
+          },
+          "mean_0_5d_final": 499803.79884765745,
+          "mean_0_5d_ann_log_growth": 0.2312821267799953,
+          "fee_5x_final": 492780.918201472,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "epochs_25": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.28243227529984016,
+          "mean_pairwise_auc": 0.5530117929992304,
+          "mean_excursion_auc": 0.7132590920478559,
+          "lag0_final": 694262.8183788322,
+          "mean_0_5d_final": 695809.0016493445,
+          "sharpe": 1.259579364866832,
+          "max_dd": -0.7837204304644946
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5337399313320027,
+            "auc_btc_gt_tbill": 0.5462063979359839,
+            "auc_msci_gt_tbill": 0.6670392260302757,
+            "mean_pairwise_auc": 0.5823285184327541,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3292276964047936,
+            "cost_hurdle_log_utility": 0.10634734174997577,
+            "auc_excursion_btc": 0.5678624764858772,
+            "auc_excursion_msci": 0.45158375593656924,
+            "mean_excursion_auc": 0.5097231162112232,
+            "excursion_top1_acc": 0.36884154460719043
+          },
+          "lag0": {
+            "final": 869364.4654976965,
+            "ann_log_growth": 0.3108803475987149,
+            "cagr": 0.3646259306478459,
+            "vol": 0.41425176869476077,
+            "sharpe": 0.8910567754728264,
+            "calmar": 0.5562167042192786,
+            "max_dd": -0.6555465294833753,
+            "mean_depth": -0.24239199034126843,
+            "worst_5pct_21d": -0.21307789377069022,
+            "trades": 140,
+            "ann_turnover": 1.005398302366506,
+            "total_fee_drag": 0.01809234243608638,
+            "mean_weights": [
+              0.6888510460384722,
+              0.16479188761168917,
+              0.14635706634983867
+            ],
+            "doublings_vs_btc": 0.35589452455350323
+          },
+          "mean_0_5d_final": 795124.1065074838,
+          "mean_0_5d_ann_log_growth": 0.2978769617490202,
+          "fee_5x_final": 808621.2811493652,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "epochs_60": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 60,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.24525851790800052,
+          "mean_pairwise_auc": 0.5269202626910895,
+          "mean_excursion_auc": 0.6981224210687358,
+          "lag0_final": 696385.1322800944,
+          "mean_0_5d_final": 691893.4055928143,
+          "sharpe": 1.193575049566222,
+          "max_dd": -0.8300144765476586
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6421767791543319,
+            "auc_btc_gt_tbill": 0.6452619197477966,
+            "auc_msci_gt_tbill": 0.28659352581240294,
+            "mean_pairwise_auc": 0.5246774082381771,
+            "top1_acc": 0.5798934753661784,
+            "rank_concordance": 0.362849533954727,
+            "cost_hurdle_log_utility": 0.18179299622168843,
+            "auc_excursion_btc": 0.5918773962865636,
+            "auc_excursion_msci": 0.4012396361587378,
+            "mean_excursion_auc": 0.4965585162226507,
+            "excursion_top1_acc": 0.3715046604527297
+          },
+          "lag0": {
+            "final": 624040.0316858921,
+            "ann_log_growth": 0.26321915121729966,
+            "cagr": 0.3011118279505294,
+            "vol": 0.5191029047019117,
+            "sharpe": 0.7144849677003725,
+            "calmar": 0.38166654116482,
+            "max_dd": -0.7889395456303041,
+            "mean_depth": -0.32190917906255334,
+            "worst_5pct_21d": -0.28896347347353546,
+            "trades": 149,
+            "ann_turnover": 1.437726695960067,
+            "total_fee_drag": 0.025499066459905732,
+            "mean_weights": [
+              0.8779091237258893,
+              0.06620881413426066,
+              0.055882062139850044
+            ],
+            "doublings_vs_btc": -0.12242802355767442
+          },
+          "mean_0_5d_final": 610907.1296880139,
+          "mean_0_5d_ann_log_growth": 0.2601488112069187,
+          "fee_5x_final": 563474.429206196,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "epochs_150": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 150,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.23303268273342656,
+          "mean_pairwise_auc": 0.49815172979644506,
+          "mean_excursion_auc": 0.661598162115898,
+          "lag0_final": 698003.0050744576,
+          "mean_0_5d_final": 697359.3076524298,
+          "sharpe": 1.1936132630114131,
+          "max_dd": -0.8309744458632108
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6513507071493684,
+            "auc_btc_gt_tbill": 0.6572206614466829,
+            "auc_msci_gt_tbill": 0.645660279508937,
+            "mean_pairwise_auc": 0.6514105493683294,
+            "top1_acc": 0.6205059920106525,
+            "rank_concordance": 0.4264314247669774,
+            "cost_hurdle_log_utility": 0.20185293137333415,
+            "auc_excursion_btc": 0.5795926133344821,
+            "auc_excursion_msci": 0.5264891733075746,
+            "mean_excursion_auc": 0.5530408933210283,
+            "excursion_top1_acc": 0.39214380825565914
+          },
+          "lag0": {
+            "final": 605467.8640626195,
+            "ann_log_growth": 0.2588759202259992,
+            "cagr": 0.2954730528515983,
+            "vol": 0.5180261110930733,
+            "sharpe": 0.7068775630416834,
+            "calmar": 0.36747638176740605,
+            "max_dd": -0.8040599808429088,
+            "mean_depth": -0.34006005963021874,
+            "worst_5pct_21d": -0.30263496794841893,
+            "trades": 201,
+            "ann_turnover": 2.294856125592343,
+            "total_fee_drag": 0.0394219535850623,
+            "mean_weights": [
+              0.8582638232147467,
+              0.07446547612056588,
+              0.06727070066468749
+            ],
+            "doublings_vs_btc": -0.1660162142142638
+          },
+          "mean_0_5d_final": 572151.9896765932,
+          "mean_0_5d_ann_log_growth": 0.25066986673846764,
+          "fee_5x_final": 517062.4998470309,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      }
+    },
+    "target_and_rebalancing": {
+      "endpoint__conviction_hysteresis": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.28243227529984016,
+          "mean_pairwise_auc": 0.5530117929992304,
+          "mean_excursion_auc": 0.7132590920478559,
+          "lag0_final": 694262.8183788322,
+          "mean_0_5d_final": 695809.0016493445,
+          "sharpe": 1.259579364866832,
+          "max_dd": -0.7837204304644946
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5337399313320027,
+            "auc_btc_gt_tbill": 0.5462063979359839,
+            "auc_msci_gt_tbill": 0.6670392260302757,
+            "mean_pairwise_auc": 0.5823285184327541,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3292276964047936,
+            "cost_hurdle_log_utility": 0.10634734174997577,
+            "auc_excursion_btc": 0.5678624764858772,
+            "auc_excursion_msci": 0.45158375593656924,
+            "mean_excursion_auc": 0.5097231162112232,
+            "excursion_top1_acc": 0.36884154460719043
+          },
+          "lag0": {
+            "final": 869364.4654976965,
+            "ann_log_growth": 0.3108803475987149,
+            "cagr": 0.3646259306478459,
+            "vol": 0.41425176869476077,
+            "sharpe": 0.8910567754728264,
+            "calmar": 0.5562167042192786,
+            "max_dd": -0.6555465294833753,
+            "mean_depth": -0.24239199034126843,
+            "worst_5pct_21d": -0.21307789377069022,
+            "trades": 140,
+            "ann_turnover": 1.005398302366506,
+            "total_fee_drag": 0.01809234243608638,
+            "mean_weights": [
+              0.6888510460384722,
+              0.16479188761168917,
+              0.14635706634983867
+            ],
+            "doublings_vs_btc": 0.35589452455350323
+          },
+          "mean_0_5d_final": 795124.1065074838,
+          "mean_0_5d_ann_log_growth": 0.2978769617490202,
+          "fee_5x_final": 808621.2811493652,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "endpoint__rolling_H": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "rolling_H"
+        },
+        "pre2020_validation": {
+          "val_score": 0.25507515120913005,
+          "mean_pairwise_auc": 0.5530117929992304,
+          "mean_excursion_auc": 0.7132590920478559,
+          "lag0_final": 648762.7961592511,
+          "mean_0_5d_final": 650697.3376262829,
+          "sharpe": 1.2140258215679318,
+          "max_dd": -0.795941102757419
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5337399313320027,
+            "auc_btc_gt_tbill": 0.5462063979359839,
+            "auc_msci_gt_tbill": 0.6670392260302757,
+            "mean_pairwise_auc": 0.5823285184327541,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3292276964047936,
+            "cost_hurdle_log_utility": 0.10634734174997577,
+            "auc_excursion_btc": 0.5678624764858772,
+            "auc_excursion_msci": 0.45158375593656924,
+            "mean_excursion_auc": 0.5097231162112232,
+            "excursion_top1_acc": 0.36884154460719043
+          },
+          "lag0": {
+            "final": 1075109.1171065401,
+            "ann_log_growth": 0.34141576037325655,
+            "cagr": 0.406938068376149,
+            "vol": 0.47249206585869646,
+            "sharpe": 0.9004393547105676,
+            "calmar": 0.6731027378914033,
+            "max_dd": -0.6045705132292905,
+            "mean_depth": -0.23044281725515117,
+            "worst_5pct_21d": -0.24715358102414958,
+            "trades": 6,
+            "ann_turnover": 0.1517139751354833,
+            "total_fee_drag": 0.004158001846144481,
+            "mean_weights": [
+              0.7583855809924176,
+              0.12553516469953677,
+              0.11607925430804564
+            ],
+            "doublings_vs_btc": 0.6623445836133015
+          },
+          "mean_0_5d_final": 1065950.7562193496,
+          "mean_0_5d_ann_log_growth": 0.3401817895312232,
+          "fee_5x_final": 1057317.2874801834,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "excursion__conviction_hysteresis": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "excursion",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis"
+        },
+        "pre2020_validation": {
+          "val_score": 0.03770982920349379,
+          "mean_pairwise_auc": 0.41984240396887856,
+          "mean_excursion_auc": 0.5164325462899698,
+          "lag0_final": 390875.4337667746,
+          "mean_0_5d_final": 388124.2322370256,
+          "sharpe": 1.0646445535121598,
+          "max_dd": -0.7491392779911228
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6661705491802234,
+            "auc_btc_gt_tbill": 0.6322131837924827,
+            "auc_msci_gt_tbill": 0.31959036352852466,
+            "mean_pairwise_auc": 0.5393246988337436,
+            "top1_acc": 0.5898801597869507,
+            "rank_concordance": 0.36884154460719043,
+            "cost_hurdle_log_utility": 0.10634511923411995,
+            "auc_excursion_btc": 0.5517579948017634,
+            "auc_excursion_msci": 0.542630604523867,
+            "mean_excursion_auc": 0.5471942996628152,
+            "excursion_top1_acc": 0.4181091877496671
+          },
+          "lag0": {
+            "final": 598228.8665274141,
+            "ann_log_growth": 0.2571468397614043,
+            "cagr": 0.29323501113819916,
+            "vol": 0.35773673060346006,
+            "sharpe": 0.8215415548561056,
+            "calmar": 0.4930315188106402,
+            "max_dd": -0.5947591572898834,
+            "mean_depth": -0.17811696132226992,
+            "worst_5pct_21d": -0.20408789838961341,
+            "trades": 111,
+            "ann_turnover": 0.9561993511264781,
+            "total_fee_drag": 0.01590808056981411,
+            "mean_weights": [
+              0.5686160326387202,
+              0.3576260289903137,
+              0.07375793837096617
+            ],
+            "doublings_vs_btc": -0.1833690764272821
+          },
+          "mean_0_5d_final": 612350.2377029107,
+          "mean_0_5d_ann_log_growth": 0.26046962887037495,
+          "fee_5x_final": 561321.4284816018,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "excursion__rolling_H": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "excursion",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "rolling_H"
+        },
+        "pre2020_validation": {
+          "val_score": 0.37747030577066687,
+          "mean_pairwise_auc": 0.41984240396887856,
+          "mean_excursion_auc": 0.5164325462899698,
+          "lag0_final": 921323.1870753039,
+          "mean_0_5d_final": 935418.8088735623,
+          "sharpe": 1.4590239268046021,
+          "max_dd": -0.6605789771282891
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6661705491802234,
+            "auc_btc_gt_tbill": 0.6322131837924827,
+            "auc_msci_gt_tbill": 0.31959036352852466,
+            "mean_pairwise_auc": 0.5393246988337436,
+            "top1_acc": 0.5898801597869507,
+            "rank_concordance": 0.36884154460719043,
+            "cost_hurdle_log_utility": 0.10634511923411995,
+            "auc_excursion_btc": 0.5517579948017634,
+            "auc_excursion_msci": 0.542630604523867,
+            "mean_excursion_auc": 0.5471942996628152,
+            "excursion_top1_acc": 0.4181091877496671
+          },
+          "lag0": {
+            "final": 761498.3496696537,
+            "ann_log_growth": 0.29183667451339784,
+            "cagr": 0.3388843258467853,
+            "vol": 0.38200773069792326,
+            "sharpe": 0.8831443890065993,
+            "calmar": 0.6100588936699739,
+            "max_dd": -0.5554944428366191,
+            "mean_depth": -0.17896975986127622,
+            "worst_5pct_21d": -0.21026784656491873,
+            "trades": 6,
+            "ann_turnover": 0.19660014894682043,
+            "total_fee_drag": 0.004545814179074659,
+            "mean_weights": [
+              0.5803176690540768,
+              0.35769435048283515,
+              0.06198798046308807
+            ],
+            "doublings_vs_btc": 0.16477430670020077
+          },
+          "mean_0_5d_final": 725350.0068751351,
+          "mean_0_5d_ann_log_growth": 0.284784744584101,
+          "fee_5x_final": 747740.0146180765,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      }
+    },
+    "crypto_universe": {
+      "btc": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "crypto_leg": "btc"
+        },
+        "pre2020_validation": {
+          "val_score": 0.28243227529984016,
+          "mean_pairwise_auc": 0.5530117929992304,
+          "mean_excursion_auc": 0.7132590920478559,
+          "lag0_final": 694262.8183788322,
+          "mean_0_5d_final": 695809.0016493445,
+          "sharpe": 1.259579364866832,
+          "max_dd": -0.7837204304644946
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5337399313320027,
+            "auc_btc_gt_tbill": 0.5462063979359839,
+            "auc_msci_gt_tbill": 0.6670392260302757,
+            "mean_pairwise_auc": 0.5823285184327541,
+            "top1_acc": 0.6038615179760319,
+            "rank_concordance": 0.3292276964047936,
+            "cost_hurdle_log_utility": 0.10634734174997577,
+            "auc_excursion_btc": 0.5678624764858772,
+            "auc_excursion_msci": 0.45158375593656924,
+            "mean_excursion_auc": 0.5097231162112232,
+            "excursion_top1_acc": 0.36884154460719043
+          },
+          "lag0": {
+            "final": 869364.4654976965,
+            "ann_log_growth": 0.3108803475987149,
+            "cagr": 0.3646259306478459,
+            "vol": 0.41425176869476077,
+            "sharpe": 0.8910567754728264,
+            "calmar": 0.5562167042192786,
+            "max_dd": -0.6555465294833753,
+            "mean_depth": -0.24239199034126843,
+            "worst_5pct_21d": -0.21307789377069022,
+            "trades": 140,
+            "ann_turnover": 1.005398302366506,
+            "total_fee_drag": 0.01809234243608638,
+            "mean_weights": [
+              0.6888510460384722,
+              0.16479188761168917,
+              0.14635706634983867
+            ],
+            "doublings_vs_btc": 0.35589452455350323
+          },
+          "mean_0_5d_final": 795124.1065074838,
+          "mean_0_5d_ann_log_growth": 0.2978769617490202,
+          "fee_5x_final": 808621.2811493652,
+          "crypto_leg_buy_hold_final": 679308.3573487059
+        }
+      },
+      "basket6": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "crypto_leg": "basket6"
+        },
+        "pre2020_validation": {
+          "val_score": 0.831115382813826,
+          "mean_pairwise_auc": 0.675607438730711,
+          "mean_excursion_auc": 0.7041958948233735,
+          "lag0_final": 3250036.352344583,
+          "mean_0_5d_final": 3217376.0737922085,
+          "sharpe": 1.8376928022937067,
+          "max_dd": -0.8336385247604196
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.4317637858286047,
+            "auc_btc_gt_tbill": 0.4329876801863295,
+            "auc_msci_gt_tbill": 0.7595084600780289,
+            "mean_pairwise_auc": 0.5414199753643211,
+            "top1_acc": 0.5379494007989347,
+            "rank_concordance": 0.28462050599201066,
+            "cost_hurdle_log_utility": 0.05886916837332155,
+            "auc_excursion_btc": 0.47849952660041006,
+            "auc_excursion_msci": 0.4879658697577075,
+            "mean_excursion_auc": 0.4832326981790588,
+            "excursion_top1_acc": 0.4793608521970706
+          },
+          "lag0": {
+            "final": 872024.1626241937,
+            "ann_log_growth": 0.31131946984371806,
+            "cagr": 0.36522529983864227,
+            "vol": 0.4597738967739358,
+            "sharpe": 0.8465131086432423,
+            "calmar": 0.5088733823912474,
+            "max_dd": -0.7177135058893007,
+            "mean_depth": -0.34973764034875476,
+            "worst_5pct_21d": -0.23025550625585245,
+            "trades": 196,
+            "ann_turnover": 1.4644849822171704,
+            "total_fee_drag": 0.025678016883570902,
+            "mean_weights": [
+              0.566269951433949,
+              0.2302963704477454,
+              0.2034336781183056
+            ],
+            "doublings_vs_btc": 0.4821357620695625
+          },
+          "mean_0_5d_final": 765854.0295462158,
+          "mean_0_5d_ann_log_growth": 0.29209426781196085,
+          "fee_5x_final": 786838.5953909017,
+          "crypto_leg_buy_hold_final": 624296.9201878369
+        }
+      },
+      "eth": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "crypto_leg": "eth"
+        },
+        "pre2020_validation": {
+          "val_score": -0.24381567324243797,
+          "mean_pairwise_auc": 0.3612540831696276,
+          "mean_excursion_auc": 0.4907087430856383,
+          "lag0_final": 239073.15845232474,
+          "mean_0_5d_final": 227749.88246476278,
+          "sharpe": 0.7444048966640173,
+          "max_dd": -0.893494846388765
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.4426272357268213,
+            "auc_btc_gt_tbill": 0.4107856987611389,
+            "auc_msci_gt_tbill": 0.839197417716539,
+            "mean_pairwise_auc": 0.564203450734833,
+            "top1_acc": 0.5386151797603196,
+            "rank_concordance": 0.2533288948069241,
+            "cost_hurdle_log_utility": 0.03584123411963327,
+            "auc_excursion_btc": 0.5095762021189894,
+            "auc_excursion_msci": 0.5245552604040892,
+            "mean_excursion_auc": 0.5170657312615392,
+            "excursion_top1_acc": 0.45272969374167776
+          },
+          "lag0": {
+            "final": 1158106.32581496,
+            "ann_log_growth": 0.3521058552073915,
+            "cagr": 0.4220590481070019,
+            "vol": 0.4856891088526696,
+            "sharpe": 0.911938537244626,
+            "calmar": 0.6152208130261378,
+            "max_dd": -0.6860285584549133,
+            "mean_depth": -0.2973105698175857,
+            "worst_5pct_21d": -0.26166599624191045,
+            "trades": 181,
+            "ann_turnover": 1.4982300137397215,
+            "total_fee_drag": 0.025558143857053562,
+            "mean_weights": [
+              0.547709402913539,
+              0.24129491492889246,
+              0.21099568215756848
+            ],
+            "doublings_vs_btc": -0.07112292223298673
+          },
+          "mean_0_5d_final": 1226547.300794729,
+          "mean_0_5d_ann_log_growth": 0.36018708877320565,
+          "fee_5x_final": 1045490.2335714849,
+          "crypto_leg_buy_hold_final": 1216630.127699826
+        }
+      },
+      "ltc": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "crypto_leg": "ltc"
+        },
+        "pre2020_validation": {
+          "val_score": -0.35787390526461704,
+          "mean_pairwise_auc": 0.4674670724592888,
+          "mean_excursion_auc": 0.4431913498650396,
+          "lag0_final": 139892.0310800511,
+          "mean_0_5d_final": 127655.7995846105,
+          "sharpe": 0.4746717225731771,
+          "max_dd": -0.8388577955476835
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6960259344012204,
+            "auc_btc_gt_tbill": 0.6915053671943034,
+            "auc_msci_gt_tbill": 0.6713221684743247,
+            "mean_pairwise_auc": 0.6862844900232828,
+            "top1_acc": 0.46604527296937415,
+            "rank_concordance": 0.19540612516644473,
+            "cost_hurdle_log_utility": 0.041910314726859216,
+            "auc_excursion_btc": 0.6317338259300628,
+            "auc_excursion_msci": 0.5149360057957015,
+            "mean_excursion_auc": 0.5733349158628822,
+            "excursion_top1_acc": 0.43009320905459386
+          },
+          "lag0": {
+            "final": 447417.9328458338,
+            "ann_log_growth": 0.21538926528480962,
+            "cagr": 0.2403446261092621,
+            "vol": 0.5246386875401072,
+            "sharpe": 0.6198705992667352,
+            "calmar": 0.30826031031829776,
+            "max_dd": -0.7796807365594071,
+            "mean_depth": -0.4273199344731695,
+            "worst_5pct_21d": -0.26548342383154955,
+            "trades": 196,
+            "ann_turnover": 1.5978789771061241,
+            "total_fee_drag": 0.027856824479914805,
+            "mean_weights": [
+              0.5615680836524636,
+              0.24388416853545147,
+              0.194547747812085
+            ],
+            "doublings_vs_btc": 2.0524058004615706
+          },
+          "mean_0_5d_final": 422528.1693263717,
+          "mean_0_5d_ann_log_growth": 0.20701754404247877,
+          "fee_5x_final": 400203.532458786,
+          "crypto_leg_buy_hold_final": 107864.28716904222
+        }
+      },
+      "xrp": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "crypto_leg": "xrp"
+        },
+        "pre2020_validation": {
+          "val_score": -0.886442506241715,
+          "mean_pairwise_auc": 0.18203807110812628,
+          "mean_excursion_auc": 0.08821988642988446,
+          "lag0_final": 36470.79836165666,
+          "mean_0_5d_final": 40694.029231775174,
+          "sharpe": -0.17668875938331247,
+          "max_dd": -0.8432263955684909
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.5211548016182838,
+            "auc_btc_gt_tbill": 0.4399458718179259,
+            "auc_msci_gt_tbill": 0.8041202085140247,
+            "mean_pairwise_auc": 0.5884069606500781,
+            "top1_acc": 0.46937416777629826,
+            "rank_concordance": 0.19440745672436752,
+            "cost_hurdle_log_utility": 0.023603900520725456,
+            "auc_excursion_btc": 0.521646780424525,
+            "auc_excursion_msci": 0.462148836834903,
+            "mean_excursion_auc": 0.491897808629714,
+            "excursion_top1_acc": 0.4533954727030626
+          },
+          "lag0": {
+            "final": 512811.10134317854,
+            "ann_log_growth": 0.2349993249874693,
+            "cagr": 0.26490791490391086,
+            "vol": 0.7041234519065227,
+            "sharpe": 0.6186347406377414,
+            "calmar": 0.3400523057548434,
+            "max_dd": -0.7790210802300536,
+            "mean_depth": -0.46513169700024737,
+            "worst_5pct_21d": -0.32777423456538146,
+            "trades": 254,
+            "ann_turnover": 2.202996632358319,
+            "total_fee_drag": 0.03803477911749312,
+            "mean_weights": [
+              0.560606008762662,
+              0.2444145400252659,
+              0.19497945121207222
+            ],
+            "doublings_vs_btc": 0.300147241367637
+          },
+          "mean_0_5d_final": 529374.012052956,
+          "mean_0_5d_ann_log_growth": 0.23940365801840224,
+          "fee_5x_final": 440383.6161060696,
+          "crypto_leg_buy_hold_final": 416489.53687821666
+        }
+      },
+      "bch": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "crypto_leg": "bch"
+        },
+        "pre2020_validation": {
+          "val_score": -0.3087783474745261,
+          "mean_pairwise_auc": 0.5,
+          "mean_excursion_auc": 0.5,
+          "lag0_final": 86837.85636191085,
+          "mean_0_5d_final": 86837.85636191083,
+          "sharpe": -0.16410037184941056,
+          "max_dd": -0.5230968367763575
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1502,
+            "auc_btc_gt_msci": 0.6606731336565035,
+            "auc_btc_gt_tbill": 0.6556688839615669,
+            "auc_msci_gt_tbill": 0.44451994980880255,
+            "mean_pairwise_auc": 0.5869539891422909,
+            "top1_acc": 0.42942743009320905,
+            "rank_concordance": 0.31924101198402133,
+            "cost_hurdle_log_utility": 0.06472430006157788,
+            "auc_excursion_btc": 0.5803784433885327,
+            "auc_excursion_msci": 0.36550148917330755,
+            "mean_excursion_auc": 0.47293996628092017,
+            "excursion_top1_acc": 0.4647137150466045
+          },
+          "lag0": {
+            "final": 328595.487840071,
+            "ann_log_growth": 0.17101747666266676,
+            "cagr": 0.18651148510148774,
+            "vol": 0.37851426463002624,
+            "sharpe": 0.5626563540773791,
+            "calmar": 0.4793572578571749,
+            "max_dd": -0.389086597866224,
+            "mean_depth": -0.1243905459855822,
+            "worst_5pct_21d": -0.18336295508134,
+            "trades": 183,
+            "ann_turnover": 1.6550826620802186,
+            "total_fee_drag": 0.027795777796282135,
+            "mean_weights": [
+              0.34848681131963516,
+              0.36585182254726517,
+              0.28566136613309967
+            ],
+            "doublings_vs_btc": 1.7886941250107569
+          },
+          "mean_0_5d_final": 357746.88125878404,
+          "mean_0_5d_ann_log_growth": 0.1830494051849497,
+          "fee_5x_final": 293999.50772298244,
+          "crypto_leg_buy_hold_final": 95106.67766719942
+        }
+      },
+      "xlm": {
+        "arch": "STATEFUL_HYSTERESIS_NET",
+        "W": 63,
+        "H": 252,
+        "n_channels": 18,
+        "config": {
+          "tier": "tier2",
+          "price_rep": "close",
+          "preprocess": "vol_norm",
+          "target_mode": "endpoint",
+          "optimizer": "adamw",
+          "loss": "cost_aware_log_utility",
+          "depth_width": "2x64",
+          "epochs": 25,
+          "rebalance_rule": "conviction_hysteresis",
+          "crypto_leg": "xlm"
+        },
+        "pre2020_validation": {
+          "val_score": 0.019198494485927538,
+          "mean_pairwise_auc": 0.5,
+          "mean_excursion_auc": 0.5,
+          "lag0_final": 117121.3821286133,
+          "mean_0_5d_final": 117121.3821286133,
+          "sharpe": 0.8995603037104306,
+          "max_dd": -0.06738321716209861
+        },
+        "holdout_2020_2026": {
+          "forecast": {
+            "n_obs": 1381,
+            "auc_btc_gt_msci": 0.5947988925871777,
+            "auc_btc_gt_tbill": 0.6493029272777814,
+            "auc_msci_gt_tbill": 0.7737136509699687,
+            "mean_pairwise_auc": 0.672605156944976,
+            "top1_acc": 0.45763939174511226,
+            "rank_concordance": 0.26973207820419987,
+            "cost_hurdle_log_utility": 0.027579373246733024,
+            "auc_excursion_btc": 0.6520923973399182,
+            "auc_excursion_msci": 0.3864008057360735,
+            "mean_excursion_auc": 0.5192466015379958,
+            "excursion_top1_acc": 0.33598841419261405
+          },
+          "lag0": {
+            "final": 465247.57427888,
+            "ann_log_growth": 0.22100665882558337,
+            "cagr": 0.24733173630088823,
+            "vol": 0.65742203978762,
+            "sharpe": 0.5919285868113464,
+            "calmar": 0.3077430973000004,
+            "max_dd": -0.8036954789989528,
+            "mean_depth": -0.39441695440499935,
+            "worst_5pct_21d": -0.251310039323702,
+            "trades": 167,
+            "ann_turnover": 1.541543983048163,
+            "total_fee_drag": 0.025635495126337223,
+            "mean_weights": [
+              0.5987833368515311,
+              0.219512135582708,
+              0.18170452756576103
+            ],
+            "doublings_vs_btc": 1.4051602521578304
+          },
+          "mean_0_5d_final": 407849.3212948436,
+          "mean_0_5d_ann_log_growth": 0.2016086412626995,
+          "fee_5x_final": 419877.50924926606,
+          "crypto_leg_buy_hold_final": 175666.41279618948
+        }
+      }
+    }
+  }
+}
