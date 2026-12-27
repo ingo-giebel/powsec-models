@@ -9,6 +9,9 @@ format:
     pdf-engine: xelatex
     keep-tex: true
     fontsize: 11pt
+    toc: true
+    toc-depth: 2
+    toc-title: "Contents"
     include-in-header:
       - preamble.tex
     colorlinks: true

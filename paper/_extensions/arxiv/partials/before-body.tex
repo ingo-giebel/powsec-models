@@ -1,8 +1,4 @@
-$-- Implements the frontmatter, title page, and abstract.
-$--
-$-- %%%% TODO %%%%%
-$-- Customize is needed, otherwise remove this partials to use Quarto default one
-$-- %%%%%%%%%%%%%%%%
+$-- Implements the frontmatter, title page, abstract, keywords, and monograph table of contents.
 $if(has-frontmatter)$
 \frontmatter
 $endif$
@@ -19,8 +15,20 @@ $abstract$
 $endif$
 $endif$
 $if(keywords)$
-{\bfseries \emph Keywords}
-\def\sep{\textbullet\ }
+{\bfseries\emph{Keywords}\ }%
+\def\sep{\textbullet\ }%
 $for(keywords)$$keywords$$sep$ \sep $endfor$
 
+$endif$
+$if(toc)$
+\clearpage
+$if(toc-title)$
+\renewcommand*\contentsname{$toc-title$}
+$endif$
+{\hypersetup{linkcolor=blue,linktoc=all}%
+\setlength{\parskip}{0.8pt}%
+\setcounter{tocdepth}{$toc-depth$}%
+\tableofcontents}
+\clearpage
+\gdef\tableofcontents{}
 $endif$

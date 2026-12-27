@@ -2,7 +2,7 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.5"
+version: "0.7.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,53 @@ parent: "README.md"
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261227-004
+
+```yaml
+id: "CHG-20261227-004"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "added"
+scope:
+  - "literature/almeida-1989-feedback.md"
+  - "literature/ba-2016-using-fast-weights.md"
+  - "literature/bai-2018-empirical-evaluation-tcn.md"
+  - "literature/bai-2019-deep-equilibrium.md"
+  - "literature/carandini-2012-normalization.md"
+  - "literature/fritzke-1994-growing-neural-gas.md"
+  - "literature/gu-2020-empirical-asset-pricing-ml.md"
+  - "literature/ha-2017-hypernetworks.md"
+  - "literature/he-2016-deep-residual-learning.md"
+  - "literature/heeger-1992-normalization.md"
+  - "literature/hochreiter-1997-long-short-term-memory.md"
+  - "literature/hopfield-1982-neural-networks.md"
+  - "literature/hopfield-1984-graded-response.md"
+  - "literature/jacobs-1991-adaptive-mixtures-local-experts.md"
+  - "literature/kipf-2017-semi-supervised-gcn.md"
+  - "literature/kohonen-1982-self-organized-feature-maps.md"
+  - "literature/lecun-1998-gradient-based-learning.md"
+  - "literature/lillicrap-2016-feedback-alignment.md"
+  - "literature/liu-2025-kan-kolmogorov-arnold-networks.md"
+  - "literature/mcclelland-1995-complementary-learning.md"
+  - "literature/mnih-2015-human-level-control-dqn.md"
+  - "literature/moody-2001-direct-reinforcement.md"
+  - "literature/nie-2023-time-series-64-words-patchtst.md"
+  - "literature/oja-1982-simplified-neuron-pca.md"
+  - "literature/pineda-1987-recurrent.md"
+  - "literature/rumelhart-1986-backpropagating-errors.md"
+  - "literature/shazeer-2017-sparsely-gated-moe.md"
+  - "literature/vaswani-2017-attention-is-all-you-need.md"
+  - "literature/waibel-1989-time-delay-neural-networks.md"
+  - "literature/watkins-1992-q-learning.md"
+  - "literature/winston-2020-monotone-equilibrium.md"
+  - "literature/zeng-2023-transformers-effective-time-series.md"
+  - "literature/zhang-2020-deep-learning-portfolio-optimization.md"
+  - "literature/README.md"
+breaking: false
+```
+
+Registers `33` verified foundational and modern neural-network, equilibrium-attractor, divisive-normalization, sparse-routing, time-series, and direct-reinforcement portfolio-policy prior-art records (`12` Round-20 and direct-policy architectural anchors plus `21` Wave-2 foundational neural-lineage records spanning `1982`–`2025`), verified directly against live `Crossref`, `OpenAlex`, and `arXiv` registries on `2026-12-27` with honest registry-abstract reporting and source-specific methodological boundaries for daily and intraday financial time series, raising `literature/README.md` (`0.5.0`) to `1,220` active reference records (`1,194` domain prior-art records plus `26` engineering specifications).
 
 ## CHG-20261227-003
 

@@ -2,17 +2,17 @@
 title: "PoW Security Models literature"
 document_type: "reference-index"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models literature
 
-Use this register to identify and evaluate the `1187` normative tooling standards and scientific prior-art sources (`1161` evaluated domain prior-art records across Pillars `P01`–`P10` plus `26` seeded engineering specifications) behind PoW Security Models. Each source has one validated record directly in this directory, while downloaded full-text PDFs and raw registry snapshots reside outside version control under gitignored `literature/downloads/`. Synthesis findings and cross-pillar gap analysis appear in [PRIOR-ART-EVALUATION](../concept/PRIOR-ART-EVALUATION.md).
+Use this register to identify and evaluate the `1220` normative tooling standards and scientific prior-art sources (`1194` evaluated domain prior-art records across Pillars `P01`–`P10` plus `26` seeded engineering specifications) behind PoW Security Models. Each source has one validated record directly in this directory, while downloaded full-text PDFs and raw registry snapshots reside outside version control under gitignored `literature/downloads/`. Synthesis findings and cross-pillar gap analysis appear in [PRIOR-ART-EVALUATION](../concept/PRIOR-ART-EVALUATION.md).
 
 ## 1. Contents
 
@@ -64,6 +64,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [alitab-2019-realized-volatility-approach](alitab-2019-realized-volatility-approach.md) | Tier B (67/100, P05, 2019): A realized volatility approach to option pricing with continuous and jump variance components |
 | [allen-2021-survey-fintech-research](allen-2021-survey-fintech-research.md) | Tier S (84/100, P07, 2021): A Survey of Fintech Research and Policy Discussion |
 | [allen-2022-evaluating-forecasts-high](allen-2022-evaluating-forecasts-high.md) | Tier A (70/100, P09, 2022): Evaluating forecasts for high-impact events using transformed kernel scores |
+| [almeida-1989-feedback](almeida-1989-feedback.md) | Tier S (84/100, P10, 1989): Backpropagation in Perceptrons with Feedback |
 | [almeida-2024-risk-premia-bitcoin](almeida-2024-risk-premia-bitcoin.md) | Tier B (68/100, P05, 2024): Risk Premia in the Bitcoin Market |
 | [almgren-2001-optimal-execution-portfolio](almgren-2001-optimal-execution-portfolio.md) | Tier S (94/100, P06, 2001): Optimal execution of portfolio transactions |
 | [alpos-2025-bitcoin-ipc-scaling](alpos-2025-bitcoin-ipc-scaling.md) | Tier B (62/100, P01, 2025): Bitcoin-IPC: Scaling Bitcoin with a Network of Proof-of-Stake Subnets |
@@ -130,6 +131,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [b-2025-estimation-multifactor-stochastic](b-2025-estimation-multifactor-stochastic.md) | Tier A (74/100, P05, 2025): Estimation of multifactor stochastic volatility jump-diffusion models: A marginalized filter approach |
 | [b-2026-role-measurement-practices](b-2026-role-measurement-practices.md) | Tier B (67/100, P10, 2026): The role of measurement practices in the replicability of empirical findings |
 | [b10c-2021-miningpool-observer-template-attribution](b10c-2021-miningpool-observer-template-attribution.md) | Tier S (90/100, P02, 2021): miningpool-observer: Template-Fingerprinting and Proxy-Pool Consolidation Methodology for Bitcoin Mining Pools |
+| [ba-2016-using-fast-weights](ba-2016-using-fast-weights.md) | Tier S (90/100, P09, 2016): Using Fast Weights to Attend to the Recent Past |
 | [babel-2026-prof-protected-order](babel-2026-prof-protected-order.md) | Tier A (78/100, P04, 2026): PROF: Protected Order Flow in a Profit-Seeking World |
 | [babur-2024-preventing-attack-consecutive](babur-2024-preventing-attack-consecutive.md) | Tier A (80/100, P01, 2024): Preventing 51% Attack by Using Consecutive Block Limits in Bitcoin |
 | [bach-2026-learning-probabilistic-filters](bach-2026-learning-probabilistic-filters.md) | Tier A (72/100, P09, 2026): Learning Probabilistic Filters with Strictly Proper Scoring Rules |
@@ -142,6 +144,8 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [bahrani-2024-transaction-fee-mechanism-2](bahrani-2024-transaction-fee-mechanism-2.md) | Tier A (74/100, P04, 2024): Transaction Fee Mechanism Design with Active Block Producers |
 | [bahrani-2024-undetectable-selfish-mining](bahrani-2024-undetectable-selfish-mining.md) | Tier A (78/100, P02, 2024): Undetectable Selfish Mining |
 | [bahrani-2025-selfish-mining-general](bahrani-2025-selfish-mining-general.md) | Tier A (75/100, P01, 2025): Selfish Mining Under General Stochastic Rewards |
+| [bai-2018-empirical-evaluation-tcn](bai-2018-empirical-evaluation-tcn.md) | Tier S (93/100, P09, 2018): An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling |
+| [bai-2019-deep-equilibrium](bai-2019-deep-equilibrium.md) | Tier S (93/100, P10, 2019): Deep Equilibrium Models |
 | [bai-2023-blockchain-mining-multiple](bai-2023-blockchain-mining-multiple.md) | Tier A (79/100, P02, 2023): Blockchain Mining With Multiple Selfish Miners |
 | [bai-2025-determining-blockchain-timing](bai-2025-determining-blockchain-timing.md) | Tier B (66/100, P04, 2025): Determining Blockchain Transaction Timing and Fee with Observable Mempools |
 | [bailey-2024-attack-via-difficulty](bailey-2024-attack-via-difficulty.md) | Tier B (66/100, P01, 2024): 51% Attack via Difficulty Increase with a Small Quantum Miner |
@@ -311,6 +315,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [capponi-2026-auctioning-time-mitigate](capponi-2026-auctioning-time-mitigate.md) | Tier B (68/100, P04, 2026): Auctioning Time to Mitigate Latency Races: Theory and Evidence from Blockchains |
 | [capponi-2026-price-discovery-decentralized](capponi-2026-price-discovery-decentralized.md) | Tier S (83/100, P04, 2026): Price Discovery on Decentralized Exchanges |
 | [capponi-2026-viability-blockchain-markets](capponi-2026-viability-blockchain-markets.md) | Tier A (70/100, P04, 2026): The Viability of Blockchain Markets under Discrete Clearing and Paid Priority |
+| [carandini-2012-normalization](carandini-2012-normalization.md) | Tier S (89/100, P10, 2012): Normalization as a canonical neural computation |
 | [cargo](cargo.md) | Reference record of The Cargo Book |
 | [cargo-deny](cargo-deny.md) | Reference record of cargo-deny |
 | [cargo-llvm-cov](cargo-llvm-cov.md) | Reference record of cargo-llvm-cov |
@@ -478,6 +483,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [fox-2023-censorship-resistance-chain](fox-2023-censorship-resistance-chain.md) | Tier A (78/100, P04, 2023): Censorship Resistance in On-Chain Auctions |
 | [franzoni-2021-atom-active-topology](franzoni-2021-atom-active-topology.md) | Tier A (74/100, P02, 2021): AToM: Active topology monitoring for the bitcoin peer-to-peer network |
 | [friederichs-2012-forecast-verification](friederichs-2012-forecast-verification.md) | Tier A (80/100, P09, 2012): Forecast verification for extreme value distributions with an application to probabilistic peak wind prediction |
+| [fritzke-1994-growing-neural-gas](fritzke-1994-growing-neural-gas.md) | Tier S (88/100, P09, 1994): A Growing Neural Gas Network Learns Topologies |
 | [fruth-2013-optimal-trade-execution](fruth-2013-optimal-trade-execution.md) | Tier A (78/100, P06, 2013): OPTIMAL TRADE EXECUTION AND PRICE MANIPULATION IN ORDER BOOKS WITH TIME‐VARYING LIQUIDITY |
 | [fu-2022-portfolio-liquidation-games](fu-2022-portfolio-liquidation-games.md) | Tier A (77/100, P06, 2022): Portfolio liquidation games with self‐exciting order flow |
 | [fu-2026-mean-field-game](fu-2026-mean-field-game.md) | Tier A (75/100, P06, 2026): A Mean-Field Game of Market Entry: Portfolio Liquidation with Trading Constraints |
@@ -537,6 +543,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [grunspan-2018-profitability-stubborn](grunspan-2018-profitability-stubborn.md) | Tier S (92/100, P02, 2018): On profitability of stubborn mining |
 | [grunspan-2018-profitability-trailing](grunspan-2018-profitability-trailing.md) | Tier S (92/100, P02, 2018): On Profitability of Trailing Mining |
 | [grzelak-2025-randomization-affine-pricing](grzelak-2025-randomization-affine-pricing.md) | Tier A (77/100, P05, 2025): On randomization of affine diffusion processes with application to pricing of options on VIX and S&P 500 |
+| [gu-2020-empirical-asset-pricing-ml](gu-2020-empirical-asset-pricing-ml.md) | Tier S (93/100, P09, 2020): Empirical Asset Pricing via Machine Learning |
 | [gualdi-2016-statistically-validated-risk](gualdi-2016-statistically-validated-risk.md) | Tier A (78/100, P06, 2016): Statistically validated network of portfolio overlaps and systemic risk |
 | [guillaume-2025-analytical-valuation-form](guillaume-2025-analytical-valuation-form.md) | Tier A (72/100, P05, 2025): Analytical valuation of a general form of barrier option with stochastic interest rate and jumps |
 | [guo-2022-bitcoin-latency-security](guo-2022-bitcoin-latency-security.md) | Tier S (93/100, P01, 2022): Bitcoin's Latency--Security Analysis Made Simple |
@@ -544,6 +551,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [h-2020-understanding-cryptocurrencies](h-2020-understanding-cryptocurrencies.md) | Tier A (82/100, P06, 2020): Understanding Cryptocurrencies |
 | [h-2024-centralized-exchanges-decentralized](h-2024-centralized-exchanges-decentralized.md) | Tier A (81/100, P06, 2024): Centralized exchanges vs. decentralized exchanges in cryptocurrency markets: A systematic literature review |
 | [h-2024-proportional-marginal-effects](h-2024-proportional-marginal-effects.md) | Tier A (77/100, P08, 2024): Proportional Marginal Effects for Global Sensitivity Analysis |
+| [ha-2017-hypernetworks](ha-2017-hypernetworks.md) | Tier S (92/100, P09, 2017): HyperNetworks |
 | [ha-2022-microeconomics-cryptocurrencies](ha-2022-microeconomics-cryptocurrencies.md) | Tier A (81/100, P01, 2022): The Microeconomics of Cryptocurrencies |
 | [haastrecht-2010-generic-pricing-inflation](haastrecht-2010-generic-pricing-inflation.md) | Tier A (75/100, P05, 2010): Generic pricing of FX, inflation and stock options under stochastic interest rates and stochastic volatility |
 | [hafner-2018-testing-bubbles-time](hafner-2018-testing-bubbles-time.md) | Tier A (79/100, P05, 2018): Testing for Bubbles in Cryptocurrencies with Time-Varying Volatility |
@@ -575,10 +583,12 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [hausken-2026-game-theoretic-model](hausken-2026-game-theoretic-model.md) | Tier A (70/100, P07, 2026): A game-theoretic model of cryptocurrencies, fiat currencies and assets |
 | [hautsch-2024-building-trust-takes](hautsch-2024-building-trust-takes.md) | Tier A (79/100, P04, 2024): Building trust takes time: limits to arbitrage for blockchain-based assets |
 | [he-2012-rollover-risk-credit](he-2012-rollover-risk-credit.md) | Tier A (82/100, P07, 2012): Rollover Risk and Credit Risk |
+| [he-2016-deep-residual-learning](he-2016-deep-residual-learning.md) | Tier S (95/100, P09, 2016): Deep Residual Learning for Image Recognition |
 | [he-2020-convergence-analysis-quasi](he-2020-convergence-analysis-quasi.md) | Tier A (71/100, P08, 2020): Convergence analysis of quasi-Monte Carlo sampling for quantile and expected shortfall |
 | [he-2021-risk-measures-robustness](he-2021-risk-measures-robustness.md) | Tier A (79/100, P09, 2021): Risk Measures: Robustness, Elicitability, and Backtesting |
 | [he-2021-sensitivity-estimation-conditional](he-2021-sensitivity-estimation-conditional.md) | Tier A (72/100, P08, 2021): Sensitivity estimation of conditional value at risk using randomized quasi-Monte Carlo |
 | [he-2023-robust-estimation-inference](he-2023-robust-estimation-inference.md) | Tier A (76/100, P09, 2023): Robust estimation and inference for expected shortfall regression with many regressors |
+| [heeger-1992-normalization](heeger-1992-normalization.md) | Tier S (86/100, P10, 1992): Normalization of cell responses in cat striate cortex |
 | [heilman-2015-eclipse-attacks-bitcoin-p2p](heilman-2015-eclipse-attacks-bitcoin-p2p.md) | Tier S (95/100, P02, 2015): Eclipse Attacks on Bitcoin's Peer-to-Peer Network |
 | [heinrich-2024-validation-point-process](heinrich-2024-validation-point-process.md) | Tier A (76/100, P09, 2024): Validation of point process predictions with proper scoring rules |
 | [helou-2023-physical-economic-viability](helou-2023-physical-economic-viability.md) | Tier S (93/100, P03, 2023): Physical and Economic Viability of Cryptocurrency Mining for Provision of Frequency Regulation: A Real-World Texas Case Study |
@@ -596,8 +606,11 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [hirsch-2026-probabilistic-forecasting-day](hirsch-2026-probabilistic-forecasting-day.md) | Tier A (72/100, P09, 2026): Probabilistic Forecasting for Day-ahead Electricity Prices, Battery Trading Strategies and the Economic Evaluation of Predictive Accuracy |
 | [hitaj-2018-lambda-value-risk](hitaj-2018-lambda-value-risk.md) | Tier A (76/100, P09, 2018): Lambda Value at Risk and Regulatory Capital: A Dynamic Approach to Tail Risk |
 | [ho-2026-quasi-monte-carlo](ho-2026-quasi-monte-carlo.md) | Tier A (72/100, P08, 2026): Quasi-Monte Carlo with One Categorical Variable |
+| [hochreiter-1997-long-short-term-memory](hochreiter-1997-long-short-term-memory.md) | Tier S (91/100, P09, 1997): Long Short-Term Memory |
 | [hoffmann-2022-challenges-proof-useful](hoffmann-2022-challenges-proof-useful.md) | Tier A (78/100, P01, 2022): Challenges of Proof-of-Useful-Work (PoUW) |
 | [homoliak-2020-security-reference-toward](homoliak-2020-security-reference-toward.md) | Tier A (80/100, P02, 2020): The Security Reference Architecture for Blockchains: Toward a Standardized Model for Studying Vulnerabilities, Threats, and Defenses |
+| [hopfield-1982-neural-networks](hopfield-1982-neural-networks.md) | Tier S (92/100, P10, 1982): Neural networks and physical systems with emergent collective computational abilities |
+| [hopfield-1984-graded-response](hopfield-1984-graded-response.md) | Tier S (91/100, P10, 1984): Neurons with graded response have collective computational properties like those of two-state neurons |
 | [horst-2024-optimal-trade-execution](horst-2024-optimal-trade-execution.md) | Tier A (77/100, P06, 2024): Optimal trade execution under small market impact and portfolio liquidation with semimartingale strategies |
 | [hossain-2025-unraveling-ethereum-mempool](hossain-2025-unraveling-ethereum-mempool.md) | Tier A (77/100, P04, 2025): Unraveling Ethereum’s Mempool: The Impact of Fee Fairness, Transaction Prioritization, and Consensus Efficiency |
 | [hou-2021-squirrl-automating-attack](hou-2021-squirrl-automating-attack.md) | Tier S (83/100, P02, 2021): SquirRL: Automating Attack Analysis on Blockchain Incentive Mechanisms with Deep Reinforcement Learning |
@@ -633,6 +646,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [ivan-2026-reliable-value-risk](ivan-2026-reliable-value-risk.md) | Tier A (73/100, P09, 2026): Reliable value at risk estimation with conformal prediction |
 | [jab-2023-energy-cost-efficiency](jab-2023-energy-cost-efficiency.md) | Tier A (77/100, P03, 2023): Energy and cost efficiency of Bitcoin mining endeavor |
 | [jackson-2021-systemic-risk-financial](jackson-2021-systemic-risk-financial.md) | Tier A (81/100, P06, 2021): Systemic Risk in Financial Networks: A Survey |
+| [jacobs-1991-adaptive-mixtures-local-experts](jacobs-1991-adaptive-mixtures-local-experts.md) | Tier S (88/100, P09, 1991): Adaptive Mixtures of Local Experts |
 | [jafari-2025-energy-economic-environmental](jafari-2025-energy-economic-environmental.md) | Tier A (82/100, P03, 2025): Energy, economic and environmental impacts of cryptocurrency mining: a review of sustainable integration pathways in power systems |
 | [jain-2023-blockchain-transaction-fee](jain-2023-blockchain-transaction-fee.md) | Tier A (82/100, P04, 2023): Blockchain transaction fee and Ethereum Merge |
 | [jain-2026-empirical-bernstein-betting](jain-2026-empirical-bernstein-betting.md) | Tier A (78/100, P08, 2026): Empirical Bernstein and betting confidence intervals for randomized quasi-Monte Carlo |
@@ -680,6 +694,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [kim-2024-does-higher-hashrate](kim-2024-does-higher-hashrate.md) | Tier A (81/100, P01, 2024): Does a higher hashrate strengthen Bitcoin network security? |
 | [kim-2025-mind-gap-mining](kim-2025-mind-gap-mining.md) | Tier A (75/100, P01, 2025): Mind the gap in the mining game |
 | [kim-2026-reviewing-socio-technical](kim-2026-reviewing-socio-technical.md) | Tier S (87/100, P03, 2026): Reviewing the socio-technical dynamics of AI, data centers and digitalization on energy and the environment |
+| [kipf-2017-semi-supervised-gcn](kipf-2017-semi-supervised-gcn.md) | Tier S (94/100, P09, 2017): Semi-Supervised Classification with Graph Convolutional Networks |
 | [kirk-2024-improved-halton-sequence](kirk-2024-improved-halton-sequence.md) | Tier A (77/100, P08, 2024): An Improved Halton Sequence for Implementation in Quasi-Monte Carlo Methods |
 | [klages-2020-stablecoins-economic-risk](klages-2020-stablecoins-economic-risk.md) | Tier A (80/100, P07, 2020): Stablecoins 2.0: Economic Foundations and Risk-based Models |
 | [klages-2022-while-stability-lasts](klages-2022-while-stability-lasts.md) | Tier A (80/100, P06, 2022): While stability lasts: A stochastic model of noncustodial stablecoins |
@@ -687,6 +702,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [klonsky-2024-campbell-law-explains](klonsky-2024-campbell-law-explains.md) | Tier A (76/100, P10, 2024): Campbell’s Law Explains the Replication Crisis: Pre-Registration Badges Are History Repeating |
 | [knittel-2025-flexible-data-centers](knittel-2025-flexible-data-centers.md) | Tier A (79/100, P03, 2025): Flexible Data Centers and the Grid: Lower Costs, Higher Emissions? |
 | [kock-2011-forecasting-oracle-efficient](kock-2011-forecasting-oracle-efficient.md) | Tier B (61/100, P09, 2011): Forecasting and Oracle Efficient Econometrics |
+| [kohonen-1982-self-organized-feature-maps](kohonen-1982-self-organized-feature-maps.md) | Tier S (87/100, P09, 1982): Self-organized formation of topologically correct feature maps |
 | [kokoris-2016-enhancing-bitcoin-security](kokoris-2016-enhancing-bitcoin-security.md) | Tier A (78/100, P01, 2016): Enhancing Bitcoin Security and Performance with Strong Consistency via Collective Signing |
 | [konakli-2016-global-sensitivity-analysis](konakli-2016-global-sensitivity-analysis.md) | Tier A (74/100, P08, 2016): Global sensitivity analysis using low-rank tensor approximations |
 | [kong-2026-spot-bitcoin-etf](kong-2026-spot-bitcoin-etf.md) | Tier A (70/100, P07, 2026): The spot Bitcoin ETF as constitutional co-optation: property, governance, and jurisdiction |
@@ -738,6 +754,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [law-2015-simulation-modeling-analysis](law-2015-simulation-modeling-analysis.md) | Tier S (85/100, P10, 2015): Simulation Modeling and Analysis |
 | [lazar-2020-forecasting-risk-measures](lazar-2020-forecasting-risk-measures.md) | Tier A (81/100, P09, 2020): Forecasting risk measures using intraday data in a generalized autoregressive score framework |
 | [lazar-2024-estimation-value-risk](lazar-2024-estimation-value-risk.md) | Tier A (77/100, P09, 2024): On the estimation of Value-at-Risk and Expected Shortfall at extreme levels |
+| [lecun-1998-gradient-based-learning](lecun-1998-gradient-based-learning.md) | Tier S (91/100, P09, 1998): Gradient-based learning applied to document recognition |
 | [lee-2020-dynamics-aggressive-order](lee-2020-dynamics-aggressive-order.md) | Tier A (73/100, P06, 2020): The dynamics of the aggressive order during a crisis |
 | [lee-2022-multi-step-reflection](lee-2022-multi-step-reflection.md) | Tier A (75/100, P05, 2022): Multi‐step reflection principle and barrier options |
 | [lee-2024-variance-decomposition-return](lee-2024-variance-decomposition-return.md) | Tier A (75/100, P06, 2024): Variance Decomposition and Cryptocurrency Return Prediction |
@@ -768,6 +785,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [li-2026-sok-stablecoins-retail](li-2026-sok-stablecoins-retail.md) | Tier A (77/100, P04, 2026): SoK: Stablecoins in Retail Payments |
 | [liao-2017-incentivizing-blockchain-forks](liao-2017-incentivizing-blockchain-forks.md) | Tier S (89/100, P02, 2017): Incentivizing Blockchain Forks via Whale Transactions |
 | [lilburne-2009-sensitivity-analysis-spatial](lilburne-2009-sensitivity-analysis-spatial.md) | Tier A (80/100, P08, 2009): Sensitivity analysis of spatial models |
+| [lillicrap-2016-feedback-alignment](lillicrap-2016-feedback-alignment.md) | Tier S (93/100, P10, 2016): Random synaptic feedback weights support error backpropagation for deep learning |
 | [lin-2014-accuracy-bias-experts](lin-2014-accuracy-bias-experts.md) | Tier A (71/100, P09, 2014): Accuracy and bias of experts’ adjusted forecasts |
 | [lin-2021-measuring-decentralization](lin-2021-measuring-decentralization.md) | Tier A (81/100, P02, 2021): Measuring Decentralization in Bitcoin and Ethereum using Multiple Metrics and Granularities |
 | [lin-2023-adapting-datacenter-capacity](lin-2023-adapting-datacenter-capacity.md) | Tier A (81/100, P03, 2023): Adapting Datacenter Capacity for Greener Datacenters and Grid |
@@ -784,6 +802,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [liu-2023-modeling-exchange-rate](liu-2023-modeling-exchange-rate.md) | Tier A (70/100, P05, 2023): Modeling exchange rate volatility under jump process and application analysis |
 | [liu-2023-there-more-bitcoin](liu-2023-there-more-bitcoin.md) | Tier A (77/100, P03, 2023): Is there more to bitcoin mining than carbon emissions? |
 | [liu-2024-conditional-quasi-monte](liu-2024-conditional-quasi-monte.md) | Tier A (73/100, P08, 2024): Conditional Quasi-Monte Carlo with Constrained Active Subspaces |
+| [liu-2025-kan-kolmogorov-arnold-networks](liu-2025-kan-kolmogorov-arnold-networks.md) | Tier S (92/100, P09, 2025): KAN: Kolmogorov-Arnold Networks |
 | [liu-2025-randomized-quasi-monte](liu-2025-randomized-quasi-monte.md) | Tier A (79/100, P08, 2025): Randomized quasi-Monte Carlo and Owen’s boundary growth condition: a spectral analysis |
 | [lockhart-2025-betting-everything](lockhart-2025-betting-everything.md) | Tier A (71/100, P07, 2025): Betting on Everything |
 | [long-2023-dynamic-mining-interval](long-2023-dynamic-mining-interval.md) | Tier A (71/100, P01, 2023): Dynamic Mining Interval to Improve Blockchain Throughput |
@@ -817,6 +836,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [mazorra-2022-price-mev-towards](mazorra-2022-price-mev-towards.md) | Tier A (80/100, P04, 2022): Price of MEV: Towards a Game Theoretical Approach to MEV |
 | [mazorra-2026-timing-games-probabilistic](mazorra-2026-timing-games-probabilistic.md) | Tier A (70/100, P04, 2026): Timing Games: Probabilistic backrunning and spam |
 | [mazur-2025-spot-bitcoin-etfs](mazur-2025-spot-bitcoin-etfs.md) | Tier S (96/100, P07, 2025): Spot Bitcoin ETFs: The Effect of Fund Flows on Bitcoin Price Formation |
+| [mcclelland-1995-complementary-learning](mcclelland-1995-complementary-learning.md) | Tier S (87/100, P09, 1995): Why there are complementary learning systems in the hippocampus and neocortex: Insights from the successes and failures of... |
 | [mccorry-2019-smart-contracts-bribing](mccorry-2019-smart-contracts-bribing.md) | Tier S (90/100, P02, 2019): Smart Contracts for Bribing Miners |
 | [mcdonald-2023-economics-open-source](mcdonald-2023-economics-open-source.md) | Tier A (82/100, P03, 2023): Economics of Open-Source Solar Photovoltaic Powered Cryptocurrency Mining |
 | [mcintosh-1992-qualitative-forecast-two](mcintosh-1992-qualitative-forecast-two.md) | Tier A (71/100, P09, 1992): Qualitative Forecast Evaluation: A Comparison of Two Performance Measures |
@@ -841,8 +861,10 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [miller-2015-shadow-bitcoin-scalable-simulation](miller-2015-shadow-bitcoin-scalable-simulation.md) | Tier S (85/100, P10, 2015): Shadow-Bitcoin: Scalable Simulation via Direct Execution of Multi-threaded Applications |
 | [miller-2026-price-efficiency](miller-2026-price-efficiency.md) | Tier A (73/100, P06, 2026): Price Efficiency of Cryptocurrencies |
 | [mirkin-2020-bdos-blockchain-denial](mirkin-2020-bdos-blockchain-denial.md) | Tier A (82/100, P01, 2020): BDoS: Blockchain Denial-of-Service |
+| [mnih-2015-human-level-control-dqn](mnih-2015-human-level-control-dqn.md) | Tier S (89/100, P06, 2015): Human-level control through deep reinforcement learning |
 | [mohamed-2026-flexible-load-management](mohamed-2026-flexible-load-management.md) | Tier A (79/100, P03, 2026): Flexible Load Management in Virtual Power Plants: Research Advances, Challenges, and Outlooks |
 | [mohan-2024-blockchains-mev-knapsack](mohan-2024-blockchains-mev-knapsack.md) | Tier A (71/100, P04, 2024): Blockchains, MEV and the knapsack problem: a primer |
+| [moody-2001-direct-reinforcement](moody-2001-direct-reinforcement.md) | Tier S (87/100, P06, 2001): Learning to trade via direct reinforcement |
 | [moon-2026-execution-aware-filtering](moon-2026-execution-aware-filtering.md) | Tier A (72/100, P06, 2026): Execution-Aware Filtering of Bellman-Ford Cryptocurrency Arbitrage Candidates Using a Financial-Feature-Augmented Temporal Graph Neural Network |
 | [morgan-2021-spacefillr-space-filling](morgan-2021-spacefillr-space-filling.md) | Tier A (73/100, P08, 2021): spacefillr: Space-Filling Random and Quasi-Random Sequences |
 | [morgan-2023-systemic-stablecoin-brave](morgan-2023-systemic-stablecoin-brave.md) | Tier A (77/100, P07, 2023): Systemic stablecoin and the brave new world of digital money |
@@ -867,6 +889,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [nguyen-2019-proof-stake-consensus](nguyen-2019-proof-stake-consensus.md) | Tier S (89/100, P01, 2019): Proof-of-Stake Consensus Mechanisms for Future Blockchain Networks: Fundamentals, Applications and Opportunities |
 | [nicolas-2020-blockchain-system-defensive](nicolas-2020-blockchain-system-defensive.md) | Tier A (79/100, P02, 2020): Blockchain System Defensive Overview for Double-Spend and Selfish Mining Attacks: A Systematic Approach |
 | [nicolas-2026-bitcoin-hedge-against](nicolas-2026-bitcoin-hedge-against.md) | Tier A (71/100, P05, 2026): Is bitcoin a hedge against central banking? Evidence from AI-driven monetary policy expectations |
+| [nie-2023-time-series-64-words-patchtst](nie-2023-time-series-64-words-patchtst.md) | Tier S (94/100, P09, 2023): A Time Series is Worth 64 Words: Long-term Forecasting with Transformers |
 | [nir-2018-chacha20-poly1305-ietf](nir-2018-chacha20-poly1305-ietf.md) | Tier S (91/100, P10, 2018): ChaCha20 and Poly1305 for IETF Protocols |
 | [noda-2020-economic-analysis-difficulty](noda-2020-economic-analysis-difficulty.md) | Tier S (90/100, P01, 2020): An Economic Analysis of Difficulty Adjustment Algorithms in Proof-of-Work Blockchain Systems |
 | [nong-2026-valuing-digital-asset](nong-2026-valuing-digital-asset.md) | Tier A (73/100, P07, 2026): Valuing Digital Asset Treasury Companies: Integrating Augmented CAPM and Machine Learning in MicroStrategy |
@@ -876,6 +899,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [obizhaeva-2012-optimal-trading-strategy](obizhaeva-2012-optimal-trading-strategy.md) | Tier S (97/100, P06, 2012): Optimal trading strategy and supply/demand dynamics |
 | [ocean-2024-datum-decentralized-template-protocol](ocean-2024-datum-decentralized-template-protocol.md) | Tier S (88/100, P02, 2024): DATUM: Decentralized Alternative Templates for Universal Mining |
 | [oecd-2024-global-debt-report](oecd-2024-global-debt-report.md) | Tier A (79/100, P07, 2024): Global Debt Report 2024: Bond Markets in a High-debt Environment |
+| [oja-1982-simplified-neuron-pca](oja-1982-simplified-neuron-pca.md) | Tier S (86/100, P09, 1982): Simplified neuron model as a principal component analyzer |
 | [okonkwo-2026-beyond-value-risk](okonkwo-2026-beyond-value-risk.md) | Tier A (73/100, P09, 2026): Beyond Value-at-Risk: Expected Shortfall, Tail Dependence, and the Changing Architecture of Market Risk Measurement |
 | [okorie-2024-electricity-cryptocurrency](okorie-2024-electricity-cryptocurrency.md) | Tier A (78/100, P03, 2024): Electricity and cryptocurrency mining: An empirical contribution |
 | [olanrewaju-2024-engineering-solutions-data](olanrewaju-2024-engineering-solutions-data.md) | Tier A (79/100, P03, 2024): Engineering solutions for clean energy: Optimizing renewable energy systems with advanced data analytics |
@@ -910,6 +934,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [piet-2022-extracting-godl-sic](piet-2022-extracting-godl-sic.md) | Tier A (74/100, P04, 2022): Extracting Godl (sic) from the Salt Mines: Ethereum Miners Extracting Value |
 | [pietrzak-2019-proofs-catalytic-space](pietrzak-2019-proofs-catalytic-space.md) | Tier A (74/100, P01, 2019): Proofs of Catalytic Space |
 | [pindza-2024-neural-network-valuing](pindza-2024-neural-network-valuing.md) | Tier A (74/100, P05, 2024): Neural Network for Valuing Bitcoin Options Under Jump-Diffusion and Market Sentiment Model |
+| [pineda-1987-recurrent](pineda-1987-recurrent.md) | Tier S (90/100, P10, 1987): Generalization of back-propagation to recurrent neural networks |
 | [pinto-2025-high-frequency-dynamics](pinto-2025-high-frequency-dynamics.md) | Tier A (74/100, P05, 2025): High-frequency dynamics of Bitcoin futures: An examination of market microstructure |
 | [pircher-2025-repowering-hydro-improving](pircher-2025-repowering-hydro-improving.md) | Tier A (74/100, P03, 2025): Repowering Hydro: Improving business cases in Austria with Bitcoin mining |
 | [podhorsky-2023-taxing-bitcoin-difficulty](podhorsky-2023-taxing-bitcoin-difficulty.md) | Tier S (88/100, P03, 2023): Taxing bitcoin: Incentivizing the difficulty adjustment mechanism to reduce electricity usage |
@@ -964,6 +989,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [rudd-2023-bitcoin-its-energy](rudd-2023-bitcoin-its-energy.md) | Tier S (85/100, P03, 2023): Bitcoin and Its Energy, Environmental, and Social Impacts: An Assessment of Key Research Needs in the Mining Sector |
 | [rudd-2025-bitcoin-supply-demand](rudd-2025-bitcoin-supply-demand.md) | Tier A (74/100, P07, 2025): Bitcoin Supply, Demand, and Price Dynamics |
 | [rukhiran-2024-sustainable-optimizing-proof](rukhiran-2024-sustainable-optimizing-proof.md) | Tier A (80/100, P03, 2024): Sustainable Optimizing Performance and Energy Efficiency in Proof of Work Blockchain: A Multilinear Regression Approach |
+| [rumelhart-1986-backpropagating-errors](rumelhart-1986-backpropagating-errors.md) | Tier S (89/100, P09, 1986): Learning representations by back-propagating errors |
 | [rust-language](rust-language.md) | Reference record of The Rust Reference |
 | [rustfmt](rustfmt.md) | Reference record of rustfmt |
 | [rustup](rustup.md) | Reference record of The rustup book |
@@ -1010,6 +1036,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [shao-2026-pricing-settlement-priority](shao-2026-pricing-settlement-priority.md) | Tier A (70/100, P04, 2026): Pricing Settlement Priority: Structural Evidence from Bitcoin Transaction Fees |
 | [sharma-2019-high-performance-computing](sharma-2019-high-performance-computing.md) | Tier A (72/100, P03, 2019): High Performance Computing in Cloud Environment |
 | [sharma-2026-decoding-market-voices](sharma-2026-decoding-market-voices.md) | Tier A (75/100, P06, 2026): Decoding Market Voices: Beyond the Charts Analysis of Cryptocurrency Market Microstructure |
+| [shazeer-2017-sparsely-gated-moe](shazeer-2017-sparsely-gated-moe.md) | Tier S (93/100, P09, 2017): Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer |
 | [shellcheck](shellcheck.md) | Reference record of ShellCheck |
 | [shen-2025-blockchain-consensus-mechanisms](shen-2025-blockchain-consensus-mechanisms.md) | Tier A (79/100, P04, 2025): Blockchain Consensus Mechanisms: A Comprehensive Review and Performance Analysis Framework |
 | [sheraz-2020-bitcoin-cash-stochastic](sheraz-2020-bitcoin-cash-stochastic.md) | Tier A (72/100, P05, 2020): Bitcoin Cash: Stochastic Models of Fat-Tail Returns and Risk Modeling |
@@ -1098,6 +1125,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [vajda-2026-optimization-artillery-fire](vajda-2026-optimization-artillery-fire.md) | Tier A (70/100, P10, 2026): Optimization of artillery fire effectiveness using the Monte Carlo simulation method |
 | [valastro-2024-did-superbowl-curse](valastro-2024-did-superbowl-curse.md) | Tier A (70/100, P07, 2024): Did the Superbowl Ad Curse Heighten Defined Contribution Plan Fiduciary Duties?: Deciphering the Legal and Ethical Landscape of Cryptocurrency... |
 | [valta-2016-strategic-default-debt](valta-2016-strategic-default-debt.md) | Tier A (78/100, P07, 2016): Strategic Default, Debt Structure, and Stock Returns |
+| [vaswani-2017-attention-is-all-you-need](vaswani-2017-attention-is-all-you-need.md) | Tier S (94/100, P09, 2017): Attention Is All You Need |
 | [veiga-2014-global-sensitivity-analysis](veiga-2014-global-sensitivity-analysis.md) | Tier A (81/100, P08, 2014): Global sensitivity analysis with dependence measures |
 | [veiga-2021-kernel-anova-decomposition](veiga-2021-kernel-anova-decomposition.md) | Tier A (74/100, P08, 2021): Kernel-based ANOVA decomposition and Shapley effects -- Application to global sensitivity analysis |
 | [velick-2023-renewable-energy-transition](velick-2023-renewable-energy-transition.md) | Tier A (82/100, P03, 2023): Renewable Energy Transition Facilitated by Bitcoin |
@@ -1114,6 +1142,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [vukoli-2016-quest-scalable-blockchain](vukoli-2016-quest-scalable-blockchain.md) | Tier S (85/100, P01, 2016): The Quest for Scalable Blockchain Fabric: Proof-of-Work vs. BFT Replication |
 | [vyzovitis-2020-gossipsub-attack-resilient](vyzovitis-2020-gossipsub-attack-resilient.md) | Tier A (74/100, P02, 2020): GossipSub: Attack-Resilient Message Propagation in the Filecoin and ETH2.0 Networks |
 | [waghmare-2025-proper-scoring-rules](waghmare-2025-proper-scoring-rules.md) | Tier A (82/100, P09, 2025): Proper Scoring Rules for Estimation and Forecast Evaluation |
+| [waibel-1989-time-delay-neural-networks](waibel-1989-time-delay-neural-networks.md) | Tier S (86/100, P09, 1989): Phoneme recognition using time-delay neural networks |
 | [wang-2007-three-essays-corporate](wang-2007-three-essays-corporate.md) | Tier A (72/100, P07, 2007): Three essays on corporate debt, capital structure and managerial entrenchment |
 | [wang-2019-survey-consensus-mechanisms](wang-2019-survey-consensus-mechanisms.md) | Tier S (87/100, P02, 2019): A Survey on Consensus Mechanisms and Mining Strategy Management in Blockchain Networks |
 | [wang-2020-measurement-analysis-bitcoin](wang-2020-measurement-analysis-bitcoin.md) | Tier A (80/100, P02, 2020): Measurement and Analysis of the Bitcoin Networks: A View from Mining Pools |
@@ -1126,6 +1155,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [wang-2026-evaluation-two-vulnerable](wang-2026-evaluation-two-vulnerable.md) | Tier A (71/100, P05, 2026): The evaluation of two vulnerable powered options under a general stochastic volatility jump diffusion model using a Laplace–Fourier transform |
 | [wang-2026-framework-combined-transaction](wang-2026-framework-combined-transaction.md) | Tier A (70/100, P04, 2026): A Framework for Combined Transaction Posting and Pricing for Layer 2 Blockchains |
 | [wang-2026-semi-closed-form](wang-2026-semi-closed-form.md) | Tier A (72/100, P05, 2026): Semi-Closed-Form Pricing of Vulnerable Geometric Asian Options Under a Three-Factor Stochastic Volatility Jump-Diffusion Model with Stochastic Interest Rates |
+| [watkins-1992-q-learning](watkins-1992-q-learning.md) | Tier S (89/100, P06, 1992): Q-learning |
 | [webster-2023-handbook-price-impact](webster-2023-handbook-price-impact.md) | Tier A (80/100, P06, 2023): Handbook of Price Impact Modeling |
 | [wei-2020-multi-stage-sensitivity](wei-2020-multi-stage-sensitivity.md) | Tier A (77/100, P08, 2020): Multi-stage Sensitivity Analysis of Distributed Energy Systems: A Variance-based Sobol Method |
 | [weintraub-2022-flash-bot-pan](weintraub-2022-flash-bot-pan.md) | Tier S (83/100, P04, 2022): A flash(bot) in the pan: measuring maximal extractable value in private pools |
@@ -1136,6 +1166,7 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [wiedenmann-2026-bitcoin-ordinals-analysis](wiedenmann-2026-bitcoin-ordinals-analysis.md) | Tier A (79/100, P04, 2026): Bitcoin Ordinals and Inscriptions An Analysis of Bitcoin’s Evolving Network Dynamics |
 | [wijewardhana-2024-examining-attacks-proof](wijewardhana-2024-examining-attacks-proof.md) | Tier A (72/100, P02, 2024): Examining Attacks on Consensus and Incentive Systems in Proof-of-Work Blockchains: A Systematic Literature Review |
 | [williams-2026-power-flexible-data](williams-2026-power-flexible-data.md) | Tier A (77/100, P03, 2026): Power-Flexible AI Data Centers: A New Paradigm for Grid-Responsive Compute |
+| [winston-2020-monotone-equilibrium](winston-2020-monotone-equilibrium.md) | Tier S (91/100, P10, 2020): Monotone operator equilibrium networks |
 | [winzer-2019-temporary-censorship-attacks](winzer-2019-temporary-censorship-attacks.md) | Tier S (90/100, P02, 2019): Temporary Censorship Attacks in the Presence of Rational Miners |
 | [woebbeking-2021-cryptocurrency-volatility](woebbeking-2021-cryptocurrency-volatility.md) | Tier A (77/100, P05, 2021): Cryptocurrency volatility markets |
 | [wong-2026-pricing-corporate-debt](wong-2026-pricing-corporate-debt.md) | Tier B (69/100, P07, 2026): The pricing of corporate debt and related issues |
@@ -1183,9 +1214,11 @@ Table 1 maps each entry of this directory to its evaluation tier, domain pillar,
 | [zarinelli-2015-beyond-square-root-impact](zarinelli-2015-beyond-square-root-impact.md) | Tier S (94/100, P06, 2015): Beyond the Square Root: Evidence for Logarithmic Dependence of Market Impact on Size and Participation Rate |
 | [zawy12-2018-lwma-difficulty-algorithms](zawy12-2018-lwma-difficulty-algorithms.md) | Tier B (68/100, P01, 2018): Linearly Weighted Moving Average (LWMA) Difficulty Algorithms and Timestamp Manipulation Corpus |
 | [zeng-2019-seele-new-anti](zeng-2019-seele-new-anti.md) | Tier A (72/100, P01, 2019): Seele's New Anti-ASIC Consensus Algorithm with Emphasis on Matrix Computation |
+| [zeng-2023-transformers-effective-time-series](zeng-2023-transformers-effective-time-series.md) | Tier S (96/100, P09, 2023): Are Transformers Effective for Time Series Forecasting? |
 | [zhang-2012-fast-fourier-transform](zhang-2012-fast-fourier-transform.md) | Tier A (72/100, P05, 2012): A Fast Fourier Transform Technique for Pricing European Options with Stochastic Volatility and Jump Risk |
 | [zhang-2015-markov-chain-approximation](zhang-2015-markov-chain-approximation.md) | Tier A (71/100, P05, 2015): Markov Chain Approximation Method for Pricing Barrier Options with Stochastic Volatility and Jump |
 | [zhang-2019-lay-down-common](zhang-2019-lay-down-common.md) | Tier S (97/100, P02, 2019): Lay Down the Common Metrics: Evaluating Proof-of-Work Consensus Protocols' Security |
+| [zhang-2020-deep-learning-portfolio-optimization](zhang-2020-deep-learning-portfolio-optimization.md) | Tier S (88/100, P06, 2020): Deep Learning for Portfolio Optimization |
 | [zhang-2020-load-probability-density](zhang-2020-load-probability-density.md) | Tier A (77/100, P09, 2020): Load probability density forecasting by transforming and combining quantile forecasts |
 | [zhang-2022-jump-not-jump](zhang-2022-jump-not-jump.md) | Tier A (72/100, P05, 2022): To jump or not to jump: momentum of jumps in crude oil price volatility prediction |
 | [zhang-2022-sok-blockchain-decentralization](zhang-2022-sok-blockchain-decentralization.md) | Tier A (73/100, P04, 2022): SoK: Blockchain Decentralization |

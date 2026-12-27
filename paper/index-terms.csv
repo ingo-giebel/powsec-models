@@ -50,6 +50,7 @@ Equilibrium network;;equilibrium network|equilibrium networks|equilibrium neural
 ETF, fund;;ETF|investment funds|spot funds|creations|redemptions
 Exposure, share held;;share held|exposure
 False alarm;;false alarm|false alarms
+Fast weights, Hebbian trace;;fast weights|fast-weight|Oja
 Feedback alignment;;feedback alignment
 Fees;;fees
 Financial conditions index (NFCI);;NFCI|National Financial Conditions
@@ -72,12 +73,14 @@ Herding;;herding|herd
 Hidden test years;;looked at once|scored once
 Hindsight, look-ahead;;hindsight|look-ahead
 Horizon;;horizon
+Hypernetwork;;hypernetwork|hypernetworks
 Implied volatility;;implied volatility|expected volatility
 Independent cases;;independent cases|independent evidence|independent months
 Industry;;industries
 Input, feature;;inputs
 Joint model;;joint model
 Kelly’s formula;;Kelly
+Kolmogorov-Arnold network (KAN);;Kolmogorov-Arnold|KAN|KANs
 Layer;;layer|layers
 Leading model;;leading model
 Learned rhythm;;learned rhythm|rhythm
@@ -91,6 +94,7 @@ Market stress;;market stress|stress index
 Market value to realized value (MVRV);;MVRV|purchase value
 Median;;median
 Miner, mining pool;;miners|mining pool|mining pools
+Mixture of experts (MoE);;mixture of experts|mixtures of local experts|sparsely-gated
 Model;;
 Momentum, trend;;momentum|trend
 Monte Carlo simulation;;Monte Carlo|random numbers|simulated paths
@@ -114,15 +118,17 @@ p-value;;p$-value|p$-values|$p
 QLIKE;;QLIKE
 Random walk;;random walk|no change
 Real interest rate;;real short rate|real interest rate|real rates
-Recurrent network (GRU);;recurrent network|GRU
+Recurrent network (GRU, LSTM);Recurrent network (GRU);recurrent network|GRU|LSTM|long short-term memory
 Regime;;regime|calm and wild
 Regression;;regression
+Reinforcement learning, Q-learning;;Q-learning|direct reinforcement|DQN
 Reservoir computing;;reservoir
 Return;;30-day return|daily return
 Rewiring (dynamic sparse training);;rewiring|rewires
 Ridge regression;;ridge
 Risk appetite;;
 Selfish mining;;selfish
+Self-organizing map (Kohonen);;self-organizing map|Kohonen|growing neural gas
 Shapley value;;Shapley
 Sharpe ratio;;Sharpe
 Significant;;significant|significance
@@ -139,6 +145,7 @@ Survivorship bias;;survivors|still quoted|still traded
 Swing, volatility;;swing|swings|volatility
 Tail risk;;tail risk|worst months|worst 5%
 Tanh, sigmoid;;tanh|sigmoid
+Time-delay network (TDNN, TCN);;time-delay|TDNN|TCN
 Time series;;time series
 Transformer, attention;;transformer|transformers|attention
 Treasury bills;;Treasury bills
