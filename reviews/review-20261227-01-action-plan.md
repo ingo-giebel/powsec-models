@@ -1,0 +1,716 @@
+---
+title: "Action plan for review 2026-12-27-01"
+document_type: "operations-guide"
+status: "current"
+version: "0.1.0"
+language: "en-US"
+author: "Claude Opus 5.6"
+owner: "PoW Security Models"
+last_updated: "2026-12-27"
+design_authority: "Ingo Giebel"
+parent: "README.md"
+---
+# Action plan for review 2026-12-27-01
+
+This plan groups the 47 findings of [review-20261227-01](review-20261227-01.md) into 10 action packages and lists 9 decisions. It proposes work; creating it authorizes no implementation and closes no finding.
+
+## 1. Plan header
+
+Listing 1 names the parent review and the commit on which the plan was written.
+
+~~~yaml
+action_plan_id: "review-20261227-01-action-plan"
+parent_review: "review-20261227-01.md"
+created_date: "2026-12-27"
+design_authority: "Ingo Giebel"
+assessed_commit: "023583ce464d182b62b11c8773a2ea210cae4320"
+planning_baseline: "023583ce464d182b62b11c8773a2ea210cae4320"
+target_release: "v2.2.0"
+plan_status: "open"
+~~~
+
+**Listing 1.** Action-plan header record; `plan_status` is `open`, `in-progress`, or `done`.
+
+**Permitted scope.** After approval, a package may change its affected and proposed paths and the documents that quote their numbers. Sealed plans, results, and receipts of finished rounds stay unchanged; a correction to them is recorded as an amendment next to the original. Implementation is not authorized until the design authority has decided the finding and the decisions that the package waits for.
+
+**Shared file.** Most packages edit `paper/paper.qmd`. They should land one after the other. The PDF is rebuilt once in `AP-09` and once more for the tag in `AP-10`.
+
+## 2. Design-authority decisions
+
+Each decision below gives the alternatives, a recommendation, the consequence for compatibility, and the packages that wait for it.
+
+### 2.1 D-01 — Reference state of the switched-off block-production link
+
+The present counterfactual changes the level of difficulty together with its timing. Option A changes only the switched-off arm and needs one rerun of the ablation and of the five Round 14 cells. Option B also changes every published run with all links on. Option C needs no rerun but gives up a published result.
+
+**Recommendation.** Option A. It matches the description in the paper and leaves the main results untouched.
+
+**Compatibility.** The attribution table, one figure, and the collapse rates without links change; the file format stays the same.
+
+**Waiting packages.** `AP-02`.
+
+~~~yaml
+decision_id: "D-01"
+title: "Reference state of the switched-off block-production link"
+related_findings:
+  - "F-01"
+  - "F-06"
+options_summary: "A: anchor the smooth proxy at the hashrate implied by the opening difficulty and rerun. B: set the opening difficulty to match the initial fleet. C: keep the code, disclose the 14.6% surplus, and withdraw the attributions to block production."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.2 D-02 — Counterfactual for the switched-off fee link
+
+Without elastic demand and eviction, the queue and its price grow without limit. Option A gives a usable attribution of fees but needs a justified bound. Option B is the smallest honest change. Option C leaves a table row that nobody can use.
+
+**Recommendation.** Option A if a bound can be justified from data, for example the highest fee day on record; otherwise option B.
+
+**Compatibility.** Option A changes all 16 coalitions without the fee link and should share the rerun of D-01.
+
+**Waiting packages.** `AP-02`.
+
+~~~yaml
+decision_id: "D-02"
+title: "Counterfactual for the switched-off fee link"
+related_findings:
+  - "F-04"
+options_summary: "A: bound the queue or the clearing fee when the link is off. B: keep the design and remove the fee outcome from the attribution. C: keep both and explain the implausible values."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.3 D-03 — Treatment of the pruned holding inputs in Round 20
+
+The published network lost its inputs for the bitcoin and share holdings. Option A is enough for this release. Option B is a new experiment with its own plan and its own correction for multiple tests. Option C would replace a planned test after its result is known.
+
+**Recommendation.** Option A now, option B as a candidate for a later milestone, and not option C.
+
+**Compatibility.** Options A and B leave all sealed files unchanged.
+
+**Waiting packages.** `AP-03`, `AP-04`.
+
+~~~yaml
+decision_id: "D-03"
+title: "Treatment of the pruned holding inputs in Round 20"
+related_findings:
+  - "F-08"
+  - "F-09"
+options_summary: "A: report the limitation and keep the sealed results. B: plan a new round with protected inputs, and keep Round 20 as it is. C: replace the Round 20 results by a rerun."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.4 D-04 — Purpose of the hosted check
+
+The workflow cannot run its lane on the present image. Option A gives independent evidence for each commit. Option B adds a machine that needs care and is risky for a public repository. Option C is honest but gives up the outside check.
+
+**Recommendation.** Option A. If the project checker cannot be installed there, run the remaining steps and say which one is missing.
+
+**Compatibility.** Option A adds pinned versions that need regular updates.
+
+**Waiting packages.** `AP-04`.
+
+~~~yaml
+decision_id: "D-04"
+title: "Purpose of the hosted check"
+related_findings:
+  - "F-26"
+options_summary: "A: install pinned tools with verified digests in the workflow. B: use an own runner that has the tools. C: remove the workflow and state that validation is local."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.5 D-05 — Counting rule and wording for the main tests
+
+The number of passes lies between 22 and 26 of 338, depending on the rule. Option A keeps the published number and explains it. Option B gives a smaller and cleaner set but changes many places. Option C cannot be defended, because the paper itself says that the plans were not public.
+
+**Recommendation.** Option A, with a small table of the count under each rule.
+
+**Compatibility.** The abstract, the metadata, the catalog, and the status page change their wording together.
+
+**Waiting packages.** `AP-05`, `AP-06`.
+
+~~~yaml
+decision_id: "D-05"
+title: "Counting rule and wording for the main tests"
+related_findings:
+  - "F-03"
+  - "F-13"
+options_summary: "A: keep one total of 338, write planned instead of pre-registered, and show S01 and S12 separately. B: count only tests whose plan states a pass rule. C: keep the present wording."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.6 D-06 — Serializer of the supplementary workbook
+
+The same content yields different bytes with and without this package. Option A removes a dependency but changes the published hashes once. Option B keeps the present bytes and adds a requirement for every reader.
+
+**Recommendation.** Option A, together with the corrected p-values, which change the workbook in any case.
+
+**Compatibility.** The hashes in the manifest change once under option A.
+
+**Waiting packages.** `AP-05`.
+
+~~~yaml
+decision_id: "D-06"
+title: "Serializer of the supplementary workbook"
+related_findings:
+  - "F-24"
+options_summary: "A: force the serializer of the standard library in the builder. B: pin lxml in a lock file and document it."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.7 D-07 — Depth of the correction of the literature register
+
+The register supports the claim of a broad search. Option A corrects the false statements with little effort. Option B would make it a real review but is a project of its own. Option C is the cleanest set but gives up the register.
+
+**Recommendation.** Option A for this release.
+
+**Compatibility.** The counts in the paper, the flow chart, and the register change together.
+
+**Waiting packages.** `AP-08`.
+
+~~~yaml
+decision_id: "D-07"
+title: "Depth of the correction of the literature register"
+related_findings:
+  - "F-21"
+  - "F-41"
+options_summary: "A: label the generic paragraph, remove clearly unrelated works, and state the limits. B: screen all 1,161 works again with two passes and write a contribution for each. C: publish only the works that the paper cites."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.8 D-08 — Version and tag of the manuscript
+
+Two different papers now carry the version 2.1.0, one with 114 and one with 178 pages. Option A separates them. Option B rewrites a published tag and breaks existing references. Option C avoids a new version but leaves the double meaning.
+
+**Recommendation.** Option A.
+
+**Compatibility.** The version changes in the paper, the metadata, the changelog, and the release test.
+
+**Waiting packages.** `AP-10`.
+
+~~~yaml
+decision_id: "D-08"
+title: "Version and tag of the manuscript"
+related_findings:
+  - "F-22"
+  - "F-23"
+options_summary: "A: release the corrected manuscript as version 2.2.0 with a new tag. B: keep version 2.1.0 and move the existing tag. C: keep the version and link a commit in the metadata."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+### 2.9 D-09 — Named miners in PSM-REQ-005
+
+The required coupling exists for the other three companies. Option B needs a new data source and a new rerun without a clear scientific gain.
+
+**Recommendation.** Option A.
+
+**Compatibility.** Option A changes a binding requirement and therefore needs an explicit decision.
+
+**Waiting packages.** `AP-02`.
+
+~~~yaml
+decision_id: "D-09"
+title: "Named miners in PSM-REQ-005"
+related_findings:
+  - "F-38"
+options_summary: "A: amend the requirement so that the companies are examples. B: add BTDR to the data and the cohorts."
+decision_status: "pending"
+selected_option: ""
+decided_by: "Ingo Giebel"
+decided_date: ""
+rationale_and_constraints: ""
+~~~
+
+## 3. Ordered action packages
+
+Table 1 shows the order. It puts the finding with a deadline and the code error first, then the evidence, the text, and the release. Packages of the same wave can run side by side, apart from their edits to the manuscript.
+
+**Table 1.** Package order. `Package` names the identifier, priority, and wave, `Findings` lists the addressed findings, and `Prerequisites` lists the packages and decisions it waits for.
+
+| Package | Findings | Prerequisites |
+|---|---|---|
+| `AP-01` P2, wave 0 | `F-02`, `F-47` | None |
+| `AP-02` P1, wave 0 | `F-01`, `F-04`, `F-05`, `F-06`, `F-37`, `F-38` | `D-01`, `D-02`, `D-09` |
+| `AP-03` P2, wave 1 | `F-07`, `F-08`, `F-09`, `F-36` | `D-03` |
+| `AP-04` P2, wave 1 | `F-10`, `F-12`, `F-25`, `F-26`, `F-46` | `D-03`, `D-04` |
+| `AP-05` P2, wave 1 | `F-03`, `F-11`, `F-13`, `F-14`, `F-24`, `F-34`, `F-35` | `D-05`, `D-06` |
+| `AP-06` P2, wave 2 | `F-15`, `F-16`, `F-17`, `F-31`, `F-32`, `F-33` | `AP-05`, `D-05` |
+| `AP-07` P2, wave 2 | `F-27`, `F-28`, `F-29`, `F-30`, `F-43` | `AP-02` |
+| `AP-08` P2, wave 2 | `F-18`, `F-19`, `F-20`, `F-21`, `F-39`, `F-40`, `F-41` | `D-07` |
+| `AP-09` P3, wave 3 | `F-42`, `F-44`, `F-45` | `AP-02`, `AP-03`, `AP-05`, `AP-06`, `AP-07`, `AP-08` |
+| `AP-10` P2, wave 4 | `F-22`, `F-23` | `AP-01`, `AP-02`, `AP-03`, `AP-04`, `AP-05`, `AP-06`, `AP-07`, `AP-08`, `AP-09`, `D-08` |
+
+### 3.1 AP-01 — Guard the live record
+
+A failed download or a changed log stops the live program with a clear message, so that no decision is lost without notice. Apply the guard before the decision that is due on December 28, 2026, and record it as an amendment. The models and the decisions already logged stay unchanged.
+
+~~~yaml
+package_id: "AP-01"
+priority: "P2"
+execution_wave: "0"
+owner_role: "Strategy maintainer"
+addresses_findings:
+  - "F-02"
+  - "F-47"
+depends_on_decisions: []
+depends_on_packages: []
+affected_paths:
+  - "forecasts/README.md"
+  - "programs/python/forecast.py"
+  - "research/strategy-live/AMENDMENTS.txt"
+  - "research/strategy-live/README.md"
+  - "research/strategy-live/live.py"
+  - "research/strategy-live/models.py"
+proposed_paths:
+  - "research/strategy-live/test_live.py"
+acceptance_criteria:
+  - "With a failed SPY download and a stale file, the program exits with a nonzero code and names the source."
+  - "With fresh files and no new session, it prints NOTHING NEW and exits with code 0."
+  - "Negative case: an altered or deleted last log line stops the program."
+  - "The existing log lines and receipts still verify, and the amendment is dated."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.2 AP-02 — Correct the counterfactuals of the simulation and rerun the attribution
+
+The switched-off states mean what the paper says, the sensitivity indices no longer depend on the level of the output, and all dependent numbers come from one rerun.
+
+~~~yaml
+package_id: "AP-02"
+priority: "P1"
+execution_wave: "0"
+owner_role: "Simulation maintainer"
+addresses_findings:
+  - "F-01"
+  - "F-04"
+  - "F-05"
+  - "F-06"
+  - "F-37"
+  - "F-38"
+depends_on_decisions:
+  - "D-01"
+  - "D-02"
+  - "D-09"
+depends_on_packages: []
+affected_paths:
+  - "BINDING-REQUIREMENTS.md"
+  - "README.md"
+  - "VISION.html"
+  - "concept/CONCEPT.md"
+  - "configuration/ex-ante-bitcoin-20260217.json"
+  - "configuration/scenario.schema.json"
+  - "docs/showcase/M3.html"
+  - "docs/showcase/M4.html"
+  - "paper/figures/inputs/engine-ablation-shapley.csv"
+  - "paper/paper.qmd"
+  - "programs/python/figures.py"
+  - "programs/rust/powsec-core/src/ablation.rs"
+  - "programs/rust/powsec-core/src/consensus.rs"
+  - "programs/rust/powsec-core/src/engine1.rs"
+  - "programs/rust/powsec-core/src/engine4.rs"
+  - "programs/rust/powsec-core/src/engine5.rs"
+  - "programs/rust/powsec-core/src/sobol.rs"
+  - "research/round-14-simrepair/README.md"
+  - "research/round-14-simrepair/runs"
+proposed_paths:
+  - "paper/figures/inputs/engine-ablation-coalitions.csv"
+acceptance_criteria:
+  - "The smooth difficulty proxy converges to 600 seconds per block for fleets above, at, and below the implied hashrate."
+  - "Sobol indices of a linear test function agree across offsets 0, 100, and 60,000 within 1e-6."
+  - "The rerun with all links on is byte-identical to the present values."
+  - "The attribution table, the repair table, the abstract, VISION.html, and both showcase pages carry the new numbers."
+  - "Negative case: with the old divisor, the convergence test fails for a fleet above the implied hashrate."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.3 AP-03 — Correct the account of Round 20
+
+The appendix states what the committed snapshot shows: the share of metadata inputs, the lost holding inputs, the missing selection record, and the thirteen changed settings of the scale run. The sealed results stay unchanged.
+
+~~~yaml
+package_id: "AP-03"
+priority: "P2"
+execution_wave: "1"
+owner_role: "Manuscript author with the maintainer of the coupled networks"
+addresses_findings:
+  - "F-07"
+  - "F-08"
+  - "F-09"
+  - "F-36"
+depends_on_decisions:
+  - "D-03"
+depends_on_packages: []
+affected_paths:
+  - "paper/figures/coupled-nn-snapshots.json"
+  - "paper/paper.qmd"
+  - "programs/python/figures_coupled_nn.py"
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "research/checks/round-20-second-program/README.md"
+  - "research/round-20-coupled-rust/PLAN.txt"
+  - "research/round-20-coupled-rust/README.md"
+  - "research/round-20-coupled-rust/run20.py"
+proposed_paths: []
+acceptance_criteria:
+  - "Each share and synapse count in the text is derived from the snapshot by the figure program."
+  - "The text names the inputs without outgoing synapses for every published snapshot."
+  - "The hashes of all sealed Round 20 files are unchanged."
+  - "Negative case: the program check fails when the text claims a rising metadata share."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.4 AP-04 — Make the tests protect the published arithmetic on every platform
+
+The learning rule, the training targets, and the boundary between training and test are pinned by tests, and the lanes run on macOS and in the hosted check.
+
+~~~yaml
+package_id: "AP-04"
+priority: "P2"
+execution_wave: "1"
+owner_role: "Test and release engineer"
+addresses_findings:
+  - "F-10"
+  - "F-12"
+  - "F-25"
+  - "F-26"
+  - "F-46"
+depends_on_decisions:
+  - "D-03"
+  - "D-04"
+depends_on_packages: []
+affected_paths:
+  - ".github/workflows/check.yml"
+  - "configuration/mutation-policy.json"
+  - "docs/PROJECT-STATUS.md"
+  - "docs/TESTING-STANDARD.md"
+  - "paper/paper.qmd"
+  - "programs/rust/powsec-cli/tests/cli_integration.rs"
+  - "programs/rust/powsec-core/src/consensus.rs"
+  - "programs/rust/powsec-core/src/coupled_nn.rs"
+  - "programs/rust/powsec-core/src/coupled_nn_graph.rs"
+  - "programs/shell/check-fast.sh"
+  - "programs/shell/check-full.sh"
+  - "project-manifest.json"
+  - "research/round-20-coupled-rust/prepare_data20.py"
+  - "research/round-20-coupled-rust/run20.py"
+proposed_paths:
+  - "programs/rust/powsec-core/tests/coupled_nn_learning.rs"
+acceptance_criteria:
+  - "All tests pass with a temporary directory behind a symbolic link."
+  - "The truncation at 2019-12-31 leaves the model hash before the test unchanged."
+  - "The hosted lane runs to its end on an unchanged commit."
+  - "Negative cases: the reversed learning sign, zero targets, and a link inside the dataset tree each make a test fail."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.5 AP-05 — Align the counts, null models, and catalog
+
+The headline count, the comparison with random strategies, and the catalog use rules that a reader can check.
+
+~~~yaml
+package_id: "AP-05"
+priority: "P2"
+execution_wave: "1"
+owner_role: "Statistics maintainer"
+addresses_findings:
+  - "F-03"
+  - "F-11"
+  - "F-13"
+  - "F-14"
+  - "F-24"
+  - "F-34"
+  - "F-35"
+depends_on_decisions:
+  - "D-05"
+  - "D-06"
+depends_on_packages: []
+affected_paths:
+  - "docs/PROJECT-STATUS.md"
+  - "docs/SOFTWARE.md"
+  - "paper/.zenodo.json"
+  - "paper/paper.qmd"
+  - "research/KNOWN-ISSUES.md"
+  - "research/STRATEGIES.md"
+  - "research/checks/round-9-second-program/positions.csv"
+  - "research/round-15-selfmod/README.md"
+  - "research/round-19-selforg/PLAN.txt"
+  - "research/round-7-strategy/AMENDMENTS.txt"
+  - "research/round-7-strategy/PLAN.txt"
+  - "research/round-7-strategy/run7.py"
+  - "research/round-9-strategy/PLAN.txt"
+  - "research/round-9-strategy/README.md"
+  - "supplementary/README.md"
+  - "supplementary/all-models-master.csv"
+  - "supplementary/build_supplementary.py"
+  - "supplementary/executive-summary.csv"
+  - "supplementary/failure-taxonomy.csv"
+  - "supplementary/model-outcomes-overview.xlsx"
+  - "supplementary/supplementary-manifest.json"
+proposed_paths:
+  - "research/checks/share-matched-null.py"
+  - "supplementary/requirements.lock"
+acceptance_criteria:
+  - "In every catalog row, the corrected p-value lies between the raw value and the raw value times the family size."
+  - "The count of passes is printed under each rule and derived by the builder."
+  - "The paper reports the random-strategy result with uniform and with matched shares."
+  - "The catalog builds byte for byte in a clean environment from the lock file."
+  - "Negative case: a constant bitcoin position does not pass the share-matched comparison."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.6 AP-06 — Correct single statements in the manuscript
+
+Every sentence listed in the findings agrees with its result file.
+
+~~~yaml
+package_id: "AP-06"
+priority: "P2"
+execution_wave: "2"
+owner_role: "Manuscript author"
+addresses_findings:
+  - "F-15"
+  - "F-16"
+  - "F-17"
+  - "F-31"
+  - "F-32"
+  - "F-33"
+depends_on_decisions:
+  - "D-05"
+depends_on_packages:
+  - "AP-05"
+affected_paths:
+  - "configuration/backtest-policy.json"
+  - "paper/paper.qmd"
+  - "research/round-10-strategy/general10.json"
+  - "research/round-11-strategy/eval11.txt"
+proposed_paths: []
+acceptance_criteria:
+  - "The three values for the coin strategy, the four p-values of the stop-loss, and the falls with and without the stress alarm match their result files."
+  - "No sentence calls the comparison with the period after February out-of-sample."
+  - "Negative case: a search for each replaced phrase in the manuscript returns no match."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.7 AP-07 — Repair the figures and extend their tests
+
+No figure cuts text, draws a mark that is not data, or prints text below the agreed size.
+
+~~~yaml
+package_id: "AP-07"
+priority: "P2"
+execution_wave: "2"
+owner_role: "Figure maintainer"
+addresses_findings:
+  - "F-27"
+  - "F-28"
+  - "F-29"
+  - "F-30"
+  - "F-43"
+depends_on_decisions: []
+depends_on_packages:
+  - "AP-02"
+affected_paths:
+  - "paper/figures"
+  - "paper/figures/atlas-specs.json"
+  - "paper/figures/build_atlas.py"
+  - "paper/paper.qmd"
+  - "programs/python/figures.py"
+  - "programs/python/figures_coupled_nn.py"
+  - "programs/python/test_figures.py"
+  - "programs/rust/powsec-cli/src/backtest_svg.rs"
+proposed_paths: []
+acceptance_criteria:
+  - "All text boxes of all plates lie inside the page and do not overlap."
+  - "The smallest printed text is at least 6 points for main figures."
+  - "Each schematic plate says so in its caption."
+  - "Two builds give identical bytes."
+  - "Negative case: the present versions of study-42, study-44, and study-55 fail the bounds test."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.8 AP-08 — Correct citations, bibliography, and literature register
+
+Each cited work supports the sentence that cites it, and the register no longer attributes generic text to single sources.
+
+~~~yaml
+package_id: "AP-08"
+priority: "P2"
+execution_wave: "2"
+owner_role: "Literature maintainer"
+addresses_findings:
+  - "F-18"
+  - "F-19"
+  - "F-20"
+  - "F-21"
+  - "F-39"
+  - "F-40"
+  - "F-41"
+depends_on_decisions:
+  - "D-07"
+depends_on_packages: []
+affected_paths:
+  - "concept/PRIOR-ART-EVALUATION.md"
+  - "literature"
+  - "literature/README.md"
+  - "literature/bip-0054-consensus-cleanup.md"
+  - "literature/page-2021-prisma-2020-statement.md"
+  - "literature/zhang-2020-deep-learning-portfolio-optimization.md"
+  - "paper/paper.qmd"
+  - "paper/references.bib"
+proposed_paths: []
+acceptance_criteria:
+  - "Every corrected sentence has a supporting passage in the literature record of its source."
+  - "Years, titles, and author counts agree with the registries for all entries with a DOI."
+  - "The totals in the paper, the flow chart, and the register agree."
+  - "Negative case: the register check rejects an unlabeled text that occurs in two records."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.9 AP-09 — Clean up layout and public pages
+
+The PDF has no raw commands, colliding cells, or nearly empty pages, and the public pages describe the current edition.
+
+~~~yaml
+package_id: "AP-09"
+priority: "P3"
+execution_wave: "3"
+owner_role: "Manuscript author"
+addresses_findings:
+  - "F-42"
+  - "F-44"
+  - "F-45"
+depends_on_decisions: []
+depends_on_packages:
+  - "AP-02"
+  - "AP-03"
+  - "AP-05"
+  - "AP-06"
+  - "AP-07"
+  - "AP-08"
+affected_paths:
+  - "README.md"
+  - "VISION.html"
+  - "paper/figures/README.md"
+  - "paper/paper.pdf"
+  - "paper/paper.qmd"
+  - "programs/python/README.md"
+proposed_paths: []
+acceptance_criteria:
+  - "The text of the PDF contains none of the listed LaTeX commands."
+  - "Every numbered table and figure is mentioned in the text."
+  - "README.md and VISION.html give the page, file, and plate counts of the built edition."
+  - "Negative case: the documentation test fails when a count is changed by one."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+### 3.10 AP-10 — Seal one version of paper, code, and metadata
+
+A reader who starts from the metadata reaches a tag that contains every file the paper cites and can repeat each round with the stated command.
+
+~~~yaml
+package_id: "AP-10"
+priority: "P2"
+execution_wave: "4"
+owner_role: "Release engineer"
+addresses_findings:
+  - "F-22"
+  - "F-23"
+depends_on_decisions:
+  - "D-08"
+depends_on_packages:
+  - "AP-01"
+  - "AP-02"
+  - "AP-03"
+  - "AP-04"
+  - "AP-05"
+  - "AP-06"
+  - "AP-07"
+  - "AP-08"
+  - "AP-09"
+affected_paths:
+  - "docs/MILESTONES.md"
+  - "paper/.zenodo.json"
+  - "paper/README.md"
+  - "paper/paper.qmd"
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+proposed_paths:
+  - "programs/python/test_reproduction_table.py"
+acceptance_criteria:
+  - "The tag named in the metadata contains all cited folders, and the paper in it is the deposited file."
+  - "The appendix lists round, folder, program version, command, and digest up to Round 20."
+  - "The listed commands succeed in a clean clone of the tag."
+  - "The full lane passes on the tagged commit."
+  - "Negative case: the release test fails for the present metadata with tag v2.1.0."
+target_milestone: "current"
+implementation_log: ""
+verification_log: ""
+status: "open"
+~~~
+
+## 4. Completion rules
+
+An action plan is complete, and may be deleted with its parent review before the next release tag, when all of the following conditions hold:
+
+1. `plan_status` in the header record is `done`.
+2. Every decision record has `decision_status` `decided`, a nonempty `selected_option`, a decision date, and its binding constraints.
+3. Every package has `status` `done`, a nonempty `implementation_log`, and a `verification_log` that starts with `passed:`.
+4. Every finding of the parent review is covered by at least one package.
+5. Every referenced identifier resolves.
+6. The package dependencies are acyclic.
+7. Every finding of the parent review has a final verdict and `status` `done`.
