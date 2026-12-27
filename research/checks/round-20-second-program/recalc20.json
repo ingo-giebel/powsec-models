@@ -1,0 +1,576 @@
+{
+  "findings": {
+    "alignment": "The implicit Jacobian is correct on a fixed active set. The iterative diagnostic stops at tolerance or a cap; it is not the online learning rule and the alignment proxy omits decay.",
+    "bellman": "Next overnight is credited before discounting the next decision. The 21-session training teacher crosses three internal boundaries for 60 starts, changing eight optimal state actions versus a fold-clipped teacher. No labels cross the training end. Online feedback remains single-day.",
+    "clock": "Clock order and delayed updates hold. Prefix tests operate on dated archives including adjusted ETFs, dated prior features and transformed macros; no proof of unrevised vintages, liquidity or executable fills.",
+    "controls": "Fixed random matches initial size only; readouts learn. Naive still settles NN2 and shares the fallback. Delays shift recorded calls with initial bills, not policy refits. Cash is separate. Ridge penalties 100 through 100000 tie.",
+    "coupling": "Five blocks produce four prediction folds. The five-session purge is one-sided before prediction; fold NN1 fits single-day labels. NN2 consumes the concatenated predictions.",
+    "hash": "Frozen equality covers serialized parameters and topology metadata, not activations, ledger, RNG state or every field of Pair.",
+    "history": "All primary training decisions have 757 closes, not 757 fully observed rows. First window begins 2011-12-28: three MSCI levels, eight SPY, 746 URTH. Three BTC rows lack intraday data; attention channels are missing. Only 496/1258 windows have full volume availability and none has complete auxiliary coverage.",
+    "inference": "Known historical path. Shift and bootstrap operate at lag zero. Random trials match switch counts, not realized dollar turnover. L63 is outside Holm. No primary success.",
+    "memory": "Forward totals count graph vector lengths including usize ages and row starts, u64 IDs and byte masks. Not resident or peak memory. Adjoint metadata counts three f64 hidden arrays rather than four and excludes the f64 sparse gradient.",
+    "normalization": "Only hidden-source weights face the 0.85 row cap. Both reference modes use unit activation scaling. NN1 forecasts match, NN2 scores differ on every day but never change the selected asset.",
+    "online": "LossOnly means unconditional next-session updates, not a negative-return filter. Frozen and unconditional asset advantages stay below the scaled 0.004 gate. Regret updates include missed upside. The final pending example is not applied.",
+    "proxy": "Execution is a window start, not a contemporaneous quote. First/final hours each use twelve five-minute bars. Zero-volume training windows use standard marks; last session uses hourly data. SPY volume remains the equity volume even after the splice.",
+    "scope": "Locked policy drives tuning parameters; architecture dimensions, stream identifiers, fold stride and numerical guards are code constants. Published evidence does not independently establish nested selection of all neural hyperparameters. No external hysteresis-network refit."
+  },
+  "maximum_absolute_errors": {
+    "adjoint_iteration": 2.7755575615628914e-17,
+    "annual_chain_usd": 5.238689482212067e-10,
+    "annual_metrics": 9.903189379656396e-14,
+    "bellman_exhaustive": 1.5265566588595902e-16,
+    "bellman_log_q": 5.551115123125783e-16,
+    "bellman_relative": 3.3306690738754696e-16,
+    "bootstrap_ci": 1.554312234475219e-14,
+    "bootstrap_log_gain": 9.547918011776346e-15,
+    "btc_gap_chain": 2.220446049250313e-16,
+    "close_chain": 2.220446049250313e-16,
+    "daily_intraday": 0.0,
+    "daily_overnight": 0.0,
+    "daily_retention": 0.0,
+    "daily_wealth": 2.561137080192566e-08,
+    "drawdown": 3.885780586188048e-15,
+    "factor_chain_usd": 2.7008354663848877e-08,
+    "factors": 1.4921397450962104e-13,
+    "future_branch_usd": 0.0,
+    "gradient_constant_sum": 2.3483034961024885e-10,
+    "gradient_row_l1_contraction": 2.8324842471505463e-12,
+    "gradient_saturating_divisive": 6.792648041265004e-13,
+    "gradient_unnormalized": 2.8324842471505463e-12,
+    "holm": 0.0,
+    "impulse": 0.0,
+    "intraday_only_usd": 0.0,
+    "lag_mean_usd": 1.0244548320770264e-08,
+    "lag_usd": 2.444721758365631e-08,
+    "log_gain": 3.3306690738754696e-14,
+    "one_day_log_utility": 3.673276960380889e-16,
+    "p_value": 0.0,
+    "profit_usd": 1.5832483768463135e-08,
+    "proxy_mark_usd": 5.820766091346741e-11,
+    "ridge_validation_usd": 2.6193447411060333e-10,
+    "sharpe": 1.794120407794253e-13,
+    "step2_usd": 1.4551915228366852e-11,
+    "stress_usd": 3.166496753692627e-08,
+    "summary_mean_usd": 5.820766091346741e-11,
+    "terminal_usd": 1.5832483768463135e-08
+  },
+  "offline": {
+    "architecture": {
+      "distinct_sample_stream_keys": 90,
+      "graph_vectors": {
+        "activity_sum": "f32",
+        "age_cycles": "usize",
+        "feedback": "f32",
+        "last_active_mask": "bool",
+        "neuron_ids": "u64",
+        "next": "f32",
+        "prev2_hidden": "f32",
+        "prev_hidden": "f32",
+        "readout": "f32",
+        "source": "u16",
+        "start": "usize",
+        "state": "f32",
+        "theta": "f32",
+        "weight": "f32"
+      },
+      "safe_rust": true
+    },
+    "numerical_tests": {
+      "branched_paths": 4,
+      "enumerated_actions": 243,
+      "impulses": 756,
+      "step2_usd": 99550.59980000001
+    },
+    "primary": {
+      "minimum_holm": 0.7895526118470383,
+      "passed": false,
+      "significant": 0,
+      "wealth_wins": 0
+    },
+    "receipts": 63,
+    "seals": 9,
+    "working_sets": {
+      "full-01": {
+        "adjoint_payloads": {
+          "nn1": {
+            "four_hidden_vectors": 17728,
+            "gradient": 187784,
+            "reported_workspace": 13296
+          },
+          "nn2": {
+            "four_hidden_vectors": 4480,
+            "gradient": 28800,
+            "reported_workspace": 3360
+          }
+        },
+        "forward_bytes": 258488
+      },
+      "full-02": {
+        "adjoint_payloads": {
+          "nn1": {
+            "four_hidden_vectors": 17728,
+            "gradient": 187784,
+            "reported_workspace": 13296
+          },
+          "nn2": {
+            "four_hidden_vectors": 4480,
+            "gradient": 28800,
+            "reported_workspace": 3360
+          }
+        },
+        "forward_bytes": 258488
+      },
+      "full-03": {
+        "adjoint_payloads": {
+          "nn1": {
+            "four_hidden_vectors": 17696,
+            "gradient": 187528,
+            "reported_workspace": 13272
+          },
+          "nn2": {
+            "four_hidden_vectors": 4480,
+            "gradient": 28800,
+            "reported_workspace": 3360
+          }
+        },
+        "forward_bytes": 258183
+      },
+      "scale_10k_1m-01": {
+        "adjoint_payloads": {
+          "nn1": {
+            "four_hidden_vectors": 330880,
+            "gradient": 7249552,
+            "reported_workspace": 248160
+          },
+          "nn2": {
+            "four_hidden_vectors": 34080,
+            "gradient": 497576,
+            "reported_workspace": 25560
+          }
+        },
+        "forward_bytes": 7087139
+      },
+      "scale_10k_1m-02": {
+        "adjoint_payloads": {
+          "nn1": {
+            "four_hidden_vectors": 330976,
+            "gradient": 7252064,
+            "reported_workspace": 248232
+          },
+          "nn2": {
+            "four_hidden_vectors": 34080,
+            "gradient": 497576,
+            "reported_workspace": 25560
+          }
+        },
+        "forward_bytes": 7089362
+      },
+      "scale_10k_1m-03": {
+        "adjoint_payloads": {
+          "nn1": {
+            "four_hidden_vectors": 331136,
+            "gradient": 7255400,
+            "reported_workspace": 248352
+          },
+          "nn2": {
+            "four_hidden_vectors": 34080,
+            "gradient": 497576,
+            "reported_workspace": 25560
+          }
+        },
+        "forward_bytes": 7092429
+      }
+    }
+  },
+  "raw": {
+    "bars": 1575360,
+    "byte_identical_panels": [
+      "corrupt_2021",
+      "corrupt_2022",
+      "cut_2021",
+      "cut_2022",
+      "proxy",
+      "shy",
+      "standard"
+    ],
+    "empty_windows": {
+      "evening": 71,
+      "morning": 59,
+      "utc_day_missing": 3
+    },
+    "history": {
+      "complete_primary_histories": {
+        "auxiliary": 0,
+        "returns": 1258,
+        "volume": 496
+      },
+      "early_train": 2012,
+      "first_return": "2011-12-29",
+      "first_window_missing": {
+        "ATTN.greed": 757,
+        "ATTN.recession": 757,
+        "ATTN.wiki": 757,
+        "btc_high": 3,
+        "btc_low": 3,
+        "btc_morning": 3,
+        "btc_open": 3,
+        "btc_utc_proxy": 3,
+        "btc_volume": 3
+      },
+      "first_window_msci_sources": [
+        3,
+        8,
+        746
+      ],
+      "first_window_zero_btc_volumes": 1,
+      "folds": [
+        {
+          "embargo": [
+            "2015-12-23",
+            "2015-12-30"
+          ],
+          "fit_length": 246,
+          "last_label": "2015-12-22",
+          "predict": [
+            "2015-12-31",
+            "2016-12-29"
+          ],
+          "predict_length": 252,
+          "training_sessions": 1258
+        },
+        {
+          "embargo": [
+            "2016-12-22",
+            "2016-12-29"
+          ],
+          "fit_length": 498,
+          "last_label": "2016-12-21",
+          "predict": [
+            "2016-12-30",
+            "2017-12-28"
+          ],
+          "predict_length": 251,
+          "training_sessions": 1258
+        },
+        {
+          "embargo": [
+            "2017-12-21",
+            "2017-12-28"
+          ],
+          "fit_length": 749,
+          "last_label": "2017-12-20",
+          "predict": [
+            "2017-12-29",
+            "2018-12-31"
+          ],
+          "predict_length": 252,
+          "training_sessions": 1258
+        },
+        {
+          "embargo": [
+            "2018-12-24",
+            "2018-12-31"
+          ],
+          "fit_length": 1001,
+          "last_label": "2018-12-21",
+          "predict": [
+            "2019-01-02",
+            "2019-12-31"
+          ],
+          "predict_length": 252,
+          "training_sessions": 1258
+        },
+        {
+          "embargo": [
+            "2013-08-02",
+            "2013-08-08"
+          ],
+          "fit_length": 397,
+          "last_label": "2013-08-01",
+          "predict": [
+            "2013-08-09",
+            "2015-03-16"
+          ],
+          "predict_length": 402,
+          "training_sessions": 2012
+        },
+        {
+          "embargo": [
+            "2015-03-10",
+            "2015-03-16"
+          ],
+          "fit_length": 799,
+          "last_label": "2015-03-09",
+          "predict": [
+            "2015-03-17",
+            "2016-10-18"
+          ],
+          "predict_length": 403,
+          "training_sessions": 2012
+        },
+        {
+          "embargo": [
+            "2016-10-12",
+            "2016-10-18"
+          ],
+          "fit_length": 1202,
+          "last_label": "2016-10-11",
+          "predict": [
+            "2016-10-19",
+            "2018-05-24"
+          ],
+          "predict_length": 402,
+          "training_sessions": 2012
+        },
+        {
+          "embargo": [
+            "2018-05-18",
+            "2018-05-24"
+          ],
+          "fit_length": 1604,
+          "last_label": "2018-05-17",
+          "predict": [
+            "2018-05-25",
+            "2019-12-31"
+          ],
+          "predict_length": 403,
+          "training_sessions": 2012
+        }
+      ],
+      "gap_intervals": 822,
+      "half_sessions": 37,
+      "latest_training_label": "2019-12-31",
+      "prefixes": {
+        "2021-12-31": {
+          "rows": 1763,
+          "sha256": "a4d21f9a3248ce8155d36362a939cc6fa88db3eef01a21a6c2c63dd701a7424d"
+        },
+        "2022-12-30": {
+          "rows": 2014,
+          "sha256": "4587d4124a3c7efb7d408adc8fadc6e4f1cef24697e983a3abbda00d06aa731c"
+        }
+      },
+      "primary_first_level": "2011-12-28",
+      "primary_train": 1258,
+      "ridge": {
+        "dimensions": 1824,
+        "selected": 100.0,
+        "validation_usd": {
+          "10.0": 50753.84310981092,
+          "100.0": 103772.45601806096,
+          "1000.0": 103772.45601806096,
+          "10000.0": 103772.45601806096,
+          "100000.0": 103772.45601806096
+        }
+      },
+      "rows": 4523,
+      "test": 1754
+    },
+    "source_digests": 18,
+    "zero_volume_bars": 114387
+  },
+  "reviewed_revision": "23037c500071939b6d983c46ab31c43ca7d4cc9b",
+  "round": 20,
+  "rust": {
+    "additional_ledgers": [
+      "BTC",
+      "URTH_MSCI",
+      "BIL",
+      "SHY",
+      "Cash",
+      "ma200",
+      "ridge_756_cost",
+      "ridge_756_argmax"
+    ],
+    "by_seed": {
+      "01": {
+        "2021-12-31": {
+          "post_max_usd": 2913093.5312896823,
+          "post_target_changes": 217,
+          "prefix_max_usd": 0.0,
+          "sessions": 505
+        },
+        "2022-12-30": {
+          "post_max_usd": 2803424.845287275,
+          "post_target_changes": 140,
+          "prefix_max_usd": 0.0,
+          "sessions": 756
+        },
+        "frozen": {
+          "max_asset_minus_hold": 0.000555561447981745,
+          "mistakes": 1094,
+          "switches": 0,
+          "updates": 0
+        },
+        "full": {
+          "max_asset_minus_hold": 0.025621190667152405,
+          "mistakes": 1124,
+          "switches": 165,
+          "updates": 1124
+        },
+        "online_loss_only": {
+          "max_asset_minus_hold": 0.000555561447981745,
+          "mistakes": 1094,
+          "switches": 0,
+          "updates": 1753
+        },
+        "row_l1_vs_plain_max_score_delta": 4.653000000000296e-06
+      },
+      "02": {
+        "2021-12-31": {
+          "post_max_usd": 134323.50643935523,
+          "post_target_changes": 305,
+          "prefix_max_usd": 0.0,
+          "sessions": 505
+        },
+        "2022-12-30": {
+          "post_max_usd": 2016532.0858682299,
+          "post_target_changes": 194,
+          "prefix_max_usd": 0.0,
+          "sessions": 756
+        },
+        "frozen": {
+          "max_asset_minus_hold": 7.324287435039878e-05,
+          "mistakes": 1094,
+          "switches": 0,
+          "updates": 0
+        },
+        "full": {
+          "max_asset_minus_hold": 0.008059457875788212,
+          "mistakes": 1145,
+          "switches": 568,
+          "updates": 1144
+        },
+        "online_loss_only": {
+          "max_asset_minus_hold": 6.542933988384902e-05,
+          "mistakes": 1094,
+          "switches": 0,
+          "updates": 1753
+        },
+        "row_l1_vs_plain_max_score_delta": 2.0109999999996797e-06
+      },
+      "03": {
+        "2021-12-31": {
+          "post_max_usd": 3641355.2178442497,
+          "post_target_changes": 282,
+          "prefix_max_usd": 0.0,
+          "sessions": 505
+        },
+        "2022-12-30": {
+          "post_max_usd": 5436383.687477198,
+          "post_target_changes": 296,
+          "prefix_max_usd": 0.0,
+          "sessions": 756
+        },
+        "frozen": {
+          "max_asset_minus_hold": 4.260952118784189e-05,
+          "mistakes": 1094,
+          "switches": 0,
+          "updates": 0
+        },
+        "full": {
+          "max_asset_minus_hold": 0.022393973544239998,
+          "mistakes": 1095,
+          "switches": 143,
+          "updates": 1095
+        },
+        "online_loss_only": {
+          "max_asset_minus_hold": 4.1010265704244375e-05,
+          "mistakes": 1094,
+          "switches": 0,
+          "updates": 1753
+        },
+        "row_l1_vs_plain_max_score_delta": 4.366000000000439e-06
+      }
+    },
+    "byte_exact_receipts": 63,
+    "delays": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "fee_multipliers": [
+      0,
+      1,
+      2.5,
+      5
+    ],
+    "fixture_sha256": "be0e402808b2a750f951245486d84b11844b65f910dce934484f2ff17035638d",
+    "sessions": 103761
+  },
+  "statistics": {
+    "01": {
+      "block_bootstrap_L21_vs_fixed_random_cyclic": {
+        "as_good": 1254,
+        "holm_p": 1.0,
+        "p": 0.3136715821044739
+      },
+      "block_bootstrap_L63_sensitivity": {
+        "as_good": 1258,
+        "p": 0.31467133216695825
+      },
+      "random_traders": {
+        "as_good": 6839,
+        "holm_p": 1.0,
+        "p": 0.6839316068393161
+      },
+      "shift_vs_naive": {
+        "as_good": 707,
+        "holm_p": 1.0,
+        "p": 0.40364880273660203
+      }
+    },
+    "02": {
+      "block_bootstrap_L21_vs_fixed_random_cyclic": {
+        "as_good": 2702,
+        "holm_p": 1.0,
+        "p": 0.675581104723819
+      },
+      "block_bootstrap_L63_sensitivity": {
+        "as_good": 2600,
+        "p": 0.6500874781304674
+      },
+      "random_traders": {
+        "as_good": 4224,
+        "holm_p": 1.0,
+        "p": 0.42245775422457754
+      },
+      "shift_vs_naive": {
+        "as_good": 1108,
+        "holm_p": 1.0,
+        "p": 0.6322690992018244
+      }
+    },
+    "03": {
+      "block_bootstrap_L21_vs_fixed_random_cyclic": {
+        "as_good": 350,
+        "holm_p": 0.7895526118470383,
+        "p": 0.08772806798300425
+      },
+      "block_bootstrap_L63_sensitivity": {
+        "as_good": 435,
+        "p": 0.1089727568107973
+      },
+      "random_traders": {
+        "as_good": 4124,
+        "holm_p": 1.0,
+        "p": 0.41245875412458755
+      },
+      "shift_vs_naive": {
+        "as_good": 1029,
+        "holm_p": 1.0,
+        "p": 0.5872291904218928
+      }
+    }
+  },
+  "teacher": {
+    "changed_optimal_state_actions": 8,
+    "changed_q_days": 60,
+    "cross_fold_horizons": 60,
+    "latest_label": "2019-12-31",
+    "q_entries": 9063
+  }
+}
