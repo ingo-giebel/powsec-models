@@ -6663,11 +6663,11 @@ COLUMN_META: dict[str, list[tuple[str, str, str, str]]] = {
 
 
 # The new sheet uses the master schema: every planned decision is counted once.
-COLUMN_META["09_Network_Tests_R15_R17"] = COLUMN_META["02_All_Models_Master"]
+COLUMN_META["09_Network_Tests_R15_R20"] = COLUMN_META["02_All_Models_Master"]
 
 
 def network_decisions():
-    """Append the 20 registered decisions, not seed, horizon or cost sensitivities."""
+    """Append the 42 registered decisions across Rounds 15–20, not seed, horizon or cost sensitivities."""
     rows = []
     stages = []
 
@@ -6707,9 +6707,11 @@ def network_decisions():
         period,
         inputs,
         family,
+        *,
+        allow_multigate_fail=False,
     ):
         s = stages[-1]
-        if adjusted < 0.05:
+        if adjusted < 0.05 and not allow_multigate_fail:
             raise ValueError(
                 "Reassess the joint pass conditions before changing the recorded negative findings"
             )
@@ -6876,7 +6878,220 @@ def network_decisions():
                 "Strategy-specific; see Round 17 plan",
                 "A: rules" if rules else "B: neural",
             )
-    assert [s["primary_tests_count"] for s in stages] == [4, 7, 9]
+    stage(
+        "S21",
+        "Round 18: multi-horizon forecasting and allocation",
+        "2020–2026; Bitcoin, world equities and bills",
+        "round-18-horizons",
+        "No adjusted primary win (0/6). Pre-2020-locked STATEFUL_HYSTERESIS_NET(63, 252) led neural wealth ($779,590 mean 0–5d delay vs. $679,308 Bitcoin and $600,247 matched Ridge) but lost on endpoint AUC, exceeded equal-weight drawdown (-66.2% vs. -38.7%), and missed 5% Holm adjustment (min Holm p = 0.1535).",
+        FT_HOLM,
+    )
+    r18 = load_json("research/round-18-horizons/test18.json")
+    r18_tests = r18["primary_hypothesis_family"]["tests"]
+    assert len(r18_tests) == 6 and all(not t["passed"] for t in r18_tests)
+    r18_model = f"{r18['locked_primary']['arch']}(W={r18['locked_primary']['W']},H={r18['locked_primary']['H']})"
+    for t in r18_tests:
+        tid = t["id"]
+        det = t["details"]
+        if tid == "T1":
+            metric, val, comp, ref = (
+                "Endpoint 3-pair mean ROC-AUC",
+                det["obs_a"],
+                "RIDGE_RELATIVE(63,252)",
+                det["obs_b"],
+            )
+            note = f"95% block-bootstrap CI [{det['ci95_low']:.4f}, {det['ci95_high']:.4f}]"
+            hz = "252 sessions (63d input)"
+        elif tid == "T2":
+            metric, val, comp, ref = (
+                "Within-horizon path-excursion ROC-AUC",
+                det["obs_a"],
+                "RIDGE_RELATIVE(63,252)",
+                det["obs_b"],
+            )
+            note = f"95% block-bootstrap CI [{det['ci95_low']:.4f}, {det['ci95_high']:.4f}]"
+            hz = "252 sessions (63d input)"
+        elif tid == "T3":
+            metric, val, comp, ref = (
+                "0–5d mean log2 terminal wealth",
+                det["mean_log2_a"],
+                "RIDGE_RELATIVE(63,252)",
+                det["mean_log2_b"],
+            )
+            note = f"Delta = {det['doublings_diff_0_5d']:+.3f} doublings; guard = 252 sessions"
+            hz = "0–5 sessions of extra delay"
+        elif tid == "T4":
+            metric, val, comp, ref = (
+                "Log2 wealth gain vs circular shifts",
+                det["doublings_vs_shift"],
+                "Overlap-guarded shifts & 10,000 chimpanzees",
+                0.0,
+            )
+            note = f"p_shift={det['p_shift']:.4f}; p_chimp={det['p_chimp']:.4f}; +{det['doublings_vs_chimp']:.3f} dbl vs chimpanzees"
+            hz = "Lag-0 timing (guard = 252)"
+        elif tid == "T5":
+            metric, val, comp, ref = (
+                "0–5d mean terminal USD from 100000",
+                det["nn_mean_0_5d"],
+                f"{det['best_static_name']} & EQUAL_WEIGHT drawdown cap",
+                det["best_static_mean_0_5d"],
+            )
+            note = (
+                f"Max drawdown {det['nn_max_dd']:.2%} breached EQUAL_WEIGHT {det['equal_weight_max_dd']:.2%}; "
+                f"paired equal-weight shift p={det['paired_vs_equal_weight']['p_paired_shift']:.4f}"
+            )
+            hz = "0–5 sessions of extra delay"
+        else:
+            metric, val, comp, ref = (
+                "0–5d mean log2 terminal wealth",
+                det["mean_log2_a"],
+                "JOINT_OR_ALARM",
+                det["mean_log2_b"],
+            )
+            note = f"Delta = {det['doublings_diff_0_5d']:+.3f} doublings vs prior-round Joint OR-Alarm"
+            hz = "0–5 sessions of extra delay"
+        put(
+            tid,
+            r18_model,
+            metric,
+            val,
+            comp,
+            ref,
+            t["p_raw"],
+            t["p_holm"],
+            6,
+            "test18.json",
+            note,
+            hz,
+            "BTC / world / bills",
+            "2020–2026",
+            "Tier 2 multi-asset & macro-stress channels",
+            "Round 18 primary",
+        )
+
+    stage(
+        "S22",
+        "Round 19: self-organizing and self-modifying networks",
+        "2020–2026; BTC/world/bills and 3 external panels",
+        "round-19-selforg",
+        "No primary win (0/7 registered and 0/7 after post-hoc repairs). None beat its static twin on paired 95% CIs, and the four networks meeting Bitcoin wealth/timing gates failed cross-market transfer on both crypto panels.",
+        FT_NONTRANSFER,
+    )
+    r19 = load_json("research/round-19-selforg/test19.json")
+    r19_corr = load_json("research/round-19-selforg/correction19.json")
+    r19_fam = r19["verdicts"]["primary_family"]
+    assert (
+        len(r19_fam) == 7
+        and r19["verdicts"]["primary_family_passes"] == 0
+        and r19_corr["verdict"]["corrected_passes_strict"] == 0
+        and r19_corr["verdict"]["corrected_passes_same_delay_btc"] == 0
+    )
+    btc_ref = r19["strategies"]["Always Bitcoin"]["final"]
+    for name, dec in r19_fam.items():
+        assert not dec["passes_primary_gate"]
+        st = r19["strategies"][name]
+        corr_dec = r19_corr["verdict"]["primary_family"][name]
+        note = (
+            f"Final=${st['final']:,.0f}; max_dd={st['max_dd']:.1%}; turnover={st['ann_turnover']:.1f}x/yr; "
+            f"p_chimp_holm={dec['p_chimp_holm']:.4f}; external panels={dec['external_panels_passing']}/3 "
+            f"(post-hoc corrected={corr_dec['external_panels_passing']}/3, pass={corr_dec['passes_strict']})"
+        )
+        put(
+            "Self-organizing allocation gate",
+            name,
+            "0–5d mean terminal USD from 100000",
+            st["mean_later"],
+            "Always Bitcoin (lag-0) + >=2/3 transfer panels",
+            btc_ref,
+            dec["p_itself_raw"],
+            dec["p_itself_holm"],
+            7,
+            "test19.json",
+            note,
+            "0–5 sessions of extra delay",
+            "BTC / world / bills + 3 transfer panels",
+            "2020–2026",
+            "28 multi-asset, volatility, and macro channels",
+            "Round 19 primary",
+            allow_multigate_fail=True,
+        )
+
+    stage(
+        "S23",
+        "Round 20: safe-Rust coupled cyclic dual-NN policies",
+        "2020–2026; Bitcoin, world equities and bills",
+        "round-20-coupled-rust",
+        "No primary win (0/9 across 3 seeds, Holm p = 0.7896–1.0000). Wave-2 saturating divisive normalization raised settling to 100% and beat NN1-only argmax, yet trailed passive Bitcoin ($660.7k) and MA200 ($626.9k) and matched permuted-target and mask-only controls.",
+        FT_DILUTION,
+    )
+    r20_res = load_json("research/round-20-coupled-rust/results20.json")
+    r20_ablation = load_json("research/round-20-coupled-rust/ablation20.json")
+    r20_ctl = load_json("research/round-20-coupled-rust/controls20.json")
+    assert not r20_res["passed"] and r20_ctl["primary_holm_family_size"] == 9
+    for seed in ("01", "02", "03"):
+        full_s = r20_res["full"][seed]
+        naive_s = r20_ablation[seed]["naive"]
+        rand_s = r20_ablation[seed]["fixed_random_cyclic"]
+        ctl_s = r20_ctl["by_seed"][seed]
+        sh = ctl_s["shift_vs_naive"]
+        put(
+            f"Seed {seed}: paired circular shift vs NN1-only",
+            f"COUPLED_CYCLIC_DUAL_NN(seed={seed})",
+            "Terminal net wealth USD from 100000",
+            full_s["end"],
+            "NN1-only argmax (naive)",
+            naive_s["end"],
+            sh["p"],
+            sh["holm_p"],
+            9,
+            "controls20.json",
+            f"Log gain={sh['log_gain']:+.4f}; switches={full_s['switches']}; max_dd={full_s['max_drawdown']:.2%}; 100% settled",
+            "1,753 nonzero lag-0 rotations",
+            "BTC / URTH / BIL",
+            "2020–2026",
+            "1,824 multi-scale causal channels (756 sessions)",
+            "Round 20 primary",
+        )
+        bb = ctl_s["block_bootstrap_L21_vs_fixed_random_cyclic"]
+        put(
+            f"Seed {seed}: L=21 block bootstrap vs fixed random cyclic",
+            f"COUPLED_CYCLIC_DUAL_NN(seed={seed})",
+            "Terminal net wealth USD from 100000",
+            full_s["end"],
+            "Fixed random cyclic network",
+            rand_s["end"],
+            bb["p"],
+            bb["holm_p"],
+            9,
+            "controls20.json",
+            f"Obs log diff={bb['obs_log_diff']:+.4f}; 95% CI [{bb['ci95_log_diff'][0]:.3f}, {bb['ci95_log_diff'][1]:.3f}]; L=63 p={ctl_s['block_bootstrap_L63_sensitivity']['p']:.4f}",
+            "4,000 circular 21-session blocks",
+            "BTC / URTH / BIL",
+            "2020–2026",
+            "1,824 multi-scale causal channels (756 sessions)",
+            "Round 20 primary",
+        )
+        rt = ctl_s["random_traders"]
+        put(
+            f"Seed {seed}: switch-matched random traders",
+            f"COUPLED_CYCLIC_DUAL_NN(seed={seed})",
+            "Terminal net wealth USD from 100000",
+            full_s["end"],
+            "10,000 switch-matched random traders & passive BTC",
+            r20_res["passive"]["BTC"]["end"],
+            rt["p"],
+            rt["holm_p"],
+            9,
+            "controls20.json",
+            f"{rt['as_good']:,}/{rt['n']:,} random traders at least as good at {rt['switches']} switches; passive BTC=${r20_res['passive']['BTC']['end']:,.0f}",
+            "Lag-0 matched switch count",
+            "BTC / URTH / BIL",
+            "2020–2026",
+            "1,824 multi-scale causal channels (756 sessions)",
+            "Round 20 primary",
+        )
+
+    assert [s["primary_tests_count"] for s in stages] == [4, 7, 9, 6, 7, 9]
     return rows, stages
 
 
@@ -7209,7 +7424,7 @@ def generate_all_artifacts() -> dict[str, bytes]:
         ("06_Structural_Crash_Nets_T8_T9", sheet06),
         ("07_Failure_Taxonomy", sheet07),
         ("08_Column_Dictionary", sheet08),
-        ("09_Network_Tests_R15_R17", sheet09),
+        ("09_Network_Tests_R15_R20", sheet09),
     ]
 
     xlsx_bytes = render_workbook_bytes(sheets)

@@ -53,6 +53,7 @@ STRATEGY_8, STRATEGY_9, STRATEGY_10 = "round8", "round9", "round10"
 STRATEGY_11, STRATEGY_12, STRATEGY_13 = "round11", "round12", "round13"
 SIMREPAIR_14 = "round14"
 SELFMOD_15, TDNN_16, POLICY_17 = "round15", "round16", "round17"
+HORIZONS_18, SELFORG_19, COUPLED_20 = "round18", "round19", "round20"
 STRATEGY_AUDIT, CORRECTION = "round5/strategy-audit", "round5/audit-fold"
 FITS = ["scripts/run_nets.py", "real"]
 TEST_YEARS = "--years=2020,2021,2022,2023,2024,2025,2026"
@@ -335,6 +336,18 @@ NETWORKS = {
     "round-17-policy-controls": (f"{POLICY_17}/code", ["controls17.py", "--data-root", "../..", "--cache-dir", "../cache"], None, {}),
     "round-17-policy-figures": (f"{POLICY_17}/code", ["info17.py", "--data-root", "../..", "--cache-dir", "../cache"], None, {}),
     "check-round-17": (f"{POLICY_17}/check", ["recalc17.py", "--round17-dir", "../../repository/research/round-17-policy", "--data-dir", "../..", "--output", "recalc17.json"], None, {}),
+    "round-18-horizons-validation": (f"{HORIZONS_18}/code", ["val18.py", "--data-root", "../.."], None, {}),
+    "round-18-horizons": (f"{HORIZONS_18}/code", ["test18.py", "--data-root", "../.."], None, {}),
+    "round-18-horizons-ablation": (f"{HORIZONS_18}/code", ["ablation18.py", "--data-root", "../.."], None, {}),
+    "round-18-horizons-controls": (f"{HORIZONS_18}/code", ["controls18.py", "--data-root", "../.."], None, {}),
+    "round-18-horizons-wave2": (f"{HORIZONS_18}/code", ["wave2_controls18.py", "--data-root", "../.."], None, {}),
+    "check-round-18": (f"{HORIZONS_18}/check", ["recalc18.py", "--data-root", "../.."], None, {}),
+    "round-19-selforg-validation": (f"{SELFORG_19}/code", ["val19.py", "--data-root", "../.."], None, {}),
+    "round-19-selforg": (f"{SELFORG_19}/code", ["test19.py", "--data-root", "../.."], None, {}),
+    "round-19-selforg-ablation": (f"{SELFORG_19}/code", ["ablation19.py", "--data-root", "../.."], None, {}),
+    "round-19-selforg-controls": (f"{SELFORG_19}/code", ["controls19.py", "--data-root", "../.."], None, {}),
+    "round-19-selforg-correction": (f"{SELFORG_19}/code", ["correction19.py", "--data-root", "../.."], None, {}),
+    "check-round-19": (f"{SELFORG_19}/check", ["recalc19.py", "--data-root", "../.."], None, {}),
 }  # fmt: skip
 NETWORK = {
     "round-1-fetch": (FM, ["fetch_history.py"], None, {}),
@@ -365,6 +378,10 @@ SIMULATION = {
     "round-14-simrepair-hindcast": (SIMREPAIR_14, ["code/eval14.py", "../repository", "hindcast"], None, {}),
     "round-14-simrepair-holdout": (SIMREPAIR_14, ["code/eval14.py", "../repository", "holdout"], None, {}),
     "check-round-14": (f"{SIMREPAIR_14}/check", ["recalc14.py", "--repo-root", "../../repository", "--round14-dir", ".."], None, {}),
+    "round-20-coupled-prepare": (f"{COUPLED_20}/code", ["prepare_data20.py", "--out", "../work"], None, {}),
+    "round-20-coupled-rust": (f"{COUPLED_20}/code", ["run20.py", "--work", "../work"], None, {}),
+    "round-20-coupled-controls": (f"{COUPLED_20}/code", ["controls20.py", "--work", "../work", "--out", "../work"], None, {}),
+    "check-round-20": (f"{COUPLED_20}/check", ["recalc20.py", "--data-dir", "../..", "--output", "recalc20.json"], None, {}),
 }  # fmt: skip
 STEPS = OFFLINE | NETWORKS | NETWORK | SIMULATION
 # A program without data must stop at a missing file, argument or connection, never earlier.
@@ -417,6 +434,9 @@ SEALS = (
     ("round-15-selfmod/PLAN.txt", None, "3837f083b6629901b58811f8b1e98e46270d0e860d891b0d4fe397fc7ccaed15"),
     ("round-16-tdnn/PLAN.txt", None, "ed76e58582eef509e35da02e939179e57b9d81cc5f86f19ec951a2153d60abb7"),
     ("round-16-tdnn/AMENDMENTS.txt", None, "690a6b1584cdab9356227bda22c52dd86fc3347b28f5ef74f540fa1a5f384812"),
+    ("round-18-horizons/PLAN.txt", None, "382dcbce02937cdc4fe78783337eeb19b5342bd90b2c8433291da70287b81372"),
+    ("round-19-selforg/AMENDMENTS.txt", None, "e2744a7e05dd172a21becc945d9d26caa30d0df1a9e821631669ca3067f98a7c"),
+    ("round-20-coupled-rust/PLAN.txt", None, "43a9f3ca568a65b007c6a45039faecbb7f477e178bfdb4ede5f4f048688adda0"),
 )  # fmt: skip
 CORRECTED = "btc-spot-and-ai-index-daily-2023-2026"
 
@@ -548,6 +568,13 @@ def prepare(work, inputs=None, results=False):
         f"{POLICY_17}/code",
         f"{POLICY_17}/cache",
         f"{POLICY_17}/check",
+        f"{HORIZONS_18}/code",
+        f"{HORIZONS_18}/check",
+        f"{SELFORG_19}/code",
+        f"{SELFORG_19}/check",
+        f"{COUPLED_20}/code",
+        f"{COUPLED_20}/work",
+        f"{COUPLED_20}/check",
     ):
         (work / folder).mkdir(parents=True, exist_ok=True)
     for name in ("PLAN.txt", "HASHES.txt"):

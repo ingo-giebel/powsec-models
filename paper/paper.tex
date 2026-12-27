@@ -1549,11 +1549,11 @@ criterion that we had set before: in all
 higher, on average over trades up to five days late. It was out of
 bitcoin before every fall of 30\% within a week and on 96\% of the days
 before a fall of 20\% within a week. The price is more trading and more
-\index{False alarm}false \index{Alarm}alarms: it changed its asset 39
-times instead of 3, and it was out on 46\% of all other days, against
-32\%. With so many days out, being out on the six days before the two
-crashes could also be chance (\(p = 0.15\)); for falls of 20\%, this was
-rare in the timing test (\(p = 0.002\), unadjusted).
+\index{False alarm}false alarms: it changed its asset 39 times instead
+of 3, and it was out on 46\% of all other days, against 32\%. With so
+many days out, being out on the six days before the two crashes could
+also be chance (\(p = 0.15\)); for falls of 20\%, this was rare in the
+timing test (\(p = 0.002\), unadjusted).
 
 \needspace{15\baselineskip}
 
@@ -2000,11 +2000,10 @@ Largest fall, typical market & −43\% & −40\% & −41\% & −40\% \\
 
 \index{Alarm}\textbf{Bitcoin, 2016 to 2019: a small advantage for the
 leading model, none for the alarm.} The leading model made \$1.9 million
-out of \$100,000, holding 1.6 million, with a
-\index{Drawdown, largest fall}largest fall of 65\% instead of 83\%. The
-joint model ended slightly below holding. In the long fall of 2018,
-market stress left bitcoin only in December, when most of the loss had
-already happened.
+out of \$100,000, holding 1.6 million, with a largest fall of 65\%
+instead of 83\%. The joint model ended slightly below holding. In the
+long fall of 2018, market stress left bitcoin only in December, when
+most of the loss had already happened.
 
 \textbf{98 markets: no advantage.} The network and an alarm trained on
 all markets together decided every day whether to hold a share index, a
@@ -5442,10 +5441,147 @@ position and a learned hold \index{Gate}gate reduced annual turnover
 from 12.4 to 4.7 times capital despite trading on more days. Across zero
 to five extra sessions of delay, the mean end value rose from \$822,216
 to \$1,261,478 on a \$100,000 start. Bitcoin held reached \$679,308 and
-the existing joint alarm reached \$3,281,569. None of four new decision
-rules beat the joint alarm under the planned rule. None of five neural
-policies passed the corrected timing requirement. This is a reason to
-study holding behavior, not to switch live strategies.
+the existing joint \index{Alarm}alarm reached \$3,281,569. None of four
+new decision rules beat the joint alarm under the planned rule. None of
+five neural policies passed the corrected timing requirement. This is a
+reason to study holding behavior, not to switch live strategies.
+
+\textbf{Multi-horizon allocation and factorial controls (Round 18).}
+Sweeping seven input windows (\(W \in [5, 252]\) sessions) against six
+forecast horizons (\(H \in [1, 252]\) sessions) across nine neural
+architectures under strict pre-2020 maturity isolation
+(\(t + H \le \text{2019-12-31}\)) locked
+\texttt{STATEFUL\_HYSTERESIS\_NET} at \(W = 63\) and \(H = 252\). On the
+2020--2026 historical holdout, it led all nine neural architectures
+(\$819,563 at lag zero; \$779,590 mean across 0--5 extra delay sessions
+versus \$679,308 for Bitcoin and \$600,247 for matched linear
+\index{Ridge regression}Ridge), with raw shift \(p = 0.0256\) and
+random-trader \(p = 0.0072\). None of its six pre-registered primary
+tests passed joint Holm adjustment (minimum Holm \(p = 0.1535\)): linear
+Ridge achieved higher endpoint AUC (\(0.679\) versus \(0.597\)), the
+neural \index{Drawdown, largest fall}drawdown (−66.2\%) breached the
+equal-weight cap (−38.7\%), and the rhythm-free policy trailed the
+prior-round joint alarm (\$3,281,440). Wave-2 controls confirmed zero
+prefix \index{Drift, usual growth}drift under multi-cutoff raw
+truncation and corruption, and replaying all 22 Round 17 strategies
+under the step-local prefix-invariant ledger changed zero Round 17
+verdicts (at most \$177.62 or 0.59 bps).
+
+\textbf{Self-organizing and self-modifying allocation networks (Round
+19).} Testing seven self-organizing and plastic architectures
+(\texttt{KOHONEN\_KSOM\_REGIME}, \texttt{GROWING\_NEURAL\_GAS\_POLICY},
+\texttt{FASTWEIGHT\_OJA\_HOMEOSTATIC},
+\texttt{SELFSURGERY\_GROW\_PRUNE}, \texttt{MORPHACT\_BASIS\_POLICY},
+\texttt{MODULAR\_SPLIT\_ROUTER}, and \texttt{NEAT\_RECURRENT\_POLICY})
+plus one companion against their frozen or static twins on 2020--2026
+passed zero of seven primary gates, both in the registered first run and
+after repairing code defects (\texttt{AMENDMENTS.txt}) in a post-hoc
+correction run. The pre-2020 validation winner
+(\texttt{KOHONEN\_KSOM\_REGIME}) ended at \$645,962 (\$632,281 across
+0--5 delays, −42.5\% maximum drawdown). Across all seven architectures,
+paired 95\% \index{Bootstrap, resampling}block-bootstrap intervals
+against static twins included zero (minimum Holm mechanism
+\(p = 0.7013\), differences −0.022 to +0.035 in annual log growth), a
+plain linear Ridge policy ended at \$1,233,567
+\index{Sharpe ratio}(Sharpe 1.28, −34.5\% drawdown), and the four
+networks meeting Bitcoin wealth and timing criteria failed cross-market
+\index{Pretraining, transfer learning}transfer on both crypto panels.
+
+\textbf{Safe-Rust coupled cyclic dual-network policies (Round 20).}
+Implementing a zero-\texttt{unsafe} Rust dual-network engine
+(\texttt{powsec-core::coupled\_nn*}, \texttt{powsec-cli\ coupled-nn})
+with saturating divisive normalization, a 32-tick cap, and purged
+walk-forward out-of-fold coupling raised test-time settling from 0.0\%
+in Wave 1 to 100.0\% across all three normalization regimes and enabled
+active switching (165, 568, and 143 switches across three seeds). On
+2020--2026, \$100,000 ended at \$135,603, \$108,686, and \$236,440
+(−40.2\%, −50.2\%, and −30.9\% maximum drawdown). Although every seed
+beat its NN1-only argmax baseline (\$45,639, \$91,300, and \$129,807),
+all trailed passive Bitcoin (\$660,731) and the 200-session
+moving-average rule (\$626,864), zero of nine primary tests passed joint
+Holm adjustment (Holm \(p = 0.7896\) to \(1.0000\)), and both permuted
+training targets (\$113,605 to \$228,511) and mask+age+source-ID-only
+controls (\$123,054 to \$279,566) achieved comparable terminal wealth.
+
+Table~\ref{tbl-neural-rounds} summarizes all six neural and policy
+rounds (\texttt{S18}--\texttt{S23}: 42 pre-registered primary decisions,
+0 passed, each audited by an independent second program
+\texttt{recalc15.py} through \texttt{recalc20.py}). Together with the
+earlier simulation, forecast, strategy, and crash-alarm stages, the
+deterministic supplementary catalog
+(\texttt{supplementary/model-outcomes-overview.xlsx}) records 2,487
+documented rows across 23 empirical stages (\texttt{S01}--\texttt{S23}),
+of which 25 of 338 pre-registered main tests (7.40\%) met the rule of
+their plan.
+
+\needspace{18\baselineskip}
+
+\begingroup\footnotesize
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.0800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2400}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.3700}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\caption{Summary of neural and direct-policy studies
+(\protect\texttt{S18}--\protect\texttt{S23}, \protect\texttt{0\ /\ 42}
+pre-registered primary tests passed; all six historical evaluations
+independently verified).}\label{tbl-neural-rounds}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stage
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Round \& Focus
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Primaries
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Key Measurement (2020--2026 unless noted)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Independent Audit
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stage
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Round \& Focus
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Primaries
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Key Measurement (2020--2026 unless noted)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Independent Audit
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{S18} & Round 15: self-modifying nets & 0 / 4 &
+\texttt{MODULAR\_SPLIT} equity AUC 0.686 vs.~0.668
+(\(p_{\text{Holm}} = 0.235\)); 6-coin AUC 0.396 & \texttt{recalc15.py}
+(0.0 diff) \\
+\texttt{S19} & Round 16: time-delay windows & 0 / 7 & Crossing AUC 0.499
+vs.~0.605; dir. AUC 0.653 vs.~0.737; failed shuffled decoder &
+\texttt{recalc16.py} (1,923 checks) \\
+\texttt{S20} & Round 17: rules \& direct policies & 0 / 9 &
+\texttt{STATEFUL\_HYSTERESIS\_NET} 0--5d mean \$1,261,478 (turnover
+4.7x); Joint \$3,281,569 & \texttt{recalc17.py}
+(\(\le \$1.8\times 10^{-8}\)) \\
+\texttt{S21} & Round 18: multi-horizon \(W \times H\) & 0 / 6 & Locked
+(63, 252) 0--5d mean \$779,590 vs.~BTC \$679,308; min Holm
+\(p = 0.1535\); DD −66.2\% & \texttt{recalc18.py} (4,553 checks) \\
+\texttt{S22} & Round 19: self-organizing nets & 0 / 7 & 0/7 registered
+\& corrected; all 7 static-twin CIs include 0
+(\(p_{\text{Holm}} \ge 0.701\)); crypto non-transfer &
+\texttt{recalc19.py} (\(< \$3.4\times 10^{-8}\)) \\
+\texttt{S23} & Round 20: Rust coupled cyclic NN & 0 / 9 & 100\% settled;
+\$109k--\$236k vs.~BTC \$661k; Holm \(p = 0.790\)--1.000; matched by
+controls & \texttt{recalc20.py} (63 receipts) \\
+\end{longtable}
+
+\endgroup
 
 \clearpage
 

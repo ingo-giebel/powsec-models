@@ -2,17 +2,39 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.120.0"
+version: "0.121.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "README.md"
+  - "VISION.html"
+  - "configuration"
+  - "docs"
+  - "literature"
+  - "paper"
+  - "programs/rust"
+  - "research"
+  - "supplementary"
+breaking: false
+```
+
+Integrates M5 literature artifact-edition fixes (`literature/`), Rounds 18, 19, and 20 in [research](research/README.md) (`0.15.0`: multi-horizon allocation and Wave-2 invariance/bootstrap/Round 17 audit controls, self-organizing networks with sealed amendments and post-hoc correction replay, and safe-Rust coupled cyclic dual-NN policies; `0/22` primary tests passed, `0/42` across Rounds 15–20; verified by independent second programs `recalc18.py`, `recalc19.py`, and `recalc20.py`, bringing `provenance.csv` to `847` files, `run.py` to `337` Python scripts / `324` steps / `32` verified unchanged plan seals, and `KNOWN-ISSUES.md` through entry `166`), safe-Rust coupled cyclic dual-NN workspace modules (`powsec-core` + `powsec-cli` `2.2.0-alpha.1`, `823/823` tests passing at `97.14%` line coverage), expands [supplementary](supplementary/README.md) (`0.2.0`) to `23` empirical stages (`S01`–`S23`) and `2,487` model rows (`25` of `338` main tests passed, `7.40%`, nine-sheet `model-outcomes-overview.xlsx`), adds the Rounds 18–20 synthesis and summary table (`@tbl-neural-rounds`) to the `148`-page [paper](paper/README.md) (`0.16.0`), and synchronizes [README](README.md) (`0.17.0`), [VISION.html](VISION.html), and [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.119.0`).
 
 ## CHG-20261226-001
 

@@ -2,17 +2,31 @@
 title: "PoW Security Models supplementary material changelog"
 document_type: "changelog"
 status: "current"
-version: "0.1.0"
+version: "0.2.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models supplementary material changelog
 
 This changelog records intentional changes in `supplementary/` and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "feature"
+scope:
+  - "supplementary"
+breaking: false
+```
+
+Extends `build_supplementary.py` and sheet `09_Network_Tests_R15_R20` with stages `S21` (Round 18 multi-horizon forecasting and allocation, `0/6` primaries), `S22` (Round 19 self-organizing and self-modifying networks, `0/7` primaries both registered and post-hoc corrected), and `S23` (Round 20 safe-Rust coupled cyclic dual-NN policies, `0/9` primaries), bringing the deterministic catalog to `23` empirical stages (`S01`–`S23`), `2,487` documented rows, and `338` pre-registered main tests (`25` passed, `7.40%`).
 
 ## CHG-20261226-001
 

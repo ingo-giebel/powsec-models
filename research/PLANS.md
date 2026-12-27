@@ -2,11 +2,11 @@
 title: "PoW Security Models plans of the forecast tests"
 document_type: "evidence"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -30,7 +30,7 @@ This document lists the plans of the forecast tests with their hashes and times,
 
 ## 2. Plans
 
-Table 1 lists the plans. All times are Central European Time on December 23, 2026, on December 24 for rounds 4 and 5 and strategy tests 1 to 8, on December 25, 2026 for strategy test 9 and Round 14 simulation repair, and on December 26, 2026 for Rounds 15, 16 and 17. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
+Table 1 lists the plans. All times are Central European Time on December 23, 2026, on December 24 for rounds 4 and 5 and strategy tests 1 to 8, on December 25, 2026 for strategy test 9 and Round 14 simulation repair, on December 26, 2026 for Rounds 15, 16 and 17, and on December 27, 2026 for Rounds 18, 19 and 20. Later versions only add text at the end, so the earlier hash belongs to the first part of the same file.
 
 **Table 1.** Plans and times. `Plan` links the text, `SHA-256` is the hash of the original, `Logged` the time in our log, `First results` the time of the first result file under this version, and `Changed` what differs in the published text.
 
@@ -83,5 +83,9 @@ Table 1 lists the plans. All times are Central European Time on December 23, 202
 | [Round 16, time-delay networks and future windows](round-16-tdnn/PLAN.txt) | `ed76e58582eef509e35da02e939179e57b9d81cc5f86f19ec951a2153d60abb7` | 2026-12-26 02:37:39 | 2026-12-26 03:21:33 (`val16.json`) / 04:22:13 (`test16.json`) | Nothing |
 | Its [pre-lock boundary correction](round-16-tdnn/AMENDMENTS.txt) | `690a6b1584cdab9356227bda22c52dd86fc3347b28f5ef74f540fa1a5f384812` | 2026-12-26 03:11:40 | 2026-12-26 03:21:33 (`val16.json`) | Nothing |
 | [Round 17, Buy/Sell/Hold rules and direct neural policies](round-17-policy/PLAN.txt) | `ef7fc9bf7984bd6117d40b870cd22b1db4782530a22f5ed286c214ff6928b03c` | 2026-12-26 02:34:06 | 2026-12-26 02:46:45 (`val17.json`) / 02:57:41 (`test17.json`) | Abbreviated hysteresis threshold key names spelled out as `exit_threshold`/`enter_threshold` (published `1f1401df…`) |
+| [Round 18, multi-horizon neural forecasting and allocation](round-18-horizons/PLAN.txt) | `382dcbce02937cdc4fe78783337eeb19b5342bd90b2c8433291da70287b81372` | Not logged; sealed before validation (`HASHES.txt`) | 2026-12-27 (`val18.json`, `test18.json`, `wave2_controls18.json`) | Nothing |
+| [Round 19, self-organizing and self-modifying networks](round-19-selforg/PLAN.txt) | `d16eae7949332d9fff6ad26732500e2eef568839b5e55969ea5b932dc52e73b1` | Not logged; sealed in `HASHES.txt` | 2026-12-27 (`val19.json`, `test19.json`) | Line 52: a name became a role (published `cfa75384…`) |
+| Its [amendments and post-hoc correction plan](round-19-selforg/AMENDMENTS.txt) | `e2744a7e05dd172a21becc945d9d26caa30d0df1a9e821631669ca3067f98a7c` | Not logged; committed before `correction19.json` | 2026-12-27 (`correction19.json`) | Nothing |
+| [Round 20, safe-Rust coupled cyclic dual-NN policies (Wave 2)](round-20-coupled-rust/PLAN.txt) | `43a9f3ca568a65b007c6a45039faecbb7f477e178bfdb4ede5f4f048688adda0` | Not logged; sealed in `HASHES.txt` (supersedes Wave-1 `7c843135…`) | 2026-12-27 (`results20.json`, `ablation20.json`, `controls20.json`) | Nothing |
 
 The command `run.py verify` checks every hash whose text is unchanged. The logs themselves are published as `HASHES.txt` in the folders of rounds 1, 3, 4 and 5 and of the strategy tests; the one of round 1 also covers round 2. The logs of the networks of round 4, of the value of a forecast and of the first strategy test use UTC, one hour behind the times above. They also list the hashes of programs, data and results.

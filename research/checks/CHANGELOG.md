@@ -2,17 +2,31 @@
 title: "PoW Security Models checks of the forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models checks of the forecast research changelog
 
 This changelog records intentional changes to this part of the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research/checks"
+breaking: false
+```
+
+Adds standalone second programs and deterministic audit records for Round 18 (`round-18-second-program/recalc18.py`, `4,553` numerical checks within `<= 7.34e-12` bps, `0/6` primaries), Round 19 (`round-19-second-program/recalc19.py`, `16` seals, `< $3.4e-8` terminal replay error, `0/7` primaries both registered and corrected, dual truncation/shock prefix tests), and Round 20 (`round-20-second-program/recalc20.py`, `9` seals, `18` raw input digests, `63` complete Rust receipts across `103,761` records within `<= $2.57e-8` daily wealth error, `0/9` primaries, exact normalized-ReLU adjoint verification).
 
 ## CHG-20261226-001
 

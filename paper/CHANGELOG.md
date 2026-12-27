@@ -2,17 +2,31 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.45.0"
+version: "0.46.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+Adds the Rounds 18–20 synthesis paragraphs and summary table (`@tbl-neural-rounds`, `S18`–`S23`, `0/42` pre-registered primary tests passed, each verified by an independent second program) to `#sec-nn-field-guide`, updates the catalog totals to `23` stages / `2,487` rows / `25` of `338` main tests (`7.40%`), and recompiles `paper.tex` and the `148`-page `paper.pdf` (`0` unresolved references, `0` replacement characters).
 
 ## CHG-20261226-001
 

@@ -2,17 +2,31 @@
 title: "PoW Security Models forecast research changelog"
 document_type: "changelog"
 status: "current"
-version: "0.18.0"
+version: "0.19.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models forecast research changelog
 
 This changelog records intentional changes to the forecast research of PoW Security Models and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research"
+breaking: false
+```
+
+Publishes Rounds 18, 19, and 20 (`round-18-horizons`, `round-19-selforg`, `round-20-coupled-rust`: `0/22` primary tests passed across multi-horizon neural allocation, self-organizing networks with post-hoc repairs, and safe-Rust coupled cyclic dual-NN policies) together with independent second-program verifications (`checks/round-18-second-program`, `checks/round-19-second-program`, `checks/round-20-second-program`), expanding `provenance.csv` to `847` files (`337` Python scripts, `324` steps in `run.py`, `32` verified unchanged plan/amendment seals in `PLANS.md`) and `KNOWN-ISSUES.md` through entry `166`.
 
 ## CHG-20261226-001
 

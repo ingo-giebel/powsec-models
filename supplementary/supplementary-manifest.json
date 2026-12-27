@@ -3,28 +3,28 @@
   "title": "PoW Security Models Supplementary Model-Outcomes Catalog Manifest",
   "generator": "supplementary/build_supplementary.py",
   "deterministic_timestamp_utc": "2026-12-25T00:00:00Z",
-  "empirical_stages_count": 20,
+  "empirical_stages_count": 23,
   "primary_tests_summary": {
-    "primary_tests_count": 316,
+    "primary_tests_count": 338,
     "passed_count": 25,
-    "failed_or_non_superior_count": 291,
-    "pass_rate_pct": 7.91
+    "failed_or_non_superior_count": 313,
+    "pass_rate_pct": 7.4
   },
   "sheet_row_counts": {
-    "01_Executive_Summary": 21,
-    "02_All_Models_Master": 2465,
+    "01_Executive_Summary": 24,
+    "02_All_Models_Master": 2487,
     "03_Coupled_Simulations": 338,
     "04_Forecast_Tests_R0_R5": 1132,
     "05_Trading_Strategies_T1_T7": 669,
     "06_Structural_Crash_Nets_T8_T9": 306,
     "07_Failure_Taxonomy": 9,
     "08_Column_Dictionary": 231,
-    "09_Network_Tests_R15_R17": 20
+    "09_Network_Tests_R15_R20": 42
   },
   "domain_row_counts": {
     "Coupled Simulation": 338,
     "Forecasting": 1132,
-    "Neural and decision studies": 20,
+    "Neural and decision studies": 42,
     "Structural Crash Network": 306,
     "Trading Strategy": 669
   },
@@ -32,7 +32,7 @@
     "BENCHMARK": 41,
     "CONTROL": 70,
     "EXPLORATORY_ONLY": 1772,
-    "FAILED": 328,
+    "FAILED": 350,
     "FAILED_AFTER_HOLM": 59,
     "INVALIDATED_BIAS": 35,
     "PASSED": 53,
@@ -42,30 +42,30 @@
     "ECONOMIC_FRICTION_AND_EXECUTION_DELAY_EROSION": 49,
     "LOOKAHEAD_AND_CALENDAR_CYCLE_LEAKAGE": 195,
     "MARTINGALE_PRICE_AND_DIRECTION_NOISE": 119,
-    "MULTIPLE_TESTING_AND_HOLM_ATTRITION": 252,
+    "MULTIPLE_TESTING_AND_HOLM_ATTRITION": 258,
     "NONE": 1159,
-    "OVERPARAMETERIZED_NEURAL_AND_MACRO_DILUTION": 292,
+    "OVERPARAMETERIZED_NEURAL_AND_MACRO_DILUTION": 301,
     "REACTIVE_LATE_CRASH_DETECTION_AT_MARKET_PEAKS": 36,
-    "REGIME_CONCENTRATION_AND_CROSS_MARKET_NONTRANSFER": 181,
+    "REGIME_CONCENTRATION_AND_CROSS_MARKET_NONTRANSFER": 188,
     "STRUCTURAL_ONE_SIDED_CASCADE_FEEDBACK": 153,
     "SURVIVORSHIP_AND_DELISTING_SELECTION_BIAS": 29
   },
   "artifacts": {
     "model-outcomes-overview.xlsx": {
-      "bytes": 951575,
-      "sha256": "5de4e2cd213e1c2b2e8ee5d27a8591dfadfd8dfca2de1e647cdbe9b5b72ce737"
+      "bytes": 963168,
+      "sha256": "f490cbe542be0e036fd37bd6149a63601e6ed2ccf508a2be5b7f5a265193b136"
     },
     "executive-summary.csv": {
-      "bytes": 11660,
-      "sha256": "808f4cfd92635e19dc9941075be577296c6d2161120926302aa720c5d2d6c0c4"
+      "bytes": 13196,
+      "sha256": "49a3bc7b5221450f43f6acdfd894cd3f4f10702731e7f29312a2206974acd92a"
     },
     "all-models-master.csv": {
-      "bytes": 1873128,
-      "sha256": "54c33240bd264c9d769b686feaa868f9cb0876ec29f1c21e33e52318de3f9d64"
+      "bytes": 1894776,
+      "sha256": "f8a2f273630dc8e218723818b2457612d3c9eae2111a41d0695892138447a179"
     },
     "failure-taxonomy.csv": {
-      "bytes": 6003,
-      "sha256": "0535699ff549bd64f0f16e672b6e3f4b965184595511e67fa1d4d6903db751da"
+      "bytes": 6018,
+      "sha256": "0fdb9df8869dd2eef0459dba3ca8491fdef1bcc99dc96889963ed96418c17ef4"
     }
   }
 }

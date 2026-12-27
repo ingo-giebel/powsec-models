@@ -2,11 +2,11 @@
 title: "PoW Security Models checks of the forecast research"
 document_type: "readme"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -72,6 +72,12 @@ This directory holds programs that try to refute the results: second implementat
 
 **Round 17, Buy/Sell/Hold rules and direct neural policies.** A standalone [second program](round-17-second-program/README.md) (`recalc17.py`) independently verified all 16 latest seals and 5 pre-cleanup seals, replayed all 219 validation rule configurations and 16 full strategy fill ledgers within `<= $1.77e-8` terminal wealth, regenerated 220,000 random switch paths and 76 Holm adjustments (`0.0` error), confirmed `0/9` primary passes, and documented thirteen precision findings.
 
+**Round 18, multi-horizon neural forecasting and allocation.** A standalone [second program](round-18-second-program/README.md) (`recalc18.py`) independently verified all 12 study seals, rebuilt the Tier 2 channels, annual folds, 9 neural ensembles, Ridge models, and 6 benchmarks from raw cache, replayed 204 delay paths and 68 fee scenarios, passed all 4,553 numerical comparisons within `<= 7.34e-12` bps (and exact probability match across all 6 tests), confirmed `0/6` primary passes, and documented the `3,765` vs. `3,766` 5-minute bar proxy denominator and `T5` paired-shift sensitivity (`p_raw = 0.180655`, `p_Holm = 0.677858`).
+
+**Round 19, self-organizing and self-modifying networks.** A standalone [second program](round-19-second-program/README.md) (`recalc19.py`) independently verified all 16 study seals, refit Kohonen, its frozen-prototype twin, and annual Ridge, replayed every primary, corrected, delay, and fee-stress ledger within `< $3.4e-8` terminal error, verified exact timing/trader/paired bootstrap p-values (`0/7` primary passes both registered and corrected, all seven static-twin 95% CIs including zero), proved `0.0` primary prefix change under both `2019-12-31` and `2022-12-30` truncation/shock tests while documenting external-panel trailing stale-row sensitivity (`CVC`, `FTT`), non-inert KSOM conscience (`53,282` winner changes), and `MORPHACT` minimum density (`0.998214`).
+
+**Round 20, safe-Rust coupled cyclic dual-NN policies.** A standalone [second program](round-20-second-program/README.md) (`recalc20.py`) independently verified all 9 study seals, 18 raw input digests, 7 rebuilt panel digests, and 63 complete Rust output digests across 103,761 test records (`<= $2.57e-8` daily wealth discrepancy), confirmed `0/9` primary passes (`Holm p = 0.7896–1.0000`) and `0.0` USD prefix delta under both `2021-12-31` and `2022-12-30` truncation/corruption tests, verified normalized-ReLU adjoint derivatives (`<= 2.35e-10`), and documented auxiliary/volume availability (`496/1,258` complete-volume windows), internal OOF fold-spanning Bellman Q starts, `LossOnly` daily update queueing against the `0.004` cost hurdle, hidden-only `row_l1_contraction`, and `4`-vector + `8E` adjoint allocation accounting.
+
 ## 2. Contents
 
 Table 1 maps each entry of this directory to its responsibility.
@@ -99,6 +105,9 @@ Table 1 maps each entry of this directory to its responsibility.
 | [round-15-second-program](round-15-second-program/README.md) | Second program for Round 15 self-modifying neural networks, 27-feature tensor rebuild, and code review |
 | [round-16-second-program](round-16-second-program/README.md) | Second program for Round 16 time-delay networks, raw daily Bitcoin rebuild, shuffled-control audit, and amendment proposal |
 | [round-17-second-program](round-17-second-program/README.md) | Second program for Round 17 Buy/Sell/Hold rules and direct neural policies, raw fill-ledger replay, and code review |
+| [round-18-second-program](round-18-second-program/README.md) | Second program for Round 18 multi-horizon forecasting and allocation, full portfolio refit, and joint inference audit |
+| [round-19-second-program](round-19-second-program/README.md) | Second program for Round 19 self-organizing networks, ledger replay, dual truncation/shock tests, and defect counter-read |
+| [round-20-second-program](round-20-second-program/README.md) | Second program for Round 20 safe-Rust coupled cyclic dual-NN policies, raw panel and receipt audit, adjoint verification, and code review |
 | [strategy-audit](strategy-audit/README.md) | Audit of the strategy tests, with its output |
 | [strategy-correction](strategy-correction/README.md) | Corrected halving input, effect of rounding, origin of the lead, data of the paper's figure |
 | [plain-units](plain-units) | Swings and fees in plain units, one-year rules for swings and fees, the first choice of swing model, and the count of tests |

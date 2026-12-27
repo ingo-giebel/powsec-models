@@ -2,19 +2,19 @@
 title: "PoW Security Models follow-up study manuscript"
 document_type: "readme"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models follow-up study manuscript
 
-This content area holds the standalone `v2.1.0` follow-up research paper package created in milestone `M4`: *Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse Forecast That Failed*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it treats the frozen February 17, 2026 study (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) as the ex-ante baseline. The Supplementary Material in [supplementary](../supplementary/README.md) catalogs every tested and failed model across all `20` stages (`2,465` rows; `25` of `316` main tests passed) in one deterministic nine-sheet Excel workbook ([model-outcomes-overview.xlsx](../supplementary/model-outcomes-overview.xlsx)) with CSV and JSON copies.
+This content area holds the standalone `v2.1.0` follow-up research paper package created in milestone `M4`: *Buy, Sell or Hold? Decision Models for Bitcoin After a Collapse Forecast That Failed*. This study is a new standalone publication targeting a new Zenodo record and DOI (metadata in [.zenodo.json](.zenodo.json)); it treats the frozen February 17, 2026 study (Zenodo preprint `v1.1.0`, DOI `10.5281/zenodo.18675186`; preprint Concept DOI `10.5281/zenodo.18675185`; frozen repository baseline `v1.2.0` archived under [legacy/paper-v1](../legacy/paper-v1/README.md)) as the ex-ante baseline. The Supplementary Material in [supplementary](../supplementary/README.md) catalogs every tested and failed model across all `23` stages (`2,487` rows; `25` of `338` main tests passed, `7.40%`) in one deterministic nine-sheet Excel workbook ([model-outcomes-overview.xlsx](../supplementary/model-outcomes-overview.xlsx)) with CSV and JSON copies.
 
-Adds a field guide to 42 neural methods with historical comparisons and the failed decoder control. The new panels report historical results, not prospective forecasts.
+Adds a field guide to 42 neural methods with historical comparisons and the failed decoder control, together with the Rounds 18–20 synthesis and summary table (`S18`–`S23`, `0/42` primary decisions passed, all six rounds audited by independent second programs). The new panels and summary table report historical results, not prospective forecasts.
 
 ## 1. Contents
 

@@ -2,17 +2,31 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.104.0"
+version: "0.105.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Records linear M5 Wave-2/Wave-3 integration of Rounds 18–20 (`0/22` primary tests passed; `0/42` across Rounds 15–20), independent second-program audits (`recalc18.py`, `recalc19.py`, `recalc20.py`), safe-Rust coupled cyclic dual-NN workspace modules (`823/823` tests passing at `97.14%` line coverage across `73,247` lines), `847` provenance files (`337` Python scripts, `32` verified unchanged plan seals, `KNOWN-ISSUES.md` through entry `166`), the `148`-page `paper.pdf` with `S18`–`S23` synthesis table, and the expanded `23`-stage, `2,487`-row (`25/338` main tests, `7.40%`) [supplementary](../supplementary/README.md) catalog in [PROJECT-STATUS](PROJECT-STATUS.md) (`0.119.0`).
 
 ## CHG-20261226-001
 
