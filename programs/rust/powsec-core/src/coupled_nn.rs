@@ -8,15 +8,73 @@ use crate::coupled_nn_config::{OnlineFeedbackMode, Policy, SCHEMA, TeacherMode};
 pub use crate::coupled_nn_data::bar_volume_weighted_price_proxy;
 use crate::coupled_nn_data::{Session, prepare};
 use crate::coupled_nn_graph::{
-    AlmeidaPinedaSample, Graph, PruneStats, SettleOutcome, unbiased_index,
+    AlmeidaPinedaSample, Graph, GraphSnapshotSpec, PruneStats, SettleOutcome, unbiased_index,
 };
 use crate::rng::{NeuralStreamRole, neural_role_stream};
+use crate::wire_json::parse_wire_json;
 use crate::{crate_target_triple, crate_version, sha256::sha256_hex};
 
 /// Fixed NN2 input channel count:
 /// 8 NN1 outputs + tick_frac + residual + unsettled_flag + forecast_spread
 /// + 3 holding weights + smoothed_turnover + drawdown = 17.
 pub(crate) const NN2_INPUTS: usize = 17;
+
+/// Read-only display subpopulation counts used exclusively by the optional
+/// `--architecture-snapshot` report serializer (never enters training or inference).
+const NN1_REPORT_CORE_POPS: usize = 4;
+const NN2_REPORT_CORE_POPS: usize = 3;
+
+const NN1_POP_LABELS: [&str; 5] = ["H1", "H2", "H3", "H4", "H_new"];
+const NN2_POP_LABELS: [&str; 4] = ["D1", "D2", "D3", "D_new"];
+
+const NN1_INPUT_GROUP_LABELS: [&str; 5] = [
+    "I1_fast_returns_vol_range",
+    "I2_medium_returns_trend_vol",
+    "I3_slow_cycle_drawdown",
+    "I4_volume_corr_macro_diffs",
+    "I5_masks_ages_source_ids",
+];
+
+const NN2_INPUT_GROUP_LABELS: [&str; 3] = [
+    "J1_nn1_oof_sensory_and_settling",
+    "J2_portfolio_holding_state",
+    "J3_friction_turnover_drawdown",
+];
+
+const NN2_INPUT_GROUP_OF: [usize; NN2_INPUTS] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2];
+
+const NN2_CHANNEL_NAMES: [&str; NN2_INPUTS] = [
+    "nn1_y0_btc_ret",
+    "nn1_y1_msci_ret",
+    "nn1_y2_bil_ret",
+    "nn1_y3_best_net_rel",
+    "nn1_y4_btc_margin_adv",
+    "nn1_y5_msci_margin_adv",
+    "nn1_y6_bil_margin_adv",
+    "nn1_y7_forecast_disp",
+    "nn1_tick_fraction",
+    "nn1_residual",
+    "nn1_unsettled_flag",
+    "nn1_top2_spread",
+    "pos_weight_btc",
+    "pos_weight_msci",
+    "pos_weight_bil",
+    "smoothed_turnover",
+    "portfolio_drawdown",
+];
+
+const NN1_OUTPUT_LABELS: [&str; 8] = [
+    "y0_btc_ret",
+    "y1_msci_ret",
+    "y2_bil_ret",
+    "y3_best_net_rel",
+    "y4_btc_margin_adv",
+    "y5_msci_margin_adv",
+    "y6_bil_margin_adv",
+    "y7_forecast_disp",
+];
+
+const NN2_OUTPUT_LABELS: [&str; 4] = ["q0_hold", "q1_btc", "q2_msci", "q3_bil"];
 
 /// Net post-trade capital as a fraction of pre-trade wealth. Buys are charged on
 /// the amount spent, sales on gross proceeds. A full switch costs `(1-a)(1-b)`,
@@ -329,6 +387,13 @@ impl ApAccumulator {
     }
 }
 
+struct StandaloneCycleOut {
+    train_stats_json: String,
+    topo_json: String,
+    pruned: PruneStats,
+    ledger_json: Option<String>,
+}
+
 /// Train a single NN1 graph on `slice[0..slice.len()]` for `p.train_cycles` using
 /// Stream 3 (`SampleOrder`) shuffled visit order and optional target permutation.
 fn train_nn1_standalone(
@@ -337,7 +402,8 @@ fn train_nn1_standalone(
     nn1: &mut Graph,
     fold_id: u64,
     record_cycles: bool,
-) -> Result<Vec<(String, String)>, String> {
+    nn1_input_groups: Option<&[usize]>,
+) -> Result<Vec<StandaloneCycleOut>, String> {
     let perm = if p.permute_targets {
         Some(shuffled_indices(slice.len(), p.seed, 101, fold_id))
     } else {
@@ -369,7 +435,23 @@ fn train_nn1_standalone(
                 slice.len(),
                 slice.len()
             );
-            cycle_rows.push((stats, topology_json(nn1, births, pruned)));
+            let ledger_json = nn1_input_groups.map(|grp| {
+                nn1.cycle_ledger_json(
+                    cycle + 1,
+                    births,
+                    pruned.pruned_edges,
+                    pruned.isolated_deaths,
+                    p.nn1_initial_neurons,
+                    grp,
+                    NN1_INPUT_GROUP_LABELS.len(),
+                )
+            });
+            cycle_rows.push(StandaloneCycleOut {
+                train_stats_json: stats,
+                topo_json: topology_json(nn1, births, pruned),
+                pruned,
+                ledger_json,
+            });
         }
     }
     Ok(cycle_rows)
@@ -412,7 +494,14 @@ fn generate_oof_nn1_signals(
             1,
             fold as u64,
         )?;
-        train_nn1_standalone(p, &train[..fit_end], &mut fold_nn1, fold as u64, false)?;
+        train_nn1_standalone(
+            p,
+            &train[..fit_end],
+            &mut fold_nn1,
+            fold as u64,
+            false,
+            None,
+        )?;
         for d in &train[pred_start..pred_end] {
             let outcome = fold_nn1.settle(p, &d.x, false)?;
             ticks_total += outcome.ticks;
@@ -430,6 +519,7 @@ fn generate_oof_nn1_signals(
     Ok((start_idx, signals, oof_json))
 }
 
+#[derive(Clone)]
 struct Pair {
     first: Graph,
     second: Graph,
@@ -565,6 +655,7 @@ impl Pair {
         &mut self,
         p: &Policy,
         days: &[Session],
+        mut observer: Option<&mut WalkDiagCollector>,
     ) -> Result<(String, String, String), String> {
         let pre_test_sha = combined_state_sha256(&self.first, &self.second);
         let mut ledger = Ledger::start(p);
@@ -576,6 +667,7 @@ impl Pair {
         let mut fallbacks = 0usize;
         let mut updates = 0usize;
         let mut last_update = self.last_training_outcome;
+        let mut prev_chosen: Option<usize> = None;
 
         let ap_stride = days
             .len()
@@ -585,9 +677,11 @@ impl Pair {
         let mut ap2 = ApAccumulator::default();
 
         for (i, d) in days.iter().enumerate() {
+            let mut applied_update_today = false;
             if let Some(f) = pending.take() {
                 self.learn_both(p, &f, p.online_test_learning_scale);
                 updates += 1;
+                applied_update_today = true;
                 last_update = days[i - 1].times[3];
             }
             let s1 = self.first.settle(p, &d.x, false)?;
@@ -602,6 +696,22 @@ impl Pair {
             // No prices or realized labels from this session are read above this line.
             let f = build_feedback(p, &ledger, d, None, chosen, &s1.output, &s2.output);
             let [night, fee, day] = ledger.mark(p, d, chosen)?;
+            let switched_today = prev_chosen.is_some_and(|prev| prev != chosen);
+            prev_chosen = Some(chosen);
+
+            if let Some(obs) = observer.as_deref_mut() {
+                obs.observe_day(
+                    p,
+                    &self.first,
+                    &self.second,
+                    &d.date,
+                    &s2.output,
+                    chosen,
+                    switched_today,
+                    applied_update_today,
+                    ledger.wealth,
+                );
+            }
 
             if p.almeida_pineda_eval_samples > 0 && i % ap_stride == 0 {
                 if s1.settled && ap1.samples.len() < p.almeida_pineda_eval_samples {
@@ -656,14 +766,447 @@ impl Pair {
     }
 }
 
-/// Train both networks and return a deterministic JSON receipt and daily trace.
-/// The panel itself is the run's single-file dataset manifest. The schema is
-/// embedded so a caller cannot silently widen parameter bounds at runtime.
-///
-/// # Errors
-/// Returns a diagnostic for malformed input, insufficient history, u16 CSR
-/// overflow, collapsed graph, invalid timestamps, or non-finite arithmetic.
-pub fn run(policy: &str, panel: &str) -> Result<String, String> {
+fn sorted_f64_quantile(sorted: &[f64], q_num: usize, q_den: usize) -> f64 {
+    if sorted.is_empty() {
+        return 0.0;
+    }
+    let last = sorted.len() - 1;
+    let pos = (last * q_num) as f64 / q_den.max(1) as f64;
+    let lo = pos as usize;
+    let hi = (lo + 1).min(last);
+    let frac = pos - lo as f64;
+    sorted[lo] * (1.0 - frac) + sorted[hi] * frac
+}
+
+struct WalkDiagCollector {
+    nn1_input_groups: Vec<usize>,
+    sessions: usize,
+    nn1_active_counts: Vec<usize>,
+    nn1_total_act_sum: f64,
+    nn1_pop_active_sum: Vec<usize>,
+    nn1_pop_act_sum: Vec<f64>,
+    nn1_group_drive_sum: Vec<f64>,
+    nn2_active_counts: Vec<usize>,
+    nn2_total_act_sum: f64,
+    nn2_pop_active_sum: Vec<usize>,
+    nn2_pop_act_sum: Vec<f64>,
+    nn2_group_drive_sum: Vec<f64>,
+    nn2_q_sum: [f64; 4],
+    nn2_q_max: [f64; 4],
+    nn2_q_min: [f64; 4],
+    dates: Vec<String>,
+    best_margins: Vec<f64>,
+    per_asset_margins: [Vec<f64>; 3],
+    daily_switched: Vec<bool>,
+    daily_updated: Vec<bool>,
+    sessions_above_gate: usize,
+    switches: usize,
+    updates: usize,
+    sessions_by_asset: [usize; 3],
+    terminal_wealth: f64,
+    switch_gate: f64,
+}
+
+impl WalkDiagCollector {
+    fn new(p: &Policy, nn1_input_groups: Vec<usize>, capacity: usize) -> Self {
+        let switch_gate = (p.signal_margin_bps / 10_000.0) * f64::from(p.utility_scale);
+        Self {
+            nn1_input_groups,
+            sessions: 0,
+            nn1_active_counts: Vec::with_capacity(capacity),
+            nn1_total_act_sum: 0.0,
+            nn1_pop_active_sum: vec![0; NN1_REPORT_CORE_POPS + 1],
+            nn1_pop_act_sum: vec![0.0; NN1_REPORT_CORE_POPS + 1],
+            nn1_group_drive_sum: vec![0.0; NN1_INPUT_GROUP_LABELS.len()],
+            nn2_active_counts: Vec::with_capacity(capacity),
+            nn2_total_act_sum: 0.0,
+            nn2_pop_active_sum: vec![0; NN2_REPORT_CORE_POPS + 1],
+            nn2_pop_act_sum: vec![0.0; NN2_REPORT_CORE_POPS + 1],
+            nn2_group_drive_sum: vec![0.0; NN2_INPUT_GROUP_LABELS.len()],
+            nn2_q_sum: [0.0; 4],
+            nn2_q_max: [f64::NEG_INFINITY; 4],
+            nn2_q_min: [f64::INFINITY; 4],
+            dates: Vec::with_capacity(capacity),
+            best_margins: Vec::with_capacity(capacity),
+            per_asset_margins: [
+                Vec::with_capacity(capacity),
+                Vec::with_capacity(capacity),
+                Vec::with_capacity(capacity),
+            ],
+            daily_switched: Vec::with_capacity(capacity),
+            daily_updated: Vec::with_capacity(capacity),
+            sessions_above_gate: 0,
+            switches: 0,
+            updates: 0,
+            sessions_by_asset: [0; 3],
+            terminal_wealth: p.initial_wealth,
+            switch_gate,
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn observe_day(
+        &mut self,
+        p: &Policy,
+        nn1: &Graph,
+        nn2: &Graph,
+        date: &str,
+        q_out: &[f32],
+        chosen: usize,
+        switched_today: bool,
+        updated_today: bool,
+        wealth: f64,
+    ) {
+        self.sessions += 1;
+        let (act1, sum1, pop_c1, pop_s1) =
+            nn1.active_hidden_stats(p.nn1_initial_neurons, NN1_REPORT_CORE_POPS);
+        self.nn1_active_counts.push(act1);
+        self.nn1_total_act_sum += sum1;
+        for (dst, &v) in self.nn1_pop_active_sum.iter_mut().zip(&pop_c1) {
+            *dst += v;
+        }
+        for (dst, &v) in self.nn1_pop_act_sum.iter_mut().zip(&pop_s1) {
+            *dst += v;
+        }
+        let drv1 = nn1.input_group_drive(&self.nn1_input_groups, NN1_INPUT_GROUP_LABELS.len());
+        for (dst, &v) in self.nn1_group_drive_sum.iter_mut().zip(&drv1) {
+            *dst += v;
+        }
+
+        let (act2, sum2, pop_c2, pop_s2) =
+            nn2.active_hidden_stats(p.nn2_initial_neurons, NN2_REPORT_CORE_POPS);
+        self.nn2_active_counts.push(act2);
+        self.nn2_total_act_sum += sum2;
+        for (dst, &v) in self.nn2_pop_active_sum.iter_mut().zip(&pop_c2) {
+            *dst += v;
+        }
+        for (dst, &v) in self.nn2_pop_act_sum.iter_mut().zip(&pop_s2) {
+            *dst += v;
+        }
+        let drv2 = nn2.input_group_drive(&NN2_INPUT_GROUP_OF, NN2_INPUT_GROUP_LABELS.len());
+        for (dst, &v) in self.nn2_group_drive_sum.iter_mut().zip(&drv2) {
+            *dst += v;
+        }
+
+        for k in 0..4 {
+            let qv = f64::from(q_out[k]);
+            self.nn2_q_sum[k] += qv;
+            self.nn2_q_max[k] = self.nn2_q_max[k].max(qv);
+            self.nn2_q_min[k] = self.nn2_q_min[k].min(qv);
+        }
+        let q_hold = f64::from(q_out[0]);
+        let mut best_margin = f64::NEG_INFINITY;
+        for a in 0..3 {
+            let m = f64::from(q_out[a + 1]) - q_hold;
+            self.per_asset_margins[a].push(m);
+            if m > best_margin {
+                best_margin = m;
+            }
+        }
+        if best_margin > self.switch_gate {
+            self.sessions_above_gate += 1;
+        }
+        self.dates.push(date.to_owned());
+        self.best_margins.push(best_margin);
+        self.daily_switched.push(switched_today);
+        self.daily_updated.push(updated_today);
+        self.switches += usize::from(switched_today);
+        self.updates += usize::from(updated_today);
+        if chosen < 3 {
+            self.sessions_by_asset[chosen] += 1;
+        }
+        self.terminal_wealth = wealth;
+    }
+
+    fn summary_json(&self, window_bins: usize) -> String {
+        let n = self.sessions.max(1) as f64;
+        let fmt_active = |counts: &[usize],
+                          act_sum: f64,
+                          pop_c: &[usize],
+                          pop_s: &[f64],
+                          drv: &[f64]| {
+            let min_c = counts.iter().copied().min().unwrap_or(0);
+            let max_c = counts.iter().copied().max().unwrap_or(0);
+            let mean_c = counts.iter().sum::<usize>() as f64 / n;
+            let mean_tot = act_sum / n;
+            let pc: Vec<String> = pop_c.iter().map(|&c| format!("{}", c as f64 / n)).collect();
+            let ps: Vec<String> = pop_s.iter().map(|&s| format!("{}", s / n)).collect();
+            let dr: Vec<String> = drv.iter().map(|&d| format!("{}", d / n)).collect();
+            format!(
+                r#"{{"min_active_neurons":{min_c},"mean_active_neurons":{mean_c},"max_active_neurons":{max_c},"mean_total_activation":{mean_tot},"pop_mean_active_neurons":[{}],"pop_mean_activation":[{}],"input_group_mean_abs_drive":[{}]}}"#,
+                pc.join(","),
+                ps.join(","),
+                dr.join(","),
+            )
+        };
+
+        let nn1_act_json = fmt_active(
+            &self.nn1_active_counts,
+            self.nn1_total_act_sum,
+            &self.nn1_pop_active_sum,
+            &self.nn1_pop_act_sum,
+            &self.nn1_group_drive_sum,
+        );
+        let nn2_act_json = fmt_active(
+            &self.nn2_active_counts,
+            self.nn2_total_act_sum,
+            &self.nn2_pop_active_sum,
+            &self.nn2_pop_act_sum,
+            &self.nn2_group_drive_sum,
+        );
+
+        let mut sorted_m = self.best_margins.clone();
+        sorted_m.sort_by(f64::total_cmp);
+        let m_min = sorted_m.first().copied().unwrap_or(0.0);
+        let m_max = sorted_m.last().copied().unwrap_or(0.0);
+        let m_mean = if self.sessions > 0 {
+            self.best_margins.iter().sum::<f64>() / n
+        } else {
+            0.0
+        };
+        let m_p05 = sorted_f64_quantile(&sorted_m, 5, 100);
+        let m_p25 = sorted_f64_quantile(&sorted_m, 25, 100);
+        let m_med = sorted_f64_quantile(&sorted_m, 50, 100);
+        let m_p75 = sorted_f64_quantile(&sorted_m, 75, 100);
+        let m_p95 = sorted_f64_quantile(&sorted_m, 95, 100);
+
+        let mut asset_m_json = Vec::with_capacity(3);
+        for (a, name) in ["BTC", "MSCI", "BIL"].iter().enumerate() {
+            let mut sm = self.per_asset_margins[a].clone();
+            sm.sort_by(f64::total_cmp);
+            let amin = sm.first().copied().unwrap_or(0.0);
+            let amax = sm.last().copied().unwrap_or(0.0);
+            let amean = if self.sessions > 0 {
+                self.per_asset_margins[a].iter().sum::<f64>() / n
+            } else {
+                0.0
+            };
+            let ap95 = sorted_f64_quantile(&sm, 95, 100);
+            let above = self.per_asset_margins[a]
+                .iter()
+                .filter(|&&v| v > self.switch_gate)
+                .count();
+            asset_m_json.push(format!(
+                r#"{{"asset":"{name}","min":{amin},"mean":{amean},"p95":{ap95},"max":{amax},"sessions_above_gate":{above}}}"#
+            ));
+        }
+
+        let q_mean: Vec<String> = self
+            .nn2_q_sum
+            .iter()
+            .map(|&v| format!("{}", v / n))
+            .collect();
+        let q_min: Vec<String> = self
+            .nn2_q_min
+            .iter()
+            .map(|&v| format!("{}", if v.is_finite() { v } else { 0.0 }))
+            .collect();
+        let q_max: Vec<String> = self
+            .nn2_q_max
+            .iter()
+            .map(|&v| format!("{}", if v.is_finite() { v } else { 0.0 }))
+            .collect();
+
+        let bins = self.sessions.min(window_bins.max(1));
+        let mut windows_json = Vec::with_capacity(bins);
+        for b in 0..bins {
+            let lo = b * self.sessions / bins;
+            let hi = (b + 1) * self.sessions / bins;
+            if lo >= hi {
+                continue;
+            }
+            let mut wm = self.best_margins[lo..hi].to_vec();
+            wm.sort_by(f64::total_cmp);
+            let wmin = wm.first().copied().unwrap_or(0.0);
+            let wmax = wm.last().copied().unwrap_or(0.0);
+            let wmed = sorted_f64_quantile(&wm, 50, 100);
+            let wp90 = sorted_f64_quantile(&wm, 90, 100);
+            let w_above = self.best_margins[lo..hi]
+                .iter()
+                .filter(|&&v| v > self.switch_gate)
+                .count();
+            let w_sw = self.daily_switched[lo..hi].iter().filter(|&&s| s).count();
+            let w_up = self.daily_updated[lo..hi].iter().filter(|&&u| u).count();
+            windows_json.push(format!(
+                r#"{{"window":{b},"start_date":"{}","end_date":"{}","sessions":{},"min_margin":{wmin},"median_margin":{wmed},"p90_margin":{wp90},"max_margin":{wmax},"sessions_above_gate":{w_above},"switches":{w_sw},"updates":{w_up}}}"#,
+                self.dates[lo],
+                self.dates[hi - 1],
+                hi - lo
+            ));
+        }
+
+        format!(
+            r#"{{"sessions":{},"updates":{},"switches":{},"terminal_wealth":{},"sessions_by_asset":[{},{},{}],"switch_gate":{},"nn1_equilibrium":{nn1_act_json},"nn2_equilibrium":{nn2_act_json},"nn2_action_scores":{{"labels":["q0_hold","q1_btc","q2_msci","q3_bil"],"min":[{}],"mean":[{}],"max":[{}]}},"nn2_decision_margin":{{"min":{m_min},"p05":{m_p05},"p25":{m_p25},"median":{m_med},"mean":{m_mean},"p75":{m_p75},"p95":{m_p95},"max":{m_max},"sessions_above_gate":{},"by_asset":[{}],"windows":[{}]}}"#,
+            self.sessions,
+            self.updates,
+            self.switches,
+            self.terminal_wealth,
+            self.sessions_by_asset[0],
+            self.sessions_by_asset[1],
+            self.sessions_by_asset[2],
+            self.switch_gate,
+            q_min.join(","),
+            q_mean.join(","),
+            q_max.join(","),
+            self.sessions_above_gate,
+            asset_m_json.join(","),
+            windows_json.join(","),
+        ) + "}"
+    }
+}
+
+fn build_nn1_input_group_map(
+    panel: &str,
+    p: &Policy,
+    expected_inputs: usize,
+) -> Result<(Vec<usize>, String), String> {
+    let header = panel.lines().next().ok_or("empty panel")?;
+    let names: Vec<&str> = header.split(',').collect();
+    if names.len() < 23 {
+        return Err("invalid panel header".into());
+    }
+    let aux_names = &names[23..];
+    let fast_max = (p.volume_lookback / 4).max(1);
+    let med_max = (p.drawdown_lookback / 4).max(fast_max.saturating_add(1));
+
+    let mut group_of = Vec::with_capacity(expected_inputs);
+    let mut signal_channels = 0usize;
+    let mut mask_age_src_channels = 0usize;
+    let mut fast_buckets = 0usize;
+    let mut med_buckets = 0usize;
+    let mut slow_buckets = 0usize;
+
+    for &len in &p.bucket_lengths_sessions {
+        let price_grp = if len <= fast_max {
+            fast_buckets += 1;
+            0
+        } else if len <= med_max {
+            med_buckets += 1;
+            1
+        } else {
+            slow_buckets += 1;
+            2
+        };
+        for _asset in 0..3 {
+            // [mean_return, rms_vol, downside_rms, log_rel_vol, vol_x_ret, hl_range, drawdown, ret_avail, vol_avail, ret_age]
+            group_of.extend_from_slice(&[
+                price_grp, price_grp, price_grp, 3, 3, price_grp, price_grp, 4, 4, 4,
+            ]);
+            signal_channels += 7;
+            mask_age_src_channels += 3;
+        }
+        // 3 pairwise return correlations: (BTC,MSCI), (BTC,BIL), (MSCI,BIL)
+        group_of.extend_from_slice(&[3, 3, 3]);
+        signal_channels += 3;
+        for &aux_col in aux_names {
+            if aux_col.starts_with("src_") {
+                group_of.extend_from_slice(&[4, 4, 4]);
+                mask_age_src_channels += 3;
+            } else {
+                group_of.extend_from_slice(&[3, 4, 4]);
+                signal_channels += 1;
+                mask_age_src_channels += 2;
+            }
+        }
+    }
+    if group_of.len() != expected_inputs {
+        return Err("input group classification length mismatch".into());
+    }
+    let mut grp_counts = [0usize; 5];
+    for &g in &group_of {
+        grp_counts[g] += 1;
+    }
+    let src_cols: Vec<String> = aux_names
+        .iter()
+        .filter(|n| n.starts_with("src_"))
+        .map(|n| format!(r#""{n}""#))
+        .collect();
+    let macro_cols: Vec<String> = aux_names
+        .iter()
+        .filter(|n| !n.starts_with("src_"))
+        .map(|n| format!(r#""{n}""#))
+        .collect();
+    let buckets_str: Vec<String> = p
+        .bucket_lengths_sessions
+        .iter()
+        .map(|b| format!("{b}"))
+        .collect();
+    let lookback: usize = p.bucket_lengths_sessions.iter().sum();
+    let per_bucket = expected_inputs / p.bucket_lengths_sessions.len().max(1);
+
+    let schema_json = format!(
+        r#"{{"total_channels":{expected_inputs},"bucket_count":{},"bucket_lengths_sessions":[{}],"lookback_sessions":{lookback},"channels_per_bucket":{per_bucket},"fast_max_sessions":{fast_max},"medium_max_sessions":{med_max},"bucket_split":[{fast_buckets},{med_buckets},{slow_buckets}],"signal_channels":{signal_channels},"mask_age_source_id_channels":{mask_age_src_channels},"macro_diff_columns":[{}],"source_id_columns":[{}],"super_nodes":[{{"id":0,"label":"{}","channels":{},"description":"Fast 1..={fast_max}d asset returns, RMS vol, downside RMS, Parkinson HL range, and 252d drawdown"}},{{"id":1,"label":"{}","channels":{},"description":"Medium {}..={med_max}d asset returns, trend, RMS/downside vol, HL range, and drawdown"}},{{"id":2,"label":"{}","channels":{},"description":"Slow >{med_max}d multi-quarter/annual cycle returns, range, and 252d drawdown"}},{{"id":3,"label":"{}","channels":{},"description":"Log relative volume, volume-return co-movement, 3 cross-asset correlations, and macro/liquidity asinh diffs"}},{{"id":4,"label":"{}","channels":{},"description":"Observation-availability fractions, trailing staleness ages, and explicit src_* source-ID channels (100% of mask_only inputs)"}}]}}"#,
+        p.bucket_lengths_sessions.len(),
+        buckets_str.join(","),
+        macro_cols.join(","),
+        src_cols.join(","),
+        NN1_INPUT_GROUP_LABELS[0],
+        grp_counts[0],
+        NN1_INPUT_GROUP_LABELS[1],
+        grp_counts[1],
+        fast_max + 1,
+        NN1_INPUT_GROUP_LABELS[2],
+        grp_counts[2],
+        NN1_INPUT_GROUP_LABELS[3],
+        grp_counts[3],
+        NN1_INPUT_GROUP_LABELS[4],
+        grp_counts[4],
+    );
+    Ok((group_of, schema_json))
+}
+
+fn build_nn2_input_schema_json() -> String {
+    let ch_items: Vec<String> = NN2_CHANNEL_NAMES
+        .iter()
+        .enumerate()
+        .map(|(idx, name)| {
+            let g = NN2_INPUT_GROUP_OF[idx];
+            format!(
+                r#"{{"channel":{idx},"name":"{name}","group":{g},"group_label":"{}"}}"#,
+                NN2_INPUT_GROUP_LABELS[g]
+            )
+        })
+        .collect();
+    format!(
+        r#"{{"total_channels":{NN2_INPUTS},"channels":[{}],"super_nodes":[{{"id":0,"label":"{}","channels":12,"description":"8 purged-OOF NN1 sensory forecasts/advantages + 4 NN1 settling & conviction diagnostics (tick_frac, residual, unsettled_flag, top2_spread)"}},{{"id":1,"label":"{}","channels":3,"description":"Current one-hot portfolio holding weights (w_BTC, w_MSCI, w_BIL)"}},{{"id":2,"label":"{}","channels":2,"description":"Exponentially smoothed switching turnover (alpha=0.05) and current portfolio drawdown from peak"}}]}}"#,
+        ch_items.join(","),
+        NN2_INPUT_GROUP_LABELS[0],
+        NN2_INPUT_GROUP_LABELS[1],
+        NN2_INPUT_GROUP_LABELS[2],
+    )
+}
+
+fn make_snapshot_specs<'a>(
+    p: &Policy,
+    nn1_grp: &'a [usize],
+) -> (GraphSnapshotSpec<'a>, GraphSnapshotSpec<'static>) {
+    (
+        GraphSnapshotSpec {
+            initial_hidden: p.nn1_initial_neurons,
+            n_core_pops: NN1_REPORT_CORE_POPS,
+            pop_labels: &NN1_POP_LABELS,
+            input_group_of: nn1_grp,
+            input_group_labels: &NN1_INPUT_GROUP_LABELS,
+            input_channel_names: None,
+            output_labels: &NN1_OUTPUT_LABELS,
+        },
+        GraphSnapshotSpec {
+            initial_hidden: p.nn2_initial_neurons,
+            n_core_pops: NN2_REPORT_CORE_POPS,
+            pop_labels: &NN2_POP_LABELS,
+            input_group_of: &NN2_INPUT_GROUP_OF,
+            input_group_labels: &NN2_INPUT_GROUP_LABELS,
+            input_channel_names: Some(&NN2_CHANNEL_NAMES),
+            output_labels: &NN2_OUTPUT_LABELS,
+        },
+    )
+}
+
+fn run_internal(
+    policy: &str,
+    panel: &str,
+    capture_snapshot: bool,
+) -> Result<(String, Option<String>), String> {
     let p = Policy::parse(policy)?;
     let (train, test) = prepare(panel, &p)?;
     let inputs = train[0].x.len();
@@ -674,12 +1217,52 @@ pub fn run(policy: &str, panel: &str) -> Result<String, String> {
     {
         return Err("inputs plus max hidden neurons exceeds u16 CSR capacity".into());
     }
+    let snap_ctx = if capture_snapshot {
+        Some(build_nn1_input_group_map(panel, &p, inputs)?)
+    } else {
+        None
+    };
+
     let mut pair = Pair::new(&p, inputs)?;
     pair.last_training_outcome = train
         .last()
         .ok_or_else(|| "empty training partition".to_owned())?
         .times[3];
 
+    let mut cycle_ledger_entries: Vec<String> = Vec::new();
+    let initial_snapshot_json = if let Some((ref nn1_grp, _)) = snap_ctx {
+        let (spec1, spec2) = make_snapshot_specs(&p, nn1_grp);
+        let init_sha = combined_state_sha256(&pair.first, &pair.second);
+        let l1 = pair.first.cycle_ledger_json(
+            0,
+            0,
+            0,
+            0,
+            p.nn1_initial_neurons,
+            nn1_grp,
+            NN1_INPUT_GROUP_LABELS.len(),
+        );
+        let l2 = pair.second.cycle_ledger_json(
+            0,
+            0,
+            0,
+            0,
+            p.nn2_initial_neurons,
+            &NN2_INPUT_GROUP_OF,
+            NN2_INPUT_GROUP_LABELS.len(),
+        );
+        cycle_ledger_entries.push(format!(r#"{{"cycle":0,"nn1":{l1},"nn2":{l2}}}"#));
+        Some(format!(
+            r#"{{"cycle":0,"combined_state_sha256":"{init_sha}","nn1":{},"nn2":{}}}"#,
+            pair.first.architecture_snapshot_json(&spec1, 0),
+            pair.second.architecture_snapshot_json(&spec2, 0),
+        ))
+    } else {
+        None
+    };
+
+    let mut cum_pruned_nn1 = 0usize;
+    let mut cum_pruned_nn2 = 0usize;
     let mut cycles = Vec::new();
     let oof_json = if p.oof_folds >= 2 {
         let (oof_start, oof_signals, oof_diag) = generate_oof_nn1_signals(&p, &train, inputs)?;
@@ -689,8 +1272,16 @@ pub fn run(policy: &str, panel: &str) -> Result<String, String> {
         let perm_oof = p
             .permute_targets
             .then(|| shuffled_indices(oof_days.len(), p.seed, 202, 0));
-        let nn1_cycles = train_nn1_standalone(&p, &train, &mut pair.first, 0, true)?;
-        for (cycle_idx, (nn1_train_stats, nn1_topo)) in nn1_cycles.into_iter().enumerate() {
+        let nn1_cycles = train_nn1_standalone(
+            &p,
+            &train,
+            &mut pair.first,
+            0,
+            true,
+            snap_ctx.as_ref().map(|(g, _)| g.as_slice()),
+        )?;
+        for (cycle_idx, c1) in nn1_cycles.into_iter().enumerate() {
+            cum_pruned_nn1 += c1.pruned.pruned_edges;
             let births2 = pair.second.grow(&pair.p2)?;
             let nn2_train_stats = pair.train_nn2_on_oof(
                 &p,
@@ -700,9 +1291,27 @@ pub fn run(policy: &str, panel: &str) -> Result<String, String> {
                 perm_oof.as_deref(),
             )?;
             let died2 = pair.second.prune(&pair.p2);
+            cum_pruned_nn2 += died2.pruned_edges;
+            if let Some(l1) = c1.ledger_json {
+                let l2 = pair.second.cycle_ledger_json(
+                    cycle_idx + 1,
+                    births2,
+                    died2.pruned_edges,
+                    died2.isolated_deaths,
+                    p.nn2_initial_neurons,
+                    &NN2_INPUT_GROUP_OF,
+                    NN2_INPUT_GROUP_LABELS.len(),
+                );
+                cycle_ledger_entries.push(format!(
+                    r#"{{"cycle":{},"nn1":{l1},"nn2":{l2}}}"#,
+                    cycle_idx + 1
+                ));
+            }
             cycles.push(format!(
-                r#"{{"cycle":{},"nn1_training":{nn1_train_stats},"nn2_training":{nn2_train_stats},"nn1":{nn1_topo},"nn2":{}}}"#,
+                r#"{{"cycle":{},"nn1_training":{},"nn2_training":{nn2_train_stats},"nn1":{},"nn2":{}}}"#,
                 cycle_idx + 1,
+                c1.train_stats_json,
+                c1.topo_json,
                 topology_json(&pair.second, births2, died2)
             ));
         }
@@ -720,6 +1329,32 @@ pub fn run(policy: &str, panel: &str) -> Result<String, String> {
                 pair.train_joint_walk(&p, &train, bellman_all.as_deref(), perm_all.as_deref())?;
             let died1 = pair.first.prune(&p);
             let died2 = pair.second.prune(&pair.p2);
+            cum_pruned_nn1 += died1.pruned_edges;
+            cum_pruned_nn2 += died2.pruned_edges;
+            if let Some((ref nn1_grp, _)) = snap_ctx {
+                let l1 = pair.first.cycle_ledger_json(
+                    cycle_idx + 1,
+                    births1,
+                    died1.pruned_edges,
+                    died1.isolated_deaths,
+                    p.nn1_initial_neurons,
+                    nn1_grp,
+                    NN1_INPUT_GROUP_LABELS.len(),
+                );
+                let l2 = pair.second.cycle_ledger_json(
+                    cycle_idx + 1,
+                    births2,
+                    died2.pruned_edges,
+                    died2.isolated_deaths,
+                    p.nn2_initial_neurons,
+                    &NN2_INPUT_GROUP_OF,
+                    NN2_INPUT_GROUP_LABELS.len(),
+                );
+                cycle_ledger_entries.push(format!(
+                    r#"{{"cycle":{},"nn1":{l1},"nn2":{l2}}}"#,
+                    cycle_idx + 1
+                ));
+            }
             cycles.push(format!(
                 r#"{{"cycle":{},"training":{stats},"nn1":{},"nn2":{}}}"#,
                 cycle_idx + 1,
@@ -741,12 +1376,117 @@ pub fn run(policy: &str, panel: &str) -> Result<String, String> {
         fp2.to_json(p.l2_cache_budget_bytes)
     );
 
-    let (test_stats, ap_json, records) = pair.test_walk(&p, &test)?;
-    Ok(format!(
-        r#"{{"config_sha256":"{}","dataset_manifest_sha256":"{}","schema_sha256":"{}","seed_hex":"{}","crate_version":"{}","target_triple":"{}","propagation_mode":"{}","teacher_mode":"{}","online_feedback_mode":"{}","inputs":{inputs},"nn2_inputs":{NN2_INPUTS},"memory_footprint":{footprint_json},"oof":{oof_json},"almeida_pineda":{ap_json},"cycles":[{}],"test":{test_stats},"daily":[{records}]}}"#,
-        sha256_hex(policy.as_bytes()),
-        sha256_hex(panel.as_bytes()),
-        sha256_hex(SCHEMA.as_bytes()),
+    const SNAPSHOT_TIMELINE_WINDOWS: usize = 28;
+    let trained_pre_test_json = if let Some((ref nn1_grp, _)) = snap_ctx {
+        let (spec1, spec2) = make_snapshot_specs(&p, nn1_grp);
+        let pre_sha = combined_state_sha256(&pair.first, &pair.second);
+
+        let mut frozen_pair = pair.clone();
+        let mut frozen_p = p.clone();
+        frozen_p.online_test_learning_scale = 0.0;
+        let mut frozen_obs = WalkDiagCollector::new(&frozen_p, nn1_grp.clone(), test.len());
+        let _ = frozen_pair.test_walk(&frozen_p, &test, Some(&mut frozen_obs))?;
+
+        let mut loss_only_pair = pair.clone();
+        let mut loss_only_p = p.clone();
+        loss_only_p.online_feedback_mode = OnlineFeedbackMode::LossOnly;
+        let mut loss_only_obs = WalkDiagCollector::new(&loss_only_p, nn1_grp.clone(), test.len());
+        let _ = loss_only_pair.test_walk(&loss_only_p, &test, Some(&mut loss_only_obs))?;
+
+        Some(format!(
+            r#"{{"cycle":{},"combined_state_sha256":"{pre_sha}","nn1":{},"nn2":{},"frozen_test_diagnostics":{},"loss_only_test_diagnostics":{}}}"#,
+            p.train_cycles,
+            pair.first
+                .architecture_snapshot_json(&spec1, cum_pruned_nn1),
+            pair.second
+                .architecture_snapshot_json(&spec2, cum_pruned_nn2),
+            frozen_obs.summary_json(SNAPSHOT_TIMELINE_WINDOWS),
+            loss_only_obs.summary_json(SNAPSHOT_TIMELINE_WINDOWS),
+        ))
+    } else {
+        None
+    };
+
+    let mut online_obs = snap_ctx
+        .as_ref()
+        .map(|(nn1_grp, _)| WalkDiagCollector::new(&p, nn1_grp.clone(), test.len()));
+    let (test_stats, ap_json, records) = pair.test_walk(&p, &test, online_obs.as_mut())?;
+
+    let config_sha = sha256_hex(policy.as_bytes());
+    let dataset_sha = sha256_hex(panel.as_bytes());
+    let schema_sha = sha256_hex(SCHEMA.as_bytes());
+
+    let snapshot_out = if let (
+        Some((nn1_grp, nn1_schema_json)),
+        Some(init_json),
+        Some(pre_json),
+        Some(obs),
+    ) = (
+        &snap_ctx,
+        initial_snapshot_json,
+        trained_pre_test_json,
+        online_obs,
+    ) {
+        let (spec1, spec2) = make_snapshot_specs(&p, nn1_grp);
+        let post_sha = combined_state_sha256(&pair.first, &pair.second);
+        let post_json = format!(
+            r#"{{"end_date":"{}","combined_state_sha256":"{post_sha}","nn1":{},"nn2":{},"online_test_diagnostics":{}}}"#,
+            test.last().map_or("", |d| d.date.as_str()),
+            pair.first
+                .architecture_snapshot_json(&spec1, cum_pruned_nn1),
+            pair.second
+                .architecture_snapshot_json(&spec2, cum_pruned_nn2),
+            obs.summary_json(SNAPSHOT_TIMELINE_WINDOWS),
+        );
+        let switch_gate = (p.signal_margin_bps / 10_000.0) * f64::from(p.utility_scale);
+        let raw_snap = format!(
+            r#"{{"snapshot_schema_version":"1.0.0","config_sha256":"{config_sha}","dataset_manifest_sha256":"{dataset_sha}","schema_sha256":"{schema_sha}","seed_hex":"{}","crate_version":"{}","target_triple":"{}","policy_summary":{{"propagation_mode":"{}","teacher_mode":"{}","online_feedback_mode":"{}","nn1_initial_neurons":{},"nn1_initial_synapses":{},"nn2_initial_neurons":{},"nn2_initial_synapses":{},"neurogenesis_fraction":{},"growth_edges_per_direction":{},"synapse_prune_fraction":{},"grace_cycles":{},"min_propagation_ticks":{},"max_propagation_ticks":{},"leak_alpha":{},"stability_epsilon":{},"target_total_activation":{},"nn2_target_total_activation":{},"homeostatic_threshold_rate":{},"initial_weight_scale":{},"initial_bias":{},"feedback_scale":{},"train_cycles":{},"oof_folds":{},"oof_embargo_sessions":{},"nn1_learning_rate":{},"nn2_learning_rate":{},"weight_decay":{},"online_test_learning_scale":{},"signal_margin_bps":{},"utility_scale":{},"scaled_switch_gate":{switch_gate},"train_sessions":{},"test_sessions":{}}},"nn1_input_schema":{nn1_schema_json},"nn2_input_schema":{},"memory_footprint":{footprint_json},"oof":{oof_json},"almeida_pineda":{ap_json},"initial":{init_json},"cycle_ledger":[{}],"trained_pre_test":{pre_json},"post_test_online":{post_json}}}"#,
+            p.seed_hex,
+            crate_version(),
+            crate_target_triple(),
+            p.propagation_mode.as_str(),
+            p.teacher_mode.as_str(),
+            p.online_feedback_mode.as_str(),
+            p.nn1_initial_neurons,
+            p.nn1_initial_synapses,
+            p.nn2_initial_neurons,
+            p.nn2_initial_synapses,
+            p.neurogenesis_fraction,
+            p.growth_edges_per_direction,
+            p.synapse_prune_fraction,
+            p.grace_cycles,
+            p.min_propagation_ticks,
+            p.max_propagation_ticks,
+            p.leak_alpha,
+            p.stability_epsilon,
+            p.target_total_activation,
+            p.nn2_target_total_activation,
+            p.homeostatic_threshold_rate,
+            p.initial_weight_scale,
+            p.initial_bias,
+            p.feedback_scale,
+            p.train_cycles,
+            p.oof_folds,
+            p.oof_embargo_sessions,
+            p.nn1_learning_rate,
+            p.nn2_learning_rate,
+            p.weight_decay,
+            p.online_test_learning_scale,
+            p.signal_margin_bps,
+            p.utility_scale,
+            train.len(),
+            test.len(),
+            build_nn2_input_schema_json(),
+            cycle_ledger_entries.join(","),
+        );
+        let parsed = parse_wire_json(&raw_snap, 32).map_err(|e| e.to_string())?;
+        Some(parsed.to_pretty_json().map_err(|e| e.to_string())?)
+    } else {
+        None
+    };
+
+    let receipt = format!(
+        r#"{{"config_sha256":"{config_sha}","dataset_manifest_sha256":"{dataset_sha}","schema_sha256":"{schema_sha}","seed_hex":"{}","crate_version":"{}","target_triple":"{}","propagation_mode":"{}","teacher_mode":"{}","online_feedback_mode":"{}","inputs":{inputs},"nn2_inputs":{NN2_INPUTS},"memory_footprint":{footprint_json},"oof":{oof_json},"almeida_pineda":{ap_json},"cycles":[{}],"test":{test_stats},"daily":[{records}]}}"#,
         p.seed_hex,
         crate_version(),
         crate_target_triple(),
@@ -754,7 +1494,40 @@ pub fn run(policy: &str, panel: &str) -> Result<String, String> {
         p.teacher_mode.as_str(),
         p.online_feedback_mode.as_str(),
         cycles.join(",")
-    ))
+    );
+    Ok((receipt, snapshot_out))
+}
+
+/// Train both networks and return a deterministic JSON receipt and daily trace.
+/// The panel itself is the run's single-file dataset manifest. The schema is
+/// embedded so a caller cannot silently widen parameter bounds at runtime.
+///
+/// # Errors
+/// Returns a diagnostic for malformed input, insufficient history, u16 CSR
+/// overflow, collapsed graph, invalid timestamps, or non-finite arithmetic.
+pub fn run(policy: &str, panel: &str) -> Result<String, String> {
+    run_internal(policy, panel, false).map(|(receipt, _)| receipt)
+}
+
+/// Train both networks identically to [`run`] while also capturing read-only
+/// grouped architectural graph snapshots at `Cycle 0` (`initial`), `Cycle N`
+/// (`trained_pre_test`, including frozen and loss-only shadow margin audits),
+/// and the end of the online prequential test walk (`post_test_online`).
+///
+/// The emitted `(receipt_json, architecture_snapshot_json)` pair guarantees that
+/// `receipt_json` is byte-for-byte identical to [`run`].
+///
+/// # Errors
+/// Returns a diagnostic for malformed input, insufficient history, u16 CSR
+/// overflow, collapsed graph, invalid timestamps, non-finite arithmetic, or
+/// wire-JSON validation failure.
+pub fn run_with_architecture_snapshot(
+    policy: &str,
+    panel: &str,
+) -> Result<(String, String), String> {
+    let (receipt, snapshot) = run_internal(policy, panel, true)?;
+    let snapshot = snapshot.ok_or_else(|| "missing architecture snapshot payload".to_owned())?;
+    Ok((receipt, snapshot))
 }
 
 #[cfg(test)]
@@ -985,6 +1758,59 @@ mod tests {
             }).sum();
             prop_assert!(net.abs() < 1e-12);
             prop_assert!((0.0..=1.0).contains(&z));
+        }
+    }
+
+    #[test]
+    fn architecture_snapshot_preserves_exact_receipt_across_joint_and_oof_modes() {
+        for oof_folds in [0, 2] {
+            let cfg = CFG.replace("\"oof_folds\": 0", &format!("\"oof_folds\": {oof_folds}"));
+            let mut panel_with_src = String::new();
+            for (idx, line) in CSV.lines().enumerate() {
+                panel_with_src.push_str(line);
+                panel_with_src.push_str(if idx == 0 { ",src_msci\n" } else { ",3\n" });
+            }
+            let plain = run(&cfg, &panel_with_src).unwrap();
+            let (with_snap_receipt, snap_json) =
+                run_with_architecture_snapshot(&cfg, &panel_with_src).unwrap();
+            assert_eq!(with_snap_receipt, plain);
+
+            let rec_val = parse_wire_json(&plain, 24).unwrap();
+            let rec_obj = rec_val.as_object().unwrap();
+            let snap_val = parse_wire_json(&snap_json, 32).unwrap();
+            let snap_obj = snap_val.as_object().unwrap();
+
+            assert_eq!(snap_obj["config_sha256"], rec_obj["config_sha256"]);
+            assert_eq!(
+                snap_obj["dataset_manifest_sha256"],
+                rec_obj["dataset_manifest_sha256"]
+            );
+            let ledger = snap_obj["cycle_ledger"].as_array().unwrap();
+            assert_eq!(ledger.len(), 3); // Cycle 0 + 2 training cycles
+
+            let pre = snap_obj["trained_pre_test"].as_object().unwrap();
+            let post = snap_obj["post_test_online"].as_object().unwrap();
+            let rec_test = rec_obj["test"].as_object().unwrap();
+            assert_eq!(
+                pre["combined_state_sha256"],
+                rec_test["model_state_sha256_pre_test"]
+            );
+            assert_eq!(
+                post["combined_state_sha256"],
+                rec_test["model_state_sha256_post_test"]
+            );
+            let frozen_diag = pre["frozen_test_diagnostics"].as_object().unwrap();
+            assert_eq!(frozen_diag["updates"].as_u64_exact().unwrap(), 0);
+
+            let in_schema = snap_obj["nn1_input_schema"].as_object().unwrap();
+            let sig = in_schema["signal_channels"].as_u64_exact().unwrap();
+            let meta = in_schema["mask_age_source_id_channels"]
+                .as_u64_exact()
+                .unwrap();
+            assert_eq!(
+                sig + meta,
+                in_schema["total_channels"].as_u64_exact().unwrap()
+            );
         }
     }
 }

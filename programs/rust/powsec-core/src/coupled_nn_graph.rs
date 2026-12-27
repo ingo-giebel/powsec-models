@@ -13,6 +13,7 @@ use std::collections::VecDeque;
 
 /// The two hot CSR arrays cost `6` bytes per sparse synapse (`u16` source + `f32` weight).
 /// Sources index a single activation buffer (inputs first); rows index hidden cells only.
+#[derive(Clone)]
 struct Incoming {
     start: Vec<usize>,
     source: Vec<u16>,
@@ -164,6 +165,69 @@ pub(crate) struct AlmeidaPinedaSample {
     pub(crate) ap_norm: f64,
 }
 
+/// Grouping labels for read-only architectural snapshot serialization.
+pub(crate) struct GraphSnapshotSpec<'a> {
+    pub(crate) initial_hidden: usize,
+    pub(crate) n_core_pops: usize,
+    pub(crate) pop_labels: &'a [&'a str],
+    pub(crate) input_group_of: &'a [usize],
+    pub(crate) input_group_labels: &'a [&'a str],
+    pub(crate) input_channel_names: Option<&'a [&'a str]>,
+    pub(crate) output_labels: &'a [&'a str],
+}
+
+#[derive(Clone, Copy, Default)]
+struct BundleAcc {
+    count: usize,
+    self_loops: usize,
+    abs_sum: f64,
+    signed_sum: f64,
+    max_abs: f64,
+}
+
+impl BundleAcc {
+    fn record(&mut self, w: f32, is_self_loop: bool) {
+        let wf = f64::from(w);
+        let aw = wf.abs();
+        self.count += 1;
+        self.self_loops += usize::from(is_self_loop);
+        self.abs_sum += aw;
+        self.signed_sum += wf;
+        if aw > self.max_abs {
+            self.max_abs = aw;
+        }
+    }
+
+    fn abs_mean(self) -> f64 {
+        if self.count > 0 {
+            self.abs_sum / self.count as f64
+        } else {
+            0.0
+        }
+    }
+
+    fn signed_mean(self) -> f64 {
+        if self.count > 0 {
+            self.signed_sum / self.count as f64
+        } else {
+            0.0
+        }
+    }
+}
+
+fn sorted_quantile(sorted: &[f32], q_num: usize, q_den: usize) -> f64 {
+    if sorted.is_empty() {
+        return 0.0;
+    }
+    let last = sorted.len() - 1;
+    let pos = (last * q_num) as f64 / q_den.max(1) as f64;
+    let lo = pos as usize;
+    let hi = (lo + 1).min(last);
+    let frac = pos - lo as f64;
+    f64::from(sorted[lo]) * (1.0 - frac) + f64::from(sorted[hi]) * frac
+}
+
+#[derive(Clone)]
 pub(crate) struct Graph {
     topology_rng: ChaCha20Rng,
     weight_rng: ChaCha20Rng,
@@ -1028,6 +1092,535 @@ impl Graph {
         }
         sha256_hex(&bytes)
     }
+
+    /// Maps a permanent `neuron_id` to its read-only display subpopulation index
+    /// (`0..n_core_pops` for initial cells, `n_core_pops` for constructively grown cells).
+    #[inline]
+    pub(crate) fn hidden_pop_index(
+        neuron_id: u64,
+        initial_hidden: usize,
+        n_core_pops: usize,
+    ) -> usize {
+        if (neuron_id as usize) < initial_hidden {
+            ((neuron_id as usize) * n_core_pops) / initial_hidden.max(1)
+        } else {
+            n_core_pops
+        }
+    }
+
+    /// Iterative Tarjan strongly-connected-components scan over hidden-to-hidden edges.
+    /// Returns `(largest_scc_neurons, nontrivial_scc_count)`, where a component is nontrivial
+    /// if it contains at least two hidden neurons or a single hidden neuron with a self-loop.
+    pub(crate) fn scc_stats(&self) -> (usize, usize) {
+        let hidden = self.theta.len();
+        if hidden == 0 {
+            return (0, 0);
+        }
+        let mut adj = vec![Vec::new(); hidden];
+        let mut has_self_loop = vec![false; hidden];
+        for post in 0..hidden {
+            for e in self.incoming.row(post) {
+                let src = usize::from(self.incoming.source[e]);
+                if src >= self.inputs {
+                    let pre = src - self.inputs;
+                    adj[pre].push(post);
+                    if pre == post {
+                        has_self_loop[pre] = true;
+                    }
+                }
+            }
+        }
+        let mut index_counter = 1usize;
+        let mut indices = vec![0usize; hidden];
+        let mut lowlink = vec![0usize; hidden];
+        let mut on_stack = vec![false; hidden];
+        let mut tarjan_stack = Vec::with_capacity(hidden);
+        let mut call_stack: Vec<(usize, usize)> = Vec::with_capacity(hidden);
+        let mut largest_scc = 0usize;
+        let mut nontrivial_count = 0usize;
+
+        for start in 0..hidden {
+            if indices[start] != 0 {
+                continue;
+            }
+            indices[start] = index_counter;
+            lowlink[start] = index_counter;
+            index_counter += 1;
+            on_stack[start] = true;
+            tarjan_stack.push(start);
+            call_stack.push((start, 0));
+
+            while let Some((u, edge_idx)) = call_stack.pop() {
+                if edge_idx < adj[u].len() {
+                    call_stack.push((u, edge_idx + 1));
+                    let v = adj[u][edge_idx];
+                    if indices[v] == 0 {
+                        indices[v] = index_counter;
+                        lowlink[v] = index_counter;
+                        index_counter += 1;
+                        on_stack[v] = true;
+                        tarjan_stack.push(v);
+                        call_stack.push((v, 0));
+                    } else if on_stack[v] && indices[v] < lowlink[u] {
+                        lowlink[u] = indices[v];
+                    }
+                } else {
+                    if lowlink[u] == indices[u] {
+                        let mut comp_size = 0usize;
+                        let mut single_node = u;
+                        while let Some(w) = tarjan_stack.pop() {
+                            on_stack[w] = false;
+                            single_node = w;
+                            comp_size += 1;
+                            if w == u {
+                                break;
+                            }
+                        }
+                        if comp_size > largest_scc {
+                            largest_scc = comp_size;
+                        }
+                        if comp_size >= 2 || (comp_size == 1 && has_self_loop[single_node]) {
+                            nontrivial_count += 1;
+                        }
+                    }
+                    if let Some(&(parent, _)) = call_stack.last()
+                        && lowlink[u] < lowlink[parent]
+                    {
+                        lowlink[parent] = lowlink[u];
+                    }
+                }
+            }
+        }
+        (largest_scc, nontrivial_count)
+    }
+
+    /// Read-only inspection of settled equilibrium hidden activations (`h* > 0`).
+    pub(crate) fn active_hidden_stats(
+        &self,
+        initial_hidden: usize,
+        n_core_pops: usize,
+    ) -> (usize, f64, Vec<usize>, Vec<f64>) {
+        let n_pops = n_core_pops + 1;
+        let mut active_total = 0usize;
+        let mut act_sum = 0.0_f64;
+        let mut pop_active = vec![0usize; n_pops];
+        let mut pop_sum = vec![0.0_f64; n_pops];
+        for (&a, &id) in self.state[self.inputs..].iter().zip(&self.neuron_ids) {
+            let pop = Self::hidden_pop_index(id, initial_hidden, n_core_pops);
+            let af = f64::from(a);
+            if a > 0.0 {
+                active_total += 1;
+                pop_active[pop] += 1;
+            }
+            act_sum += af;
+            pop_sum[pop] += af;
+        }
+        (active_total, act_sum, pop_active, pop_sum)
+    }
+
+    /// Read-only inspection of instantaneous input-to-hidden absolute synaptic drive
+    /// `sum_{(src in I_g) -> post} |w * x_src|` for the most recently settled input vector.
+    pub(crate) fn input_group_drive(
+        &self,
+        input_group_of: &[usize],
+        n_input_groups: usize,
+    ) -> Vec<f64> {
+        let mut flux = vec![0.0_f64; n_input_groups];
+        let hidden = self.theta.len();
+        for post in 0..hidden {
+            let range = self.incoming.row(post);
+            for (&src, &w) in self.incoming.source[range.clone()]
+                .iter()
+                .zip(&self.incoming.weight[range])
+            {
+                let s = usize::from(src);
+                if s < self.inputs {
+                    let g = input_group_of[s];
+                    flux[g] += f64::from(w.abs()) * f64::from(self.state[s].abs());
+                }
+            }
+        }
+        flux
+    }
+
+    /// Compact read-only per-cycle structural and synaptic ledger entry.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn cycle_ledger_json(
+        &self,
+        cycle: usize,
+        births: usize,
+        pruned_edges: usize,
+        isolated_deaths: usize,
+        initial_hidden: usize,
+        input_group_of: &[usize],
+        n_input_groups: usize,
+    ) -> String {
+        let hidden = self.theta.len();
+        let core_survivors = self
+            .neuron_ids
+            .iter()
+            .filter(|&&id| (id as usize) < initial_hidden)
+            .count();
+        let newborn_survivors = hidden.saturating_sub(core_survivors);
+        let mut in_acc = BundleAcc::default();
+        let mut rec_acc = BundleAcc::default();
+        let mut group_abs = vec![0.0_f64; n_input_groups];
+        let mut group_cnt = vec![0usize; n_input_groups];
+        for post in 0..hidden {
+            let range = self.incoming.row(post);
+            for (&src, &w) in self.incoming.source[range.clone()]
+                .iter()
+                .zip(&self.incoming.weight[range])
+            {
+                let s = usize::from(src);
+                if s < self.inputs {
+                    in_acc.record(w, false);
+                    let g = input_group_of[s];
+                    group_abs[g] += f64::from(w.abs());
+                    group_cnt[g] += 1;
+                } else {
+                    rec_acc.record(w, s - self.inputs == post);
+                }
+            }
+        }
+        let mut read_acc = BundleAcc::default();
+        for &w in &self.readout {
+            read_acc.record(w, false);
+        }
+        let sparse = self.incoming.source.len();
+        let all_kept = vec![true; sparse];
+        let peeled_core = self
+            .recurrent_core(&all_kept)
+            .into_iter()
+            .filter(|&b| b)
+            .count();
+        let (largest_scc, _) = self.scc_stats();
+        let mut sorted_theta = self.theta.clone();
+        sorted_theta.sort_by(f32::total_cmp);
+        let theta_min = sorted_theta.first().map_or(0.0, |&v| f64::from(v));
+        let theta_max = sorted_theta.last().map_or(0.0, |&v| f64::from(v));
+        let theta_mean = if hidden > 0 {
+            self.theta.iter().map(|&v| f64::from(v)).sum::<f64>() / hidden as f64
+        } else {
+            0.0
+        };
+        let grp_abs_json: Vec<String> = group_abs.iter().map(|v| format!("{v}")).collect();
+        let grp_cnt_json: Vec<String> = group_cnt.iter().map(|v| format!("{v}")).collect();
+        format!(
+            r#"{{"cycle":{cycle},"hidden":{hidden},"core_survivors":{core_survivors},"newborn_survivors":{newborn_survivors},"births":{births},"pruned_edges":{pruned_edges},"isolated_deaths":{isolated_deaths},"input_to_hidden_synapses":{},"recurrent_synapses":{},"self_loops":{},"readout_synapses":{},"total_forward_synapses":{},"input_abs_weight_sum":{},"recurrent_abs_weight_sum":{},"readout_abs_weight_sum":{},"peeled_cyclic_core_neurons":{peeled_core},"largest_scc_neurons":{largest_scc},"theta_min":{theta_min},"theta_mean":{theta_mean},"theta_max":{theta_max},"input_group_synapses":[{}],"input_group_abs_weight_sum":[{}]}}"#,
+            in_acc.count,
+            rec_acc.count,
+            rec_acc.self_loops,
+            read_acc.count,
+            sparse + self.readout.len(),
+            in_acc.abs_sum,
+            rec_acc.abs_sum,
+            read_acc.abs_sum,
+            grp_cnt_json.join(","),
+            grp_abs_json.join(","),
+        )
+    }
+
+    /// Read-only grouped architectural snapshot capturing exact node populations,
+    /// bundle synapse matrices, weight norms, cyclic SCC core size, and threshold stats.
+    pub(crate) fn architecture_snapshot_json(
+        &self,
+        spec: &GraphSnapshotSpec<'_>,
+        cumulative_pruned_edges: usize,
+    ) -> String {
+        let hidden = self.theta.len();
+        let n_in_groups = spec.input_group_labels.len();
+        let n_pops = spec.n_core_pops + 1;
+        let st = self.stats();
+        let sparse = self.incoming.source.len();
+        let all_kept = vec![true; sparse];
+        let peeled_core = self
+            .recurrent_core(&all_kept)
+            .into_iter()
+            .filter(|&b| b)
+            .count();
+        let (largest_scc, nontrivial_sccs) = self.scc_stats();
+
+        let pop_of: Vec<usize> = self
+            .neuron_ids
+            .iter()
+            .map(|&id| Self::hidden_pop_index(id, spec.initial_hidden, spec.n_core_pops))
+            .collect();
+        let core_survivors = self
+            .neuron_ids
+            .iter()
+            .filter(|&&id| (id as usize) < spec.initial_hidden)
+            .count();
+        let newborn_survivors = hidden.saturating_sub(core_survivors);
+        let cumulative_births = (self.next_neuron_id as usize).saturating_sub(spec.initial_hidden);
+        let cumulative_deaths = (self.next_neuron_id as usize).saturating_sub(hidden);
+
+        let mut in_group_channels = vec![0usize; n_in_groups];
+        for &g in spec.input_group_of {
+            in_group_channels[g] += 1;
+        }
+
+        let mut in_total = BundleAcc::default();
+        let mut rec_total = BundleAcc::default();
+        let mut intra_pop_rec = 0usize;
+        let mut inter_pop_rec = 0usize;
+        let mut in_group_acc = vec![BundleAcc::default(); n_in_groups];
+        let mut per_input_acc = vec![BundleAcc::default(); self.inputs];
+        let mut in_to_pop = vec![vec![BundleAcc::default(); n_pops]; n_in_groups];
+        let mut pop_to_pop = vec![vec![BundleAcc::default(); n_pops]; n_pops];
+        let mut pop_in_from_input = vec![0usize; n_pops];
+        let mut pop_in_rec = vec![0usize; n_pops];
+        let mut pop_out_rec = vec![0usize; n_pops];
+        let mut pop_self_loops = vec![0usize; n_pops];
+
+        for post in 0..hidden {
+            let dst_pop = pop_of[post];
+            let range = self.incoming.row(post);
+            for (&src, &w) in self.incoming.source[range.clone()]
+                .iter()
+                .zip(&self.incoming.weight[range])
+            {
+                let s = usize::from(src);
+                if s < self.inputs {
+                    let g = spec.input_group_of[s];
+                    in_total.record(w, false);
+                    in_group_acc[g].record(w, false);
+                    per_input_acc[s].record(w, false);
+                    in_to_pop[g][dst_pop].record(w, false);
+                    pop_in_from_input[dst_pop] += 1;
+                } else {
+                    let pre = s - self.inputs;
+                    let src_pop = pop_of[pre];
+                    let is_self = pre == post;
+                    rec_total.record(w, is_self);
+                    pop_to_pop[src_pop][dst_pop].record(w, is_self);
+                    pop_in_rec[dst_pop] += 1;
+                    pop_out_rec[src_pop] += 1;
+                    if is_self {
+                        pop_self_loops[dst_pop] += 1;
+                    }
+                    if src_pop == dst_pop {
+                        intra_pop_rec += 1;
+                    } else {
+                        inter_pop_rec += 1;
+                    }
+                }
+            }
+        }
+
+        let mut read_total = BundleAcc::default();
+        let mut out_acc = vec![BundleAcc::default(); self.outputs];
+        let mut pop_to_out = vec![vec![BundleAcc::default(); self.outputs]; n_pops];
+        let mut pop_out_read = vec![0usize; n_pops];
+        for (cell, row) in self.readout.chunks_exact(self.outputs).enumerate() {
+            let src_pop = pop_of[cell];
+            for (c, &w) in row.iter().enumerate() {
+                read_total.record(w, false);
+                out_acc[c].record(w, false);
+                pop_to_out[src_pop][c].record(w, false);
+                pop_out_read[src_pop] += 1;
+            }
+        }
+
+        let mut fb_total = BundleAcc::default();
+        for &b in &self.feedback {
+            fb_total.record(b, false);
+        }
+
+        let mut sorted_theta = self.theta.clone();
+        sorted_theta.sort_by(f32::total_cmp);
+        let theta_min = sorted_theta.first().map_or(0.0, |&v| f64::from(v));
+        let theta_max = sorted_theta.last().map_or(0.0, |&v| f64::from(v));
+        let theta_p10 = sorted_quantile(&sorted_theta, 1, 10);
+        let theta_med = sorted_quantile(&sorted_theta, 1, 2);
+        let theta_p90 = sorted_quantile(&sorted_theta, 9, 10);
+        let theta_mean = if hidden > 0 {
+            self.theta.iter().map(|&v| f64::from(v)).sum::<f64>() / hidden as f64
+        } else {
+            0.0
+        };
+        let theta_pos = self.theta.iter().filter(|&&t| t > 0.0).count();
+        let theta_neg = self.theta.iter().filter(|&&t| t < 0.0).count();
+        let theta_zero = hidden.saturating_sub(theta_pos + theta_neg);
+
+        let mut in_groups_json = Vec::with_capacity(n_in_groups);
+        for g in 0..n_in_groups {
+            let ch = in_group_channels[g];
+            let acc = in_group_acc[g];
+            let per_ch = if ch > 0 { acc.abs_sum / ch as f64 } else { 0.0 };
+            in_groups_json.push(format!(
+                r#"{{"id":{g},"label":"{}","channels":{ch},"out_synapses":{},"abs_weight_sum":{},"abs_weight_mean":{},"abs_weight_per_channel":{per_ch},"signed_weight_mean":{},"max_abs_weight":{}}}"#,
+                spec.input_group_labels[g],
+                acc.count,
+                acc.abs_sum,
+                acc.abs_mean(),
+                acc.signed_mean(),
+                acc.max_abs
+            ));
+        }
+
+        let mut pops_json = Vec::with_capacity(n_pops);
+        for p_idx in 0..n_pops {
+            let mut count = 0usize;
+            let mut min_id = u64::MAX;
+            let mut max_id = 0u64;
+            let mut t_min = f64::INFINITY;
+            let mut t_max = f64::NEG_INFINITY;
+            let mut t_sum = 0.0_f64;
+            for (cell, &pop) in pop_of.iter().enumerate() {
+                if pop == p_idx {
+                    count += 1;
+                    let nid = self.neuron_ids[cell];
+                    min_id = min_id.min(nid);
+                    max_id = max_id.max(nid);
+                    let tv = f64::from(self.theta[cell]);
+                    t_min = t_min.min(tv);
+                    t_max = t_max.max(tv);
+                    t_sum += tv;
+                }
+            }
+            let (id_lo, id_hi, tm_lo, tm_mean, tm_hi) = if count > 0 {
+                (
+                    format!("{min_id}"),
+                    format!("{max_id}"),
+                    t_min,
+                    t_sum / count as f64,
+                    t_max,
+                )
+            } else {
+                ("null".into(), "null".into(), 0.0, 0.0, 0.0)
+            };
+            pops_json.push(format!(
+                r#"{{"id":{p_idx},"label":"{}","is_newborn":{},"neurons":{count},"min_neuron_id":{id_lo},"max_neuron_id":{id_hi},"in_synapses_from_input":{},"in_synapses_recurrent":{},"out_synapses_recurrent":{},"out_synapses_readout":{},"self_loops":{},"theta_min":{tm_lo},"theta_mean":{tm_mean},"theta_max":{tm_hi}}}"#,
+                spec.pop_labels[p_idx],
+                p_idx == spec.n_core_pops,
+                pop_in_from_input[p_idx],
+                pop_in_rec[p_idx],
+                pop_out_rec[p_idx],
+                pop_out_read[p_idx],
+                pop_self_loops[p_idx],
+            ));
+        }
+
+        let mut outs_json = Vec::with_capacity(self.outputs);
+        for (c, acc) in out_acc.iter().copied().enumerate() {
+            outs_json.push(format!(
+                r#"{{"id":{c},"label":"{}","in_synapses":{},"abs_weight_sum":{},"abs_weight_mean":{},"signed_weight_mean":{},"max_abs_weight":{}}}"#,
+                spec.output_labels[c],
+                acc.count,
+                acc.abs_sum,
+                acc.abs_mean(),
+                acc.signed_mean(),
+                acc.max_abs
+            ));
+        }
+
+        let mut b_in_json = Vec::with_capacity(n_in_groups * n_pops);
+        for (g, row) in in_to_pop.iter().enumerate() {
+            for (b, acc) in row.iter().copied().enumerate() {
+                b_in_json.push(format!(
+                    r#"{{"src_input_group":{g},"dst_hidden_pop":{b},"count":{},"abs_weight_sum":{},"abs_weight_mean":{},"signed_weight_mean":{},"max_abs_weight":{}}}"#,
+                    acc.count,
+                    acc.abs_sum,
+                    acc.abs_mean(),
+                    acc.signed_mean(),
+                    acc.max_abs
+                ));
+            }
+        }
+
+        let mut b_rec_json = Vec::with_capacity(n_pops * n_pops);
+        for (a, row) in pop_to_pop.iter().enumerate() {
+            for (b, acc) in row.iter().copied().enumerate() {
+                b_rec_json.push(format!(
+                    r#"{{"src_hidden_pop":{a},"dst_hidden_pop":{b},"count":{},"self_loops":{},"abs_weight_sum":{},"abs_weight_mean":{},"signed_weight_mean":{},"max_abs_weight":{}}}"#,
+                    acc.count,
+                    acc.self_loops,
+                    acc.abs_sum,
+                    acc.abs_mean(),
+                    acc.signed_mean(),
+                    acc.max_abs
+                ));
+            }
+        }
+
+        let mut b_out_json = Vec::with_capacity(n_pops * self.outputs);
+        for (b, row) in pop_to_out.iter().enumerate() {
+            for (c, acc) in row.iter().copied().enumerate() {
+                b_out_json.push(format!(
+                    r#"{{"src_hidden_pop":{b},"dst_output":{c},"count":{},"abs_weight_sum":{},"abs_weight_mean":{},"signed_weight_mean":{},"max_abs_weight":{}}}"#,
+                    acc.count,
+                    acc.abs_sum,
+                    acc.abs_mean(),
+                    acc.signed_mean(),
+                    acc.max_abs
+                ));
+            }
+        }
+
+        let per_channel_field = if let Some(names) = spec.input_channel_names {
+            let items: Vec<String> = per_input_acc
+                .iter()
+                .copied()
+                .enumerate()
+                .map(|(ch, acc)| {
+                    format!(
+                        r#"{{"channel":{ch},"name":"{}","group":{},"out_synapses":{},"abs_weight_sum":{},"abs_weight_mean":{},"signed_weight_mean":{},"max_abs_weight":{}}}"#,
+                        names[ch],
+                        spec.input_group_of[ch],
+                        acc.count,
+                        acc.abs_sum,
+                        acc.abs_mean(),
+                        acc.signed_mean(),
+                        acc.max_abs
+                    )
+                })
+                .collect();
+            format!(r#","per_input_channel":[{}]"#, items.join(","))
+        } else {
+            String::new()
+        };
+
+        let fp = self.memory_footprint();
+        format!(
+            r#"{{"state_sha256":"{}","inputs":{},"initial_hidden":{},"hidden":{hidden},"core_survivors":{core_survivors},"newborn_survivors":{newborn_survivors},"cumulative_births":{cumulative_births},"cumulative_isolated_deaths":{cumulative_deaths},"cumulative_pruned_synapses":{cumulative_pruned_edges},"outputs":{},"total_neurons":{},"cyclic":{},"peeled_cyclic_core_neurons":{peeled_core},"largest_scc_neurons":{largest_scc},"nontrivial_scc_count":{nontrivial_sccs},"input_reachable_neurons":{},"output_reachable_neurons":{},"memory_footprint_bytes":{},"synapses":{{"total_forward":{},"sparse_csr":{sparse},"input_to_hidden":{{"count":{},"abs_weight_sum":{},"abs_weight_mean":{},"signed_weight_mean":{},"max_abs_weight":{}}},"recurrent_hidden_to_hidden":{{"count":{},"self_loops":{},"intra_pop":{intra_pop_rec},"inter_pop":{inter_pop_rec},"abs_weight_sum":{},"abs_weight_mean":{},"signed_weight_mean":{},"max_abs_weight":{}}},"readout_hidden_to_output":{{"count":{},"abs_weight_sum":{},"abs_weight_mean":{},"signed_weight_mean":{},"max_abs_weight":{}}},"feedback_alignment_links":{{"count":{},"abs_weight_sum":{},"abs_weight_mean":{}}}}},"theta":{{"min":{theta_min},"p10":{theta_p10},"median":{theta_med},"mean":{theta_mean},"p90":{theta_p90},"max":{theta_max},"positive_count":{theta_pos},"negative_count":{theta_neg},"zero_count":{theta_zero}}},"input_groups":[{}],"hidden_populations":[{}],"output_neurons":[{}],"bundles":{{"input_to_hidden":[{}],"recurrent_hidden_to_hidden":[{}],"hidden_to_output":[{}]}}{per_channel_field}}}"#,
+            self.state_sha256(),
+            self.inputs,
+            spec.initial_hidden,
+            self.outputs,
+            self.inputs + hidden + self.outputs,
+            st.cyclic,
+            st.input_reachable,
+            st.output_reachable,
+            fp.total_bytes,
+            st.edges,
+            in_total.count,
+            in_total.abs_sum,
+            in_total.abs_mean(),
+            in_total.signed_mean(),
+            in_total.max_abs,
+            rec_total.count,
+            rec_total.self_loops,
+            rec_total.abs_sum,
+            rec_total.abs_mean(),
+            rec_total.signed_mean(),
+            rec_total.max_abs,
+            read_total.count,
+            read_total.abs_sum,
+            read_total.abs_mean(),
+            read_total.signed_mean(),
+            read_total.max_abs,
+            fb_total.count,
+            fb_total.abs_sum,
+            fb_total.abs_mean(),
+            in_groups_json.join(","),
+            pops_json.join(","),
+            outs_json.join(","),
+            b_in_json.join(","),
+            b_rec_json.join(","),
+            b_out_json.join(","),
+        )
+    }
 }
 
 #[cfg(test)]
@@ -1379,5 +1972,99 @@ mod tests {
             prop_assert_eq!(st2.cyclic, st2.hidden > 0);
             prop_assert!(g.incoming.source.iter().all(|&src| usize::from(src) < st2.hidden + 3));
         }
+    }
+
+    #[test]
+    fn architecture_snapshot_and_scc_conserve_synapses_without_mutating_state() -> Result<(), String>
+    {
+        use crate::wire_json::parse_wire_json;
+        let mut p = policy()?;
+        p.neurogenesis_fraction = 0.25;
+        p.growth_edges_per_direction = 3;
+        let mut g = Graph::new(&p, 4, 8, 56, 2, 1, 0)?;
+        // Initial Hamiltonian ring spans all 8 hidden cells -> largest SCC is 8.
+        assert_eq!(g.scc_stats(), (8, 1));
+        let sha_before = g.state_sha256();
+
+        let in_grp = [0usize, 0, 1, 1];
+        let in_lbls = ["G0", "G1"];
+        let pop_lbls = ["H1", "H2", "H_new"];
+        let out_lbls = ["Y0", "Y1"];
+        let ch_names = ["c0", "c1", "c2", "c3"];
+        let spec = GraphSnapshotSpec {
+            initial_hidden: 8,
+            n_core_pops: 2,
+            pop_labels: &pop_lbls,
+            input_group_of: &in_grp,
+            input_group_labels: &in_lbls,
+            input_channel_names: Some(&ch_names),
+            output_labels: &out_lbls,
+        };
+
+        let snap0 = parse_wire_json(&g.architecture_snapshot_json(&spec, 0), 24)
+            .map_err(|e| e.to_string())?;
+        assert_eq!(g.state_sha256(), sha_before);
+        let s0 = snap0.as_object().map_err(|e| e.to_string())?;
+        assert_eq!(s0["hidden"].as_u64_exact().unwrap(), 8);
+        assert_eq!(s0["newborn_survivors"].as_u64_exact().unwrap(), 0);
+
+        let births = g.grow(&p)?;
+        assert_eq!(births, 2);
+        let _ = g.settle(&p, &[0.5, -0.2, 0.8, 0.1], true)?;
+        let (act, tot, pop_act, _) = g.active_hidden_stats(8, 2);
+        assert!(act <= 10 && tot >= 0.0);
+        assert_eq!(pop_act.iter().sum::<usize>(), act);
+        let drv = g.input_group_drive(&in_grp, 2);
+        assert_eq!(drv.len(), 2);
+        let pr = g.prune(&p);
+
+        let snap1 = parse_wire_json(&g.architecture_snapshot_json(&spec, pr.pruned_edges), 24)
+            .map_err(|e| e.to_string())?;
+        let s1 = snap1.as_object().map_err(|e| e.to_string())?;
+        let syn = s1["synapses"].as_object().unwrap();
+        let in_cnt = syn["input_to_hidden"].as_object().unwrap()["count"]
+            .as_u64_exact()
+            .unwrap();
+        let rec_cnt = syn["recurrent_hidden_to_hidden"].as_object().unwrap()["count"]
+            .as_u64_exact()
+            .unwrap();
+        let read_cnt = syn["readout_hidden_to_output"].as_object().unwrap()["count"]
+            .as_u64_exact()
+            .unwrap();
+        assert_eq!(in_cnt + rec_cnt, syn["sparse_csr"].as_u64_exact().unwrap());
+        assert_eq!(
+            in_cnt + rec_cnt + read_cnt,
+            syn["total_forward"].as_u64_exact().unwrap()
+        );
+
+        let bundles = s1["bundles"].as_object().unwrap();
+        let sum_b = |key: &str| -> u64 {
+            bundles[key]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| v.as_object().unwrap()["count"].as_u64_exact().unwrap())
+                .sum()
+        };
+        assert_eq!(sum_b("input_to_hidden"), in_cnt);
+        assert_eq!(sum_b("recurrent_hidden_to_hidden"), rec_cnt);
+        assert_eq!(sum_b("hidden_to_output"), read_cnt);
+
+        // Verify DAG vs single self-loop SCC classification.
+        g.incoming = Incoming {
+            start: vec![0, 0, 1, 2],
+            source: vec![4, 5],
+            weight: vec![0.5, 0.5],
+        };
+        g.theta.truncate(3);
+        assert_eq!(g.scc_stats(), (1, 0));
+        g.incoming = Incoming {
+            start: vec![0, 1, 2],
+            source: vec![4, 4],
+            weight: vec![0.5, 0.5],
+        };
+        g.theta.truncate(2);
+        assert_eq!(g.scc_stats(), (1, 1));
+        Ok(())
     }
 }

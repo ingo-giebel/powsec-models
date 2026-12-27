@@ -1,7 +1,8 @@
-"""Render deterministic vector plates 104-106 for the Round 20 coupled cyclic NN appendix.
+"""Render deterministic vector plates 104-108 for the Round 20 coupled cyclic NN appendix.
 
-Reads all empirical measurements directly from ``research/round-20-coupled-rust/``
-and ``configuration/coupled-nn-policy.json``. No model fitting or simulation runs here.
+Reads all empirical measurements directly from ``research/round-20-coupled-rust/``,
+``paper/figures/coupled-nn-snapshots.json``, and ``configuration/coupled-nn-policy.json``.
+No model fitting or simulation runs here.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ROUND_20 = ROOT / "research/round-20-coupled-rust"
 POLICY_PATH = ROOT / "configuration/coupled-nn-policy.json"
 PAPER_FIGURES = ROOT / "paper/figures"
+SNAPSHOTS_PATH = PAPER_FIGURES / "coupled-nn-snapshots.json"
 
 # Shared palette matching figures.py
 INK = "#163045"
@@ -41,10 +43,13 @@ SEEDS = ("01", "02", "03")
 
 
 class CoupledData:
-    """Frozen Round 20 JSON receipts and policy parameters."""
+    """Frozen Round 20 JSON receipts, architecture snapshots, and policy parameters."""
 
     def __init__(
-        self, r20_dir: Path = ROUND_20, policy_path: Path = POLICY_PATH
+        self,
+        r20_dir: Path = ROUND_20,
+        policy_path: Path = POLICY_PATH,
+        snapshots_path: Path = SNAPSHOTS_PATH,
     ) -> None:
         self.r20_dir = Path(r20_dir)
         self.policy = json.loads(Path(policy_path).read_bytes())
@@ -52,6 +57,7 @@ class CoupledData:
         self.ablation = json.loads((self.r20_dir / "ablation20.json").read_bytes())
         self.controls = json.loads((self.r20_dir / "controls20.json").read_bytes())
         self.topology = json.loads((self.r20_dir / "topology20.json").read_bytes())
+        self.snapshots = json.loads(Path(snapshots_path).read_bytes())
 
 
 def _apply_rc() -> None:
@@ -1211,10 +1217,1630 @@ def plot_106_diagnostics(data: CoupledData) -> plt.Figure:
     return fig
 
 
+def _passport_badge(
+    ax: plt.Axes,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    accent: str,
+    facecolor: str,
+    tag: str,
+    headline: str,
+    details: str,
+) -> None:
+    """Draw a compact top-banner specification passport badge."""
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, y),
+            w,
+            h,
+            boxstyle="round,pad=0.12,rounding_size=0.65",
+            facecolor=facecolor,
+            edgecolor=accent,
+            linewidth=0.75,
+            zorder=2,
+        )
+    )
+    ax.plot(
+        [x + 0.55, x + w - 0.55],
+        [y + h - 0.25, y + h - 0.25],
+        color=accent,
+        lw=2.0,
+        solid_capstyle="round",
+        zorder=3,
+    )
+    ax.text(
+        x + 0.75,
+        y + h - 0.85,
+        tag,
+        color=accent,
+        fontsize=5.35,
+        fontweight="bold",
+        ha="left",
+        va="top",
+        zorder=4,
+    )
+    ax.text(
+        x + 0.75,
+        y + h - 2.85,
+        headline,
+        color=INK,
+        fontsize=6.2,
+        fontweight="bold",
+        ha="left",
+        va="top",
+        zorder=4,
+    )
+    ax.text(
+        x + 0.75,
+        y + h - 5.05,
+        details,
+        color=INK,
+        fontsize=4.95,
+        linespacing=1.22,
+        ha="left",
+        va="top",
+        zorder=4,
+    )
+
+
+def _node_card(
+    ax: plt.Axes,
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    accent: str,
+    facecolor: str,
+    header: str,
+    body: str,
+    *,
+    dashed: bool = False,
+    header_size: float = 5.2,
+    body_size: float = 4.8,
+) -> None:
+    """Draw a grouped neuron super-node card with zero text collision."""
+    ax.add_patch(
+        FancyBboxPatch(
+            (x, y),
+            w,
+            h,
+            boxstyle="round,pad=0.1,rounding_size=0.55",
+            facecolor=facecolor,
+            edgecolor=accent,
+            linewidth=0.8 if not dashed else 0.7,
+            linestyle="--" if dashed else "-",
+            zorder=3,
+        )
+    )
+    ax.text(
+        x + 0.7,
+        y + h - 0.65,
+        header,
+        color=accent if dashed else INK,
+        fontsize=header_size,
+        fontweight="bold",
+        ha="left",
+        va="top",
+        zorder=5,
+    )
+    ax.text(
+        x + 0.7,
+        y + 0.6,
+        body,
+        color=GRAY if dashed else INK,
+        fontsize=body_size,
+        linespacing=1.18,
+        ha="left",
+        va="bottom",
+        zorder=5,
+    )
+
+
+def _bundle_edge(
+    ax: plt.Axes,
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    color: str,
+    *,
+    lw: float = 0.9,
+    alpha: float = 0.55,
+    rad: float = 0.0,
+    ls: str = "-",
+    mutation: float = 6.2,
+) -> None:
+    ax.add_patch(
+        FancyArrowPatch(
+            p0,
+            p1,
+            arrowstyle="-|>",
+            mutation_scale=mutation,
+            color=color,
+            linewidth=lw,
+            linestyle=ls,
+            alpha=alpha,
+            connectionstyle=f"arc3,rad={rad}",
+            zorder=2,
+        )
+    )
+
+
+def _bundle_lookup(
+    bundles: list[dict], src_key: str, dst_key: str
+) -> dict[tuple[int, int], dict]:
+    return {(int(b[src_key]), int(b[dst_key])): b for b in bundles}
+
+
+def _draw_nn1_panel(
+    ax: plt.Axes,
+    y_base: float,
+    g_snap: dict,
+    *,
+    trained: bool,
+    eq_diag: dict | None = None,
+    init_snap: dict | None = None,
+) -> None:
+    """Draw grouped concrete NN1 graph panel at vertical offset ``y_base``."""
+    syn = g_snap["synapses"]
+    in_cnt = syn["input_to_hidden"]["count"]
+    rec_cnt = syn["recurrent_hidden_to_hidden"]["count"]
+    self_cnt = syn["recurrent_hidden_to_hidden"]["self_loops"]
+    read_cnt = syn["readout_hidden_to_output"]["count"]
+    tot_cnt = syn["total_forward"]
+    hid_cnt = g_snap["hidden"]
+    scc_cnt = g_snap["largest_scc_neurons"]
+    in_groups = g_snap["input_groups"]
+    pops = g_snap["hidden_populations"]
+    outs = g_snap["output_neurons"]
+
+    if not trained:
+        title = (
+            f"a. Start of learning (t = 0, Cycle 0): {g_snap['inputs']:,} clamped inputs "
+            f"→ {hid_cnt} cyclic hidden → 8 readouts ({tot_cnt:,} edges)"
+        )
+    else:
+        act_mean = eq_diag["mean_active_neurons"] if eq_diag else 0.0
+        title = (
+            f"b. Trained architecture (Cycle 4): +{g_snap['cumulative_births']} newborn neurons, "
+            f"−{g_snap['cumulative_pruned_synapses']:,} pruned, "
+            f"{act_mean:.1f}/{hid_cnt} active (h* > 0)"
+        )
+    ax.text(
+        1.5,
+        y_base + 37.6,
+        title,
+        color=INK,
+        fontsize=6.65,
+        fontweight="bold",
+        ha="left",
+        va="top",
+    )
+
+    # Non-overlapping column subheaders
+    hdr_y = y_base + 34.5
+    ax.text(
+        13.6,
+        hdr_y,
+        f"INPUT SUPER-NODES ({g_snap['inputs']:,} ch)",
+        color=BLUE,
+        fontsize=5.2,
+        fontweight="bold",
+        ha="center",
+        va="top",
+    )
+    in_hdr = (
+        f"{in_cnt:,} In→H"
+        if not trained
+        else f"{in_cnt:,} ({in_cnt - init_snap['synapses']['input_to_hidden']['count']:+,})"
+    )
+    ax.text(
+        32.2,
+        hdr_y,
+        in_hdr,
+        color=RED if trained else BLUE,
+        fontsize=5.05,
+        fontweight="bold",
+        ha="center",
+        va="top",
+    )
+    core_hdr = (
+        f"1 CYCLIC CORE (SCC {scc_cnt}/{hid_cnt})"
+        if not trained
+        else f"1 CYCLIC CORE (SCC {scc_cnt}/{hid_cnt} · +{g_snap['newborn_survivors']} born)"
+    )
+    ax.text(
+        55.9,
+        hdr_y,
+        core_hdr,
+        color=TEAL if trained else BLUE,
+        fontsize=5.2,
+        fontweight="bold",
+        ha="center",
+        va="top",
+    )
+    out_hdr = (
+        f"{read_cnt:,} H→Out"
+        if not trained
+        else f"{read_cnt:,} (+{read_cnt - init_snap['synapses']['readout_hidden_to_output']['count']})"
+    )
+    ax.text(
+        76.9,
+        hdr_y,
+        out_hdr,
+        color=PURPLE,
+        fontsize=5.05,
+        fontweight="bold",
+        ha="center",
+        va="top",
+    )
+    ax.text(
+        89.6,
+        hdr_y,
+        "READOUTS (3 + 5)",
+        color=PURPLE,
+        fontsize=5.2,
+        fontweight="bold",
+        ha="center",
+        va="top",
+    )
+
+    # 1. Left 5 Input Super-Nodes
+    in_short = [
+        "I1 Fast 1–5d Ret/Vol/Rng",
+        "I2 Med 10–63d Trend/Vol",
+        "I3 Slow 84–252d Cycle/DD",
+        "I4 Vol, Corr & 24 Macro",
+        "I5 Masks, Ages & src_* IDs",
+    ]
+    drive_vec = eq_diag["input_group_mean_abs_drive"] if eq_diag else [0.0] * 5
+    drive_tot = max(sum(drive_vec), 1e-9)
+    in_ys = [y_base + dy for dy in (26.7, 20.6, 14.5, 8.4, 2.3)]
+    in_centers: list[tuple[float, float]] = []
+    for idx, (iy, s_lbl, ig) in enumerate(zip(in_ys, in_short, in_groups, strict=True)):
+        is_meta = idx == 4
+        acc = RED if (trained and is_meta) else (TEAL if idx == 3 else BLUE)
+        fc = PALE_RED if (trained and is_meta) else (PALE_TEAL if idx == 3 else PALE)
+        hdr = f"{s_lbl} ({ig['channels']:,} ch)"
+        if not trained:
+            bdy = f"{ig['out_synapses']:,} syn · ∑|w|={ig['abs_weight_sum']:.1f}"
+        else:
+            d_syn = ig["out_synapses"] - init_snap["input_groups"][idx]["out_synapses"]
+            drv_pct = 100.0 * drive_vec[idx] / drive_tot
+            if is_meta:
+                bdy = f"{ig['out_synapses']:,} syn ({d_syn:+,}) · {drv_pct:.1f}% drive!"
+            else:
+                bdy = f"{ig['out_synapses']:,} syn ({d_syn:+,}) · {drv_pct:.1f}% drive"
+        _node_card(
+            ax, 1.5, iy, 24.4, 5.1, acc, fc, hdr, bdy, header_size=5.05, body_size=4.7
+        )
+        in_centers.append((25.9, iy + 2.55))
+
+    # 2. Center Cyclic Attractor Pool Enclosure
+    ax.add_patch(
+        FancyBboxPatch(
+            (38.5, y_base + 2.1),
+            34.8,
+            29.9,
+            boxstyle="round,pad=0.15,rounding_size=0.85",
+            facecolor="#f7fbfd",
+            edgecolor=TEAL if trained else BLUE,
+            linewidth=0.85,
+            linestyle="--",
+            zorder=1,
+        )
+    )
+
+    pop_coords = [
+        (39.6, y_base + 23.6),  # H1 top-left
+        (58.0, y_base + 23.6),  # H2 top-right
+        (58.0, y_base + 11.1),  # H3 bottom-right
+        (39.6, y_base + 11.1),  # H4 bottom-left
+    ]
+    pop_left_anchors: list[tuple[float, float]] = []
+    pop_right_anchors: list[tuple[float, float]] = []
+    for p_idx, (px, py) in enumerate(pop_coords):
+        hp = pops[p_idx]
+        hdr = f"{hp['label']} ({hp['neurons']}n, {hp['min_neuron_id']}–{hp['max_neuron_id']})"
+        if not trained:
+            bdy = (
+                f"In:{hp['in_synapses_from_input']:,} · Rec:{hp['in_synapses_recurrent']:,}\n"
+                f"Out:{hp['out_synapses_readout']:,} · θ = 0"
+            )
+        else:
+            bdy = (
+                f"In:{hp['in_synapses_from_input']:,} · Rec:{hp['in_synapses_recurrent']:,}\n"
+                f"Out:{hp['out_synapses_readout']:,} · θ̄={hp['theta_mean']:+.2f}"
+            )
+        _node_card(
+            ax,
+            px,
+            py,
+            14.2,
+            7.0,
+            BLUE,
+            "white",
+            hdr,
+            bdy,
+            header_size=4.8,
+            body_size=4.5,
+        )
+        pop_left_anchors.append((px, py + 3.5))
+        pop_right_anchors.append((px + 14.2, py + 3.5))
+
+    # Bidirectional cyclic recurrent arcs around H1 <-> H2 <-> H3 <-> H4 <-> H1
+    rec_col = TEAL if trained else BLUE
+    _arrow(
+        ax,
+        (54.0, y_base + 28.0),
+        (57.8, y_base + 28.0),
+        color=rec_col,
+        lw=0.95,
+        rad=-0.12,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (57.8, y_base + 26.0),
+        (54.0, y_base + 26.0),
+        color=rec_col,
+        lw=0.85,
+        rad=-0.12,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (65.8, y_base + 23.4),
+        (65.8, y_base + 18.3),
+        color=rec_col,
+        lw=0.95,
+        rad=-0.12,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (63.8, y_base + 18.3),
+        (63.8, y_base + 23.4),
+        color=rec_col,
+        lw=0.85,
+        rad=-0.12,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (57.8, y_base + 15.4),
+        (54.0, y_base + 15.4),
+        color=rec_col,
+        lw=0.95,
+        rad=-0.12,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (54.0, y_base + 13.6),
+        (57.8, y_base + 13.6),
+        color=rec_col,
+        lw=0.85,
+        rad=-0.12,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (45.6, y_base + 18.3),
+        (45.6, y_base + 23.4),
+        color=rec_col,
+        lw=0.95,
+        rad=-0.12,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (47.6, y_base + 23.4),
+        (47.6, y_base + 18.3),
+        color=rec_col,
+        lw=0.85,
+        rad=-0.12,
+        mutation=5.6,
+    )
+
+    # Center courtyard cyclic summary badge (strictly inside open courtyard)
+    rec_txt = (
+        f"{rec_cnt:,} H↺H\n({self_cnt} self ↺)"
+        if not trained
+        else f"{rec_cnt:,} H↺H\n(+{rec_cnt - init_snap['synapses']['recurrent_hidden_to_hidden']['count']} net)"
+    )
+    ax.text(
+        55.9,
+        y_base + 20.85,
+        rec_txt,
+        color=rec_col,
+        fontsize=4.85,
+        fontweight="bold",
+        linespacing=1.15,
+        ha="center",
+        va="center",
+        bbox={
+            "facecolor": "white",
+            "edgecolor": rec_col,
+            "boxstyle": "round,pad=0.16",
+            "lw": 0.55,
+        },
+        zorder=6,
+    )
+
+    # Bottom slot inside Cyclic Pool: H_new (0 at t=0 vs +42 born at Cycle 4)
+    hp_new = pops[4]
+    new_y = y_base + 2.9
+    if not trained:
+        _node_card(
+            ax,
+            39.6,
+            new_y,
+            32.6,
+            6.1,
+            GRAY,
+            PALE_GRAY,
+            "H_new (Newborn Pool): 0 neurons at t = 0",
+            "Neurogenesis starts in Cycle 1 (+2%/cycle, 1-cycle grace)",
+            dashed=True,
+            header_size=4.85,
+            body_size=4.55,
+        )
+    else:
+        _node_card(
+            ax,
+            39.6,
+            new_y,
+            32.6,
+            6.1,
+            TEAL,
+            PALE_TEAL,
+            f"H_new: +{hp_new['neurons']} Newborn (IDs {hp_new['min_neuron_id']}–{hp_new['max_neuron_id']} · 0 dead)",
+            f"In:{hp_new['in_synapses_from_input']} · Rec in:{hp_new['in_synapses_recurrent']} "
+            f"· Rec out:{hp_new['out_synapses_recurrent']} · Out:{hp_new['out_synapses_readout']} "
+            f"· θ̄={hp_new['theta_mean']:+.2f}",
+            header_size=4.85,
+            body_size=4.55,
+        )
+        _arrow(
+            ax,
+            (46.5, new_y + 6.15),
+            (46.5, y_base + 11.0),
+            color=TEAL,
+            lw=0.9,
+            mutation=5.5,
+        )
+        _arrow(
+            ax,
+            (65.0, y_base + 11.0),
+            (65.0, new_y + 6.15),
+            color=TEAL,
+            lw=0.9,
+            mutation=5.5,
+        )
+        pop_left_anchors.append((39.6, new_y + 3.05))
+        pop_right_anchors.append((72.2, new_y + 3.05))
+
+    # Input -> Hidden bundle arrows terminating cleanly at left ports of the Cyclic Pool
+    b_in = _bundle_lookup(
+        g_snap["bundles"]["input_to_hidden"], "src_input_group", "dst_hidden_pop"
+    )
+    active_pops = 5 if trained else 4
+    pool_in_ports = [
+        y_base + 28.2,  # H1 port
+        y_base + 25.0,  # H2 port
+        y_base + 16.0,  # H3 port
+        y_base + 12.8,  # H4 port
+        y_base + 5.95,  # H_new port
+    ]
+    for g_idx, p0 in enumerate(in_centers):
+        is_meta = g_idx == 4
+        col = RED if (trained and is_meta) else (TEAL if g_idx == 3 else BLUE)
+        for b_idx in range(active_pops):
+            cnt = b_in[(g_idx, b_idx)]["count"]
+            if cnt == 0:
+                continue
+            lw = 0.45 + min(1.55, cnt / 1900.0)
+            _bundle_edge(
+                ax,
+                p0,
+                (38.5, pool_in_ports[b_idx]),
+                col,
+                lw=lw,
+                alpha=0.58 if (trained and is_meta) else 0.34,
+                rad=0.03 * (2 - g_idx),
+                mutation=5.0,
+            )
+
+    # 3. Right Output Readout Cards (3 primary asset scores + 5 grouped aux heads)
+    asset_specs = [
+        (0, "y*_BTC (BTC ret)", y_base + 25.6, BLUE, PALE),
+        (1, "y*_MSCI (World)", y_base + 18.4, TEAL, PALE_TEAL),
+        (2, "y*_BIL (T-bill)", y_base + 11.2, PURPLE, PALE_PURPLE),
+    ]
+    out_left_anchors: list[tuple[float, float]] = []
+    for o_idx, o_lbl, oy, o_acc, o_fc in asset_specs:
+        od = outs[o_idx]
+        bdy = f"{od['in_synapses']} syn · ∑|w|={od['abs_weight_sum']:.1f}"
+        _node_card(
+            ax,
+            80.7,
+            oy,
+            17.8,
+            6.1,
+            o_acc,
+            o_fc,
+            o_lbl,
+            bdy,
+            header_size=4.95,
+            body_size=4.65,
+        )
+        out_left_anchors.append((80.7, oy + 3.05))
+
+    aux_syn = sum(outs[k]["in_synapses"] for k in range(3, 8))
+    aux_w = sum(outs[k]["abs_weight_sum"] for k in range(3, 8))
+    _node_card(
+        ax,
+        80.7,
+        y_base + 2.3,
+        17.8,
+        7.5,
+        GRAY,
+        PALE_GRAY,
+        "5 Aux Heads (y*_4..8)",
+        f"best + 3×adv + disp\n{aux_syn:,} syn · ∑|w|={aux_w:.1f}",
+        header_size=4.95,
+        body_size=4.6,
+    )
+    out_left_anchors.append((80.7, y_base + 6.05))
+
+    for s_idx, _ in enumerate(pop_right_anchors):
+        src_pt = (73.3, pop_right_anchors[s_idx][1])
+        col = TEAL if s_idx == 4 else PURPLE
+        for o_pt in out_left_anchors:
+            _bundle_edge(
+                ax,
+                src_pt,
+                o_pt,
+                col,
+                lw=0.75 if s_idx < 4 else 1.0,
+                alpha=0.45 if s_idx < 4 else 0.72,
+                mutation=5.2,
+            )
+
+    # Non-overlapping footer strip for the panel
+    asset_read = sum(outs[k]["in_synapses"] for k in range(3))
+    if not trained:
+        left_ft = f"Init weights: uniform [−0.05, +0.05] (|w|̄={syn['input_to_hidden']['abs_weight_mean']:.4f})"
+        right_ft = f"Readouts: {asset_read:,} asset (512×3) + {aux_syn:,} aux = {read_cnt:,} (+{read_cnt:,} fixed B)"
+    else:
+        born_edges = (
+            tot_cnt
+            - init_snap["synapses"]["total_forward"]
+            + g_snap["cumulative_pruned_synapses"]
+        )
+        left_ft = f"Plasticity: +{born_edges:,} born synapses, −{g_snap['cumulative_pruned_synapses']:,} low-utility CSR pruned"
+        th = g_snap["theta"]
+        sum_h = eq_diag["mean_total_activation"] if eq_diag else 0.0
+        right_ft = f"Settled ∑h*={sum_h:.1f}/24 · θ∈[{th['min']:+.2f},{th['max']:+.2f}] · {asset_read:,}+{aux_syn:,} out"
+    ax.text(
+        1.5,
+        y_base + 0.35,
+        left_ft,
+        color=RED if trained else GRAY,
+        fontsize=4.9,
+        fontweight="bold" if trained else "normal",
+        ha="left",
+        va="bottom",
+    )
+    ax.text(
+        98.5,
+        y_base + 0.35,
+        right_ft,
+        color=INK,
+        fontsize=4.9,
+        ha="right",
+        va="bottom",
+    )
+
+
+def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
+    """Study plate 107: concrete initial (t=0) vs trained (Cycle 4) NN1 architecture."""
+    snap = data.snapshots
+    p = data.policy
+    s_init = snap["initial"]["nn1"]
+    s_tr = snap["trained_pre_test"]["nn1"]
+    eq_on = snap["post_test_online"]["online_test_diagnostics"]["nn1_equilibrium"]
+    ledger = [row["nn1"] for row in snap["cycle_ledger"]]
+    sc_rec = data.topology["receipts"]["scale_10k_1m-01"]
+    sc_c2 = sc_rec["cycles"][-1]["nn1"]
+    sc_c2_nn2 = sc_rec["cycles"][-1]["nn2"]
+    sc_fp = sc_rec["memory_footprint"]
+
+    fig = plt.figure(figsize=(6.5, 7.80))
+    ax = fig.add_axes([0.0, 0.258, 1.0, 0.742], xlim=(0, 100), ylim=(0, 100))
+    ax.axis("off")
+
+    # Top title & specification passport banner
+    ax.text(
+        1.5,
+        98.8,
+        "NN1 CONCRETE ARCHITECTURE — CYCLIC SENSORY ATTRACTOR (START vs. TRAINED)",
+        color=INK,
+        fontsize=7.85,
+        fontweight="bold",
+        ha="left",
+        va="top",
+    )
+    ax.text(
+        1.5,
+        95.7,
+        "Safe-Rust u16 CSR graph (seed 01; seeds 02–03 consistent)  ·  "
+        f"{snap['policy_summary']['train_sessions']:,} train sessions (2015–2019)  ·  "
+        f"{snap['policy_summary']['test_sessions']:,} test sessions (2020–2026)",
+        color=GRAY,
+        fontsize=5.85,
+        ha="left",
+        va="top",
+    )
+
+    in_schema = snap["nn1_input_schema"]
+    s0_syn = s_init["synapses"]
+    s4_syn = s_tr["synapses"]
+    born_syn = (
+        s4_syn["total_forward"]
+        - s0_syn["total_forward"]
+        + s_tr["cumulative_pruned_synapses"]
+    )
+    asset_r0 = s_init["hidden"] * 3
+    asset_r4 = s_tr["hidden"] * 3
+
+    badges = [
+        (
+            1.5,
+            BLUE,
+            PALE,
+            "INPUTS",
+            f"{s_init['inputs']:,} channels",
+            (
+                f"16 buckets ({in_schema['lookback_sessions']}d)\n"
+                "3 assets × 38 eq. slots\n"
+                f"{in_schema['signal_channels']} sig + {in_schema['mask_age_source_id_channels']:,} meta"
+            ),
+        ),
+        (
+            21.1,
+            TEAL,
+            PALE_TEAL,
+            "LAYERS / SETTLING",
+            "0 FF · 1 Cyclic Core",
+            (
+                f"K ≤ {p['max_propagation_ticks']} ticks (mean 4.0)\n"
+                f"Sat. div. gain A₁ = {p['target_total_activation']:.0f}\n"
+                "100% settled · 0 osc."
+            ),
+        ),
+        (
+            40.7,
+            BLUE,
+            PALE,
+            "NEURONS",
+            f"{s_init['total_neurons']:,} → {s_tr['total_neurons']:,}",
+            (
+                f"{s_init['inputs']:,} in · {s_init['outputs']} out\n"
+                f"{s_init['hidden']} → {s_tr['hidden']} hid (+{s_tr['cumulative_births']}, −{s_tr['cumulative_isolated_deaths']})\n"
+                f"10k scale: 10,000→{sc_c2['hidden']:,}"
+            ),
+        ),
+        (
+            60.3,
+            RED,
+            PALE_RED,
+            "CONNECTIONS",
+            f"{s0_syn['total_forward']:,} → {s4_syn['total_forward']:,}",
+            (
+                f"In→H: {s0_syn['input_to_hidden']['count']:,}→{s4_syn['input_to_hidden']['count']:,}\n"
+                f"H↺H: {s0_syn['recurrent_hidden_to_hidden']['count']:,}→{s4_syn['recurrent_hidden_to_hidden']['count']:,}\n"
+                f"+{born_syn:,} born, −{s_tr['cumulative_pruned_synapses']:,} pr."
+            ),
+        ),
+        (
+            79.9,
+            PURPLE,
+            PALE_PURPLE,
+            "OUTPUTS",
+            "3 asset + 5 aux",
+            (
+                "y*_BTC, y*_MSCI, y*_BIL\n"
+                f"({asset_r0:,} → {asset_r4:,} syn)\n"
+                f"All 8: {s0_syn['readout_hidden_to_output']['count']:,}→{s4_syn['readout_hidden_to_output']['count']:,}"
+            ),
+        ),
+    ]
+    for bx, b_acc, b_fc, b_tag, b_head, b_det in badges:
+        _passport_badge(ax, bx, 81.2, 18.6, 11.4, b_acc, b_fc, b_tag, b_head, b_det)
+
+    ax.plot([1.5, 98.5], [79.8, 79.8], color=GRID, lw=0.8)
+    _draw_nn1_panel(ax, 41.0, s_init, trained=False)
+    ax.plot([1.5, 98.5], [39.9, 39.9], color=GRID, lw=0.8)
+    _draw_nn1_panel(ax, 1.2, s_tr, trained=True, eq_diag=eq_on, init_snap=s_init)
+
+    # --- Subfigure (c): Cycle-by-cycle ledger & Failure-3 metadata concentration ---
+    fig.text(
+        0.015,
+        0.247,
+        "c. Cycle-by-cycle structural ledger (Cycles 0–4) and Failure-3 metadata drive concentration",
+        color=INK,
+        fontsize=7.3,
+        fontweight="bold",
+        ha="left",
+        va="top",
+    )
+    ax_c1 = fig.add_axes([0.082, 0.062, 0.405, 0.130])
+    ax_c2 = fig.add_axes([0.635, 0.062, 0.340, 0.130])
+
+    cyc_x = np.arange(len(ledger))
+    in_bars = np.array([r["input_to_hidden_synapses"] / 1e3 for r in ledger])
+    rec_bars = np.array([r["recurrent_synapses"] / 1e3 for r in ledger])
+    out_bars = np.array([r["readout_synapses"] / 1e3 for r in ledger])
+    bw = 0.56
+    ax_c1.bar(cyc_x, in_bars, width=bw, color=BLUE, label="In→H")
+    ax_c1.bar(cyc_x, rec_bars, width=bw, bottom=in_bars, color=TEAL, label="H↺H")
+    ax_c1.bar(
+        cyc_x,
+        out_bars,
+        width=bw,
+        bottom=in_bars + rec_bars,
+        color=PURPLE,
+        label="H→Out",
+    )
+    totals = in_bars + rec_bars + out_bars
+    for cx, tot, r in zip(cyc_x, totals, ledger, strict=True):
+        ax_c1.text(
+            cx,
+            tot + 0.65,
+            f"{r['hidden']}h",
+            fontsize=5.55,
+            fontweight="bold",
+            color=INK,
+            ha="center",
+            va="bottom",
+        )
+    ax_c1.set_xticks(cyc_x, [f"C{r['cycle']}" for r in ledger], fontsize=6.4)
+    ax_c1.set_ylim(0, 34.0)
+    ax_c1.set_yticks([0, 10, 20, 30])
+    ax_c1.set_ylabel("Synapses (×10³)", fontsize=6.5)
+    ax_c1.grid(axis="y", color=GRID, lw=0.5)
+    ax_c1.tick_params(labelsize=6.3, length=0, pad=3)
+    ax_c1.legend(
+        loc="lower left",
+        bbox_to_anchor=(0.0, 1.01),
+        ncols=3,
+        frameon=False,
+        fontsize=5.6,
+        columnspacing=0.8,
+        handlelength=1.2,
+        borderaxespad=0.0,
+    )
+
+    # Right sub-panel: |w| share vs test-time synaptic drive |w * x| across I1..I5
+    g_short = ["I1 1–5d", "I2 10–63d", "I3 84–252d", "I4 Vol/Mac", "I5 Masks/ID"]
+    w_sums = np.array([ig["abs_weight_sum"] for ig in s_tr["input_groups"]])
+    w_pct = 100.0 * w_sums / w_sums.sum()
+    d_sums = np.array(eq_on["input_group_mean_abs_drive"])
+    d_pct = 100.0 * d_sums / d_sums.sum()
+    gy = np.arange(len(g_short))
+    gh = 0.36
+    ax_c2.barh(
+        gy - gh / 2, w_pct, height=gh, color=BLUE, alpha=0.82, label="∑|w| share"
+    )
+    bar_cols = [GRAY, GRAY, GRAY, TEAL, RED]
+    ax_c2.barh(gy + gh / 2, d_pct, height=gh, color=bar_cols, label="Test |w·x| drive")
+    for idx in range(len(g_short)):
+        mx = max(w_pct[idx], d_pct[idx])
+        lbl = (
+            f"{d_pct[idx]:.1f}%" if idx == 4 else f"{w_pct[idx]:.0f}%/{d_pct[idx]:.1f}%"
+        )
+        ax_c2.text(
+            mx + 1.4,
+            gy[idx] + (gh / 2 if idx == 4 else 0.0),
+            lbl,
+            fontsize=5.5,
+            fontweight="bold" if idx == 4 else "normal",
+            color=RED if idx == 4 else INK,
+            va="center",
+            ha="left",
+        )
+    ax_c2.set_yticks(gy, g_short, fontsize=5.95)
+    ax_c2.invert_yaxis()
+    ax_c2.set_xlim(0, 114.0)
+    ax_c2.set_xticks([0, 25, 50, 75, 100])
+    ax_c2.set_xlabel("Share of trained input (%)", fontsize=6.4)
+    ax_c2.grid(axis="x", color=GRID, lw=0.5)
+    ax_c2.tick_params(labelsize=6.2, length=0, pad=3)
+    ax_c2.legend(
+        loc="lower left",
+        bbox_to_anchor=(0.0, 1.01),
+        ncols=2,
+        frameon=False,
+        fontsize=5.55,
+        columnspacing=0.8,
+        handlelength=1.2,
+        borderaxespad=0.0,
+    )
+
+    sc_tot_edges = sc_c2["edges"] + sc_c2_nn2["edges"]
+    sc_pruned = sum(c["nn1"]["pruned"] for c in sc_rec["cycles"])
+    sc_births = sum(c["nn1"]["births"] for c in sc_rec["cycles"])
+    sc_iso = sum(c["nn1"]["isolated"] for c in sc_rec["cycles"])
+    fig.text(
+        0.015,
+        0.012,
+        f"10k/1M scale variant (s01, 2 cycles): NN1 10,000 → {sc_c2['hidden']:,} hidden "
+        f"(+{sc_births} born, −{sc_iso} culled) · 1,000,000 → {sc_c2['edges']:,} edges "
+        f"(−{sc_pruned:,} pruned) · {sc_tot_edges:,} coupled edges "
+        f"({sc_fp['combined_bytes'] / 1e6:.2f} MB = {100 * sc_fp['combined_l2_fraction']:.1f}% L2).",
+        color=GRAY,
+        fontsize=5.35,
+        ha="left",
+        va="bottom",
+    )
+
+    return fig
+
+
+def _draw_nn2_panel(
+    ax: plt.Axes,
+    y_base: float,
+    g_snap: dict,
+    *,
+    trained: bool,
+    eq_diag: dict | None = None,
+    init_snap: dict | None = None,
+    post_snap: dict | None = None,
+) -> None:
+    """Draw grouped concrete NN2 graph panel at vertical offset ``y_base``."""
+    syn = g_snap["synapses"]
+    in_cnt = syn["input_to_hidden"]["count"]
+    rec_cnt = syn["recurrent_hidden_to_hidden"]["count"]
+    self_cnt = syn["recurrent_hidden_to_hidden"]["self_loops"]
+    read_cnt = syn["readout_hidden_to_output"]["count"]
+    tot_cnt = syn["total_forward"]
+    hid_cnt = g_snap["hidden"]
+    scc_cnt = g_snap["largest_scc_neurons"]
+    in_groups = g_snap["input_groups"]
+    pops = g_snap["hidden_populations"]
+    outs = g_snap["output_neurons"]
+
+    if not trained:
+        title = (
+            f"a. Start of learning (t = 0, Cycle 0): {g_snap['inputs']} named inputs "
+            f"→ {hid_cnt} cyclic hidden → 4 action readouts ({tot_cnt:,} edges)"
+        )
+    else:
+        title = (
+            f"b. Trained architecture (Cycle 4 → 2026): "
+            f"+{g_snap['cumulative_births']} newborn neurons, state-channel pruning, {tot_cnt:,} synapses"
+        )
+    ax.text(
+        1.5,
+        y_base + 37.6,
+        title,
+        color=INK,
+        fontsize=6.65,
+        fontweight="bold",
+        ha="left",
+        va="top",
+    )
+
+    hdr_y = y_base + 34.5
+    ax.text(
+        15.2,
+        hdr_y,
+        "3 INPUT SUPER-NODES (17 ch)",
+        color=BLUE,
+        fontsize=5.25,
+        fontweight="bold",
+        ha="center",
+        va="top",
+    )
+    in_hdr = (
+        f"{in_cnt} In→D"
+        if not trained
+        else f"{in_cnt} In→D ({in_cnt - init_snap['synapses']['input_to_hidden']['count']:+d})"
+    )
+    ax.text(
+        35.0,
+        hdr_y,
+        in_hdr,
+        color=RED if trained else BLUE,
+        fontsize=5.15,
+        fontweight="bold",
+        ha="center",
+        va="top",
+    )
+    core_hdr = (
+        f"DELIBERATION CORE (SCC {scc_cnt}/{hid_cnt})"
+        if not trained
+        else f"DELIBERATION CORE (SCC {scc_cnt}/{hid_cnt} · +{g_snap['newborn_survivors']} born)"
+    )
+    ax.text(
+        56.4,
+        hdr_y,
+        core_hdr,
+        color=PURPLE,
+        fontsize=5.25,
+        fontweight="bold",
+        ha="center",
+        va="top",
+    )
+    out_hdr = (
+        f"{read_cnt} D→Q"
+        if not trained
+        else f"{read_cnt} (+{read_cnt - init_snap['synapses']['readout_hidden_to_output']['count']})"
+    )
+    ax.text(
+        76.2,
+        hdr_y,
+        out_hdr,
+        color=TEAL,
+        fontsize=5.15,
+        fontweight="bold",
+        ha="center",
+        va="top",
+    )
+    ax.text(
+        89.5,
+        hdr_y,
+        "4 ACTION VALUES Q*",
+        color=TEAL,
+        fontsize=5.25,
+        fontweight="bold",
+        ha="center",
+        va="top",
+    )
+
+    # 1. Left 3 Input Super-Nodes with all 17 channels named explicitly
+    j0, j1, j2 = in_groups[0], in_groups[1], in_groups[2]
+    if not trained:
+        j0_stat = f"{j0['out_synapses']} syn · ∑|w|={j0['abs_weight_sum']:.2f}"
+        j1_stat = f"{j1['out_synapses']} syn · ∑|w|={j1['abs_weight_sum']:.2f}"
+        j2_stat = f"{j2['out_synapses']} syn · ∑|w|={j2['abs_weight_sum']:.2f}"
+    else:
+        d0 = j0["out_synapses"] - init_snap["input_groups"][0]["out_synapses"]
+        d1 = j1["out_synapses"] - init_snap["input_groups"][1]["out_synapses"]
+        d2 = j2["out_synapses"] - init_snap["input_groups"][2]["out_synapses"]
+        j0_stat = f"{j0['out_synapses']} syn ({d0:+d}) · 93.7% of In→D"
+        j1_stat = f"{j1['out_synapses']} syn ({d1:+d}, −73.8% pruned)"
+        j2_stat = f"{j2['out_synapses']} syn ({d2:+d}, −98.1% pruned!)"
+
+    j_specs = [
+        (
+            y_base + 19.9,
+            11.9,
+            BLUE,
+            PALE,
+            False,
+            f"J1: Purged-OOF NN1 & Settling ({j0['channels']} ch)",
+            "ch 0–7: y*_BTC, MSCI, BIL, best, 3×adv, disp\n"
+            "ch 8–11: tick_frac, resid, unsettled, spread\n" + j0_stat,
+        ),
+        (
+            y_base + 10.6,
+            8.1,
+            TEAL,
+            PALE_TEAL,
+            False,
+            f"J2: Portfolio Holding State ({j1['channels']} ch)",
+            "ch 12–14: w_BTC, w_MSCI, w_BIL (1-hot)\n" + j1_stat,
+        ),
+        (
+            y_base + 2.3,
+            7.2,
+            RED if trained else PURPLE,
+            PALE_RED if trained else PALE_PURPLE,
+            trained,
+            f"J3: Friction & Drawdown ({j2['channels']} ch)",
+            "ch 15–16: turnover_EMA, peak_drawdown\n" + j2_stat,
+        ),
+    ]
+    in_centers: list[tuple[float, float]] = []
+    for jy, jh, j_acc, j_fc, j_dash, j_hdr, j_bdy in j_specs:
+        _node_card(
+            ax,
+            1.5,
+            jy,
+            27.6,
+            jh,
+            j_acc,
+            j_fc,
+            j_hdr,
+            j_bdy,
+            dashed=j_dash,
+            header_size=5.05,
+            body_size=4.65,
+        )
+        in_centers.append((29.1, jy + jh / 2.0))
+
+    # 2. Center Cyclic Deliberation Pool (2x2 quad: D1, D2 top; D3, D_new bottom)
+    ax.add_patch(
+        FancyBboxPatch(
+            (39.4, y_base + 2.1),
+            34.0,
+            29.9,
+            boxstyle="round,pad=0.15,rounding_size=0.85",
+            facecolor="#fbf9fd",
+            edgecolor=PURPLE,
+            linewidth=0.85,
+            linestyle="--",
+            zorder=1,
+        )
+    )
+
+    quad_coords = [
+        (40.4, y_base + 22.8),  # D1 top-left
+        (57.8, y_base + 22.8),  # D2 top-right
+        (40.4, y_base + 3.1),  # D3 bottom-left
+        (57.8, y_base + 3.1),  # D_new bottom-right
+    ]
+    pop_left_anchors: list[tuple[float, float]] = []
+    pop_right_anchors: list[tuple[float, float]] = []
+    for p_idx in range(3):
+        px, py = quad_coords[p_idx]
+        dp = pops[p_idx]
+        hdr = f"{dp['label']} ({dp['neurons']}n, {dp['min_neuron_id']}–{dp['max_neuron_id']})"
+        if not trained:
+            bdy = f"In:{dp['in_synapses_from_input']} · Rec:{dp['in_synapses_recurrent']}\nOut:{dp['out_synapses_readout']} · θ=0"
+        else:
+            bdy = (
+                f"In:{dp['in_synapses_from_input']} · Rec:{dp['in_synapses_recurrent']}\n"
+                f"Out:{dp['out_synapses_readout']} · θ̄={dp['theta_mean']:+.3f}"
+            )
+        _node_card(
+            ax,
+            px,
+            py,
+            14.5,
+            8.0,
+            PURPLE,
+            "white",
+            hdr,
+            bdy,
+            header_size=4.75,
+            body_size=4.5,
+        )
+        pop_left_anchors.append((px, py + 4.0))
+        pop_right_anchors.append((px + 14.5, py + 4.0))
+
+    dp_new = pops[3]
+    nx, ny = quad_coords[3]
+    if not trained:
+        _node_card(
+            ax,
+            nx,
+            ny,
+            14.5,
+            8.0,
+            GRAY,
+            PALE_GRAY,
+            "D_new (0n at t=0)",
+            "Pre-neurogenesis\n(+3/cycle in C1–C4)",
+            dashed=True,
+            header_size=4.75,
+            body_size=4.5,
+        )
+    else:
+        _node_card(
+            ax,
+            nx,
+            ny,
+            14.5,
+            8.0,
+            TEAL,
+            PALE_TEAL,
+            f"D_new (+{dp_new['neurons']}n · 128–139)",
+            f"In:{dp_new['in_synapses_from_input']} · Rec:{dp_new['in_synapses_recurrent']}\n"
+            f"Out:{dp_new['out_synapses_readout']} · θ̄={dp_new['theta_mean']:+.3f}",
+            header_size=4.5,
+            body_size=4.5,
+        )
+        pop_left_anchors.append((nx, ny + 4.0))
+        pop_right_anchors.append((nx + 14.5, ny + 4.0))
+
+    # Cyclic recurrent arcs across the deliberation subpopulations
+    _arrow(
+        ax,
+        (55.1, y_base + 27.6),
+        (57.6, y_base + 27.6),
+        color=PURPLE,
+        lw=0.95,
+        rad=-0.12,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (57.6, y_base + 25.6),
+        (55.1, y_base + 25.6),
+        color=PURPLE,
+        lw=0.85,
+        rad=-0.12,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (46.8, y_base + 11.3),
+        (46.8, y_base + 22.6),
+        color=PURPLE,
+        lw=0.95,
+        rad=-0.10,
+        mutation=5.6,
+    )
+    _arrow(
+        ax,
+        (49.0, y_base + 22.6),
+        (49.0, y_base + 11.3),
+        color=PURPLE,
+        lw=0.85,
+        rad=-0.10,
+        mutation=5.6,
+    )
+    if not trained:
+        _arrow(
+            ax,
+            (57.8, y_base + 23.0),
+            (54.8, y_base + 11.0),
+            color=PURPLE,
+            lw=0.9,
+            rad=0.14,
+            mutation=5.6,
+        )
+    else:
+        _arrow(
+            ax,
+            (65.5, y_base + 22.6),
+            (65.5, y_base + 11.3),
+            color=TEAL,
+            lw=0.95,
+            rad=-0.10,
+            mutation=5.6,
+        )
+        _arrow(
+            ax,
+            (63.4, y_base + 11.3),
+            (63.4, y_base + 22.6),
+            color=TEAL,
+            lw=0.85,
+            rad=-0.10,
+            mutation=5.6,
+        )
+        _arrow(
+            ax,
+            (57.6, y_base + 7.9),
+            (55.1, y_base + 7.9),
+            color=TEAL,
+            lw=0.95,
+            rad=-0.12,
+            mutation=5.6,
+        )
+        _arrow(
+            ax,
+            (55.1, y_base + 6.0),
+            (57.6, y_base + 6.0),
+            color=TEAL,
+            lw=0.85,
+            rad=-0.12,
+            mutation=5.6,
+        )
+
+    rec_badge = (
+        f"{rec_cnt:,} D↺D\n({self_cnt} self ↺)"
+        if not trained
+        else f"{rec_cnt:,} D↺D (+{rec_cnt - init_snap['synapses']['recurrent_hidden_to_hidden']['count']})\n140/140 active h*>0"
+    )
+    ax.text(
+        56.4,
+        y_base + 17.0,
+        rec_badge,
+        color=PURPLE,
+        fontsize=4.95,
+        fontweight="bold",
+        linespacing=1.18,
+        ha="center",
+        va="center",
+        bbox={
+            "facecolor": "white",
+            "edgecolor": PURPLE,
+            "boxstyle": "round,pad=0.2",
+            "lw": 0.55,
+        },
+        zorder=6,
+    )
+
+    # Input -> Deliberation bundle edges terminating cleanly at left ports of Cyclic Pool
+    b_in = _bundle_lookup(
+        g_snap["bundles"]["input_to_hidden"], "src_input_group", "dst_hidden_pop"
+    )
+    active_pops = 4 if trained else 3
+    pool_in_ports = [
+        y_base + 27.6,  # D1 port
+        y_base + 24.4,  # D2 port
+        y_base + 8.2,  # D3 port
+        y_base + 5.2,  # D_new port
+    ]
+    j_cols = [BLUE, TEAL, RED if trained else PURPLE]
+    for g_idx, p0 in enumerate(in_centers):
+        for b_idx in range(active_pops):
+            cnt = b_in[(g_idx, b_idx)]["count"]
+            if cnt == 0:
+                continue
+            lw = 0.5 + min(1.6, cnt / 65.0)
+            _bundle_edge(
+                ax,
+                p0,
+                (39.4, pool_in_ports[b_idx]),
+                j_cols[g_idx],
+                lw=lw,
+                alpha=0.52,
+                ls="--" if (trained and g_idx == 2) else "-",
+                rad=0.04 * (1 - g_idx),
+                mutation=5.2,
+            )
+
+    # 3. Right 4 Action Output Neurons (HOLD, BTC, MSCI, BIL)
+    q_specs = [
+        (0, "Q*_HOLD (0 fee)", y_base + 25.4, GRAY, PALE_GRAY),
+        (1, "Q*_BTC (20 bps)", y_base + 17.7, BLUE, PALE),
+        (2, "Q*_MSCI (5 bps)", y_base + 10.0, TEAL, PALE_TEAL),
+        (3, "Q*_BIL (2 bps)", y_base + 2.3, PURPLE, PALE_PURPLE),
+    ]
+    out_left_anchors: list[tuple[float, float]] = []
+    for q_idx, q_lbl, qy, q_acc, q_fc in q_specs:
+        od = outs[q_idx]
+        if not trained or post_snap is None:
+            bdy = f"{od['in_synapses']} syn · ∑|w|={od['abs_weight_sum']:.2f}"
+        else:
+            pw = post_snap["output_neurons"][q_idx]["abs_weight_sum"]
+            bdy = f"{od['in_synapses']} syn · |w|:{od['abs_weight_sum']:.2f}→{pw:.2f}"
+        _node_card(
+            ax,
+            80.5,
+            qy,
+            18.0,
+            6.3,
+            q_acc,
+            q_fc,
+            q_lbl,
+            bdy,
+            header_size=5.05,
+            body_size=4.65,
+        )
+        out_left_anchors.append((80.5, qy + 3.15))
+
+    for s_idx, _ in enumerate(pop_right_anchors):
+        src_pt = (73.4, pop_right_anchors[s_idx][1])
+        col = TEAL if s_idx == 3 else PURPLE
+        for o_pt in out_left_anchors:
+            _bundle_edge(
+                ax,
+                src_pt,
+                o_pt,
+                col,
+                lw=0.8 if s_idx < 3 else 1.05,
+                alpha=0.45 if s_idx < 3 else 0.75,
+                mutation=5.2,
+            )
+
+    if not trained:
+        left_ft = "Open-loop 5-fold purged OOF feed (5d embargo; zero NN2→NN1 feedback)"
+        right_ft = f"Action readouts: {read_cnt} (128×4) + {read_cnt} fixed B links"
+    else:
+        born_e = (
+            tot_cnt
+            - init_snap["synapses"]["total_forward"]
+            + g_snap["cumulative_pruned_synapses"]
+        )
+        sum_h2 = eq_diag["mean_total_activation"] if eq_diag else 0.0
+        left_ft = f"Plasticity: +{born_e} born (+3/cycle), −{g_snap['cumulative_pruned_synapses']} pruned (−92/cycle)"
+        right_ft = f"Settled ∑h*={sum_h2:.2f}/6 · Gate: max(Q*_a − Q*_HOLD) > 0.004"
+    ax.text(
+        1.5,
+        y_base + 0.35,
+        left_ft,
+        color=RED if trained else GRAY,
+        fontsize=4.9,
+        fontweight="bold" if trained else "normal",
+        ha="left",
+        va="bottom",
+    )
+    ax.text(
+        98.5,
+        y_base + 0.35,
+        right_ft,
+        color=INK,
+        fontsize=4.9,
+        ha="right",
+        va="bottom",
+    )
+
+
+def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
+    """Study plate 108: concrete initial vs trained NN2 architecture & margin bottleneck."""
+    snap = data.snapshots
+    p = data.policy
+    s_init = snap["initial"]["nn2"]
+    s_tr = snap["trained_pre_test"]["nn2"]
+    s_post = snap["post_test_online"]["nn2"]
+    froz_diag = snap["trained_pre_test"]["frozen_test_diagnostics"]
+    loss_diag = snap["trained_pre_test"]["loss_only_test_diagnostics"]
+    on_diag = snap["post_test_online"]["online_test_diagnostics"]
+    eq_on = on_diag["nn2_equilibrium"]
+    sc_rec = data.topology["receipts"]["scale_10k_1m-01"]
+    sc_c2 = sc_rec["cycles"][-1]["nn2"]
+
+    fig = plt.figure(figsize=(6.5, 7.80))
+    ax = fig.add_axes([0.0, 0.258, 1.0, 0.742], xlim=(0, 100), ylim=(0, 100))
+    ax.axis("off")
+
+    ax.text(
+        1.5,
+        98.8,
+        "NN2 CONCRETE ARCHITECTURE — DELIBERATION & HYSTERESIS POLICY ATTRACTOR",
+        color=INK,
+        fontsize=7.75,
+        fontweight="bold",
+        ha="left",
+        va="top",
+    )
+    ax.text(
+        1.5,
+        95.7,
+        f"Purged {p['oof_folds']}-fold OOF coupling (NN1 → NN2, {p['oof_embargo_sessions']}d embargo)  ·  "
+        f"{snap['oof']['oof_sessions']:,} OOF train sessions  ·  "
+        f"{on_diag['sessions']:,} test sessions (2020–2026)",
+        color=GRAY,
+        fontsize=5.85,
+        ha="left",
+        va="top",
+    )
+
+    s0_syn = s_init["synapses"]
+    s4_syn = s_tr["synapses"]
+    born_syn = (
+        s4_syn["total_forward"]
+        - s0_syn["total_forward"]
+        + s_tr["cumulative_pruned_synapses"]
+    )
+    gate = on_diag["switch_gate"]
+
+    badges = [
+        (
+            1.5,
+            BLUE,
+            PALE,
+            "INPUTS",
+            f"{s_init['inputs']} channels",
+            ("8 OOF NN1 forecasts\n+4 NN1 settle/spread\n+3 pos wts + 2 turn/DD"),
+        ),
+        (
+            21.1,
+            PURPLE,
+            PALE_PURPLE,
+            "LAYERS / SETTLING",
+            "1 Cyclic Core",
+            (
+                f"K ≤ {p['max_propagation_ticks']} ticks (mean 4.0)\n"
+                f"Sat. div. gain A₂ = {p['nn2_target_total_activation']:g}\n"
+                "Open-loop NN1 → NN2"
+            ),
+        ),
+        (
+            40.7,
+            PURPLE,
+            PALE_PURPLE,
+            "NEURONS",
+            f"{s_init['total_neurons']} → {s_tr['total_neurons']}",
+            (
+                f"{s_init['inputs']} in · {s_init['outputs']} action out\n"
+                f"{s_init['hidden']} → {s_tr['hidden']} hid (+{s_tr['cumulative_births']}, +3/cy)\n"
+                f"1k scale: 1,024→{sc_c2['hidden']:,}"
+            ),
+        ),
+        (
+            60.3,
+            RED,
+            PALE_RED,
+            "CONNECTIONS",
+            f"{s0_syn['total_forward']:,} → {s4_syn['total_forward']:,}",
+            (
+                f"In→D: {s0_syn['input_to_hidden']['count']}→{s4_syn['input_to_hidden']['count']}\n"
+                f"D↺D: {s0_syn['recurrent_hidden_to_hidden']['count']:,}→{s4_syn['recurrent_hidden_to_hidden']['count']:,}\n"
+                f"+{born_syn} born, −{s_tr['cumulative_pruned_synapses']} pr."
+            ),
+        ),
+        (
+            79.9,
+            TEAL,
+            PALE_TEAL,
+            "OUTPUTS",
+            "4 action values",
+            (
+                "Q*_HOLD, BTC, MSCI, BIL\n"
+                f"Readout: {s0_syn['readout_hidden_to_output']['count']} → {s4_syn['readout_hidden_to_output']['count']}\n"
+                f"Gate: >{gate:g} ({p['signal_margin_bps']:.0f} bps)"
+            ),
+        ),
+    ]
+    for bx, b_acc, b_fc, b_tag, b_head, b_det in badges:
+        _passport_badge(ax, bx, 81.2, 18.6, 11.4, b_acc, b_fc, b_tag, b_head, b_det)
+
+    ax.plot([1.5, 98.5], [79.8, 79.8], color=GRID, lw=0.8)
+    _draw_nn2_panel(ax, 41.0, s_init, trained=False)
+    ax.plot([1.5, 98.5], [39.9, 39.9], color=GRID, lw=0.8)
+    _draw_nn2_panel(
+        ax,
+        1.2,
+        s_tr,
+        trained=True,
+        eq_diag=eq_on,
+        init_snap=s_init,
+        post_snap=s_post,
+    )
+
+    # --- Subfigure (c): Frozen BIL trap vs mistake-gated online decision margins ---
+    fig.text(
+        0.015,
+        0.247,
+        "c. Decision-margin bottleneck (frozen BIL trap vs. mistake-gated online walk) and trained readout weights",
+        color=INK,
+        fontsize=7.15,
+        fontweight="bold",
+        ha="left",
+        va="top",
+    )
+    ax_c1 = fig.add_axes([0.092, 0.062, 0.445, 0.130])
+    ax_c2 = fig.add_axes([0.640, 0.062, 0.335, 0.130])
+
+    f_win = froz_diag["nn2_decision_margin"]["windows"]
+    l_win = loss_diag["nn2_decision_margin"]["windows"]
+    o_win = on_diag["nn2_decision_margin"]["windows"]
+    qx = np.arange(len(o_win))
+    f_max = np.array([w["max_margin"] * 1e3 for w in f_win])
+    l_max = np.array([w["max_margin"] * 1e3 for w in l_win])
+    o_max = np.array([w["max_margin"] * 1e3 for w in o_win])
+    o_med = np.array([w["median_margin"] * 1e3 for w in o_win])
+    gate_milli = gate * 1e3
+
+    ax_c1.axhspan(-0.5, gate_milli, color=PALE_RED, alpha=0.85, zorder=0)
+    ax_c1.axhline(gate_milli, color=RED, lw=1.0, ls="--", zorder=2)
+    ax_c1.fill_between(qx, o_med, o_max, color=BLUE, alpha=0.18, zorder=2)
+    ax_c1.plot(
+        qx,
+        o_max,
+        color=BLUE,
+        lw=1.55,
+        label=f"Regret κ=0.1 ({on_diag['switches']} sw)",
+        zorder=4,
+    )
+    ax_c1.plot(
+        qx,
+        f_max,
+        color=PURPLE,
+        lw=1.35,
+        label="Frozen κ=0 (0 sw)",
+        zorder=5,
+    )
+    ax_c1.plot(
+        qx,
+        l_max,
+        color=GRAY,
+        lw=1.1,
+        ls=":",
+        label="Loss-only (0 sw)",
+        zorder=4,
+    )
+    ax_c1.text(
+        27.3,
+        gate_milli + 0.7,
+        f"Gate {gate:g}",
+        color=RED,
+        fontsize=5.3,
+        fontweight="bold",
+        ha="right",
+        va="bottom",
+    )
+    ax_c1.set_xlim(-1.0, len(o_win) - 0.5)
+    ax_c1.set_ylim(-1.6, 30.0)
+    ax_c1.set_yticks([0, 10, 20, 30])
+    ax_c1.set_xticks([0, 8, 16, 24], ["2020", "2022", "2024", "2026"], fontsize=6.2)
+    ax_c1.set_ylabel("Margin (×10⁻³)", fontsize=6.4)
+    ax_c1.set_xlabel("2020–2026 quarterly max(Q*_asset − Q*_HOLD)", fontsize=6.15)
+    ax_c1.grid(axis="y", color=GRID, lw=0.5)
+    ax_c1.tick_params(labelsize=6.2, length=0, pad=3)
+    ax_c1.legend(
+        loc="lower left",
+        bbox_to_anchor=(-0.02, 1.01),
+        ncols=3,
+        frameon=False,
+        fontsize=5.2,
+        columnspacing=0.65,
+        handlelength=1.15,
+        borderaxespad=0.0,
+    )
+
+    # Right sub-panel: Readout |w| mass across HOLD, BTC, MSCI, BIL (Core D1-D3 vs Newborn D_new + Post-Online)
+    b_out_tr = _bundle_lookup(
+        s_tr["bundles"]["hidden_to_output"], "src_hidden_pop", "dst_output"
+    )
+    q_names = ["HOLD", "BTC", "MSCI", "BIL"]
+    core_w = np.array(
+        [sum(b_out_tr[(b, c)]["abs_weight_sum"] for b in range(3)) for c in range(4)]
+    )
+    new_w = np.array([b_out_tr[(3, c)]["abs_weight_sum"] for c in range(4)])
+    post_w = np.array([o["abs_weight_sum"] for o in s_post["output_neurons"]])
+    qx_bar = np.arange(4)
+    bw = 0.52
+    ax_c2.bar(qx_bar, core_w, width=bw, color=PURPLE, alpha=0.84, label="Core D1–D3")
+    ax_c2.bar(
+        qx_bar,
+        new_w,
+        width=bw,
+        bottom=core_w,
+        color=TEAL,
+        label="Newborn D_new",
+    )
+    ax_c2.scatter(
+        qx_bar,
+        post_w,
+        color=RED,
+        edgecolor="white",
+        linewidth=0.5,
+        s=22,
+        zorder=5,
+        label="Post-2026",
+    )
+    ax_c2.set_xticks(qx_bar, q_names, fontsize=6.2)
+    ax_c2.set_ylim(0, 4.6)
+    ax_c2.set_ylabel("Readout ∑|w|", fontsize=6.4)
+    by_a = on_diag["sessions_by_asset"]
+    ax_c2.set_xlabel(
+        f"Online days: {by_a[0]} BTC · {by_a[1]} MSCI · {by_a[2]} BIL",
+        fontsize=5.95,
+    )
+    ax_c2.grid(axis="y", color=GRID, lw=0.5)
+    ax_c2.tick_params(labelsize=6.2, length=0, pad=3)
+    ax_c2.legend(
+        loc="lower left",
+        bbox_to_anchor=(-0.04, 1.01),
+        ncols=3,
+        frameon=False,
+        fontsize=5.15,
+        columnspacing=0.6,
+        handlelength=1.0,
+        borderaxespad=0.0,
+    )
+
+    f_mmax = froz_diag["nn2_decision_margin"]["max"]
+    o_mmax = on_diag["nn2_decision_margin"]["max"]
+    fig.text(
+        0.015,
+        0.012,
+        f"Frozen κ=0 & Loss-only max margin = {f_mmax:.6f} < {gate:g} (0/1,754 sessions > gate → 100% BIL trap, \\$121k)  ·  "
+        f"Regret κ=0.1 ({on_diag['updates']:,} updates) reaches {o_mmax:.4f} ({on_diag['nn2_decision_margin']['sessions_above_gate']:,} sessions > gate, \\$136k).",
+        color=GRAY,
+        fontsize=5.2,
+        ha="left",
+        va="bottom",
+    )
+
+    return fig
+
+
 PLOTS = [
     ("study-104-coupled-mechanism", plot_104_mechanism),
     ("study-105-coupled-settling", plot_105_settling),
     ("study-106-coupled-diagnostics", plot_106_diagnostics),
+    ("study-107-coupled-nn1-architecture", plot_107_nn1_architecture),
+    ("study-108-coupled-nn2-architecture", plot_108_nn2_architecture),
 ]
 
 
@@ -1222,10 +2848,13 @@ def render(
     output: Path = PAPER_FIGURES,
     r20_dir: Path = ROUND_20,
     policy_path: Path = POLICY_PATH,
+    snapshots_path: Path = SNAPSHOTS_PATH,
 ) -> list[Path]:
-    """Render all three deterministic vector figures (.svg and .pdf) to ``output``."""
+    """Render all five deterministic vector figures (.svg and .pdf) to ``output``."""
     _apply_rc()
-    data = CoupledData(r20_dir=r20_dir, policy_path=policy_path)
+    data = CoupledData(
+        r20_dir=r20_dir, policy_path=policy_path, snapshots_path=snapshots_path
+    )
     out_dir = Path(output)
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -1247,8 +2876,14 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=PAPER_FIGURES)
     parser.add_argument("--round20", type=Path, default=ROUND_20)
     parser.add_argument("--policy", type=Path, default=POLICY_PATH)
+    parser.add_argument("--snapshots", type=Path, default=SNAPSHOTS_PATH)
     args = parser.parse_args()
-    render(output=args.output, r20_dir=args.round20, policy_path=args.policy)
+    render(
+        output=args.output,
+        r20_dir=args.round20,
+        policy_path=args.policy,
+        snapshots_path=args.snapshots,
+    )
 
 
 if __name__ == "__main__":

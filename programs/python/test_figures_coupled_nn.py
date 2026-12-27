@@ -1,10 +1,13 @@
-"""Vector, determinism, and numerical alignment checks for Round 20 plates 104-106."""
+"""Vector, determinism, layout-collision, and numerical alignment checks for plates 104-108."""
 
 from __future__ import annotations
 
 from xml.etree import ElementTree as ET
 
+import matplotlib.pyplot as plt
 import pytest
+from matplotlib.patches import FancyBboxPatch
+from matplotlib.text import Text
 
 import figures_coupled_nn as f
 
@@ -14,8 +17,9 @@ def test_vectors_and_determinism(tmp_path):
     out_b = tmp_path / "run_b"
     files_a = f.render(output=out_a)
     files_b = f.render(output=out_b)
-    assert len(files_a) == 2 * len(f.PLOTS) == 6
-    assert len(files_b) == 6
+    assert len(f.PLOTS) == 5
+    assert len(files_a) == 2 * len(f.PLOTS) == 10
+    assert len(files_b) == 10
 
     for name, _ in f.PLOTS:
         svg_a = out_a / f"{name}.svg"
@@ -32,6 +36,76 @@ def test_vectors_and_determinism(tmp_path):
         assert b"/CreationDate" not in pdf_bytes
         assert svg_a.read_bytes() == svg_b.read_bytes()
         assert pdf_bytes == pdf_b.read_bytes()
+
+
+def test_architecture_plates_zero_text_overlap_or_clipping():
+    f._apply_rc()
+    data = f.CoupledData()
+    for plate_name, plot_fn in (
+        ("study-107-coupled-nn1-architecture", f.plot_107_nn1_architecture),
+        ("study-108-coupled-nn2-architecture", f.plot_108_nn2_architecture),
+    ):
+        fig = plot_fn(data)
+        try:
+            fig.canvas.draw()
+            renderer = fig.canvas.get_renderer()
+            fb = fig.bbox
+            seen_ids: set[int] = set()
+            boxes: list[tuple[str, object]] = []
+            for t in fig.findobj(Text):
+                if id(t) in seen_ids or not t.get_visible():
+                    continue
+                seen_ids.add(id(t))
+                raw = t.get_text().strip()
+                if not raw:
+                    continue
+                bb = t.get_window_extent(renderer=renderer)
+                if bb.width <= 0 or bb.height <= 0:
+                    continue
+                assert bb.x0 >= fb.x0 + 0.5, (
+                    f"{plate_name} left-clipped: {raw!r} ({bb})"
+                )
+                assert bb.y0 >= fb.y0 + 0.5, (
+                    f"{plate_name} bottom-clipped: {raw!r} ({bb})"
+                )
+                assert bb.x1 <= fb.x1 - 0.5, (
+                    f"{plate_name} right-clipped: {raw!r} ({bb})"
+                )
+                assert bb.y1 <= fb.y1 - 0.5, f"{plate_name} top-clipped: {raw!r} ({bb})"
+                boxes.append((raw, bb))
+
+            tol = 0.75  # sub-pixel AA slack in display pixels
+            for i in range(len(boxes)):
+                ti, bi = boxes[i]
+                for j in range(i + 1, len(boxes)):
+                    tj, bj = boxes[j]
+                    ox = min(bi.x1, bj.x1) - max(bi.x0, bj.x0)
+                    oy = min(bi.y1, bj.y1) - max(bi.y0, bj.y0)
+                    assert not (ox > tol and oy > tol), (
+                        f"{plate_name} text overlap ({ox:.2f}x{oy:.2f}px): "
+                        f"{ti!r} vs {tj!r}"
+                    )
+
+            # Verify every text anchored inside a schematic card fits inside its card border
+            ax0 = fig.axes[0]
+            cards = [
+                p
+                for p in ax0.patches
+                if isinstance(p, FancyBboxPatch) and p.get_width() < 33.5
+            ]
+            for c in cards:
+                cb = c.get_window_extent(renderer=renderer)
+                for raw, bb in boxes:
+                    ty = 0.5 * (bb.y0 + bb.y1)
+                    if cb.x0 + 1.0 <= bb.x0 <= cb.x1 - 4.0 and cb.y0 <= ty <= cb.y1:
+                        assert bb.x1 <= cb.x1 - 1.0, (
+                            f"{plate_name} card horizontal overflow: {raw!r} ({bb} vs {cb})"
+                        )
+                        assert bb.y0 >= cb.y0 + 0.5 and bb.y1 <= cb.y1 - 0.5, (
+                            f"{plate_name} card vertical overflow: {raw!r} ({bb} vs {cb})"
+                        )
+        finally:
+            plt.close(fig)
 
 
 def test_numerical_alignment_with_results20():
@@ -120,3 +194,99 @@ def test_numerical_alignment_with_results20():
                 ctrl["by_seed"][seed]["cutoffs"][cut]["corruption_prefix_bit_identical"]
                 is True
             )
+
+
+def test_snapshots_alignment_with_topology20_and_results20():
+    d = f.CoupledData()
+    snap = d.snapshots
+    r01 = d.topology["receipts"]["full-01"]
+    s01 = d.topology["receipts"]["scale_10k_1m-01"]
+    res01 = d.results["full"]["01"]
+
+    assert snap["config_sha256"] == r01["config_sha256"]
+    assert snap["dataset_manifest_sha256"] == r01["dataset_manifest_sha256"]
+    assert snap["seed_hex"] == r01["seed_hex"]
+    assert snap["memory_footprint"] == r01["memory_footprint"]
+
+    # NN1 input partition: 105 + 75 + 60 + 528 + 1056 == 1824 (768 signal + 1056 metadata)
+    in1 = snap["nn1_input_schema"]
+    assert in1["total_channels"] == 1824
+    assert in1["signal_channels"] == 768
+    assert in1["mask_age_source_id_channels"] == 1056
+    assert [sn["channels"] for sn in in1["super_nodes"]] == [105, 75, 60, 528, 1056]
+
+    # NN2 input partition: 12 + 3 + 2 == 17 named channels
+    in2 = snap["nn2_input_schema"]
+    assert in2["total_channels"] == 17
+    assert len(in2["channels"]) == 17
+    assert [sn["channels"] for sn in in2["super_nodes"]] == [12, 3, 2]
+
+    # Exact Cycle 0 -> Cycle 4 node & synapse conservation for NN1 and NN2
+    n1_0 = snap["initial"]["nn1"]
+    n1_4 = snap["trained_pre_test"]["nn1"]
+    assert (n1_0["hidden"], n1_0["synapses"]["total_forward"]) == (512, 28672)
+    assert (
+        n1_0["synapses"]["input_to_hidden"]["count"],
+        n1_0["synapses"]["recurrent_hidden_to_hidden"]["count"],
+        n1_0["synapses"]["readout_hidden_to_output"]["count"],
+    ) == (18749, 5827, 4096)
+    assert (n1_4["hidden"], n1_4["newborn_survivors"], n1_4["cumulative_births"]) == (
+        554,
+        42,
+        42,
+    )
+    assert (
+        n1_4["synapses"]["total_forward"],
+        n1_4["synapses"]["sparse_csr"],
+        n1_4["synapses"]["input_to_hidden"]["count"],
+        n1_4["synapses"]["recurrent_hidden_to_hidden"]["count"],
+        n1_4["synapses"]["readout_hidden_to_output"]["count"],
+        n1_4["cumulative_pruned_synapses"],
+    ) == (27905, 23473, 16891, 6582, 4432, 2447)
+
+    n2_0 = snap["initial"]["nn2"]
+    n2_4 = snap["trained_pre_test"]["nn2"]
+    assert (n2_0["hidden"], n2_0["synapses"]["total_forward"]) == (128, 4096)
+    assert (
+        n2_0["synapses"]["input_to_hidden"]["count"],
+        n2_0["synapses"]["recurrent_hidden_to_hidden"]["count"],
+        n2_0["synapses"]["readout_hidden_to_output"]["count"],
+    ) == (409, 3175, 512)
+    assert (n2_4["hidden"], n2_4["newborn_survivors"], n2_4["cumulative_births"]) == (
+        140,
+        12,
+        12,
+    )
+    assert (
+        n2_4["synapses"]["total_forward"],
+        n2_4["synapses"]["sparse_csr"],
+        n2_4["synapses"]["input_to_hidden"]["count"],
+        n2_4["synapses"]["recurrent_hidden_to_hidden"]["count"],
+        n2_4["synapses"]["readout_hidden_to_output"]["count"],
+        n2_4["cumulative_pruned_synapses"],
+    ) == (4160, 3600, 268, 3332, 560, 368)
+
+    # Exact SHA-256 and test-walk decision-margin alignment
+    assert (
+        snap["trained_pre_test"]["combined_state_sha256"]
+        == r01["test"]["model_state_sha256_pre_test"]
+    )
+    assert (
+        snap["post_test_online"]["combined_state_sha256"]
+        == r01["test"]["model_state_sha256_post_test"]
+    )
+    froz = snap["trained_pre_test"]["frozen_test_diagnostics"]
+    loss = snap["trained_pre_test"]["loss_only_test_diagnostics"]
+    onl = snap["post_test_online"]["online_test_diagnostics"]
+    assert froz["switches"] == 0 and froz["updates"] == 0
+    assert loss["switches"] == 0 and loss["updates"] == 1753
+    assert froz["nn2_decision_margin"]["max"] == pytest.approx(0.000556, abs=2e-6)
+    assert froz["nn2_decision_margin"]["sessions_above_gate"] == 0
+    assert onl["switches"] == res01["switches"] == 165
+    assert onl["updates"] == r01["test"]["updates"] == 1124
+    assert onl["terminal_wealth"] == pytest.approx(res01["end"], abs=1e-2)
+    assert onl["nn2_decision_margin"]["sessions_above_gate"] > 1000
+
+    # 10k/1M scale coupled edges alignment
+    sc_edges = s01["cycles"][-1]["nn1"]["edges"] + s01["cycles"][-1]["nn2"]["edges"]
+    assert sc_edges == 1055371
