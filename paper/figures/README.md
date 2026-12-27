@@ -2,11 +2,11 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.21.0"
+version: "0.22.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -14,7 +14,7 @@ parent: "../README.md"
 
 The study plates compare the model with the observed market and simple benchmarks. See the [renderer README](../../programs/python/README.md) for reproduction. This directory also stores the canonical vector SVG figures emitted by `powsec-cli backtest` (preserved byte-for-byte against `backtest-manifest.json`) alongside their vector PDF conversions used in the standalone `v2.1.0` follow-up manuscript ([paper.qmd](../paper.qmd)).
 
-Adds vector plates 62 through 103 for the neural network field guide. The new panels report historical results, not prospective forecasts.
+Adds vector plates 62 through 103 for the neural network field guide and vector plates 104 through 106 (`study-104-coupled-mechanism`, `study-105-coupled-settling`, `study-106-coupled-diagnostics`) for Appendix F (`#sec-app-coupled-nn`) on the Round 20 safe-Rust coupled cyclic dual-network experiment. The new panels report historical results, not prospective forecasts.
 
 ## 1. Contents
 
@@ -155,6 +155,12 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-60-simrepair.svg](study-60-simrepair.svg) | Study plate 60: Round 14 diagnostic `2 x 2` + `10,000`-path `r2` comparison of Spot ETF custody and active hashrate collapse (SVG) |
 | [study-61-holdout.pdf](study-61-holdout.pdf) | Study plate 61: Round 14 untouched December 7–24, 2026 post-`M3` holdout trajectories and 4-channel RMSE ratios vs. persistence (PDF) |
 | [study-61-holdout.svg](study-61-holdout.svg) | Study plate 61: Round 14 untouched December 7–24, 2026 post-`M3` holdout trajectories and 4-channel RMSE ratios vs. persistence (SVG) |
+| [study-104-coupled-mechanism.pdf](study-104-coupled-mechanism.pdf) | Study plate 104: Round 20 safe-Rust coupled cyclic dual-network architecture, causal clocks, L2-resident CSR core, and settling/audit/plasticity blocks (PDF) |
+| [study-104-coupled-mechanism.svg](study-104-coupled-mechanism.svg) | Study plate 104: Round 20 safe-Rust coupled cyclic dual-network architecture, causal clocks, L2-resident CSR core, and settling/audit/plasticity blocks (SVG) |
+| [study-105-coupled-settling.pdf](study-105-coupled-settling.pdf) | Study plate 105: Round 20 divisive gain curves, test-time settling ticks and Almeida–Pineda cosine alignment, and 16 MiB L2 working-set footprint (PDF) |
+| [study-105-coupled-settling.svg](study-105-coupled-settling.svg) | Study plate 105: Round 20 divisive gain curves, test-time settling ticks and Almeida–Pineda cosine alignment, and 16 MiB L2 working-set footprint (SVG) |
+| [study-106-coupled-diagnostics.pdf](study-106-coupled-diagnostics.pdf) | Study plate 106: Round 20 empirical falsification on `2020–2026` (permuted targets and mask+age+source-ID controls) and `F1`–`F4` to `R1`–`R4` redesign roadmap (PDF) |
+| [study-106-coupled-diagnostics.svg](study-106-coupled-diagnostics.svg) | Study plate 106: Round 20 empirical falsification on `2020–2026` (permuted targets and mask+age+source-ID controls) and `F1`–`F4` to `R1`–`R4` redesign roadmap (SVG) |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
@@ -410,6 +416,7 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 59 | [val13.json](../../research/round-13-strategy/val13.json), [test13.json](../../research/round-13-strategy/test13.json), [later13.json](../../research/round-13-strategy/later13.json) | US validation log-score gain over `SWING` by decade, post-1989 AUC across five panels, and forecast-to-baseline ratio at eight retrospective market highs. |
 | 60 | [runs](../../research/round-14-simrepair/runs/) (`backtest-manifest.json`, `table3-scorecard.json`, `hindcast-daily-summary.csv`, `engine-ablation-shapley.csv`), `etf-and-cme-flows` | 30-day window and terminal median Spot ETF custody (`million BTC`), daily median active hashrate (`EH/s`), `all_disabled` vs. `all_enabled` collapse rates, and terminal median spot across Round 14 diagnostic `r2` cells. |
 | 61 | [holdout14.json](../../research/round-14-simrepair/holdout14.json), [recalc14.json](../../research/checks/round-14-second-program/recalc14.json) | Daily BTC spot closes, estimated active hashrate, 14-session cumulative Spot ETF net flows, and 4-channel median (plus `spot_usd` cross-path mean) RMSE ratios against December 6 persistence with paired circular block-bootstrap `p`-values. |
+| 104, 105, 106 | [coupled-nn-policy.json](../../configuration/coupled-nn-policy.json), [results20.json](../../research/round-20-coupled-rust/results20.json), [ablation20.json](../../research/round-20-coupled-rust/ablation20.json), [controls20.json](../../research/round-20-coupled-rust/controls20.json), [topology20.json](../../research/round-20-coupled-rust/topology20.json) | Safe-Rust coupled cyclic dual-NN architecture, analytical divisive gain curves, three-seed mean settling ticks and Almeida–Pineda cosines, persistent vector-payload footprint against `16 MiB` L2, per-seed `2020–2026` terminal wealth and drawdowns across variants and null controls, and `F1`–`F4` to `R1`–`R4` redesign map. |
 
 ## 5. Original figure assessment
 
@@ -427,3 +434,7 @@ Table 3 records the proposed editorial use of the original report figures. None 
 ## 6. Neural network field guide
 
 Run `python3.14 paper/figures/build_atlas.py scratch/atlas-replay` from the repository root with Matplotlib 3.11.2. The renderer reads [the method descriptions](atlas-cards.txt) and locked results for Rounds 15–17. Earlier values transcribe the Round 5 network tables and manuscript tables for hybrid strategies and equity models. The separate two-up reading copy is not part of the figure inventory.
+
+## 7. Experimental coupled cyclic neural system
+
+Run `python3.14 -B programs/python/figures_coupled_nn.py --output scratch/r20-figures` from the repository root (and `python3.14 -m pytest programs/python/test_figures_coupled_nn.py` to verify `468pt` vector contracts, determinism, and exact numerical alignment) to reproduce plates `104`–`106` directly from [configuration/coupled-nn-policy.json](../../configuration/coupled-nn-policy.json) and [research/round-20-coupled-rust](../../research/round-20-coupled-rust/README.md).

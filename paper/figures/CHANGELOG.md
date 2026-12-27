@@ -2,17 +2,31 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.29.0"
+version: "0.30.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-26"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/figures"
+breaking: false
+```
+
+Adds deterministic vector plates 104 through 106 (`study-104-coupled-mechanism`, `study-105-coupled-settling`, `study-106-coupled-diagnostics`) rendered from committed Round 20 artifacts by `programs/python/figures_coupled_nn.py` for Appendix F (`#sec-app-coupled-nn`), bringing the governed figure inventory to `110` vector plates (`106` study plates plus `fig1`--`fig4`).
 
 ## CHG-20261226-001
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.46.0"
+version: "0.47.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper"
+breaking: false
+```
+
+Adds dedicated top-level Appendix F (`#sec-app-coupled-nn`: mechanism, primary-source prior art, empirical falsification post-mortem with `@tbl-coupled-r20`, and four-part follow-up redesign roadmap) for the Round 20 safe-Rust coupled cyclic dual-network experiment, adds three deterministic vector figures (`study-104-coupled-mechanism`, `study-105-coupled-settling`, `study-106-coupled-diagnostics`; `110` governed vector plates total), appends `12` Crossref/NeurIPS-verified primary references to `references.bib` (`134` entries, `132` cited), adds three index entries (`Divisive normalization`, `Equilibrium network`, `Feedback alignment`), cross-references Appendix F from `#sec-nn-field-guide`, and recompiles `paper.tex` and the `159`-page `paper.pdf` (`0` unresolved references, `0` replacement characters).
 
 ## CHG-20261227-001
 

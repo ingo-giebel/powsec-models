@@ -39,15 +39,18 @@ Decision tree;;decision tree|decision trees|random forest
 Delisted coin;;delisted|failed coins
 Difficulty;;difficulty
 Discipline, loss aversion;;loss aversion
+Divisive normalization;;divisive normalization
 Drawdown, largest fall;;largest fall|drawdown|largest falls
 Drift, usual growth;;usual growth|drift
 Dropout;;switched off at random|dropout
 Early stopping;;early stopping
 Ensemble;;ensemble|average of 45 networks
 Epoch;;epoch|epochs
+Equilibrium network;;equilibrium network|equilibrium networks|equilibrium neural|fixed-point
 ETF, fund;;ETF|investment funds|spot funds|creations|redemptions
 Exposure, share held;;share held|exposure
 False alarm;;false alarm|false alarms
+Feedback alignment;;feedback alignment
 Fees;;fees
 Financial conditions index (NFCI);;NFCI|National Financial Conditions
 Forced sale (liquidation);;forced sales|liquidation|forced sale

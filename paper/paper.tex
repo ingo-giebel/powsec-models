@@ -551,9 +551,9 @@ combine them in Section~\ref{sec-worth}.
   Murphy 1992). The usual scores vanish for rare events (Stephenson et
   al. 2008; Ferro and Stephenson 2011). The
   \index{Cross entropy, logarithmic score}logarithmic score rewards an
-  announced \index{Surprise}surprise with its information (Roulston and
-  Smith 2002). The value of a forecast can be stated as a share of what
-  perfect knowledge would bring (Murphy 1977; Richardson 2000).
+  announced surprise with its information (Roulston and Smith 2002). The
+  value of a forecast can be stated as a share of what perfect knowledge
+  would bring (Murphy 1977; Richardson 2000).
 \item
   \textbf{Warnings against self-deception.} Whoever judges forecasts
   only by extreme events rewards permanent alarm (Lerch et al. 2017).
@@ -700,8 +700,7 @@ probably return over the next 30 days. The rule compares them:
 \item
   \textbf{World shares,} if they lead by the same margin.
 \item
-  \index{Treasury bills}\textbf{US Treasury bills,} if both are expected
-  to fall.
+  \textbf{US Treasury bills,} if both are expected to fall.
 \item
   \index{Random walk}\textbf{No change,} if neither leads clearly.
 \end{itemize}
@@ -805,8 +804,7 @@ day. Red: the model expects less than usual from bitcoin.}
 length and its height from past prices, without any calendar of
 \index{Halving}halvings.
 
-\textbf{Construction.} The expected surprise is a wave with two
-\index{Units and weights}weights:
+\textbf{Construction.} The expected surprise is a wave with two weights:
 
 \[z_t = a \sin\!\left(\frac{2\pi t}{T}\right) + b \cos\!\left(\frac{2\pi t}{T}\right).\]
 
@@ -1025,9 +1023,8 @@ units with \index{Tanh, sigmoid}tanh and one output, together 673
 weights. A forecast is the average of 15 networks. They learn from every
 fifth eligible session of the 98 markets and of the Binance
 \index{Stable coin}Tether coins after each coin's first 252 trading days
-(107,870 \index{Gradient descent, training}training rows for 2020 and
-199,797 for 2026), refitted every January on outcomes already completed
-by then.
+(107,870 training rows for 2020 and 199,797 for 2026), refitted every
+January on outcomes already completed by then.
 
 \textbf{From danger to position.} The target
 \index{Exposure, share held}share held is the training base rate divided
@@ -1723,9 +1720,8 @@ for each of five models (Figure~\ref{fig-settings}).
 
 \caption{\label{fig-settings}End values of 75 settings for each of five
 models. Red: our setting (30 days, 50\%, daily). Dashed:
-\index{Buy and hold}holding bitcoin. The trees here use 85
-\index{Input, feature}inputs and one
-\index{Gradient descent, training}training run; the
+\index{Buy and hold}holding bitcoin. The trees here use 85 inputs and
+one \index{Gradient descent, training}training run; the
 \index{Boosted trees}boosted trees of Table~\ref{tbl-value} use 42
 inputs and the mean of nine runs.}
 
@@ -1886,11 +1882,10 @@ delistings and two pre-swap segments; Figure~\ref{fig-survivors}):
 \item
   \textbf{The basket} ends at \$4.55 million, virtually matching the
   joint model on bitcoin alone (\$4.54 million, versus \$0.68 million
-  for \index{Buy and hold}holding bitcoin), while suffering a
-  \index{Drawdown, largest fall}largest fall of 51\% instead of 36\%.
-  Only part of the earlier lead was an effect of survival: restricted to
-  coins still traded at the end of 2026, the basket ends at \$5.16
-  million.
+  for \index{Buy and hold}holding bitcoin), while suffering a largest
+  fall of 51\% instead of 36\%. Only part of the earlier lead was an
+  effect of survival: restricted to coins still traded at the end of
+  2026, the basket ends at \$5.16 million.
 \item
   \textbf{The best coin} turns \$100,000 into \$49. This is not only
   because of the dead coins: with those still traded today, it also ends
@@ -2568,19 +2563,18 @@ countries (Table~\ref{tbl-macro-ablation}, Figure~\ref{fig-macro}),
 \texttt{EVOLUTION\ JOINT} trailed \texttt{EVOLUTION\ PRICE} (0.645
 vs.~0.670, \(\Delta = -0.026\), \(p = 0.106\)) while outperforming
 \texttt{EVOLUTION\ MACRO} (0.619, \(\Delta = +0.025\), \(p = 0.173\)).
-Every one of the nine paired models (\texttt{LOGIT}, the seven
-\index{Neural network}neural networks, and their \texttt{COMMITTEE})
-lost AUC when US macro inputs were added to \texttt{PRICE}. The same
-ordering held across all secondary equity panels: the 54 Round-12 series
-(0.684 \texttt{JOINT} vs.~0.693 \texttt{PRICE} and 0.668
-\texttt{SWING}), the three late-starting countries Sweden, Korea and
-Taiwan (0.666 vs.~0.699 \texttt{PRICE} and 0.668 \texttt{SWING}), and
-\index{MSCI World}MSCI World (0.648 vs.~0.693 \texttt{PRICE} and 0.656
-\texttt{SWING}). Adding the Chicago Fed
-\index{Financial conditions index (NFCI)}National Financial Conditions
-Index (\texttt{NFCI}, lagged seven days) to \texttt{SWING} in a
-secondary check on the 12 fresh countries likewise lowered AUC from
-0.661 to 0.654 (\(p = 0.544\)).
+Every one of the nine paired models (\texttt{LOGIT}, the seven neural
+networks, and their \texttt{COMMITTEE}) lost AUC when US macro inputs
+were added to \texttt{PRICE}. The same ordering held across all
+secondary equity panels: the 54 Round-12 series (0.684 \texttt{JOINT}
+vs.~0.693 \texttt{PRICE} and 0.668 \texttt{SWING}), the three
+late-starting countries Sweden, Korea and Taiwan (0.666 vs.~0.699
+\texttt{PRICE} and 0.668 \texttt{SWING}), and \index{MSCI World}MSCI
+World (0.648 vs.~0.693 \texttt{PRICE} and 0.656 \texttt{SWING}). Adding
+the Chicago Fed \index{Financial conditions index (NFCI)}National
+Financial Conditions Index (\texttt{NFCI}, lagged seven days) to
+\texttt{SWING} in a secondary check on the 12 fresh countries likewise
+lowered AUC from 0.661 to 0.654 (\(p = 0.544\)).
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.3000}}
@@ -2736,8 +2730,8 @@ ratios are retrospective diagnostics on French Developed World from 1998
 onward; and (6) coin transfer uses a weekday grid omitting weekends
 (1,643 windows end early), misses 5 of 12 exact 30\% ties under log
 scaling (exact \texttt{JOINT} AUC 0.533463 vs.~0.533485), implements no
-separate macro-stress \index{Gate}gate, and inherits Round 12's
-\(\ge 380\) eventual-observation filter rather than a survivorship-free
+separate macro-stress gate, and inherits Round 12's \(\ge 380\)
+eventual-observation filter rather than a survivorship-free
 point-in-time coin screen.
 
 \subsection{Why these results?}\label{sec-reasons}
@@ -3278,9 +3272,9 @@ fleet still earned more than its electricity cost (Appendix
 \ref{sec-breakeven}).
 
 \textbf{Fund flows move mainly with the price.} In 2026, flows and price
-changes of the same session were closely linked (rank
-\index{Correlation}correlation 0.59). The link from today's flow to the
-next session's price was much weaker (0.14; Appendix \ref{sec-etf}).
+changes of the same session were closely linked (rank correlation 0.59).
+The link from today's flow to the next session's price was much weaker
+(0.14; Appendix \ref{sec-etf}).
 
 \begin{figure}[H]
 
@@ -5332,28 +5326,27 @@ XRP, Bitcoin Cash and Stellar; the large network adds hourly prices of
 
 \textbf{Preparation.} All swings enter as logs, relative to their own
 average of the last 30 days, and returns are divided by this level. This
-makes \index{Regime}calm and wild years, and different coins,
-comparable. Inputs are centered and scaled with the
-\index{Gradient descent, training}training days only. The 30 values per
-day are the daily swing, the return, two further measures of the swing,
-the relative volume, the 24 hourly moves and a weekend flag. The 12 or
-16 inputs are those of our published \index{Regression}regression:
-swings of the last day, week, month and quarter, weekday flags and
-recent losses, plus longer averages.
+makes calm and wild years, and different coins, comparable. Inputs are
+centered and scaled with the \index{Gradient descent, training}training
+days only. The 30 values per day are the daily swing, the return, two
+further measures of the swing, the relative volume, the 24 hourly moves
+and a weekend flag. The 12 or 16 inputs are those of our published
+\index{Regression}regression: swings of the last day, week, month and
+quarter, weekday flags and recent losses, plus longer averages.
 
 \textbf{Training.} Every January, with everything known by then: from
 2017 on, for the first three networks and the large one from 2020 on.
 The first three networks correct our published forecast and start at
 zero correction; the others start as a linear regression, the weighting
-network at equal \index{Units and weights}weights. Training stops when
-the last 15\% of the training period no longer improves
-(\index{Early stopping}\emph{early stopping}); then a new network is
-trained on all days for the number of rounds found. The method is AdamW
-with a step size of 0.001 for the first three networks and mostly 0.0005
-for the others, batches of 32 to 256 days, and 10\% to 30\% of the units
-\index{Dropout}switched off at random. \index{Loss function}The loss is
-\index{QLIKE}QLIKE (Appendix \ref{sec-losses}). A forecast is the
-average of ten networks, for the large network of three.
+network at equal weights. Training stops when the last 15\% of the
+training period no longer improves (\index{Early stopping}\emph{early
+stopping}); then a new network is trained on all days for the number of
+rounds found. The method is AdamW with a step size of 0.001 for the
+first three networks and mostly 0.0005 for the others, batches of 32 to
+256 days, and 10\% to 30\% of the units \index{Dropout}switched off at
+random. \index{Loss function}The loss is \index{QLIKE}QLIKE (Appendix
+\ref{sec-losses}). A forecast is the average of ten networks, for the
+large network of three.
 
 \begin{figure}[H]
 
@@ -5490,9 +5483,10 @@ networks meeting Bitcoin wealth and timing criteria failed cross-market
 \textbf{Safe-Rust coupled cyclic dual-network policies (Round 20).}
 Implementing a zero-\texttt{unsafe} Rust dual-network engine
 (\texttt{powsec-core::coupled\_nn*}, \texttt{powsec-cli\ coupled-nn})
-with saturating divisive normalization, a 32-tick cap, and purged
-walk-forward out-of-fold coupling raised test-time settling from 0.0\%
-in Wave 1 to 100.0\% across all three normalization regimes and enabled
+with saturating \index{Divisive normalization}divisive normalization, a
+32-tick cap, and purged walk-forward out-of-fold coupling raised
+test-time settling from 0.0\% in the initial four-tick constant-sum
+prototype to 100.0\% across all three normalization regimes and enabled
 active switching (165, 568, and 143 switches across three seeds). On
 2020--2026, \$100,000 ended at \$135,603, \$108,686, and \$236,440
 (−40.2\%, −50.2\%, and −30.9\% maximum drawdown). Although every seed
@@ -5501,7 +5495,8 @@ all trailed passive Bitcoin (\$660,731) and the 200-session
 moving-average rule (\$626,864), zero of nine primary tests passed joint
 Holm adjustment (Holm \(p = 0.7896\) to \(1.0000\)), and both permuted
 training targets (\$113,605 to \$228,511) and mask+age+source-ID-only
-controls (\$123,054 to \$279,566) achieved comparable terminal wealth.
+controls (\$123,054 to \$279,566) achieved comparable terminal wealth
+(Appendix \ref{sec-app-coupled-nn}).
 
 Table~\ref{tbl-neural-rounds} summarizes all six neural and policy
 rounds (\texttt{S18}--\texttt{S23}: 42 pre-registered primary decisions,
@@ -5979,8 +5974,7 @@ training}\label{changing-the-network-during-training}
 
 }
 
-\caption{\label{fig-atlas-90}Fast \index{Units and weights}weights · Oja
-trace.}
+\caption{\label{fig-atlas-90}Fast weights · Oja trace.}
 
 \end{figure}%
 
@@ -6157,6 +6151,730 @@ decisions}\label{learning-portfolio-decisions}
 \caption{\label{fig-atlas-103}Tiny evolved policy.}
 
 \end{figure}%
+
+\clearpage
+
+\section{Experimental Coupled Cyclic Neural
+System}\label{sec-app-coupled-nn}
+
+Every neural \index{Architecture}architecture tested through Round 19
+ran inside a standard tensor stack and mapped a fixed lookback window to
+a score or portfolio call in a single forward pass. Round 20 tested a
+deliberately different hypothesis: whether a custom,
+zero-\texttt{unsafe} Rust engine (\texttt{powsec-core::coupled\_nn*},
+\texttt{powsec-cli\ coupled-nn}) built around two sparse, cyclic,
+\index{Equilibrium network}fixed-point neural graphs---one settling over
+multi-scale market inputs and a second deliberating over current
+portfolio commitments and trading friction---could outperform static
+baselines and naive forecasts without hand-crafted rules. The primary
+experiment failed every pre-registered economic \index{Gate}gate
+(\texttt{0/9} joint Holm tests passed) and was matched by null controls.
+We document the full mechanism, its scholarly lineage, every dynamical
+and empirical failure, and the concrete redesign required for a
+follow-up study because negative architectural results are useful only
+when the math, code, and falsification controls are laid bare.
+
+\subsection{Intended mechanism: coupled sensory and deliberation
+loops}\label{sec-coupled-nn-mechanism}
+
+\textbf{Why build a cyclic dual-network engine from scratch?} Standard
+feedforward policies evaluate a frozen slice of recent prices once per
+day with no internal settling, no competitive gain normalization across
+competing signals, and no dynamical negotiation between what the market
+looks like and what the portfolio already holds. Even recurrent policies
+such as GRUs unroll a fixed sequence across calendar days rather than
+iterating a sparse cyclic graph to a steady state \emph{within} each
+morning's decision. Writing the entire learner in safe Rust
+(\texttt{unsafe\_code\ =\ "forbid"} across \texttt{coupled\_nn.rs},
+\texttt{coupled\_nn\_config.rs}, \texttt{coupled\_nn\_data.rs},
+\texttt{coupled\_nn\_graph.rs}, and \texttt{coupled\_nn\_cmd.rs}) served
+two scientific goals: eliminating hidden framework nondeterminism
+through explicit bit-exact arithmetic and domain-separated streams, and
+compressing sparse cyclic graphs into a cache-resident layout small
+enough to evaluate 63 full multi-year runs---plus matched baselines---in
+80.5 seconds on a single workstation (\texttt{9} workers; primary runs
+\texttt{\textasciitilde{}3.1\ s} each, million-synapse scale runs
+\texttt{\textasciitilde{}21.9\ s} each).
+
+\textbf{Causal clocks, multi-scale buckets, and the self-financing
+ledger.} Every trading day on the NYSE/SPY session calendar carries four
+strictly ordered timestamps (\texttt{coupled\_nn\_data.rs},
+Figure~\ref{fig-coupled-mechanism}):
+
+\[t_{0,\text{cutoff}} < t_{1,\text{decision}}\ (\text{09:29 ET}) < t_{2,\text{fill}}\ (\text{09:30 ET}) < t_{3,\text{maturity}}\ (\text{16:00 or 13:00 ET}).\]
+
+No price or label realized after \(t_{0,\text{cutoff}}\) enters the
+morning input vector \(x_t\), and Bitcoin weekend returns
+\index{Compounding}compound seamlessly into Monday's overnight factor so
+that
+\((1 + r_{\text{overnight}})(1 + r_{\text{intraday}}) = 1 + r_{\text{CC}}\)
+holds without discarding weekend sessions. Bitcoin fills use the
+5-minute bar-volume-weighted typical-price proxy
+\(\sum_k \frac{H_k + L_k + C_k}{3} v_k / \sum_k v_k\) over twelve
+5-minute bars (explicitly a bar-volume typical-price proxy, not true
+tick or USD-turnover VWAP; \texttt{0} duplicate timestamps, \texttt{0}
+outage gaps \(> 300\text{ s}\), \texttt{1} hourly tail session on
+December 23, 2026, \texttt{59} morning and \texttt{71} evening stale
+training fallbacks, and \texttt{0} fallbacks in test). Prior history is
+compressed across 16 disjoint geometric buckets of lengths
+\([1, 1, 1, 1, 1, 1, 5, 10, 15, 21, 42, 63, 84, 126, 132, 252]\)
+sessions summing to exactly \texttt{756} prior sessions (\texttt{757}
+price levels; verified by a Rust per-lag impulse unit test across all
+756 lags and all three assets), yielding \texttt{1,824} input channels
+covering Bitcoin, MSCI World (\texttt{URTH} \index{ETF, fund}ETF and
+pre-\texttt{URTH} index/SPY splice), \index{Treasury bills}Treasury
+bills (\texttt{BIL}, distinct from \texttt{SHY} and uninvested
+\texttt{0\%} Cash), macroeconomic differences, availability fractions,
+observation ages, and explicit asset-source identifiers
+(\texttt{src\_btc}, \texttt{src\_msci}, \texttt{src\_tbill}). The
+portfolio ledger starts at \$100,000, charges one-way fees of
+\texttt{20}, \texttt{5}, and \texttt{2} bps for Bitcoin, world equities,
+and Treasury bills, executes \texttt{HOLD} with zero fee and zero share
+mutation, and is strictly step-local and prefix-invariant.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-104-coupled-mechanism.pdf}
+
+}
+
+\caption{\label{fig-coupled-mechanism}Intended
+\index{Architecture}architecture of the safe-Rust coupled cyclic
+dual-network system (\texttt{powsec-core::coupled\_nn*}, Round 20). Top:
+16 disjoint multi-scale lookback buckets (\texttt{756} sessions
+compressed into \texttt{1,824} causal channels) and the strict
+four-timestamp session clock with self-financing transaction-cost
+ledger. Middle: L2-resident \texttt{u16} compressed-sparse-row graphs
+\texttt{NN1} (sensory attractor) and \texttt{NN2} (stateful deliberation
+policy), contrasting the implemented staged five-fold out-of-fold
+coupling (\(\text{NN1} \to \text{NN2}\)) against the planned closed-loop
+top-down gain \index{Gate}gate (\(\text{NN2} \to \text{NN1}\)). Bottom:
+saturating divisive settling law, read-only Almeida--Pineda implicit
+equilibrium gradient audit, and constructive growth, pruning,
+deterministic PRNG, and online regret controls.}
+
+\end{figure}%
+
+\textbf{Dual cyclic graphs in L2-resident \texttt{u16} CSR storage.} The
+engine pairs two directed cyclic graphs
+(Figure~\ref{fig-coupled-mechanism}):
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{\texttt{NN1} (cyclic sensory attractor)} clamps the
+  \texttt{1,824}-channel input vector \(x_t\) and settles its sparse
+  recurrent hidden pool to emit \texttt{8} market readouts (three
+  demeaned asset return forecasts, best relative net-of-cost gain, three
+  margin-gated asset advantages, and forecast dispersion).
+\item
+  \textbf{\texttt{NN2} (cyclic deliberation and hysteresis policy)}
+  receives \texttt{17} \index{Input, feature}inputs: \texttt{NN1}'s
+  \texttt{8} equilibrium readouts, \texttt{4} settling diagnostics
+  (normalized tick fraction, residual, unsettled indicator, and top-two
+  forecast spread), and \texttt{5} portfolio state channels (three
+  current holding \index{Units and weights}weights, exponentially
+  smoothed turnover with decay \texttt{0.05}, and current drawdown from
+  peak wealth). It settles its own cyclic pool to emit \texttt{4} action
+  utilities (\texttt{HOLD}, \texttt{BTC}, \texttt{MSCI}, \texttt{BIL}).
+  A switch executes only when both networks settle and the winning asset
+  beats \texttt{HOLD} by more than the \texttt{2} bps margin gate
+  (\texttt{0.004} in \texttt{20x}-scaled utility units); any unsettled
+  pass forces \texttt{HOLD}.
+\end{itemize}
+
+Both graphs store incoming sparse synapses as parallel \texttt{u16}
+source indices (\texttt{2} bytes) and \texttt{f32} weights (\texttt{4}
+bytes), costing \texttt{6.0} bytes per sparse synapse in the hot inner
+loop (\texttt{Incoming} in \texttt{coupled\_nn\_graph.rs}), summed with
+four independent accumulators to preserve a deterministic summation
+order independent of thread count. All capacity budgets and learning
+rates were selected strictly inside nested pre-2020
+\index{Validation years}validation (\texttt{train} 2015-01-02 through
+2017-12-29, \texttt{validate} 2018-01-02 through 2019-12-31,
+\texttt{label\_maturity\_ts\ \textless{}=\ 2019-12-31};
+\texttt{research/round-20-coupled-rust/PLAN.txt}). After four
+grow-and-prune cycles, the primary regularized pair reaches
+\texttt{554\ +\ 140\ =\ 694} hidden neurons and \texttt{32,065} total
+synapses (\texttt{27,073} sparse CSR plus \texttt{4,992} dense readout
+weights in seeds \texttt{01} and \texttt{02}; \texttt{553\ +\ 140}
+hidden and \texttt{32,025} total synapses in seed \texttt{03}), for a
+persistent vector-payload footprint of \texttt{258,488} bytes
+(\texttt{0.258\ MB}, or \texttt{1.54\%} of Apple Silicon's
+\texttt{16\ MiB} = \texttt{16,777,216}-byte performance-cluster L2
+cache; \texttt{258,183} bytes in seed \texttt{03}). Scaling the same
+engine to \texttt{10,340\ +\ 1,065} hidden neurons and
+\texttt{1,055,371} total synapses (\texttt{968,391} sparse CSR synapses,
+seed \texttt{01}) consumes \texttt{7,087,139} bytes (\texttt{7.09\ MB},
+or \texttt{42.24\%} of the \texttt{16\ MiB} L2 budget;
+\texttt{7,089,362} and \texttt{7,092,429} bytes in seeds \texttt{02} and
+\texttt{03}). As noted by the independent audit
+(\texttt{research/checks/round-20-second-program/recalc20.py}), these
+totals measure exact persistent graph vector lengths
+(\(8(H+1) + 6E + 8HO + 41H + 12I\) bytes per graph) rather than runtime
+allocator slack or peak process RSS, and running the separate read-only
+adjoint solver allocates four temporary \texttt{f64} hidden arrays
+(\texttt{32H} bytes) plus the \texttt{8E}-byte sparse gradient vector.
+
+\index{Divisive normalization}\index{Equilibrium network}\textbf{Fixed-point
+relaxation under saturating divisive normalization.} Starting from zero
+hidden state \(h^{(0)} = 0\) with clamped inputs \(x_t\), each graph
+updates synchronously with double buffering for ticks
+\(k = 0, \dots, K_{\max}-1\) (\(K_{\min} = 2\), \(K_{\max} = 32\)). Each
+hidden neuron \(i \in \{1, \dots, H\}\) forms its leaky pre-activation
+and rectified excitatory drive
+
+\[z_i^{(k)} = (1 - \alpha)\,h_i^{(k)} + \alpha\Bigl(b_0 + \sum_{j \in \mathcal{N}_{\text{in}}(i)} w_{ij}\,s_j^{(k)} - \theta_i\Bigr), \qquad u_i^{(k)} = \max\bigl(0,\, z_i^{(k)}\bigr),\]
+
+where \(s^{(k)} = (x_t, h^{(k)})\) concatenates clamped inputs and
+current hidden states, \(\alpha = 0.7\) is the leak rate, \(b_0 = 0.05\)
+is the base bias, and \(\theta_i\) is neuron \(i\)'s homeostatic firing
+threshold. With total raw excitatory pool drive
+\(S^{(k)} = \sum_{j=1}^{H} u_j^{(k)}\) and pool target \(A\)
+(\(A_1 = 24\) in \texttt{NN1}, \(A_2 = 6\) in \texttt{NN2}), the engine
+compares three settling laws (Figure~\ref{fig-coupled-settling}):
+
+\[h_i^{(k+1)} = \begin{cases}
+\dfrac{u_i^{(k)}}{1 + \frac{1}{A} S^{(k)}} & \text{(primary: saturating divisive normalization),} \\[10pt]
+\dfrac{A\,u_i^{(k)}}{S^{(k)} + \varepsilon_{\text{norm}}} & \text{(ablation: constant-sum normalization, }\varepsilon_{\text{norm}} = 10^{-8}\text{),} \\[10pt]
+u_i^{(k)} & \text{(reference: row-}L_1\text{ cap }\sum_{j \in \text{hidden}} |w_{ij}| \le \rho = 0.85\text{).}
+\end{cases}\]
+
+Settling stops as soon as \emph{both} output and full hidden-state
+residuals satisfy
+\(\max(\|y^{(k+1)} - y^{(k)}\|_\infty,\; \|h^{(k+1)} - h^{(k)}\|_\infty) \le \varepsilon_{\text{stab}} = 10^{-4}\);
+an explicit period-2 detector flags limit cycles whenever
+\(\|h^{(k+1)} - h^{(k-1)}\|_\infty \le \varepsilon_{\text{stab}}\) for
+\(k \ge 2\).
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-105-coupled-settling.pdf}
+
+}
+
+\caption{\label{fig-coupled-settling}Fixed-point settling mechanics,
+convergence speed, Almeida--Pineda gradient alignment, and Apple-Silicon
+L2 working-set footprint (\texttt{results20.json},
+\texttt{topology20.json}). (a) Total normalized population response
+\(\sum_i h_i\) versus raw excitatory drive \(S = \sum_j u_j\) for
+\texttt{NN1} (\(A = 24\)), contrasting the discontinuous jump of
+constant-sum normalization near \(S \to 0^+\) against smooth saturating
+divisive gain control. (b) Three-seed mean test-time settling ticks
+(\texttt{100.0\%} settled across all four regimes under the 32-tick cap)
+and mean directional cosine alignment between local random feedback and
+exact Almeida--Pineda equilibrium gradients. (c) Exact persistent
+vector-payload footprint of primary (\texttt{554\ +\ 140} hidden,
+\texttt{32,065} edges) and full-scale (\texttt{10,340\ +\ 1,065} hidden,
+\texttt{1,055,371} edges) graphs against the \texttt{16\ MiB} L2 cache
+boundary, showing the separate 4-vector adjoint scratch separately.}
+
+\end{figure}%
+
+\textbf{Constructive topology, purged OOF coupling, and equilibrium
+credit assignment.} Across \texttt{train\_cycles\ =\ 4} epochs, three
+SHA-256 domain-separated \texttt{ChaCha20Rng} streams independently
+govern (1) topology and growth, (2) initial and newborn synaptic
+weights, and (3) sample shuffling and target permutations. Each cycle
+births \texttt{2\%} new hidden neurons wired with \texttt{16} random
+incoming and \texttt{16} random outgoing synapses, shields newborn
+neurons for \texttt{grace\_cycles\ =\ 1} full cycle, updates homeostatic
+thresholds via
+\(\theta_i \leftarrow \theta_i + 10^{-3}(h_i^\star - A/H)\), and prunes
+the lowest \texttt{2.5\%} of eligible synapses ranked by utility
+\(|w_{ij}|\,\bar{a}_j\) while enforcing protected I/O channels,
+input/output reachability, and a non-empty directed recurrent core
+verified by iterative zero-degree peeling. To prevent \texttt{NN2} from
+\index{Overfitting}overfitting in-sample \texttt{NN1} predictions,
+\texttt{NN1} generates strictly causal expanding walk-forward
+out-of-fold (OOF) signals across \texttt{5} blocks (\texttt{4}
+prediction folds with a \texttt{5}-session one-sided embargo, yielding
+\texttt{1,007} OOF sessions inside \texttt{2015–2019}) before
+\texttt{NN2} trains chronologically on either a single-day cost-aware
+relative-to-\texttt{HOLD} teacher or a 21-session discounted Bellman
+dynamic-programming teacher (\(\gamma = 0.95\)).
+
+At equilibrium \(h^\star = F(h^\star, x_t; W)\) with readout
+\(y^\star = W_{\text{out}} h^\star\) and target-minus-output error
+\(e = y_{\text{target}} - y^\star\), exact recurrent credit assignment
+satisfies the \textbf{Almeida--Pineda linear adjoint equation}
+
+\[(I - J^\top)\,\lambda = W_{\text{out}}^\top e, \qquad J^\top v = \bigl[(1 - \alpha)I + \alpha W_{hh}\bigr]^\top G(v),\]
+
+where \(G(v)\) applies the transpose derivative of the normalized
+rectified nonlinearity on the fixed active set
+\(D = \operatorname{diag}(\mathbf{1}[z^\star > 0])\):
+
+\[G(v) = \begin{cases}
+\dfrac{D\bigl(v - \mathbf{1}\,(h^{\star\top} v)/A\bigr)}{1 + S^\star/A} & \text{(saturating divisive),} \\[8pt]
+\dfrac{D\bigl(A v - \mathbf{1}\,(h^{\star\top} v)\bigr)}{S^\star + \varepsilon_{\text{norm}}} & \text{(constant-sum),} \\[6pt]
+D v & \text{(row-}L_1\text{ and unnormalized).}
+\end{cases}\]
+
+The exact implicit weight-ascent gradient on sparse synapse
+\((j \to i)\) is \(\alpha\,G(\lambda)_i\,s_j^\star\). Crucially,
+\texttt{coupled\_nn\_graph.rs} solves
+\((I - J^\top)\lambda = W_{\text{out}}^\top e\) iteratively via
+scatter-add over the forward CSR (requiring zero transpose CSR matrix)
+as a \textbf{read-only diagnostic} on \texttt{32} settled test sessions
+(\texttt{16} at \texttt{10k/1M}), while the actual synaptic learning
+rule updates readout weights directly
+(\(\Delta W_{\text{out}} = \eta\,e\,h^{\star\top}\)) and updates
+internal sparse synapses with a local three-factor
+\index{Feedback alignment}\textbf{fixed random feedback alignment} rule
+(\(\Delta w_{ij} = \eta\bigl((B e)_i\,s_j^\star - \lambda_w w_{ij}\bigr)\)
+for active pairs, with weight decay \(\lambda_w = 0.002\)). During the
+\texttt{2020–2026} test walk, a strict one-session-delayed online update
+tests three regimes: frozen (\(\kappa = 0\), verified by identical pre-
+and post-test model state SHA-256 digests), unconditional every-session
+updates (\texttt{online\_loss\_only}, \(\kappa = 0.1\)), and
+mistake-gated symmetric relative-to-\texttt{HOLD} regret
+(\(\kappa = 0.1\)).
+
+\subsection{Prior art and theoretical
+lineage}\label{sec-coupled-nn-prior-art}
+
+Round 20 stands at the intersection of four research traditions that
+have rarely been combined inside a single empirical asset-allocation
+benchmark.
+
+\index{Equilibrium network}\index{Feedback alignment}\textbf{1.
+Fixed-point attractor networks, implicit equilibrium gradients, and
+feedback alignment.} Associative attractor models introduced by Hopfield
+(1982) and extended to continuous graded neurons in Hopfield (1984)
+treat computation as relaxation of a cyclic dynamical system to an
+equilibrium state rather than traversal of fixed feedforward
+\index{Layer}layers. Differentiating through such equilibria without
+storing intermediate ticks was solved independently by Pineda (1987) and
+by Almeida (introduced at the 1987 IEEE International Conference on
+\index{Neural network}Neural Networks and proved stable via the
+linearized transpose network in Almeida (1989)): both showed that
+backpropagating through an infinite-depth equilibrium reduces to solving
+the single linear adjoint fixed point
+\((I - J^\top)\lambda = \nabla_{h^\star}\mathcal{L}\). Modern Deep
+Equilibrium Models (Bai et al. 2019) brought implicit equilibrium
+differentiation to large-scale sequence modeling, while Winston and
+Kolter (2020) established convex monotone-operator parameterizations
+that mathematically guarantee existence, uniqueness, and rapid
+convergence of the fixed point. In parallel, Lillicrap et al. (2016)
+demonstrated that fixed random feedback \index{Units and weights}weights
+\(B\) can sometimes steer feedforward hidden layers into rough alignment
+with true backpropagation gradients, whereas
+\index{Reservoir computing}reservoir and echo-state networks (Jaeger and
+Haas 2004) hold the recurrent graph completely fixed and train only
+linear readouts. Round 20 directly pitted constructive
+\index{Loss of plasticity}plasticity plus random feedback alignment
+against a fixed-random-cyclic reservoir twin while auditing both with
+the exact Almeida--Pineda adjoint.
+
+\index{Divisive normalization}\textbf{2. Cortical divisive normalization
+as competitive gain control.} In sensory neuroscience, Heeger (1992) and
+Carandini and Heeger (2012) established divisive
+normalization---dividing a neuron's rectified drive by a constant plus
+pooled neighborhood activity---as a canonical neural computation that
+stabilizes gain across orders of magnitude of input contrast. That
+additive constant in the denominator is mathematically decisive for
+discrete-time cyclic settling. Pure constant-sum normalization
+\(h_i = A\,u_i / (\varepsilon_{\text{norm}} + S)\) removes the baseline
+constant; as pooled drive \(S \to 0^+\) near a balanced market
+\index{Regime}regime, its effective population gain
+\(g(S) = A/(\varepsilon_{\text{norm}} + S)\) diverges toward
+\(A/\varepsilon_{\text{norm}} = 2.4 \times 10^9\)
+(Figure~\ref{fig-coupled-settling} a). Any small perturbation around low
+drive is violently amplified onto the simplex boundary, breaking
+Lipschitz contraction and producing period-2 oscillations or slow
+relaxation. Restoring the canonical saturating denominator
+\(h_i = u_i / (1 + S/A)\) keeps the effective gain
+\(g(S) = 1/(1 + S/A)\) strictly smooth and contractive in \((0, 1]\)
+near the origin while smoothly capping total population activity below
+\(A\) at large drive.
+
+\index{Rewiring (dynamic sparse training)}\textbf{3. Constructive,
+sparse-rewiring, and continual topologies.} Rather than fixing network
+topology ahead of time, constructive architectures grow structure on
+demand: \index{Correlation}Cascade-Correlation (Fahlman and Lebiere
+1989) adds frozen hidden units sequentially, Growing Neural Gas (Fritzke
+1994) inserts and ages topological nodes and edges online, and NEAT
+(Stanley and Miikkulainen 2002) evolves recurrent graphs across
+generations. At larger scale, adaptive sparse training (Mocanu et al.
+2018) and dynamic \index{Growing network}growing networks (Radhakrishnan
+et al. 2025) prune low-magnitude synapses and regrow sparse
+\index{Connection}connections to preserve expressivity at fixed
+parameter budgets, while Dohare et al. (2024) showed that standard
+gradient-based continual learners steadily lose plasticity unless
+inactive units are refreshed. Round 20 adopted grow-and-prune cycles
+with newborn grace periods and homeostatic threshold control
+specifically to test whether topology turnover helps under
+non-stationary financial regimes.
+
+\textbf{4. Complementary dual systems and friction-aware direct policy
+learning.} Cognitive theories of complementary learning systems
+(McClelland et al. 1995) argue that separating slow structural
+representation learning from fast context-sensitive commitment avoids
+catastrophic interference between \index{Horizon}long-horizon statistics
+and transient states. In quantitative finance, Moody and Saffell (2001)
+showed that training a recurrent trading policy directly on
+transaction-cost-adjusted utility---feeding the previous portfolio
+position back into the policy---avoids the whipsaw turnover that plagues
+argmax forecasts. Round 20 translated both ideas into the
+\texttt{NN1}/\texttt{NN2} split, giving \texttt{NN2} explicit holding
+weights, smoothed turnover, drawdown, and a cost-aware switching gate.
+
+\subsection{Empirical failures and diagnostic
+falsification}\label{sec-coupled-nn-failures}
+
+Because \texttt{2020-01-02} through \texttt{2026-12-23} (\texttt{1,754}
+sessions) was already examined in Rounds 1--17, Round 20 is an explicit
+historical evaluation under a pre-specified plan
+(\texttt{research/round-20-coupled-rust/PLAN.txt}), not blind
+out-of-sample evidence. Even on this known path, the coupled cyclic
+system failed all nine pre-registered primary tests (\texttt{0/9} passed
+after joint \index{Correction for many tests (Holm)}Holm correction) and
+revealed four instructive failure modes (Table~\ref{tbl-coupled-r20},
+Figure~\ref{fig-coupled-diagnostics}).
+
+\needspace{36\baselineskip}
+
+\begingroup\footnotesize
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}@{}}
+\caption{Summary of Round 20 coupled cyclic dual-network variants,
+falsification controls, and matched comparators on
+\protect\texttt{2020-01-02} through \protect\texttt{2026-12-23}
+(\protect\texttt{results20.json}, \protect\texttt{ablation20.json},
+\protect\texttt{controls20.json}). On the passive row, the three numeric
+columns show \protect\texttt{BTC}, \protect\texttt{MA200}
+(\protect\texttt{BTC/BIL}), and \protect\texttt{URTH}
+(\protect\texttt{MSCI\ World}).}\label{tbl-coupled-r20}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Variant / Comparator (2020--2026, \$100k start)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Seed \texttt{01} End / DD / Sw
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Seed \texttt{02} End / DD / Sw
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Seed \texttt{03} End / DD / Sw
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Settled / Notes
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Variant / Comparator (2020--2026, \$100k start)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Seed \texttt{01} End / DD / Sw
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Seed \texttt{02} End / DD / Sw
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Seed \texttt{03} End / DD / Sw
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Settled / Notes
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Coupled Primary (\texttt{saturating\_divisive}, OOF)} &
+\textbf{\$135,603 / −40.2\% / 165} & \textbf{\$108,686 / −50.2\% / 568}
+& \textbf{\$236,440 / −30.9\% / 143} & 100\% (4.0t);
+\(p_{\text{Holm}} \ge 0.790\) \\
+Frozen test (\(\kappa = 0\), 0 updates) & \$121,085 / −0.2\% / 0 &
+\$121,085 / −0.2\% / 0 & \$121,085 / −0.2\% / 0 & 100\%; \texttt{BIL}
+trap (\(< 6\text{e-}4\)) \\
+Online loss-only (\(\kappa = 0.1\), 1,753 upd.) & \$121,085 / −0.2\% / 0
+& \$121,085 / −0.2\% / 0 & \$121,085 / −0.2\% / 0 & 100\%; \texttt{BIL}
+trap (mutated) \\
+Constant-sum normalization (ablation) & \$230,358 / −68.6\% / 669 &
+\$128,368 / −78.0\% / 567 & \$332,177 / −51.8\% / 620 & 100\%
+(7.3/5.7t); AP −0.16 \\
+Row-\(L_1\) contraction (\(\rho = 0.85\), ref.) & \$51,551 / −89.3\% /
+623 & \$281,542 / −54.3\% / 601 & \$183,065 / −64.2\% / 518 & 100\%
+(8.0/7.1t); AP −0.18 \\
+Bellman DP teacher (\(\gamma = 0.95\), \(H = 21\)) & \$227,409 / −57.3\%
+/ 743 & \$75,345 / −51.2\% / 634 & \$278,807 / −55.9\% / 511 & 100\%;
+high turnover \\
+Fixed random cyclic (equal init., no growth) & \$103,509 / −44.2\% / 306
+& \$137,025 / −24.8\% / 235 & \$103,483 / −45.3\% / 145 & 100\%;
+\(L=21\) CI spans 0 \\
+\textbf{Permuted training targets (null control)} & \textbf{\$113,605 /
+−33.0\% / 104} & \textbf{\$200,345 / −75.7\% / 721} & \textbf{\$228,511
+/ −37.3\% / 318} & 100\%; matches full policy \\
+\textbf{Mask + age + source-ID only (2015--19)} & \textbf{\$145,121 /
+−44.1\% / 173} & \textbf{\$123,054 / −39.9\% / 581} & \textbf{\$279,566
+/ −40.4\% / 131} & 100\%; beats full 3/3 seeds \\
+\texttt{NN1}-only argmax (\texttt{naive}) & \$45,639 / −66.2\% / 735 &
+\$91,300 / −54.4\% / 723 & \$129,807 / −59.7\% / 769 & 100\%; shift
+\(p = 0.40\)--\(0.63\) \\
+No OOF coupling (\texttt{oof\_folds\ =\ 0}) & \$151,740 / −35.8\% / 204
+& \$139,471 / −35.0\% / 389 & \$222,995 / −28.7\% / 142 & 100\%; similar
+to OOF \\
+Scale benchmark (\texttt{10k} hidden / \texttt{1M} syn.) & \$121,085 /
+−0.2\% / 0 & \$121,085 / −0.2\% / 0 & \$121,085 / −0.2\% / 0 & 100\%
+(3.0t); 42.2\% of L2 \\
+Matched 756d PyTorch \texttt{SHN} (3 seeds) & \$116,852 / −50.9\% / 178
+& \$149,631 / −57.5\% / 159 & \$141,835 / −50.9\% / 66 & Lag mean
+\$171k--\$186k \\
+Matched 756d Ridge (\texttt{cost-aware}, \(\alpha = 100\)) & \$94,415 /
+−77.7\% / 256 & --- & --- & Single fit (\texttt{argmax}: \$56k) \\
+Passive \texttt{BTC} / \texttt{MA200} / \texttt{URTH} / \texttt{BIL} &
+\$660,731 / −76.5\% / 0 & \$626,864 / −66.5\% / 56 & \$223,184 / −34.0\%
+/ 0 & \texttt{BIL}: \$121k (−0.2\%, 0 sw) \\
+\end{longtable}
+
+\endgroup
+
+\textbf{Failure 1: Initial four-tick constant-sum non-settling
+(\texttt{0.0\%} \(\to\) \texttt{100.0\%} repaired).} The initial
+four-tick constant-sum prototype settled on \texttt{0.0\%} of holdout
+sessions because pure constant-sum normalization lacked a smooth
+low-drive contraction and never converged within four synchronous ticks,
+triggering the unsettled \texttt{HOLD} guard on every single day
+(\texttt{0} switches, \$121,084.98 \texttt{BIL} terminal wealth).
+Replacing constant-sum with saturating
+\index{Divisive normalization}divisive normalization and raising the cap
+to 32 ticks resolved the dynamical defect completely: \texttt{100.0\%}
+of \texttt{NN1} and \texttt{NN2} passes settled across all
+\texttt{1,754} test days with \texttt{0} period-2 limit cycles and
+\texttt{0} unsettled fallbacks. Moreover, saturating divisive
+normalization converged nearly twice as fast (\texttt{4.00\ /\ 4.00}
+mean ticks in the primary network; \texttt{3.00\ /\ 3.00} ticks at
+\texttt{10k/1M} scale) as \texttt{constant\_sum} (\texttt{7.32\ /\ 5.65}
+mean ticks across seeds) and \texttt{row\_l1\_contraction}
+(\texttt{8.00\ /\ 7.08} mean ticks, Figure~\ref{fig-coupled-settling}
+b). The independent audit (\texttt{recalc20.py}) also clarified why
+\texttt{row\_l1\_contraction} and \texttt{unnormalized} yielded
+identical terminal wealths (\$51,551, \$281,542, and \$183,065): the
+\texttt{0.85} row cap applies only to hidden-source recurrent
+\index{Units and weights}weights while both share unit activation
+scaling, so \texttt{NN2} score vectors differed on every test day by
+\(2.0\)--\(4.7 \times 10^{-6}\) without flipping any chosen asset.
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{figures/study-106-coupled-diagnostics.pdf}
+
+}
+
+\caption{\label{fig-coupled-diagnostics}Empirical falsification of the
+Round 20 coupled cyclic dual-network system on \texttt{2020–2026} and
+the four-part redesign roadmap for the follow-up study
+(\texttt{results20.json}, \texttt{ablation20.json},
+\texttt{controls20.json}). (a) Per-seed terminal wealth from \$100,000
+on a logarithmic dollar scale alongside maximum
+\index{Drawdown, largest fall}drawdown ranges; all three primary seeds
+sit squarely inside or below the red null-control band formed by
+permuted \index{Gradient descent, training}training targets and
+mask+age+source-ID-only networks, far below passive Bitcoin and the
+200-session \index{Moving average}moving average. (b) Structured
+engineering mapping from observed failure modes
+(\texttt{F1}--\texttt{F4}) through their mechanistic root causes to the
+next-generation fixes (\texttt{R1}--\texttt{R4}).}
+
+\end{figure}%
+
+\textbf{Failure 2: Economic underperformance despite \texttt{100\%}
+settling (\texttt{0/9} primary tests).} Dynamical stability did not
+translate into trading skill. Across seeds \texttt{01}--\texttt{03},
+\$100,000 ended at \$135,603, \$108,686, and \$236,440 (maximum
+drawdowns −40.2\%, −50.2\%, and −30.9\%; \texttt{165}, \texttt{568}, and
+\texttt{143} switches; \texttt{0–5}-session delayed-call means
+\$128,536, \$78,928, and \$124,389; fee drag multiplying wealth by
+\texttt{0.772}, \texttt{0.575}, and \texttt{0.773}). Every seed
+comfortably beat its \texttt{NN1}-only argmax baseline (\$45,639,
+\$91,300, and \$129,807, which churned \texttt{723–769} times), beat
+matched 756-day cost-aware \index{Ridge regression}Ridge (\$94,415,
+−77.7\% drawdown), and performed comparably to matched 756-day PyTorch
+\texttt{STATEFUL\_HYSTERESIS\_NET} (\$116,852 to \$149,631). Yet every
+seed finished far behind passive Bitcoin (\$660,731), the 200-session
+moving average (\$626,864), and the Round-10 joint alarm (\$3,281,569).
+Across the pre-specified nine-test primary family (\texttt{3} seeds
+\(\times\) \texttt{3} tests), joint Holm-adjusted \(p\)-values ranged
+from \texttt{0.7896} to \texttt{1.0000}: paired circular shifts against
+\texttt{NN1}-only gave raw \(p = 0.4036, 0.6323, 0.5872\) (all Holm
+\texttt{1.0000}); \(L = 21\) circular block bootstraps against
+equal-initial-size fixed random cyclic graphs gave raw
+\(p = 0.3137, 0.6756, 0.0877\) (Holm \texttt{1.0000,\ 1.0000,\ 0.7896};
+95\% log-wealth intervals \([-0.80, +1.40]\), \([-1.26, +0.91]\), and
+\([-0.41, +2.05]\) all containing zero, confirmed at \(L = 63\)); and
+10,000 turnover-matched random traders gave raw
+\(p = 0.6839, 0.4225, 0.4125\) (all Holm \texttt{1.0000}). Neither
+removing OOF (\$139.5k--\$223.0k), switching to the 21-session Bellman
+DP teacher (\$75.3k--\$278.8k), nor scaling up to \texttt{10k/1M}
+(\$121,085, \texttt{0} switches) rescued performance.
+
+\textbf{Failure 3: Falsification by permuted targets and metadata-only
+controls.} The sharpest diagnostic came from the negative controls
+(Figure~\ref{fig-coupled-diagnostics} a). Randomly permuting training
+targets yielded \$113,605, \$200,345, and \$228,511 (\texttt{104–721}
+switches), completely overlapping the full model. Worse still, zeroing
+\emph{all} price, volume, range, drawdown, and macroeconomic return
+channels---feeding the network \textbf{only} observation-availability
+masks, ages, and explicit source IDs (\texttt{mask\_only\_2015})---ended
+at \textbf{\$145,121, \$123,054, and \$279,566}, beating the full
+price-fed network on all three seeds (and reaching \$85,070 to \$233,953
+on the longer \texttt{2012–2019} masked window). The cause is structural
+over-parameterization in a \(p > n\) \index{Regime}regime:
+\texttt{32,065} synapses (\texttt{27,073} sparse CSR) fitting
+\texttt{1,258} daily pre-2020 rows---fewer than two non-overlapping
+756-session windows, where only \texttt{496/1,258} windows have full
+volume \index{Coverage}coverage and early history splices MSCI/SPY into
+\texttt{URTH}---readily latch onto calendar-indexed availability masks
+and source-ID transitions rather than genuine return dynamics. That
+matched 756-day linear Ridge also collapsed to \$94,415 on the exact
+same \texttt{1,824}-channel input table (compared with \$1,233,567 on
+Round 19's compact 88-feature panel) confirms that the
+\texttt{1,824}-channel daily representation itself is severely
+ill-conditioned on five years of history.
+
+\textbf{Failure 4: Open-loop \(\text{NN1} \to \text{NN2}\) staging,
+online \texttt{BIL}-trap collapse, and feedback misalignment.} Three
+internal learning pathologies compounded the data bottleneck:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \emph{One-way staging rather than closed-loop negotiation.} Purged OOF
+  training severed \texttt{NN1} from \texttt{NN2} completely during
+  settling: \texttt{NN1} always settled blind to current portfolio
+  commitment, unrealized drawdown, and switching friction, so
+  \texttt{NN2} could never send top-down uncertainty or gain-modulation
+  signals back to \texttt{NN1}.
+\item
+  \emph{Flat post-training decision margins and online \texttt{BIL}
+  collapse.} Both frozen weights (\(\kappa = 0\), \texttt{0} test
+  updates) and unconditional every-session online updates
+  (\texttt{online\_loss\_only}, \(\kappa = 0.1\), \texttt{1,753} updates
+  per seed) remained permanently trapped in \texttt{BIL} (\texttt{0}
+  switches, \$121,085). Inspecting the raw score traces
+  (\texttt{recalc20.py}) revealed why: across all \texttt{1,754} test
+  days, the largest post-training \texttt{NN2} asset-minus-\texttt{HOLD}
+  score advantage under both frozen and unconditional-update runs never
+  exceeded \texttt{0.000556}---more than seven times smaller than the
+  \texttt{0.004} (\texttt{2} bps) switching \index{Gate}gate.
+  Unconditional daily noise updates mutated the weights without ever
+  building coherent conviction; only mistake-gated symmetric
+  relative-to-\texttt{HOLD} regret (\texttt{1,095–1,144} updates) pushed
+  score advantages above \texttt{0.004} (\texttt{0.0081} to
+  \texttt{0.0256}) to trigger switching.
+\item
+  \index{Feedback alignment}\emph{Failure of random feedback alignment
+  on sparse cyclic financial graphs.} The read-only Almeida--Pineda
+  adjoint solver converged \texttt{32/32} times in \texttt{2.7–3.1} mean
+  ticks (\texttt{16/16} in \texttt{2.1–2.3} ticks at \texttt{10k/1M}),
+  proving that the equilibrium Jacobian \((I - J^\top)\) is
+  well-conditioned under saturating divisive normalization. Yet the
+  directional cosine between the actual local random-feedback update
+  (\(B e\)) and the exact equilibrium gradient
+  \((I - J^\top)^{-1} W_{\text{out}}^\top e\) hovered near zero under
+  saturating divisive normalization (\texttt{NN1}: \(+0.0209\),
+  \(+0.0028\), \(-0.0051\); \texttt{NN2}: \(-0.1072\), \(-0.0990\),
+  \(-0.0443\); \texttt{10k/1M}: \(+0.0114\) to \(+0.0207\) and
+  \(-0.0468\) to \(+0.0404\)) and turned systematically
+  \textbf{negative} under constant-sum (\(-0.127\) to \(-0.199\) /
+  \(-0.128\) to \(-0.186\)) and row-\(L_1\) contraction (\(-0.129\) to
+  \(-0.172\) / \(-0.123\) to \(-0.267\),
+  Figure~\ref{fig-coupled-settling} b). Without true equilibrium credit
+  assignment, hidden recurrent weights could not coordinate multi-step
+  representations.
+\end{enumerate}
+
+\textbf{Verification that these failures are genuine model properties,
+not implementation bugs.} Two independent proof \index{Layer}layers rule
+out leakage or accounting defects. First, multi-cutoff raw-data
+truncation \emph{and} massive post-cutoff raw-data corruption at both
+December 31, 2021 (\texttt{505} test sessions) and December 30, 2022
+(\texttt{756} test sessions) produced bit-for-bit identical features,
+training cycles, pre-test model state SHA-256 hashes, decisions, and
+daily wealth (\$0.00 maximum prefix delta across all three seeds), while
+post-cutoff corrupted trajectories diverged wildly (\$5,561 to \$5.38
+million, \texttt{controls20.json}). Second, the independent second
+program (\texttt{research/checks/round-20-second-program/recalc20.py})
+verified all \texttt{9} original seals, \texttt{18} raw input digests,
+\texttt{63} byte-exact Rust receipts, and all \texttt{103,761} daily
+test records (maximum daily wealth discrepancy
+\(\le \$2.57 \times 10^{-8}\), factor discrepancies \texttt{0.0}), and
+independently verified the normalized-ReLU Almeida--Pineda derivatives
+against dense matrix solves and central finite differences across all
+four settling modes to \(\le 2.35 \times 10^{-10}\).
+
+\subsection{Outlook: redesign for a follow-up
+study}\label{sec-coupled-nn-outlook}
+
+The Round 20 post-mortem turns a discouraging backtest into a sharply
+specified engineering program (\texttt{R1}--\texttt{R4} in
+Figure~\ref{fig-coupled-diagnostics} b) for our planned follow-up study
+on \index{Equilibrium network}equilibrium neural decision systems:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Closed-loop bidirectional equilibrium
+  (\(\text{NN1} \leftrightarrow \text{NN2}\)) with certified
+  monotone-operator contraction (\texttt{R1}).} Replace staged
+  \(\text{NN1} \to \text{NN2}\) feeds with a single coupled fixed point
+  \((h_1^\star, h_2^\star) = \mathcal{F}(h_1^\star, h_2^\star;\, x_t, \text{state}_t)\)
+  in which \texttt{NN2}'s commitment, drawdown stress, and decision
+  uncertainty actively modulate \texttt{NN1}'s sensory pools through
+  top-down divisive gain control. Parameterize the joint recurrent
+  operator via monotone-operator or spectral-norm constraints (Winston
+  and Kolter 2020) so a unique global equilibrium and bounded settling
+  time are guaranteed by construction across arbitrary bidirectional
+  coupling strengths.
+\item
+  \index{Pretraining, transfer learning}\textbf{Cross-market
+  century-scale pretraining with strict mask and source-ID invariance
+  (\texttt{R2}).} Escape the \texttt{1,258}-day \(p > n\) sample trap by
+  pretraining the sensory equilibrium representation across
+  century-scale equity, rate, commodity, and multi-coin panels
+  (extending the cross-market discipline of Rounds 12--13) on compact,
+  stationary return and volatility features. Strip all explicit
+  \texttt{src\_*} identifiers from predictive pathways and enforce
+  structural/adversarial mask invariance so that any metadata-only
+  control is provably forced to chance performance \emph{before} policy
+  coupling begins.
+\item
+  \textbf{End-to-end implicit equilibrium differentiation through
+  friction- and drawdown-aware utility (\texttt{R3}).} Retire fixed
+  random \index{Feedback alignment}feedback alignment \(B\)---which
+  empirically delivered near-zero or negative gradient alignment---and
+  replace myopic single-day or fold-crossing Bellman surrogates with
+  direct Almeida--Pineda / DEQ implicit differentiation (Pineda 1987;
+  Almeida 1989; Bai et al. 2019) through cumulative
+  transaction-cost-adjusted log wealth and smooth drawdown penalties
+  (Moody and Saffell 2001), paired with Jacobian spectral-radius
+  regularization so the adjoint solve remains fast and well-conditioned
+  throughout training.
+\item
+  \index{Loss of plasticity}\index{Surprise}\textbf{Surprise-gated
+  two-timescale homeostatic plasticity and SIMD/NEON sparse equilibrium
+  kernels (\texttt{R4}).} Separate slow consolidated structural weights
+  from elastic fast context traces anchored against \texttt{BIL}-trap
+  \index{Drift, usual growth}drift (McClelland et al. 1995; Dohare et
+  al. 2024), gating online plasticity and structural neurogenesis
+  strictly on sequential out-of-sample predictive surprise rather than
+  unconditional daily noise. On the systems side, pair cache-blocked
+  \texttt{u16}/\texttt{f32} CSR forward settling and scatter-add adjoint
+  passes with audited Apple-Silicon NEON/SIMD vector kernels (isolated
+  from the zero-\texttt{unsafe} accounting and
+  \index{Validation years}clock-validation boundary) so century-scale
+  multi-market equilibrium training remains fast, reproducible, and
+  cache-resident on a single workstation.
+\end{enumerate}
 
 \clearpage
 
@@ -7360,11 +8078,10 @@ by calm and turbulent markets; the price gap between two exchanges; the
 \index{Swing, volatility}swings expected by \index{Option}option
 traders; and a combination. Each was tested on all days and on the days
 on which it was most confident. To pass, a signal had to help in both
-halves of the test period, remain \index{Significant}significant
-\index{Correction for many tests (Holm)}after correction and point the
-same way for Ether. None of the 48 tests passed. After correction for
-their number, the smallest \(p\) is 0.25, for the split trend over seven
-days on its confident days.
+halves of the test period, remain \index{Significant}significant after
+correction and point the same way for Ether. None of the 48 tests
+passed. After correction for their number, the smallest \(p\) is 0.25,
+for the split trend over seven days on its confident days.
 
 On all days, the 28-day trend came closest, again for the next seven
 days. The price moved the way this model leaned on 53.5\% of days; past
@@ -8020,7 +8737,7 @@ Z_{P,t} &= \epsilon_{1,t}, \qquad Z_{F,t} = \rho\,\epsilon_{1,t} + \sqrt{1 - \rh
 \Delta \ln F_t &= \bigl(\mu_F - \tfrac{1}{2}\sigma_F^2 - \lambda_J \kappa_{J,\text{AI}}\bigr)\Delta t_{\text{yr}} + \sigma_F \sqrt{\Delta t_{\text{yr}}}\, Z_{F,t} + \beta_{J,\text{AI}}\sum_{j=1}^{J_t} Y_j,
 \end{aligned}\]
 
-with exact proportional \index{Drift, usual growth}drift compensators
+with exact proportional drift compensators
 \(\kappa_J = \exp(\mu_J + \tfrac{1}{2}\sigma_J^2) - 1\) and
 \(\kappa_{J,\text{AI}} = \exp(\beta_{J,\text{AI}}\mu_J + \tfrac{1}{2}\beta_{J,\text{AI}}^2\sigma_J^2) - 1\),
 ensuring
@@ -8078,9 +8795,10 @@ Blocks arrive at random. Their average pace depends on active mining
 power relative to difficulty. If miners leave, blocks slow down until
 2,016 of them have been found and the difficulty adjusts.
 
-Equilibrium network hashrate at \index{Epoch}epoch \(k\) derives
-authoritatively from consensus difficulty \(D_k \ge D_{\min}\) and
-target block interval \(\tau_0 > 0\):
+\index{Equilibrium network}Equilibrium network hashrate at
+\index{Epoch}epoch \(k\) derives authoritatively from consensus
+difficulty \(D_k \ge D_{\min}\) and target block interval
+\(\tau_0 > 0\):
 
 \[H^{\text{eq}}_k = \frac{D_k \cdot 2^{32}}{\tau_0 \cdot 10^{18}} \quad (\text{EH/s}).\]
 
@@ -10505,6 +11223,11 @@ Aït-Sahalia, Yacine, Julio Cacho-Diaz, and Roger J. A. Laeven. 2015.
 processes}.''} \emph{Journal of Financial Economics} 117 (3): 585--606.
 \url{https://doi.org/10.1016/j.jfineco.2015.03.002}.
 
+\bibitem[\citeproctext]{ref-almeida-1989-feedback}
+Almeida, Luís B. 1989. {``{Backpropagation in Perceptrons with
+Feedback}.''} In \emph{Neural Computers}. Springer Berlin Heidelberg.
+\url{https://doi.org/10.1007/978-3-642-83740-1_22}.
+
 \bibitem[\citeproctext]{ref-almgren-2001-optimal-execution-portfolio}
 Almgren, Robert F., and Neil A. Chriss. 2001. {``Optimal Execution of
 Portfolio Transactions.''} \emph{The Journal of Risk} 3 (2): 5--39.
@@ -10521,6 +11244,12 @@ Anatolyev, Stanislav, and Alexander Gerko. 2005. {``{A Trading Approach
 to Testing for Predictability}.''} \emph{Journal of Business \& Economic
 Statistics} 23 (4): 455--61.
 \url{https://doi.org/10.1198/073500104000000640}.
+
+\bibitem[\citeproctext]{ref-bai-2019-deep-equilibrium}
+Bai, Shaojie, J. Zico Kolter, and Vladlen Koltun. 2019. {``{Deep
+Equilibrium Models}.''} \emph{Advances in Neural Information Processing
+Systems} 32.
+\url{https://proceedings.neurips.cc/paper_files/paper/2019/hash/01386bd6d8e091c2ab4c7c7de644d37b-Abstract.html}.
 
 \bibitem[\citeproctext]{ref-barber-2000-trading-hazardous}
 Barber, Brad M., and Terrance Odean. 2000. {``{Trading Is Hazardous to
@@ -10592,6 +11321,11 @@ Capponi, Agostino, Sveinn Olafsson, and Humoud Al‐Sabah. 2023.
 {``{Proof-of-Work} Cryptocurrencies: Does Mining Technology Undermine
 Decentralization?''} \emph{Management Science} 69 (11): 6455--81.
 \url{https://doi.org/10.1287/mnsc.2023.4840}.
+
+\bibitem[\citeproctext]{ref-carandini-2012-normalization}
+Carandini, Matteo, and David J. Heeger. 2012. {``{Normalization as a
+canonical neural computation}.''} \emph{Nature Reviews Neuroscience} 13
+(1): 51--62. \url{https://doi.org/10.1038/nrn3136}.
 
 \bibitem[\citeproctext]{ref-cederburg-2020-volatility-managed}
 Cederburg, Scott, Michael S. O'Doherty, Feifei Wang, and Xuemin
@@ -10714,6 +11448,12 @@ Fissler, Tobias, and Johanna F. Ziegel. 2016. {``Higher Order
 Elicitability and {Osband}'s Principle.''} \emph{The Annals of
 Statistics} 44 (4): 1680--707. \url{https://doi.org/10.1214/16-aos1439}.
 
+\bibitem[\citeproctext]{ref-fritzke-1994-growing-neural-gas}
+Fritzke, Bernd. 1994. {``{A Growing Neural Gas Network Learns
+Topologies}.''} \emph{Advances in Neural Information Processing Systems}
+7.
+\url{https://proceedings.neurips.cc/paper_files/paper/1994/hash/d56b9fc4b0f1be8871f5e1c40c0067e7-Abstract.html}.
+
 \bibitem[\citeproctext]{ref-gandin-1992-equitable-skill-scores}
 Gandin, Lev S., and Allan H. Murphy. 1992. {``{Equitable Skill Scores
 for Categorical Forecasts}.''} \emph{Monthly Weather Review} 120 (2):
@@ -10810,6 +11550,11 @@ Hansen, Peter Reinhard, Chan Kim, and Wade Kimbrough. 2022.
 \emph{Journal of Financial Econometrics} 22 (1): 224--51.
 \url{https://doi.org/10.1093/jjfinec/nbac034}.
 
+\bibitem[\citeproctext]{ref-heeger-1992-normalization}
+Heeger, David J. 1992. {``{Normalization of cell responses in cat
+striate cortex}.''} \emph{Visual Neuroscience} 9 (2): 181--97.
+\url{https://doi.org/10.1017/S0952523800009640}.
+
 \bibitem[\citeproctext]{ref-heilman-2015-eclipse-attacks-bitcoin-p2p}
 Heilman, Ethan, Alison Kendler, Aviv Zohar, and Sharon Goldberg. 2015.
 {``Eclipse Attacks on {Bitcoin}'s Peer-to-Peer Network.''}
@@ -10840,6 +11585,18 @@ Hoefler, Torsten, Dan Alistarh, Tal Ben-Nun, Nikoli Dryden, and
 Alexandra Peste. 2021. \emph{{Sparsity in Deep Learning: Pruning and
 growth for efficient inference and training in neural networks}}. arXiv
 Preprint (2102.00554). \url{https://arxiv.org/abs/2102.00554}.
+
+\bibitem[\citeproctext]{ref-hopfield-1982-neural-networks}
+Hopfield, J. J. 1982. {``{Neural networks and physical systems with
+emergent collective computational abilities}.''} \emph{Proceedings of
+the National Academy of Sciences} 79 (8): 2554--58.
+\url{https://doi.org/10.1073/pnas.79.8.2554}.
+
+\bibitem[\citeproctext]{ref-hopfield-1984-graded-response}
+Hopfield, J. J. 1984. {``{Neurons with graded response have collective
+computational properties like those of two-state neurons}.''}
+\emph{Proceedings of the National Academy of Sciences} 81 (10):
+3088--92. \url{https://doi.org/10.1073/pnas.81.10.3088}.
 
 \bibitem[\citeproctext]{ref-huang-2023-real-time-macro}
 Huang, Dashan, Fuwei Jiang, Kunpeng Li, Guoshi Tong, and Guofu Zhou.
@@ -10936,6 +11693,12 @@ Nonhomogeneous {Poisson} Processes by Thinning.''} \emph{Naval Research
 Logistics Quarterly} 26 (3): 403--13.
 \url{https://doi.org/10.1002/nav.3800260304}.
 
+\bibitem[\citeproctext]{ref-lillicrap-2016-feedback-alignment}
+Lillicrap, Timothy P., Daniel Cownden, Douglas B. Tweed, and Colin J.
+Akerman. 2016. {``{Random synaptic feedback weights support error
+backpropagation for deep learning}.''} \emph{Nature Communications} 7
+(1): 13276. \url{https://doi.org/10.1038/ncomms13276}.
+
 \bibitem[\citeproctext]{ref-ma-2025-comprehensive-modeling-approaches}
 Ma, Jiangqin, and Erfan Mahmoudinia. 2025. {``Comprehensive Modeling
 Approaches for Forecasting {Bitcoin} Transaction Fees: A Comparative
@@ -10946,6 +11709,14 @@ Study.''} \emph{2025 Crypto Valley Conference (CVC)}, 27--39.
 Malladi, Rama K. 2026. {``{Regime vs. shock: A machine learning approach
 to the market timing puzzle}.''} \emph{International Review of Financial
 Analysis} 117: 105252. \url{https://doi.org/10.1016/j.irfa.2026.105252}.
+
+\bibitem[\citeproctext]{ref-mcclelland-1995-complementary-learning}
+McClelland, James L., Bruce L. McNaughton, and Randall C. O'Reilly.
+1995. {``{Why there are complementary learning systems in the
+hippocampus and neocortex: Insights from the successes and failures of
+connectionist models of learning and memory}.''} \emph{Psychological
+Review} 102 (3): 419--57.
+\url{https://doi.org/10.1037/0033-295X.102.3.419}.
 
 \bibitem[\citeproctext]{ref-merton-1974-pricing-corporate-debt}
 Merton, Robert C. 1974. {``On the Pricing of Corporate Debt: The Risk
@@ -10969,6 +11740,11 @@ Madeleine Gibescu, and Antonio Liotta. 2018. {``{Scalable training of
 artificial neural networks with adaptive sparse connectivity inspired by
 network science}.''} \emph{Nature Communications} 9 (1).
 \url{https://doi.org/10.1038/s41467-018-04316-3}.
+
+\bibitem[\citeproctext]{ref-moody-2001-direct-reinforcement}
+Moody, J., and M. Saffell. 2001. {``{Learning to trade via direct
+reinforcement}.''} \emph{IEEE Transactions on Neural Networks} 12 (4):
+875--89. \url{https://doi.org/10.1109/72.935097}.
 
 \bibitem[\citeproctext]{ref-moreira-2017-volatility-managed}
 Moreira, Alan, and Tyler Muir. 2017. {``{Volatility-Managed
@@ -11044,6 +11820,11 @@ Pesaran, M. Hashem, and Allan Timmermann. 1992. {``{A Simple
 Nonparametric Test of Predictive Performance}.''} \emph{Journal of
 Business \& Economic Statistics} 10 (4): 461--65.
 \url{https://doi.org/10.1080/07350015.1992.10509922}.
+
+\bibitem[\citeproctext]{ref-pineda-1987-recurrent}
+Pineda, Fernando J. 1987. {``{Generalization of back-propagation to
+recurrent neural networks}.''} \emph{Physical Review Letters} 59 (19):
+2229--32. \url{https://doi.org/10.1103/PhysRevLett.59.2229}.
 
 \bibitem[\citeproctext]{ref-bip-0054-consensus-cleanup}
 Poinsot, Antoine, and Matt Corallo. 2024. \emph{{BIP 54}: Consensus
@@ -11166,6 +11947,12 @@ Securities and Exchange Commission Release No. 34-103571 (July 29,
 White, Halbert. 2000. {``{A Reality Check for Data Snooping}.''}
 \emph{Econometrica} 68 (5): 1097--126.
 \url{https://doi.org/10.1111/1468-0262.00152}.
+
+\bibitem[\citeproctext]{ref-winston-2020-monotone-equilibrium}
+Winston, Ezra, and J. Zico Kolter. 2020. {``{Monotone operator
+equilibrium networks}.''} \emph{Advances in Neural Information
+Processing Systems} 33: 10718--28.
+\url{https://proceedings.neurips.cc/paper_files/paper/2020/hash/798d1c2813cbdf8bcdb388db0e32d496-Abstract.html}.
 
 \bibitem[\citeproctext]{ref-yaish-2023-correct-cryptocurrency-asic-pricing}
 Yaish, Aviv, and Aviv Zohar. 2023. {``Correct Cryptocurrency {ASIC}

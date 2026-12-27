@@ -2,11 +2,11 @@
 title: "PoW Security Models figure renderer"
 document_type: "readme"
 status: "current"
-version: "0.12.0"
+version: "0.13.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-24"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
@@ -22,6 +22,7 @@ Run these commands from the repository root with `uv` installed. The lock select
 export UV_PROJECT_ENVIRONMENT="$PWD/scratch/figures-venv"
 export PYTHONDONTWRITEBYTECODE=1
 uv run --project programs/python --locked python programs/python/figures.py --output scratch/figures
+uv run --project programs/python --locked python programs/python/figures_coupled_nn.py --output scratch/figures
 uv run --project programs/python --locked pytest programs/python
 ```
 
@@ -35,6 +36,8 @@ Table 1 describes the helper and its checks.
 |---|---|
 | [figures.py](figures.py) | Matplotlib renderer for the paper |
 | [test_figures.py](test_figures.py) | Input integrity and vector output checks |
+| [figures_coupled_nn.py](figures_coupled_nn.py) | Deterministic vector renderer for Round 20 Appendix F plates `study-104`--`study-106` |
+| [test_figures_coupled_nn.py](test_figures_coupled_nn.py) | Vector, determinism, and numerical alignment checks for plates `study-104`--`study-106` |
 | [forecast.py](forecast.py) | Daily forecasts of price swings, falls, fees, volume, the daily span and the next difficulty change, their scoring and their evaluation |
 | [test_forecast.py](test_forecast.py) | Known answers, no look-ahead, bad input, and scoring rules of the forecasts |
 | [trade_signal.py](trade_signal.py) | Instruction to buy, sell or hold Bitcoin, world shares or Treasury bills, from the joint model of the paper, and its record since 2020 |

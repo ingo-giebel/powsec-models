@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.105.0"
+version: "0.106.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.120.0`) to record the `159`-page `paper.pdf`, `110` governed vector figures (`study-104`–`study-106`), `134` BibTeX entries (`132` cited), and dedicated Appendix F (`#sec-app-coupled-nn`) on the Round 20 safe-Rust coupled cyclic dual-network experiment.
 
 ## CHG-20261227-001
 
