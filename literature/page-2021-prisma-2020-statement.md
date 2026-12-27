@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The PRISMA 2020 statement: an updated guide
 
 ## 1. Citation
 
-Page, M. J., McKenzie, J. E., Bossuyt, P. M., Boutron, I., Hoffmann, T., Mulrow, C. D., ... Shamseer, L. (2021). *The PRISMA 2020 statement: an updated guideline for reporting systematic reviews*. BMJ. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1136/bmj.n71).
+Page, M. J., McKenzie, J. E., Bossuyt, P. M., Boutron, I., Hoffmann, T. C., Mulrow, C. D., Shamseer, L., Tetzlaff, J. M., Akl, E. A., Brennan, S. E., Chou, R., Glanville, J., Grimshaw, J. M., Hróbjartsson, A., Lalu, M. M., Li, T., Loder, E. W., Mayo-Wilson, E., McDonald, S., ... Moher, D. (2021). *The PRISMA 2020 statement: an updated guideline for reporting systematic reviews*. BMJ, *372*, n71. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1136/bmj.n71).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,7 +31,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "The PRISMA 2020 statement: an updated guideline for reporting systematic reviews",
   "author": [
     {
-      "given": "Matthew James",
+      "given": "Matthew J.",
       "family": "Page"
     },
     {
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Boutron"
     },
     {
-      "given": "Tammy",
+      "given": "Tammy C.",
       "family": "Hoffmann"
     },
     {
@@ -59,7 +59,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Shamseer"
     },
     {
-      "given": "Jennifer",
+      "given": "Jennifer M.",
       "family": "Tetzlaff"
     },
     {
@@ -67,8 +67,72 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Akl"
     },
     {
-      "given": "Sue",
+      "given": "Sue E.",
       "family": "Brennan"
+    },
+    {
+      "given": "Roger",
+      "family": "Chou"
+    },
+    {
+      "given": "Julie",
+      "family": "Glanville"
+    },
+    {
+      "given": "Jeremy M.",
+      "family": "Grimshaw"
+    },
+    {
+      "given": "Asbjørn",
+      "family": "Hróbjartsson"
+    },
+    {
+      "given": "Manoj M.",
+      "family": "Lalu"
+    },
+    {
+      "given": "Tianjing",
+      "family": "Li"
+    },
+    {
+      "given": "Elizabeth W.",
+      "family": "Loder"
+    },
+    {
+      "given": "Evan",
+      "family": "Mayo-Wilson"
+    },
+    {
+      "given": "Steve",
+      "family": "McDonald"
+    },
+    {
+      "given": "Luke A.",
+      "family": "McGuinness"
+    },
+    {
+      "given": "Lesley A.",
+      "family": "Stewart"
+    },
+    {
+      "given": "James",
+      "family": "Thomas"
+    },
+    {
+      "given": "Andrea C.",
+      "family": "Tricco"
+    },
+    {
+      "given": "Vivian A.",
+      "family": "Welch"
+    },
+    {
+      "given": "Penny",
+      "family": "Whiting"
+    },
+    {
+      "given": "David",
+      "family": "Moher"
     }
   ],
   "container-title": "BMJ",
@@ -89,7 +153,9 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     ]
   },
   "URL": "https://doi.org/10.1136/bmj.n71",
-  "DOI": "10.1136/bmj.n71"
+  "DOI": "10.1136/bmj.n71",
+  "volume": "372",
+  "page": "n71"
 }
 ```
 
@@ -103,4 +169,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1136/bmj.n71`, OpenAlex `W31186
 
 Assigned evaluation status **Tier S** (composite score `99/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
 
-Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Page et al. (2021) BMJ PRISMA 2020 reporting standard governing this M1 systematic prior-art evaluation. Pillar methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Page et al. (2021) BMJ PRISMA 2020 reporting standard governing this M1 systematic prior-art evaluation. Pillar methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.

@@ -2,7 +2,7 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.7.0"
+version: "0.8.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261227-005
+
+```yaml
+id: "CHG-20261227-005"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "changed"
+scope:
+  - "literature"
+breaking: false
+```
+
+Executes review cleanup (`D-07` Option A): prefixes all `1,094` repeated topic-level pillar paragraphs as `Topic inclusion rationale (pillar scope, not an individual claim of this source)`; removes `49` uncited off-domain keyword collisions (`1,161 -> 1,112` screened `M1` records); adds `15` registry-verified curated post-`M1` records (`48` curated post-`M1` records tracked separately from `1,112` `M1` records and `26` seeded standards = `1,186` active records); discloses the `1,200`-character upstream registry abstract preview truncation (`493` originally admitted, `460` remaining); normalizes `16` remaining `Scholarly Publication` placeholder venues, mangled author names (`Steele Jr.`, `Huanliang Xiong`, `Devansh Reddy`, `Olena Melnikov`, `Oleksiy V. Klymenko`, `Anastasiia Smirnova`, `Mykhailo Kuzheliev`, `Thomas Hardjono`, `Bank for International Settlements`), working-paper-versus-journal-DOI years (`Shleifer 1997`, `Ben-David 2018`, `Saltelli 2010`, `Gourio 2013`, `Kasahara 2019`, `Grunspan 2018`, `Angeris 2025`), and `F-40` bibliography records (complete `26`-author list on `page-2021-prisma-2020-statement`, `BIP 54` `2025-04-11`, exact SEC Release `34-103571` title, and `6` volume publication years); and updates `zhang-2020-deep-learning-portfolio-optimization`, `watkins-1992-q-learning`, `kupiec-1995-techniques-verifying-accuracy`, `acerbi-2014-backtesting-expected-shortfall`, and [README](README.md) (`0.6.0`).
 
 ## CHG-20261227-004
 

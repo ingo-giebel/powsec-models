@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.48.0"
+version: "0.49.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261227-004
+
+```yaml
+id: "CHG-20261227-004"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "paper/paper.qmd"
+  - "paper/references.bib"
+breaking: false
+```
+
+Corrects citations, bibliography metadata, and PRISMA register counts (`F-18`–`F-21`, `F-39`–`F-40`): aligns `paper/references.bib` (`157` entries, all `157` cited; removes `2` uncited entries, fixes `6` volume publication years, sets `BIP 54` to `2025`, restores the exact SEC Release `34-103571` Bitcoin/Ether title, adds all `26` PRISMA 2020 authors, upgrades `Evci`/`Hoefler`/`Sagawa` to ICML/JMLR/ICLR published editions, and adds `Fukushima 1980`, `Gers et al. 2000`, `Sullivan, Timmermann, & White 1999`, and `Hudson & Urquhart 2021`); corrects prior-art mechanism and risk-citation statements in `paper/paper.qmd`; and synchronizes screened `M1` (`1,112`), separate curated post-`M1` (`48`), seeded (`26`), and total active register (`1,186`) counts with `1,200`-character preview truncation disclosure.
 
 ## CHG-20261227-003
 

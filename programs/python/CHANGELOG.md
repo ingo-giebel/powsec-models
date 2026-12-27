@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.32.0"
+version: "0.33.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261227-004
+
+```yaml
+id: "CHG-20261227-004"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "test"
+scope:
+  - "programs/python/test_literature_register.py"
+  - "programs/python/README.md"
+breaking: false
+```
+
+Adds [test_literature_register.py](test_literature_register.py) and indexes it in [README](README.md) (`0.14.0`) to enforce zero unlabeled duplicate contribution paragraphs, clean CSL-JSON author/venue/DOI-year metadata (with explicit negative test cases), exact corpus count parity across `literature/`, `literature/README.md`, `concept/PRIOR-ART-EVALUATION.md`, and `paper/paper.qmd`, and `100%` citation parity with `paper/references.bib`.
 
 ## CHG-20261227-003
 

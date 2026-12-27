@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Optimal trading strategy and supply/demand 
 
 ## 1. Citation
 
-Obizhaeva, A. A., & Wang, J. (2012). *Optimal trading strategy and supply/demand dynamics*. Journal of Financial Markets. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.finmar.2012.09.001).
+Obizhaeva, A. A., & Wang, J. (2013). *Optimal trading strategy and supply/demand dynamics*. Journal of Financial Markets, *16*(1), 1-32. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.finmar.2012.09.001).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "issued": {
     "date-parts": [
       [
-        2012
+        2013
       ]
     ]
   },
@@ -57,7 +57,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     ]
   },
   "URL": "https://doi.org/10.1016/j.finmar.2012.09.001",
-  "DOI": "10.1016/j.finmar.2012.09.001"
+  "DOI": "10.1016/j.finmar.2012.09.001",
+  "volume": "16",
+  "issue": "1",
+  "page": "1-32"
 }
 ```
 
@@ -71,4 +74,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.finmar.2012.09.001`, Ope
 
 Assigned evaluation status **Tier S** (composite score `97/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `23/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P06`** (*Market Microstructure, Order-Book Resilience, and Fire-Sale Liquidation Cascades*), supporting **Engine 5a (Transient/permanent market impact, resilience decay, and OTC buffer depletion)** across **M1, M2 (Gate M2.3), M3, M4**.
 
-Parameterizes linear permanent and nonlinear/transient order-book price impact, exponentially replenishing market depth, funding-to-market liquidity spirals, and endogenous distressed-selling feedback across fragmented spot and derivative venues. Specific anchor note: Obizhaeva & Wang (2013) limit-order-book exponential resilience recovery after block trades. Pillar methodological boundary: Empirical impact coefficients calibrated in tranquil equity or FX regimes underestimate depth evaporation during 24/7 weekend crypto deleveraging unless coupled to state-dependent resilience decay.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Parameterizes linear permanent and nonlinear/transient order-book price impact, exponentially replenishing market depth, funding-to-market liquidity spirals, and endogenous distressed-selling feedback across fragmented spot and derivative venues. Specific anchor note: Obizhaeva & Wang (2013) limit-order-book exponential resilience recovery after block trades. Pillar methodological boundary: Empirical impact coefficients calibrated in tranquil equity or FX regimes underestimate depth evaporation during 24/7 weekend crypto deleveraging unless coupled to state-dependent resilience decay.

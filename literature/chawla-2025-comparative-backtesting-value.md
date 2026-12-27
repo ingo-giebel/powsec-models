@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Comparative Backtesting of Value-at-Risk an
 
 ## 1. Citation
 
-Chawla, A. (2025). *Comparative Backtesting of Value-at-Risk and Expected Shortfall Models Across the US, UK, and India (2005–2025)*. Scholarly Publication. Retrieved December 7, 2026, from [primary source](https://doi.org/10.38124/ijisrt/25aug1095).
+Chawla, A. (2025). *Comparative Backtesting of Value-at-Risk and Expected Shortfall Models Across the US, UK, and India (2005–2025)*. International Journal of Innovative Science and Research Technology. Retrieved December 7, 2026, from [primary source](https://doi.org/10.38124/ijisrt/25aug1095).
 
 ## 2. Canonical CSL-JSON
 
@@ -28,14 +28,14 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 {
   "id": "chawla-2025-comparative-backtesting-value",
   "type": "article-journal",
-  "title": "Comparative Backtesting of Value-at-Risk and Expected Shortfall Models Across the US, UK, and India (2005\u20132025)",
+  "title": "Comparative Backtesting of Value-at-Risk and Expected Shortfall Models Across the US, UK, and India (2005–2025)",
   "author": [
     {
       "given": "Attharva",
       "family": "Chawla"
     }
   ],
-  "container-title": "Scholarly Publication",
+  "container-title": "International Journal of Innovative Science and Research Technology",
   "issued": {
     "date-parts": [
       [
@@ -67,4 +67,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.38124/ijisrt/25aug1095`, OpenAl
 
 Assigned evaluation status **Tier A** (composite score `74/100`: methodological rigor `21/25`, coupled-model relevance `17/25`, citation authority `11/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting **M3 Out-of-Sample Backtest Harness & Early-Warning Scorecard** across **M1 (Point-in-time vintages), M3, M4**.
 
-Provides strictly proper probabilistic scoring rules (CRPS, Brier, logarithmic score), conditional and unconditional tail-risk coverage tests (VaR/Expected Shortfall joint elicitability), predictive accuracy comparison tests, and look-ahead-free point-in-time data-vintage discipline. Pillar methodological boundary: Asymptotic predictive-comparison p-values have finite-sample size distortions over short stress windows (Feb-Dec 2026) with serially correlated overlapping epoch horizons, requiring block-aware inference.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Provides strictly proper probabilistic scoring rules (CRPS, Brier, logarithmic score), conditional and unconditional tail-risk coverage tests (VaR/Expected Shortfall joint elicitability), predictive accuracy comparison tests, and look-ahead-free point-in-time data-vintage discipline. Pillar methodological boundary: Asymptotic predictive-comparison p-values have finite-sample size distortions over short stress windows (Feb-Dec 2026) with serially correlated overlapping epoch horizons, requiring block-aware inference.

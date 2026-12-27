@@ -6,7 +6,7 @@ version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Parallel Reproducible Summation* within the
 
 ## 1. Citation
 
-Demmel, J. W., & Nguyen, H. D. (2014). *Parallel Reproducible Summation*. IEEE Transactions on Computers. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/tc.2014.2345391).
+Demmel, J. W., & Nguyen, H. D. (2015). *Parallel Reproducible Summation*. IEEE Transactions on Computers, *64*(7), 2060-2070. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1109/tc.2014.2345391).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "issued": {
     "date-parts": [
       [
-        2014
+        2015
       ]
     ]
   },
@@ -57,7 +57,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     ]
   },
   "URL": "https://doi.org/10.1109/tc.2014.2345391",
-  "DOI": "10.1109/tc.2014.2345391"
+  "DOI": "10.1109/tc.2014.2345391",
+  "volume": "64",
+  "issue": "7",
+  "page": "2060-2070"
 }
 ```
 
@@ -71,4 +74,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1109/tc.2014.2345391`, OpenAlex
 
 Assigned evaluation status **Tier S** (composite score `90/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `21/25`, openness and reproducibility `20/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
 
-Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Demmel & Nguyen (IEEE Trans. Computers 2015; conference precursor at ARITH 2013, DOI 10.1109/arith.2013.9) order-invariant reproducible floating-point summation algorithms eliminating parallel reduction drift. Pillar methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Demmel & Nguyen (IEEE Trans. Computers 2015; conference precursor at ARITH 2013, DOI 10.1109/arith.2013.9) order-invariant reproducible floating-point summation algorithms eliminating parallel reduction drift. Pillar methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.

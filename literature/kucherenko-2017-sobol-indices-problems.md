@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Sobol' indices for problems defined in non-
 
 ## 1. Citation
 
-Kucherenko, S. S., Victorovich, K. O., & Shah, N. (2017). *Sobol' indices for problems defined in non-rectangular domains*. Reliability Engineering & System Safety. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.ress.2017.06.001).
+Kucherenko, S. S., Klymenko, O. V., & Shah, N. (2017). *Sobol' indices for problems defined in non-rectangular domains*. Reliability Engineering & System Safety. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.ress.2017.06.001).
 
 ## 2. Canonical CSL-JSON
 
@@ -35,8 +35,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Kucherenko"
     },
     {
-      "given": "Klymenko Oleksiy",
-      "family": "Victorovich"
+      "given": "Oleksiy V.",
+      "family": "Klymenko"
     },
     {
       "given": "Nilay",
@@ -75,4 +75,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.ress.2017.06.001`, arXiv
 
 Assigned evaluation status **Tier A** (composite score `72/100`: methodological rigor `21/25`, coupled-model relevance `13/25`, citation authority `15/25`, openness and reproducibility `23/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P08`** (*Quasi-Monte Carlo, Scrambled Sobol Nets, and Global Sensitivity Analysis*), supporting **Simulation Runner & Bijective RQMC Sobol Variance-Attribution Analyzer** across **M2 (Gate M2.4), M4**.
 
-Governs power-of-two Sobol (t,m,s)-net construction with high-dimensional direction numbers, independent Owen nested uniform scrambles for confidence-interval estimation, and Saltelli/Jansen first-order and total-effect variance-based sensitivity estimators. Pillar methodological boundary: Discontinuous barrier, liquidation, and soft-fork indicator payoffs lack smooth bounded Hardy-Krause variation, so smooth-integrand O(N^-3/2) convergence rates cannot be assumed without empirical replicate CIs.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Governs power-of-two Sobol (t,m,s)-net construction with high-dimensional direction numbers, independent Owen nested uniform scrambles for confidence-interval estimation, and Saltelli/Jansen first-order and total-effect variance-based sensitivity estimators. Pillar methodological boundary: Discontinuous barrier, liquidation, and soft-fork indicator payoffs lack smooth bounded Hardy-Krause variation, so smooth-integrand O(N^-3/2) convergence rates cannot be assumed without empirical replicate CIs.

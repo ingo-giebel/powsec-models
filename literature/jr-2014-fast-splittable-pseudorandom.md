@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Fast splittable pseudorandom number generat
 
 ## 1. Citation
 
-Jr., G. L. S., Lea, D., & Flood, C. H. (2014). *Fast splittable pseudorandom number generators*. Conference on Object-Oriented Programming Systems, Languages, and Applications. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1145/2660193.2660195).
+Steele, G. L., Jr., Lea, D., & Flood, C. H. (2014). *Fast splittable pseudorandom number generators*. Conference on Object-Oriented Programming Systems, Languages, and Applications. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1145/2660193.2660195).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,12 +27,13 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "jr-2014-fast-splittable-pseudorandom",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Fast splittable pseudorandom number generators",
   "author": [
     {
-      "given": "Guy Lewis Steele",
-      "family": "Jr."
+      "given": "Guy L.",
+      "family": "Steele",
+      "suffix": "Jr."
     },
     {
       "given": "Doug",
@@ -75,4 +76,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/2660193.2660195`, OpenAlex
 
 Assigned evaluation status **Tier S** (composite score `90/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `21/25`, openness and reproducibility `20/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P10`** (*Reproducible Simulation Engineering, Counter-Based PRNGs, and Evidentiary Quality*), supporting **Deterministic Rust Execution Core, ChaCha20 Stream Partitioning, and Corpus Governance** across **M0, M1, M2 (Gates M2.1 & M2.4), M4**.
 
-Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Steele-Lea-Flood OOPSLA'14 SplitMix fast splittable pseudorandom number generators. Pillar methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Ensures platform-independent deterministic floating-point reductions, collision-free cryptographic (path, stage, step) counter-based random-stream partitioning, numerical stability in log-space summations, and rigorous citation-pathology / replication screening. Specific anchor note: Steele-Lea-Flood OOPSLA'14 SplitMix fast splittable pseudorandom number generators. Pillar methodological boundary: Bitwise deterministic replay proves implementation reproducibility conditional on a specified model and dataset digest, not external validity of structural economic assumptions.

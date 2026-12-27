@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The Limits of Arbitrage* within the Milesto
 
 ## 1. Citation
 
-Shleifer, A., & Vishny, R. W. (1995). *The Limits of Arbitrage*. The Journal of Finance. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1111/j.1540-6261.1997.tb03807.x).
+Shleifer, A., & Vishny, R. W. (1997). *The Limits of Arbitrage*. The Journal of Finance, *52*(1), 35-55. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1111/j.1540-6261.1997.tb03807.x).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "issued": {
     "date-parts": [
       [
-        1995
+        1997
       ]
     ]
   },
@@ -57,7 +57,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     ]
   },
   "URL": "https://doi.org/10.1111/j.1540-6261.1997.tb03807.x",
-  "DOI": "10.1111/j.1540-6261.1997.tb03807.x"
+  "DOI": "10.1111/j.1540-6261.1997.tb03807.x",
+  "volume": "52",
+  "issue": "1",
+  "page": "35-55"
 }
 ```
 
@@ -71,4 +74,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1111/j.1540-6261.1997.tb03807.x
 
 Assigned evaluation status **Tier S** (composite score `99/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P06`** (*Market Microstructure, Order-Book Resilience, and Fire-Sale Liquidation Cascades*), supporting **Engine 5a (Transient/permanent market impact, resilience decay, and OTC buffer depletion)** across **M1, M2 (Gate M2.3), M3, M4**.
 
-Parameterizes linear permanent and nonlinear/transient order-book price impact, exponentially replenishing market depth, funding-to-market liquidity spirals, and endogenous distressed-selling feedback across fragmented spot and derivative venues. Specific anchor note: Shleifer & Vishny (1997) JF limits of arbitrage under capital redemptions during extreme dislocations. Pillar methodological boundary: Empirical impact coefficients calibrated in tranquil equity or FX regimes underestimate depth evaporation during 24/7 weekend crypto deleveraging unless coupled to state-dependent resilience decay.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Parameterizes linear permanent and nonlinear/transient order-book price impact, exponentially replenishing market depth, funding-to-market liquidity spirals, and endogenous distressed-selling feedback across fragmented spot and derivative venues. Specific anchor note: Shleifer & Vishny (1997) JF limits of arbitrage under capital redemptions during extreme dislocations. Pillar methodological boundary: Empirical impact coefficients calibrated in tranquil equity or FX regimes underestimate depth evaporation during 24/7 weekend crypto deleveraging unless coupled to state-dependent resilience decay.

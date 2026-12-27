@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Multidimensional Blockchain Fees Are (Essen
 
 ## 1. Citation
 
-Angeris, G., Diamandis, T., & Moallemi, C. C. (2024). *Multidimensional Blockchain Fees Are (Essentially) Optimal*. DROPS (Schloss Dagstuhl – Leibniz Center for Informatics). Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2025.24).
+Angeris, G., Diamandis, T., & Moallemi, C. C. (2025). *Multidimensional Blockchain Fees Are (Essentially) Optimal*. LIPIcs, Volume 354, AFT 2025, 24:1-24:23. Retrieved December 7, 2026, from [primary source](https://doi.org/10.4230/lipics.aft.2025.24).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "angeris-2024-multidimensional-blockchain",
-  "type": "article-journal",
+  "type": "paper-conference",
   "title": "Multidimensional Blockchain Fees Are (Essentially) Optimal",
   "author": [
     {
@@ -43,11 +43,11 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Moallemi"
     }
   ],
-  "container-title": "DROPS (Schloss Dagstuhl \u2013 Leibniz Center for Informatics)",
+  "container-title": "LIPIcs, Volume 354, AFT 2025",
   "issued": {
     "date-parts": [
       [
-        2024
+        2025
       ]
     ]
   },
@@ -61,7 +61,8 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     ]
   },
   "URL": "https://doi.org/10.4230/lipics.aft.2025.24",
-  "DOI": "10.4230/lipics.aft.2025.24"
+  "DOI": "10.4230/lipics.aft.2025.24",
+  "page": "24:1-24:23"
 }
 ```
 
@@ -75,4 +76,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.4230/lipics.aft.2025.24`, arXiv
 
 Assigned evaluation status **Tier A** (composite score `76/100`: methodological rigor `21/25`, coupled-model relevance `14/25`, citation authority `16/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P04`** (*Mempool Congestion, Transaction-Fee Auctions, and Blockspace Demand*), supporting **Engine 4 (Priority-tiered mempool queue, fee-eviction floor, and soft-fork demand shocks)** across **M1, M2 (Gate M2.2), M3**.
 
-Specifies queueing-theoretic congestion equilibria, generalized first-price fee bidding by impatient users, non-monetary inscription/token blockspace demand shifts, and endogenous fee-revenue stabilization during block-interval dilation. Pillar methodological boundary: Steady-state queueing approximations assume stationary arrival intensities and can overestimate short-horizon fee rescue if demand evaporates or shifts off-chain during macro liquidity panics.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Specifies queueing-theoretic congestion equilibria, generalized first-price fee bidding by impatient users, non-monetary inscription/token blockspace demand shifts, and endogenous fee-revenue stabilization during block-interval dilation. Pillar methodological boundary: Steady-state queueing approximations assume stationary arrival intensities and can overestimate short-horizon fee rescue if demand evaporates or shifts off-chain during macro liquidity panics.

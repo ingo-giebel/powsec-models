@@ -6,7 +6,7 @@ version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Forecasting and Oracle Efficient Econometri
 
 ## 1. Citation
 
-Kock, A. B. (2011). *Forecasting and Oracle Efficient Econometrics*. Scholarly Publication. Retrieved December 7, 2026, from [primary source](https://pure.au.dk/portal/en/publications/68bf3c32-5a2e-4546-9650-6048ca585ba7).
+Kock, A. B. (2011). *Forecasting and Oracle Efficient Econometrics*. Aarhus University, School of Economics and Management PhD Theses (2011-4). Retrieved December 7, 2026, from [primary source](https://pure.au.dk/portal/en/publications/68bf3c32-5a2e-4546-9650-6048ca585ba7).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "kock-2011-forecasting-oracle-efficient",
-  "type": "article-journal",
+  "type": "thesis",
   "title": "Forecasting and Oracle Efficient Econometrics",
   "author": [
     {
@@ -35,7 +35,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Kock"
     }
   ],
-  "container-title": "Scholarly Publication",
+  "container-title": "Aarhus University, School of Economics and Management PhD Theses (2011-4)",
   "issued": {
     "date-parts": [
       [
@@ -66,4 +66,4 @@ Verified on `2026-12-07` via `OpenAlex` (OpenAlex `W4412322193`). Inspected abst
 
 Assigned evaluation status **Tier B** (composite score `61/100`: methodological rigor `21/25`, coupled-model relevance `13/25`, citation authority `8/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting **M3 Out-of-Sample Backtest Harness & Early-Warning Scorecard** across **M1 (Point-in-time vintages), M3, M4**.
 
-Provides strictly proper probabilistic scoring rules (CRPS, Brier, logarithmic score), conditional and unconditional tail-risk coverage tests (VaR/Expected Shortfall joint elicitability), predictive accuracy comparison tests, and look-ahead-free point-in-time data-vintage discipline. Pillar methodological boundary: Asymptotic predictive-comparison p-values have finite-sample size distortions over short stress windows (Feb-Dec 2026) with serially correlated overlapping epoch horizons, requiring block-aware inference.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Provides strictly proper probabilistic scoring rules (CRPS, Brier, logarithmic score), conditional and unconditional tail-risk coverage tests (VaR/Expected Shortfall joint elicitability), predictive accuracy comparison tests, and look-ahead-free point-in-time data-vintage discipline. Pillar methodological boundary: Asymptotic predictive-comparison p-values have finite-sample size distortions over short stress windows (Feb-Dec 2026) with serially correlated overlapping epoch horizons, requiring block-aware inference.

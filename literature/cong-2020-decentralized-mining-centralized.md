@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Decentralized Mining in Centralized Pools* 
 
 ## 1. Citation
 
-Cong, L. W., He, Z., & Li, J. (2020). *Decentralized Mining in Centralized Pools*. Review of Financial Studies. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1093/rfs/hhaa040).
+Cong, L. W., He, Z., & Li, J. (2021). *Decentralized Mining in Centralized Pools*. The Review of Financial Studies, *34*(3), 1191-1235. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1093/rfs/hhaa040).
 
 ## 2. Canonical CSL-JSON
 
@@ -43,11 +43,11 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Li"
     }
   ],
-  "container-title": "Review of Financial Studies",
+  "container-title": "The Review of Financial Studies",
   "issued": {
     "date-parts": [
       [
-        2020
+        2021
       ]
     ]
   },
@@ -61,7 +61,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     ]
   },
   "URL": "https://doi.org/10.1093/rfs/hhaa040",
-  "DOI": "10.1093/rfs/hhaa040"
+  "DOI": "10.1093/rfs/hhaa040",
+  "volume": "34",
+  "issue": "3",
+  "page": "1191-1235"
 }
 ```
 
@@ -75,4 +78,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/rfs/hhaa040`, OpenAlex `W3
 
 Assigned evaluation status **Tier S** (composite score `99/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P02`** (*Adversarial Mining, Pool Centralization, and Soft-Fork Governance*), supporting **Engine 3 (Entity-adjusted mining-pool concentration, Stratum V2, and BIP signaling)** across **M1, M2 (Gate M2.2), M4**.
 
-Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Cong, He, & Li (2021, RFS) equilibrium risk-sharing and fee-setting dynamics of decentralized miners in centralized pools (distinct from ASIC hardware capex concentration). Pillar methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Quantifies incentive-compatibility thresholds under selfish/stubborn mining, bribery, feather-forking, network-layer eclipse/routing delays, entity-consolidated pool Herfindahl-Hirschman Index (HHI) exposure, Stratum V2 Job Declaration template dispersion, and contentious soft-fork signaling. Specific anchor note: Cong, He, & Li (2021, RFS) equilibrium risk-sharing and fee-setting dynamics of decentralized miners in centralized pools (distinct from ASIC hardware capex concentration). Pillar methodological boundary: Single-game Markov decision process thresholds typically hold exchange rates, fee backlogs, and pool operator balance-sheet distress fixed, requiring explicit coupling to Engines 2, 4, and 5.

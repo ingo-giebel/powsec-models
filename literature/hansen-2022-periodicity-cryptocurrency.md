@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Periodicity in Cryptocurrency Volatility an
 
 ## 1. Citation
 
-Hansen, P. R., Kim, C., & Kimbrough, W. (2022). *Periodicity in Cryptocurrency Volatility and Liquidity*. Journal of Financial Econometrics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1093/jjfinec/nbac034).
+Hansen, P. R., Kim, C., & Kimbrough, W. (2024). *Periodicity in Cryptocurrency Volatility and Liquidity*. Journal of Financial Econometrics, *22*(1), 224-251. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1093/jjfinec/nbac034).
 
 ## 2. Canonical CSL-JSON
 
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "issued": {
     "date-parts": [
       [
-        2022
+        2024
       ]
     ]
   },
@@ -61,7 +61,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     ]
   },
   "URL": "https://doi.org/10.1093/jjfinec/nbac034",
-  "DOI": "10.1093/jjfinec/nbac034"
+  "DOI": "10.1093/jjfinec/nbac034",
+  "volume": "22",
+  "issue": "1",
+  "page": "224-251"
 }
 ```
 
@@ -75,4 +78,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1093/jjfinec/nbac034`, arXiv `2
 
 Assigned evaluation status **Tier A** (composite score `78/100`: methodological rigor `21/25`, coupled-model relevance `14/25`, citation authority `18/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P06`** (*Market Microstructure, Order-Book Resilience, and Fire-Sale Liquidation Cascades*), supporting **Engine 5a (Transient/permanent market impact, resilience decay, and OTC buffer depletion)** across **M1, M2 (Gate M2.3), M3, M4**.
 
-Parameterizes linear permanent and nonlinear/transient order-book price impact, exponentially replenishing market depth, funding-to-market liquidity spirals, and endogenous distressed-selling feedback across fragmented spot and derivative venues. Pillar methodological boundary: Empirical impact coefficients calibrated in tranquil equity or FX regimes underestimate depth evaporation during 24/7 weekend crypto deleveraging unless coupled to state-dependent resilience decay.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Parameterizes linear permanent and nonlinear/transient order-book price impact, exponentially replenishing market depth, funding-to-market liquidity spirals, and endogenous distressed-selling feedback across fragmented spot and derivative venues. Pillar methodological boundary: Empirical impact coefficients calibrated in tranquil equity or FX regimes underestimate depth evaporation during 24/7 weekend crypto deleveraging unless coupled to state-dependent resilience decay.

@@ -18,7 +18,7 @@ This record registers and evaluates *BIP 54: Consensus Cleanup* within the Miles
 
 ## 1. Citation
 
-Poinsot, A., & Corallo, M. (2024). *BIP 54: Consensus Cleanup*. Bitcoin Improvement Proposals Repository (Status: Complete). Retrieved December 9, 2026, from [primary source](https://raw.githubusercontent.com/bitcoin/bips/master/bip-0054.md).
+Poinsot, A., & Corallo, M. (2025). *BIP 54: Consensus Cleanup*. Bitcoin Improvement Proposals Repository (Status: Complete; Assigned: 2025-04-11). Retrieved December 9, 2026, from [primary source](https://raw.githubusercontent.com/bitcoin/bips/master/bip-0054.md).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,11 +39,13 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Corallo"
     }
   ],
-  "container-title": "Bitcoin Improvement Proposals Repository (Status: Complete)",
+  "container-title": "Bitcoin Improvement Proposals Repository (Status: Complete; Assigned: 2025-04-11)",
   "issued": {
     "date-parts": [
       [
-        2024
+        2025,
+        4,
+        11
       ]
     ]
   },
@@ -70,4 +72,4 @@ Verified on `2026-12-09` via `Protocol Specification` (canonical URL `https://ra
 
 Assigned evaluation status **Tier S** (composite score `93/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `19/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P01`** (*Nakamoto Consensus and Difficulty Adjustment Dynamics*), supporting **Engine 1 (Discrete 2016-block Poisson epoch & retarget dilation)** across **M1, M2 (Gate M2.2), M3**.
 
-Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Canonical consensus-cleanup specification (Status: Complete in bitcoin/bips) constraining each difficulty-period start header to T_N >= T_{N-1} - 7200 seconds and enforcing the Murch-Zawy period-end monotonicity rule (T_last >= T_first) to close the 2015-interval off-by-one timewarp exploit. Source-specific methodological boundary: Normative soft-fork consensus specification bounding retarget-period start timestamps (T_N >= T_{N-1} - 7200 s) and enforcing period-end monotonicity (T_last >= T_first); governs configurable timewarp-mitigation toggle rules rather than pre-activation mainnet block history.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Informs stochastic block-arrival modeling, 2016-block Difficulty Adjustment Algorithm (DAA) response lag, epoch-dilation vulnerability windows under abrupt hashrate drops, timewarp/timestamp bounds, and low-subsidy consensus stability. Specific anchor note: Canonical consensus-cleanup specification (Status: Complete in bitcoin/bips) constraining each difficulty-period start header to T_N >= T_{N-1} - 7200 seconds and enforcing the Murch-Zawy period-end monotonicity rule (T_last >= T_first) to close the 2015-interval off-by-one timewarp exploit. Source-specific methodological boundary: Normative soft-fork consensus specification bounding retarget-period start timestamps (T_N >= T_{N-1} - 7200 s) and enforcing period-end monotonicity (T_last >= T_first); governs configurable timewarp-mitigation toggle rules rather than pre-activation mainnet block history.

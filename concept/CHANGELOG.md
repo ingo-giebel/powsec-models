@@ -2,17 +2,31 @@
 title: "PoW Security Models concept changelog"
 document_type: "changelog"
 status: "current"
-version: "0.22.0"
+version: "0.23.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models concept changelog
 
 This changelog records intentional changes in `concept/` and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "docs"
+scope:
+  - "concept/PRIOR-ART-EVALUATION.md"
+breaking: false
+```
+
+Updates [PRIOR-ART-EVALUATION](PRIOR-ART-EVALUATION.md) (`0.7.0`) for `D-07` Option A literature register cleanup: publishes all `49` excluded off-domain keyword collisions (`73` total out-of-scope exclusions; `1,112` retained `M1` domain records), separates `48` unscreened curated post-`M1` additions from the screened `M1` funnel alongside `26` seeded standards (`1,186` active register records), discloses `1,200`-character upstream registry abstract preview truncation (`493` originally admitted, `460` remaining), and documents explicit topic-inclusion-rationale labeling across `1,094` `M1` records.
 
 ## CHG-20261225-001
 

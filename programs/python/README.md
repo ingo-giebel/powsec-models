@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer"
 document_type: "readme"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -42,6 +42,7 @@ Table 1 describes the helper and its checks.
 | [test_forecast.py](test_forecast.py) | Known answers, no look-ahead, bad input, and scoring rules of the forecasts |
 | [trade_signal.py](trade_signal.py) | Instruction to buy, sell or hold Bitcoin, world shares or Treasury bills, from the joint model of the paper, and its record since 2020 |
 | [test_trade_signal.py](test_trade_signal.py) | Rule, costs, network, stress alarm, value of the calls, no look-ahead and a planted wave |
+| [test_literature_register.py](test_literature_register.py) | Bibliography integrity, literature-register metadata hygiene, duplicate-rationale guard, and corpus count parity checks |
 | [pyproject.toml](pyproject.toml) | Interpreter and dependency requirements |
 | [uv.lock](uv.lock) | Exact package resolutions |
 | [osv-scanner.toml](osv-scanner.toml) | Audit policy with reasoned exceptions for tool packages |

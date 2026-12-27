@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The anatomy of out-of-sample forecasting ac
 
 ## 1. Citation
 
-Borup, D., Philippe, G. C., Rapach, D. E., Christian, M. S. E., & Schwenk-Nebbe, S. (2022). *The anatomy of out-of-sample forecasting accuracy*. Scholarly Publication. Retrieved December 7, 2026, from [primary source](https://doi.org/10.29338/wp2022-16).
+Borup, D., Philippe, G. C., Rapach, D. E., Christian, M. S. E., & Schwenk-Nebbe, S. (2022). *The anatomy of out-of-sample forecasting accuracy*. Federal Reserve Bank of Atlanta Working Papers. Retrieved December 7, 2026, from [primary source](https://doi.org/10.29338/wp2022-16).
 
 ## 2. Canonical CSL-JSON
 
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "borup-2022-anatomy-out-sample",
-  "type": "article-journal",
+  "type": "report",
   "title": "The anatomy of out-of-sample forecasting accuracy",
   "author": [
     {
@@ -43,7 +43,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Rapach"
     },
     {
-      "given": "Montes Sch\u00fctte, Erik",
+      "given": "Montes Schütte, Erik",
       "family": "Christian"
     },
     {
@@ -51,7 +51,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Schwenk-Nebbe"
     }
   ],
-  "container-title": "Scholarly Publication",
+  "container-title": "Federal Reserve Bank of Atlanta Working Papers",
   "issued": {
     "date-parts": [
       [
@@ -83,4 +83,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.29338/wp2022-16`, OpenAlex `W43
 
 Assigned evaluation status **Tier B** (composite score `67/100`: methodological rigor `21/25`, coupled-model relevance `13/25`, citation authority `8/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P09`** (*Strictly Proper Scoring Rules, Tail-Risk Backtesting, and Vintage Econometrics*), supporting **M3 Out-of-Sample Backtest Harness & Early-Warning Scorecard** across **M1 (Point-in-time vintages), M3, M4**.
 
-Provides strictly proper probabilistic scoring rules (CRPS, Brier, logarithmic score), conditional and unconditional tail-risk coverage tests (VaR/Expected Shortfall joint elicitability), predictive accuracy comparison tests, and look-ahead-free point-in-time data-vintage discipline. Pillar methodological boundary: Asymptotic predictive-comparison p-values have finite-sample size distortions over short stress windows (Feb-Dec 2026) with serially correlated overlapping epoch horizons, requiring block-aware inference.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Provides strictly proper probabilistic scoring rules (CRPS, Brier, logarithmic score), conditional and unconditional tail-risk coverage tests (VaR/Expected Shortfall joint elicitability), predictive accuracy comparison tests, and look-ahead-free point-in-time data-vintage discipline. Pillar methodological boundary: Asymptotic predictive-comparison p-values have finite-sample size distortions over short stress windows (Feb-Dec 2026) with serially correlated overlapping epoch horizons, requiring block-aware inference.

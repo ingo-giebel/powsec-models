@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *The Comparison and Analysis of Exchange Tra
 
 ## 1. Citation
 
-Yuan, L., & Zeng, S. (2023). *The Comparison and Analysis of Exchange Traded Funds (ETFs) Return Rates*. Scholarly Publication. Retrieved December 7, 2026, from [primary source](https://doi.org/10.47260/jafb/1324).
+Yuan, L., & Zeng, S. (2023). *The Comparison and Analysis of Exchange Traded Funds (ETFs) Return Rates*. Journal of Applied Finance & Banking. Retrieved December 7, 2026, from [primary source](https://doi.org/10.47260/jafb/1324).
 
 ## 2. Canonical CSL-JSON
 
@@ -39,7 +39,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Zeng"
     }
   ],
-  "container-title": "Scholarly Publication",
+  "container-title": "Journal of Applied Finance & Banking",
   "issued": {
     "date-parts": [
       [
@@ -71,4 +71,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.47260/jafb/1324`, OpenAlex `W43
 
 Assigned evaluation status **Tier A** (composite score `70/100`: methodological rigor `21/25`, coupled-model relevance `15/25`, citation authority `9/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P07`** (*Spot Bitcoin ETFs, Futures Basis Arbitrage, and Corporate BTC Treasury Spirals*), supporting **Engine 5b (Spot ETF AP flows, CME basis/OI unwinds, corporate convertible debt, index exclusion)** across **M1 (ETF & MSTR/index corpus), M2 (Gate M2.3), M3, M4**.
 
-Models authorized-participant (AP) ETF creation/redemption frictions under liquidity mismatch, CME cash-and-carry basis compression, structural corporate credit/convertible-debt waterfalls, and mechanical equity-index exclusion outflows. Pillar methodological boundary: Early post-launch Spot ETF comovement studies do not by themselves identify causal stress outflow elasticities, and contractual unsecured convertible-debt maturities must be distinguished from instantaneous margin-call liquidations.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Models authorized-participant (AP) ETF creation/redemption frictions under liquidity mismatch, CME cash-and-carry basis compression, structural corporate credit/convertible-debt waterfalls, and mechanical equity-index exclusion outflows. Pillar methodological boundary: Early post-launch Spot ETF comovement studies do not by themselves identify causal stress outflow elasticities, and contractual unsecured convertible-debt maturities must be distinguished from instantaneous margin-call liquidations.

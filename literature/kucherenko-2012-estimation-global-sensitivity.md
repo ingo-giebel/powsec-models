@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Estimation of global sensitivity indices fo
 
 ## 1. Citation
 
-Kucherenko, S. S., Tarantola, S., & Annoni, P. (2011). *Estimation of global sensitivity indices for models with dependent variables*. Computer Physics Communications. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.cpc.2011.12.020).
+Kucherenko, S. S., Tarantola, S., & Annoni, P. (2012). *Estimation of global sensitivity indices for models with dependent variables*. Computer Physics Communications, *183*(4), 937-946. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1016/j.cpc.2011.12.020).
 
 ## 2. Canonical CSL-JSON
 
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "issued": {
     "date-parts": [
       [
-        2011
+        2012
       ]
     ]
   },
@@ -61,7 +61,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     ]
   },
   "URL": "https://doi.org/10.1016/j.cpc.2011.12.020",
-  "DOI": "10.1016/j.cpc.2011.12.020"
+  "DOI": "10.1016/j.cpc.2011.12.020",
+  "volume": "183",
+  "issue": "4",
+  "page": "937-946"
 }
 ```
 
@@ -75,4 +78,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1016/j.cpc.2011.12.020`, OpenAl
 
 Assigned evaluation status **Tier S** (composite score `92/100`: methodological rigor `24/25`, coupled-model relevance `25/25`, citation authority `25/25`, openness and reproducibility `18/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P08`** (*Quasi-Monte Carlo, Scrambled Sobol Nets, and Global Sensitivity Analysis*), supporting **Simulation Runner & Bijective RQMC Sobol Variance-Attribution Analyzer** across **M2 (Gate M2.4), M4**.
 
-Governs power-of-two Sobol (t,m,s)-net construction with high-dimensional direction numbers, independent Owen nested uniform scrambles for confidence-interval estimation, and Saltelli/Jansen first-order and total-effect variance-based sensitivity estimators. Specific anchor note: Kucherenko, Tarantola, & Annoni (2012) global variance-based sensitivity indices for correlated economic inputs where independent column swaps create impossible states. Pillar methodological boundary: Discontinuous barrier, liquidation, and soft-fork indicator payoffs lack smooth bounded Hardy-Krause variation, so smooth-integrand O(N^-3/2) convergence rates cannot be assumed without empirical replicate CIs.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Governs power-of-two Sobol (t,m,s)-net construction with high-dimensional direction numbers, independent Owen nested uniform scrambles for confidence-interval estimation, and Saltelli/Jansen first-order and total-effect variance-based sensitivity estimators. Specific anchor note: Kucherenko, Tarantola, & Annoni (2012) global variance-based sensitivity indices for correlated economic inputs where independent column swaps create impossible states. Pillar methodological boundary: Discontinuous barrier, liquidation, and soft-fork indicator payoffs lack smooth bounded Hardy-Krause variation, so smooth-integrand O(N^-3/2) convergence rates cannot be assumed without empirical replicate CIs.

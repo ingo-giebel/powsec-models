@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *Credit Risk and Disaster Risk* within the M
 
 ## 1. Citation
 
-Gourio, F. (2011). *Credit Risk and Disaster Risk*. American Economic Journal Macroeconomics. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1257/mac.5.3.1).
+Gourio, F. (2013). *Credit Risk and Disaster Risk*. American Economic Journal: Macroeconomics, *5*(3), 1-34. Retrieved December 7, 2026, from [primary source](https://doi.org/10.1257/mac.5.3.1).
 
 ## 2. Canonical CSL-JSON
 
@@ -31,15 +31,15 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
   "title": "Credit Risk and Disaster Risk",
   "author": [
     {
-      "given": "Fran\u00e7ois",
+      "given": "François",
       "family": "Gourio"
     }
   ],
-  "container-title": "American Economic Journal Macroeconomics",
+  "container-title": "American Economic Journal: Macroeconomics",
   "issued": {
     "date-parts": [
       [
-        2011
+        2013
       ]
     ]
   },
@@ -53,7 +53,10 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
     ]
   },
   "URL": "https://doi.org/10.1257/mac.5.3.1",
-  "DOI": "10.1257/mac.5.3.1"
+  "DOI": "10.1257/mac.5.3.1",
+  "volume": "5",
+  "issue": "3",
+  "page": "1-34"
 }
 ```
 
@@ -67,4 +70,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.1257/mac.5.3.1`, OpenAlex `W302
 
 Assigned evaluation status **Tier A** (composite score `77/100`: methodological rigor `21/25`, coupled-model relevance `13/25`, citation authority `18/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P07`** (*Spot Bitcoin ETFs, Futures Basis Arbitrage, and Corporate BTC Treasury Spirals*), supporting **Engine 5b (Spot ETF AP flows, CME basis/OI unwinds, corporate convertible debt, index exclusion)** across **M1 (ETF & MSTR/index corpus), M2 (Gate M2.3), M3, M4**.
 
-Models authorized-participant (AP) ETF creation/redemption frictions under liquidity mismatch, CME cash-and-carry basis compression, structural corporate credit/convertible-debt waterfalls, and mechanical equity-index exclusion outflows. Pillar methodological boundary: Early post-launch Spot ETF comovement studies do not by themselves identify causal stress outflow elasticities, and contractual unsecured convertible-debt maturities must be distinguished from instantaneous margin-call liquidations.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Models authorized-participant (AP) ETF creation/redemption frictions under liquidity mismatch, CME cash-and-carry basis compression, structural corporate credit/convertible-debt waterfalls, and mechanical equity-index exclusion outflows. Pillar methodological boundary: Early post-launch Spot ETF comovement studies do not by themselves identify causal stress outflow elasticities, and contractual unsecured convertible-debt maturities must be distinguished from instantaneous margin-call liquidations.

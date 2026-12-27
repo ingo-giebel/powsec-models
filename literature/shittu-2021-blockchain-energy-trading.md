@@ -6,7 +6,7 @@ version: "0.1.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -18,7 +18,7 @@ This record registers and evaluates *BLOCKCHAIN BASED ENERGY TRADING MODELS FOR 
 
 ## 1. Citation
 
-Shittu, H. A., Shittu, M. A., Adeleke, O. J., & Adedokun, O. J. (2021). *BLOCKCHAIN BASED ENERGY TRADING MODELS FOR PEER-TO-PEER RENEWABLE MICROGRIDS*. Scholarly Publication. Retrieved December 7, 2026, from [primary source](https://doi.org/10.34218/ijreee_04_03_001).
+Shittu, H. A., Shittu, M. A., Adeleke, O. J., & Adedokun, O. J. (2021). *BLOCKCHAIN BASED ENERGY TRADING MODELS FOR PEER-TO-PEER RENEWABLE MICROGRIDS*. International Journal of Research in Electrical and Electronics Engineering. Retrieved December 7, 2026, from [primary source](https://doi.org/10.34218/ijreee_04_03_001).
 
 ## 2. Canonical CSL-JSON
 
@@ -47,7 +47,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
       "family": "Adedokun"
     }
   ],
-  "container-title": "Scholarly Publication",
+  "container-title": "International Journal of Research in Electrical and Electronics Engineering",
   "issued": {
     "date-parts": [
       [
@@ -79,4 +79,4 @@ Verified on `2026-12-07` via `OpenAlex` (DOI `10.34218/ijreee_04_03_001`, OpenAl
 
 Assigned evaluation status **Tier A** (composite score `81/100`: methodological rigor `21/25`, coupled-model relevance `20/25`, citation authority `15/25`, openness and reproducibility `25/25`; evidentiary screening gate `usable-verified`). Mapped to **Pillar `P03`** (*Miner Balance Sheets, Energy Grid Curtailment, and AI/HPC Reallocation*), supporting **Engine 2 (Heterogeneous miner cohorts, PPA/demand-response, debt revolvers, and AI/HPC pivot)** across **M1 (10-Q/10-K & AI-beta corpus), M2 (Gate M2.3), M3**.
 
-Grounds cohort-level ASIC efficiency curves, real-options mothballing and hysteresis, power-purchase agreement (PPA) demand-response credits, working-capital revolver covenants, forced treasury BTC sales, and irreversible datacenter capacity reallocation toward AI/HPC workloads. Pillar methodological boundary: Equilibrium free-entry mining models without debt covenants, credit-cliff freezes, or correlated AI equity-factor shocks miss asymmetric balance-sheet capitulation during synchronized tech/crypto drawdowns.
+**Topic inclusion rationale (pillar scope, not an individual claim of this source):** Grounds cohort-level ASIC efficiency curves, real-options mothballing and hysteresis, power-purchase agreement (PPA) demand-response credits, working-capital revolver covenants, forced treasury BTC sales, and irreversible datacenter capacity reallocation toward AI/HPC workloads. Pillar methodological boundary: Equilibrium free-entry mining models without debt covenants, credit-cliff freezes, or correlated AI equity-factor shocks miss asymmetric balance-sheet capitulation during synchronized tech/crypto drawdowns.
