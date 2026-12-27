@@ -354,9 +354,9 @@ acceptance_criteria:
   - "The attribution table, the repair table, the abstract, VISION.html, and both showcase pages carry the new numbers."
   - "Negative case: with the old divisor, the convergence test fails for a fleet above the implied hashrate."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 6397f05 (rebased from 14fe37c): anchored switched-off Engine 1 continuous difficulty proxy to initial_difficulty equilibrium hashrate (900.97 EH/s, D-01 Option A), bounded switched-off Engine 4 fee market at initial_clearing_fee_sat_per_vb with active mempool eviction cap (D-02 Option A), centered Saltelli first-order Sobol numerator and renamed ci95_half_width to ci_half_width, applied configured temporary_impact_exponent in Engine 5 creation mode, capped signaling_window_blocks at 52,560, amended PSM-REQ-005 (D-09 Option A), reran 32-coalition ablation (seal a2d01af3656e, engine-ablation-coalitions.csv) and Round 14 switched-off cells (remediated_ablation14.json), and updated manuscript and figures."
+verification_log: "passed: cargo test --locked (all unit, integration, property, and release_seal_gate suites passed; all-links-on outputs byte-identical to v2.1.0), pytest programs/python/test_figures.py, python3.14 -B research/run.py verify, project-scaffolder check (2,766 files, 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.3 AP-03 — Correct the account of Round 20
@@ -392,9 +392,9 @@ acceptance_criteria:
   - "The hashes of all sealed Round 20 files are unchanged."
   - "Negative case: the program check fails when the text claims a rising metadata share."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed adf66a2 (rebased from 23f33bf): archived all three Round 20 seeds (01, 02, 03) in paper/figures/coupled-nn-snapshots.json under D-03 Option A with all 11 sealed Round 20 files untouched, added opt-in PruneConstraints and Graph::prune_with_constraints() plus protected-input and reachability unit tests in coupled_nn_graph.rs, updated study-107/study-108 and figures_coupled_nn.py to derive metadata weight-share fall (58.1% -> 52.3%) vs. test drive share (89.5%) and disconnected NN2 channels directly from snapshots, disclosed unarchived Rust hyperparameter selection, all 13 scale_10k_1m parameter changes, and fractional PyTorch holding feedback, and registered round-20-coupled-rust/AMENDMENTS.txt."
+verification_log: "passed: cargo test --locked -p powsec-core -p powsec-cli, pytest programs/python/test_figures_coupled_nn.py (8 passed including negative prose and selection checks), shasum -a 256 -c HASHES.txt (9/9 and 2/2 OK), python3.14 -B research/run.py verify, project-scaffolder check (0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.4 AP-04 — Make the tests protect the published arithmetic on every platform
@@ -439,9 +439,9 @@ acceptance_criteria:
   - "The hosted lane runs to its end on an unchanged commit."
   - "Negative cases: the reversed learning sign, zero targets, and a link inside the dataset tree each make a test fail."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 5903daf (rebased from 516a00e): added programs/rust/powsec-core/tests/coupled_nn_learning.rs pinning gradient-ascent sign, nonzero NN1 targets, 2019-12-31 truncation/corruption invariance across all three seeds on standard.csv and proxy.csv, and zero-learning-rate schema rejection; canonicalized only trusted checkout roots in consensus.rs while rejecting symlinks at or below the checkout; governed coupled_nn integration targets in mutation-policy.json; updated paper.qmd qualification scope note; and pinned SHA-256-verified Rust 1.100.1, gitleaks 8.30.1, typos 1.53.0, taplo 0.10.0, and uv 0.14.0 in .github/workflows/check.yml under D-04 Option A."
+verification_log: "passed: cargo test --locked (including symlinked TMPDIR and negative reversed-sign/zero-target/dataset-symlink tests; 97.13% Rust line coverage), pytest --cov (85 passed, 97.89% four-module Python coverage), hosted-mode fast-lane simulation, project-scaffolder check (0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.5 AP-05 — Align the counts, null models, and catalog
@@ -497,9 +497,9 @@ acceptance_criteria:
   - "The catalog builds byte for byte in a clean environment from the lock file."
   - "Negative case: a constant bitcoin position does not pass the share-matched comparison."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 94d951b (rebased from 8a4991e with post-AP-02 Shapley rebuild and check-full.sh wiring): replaced pre-registered wording with planned before the run and derived all four main-test pass counts (25/338, 24/326, 22/338, 26/338) under D-05 Option A, implemented research/checks/share-matched-null.py for Round 9/10 uniform vs. share-matched nulls, paired Forecast Rounds 4-5 raw/Holm p-values with bounds checks, forced stdlib ElementTree XML serialization with SHA-256-pinned supplementary/requirements.lock and check-full.sh --verify under D-06 Option A, labeled matched mechanism controls and ledger fill conventions, and recorded Round 7 amendment 6 and KNOWN-ISSUES entry 167."
+verification_log: "passed: python3.14 -B supplementary/build_supplementary.py --test && --verify (5/5 artifacts byte-identical across host and clean lockfile venv, xlsx sha256=47e88c311896e6ee..), python3.14 -B research/checks/share-matched-null.py --test, python3.14 -B research/run.py verify (852 files, 32 plan hashes), python3.14 -B research/strategies.py --check, project-scaffolder check (2,766 files, 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.6 AP-06 — Correct single statements in the manuscript
