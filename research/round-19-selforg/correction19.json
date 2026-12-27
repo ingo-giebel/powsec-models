@@ -1,0 +1,1574 @@
+{
+  "round": 19,
+  "status": "post-hoc correction run; see AMENDMENTS.txt",
+  "plan_sha256": "d16eae7949332d9fff6ad26732500e2eef568839b5e55969ea5b932dc52e73b1",
+  "core": {
+    "validation_replay": {
+      "trajectories": 96,
+      "max_abs_score_diff": 0.0,
+      "same_locked_params": true
+    },
+    "holdout_replay": {
+      "KOHONEN_KSOM_REGIME": {
+        "selforg_mean_later_abs_diff_usd": 0.0,
+        "static_mean_later_abs_diff_usd": 0.0
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "selforg_mean_later_abs_diff_usd": 0.0,
+        "static_mean_later_abs_diff_usd": 0.0
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "selforg_mean_later_abs_diff_usd": 0.0,
+        "static_mean_later_abs_diff_usd": 0.0
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "selforg_mean_later_abs_diff_usd": 0.0,
+        "static_mean_later_abs_diff_usd": 0.0
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "selforg_mean_later_abs_diff_usd": 0.0,
+        "static_mean_later_abs_diff_usd": 0.0
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "selforg_mean_later_abs_diff_usd": 0.0,
+        "static_mean_later_abs_diff_usd": 0.0
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "selforg_mean_later_abs_diff_usd": 0.0,
+        "static_mean_later_abs_diff_usd": 0.0
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "selforg_mean_later_abs_diff_usd": 0.0,
+        "static_mean_later_abs_diff_usd": 0.0
+      }
+    },
+    "morphact_repaired": {
+      "validation_scores": [
+        -0.18152181939365242,
+        -0.1974918416254753,
+        -0.18210467000260167,
+        -0.1974898446343273
+      ],
+      "locked_params": {
+        "l0_pen": 0.008,
+        "rewire_frac": 0.1,
+        "lam_dd": 1.5
+      },
+      "selected_candidate_unchanged": true,
+      "rewired_edges_mean": 91.38095238095238,
+      "edge_density_mean": 0.5520975056689341,
+      "active_parameters_mean": 492.1746031746032,
+      "static_active_parameters_mean": 392.1746031746032,
+      "shuffled_training_p_itself": 0.2615294804436661
+    },
+    "conscience": {
+      "first_run_inert": {
+        "dead_units": 0.7619047619047619,
+        "quantization_error": 3.0214951502139105,
+        "topographic_error": 0.11966810179497164,
+        "win_entropy_norm": 0.9714299564298499
+      },
+      "scaled": {
+        "dead_units": 0.047619047619047616,
+        "quantization_error": 3.080109928280353,
+        "topographic_error": 0.12435098846227383,
+        "win_entropy_norm": 0.988744192053501
+      }
+    },
+    "truncation_2022_12_30": {
+      "MORPHACT_BASIS_POLICY": {
+        "decisions": 755,
+        "max_weight_diff": 0.0
+      },
+      "KOHONEN_KSOM_REGIME": {
+        "decisions": 755,
+        "max_weight_diff": 0.0
+      }
+    },
+    "strategies": {
+      "NEAT_RECURRENT_POLICY|selforg": {
+        "final": 232183.05907607637,
+        "ann_log_growth": 0.12109166709408115,
+        "sharpe": 0.482939089591026,
+        "max_dd": -0.4883662537978387,
+        "trades": 1688,
+        "ann_turnover": 9.88518213695855,
+        "mean_weights": [
+          0.4315378097096888,
+          0.25373927999398727,
+          0.31472291029632393
+        ],
+        "mean_later": 199043.01741367634,
+        "p_itself": 0.8575598365440747
+      },
+      "NEAT_RECURRENT_POLICY|static": {
+        "final": 198057.06624432572,
+        "ann_log_growth": 0.09823903261101295,
+        "sharpe": 0.4024699210834351,
+        "max_dd": -0.4720499307191689,
+        "trades": 1672,
+        "ann_turnover": 9.00599726215502,
+        "mean_weights": [
+          0.39393239796219864,
+          0.25484391018447416,
+          0.3512236918533271
+        ],
+        "mean_later": 177866.20549502686,
+        "p_itself": 0.9217746643315821
+      },
+      "KOHONEN_KSOM_REGIME|selforg": {
+        "final": 645962.345083763,
+        "ann_log_growth": 0.26818248644689296,
+        "sharpe": 1.013191438765887,
+        "max_dd": -0.4248683614499622,
+        "trades": 573,
+        "ann_turnover": 2.023098191865754,
+        "mean_weights": [
+          0.40643880044321806,
+          0.2788403659693933,
+          0.3147208335873886
+        ],
+        "mean_later": 632280.6163927158,
+        "p_itself": 0.02276707530647986
+      },
+      "KOHONEN_KSOM_REGIME|static": {
+        "final": 645037.030384361,
+        "ann_log_growth": 0.26797641770296565,
+        "sharpe": 1.0204081984674525,
+        "max_dd": -0.41561400199093057,
+        "trades": 829,
+        "ann_turnover": 1.7480233934614346,
+        "mean_weights": [
+          0.404760697463459,
+          0.28006734840834285,
+          0.3151719541281982
+        ],
+        "mean_later": 612463.3516313238,
+        "p_itself": 0.01284296555750146
+      },
+      "GROWING_NEURAL_GAS_POLICY|selforg": {
+        "final": 617278.4210092687,
+        "ann_log_growth": 0.26165304986175164,
+        "sharpe": 0.9877613565706447,
+        "max_dd": -0.43451326945873714,
+        "trades": 698,
+        "ann_turnover": 1.6211956548636333,
+        "mean_weights": [
+          0.40732113709801604,
+          0.2798098583287992,
+          0.3128690045731849
+        ],
+        "mean_later": 582032.7341951412,
+        "p_itself": 0.026853473438412143
+      },
+      "GROWING_NEURAL_GAS_POLICY|static": {
+        "final": 547059.7960128657,
+        "ann_log_growth": 0.2442930733267846,
+        "sharpe": 0.9638715408965208,
+        "max_dd": -0.4137326302588996,
+        "trades": 761,
+        "ann_turnover": 1.249005407845622,
+        "mean_weights": [
+          0.38474831529314396,
+          0.2907917598802799,
+          0.32445992482657615
+        ],
+        "mean_later": 517667.724942162,
+        "p_itself": 0.018096906012842966
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC|selforg": {
+        "final": 1259089.3464724487,
+        "ann_log_growth": 0.36412401629399804,
+        "sharpe": 1.0534721465637558,
+        "max_dd": -0.4951137246997861,
+        "trades": 1583,
+        "ann_turnover": 3.5017296526588426,
+        "mean_weights": [
+          0.6087381717282244,
+          0.18826335182619935,
+          0.20299847644557623
+        ],
+        "mean_later": 1111124.4594994239,
+        "p_itself": 0.0005837711617046118
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC|static": {
+        "final": 1321016.2787602094,
+        "ann_log_growth": 0.3710260030018379,
+        "sharpe": 1.058092800374479,
+        "max_dd": -0.5085310866525022,
+        "trades": 1543,
+        "ann_turnover": 4.90872572744613,
+        "mean_weights": [
+          0.6192906267095983,
+          0.1861014622287045,
+          0.19460791106169728
+        ],
+        "mean_later": 1173341.7779441986,
+        "p_itself": 0.004670169293636894
+      },
+      "SELFSURGERY_GROW_PRUNE|selforg": {
+        "final": 1210258.2656677896,
+        "ann_log_growth": 0.3584378527535535,
+        "sharpe": 1.0384126671295215,
+        "max_dd": -0.539158154682686,
+        "trades": 1590,
+        "ann_turnover": 13.487246313777792,
+        "mean_weights": [
+          0.5988647576669816,
+          0.19611726821003597,
+          0.20501797412298242
+        ],
+        "mean_later": 1033477.6551332291,
+        "p_itself": 0.011675423234092236
+      },
+      "SELFSURGERY_GROW_PRUNE|static": {
+        "final": 1271387.36747598,
+        "ann_log_growth": 0.3655213010623096,
+        "sharpe": 1.0644409279041072,
+        "max_dd": -0.5140039667625818,
+        "trades": 1616,
+        "ann_turnover": 13.43398636450784,
+        "mean_weights": [
+          0.5850955030065366,
+          0.19270949570910728,
+          0.2221950012843563
+        ],
+        "mean_later": 1050915.7298064588,
+        "p_itself": 0.002335084646818447
+      },
+      "MORPHACT_BASIS_POLICY|selforg": {
+        "final": 1245412.486562171,
+        "ann_log_growth": 0.36255395002942387,
+        "sharpe": 1.039570241110366,
+        "max_dd": -0.5424514384720789,
+        "trades": 1591,
+        "ann_turnover": 12.608534338977641,
+        "mean_weights": [
+          0.6126384402573435,
+          0.18000096370303548,
+          0.2073605960396211
+        ],
+        "mean_later": 1036566.9446275122,
+        "p_itself": 0.011091652072387624
+      },
+      "MORPHACT_BASIS_POLICY|static": {
+        "final": 1004222.885221986,
+        "ann_log_growth": 0.33161059320504405,
+        "sharpe": 0.9534487636435514,
+        "max_dd": -0.5203325444779203,
+        "trades": 1654,
+        "ann_turnover": 12.644010112630799,
+        "mean_weights": [
+          0.631081585456955,
+          0.18608778345341317,
+          0.1828306310896318
+        ],
+        "mean_later": 821986.1587456575,
+        "p_itself": 0.016929363689433742
+      },
+      "MODULAR_SPLIT_ROUTER|selforg": {
+        "final": 1002985.9804797627,
+        "ann_log_growth": 0.3314334223164563,
+        "sharpe": 0.9876464427305928,
+        "max_dd": -0.5307573976004378,
+        "trades": 1684,
+        "ann_turnover": 10.82441508771293,
+        "mean_weights": [
+          0.6003538476521868,
+          0.1973447209444168,
+          0.2023014314033965
+        ],
+        "mean_later": 862497.9550940894,
+        "p_itself": 0.002335084646818447
+      },
+      "MODULAR_SPLIT_ROUTER|static": {
+        "final": 1124619.3709466618,
+        "ann_log_growth": 0.3478879025015682,
+        "sharpe": 1.0612778188869456,
+        "max_dd": -0.5185749600416494,
+        "trades": 1614,
+        "ann_turnover": 10.450828380508042,
+        "mean_weights": [
+          0.5703703014210119,
+          0.2071145769340251,
+          0.22251512164496304
+        ],
+        "mean_later": 1001413.8078059712,
+        "p_itself": 0.007589025102159953
+      },
+      "PLASTIC_REWIRING_TDNN|selforg": {
+        "final": 1080025.6777779479,
+        "ann_log_growth": 0.3420716584204794,
+        "sharpe": 0.9715196899695784,
+        "max_dd": -0.5603362960594849,
+        "trades": 1676,
+        "ann_turnover": 25.52209411120719,
+        "mean_weights": [
+          0.6580223123129856,
+          0.15840282934145086,
+          0.18357485834556347
+        ],
+        "mean_later": 1078289.0954074487,
+        "p_itself": 0.018096906012842966
+      },
+      "PLASTIC_REWIRING_TDNN|static": {
+        "final": 1083411.1399442297,
+        "ann_log_growth": 0.3425215653924883,
+        "sharpe": 0.9723988296519199,
+        "max_dd": -0.5425901488368483,
+        "trades": 1678,
+        "ann_turnover": 25.167678697408416,
+        "mean_weights": [
+          0.6585778877615175,
+          0.15963356046980023,
+          0.18178855176868228
+        ],
+        "mean_later": 1054292.0548591886,
+        "p_itself": 0.021599532983070636
+      },
+      "MORPHACT_BASIS_POLICY|repaired": {
+        "final": 1287555.4440270462,
+        "ann_log_growth": 0.3673378712230656,
+        "sharpe": 1.0578172298827537,
+        "max_dd": -0.5361840032182862,
+        "trades": 1626,
+        "ann_turnover": 12.280133932242823,
+        "mean_weights": [
+          0.6156974643358943,
+          0.18283773247963003,
+          0.20146480318447565
+        ],
+        "mean_later": 1055803.4969930183,
+        "p_itself": 0.002918855808523059
+      },
+      "MORPHACT_BASIS_POLICY|repaired_static": {
+        "final": 1002175.753353318,
+        "ann_log_growth": 0.3313172490995866,
+        "sharpe": 0.9514725857043461,
+        "max_dd": -0.5224180717045896,
+        "trades": 1660,
+        "ann_turnover": 12.618169712085464,
+        "mean_weights": [
+          0.6338173738208475,
+          0.18526432982447463,
+          0.18091829635467796
+        ],
+        "mean_later": 824805.6327163571,
+        "p_itself": 0.0198482194979568
+      },
+      "MORPHACT_BASIS_POLICY|repaired_basis_only": {
+        "final": 1235047.0486436482,
+        "ann_log_growth": 0.3613524973878222,
+        "sharpe": 1.038093765987771,
+        "max_dd": -0.5471649768992647,
+        "trades": 1615,
+        "ann_turnover": 12.323128988368245,
+        "mean_weights": [
+          0.6196192701055372,
+          0.18048937955421016,
+          0.1998913503402526
+        ],
+        "mean_later": 1026035.0547198992,
+        "p_itself": 0.0035026269702276708
+      },
+      "MODULAR_SPLIT_ROUTER|static_5_modules": {
+        "final": 1107591.0137038718,
+        "ann_log_growth": 0.34569461949615155,
+        "sharpe": 1.0527992493700018,
+        "max_dd": -0.5258910851899675,
+        "trades": 1602,
+        "ann_turnover": 10.069387694292658,
+        "mean_weights": [
+          0.5734451699588966,
+          0.20468922546063775,
+          0.22186560458046567
+        ],
+        "mean_later": 986818.1969347997,
+        "p_itself": 0.0099241097489784
+      },
+      "KOHONEN_KSOM_REGIME|scaled_conscience": {
+        "final": 627153.9184536417,
+        "ann_log_growth": 0.2639346809702843,
+        "sharpe": 0.9967500755930409,
+        "max_dd": -0.4208950471767451,
+        "trades": 551,
+        "ann_turnover": 1.9100437660014988,
+        "mean_weights": [
+          0.40668365713595095,
+          0.2792004511755312,
+          0.31411589168851795
+        ],
+        "mean_later": 605875.1924154995,
+        "p_itself": 0.02568593111500292
+      },
+      "MORPHACT_BASIS_POLICY|repaired_shuffled": {
+        "final": 481546.3472633866,
+        "ann_log_growth": 0.2259564967184021,
+        "sharpe": 0.7357057813279602,
+        "max_dd": -0.5429542145404149,
+        "trades": 1714,
+        "ann_turnover": 10.160843518001442,
+        "mean_weights": [
+          0.5755875174654945,
+          0.20664746542350557,
+          0.21776501711100002
+        ],
+        "mean_later": 518772.60052139964,
+        "p_itself": 0.2615294804436661
+      },
+      "Static Ridge Policy Baseline": {
+        "final": 1233566.6522763143,
+        "ann_log_growth": 0.3611800829826704,
+        "sharpe": 1.2811906999081615,
+        "max_dd": -0.3452895052189805,
+        "trades": 508,
+        "ann_turnover": 6.090577983493329,
+        "mean_weights": [
+          0.40398105132115575,
+          0.2850682225239973,
+          0.31095072615484687
+        ],
+        "mean_later": 1021836.9218452927,
+        "p_itself": 0.02276707530647986
+      },
+      "Always Bitcoin": {
+        "final": 679308.3573487059,
+        "ann_log_growth": 0.27541817067898433,
+        "sharpe": 0.717692501138948,
+        "max_dd": -0.7659514573350366,
+        "trades": 0,
+        "ann_turnover": 0.0,
+        "mean_weights": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "mean_later": 618046.4563307852,
+        "p_itself": 1.0
+      },
+      "Equal 1/3, every month start": {
+        "final": 353965.5756078411,
+        "ann_log_growth": 0.18170874418118935,
+        "sharpe": 0.7950999219284303,
+        "max_dd": -0.39424781503761563,
+        "trades": 83,
+        "ann_turnover": 0.374259241465313,
+        "mean_weights": [
+          0.3333333433276288,
+          0.3333333333333333,
+          0.33333332333903776
+        ],
+        "mean_later": 345883.92074830714,
+        "p_itself": 0.506713368359603
+      }
+    },
+    "paired_block_bootstrap": {
+      "mechanism_vs_static": {
+        "KOHONEN_KSOM_REGIME": {
+          "ann_log_growth_diff": 0.00476036707828054,
+          "ci95_low": -0.008272395284613756,
+          "ci95_high": 0.018807803054656628,
+          "p_two_sided": 0.4911508849115088,
+          "p_holm_7": 1.0
+        },
+        "GROWING_NEURAL_GAS_POLICY": {
+          "ann_log_growth_diff": 0.01678917250740822,
+          "ci95_low": -0.002071257787891621,
+          "ci95_high": 0.03871767271075767,
+          "p_two_sided": 0.10018998100189981,
+          "p_holm_7": 0.7013298670132987
+        },
+        "FASTWEIGHT_OJA_HOMEOSTATIC": {
+          "ann_log_growth_diff": -0.007935271944584172,
+          "ci95_low": -0.03732307531739066,
+          "ci95_high": 0.02030220830210873,
+          "p_two_sided": 0.5887411258874112,
+          "p_holm_7": 1.0
+        },
+        "SELFSURGERY_GROW_PRUNE": {
+          "ann_log_growth_diff": -0.0019414150633339077,
+          "ci95_low": -0.021209684781070985,
+          "ci95_high": 0.01781606651649327,
+          "p_two_sided": 0.8366163383661633,
+          "p_holm_7": 1.0
+        },
+        "MORPHACT_BASIS_POLICY": {
+          "ann_log_growth_diff": 0.035259166952419964,
+          "ci95_low": -0.01772178269060922,
+          "ci95_high": 0.09941339492984436,
+          "p_two_sided": 0.23807619238076191,
+          "p_holm_7": 1.0
+        },
+        "MODULAR_SPLIT_ROUTER": {
+          "ann_log_growth_diff": -0.02162931871624675,
+          "ci95_low": -0.07377604299636299,
+          "ci95_high": 0.02683112646399892,
+          "p_two_sided": 0.39476052394760525,
+          "p_holm_7": 1.0
+        },
+        "NEAT_RECURRENT_POLICY": {
+          "ann_log_growth_diff": 0.015883023805828633,
+          "ci95_low": -0.053862697110389476,
+          "ci95_high": 0.08410690507089386,
+          "p_two_sided": 0.6552344765523448,
+          "p_holm_7": 1.0
+        },
+        "PLASTIC_REWIRING_TDNN": {
+          "ann_log_growth_diff": 0.003331594070235357,
+          "ci95_low": -0.0024355339456302036,
+          "ci95_high": 0.009671908154690118,
+          "p_two_sided": 0.27947205279472054
+        }
+      },
+      "network_vs_static_ridge": {
+        "KOHONEN_KSOM_REGIME": {
+          "ann_log_growth_diff": -0.06834654584089372,
+          "ci95_low": -0.16470983033553374,
+          "ci95_high": 0.025483124082011782,
+          "p_two_sided": 0.1625837416258374,
+          "p_holm_7": 0.8129187081291871
+        },
+        "GROWING_NEURAL_GAS_POLICY": {
+          "ann_log_growth_diff": -0.08038268280729176,
+          "ci95_low": -0.17845014444600638,
+          "ci95_high": 0.016650975991165304,
+          "p_two_sided": 0.10598940105989402,
+          "p_holm_7": 0.6359364063593641
+        },
+        "FASTWEIGHT_OJA_HOMEOSTATIC": {
+          "ann_log_growth_diff": 0.012335930817850841,
+          "ci95_low": -0.11285185444572875,
+          "ci95_high": 0.14121453071898693,
+          "p_two_sided": 0.8434156584341566,
+          "p_holm_7": 1.0
+        },
+        "SELFSURGERY_GROW_PRUNE": {
+          "ann_log_growth_diff": 0.0017956030701226239,
+          "ci95_low": -0.11607869445166139,
+          "ci95_high": 0.13043588419021196,
+          "p_two_sided": 0.98000199980002,
+          "p_holm_7": 1.0
+        },
+        "MORPHACT_BASIS_POLICY": {
+          "ann_log_growth_diff": 0.004187313570679114,
+          "ci95_low": -0.11570823755486093,
+          "ci95_high": 0.13686302169947712,
+          "p_two_sided": 0.9504049595040496,
+          "p_holm_7": 1.0
+        },
+        "MODULAR_SPLIT_ROUTER": {
+          "ann_log_growth_diff": -0.024485369242332716,
+          "ci95_low": -0.15118625736857566,
+          "ci95_high": 0.11101475947921864,
+          "p_two_sided": 0.706029397060294,
+          "p_holm_7": 1.0
+        },
+        "NEAT_RECURRENT_POLICY": {
+          "ann_log_growth_diff": -0.23502978948545608,
+          "ci95_low": -0.40094768228321764,
+          "ci95_high": -0.08445799332406162,
+          "p_two_sided": 0.0046995300469953,
+          "p_holm_7": 0.0328967103289671
+        },
+        "PLASTIC_REWIRING_TDNN": {
+          "ann_log_growth_diff": 0.006720059877428972,
+          "ci95_low": -0.15326089043902233,
+          "ci95_high": 0.17431148743037148,
+          "p_two_sided": 0.9333066693330667
+        }
+      },
+      "network_vs_own_constant_mix": {
+        "KOHONEN_KSOM_REGIME": {
+          "ann_log_growth_diff": 0.07096639344240215,
+          "ci95_low": 0.0055329004859995005,
+          "ci95_high": 0.14787636936193063,
+          "p_two_sided": 0.04839516048395161,
+          "p_holm_7": 0.287971202879712
+        },
+        "GROWING_NEURAL_GAS_POLICY": {
+          "ann_log_growth_diff": 0.058633825102685284,
+          "ci95_low": -0.0005785848171853506,
+          "ci95_high": 0.12644001476721778,
+          "p_two_sided": 0.06999300069993,
+          "p_holm_7": 0.287971202879712
+        },
+        "FASTWEIGHT_OJA_HOMEOSTATIC": {
+          "ann_log_growth_diff": 0.11406322580044062,
+          "ci95_low": 0.003375378682451986,
+          "ci95_high": 0.22957266637632662,
+          "p_two_sided": 0.047995200479952004,
+          "p_holm_7": 0.287971202879712
+        },
+        "SELFSURGERY_GROW_PRUNE": {
+          "ann_log_growth_diff": 0.10478359166247461,
+          "ci95_low": -0.024553944566962613,
+          "ci95_high": 0.2358301280893243,
+          "p_two_sided": 0.11798820117988201,
+          "p_holm_7": 0.287971202879712
+        },
+        "MORPHACT_BASIS_POLICY": {
+          "ann_log_growth_diff": 0.10503869237788177,
+          "ci95_low": -0.012811590283986415,
+          "ci95_high": 0.2263247133875572,
+          "p_two_sided": 0.0837916208379162,
+          "p_holm_7": 0.287971202879712
+        },
+        "MODULAR_SPLIT_ROUTER": {
+          "ann_log_growth_diff": 0.07815069423686624,
+          "ci95_low": -0.025399748533584184,
+          "ci95_high": 0.18602279547865994,
+          "p_two_sided": 0.14978502149785022,
+          "p_holm_7": 0.287971202879712
+        },
+        "NEAT_RECURRENT_POLICY": {
+          "ann_log_growth_diff": -0.10019177192579404,
+          "ci95_low": -0.18080647238185912,
+          "ci95_high": -0.02127448917509392,
+          "p_two_sided": 0.0136986301369863,
+          "p_holm_7": 0.0958904109589041
+        },
+        "PLASTIC_REWIRING_TDNN": {
+          "ann_log_growth_diff": 0.10204629417127986,
+          "ci95_low": -0.04134452992696951,
+          "ci95_high": 0.24256405405134351,
+          "p_two_sided": 0.15948405159484053
+        }
+      }
+    },
+    "paired_block_bootstrap_extra": {
+      "MORPHACT first run vs its unmatched static": {
+        "ann_log_growth_diff": 0.03330171029029561,
+        "ci95_low": -0.015490217126357606,
+        "ci95_high": 0.0912143278082947,
+        "p_two_sided": 0.21857814218578142
+      },
+      "MORPHACT repaired vs basis only (rewiring effect)": {
+        "ann_log_growth_diff": 0.004095520363204586,
+        "ci95_low": -0.0013865245097494203,
+        "ci95_high": 0.009514450299792436,
+        "p_two_sided": 0.1371862813718628
+      },
+      "MORPHACT basis only vs fixed ReLU (activation effect)": {
+        "ann_log_growth_diff": 0.031163646589215385,
+        "ci95_low": -0.021588599032631377,
+        "ci95_high": 0.09675337405644512,
+        "p_two_sided": 0.2886711328867113
+      },
+      "MODULAR vs 5-module uniform control": {
+        "ann_log_growth_diff": -0.019582415047480414,
+        "ci95_low": -0.07151803565130332,
+        "ci95_high": 0.028534766487189386,
+        "p_two_sided": 0.44315568443155684
+      },
+      "KSOM scaled conscience vs first run": {
+        "ann_log_growth_diff": -0.006191966060196757,
+        "ci95_low": -0.013929614903936108,
+        "ci95_high": 0.0009496472338230399,
+        "p_two_sided": 0.10218978102189781
+      }
+    },
+    "turnover_matched_chimpanzees": {
+      "KOHONEN_KSOM_REGIME|selforg": {
+        "chimps": 10000,
+        "step_fraction": 0.0732421875,
+        "target_ann_turnover": 2.023098191865754,
+        "chimp_ann_turnover": 2.02464043026415,
+        "median_final_usd": 332266.4618234263,
+        "p_chimp_turnover_matched": 9.999000099990002e-05
+      },
+      "GROWING_NEURAL_GAS_POLICY|selforg": {
+        "chimps": 10000,
+        "step_fraction": 0.0439453125,
+        "target_ann_turnover": 1.6211956548636333,
+        "chimp_ann_turnover": 1.6332908584124466,
+        "median_final_usd": 332713.45476833946,
+        "p_chimp_turnover_matched": 9.999000099990002e-05
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC|selforg": {
+        "chimps": 10000,
+        "step_fraction": 0.0458984375,
+        "target_ann_turnover": 3.5017296526588426,
+        "chimp_ann_turnover": 3.4560976067605327,
+        "median_final_usd": 323204.22969662584,
+        "p_chimp_turnover_matched": 9.999000099990002e-05
+      },
+      "SELFSURGERY_GROW_PRUNE|selforg": {
+        "chimps": 10000,
+        "step_fraction": 0.1904296875,
+        "target_ann_turnover": 13.487246313777792,
+        "chimp_ann_turnover": 13.484859718419319,
+        "median_final_usd": 285214.9464813379,
+        "p_chimp_turnover_matched": 9.999000099990002e-05
+      },
+      "MORPHACT_BASIS_POLICY|repaired": {
+        "chimps": 10000,
+        "step_fraction": 0.1708984375,
+        "target_ann_turnover": 12.280133932242823,
+        "chimp_ann_turnover": 12.339153376536581,
+        "median_final_usd": 289104.77042661025,
+        "p_chimp_turnover_matched": 9.999000099990002e-05
+      },
+      "MODULAR_SPLIT_ROUTER|selforg": {
+        "chimps": 10000,
+        "step_fraction": 0.1455078125,
+        "target_ann_turnover": 10.82441508771293,
+        "chimp_ann_turnover": 10.849999686446317,
+        "median_final_usd": 295272.31456902606,
+        "p_chimp_turnover_matched": 9.999000099990002e-05
+      },
+      "NEAT_RECURRENT_POLICY|selforg": {
+        "chimps": 10000,
+        "step_fraction": 0.1318359375,
+        "target_ann_turnover": 9.88518213695855,
+        "chimp_ann_turnover": 9.851155430802486,
+        "median_final_usd": 299313.829163583,
+        "p_chimp_turnover_matched": 0.9907009299070093
+      },
+      "PLASTIC_REWIRING_TDNN|selforg": {
+        "chimps": 10000,
+        "step_fraction": 0.3330078125,
+        "target_ann_turnover": 25.52209411120719,
+        "chimp_ann_turnover": 25.55729187929345,
+        "median_final_usd": 242923.45090264175,
+        "p_chimp_turnover_matched": 9.999000099990002e-05
+      },
+      "Static Ridge Policy Baseline": {
+        "chimps": 10000,
+        "step_fraction": 0.2646484375,
+        "target_ann_turnover": 6.090577983493329,
+        "chimp_ann_turnover": 6.1078261821721656,
+        "median_final_usd": 315956.70907453354,
+        "p_chimp_turnover_matched": 9.999000099990002e-05
+      }
+    },
+    "elapsed_seconds": 205.7
+  },
+  "panels": {
+    "parity_with_first_run_max_abs_diff": {
+      "KOHONEN_KSOM_REGIME": 0.0,
+      "FASTWEIGHT_OJA_HOMEOSTATIC": 0.0,
+      "SELFSURGERY_GROW_PRUNE": 0.0
+    },
+    "pool_rows": {
+      "crypto_2019": {
+        "series": 2,
+        "rows": 142,
+        "smallest": 71,
+        "largest": 71
+      },
+      "crypto_2020": {
+        "series": 5,
+        "rows": 1157,
+        "smallest": 126,
+        "largest": 323
+      },
+      "crypto_2021": {
+        "series": 5,
+        "rows": 2278,
+        "smallest": 379,
+        "largest": 504
+      },
+      "crypto_2022": {
+        "series": 6,
+        "rows": 2773,
+        "smallest": 253,
+        "largest": 504
+      },
+      "crypto_2023": {
+        "series": 6,
+        "rows": 3024,
+        "smallest": 504,
+        "largest": 504
+      },
+      "crypto_2024": {
+        "series": 6,
+        "rows": 3024,
+        "smallest": 504,
+        "largest": 504
+      },
+      "crypto_2025": {
+        "series": 6,
+        "rows": 3024,
+        "smallest": 504,
+        "largest": 504
+      },
+      "crypto_2026": {
+        "series": 6,
+        "rows": 3024,
+        "smallest": 504,
+        "largest": 504
+      },
+      "equity_2020": {
+        "series": 25,
+        "rows": 12600,
+        "smallest": 504,
+        "largest": 504
+      },
+      "equity_2021": {
+        "series": 25,
+        "rows": 12600,
+        "smallest": 504,
+        "largest": 504
+      },
+      "equity_2022": {
+        "series": 25,
+        "rows": 12600,
+        "smallest": 504,
+        "largest": 504
+      },
+      "equity_2023": {
+        "series": 25,
+        "rows": 12600,
+        "smallest": 504,
+        "largest": 504
+      },
+      "equity_2024": {
+        "series": 25,
+        "rows": 12600,
+        "smallest": 504,
+        "largest": 504
+      },
+      "equity_2025": {
+        "series": 25,
+        "rows": 12600,
+        "smallest": 504,
+        "largest": 504
+      },
+      "equity_2026": {
+        "series": 25,
+        "rows": 12600,
+        "smallest": 504,
+        "largest": 504
+      }
+    },
+    "architectures": {
+      "KOHONEN_KSOM_REGIME": {
+        "majors_6": {
+          "assets": 6,
+          "mean_share": 0.336852246555342,
+          "max_dd": -0.6280730536059871,
+          "max_dd_held": -0.8725228858082121,
+          "max_dd_constant": -0.43011678396841446,
+          "p_fall": 0.7581967213114754,
+          "mean_log_growth": -0.176188726908201,
+          "mean_log_growth_held": 1.131938627109085,
+          "mean_log_growth_constant": 1.0799191198004323,
+          "excess_log_growth_vs_constant": -1.2561078467086333,
+          "p_growth": 0.9344262295081968,
+          "beats_held_count": 0,
+          "beats_held_share": 0.0,
+          "smaller_fall_than_constant_count": 0,
+          "smaller_fall_than_constant_share": 0.0,
+          "beats_constant_growth_count": 0,
+          "beats_constant_growth_share": 0.0,
+          "passes_panel_check": false
+        },
+        "coins_483": {
+          "assets": 483,
+          "mean_share": 0.5011622428577344,
+          "max_dd": -0.8019074552560246,
+          "max_dd_held": -0.9602384922210119,
+          "max_dd_constant": -0.7026422188173082,
+          "p_fall": 0.9964285714285714,
+          "mean_log_growth": -1.004338403991878,
+          "mean_log_growth_held": -2.0548791329557687,
+          "mean_log_growth_constant": -0.5129102192242628,
+          "excess_log_growth_vs_constant": -0.4914281847676152,
+          "p_growth": 0.9964285714285714,
+          "beats_held_count": 432,
+          "beats_held_share": 0.8944099378881988,
+          "smaller_fall_than_constant_count": 118,
+          "smaller_fall_than_constant_share": 0.2443064182194617,
+          "beats_constant_growth_count": 150,
+          "beats_constant_growth_share": 0.3105590062111801,
+          "passes_panel_check": false
+        },
+        "coins_delisted_171": {
+          "assets": 171,
+          "mean_share": 0.3787325096790056,
+          "max_dd": -0.7911855639048668,
+          "max_dd_held": -0.9673218683817874,
+          "max_dd_constant": -0.6256940217112397,
+          "mean_log_growth": -0.9893840287225228,
+          "mean_log_growth_held": -2.2135394574699814,
+          "mean_log_growth_constant": -0.3689915221564025,
+          "excess_log_growth_vs_constant": -0.6203925065661204,
+          "beats_held_count": 146,
+          "beats_held_share": 0.8538011695906432,
+          "smaller_fall_than_constant_count": 12,
+          "smaller_fall_than_constant_share": 0.07017543859649122,
+          "beats_constant_growth_count": 34,
+          "beats_constant_growth_share": 0.19883040935672514
+        },
+        "equities_54": {
+          "assets": 54,
+          "mean_share": 0.37183343675892516,
+          "max_dd": -0.2501921142424619,
+          "max_dd_held": -0.4451012523379212,
+          "max_dd_constant": -0.1824637517933481,
+          "p_fall": 0.8702928870292888,
+          "mean_log_growth": 0.5910246546832952,
+          "mean_log_growth_held": 0.7040453244678583,
+          "mean_log_growth_constant": 0.4523317309819171,
+          "excess_log_growth_vs_constant": 0.13869292370137815,
+          "p_growth": 0.03765690376569038,
+          "beats_held_count": 19,
+          "beats_held_share": 0.35185185185185186,
+          "smaller_fall_than_constant_count": 4,
+          "smaller_fall_than_constant_share": 0.07407407407407407,
+          "beats_constant_growth_count": 50,
+          "beats_constant_growth_share": 0.9259259259259259,
+          "passes_panel_check": true
+        }
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "majors_6": {
+          "assets": 6,
+          "mean_share": 0.3496705033446046,
+          "max_dd": -0.6467761566980168,
+          "max_dd_held": -0.8725228858082121,
+          "max_dd_constant": -0.4415581886127357,
+          "p_fall": 0.8073770491803278,
+          "mean_log_growth": -0.1591390251959444,
+          "mean_log_growth_held": 1.131938627109085,
+          "mean_log_growth_constant": 1.1091463804071517,
+          "excess_log_growth_vs_constant": -1.2682854056030963,
+          "p_growth": 0.9385245901639344,
+          "beats_held_count": 0,
+          "beats_held_share": 0.0,
+          "smaller_fall_than_constant_count": 0,
+          "smaller_fall_than_constant_share": 0.0,
+          "beats_constant_growth_count": 0,
+          "beats_constant_growth_share": 0.0,
+          "passes_panel_check": false
+        },
+        "coins_483": {
+          "assets": 483,
+          "mean_share": 0.5073436882960544,
+          "max_dd": -0.8102860896432975,
+          "max_dd_held": -0.9602384922210119,
+          "max_dd_constant": -0.7092734916951047,
+          "p_fall": 1.0,
+          "mean_log_growth": -1.0387750257190387,
+          "mean_log_growth_held": -2.0548791329557687,
+          "mean_log_growth_constant": -0.5249389169134107,
+          "excess_log_growth_vs_constant": -0.513836108805628,
+          "p_growth": 1.0,
+          "beats_held_count": 431,
+          "beats_held_share": 0.8923395445134575,
+          "smaller_fall_than_constant_count": 120,
+          "smaller_fall_than_constant_share": 0.2484472049689441,
+          "beats_constant_growth_count": 147,
+          "beats_constant_growth_share": 0.30434782608695654,
+          "passes_panel_check": false
+        },
+        "coins_delisted_171": {
+          "assets": 171,
+          "mean_share": 0.38542760915029534,
+          "max_dd": -0.8023439472737727,
+          "max_dd_held": -0.9673218683817874,
+          "max_dd_constant": -0.6350233604614619,
+          "mean_log_growth": -1.0353007550893523,
+          "mean_log_growth_held": -2.2135394574699814,
+          "mean_log_growth_constant": -0.38163279167236613,
+          "excess_log_growth_vs_constant": -0.6536679634169863,
+          "beats_held_count": 146,
+          "beats_held_share": 0.8538011695906432,
+          "smaller_fall_than_constant_count": 13,
+          "smaller_fall_than_constant_share": 0.07602339181286549,
+          "beats_constant_growth_count": 32,
+          "beats_constant_growth_share": 0.1871345029239766
+        },
+        "equities_54": {
+          "assets": 54,
+          "mean_share": 0.37566870597030494,
+          "max_dd": -0.2509326162469628,
+          "max_dd_held": -0.4451012523379212,
+          "max_dd_constant": -0.18412416328870593,
+          "p_fall": 0.8744769874476988,
+          "mean_log_growth": 0.5799384927234614,
+          "mean_log_growth_held": 0.7040453244678583,
+          "mean_log_growth_constant": 0.4545833729895675,
+          "excess_log_growth_vs_constant": 0.1253551197338939,
+          "p_growth": 0.04602510460251046,
+          "beats_held_count": 19,
+          "beats_held_share": 0.35185185185185186,
+          "smaller_fall_than_constant_count": 5,
+          "smaller_fall_than_constant_share": 0.09259259259259259,
+          "beats_constant_growth_count": 49,
+          "beats_constant_growth_share": 0.9074074074074074,
+          "passes_panel_check": true
+        }
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "majors_6": {
+          "assets": 6,
+          "mean_share": 0.43835758124687896,
+          "max_dd": -0.7298836220596929,
+          "max_dd_held": -0.8725228858082121,
+          "max_dd_constant": -0.5289009944200982,
+          "p_fall": 0.7786885245901639,
+          "mean_log_growth": -0.2848710176254114,
+          "mean_log_growth_held": 1.131938627109085,
+          "mean_log_growth_constant": 1.240441927466799,
+          "excess_log_growth_vs_constant": -1.5253129450922103,
+          "p_growth": 0.9385245901639344,
+          "beats_held_count": 0,
+          "beats_held_share": 0.0,
+          "smaller_fall_than_constant_count": 0,
+          "smaller_fall_than_constant_share": 0.0,
+          "beats_constant_growth_count": 0,
+          "beats_constant_growth_share": 0.0,
+          "passes_panel_check": false
+        },
+        "coins_483": {
+          "assets": 483,
+          "mean_share": 0.5905984794890505,
+          "max_dd": -0.8531050119171496,
+          "max_dd_held": -0.9602384922210119,
+          "max_dd_constant": -0.773201257235388,
+          "p_fall": 0.9821428571428571,
+          "mean_log_growth": -1.2531064418904072,
+          "mean_log_growth_held": -2.0548791329557687,
+          "mean_log_growth_constant": -0.6782442614840116,
+          "excess_log_growth_vs_constant": -0.5748621804063957,
+          "p_growth": 0.9964285714285714,
+          "beats_held_count": 420,
+          "beats_held_share": 0.8695652173913043,
+          "smaller_fall_than_constant_count": 111,
+          "smaller_fall_than_constant_share": 0.22981366459627328,
+          "beats_constant_growth_count": 138,
+          "beats_constant_growth_share": 0.2857142857142857,
+          "passes_panel_check": false
+        },
+        "coins_delisted_171": {
+          "assets": 171,
+          "mean_share": 0.4618166500027075,
+          "max_dd": -0.8376162826278922,
+          "max_dd_held": -0.9673218683817874,
+          "max_dd_constant": -0.7113455817636631,
+          "mean_log_growth": -1.149729210974933,
+          "mean_log_growth_held": -2.2135394574699814,
+          "mean_log_growth_constant": -0.5153065209343806,
+          "excess_log_growth_vs_constant": -0.6344226900405527,
+          "beats_held_count": 144,
+          "beats_held_share": 0.8421052631578947,
+          "smaller_fall_than_constant_count": 15,
+          "smaller_fall_than_constant_share": 0.08771929824561403,
+          "beats_constant_growth_count": 31,
+          "beats_constant_growth_share": 0.18128654970760233
+        },
+        "equities_54": {
+          "assets": 54,
+          "mean_share": 0.4107928555435056,
+          "max_dd": -0.269362096439082,
+          "max_dd_held": -0.4451012523379212,
+          "max_dd_constant": -0.1999147157223378,
+          "p_fall": 0.606694560669456,
+          "mean_log_growth": 0.5081542187294789,
+          "mean_log_growth_held": 0.7040453244678583,
+          "mean_log_growth_constant": 0.47322390745956316,
+          "excess_log_growth_vs_constant": 0.0349303112699157,
+          "p_growth": 0.3514644351464435,
+          "beats_held_count": 14,
+          "beats_held_share": 0.25925925925925924,
+          "smaller_fall_than_constant_count": 2,
+          "smaller_fall_than_constant_share": 0.037037037037037035,
+          "beats_constant_growth_count": 34,
+          "beats_constant_growth_share": 0.6296296296296297,
+          "passes_panel_check": true
+        }
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "majors_6": {
+          "assets": 6,
+          "mean_share": 0.43128078535684017,
+          "max_dd": -0.7563454205557552,
+          "max_dd_held": -0.8725228858082121,
+          "max_dd_constant": -0.5204634683926118,
+          "p_fall": 0.8155737704918032,
+          "mean_log_growth": -0.45455522758979755,
+          "mean_log_growth_held": 1.131938627109085,
+          "mean_log_growth_constant": 1.2396508020169374,
+          "excess_log_growth_vs_constant": -1.6942060296067352,
+          "p_growth": 0.9426229508196722,
+          "beats_held_count": 0,
+          "beats_held_share": 0.0,
+          "smaller_fall_than_constant_count": 0,
+          "smaller_fall_than_constant_share": 0.0,
+          "beats_constant_growth_count": 0,
+          "beats_constant_growth_share": 0.0,
+          "passes_panel_check": false
+        },
+        "coins_483": {
+          "assets": 483,
+          "mean_share": 0.5795599612196213,
+          "max_dd": -0.8537635115402227,
+          "max_dd_held": -0.9602384922210119,
+          "max_dd_constant": -0.767405225502977,
+          "p_fall": 0.9678571428571429,
+          "mean_log_growth": -1.2000094780671684,
+          "mean_log_growth_held": -2.0548791329557687,
+          "mean_log_growth_constant": -0.6607337788413019,
+          "excess_log_growth_vs_constant": -0.5392756992258666,
+          "p_growth": 0.975,
+          "beats_held_count": 418,
+          "beats_held_share": 0.865424430641822,
+          "smaller_fall_than_constant_count": 110,
+          "smaller_fall_than_constant_share": 0.2277432712215321,
+          "beats_constant_growth_count": 130,
+          "beats_constant_growth_share": 0.2691511387163561,
+          "passes_panel_check": false
+        },
+        "coins_delisted_171": {
+          "assets": 171,
+          "mean_share": 0.44130209271233783,
+          "max_dd": -0.8320329527724784,
+          "max_dd_held": -0.9673218683817874,
+          "max_dd_constant": -0.6973208268203768,
+          "mean_log_growth": -1.0619711344286404,
+          "mean_log_growth_held": -2.2135394574699814,
+          "mean_log_growth_constant": -0.4809003641761415,
+          "excess_log_growth_vs_constant": -0.5810707702524989,
+          "beats_held_count": 144,
+          "beats_held_share": 0.8421052631578947,
+          "smaller_fall_than_constant_count": 21,
+          "smaller_fall_than_constant_share": 0.12280701754385964,
+          "beats_constant_growth_count": 37,
+          "beats_constant_growth_share": 0.21637426900584794
+        },
+        "equities_54": {
+          "assets": 54,
+          "mean_share": 0.425479297225209,
+          "max_dd": -0.23577948471377894,
+          "max_dd_held": -0.4451012523379212,
+          "max_dd_constant": -0.20739828233620614,
+          "p_fall": 0.4686192468619247,
+          "mean_log_growth": 0.5621552243883167,
+          "mean_log_growth_held": 0.7040453244678583,
+          "mean_log_growth_constant": 0.48093143646228664,
+          "excess_log_growth_vs_constant": 0.08122378792602993,
+          "p_growth": 0.25523012552301255,
+          "beats_held_count": 19,
+          "beats_held_share": 0.35185185185185186,
+          "smaller_fall_than_constant_count": 18,
+          "smaller_fall_than_constant_share": 0.3333333333333333,
+          "beats_constant_growth_count": 42,
+          "beats_constant_growth_share": 0.7777777777777778,
+          "passes_panel_check": true
+        }
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "majors_6": {
+          "assets": 6,
+          "mean_share": 0.46692923128134106,
+          "max_dd": -0.7611744326631459,
+          "max_dd_held": -0.8725228858082121,
+          "max_dd_constant": -0.5523260005832029,
+          "p_fall": 0.8155737704918032,
+          "mean_log_growth": -0.3910234584462571,
+          "mean_log_growth_held": 1.131938627109085,
+          "mean_log_growth_constant": 1.282694657583775,
+          "excess_log_growth_vs_constant": -1.6737181160300318,
+          "p_growth": 0.9467213114754098,
+          "beats_held_count": 0,
+          "beats_held_share": 0.0,
+          "smaller_fall_than_constant_count": 0,
+          "smaller_fall_than_constant_share": 0.0,
+          "beats_constant_growth_count": 0,
+          "beats_constant_growth_share": 0.0,
+          "passes_panel_check": false
+        },
+        "coins_483": {
+          "assets": 483,
+          "mean_share": 0.6133272668939602,
+          "max_dd": -0.8714388382943229,
+          "max_dd_held": -0.9602384922210119,
+          "max_dd_constant": -0.7917526966111287,
+          "p_fall": 0.9892857142857143,
+          "mean_log_growth": -1.3180934051078828,
+          "mean_log_growth_held": -2.0548791329557687,
+          "mean_log_growth_constant": -0.736076048555632,
+          "excess_log_growth_vs_constant": -0.5820173565522506,
+          "p_growth": 0.9964285714285714,
+          "beats_held_count": 421,
+          "beats_held_share": 0.8716356107660456,
+          "smaller_fall_than_constant_count": 109,
+          "smaller_fall_than_constant_share": 0.22567287784679088,
+          "beats_constant_growth_count": 134,
+          "beats_constant_growth_share": 0.2774327122153209,
+          "passes_panel_check": false
+        },
+        "coins_delisted_171": {
+          "assets": 171,
+          "mean_share": 0.48612620564340653,
+          "max_dd": -0.8614510105582298,
+          "max_dd_held": -0.9673218683817874,
+          "max_dd_constant": -0.7354021974290506,
+          "mean_log_growth": -1.2239467993708988,
+          "mean_log_growth_held": -2.2135394574699814,
+          "mean_log_growth_constant": -0.5664060946543336,
+          "excess_log_growth_vs_constant": -0.6575407047165653,
+          "beats_held_count": 145,
+          "beats_held_share": 0.847953216374269,
+          "smaller_fall_than_constant_count": 20,
+          "smaller_fall_than_constant_share": 0.11695906432748537,
+          "beats_constant_growth_count": 37,
+          "beats_constant_growth_share": 0.21637426900584794
+        },
+        "equities_54": {
+          "assets": 54,
+          "mean_share": 0.44623812330963375,
+          "max_dd": -0.27533938336058045,
+          "max_dd_held": -0.4451012523379212,
+          "max_dd_constant": -0.21673837025564655,
+          "p_fall": 0.5857740585774058,
+          "mean_log_growth": 0.6380117273428216,
+          "mean_log_growth_held": 0.7040453244678583,
+          "mean_log_growth_constant": 0.4921212439872632,
+          "excess_log_growth_vs_constant": 0.1458904833555586,
+          "p_growth": 0.1297071129707113,
+          "beats_held_count": 24,
+          "beats_held_share": 0.4444444444444444,
+          "smaller_fall_than_constant_count": 2,
+          "smaller_fall_than_constant_share": 0.037037037037037035,
+          "beats_constant_growth_count": 48,
+          "beats_constant_growth_share": 0.8888888888888888,
+          "passes_panel_check": true
+        }
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "majors_6": {
+          "assets": 6,
+          "mean_share": 0.4291252547815827,
+          "max_dd": -0.6716710615487195,
+          "max_dd_held": -0.8725228858082121,
+          "max_dd_constant": -0.5220568491681079,
+          "p_fall": 0.680327868852459,
+          "mean_log_growth": -0.23972440396868822,
+          "mean_log_growth_held": 1.131938627109085,
+          "mean_log_growth_constant": 1.2182703071394678,
+          "excess_log_growth_vs_constant": -1.457994711108156,
+          "p_growth": 0.9508196721311475,
+          "beats_held_count": 0,
+          "beats_held_share": 0.0,
+          "smaller_fall_than_constant_count": 0,
+          "smaller_fall_than_constant_share": 0.0,
+          "beats_constant_growth_count": 0,
+          "beats_constant_growth_share": 0.0,
+          "passes_panel_check": false
+        },
+        "coins_483": {
+          "assets": 483,
+          "mean_share": 0.6061290686213301,
+          "max_dd": -0.8599237260923829,
+          "max_dd_held": -0.9602384922210119,
+          "max_dd_constant": -0.7914671153169587,
+          "p_fall": 0.9785714285714285,
+          "mean_log_growth": -1.2486035138654752,
+          "mean_log_growth_held": -2.0548791329557687,
+          "mean_log_growth_constant": -0.7484889425277081,
+          "excess_log_growth_vs_constant": -0.5001145713377672,
+          "p_growth": 1.0,
+          "beats_held_count": 429,
+          "beats_held_share": 0.8881987577639752,
+          "smaller_fall_than_constant_count": 116,
+          "smaller_fall_than_constant_share": 0.2401656314699793,
+          "beats_constant_growth_count": 151,
+          "beats_constant_growth_share": 0.31262939958592134,
+          "passes_panel_check": false
+        },
+        "coins_delisted_171": {
+          "assets": 171,
+          "mean_share": 0.49428826675144305,
+          "max_dd": -0.8594512232583408,
+          "max_dd_held": -0.9673218683817874,
+          "max_dd_constant": -0.7460045502677469,
+          "mean_log_growth": -1.2310108357530227,
+          "mean_log_growth_held": -2.2135394574699814,
+          "mean_log_growth_constant": -0.6183483203246598,
+          "excess_log_growth_vs_constant": -0.6126625154283631,
+          "beats_held_count": 149,
+          "beats_held_share": 0.8713450292397661,
+          "smaller_fall_than_constant_count": 21,
+          "smaller_fall_than_constant_share": 0.12280701754385964,
+          "beats_constant_growth_count": 41,
+          "beats_constant_growth_share": 0.23976608187134502
+        },
+        "equities_54": {
+          "assets": 54,
+          "mean_share": 0.42477639462762445,
+          "max_dd": -0.2513858624051637,
+          "max_dd_held": -0.4451012523379212,
+          "max_dd_constant": -0.20621437621314737,
+          "p_fall": 0.5606694560669456,
+          "mean_log_growth": 0.5776502953351328,
+          "mean_log_growth_held": 0.7040453244678583,
+          "mean_log_growth_constant": 0.4800062874405412,
+          "excess_log_growth_vs_constant": 0.09764400789459173,
+          "p_growth": 0.14644351464435146,
+          "beats_held_count": 21,
+          "beats_held_share": 0.3888888888888889,
+          "smaller_fall_than_constant_count": 5,
+          "smaller_fall_than_constant_share": 0.09259259259259259,
+          "beats_constant_growth_count": 46,
+          "beats_constant_growth_share": 0.8518518518518519,
+          "passes_panel_check": true
+        }
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "majors_6": {
+          "assets": 6,
+          "mean_share": 0.29933975394014595,
+          "max_dd": -0.6737282359749025,
+          "max_dd_held": -0.8725228858082121,
+          "max_dd_constant": -0.38652212436614136,
+          "p_fall": 0.8155737704918032,
+          "mean_log_growth": -0.3277286990354775,
+          "mean_log_growth_held": 1.131938627109085,
+          "mean_log_growth_constant": 1.0220580921220204,
+          "excess_log_growth_vs_constant": -1.349786791157498,
+          "p_growth": 0.9549180327868853,
+          "beats_held_count": 0,
+          "beats_held_share": 0.0,
+          "smaller_fall_than_constant_count": 0,
+          "smaller_fall_than_constant_share": 0.0,
+          "beats_constant_growth_count": 0,
+          "beats_constant_growth_share": 0.0,
+          "passes_panel_check": false
+        },
+        "coins_483": {
+          "assets": 483,
+          "mean_share": 0.42837342802378386,
+          "max_dd": -0.774921242855148,
+          "max_dd_held": -0.9602384922210119,
+          "max_dd_constant": -0.6183871797884595,
+          "p_fall": 0.9964285714285714,
+          "mean_log_growth": -0.8789735420227687,
+          "mean_log_growth_held": -2.0548791329557687,
+          "mean_log_growth_constant": -0.34056474497412176,
+          "excess_log_growth_vs_constant": -0.5384087970486469,
+          "p_growth": 0.9964285714285714,
+          "beats_held_count": 436,
+          "beats_held_share": 0.9026915113871635,
+          "smaller_fall_than_constant_count": 98,
+          "smaller_fall_than_constant_share": 0.2028985507246377,
+          "beats_constant_growth_count": 131,
+          "beats_constant_growth_share": 0.2712215320910973,
+          "passes_panel_check": false
+        },
+        "coins_delisted_171": {
+          "assets": 171,
+          "mean_share": 0.2599104013364289,
+          "max_dd": -0.7048843642416577,
+          "max_dd_held": -0.9673218683817874,
+          "max_dd_constant": -0.4733025364943066,
+          "mean_log_growth": -0.6509289220694056,
+          "mean_log_growth_held": -2.2135394574699814,
+          "mean_log_growth_constant": -0.1471210385810385,
+          "excess_log_growth_vs_constant": -0.5038078834883671,
+          "beats_held_count": 148,
+          "beats_held_share": 0.8654970760233918,
+          "smaller_fall_than_constant_count": 17,
+          "smaller_fall_than_constant_share": 0.09941520467836257,
+          "beats_constant_growth_count": 42,
+          "beats_constant_growth_share": 0.24561403508771928
+        },
+        "equities_54": {
+          "assets": 54,
+          "mean_share": 0.24630131787492537,
+          "max_dd": -0.11494084627852405,
+          "max_dd_held": -0.4451012523379212,
+          "max_dd_constant": -0.11920882592589799,
+          "p_fall": 0.11297071129707113,
+          "mean_log_growth": 0.5174053431493771,
+          "mean_log_growth_held": 0.7040453244678583,
+          "mean_log_growth_constant": 0.36845422538061173,
+          "excess_log_growth_vs_constant": 0.14895111776876557,
+          "p_growth": 0.02092050209205021,
+          "beats_held_count": 13,
+          "beats_held_share": 0.24074074074074073,
+          "smaller_fall_than_constant_count": 31,
+          "smaller_fall_than_constant_share": 0.5740740740740741,
+          "beats_constant_growth_count": 50,
+          "beats_constant_growth_share": 0.9259259259259259,
+          "passes_panel_check": true
+        }
+      },
+      "PLASTIC_REWIRING_TDNN": {
+        "majors_6": {
+          "assets": 6,
+          "mean_share": 0.45875438967158794,
+          "max_dd": -0.7588224128310078,
+          "max_dd_held": -0.8725228858082121,
+          "max_dd_constant": -0.544592055201714,
+          "p_fall": 0.7622950819672131,
+          "mean_log_growth": -0.7010110277707313,
+          "mean_log_growth_held": 1.131938627109085,
+          "mean_log_growth_constant": 1.2767638243582193,
+          "excess_log_growth_vs_constant": -1.9777748521289507,
+          "p_growth": 0.9631147540983607,
+          "beats_held_count": 0,
+          "beats_held_share": 0.0,
+          "smaller_fall_than_constant_count": 0,
+          "smaller_fall_than_constant_share": 0.0,
+          "beats_constant_growth_count": 0,
+          "beats_constant_growth_share": 0.0,
+          "passes_panel_check": false
+        },
+        "coins_483": {
+          "assets": 483,
+          "mean_share": 0.6173557653529692,
+          "max_dd": -0.9048137699693598,
+          "max_dd_held": -0.9602384922210119,
+          "max_dd_constant": -0.7980524692599095,
+          "p_fall": 1.0,
+          "mean_log_growth": -1.7221228362280052,
+          "mean_log_growth_held": -2.0548791329557687,
+          "mean_log_growth_constant": -0.7573505812134228,
+          "excess_log_growth_vs_constant": -0.9647722550145829,
+          "p_growth": 1.0,
+          "beats_held_count": 369,
+          "beats_held_share": 0.7639751552795031,
+          "smaller_fall_than_constant_count": 74,
+          "smaller_fall_than_constant_share": 0.15320910973084886,
+          "beats_constant_growth_count": 94,
+          "beats_constant_growth_share": 0.19461697722567287,
+          "passes_panel_check": false
+        },
+        "coins_delisted_171": {
+          "assets": 171,
+          "mean_share": 0.5032497384301304,
+          "max_dd": -0.9003424547069765,
+          "max_dd_held": -0.9673218683817874,
+          "max_dd_constant": -0.7520430844728753,
+          "mean_log_growth": -1.6643175328407858,
+          "mean_log_growth_held": -2.2135394574699814,
+          "mean_log_growth_constant": -0.6171312265863201,
+          "excess_log_growth_vs_constant": -1.0471863062544655,
+          "beats_held_count": 132,
+          "beats_held_share": 0.7719298245614035,
+          "smaller_fall_than_constant_count": 14,
+          "smaller_fall_than_constant_share": 0.08187134502923976,
+          "beats_constant_growth_count": 24,
+          "beats_constant_growth_share": 0.14035087719298245
+        },
+        "equities_54": {
+          "assets": 54,
+          "mean_share": 0.4568745469057166,
+          "max_dd": -0.23826121049286336,
+          "max_dd_held": -0.4451012523379212,
+          "max_dd_constant": -0.22648699923797985,
+          "p_fall": 0.3305439330543933,
+          "mean_log_growth": 0.5125727426742659,
+          "mean_log_growth_held": 0.7040453244678583,
+          "mean_log_growth_constant": 0.5013413730800352,
+          "excess_log_growth_vs_constant": 0.011231369594230664,
+          "p_growth": 0.11297071129707113,
+          "beats_held_count": 10,
+          "beats_held_share": 0.18518518518518517,
+          "smaller_fall_than_constant_count": 23,
+          "smaller_fall_than_constant_share": 0.42592592592592593,
+          "beats_constant_growth_count": 27,
+          "beats_constant_growth_share": 0.5,
+          "passes_panel_check": true
+        }
+      }
+    },
+    "elapsed_seconds": 581.4
+  },
+  "verdict": {
+    "btc_lag0_usd": 679308.3573487059,
+    "btc_mean_0_5d_usd": 618046.4563307852,
+    "equal_third_mean_0_5d_usd": 345883.92074830714,
+    "registered_first_run_passes": 0,
+    "corrected_passes_strict": 0,
+    "corrected_passes_same_delay_btc": 0,
+    "primary_family": {
+      "KOHONEN_KSOM_REGIME": {
+        "mean_later_usd": 632280.6163927158,
+        "beats_btc_lag0": false,
+        "beats_btc_same_delays": true,
+        "beats_equal_third": true,
+        "p_itself_holm": 0.06830122591943957,
+        "p_chimp_turnover_matched_holm": 0.0006999300069993001,
+        "external_panels_passing": 1,
+        "panels_in_first_run": 1,
+        "passes_strict": false,
+        "passes_same_delay_btc": false
+      },
+      "GROWING_NEURAL_GAS_POLICY": {
+        "mean_later_usd": 582032.7341951412,
+        "beats_btc_lag0": false,
+        "beats_btc_same_delays": false,
+        "beats_equal_third": true,
+        "p_itself_holm": 0.06830122591943957,
+        "p_chimp_turnover_matched_holm": 0.0006999300069993001,
+        "external_panels_passing": 1,
+        "panels_in_first_run": 1,
+        "passes_strict": false,
+        "passes_same_delay_btc": false
+      },
+      "FASTWEIGHT_OJA_HOMEOSTATIC": {
+        "mean_later_usd": 1111124.4594994239,
+        "beats_btc_lag0": true,
+        "beats_btc_same_delays": true,
+        "beats_equal_third": true,
+        "p_itself_holm": 0.004086398131932283,
+        "p_chimp_turnover_matched_holm": 0.0006999300069993001,
+        "external_panels_passing": 1,
+        "panels_in_first_run": 0,
+        "passes_strict": false,
+        "passes_same_delay_btc": false
+      },
+      "SELFSURGERY_GROW_PRUNE": {
+        "mean_later_usd": 1033477.6551332291,
+        "beats_btc_lag0": true,
+        "beats_btc_same_delays": true,
+        "beats_equal_third": true,
+        "p_itself_holm": 0.046701692936368944,
+        "p_chimp_turnover_matched_holm": 0.0006999300069993001,
+        "external_panels_passing": 1,
+        "panels_in_first_run": 0,
+        "passes_strict": false,
+        "passes_same_delay_btc": false
+      },
+      "MORPHACT_BASIS_POLICY": {
+        "mean_later_usd": 1055803.4969930183,
+        "beats_btc_lag0": true,
+        "beats_btc_same_delays": true,
+        "beats_equal_third": true,
+        "p_itself_holm": 0.014594279042615295,
+        "p_chimp_turnover_matched_holm": 0.0006999300069993001,
+        "external_panels_passing": 1,
+        "panels_in_first_run": 0,
+        "passes_strict": false,
+        "passes_same_delay_btc": false
+      },
+      "MODULAR_SPLIT_ROUTER": {
+        "mean_later_usd": 862497.9550940894,
+        "beats_btc_lag0": true,
+        "beats_btc_same_delays": true,
+        "beats_equal_third": true,
+        "p_itself_holm": 0.014010507880910683,
+        "p_chimp_turnover_matched_holm": 0.0006999300069993001,
+        "external_panels_passing": 1,
+        "panels_in_first_run": 0,
+        "passes_strict": false,
+        "passes_same_delay_btc": false
+      },
+      "NEAT_RECURRENT_POLICY": {
+        "mean_later_usd": 199043.01741367634,
+        "beats_btc_lag0": false,
+        "beats_btc_same_delays": false,
+        "beats_equal_third": false,
+        "p_itself_holm": 0.8575598365440747,
+        "p_chimp_turnover_matched_holm": 0.9907009299070093,
+        "external_panels_passing": 1,
+        "panels_in_first_run": 0,
+        "passes_strict": false,
+        "passes_same_delay_btc": false
+      }
+    }
+  }
+}
