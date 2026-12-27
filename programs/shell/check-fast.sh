@@ -206,6 +206,8 @@ step "Python figure checks"
     uv run --locked ruff format --check .
     uv run --locked ruff check .
     uv run --locked pytest
+    step "research/run.py verify"
+    uv run --locked python -B "$project_root/research/run.py" verify
 )
 
 step "rustc --version against rust-toolchain.toml"
@@ -266,6 +268,16 @@ print(len(members))')
 )
 
 step "project-scaffolder check"
+# The private checker has no hosted distribution. Never turn a local lookup
+# failure or a failure of an installed checker into a passing summary.
+if [ "${GITHUB_ACTIONS:-}" = true ] && ! command -v "${PROJECT_SCAFFOLDER:-project-scaffolder}" > /dev/null 2>&1; then
+    step "project-scaffolder: skipped_hosted_unavailable (not installed on the hosted runner)"
+    step "verify operator state snapshot"
+    snapshot_operator_state verify "$op_snap"
+    printf '{"schema_version":1,"lane":"fast","status":"passed","reviewed_head":"%s","project-scaffolder":"skipped_hosted_unavailable"}\n' "$head_sha" > "$candidate"
+    step "check-fast passed"
+    exit 0
+fi
 # The generic tool/launcher interface selects and enforces the project pin,
 # and the fast lane stays offline (TST-008, OD-09).
 check_json=$(mktemp "${TMPDIR:-/tmp}/project-scaffolder-check.XXXXXX")

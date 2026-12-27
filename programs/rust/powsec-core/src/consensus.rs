@@ -1180,7 +1180,9 @@ fn verify_windows(
 
 /// Verifies an empirical manifest, rechecks both table pins and replays its consensus observations.
 ///
-/// Use a stable checkout: component checks reject symlinks but are not an atomic filesystem lock.
+/// Ancestors of the checkout (for example, the system temporary directory) may be aliases.
+/// The checkout itself and every component below it must not be symlinks. Use a stable
+/// checkout: component checks are not an atomic filesystem lock.
 /// Guard violations and a failed mandatory signaling period are returned as historical observations.
 /// # Errors
 /// Rejects invalid policy, unsafe paths, unreadable or unpinned tables, malformed observations,
@@ -1191,6 +1193,11 @@ pub fn replay_and_verify_manifest_consensus(
     policy: &ConsensusReplayVerificationPolicy,
 ) -> Result<ConsensusReplaySummary, ConsensusError> {
     policy.validate()?;
+    if fs::symlink_metadata(repo_root)?.is_symlink() {
+        return Err(ConsensusError::UnsafePath(repo_root.to_owned()));
+    }
+    // Resolve only the trusted checkout, never a path supplied by the manifest.
+    let repo_root = &repo_root.canonicalize()?;
     let manifest = verified_manifest(repo_root, manifest_rel_path, &policy.dataset_policy)?;
     let depth = policy.dataset_policy.max_json_depth;
     let mut summary = ConsensusReplaySummary {
@@ -2207,7 +2214,7 @@ mod tests {
             Err(ConsensusError::InvalidTable("epochs or cutoff"))
         ));
 
-        let tmp = std::env::temp_dir().join(format!(
+        let tmp = std::env::temp_dir().canonicalize()?.join(format!(
             "powsec-consensus-pin-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
@@ -2260,6 +2267,16 @@ mod tests {
             ),
             Err(ConsensusError::PinMismatch(_))
         ));
+        #[cfg(unix)]
+        {
+            // Even a link to the same pinned bytes within data/ must fail preflight.
+            let link = tmp.join("data/link.json");
+            std::os::unix::fs::symlink("t.json", &link)?;
+            assert!(matches!(
+                replay_and_verify_manifest_consensus(&tmp, "data/link.json", &replay_policy()),
+                Err(ConsensusError::UnsafePath(path)) if path == link
+            ));
+        }
         let _ = fs::remove_dir_all(&tmp);
         Ok(())
     }

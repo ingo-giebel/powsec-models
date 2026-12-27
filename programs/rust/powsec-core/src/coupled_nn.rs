@@ -1530,6 +1530,41 @@ pub fn run_with_architecture_snapshot(
     Ok((receipt, snapshot))
 }
 
+/// Observe one self-loop and one readout before and after the production learning step.
+/// Kept separate from experiment runs so integration tests need no mutable graph access.
+///
+/// # Errors
+/// Returns a diagnostic for an invalid policy, graph, or activation.
+#[doc(hidden)]
+pub fn two_synapse_snapshots(policy: &str, error: f32) -> Result<[String; 2], String> {
+    let p = Policy::parse(policy)?;
+    let mut graph = Graph::new(&p, 1, 1, 2, 1, 1, 0)?;
+    let spec = GraphSnapshotSpec {
+        initial_hidden: 1,
+        n_core_pops: 1,
+        pop_labels: &["cell", "new"],
+        input_group_of: &[0],
+        input_group_labels: &["input"],
+        input_channel_names: None,
+        output_labels: &["readout"],
+    };
+    graph.settle(&p, &[0.0], false)?;
+    let before = graph.architecture_snapshot_json(&spec, 0);
+    graph.learn(&p, &[error], p.nn1_learning_rate);
+    Ok([before, graph.architecture_snapshot_json(&spec, 0)])
+}
+
+/// Return the NN1 targets for the first holdout session without training either graph.
+///
+/// # Errors
+/// Returns a diagnostic for an invalid policy or panel.
+#[doc(hidden)]
+pub fn first_market_targets(policy: &str, panel: &str) -> Result<[f32; 8], String> {
+    let p = Policy::parse(policy)?;
+    let (_, test) = prepare(panel, &p)?;
+    Ok(nn1_market_targets(&p, &test[0]))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

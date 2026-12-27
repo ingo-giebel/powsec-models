@@ -135,6 +135,16 @@
       ]
     },
     {
+      "schema": "configuration/coupled-nn-policy.schema.json",
+      "valid": [
+        "configuration/coupled-nn-policy.json",
+        "configuration/fixtures/coupled-nn-small.json"
+      ],
+      "invalid": [
+        "configuration/fixtures/invalid-coupled-nn-policy-zero-learning-rate.json"
+      ]
+    },
+    {
       "schema": "configuration/mutation-policy.schema.json",
       "valid": [
         "configuration/mutation-policy.json",

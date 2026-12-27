@@ -1787,9 +1787,16 @@ fn public_svg_renderer_rejects_invalid_palette_color_and_geometry()
 fn backtest_separates_binomial_and_bootstrap_confidence_levels()
 -> Result<(), Box<dyn std::error::Error>> {
     let root = repo_root();
-    let base_tmp =
-        std::env::temp_dir().join(format!("powsec-cli-unequal-alpha-{}", std::process::id()));
-    let _ = fs::remove_dir_all(&base_tmp);
+    let scratch = BacktestScratch::new("cli-unequal-alpha")?;
+    // Exercise a linked temporary-directory parent even on systems without one.
+    #[cfg(unix)]
+    let base_tmp = {
+        let parent = scratch.0.join("alias");
+        std::os::unix::fs::symlink(".", &parent)?;
+        parent.join("checkout")
+    };
+    #[cfg(not(unix))]
+    let base_tmp = scratch.0.join("checkout");
     let cfg_dir = base_tmp.join("configuration");
     fs::create_dir_all(&cfg_dir)?;
     fn copy_dir_all(src: &std::path::Path, dst: &std::path::Path) -> std::io::Result<()> {
@@ -1910,8 +1917,6 @@ fn backtest_separates_binomial_and_bootstrap_confidence_levels()
         "expected at least one R11 BIP-110 signaling row"
     );
     assert!(saw_sig_se, "expected R11 signaling bootstrap SE row");
-
-    let _ = fs::remove_dir_all(&base_tmp);
     Ok(())
 }
 

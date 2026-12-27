@@ -12,7 +12,7 @@ parent: "../README.md"
 ---
 # PoW Security Models scenario schema fixtures
 
-This directory holds positive and negative JSON fixture instances bound to [scenario.schema.json](../scenario.schema.json) (`schema_version: "0.5.0"`), [cli-runtime-policy.schema.json](../cli-runtime-policy.schema.json) (`schema_version: "0.1.0"`), [mutation-policy.schema.json](../mutation-policy.schema.json) (`schema_version: "0.1.0"`), and [backtest-policy.schema.json](../backtest-policy.schema.json) (`schema_version: "0.1.0"`) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036`. Every fixture uses a URN `$schema` identifier so `ENG-036` validates each fixture strictly according to its `valid` or `invalid` list membership (`8` valid instances including the top-level scenarios and default policies, and `16` negative fixtures).
+This directory holds positive and negative JSON fixture instances bound to [scenario.schema.json](../scenario.schema.json) (`schema_version: "0.5.0"`), [cli-runtime-policy.schema.json](../cli-runtime-policy.schema.json) (`schema_version: "0.1.0"`), [coupled-nn-policy.schema.json](../coupled-nn-policy.schema.json) (`schema_version: "0.2.0"`), [mutation-policy.schema.json](../mutation-policy.schema.json) (`schema_version: "0.1.0"`), and [backtest-policy.schema.json](../backtest-policy.schema.json) (`schema_version: "0.1.0"`) via `schema_fixtures` in [project-manifest.json](../../project-manifest.json) under rule `ENG-036`. The checker validates `11` valid instances including the top-level scenarios and default policies, and `17` negative fixtures.
 
 ## 1. Contents
 
@@ -22,7 +22,7 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 
 | Entry | Responsibility |
 |---|---|
-| [coupled-nn-small.json](coupled-nn-small.json) | Small explicit `0.2.0` [neural policy](../coupled-nn-policy.schema.json) for Rust CLI and unit tests, separate from the scenario fixtures |
+| [coupled-nn-small.json](coupled-nn-small.json) | Valid `0.2.0` neural policy for Rust CLI and learning tests |
 | [coupled-nn.csv](coupled-nn.csv) | Synthetic two-part session panel with an unavailable initial Bitcoin level |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 | [valid-backtest-policy.json](valid-backtest-policy.json) | Valid backtest policy fixture: fast CI defaults (`16` hindcast paths, `8` ablation paths, `128` bootstrap replications) |
@@ -36,6 +36,7 @@ Table 1 maps every file in this directory to its validation polarity and tested 
 | [invalid-backtest-policy-unknown-property.json](invalid-backtest-policy-unknown-property.json) | Invalid backtest policy fixture: violates `additionalProperties: false` via extra `unexpected_backtest_knob` property |
 | [invalid-cli-runtime-policy-bad-confidence.json](invalid-cli-runtime-policy-bad-confidence.json) | Invalid CLI policy fixture: violates `exclusiveMaximum: 1.0` on `sobol_confidence_level` (`1.0`) |
 | [invalid-cli-runtime-policy-unknown-property.json](invalid-cli-runtime-policy-unknown-property.json) | Invalid CLI policy fixture: violates `additionalProperties: false` via extra `unexpected_tuning_knob` property |
+| [invalid-coupled-nn-policy-zero-learning-rate.json](invalid-coupled-nn-policy-zero-learning-rate.json) | Invalid neural policy: zero `nn1_learning_rate` disables learning and violates the positive lower bound |
 | [invalid-epoch-blocks-u32-overflow.json](invalid-epoch-blocks-u32-overflow.json) | Invalid fixture: violates `u32::MAX` upper bound (`epoch_blocks = 4294967296`) |
 | [invalid-eviction-below-block-weight.json](invalid-eviction-below-block-weight.json) | Invalid fixture: violates `allOf` conditional requiring `mempool_eviction_limit_wu >= 4000000` when `block_weight_limit_wu >= 4000000` |
 | [invalid-mutation-policy-empty-scopes.json](invalid-mutation-policy-empty-scopes.json) | Invalid mutation policy fixture: violates `minItems: 1` on `scopes` (`[]`) |

@@ -470,7 +470,9 @@
       "test_tool": "nextest",
       "include_lib_tests": true,
       "include_bin_tests": false,
-      "test_targets": [],
+      "test_targets": [
+        "coupled_nn_learning"
+      ],
       "timeout_seconds": 300,
       "include_workspace_cli_tests": true
     },
@@ -489,7 +491,8 @@
       "include_lib_tests": true,
       "include_bin_tests": true,
       "test_targets": [
-        "cli_integration"
+        "cli_integration",
+        "release_seal_gate"
       ],
       "timeout_seconds": 300
     }
