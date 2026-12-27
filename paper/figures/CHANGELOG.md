@@ -2,17 +2,31 @@
 title: "PoW Security Models follow-up study figures changelog"
 document_type: "changelog"
 status: "current"
-version: "0.33.0"
+version: "0.34.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up study figures changelog
 
 This changelog records intentional changes in `paper/figures` and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/figures/README.md"
+breaking: false
+```
+
+Distinguishes the four archived CLI figure pairs from the 124 study pairs and identifies the 123 plates used in the paper. Documents the compact title-page comparison and the paper-sized scorecard in the inventory and caption guide.
 
 ## CHG-20261227-004
 

@@ -2,17 +2,33 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.50.0"
+version: "0.51.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/paper.qmd"
+  - "paper/paper.tex"
+  - "paper/paper.pdf"
+breaking: false
+```
+
+Typesets the Round 19 and Round 14 formulas as math, keeps the diagnostic counts together and breaks the holdout identifier before the sample-size column. Reflows the text before the neural field guide and its plates, shortens two full-page captions, cites all numbered floats and rebuilds the manuscript.
 
 ## CHG-20261227-005
 

@@ -2,19 +2,19 @@
 title: "PoW Security Models follow-up study figures"
 document_type: "readme"
 status: "current"
-version: "0.24.0"
+version: "0.25.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "../README.md"
 ---
 # PoW Security Models follow-up study figures
 
-The study plates compare the model with the observed market and simple benchmarks. See the [renderer README](../../programs/python/README.md) for reproduction. This directory also stores the canonical vector SVG figures emitted by `powsec-cli backtest` (preserved byte-for-byte against `backtest-manifest.json`) alongside their vector PDF conversions used in the standalone `v2.1.0` follow-up manuscript ([paper.qmd](../paper.qmd)).
+This directory contains **128 governed vector figure pairs** (SVG and PDF): 124 study plates and four report figures. We preserve `fig1`–`fig4` byte-for-byte as the canonical `powsec-cli backtest` SVG artifacts and their archived vector PDF conversions. The [manuscript](../paper.qmd) embeds 123 `study-*.pdf` files directly, not the four report PDFs. It uses `study-28-headline.pdf` on page 1 instead of the full `study-28-strategies.pdf`, and the paper-sized `study-123-scorecard.pdf` for `#fig-scorecard` instead of `fig2`.
 
-Adds 56 initial-versus-trained vector plates (`study-62-atlas`–`study-103-atlas` and `study-109-atlas`–`study-122-atlas`, backed by `atlas-specs.json`) for the neural network field guide and five vector plates (`study-104`–`study-108`, backed by `coupled-nn-snapshots.json`) for Appendix F (`#sec-app-coupled-nn`) on the Round 20 safe-Rust coupled cyclic dual-network experiment (`126` governed vector figures total). The new panels report historical results, not prospective forecasts.
+The study plates include 56 neural network field guide plates (`study-62-atlas`–`study-103-atlas` and `study-109-atlas`–`study-122-atlas`, backed by [atlas-specs.json](atlas-specs.json)) and five Round 20 coupled-network plates (`study-104`–`study-108`, backed by [coupled-nn-snapshots.json](coupled-nn-snapshots.json)) for Appendix F. They report historical results, not prospective forecasts. See the [renderer README](../../programs/python/README.md) for reproduction.
 
 ## 1. Contents
 
@@ -26,13 +26,13 @@ Table 1 maps each entry of this directory to its responsibility.
 |---|---|
 | [inputs](inputs/) | Read-only subset of the sealed `v2.1.0` report with its original manifest (`early-warning-indicators.csv`, `hindcast-daily-summary.csv`, `table3-scorecard.json`), the engine attribution regenerated after review 20261227-01 under the remediated switched-off counterfactuals (`engine-ablation-shapley.csv`, `engine-ablation-coalitions.csv`; section 2), and the results of the forecast comparison (`forecast-comparison.json`), of the forecast models (`forecast-models.json`), of the additional runs of the coupled model (`collapse-causes.json`), and of the tests of networks, other risk models and economic data (`other-models.json`) |
 | [fig1-hindcast-trajectories.svg](fig1-hindcast-trajectories.svg) | Canonical vector SVG of Figure 1: realized vs. Regime 2 hindcast hashrate, difficulty, hashprice, and fee revenue (`2026-02-18`--`2026-12-06`, `M=256` paths) |
-| [fig1-hindcast-trajectories.pdf](fig1-hindcast-trajectories.pdf) | Vector PDF conversion of Figure 1 for XeLaTeX/arXiv manuscript compilation |
+| [fig1-hindcast-trajectories.pdf](fig1-hindcast-trajectories.pdf) | Vector PDF conversion of Figure 1 in the report archive |
 | [fig2-table3-scorecard-comparison.svg](fig2-table3-scorecard-comparison.svg) | Canonical vector SVG of Figure 2: Table 3 `v1.2.0` vs. `v2.0.0` Row 9 RMSE comparison and empirical quantile exceedance rates |
-| [fig2-table3-scorecard-comparison.pdf](fig2-table3-scorecard-comparison.pdf) | Vector PDF conversion of Figure 2 for XeLaTeX/arXiv manuscript compilation |
+| [fig2-table3-scorecard-comparison.pdf](fig2-table3-scorecard-comparison.pdf) | Vector PDF conversion of Figure 2 in the report archive |
 | [fig3-engine-shapley-attribution.svg](fig3-engine-shapley-attribution.svg) | Canonical vector SVG of Figure 3: exact five-engine Shapley vs. leave-one-out attributions (`32` coalitions, `64` paths/coalition) |
-| [fig3-engine-shapley-attribution.pdf](fig3-engine-shapley-attribution.pdf) | Vector PDF conversion of Figure 3 for XeLaTeX/arXiv manuscript compilation |
+| [fig3-engine-shapley-attribution.pdf](fig3-engine-shapley-attribution.pdf) | Vector PDF conversion of Figure 3 in the report archive |
 | [fig4-early-warning-timeline.svg](fig4-early-warning-timeline.svg) | Canonical vector SVG of Figure 4: three-pillar operational early-warning timeline (`2026-02-18`--`2026-12-06`) |
-| [fig4-early-warning-timeline.pdf](fig4-early-warning-timeline.pdf) | Vector PDF conversion of Figure 4 for XeLaTeX/arXiv manuscript compilation |
+| [fig4-early-warning-timeline.pdf](fig4-early-warning-timeline.pdf) | Vector PDF conversion of Figure 4 in the report archive |
 | [study-01-overview.pdf](study-01-overview.pdf) | Study plate 1: overview (PDF) |
 | [study-01-overview.svg](study-01-overview.svg) | Study plate 1: overview (SVG) |
 | [study-02-literature.pdf](study-02-literature.pdf) | Study plate 2: literature (PDF) |
@@ -87,6 +87,8 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-26-causes.svg](study-26-causes.svg) | Study plate 26: causes (SVG) |
 | [study-27-others.pdf](study-27-others.pdf) | Study plate 27: others (PDF) |
 | [study-27-others.svg](study-27-others.svg) | Study plate 27: others (SVG) |
+| [study-28-headline.pdf](study-28-headline.pdf) | Study plate 28: compact title-page comparison of strategies (PDF) |
+| [study-28-headline.svg](study-28-headline.svg) | Study plate 28: compact title-page comparison of strategies (SVG) |
 | [study-28-strategies.pdf](study-28-strategies.pdf) | Study plate 28: strategies (PDF) |
 | [study-28-strategies.svg](study-28-strategies.svg) | Study plate 28: strategies (SVG) |
 | [study-29-chance.pdf](study-29-chance.pdf) | Study plate 29: daily calls against chance (PDF) |
@@ -165,13 +167,15 @@ Table 1 maps each entry of this directory to its responsibility.
 | [study-107-coupled-nn1-architecture.svg](study-107-coupled-nn1-architecture.svg) | Study plate 107: Round 20 concrete `Cycle 0` vs. `Cycle 4` architecture, synapse ledger, and metadata drive concentration of sensory attractor `NN1` (SVG) |
 | [study-108-coupled-nn2-architecture.pdf](study-108-coupled-nn2-architecture.pdf) | Study plate 108: Round 20 concrete `Cycle 0` vs. `Cycle 4` architecture, decision-margin bottleneck, and readout weights of policy attractor `NN2` (PDF) |
 | [study-108-coupled-nn2-architecture.svg](study-108-coupled-nn2-architecture.svg) | Study plate 108: Round 20 concrete `Cycle 0` vs. `Cycle 4` architecture, decision-margin bottleneck, and readout weights of policy attractor `NN2` (SVG) |
+| [study-123-scorecard.pdf](study-123-scorecard.pdf) | Study plate 123: paper-sized replay scorecard (PDF) |
+| [study-123-scorecard.svg](study-123-scorecard.svg) | Study plate 123: paper-sized replay scorecard (SVG) |
 | [atlas-specs.json](atlas-specs.json) | Machine-readable five-column Architecture Passport, initial/trained panel evidence, and out-of-sample test metrics for all 56 Field Guide plates (`study-62-atlas`–`study-103-atlas`, `study-109-atlas`–`study-122-atlas`) |
 | [coupled-nn-snapshots.json](coupled-nn-snapshots.json) | Safe-Rust `Cycle 0`, `Cycle 4`, and post-2026 architecture snapshot receipt for `NN1` and `NN2` emitted by `powsec-cli coupled-nn --snapshots-out` |
 | [CHANGELOG](CHANGELOG.md) | Structured record of changes in this directory |
 
 ## 2. Provenance and Conversion
 
-Each `.pdf` file is rendered from its sibling `.svg` using `rsvg-convert`; the SHA-256 digests below authenticate the canonical `.svg` files only, because PDF creation metadata, host font resolution, and `librsvg`/Cairo versions can affect rendered `.pdf` byte streams:
+Each `fig1`–`fig4` report PDF is rendered from its sibling `.svg` using `rsvg-convert`; the SHA-256 digests below authenticate the canonical `.svg` files only, because PDF creation metadata, host font resolution, and `librsvg`/Cairo versions can affect rendered `.pdf` byte streams:
 
 ```sh
 for src in fig*.svg; do rsvg-convert -f pdf -o "${src%.svg}.pdf" "$src"; done
@@ -188,7 +192,7 @@ The `inputs` manifest `backtest-manifest.json` (`d93d43a90491…`) is the frozen
 
 ## 3. Messages and proposed captions
 
-Use the bold sentence as the one-line message and the start of the caption. The study covers February 18 through December 6, 2026, unless noted. The 6.5-inch PDF and SVG pairs contain the same marks. The first four `fig` pairs above are separate historical outputs; the conversion command in section 2 applies only to those pairs.
+Use the bold sentence as the one-line message and the start of the caption. The study covers February 18 through December 6, 2026, unless noted. The PDF and SVG in each pair contain the same marks. The first four `fig` pairs above are separate historical outputs; the conversion command in section 2 applies only to those pairs.
 
 ### 3.1 Overview
 
@@ -282,6 +286,8 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 **In hindsight, strategies based on forecasts ended far above holding bitcoin.** Each line shows what $100,000 of January 2, 2020 became, on a logarithmic scale, with trading costs and without taxes. The shaded spans mark the two falls that made most of the lead. All years were known when the models were built, so the plate describes the past and proves no skill. The halving clock is a crude calendar rule: out of bitcoin from 18 to 30 months after each halving. Triangles mark the four calls of the leading model, the shaded band holds 90% of random strategies. The curves come from [curves10.json](../../research/round-10-strategy/curves10.json).
 
+The compact title-page pair [study-28-headline.pdf](study-28-headline.pdf) and [study-28-headline.svg](study-28-headline.svg) shows the comparison against holding bitcoin, the halving clock and a band containing 90% of random strategies. The full `study-28-strategies` pair remains available separately.
+
 ### 3.24 Chance
 
 **No strategy calls reliably better than chance.** Dots show the share of right daily calls and the advantage of the called asset over the average of three. Bars show the middle 90% of the same calls moved in time. A dot inside its bar is what chance would often give.
@@ -370,6 +376,10 @@ Use the bold sentence as the one-line message and the start of the caption. The 
 
 **At the high, almost all networks stood below the pooled US training rate.** Each dot is one of ten networks.
 
+### 3.46 Replay scorecard
+
+**The reduction in difficulty error depends on the starting prices.** [study-123-scorecard.pdf](study-123-scorecard.pdf) and [study-123-scorecard.svg](study-123-scorecard.svg) compare the row R9 errors and show how often observations exceeded the simulated quantiles. The paper-sized version omits the report’s “Figure 2” heading so the manuscript supplies its own number and caption.
+
 ## 4. Numerical provenance
 
 Table 2 identifies every data source. The [inputs](inputs/) directory holds the original report manifest and only the four files the renderer consumes. The manifest also lists files not copied here. The renderer verifies each consumed file against its entry. Repository observations come from [data](../../data/README.md). Static labels and diagram parameters describe the frozen study, not additional fitted inputs.
@@ -425,10 +435,11 @@ Table 2 identifies every data source. The [inputs](inputs/) directory holds the 
 | 60 | [runs](../../research/round-14-simrepair/runs/) (`backtest-manifest.json`, `table3-scorecard.json`, `hindcast-daily-summary.csv`), [remediated_ablation14.json](../../research/round-14-simrepair/remediated_ablation14.json), `etf-and-cme-flows` | 30-day window and terminal median Spot ETF custody (`million BTC`), daily median active hashrate (`EH/s`), remediated `all_disabled` vs. `all_enabled` collapse rates, and terminal median spot across Round 14 diagnostic `r2` cells. |
 | 61 | [holdout14.json](../../research/round-14-simrepair/holdout14.json), [recalc14.json](../../research/checks/round-14-second-program/recalc14.json) | Daily BTC spot closes, estimated active hashrate, 14-session cumulative Spot ETF net flows, and 4-channel median (plus `spot_usd` cross-path mean) RMSE ratios against December 6 persistence with paired circular block-bootstrap `p`-values. |
 | 104, 105, 106, 107, 108 | [coupled-nn-policy.json](../../configuration/coupled-nn-policy.json), [results20.json](../../research/round-20-coupled-rust/results20.json), [ablation20.json](../../research/round-20-coupled-rust/ablation20.json), [controls20.json](../../research/round-20-coupled-rust/controls20.json), [topology20.json](../../research/round-20-coupled-rust/topology20.json), [coupled-nn-snapshots.json](coupled-nn-snapshots.json) | Safe-Rust coupled cyclic dual-NN architecture, concrete `Cycle 0` vs. `Cycle 4` `NN1`/`NN2` topologies and decision-margin bottlenecks, analytical divisive gain curves, three-seed mean settling ticks and Almeida–Pineda cosines, persistent vector-payload footprint against `16 MiB` L2, per-seed `2020–2026` terminal wealth and drawdowns across variants and null controls, and `F1`–`F4` to `R1`–`R4` redesign map. |
+| 123 | [table3-scorecard.json](inputs/table3-scorecard.json) | Row R9 difficulty-ratio RMSE and empirical quantile exceedance rates. |
 
 ## 5. Original figure assessment
 
-Table 3 records the proposed editorial use of the original report figures. None of their files has been rewritten.
+Table 3 records the proposed editorial use of the original report figures. The manuscript uses study plates rather than embedding these report figures.
 
 **Table 3.** Editorial assessment. `Original` names the report figure and `Recommendation` describes what to retain or replace.
 

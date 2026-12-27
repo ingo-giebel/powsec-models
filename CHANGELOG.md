@@ -2,17 +2,32 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.124.0"
+version: "0.125.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "README.md"
+  - "VISION.html"
+breaking: false
+```
+
+Aligns both public pages with the 180-page working paper, its 123 embedded figures and the 128-pair vector archive. Distinguishes the 340 Python scripts among 852 provenance files from the 338 main tests across 23 catalog stages.
 
 ## CHG-20261227-005
 

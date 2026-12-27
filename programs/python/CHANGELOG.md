@@ -2,17 +2,32 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.35.0"
+version: "0.36.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/README.md"
+  - "programs/python/test_layout_and_public_pages.py"
+breaking: false
+```
+
+Adds checks for literal LaTeX, plate breaks, table columns, spelling and missing float citations. Compares both public pages with the built PDF and source inventories, including one-count changes in either direction. Updates the Round 20 renderer guide through plate 108.
 
 ## CHG-20261227-006
 
