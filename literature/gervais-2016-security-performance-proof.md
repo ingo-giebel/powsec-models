@@ -2,11 +2,11 @@
 title: "On the Security and Performance of Proof of Work Blockchains"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -81,7 +81,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/2976749.2978341`, OpenAlex `W2536325433`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2133` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `92683` bytes, SHA-256 `56ab5d9280a77c9409d8a6e08e1dfe5bf539d9b7428a16c8171f584c03f5dbbf`) and full registry metadata snapshot (SHA-256 `55a135915f5aedc103b663660470ef69d73a6a5fec788d30c6beae8deb8c5d7e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1145/2976749.2978341`, OpenAlex `W2536325433`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `2133` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `92683` bytes, SHA-256 `56ab5d9280a77c9409d8a6e08e1dfe5bf539d9b7428a16c8171f584c03f5dbbf`, ETH Zurich Doctoral Dissertation `Diss. ETH No. 24057` official abstract and summary deposit, pp. i–vi) and full registry metadata snapshot (SHA-256 `55a135915f5aedc103b663660470ef69d73a6a5fec788d30c6beae8deb8c5d7e`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

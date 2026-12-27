@@ -2,11 +2,11 @@
 title: "scoringRules: Scoring Rules for Parametric and Simulated Distribution Forecasts"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "jordan-2016-scoringrules-scoring-rules",
-  "type": "article-journal",
+  "type": "software",
   "title": "scoringRules: Scoring Rules for Parametric and Simulated Distribution Forecasts",
   "author": [
     {
@@ -73,7 +73,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.32614/cran.package.scoringrules`, OpenAlex `W4399583779`). Inspected abstract and bibliographic scope (264 characters of registry abstract text; `12` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `281637` bytes, SHA-256 `a05f89b65aa216d3400147eacc3c6285bc1b5ff6c8529c155043c760ae56cd16`) and full registry metadata snapshot (SHA-256 `a42d90843ca38bfa10e8915edb316c0e24e33077902a4ce431b6dcdc59418177`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.32614/cran.package.scoringrules`, OpenAlex `W4399583779`). Inspected CRAN package reference manual and bibliographic scope (264 characters of registry abstract text; `12` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `281637` bytes, SHA-256 `a05f89b65aa216d3400147eacc3c6285bc1b5ff6c8529c155043c760ae56cd16`, CRAN R package `scoringRules` reference manual, 63 pages) and full registry metadata snapshot (SHA-256 `a42d90843ca38bfa10e8915edb316c0e24e33077902a4ce431b6dcdc59418177`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

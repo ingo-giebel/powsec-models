@@ -2,11 +2,11 @@
 title: "Bitcoin: A Natural Oligopoly"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1287/mnsc.2021.4095`, arXiv `1811.08572`, OpenAlex `W2901107568`). Inspected abstract and bibliographic scope (687 characters of registry abstract text; `149` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `270355` bytes, SHA-256 `5fcfa75cad54f812ce4c25b00f43acbea883382aa64ba0ff94768c722fe7c6ca`) and full registry metadata snapshot (SHA-256 `2681d58409e8fc42cce45653eea68283044a2beadf6709d7c0a1e851348ad999`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1287/mnsc.2021.4095`, arXiv `1811.08572`, OpenAlex `W2901107568`). Inspected conference extended abstract and bibliographic scope (687 characters of registry abstract text; `149` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `270355` bytes, SHA-256 `5fcfa75cad54f812ce4c25b00f43acbea883382aa64ba0ff94768c722fe7c6ca`, 1-page ITCS 2019 LIPIcs extended abstract, Art. No. 5, pp. 5:1–5:1) and full registry metadata snapshot (SHA-256 `2681d58409e8fc42cce45653eea68283044a2beadf6709d7c0a1e851348ad999`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

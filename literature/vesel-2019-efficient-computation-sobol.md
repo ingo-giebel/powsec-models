@@ -2,11 +2,11 @@
 title: "EFFICIENT COMPUTATION OF SOBOL’ QUASI-RANDOM GENERATOR"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.18510/ijsrtm.2019.721`, arXiv `1811.00683`, OpenAlex `W2967545852`). Inspected abstract and bibliographic scope (1033 characters of registry abstract text; `4` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `1513901` bytes, SHA-256 `0e13f1adbb1444a8dbde97e6e5dfe16c402e367fc022f6218e24f24413005ae8`) and full registry metadata snapshot (SHA-256 `eeb09029471f7d369202b36b2a09c6b3f2deff41010515f2840493e76831d02b`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.18510/ijsrtm.2019.721`, OpenAlex `W2967545852`). Inspected abstract and bibliographic scope (1033 characters of registry abstract text; `4` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `eeb09029471f7d369202b36b2a09c6b3f2deff41010515f2840493e76831d02b`) are staged outside version control under gitignored `literature/downloads/metadata/vesel-2019-efficient-computation-sobol.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

@@ -2,11 +2,11 @@
 title: "Towards Robust Blockchain Systems: From Fair Consensus to Verifiable Data Access"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -27,7 +27,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 ```json
 {
   "id": "sun-2026-towards-robust-blockchain",
-  "type": "article-journal",
+  "type": "thesis",
   "title": "Towards Robust Blockchain Systems: From Fair Consensus to Verifiable Data Access",
   "author": [
     {
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.14711/thesis-hdl171508`, OpenAlex `W7161169586`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `2170451` bytes, SHA-256 `c17a76c58bc97fd40fd1571b1bc71996ae65b45bf8b4c2a9c8527934be8a1fba`) and full registry metadata snapshot (SHA-256 `583b4963e62ab03c34dd67aa2bc5f357e02f753221ce0ecc290ad2a992ccac99`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.14711/thesis-hdl171508`, OpenAlex `W7161169586`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `0` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `583b4963e62ab03c34dd67aa2bc5f357e02f753221ce0ecc290ad2a992ccac99`) are staged outside version control under gitignored `literature/downloads/metadata/sun-2026-towards-robust-blockchain.json`; direct unauthenticated extractable full-text PDF download was unavailable or access-restricted at verification time.
 
 ## 4. Project use and limits
 

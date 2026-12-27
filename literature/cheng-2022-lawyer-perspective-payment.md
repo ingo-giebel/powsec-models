@@ -2,11 +2,11 @@
 title: "A Lawyer's Perspective on U.S. Payment System Evolution and Money in the Digital Age"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -65,7 +65,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.17016/2380-7172.2964`, OpenAlex `W4210810145`). Inspected abstract and bibliographic scope (352 characters of registry abstract text; `7` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `825512` bytes, SHA-256 `2ceb2657bbc8077d7a18cfb01eebba88f521ac3d2bd46f16a8b5612a3f23833f`) and full registry metadata snapshot (SHA-256 `dfb90cd6ec6e314a537b3910a557fb2215240ca8f93a21c5292a5fd1807607c9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.17016/2380-7172.2964`, OpenAlex `W4210810145`). Inspected abstract and bibliographic scope (352 characters of registry abstract text; `7` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `dfb90cd6ec6e314a537b3910a557fb2215240ca8f93a21c5292a5fd1807607c9`) are staged outside version control under gitignored `literature/downloads/metadata/cheng-2022-lawyer-perspective-payment.json`; direct unauthenticated full-text PDF download was unavailable or publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

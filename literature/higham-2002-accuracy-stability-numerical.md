@@ -2,11 +2,11 @@
 title: "Accuracy and Stability of Numerical Algorithms: Second Edition"
 document_type: "reference-record"
 status: "current"
-version: "0.1.1"
+version: "0.1.2"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -61,7 +61,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/1.9780898718027`, OpenAlex `W2020804487`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4157` recorded scholarly citations at verification). A verified local artifact (`application/pdf`, `146991` bytes, SHA-256 `0d59f4f573a1ff46bdf7d74d9c289132dd094ed4f3d954db593ee5637e006d5f`) and full registry metadata snapshot (SHA-256 `9ad4c935cf409ada3c4db94ea2e18a1e61ce1edcff192b19f4d4a3f005923ce0`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `OpenAlex` (DOI `10.1137/1.9780898718027`, OpenAlex `W2020804487`). Inspected abstract and bibliographic scope (1200 characters of registry abstract text; `4157` recorded scholarly citations at verification). Authoritative bibliographic metadata and abstract provenance (SHA-256 `9ad4c935cf409ada3c4db94ea2e18a1e61ce1edcff192b19f4d4a3f005923ce0`) are staged outside version control under gitignored `literature/downloads/metadata/higham-2002-accuracy-stability-numerical.json`; only a frontmatter preview was publicly accessible, so full monograph PDF download remained publisher-restricted at verification time.
 
 ## 4. Project use and limits
 

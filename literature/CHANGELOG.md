@@ -2,17 +2,38 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.2"
+version: "0.6.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-13"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261227-001
+
+```yaml
+id: "CHG-20261227-001"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature/arnosti-2022-bitcoin-natural-oligopoly.md"
+  - "literature/boyarchenko-2010-valuation-continuously.md"
+  - "literature/cheng-2022-lawyer-perspective-payment.md"
+  - "literature/gervais-2016-security-performance-proof.md"
+  - "literature/higham-2002-accuracy-stability-numerical.md"
+  - "literature/jordan-2016-scoringrules-scoring-rules.md"
+  - "literature/sun-2026-towards-robust-blockchain.md"
+  - "literature/vesel-2019-efficient-computation-sobol.md"
+breaking: false
+```
+
+Corrects local artifact provenance and edition annotations across eight literature records following a full PDF identity and readability audit: removes false foreign arXiv identifiers and quarantined foreign PDF digests from `boyarchenko-2010-valuation-continuously.md`, `vesel-2019-efficient-computation-sobol.md`, and `cheng-2022-lawyer-perspective-payment.md`; downgrades `sun-2026-towards-robust-blockchain.md` (`type: "thesis"`) and `higham-2002-accuracy-stability-numerical.md` to registry metadata and abstract provenance after quarantining an unextractable PDF and a frontmatter-only preview; and documents exact artifact editions for `gervais-2016-security-performance-proof.md` (ETH Zurich Diss. No. 24057 summary deposit), `jordan-2016-scoringrules-scoring-rules.md` (`type: "software"`, CRAN R package manual), and `arnosti-2022-bitcoin-natural-oligopoly.md` (1-page ITCS 2019 LIPIcs extended abstract).
 
 ## CHG-20261213-001
 
