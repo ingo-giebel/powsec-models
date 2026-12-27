@@ -2,11 +2,11 @@
 title: "BIP 110: Reduced Data Temporary Softfork"
 document_type: "reference-record"
 status: "current"
-version: "0.1.3"
+version: "0.1.4"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-12"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-07"
@@ -60,7 +60,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0110.mediawiki`). Inspected abstract and bibliographic scope (297 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `31589` bytes, SHA-256 `66f12366569ceae99f66b6be5c735f9b1ea67063ef8658f97a30ca705b5342a5`) and full registry metadata snapshot (SHA-256 `debb957f6e8d1f5d94f9d394b3557d5671cdc54e9abe375b5a20a369654ce87f`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-07` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0110.mediawiki`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `31589` bytes, SHA-256 `66f12366569ceae99f66b6be5c735f9b1ea67063ef8658f97a30ca705b5342a5`) and full registry metadata snapshot (SHA-256 `628531ae7641e6dda9c15c899c380b48ec99fa59f656305f44f1683b8dac06f9`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 

@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.122.0"
+version: "0.122.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261227-003
+
+```yaml
+id: "CHG-20261227-003"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs"
+  - "literature"
+breaking: false
+```
+
+Remediates the two remaining protocol-specification abstract-provenance descriptions (`bip-0054-consensus-cleanup` and `bip-0110-reduced-data-softfork`) in [literature](literature/README.md) (`0.6.5`, `52` records total) and synchronizes [PROJECT-STATUS](docs/PROJECT-STATUS.md) (`0.120.1`).
 
 ## CHG-20261227-002
 

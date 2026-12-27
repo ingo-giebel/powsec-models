@@ -2,7 +2,7 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.106.0"
+version: "0.106.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261227-003
+
+```yaml
+id: "CHG-20261227-003"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/PROJECT-STATUS.md"
+breaking: false
+```
+
+Updates [PROJECT-STATUS](PROJECT-STATUS.md) (`0.120.1`) to reflect all `52` remediated abstract-provenance descriptions in `literature/` (`0.6.5`).
 
 ## CHG-20261227-002
 

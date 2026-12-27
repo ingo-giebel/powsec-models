@@ -2,7 +2,7 @@
 title: "PoW Security Models literature changelog"
 document_type: "changelog"
 status: "current"
-version: "0.6.4"
+version: "0.6.5"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models literature changelog
 
 This changelog records intentional changes to the literature register of PoW Security Models and their consequences.
+
+## CHG-20261227-003
+
+```yaml
+id: "CHG-20261227-003"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "literature/bip-0054-consensus-cleanup.md"
+  - "literature/bip-0110-reduced-data-softfork.md"
+breaking: false
+```
+
+Remediates the two remaining protocol-specification records (`bip-0054-consensus-cleanup` and `bip-0110-reduced-data-softfork`) where shortened internal screening summaries had been stored in `abstract` and described as registry abstract text in Section 3 (*Inspected scope*): clears `abstract` to `null` in the gitignored `literature/downloads/metadata/<slug>.json` files while preserving `curated_note`, updates Section 3 to state the actual verification basis and refreshed metadata snapshot SHA-256 digests, and patch-bumps both records (`0.1.3` and `0.1.4`), completing all `52` abstract-provenance fixes across the register.
 
 ## CHG-20261227-002
 

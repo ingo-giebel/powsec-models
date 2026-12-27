@@ -2,11 +2,11 @@
 title: "BIP 54: Consensus Cleanup"
 document_type: "reference-record"
 status: "current"
-version: "0.1.2"
+version: "0.1.3"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-09"
+last_updated: "2026-12-27"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 last_verified: "2026-12-09"
@@ -64,7 +64,7 @@ Listing 1 gives the canonical metadata of the source in CSL-JSON.
 
 ## 3. Inspected scope
 
-Verified on `2026-12-09` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0054.md`). Inspected full specification and bibliographic scope (106 characters of registry abstract text; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `20191` bytes, SHA-256 `30c4daf0844ceba16e0d909fa89f69c5103dce5f4e436816f47a4e1052564b04`) and full registry metadata snapshot (SHA-256 `8ee3f7f9bad4bf805bd3c289a478b951a2e619467b83812ab291193654114455`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
+Verified on `2026-12-09` via `Protocol Specification` (canonical URL `https://raw.githubusercontent.com/bitcoin/bips/master/bip-0054.md`). Inspected bibliographic metadata, project screening scope, and staged local artifact (no verbatim registry abstract returned by Protocol Specification; normative protocol/technical artifact, `n/a` scholarly citation-index count, authority scored by deployment and normative specification status). A verified local artifact (`text/plain`, `20191` bytes, SHA-256 `30c4daf0844ceba16e0d909fa89f69c5103dce5f4e436816f47a4e1052564b04`) and full registry metadata snapshot (SHA-256 `c0178c6e3f8a11c78a69950601235da667175925fc5775002b3bd21fdfa8c7b1`) are staged outside version control under gitignored `literature/downloads/` for centralized archival ingestion.
 
 ## 4. Project use and limits
 
