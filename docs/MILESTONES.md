@@ -2,11 +2,11 @@
 title: "PoW Security Models milestones"
 document_type: "operations-guide"
 status: "current"
-version: "0.13.0"
+version: "0.14.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-25"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -232,13 +232,13 @@ requires_implementation: false
 - **Prospective live-record evaluation:** Score the automated daily [forecasts](../forecasts/README.md) and the thirteen frozen `$100,000` [strategy-live](../research/strategy-live/README.md) models trading prospectively from December 28, 2026 against realized market closes, transaction costs, and data-source revisions without retrospective retuning.
 - **Coupled simulation realism and textbook extension:** Test two structural repairs isolated by the `M3` post-mortem—bidirectional Spot ETF net inflows alongside outflows, and heterogeneous miner power-curtailment and cost distributions—against simple rules on fresh dates, and extend the illustrated textbook, failure catalog, and glossary for non-specialist readers.
 
-Scope and milestone decomposition from `M5` onward remain provisional; the design authority may split or insert additional research milestones before `v2.2.0` or before preprint deposit as findings warrant.
+Scope and milestone decomposition from `M5` onward remain provisional; the design authority may split or insert additional research milestones before `v2.2.0` or before preprint deposit as findings warrant. During pre-release `2.2.0-alpha.1` development, `programs/rust/powsec-cli/tests/release_seal_gate.rs` enforces version and keyword parity between `paper/paper.qmd` and `paper/.zenodo.json` while verifying all cited repository paths against the active checkout without minting `v2.2.0` prematurely; tagging `v2.2.0` remains gated on `M5` acceptance once the `-alpha` pre-release suffix is removed.
 
 ```yaml milestone
 id: "M5"
 title: "Exogenous macro-credit structural networks and prospective live evaluation"
 objective: "Test whether long-horizon exogenous macro, yield-curve, credit-spread, and valuation signals give self-rebuilding plastic and evolutionary neural networks statistically established warning skill beyond price swings, evaluate coupled simulation inflow/cost repairs, extend the textbook, and audit prospective live forecast and paper-trading runs for release v2.2.0."
-exit_criterion: "All pre-registered exogenous-signal network studies, independent second-program recalculations, prospective live-record audits, textbook updates, and revision-bound showcase pass check-full.sh, independent peer review, and design-authority acceptance for v2.2.0."
+exit_criterion: "All pre-registered exogenous-signal network studies, independent second-program recalculations, prospective live-record audits, textbook updates, and revision-bound showcase pass check-full.sh, release_seal_gate.rs tag/path parity, independent peer review, and design-authority acceptance for v2.2.0."
 state: "in-progress"
 planned_start: "2026-12-25"
 planned_completion: "2027-02-15"
@@ -250,13 +250,13 @@ requires_implementation: true
 
 ### 2.8 Milestone M6
 
-`M6` governs external archival preprint publication (provisional timing following `M5` / `v2.2.0`, or earlier if redirected by the design authority). Check the final manuscript package, tag reference, and `.zenodo.json` publication metadata before deposit, and record confirmed external identifiers only after minting.
+`M6` governs external archival preprint publication (provisional timing following `M5` / `v2.2.0`, or earlier if redirected by the design authority). Before deposit, `programs/rust/powsec-cli/tests/release_seal_gate.rs` enforces version, keyword, and cited-path parity across `paper/paper.qmd`, `paper/.zenodo.json`, and the `isSupplementedBy` supplement release tag: once the `-alpha` pre-release suffix is dropped for deposit, `v2.2.0` is required as an existing Git tag containing every repository path cited in `paper/paper.qmd`. Record confirmed external identifiers only after minting.
 
 ```yaml milestone
 id: "M6"
 title: "Standalone preprint archival deposit and submission"
 objective: "Prepare the sterile archival LaTeX/PDF package and deposit metadata of the accepted follow-up monograph (incorporating approved v2.1.0 and v2.2.0 findings), mint a new standalone Zenodo preprint record and DOI continuing 10.5281/zenodo.18675186, and submit separately to arXiv."
-exit_criterion: "Sterile source archive compiles cleanly under standalone XeLaTeX with zero discrepancies against reviewed artifacts, design authority grants explicit deposit and submission approval, and confirmed Zenodo DOI and arXiv identifiers are recorded."
+exit_criterion: "Sterile source archive compiles cleanly under standalone XeLaTeX with zero discrepancies against reviewed artifacts, release_seal_gate.rs passes with non-prerelease version parity against an existing v2.2.0 Git tag containing every cited repository path, design authority grants explicit deposit and submission approval, and confirmed Zenodo DOI and arXiv identifiers are recorded."
 state: "planned"
 planned_start: "2027-02-16"
 planned_completion: "2027-02-28"

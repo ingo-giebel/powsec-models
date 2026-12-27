@@ -1,20 +1,21 @@
 // Contract source: concept/CONCEPT.md
-//! Release-seal gate pinning the v2.1.0 publication bundle across post-v2.1.0 development
-//! (PSM-REQ-008 provenance; OI-20261223-01 Actions 4 and 5).
+//! Release-seal gate pinning the v2.1.0 backtest baseline alongside active pre-release
+//! 2.2.0-alpha.1 / target v2.2.0 manuscript and Zenodo parity (PSM-REQ-008 provenance;
+//! OI-20261223-01 Actions 4 and 5; F-22 under D-08 Option A).
 //!
-//! The active crate version must equal the workspace version and both Cargo.lock package
-//! versions, while its base release version matches the mutation-policy target_release_tag.
-//! While the committed paper/ bundle stays pinned to v2.1.0, its Zenodo version, printed
-//! backtest-manifest.json prefix in paper/README.md, and printed report-seal prefixes in
-//! paper/paper.qmd, paper/paper.tex, paper/figures/fig2..fig4.svg, and paper/figures/README.md
-//! are verified against the frozen v2.1.0 seals, and a fresh canonical replay at the active
-//! crate version must reproduce all four version-independent numerical CSVs, seal-free
-//! fig1-hindcast-trajectories.svg, and (after footer version/seal normalization) fig2..fig4.svg.
-//! A third test binds the Figure 1 panel semantics to the renderer inputs.
+//! The active crate version must equal the workspace version, both Cargo.lock package
+//! versions, and paper/.zenodo.json version strictly, while its base release version matches
+//! the mutation-policy target_release_tag. Frontmatter keywords in paper/paper.qmd must match
+//! paper/.zenodo.json verbatim in order, and every repository path cited by paper/paper.qmd
+//! must resolve against the isSupplementedBy Git tag once the pre-release suffix is dropped
+//! (or against the active checkout while a pre-release target tag is not yet minted).
+//! Frozen v2.1.0 backtest-manifest.json and report-seal checks remain enforced alongside
+//! canonical numerical CSV replay, Figure 1 panel binding, and negative release-gate checks.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use powsec_cli::{
     BacktestPolicy, CliRuntimePolicy, DEFAULT_POLICY_REL_PATH, backtest_svg, run_cli_with_writer,
@@ -32,11 +33,40 @@ const TEX_TT_OPEN: &str = "\\texttt{";
 const TEX_TT_CLOSE: &str = "}";
 
 const PINNED_V210_VERSION: &str = "2.1.0";
+const REPO_TREE_URL_PREFIX: &str = "https://github.com/ingo-giebel/powsec-models/tree/";
+const CITED_PATH_PREFIXES: [&str; 12] = [
+    "research/",
+    "supplementary/",
+    "programs/",
+    "configuration/",
+    "data/",
+    "forecasts/",
+    "literature/",
+    "legacy/",
+    "paper/",
+    "figures/",
+    "docs/",
+    "concept/",
+];
+const REQUIRED_CITED_ROUND_DIRS: [&str; 8] = [
+    "research/round-13-strategy",
+    "research/round-14-simrepair",
+    "research/round-15-selfmod",
+    "research/round-16-tdnn",
+    "research/round-17-policy",
+    "research/round-18-horizons",
+    "research/round-19-selforg",
+    "research/round-20-coupled-rust",
+];
+const REQUIRED_CITED_ANCHORS: [&str; 5] = [
+    "supplementary",
+    "programs/python/forecast.py",
+    "configuration/backtest-policy.json",
+    "paper/figures/atlas-specs.json",
+    "paper/figures/coupled-nn-snapshots.json",
+];
 const PINNED_V210_MANIFEST_SHA256: &str =
     "d93d43a90491a2dcde99e17ef8b2fc08c591283e8910043820c63c0f7e5da553";
-/// Pre-remediation `v2.1.0` `engine_ablation_sha256` prefix retained in `paper/paper.tex` until
-/// Quarto re-renders `paper.tex` from `paper.qmd`.
-const LEGACY_V210_ABLATION_PREFIX: &str = "3f1cbf4c1e49";
 
 /// (manifest seal key, report artifact, figure whose footer embeds the seal, pinned seal).
 const SEAL_ARTIFACTS: [(&str, &str, &str, &str); 3] = [
@@ -283,8 +313,337 @@ fn run_canonical_backtest(guard: &TempDirGuard) -> Result<(PathBuf, JsonObject),
     Ok((out_dir, manifest))
 }
 
+fn parse_qmd_frontmatter_keywords(qmd: &str) -> Result<Vec<String>, TestError> {
+    let mut lines = qmd.lines();
+    let first = lines.next().ok_or_else(|| missing("paper.qmd content"))?;
+    if first.trim() != "---" {
+        return Err(missing("paper.qmd YAML frontmatter start"));
+    }
+    let mut frontmatter = Vec::new();
+    let mut closed = false;
+    for line in lines {
+        if line.trim() == "---" {
+            closed = true;
+            break;
+        }
+        frontmatter.push(line);
+    }
+    if !closed {
+        return Err(missing("paper.qmd YAML frontmatter end"));
+    }
+    let mut in_keywords = false;
+    let mut keywords = Vec::new();
+    for line in frontmatter {
+        if !in_keywords {
+            if line.trim() == "keywords:" {
+                in_keywords = true;
+            }
+            continue;
+        }
+        let trimmed = line.trim_start();
+        if let Some(rest) = trimmed.strip_prefix("- ") {
+            let item = rest.trim().trim_matches('"').trim_matches('\'');
+            if !item.is_empty() {
+                keywords.push(item.to_owned());
+            }
+        } else {
+            break;
+        }
+    }
+    if keywords.is_empty() {
+        return Err(missing("paper.qmd frontmatter keywords"));
+    }
+    Ok(keywords)
+}
+
+fn parse_zenodo_keywords(zenodo_obj: &JsonObject) -> Result<Vec<String>, TestError> {
+    let items = zenodo_obj
+        .get("keywords")
+        .ok_or_else(|| missing("zenodo keywords"))?
+        .as_array()?;
+    let mut keywords = Vec::with_capacity(items.len());
+    for item in items {
+        keywords.push(item.as_str()?.to_owned());
+    }
+    if keywords.is_empty() {
+        return Err(missing("non-empty zenodo keywords"));
+    }
+    Ok(keywords)
+}
+
+fn parse_zenodo_supplement_tag(zenodo_obj: &JsonObject) -> Result<String, TestError> {
+    let related = zenodo_obj
+        .get("related_identifiers")
+        .ok_or_else(|| missing("zenodo related_identifiers"))?
+        .as_array()?;
+    let mut supplements = Vec::new();
+    for entry in related {
+        let obj = entry.as_object()?;
+        if string_member(obj, "relation")? == "isSupplementedBy" {
+            supplements.push(string_member(obj, "identifier")?);
+        }
+    }
+    if supplements.len() != 1 {
+        return Err(format!(
+            "release-seal gate: expected exactly one isSupplementedBy identifier, found {}",
+            supplements.len()
+        )
+        .into());
+    }
+    let identifier = supplements[0];
+    let tag = identifier
+        .strip_prefix(REPO_TREE_URL_PREFIX)
+        .ok_or_else(|| {
+            format!(
+                "release-seal gate: isSupplementedBy ({identifier}) must start with {REPO_TREE_URL_PREFIX}"
+            )
+        })?
+        .trim_end_matches('/');
+    if tag.is_empty() || tag.contains('/') {
+        return Err(format!(
+            "release-seal gate: invalid supplement tag extracted from {identifier}"
+        )
+        .into());
+    }
+    Ok(tag.to_owned())
+}
+
+fn is_path_token_byte(b: u8) -> bool {
+    b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'/' | b'-' | b'*')
+}
+
+fn is_path_boundary_before(b: u8) -> bool {
+    matches!(
+        b,
+        b' ' | b'\t'
+            | b'\r'
+            | b'\n'
+            | b'`'
+            | b'('
+            | b'['
+            | b'{'
+            | b'"'
+            | b'\''
+            | b'|'
+            | b','
+            | b';'
+    )
+}
+
+fn extract_cited_repo_paths(qmd: &str) -> BTreeSet<String> {
+    let bytes = qmd.as_bytes();
+    let mut cited = BTreeSet::new();
+    for prefix in CITED_PATH_PREFIXES {
+        let mut search_from = 0;
+        while let Some(rel) = qmd[search_from..].find(prefix) {
+            let start = search_from + rel;
+            search_from = start + 1;
+            if start > 0 && !is_path_boundary_before(bytes[start - 1]) {
+                continue;
+            }
+            let mut end = start + prefix.len();
+            while end < bytes.len() && is_path_token_byte(bytes[end]) {
+                end += 1;
+            }
+            let raw = qmd[start..end].trim_end_matches(|c: char| {
+                matches!(
+                    c,
+                    '.' | ',' | ';' | ':' | ')' | ']' | '}' | '\'' | '"' | '`' | '/'
+                )
+            });
+            let normalized = if raw.contains('*') {
+                let mut kept = Vec::new();
+                for segment in raw.split('/') {
+                    if segment.contains('*') {
+                        break;
+                    }
+                    kept.push(segment);
+                }
+                kept.join("/")
+            } else {
+                raw.to_owned()
+            };
+            if normalized.is_empty() {
+                continue;
+            }
+            let mapped = if normalized == "figures" {
+                String::from("paper/figures")
+            } else if normalized.starts_with("figures/") {
+                format!("paper/{normalized}")
+            } else {
+                normalized
+            };
+            cited.insert(mapped);
+        }
+    }
+    cited.insert(String::from("paper/paper.qmd"));
+    cited.insert(String::from("paper/paper.pdf"));
+    cited
+}
+
+fn cited_set_covers(cited: &BTreeSet<String>, target: &str) -> bool {
+    let dir_prefix = format!("{target}/");
+    cited
+        .iter()
+        .any(|path| path == target || path.starts_with(&dir_prefix))
+}
+
+fn git_tag_exists(root: &Path, tag: &str) -> Result<bool, TestError> {
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args([
+            "rev-parse",
+            "--verify",
+            "--quiet",
+            &format!("refs/tags/{tag}"),
+        ])
+        .output()?;
+    Ok(output.status.success())
+}
+
+fn verify_cited_paths_in_git_tag(
+    root: &Path,
+    tag: &str,
+    cited_paths: &BTreeSet<String>,
+) -> Result<(), TestError> {
+    if !git_tag_exists(root, tag)? {
+        return Err(format!("release-seal gate: Git tag refs/tags/{tag} does not exist").into());
+    }
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["ls-tree", "-r", "--name-only", &format!("refs/tags/{tag}")])
+        .output()?;
+    if !output.status.success() {
+        return Err(format!(
+            "release-seal gate: git ls-tree failed for refs/tags/{tag}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        )
+        .into());
+    }
+    let stdout = String::from_utf8(output.stdout)?;
+    let tree_files: BTreeSet<&str> = stdout.lines().filter(|l| !l.is_empty()).collect();
+    let mut missing_paths = Vec::new();
+    for path in cited_paths {
+        let dir_prefix = format!("{path}/");
+        let found = tree_files.contains(path.as_str())
+            || tree_files
+                .iter()
+                .any(|entry| entry.starts_with(&dir_prefix));
+        if !found {
+            missing_paths.push(path.as_str());
+        }
+    }
+    if !missing_paths.is_empty() {
+        return Err(format!(
+            "release-seal gate: Git tag {tag} is missing {} cited path(s): {}",
+            missing_paths.len(),
+            missing_paths.join(", ")
+        )
+        .into());
+    }
+    Ok(())
+}
+
+fn verify_cited_paths_on_disk(
+    root: &Path,
+    cited_paths: &BTreeSet<String>,
+) -> Result<(), TestError> {
+    let mut missing_paths = Vec::new();
+    for path in cited_paths {
+        if !root.join(path).exists() {
+            missing_paths.push(path.as_str());
+        }
+    }
+    if !missing_paths.is_empty() {
+        return Err(format!(
+            "release-seal gate: active checkout is missing {} cited path(s): {}",
+            missing_paths.len(),
+            missing_paths.join(", ")
+        )
+        .into());
+    }
+    Ok(())
+}
+
+fn validate_zenodo_supplement_and_cited_paths(
+    root: &Path,
+    crate_version: &str,
+    target_tag: &str,
+    zenodo_text: &str,
+    qmd_text: &str,
+) -> Result<BTreeSet<String>, TestError> {
+    let zenodo_json = parse_wire_json_bytes(zenodo_text.as_bytes(), 32)?;
+    let zenodo_obj = zenodo_json.as_object()?;
+    let zenodo_version = string_member(zenodo_obj, "version")?;
+    if zenodo_version != crate_version {
+        return Err(format!(
+            "release-seal gate: paper/.zenodo.json version ({zenodo_version}) must equal active crate version ({crate_version})"
+        )
+        .into());
+    }
+
+    let zenodo_keywords = parse_zenodo_keywords(zenodo_obj)?;
+    let qmd_keywords = parse_qmd_frontmatter_keywords(qmd_text)?;
+    if zenodo_keywords != qmd_keywords {
+        return Err(format!(
+            "release-seal gate: paper/.zenodo.json keywords ({zenodo_keywords:?}) differ from paper/paper.qmd keywords ({qmd_keywords:?})"
+        )
+        .into());
+    }
+
+    let supplement_tag = parse_zenodo_supplement_tag(zenodo_obj)?;
+    let cited_paths = extract_cited_repo_paths(qmd_text);
+    if cited_paths.len() < 25 {
+        return Err(format!(
+            "release-seal gate: expected at least 25 distinct cited repository paths in paper/paper.qmd, found {}",
+            cited_paths.len()
+        )
+        .into());
+    }
+    for required in REQUIRED_CITED_ROUND_DIRS
+        .iter()
+        .chain(REQUIRED_CITED_ANCHORS.iter())
+    {
+        if !cited_set_covers(&cited_paths, required) {
+            return Err(format!(
+                "release-seal gate: paper/paper.qmd cited-path set is missing required anchor {required}"
+            )
+            .into());
+        }
+    }
+
+    let is_prerelease = crate_version.contains('-');
+    if is_prerelease {
+        if supplement_tag != target_tag {
+            return Err(format!(
+                "release-seal gate: pre-release isSupplementedBy tag ({supplement_tag}) must equal target_release_tag ({target_tag})"
+            )
+            .into());
+        }
+        if git_tag_exists(root, &supplement_tag)? {
+            verify_cited_paths_in_git_tag(root, &supplement_tag, &cited_paths)?;
+        } else {
+            verify_cited_paths_on_disk(root, &cited_paths)?;
+        }
+    } else {
+        let expected_tag = format!("v{crate_version}");
+        if supplement_tag != expected_tag || supplement_tag != target_tag {
+            return Err(format!(
+                "release-seal gate: release isSupplementedBy tag ({supplement_tag}) must equal {expected_tag} and target_release_tag ({target_tag})"
+            )
+            .into());
+        }
+        verify_cited_paths_in_git_tag(root, &supplement_tag, &cited_paths)?;
+    }
+
+    Ok(cited_paths)
+}
+
 #[test]
 fn release_version_is_uniform_across_workspace_lock_policy_and_zenodo() -> TestResult {
+    let root = repo_root();
     let crate_version = env!("CARGO_PKG_VERSION");
     let base_version = crate_version.split('-').next().unwrap_or(crate_version);
     let cargo_toml = read_repo_text("programs/rust/Cargo.toml")?;
@@ -306,16 +665,30 @@ fn release_version_is_uniform_across_workspace_lock_policy_and_zenodo() -> TestR
     );
     let prev_tag = top_level_json_string(&policy, "previous_release_tag")?;
     let zenodo = read_repo_text("paper/.zenodo.json")?;
+    let qmd = read_repo_text("paper/paper.qmd")?;
     let zenodo_version = top_level_json_string(&zenodo, "version")?;
+    assert_eq!(
+        zenodo_version.as_str(),
+        crate_version,
+        "paper/.zenodo.json version ({zenodo_version}) must strictly equal active crate version ({crate_version})"
+    );
+    let cited_paths = validate_zenodo_supplement_and_cited_paths(
+        &root,
+        crate_version,
+        &target_tag,
+        &zenodo,
+        &qmd,
+    )?;
     assert!(
-        zenodo_version == PINNED_V210_VERSION || zenodo_version == crate_version,
-        "paper/.zenodo.json version ({zenodo_version}) must equal pinned v2.1.0 or active crate version ({crate_version})"
+        cited_paths.len() >= 25,
+        "expected >= 25 distinct cited repository paths, got {}",
+        cited_paths.len()
     );
     if crate_version != PINNED_V210_VERSION {
         assert_eq!(
             prev_tag.trim_start_matches('v'),
             PINNED_V210_VERSION,
-            "previous_release_tag must record v2.1.0 while paper/ stays pinned to v2.1.0"
+            "previous_release_tag must record v2.1.0 while frozen v2.1.0 backtest seals remain referenced"
         );
     }
     let paper_readme = read_repo_text("paper/README.md")?;
@@ -325,6 +698,141 @@ fn release_version_is_uniform_across_workspace_lock_policy_and_zenodo() -> TestR
         paper_readme.contains(&expected_readme_binding),
         "paper/README.md must bind backtest-manifest.json to pinned v2.1.0 prefix {manifest_prefix}"
     );
+    Ok(())
+}
+
+#[test]
+fn negative_present_v210_metadata_and_tag_fail_release_gate() -> TestResult {
+    let root = repo_root();
+    let crate_version = env!("CARGO_PKG_VERSION");
+    let policy = read_repo_text("configuration/mutation-policy.json")?;
+    let target_tag = top_level_json_string(&policy, "target_release_tag")?;
+    let zenodo = read_repo_text("paper/.zenodo.json")?;
+    let qmd = read_repo_text("paper/paper.qmd")?;
+
+    // 1. Pre-fix Zenodo metadata with stale version "2.1.0" must fail.
+    let stale_version = zenodo.replacen(
+        &format!("\"version\": \"{crate_version}\""),
+        "\"version\": \"2.1.0\"",
+        1,
+    );
+    let err = validate_zenodo_supplement_and_cited_paths(
+        &root,
+        crate_version,
+        &target_tag,
+        &stale_version,
+        &qmd,
+    )
+    .err()
+    .ok_or_else(|| missing("expected error for stale Zenodo version 2.1.0"))?;
+    assert!(
+        err.to_string().contains("2.1.0"),
+        "unexpected error for stale version: {err}"
+    );
+
+    // 2. Mismatched keywords (pre-fix v2.1.0 Zenodo keyword set) must fail.
+    let mismatched_keywords = zenodo.replacen("\"forecasting\"", "\"market liquidity\"", 1);
+    let err = validate_zenodo_supplement_and_cited_paths(
+        &root,
+        crate_version,
+        &target_tag,
+        &mismatched_keywords,
+        &qmd,
+    )
+    .err()
+    .ok_or_else(|| missing("expected error for mismatched keywords"))?;
+    assert!(
+        err.to_string().contains("keywords"),
+        "unexpected error for mismatched keywords: {err}"
+    );
+
+    // 3. Pre-fix isSupplementedBy pointing to tree/v2.1.0 must fail both at active pre-release
+    //    target v2.2.0 and even if evaluated as a simulated 2.1.0 release against real tag v2.1.0.
+    let stale_tag_zenodo = zenodo.replacen(
+        &format!(
+            "\"identifier\": \"{REPO_TREE_URL_PREFIX}{target_tag}\",\n      \"relation\": \"isSupplementedBy\""
+        ),
+        &format!(
+            "\"identifier\": \"{REPO_TREE_URL_PREFIX}v2.1.0\",\n      \"relation\": \"isSupplementedBy\""
+        ),
+        1,
+    );
+    let err = validate_zenodo_supplement_and_cited_paths(
+        &root,
+        crate_version,
+        &target_tag,
+        &stale_tag_zenodo,
+        &qmd,
+    )
+    .err()
+    .ok_or_else(|| missing("expected error for v2.1.0 supplement tag at target v2.2.0"))?;
+    assert!(
+        err.to_string().contains("v2.1.0"),
+        "unexpected error for stale supplement tag: {err}"
+    );
+
+    let simulated_v210_zenodo = stale_tag_zenodo.replacen(
+        &format!("\"version\": \"{crate_version}\""),
+        "\"version\": \"2.1.0\"",
+        1,
+    );
+    let err = validate_zenodo_supplement_and_cited_paths(
+        &root,
+        "2.1.0",
+        "v2.1.0",
+        &simulated_v210_zenodo,
+        &qmd,
+    )
+    .err()
+    .ok_or_else(|| missing("expected error when resolving cited paths against tag v2.1.0"))?;
+    let err_msg = err.to_string();
+    assert!(
+        err_msg.contains("Git tag v2.1.0 is missing"),
+        "unexpected error for simulated v2.1.0 tag check: {err_msg}"
+    );
+
+    // 4. Directly verify real Git tag refs/tags/v2.1.0 against cited paths in paper/paper.qmd:
+    //    it must fail naming missing Rounds 13-20, supplementary/, and coupled-nn-snapshots.json.
+    let cited_paths = extract_cited_repo_paths(&qmd);
+    let tag_err = verify_cited_paths_in_git_tag(&root, "v2.1.0", &cited_paths)
+        .err()
+        .ok_or_else(|| missing("expected refs/tags/v2.1.0 to miss Rounds 13-20 cited paths"))?;
+    let tag_err_msg = tag_err.to_string();
+    for expected_missing in [
+        "research/round-13-strategy",
+        "research/round-20-coupled-rust",
+        "supplementary/model-outcomes-overview.xlsx",
+        "paper/figures/coupled-nn-snapshots.json",
+    ] {
+        assert!(
+            tag_err_msg.contains(expected_missing),
+            "tag v2.1.0 error did not name missing path {expected_missing}: {tag_err_msg}"
+        );
+    }
+
+    // 5. Dropping the pre-release suffix before tagging v2.2.0 must fail until refs/tags/v2.2.0 exists.
+    if crate_version.contains('-') && !git_tag_exists(&root, &target_tag)? {
+        let final_version = crate_version.split('-').next().unwrap_or(crate_version);
+        let final_zenodo = zenodo.replacen(
+            &format!("\"version\": \"{crate_version}\""),
+            &format!("\"version\": \"{final_version}\""),
+            1,
+        );
+        let err = validate_zenodo_supplement_and_cited_paths(
+            &root,
+            final_version,
+            &target_tag,
+            &final_zenodo,
+            &qmd,
+        )
+        .err()
+        .ok_or_else(|| missing("expected non-prerelease version to require existing Git tag"))?;
+        assert!(
+            err.to_string().contains(&format!("refs/tags/{target_tag}")),
+            "unexpected error for untagged final release: {err}"
+        );
+    }
+
     Ok(())
 }
 
@@ -398,12 +906,7 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
             "seals next to {artifact} in paper.qmd must equal pinned {pinned_prefix}: {qmd_bound:?}"
         );
         assert!(
-            tex_bound.iter().all(|token| {
-                *token == pinned_prefix
-                    || (crate_version != PINNED_V210_VERSION
-                        && seal_key == "engine_ablation_sha256"
-                        && *token == LEGACY_V210_ABLATION_PREFIX)
-            }),
+            tex_bound.iter().all(|token| *token == pinned_prefix),
             "seals next to {artifact} in paper.tex must equal pinned {pinned_prefix}: {tex_bound:?}"
         );
         assert!(
@@ -427,8 +930,7 @@ fn printed_report_seals_match_fresh_backtest_on_reference_target() -> TestResult
     }
     for token in seals_in_seal_role(&tex, TEX_TT_OPEN, TEX_TT_CLOSE) {
         assert!(
-            pinned_prefixes.contains(&token)
-                || (crate_version != PINNED_V210_VERSION && token == LEGACY_V210_ABLATION_PREFIX),
+            pinned_prefixes.contains(&token),
             "paper.tex prints stale seal {token}"
         );
     }

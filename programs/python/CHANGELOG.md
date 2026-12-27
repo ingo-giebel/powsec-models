@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer changelog"
 document_type: "changelog"
 status: "current"
-version: "0.36.0"
+version: "0.37.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,22 @@ parent: "README.md"
 # PoW Security Models figure renderer changelog
 
 This changelog records intentional changes to the figure renderer of PoW Security Models and their consequences.
+
+## CHG-20261228-002
+
+```yaml
+id: "CHG-20261228-002"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/python/README.md"
+  - "programs/python/test_layout_and_public_pages.py"
+  - "programs/python/test_reproduction_table.py"
+breaking: false
+```
+
+Adds `test_reproduction_table.py` (`F-23`) verifying Appendix W Table 48 (`{#tbl-repro-rounds}`) folder coverage, SHA-256 prefixes, file/row counts, verification commands, and negative corruption cases; and strengthens `test_layout_and_public_pages.py` to enforce Page 1 `Keywords` fit, Page 2 `Contents` start, zero nearly-empty pages across the full PDF, and pure-Python PDF page-count cross-verification for hosted CI runners.
 
 ## CHG-20261228-001
 

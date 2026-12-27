@@ -2,7 +2,7 @@
 title: "PoW Security Models figure renderer"
 document_type: "readme"
 status: "current"
-version: "0.15.0"
+version: "0.16.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -45,6 +45,7 @@ Table 1 describes the helper and its checks.
 | [test_layout_and_public_pages.py](test_layout_and_public_pages.py) | Checks PDF math and layout, manuscript float citations, and public edition counts against the PDF, provenance register, study plates, and supplementary catalog |
 | [test_literature_register.py](test_literature_register.py) | Bibliography integrity, literature-register metadata hygiene, duplicate-rationale guard, and corpus count parity checks |
 | [test_manuscript_claims.py](test_manuscript_claims.py) | Quantitative manuscript-claim alignment checks against archived result files and retracted-phrase regression guards |
+| [test_reproduction_table.py](test_reproduction_table.py) | Appendix W reproducibility-table coverage, digest/count parity, verification command execution, and negative checks |
 | [pyproject.toml](pyproject.toml) | Interpreter and dependency requirements |
 | [uv.lock](uv.lock) | Exact package resolutions |
 | [osv-scanner.toml](osv-scanner.toml) | Audit policy with reasoned exceptions for tool packages |

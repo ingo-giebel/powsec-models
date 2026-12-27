@@ -2,7 +2,7 @@
 title: "PoW Security Models changelog"
 document_type: "changelog"
 status: "current"
-version: "0.125.0"
+version: "0.126.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,21 @@ parent: "README.md"
 # PoW Security Models changelog
 
 This changelog records intentional changes to the root of PoW Security Models and their consequences.
+
+## CHG-20261228-002
+
+```yaml
+id: "CHG-20261228-002"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "README.md"
+  - "VISION.html"
+breaking: false
+```
+
+Synchronizes both public pages with the final `181`-page working paper after adding Appendix W reproducibility Table 48 (`{#tbl-repro-rounds}`) and restoring single-page Title/Abstract/Figure 1/Keywords fit on Page 1.
 
 ## CHG-20261228-001
 

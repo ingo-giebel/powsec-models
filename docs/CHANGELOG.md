@@ -2,17 +2,32 @@
 title: "PoW Security Models documentation changelog"
 document_type: "changelog"
 status: "current"
-version: "0.106.2"
+version: "0.107.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # PoW Security Models documentation changelog
 
 This changelog records intentional changes in `docs/` and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "docs/MILESTONES.md"
+  - "docs/SOFTWARE.md"
+breaking: false
+```
+
+Clarifies pre-release `2.2.0-alpha.1` versus `v2.2.0` tag and cited-path parity enforcement by `release_seal_gate.rs` in `M5` and `M6` of [MILESTONES](MILESTONES.md) (`0.14.0`), and records `SW-19` (`poppler` `26.12.0` for `pdftotext`/`pdfinfo`) in [SOFTWARE](SOFTWARE.md) (`0.5.0`).
 
 ## CHG-20261227-004
 

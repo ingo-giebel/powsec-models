@@ -39,10 +39,11 @@
 \AtBeginDocument{\renewcommand{\@toptitlebar}{\hrule height 2\p@\vskip 0.06in\vskip -\parskip}}
 \AtBeginDocument{\renewcommand{\@bottomtitlebar}{\vskip 0.08in\vskip -\parskip\hrule height 2\p@\vskip 0.02in}}
 \AtBeginDocument{\renewenvironment{abstract}{%
+  \enlargethispage{1.5\baselineskip}%
   \centerline{\large \bfseries \scshape Abstract}%
-  \vspace{-5pt}\begin{quote}\setlength{\parskip}{3.6pt}%
+  \vspace{-4pt}\list{}{\leftmargin=1.5em\rightmargin=1.5em\topsep=2pt\partopsep=0pt\parsep=2.8pt}\item\relax%
 }{%
-  \end{quote}\vspace{-6pt}%
+  \endlist\vspace{-5pt}%
 }}
 
 % Crisp monograph table of contents with dotted leaders and three-digit page column

@@ -2,11 +2,11 @@
 title: "PoW Security Models software"
 document_type: "operations-guide"
 status: "current"
-version: "0.4.0"
+version: "0.5.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
@@ -376,5 +376,25 @@ source: Install osv-scanner from the upstream distribution or a platform package
 version_check:
 - osv-scanner
 - --version
+resources: []
+```
+
+### 2.19 SW-19 poppler
+
+```yaml software
+id: SW-19
+tool: poppler
+role: development-tool
+purpose: Extract layout-preserving PDF text and metadata (`pdftotext`, `pdfinfo`) in `test_layout_and_public_pages.py`
+pin: null
+constraint: null
+observed: 26.12.0
+platforms:
+- linux-x86_64
+- macos-aarch64
+source: Install Poppler utilities (`poppler` or `poppler-utils`) from a platform package manager.
+version_check:
+- pdftotext
+- -v
 resources: []
 ```

@@ -2,17 +2,31 @@
 title: "powsec-cli changelog"
 document_type: "changelog"
 status: "current"
-version: "0.16.0"
+version: "0.17.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
-last_updated: "2026-12-27"
+last_updated: "2026-12-28"
 design_authority: "Ingo Giebel"
 parent: "README.md"
 ---
 # powsec-cli changelog
 
 This changelog records intentional changes in `programs/rust/powsec-cli` and their consequences.
+
+## CHG-20261228-001
+
+```yaml
+id: "CHG-20261228-001"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "programs/rust/powsec-cli/tests/release_seal_gate.rs"
+breaking: false
+```
+
+Enforces strict `zenodo_version == crate_version` parity (`2.2.0-alpha.1` targeting `v2.2.0`), exact 16-keyword parity between `paper/paper.qmd` and `paper/.zenodo.json`, cited repository-path verification against the `isSupplementedBy` release tag (requiring `refs/tags/v2.2.0` once `-alpha` is dropped and rejecting `v2.1.0` metadata/tag mismatches in `negative_present_v210_metadata_and_tag_fail_release_gate`), and strict `paper.tex` `a2d01af3656e` seal parity after rebuilding `paper.tex`.
 
 ## CHG-20261227-001
 

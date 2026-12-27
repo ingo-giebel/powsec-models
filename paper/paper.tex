@@ -223,10 +223,11 @@
 \AtBeginDocument{\renewcommand{\@toptitlebar}{\hrule height 2\p@\vskip 0.06in\vskip -\parskip}}
 \AtBeginDocument{\renewcommand{\@bottomtitlebar}{\vskip 0.08in\vskip -\parskip\hrule height 2\p@\vskip 0.02in}}
 \AtBeginDocument{\renewenvironment{abstract}{%
+  \enlargethispage{1.5\baselineskip}%
   \centerline{\large \bfseries \scshape Abstract}%
-  \vspace{-5pt}\begin{quote}\setlength{\parskip}{3.6pt}%
+  \vspace{-4pt}\list{}{\leftmargin=1.5em\rightmargin=1.5em\topsep=2pt\partopsep=0pt\parsep=2.8pt}\item\relax%
 }{%
-  \end{quote}\vspace{-6pt}%
+  \endlist\vspace{-5pt}%
 }}
 
 % Crisp monograph table of contents with dotted leaders and three-digit page column
@@ -5272,8 +5273,9 @@ eight did worse in all \index{Bagging, average of several runs}nine
 runs. The best is the smallest: a network with only 57 weights that
 corrects the rhythm. It ends at \$2.9 instead of 2.7 million, but only
 four of its nine runs beat the rhythm, and we designed it after seeing
-the others fail. These failures led us to the bubble network, which
-learns on many markets first.
+the others fail. These failures led us to the
+\index{Bubble}\index{Bubble network}bubble network, which learns on many
+markets first.
 
 \subsection{Networks in the trading strategies}\label{sec-nets-strategy}
 
@@ -12113,7 +12115,7 @@ period does not count as an onset.
 
 \section{Reproducibility}\label{sec-app-repro}
 
-\textbf{Forecast models.} The program
+\textbf{Forecast models and research rounds.} The program
 \texttt{programs/python/forecast.py} makes the forecasts, scores them
 and recalculates the errors of the eight forecasts in
 Section~\ref{sec-works} and of those for volume and daily span in
@@ -12123,20 +12125,35 @@ the corrected values, the failed candidates, the further checks, the
 tests on direction, \index{Horizon}horizon and other cryptocurrencies,
 and those of Appendix \ref{sec-more}. Its register lists every forecast
 test reported here, its overview \texttt{STRATEGIES.md} the trading
-strategies of the first three tests. The folder
-\texttt{round-8-strategy} holds the fourth test: every \index{Call}daily
-call since 2020 (\texttt{calls.csv}), the crude rules, the 375 settings
-and the combined networks. The folder \texttt{round-9-strategy} holds
-the leading model, the value of every daily call (\texttt{calls9.csv})
-and the weights of the \index{Bubble}\index{Bubble network}bubble
-network. The folder \texttt{round-10-strategy} holds the joint model,
-the tests with other coins and on 98 markets, and the calculations of
-the outlook. The folder \texttt{round-11-strategy} holds the
-\index{Storm network}storm network, the test on 483 coins and the data
-of the textbook figures, the folder \texttt{round-12-strategy} the ten
-kinds of networks and the century of shares. The directory
-\texttt{forecasts} holds the rules, the results for all test periods and
-every published forecast.
+strategies of the first three tests. The folders
+\texttt{research/round-8-strategy} through
+\texttt{research/round-12-strategy} hold strategy tests 4 through 8:
+\index{Call}daily calls (\texttt{calls.csv}, \texttt{calls9.csv}), crude
+rules, 375 settings, combined networks, the leading and joint models,
+the \index{Storm network}storm network on 483 coins, textbook figure
+inputs, and the ten neural architectures on a century of shares.
+Subsequent \texttt{M5} rounds extend the archive through Round 20:
+\texttt{research/round-13-strategy} (exogenous macro-credit signals on
+12 untouched countries and coins), \texttt{research/round-14-simrepair}
+(coupled simulation inflow and miner tariff-band repairs plus the
+December 7--24, 2026 holdout), \texttt{research/round-15-selfmod} (five
+self-modifying neural families), \texttt{research/round-16-tdnn}
+\index{Time-delay network (TDNN, TCN)}(time-delay and window-to-window
+swing networks), \texttt{research/round-17-policy} (direct neural policy
+representations), \texttt{research/round-18-horizons} (42-cell
+multi-horizon grids and factorial ablations),
+\texttt{research/round-19-selforg} (self-organizing networks against
+static twins), and \texttt{research/round-20-coupled-rust} (safe-Rust
+coupled cyclic dual-network equilibrium policies). The folder
+\texttt{research/strategy-live} holds the live pre-trade record of the
+13 frozen strategies, \texttt{research/checks/} holds standalone
+second-program recalculations and audits across all major rounds,
+\texttt{supplementary/} holds the deterministic nine-sheet failure
+catalog (\texttt{supplementary/model-outcomes-overview.xlsx} and
+\texttt{supplementary/supplementary-manifest.json}, verified via
+\texttt{supplementary/build\_supplementary.py\ -\/-verify}), and
+\texttt{forecasts/} (\texttt{forecasts/README.md}) holds the rules,
+test-period results, and daily published forecasts.
 
 \textbf{Data of the forecast models.} All of them are publicly
 available. We downloaded them without an account through the public
@@ -12157,10 +12174,16 @@ Code, settings, data and the source of this paper are available at
 under the MIT License. The plan and the program of the comparison in
 Section~\ref{sec-app-first} are in \texttt{research/first-comparison}.
 Source data and third-party components keep their own licenses. The
-results were produced with \texttt{powsec-cli} \texttt{2.1.0} on the
-reference target \texttt{aarch64-apple-darwin}, with root seed
-\texttt{2026021700000000000000000000000000000000000000000000000000000001}.
-The sealed reports are \texttt{a8cd8c00ce5d}
+frozen \texttt{v2.1.0} baseline \index{Backtest}backtest manifest
+(\texttt{d93d43a90491}) was produced from tag \texttt{v2.1.0} with
+\texttt{powsec-cli} \texttt{2.1.0} on the reference target
+\texttt{aarch64-apple-darwin}, with root seed
+\texttt{2026021700000000000000000000000000000000000000000000000000000001},
+whereas the remediated switched-off \index{Ablation}ablation
+counterfactuals, Round 14 simulation repairs, and Round 20 coupled
+\index{Neural network}neural network experiments require
+\texttt{powsec-cli} \texttt{2.2.0-alpha.1} (targeting release
+\texttt{v2.2.0}). The sealed reports are \texttt{a8cd8c00ce5d}
 (\texttt{table3-scorecard.json}), \texttt{a2d01af3656e}
 (\texttt{engine-ablation-shapley.json}) and \texttt{0e0e9e54b7d6}
 (\texttt{early-warning-indicators.json}). The seals depend on the
@@ -12171,14 +12194,191 @@ and the CSV files; the program writes the other reports. The file
 settings, random seeds and results of the additional runs in
 Section~\ref{sec-causes}.
 
-The \texttt{v2.1.0} simulation and \index{Backtest}backtest
-qualification (commit \texttt{2071fa2}) passed 788 automated tests. Of
-7,737 errors deliberately inserted into that clean tree, 7,063 were
-detected and 674 did not compile; none went unnoticed. This
-qualification predates the Round 20 coupled \index{Neural network}neural
-network modules in \texttt{2.2.0-alpha.1} and does not cover them. These
-checks concern the correctness of the program, not the validity of the
-model.
+The \texttt{v2.1.0} simulation and backtest qualification (commit
+\texttt{2071fa2}) passed 788 automated tests. Of 7,737 errors
+deliberately inserted into that clean tree, 7,063 were detected and 674
+did not compile; none went unnoticed. That qualification predates the
+Round 14 repair extensions and Round 20 coupled neural network modules
+in \texttt{2.2.0-alpha.1} and does not cover them; the active
+\texttt{powsec-core} and \texttt{powsec-cli} \texttt{2.2.0-alpha.1}
+workspace passes over 835 automated Rust tests covering the five coupled
+engines, backtest seals, release metadata parity, and coupled neural
+modules. These checks concern the correctness of the program, not the
+validity of the model.
+
+Table~\ref{tbl-repro-rounds} maps every research round through Round 20,
+the live strategy record, the independent second-program audits, the
+research provenance manifest (\texttt{research/provenance.csv}), the
+supplementary catalog, and the coupled backtest to its folder, software
+version, verification command, and committed SHA-256 digest prefix.
+
+\begingroup\footnotesize
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1400}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2200}}@{}}
+\caption{Reproducibility map across Rounds 1--20, live strategy records,
+second-program audits, research provenance
+(\protect\texttt{research/provenance.csv}), the supplementary catalog
+(\protect\texttt{supplementary/supplementary-manifest.json}), and the
+coupled backtest. For Rounds 15 and 18--20,
+\protect\texttt{shasum\ -a\ 256\ -c\ HASHES.txt} runs inside the listed
+folder alongside
+\protect\texttt{python3.14\ -B\ research/run.py\ verify}; for the frozen
+\protect\texttt{v2.1.0} backtest manifest
+(\protect\texttt{d93d43a90491}), run
+\protect\texttt{git\ checkout\ v2.1.0} first
+(\protect\texttt{paper/README.md}).}\label{tbl-repro-rounds}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Round / Artifact
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Folder
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Program / Version
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Verification / Replay Command
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Expected Digest / Count
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Round / Artifact
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Folder
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Program / Version
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Verification / Replay Command
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Expected Digest / Count
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+First comp. & \texttt{research/first-comparison} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{5014ec7bef23}
+(\texttt{PLAN.txt}, 7 files) \\
+Round 1 & \texttt{research/round-1} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{a2841be57f41}
+(\texttt{HASHES.txt}, 14 files) \\
+Round 2 & \texttt{research/round-2} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{d312654d862b}
+(\texttt{PLAN.txt}, 3 files) \\
+R3 dir. & \texttt{research/round-3-direction} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{a36bcbb03647}
+(\texttt{HASHES.txt}, 15 files) \\
+R3 hor. & \texttt{research/round-3-horizon} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{0daadc05cb05}
+(\texttt{HASHES.txt}, 27 files) \\
+R3 adapt. & \texttt{research/round-3-adaptive} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{3af79929a08f}
+(\texttt{HASHES.txt}, 10 files) \\
+R4 comm. & \texttt{research/round-4-common} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{40f58360e6bd}
+(\texttt{HASHES.txt}, 5 files) \\
+R4 net. & \texttt{research/round-4-neural} & Python 3.14, PyTorch &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{1d5f46393a83}
+(\texttt{HASHES.txt}, 26 files) \\
+R4 risk & \texttt{research/round-4-risk} & Python 3.14, C &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{5caccd18c577}
+(\texttt{HASHES.txt}, 20 files) \\
+R4 glob. & \texttt{research/round-4-global} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{6f6c849d2177}
+(\texttt{HASHES.txt}, 24 files) \\
+R4 coins & \texttt{research/round-4-coins} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{fd76d20d1c1c}
+(\texttt{HASHES.txt}, 9 files) \\
+R5 comm. & \texttt{research/round-5-common} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{8843acf05502}
+(\texttt{HASHES.txt}, 2 files) \\
+R5 net. & \texttt{research/round-5-networks} & Python 3.14, PyTorch &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{ce53fe4f2fc2}
+(\texttt{HASHES.txt}, 31 files) \\
+R5 value & \texttt{research/round-5-value} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{141e5587b000}
+(\texttt{HASHES.txt}, 20 files) \\
+R5 mem. & \texttt{research/round-5-memory} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{fe18e64a761b}
+(\texttt{HASHES.txt}, 4 files) \\
+R5 strategy & \texttt{research/round-5-strategy} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{d697c45612b0}
+(\texttt{HASHES.txt}, 24 files) \\
+Round 6 & \texttt{research/round-6-strategy} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{cc1d46ea90db}
+(\texttt{HASHES.txt}, 27 files) \\
+Round 7 & \texttt{research/round-7-strategy} & Python 3.14, PyTorch &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{03dcc2ed0c62}
+(\texttt{HASHES.txt}, 28 files) \\
+Round 8 & \texttt{research/round-8-strategy} & Python 3.14, PyTorch &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{6749428f7ab9}
+(\texttt{HASHES.txt}, 28 files) \\
+Round 9 & \texttt{research/round-9-strategy} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{19e5eafade9b}
+(\texttt{HASHES.txt}, 21 files) \\
+Round 10 & \texttt{research/round-10-strategy} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{33b2a906dc5d}
+(\texttt{HASHES.txt}, 23 files) \\
+Round 11 & \texttt{research/round-11-strategy} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{07f62bc02735}
+(\texttt{HASHES.txt}, 23 files) \\
+Round 12 & \texttt{research/round-12-strategy} & Python 3.14, PyTorch &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{94e69c73ace0}
+(\texttt{HASHES.txt}, 27 files) \\
+Round 13 & \texttt{research/round-13-strategy} & Python 3.14, PyTorch &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{4184d3ed62a2}
+(\texttt{HASHES.txt}, 24 files) \\
+Round 14 & \texttt{research/round-14-simrepair} & \texttt{powsec-cli}
+\texttt{2.2.0-alpha.1}, Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{bfd2e708df72}
+(\texttt{HASHES.txt}, 85 files) \\
+Round 15 & \texttt{research/round-15-selfmod} & Python 3.14, PyTorch &
+\texttt{shasum\ -a\ 256\ -c\ HASHES.txt} & \texttt{ac60db1fc7a9}
+(\texttt{HASHES.txt}, 17 files) \\
+Round 16 & \texttt{research/round-16-tdnn} & Python 3.14, PyTorch &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{05cf469510a2}
+(\texttt{HASHES.txt}, 16 files) \\
+Round 17 & \texttt{research/round-17-policy} & Python 3.14, PyTorch &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{fc96391ac9dd}
+(\texttt{HASHES.txt}, 18 files) \\
+Round 18 & \texttt{research/round-18-horizons} & Python 3.14, PyTorch &
+\texttt{shasum\ -a\ 256\ -c\ HASHES.txt} & \texttt{b7d3d60fee16}
+(\texttt{HASHES.txt}, 16 files) \\
+Round 19 & \texttt{research/round-19-selforg} & Python 3.14, PyTorch &
+\texttt{shasum\ -a\ 256\ -c\ HASHES.txt} & \texttt{62f32c17764b}
+(\texttt{HASHES.txt}, 17 files) \\
+Round 20 & \texttt{research/round-20-coupled-rust} & \texttt{powsec-cli}
+\texttt{2.2.0-alpha.1}, Python 3.14 &
+\texttt{shasum\ -a\ 256\ -c\ HASHES.txt} & \texttt{e8ae85ad7c5a}
+(\texttt{HASHES.txt}, 11 files) \\
+Live record & \texttt{research/strategy-live} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{a2d9c9c91934}
+(\texttt{HASHES.txt}, 19 files) \\
+Checks & \texttt{research/checks} & Python 3.14, \texttt{powsec-cli}
+\texttt{2.2.0-alpha.1} &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{432b5ee2b38c}
+(\texttt{provenance.csv}, 211 files) \\
+Provenance & \texttt{research/provenance.csv} & Python 3.14 &
+\texttt{python3.14\ -B\ research/run.py\ verify} & \texttt{432b5ee2b38c}
+(852 files, 32 plans) \\
+Catalog & \texttt{supplementary} & Python 3.14, openpyxl 3.1.5 &
+\texttt{cd\ supplementary\ \&\&\ python3.14\ -B\ build\_supplementary.py\ -\/-verify}
+& \texttt{a200a7af8794} (\texttt{supplementary-manifest.json};
+\texttt{.xlsx} \texttt{47e88c311896}, 2,487 rows) \\
+Backtest & \texttt{programs/rust} & \texttt{powsec-cli} \texttt{2.1.0} /
+\texttt{2.2.0-alpha.1} &
+\texttt{powsec-cli\ backtest\ -\/-backtest-policy\ configuration/backtest-policy.json}
+& \texttt{a8cd8c00ce5d}, \texttt{a2d01af3656e}, \texttt{0e0e9e54b7d6}
+(\texttt{v2.1.0} manifest \texttt{d93d43a90491}) \\
+\end{longtable}
+
+\endgroup
 
 \needspace{26\baselineskip}
 

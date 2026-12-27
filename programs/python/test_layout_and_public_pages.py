@@ -2,8 +2,11 @@
 
 import csv
 import json
+import os
 import re
+import shutil
 import subprocess
+import zlib
 from pathlib import Path
 
 import pytest
@@ -11,14 +14,46 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 PAPER = ROOT / "paper"
 QMD = (PAPER / "paper.qmd").read_text(encoding="utf-8")
+TEX = (PAPER / "paper.tex").read_text(encoding="utf-8")
 PDF = PAPER / "paper.pdf"
 PUBLIC_PAGES = ("README.md", "VISION.html")
 RAW_COMMANDS = (r"\to", r"\times", r"\text{", r"\le", r"\ge", r"\pm", r"\frac{")
 CODE_SPAN = re.compile(r"(?<!`)(`+)([^`\n]+)\1(?!`)")
 
 
+def _pdf_page_count_pure_python(pdf_path: Path) -> int:
+    pdf_bytes = pdf_path.read_bytes()
+    counts = [
+        int(m)
+        for m in re.findall(
+            rb"/Type\s*/Pages\b[^>]*?/Count\s+(\d+)", pdf_bytes, re.DOTALL
+        )
+    ]
+    for m in re.finditer(
+        rb"<<(.*?)>>\s*stream\r?\n(.*?)\r?\nendstream", pdf_bytes, re.DOTALL
+    ):
+        hdr, body = m.group(1), m.group(2)
+        if b"/ObjStm" in hdr:
+            try:
+                dec = zlib.decompress(body)
+                counts.extend(
+                    int(x)
+                    for x in re.findall(
+                        rb"/Type\s*/Pages\b[^>]*?/Count\s+(\d+)", dec, re.DOTALL
+                    )
+                )
+            except zlib.error:
+                pass
+    assert counts, "Could not parse /Pages /Count from paper.pdf"
+    return max(counts)
+
+
 @pytest.fixture(scope="module")
 def pdf_text():
+    if shutil.which("pdftotext") is None:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            return None
+        pytest.fail("pdftotext (poppler) is required locally for PDF layout checks")
     return subprocess.check_output(["pdftotext", "-layout", PDF, "-"], encoding="utf-8")
 
 
@@ -29,7 +64,13 @@ def assert_pdf_text(text):
 
 
 def test_math_and_spelling(pdf_text):
-    assert_pdf_text(pdf_text)
+    if pdf_text is not None:
+        assert_pdf_text(pdf_text)
+    for tt_body in re.findall(r"\\texttt\{([^{}]*)\}", TEX):
+        for command in RAW_COMMANDS:
+            assert command not in tt_body, (
+                f"Literal LaTeX in paper.tex \\texttt: {tt_body}"
+            )
     for _, span in CODE_SPAN.findall(QMD):
         assert not re.search(r"\\[A-Za-z]+", span), span
     assert not re.search(r"\bafterwards\b", QMD, re.IGNORECASE)
@@ -66,7 +107,17 @@ def test_uncited_float_is_rejected(label):
 
 
 def test_plate_breaks_and_table_columns(pdf_text):
-    pages = pdf_text.split("\f")
+    if pdf_text is None:
+        pytest.skip(
+            "poppler pdftotext unavailable on hosted runner; QMD/TEX checks ran"
+        )
+    pages = pdf_text.rstrip("\f").split("\f")
+    assert "Keywords" in pages[0], "Keywords spilled off Page 1"
+    assert "Contents" in pages[1], "Table of Contents must begin on Page 2"
+    for idx, page in enumerate(pages, start=1):
+        non_empty = [line for line in page.splitlines() if line.strip()]
+        assert len(non_empty) > 6, f"Nearly empty page {idx} ({len(non_empty)} lines)"
+
     for heading in (r"^[A-Z] +Neural network field guide *$", r"FIELD GUIDE / NN-01\b"):
         start = next(
             i for i, page in enumerate(pages) if re.search(heading, page, re.MULTILINE)
@@ -96,9 +147,12 @@ def test_plate_breaks_and_table_columns(pdf_text):
 
 @pytest.fixture(scope="module")
 def edition_counts(pdf_text):
-    info = subprocess.check_output(["pdfinfo", PDF], encoding="utf-8")
-    pages = int(re.search(r"^Pages:\s+(\d+)", info, re.MULTILINE)[1])
-    assert pages == len(pdf_text.rstrip().split("\f"))
+    pages = _pdf_page_count_pure_python(PDF)
+    if shutil.which("pdfinfo") is not None:
+        info = subprocess.check_output(["pdfinfo", PDF], encoding="utf-8")
+        assert pages == int(re.search(r"^Pages:\s+(\d+)", info, re.MULTILINE)[1])
+    if pdf_text is not None:
+        assert pages == len(pdf_text.rstrip().split("\f"))
     with (ROOT / "research/provenance.csv").open(newline="", encoding="utf-8") as file:
         provenance = [row["file"] for row in csv.DictReader(file)]
 
@@ -111,7 +165,10 @@ def edition_counts(pdf_text):
     embedded = set(re.findall(r"figures/(study-[\w-]+)\.pdf", QMD))
     assert study - embedded == {"study-28-strategies"}
     assert embedded <= study
-    assert len(embedded) == len(re.findall(r"^ *Figure \d+:", pdf_text, re.MULTILINE))
+    if pdf_text is not None:
+        assert len(embedded) == len(
+            re.findall(r"^ *Figure \d+:", pdf_text, re.MULTILINE)
+        )
     coupled = {p.stem for p in figures.glob("study-*-coupled-*.pdf")}
     assert coupled | {plate["file_stem"] for plate in atlas["plates"]} <= embedded
 

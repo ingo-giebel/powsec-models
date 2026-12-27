@@ -2,7 +2,7 @@
 title: "PoW Security Models follow-up paper changelog"
 document_type: "changelog"
 status: "current"
-version: "0.51.0"
+version: "0.52.0"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,25 @@ parent: "README.md"
 # PoW Security Models follow-up paper changelog
 
 This changelog records intentional changes in `paper` and their consequences.
+
+## CHG-20261228-002
+
+```yaml
+id: "CHG-20261228-002"
+date: "2026-12-28"
+author: "Ingo Giebel"
+category: "fix"
+scope:
+  - "paper/.zenodo.json"
+  - "paper/README.md"
+  - "paper/paper.qmd"
+  - "paper/preamble.tex"
+  - "paper/paper.tex"
+  - "paper/paper.pdf"
+breaking: false
+```
+
+Aligns `.zenodo.json` and `README.md` (`0.19.0`) to active pre-release `2.2.0-alpha.1` targeting `v2.2.0` (`isSupplementedBy` `tree/v2.2.0`, 16 frontmatter keywords synchronized in order, `git checkout v2.1.0` backtest replay instructions), adds Appendix W Round 1–20 reproducibility Table 48 (`{#tbl-repro-rounds}`), tightens Page 1 abstract side margins in `preamble.tex` so all 16 Keywords remain on Page 1 with the Table of Contents on Pages 2–4, and rebuilds `paper.tex` and the `181`-page `paper.pdf`.
 
 ## CHG-20261228-001
 
