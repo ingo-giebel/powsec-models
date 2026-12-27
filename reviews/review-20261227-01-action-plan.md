@@ -299,9 +299,9 @@ acceptance_criteria:
   - "Negative case: an altered or deleted last log line stops the program."
   - "The existing log lines and receipts still verify, and the amendment is dated."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 33eaea12aff4a7477ac8e0b6f508dfaa46c6538e: moved critical price-source refresh check ahead of NOTHING NEW in research/strategy-live/live.py, added full ordered log-to-receipt parity enforcement and dated operational amendment 3 in AMENDMENTS.txt, added rounded input_tail + input_tail_sha256 + verify_input_tail in programs/python/forecast.py, and added offline regression suites research/strategy-live/test_live.py and programs/python/test_forecast.py."
+verification_log: "passed: python3.14 -B research/strategy-live/test_live.py (9 passed), pytest programs/python/test_forecast.py (40 passed), python3.14 -B research/run.py verify (849 files, 32 plan hashes), project-scaffolder check (0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.2 AP-02 — Correct the counterfactuals of the simulation and rerun the attribution
@@ -614,9 +614,9 @@ acceptance_criteria:
   - "The totals in the paper, the flow chart, and the register agree."
   - "Negative case: the register check rejects an unlabeled text that occurs in two records."
 target_milestone: "current"
-implementation_log: ""
-verification_log: ""
-status: "open"
+implementation_log: "Committed 4ecd8a2 (rebased from dc1e33c6a92349cd2bf40d1a7e3b0416f7eaa8ca): aligned paper/references.bib (157 entries, 157/157 cited) and paper/paper.qmd prior-art/mechanism/risk/simple-rule citations, prefixed 1,094 repeated M1 pillar rationales, removed 49 uncited off-domain collisions (1,112 M1 + 48 curated + 26 standards = 1,186 active literature records), disclosed 1,200-character preview truncation, normalized author/venue/DOI-year metadata across literature/*.md, and added programs/python/test_literature_register.py."
+verification_log: "passed: pytest programs/python/test_literature_register.py (6 passed including negative cases), ruff check/format, typos, gitleaks, project-scaffolder check (2,758 files, 0 errors, 0 warnings)."
+status: "done"
 ~~~
 
 ### 3.9 AP-09 — Clean up layout and public pages
