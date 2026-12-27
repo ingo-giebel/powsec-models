@@ -50,6 +50,10 @@ def test_architecture_plates_zero_text_overlap_or_clipping():
             fig.canvas.draw()
             renderer = fig.canvas.get_renderer()
             fb = fig.bbox
+            pt_per_px = 72.0 / fig.dpi
+            width_pt = fb.width * pt_per_px
+            assert width_pt == pytest.approx(468.0)
+            right_limit_pt = width_pt - 10.0  # <= 458 pt
             seen_ids: set[int] = set()
             boxes: list[tuple[str, object]] = []
             for t in fig.findobj(Text):
@@ -68,8 +72,9 @@ def test_architecture_plates_zero_text_overlap_or_clipping():
                 assert bb.y0 >= fb.y0 + 0.5, (
                     f"{plate_name} bottom-clipped: {raw!r} ({bb})"
                 )
-                assert bb.x1 <= fb.x1 - 0.5, (
-                    f"{plate_name} right-clipped: {raw!r} ({bb})"
+                x1_pt = (bb.x1 - fb.x0) * pt_per_px
+                assert x1_pt <= right_limit_pt, (
+                    f"{plate_name} right-edge > {right_limit_pt:.1f}pt ({x1_pt:.2f}pt): {raw!r}"
                 )
                 assert bb.y1 <= fb.y1 - 0.5, f"{plate_name} top-clipped: {raw!r} ({bb})"
                 boxes.append((raw, bb))
@@ -104,6 +109,25 @@ def test_architecture_plates_zero_text_overlap_or_clipping():
                         assert bb.y0 >= cb.y0 + 0.5 and bb.y1 <= cb.y1 - 0.5, (
                             f"{plate_name} card vertical overflow: {raw!r} ({bb} vs {cb})"
                         )
+
+            # Also verify unhinted 72-DPI (1 px == 1 PDF pt) bounds stay <= 458 pt (width - 10pt)
+            fig_pt = plot_fn(data)
+            try:
+                fig_pt.set_dpi(72.0)
+                fig_pt.canvas.draw()
+                pt_renderer = fig_pt.canvas.get_renderer()
+                for t in fig_pt.findobj(Text):
+                    if not t.get_visible() or not t.get_text().strip():
+                        continue
+                    pbb = t.get_window_extent(renderer=pt_renderer)
+                    if pbb.width <= 0 or pbb.height <= 0:
+                        continue
+                    assert pbb.x1 <= right_limit_pt, (
+                        f"{plate_name} 72-DPI right-edge > {right_limit_pt:.1f}pt "
+                        f"({pbb.x1:.2f}pt): {t.get_text().strip()!r}"
+                    )
+            finally:
+                plt.close(fig_pt)
         finally:
             plt.close(fig)
 

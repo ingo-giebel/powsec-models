@@ -1834,7 +1834,7 @@ def _draw_nn1_panel(
         va="bottom",
     )
     ax.text(
-        98.5,
+        96.8,
         y_base + 0.35,
         right_ft,
         color=INK,
@@ -1976,8 +1976,8 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
         ha="left",
         va="top",
     )
-    ax_c1 = fig.add_axes([0.082, 0.062, 0.405, 0.130])
-    ax_c2 = fig.add_axes([0.635, 0.062, 0.340, 0.130])
+    ax_c1 = fig.add_axes([0.082, 0.072, 0.405, 0.123])
+    ax_c2 = fig.add_axes([0.635, 0.072, 0.340, 0.123])
 
     cyc_x = np.arange(len(ledger))
     in_bars = np.array([r["input_to_hidden_synapses"] / 1e3 for r in ledger])
@@ -2075,13 +2075,14 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
     sc_iso = sum(c["nn1"]["isolated"] for c in sc_rec["cycles"])
     fig.text(
         0.015,
-        0.012,
+        0.009,
         f"10k/1M scale variant (s01, 2 cycles): NN1 10,000 → {sc_c2['hidden']:,} hidden "
-        f"(+{sc_births} born, −{sc_iso} culled) · 1,000,000 → {sc_c2['edges']:,} edges "
-        f"(−{sc_pruned:,} pruned) · {sc_tot_edges:,} coupled edges "
-        f"({sc_fp['combined_bytes'] / 1e6:.2f} MB = {100 * sc_fp['combined_l2_fraction']:.1f}% L2).",
+        f"(+{sc_births} born, −{sc_iso} culled) · 1,000,000 → {sc_c2['edges']:,} edges (−{sc_pruned:,} pruned)\n"
+        f"Combined coupled scale budget: {sc_tot_edges:,} coupled edges across NN1 + NN2 "
+        f"({sc_fp['combined_bytes'] / 1e6:.2f} MB working set = {100 * sc_fp['combined_l2_fraction']:.1f}% of 16.8 MB L2).",
         color=GRAY,
-        fontsize=5.35,
+        fontsize=5.25,
+        linespacing=1.22,
         ha="left",
         va="bottom",
     )
@@ -2553,7 +2554,7 @@ def _draw_nn2_panel(
         va="bottom",
     )
     ax.text(
-        98.5,
+        96.8,
         y_base + 0.35,
         right_ft,
         color=INK,
@@ -2697,8 +2698,8 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
         ha="left",
         va="top",
     )
-    ax_c1 = fig.add_axes([0.092, 0.062, 0.445, 0.130])
-    ax_c2 = fig.add_axes([0.640, 0.062, 0.335, 0.130])
+    ax_c1 = fig.add_axes([0.092, 0.072, 0.445, 0.123])
+    ax_c2 = fig.add_axes([0.640, 0.072, 0.335, 0.123])
 
     f_win = froz_diag["nn2_decision_margin"]["windows"]
     l_win = loss_diag["nn2_decision_margin"]["windows"]
@@ -2823,11 +2824,14 @@ def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
     o_mmax = on_diag["nn2_decision_margin"]["max"]
     fig.text(
         0.015,
-        0.012,
-        f"Frozen κ=0 & Loss-only max margin = {f_mmax:.6f} < {gate:g} (0/1,754 sessions > gate → 100% BIL trap, \\$121k)  ·  "
-        f"Regret κ=0.1 ({on_diag['updates']:,} updates) reaches {o_mmax:.4f} ({on_diag['nn2_decision_margin']['sessions_above_gate']:,} sessions > gate, \\$136k).",
+        0.009,
+        f"Frozen κ=0 & Loss-only max margin = {f_mmax:.6f} < {gate:g} "
+        "(0/1,754 sessions > gate → 100% BIL trap, \\$121k)\n"
+        f"Mistake-gated Regret κ=0.1 ({on_diag['updates']:,} updates) reaches max margin {o_mmax:.4f} "
+        f"({on_diag['nn2_decision_margin']['sessions_above_gate']:,}/1,754 sessions > gate, \\$136k).",
         color=GRAY,
         fontsize=5.2,
+        linespacing=1.22,
         ha="left",
         va="bottom",
     )
