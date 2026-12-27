@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 import matplotlib as mpl
@@ -58,6 +59,152 @@ class CoupledData:
         self.controls = json.loads((self.r20_dir / "controls20.json").read_bytes())
         self.topology = json.loads((self.r20_dir / "topology20.json").read_bytes())
         self.snapshots = json.loads(Path(snapshots_path).read_bytes())
+
+
+def snapshot_for_seed(snapshots: dict, seed: str = "01") -> dict:
+    """Return the single-seed architecture snapshot for ``seed``."""
+    seeds_map = snapshots.get("seeds")
+    if isinstance(seeds_map, dict) and seed in seeds_map:
+        return seeds_map[seed]
+    if seed == "01" and "initial" in snapshots and "trained_pre_test" in snapshots:
+        return snapshots
+    raise KeyError(f"Seed {seed!r} not found in architecture snapshots")
+
+
+def compute_metadata_input_stats(seed_snap: dict) -> dict:
+    """Derive NN1 input-group channel, weight, and drive shares from a snapshot."""
+    g0 = seed_snap["initial"]["nn1"]["input_groups"]
+    g4 = seed_snap["trained_pre_test"]["nn1"]["input_groups"]
+    drv = seed_snap["post_test_online"]["online_test_diagnostics"]["nn1_equilibrium"][
+        "input_group_mean_abs_drive"
+    ]
+    total_channels = sum(int(g["channels"]) for g in g0)
+    w0_tot = sum(float(g["abs_weight_sum"]) for g in g0)
+    w4_tot = sum(float(g["abs_weight_sum"]) for g in g4)
+    drv_tot = max(sum(float(x) for x in drv), 1e-12)
+
+    ch_shares = [100.0 * float(g["channels"]) / total_channels for g in g0]
+    w0_shares = [100.0 * float(g["abs_weight_sum"]) / w0_tot for g in g0]
+    w4_shares = [100.0 * float(g["abs_weight_sum"]) / w4_tot for g in g4]
+    drv_shares = [100.0 * float(x) / drv_tot for x in drv]
+    w_per_ch = [float(g["abs_weight_per_channel"]) for g in g4]
+
+    meta0 = g0[4]
+    meta4 = g4[4]
+    return {
+        "total_channels": total_channels,
+        "metadata_channels": int(meta0["channels"]),
+        "metadata_channel_share_pct": ch_shares[4],
+        "initial_synapses": int(meta0["out_synapses"]),
+        "trained_synapses": int(meta4["out_synapses"]),
+        "delta_synapses": int(meta4["out_synapses"]) - int(meta0["out_synapses"]),
+        "initial_weight_share_pct": w0_shares[4],
+        "trained_weight_share_pct": w4_shares[4],
+        "weight_share_delta_pp": w4_shares[4] - w0_shares[4],
+        "initial_abs_weight_mean": float(meta0["abs_weight_mean"]),
+        "trained_abs_weight_mean": float(meta4["abs_weight_mean"]),
+        "trained_abs_weight_per_channel": w_per_ch[4],
+        "min_group_abs_weight_per_channel": min(w_per_ch),
+        "is_lowest_weight_per_channel": w_per_ch[4] <= min(w_per_ch) + 1e-12,
+        "drive_share_pct": drv_shares[4],
+        "group_channel_shares_pct": ch_shares,
+        "group_initial_weight_shares_pct": w0_shares,
+        "group_trained_weight_shares_pct": w4_shares,
+        "group_drive_shares_pct": drv_shares,
+    }
+
+
+def compute_nn2_channel_pruning(seed_snap: dict) -> dict:
+    """Derive per-channel NN2 outgoing-synapse counts at Cycle 0, Cycle 4, and post-test."""
+    c0 = seed_snap["initial"]["nn2"]["per_input_channel"]
+    c4 = seed_snap["trained_pre_test"]["nn2"]["per_input_channel"]
+    cp = seed_snap["post_test_online"]["nn2"]["per_input_channel"]
+    channels: list[dict] = []
+    by_name: dict[str, dict] = {}
+    for x0, x4, xp in zip(c0, c4, cp, strict=True):
+        entry = {
+            "channel": int(x0["channel"]),
+            "name": str(x0["name"]),
+            "group": int(x0["group"]),
+            "initial_synapses": int(x0["out_synapses"]),
+            "trained_synapses": int(x4["out_synapses"]),
+            "post_test_synapses": int(xp["out_synapses"]),
+        }
+        channels.append(entry)
+        by_name[entry["name"]] = entry
+    return {
+        "channels": channels,
+        "by_name": by_name,
+        "zero_synapse_channels": [c for c in channels if c["trained_synapses"] == 0],
+        "single_synapse_channels": [c for c in channels if c["trained_synapses"] == 1],
+        "low_synapse_channels": [c for c in channels if 0 < c["trained_synapses"] <= 2],
+    }
+
+
+_SENTENCE_SPLIT_RE = re.compile(r"(?<!\d)\.(?!\d)|\n")
+
+_META_CONCENTRATION_PATTERNS = (
+    re.compile(
+        r"\b(?:concentrate|concentrates|concentrated|concentrating|concentration|concentrations)\b.{0,140}\b(?:weight|weights|metadata|mask|source-id|drive|I5)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:weight|weights|metadata|mask(?:/source-id)?|source-id|drive)\b.{0,50}\b(?:concentrate|concentrates|concentrated|concentrating|concentration|concentrations)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:raise|raises|raised|raising|rise|rises|rising|increase|increases|increased|increasing|elevate|elevates|elevated|elevating)\b.{0,60}\b(?:metadata|mask|source-id|I5)\b.{0,40}\b(?:weight|share)\b",
+        re.IGNORECASE,
+    ),
+)
+
+_RUST_NESTED_SELECTION_PATTERNS = (
+    re.compile(
+        r"\b(?:all|every)\b.{0,80}\b(?:capacity|architecture|budget|learning[- ]rate).{0,80}\bselected\s+strictly\s+inside\s+nested\s+pre-2020\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bregularized\s+capacity\s+selected\s+strictly\s+inside\s+nested\s+pre-2020\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:rust|coupled)\s+(?:neural|network|networks|hyperparameters|capacity).{0,60}\b(?:was|were)\s+selected\s+(?:strictly\s+)?inside\s+nested\s+pre-2020\b",
+        re.IGNORECASE,
+    ),
+)
+
+
+def validate_metadata_prose(text: str, meta_stats: dict) -> None:
+    """Reject text claiming training concentrates or raises metadata weight share when it fell."""
+    if meta_stats["trained_weight_share_pct"] >= meta_stats["initial_weight_share_pct"]:
+        return
+    for sentence in _SENTENCE_SPLIT_RE.split(text):
+        for pattern in _META_CONCENTRATION_PATTERNS:
+            m = pattern.search(sentence)
+            if m:
+                raise ValueError(
+                    "Metadata weight share fell during training "
+                    f"({meta_stats['initial_weight_share_pct']:.1f}% -> "
+                    f"{meta_stats['trained_weight_share_pct']:.1f}%), "
+                    f"contradicting prose: {m.group(0)!r}"
+                )
+
+
+def validate_nested_selection_claims(
+    text: str, archived_receipts: dict[str, Path]
+) -> None:
+    """Fail if text asserts archived nested pre-2020 selection for Rust NNs without a receipt."""
+    rust_receipt = archived_receipts.get("rust_coupled_nn")
+    if rust_receipt is not None and rust_receipt.is_file():
+        return
+    for sentence in _SENTENCE_SPLIT_RE.split(text):
+        for pattern in _RUST_NESTED_SELECTION_PATTERNS:
+            m = pattern.search(sentence)
+            if m:
+                raise ValueError(
+                    "Text asserts nested pre-2020 selection for Rust neural settings "
+                    f"without a named receipt file: {m.group(0)!r}"
+                )
 
 
 def _apply_rc() -> None:
@@ -1493,6 +1640,8 @@ def _draw_nn1_panel(
         "I4 Vol, Corr & 24 Macro",
         "I5 Masks, Ages & src_* IDs",
     ]
+    total_in_ch = max(sum(int(ig["channels"]) for ig in in_groups), 1)
+    w_tot_panel = max(sum(float(ig["abs_weight_sum"]) for ig in in_groups), 1e-9)
     drive_vec = eq_diag["input_group_mean_abs_drive"] if eq_diag else [0.0] * 5
     drive_tot = max(sum(drive_vec), 1e-9)
     in_ys = [y_base + dy for dy in (26.7, 20.6, 14.5, 8.4, 2.3)]
@@ -1503,16 +1652,18 @@ def _draw_nn1_panel(
         is_meta = idx == 4
         acc = RED if (trained and is_meta) else (TEAL if idx == 3 else BLUE)
         fc = PALE_RED if (trained and is_meta) else (PALE_TEAL if idx == 3 else PALE)
+        ch_pct = 100.0 * float(ig["channels"]) / total_in_ch
+        w_pct_i = 100.0 * float(ig["abs_weight_sum"]) / w_tot_panel
         hdr = f"{s_lbl} ({ig['channels']:,} ch)"
         if not trained:
-            bdy = f"{ig['out_synapses']:,} syn · ∑|w|={ig['abs_weight_sum']:.1f}"
+            bdy = f"{ig['out_synapses']:,} syn · {w_pct_i:.1f}% |w| ({ch_pct:.1f}% ch)"
         else:
             d_syn = ig["out_synapses"] - init_snap["input_groups"][idx]["out_synapses"]
             drv_pct = 100.0 * drive_vec[idx] / drive_tot
-            if is_meta:
-                bdy = f"{ig['out_synapses']:,} syn ({d_syn:+,}) · {drv_pct:.1f}% drive!"
-            else:
-                bdy = f"{ig['out_synapses']:,} syn ({d_syn:+,}) · {drv_pct:.1f}% drive"
+            bdy = (
+                f"{ig['out_synapses']:,} ({d_syn:+,}) · "
+                f"{w_pct_i:.1f}% |w| · {drv_pct:.1f}% drv"
+            )
         _node_card(
             ax,
             1.5,
@@ -1523,8 +1674,8 @@ def _draw_nn1_panel(
             fc,
             hdr,
             bdy,
-            header_size=5.05,
-            body_size=4.7,
+            header_size=5.0,
+            body_size=4.45,
         )
         in_centers.append((25.9, in_y + 2.55))
 
@@ -1858,7 +2009,8 @@ def _draw_nn1_panel(
 
 def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
     """Study plate 107: concrete initial (t=0) vs trained (Cycle 4) NN1 architecture."""
-    snap = data.snapshots
+    snap = snapshot_for_seed(data.snapshots, "01")
+    meta = compute_metadata_input_stats(snap)
     p = data.policy
     s_init = snap["initial"]["nn1"]
     s_tr = snap["trained_pre_test"]["nn1"]
@@ -1887,7 +2039,7 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
     ax.text(
         1.5,
         95.7,
-        "Safe-Rust u16 CSR graph (seed 01; seeds 02–03 consistent)  ·  "
+        "Safe-Rust u16 CSR graph (seed 01 shown; 3 seeds archived)  ·  "
         f"{snap['policy_summary']['train_sessions']:,} train sessions (2015–2019)  ·  "
         f"{snap['policy_summary']['test_sessions']:,} test sessions (2020–2026)",
         color=GRAY,
@@ -1977,13 +2129,15 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
     ax.plot([1.5, 98.5], [39.9, 39.9], color=GRID, lw=0.8)
     _draw_nn1_panel(ax, 1.2, s_tr, trained=True, eq_diag=eq_on, init_snap=s_init)
 
-    # --- Subfigure (c): Cycle-by-cycle ledger & Failure-3 metadata concentration ---
+    # --- Subfigure (c): Cycle-by-cycle ledger & measured metadata weight vs. drive ---
     fig.text(
         0.015,
         0.247,
-        "c. Cycle-by-cycle structural ledger (Cycles 0–4) and Failure-3 metadata drive concentration",
+        f"c. Structural ledger (C0–C4) and I5 metadata weight drop "
+        f"({meta['initial_weight_share_pct']:.1f}% → {meta['trained_weight_share_pct']:.1f}% across "
+        f"{meta['metadata_channel_share_pct']:.1f}% ch) vs. {meta['drive_share_pct']:.1f}% drive",
         color=INK,
-        fontsize=7.3,
+        fontsize=6.85,
         fontweight="bold",
         ha="left",
         va="top",
@@ -2035,49 +2189,65 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
         borderaxespad=0.0,
     )
 
-    # Right sub-panel: |w| share vs test-time synaptic drive |w * x| across I1..I5
+    # Right sub-panel: C0 ∑|w| vs C4 ∑|w| vs test-time synaptic drive |w * x| across I1..I5
     g_short = ["I1 1–5d", "I2 10–63d", "I3 84–252d", "I4 Vol/Mac", "I5 Masks/ID"]
-    w_sums = np.array([ig["abs_weight_sum"] for ig in s_tr["input_groups"]])
-    w_pct = 100.0 * w_sums / w_sums.sum()
-    d_sums = np.array(eq_on["input_group_mean_abs_drive"])
-    d_pct = 100.0 * d_sums / d_sums.sum()
+    w0_pct = np.array(meta["group_initial_weight_shares_pct"])
+    w4_pct = np.array(meta["group_trained_weight_shares_pct"])
+    d_pct = np.array(meta["group_drive_shares_pct"])
     gy = np.arange(len(g_short))
-    gh = 0.36
-    ax_c2.barh(
-        gy - gh / 2, w_pct, height=gh, color=BLUE, alpha=0.82, label="∑|w| share"
-    )
+    gh = 0.25
+    ax_c2.barh(gy - gh, w0_pct, height=gh, color="#9ab2c2", alpha=0.9, label="C0 ∑|w|")
+    ax_c2.barh(gy, w4_pct, height=gh, color=BLUE, alpha=0.88, label="C4 ∑|w|")
     bar_cols = [GRAY, GRAY, GRAY, TEAL, RED]
-    ax_c2.barh(gy + gh / 2, d_pct, height=gh, color=bar_cols, label="Test |w·x| drive")
+    ax_c2.barh(gy + gh, d_pct, height=gh, color=bar_cols, label="Test |w·x|")
     for idx in range(len(g_short)):
-        mx = max(w_pct[idx], d_pct[idx])
-        lbl = (
-            f"{d_pct[idx]:.1f}%" if idx == 4 else f"{w_pct[idx]:.0f}%/{d_pct[idx]:.1f}%"
-        )
-        ax_c2.text(
-            mx + 1.4,
-            gy[idx] + (gh / 2 if idx == 4 else 0.0),
-            lbl,
-            fontsize=5.5,
-            fontweight="bold" if idx == 4 else "normal",
-            color=RED if idx == 4 else INK,
-            va="center",
-            ha="left",
-        )
+        if idx == 4:
+            ax_c2.text(
+                max(w0_pct[idx], w4_pct[idx]) + 1.3,
+                gy[idx] - 0.5 * gh,
+                f"{w0_pct[idx]:.1f}→{w4_pct[idx]:.1f}%",
+                fontsize=4.95,
+                fontweight="bold",
+                color=BLUE,
+                va="center",
+                ha="left",
+            )
+            ax_c2.text(
+                d_pct[idx] + 1.3,
+                gy[idx] + gh,
+                f"{d_pct[idx]:.1f}%",
+                fontsize=5.3,
+                fontweight="bold",
+                color=RED,
+                va="center",
+                ha="left",
+            )
+        else:
+            mx = max(w0_pct[idx], w4_pct[idx], d_pct[idx])
+            ax_c2.text(
+                mx + 1.4,
+                gy[idx],
+                f"{w0_pct[idx]:.0f}→{w4_pct[idx]:.0f}%/{d_pct[idx]:.1f}%",
+                fontsize=5.0,
+                color=INK,
+                va="center",
+                ha="left",
+            )
     ax_c2.set_yticks(gy, g_short, fontsize=5.95)
     ax_c2.invert_yaxis()
     ax_c2.set_xlim(0, 114.0)
     ax_c2.set_xticks([0, 25, 50, 75, 100])
-    ax_c2.set_xlabel("Share of trained input (%)", fontsize=6.4)
+    ax_c2.set_xlabel("Share of NN1 input (%)", fontsize=6.4)
     ax_c2.grid(axis="x", color=GRID, lw=0.5)
     ax_c2.tick_params(labelsize=6.2, length=0, pad=3)
     ax_c2.legend(
         loc="lower left",
-        bbox_to_anchor=(0.0, 1.01),
-        ncols=2,
+        bbox_to_anchor=(-0.06, 1.01),
+        ncols=3,
         frameon=False,
-        fontsize=5.55,
-        columnspacing=0.8,
-        handlelength=1.2,
+        fontsize=5.2,
+        columnspacing=0.6,
+        handlelength=1.0,
         borderaxespad=0.0,
     )
 
@@ -2088,7 +2258,7 @@ def plot_107_nn1_architecture(data: CoupledData) -> plt.Figure:
     fig.text(
         0.015,
         0.009,
-        f"10k/1M scale variant (s01, 2 cycles): NN1 10,000 → {sc_c2['hidden']:,} hidden "
+        f"10k/1M scale variant (s01, 13 setting overrides, 2 cycles): NN1 10,000 → {sc_c2['hidden']:,} hidden "
         f"(+{sc_births} born, −{sc_iso} culled) · 1,000,000 → {sc_c2['edges']:,} edges (−{sc_pruned:,} pruned)\n"
         f"Combined coupled scale budget: {sc_tot_edges:,} coupled edges across NN1 + NN2 "
         f"({sc_fp['combined_bytes'] / 1e6:.2f} MB working set = {100 * sc_fp['combined_l2_fraction']:.1f}% of 16.8 MB L2).",
@@ -2133,7 +2303,7 @@ def _draw_nn2_panel(
     else:
         title = (
             f"b. Trained architecture (Cycle 4 → 2026): "
-            f"+{g_snap['cumulative_births']} newborn neurons, state-channel pruning, {tot_cnt:,} synapses"
+            f"+{g_snap['cumulative_births']} newborn, risky holdings & DD severed, {tot_cnt:,} synapses"
         )
     ax.text(
         1.5,
@@ -2215,17 +2385,51 @@ def _draw_nn2_panel(
 
     # 1. Left 3 Input Super-Nodes with all 17 channels named explicitly
     j0, j1, j2 = in_groups[0], in_groups[1], in_groups[2]
+    ch_by_name = {
+        c["name"]: int(c["out_synapses"]) for c in g_snap["per_input_channel"]
+    }
     if not trained:
-        j0_stat = f"{j0['out_synapses']} syn · ∑|w|={j0['abs_weight_sum']:.2f}"
-        j1_stat = f"{j1['out_synapses']} syn · ∑|w|={j1['abs_weight_sum']:.2f}"
-        j2_stat = f"{j2['out_synapses']} syn · ∑|w|={j2['abs_weight_sum']:.2f}"
+        j0_bdy = (
+            "ch 0–7: y*_BTC, MSCI, BIL, best, 3×adv, disp\n"
+            "ch 8–11: tick_frac, resid, unsettled, spread\n"
+            f"{j0['out_synapses']} syn · ∑|w|={j0['abs_weight_sum']:.2f}"
+        )
+        j1_bdy = (
+            "ch 12–14: w_BTC, w_MSCI, w_BIL (1-hot)\n"
+            f"{j1['out_synapses']} syn · ∑|w|={j1['abs_weight_sum']:.2f}"
+        )
+        j2_bdy = (
+            "ch 15–16: turnover_EMA, peak_drawdown\n"
+            f"{j2['out_synapses']} syn · ∑|w|={j2['abs_weight_sum']:.2f}"
+        )
+        j1_lost = False
     else:
         d0 = j0["out_synapses"] - init_snap["input_groups"][0]["out_synapses"]
         d1 = j1["out_synapses"] - init_snap["input_groups"][1]["out_synapses"]
         d2 = j2["out_synapses"] - init_snap["input_groups"][2]["out_synapses"]
-        j0_stat = f"{j0['out_synapses']} syn ({d0:+d}) · 93.7% of In→D"
-        j1_stat = f"{j1['out_synapses']} syn ({d1:+d}, −73.8% pruned)"
-        j2_stat = f"{j2['out_synapses']} syn ({d2:+d}, −98.1% pruned!)"
+        j0_pct = 100.0 * j0["out_synapses"] / max(in_cnt, 1)
+        j1_pct = 100.0 * d1 / max(init_snap["input_groups"][1]["out_synapses"], 1)
+        j2_pct = 100.0 * d2 / max(init_snap["input_groups"][2]["out_synapses"], 1)
+        j1_lost = (
+            ch_by_name["pos_weight_btc"] == 0 or ch_by_name["pos_weight_msci"] == 0
+        )
+        j0_bdy = (
+            "ch 0–7: y*_BTC, MSCI, BIL, best, 3×adv, disp\n"
+            f"ch 8–11: resid:{ch_by_name['nn1_residual']} (lost), "
+            f"unset:{ch_by_name['nn1_unsettled_flag']}, tick/spr ok\n"
+            f"{j0['out_synapses']} syn ({d0:+d}) · {j0_pct:.1f}% of In→D"
+        )
+        j1_bdy = (
+            f"w_BTC:{ch_by_name['pos_weight_btc']}, "
+            f"w_MSCI:{ch_by_name['pos_weight_msci']} (lost!), "
+            f"w_BIL:{ch_by_name['pos_weight_bil']}\n"
+            f"{j1['out_synapses']} syn ({d1:+d}, {j1_pct:.1f}% pruned!)"
+        )
+        j2_bdy = (
+            f"turnover:{ch_by_name['smoothed_turnover']}, "
+            f"drawdown:{ch_by_name['portfolio_drawdown']} (lost!)\n"
+            f"{j2['out_synapses']} syn ({d2:+d}, {j2_pct:.1f}% pruned!)"
+        )
 
     j_specs = [
         (
@@ -2235,17 +2439,16 @@ def _draw_nn2_panel(
             PALE,
             False,
             f"J1: Purged-OOF NN1 & Settling ({j0['channels']} ch)",
-            "ch 0–7: y*_BTC, MSCI, BIL, best, 3×adv, disp\n"
-            "ch 8–11: tick_frac, resid, unsettled, spread\n" + j0_stat,
+            j0_bdy,
         ),
         (
             y_base + 10.6,
             8.1,
-            TEAL,
-            PALE_TEAL,
-            False,
+            RED if (trained and j1_lost) else TEAL,
+            PALE_RED if (trained and j1_lost) else PALE_TEAL,
+            trained and j1_lost,
             f"J2: Portfolio Holding State ({j1['channels']} ch)",
-            "ch 12–14: w_BTC, w_MSCI, w_BIL (1-hot)\n" + j1_stat,
+            j1_bdy,
         ),
         (
             y_base + 2.3,
@@ -2254,7 +2457,7 @@ def _draw_nn2_panel(
             PALE_RED if trained else PALE_PURPLE,
             trained,
             f"J3: Friction & Drawdown ({j2['channels']} ch)",
-            "ch 15–16: turnover_EMA, peak_drawdown\n" + j2_stat,
+            j2_bdy,
         ),
     ]
     in_centers: list[tuple[float, float]] = []
@@ -2578,7 +2781,7 @@ def _draw_nn2_panel(
 
 def plot_108_nn2_architecture(data: CoupledData) -> plt.Figure:
     """Study plate 108: concrete initial vs trained NN2 architecture & margin bottleneck."""
-    snap = data.snapshots
+    snap = snapshot_for_seed(data.snapshots, "01")
     p = data.policy
     s_init = snap["initial"]["nn2"]
     s_tr = snap["trained_pre_test"]["nn2"]

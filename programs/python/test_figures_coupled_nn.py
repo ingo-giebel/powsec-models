@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import ast
+import re
 from xml.etree import ElementTree as ET
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pytest
 from matplotlib.patches import FancyBboxPatch
 from matplotlib.text import Text
@@ -314,3 +317,318 @@ def test_snapshots_alignment_with_topology20_and_results20():
     # 10k/1M scale coupled edges alignment
     sc_edges = s01["cycles"][-1]["nn1"]["edges"] + s01["cycles"][-1]["nn2"]["edges"]
     assert sc_edges == 1055371
+
+
+def _paper_round20_window() -> str:
+    lines = (f.ROOT / "paper/paper.qmd").read_text(encoding="utf-8").splitlines()
+    return "\n".join(lines[1749:1872])
+
+
+def _rendered_text(plot_fn, data: f.CoupledData) -> str:
+    f._apply_rc()
+    fig = plot_fn(data)
+    try:
+        fig.canvas.draw()
+        seen: set[int] = set()
+        parts: list[str] = []
+        for t in fig.findobj(Text):
+            if id(t) in seen or not t.get_visible():
+                continue
+            seen.add(id(t))
+            raw = t.get_text().strip()
+            if raw:
+                parts.append(raw)
+        return "\n".join(parts)
+    finally:
+        plt.close(fig)
+
+
+def test_all_three_seed_snapshots_alignment_and_disconnected_channels():
+    d = f.CoupledData()
+    assert "seeds" in d.snapshots
+    assert tuple(sorted(d.snapshots["seeds"].keys())) == f.SEEDS
+
+    expected_zero_by_seed = {
+        "01": {
+            "nn1_residual": 23,
+            "pos_weight_btc": 26,
+            "pos_weight_msci": 19,
+            "portfolio_drawdown": 31,
+        },
+        "02": {
+            "nn1_residual": 24,
+            "nn1_unsettled_flag": 30,
+            "pos_weight_btc": 15,
+            "portfolio_drawdown": 19,
+        },
+        "03": {
+            "nn1_residual": 27,
+            "nn1_unsettled_flag": 30,
+            "pos_weight_btc": 26,
+            "pos_weight_msci": 25,
+            "smoothed_turnover": 28,
+        },
+    }
+    expected_low_by_seed = {
+        "01": {"nn1_unsettled_flag": (22, 1), "smoothed_turnover": (22, 1)},
+        "02": {"pos_weight_msci": (20, 1), "smoothed_turnover": (37, 2)},
+        "03": {"portfolio_drawdown": (28, 1)},
+    }
+
+    paper_slice = _paper_round20_window()
+    r20_readme = (f.ROUND_20 / "README.md").read_text(encoding="utf-8")
+
+    for seed in f.SEEDS:
+        snap = f.snapshot_for_seed(d.snapshots, seed)
+        rec = d.topology["receipts"][f"full-{seed}"]
+        res = d.results["full"][seed]
+        assert snap["config_sha256"] == rec["config_sha256"]
+        assert snap["dataset_manifest_sha256"] == rec["dataset_manifest_sha256"]
+        assert snap["seed_hex"] == rec["seed_hex"]
+        assert snap["memory_footprint"] == rec["memory_footprint"]
+        assert (
+            snap["trained_pre_test"]["combined_state_sha256"]
+            == rec["test"]["model_state_sha256_pre_test"]
+        )
+        assert (
+            snap["post_test_online"]["combined_state_sha256"]
+            == rec["test"]["model_state_sha256_post_test"]
+        )
+        assert (
+            snap["post_test_online"]["online_test_diagnostics"]["switches"]
+            == res["switches"]
+        )
+
+        pruning = f.compute_nn2_channel_pruning(snap)
+        zero_map = {
+            c["name"]: c["initial_synapses"] for c in pruning["zero_synapse_channels"]
+        }
+        assert zero_map == expected_zero_by_seed[seed]
+        for ch in pruning["zero_synapse_channels"]:
+            assert ch["post_test_synapses"] == 0
+            assert ch["name"] in paper_slice
+            assert ch["name"] in r20_readme
+
+        low_map = {
+            c["name"]: (c["initial_synapses"], c["trained_synapses"])
+            for c in pruning["low_synapse_channels"]
+        }
+        assert low_map == expected_low_by_seed[seed]
+
+    # Pruning prose must reflect reporting-only reachability and 2.5% of all sparse synapses.
+    assert "2.5%` of eligible synapses" not in paper_slice
+    assert "2.5%` of all sparse synapses" in paper_slice
+    assert "reports—rather than enforces—input/output reachability" in paper_slice
+
+    plate108_text = _rendered_text(f.plot_108_nn2_architecture, d)
+    for token in ("w_BTC:0", "w_MSCI:0", "drawdown:0", "resid:0"):
+        assert token in plate108_text
+
+
+def test_metadata_weight_shares_and_prose_guard_f07():
+    d = f.CoupledData()
+    expected_by_seed = {
+        "01": (10841, 8881, 58.1, 52.3, 89.5),
+        "02": (10967, 9028, 57.9, 52.2, 89.7),
+        "03": (10777, 8845, 57.6, 52.1, 89.9),
+    }
+    stats_by_seed: dict[str, dict] = {}
+    for seed, (s0, s4, w0, w4, drv) in expected_by_seed.items():
+        meta = f.compute_metadata_input_stats(f.snapshot_for_seed(d.snapshots, seed))
+        stats_by_seed[seed] = meta
+        assert meta["total_channels"] == 1824
+        assert meta["metadata_channels"] == 1056
+        assert meta["metadata_channel_share_pct"] == pytest.approx(57.8947, abs=0.01)
+        assert (meta["initial_synapses"], meta["trained_synapses"]) == (s0, s4)
+        assert meta["initial_weight_share_pct"] == pytest.approx(w0, abs=0.06)
+        assert meta["trained_weight_share_pct"] == pytest.approx(w4, abs=0.06)
+        assert meta["trained_weight_share_pct"] < meta["initial_weight_share_pct"]
+        assert meta["is_lowest_weight_per_channel"] is True
+        assert meta["drive_share_pct"] == pytest.approx(drv, abs=0.06)
+
+    meta01 = stats_by_seed["01"]
+    plate107_text = _rendered_text(f.plot_107_nn1_architecture, d)
+    paper_slice = _paper_round20_window()
+    r20_readme = (f.ROUND_20 / "README.md").read_text(encoding="utf-8")
+
+    # Derived snapshot shares must appear in both Plate 107 and manuscript prose.
+    for token in ("57.9%", "58.1%", "52.3%", "89.5%", "10,841", "8,881"):
+        assert token in paper_slice, f"missing {token!r} in paper.qmd Round 20 section"
+        assert token in r20_readme, f"missing {token!r} in Round 20 README.md"
+    for token in ("57.9%", "58.1%", "52.3%", "89.5%", "10,841", "8,881"):
+        assert token in plate107_text, f"missing {token!r} in Plate 107 rendered text"
+
+    # Positive cases: truthful prose & plate text pass the metadata guard.
+    f.validate_metadata_prose(plate107_text, meta01)
+    f.validate_metadata_prose(paper_slice, meta01)
+    f.validate_metadata_prose(r20_readme, meta01)
+
+    # Negative cases: any claim of concentration or rising metadata weight share must fail.
+    bad_sentences = [
+        "three-factor random feedback updates concentrate 52.3% of input weight magnitude onto mask/age/source-ID channels",
+        "contrasting mask/source-ID weight concentration and demeaned asset-return readouts",
+        "c. Cycle-by-cycle structural ledger (Cycles 0-4) and Failure-3 metadata drive concentration",
+        "training raises metadata weight share onto I5",
+        "training increases mask and source-ID weight share",
+        "the trained model shows a rising metadata share",
+    ]
+    for bad in bad_sentences:
+        with pytest.raises(ValueError, match="Metadata weight share fell"):
+            f.validate_metadata_prose(bad, meta01)
+
+
+def _extract_scale_overrides_from_run20() -> dict[str, object]:
+    src = (f.ROUND_20 / "run20.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "CASES":
+                    cases = ast.literal_eval(node.value)
+                    return dict(cases["scale_10k_1m"][1])
+    raise AssertionError("CASES['scale_10k_1m'] not found in run20.py")
+
+
+def test_nested_selection_disclosure_and_thirteen_scale_overrides_f09():
+    archived_receipts = {
+        "ridge_756": f.ROUND_20 / "results20.json",
+        "stateful_hysteresis_net": f.ROUND_20 / "results20.json",
+    }
+    paper_slice = _paper_round20_window()
+    r20_readme = (f.ROUND_20 / "README.md").read_text(encoding="utf-8")
+    r20_amend = (f.ROUND_20 / "AMENDMENTS.txt").read_text(encoding="utf-8")
+    check_readme = (
+        f.ROOT / "research/checks/round-20-second-program/README.md"
+    ).read_text(encoding="utf-8")
+
+    # Positive case: none of the updated documents assert archived nested selection for Rust NNs.
+    for doc_text in (paper_slice, r20_readme, r20_amend, check_readme):
+        f.validate_nested_selection_claims(doc_text, archived_receipts)
+
+    # Negative case: asserting nested pre-2020 selection without a Rust receipt must fail.
+    for bad_claim in (
+        "All capacity budgets and learning rates were selected strictly inside nested pre-2020 validation.",
+        "Every architecture, capacity budget, tick cap, and learning rate was selected strictly inside nested pre-2020 validation.",
+        "regularized capacity selected strictly inside nested pre-2020 validation",
+        "Rust neural hyperparameters were selected strictly inside nested pre-2020 validation.",
+    ):
+        with pytest.raises(ValueError, match="without a named receipt file"):
+            f.validate_nested_selection_claims(bad_claim, archived_receipts)
+
+    # All 13 scale_10k_1m parameter overrides in run20.py must be disclosed by name.
+    overrides = _extract_scale_overrides_from_run20()
+    assert len(overrides) == 13
+    for param_name in overrides:
+        assert param_name in paper_slice, f"missing {param_name!r} in paper.qmd"
+        assert param_name in r20_readme, f"missing {param_name!r} in Round 20 README"
+        assert param_name in r20_amend, f"missing {param_name!r} in AMENDMENTS.txt"
+        assert param_name in check_readme, (
+            f"missing {param_name!r} in second-program README"
+        )
+
+
+def _assert_policy_ledger_state_parity(
+    fed_prev_weight: np.ndarray, held_asset_idx: int
+) -> None:
+    expected = np.zeros(3, dtype=np.float64)
+    expected[held_asset_idx] = 1.0
+    if not np.allclose(fed_prev_weight, expected, atol=1e-12):
+        raise AssertionError(
+            f"Policy state {fed_prev_weight.tolist()} != discrete ledger holding {expected.tolist()}"
+        )
+
+
+def test_round20_readme_alignment_and_ledger_policy_state_parity_f36():
+    d = f.CoupledData()
+    r20_readme = (f.ROUND_20 / "README.md").read_text(encoding="utf-8")
+    paper_slice = _paper_round20_window()
+
+    # Exact scale-run NN2 counts from topology20.json (1,065h / 66,457e, not stale 1,062h / 66,389e).
+    sc_nn2 = d.topology["receipts"]["scale_10k_1m-01"]["cycles"][-1]["nn2"]
+    assert (sc_nn2["hidden"], sc_nn2["edges"]) == (1065, 66457)
+    assert f"{sc_nn2['hidden']:,}h / {sc_nn2['edges']:,}e" in r20_readme
+    assert "1,062h" not in r20_readme
+    assert "66,389e" not in r20_readme
+
+    # Exact single-step rounded drawdowns and terminal wealths in Table 1 vs JSON receipts.
+    row_to_case = {
+        "**Coupled Primary (`saturating_divisive`, 2015 OOF)**": "full",
+        "Frozen test (`kappa = 0`, zero mutation)": "frozen",
+        "Online loss-only (`kappa = 0.1`, unconditional)": "online_loss_only",
+        "Constant-sum normalization (ablation)": "constant_sum",
+        "Row-$L_1$ contraction (`rho = 0.85`, reference)": "row_l1_contraction",
+        "Multi-day Bellman DP teacher (`gamma=0.95, H=21`)": "bellman_dp",
+        "Fixed random cyclic network (equal size, no growth)": "fixed_random_cyclic",
+        "Permuted training targets (Stream 3 control)": "permuted_targets",
+        "NN1-only argmax (`naive`)": "naive",
+        "No OOF ablation (`oof_folds = 0`)": "no_oof",
+        "`2012..2019` masked window sensitivity": "start_2012_masked",
+        "Mask + age + source-ID only (`2012..2019`)": "mask_only_2012",
+        "Mask + age + source-ID only (`2015..2019`)": "mask_only_2015",
+        "Standard BTC open/close": "standard",
+        "SHY in bond slot": "shy",
+        "Scale benchmark (`10k` hidden / `1M` synapses; 13 overrides)": "scale_10k_1m",
+    }
+    table_rows: dict[str, list[str]] = {}
+    for line in r20_readme.splitlines():
+        if line.startswith("|") and line.endswith("|"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if len(cells) >= 4:
+                table_rows[cells[0]] = cells
+
+    cell_re = re.compile(r"`\$([\d,]+)` / `(-?\d+\.\d%)` / `(\d+)`")
+    for label, case in row_to_case.items():
+        assert label in table_rows, f"Table 1 missing row {label!r}"
+        cells = table_rows[label]
+        for idx, seed in enumerate(f.SEEDS, start=1):
+            m = cell_re.fullmatch(cells[idx])
+            assert m is not None, f"Unexpected Table 1 cell format: {cells[idx]!r}"
+            rec = d.ablation[seed][case]
+            assert m.group(1) == f"{round(rec['end']):,}"
+            assert m.group(2) == f"{rec['max_drawdown'] * 100.0:.1f}%"
+            assert int(m.group(3)) == rec["switches"]
+
+    shn_cells = table_rows["`STATEFUL_HYSTERESIS_NET` (PyTorch, same panel)"]
+    for idx, seed in enumerate(f.SEEDS, start=1):
+        m = cell_re.fullmatch(shn_cells[idx])
+        assert m is not None
+        rec = d.results["stateful_hysteresis_net"]["by_seed"][seed]
+        assert m.group(1) == f"{round(rec['end']):,}"
+        assert m.group(2) == f"{rec['max_drawdown'] * 100.0:.1f}%"
+        assert int(m.group(3)) == rec["switches"]
+
+    for label, key in (
+        ("Ridge-756 cost-aware (`alpha = 100`, deterministic)", "cost_aware"),
+        ("Ridge-756 unconstrained argmax (deterministic)", "argmax_unconstrained"),
+    ):
+        m = cell_re.fullmatch(table_rows[label][1])
+        assert m is not None
+        rec = d.results["ridge_756"][key]
+        assert m.group(1) == f"{round(rec['end']):,}"
+        assert m.group(2) == f"{rec['max_drawdown'] * 100.0:.1f}%"
+        assert int(m.group(3)) == rec["switches"]
+
+    # Disclosure of PyTorch baseline fractional-position state input.
+    assert "fractional softmax target weights" in r20_readme
+    assert "fractional softmax target weights" in paper_slice
+
+    # Ledger-vs-policy state parity check:
+    # Positive case: feeding the discrete ledger holding matches parity at every session.
+    held = 2  # starts in BIL
+    for target_w in (
+        np.array([0.60, 0.25, 0.15]),
+        np.array([0.10, 0.70, 0.20]),
+        np.array([0.05, 0.15, 0.80]),
+    ):
+        held = int(np.argmax(target_w))
+        discrete_state = np.eye(3, dtype=np.float64)[held]
+        _assert_policy_ledger_state_parity(discrete_state, held)
+
+    # Negative case: run20.py:471-473 fractional softmax drift breaks discrete ledger parity.
+    w_t = np.array([0.60, 0.25, 0.15], dtype=np.float64)
+    r_eval = np.array([0.02, -0.01, 0.0001], dtype=np.float64)
+    held_discrete = int(np.argmax(w_t))
+    gross = w_t * (1.0 + r_eval)
+    w_prev_fractional = gross / np.maximum(gross.sum(), 1e-6)
+    with pytest.raises(AssertionError, match="discrete ledger holding"):
+        _assert_policy_ledger_state_parity(w_prev_fractional, held_discrete)

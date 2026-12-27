@@ -2,7 +2,7 @@
 title: "PoW Security Models Round 20 coupled networks changelog"
 document_type: "changelog"
 status: "current"
-version: "0.2.0"
+version: "0.2.1"
 language: "en-US"
 author: "Ingo Giebel"
 owner: "PoW Security Models"
@@ -13,6 +13,20 @@ parent: "README.md"
 # PoW Security Models Round 20 coupled networks changelog
 
 This changelog records intentional changes to this directory of PoW Security Models and their consequences.
+
+## CHG-20261227-002
+
+```yaml
+id: "CHG-20261227-002"
+date: "2026-12-27"
+author: "Ingo Giebel"
+category: "content"
+scope:
+  - "research/round-20-coupled-rust"
+breaking: false
+```
+
+Adds [AMENDMENTS.txt](AMENDMENTS.txt) and updates [README.md](README.md) under D-03 Option A while keeping all nine sealed Round 20 files in [HASHES.txt](HASHES.txt) byte-identical: corrects Table 3 full-scale `NN2` counts (`1,065h / 66,457e` matching `topology20.json`) and exact single-step Table 1 drawdown rounding (`-57.3%`, `-44.1%`, `-57.5%`, `-76.0%`), discloses `run20.py:471-473` fractional-position state feedback in the PyTorch baseline, clarifies that archived nested pre-2020 selection exists only for the Ridge and PyTorch comparators while Rust neural settings were fixed before holdout, lists all thirteen parameter overrides of `scale_10k_1m` (`run20.py:58-75`), and documents the three-seed `NN2` disconnected input channels and `NN1` metadata weight-share drop from `paper/figures/coupled-nn-snapshots.json`.
 
 ## CHG-20261227-001
 

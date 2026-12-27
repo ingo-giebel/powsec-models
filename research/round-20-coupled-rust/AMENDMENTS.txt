@@ -1,0 +1,75 @@
+# Amendments and audit clarifications for Round 20 (Wave-2)
+1. 2026-12-27, post-run audit under D-03 Option A. All nine sealed files listed in
+   HASHES.txt (PLAN.txt, prepare_data20.py, run20.py, controls20.py, ablation20.json,
+   controls20.json, results20.json, results20.txt, topology20.json) remain unchanged
+   to the byte. This note records clarifications to PLAN.txt, run20.py, and the
+   interpretation of the committed three-seed architecture snapshots
+   (paper/figures/coupled-nn-snapshots.json).
+
+   - Pre-2020 hyperparameter selection scope (clarifying PLAN.txt lines 8-9):
+     Archived nested pre-2020 validation receipts exist in results20.json
+     (run20.py lines 302-364 and 477-499) only for the matched 756-day Ridge
+     (alpha grid) and PyTorch STATEFUL_HYSTERESIS_NET ((hidden, lr, lam_dd) grid)
+     comparators. The Rust neural capacity budgets, tick caps, and learning rates
+     in configuration/coupled-nn-policy.json were fixed prior to the 2020-2026
+     holdout run without an archived nested search receipt.
+
+   - Thirteen changed settings in the scale benchmark (run20.py lines 58-75):
+     CASES["scale_10k_1m"] overrides thirteen settings relative to
+     configuration/coupled-nn-policy.json rather than isolating network size alone:
+       1.  nn1_initial_neurons: 512 -> 10000
+       2.  nn1_initial_synapses: 28672 -> 1000000
+       3.  nn2_initial_neurons: 128 -> 1024
+       4.  nn2_initial_synapses: 4096 -> 65536
+       5.  growth_edges_per_direction: 16 -> 48
+       6.  target_total_activation: 24.0 -> 100.0
+       7.  nn2_target_total_activation: 6.0 -> 10.24
+       8.  initial_weight_scale: 0.05 -> 0.025
+       9.  nn1_learning_rate: 0.02 -> 0.004 (5x smaller)
+       10. nn2_learning_rate: 0.1 -> 0.02 (5x smaller)
+       11. train_cycles: 4 -> 2
+       12. oof_folds: 5 -> 3
+       13. almeida_pineda_eval_samples: 32 -> 16
+
+   - Disconnected NN2 input channels after Cycle 4 and default prune() semantics:
+     Because the pre-2020 training ledger stayed in Treasury bills (pos_weight_bil = 1)
+     and NN1 always settled, utility-ranked pruning (|w_ij| * mean_activity(pre))
+     removed all or nearly all outgoing synapses from zero-activity channels across
+     all three published seeds (paper/figures/coupled-nn-snapshots.json), and test-time
+     online updates do not regrow synapses:
+       * Seed 01: zero outgoing synapses from pos_weight_btc (26 -> 0),
+         pos_weight_msci (19 -> 0), portfolio_drawdown (31 -> 0), and
+         nn1_residual (23 -> 0); one synapse each from smoothed_turnover (22 -> 1)
+         and nn1_unsettled_flag (22 -> 1); pos_weight_bil remained 16 -> 16.
+       * Seed 02: zero outgoing synapses from pos_weight_btc (15 -> 0),
+         portfolio_drawdown (19 -> 0), nn1_residual (24 -> 0), and
+         nn1_unsettled_flag (30 -> 0); near-zero on pos_weight_msci (20 -> 1)
+         and smoothed_turnover (37 -> 2); pos_weight_bil remained 34 -> 35.
+       * Seed 03: zero outgoing synapses from pos_weight_btc (26 -> 0),
+         pos_weight_msci (25 -> 0), smoothed_turnover (28 -> 0),
+         nn1_residual (27 -> 0), and nn1_unsettled_flag (30 -> 0); one synapse
+         from portfolio_drawdown (28 -> 1); pos_weight_bil remained 22 -> 24.
+     In programs/rust/powsec-core/src/coupled_nn_graph.rs, default Graph::prune()
+     sets a prune quota of 2.5% of all sparse synapses (not 2.5% of eligible
+     synapses), protects input/output node indices from deletion, and reports
+     rather than enforces input reachability (verified post hoc at 100% on all
+     published graphs; opt-in protected-input and reachability-enforcing pruning
+     controls are now implemented in coupled_nn_graph.rs without altering default
+     Round 20 behavior).
+
+   - Measured NN1 metadata weight share versus test-time drive share:
+     The 1,056 mask, age, and source-ID channels (I5) are 57.9% (1,056 / 1,824)
+     of NN1 inputs. Training reduced I5 synapses and absolute input-weight share
+     in every seed:
+       * Seed 01: 10,841 -> 8,881 synapses; 58.1% -> 52.3% |w| share; 89.5% drive.
+       * Seed 02: 10,967 -> 9,028 synapses; 57.9% -> 52.2% |w| share; 89.7% drive.
+       * Seed 03: 10,777 -> 8,845 synapses; 57.6% -> 52.1% |w| share; 89.9% drive.
+     Trained I5 mean absolute weight per channel (0.194-0.195) is the lowest of
+     the five input groups (0.225-0.272); the ~89.5-89.9% test-time |w * x| drive
+     share reflects input scale rather than learned weight increase.
+
+   - PyTorch STATEFUL_HYSTERESIS_NET evaluation state input (run20.py lines 471-473):
+     During evaluation, run20.py passes drifted fractional softmax target weights
+     (gross = w_t * (1 + R_eval[t]); w_prev = gross / gross.sum()) as the previous
+     position input to net.step(), whereas the scored ledger holds a single
+     discrete asset (argmax(w_t)).

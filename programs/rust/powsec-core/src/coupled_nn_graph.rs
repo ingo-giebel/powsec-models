@@ -142,6 +142,31 @@ pub(crate) struct PruneStats {
     pub(crate) protected_grace_neurons: usize,
 }
 
+/// Optional structural constraints for [`Graph::prune_with_constraints`].
+///
+/// The Round 20 default [`Graph::prune`] uses [`PruneConstraints::unconstrained`],
+/// preserving sealed Round 20 behavior and provenance digests bit-for-bit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct PruneConstraints<'a> {
+    /// Input channel indices (`< self.inputs`) that must retain at least one
+    /// outgoing synapse to a surviving hidden neuron whenever one exists before pruning.
+    pub(crate) protected_inputs: &'a [usize],
+    /// When `true`, pruning rejects candidate edge deletions that would disconnect
+    /// any surviving hidden neuron from all input channels and peels any pre-existing
+    /// input-unreachable hidden islands.
+    pub(crate) enforce_input_reachability: bool,
+}
+
+impl PruneConstraints<'static> {
+    /// Unconstrained Round 20 default pruning behavior.
+    pub(crate) const fn unconstrained() -> Self {
+        Self {
+            protected_inputs: &[],
+            enforce_input_reachability: false,
+        }
+    }
+}
+
 /// Structural topology diagnostics including cyclicity and I/O reachability.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct GraphStats {
@@ -848,13 +873,24 @@ impl Graph {
         reach
     }
 
-    /// Hidden vertices reachable from at least one protected input channel via kept edges.
+    /// Hidden vertices reachable from at least one input channel via kept edges.
     fn input_reachable(&self, keep: &[bool]) -> Vec<bool> {
+        let hidden = self.theta.len();
+        let all_live = vec![true; hidden];
+        self.input_reachable_on_live(keep, &all_live)
+    }
+
+    /// Hidden vertices in `live` reachable from at least one input channel via kept edges
+    /// whose endpoints remain in `live`.
+    fn input_reachable_on_live(&self, keep: &[bool], live: &[bool]) -> Vec<bool> {
         let hidden = self.theta.len();
         let mut reach = vec![false; hidden];
         let mut outgoing = vec![Vec::new(); hidden];
         let mut queue = VecDeque::new();
         for (post, r_post) in reach.iter_mut().enumerate() {
+            if !live[post] {
+                continue;
+            }
             for e in self.incoming.row(post) {
                 if !keep[e] {
                     continue;
@@ -866,7 +902,10 @@ impl Graph {
                         queue.push_back(post);
                     }
                 } else {
-                    outgoing[src - self.inputs].push(post);
+                    let pre = src - self.inputs;
+                    if live[pre] {
+                        outgoing[pre].push(post);
+                    }
                 }
             }
         }
@@ -881,11 +920,41 @@ impl Graph {
         reach
     }
 
-    /// Rank prune-eligible sparse edges by `|w| * mean_activity(pre)`.
-    /// Protected I/O channels and newly grown hidden neurons still inside their
-    /// `grace_cycles` window (`age_cycles < grace_cycles`) are shielded from pruning
-    /// and isolation culling. Surviving neurons advance `age_cycles += 1`.
+    fn input_has_live_outgoing(&self, keep: &[bool], live: &[bool], input_idx: usize) -> bool {
+        for (post, &alive) in live.iter().enumerate() {
+            if !alive {
+                continue;
+            }
+            for e in self.incoming.row(post) {
+                if keep[e] && usize::from(self.incoming.source[e]) == input_idx {
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    /// Rank non-grace sparse edges by `|w| * mean_activity(pre)` and prune a quota of
+    /// `round(sparse_edges * synapse_prune_fraction)` edges plus any below
+    /// `min_synapse_utility`. Newly grown hidden neurons inside their `grace_cycles`
+    /// window (`age_cycles < grace_cycles`) are shielded from pruning and isolation
+    /// culling; surviving neurons advance `age_cycles += 1`.
+    ///
+    /// Default Round 20 behavior reports (rather than enforces) input reachability and
+    /// does not shield individual input channels from losing all outgoing synapses;
+    /// opt-in enforcement is provided by [`Graph::prune_with_constraints`].
     pub(crate) fn prune(&mut self, p: &Policy) -> PruneStats {
+        self.prune_with_constraints(p, PruneConstraints::unconstrained())
+    }
+
+    /// Prune sparse synapses with optional protected-input and input-reachability
+    /// constraints. When `constraints == PruneConstraints::unconstrained()`, executes
+    /// the exact Round 20 default algorithm bit-for-bit.
+    pub(crate) fn prune_with_constraints(
+        &mut self,
+        p: &Policy,
+        constraints: PruneConstraints<'_>,
+    ) -> PruneStats {
         if p.static_reservoir {
             return PruneStats {
                 pruned_edges: 0,
@@ -904,39 +973,142 @@ impl Graph {
         let protected_grace_neurons = grace.iter().filter(|&&g| g).count();
         let mut keep = vec![true; count];
         let quota = (count as f32 * p.synapse_prune_fraction).round() as usize;
-        if quota > 0 || p.min_synapse_utility > 0.0 {
-            let samples = self.samples.max(1) as f32;
-            let mut rank = Vec::with_capacity(count);
-            for post in 0..hidden {
-                for e in self.incoming.row(post) {
-                    let src = usize::from(self.incoming.source[e]);
-                    let edge_in_grace =
-                        grace[post] || (src >= self.inputs && grace[src - self.inputs]);
-                    if edge_in_grace {
-                        continue;
+        let constrained =
+            !constraints.protected_inputs.is_empty() || constraints.enforce_input_reachability;
+
+        if !constrained {
+            if quota > 0 || p.min_synapse_utility > 0.0 {
+                let samples = self.samples.max(1) as f32;
+                let mut rank = Vec::with_capacity(count);
+                for post in 0..hidden {
+                    for e in self.incoming.row(post) {
+                        let src = usize::from(self.incoming.source[e]);
+                        let edge_in_grace =
+                            grace[post] || (src >= self.inputs && grace[src - self.inputs]);
+                        if edge_in_grace {
+                            continue;
+                        }
+                        let utility =
+                            self.incoming.weight[e].abs() * (self.activity_sum[src] / samples);
+                        keep[e] = utility >= p.min_synapse_utility;
+                        rank.push((utility, e));
                     }
-                    let utility =
-                        self.incoming.weight[e].abs() * (self.activity_sum[src] / samples);
-                    keep[e] = utility >= p.min_synapse_utility;
-                    rank.push((utility, e));
+                }
+                let effective_quota = quota.min(rank.len());
+                if effective_quota < rank.len() {
+                    rank.select_nth_unstable_by(effective_quota, |a, b| {
+                        a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))
+                    });
+                }
+                for &(_, e) in rank.iter().take(effective_quota) {
+                    keep[e] = false;
                 }
             }
-            let effective_quota = quota.min(rank.len());
-            if effective_quota < rank.len() {
-                rank.select_nth_unstable_by(effective_quota, |a, b| {
-                    a.0.total_cmp(&b.0).then(a.1.cmp(&b.1))
-                });
+        } else {
+            let core_init = self.recurrent_core(&keep);
+            let live_init: Vec<bool> = core_init
+                .into_iter()
+                .zip(&grace)
+                .map(|(in_core, &in_grace)| in_core || in_grace)
+                .collect();
+            let mut active_protected = Vec::new();
+            for &inp in constraints.protected_inputs {
+                if inp < self.inputs
+                    && !active_protected.contains(&inp)
+                    && self.input_has_live_outgoing(&keep, &live_init, inp)
+                {
+                    active_protected.push(inp);
+                }
             }
-            for &(_, e) in rank.iter().take(effective_quota) {
-                keep[e] = false;
+            let reach_init = if constraints.enforce_input_reachability {
+                self.input_reachable_on_live(&keep, &live_init)
+            } else {
+                Vec::new()
+            };
+            if quota > 0 || p.min_synapse_utility > 0.0 {
+                let samples = self.samples.max(1) as f32;
+                let mut rank = Vec::with_capacity(count);
+                for post in 0..hidden {
+                    for e in self.incoming.row(post) {
+                        let src = usize::from(self.incoming.source[e]);
+                        let edge_in_grace =
+                            grace[post] || (src >= self.inputs && grace[src - self.inputs]);
+                        if edge_in_grace {
+                            continue;
+                        }
+                        let utility =
+                            self.incoming.weight[e].abs() * (self.activity_sum[src] / samples);
+                        rank.push((utility, e));
+                    }
+                }
+                rank.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+                let effective_quota = quota.min(rank.len());
+                let mut dropped = 0usize;
+                for &(utility, e) in &rank {
+                    let below_min = utility < p.min_synapse_utility;
+                    if !below_min && dropped >= effective_quota {
+                        break;
+                    }
+                    keep[e] = false;
+                    let core_after = self.recurrent_core(&keep);
+                    let live_after: Vec<bool> = core_after
+                        .into_iter()
+                        .zip(&grace)
+                        .map(|(in_core, &in_grace)| in_core || in_grace)
+                        .collect();
+                    let protected_ok = active_protected
+                        .iter()
+                        .all(|&inp| self.input_has_live_outgoing(&keep, &live_after, inp));
+                    let reach_ok = if constraints.enforce_input_reachability {
+                        let reach_after = self.input_reachable_on_live(&keep, &live_after);
+                        (0..hidden).all(|i| !(live_after[i] && reach_init[i]) || reach_after[i])
+                    } else {
+                        true
+                    };
+                    if protected_ok && reach_ok {
+                        dropped += 1;
+                    } else {
+                        keep[e] = true;
+                    }
+                }
             }
         }
-        let core = self.recurrent_core(&keep);
-        let live: Vec<bool> = core
+        let mut live: Vec<bool> = self
+            .recurrent_core(&keep)
             .into_iter()
             .zip(&grace)
             .map(|(in_core, &in_grace)| in_core || in_grace)
             .collect();
+        if constraints.enforce_input_reachability {
+            loop {
+                let reach = self.input_reachable_on_live(&keep, &live);
+                let mut masked_keep = keep.clone();
+                for post in 0..hidden {
+                    if !live[post] || !reach[post] {
+                        for e in self.incoming.row(post) {
+                            masked_keep[e] = false;
+                        }
+                    } else {
+                        for e in self.incoming.row(post) {
+                            let src = usize::from(self.incoming.source[e]);
+                            if src >= self.inputs
+                                && (!live[src - self.inputs] || !reach[src - self.inputs])
+                            {
+                                masked_keep[e] = false;
+                            }
+                        }
+                    }
+                }
+                let next_core = self.recurrent_core(&masked_keep);
+                let next_live: Vec<bool> = (0..hidden)
+                    .map(|i| (next_core[i] || grace[i]) && reach[i])
+                    .collect();
+                if next_live == live {
+                    break;
+                }
+                live = next_live;
+            }
+        }
         let mut remap: Vec<_> = (0..self.inputs).collect();
         let mut rows = Incoming::with_capacity(count);
         let mut survivors = 0;
@@ -2065,6 +2237,142 @@ mod tests {
         };
         g.theta.truncate(2);
         assert_eq!(g.scc_stats(), (1, 1));
+        Ok(())
+    }
+
+    #[test]
+    fn opt_in_protected_input_retains_constant_zero_channel_while_default_prunes_it()
+    -> Result<(), String> {
+        let mut p = policy()?;
+        p.grace_cycles = 0;
+        p.synapse_prune_fraction = 0.25;
+        p.min_synapse_utility = 0.0;
+
+        // 2 inputs (input 0 active, input 1 constant-zero like an unheld asset),
+        // 4 hidden cells in a directed 4-cycle (indices 2..6).
+        let mut base = Graph::new(&p, 2, 4, 14, 1, 1, 0)?;
+        base.incoming = Incoming {
+            // h0 (node 2) <- h3(5), inp0(0), inp1(1)
+            // h1 (node 3) <- h0(2), inp1(1)
+            // h2 (node 4) <- h1(3), inp0(0)
+            // h3 (node 5) <- h2(4), inp0(0), inp1(1)
+            start: vec![0, 3, 5, 7, 10],
+            source: vec![5, 0, 1, 2, 1, 3, 0, 4, 0, 1],
+            weight: vec![1.0, 0.8, 0.2, 1.0, 0.15, 1.0, 0.9, 1.0, 0.7, 0.1],
+        };
+        base.activity_sum = vec![1.0, 0.0, 1.0, 1.0, 1.0, 1.0];
+        base.samples = 1;
+
+        let count_input_outgoing = |g: &Graph, inp: usize| -> usize {
+            g.incoming
+                .source
+                .iter()
+                .filter(|&&src| usize::from(src) == inp)
+                .count()
+        };
+        assert_eq!(count_input_outgoing(&base, 1), 3);
+
+        // Negative case: default unconstrained prune drops all 3 zero-activity synapses from input 1.
+        let mut default_graph = base.clone();
+        let default_stats = default_graph.prune(&p);
+        assert_eq!(default_stats.isolated_deaths, 0);
+        assert_eq!(count_input_outgoing(&default_graph, 1), 0);
+
+        // Positive case: protecting input 1 keeps at least one outgoing synapse from input 1
+        // while still pruning unprotected low-utility edges.
+        let mut protected_graph = base.clone();
+        let protected_stats = protected_graph.prune_with_constraints(
+            &p,
+            PruneConstraints {
+                protected_inputs: &[1],
+                enforce_input_reachability: false,
+            },
+        );
+        assert_eq!(protected_stats.isolated_deaths, 0);
+        assert!(
+            count_input_outgoing(&protected_graph, 1) >= 1,
+            "protected constant-zero input must retain at least one outgoing synapse"
+        );
+        assert_eq!(
+            protected_stats.pruned_edges, 3,
+            "quota of 3 edges should still prune from remaining unprotected candidates"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn opt_in_reachability_enforcement_guards_two_neuron_cycle_while_default_disconnects_it()
+    -> Result<(), String> {
+        let mut p = policy()?;
+        p.grace_cycles = 0;
+        p.synapse_prune_fraction = 0.0;
+        p.min_synapse_utility = 0.5;
+
+        // Two-neuron counterexample: 1 input (0), 2 hidden neurons in a 2-cycle (1 <-> 2),
+        // with a single low-utility input edge (0 -> h0).
+        let mut base = Graph::new(&p, 1, 2, 5, 1, 1, 0)?;
+        base.incoming = Incoming {
+            start: vec![0, 2, 3],
+            source: vec![0, 2, 1],
+            weight: vec![0.1, 1.0, 1.0],
+        };
+        base.activity_sum = vec![1.0, 1.0, 1.0];
+        base.samples = 1;
+
+        let st_before = base.stats();
+        assert_eq!(
+            (
+                st_before.hidden,
+                st_before.cyclic,
+                st_before.input_reachable
+            ),
+            (2, true, 2)
+        );
+
+        // Negative case: default reporting-only prune() drops `0 -> h0`, leaving both
+        // surviving hidden units unreachable from any input.
+        let mut default_graph = base.clone();
+        let default_pr = default_graph.prune(&p);
+        let default_st = default_graph.stats();
+        assert_eq!(
+            (default_pr.pruned_edges, default_pr.isolated_deaths),
+            (1, 0)
+        );
+        assert_eq!((default_st.hidden, default_st.cyclic), (2, true));
+        assert_eq!(
+            default_st.input_reachable, 0,
+            "default reporting-only prune() can leave hidden units without input paths"
+        );
+
+        // Positive case: opt-in input-reachability enforcement refuses to drop `0 -> h0`,
+        // keeping every surviving hidden unit reachable from at least one input.
+        let mut enforced_graph = base.clone();
+        let enforced_pr = enforced_graph.prune_with_constraints(
+            &p,
+            PruneConstraints {
+                protected_inputs: &[],
+                enforce_input_reachability: true,
+            },
+        );
+        let enforced_st = enforced_graph.stats();
+        assert_eq!(
+            (enforced_pr.pruned_edges, enforced_pr.isolated_deaths),
+            (0, 0)
+        );
+        assert_eq!(
+            (
+                enforced_st.hidden,
+                enforced_st.cyclic,
+                enforced_st.input_reachable
+            ),
+            (2, true, 2)
+        );
+
+        // Unconstrained helper parity with default prune().
+        let mut parity_graph = base;
+        let parity_pr = parity_graph.prune_with_constraints(&p, PruneConstraints::unconstrained());
+        assert_eq!(parity_pr, default_pr);
+        assert_eq!(parity_graph.state_sha256(), default_graph.state_sha256());
         Ok(())
     }
 }
